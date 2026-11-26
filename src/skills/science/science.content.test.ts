@@ -33,12 +33,32 @@ const ANSWER_KEY: Record<PickSetId, Record<string, string>> = {
   see: { cave: "no", moon: "sun", shadow: "block", mirror: "bounce", "dark-room": "light", "cat-dark": "no" },
   sky: { rise: "east", set: "west", high: "midday", stars: "bright", "day-moon": "yes", "short-shadow": "midday", "moon-shape": "changes" },
   seasons: { rainy: "may", dry: "jan", rice: "rains", storm: "inside", "long-day": "june", cool: "shade" },
+  /* Grade 2. Wood and coconut husk float; metal conducts heat and plastic melts; plants lean to light and
+     go pale in the dark (etiolation); kapok and dipterocarp (chheuteal) seeds travel by wind; ~97% of
+     Earth's water is ocean; Tonle Sap is a freshwater lake; mangrove roots damp waves. */
+  "g2-props": { float: "coconut", hard: "rock", stretch: "band", rain: "raincoat", rough: "durian", log: "log", soak: "sponge" },
+  "g2-materials": { pot: "metal", boat: "wood", dry: "cotton", window: "glass", roof: "metal", stilts: "wood", spoon: "wood" },
+  "g2-plantneeds": { light: "sun", water: "watered", fair: "same", dark: "pale", lean: "toward", rice: "field", air: "yes" },
+  "g2-seeds": { coconut: "water", hooks: "fur", kapok: "wind", wings: "spin", bird: "drop", pod: "thrown", "why-far": "room" },
+  "g2-bees": { visit: "nectar", pollen: "pollen", fruit: "fruit", "no-bees": "fewer", helpers: "butterfly", store: "comb", safe: "calm" },
+  "g2-water": { ice: "solid", river: "liquid", melt: "melts", freeze: "cold", ocean: "oceans", cloud: "drops", snow: "snow" },
+  "g2-map": { lake: "lake", river: "river", mountain: "mountains", sea: "sea", island: "island", plain: "plain", salty: "sea", map: "water" },
+  "g2-erosion": { bank: "plant", roots: "hold", bare: "washes", wind: "trees", sandbags: "block", rocks: "protect", mangrove: "slow" },
 };
 
 const SORT_KEY: Record<SortSetId, Record<string, string[]>> = {
   living: { living: ["dog", "tree", "fish", "flower", "snail", "rice"], not: ["car", "ball", "robot", "rock", "book", "cup"] },
   lightsource: { makes: ["sun", "lamp", "candle", "torch", "firefly"], none: ["moon", "mirror", "spoon", "book", "rock"] },
   lightpath: { clear: ["window", "glass", "bottle"], some: ["paper", "cloth", "bag"], blocks: ["door", "pot", "wall", "book"] },
+  "g2-states": { solid: ["rock", "ice", "spoon", "book"], liquid: ["water", "milk", "oil", "rain"], gas: ["balloon", "tyre", "wind", "bubbles"] },
+  "g2-heat": { back: ["ice", "wax", "chocolate", "freeze"], never: ["egg", "wood", "rice", "popcorn"] },
+  /* Each animal lives in one kind of place only: no coastal Irrawaddy dolphins or rice-field crabs. */
+  "g2-habitats": {
+    forest: ["gibbon", "hornbill", "elephant", "bear"],
+    fresh: ["catfish", "snakehead", "crocodile", "lotus"],
+    sea: ["starfish", "coral", "turtle", "octopus"],
+  },
+  "g2-changes": { fast: ["flood", "landslide", "storm", "volcano"], slow: ["river", "stone", "cave", "mountain"] },
 };
 
 const ORDER_KEY: Record<OrderSetId, Record<string, string[]>> = {
@@ -54,6 +74,17 @@ const ORDER_KEY: Record<OrderSetId, Record<string, string[]>> = {
     sun: ["sunrise", "midday", "sunset", "night"],
     moon: ["crescent", "half", "full"],
     shadow: ["morning", "midday", "evening"],
+  },
+  "g2-build": {
+    house: ["bricks", "wall", "house"],
+    mat: ["reeds", "weave", "mat"],
+    krama: ["cotton", "thread", "krama"],
+    blocks: ["house", "apart", "boat"],
+  },
+  "g2-pollen": {
+    mango: ["blossom", "visit", "small", "ripe"],
+    bee: ["egg", "larva", "pupa", "adult"],
+    honey: ["flower", "sip", "hive", "honey"],
   },
 };
 

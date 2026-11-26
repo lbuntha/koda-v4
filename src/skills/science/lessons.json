@@ -835,6 +835,853 @@
       "curricula": {
         "KH": "G1"
       }
+    },
+    {
+      "id": "solid-liquid-gas",
+      "title": "Solid, Liquid or Gas?",
+      "concept": "Three States of Matter",
+      "conceptKey": "states-of-matter",
+      "requires": [],
+      "activity": "science/sort",
+      "params": {
+        "level": 20,
+        "question": {
+          "set": "g2-states",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "targetObjective": "Sort things into solids, liquids and gases.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Ask: does it keep its shape, flow, or spread out?",
+            "Tap Solid, Liquid or Gas."
+          ],
+          "kidTip": "Air is real stuff too. You cannot see it, but it fills a balloon.",
+          "audioPrompt": "Is it a solid, a liquid or a gas? Tap the group it belongs to."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-matter",
+      "iconName": "layers",
+      "iconTone": "cyan",
+      "pedagogyTip": "Children readily sort rocks and water but often leave air out of 'stuff' altogether. Balloons, tyres and wind make gas something that takes up space and can be felt.",
+      "standards": [
+        "NGSS.2-PS1-1"
+      ],
+      "trajectoryLevel": "states-of-matter",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "what-is-it-like",
+      "title": "What Is It Like?",
+      "concept": "Properties of Materials",
+      "conceptKey": "material-properties",
+      "requires": [
+        "states-of-matter"
+      ],
+      "activity": "science/pick",
+      "params": {
+        "level": 21,
+        "question": {
+          "set": "g2-props",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Describe materials: hard or soft, stretchy, waterproof, rough, floats or sinks.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Read the question, or tap the speaker.",
+            "Tap the best answer."
+          ],
+          "kidTip": "Test it in your head: press it, bend it, put it in water.",
+          "audioPrompt": "What is it like? Tap the answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-matter",
+      "iconName": "search",
+      "iconTone": "cyan",
+      "pedagogyTip": "The log-and-stone question targets the belief that big or heavy things sink and small ones float; what an object is made of decides it.",
+      "standards": [
+        "NGSS.2-PS1-1"
+      ],
+      "trajectoryLevel": "material-properties",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "the-right-material",
+      "title": "The Right Material for the Job",
+      "concept": "Choosing Materials",
+      "conceptKey": "material-choice",
+      "requires": [
+        "material-properties"
+      ],
+      "activity": "science/pick",
+      "params": {
+        "level": 22,
+        "question": {
+          "set": "g2-materials",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Choose the best material for a job, and say why.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Read the question, or tap the speaker.",
+            "Tap the best answer."
+          ],
+          "kidTip": "Ask what the thing must do: float, keep rain out, not melt?",
+          "audioPrompt": "Which material is best for the job? Tap the answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-matter",
+      "iconName": "search",
+      "iconTone": "cyan",
+      "pedagogyTip": "Every wrong answer comes with the property that rules it out. Choosing a material means matching what it is like to what the job needs.",
+      "standards": [
+        "NGSS.2-PS1-2"
+      ],
+      "trajectoryLevel": "material-choice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "big-from-small",
+      "title": "Big Things from Small Pieces",
+      "concept": "Pieces Make a Whole",
+      "conceptKey": "pieces-to-whole",
+      "requires": [
+        "material-properties"
+      ],
+      "activity": "science/order",
+      "params": {
+        "level": 23,
+        "question": {
+          "set": "g2-build",
+          "questionsPerRound": 4
+        },
+        "play": {
+          "targetObjective": "Put in order how small pieces are built into something big.",
+          "stepByStep": [
+            "Find what happens first.",
+            "Tap it, then tap what comes next.",
+            "Tap a card again to take it back."
+          ],
+          "kidTip": "Small pieces come first. The big thing comes last.",
+          "audioPrompt": "What comes first? Put the pictures in order."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-matter",
+      "iconName": "footprints",
+      "iconTone": "cyan",
+      "pedagogyTip": "The blocks sequence is the heart of the standard: the same set of pieces can be taken apart and built into a different object.",
+      "standards": [
+        "NGSS.2-PS1-3"
+      ],
+      "trajectoryLevel": "pieces-to-whole",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "can-it-change-back",
+      "title": "Can It Change Back?",
+      "concept": "Heating and Cooling",
+      "conceptKey": "heating-cooling",
+      "requires": [
+        "states-of-matter"
+      ],
+      "activity": "science/sort",
+      "params": {
+        "level": 24,
+        "question": {
+          "set": "g2-heat",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "targetObjective": "Sort changes from heating and cooling into ones that can go back and ones that cannot.",
+          "stepByStep": [
+            "Look at the change in the picture.",
+            "Ask: can it go back to how it was?",
+            "Tap the group it belongs to."
+          ],
+          "kidTip": "Melting and freezing can go back. Cooking and burning cannot.",
+          "audioPrompt": "Can it change back? Tap the group it belongs to."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-matter",
+      "iconName": "thermometer",
+      "iconTone": "cyan",
+      "pedagogyTip": "Both kinds of change involve heat, so heat alone is not the clue. The test is whether the old material can come back.",
+      "standards": [
+        "NGSS.2-PS1-4"
+      ],
+      "trajectoryLevel": "reversible-change",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "what-plants-need",
+      "title": "What Plants Need to Grow",
+      "concept": "Light, Water and a Fair Test",
+      "conceptKey": "plant-growth-needs",
+      "requires": [
+        "living-needs"
+      ],
+      "activity": "science/pick",
+      "params": {
+        "level": 25,
+        "question": {
+          "set": "g2-plantneeds",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Say what plants need to grow, and how to test it fairly.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Read the question, or tap the speaker.",
+            "Tap the best answer."
+          ],
+          "kidTip": "A fair test changes only one thing.",
+          "audioPrompt": "What do plants need to grow? Tap the answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-plant",
+      "iconName": "search",
+      "iconTone": "emerald",
+      "pedagogyTip": "The standard is about planning an investigation, so two questions are about the test itself: change one thing, keep the rest the same.",
+      "standards": [
+        "NGSS.2-LS2-1"
+      ],
+      "trajectoryLevel": "plant-needs-investigation",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "how-seeds-travel",
+      "title": "How Seeds Travel",
+      "concept": "Seeds Move to New Places",
+      "conceptKey": "seed-dispersal",
+      "requires": [
+        "plant-parts"
+      ],
+      "activity": "science/pick",
+      "params": {
+        "level": 26,
+        "question": {
+          "set": "g2-seeds",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Say how seeds travel: by wind, water, animals, or popping out.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Read the question, or tap the speaker.",
+            "Tap the best answer."
+          ],
+          "kidTip": "Look at the seed's shape. Wings, fluff, hooks and floats are clues.",
+          "audioPrompt": "How does this seed travel? Tap the answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-plant",
+      "iconName": "search",
+      "iconTone": "emerald",
+      "pedagogyTip": "A seed's shape is its travel plan: wings and fluff for wind, hooks for fur, a floating husk for water, sweet fruit for animals.",
+      "standards": [
+        "NGSS.2-LS2-2"
+      ],
+      "trajectoryLevel": "seed-dispersal",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "flowers-to-fruit",
+      "title": "From Flower to Fruit",
+      "concept": "Bees, Pollen and Honey in Order",
+      "conceptKey": "pollination",
+      "requires": [
+        "seed-dispersal"
+      ],
+      "activity": "science/order",
+      "params": {
+        "level": 27,
+        "question": {
+          "set": "g2-pollen",
+          "questionsPerRound": 3
+        },
+        "play": {
+          "targetObjective": "Put in order how a flower becomes fruit, how a bee grows, and how honey is made.",
+          "stepByStep": [
+            "Find what happens first.",
+            "Tap it, then tap what comes next.",
+            "Tap a card again to take it back."
+          ],
+          "kidTip": "The flower comes before the fruit.",
+          "audioPrompt": "What comes first? Put the pictures in order."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-plant",
+      "iconName": "footprints",
+      "iconTone": "emerald",
+      "pedagogyTip": "Ordering makes the cause visible: without the insect's visit between flower and fruit, there is no fruit.",
+      "standards": [
+        "NGSS.2-LS2-2"
+      ],
+      "trajectoryLevel": "pollination",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "why-bees-visit-flowers",
+      "title": "Why Do Bees Visit Flowers?",
+      "concept": "Pollination",
+      "conceptKey": "pollination",
+      "requires": [
+        "pollination"
+      ],
+      "activity": "science/pick",
+      "params": {
+        "level": 28,
+        "question": {
+          "set": "g2-bees",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Explain what bees get from flowers, and how they help flowers make fruit.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Read the question, or tap the speaker.",
+            "Tap the best answer."
+          ],
+          "kidTip": "Bees get food. Flowers get pollen carried for them.",
+          "audioPrompt": "Why do bees visit flowers? Tap the answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-plant",
+      "iconName": "search",
+      "iconTone": "emerald",
+      "pedagogyTip": "Pollination is a trade: the flower pays in nectar, the bee delivers pollen. The safety question is there because children meet bees every day.",
+      "standards": [
+        "NGSS.2-LS2-2"
+      ],
+      "trajectoryLevel": "pollination",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "where-animals-live",
+      "title": "Where Do They Live?",
+      "concept": "Habitats in Cambodia",
+      "conceptKey": "habitats",
+      "requires": [
+        "living-needs"
+      ],
+      "activity": "science/sort",
+      "params": {
+        "level": 29,
+        "question": {
+          "set": "g2-habitats",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "targetObjective": "Sort living things into their habitats: forest, river or lake, and sea.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Ask: where does it find its food and water?",
+            "Tap Forest, River or lake, or Sea."
+          ],
+          "kidTip": "Fresh water is in rivers and lakes. Salty water is in the sea.",
+          "audioPrompt": "Where does it live? Tap its home."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-animal",
+      "iconName": "layers",
+      "iconTone": "emerald",
+      "pedagogyTip": "Each animal here lives in one kind of place only, so the sort has one right answer. Different habitats hold different living things: that is the diversity the standard asks children to notice.",
+      "standards": [
+        "NGSS.2-LS4-1"
+      ],
+      "trajectoryLevel": "habitats",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "water-solid-or-liquid",
+      "title": "Water: Solid or Liquid?",
+      "concept": "Water on Earth",
+      "conceptKey": "water-on-earth",
+      "requires": [
+        "states-of-matter"
+      ],
+      "activity": "science/pick",
+      "params": {
+        "level": 30,
+        "question": {
+          "set": "g2-water",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Say where water is found on Earth, and whether it is solid or liquid.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Read the question, or tap the speaker.",
+            "Tap the best answer."
+          ],
+          "kidTip": "Ice and snow are solid water. Rivers and rain are liquid water.",
+          "audioPrompt": "Where is the water, and is it solid or liquid? Tap the answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-earth",
+      "iconName": "waves",
+      "iconTone": "indigo",
+      "pedagogyTip": "Children in Cambodia rarely see natural ice, so the solid examples are a cooler box, a freezer and far-away mountains. The cloud question meets the 'clouds are cotton or smoke' idea.",
+      "standards": [
+        "NGSS.2-ESS2-3"
+      ],
+      "trajectoryLevel": "water-on-earth",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "land-and-water",
+      "title": "Land and Water on a Map",
+      "concept": "Lakes, Rivers, Mountains and Seas",
+      "conceptKey": "land-and-water",
+      "requires": [],
+      "activity": "science/pick",
+      "params": {
+        "level": 31,
+        "question": {
+          "set": "g2-map",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Name kinds of land and water in Cambodia: lake, river, mountain, sea, island and plain.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Read the question, or tap the speaker.",
+            "Tap the best answer."
+          ],
+          "kidTip": "Ask: is it land or water? High or flat? Fresh or salty?",
+          "audioPrompt": "What kind of land or water is it? Tap the answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-earth",
+      "iconName": "search",
+      "iconTone": "indigo",
+      "pedagogyTip": "Every example is a real place in Cambodia, so the words attach to somewhere a child may have been or will hear about.",
+      "standards": [
+        "NGSS.2-ESS2-2"
+      ],
+      "trajectoryLevel": "landforms-and-water",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "wind-and-water-change-land",
+      "title": "Wind and Water Change the Land",
+      "concept": "Keeping Soil in Place",
+      "conceptKey": "erosion-solutions",
+      "requires": [
+        "land-and-water"
+      ],
+      "activity": "science/pick",
+      "params": {
+        "level": 32,
+        "question": {
+          "set": "g2-erosion",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Say how wind and water move soil, and what people and plants do to stop it.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Read the question, or tap the speaker.",
+            "Tap the best answer."
+          ],
+          "kidTip": "Roots, rocks, trees and sandbags all hold the land in place.",
+          "audioPrompt": "How can we keep the land safe? Tap the answer."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-earth",
+      "iconName": "waves",
+      "iconTone": "indigo",
+      "pedagogyTip": "The standard asks children to compare solutions. Each one here is used in Cambodia: replanting riverbanks, windbreaks, sandbags in the flood season and the mangroves of Koh Kong.",
+      "standards": [
+        "NGSS.2-ESS2-1"
+      ],
+      "trajectoryLevel": "erosion-solutions",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "fast-or-slow-changes",
+      "title": "Fast or Slow Changes?",
+      "concept": "How Earth Changes",
+      "conceptKey": "earth-changes",
+      "requires": [
+        "erosion-solutions"
+      ],
+      "activity": "science/sort",
+      "params": {
+        "level": 33,
+        "question": {
+          "set": "g2-changes",
+          "questionsPerRound": 8
+        },
+        "play": {
+          "targetObjective": "Sort changes to the land into fast ones and slow ones.",
+          "stepByStep": [
+            "Look at the picture.",
+            "Ask: does it take minutes and days, or many years?",
+            "Tap Fast or Slow."
+          ],
+          "kidTip": "If you could watch it happen, it is fast. If it takes longer than a lifetime, it is slow.",
+          "audioPrompt": "Does it change the land fast or slowly? Tap the group."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "science-earth",
+      "iconName": "layers",
+      "iconTone": "indigo",
+      "pedagogyTip": "Slow changes are hard to imagine because no one sees them happen. The temple stones and Kampot's caves are slow changes children can visit.",
+      "standards": [
+        "NGSS.2-ESS1-1"
+      ],
+      "trajectoryLevel": "earth-events-timescales",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "practice-matter",
+      "title": "Practice: Matter and Materials",
+      "concept": "Practice Without Help",
+      "conceptKey": "material-properties",
+      "requires": [],
+      "activity": "science/pick",
+      "params": {
+        "level": 34,
+        "question": {
+          "practice": true,
+          "sets": [
+            "g2-props",
+            "g2-materials"
+          ],
+          "questionsPerRound": 10
+        },
+        "play": {
+          "mode": "practice",
+          "tier": "master",
+          "difficultyColor": "violet",
+          "category": "Practice",
+          "shortDesc": "What things are like, and the right material for the job, mixed together.",
+          "targetObjective": "No hints, no explanations, no voice. Just the questions.",
+          "stepByStep": [
+            "The science you have learned, mixed together.",
+            "Nothing is read aloud and there are no hints.",
+            "Answer each one, and see how many you get first time."
+          ],
+          "kidTip": "",
+          "audioPrompt": "",
+          "prompts": {}
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "science-practice",
+      "iconName": "gem",
+      "iconTone": "cyan",
+      "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows the science should not have to sit through the lesson to get at the questions. The help is removed on purpose: recalling something unaided is what makes it stick.",
+      "standards": [],
+      "trajectoryLevel": "practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "practice-plants-and-bees",
+      "title": "Practice: Plants, Seeds and Bees",
+      "concept": "Practice Without Help",
+      "conceptKey": "seed-dispersal",
+      "requires": [],
+      "activity": "science/pick",
+      "params": {
+        "level": 35,
+        "question": {
+          "practice": true,
+          "sets": [
+            "g2-plantneeds",
+            "g2-seeds",
+            "g2-bees"
+          ],
+          "questionsPerRound": 10
+        },
+        "play": {
+          "mode": "practice",
+          "tier": "master",
+          "difficultyColor": "violet",
+          "category": "Practice",
+          "shortDesc": "What plants need, how seeds travel, and why bees visit flowers, mixed together.",
+          "targetObjective": "No hints, no explanations, no voice. Just the questions.",
+          "stepByStep": [
+            "The science you have learned, mixed together.",
+            "Nothing is read aloud and there are no hints.",
+            "Answer each one, and see how many you get first time."
+          ],
+          "kidTip": "",
+          "audioPrompt": "",
+          "prompts": {}
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "science-practice",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows the science should not have to sit through the lesson to get at the questions. The help is removed on purpose: recalling something unaided is what makes it stick.",
+      "standards": [],
+      "trajectoryLevel": "practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "practice-land-and-water",
+      "title": "Practice: Land and Water",
+      "concept": "Practice Without Help",
+      "conceptKey": "land-and-water",
+      "requires": [],
+      "activity": "science/pick",
+      "params": {
+        "level": 36,
+        "question": {
+          "practice": true,
+          "sets": [
+            "g2-water",
+            "g2-map",
+            "g2-erosion"
+          ],
+          "questionsPerRound": 10
+        },
+        "play": {
+          "mode": "practice",
+          "tier": "master",
+          "difficultyColor": "violet",
+          "category": "Practice",
+          "shortDesc": "Water on Earth, land and water on a map, and keeping soil in place, mixed together.",
+          "targetObjective": "No hints, no explanations, no voice. Just the questions.",
+          "stepByStep": [
+            "The science you have learned, mixed together.",
+            "Nothing is read aloud and there are no hints.",
+            "Answer each one, and see how many you get first time."
+          ],
+          "kidTip": "",
+          "audioPrompt": "",
+          "prompts": {}
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "science-practice",
+      "iconName": "gem",
+      "iconTone": "indigo",
+      "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows the science should not have to sit through the lesson to get at the questions. The help is removed on purpose: recalling something unaided is what makes it stick.",
+      "standards": [],
+      "trajectoryLevel": "practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "practice-sorting-g2",
+      "title": "Practice: Sorting, Grade 2",
+      "concept": "Practice Without Help",
+      "conceptKey": "states-of-matter",
+      "requires": [],
+      "activity": "science/sort",
+      "params": {
+        "level": 37,
+        "question": {
+          "practice": true,
+          "sets": [
+            "g2-states",
+            "g2-heat",
+            "g2-habitats",
+            "g2-changes"
+          ],
+          "questionsPerRound": 12
+        },
+        "play": {
+          "mode": "practice",
+          "tier": "master",
+          "difficultyColor": "violet",
+          "category": "Practice",
+          "shortDesc": "Solid, liquid or gas, change back or not, habitats, and fast or slow changes.",
+          "targetObjective": "No hints, no explanations, no voice. Just the questions.",
+          "stepByStep": [
+            "The science you have learned, mixed together.",
+            "Nothing is read aloud and there are no hints.",
+            "Answer each one, and see how many you get first time."
+          ],
+          "kidTip": "",
+          "audioPrompt": "",
+          "prompts": {}
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "science-practice",
+      "iconName": "gem",
+      "iconTone": "purple",
+      "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows the science should not have to sit through the lesson to get at the questions. The help is removed on purpose: recalling something unaided is what makes it stick.",
+      "standards": [],
+      "trajectoryLevel": "practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "practice-in-order-g2",
+      "title": "Practice: In Order, Grade 2",
+      "concept": "Practice Without Help",
+      "conceptKey": "pieces-to-whole",
+      "requires": [],
+      "activity": "science/order",
+      "params": {
+        "level": 38,
+        "question": {
+          "practice": true,
+          "sets": [
+            "g2-build",
+            "g2-pollen"
+          ],
+          "questionsPerRound": 8
+        },
+        "play": {
+          "mode": "practice",
+          "tier": "master",
+          "difficultyColor": "violet",
+          "category": "Practice",
+          "shortDesc": "Building from pieces, flowers to fruit, bees and honey, in order.",
+          "targetObjective": "No hints, no explanations, no voice. Just the questions.",
+          "stepByStep": [
+            "The science you have learned, mixed together.",
+            "Nothing is read aloud and there are no hints.",
+            "Answer each one, and see how many you get first time."
+          ],
+          "kidTip": "",
+          "audioPrompt": "",
+          "prompts": {}
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "science-practice",
+      "iconName": "gem",
+      "iconTone": "pink",
+      "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows the science should not have to sit through the lesson to get at the questions. The help is removed on purpose: recalling something unaided is what makes it stick.",
+      "standards": [],
+      "trajectoryLevel": "practice",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
     }
   ]
 }

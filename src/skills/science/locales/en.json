@@ -23,14 +23,24 @@
         "ask": "The leaves are dry and drooping. What does this plant need?",
         "clue": "Think about what you give a plant every day.",
         "why": "Plants need water. The roots drink it up from the soil.",
-        "c": { "water": "Water", "dark": "Darkness", "blanket": "A blanket" },
-        "no": { "dark": "Plants need light, not darkness, to grow." }
+        "c": {
+          "water": "Water",
+          "dark": "Darkness",
+          "blanket": "A blanket"
+        },
+        "no": {
+          "dark": "Plants need light, not darkness, to grow."
+        }
       },
       "plant-food": {
         "ask": "What do plants need to make their own food?",
         "clue": "Green leaves turn toward the sky. What are they catching?",
         "why": "Green leaves use sunlight to make food for the plant.",
-        "c": { "sunlight": "Sunlight", "rice": "Rice", "milk": "Milk" },
+        "c": {
+          "sunlight": "Sunlight",
+          "rice": "Rice",
+          "milk": "Milk"
+        },
         "no": {
           "rice": "Plants do not eat food like we do. They make their own.",
           "milk": "Plants do not drink milk. They make their own food."
@@ -40,14 +50,24 @@
         "ask": "A fish lives in water. Does a fish need air?",
         "clue": "Do all animals breathe?",
         "why": "Yes. A fish breathes with its gills. Gills take in the air that is mixed into the water.",
-        "c": { "yes": "Yes, it gets air from the water", "no": "No, fish never need air" },
-        "no": { "no": "All animals need air. A fish gets its air from the water." }
+        "c": {
+          "yes": "Yes, it gets air from the water",
+          "no": "No, fish never need air"
+        },
+        "no": {
+          "no": "All animals need air. A fish gets its air from the water."
+        }
       },
       "no-food": {
         "ask": "Which one does NOT need food?",
         "clue": "Which one is not alive?",
         "why": "A toy robot is not alive. Living things need food. Toys do not.",
-        "c": { "cat": "Cat", "hen": "Hen", "child": "Child", "robot": "Toy robot" },
+        "c": {
+          "cat": "Cat",
+          "hen": "Hen",
+          "child": "Child",
+          "robot": "Toy robot"
+        },
         "no": {
           "cat": "A cat is alive, so it needs food.",
           "hen": "A hen is alive, so it needs food.",
@@ -58,15 +78,27 @@
         "ask": "Why do farmers keep water in rice fields?",
         "clue": "Rice is a plant. What do plants need?",
         "why": "Rice plants need lots of water to grow. They grow well in wet fields.",
-        "c": { "grow": "Rice plants need water to grow", "white": "Water makes rice white", "shade": "Water keeps the Sun away" },
-        "no": { "white": "Water does not change the colour of rice. The plants need it to grow." }
+        "c": {
+          "grow": "Rice plants need water to grow",
+          "white": "Water makes rice white",
+          "shade": "Water keeps the Sun away"
+        },
+        "no": {
+          "white": "Water does not change the colour of rice. The plants need it to grow."
+        }
       },
       "puppy": {
         "ask": "What does a puppy need to grow?",
         "clue": "What do you need every day to grow?",
         "why": "Animals need food, water and air to live and grow.",
-        "c": { "all": "Food, water and air", "sun": "Only sunlight", "toys": "Only toys" },
-        "no": { "sun": "Plants make food from sunlight. Animals must eat food." }
+        "c": {
+          "all": "Food, water and air",
+          "sun": "Only sunlight",
+          "toys": "Only toys"
+        },
+        "no": {
+          "sun": "Plants make food from sunlight. Animals must eat food."
+        }
       }
     },
     "senses": {
@@ -74,45 +106,75 @@
         "ask": "The rooster crows. Which part helps you hear it?",
         "clue": "Sounds go into the sides of your head.",
         "why": "We hear sounds with our ears.",
-        "c": { "ear": "Ear", "eye": "Eye", "nose": "Nose" }
+        "c": {
+          "ear": "Ear",
+          "eye": "Eye",
+          "nose": "Nose"
+        }
       },
       "smell": {
         "ask": "You smell a durian. Which part helps you smell?",
         "clue": "Which part do you hold when something smells bad?",
         "why": "We smell with our nose.",
-        "c": { "nose": "Nose", "ear": "Ear", "hand": "Hand" }
+        "c": {
+          "nose": "Nose",
+          "ear": "Ear",
+          "hand": "Hand"
+        }
       },
       "taste": {
         "ask": "A green mango tastes sour. Which part tastes it?",
         "clue": "It is inside your mouth.",
         "why": "We taste with our tongue: sweet, sour, salty and bitter.",
-        "c": { "tongue": "Tongue", "eye": "Eye", "ear": "Ear" }
+        "c": {
+          "tongue": "Tongue",
+          "eye": "Eye",
+          "ear": "Ear"
+        }
       },
       "see": {
         "ask": "You see a rainbow. Which part helps you see?",
         "clue": "You close them when you sleep.",
         "why": "We see with our eyes.",
-        "c": { "eye": "Eye", "nose": "Nose", "tongue": "Tongue" }
+        "c": {
+          "eye": "Eye",
+          "nose": "Nose",
+          "tongue": "Tongue"
+        }
       },
       "feel": {
         "ask": "Ice feels cold. Which part feels it?",
         "clue": "What do you touch things with?",
         "why": "Our skin feels hot and cold, soft and rough.",
-        "c": { "hand": "Skin on your hand", "ear": "Ear", "eye": "Eye" }
+        "c": {
+          "hand": "Skin on your hand",
+          "ear": "Ear",
+          "eye": "Eye"
+        }
       },
       "sun-safe": {
         "ask": "Is it safe to look straight at the Sun?",
         "clue": "Your eyes are precious. How do you keep them safe?",
         "why": "No. The Sun is so bright it can hurt your eyes. Never look straight at it.",
-        "c": { "no": "No, it can hurt your eyes", "yes": "Yes, for a long time" },
-        "no": { "yes": "Looking at the Sun can hurt your eyes, even for a short time." }
+        "c": {
+          "no": "No, it can hurt your eyes",
+          "yes": "Yes, for a long time"
+        },
+        "no": {
+          "yes": "Looking at the Sun can hurt your eyes, even for a short time."
+        }
       },
       "smoke": {
         "ask": "You smell smoke at home. What should you do?",
         "clue": "Smoke can mean fire. Who can help?",
         "why": "Tell a grown-up at once. Your nose can warn you of danger.",
-        "c": { "tell": "Tell a grown-up at once", "sleep": "Go back to sleep" },
-        "no": { "sleep": "Smoke can mean a fire. Always tell a grown-up straight away." }
+        "c": {
+          "tell": "Tell a grown-up at once",
+          "sleep": "Go back to sleep"
+        },
+        "no": {
+          "sleep": "Smoke can mean a fire. Always tell a grown-up straight away."
+        }
       }
     },
     "plantparts": {
@@ -120,39 +182,67 @@
         "ask": "Which part takes in water from the soil?",
         "clue": "Look under the ground.",
         "why": "Roots grow down into the soil and soak up water.",
-        "c": { "root": "Roots", "leaf": "Leaves", "flower": "Flower" },
-        "no": { "leaf": "Leaves are up in the light. The water is in the soil." }
+        "c": {
+          "root": "Roots",
+          "leaf": "Leaves",
+          "flower": "Flower"
+        },
+        "no": {
+          "leaf": "Leaves are up in the light. The water is in the soil."
+        }
       },
       "hold": {
         "ask": "Which part holds the plant up straight?",
         "clue": "It is long, like a pole, between the roots and the leaves.",
         "why": "The stem holds the plant up and carries water to the leaves.",
-        "c": { "stem": "Stem", "flower": "Flower", "leaf": "Leaf" }
+        "c": {
+          "stem": "Stem",
+          "flower": "Flower",
+          "leaf": "Leaf"
+        }
       },
       "food": {
         "ask": "Which part uses sunlight to make food?",
         "clue": "It is green and flat, and faces the Sun.",
         "why": "Green leaves use sunlight, air and water to make food for the plant.",
-        "c": { "leaf": "Leaves", "root": "Roots", "seed": "Seed" },
-        "no": { "root": "Roots are in the dark soil. Making food needs sunlight." }
+        "c": {
+          "leaf": "Leaves",
+          "root": "Roots",
+          "seed": "Seed"
+        },
+        "no": {
+          "root": "Roots are in the dark soil. Making food needs sunlight."
+        }
       },
       "fruit": {
         "ask": "Which part can grow into a fruit?",
         "clue": "Mango trees have these before they have mangoes.",
         "why": "A flower can grow into a fruit with seeds inside.",
-        "c": { "flower": "Flower", "root": "Roots", "leaf": "Leaf" }
+        "c": {
+          "flower": "Flower",
+          "root": "Roots",
+          "leaf": "Leaf"
+        }
       },
       "new-tree": {
         "ask": "Which part of a mango can grow into a new mango tree?",
         "clue": "It is big and hard, in the middle of the fruit.",
         "why": "The seed can grow into a new plant.",
-        "c": { "seed": "Seed", "leaf": "Leaf", "root": "Roots" }
+        "c": {
+          "seed": "Seed",
+          "leaf": "Leaf",
+          "root": "Roots"
+        }
       },
       "lotus": {
         "ask": "A lotus grows in a pond. Which part is down in the mud?",
         "clue": "Which part always grows down?",
         "why": "Lotus roots grow in the mud. The leaves and flower reach up to the light.",
-        "c": { "root": "Roots", "flower": "Flower", "leaf": "Leaves" }
+        "c": {
+          "root": "Roots",
+          "flower": "Flower",
+          "leaf": "Leaves"
+        }
       }
     },
     "animalparts": {
@@ -160,39 +250,68 @@
         "ask": "What helps a fish swim?",
         "clue": "Watch a fish move. What swishes from side to side?",
         "why": "A fish swims by moving its fins and tail.",
-        "c": { "fins": "Fins and tail", "gills": "Gills", "scales": "Scales" },
-        "no": { "gills": "Gills help a fish breathe, not swim.", "scales": "Scales cover the fish and keep it safe." }
+        "c": {
+          "fins": "Fins and tail",
+          "gills": "Gills",
+          "scales": "Scales"
+        },
+        "no": {
+          "gills": "Gills help a fish breathe, not swim.",
+          "scales": "Scales cover the fish and keep it safe."
+        }
       },
       "bird": {
         "ask": "What helps a bird fly?",
         "clue": "A bird flaps them up and down.",
         "why": "Birds flap their wings to fly.",
-        "c": { "wings": "Wings", "beak": "Beak", "feet": "Feet" },
-        "no": { "beak": "A beak helps a bird eat. It does not help it fly." }
+        "c": {
+          "wings": "Wings",
+          "beak": "Beak",
+          "feet": "Feet"
+        },
+        "no": {
+          "beak": "A beak helps a bird eat. It does not help it fly."
+        }
       },
       "turtle": {
         "ask": "What keeps a turtle safe from danger?",
         "clue": "A turtle can hide inside it.",
         "why": "A turtle pulls its head and legs into its hard shell.",
-        "c": { "shell": "Its hard shell", "tail": "Its tail", "eyes": "Its eyes" }
+        "c": {
+          "shell": "Its hard shell",
+          "tail": "Its tail",
+          "eyes": "Its eyes"
+        }
       },
       "duck": {
         "ask": "Why can a duck swim so well?",
         "clue": "Look at the duck's feet.",
         "why": "Skin between a duck's toes pushes the water, like a paddle.",
-        "c": { "webbed": "Webbed feet push the water", "beak": "It has a flat beak", "eyes": "It has two eyes" }
+        "c": {
+          "webbed": "Webbed feet push the water",
+          "beak": "It has a flat beak",
+          "eyes": "It has two eyes"
+        }
       },
       "elephant": {
         "ask": "What does an elephant use to pick up food and drink water?",
         "clue": "It is very long, at the front of its face.",
         "why": "An elephant's trunk is its long nose. It grabs food and sucks up water.",
-        "c": { "trunk": "Trunk", "ears": "Ears", "tail": "Tail" }
+        "c": {
+          "trunk": "Trunk",
+          "ears": "Ears",
+          "tail": "Tail"
+        }
       },
       "rabbit": {
         "ask": "Why does a rabbit have big ears?",
         "clue": "What do ears do?",
         "why": "Big ears catch quiet sounds, so a rabbit can hear danger and run away.",
-        "c": { "hear": "To hear danger far away", "fly": "To fly", "swim": "To swim" }
+        "c": {
+          "hear": "To hear danger far away",
+          "fly": "To fly",
+          "swim": "To swim"
+        }
       }
     },
     "young": {
@@ -200,41 +319,72 @@
         "ask": "This baby is a tadpole. What does it grow into?",
         "clue": "It lives in a pond and grows legs.",
         "why": "A tadpole grows legs, loses its tail and becomes a frog.",
-        "c": { "frog": "Frog", "fish": "Fish", "bird": "Bird" },
-        "no": { "fish": "A tadpole swims like a fish, but it grows legs and becomes a frog." }
+        "c": {
+          "frog": "Frog",
+          "fish": "Fish",
+          "bird": "Bird"
+        },
+        "no": {
+          "fish": "A tadpole swims like a fish, but it grows legs and becomes a frog."
+        }
       },
       "chick": {
         "ask": "This baby is a chick. What does it grow into?",
         "clue": "It hatches from a hen's egg.",
         "why": "A chick grows into a hen or a rooster, like its parents.",
-        "c": { "hen": "Hen", "duck": "Duck", "cat": "Cat" },
-        "no": { "duck": "A baby duck is a duckling. A chick grows into a hen or a rooster." }
+        "c": {
+          "hen": "Hen",
+          "duck": "Duck",
+          "cat": "Cat"
+        },
+        "no": {
+          "duck": "A baby duck is a duckling. A chick grows into a hen or a rooster."
+        }
       },
       "caterpillar": {
         "ask": "This baby is a caterpillar. What does it grow into?",
         "clue": "It has bright wings when it is grown.",
         "why": "A caterpillar makes a case called a chrysalis, then comes out as a butterfly.",
-        "c": { "butterfly": "Butterfly", "snail": "Snail", "bird": "Bird" }
+        "c": {
+          "butterfly": "Butterfly",
+          "snail": "Snail",
+          "bird": "Bird"
+        }
       },
       "kittens": {
         "ask": "Kittens and their mother. How do they look?",
         "clue": "Look at the colours and spots.",
         "why": "Babies look like their parents, but not exactly the same.",
-        "c": { "alike": "Alike, but not exactly the same", "same": "Exactly the same", "different": "Not alike at all" },
-        "no": { "same": "Look again. The kittens have different spots and colours." }
+        "c": {
+          "alike": "Alike, but not exactly the same",
+          "same": "Exactly the same",
+          "different": "Not alike at all"
+        },
+        "no": {
+          "same": "Look again. The kittens have different spots and colours."
+        }
       },
       "mango-seed": {
         "ask": "A mango seed is planted. What does it grow into?",
         "clue": "A seed grows into the same kind of plant it came from.",
         "why": "A mango seed grows into a mango tree.",
-        "c": { "mango": "Mango tree", "banana": "Banana tree", "coconut": "Coconut tree" }
+        "c": {
+          "mango": "Mango tree",
+          "banana": "Banana tree",
+          "coconut": "Coconut tree"
+        }
       },
       "puppies": {
         "ask": "Puppies from one family. Can they be different colours?",
         "clue": "Look closely at the puppies.",
         "why": "Yes. Puppies look like their parents, but they can have different colours and spots.",
-        "c": { "can": "Yes, they can be different", "never": "No, never" },
-        "no": { "never": "Look at the puppies. Brothers and sisters can be different colours." }
+        "c": {
+          "can": "Yes, they can be different",
+          "never": "No, never"
+        },
+        "no": {
+          "never": "Look at the puppies. Brothers and sisters can be different colours."
+        }
       }
     },
     "care": {
@@ -242,38 +392,63 @@
         "ask": "Why does a hen sit on her eggs?",
         "clue": "Her body is warm.",
         "why": "Eggs need to stay warm so the chicks inside can grow.",
-        "c": { "warm": "To keep them warm", "break": "To break them", "sleep": "Because she is tired" }
+        "c": {
+          "warm": "To keep them warm",
+          "break": "To break them",
+          "sleep": "Because she is tired"
+        }
       },
       "bird-feed": {
         "ask": "Baby birds open their beaks and call. What does the parent do?",
         "clue": "Baby birds cannot fly to find food yet.",
         "why": "The parent brings them food until they can find their own.",
-        "c": { "food": "Brings them food", "away": "Flies away for good", "sing": "Sings them to sleep" }
+        "c": {
+          "food": "Brings them food",
+          "away": "Flies away for good",
+          "sing": "Sings them to sleep"
+        }
       },
       "cat-carry": {
         "ask": "Why does a mother cat carry her kitten in her mouth?",
         "clue": "Kittens are too small to walk far.",
         "why": "She moves it to a safe place. She holds the loose skin on its neck gently.",
-        "c": { "safe": "To move it somewhere safe", "play": "To play a game", "clean": "To clean the floor" }
+        "c": {
+          "safe": "To move it somewhere safe",
+          "play": "To play a game",
+          "clean": "To clean the floor"
+        }
       },
       "baby-cry": {
         "ask": "A baby cries. What do the parents do?",
         "clue": "A baby cannot talk yet.",
         "why": "Crying is how a baby says it is hungry, tired or hurting. Parents find out what it needs.",
-        "c": { "needs": "Find out what the baby needs", "leave": "Leave the baby alone" },
-        "no": { "leave": "A baby cannot look after itself. Crying is how it asks for help." }
+        "c": {
+          "needs": "Find out what the baby needs",
+          "leave": "Leave the baby alone"
+        },
+        "no": {
+          "leave": "A baby cannot look after itself. Crying is how it asks for help."
+        }
       },
       "ducklings": {
         "ask": "Why do ducklings follow their mother?",
         "clue": "Where is it safest for a little duckling?",
         "why": "Staying close keeps them safe, and they learn how to find food.",
-        "c": { "learn": "To stay safe and learn", "lost": "Because they are lost", "race": "To have a race" }
+        "c": {
+          "learn": "To stay safe and learn",
+          "lost": "Because they are lost",
+          "race": "To have a race"
+        }
       },
       "crocodile": {
         "ask": "A mother crocodile stays near her nest. Why?",
         "clue": "Other animals like to eat eggs.",
         "why": "She guards her eggs so other animals cannot eat them.",
-        "c": { "guard": "To guard her eggs", "more": "To lay more eggs", "sun": "To lie in the sun" }
+        "c": {
+          "guard": "To guard her eggs",
+          "more": "To lay more eggs",
+          "sun": "To lie in the sun"
+        }
       }
     },
     "sound": {
@@ -281,41 +456,73 @@
         "ask": "Put your hand on your throat and hum. What do you feel?",
         "clue": "Try it now! Hum softly.",
         "why": "A buzzing shake. Sound is made when something shakes fast. We call it a vibration.",
-        "c": { "shake": "A buzzing shake", "hot": "It gets hot", "nothing": "Nothing at all" }
+        "c": {
+          "shake": "A buzzing shake",
+          "hot": "It gets hot",
+          "nothing": "Nothing at all"
+        }
       },
       "drum": {
         "ask": "You hit a drum. What does the top of the drum do?",
         "clue": "Sound comes from things that shake.",
         "why": "The drum top shakes fast. The shaking makes the sound.",
-        "c": { "shakes": "It shakes", "melts": "It melts", "still": "It stays still" },
-        "no": { "still": "If it stayed still, there would be no sound. Sound comes from shaking." }
+        "c": {
+          "shakes": "It shakes",
+          "melts": "It melts",
+          "still": "It stays still"
+        },
+        "no": {
+          "still": "If it stayed still, there would be no sound. Sound comes from shaking."
+        }
       },
       "bell": {
         "ask": "A bell is ringing. You hold it tight. What happens?",
         "clue": "Your hand stops the bell from shaking.",
         "why": "The sound stops, because the bell cannot shake any more.",
-        "c": { "stops": "The sound stops", "louder": "It gets louder", "same": "Nothing changes" },
-        "no": { "same": "Holding the bell stops it shaking. No shaking, no sound." }
+        "c": {
+          "stops": "The sound stops",
+          "louder": "It gets louder",
+          "same": "Nothing changes"
+        },
+        "no": {
+          "same": "Holding the bell stops it shaking. No shaking, no sound."
+        }
       },
       "rice": {
         "ask": "Put rice grains on a drum, then hit the drum. What do the grains do?",
         "clue": "The drum top shakes when you hit it.",
         "why": "They jump! The shaking drum makes the rice move.",
-        "c": { "jump": "They jump", "grow": "They grow", "melt": "They melt" }
+        "c": {
+          "jump": "They jump",
+          "grow": "They grow",
+          "melt": "They melt"
+        }
       },
       "harder": {
         "ask": "You hit the drum harder. How does it sound?",
         "clue": "A harder hit makes a bigger shake.",
         "why": "Louder. A bigger shake makes a louder sound.",
-        "c": { "louder": "Louder", "quieter": "Quieter", "same": "The same" },
-        "no": { "quieter": "A harder hit makes the drum shake more, so it is louder." }
+        "c": {
+          "louder": "Louder",
+          "quieter": "Quieter",
+          "same": "The same"
+        },
+        "no": {
+          "quieter": "A harder hit makes the drum shake more, so it is louder."
+        }
       },
       "string": {
         "ask": "You pluck a guitar string. When does the sound stop?",
         "clue": "Watch the string after you pluck it.",
         "why": "The sound stops when the string stops shaking.",
-        "c": { "stops": "When the string stops shaking", "look": "When you look away", "never": "It never stops" },
-        "no": { "never": "The string slowly stops shaking, and then the sound stops." }
+        "c": {
+          "stops": "When the string stops shaking",
+          "look": "When you look away",
+          "never": "It never stops"
+        },
+        "no": {
+          "never": "The string slowly stops shaking, and then the sound stops."
+        }
       }
     },
     "see": {
@@ -323,14 +530,23 @@
         "ask": "Deep in a cave with no light at all. Can you see your hand?",
         "clue": "What do you need to see in a dark room?",
         "why": "No. We can only see things when there is light.",
-        "c": { "no": "No, we need light to see", "yes": "Yes, if I look hard" },
-        "no": { "yes": "With no light at all, no one can see, even by looking hard." }
+        "c": {
+          "no": "No, we need light to see",
+          "yes": "Yes, if I look hard"
+        },
+        "no": {
+          "yes": "With no light at all, no one can see, even by looking hard."
+        }
       },
       "moon": {
         "ask": "Why does the Moon shine at night?",
         "clue": "The Moon is a big ball of rock.",
         "why": "The Sun shines on the Moon. The Moon does not make its own light.",
-        "c": { "sun": "Sunlight shines on it", "own": "It makes its own light", "lamp": "It is a big lamp" },
+        "c": {
+          "sun": "Sunlight shines on it",
+          "own": "It makes its own light",
+          "lamp": "It is a big lamp"
+        },
         "no": {
           "own": "The Moon is rock. It makes no light. It shines because the Sun lights it up.",
           "lamp": "The Moon is a ball of rock, not a lamp. The Sun lights it up."
@@ -340,28 +556,49 @@
         "ask": "What makes a shadow?",
         "clue": "Stand in the sun. Where does your shadow go?",
         "why": "Something blocks the light, so a dark shape forms behind it.",
-        "c": { "block": "Something blocks the light", "water": "Water on the ground", "wind": "The wind" },
-        "no": { "water": "A shadow is not wet. It is where light cannot reach." }
+        "c": {
+          "block": "Something blocks the light",
+          "water": "Water on the ground",
+          "wind": "The wind"
+        },
+        "no": {
+          "water": "A shadow is not wet. It is where light cannot reach."
+        }
       },
       "mirror": {
         "ask": "You shine a torch at a mirror. What does the light do?",
         "clue": "When you look in a mirror, you see yourself.",
         "why": "It bounces back. Mirrors are smooth and shiny, so light bounces off them.",
-        "c": { "bounce": "It bounces back", "through": "It goes through", "gone": "It disappears" },
-        "no": { "through": "Light cannot pass through a mirror. It bounces off." }
+        "c": {
+          "bounce": "It bounces back",
+          "through": "It goes through",
+          "gone": "It disappears"
+        },
+        "no": {
+          "through": "Light cannot pass through a mirror. It bounces off."
+        }
       },
       "dark-room": {
         "ask": "Your room is dark. How can you see your toys?",
         "clue": "What do we need to see?",
         "why": "Turn on a light. We need light to see.",
-        "c": { "light": "Turn on a light", "close": "Close my eyes", "quiet": "Be very quiet" }
+        "c": {
+          "light": "Turn on a light",
+          "close": "Close my eyes",
+          "quiet": "Be very quiet"
+        }
       },
       "cat-dark": {
         "ask": "Can a cat see when there is no light at all?",
         "clue": "Do any eyes work with no light?",
         "why": "No. Cats see well in dim light, but with no light at all, no one can see.",
-        "c": { "no": "No, cats need some light too", "yes": "Yes, perfectly" },
-        "no": { "yes": "Cats see well in dim light. But every eye needs some light to see." }
+        "c": {
+          "no": "No, cats need some light too",
+          "yes": "Yes, perfectly"
+        },
+        "no": {
+          "yes": "Cats see well in dim light. But every eye needs some light to see."
+        }
       }
     },
     "sky": {
@@ -369,25 +606,39 @@
         "ask": "Where does the Sun rise in the morning?",
         "clue": "It rises on the same side every morning.",
         "why": "The Sun rises in the east every morning.",
-        "c": { "east": "In the east", "west": "In the west" }
+        "c": {
+          "east": "In the east",
+          "west": "In the west"
+        }
       },
       "set": {
         "ask": "Where does the Sun set in the evening?",
         "clue": "It sets on the other side from where it rose.",
         "why": "The Sun sets in the west every evening.",
-        "c": { "west": "In the west", "east": "In the east" }
+        "c": {
+          "west": "In the west",
+          "east": "In the east"
+        }
       },
       "high": {
         "ask": "When is the Sun highest in the sky?",
         "clue": "It climbs in the morning and goes down in the afternoon.",
         "why": "Around midday, the Sun is at its highest.",
-        "c": { "midday": "Around midday", "morning": "Early morning", "evening": "In the evening" }
+        "c": {
+          "midday": "Around midday",
+          "morning": "Early morning",
+          "evening": "In the evening"
+        }
       },
       "stars": {
         "ask": "Why can't we see stars in the daytime?",
         "clue": "Can you see a torch in bright sunshine?",
         "why": "The stars are still there. The bright Sun hides them.",
-        "c": { "bright": "The Sun is too bright", "away": "The stars go away", "sleep": "The stars sleep" },
+        "c": {
+          "bright": "The Sun is too bright",
+          "away": "The stars go away",
+          "sleep": "The stars sleep"
+        },
         "no": {
           "away": "The stars are always there. The Sun's light is so bright we cannot see them.",
           "sleep": "Stars do not sleep. The Sun's light is so bright we cannot see them."
@@ -397,21 +648,35 @@
         "ask": "Can you sometimes see the Moon in the daytime?",
         "clue": "Look up on a clear afternoon.",
         "why": "Yes. The Moon is often in the sky during the day too.",
-        "c": { "yes": "Yes, sometimes", "no": "No, never" },
-        "no": { "no": "Look up on a clear day. You can often see a pale Moon." }
+        "c": {
+          "yes": "Yes, sometimes",
+          "no": "No, never"
+        },
+        "no": {
+          "no": "Look up on a clear day. You can often see a pale Moon."
+        }
       },
       "short-shadow": {
         "ask": "When is your shadow shortest?",
         "clue": "Shadows are short when the Sun is high.",
         "why": "Around midday. When the Sun is high, shadows are short. When it is low, they are long.",
-        "c": { "midday": "Around midday", "morning": "Early morning", "evening": "Late afternoon" }
+        "c": {
+          "midday": "Around midday",
+          "morning": "Early morning",
+          "evening": "Late afternoon"
+        }
       },
       "moon-shape": {
         "ask": "Does the Moon look the same shape every night?",
         "clue": "Look at the Moon for a few nights.",
         "why": "No. Its shape seems to change each night, and the pattern repeats about every month.",
-        "c": { "changes": "No, its shape changes", "round": "Yes, it is always round" },
-        "no": { "round": "Watch for a few nights. The Moon goes from thin to round and back again." }
+        "c": {
+          "changes": "No, its shape changes",
+          "round": "Yes, it is always round"
+        },
+        "no": {
+          "round": "Watch for a few nights. The Moon goes from thin to round and back again."
+        }
       }
     },
     "seasons": {
@@ -419,26 +684,43 @@
         "ask": "In Cambodia, when is the rainy season?",
         "clue": "It starts around the middle of the year.",
         "why": "Cambodia's rainy season is about May to October. The dry season is about November to April.",
-        "c": { "may": "About May to October", "dec": "About December to February", "never": "There is none" }
+        "c": {
+          "may": "About May to October",
+          "dec": "About December to February",
+          "never": "There is none"
+        }
       },
       "dry": {
         "ask": "Which month is in Cambodia's dry season?",
         "clue": "The dry season is about November to April.",
         "why": "January is in the dry season. There is little rain.",
-        "c": { "jan": "January", "aug": "August", "sep": "September" }
+        "c": {
+          "jan": "January",
+          "aug": "August",
+          "sep": "September"
+        }
       },
       "rice": {
         "ask": "When do Cambodian farmers plant most of their rice?",
         "clue": "Rice needs lots of water.",
         "why": "When the rains come. Rice needs lots of water to grow.",
-        "c": { "rains": "When the rains come", "dry": "When the fields are dry and dusty" },
-        "no": { "dry": "Rice needs lots of water, so most rice is planted when the rains come." }
+        "c": {
+          "rains": "When the rains come",
+          "dry": "When the fields are dry and dusty"
+        },
+        "no": {
+          "dry": "Rice needs lots of water, so most rice is planted when the rains come."
+        }
       },
       "storm": {
         "ask": "Dark clouds and thunder are coming. Where should you go?",
         "clue": "Where is safest from lightning?",
         "why": "Go inside a building. That is the safest place in a storm.",
-        "c": { "inside": "Inside a building", "tree": "Under a tall tree", "river": "Into the river" },
+        "c": {
+          "inside": "Inside a building",
+          "tree": "Under a tall tree",
+          "river": "Into the river"
+        },
         "no": {
           "tree": "Lightning often hits tall trees. Go inside a building.",
           "river": "Water is dangerous in a storm. Go inside a building."
@@ -448,13 +730,695 @@
         "ask": "In Cambodia, which month has more hours of daylight?",
         "clue": "The Sun sets a little later in the middle of the year.",
         "why": "June. In Cambodia, the Sun is up more than an hour longer each day in June than in December.",
-        "c": { "june": "June", "december": "December" }
+        "c": {
+          "june": "June",
+          "december": "December"
+        }
       },
       "cool": {
         "ask": "What helps you stay cool on a hot, dry day?",
         "clue": "The Sun warms everything it shines on.",
         "why": "Shade blocks the Sun, and drinking water cools your body.",
-        "c": { "shade": "Shade and drinking water", "coat": "A thick coat" }
+        "c": {
+          "shade": "Shade and drinking water",
+          "coat": "A thick coat"
+        }
+      }
+    },
+    "g2-props": {
+      "float": {
+        "ask": "Which one floats on water?",
+        "clue": "Which one is light and full of air inside?",
+        "why": "A coconut floats. Its thick husk is light and full of air.",
+        "c": {
+          "coconut": "Coconut",
+          "rock": "Rock",
+          "spoon": "Metal spoon"
+        }
+      },
+      "hard": {
+        "ask": "Which one is hard?",
+        "clue": "Press it with your finger. Does it squash?",
+        "why": "A rock is hard. It does not squash when you press it.",
+        "c": {
+          "rock": "Rock",
+          "sponge": "Sponge",
+          "cloth": "Krama"
+        }
+      },
+      "stretch": {
+        "ask": "Which one can stretch and bend without breaking?",
+        "clue": "Pull it gently. Does it get longer?",
+        "why": "A rubber band stretches and bends, then goes back to its shape.",
+        "c": {
+          "band": "Rubber band",
+          "cup": "Clay cup",
+          "rock": "Rock"
+        },
+        "no": {
+          "cup": "A clay cup is hard. If you bend it, it breaks."
+        }
+      },
+      "rain": {
+        "ask": "Which one keeps the rain off you?",
+        "clue": "Water runs off it and does not soak in.",
+        "why": "A plastic raincoat is waterproof. Water runs off it.",
+        "c": {
+          "raincoat": "Plastic raincoat",
+          "paper": "Paper",
+          "cloth": "Krama"
+        },
+        "no": {
+          "paper": "Paper soaks up water and tears.",
+          "cloth": "Cloth soaks up water, so you get wet."
+        }
+      },
+      "rough": {
+        "ask": "Which one feels rough and spiky?",
+        "clue": "Which one would you hold very carefully?",
+        "why": "A durian is covered in hard spikes. It feels rough.",
+        "c": {
+          "durian": "Durian",
+          "mirror": "Mirror",
+          "spoon": "Spoon"
+        }
+      },
+      "log": {
+        "ask": "A big log and a small stone. Which one floats?",
+        "clue": "Size does not decide. What is it made of?",
+        "why": "The log floats. Most wood floats, even a big, heavy log.",
+        "c": {
+          "log": "Big log",
+          "stone": "Small stone"
+        },
+        "no": {
+          "stone": "A small stone still sinks. Being small does not make something float."
+        }
+      },
+      "soak": {
+        "ask": "Which one soaks up spilled water?",
+        "clue": "It is full of tiny holes.",
+        "why": "A sponge soaks water up into its tiny holes.",
+        "c": {
+          "sponge": "Sponge",
+          "spoon": "Spoon",
+          "rock": "Rock"
+        }
+      }
+    },
+    "g2-materials": {
+      "pot": {
+        "ask": "What is the best material for a cooking pot?",
+        "clue": "It must not melt or burn on the fire.",
+        "why": "Metal is strong and does not burn or melt on a cooking fire.",
+        "c": {
+          "metal": "Metal",
+          "plastic": "Plastic",
+          "paper": "Paper"
+        },
+        "no": {
+          "plastic": "Plastic melts on a fire.",
+          "paper": "Paper burns on a fire."
+        }
+      },
+      "boat": {
+        "ask": "What is the best material for a fishing boat?",
+        "clue": "It must float and be strong.",
+        "why": "Wood floats and is strong, so it makes a good boat.",
+        "c": {
+          "wood": "Wood",
+          "stone": "Stone",
+          "paper": "Paper"
+        },
+        "no": {
+          "stone": "Stone sinks. A stone boat would go to the bottom.",
+          "paper": "Paper gets soggy and tears in water."
+        }
+      },
+      "dry": {
+        "ask": "What is best for drying your face after a wash?",
+        "clue": "It should soak up water.",
+        "why": "A cotton krama soaks up water, so it dries your face.",
+        "c": {
+          "cotton": "A cotton krama",
+          "plastic": "A plastic sheet",
+          "metal": "A metal plate"
+        },
+        "no": {
+          "plastic": "Plastic does not soak up water. It just pushes it around."
+        }
+      },
+      "window": {
+        "ask": "Which material lets light into a room but keeps the rain out?",
+        "clue": "You can see right through it.",
+        "why": "Glass is clear, so light comes in. It is also waterproof, so rain stays out.",
+        "c": {
+          "glass": "Glass",
+          "wood": "Wood",
+          "brick": "Brick"
+        },
+        "no": {
+          "wood": "Wood keeps the rain out, but it blocks the light.",
+          "brick": "Brick keeps the rain out, but it blocks the light."
+        }
+      },
+      "roof": {
+        "ask": "What makes a good roof to keep the rain out?",
+        "clue": "It must be strong and waterproof.",
+        "why": "Metal sheets are strong and waterproof. Many homes in Cambodia have metal roofs.",
+        "c": {
+          "metal": "Metal sheets",
+          "cloth": "Cloth",
+          "paper": "Paper"
+        },
+        "no": {
+          "cloth": "Rain soaks through cloth.",
+          "paper": "Paper gets soggy and tears in the rain."
+        }
+      },
+      "stilts": {
+        "ask": "Many houses in Cambodia stand on tall posts, so floods pass underneath. What should the posts be made of?",
+        "clue": "The posts must hold up a whole house, even in water.",
+        "why": "Strong wood and concrete hold up heavy houses and stay strong in water.",
+        "c": {
+          "wood": "Strong wood or concrete",
+          "cardboard": "Cardboard",
+          "leaves": "Banana leaves"
+        },
+        "no": {
+          "cardboard": "Cardboard goes soft and falls apart when it gets wet.",
+          "leaves": "Leaves are too soft to hold up a house."
+        }
+      },
+      "spoon": {
+        "ask": "You stir hot soup for a long time. Which spoon stays cool to hold?",
+        "clue": "Heat moves easily through some materials.",
+        "why": "Wood does not carry heat well, so a wooden spoon stays cool to hold.",
+        "c": {
+          "wood": "Wooden spoon",
+          "metal": "Metal spoon"
+        },
+        "no": {
+          "metal": "Metal carries heat quickly. A metal spoon gets hot all the way to your hand."
+        }
+      }
+    },
+    "g2-plantneeds": {
+      "light": {
+        "ask": "Two bean plants get the same water. One is in the sun. One is under a box. Which will grow better?",
+        "clue": "What do leaves use to make food?",
+        "why": "The plant in the sun grows better. Plants need light to make their food.",
+        "c": {
+          "sun": "The plant in the sun",
+          "box": "The plant under the box"
+        },
+        "no": {
+          "box": "Plants need light to make food. In the dark they grow weak."
+        }
+      },
+      "water": {
+        "ask": "One plant is watered every day. One gets no water. Which stays healthy?",
+        "clue": "What do roots drink?",
+        "why": "The watered plant stays healthy. Plants need water to live and grow.",
+        "c": {
+          "watered": "The watered plant",
+          "dry": "The plant with no water"
+        },
+        "no": {
+          "dry": "Without water, the leaves dry out and droop."
+        }
+      },
+      "fair": {
+        "ask": "You test if plants need light. What must be the SAME for both plants?",
+        "clue": "Change only one thing at a time.",
+        "why": "Only the light should be different. Then you know the light made the change.",
+        "c": {
+          "same": "The water, soil and pot",
+          "nothing": "Nothing has to be the same"
+        },
+        "no": {
+          "nothing": "If many things are different, you cannot tell which one made the plant grow."
+        }
+      },
+      "dark": {
+        "ask": "A plant was kept in a dark cupboard for a week. What does it look like now?",
+        "clue": "Leaves need light to stay healthy.",
+        "why": "It looks pale and weak. Leaves need light to stay green.",
+        "c": {
+          "pale": "Pale and weak",
+          "green": "Dark green and strong"
+        },
+        "no": {
+          "green": "Without light, leaves lose their green colour and the plant grows weak."
+        }
+      },
+      "lean": {
+        "ask": "A plant sits next to a window. After a few days, which way will it lean?",
+        "clue": "Where does the light come from?",
+        "why": "It leans toward the window. Plants grow toward the light.",
+        "c": {
+          "toward": "Toward the window",
+          "away": "Away from the window"
+        },
+        "no": {
+          "away": "Plants grow toward light, not away from it."
+        }
+      },
+      "rice": {
+        "ask": "Where does rice grow best?",
+        "clue": "Rice needs lots of two things.",
+        "why": "Rice needs lots of sunlight and lots of water. A sunny, wet field has both.",
+        "c": {
+          "field": "In a sunny, wet field",
+          "shed": "In a dark shed",
+          "sand": "In dry sand"
+        },
+        "no": {
+          "shed": "A shed is dark. Rice needs lots of sunlight.",
+          "sand": "Dry sand has too little water for rice."
+        }
+      },
+      "air": {
+        "ask": "Do plants need air?",
+        "clue": "Animals breathe. Do plants take in air too?",
+        "why": "Yes. Plants take in air through tiny holes in their leaves.",
+        "c": {
+          "yes": "Yes",
+          "no": "No"
+        },
+        "no": {
+          "no": "Plants do need air. Their leaves take it in through tiny holes."
+        }
+      }
+    },
+    "g2-seeds": {
+      "coconut": {
+        "ask": "How can a coconut travel to a new place?",
+        "clue": "Look at the picture. Where is the coconut?",
+        "why": "Coconuts float. Waves can carry them to a new beach, where they grow.",
+        "c": {
+          "water": "Floating on water",
+          "wind": "Blowing in the wind",
+          "fur": "Stuck to fur"
+        },
+        "no": {
+          "wind": "A coconut is much too heavy for the wind to carry."
+        }
+      },
+      "hooks": {
+        "ask": "This seed has tiny hooks. How does it travel?",
+        "clue": "What happens to your socks when you walk through tall grass?",
+        "why": "The hooks catch on animal fur and clothes. Later the seed falls off far away.",
+        "c": {
+          "fur": "It sticks to fur and clothes",
+          "water": "It floats on water",
+          "wind": "It blows in the wind"
+        }
+      },
+      "kapok": {
+        "ask": "Kapok seeds have soft, fluffy hairs. How do they travel?",
+        "clue": "Light, fluffy things are easy to blow.",
+        "why": "The fluffy hairs catch the wind, so the seeds float far away.",
+        "c": {
+          "wind": "They blow in the wind",
+          "fur": "They stick to fur",
+          "water": "They roll in the river"
+        }
+      },
+      "wings": {
+        "ask": "Chheuteal trees in Cambodia's forests have seeds with wings. How do the seeds travel?",
+        "clue": "What do wings catch?",
+        "why": "The wings catch the air, so the seeds spin away from the tree.",
+        "c": {
+          "spin": "They spin away on the wind",
+          "walk": "They walk away",
+          "swim": "They swim away"
+        }
+      },
+      "bird": {
+        "ask": "A bird eats a small fruit. What happens to the seeds inside?",
+        "clue": "The bird flies a long way before it lands.",
+        "why": "The seeds pass through the bird and come out in its droppings far away, ready to grow.",
+        "c": {
+          "drop": "They come out in its droppings, far away",
+          "gone": "They disappear forever"
+        },
+        "no": {
+          "gone": "Many seeds pass through the bird whole. They land far away and can still grow."
+        }
+      },
+      "pod": {
+        "ask": "A dry bean pod splits open with a pop. What happens to the seeds?",
+        "clue": "Listen to the pop!",
+        "why": "The pod twists as it dries, then pops and throws the seeds away from the plant.",
+        "c": {
+          "thrown": "They are thrown out",
+          "stay": "They stay inside forever"
+        },
+        "no": {
+          "stay": "When the pod pops open, the seeds fly out."
+        }
+      },
+      "why-far": {
+        "ask": "Why is it good for seeds to travel away from the parent plant?",
+        "clue": "What if every seed landed under the same tree?",
+        "why": "Under the parent plant it is crowded and shady. Far away, a seed has room, light and water to grow.",
+        "c": {
+          "room": "They get more room, light and water",
+          "sleep": "So they can sleep",
+          "cold": "So they stay cold"
+        }
+      }
+    },
+    "g2-bees": {
+      "visit": {
+        "ask": "Why does a bee visit flowers?",
+        "clue": "Flowers have something sweet inside.",
+        "why": "Flowers give bees sweet nectar to eat. Bees also collect pollen to feed their young.",
+        "c": {
+          "nectar": "To drink sweet nectar",
+          "sleep": "To sleep",
+          "sting": "To sting them"
+        }
+      },
+      "pollen": {
+        "ask": "A bee climbs into a flower. What fine powder sticks to its hairy body?",
+        "clue": "It is made by the flower.",
+        "why": "Pollen is a fine powder made by flowers. It sticks to the bee's hairs.",
+        "c": {
+          "pollen": "Pollen",
+          "mud": "Mud",
+          "sand": "Sand"
+        }
+      },
+      "fruit": {
+        "ask": "A bee brings pollen from another flower. What does the pollen help this flower make?",
+        "clue": "What do we eat from a mango tree?",
+        "why": "Pollen from another flower helps a flower make seeds and fruit.",
+        "c": {
+          "fruit": "Seeds and fruit",
+          "roots": "Roots",
+          "petals": "More petals"
+        }
+      },
+      "no-bees": {
+        "ask": "If there were no bees or other insects, what would happen to many fruits?",
+        "clue": "Who carries the pollen?",
+        "why": "Many fruits would not grow. Without insects to carry pollen, many flowers cannot make fruit.",
+        "c": {
+          "fewer": "Many would not grow",
+          "more": "More would grow"
+        },
+        "no": {
+          "more": "Many flowers need insects to bring pollen. Without them, fewer fruits grow."
+        }
+      },
+      "helpers": {
+        "ask": "Bees are not the only helpers. Which one also carries pollen?",
+        "clue": "It visits flowers too.",
+        "why": "Butterflies carry pollen too. So do moths, bats, birds and the wind.",
+        "c": {
+          "butterfly": "Butterfly",
+          "rock": "Rock",
+          "car": "Car"
+        }
+      },
+      "store": {
+        "ask": "Where do honey bees keep their honey?",
+        "clue": "Look at the picture of their home.",
+        "why": "Bees store honey in wax combs inside their hive.",
+        "c": {
+          "comb": "In wax combs in their hive",
+          "ground": "In a hole in the ground",
+          "flower": "Inside flowers"
+        }
+      },
+      "safe": {
+        "ask": "A bee lands near you. What should you do?",
+        "clue": "Bees sting when they feel scared.",
+        "why": "Stay calm and still. The bee will fly away on its own.",
+        "c": {
+          "calm": "Stay calm and still",
+          "hit": "Hit it"
+        },
+        "no": {
+          "hit": "Hitting a bee can make it sting you. Stay calm and it will fly away."
+        }
+      }
+    },
+    "g2-water": {
+      "ice": {
+        "ask": "Ice in a cooler box is water as a…",
+        "clue": "Can you pick it up and hold its shape?",
+        "why": "Ice is solid water. It keeps its shape until it melts.",
+        "c": {
+          "solid": "Solid",
+          "liquid": "Liquid",
+          "gas": "Gas"
+        },
+        "no": {
+          "liquid": "Ice keeps its own shape, so it is a solid. When it melts, it becomes liquid."
+        }
+      },
+      "river": {
+        "ask": "The water in the Mekong river is water as a…",
+        "clue": "Does it flow?",
+        "why": "River water flows. It is liquid water.",
+        "c": {
+          "liquid": "Liquid",
+          "solid": "Solid",
+          "gas": "Gas"
+        }
+      },
+      "melt": {
+        "ask": "Ice is left out in the hot sun. What happens?",
+        "clue": "Think of a cold drink on a hot day.",
+        "why": "It melts. The solid ice turns into liquid water.",
+        "c": {
+          "melts": "It melts into water",
+          "gone": "It disappears into nothing",
+          "stone": "It turns into stone"
+        },
+        "no": {
+          "gone": "The ice does not vanish. It turns into liquid water."
+        }
+      },
+      "freeze": {
+        "ask": "How do you turn water into ice?",
+        "clue": "Where do we make ice at home or in a shop?",
+        "why": "Make it very cold. A freezer cools water until it freezes into ice.",
+        "c": {
+          "cold": "Make it very cold",
+          "hot": "Heat it on a fire"
+        },
+        "no": {
+          "hot": "Heating water makes it hotter, not icy. Cold turns water into ice."
+        }
+      },
+      "ocean": {
+        "ask": "Where is most of Earth's water?",
+        "clue": "Look at the picture of Earth. What covers most of it?",
+        "why": "In the oceans. Almost all of Earth's water is salty ocean water.",
+        "c": {
+          "oceans": "In the oceans",
+          "rivers": "In rivers",
+          "clouds": "In clouds"
+        },
+        "no": {
+          "rivers": "Rivers hold only a tiny bit of Earth's water. Almost all of it is in the oceans.",
+          "clouds": "Clouds hold only a tiny bit of Earth's water. Almost all of it is in the oceans."
+        }
+      },
+      "cloud": {
+        "ask": "What is a cloud made of?",
+        "clue": "What falls from a cloud when it rains?",
+        "why": "A cloud is made of millions of tiny drops of water floating in the air.",
+        "c": {
+          "drops": "Tiny drops of water",
+          "cotton": "Cotton",
+          "smoke": "Smoke"
+        },
+        "no": {
+          "cotton": "Clouds look soft like cotton, but they are made of tiny water drops."
+        }
+      },
+      "snow": {
+        "ask": "On very high, cold mountains far from Cambodia, water is often found as…",
+        "clue": "It is freezing cold up there.",
+        "why": "Snow and ice. High mountains are so cold that their water freezes.",
+        "c": {
+          "snow": "Snow and ice",
+          "hot": "Hot water"
+        },
+        "no": {
+          "hot": "High mountains are very cold, so the water there freezes into snow and ice."
+        }
+      }
+    },
+    "g2-map": {
+      "lake": {
+        "ask": "Tonle Sap is a big body of fresh water with land all around it. What is it?",
+        "clue": "Its water does not flow away to the sea like a river.",
+        "why": "Tonle Sap is a lake. It is the biggest lake in Southeast Asia.",
+        "c": {
+          "lake": "A lake",
+          "river": "A river",
+          "sea": "A sea"
+        }
+      },
+      "river": {
+        "ask": "The Mekong is long, flowing water that goes all the way to the sea. What is it?",
+        "clue": "It flows like a long road of water.",
+        "why": "The Mekong is a river: water that flows across the land to the sea.",
+        "c": {
+          "river": "A river",
+          "lake": "A lake",
+          "island": "An island"
+        }
+      },
+      "mountain": {
+        "ask": "In the Cardamoms, the land rises very high and is covered in forest. What is this land?",
+        "clue": "You would climb up and up to reach the top.",
+        "why": "The Cardamoms are mountains: land that rises very high.",
+        "c": {
+          "mountains": "Mountains",
+          "plain": "A flat plain",
+          "lake": "A lake"
+        }
+      },
+      "sea": {
+        "ask": "At Kampot and Kep, the land meets huge, salty water that stretches to the sky. What is it?",
+        "clue": "Its water is salty.",
+        "why": "It is the sea. Cambodia's coast is on the sea.",
+        "c": {
+          "sea": "The sea",
+          "lake": "A lake",
+          "river": "A river"
+        }
+      },
+      "island": {
+        "ask": "Koh Rong is land with sea water all around it. What is it?",
+        "clue": "It is land, not water.",
+        "why": "Koh Rong is an island: land with water all around it.",
+        "c": {
+          "island": "An island",
+          "lake": "A lake",
+          "mountain": "A mountain"
+        }
+      },
+      "plain": {
+        "ask": "Most of Cambodia's rice grows on big, flat, low land. What is this land called?",
+        "clue": "It is flat, not high.",
+        "why": "Flat, low land is called a plain. Cambodia's plains are good for growing rice.",
+        "c": {
+          "plain": "A plain",
+          "mountain": "A mountain",
+          "island": "An island"
+        }
+      },
+      "salty": {
+        "ask": "Which water is salty?",
+        "clue": "Taste a drop of water at the beach.",
+        "why": "Sea water is salty. Rivers and Tonle Sap lake have fresh water.",
+        "c": {
+          "sea": "The sea at Kep",
+          "lake": "Tonle Sap lake",
+          "river": "The Mekong river"
+        },
+        "no": {
+          "lake": "Tonle Sap is fresh water, not salty.",
+          "river": "The Mekong is fresh water, not salty."
+        }
+      },
+      "map": {
+        "ask": "On this map, what does the blue show?",
+        "clue": "What colour is a river in a picture?",
+        "why": "Blue on a map shows water: rivers, lakes and the sea.",
+        "c": {
+          "water": "Water",
+          "land": "Land",
+          "roads": "Roads"
+        }
+      }
+    },
+    "g2-erosion": {
+      "bank": {
+        "ask": "Fast river water is washing a riverbank away. What helps?",
+        "clue": "What holds soil together under the ground?",
+        "why": "Plant trees and grass. Their roots hold the soil, so the water cannot wash it away.",
+        "c": {
+          "plant": "Plant trees and grass",
+          "cut": "Cut down the trees"
+        },
+        "no": {
+          "cut": "Without roots holding it, the soil washes away even faster."
+        }
+      },
+      "roots": {
+        "ask": "How do plant roots help the land?",
+        "clue": "Look at how the roots spread through the soil.",
+        "why": "Roots spread through the soil and hold it in place.",
+        "c": {
+          "hold": "They hold the soil in place",
+          "eat": "They eat the soil"
+        },
+        "no": {
+          "eat": "Roots do not eat soil. They take in water and hold the soil together."
+        }
+      },
+      "bare": {
+        "ask": "Heavy rain falls on a bare hill with no plants. What happens?",
+        "clue": "Nothing is holding the soil.",
+        "why": "The rain washes soil down the hill, because no roots hold it.",
+        "c": {
+          "washes": "Soil washes down the hill",
+          "nothing": "Nothing happens"
+        },
+        "no": {
+          "nothing": "Rain carries loose soil away. With no plants, the hill loses its soil."
+        }
+      },
+      "wind": {
+        "ask": "Strong wind blows dry soil off a farm field. What helps?",
+        "clue": "What could slow the wind down?",
+        "why": "A row of trees slows the wind, so the soil stays on the field.",
+        "c": {
+          "trees": "Plant a row of trees",
+          "dig": "Dig up more soil"
+        },
+        "no": {
+          "dig": "Loose, dug-up soil blows away even more easily."
+        }
+      },
+      "sandbags": {
+        "ask": "In a flood, why do people pile sandbags along the river?",
+        "clue": "The bags make a wall.",
+        "why": "Sandbags make a wall that holds the flood water back from homes.",
+        "c": {
+          "block": "To keep the water out",
+          "bigger": "To make the river bigger"
+        }
+      },
+      "rocks": {
+        "ask": "Why do people put big rocks along a riverbank?",
+        "clue": "Water cannot carry big rocks away easily.",
+        "why": "Big rocks cover the bank, so the water cannot carry the soil away.",
+        "c": {
+          "protect": "So the water cannot wash the soil away",
+          "warm": "To make the water warm"
+        }
+      },
+      "mangrove": {
+        "ask": "Mangrove trees grow along the coast in Koh Kong. How do they help the land?",
+        "clue": "Look at their many roots in the water.",
+        "why": "Mangrove roots slow the waves and hold the mud, so the coast does not wash away.",
+        "c": {
+          "slow": "Their roots slow the waves",
+          "bigger": "They make the waves bigger"
+        },
+        "no": {
+          "bigger": "Mangroves do the opposite. Their roots slow the waves down."
+        }
       }
     }
   },
@@ -462,8 +1426,24 @@
     "living": {
       "ask": "Is it living or not living?",
       "rule": "Living things eat or drink, grow, and have babies.",
-      "bin": { "living": "Living", "not": "Not living" },
-      "item": { "dog": "Dog", "car": "Car", "tree": "Tree", "ball": "Ball", "fish": "Fish", "robot": "Toy robot", "flower": "Flower", "rock": "Rock", "snail": "Snail", "book": "Book", "rice": "Rice plant", "cup": "Cup" },
+      "bin": {
+        "living": "Living",
+        "not": "Not living"
+      },
+      "item": {
+        "dog": "Dog",
+        "car": "Car",
+        "tree": "Tree",
+        "ball": "Ball",
+        "fish": "Fish",
+        "robot": "Toy robot",
+        "flower": "Flower",
+        "rock": "Rock",
+        "snail": "Snail",
+        "book": "Book",
+        "rice": "Rice plant",
+        "cup": "Cup"
+      },
       "why": {
         "dog": "A dog eats, grows and has puppies. It is living.",
         "car": "A car moves, but it does not eat, grow or have babies.",
@@ -482,8 +1462,22 @@
     "lightsource": {
       "ask": "Does it make its own light?",
       "rule": "Some things make light. Others only shine when light falls on them.",
-      "bin": { "makes": "Makes light", "none": "No light of its own" },
-      "item": { "sun": "Sun", "moon": "Moon", "lamp": "Lamp", "mirror": "Mirror", "candle": "Candle", "spoon": "Shiny spoon", "torch": "Torch", "book": "Book", "firefly": "Firefly", "rock": "Rock" },
+      "bin": {
+        "makes": "Makes light",
+        "none": "No light of its own"
+      },
+      "item": {
+        "sun": "Sun",
+        "moon": "Moon",
+        "lamp": "Lamp",
+        "mirror": "Mirror",
+        "candle": "Candle",
+        "spoon": "Shiny spoon",
+        "torch": "Torch",
+        "book": "Book",
+        "firefly": "Firefly",
+        "rock": "Rock"
+      },
       "why": {
         "sun": "The Sun makes its own light. It lights up the whole day.",
         "moon": "The Moon makes no light. It shines because the Sun lights it up.",
@@ -500,8 +1494,23 @@
     "lightpath": {
       "ask": "Does light go through it?",
       "rule": "Clear things let light through. Some things let a little through. Others block it.",
-      "bin": { "clear": "See-through", "some": "Some light", "blocks": "Blocks light" },
-      "item": { "window": "Glass window", "paper": "Thin paper", "door": "Wooden door", "glass": "Glass of water", "cloth": "Thin cloth", "pot": "Metal pot", "bottle": "Clear bottle", "bag": "Cloudy plastic bag", "wall": "Brick wall", "book": "Book" },
+      "bin": {
+        "clear": "See-through",
+        "some": "Some light",
+        "blocks": "Blocks light"
+      },
+      "item": {
+        "window": "Glass window",
+        "paper": "Thin paper",
+        "door": "Wooden door",
+        "glass": "Glass of water",
+        "cloth": "Thin cloth",
+        "pot": "Metal pot",
+        "bottle": "Clear bottle",
+        "bag": "Cloudy plastic bag",
+        "wall": "Brick wall",
+        "book": "Book"
+      },
       "why": {
         "window": "Light goes straight through clear glass. You can see through it.",
         "paper": "Thin paper lets some light through, but you cannot see clearly through it.",
@@ -514,6 +1523,136 @@
         "wall": "A brick wall blocks all the light.",
         "book": "A book blocks the light."
       }
+    },
+    "g2-states": {
+      "ask": "Is it a solid, a liquid or a gas?",
+      "rule": "A solid keeps its shape. A liquid flows and takes the shape of its cup. A gas spreads out to fill any space.",
+      "bin": {
+        "solid": "Solid",
+        "liquid": "Liquid",
+        "gas": "Gas"
+      },
+      "item": {
+        "rock": "Rock",
+        "water": "Water",
+        "balloon": "Air in a balloon",
+        "ice": "Ice",
+        "milk": "Milk",
+        "tyre": "Air in a bicycle tyre",
+        "spoon": "Spoon",
+        "oil": "Cooking oil",
+        "wind": "Wind",
+        "book": "Book",
+        "rain": "Raindrops",
+        "bubbles": "Bubbles in a fizzy drink"
+      },
+      "why": {
+        "rock": "A rock keeps its shape. It is a solid.",
+        "water": "Water flows and takes the shape of its glass. It is a liquid.",
+        "balloon": "The air spreads out to fill the whole balloon. Air is a gas.",
+        "ice": "Ice keeps its shape until it melts. Ice is solid water.",
+        "milk": "Milk pours and takes the shape of its cup. It is a liquid.",
+        "tyre": "Air is pumped in and spreads out to fill the tyre. Air is a gas.",
+        "spoon": "A spoon keeps its shape. You cannot pour it. It is a solid.",
+        "oil": "Cooking oil pours and flows. It is a liquid.",
+        "wind": "Wind is moving air. Air is a gas. You cannot see it, but you can feel it.",
+        "book": "A book keeps its shape. It is a solid.",
+        "rain": "Raindrops are liquid water falling from the clouds.",
+        "bubbles": "The bubbles are a gas. They rise up and pop out into the air."
+      }
+    },
+    "g2-heat": {
+      "ask": "Can it change back?",
+      "rule": "Melting and freezing can go back again. Cooking and burning make something new that cannot change back.",
+      "bin": {
+        "back": "Can change back",
+        "never": "Cannot change back"
+      },
+      "item": {
+        "ice": "Ice melting",
+        "egg": "Frying an egg",
+        "wax": "Candle wax melting",
+        "wood": "Burning wood",
+        "chocolate": "Chocolate melting",
+        "rice": "Cooking rice",
+        "freeze": "Water freezing",
+        "popcorn": "Popping corn"
+      },
+      "why": {
+        "ice": "Melted ice is water. Put it in the freezer and it turns back into ice.",
+        "egg": "A cooked egg can never turn back into a runny raw egg.",
+        "wax": "Melted wax goes hard again when it cools.",
+        "wood": "Burnt wood turns into ash and smoke. It cannot become wood again.",
+        "chocolate": "Melted chocolate goes hard again when it cools.",
+        "rice": "Cooked rice is soft. It can never turn back into hard raw grains.",
+        "freeze": "Ice from the freezer can melt back into water.",
+        "popcorn": "Popped corn cannot go back into a hard little seed."
+      }
+    },
+    "g2-habitats": {
+      "ask": "Where does it live?",
+      "rule": "A habitat is the home where a living thing finds its food, water and shelter.",
+      "bin": {
+        "forest": "Forest",
+        "fresh": "River or lake",
+        "sea": "Sea"
+      },
+      "item": {
+        "gibbon": "Gibbon",
+        "catfish": "Mekong giant catfish",
+        "starfish": "Starfish",
+        "hornbill": "Hornbill",
+        "snakehead": "Snakehead fish",
+        "coral": "Coral",
+        "elephant": "Asian elephant",
+        "crocodile": "Siamese crocodile",
+        "turtle": "Sea turtle",
+        "bear": "Sun bear",
+        "lotus": "Lotus",
+        "octopus": "Octopus"
+      },
+      "why": {
+        "gibbon": "Gibbons swing through tall forest trees and eat fruit and leaves.",
+        "catfish": "The Mekong giant catfish lives in the fresh water of the Mekong river.",
+        "starfish": "Starfish live only in the salty sea.",
+        "hornbill": "Hornbills nest in holes in big forest trees and eat fruit.",
+        "snakehead": "Snakehead fish live in rivers, lakes and flooded rice fields. They need fresh water.",
+        "coral": "Coral grows in warm, clear, salty sea water.",
+        "elephant": "Asian elephants live in Cambodia's forests and eat grass, leaves and bamboo.",
+        "crocodile": "Siamese crocodiles live in rivers, lakes and swamps with fresh water.",
+        "turtle": "Sea turtles swim in the sea. They come onto beaches only to lay eggs.",
+        "bear": "Sun bears climb forest trees to find honey and insects.",
+        "lotus": "Lotus plants grow in lakes and ponds, with their roots in the mud.",
+        "octopus": "Octopuses live in the salty sea."
+      }
+    },
+    "g2-changes": {
+      "ask": "Does it change the land fast or slowly?",
+      "rule": "Some changes happen in minutes, hours or days. Others take many, many years.",
+      "bin": {
+        "fast": "Fast",
+        "slow": "Slow"
+      },
+      "item": {
+        "flood": "A flood",
+        "river": "A river moving its bend",
+        "landslide": "A landslide",
+        "stone": "Old temple stones wearing away",
+        "storm": "A storm knocking down trees",
+        "cave": "A cave forming",
+        "volcano": "A volcano erupting",
+        "mountain": "A mountain wearing down"
+      },
+      "why": {
+        "flood": "A flood can cover fields and roads in a day or two.",
+        "river": "A river slowly wears away its banks and moves its bends over many years.",
+        "landslide": "A landslide rushes down a hill in a few minutes.",
+        "stone": "Rain and wind wear stone away very slowly, over hundreds of years.",
+        "storm": "A strong storm can knock down trees in a few minutes.",
+        "cave": "Rainwater slowly eats away rock to make caves, like the caves near Kampot. It takes thousands of years.",
+        "volcano": "A volcano can cover land with hot lava in a few hours.",
+        "mountain": "Rain, wind and ice wear mountains down very, very slowly, over millions of years."
+      }
     }
   },
   "order": {
@@ -523,37 +1662,65 @@
         "ask": "How does a mango tree grow? Put it in order.",
         "clue": "Every plant starts as a seed.",
         "why": "A seed grows a sprout, then a young tree, then a big tree with fruit.",
-        "step": { "seed": "Seed", "sprout": "Sprout", "young": "Young tree", "fruit": "Tree with mangoes" }
+        "step": {
+          "seed": "Seed",
+          "sprout": "Sprout",
+          "young": "Young tree",
+          "fruit": "Tree with mangoes"
+        }
       },
       "chicken": {
         "ask": "How does a chicken grow? Put it in order.",
         "clue": "What does a hen lay?",
         "why": "An egg hatches into a chick, and the chick grows into a hen.",
-        "step": { "egg": "Egg", "chick": "Chick", "hen": "Hen" }
+        "step": {
+          "egg": "Egg",
+          "chick": "Chick",
+          "hen": "Hen"
+        }
       },
       "frog": {
         "ask": "How does a frog grow? Put it in order.",
         "clue": "Frogs lay their eggs in water.",
         "why": "Eggs hatch into tadpoles. Tadpoles grow legs and become froglets, then frogs.",
-        "step": { "eggs": "Eggs", "tadpole": "Tadpole", "froglet": "Froglet", "frog": "Frog" }
+        "step": {
+          "eggs": "Eggs",
+          "tadpole": "Tadpole",
+          "froglet": "Froglet",
+          "frog": "Frog"
+        }
       },
       "butterfly": {
         "ask": "How does a butterfly grow? Put it in order.",
         "clue": "The caterpillar comes before the wings.",
         "why": "An egg hatches into a caterpillar. It makes a chrysalis, and a butterfly comes out.",
-        "step": { "egg": "Egg", "caterpillar": "Caterpillar", "chrysalis": "Chrysalis", "butterfly": "Butterfly" }
+        "step": {
+          "egg": "Egg",
+          "caterpillar": "Caterpillar",
+          "chrysalis": "Chrysalis",
+          "butterfly": "Butterfly"
+        }
       },
       "person": {
         "ask": "How does a person grow? Put it in order.",
         "clue": "Everyone starts as a baby.",
         "why": "A baby grows into a child, and a child grows into a grown-up.",
-        "step": { "baby": "Baby", "child": "Child", "adult": "Grown-up" }
+        "step": {
+          "baby": "Baby",
+          "child": "Child",
+          "adult": "Grown-up"
+        }
       },
       "rice": {
         "ask": "How does rice grow? Put it in order.",
         "clue": "Rice is green while it grows, and turns golden when it is ready.",
         "why": "Young rice plants grow tall and green, turn golden, then farmers harvest the grain.",
-        "step": { "seedling": "Young rice plants", "green": "Tall green rice", "golden": "Golden rice", "harvest": "Harvest" }
+        "step": {
+          "seedling": "Young rice plants",
+          "green": "Tall green rice",
+          "golden": "Golden rice",
+          "harvest": "Harvest"
+        }
       }
     },
     "sky": {
@@ -561,19 +1728,109 @@
         "ask": "Put the Sun's day in order.",
         "clue": "The day starts when the Sun comes up.",
         "why": "The Sun rises, climbs high at midday, sets in the evening, and then it is night.",
-        "step": { "sunrise": "Sunrise", "midday": "Midday", "sunset": "Sunset", "night": "Night" }
+        "step": {
+          "sunrise": "Sunrise",
+          "midday": "Midday",
+          "sunset": "Sunset",
+          "night": "Night"
+        }
       },
       "moon": {
         "ask": "The Moon grows night by night. Put it in order.",
         "clue": "It starts as a thin curve.",
         "why": "A thin crescent grows to a half Moon, then a full Moon.",
-        "step": { "crescent": "Thin crescent", "half": "Half Moon", "full": "Full Moon" }
+        "step": {
+          "crescent": "Thin crescent",
+          "half": "Half Moon",
+          "full": "Full Moon"
+        }
       },
       "shadow": {
         "ask": "Put the tree's shadow in order, from morning to evening.",
         "clue": "In the morning the Sun is low in the east.",
         "why": "Morning shadows are long. At midday they are short. In the evening they are long again, on the other side.",
-        "step": { "morning": "Morning", "midday": "Midday", "evening": "Evening" }
+        "step": {
+          "morning": "Morning",
+          "midday": "Midday",
+          "evening": "Evening"
+        }
+      }
+    },
+    "g2-build": {
+      "house": {
+        "ask": "How is a brick house built? Put it in order.",
+        "clue": "You start with many small pieces.",
+        "why": "Many small bricks are stacked into walls, and the walls make a house.",
+        "step": {
+          "bricks": "Bricks",
+          "wall": "A wall",
+          "house": "A house"
+        }
+      },
+      "mat": {
+        "ask": "How is a sleeping mat made? Put it in order.",
+        "clue": "A mat is made of many thin pieces.",
+        "why": "Reeds are cut and dried, then woven together into a sleeping mat.",
+        "step": {
+          "reeds": "Dried reeds",
+          "weave": "Weaving",
+          "mat": "Sleeping mat"
+        }
+      },
+      "krama": {
+        "ask": "How is a krama made? Put it in order.",
+        "clue": "Cotton grows on a plant.",
+        "why": "Cotton is spun into thread, and many threads are woven into a krama.",
+        "step": {
+          "cotton": "Cotton",
+          "thread": "Thread",
+          "krama": "Krama"
+        }
+      },
+      "blocks": {
+        "ask": "Build, take apart, then build again. Put it in order.",
+        "clue": "You must take it apart before you build something new.",
+        "why": "The same blocks made a house, then a boat. Small pieces can be built into new shapes.",
+        "step": {
+          "house": "A house of blocks",
+          "apart": "Blocks taken apart",
+          "boat": "A boat of the same blocks"
+        }
+      }
+    },
+    "g2-pollen": {
+      "mango": {
+        "ask": "How does a mango grow from a flower? Put it in order.",
+        "clue": "Flowers come before fruit.",
+        "why": "Mango flowers open, insects carry pollen between them, then small mangoes grow and ripen.",
+        "step": {
+          "blossom": "Mango flowers",
+          "visit": "An insect visits",
+          "small": "Small green mangoes",
+          "ripe": "Ripe mango"
+        }
+      },
+      "bee": {
+        "ask": "How does a bee grow? Put it in order.",
+        "clue": "Like a butterfly, a bee starts as a tiny egg.",
+        "why": "A bee egg hatches into a larva. The larva becomes a pupa, then an adult bee.",
+        "step": {
+          "egg": "Egg",
+          "larva": "Larva",
+          "pupa": "Pupa",
+          "adult": "Bee"
+        }
+      },
+      "honey": {
+        "ask": "How do bees make honey? Put it in order.",
+        "clue": "First the bee needs a flower.",
+        "why": "Bees sip sweet nectar from flowers, carry it to the hive, and turn it into honey.",
+        "step": {
+          "flower": "A flower",
+          "sip": "A bee sips nectar",
+          "hive": "The bee flies to its hive",
+          "honey": "Honey"
+        }
       }
     }
   }

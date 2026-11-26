@@ -21,26 +21,45 @@ const teaching = skill.lessons.filter((l) => !isPractice(l));
 const practice = skill.lessons.filter(isPractice);
 const play = (l: L) => (l.params as { play: { audioPrompt: string } }).play;
 
+/** Each grade: its teaching lessons, then its own practice lessons, levels contiguous across the skill. */
+const GRADES = [
+  { kh: "G1", ages: [6, 7], teaching: 15, practice: ["practice-living-things", "practice-light-sound-sky", "practice-sorting", "practice-in-order"] },
+  {
+    kh: "G2",
+    ages: [7, 8],
+    teaching: 14,
+    practice: ["practice-matter", "practice-plants-and-bees", "practice-land-and-water", "practice-sorting-g2", "practice-in-order-g2"],
+  },
+] as const;
+const gradeOf = (l: L) => GRADES.find((g) => g.kh === l.curricula?.KH)!;
+
 describe("Wonder Lab registration", () => {
-  it("ships Grade 1 as a draft: 15 lessons then 4 practice, levels contiguous from 1", () => {
-    expect(teaching).toHaveLength(15);
-    expect(practice.map((l) => l.id)).toEqual(["practice-living-things", "practice-light-sound-sky", "practice-sorting", "practice-in-order"]);
-    expect(skill.lessons.slice(-4)).toEqual(practice);
+  it("ships each grade as a block, teaching lessons then that grade's practice, levels contiguous from 1", () => {
+    let at = 0;
+    for (const g of GRADES) {
+      const block = skill.lessons.slice(at, at + g.teaching + g.practice.length);
+      expect(block.slice(0, g.teaching).every((l) => !isPractice(l)), g.kh).toBe(true);
+      expect(block.slice(g.teaching).map((l) => l.id), g.kh).toEqual([...g.practice]);
+      at += block.length;
+    }
+    expect(at).toBe(skill.lessons.length);
     expect(skill.lessons.map((l) => (l.params as { level: number }).level)).toEqual(skill.lessons.map((_, i) => i + 1));
     expect(Object.keys(skill.activities)).toEqual(["pick", "sort", "order"]);
     expect(skill.manifest.status).toBe("draft");
   });
 
-  it("is for Grade 1 (ages 6-7) and places every lesson in Cambodia's Grade 1", () => {
+  it("gives every lesson its grade's ages and places it in that grade of Cambodia's curriculum", () => {
     for (const l of skill.lessons) {
-      expect(l.ageBand, l.id).toEqual([6, 7]);
-      expect(l.curricula?.KH, l.id).toBe("G1");
+      expect(gradeOf(l), l.id).toBeTruthy();
+      expect(l.ageBand, l.id).toEqual([...gradeOf(l).ages]);
     }
+    expect(skill.manifest.audience?.ages).toEqual([6, 8]);
   });
 
   it("cites only NGSS codes in their published shape, or none with a trajectory level", () => {
     for (const l of teaching) {
-      for (const s of l.standards ?? []) expect(s, l.id).toMatch(/^NGSS\.(K|1)-(LS1|LS3|PS4|ESS1|ESS2)-\d$/);
+      const grade = gradeOf(l).kh === "G1" ? "(K|1)" : "2";
+      for (const s of l.standards ?? []) expect(s, l.id).toMatch(new RegExp(`^NGSS\\.${grade}-(PS1|LS1|LS2|LS3|LS4|PS4|ESS1|ESS2)-\\d$`));
       expect(l.trajectoryLevel, l.id).toBeTruthy();
     }
     // The codes each topic is assessed on (NGSS performance expectations).
@@ -50,6 +69,11 @@ describe("Wonder Lab registration", () => {
     expect(std["babies-and-parents"]).toEqual(["NGSS.1-LS3-1"]);
     expect(std["parents-help-babies"]).toEqual(["NGSS.1-LS1-2"]);
     expect(std["sun-moon-and-stars"]).toEqual(["NGSS.1-ESS1-1"]);
+    expect(std["solid-liquid-gas"]).toEqual(["NGSS.2-PS1-1"]);
+    expect(std["can-it-change-back"]).toEqual(["NGSS.2-PS1-4"]);
+    expect(std["how-seeds-travel"]).toEqual(["NGSS.2-LS2-2"]);
+    expect(std["where-animals-live"]).toEqual(["NGSS.2-LS4-1"]);
+    expect(std["fast-or-slow-changes"]).toEqual(["NGSS.2-ESS1-1"]);
   });
 
   it("requires only concepts taught earlier in the skill", () => {
@@ -96,10 +120,12 @@ describe("Wonder Lab in the course", () => {
   const units = (course as { units: { id: string; lessons: string[]; icon: string; title: string }[] }).units;
   const ours = units.filter((u) => u.lessons.some((ref) => ref.startsWith("science/")));
 
-  it("places every lesson once, in level order, teaching units before the practice unit", () => {
+  it("places every lesson once, in level order, each grade's teaching units before its practice unit", () => {
     expect(ours.flatMap((u) => u.lessons)).toEqual(skill.lessons.map((l) => `science/${l.id}`));
-    expect(ours.at(-1)!.lessons.every((ref) => ref.startsWith("science/practice-"))).toBe(true);
-    expect(ours.slice(0, -1).flatMap((u) => u.lessons).some((ref) => ref.includes("/practice-"))).toBe(false);
+    const practiceUnits = ours.filter((u) => u.lessons.every((ref) => ref.startsWith("science/practice-")));
+    expect(practiceUnits).toHaveLength(GRADES.length);
+    for (const u of ours.filter((x) => !practiceUnits.includes(x))) expect(u.lessons.some((ref) => ref.includes("/practice-")), u.title).toBe(false);
+    expect(ours.at(-1)).toBe(practiceUnits.at(-1));
     expect(units.at(-1)).toBe(ours.at(-1));
   });
 
@@ -115,7 +141,7 @@ describe("Wonder Lab words and voice", () => {
     expect(Object.keys(en)).not.toContain("lessons");
   });
 
-  it("reads every Grade 1 teaching prompt aloud, and declares each one word for word", () => {
+  it("reads every Grade 1 and 2 teaching prompt aloud (under the reading age), and declares each one word for word", () => {
     expect(voice.speaksPrompts).toBe(false);
     for (const l of teaching) {
       expect(readsAloud(l.id), l.id).toBe(true);

@@ -1,5 +1,5 @@
 /**
- * Wonder Lab, Grade 1 — the facts, as data.
+ * Wonder Lab, Grades 1 and 2 — the facts, as data.
  *
  * Every word a child reads lives in `locales/<lang>.json` under the same ids,
  * so this file holds only shape: which picture, which choices, which answer.
@@ -24,7 +24,16 @@ export type PickSetId =
   | "sound"
   | "see"
   | "sky"
-  | "seasons";
+  | "seasons"
+  /* Grade 2 */
+  | "g2-props"
+  | "g2-materials"
+  | "g2-plantneeds"
+  | "g2-seeds"
+  | "g2-bees"
+  | "g2-water"
+  | "g2-map"
+  | "g2-erosion";
 
 export interface Choice {
   id: string;
@@ -60,7 +69,7 @@ export const PICK_SETS: Record<PickSetId, PickItem[]> = {
   senses: [
     { id: "hear", pic: "rooster", choices: [c("ear", "ear"), c("eye", "eye"), c("nose", "nose")], answer: "ear" },
     { id: "smell", pic: "durian", choices: [c("nose", "nose"), c("ear", "ear"), c("hand", "hand")], answer: "nose" },
-    { id: "taste", pic: "mango", choices: [c("tongue", "tongue"), c("eye", "eye"), c("ear", "ear")], answer: "tongue" },
+    { id: "taste", pic: "mango-green", choices: [c("tongue", "tongue"), c("eye", "eye"), c("ear", "ear")], answer: "tongue" },
     { id: "see", pic: "rainbow", choices: [c("eye", "eye"), c("nose", "nose"), c("tongue", "tongue")], answer: "eye" },
     { id: "feel", pic: "ice", choices: [c("hand", "hand"), c("ear", "ear"), c("eye", "eye")], answer: "hand" },
     { id: "sun-safe", pic: "sun", choices: [c("no"), c("yes")], answer: "no", explained: ["yes"] },
@@ -147,13 +156,87 @@ export const PICK_SETS: Record<PickSetId, PickItem[]> = {
     { id: "long-day", pic: "sunset", choices: [c("june"), c("december")], answer: "june" },
     { id: "cool", pic: "sun", choices: [c("shade"), c("coat")], answer: "shade" },
   ],
+  /* ---------- Grade 2 (ages 7–8). Standards per lesson in lessons.json (NGSS 2-PS1, 2-LS2, 2-LS4, 2-ESS1, 2-ESS2). ---------- */
+  "g2-props": [
+    { id: "float", choices: [c("coconut", "coconut"), c("rock", "rock"), c("spoon", "spoon")], answer: "coconut" },
+    { id: "hard", choices: [c("rock", "rock"), c("sponge", "sponge"), c("cloth", "krama")], answer: "rock" },
+    { id: "stretch", choices: [c("band", "rubber-band"), c("cup", "cup"), c("rock", "rock")], answer: "band", explained: ["cup"] },
+    { id: "rain", choices: [c("raincoat", "raincoat"), c("paper", "paper"), c("cloth", "krama")], answer: "raincoat", explained: ["paper", "cloth"] },
+    { id: "rough", choices: [c("durian", "durian"), c("mirror", "mirror"), c("spoon", "spoon")], answer: "durian" },
+    { id: "log", choices: [c("log", "log"), c("stone", "rock")], answer: "log", explained: ["stone"] },
+    { id: "soak", choices: [c("sponge", "sponge"), c("spoon", "spoon"), c("rock", "rock")], answer: "sponge" },
+  ],
+  "g2-materials": [
+    { id: "pot", pic: "pot", choices: [c("metal"), c("plastic"), c("paper")], answer: "metal", explained: ["plastic", "paper"] },
+    { id: "boat", pic: "boat", choices: [c("wood"), c("stone"), c("paper")], answer: "wood", explained: ["stone", "paper"] },
+    { id: "dry", pic: "krama", choices: [c("cotton"), c("plastic"), c("metal")], answer: "cotton", explained: ["plastic"] },
+    { id: "window", pic: "window", choices: [c("glass"), c("wood"), c("brick")], answer: "glass", explained: ["wood", "brick"] },
+    { id: "roof", pic: "house", choices: [c("metal"), c("cloth"), c("paper")], answer: "metal", explained: ["cloth", "paper"] },
+    { id: "stilts", pic: "stilt-house", choices: [c("wood"), c("cardboard"), c("leaves")], answer: "wood", explained: ["cardboard", "leaves"] },
+    { id: "spoon", pic: "soup", choices: [c("wood", "wooden-spoon"), c("metal", "spoon")], answer: "wood", explained: ["metal"] },
+  ],
+  "g2-plantneeds": [
+    { id: "light", pic: "plants-light", choices: [c("sun"), c("box")], answer: "sun", explained: ["box"] },
+    { id: "water", pic: "watering-can", choices: [c("watered"), c("dry")], answer: "watered", explained: ["dry"] },
+    { id: "fair", pic: "plants-light", choices: [c("same"), c("nothing")], answer: "same", explained: ["nothing"] },
+    { id: "dark", pic: "cupboard", choices: [c("pale"), c("green")], answer: "pale", explained: ["green"] },
+    { id: "lean", pic: "plant-window", choices: [c("toward"), c("away")], answer: "toward", explained: ["away"] },
+    { id: "rice", pic: "rice-field", choices: [c("field"), c("shed"), c("sand")], answer: "field", explained: ["shed", "sand"] },
+    { id: "air", pic: "pot-plant", choices: [c("yes"), c("no")], answer: "yes", explained: ["no"] },
+  ],
+  "g2-seeds": [
+    { id: "coconut", pic: "coconut-sea", choices: [c("water"), c("wind"), c("fur")], answer: "water", explained: ["wind"] },
+    { id: "hooks", pic: "burr", choices: [c("fur"), c("water"), c("wind")], answer: "fur" },
+    { id: "kapok", pic: "kapok", choices: [c("wind"), c("fur"), c("water")], answer: "wind" },
+    { id: "wings", pic: "winged-seed", choices: [c("spin"), c("walk"), c("swim")], answer: "spin" },
+    { id: "bird", pic: "bird-fruit", choices: [c("drop"), c("gone")], answer: "drop", explained: ["gone"] },
+    { id: "pod", pic: "pod", choices: [c("thrown"), c("stay")], answer: "thrown", explained: ["stay"] },
+    { id: "why-far", pic: "mango-tree", choices: [c("room"), c("sleep"), c("cold")], answer: "room" },
+  ],
+  "g2-bees": [
+    { id: "visit", pic: "bee-flower", choices: [c("nectar"), c("sleep"), c("sting")], answer: "nectar" },
+    { id: "pollen", pic: "bee-pollen", choices: [c("pollen"), c("mud"), c("sand")], answer: "pollen" },
+    { id: "fruit", pic: "flower", choices: [c("fruit"), c("roots"), c("petals")], answer: "fruit" },
+    { id: "no-bees", pic: "mango-tree", choices: [c("fewer"), c("more")], answer: "fewer", explained: ["more"] },
+    { id: "helpers", choices: [c("butterfly", "butterfly"), c("rock", "rock"), c("car", "car")], answer: "butterfly" },
+    { id: "store", pic: "hive", choices: [c("comb"), c("ground"), c("flower")], answer: "comb" },
+    { id: "safe", pic: "bee", choices: [c("calm"), c("hit")], answer: "calm", explained: ["hit"] },
+  ],
+  "g2-water": [
+    { id: "ice", pic: "ice", choices: [c("solid"), c("liquid"), c("gas")], answer: "solid", explained: ["liquid"] },
+    { id: "river", pic: "river", choices: [c("liquid"), c("solid"), c("gas")], answer: "liquid" },
+    { id: "melt", pic: "ice-sun", choices: [c("melts"), c("gone"), c("stone")], answer: "melts", explained: ["gone"] },
+    { id: "freeze", pic: "freezer", choices: [c("cold"), c("hot")], answer: "cold", explained: ["hot"] },
+    { id: "ocean", pic: "globe", choices: [c("oceans"), c("rivers"), c("clouds")], answer: "oceans", explained: ["rivers", "clouds"] },
+    { id: "cloud", pic: "cloud", choices: [c("drops"), c("cotton"), c("smoke")], answer: "drops", explained: ["cotton"] },
+    { id: "snow", pic: "snow-mountain", choices: [c("snow"), c("hot")], answer: "snow", explained: ["hot"] },
+  ],
+  "g2-map": [
+    { id: "lake", pic: "lake", choices: [c("lake"), c("river"), c("sea")], answer: "lake" },
+    { id: "river", pic: "river", choices: [c("river"), c("lake"), c("island")], answer: "river" },
+    { id: "mountain", pic: "mountain", choices: [c("mountains"), c("plain"), c("lake")], answer: "mountains" },
+    { id: "sea", pic: "sea", choices: [c("sea"), c("lake"), c("river")], answer: "sea" },
+    { id: "island", pic: "island", choices: [c("island"), c("lake"), c("mountain")], answer: "island" },
+    { id: "plain", pic: "rice-field", choices: [c("plain"), c("mountain"), c("island")], answer: "plain" },
+    { id: "salty", pic: "glass-water", choices: [c("sea"), c("lake"), c("river")], answer: "sea", explained: ["lake", "river"] },
+    { id: "map", pic: "map", choices: [c("water"), c("land"), c("roads")], answer: "water" },
+  ],
+  "g2-erosion": [
+    { id: "bank", pic: "riverbank", choices: [c("plant"), c("cut")], answer: "plant", explained: ["cut"] },
+    { id: "roots", pic: "roots", choices: [c("hold"), c("eat")], answer: "hold", explained: ["eat"] },
+    { id: "bare", pic: "hill-rain", choices: [c("washes"), c("nothing")], answer: "washes", explained: ["nothing"] },
+    { id: "wind", pic: "windbreak", choices: [c("trees"), c("dig")], answer: "trees", explained: ["dig"] },
+    { id: "sandbags", pic: "sandbags", choices: [c("block"), c("bigger")], answer: "block" },
+    { id: "rocks", pic: "rock-wall", choices: [c("protect"), c("warm")], answer: "protect" },
+    { id: "mangrove", pic: "mangrove", choices: [c("slow"), c("bigger")], answer: "slow", explained: ["bigger"] },
+  ],
 };
 
 /* -------------------------------------------------------------------------- */
 /* Sorting                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export type SortSetId = "living" | "lightsource" | "lightpath";
+export type SortSetId = "living" | "lightsource" | "lightpath" | "g2-states" | "g2-heat" | "g2-habitats" | "g2-changes";
 
 export interface SortSet {
   bins: Choice[];
@@ -213,13 +296,74 @@ export const SORT_SETS: Record<SortSetId, SortSet> = {
       { id: "book", pic: "book", bin: "blocks" },
     ],
   },
+  /* ---------- Grade 2 (ages 7–8). Standards per lesson in lessons.json (NGSS 2-PS1, 2-LS2, 2-LS4, 2-ESS1, 2-ESS2). ---------- */
+  "g2-states": {
+    bins: [c("solid", "rock"), c("liquid", "glass-water"), c("gas", "balloon")],
+    items: [
+      { id: "rock", pic: "rock", bin: "solid" },
+      { id: "water", pic: "glass-water", bin: "liquid" },
+      { id: "balloon", pic: "balloon", bin: "gas" },
+      { id: "ice", pic: "ice", bin: "solid" },
+      { id: "milk", pic: "milk", bin: "liquid" },
+      { id: "tyre", pic: "tyre", bin: "gas" },
+      { id: "spoon", pic: "spoon", bin: "solid" },
+      { id: "oil", pic: "oil", bin: "liquid" },
+      { id: "wind", pic: "wind", bin: "gas" },
+      { id: "book", pic: "book", bin: "solid" },
+      { id: "rain", pic: "rain", bin: "liquid" },
+      { id: "bubbles", pic: "soda", bin: "gas" },
+    ],
+  },
+  "g2-heat": {
+    bins: [c("back", "cycle"), c("never", "one-way")],
+    items: [
+      { id: "ice", pic: "ice-melt", bin: "back" },
+      { id: "egg", pic: "egg-fried", bin: "never" },
+      { id: "wax", pic: "candle", bin: "back" },
+      { id: "wood", pic: "ash", bin: "never" },
+      { id: "chocolate", pic: "chocolate", bin: "back" },
+      { id: "rice", pic: "rice-bowl", bin: "never" },
+      { id: "freeze", pic: "ice-tray", bin: "back" },
+      { id: "popcorn", pic: "popcorn", bin: "never" },
+    ],
+  },
+  "g2-habitats": {
+    bins: [c("forest", "tree"), c("fresh", "river"), c("sea", "sea")],
+    items: [
+      { id: "gibbon", pic: "gibbon", bin: "forest" },
+      { id: "catfish", pic: "catfish", bin: "fresh" },
+      { id: "starfish", pic: "starfish", bin: "sea" },
+      { id: "hornbill", pic: "hornbill", bin: "forest" },
+      { id: "snakehead", pic: "snakehead", bin: "fresh" },
+      { id: "coral", pic: "coral", bin: "sea" },
+      { id: "elephant", pic: "elephant", bin: "forest" },
+      { id: "crocodile", pic: "crocodile", bin: "fresh" },
+      { id: "turtle", pic: "sea-turtle", bin: "sea" },
+      { id: "bear", pic: "sun-bear", bin: "forest" },
+      { id: "lotus", pic: "lotus", bin: "fresh" },
+      { id: "octopus", pic: "octopus", bin: "sea" },
+    ],
+  },
+  "g2-changes": {
+    bins: [c("fast", "storm"), c("slow", "snail")],
+    items: [
+      { id: "flood", pic: "flood", bin: "fast" },
+      { id: "river", pic: "river-bend", bin: "slow" },
+      { id: "landslide", pic: "landslide", bin: "fast" },
+      { id: "stone", pic: "temple-stone", bin: "slow" },
+      { id: "storm", pic: "tree-fallen", bin: "fast" },
+      { id: "cave", pic: "cave", bin: "slow" },
+      { id: "volcano", pic: "volcano", bin: "fast" },
+      { id: "mountain", pic: "mountain", bin: "slow" },
+    ],
+  },
 };
 
 /* -------------------------------------------------------------------------- */
 /* Putting in order                                                            */
 /* -------------------------------------------------------------------------- */
 
-export type OrderSetId = "growth" | "sky";
+export type OrderSetId = "growth" | "sky" | "g2-build" | "g2-pollen";
 
 export interface OrderSeq {
   id: string;
@@ -242,5 +386,17 @@ export const ORDER_SETS: Record<OrderSetId, OrderSeq[]> = {
     { id: "sun", steps: ["sunrise", "midday", "sunset", "night"] },
     { id: "moon", steps: ["crescent", "half", "full"] },
     { id: "shadow", steps: ["morning", "midday", "evening"] },
+  ],
+  /* ---------- Grade 2 (ages 7–8). Standards per lesson in lessons.json (NGSS 2-PS1, 2-LS2, 2-LS4, 2-ESS1, 2-ESS2). ---------- */
+  "g2-build": [
+    { id: "house", steps: ["bricks", "wall", "house"] },
+    { id: "mat", steps: ["reeds", "weave", "mat"] },
+    { id: "krama", steps: ["cotton", "thread", "krama"] },
+    { id: "blocks", steps: ["house", "apart", "boat"] },
+  ],
+  "g2-pollen": [
+    { id: "mango", steps: ["blossom", "visit", "small", "ripe"] },
+    { id: "bee", steps: ["egg", "larva", "pupa", "adult"] },
+    { id: "honey", steps: ["flower", "sip", "hive", "honey"] },
   ],
 };

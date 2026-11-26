@@ -2205,6 +2205,61 @@
         "science/practice-sorting",
         "science/practice-in-order"
       ]
+    },
+    {
+      "id": "u168",
+      "unitNumber": 168,
+      "title": "Unit 168: Wonder Lab — Matter",
+      "description": "Solid, liquid and gas, what materials are like, the right material for the job, building from pieces, and changes that can or cannot go back.",
+      "icon": "science-matter",
+      "lessons": [
+        "science/solid-liquid-gas",
+        "science/what-is-it-like",
+        "science/the-right-material",
+        "science/big-from-small",
+        "science/can-it-change-back"
+      ]
+    },
+    {
+      "id": "u169",
+      "unitNumber": 169,
+      "title": "Unit 169: Wonder Lab — Plants and Animals",
+      "description": "What plants need, how seeds travel, flowers to fruit, why bees visit flowers, and where animals live.",
+      "icon": "science-plant",
+      "lessons": [
+        "science/what-plants-need",
+        "science/how-seeds-travel",
+        "science/flowers-to-fruit",
+        "science/why-bees-visit-flowers",
+        "science/where-animals-live"
+      ]
+    },
+    {
+      "id": "u170",
+      "unitNumber": 170,
+      "title": "Unit 170: Wonder Lab — Land and Water",
+      "description": "Water as solid or liquid, land and water on a map, how wind and water change the land, and fast or slow changes.",
+      "icon": "science-earth",
+      "lessons": [
+        "science/water-solid-or-liquid",
+        "science/land-and-water",
+        "science/wind-and-water-change-land",
+        "science/fast-or-slow-changes"
+      ]
+    },
+    {
+      "id": "u171",
+      "unitNumber": 171,
+      "title": "Unit 171: Wonder Lab — Practice",
+      "description": "Mixed practice without help: matter, plants and bees, land and water, sorting, and putting in order.",
+      "icon": "science-practice",
+      "lessons": [
+        "science/practice-matter",
+        "science/practice-plants-and-bees",
+        "science/practice-land-and-water",
+        "science/practice-sorting-g2",
+        "science/practice-in-order-g2"
+      ]
     }
   ]
 }

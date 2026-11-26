@@ -2,7 +2,7 @@
   "id": "science",
   "name": "Wonder Lab",
   "version": "0.1.0",
-  "description": "Real science for primary school, starting with Grade 1: living things and what they need, the senses, plant and animal parts, babies and parents, sound as vibration, light and seeing, the Sun, Moon and stars, and Cambodia's rainy and dry seasons. Every lesson follows a published NGSS performance expectation where one exists, with examples from Cambodian everyday life. Wrong answers are real misconceptions, each with its own explanation.",
+  "description": "Real science for primary school, Grades 1 and 2. Grade 1: living things and what they need, the senses, plant and animal parts, babies and parents, sound, light, the sky and Cambodia's seasons. Grade 2: solids, liquids and gases, materials and their uses, changes that can or cannot go back, what plants need, seeds and bees, habitats, water on Earth, land and water in Cambodia, and how the land changes. Every lesson follows a published NGSS performance expectation where one exists, with examples from Cambodian everyday life. Wrong answers are real misconceptions, each with its own explanation.",
   "category": "core",
   "author": "Koda Learning Lab",
   "iconName": "Search",
@@ -12,7 +12,7 @@
   "audience": {
     "ages": [
       6,
-      7
+      8
     ],
     "category": "science"
   },
@@ -35,7 +35,20 @@
     "light-sources",
     "light-materials",
     "sky-patterns",
-    "seasons-cambodia"
+    "seasons-cambodia",
+    "states-of-matter",
+    "material-properties",
+    "material-choice",
+    "pieces-to-whole",
+    "heating-cooling",
+    "plant-growth-needs",
+    "seed-dispersal",
+    "pollination",
+    "habitats",
+    "water-on-earth",
+    "land-and-water",
+    "erosion-solutions",
+    "earth-changes"
   ],
   "requires": [],
   "features": [
