@@ -445,9 +445,9 @@
         }
       },
       "long-day": {
-        "ask": "In Cambodia, which month has longer days?",
-        "clue": "The middle of the year has a little more daylight.",
-        "why": "June. In Cambodia, June days are more than an hour longer than December days.",
+        "ask": "In Cambodia, which month has more hours of daylight?",
+        "clue": "The Sun sets a little later in the middle of the year.",
+        "why": "June. In Cambodia, the Sun is up more than an hour longer each day in June than in December.",
         "c": { "june": "June", "december": "December" }
       },
       "cool": {
