@@ -8,6 +8,10 @@ import {
   getSkillLessons,
   isPracticeLesson,
   blockedFrom,
+  lessonGrade,
+  lessonGrades,
+  rememberGrade,
+  skillGrade,
   isUnlocked,
   unlockedBy,
   practiceTitle,
@@ -30,6 +34,7 @@ import {
   UIButton,
   UISkillCard,
   UISkillPath,
+  UITabs,
   UIUnitSection,
   skillArtFor,
   type UISkillPathItem,
@@ -121,7 +126,28 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const [unitToggles, setUnitToggles] = useState<Record<string, boolean>>({});
   const { progress: offline, prepare } = useOfflineDownload();
   const skill = getSkill(skillId);
-  const lessons = useMemo(() => getSkillLessons(skillId, viewer), [skillId, viewer]);
+  const allLessons = useMemo(() => getSkillLessons(skillId, viewer), [skillId, viewer]);
+  /*
+   * A graded skill shows one grade at a time. It opens on the grade the child's
+   * age fits, or the one they last picked; every grade is open, so a child can
+   * go back to Grade 1 or ahead to Grade 2 whenever they like.
+   */
+  const grades = useMemo(() => lessonGrades(allLessons), [allLessons]);
+  const [picks, setPicks] = useState(0);
+  const grade = useMemo(
+    () => skillGrade(skillId, allLessons, viewer.age),
+    // `picks` re-reads the remembered grade after a tap.
+    [skillId, allLessons, viewer.age, picks],
+  );
+  const lessons = useMemo(
+    () => allLessons.filter((lesson) => grade === undefined || lessonGrade(lesson) === grade),
+    [allLessons, grade],
+  );
+  const pickGrade = (value: number) => {
+    rememberGrade(skillId, value);
+    setUnitToggles({});
+    setPicks((n) => n + 1);
+  };
   // The games behind these lessons — which may belong to another skill — so Print can build a sheet.
   useLoadedSkills(lessons.map((lesson) => (lesson.activity ?? "").split("/")[0]).filter(Boolean));
   /*
@@ -134,10 +160,13 @@ export const LearnPage: React.FC<LearnPageProps> = ({
       getCourseUnits(viewer)
         .map((unit) => ({
           ...unit,
-          lessons: unit.lessons.filter((lesson) => lesson.skillId === skillId),
+          lessons: unit.lessons.filter(
+            (lesson) =>
+              lesson.skillId === skillId && (grade === undefined || lessonGrade(lesson) === grade),
+          ),
         }))
         .filter((unit) => unit.lessons.length > 0),
-    [skillId, viewer],
+    [skillId, viewer, grade],
   );
 
   /*
@@ -425,6 +454,15 @@ export const LearnPage: React.FC<LearnPageProps> = ({
           </UIButton>
         )}
       </div>
+
+      {grade !== undefined && (
+        <UITabs
+          label={t("learn.chooseGrade")}
+          items={grades.map((g) => ({ id: String(g), label: t("ages.grade", { grade: g }) }))}
+          value={String(grade)}
+          onChange={(id) => pickGrade(Number(id))}
+        />
+      )}
 
       {printing && (
         <WorksheetDialog lessons={lessons} initial={next} onClose={() => setPrinting(false)} />

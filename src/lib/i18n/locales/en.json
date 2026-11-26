@@ -415,6 +415,7 @@
     "practiceBlurb": "No hints. Play any round, in any order.",
     "allTechniques": "All techniques",
     "unit": "Unit {number}",
+    "chooseGrade": "Choose a grade",
     "unlocksAfter": "Unlocks after {lesson}",
     "whatYoullLearn": "What you’ll learn",
     "allLearned": "All {count} learned",

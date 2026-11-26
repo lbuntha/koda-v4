@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles, X, Zap } fr
 import {
   getCourseLessons,
   isUnlocked,
+  lessonsInGrade,
   pathPosition,
   practiceTitle,
   resumeLesson,
@@ -542,7 +543,11 @@ export const Home: React.FC<HomeProps> = ({
       current:
         skill.completedLessons > 0
           ? resumeLesson(
-              lessons.filter((lesson) => lesson.skillId === skill.id),
+              lessonsInGrade(
+                skill.id,
+                lessons.filter((lesson) => lesson.skillId === skill.id),
+                viewer.age,
+              ),
               completedLevels,
               viewer,
             )

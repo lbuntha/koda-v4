@@ -40,6 +40,7 @@ import {
   getLessonByLevel,
   getSkillLessons,
   isPracticeLesson,
+  lessonsInGrade,
   nextSkillLesson,
   pathPosition,
   practiceInvitation,
@@ -760,7 +761,7 @@ export default function App() {
       skillId,
       skillName: skillTitle(info?.manifest.name ?? skillId, SkillStoreAPI.getSkill(skillId)),
       lessons: lessons.map((l) => ({ id: l.id, title: l.title })),
-      suggested: resumeLesson(lessons, completedGameLevels, viewer)?.id,
+      suggested: resumeLesson(lessonsInGrade(skillId, lessons, viewer.age), completedGameLevels, viewer)?.id,
     };
   };
 

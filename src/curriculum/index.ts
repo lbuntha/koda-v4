@@ -257,10 +257,7 @@ export function nextSkillLesson(
   lesson: ResolvedLesson,
   viewer?: Viewer,
 ): ResolvedLesson | undefined {
-  const practice = isPracticeLesson(lesson);
-  const path = getSkillLessons(lesson.skillId, viewer).filter(
-    (candidate) => isPracticeLesson(candidate) === practice,
-  );
+  const path = skillPathLessons(lesson, viewer);
   const at = path.findIndex((candidate) => candidate.ref === lesson.ref);
   return at < 0 ? undefined : path[at + 1];
 }
@@ -349,12 +346,107 @@ export function isUnlocked(
  */
 export function gatingKeys(lesson: ResolvedLesson, viewer?: Viewer): string[] {
   if (!lesson.requires?.length) return [];
+  /* In a graded skill, its own grade: Grade 2 opens without Grade 1 played.
+     The cross-grade `requires` stay in the data for recommendations. */
+  const grade = lessonGrade(lesson);
   const own = new Set(
     getSkillLessons(lesson.skillId, viewer)
+      .filter((l) => lessonGrade(l) === grade)
       .map((l) => l.conceptKey)
       .filter((key): key is string => Boolean(key)),
   );
   return lesson.requires.filter((key) => own.has(key));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Grades                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The school grade a lesson is written for, from its Cambodian curriculum tag
+ * (`curricula.KH: "G2"` → 2). Undefined for a lesson with no grade.
+ *
+ * A skill whose lessons carry two or more grades is a *graded* skill (Wonder
+ * Lab): each grade is its own path. A learner picks any grade, lessons wait
+ * only on lessons of their own grade, and "Lesson 3" and "next lesson" count
+ * inside the grade. A skill with no grades, or one, is unchanged.
+ */
+export function lessonGrade(lesson: Pick<Lesson, "curricula">): number | undefined {
+  const tag = lesson.curricula?.KH?.match(/^G(\d+)$/);
+  return tag ? Number(tag[1]) : undefined;
+}
+
+/** The grades a list of lessons covers, lowest first — empty unless two or more. */
+export function lessonGrades(lessons: Pick<Lesson, "curricula">[]): number[] {
+  const grades = [
+    ...new Set(lessons.map(lessonGrade).filter((g): g is number => g !== undefined)),
+  ].sort((a, b) => a - b);
+  return grades.length > 1 ? grades : [];
+}
+
+/**
+ * The grade that fits a child of this age: the highest grade whose youngest
+ * lessons are written for this age or younger (in Cambodia Grade 1 starts at
+ * 6, so 6 → G1, 7 → G2). Younger than every grade → the first grade.
+ */
+export function gradeForAge(
+  lessons: Pick<Lesson, "curricula" | "ageBand">[],
+  age: number,
+): number | undefined {
+  const grades = lessonGrades(lessons);
+  if (!grades.length) return undefined;
+  const youngest = (grade: number) =>
+    Math.min(
+      ...lessons
+        .filter((lesson) => lessonGrade(lesson) === grade && lesson.ageBand)
+        .map((lesson) => lesson.ageBand![0]),
+    );
+  return [...grades].reverse().find((grade) => youngest(grade) <= age) ?? grades[0];
+}
+
+/* The grade a learner last picked on a graded skill, per skill, on this device. */
+const GRADE_KEY = "koda_skill_grade_v1";
+const readGrades = (): Record<string, number> => {
+  try {
+    return JSON.parse(localStorage.getItem(GRADE_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+};
+
+/** Remember the grade a learner picked, so the skill reopens on it. */
+export function rememberGrade(skillId: string, grade: number): void {
+  try {
+    localStorage.setItem(GRADE_KEY, JSON.stringify({ ...readGrades(), [skillId]: grade }));
+  } catch {
+    /* Private mode: the pick lasts until the page closes. */
+  }
+}
+
+/**
+ * The grade a graded skill opens on: the one the learner last picked, else
+ * the one their age fits. Undefined for a skill without grades. `lessons` is
+ * the skill's lessons as this learner sees them.
+ */
+export function skillGrade(
+  skillId: string,
+  lessons: ResolvedLesson[],
+  age: number,
+): number | undefined {
+  const grades = lessonGrades(lessons);
+  if (!grades.length) return undefined;
+  const picked = readGrades()[skillId];
+  return typeof picked === "number" && grades.includes(picked) ? picked : gradeForAge(lessons, age);
+}
+
+/** A skill's lessons narrowed to the grade it opens on (all of them when it has none). */
+export function lessonsInGrade(
+  skillId: string,
+  lessons: ResolvedLesson[],
+  age: number,
+): ResolvedLesson[] {
+  const grade = skillGrade(skillId, lessons, age);
+  return grade === undefined ? lessons : lessons.filter((lesson) => lessonGrade(lesson) === grade);
 }
 
 /**
@@ -529,8 +621,9 @@ export function resumeLesson(
  */
 export function skillPathLessons(lesson: ResolvedLesson, viewer?: Viewer): ResolvedLesson[] {
   const practice = isPracticeLesson(lesson);
+  const grade = lessonGrade(lesson);
   return getSkillLessons(lesson.skillId, viewer).filter(
-    (candidate) => isPracticeLesson(candidate) === practice,
+    (candidate) => isPracticeLesson(candidate) === practice && lessonGrade(candidate) === grade,
   );
 }
 
