@@ -1,0 +1,263 @@
+{
+  "title": "Reverse Math",
+  "prompt": {
+    "forward": "Put the number through the machine. What comes out?",
+    "undo": "The number came out of the machine. Undo each step to find where it started.",
+    "pickUndo": "Which step undoes this box?",
+    "undoOrder": "Put the undo steps in order. Undo the last step first.",
+    "findRule": "Every number went through the same rule. Which rule is it?",
+    "check": "Run the number through the machine. Is it the right start?",
+    "think": "Build the machine from the words, then undo it.",
+    "equation": "Undo each step to find x.",
+    "story": "Read the story. Work back from the end to find the start."
+  },
+  "reverse": "Turn it around",
+  "check": "Check",
+  "choices": "Answers",
+  "machine": {
+    "forward": "Number machine: start, then {steps}, gives {out}",
+    "reversed": "Turned around: from {out}, {steps}, back to the start"
+  },
+  "rows": {
+    "group": "Undo steps",
+    "undoOf": "undo {step}"
+  },
+  "slot": {
+    "before": "Number before step {n}",
+    "after": "After step {n}",
+    "out": "What comes out",
+    "start": "The start",
+    "x": "x",
+    "startShort": "start",
+    "xShort": "x",
+    "empty": "{name}, empty",
+    "filled": "{name}, {value}"
+  },
+  "pad": {
+    "group": "Number pad",
+    "digit": "Type {digit}",
+    "point": "Decimal point",
+    "delete": "Delete",
+    "next": "Next box",
+    "nextShort": "OK"
+  },
+  "pick": {
+    "box": "This box"
+  },
+  "rule": {
+    "in": "In",
+    "out": "Out",
+    "then": " then ",
+    "thenSpoken": ", then "
+  },
+  "order": {
+    "placed": "Your order",
+    "cards": "Undo steps",
+    "takeBack": "{step}. Tap to take it back"
+  },
+  "build": {
+    "ask": "Tap the steps in the order they happen.",
+    "group": "Step cards"
+  },
+  "equation": {
+    "ask": "Which equation tells the story?",
+    "group": "Equations",
+    "label": "Equation: {equation}"
+  },
+  "claim": {
+    "yes": "Yes",
+    "no": "No",
+    "says": "{name} says the start was {value}. Is {name} right?"
+  },
+  "note": {
+    "buildFirst": "Read the words again. What happens first?",
+    "buildNext": "Read the words again. What happens next?",
+    "equation": "Read the story again. What happens to the unknown number first?"
+  },
+  "right": {
+    "title": "You found it!",
+    "check": "Check it forward: {check}.",
+    "pick": "{undo} undoes {step}. They cancel out.",
+    "order": "Right. The last step is undone first.",
+    "rule": "The rule is {rule}.",
+    "claimRight": "Yes. Run it forward: {check}.",
+    "claimWrong": "{name} is not right: {value} does not come out right. The start is {start}: {check}."
+  },
+  "wrong": {
+    "title": "Not yet",
+    "same_op": "The machine did {step}. To undo it, do the opposite: {undo}.",
+    "wrong_order": "Start from the end. Undo the last step first.",
+    "kept_output": "The number has to change. Undo {step} with {undo}.",
+    "off_by_one": "So close. Work it out again.",
+    "other": "Not quite. Undo {step} with {undo}, then check.",
+    "pick": "Try that step after this box. Does it bring you back to where you started?",
+    "rule": "Try that rule on the first In number. Does it give the Out number?",
+    "check": "Run the number through every step and see what comes out.",
+    "order": "Which step happened last? It is {step}. Undo that one first."
+  },
+  "hint": {
+    "forward1": "Start on the left and do one step at a time.",
+    "forward2": "Work out {from} {step}.",
+    "pick1": "Undoing a step takes you back to the number you had before it.",
+    "pick2": "The box does {step}. What takes that away again?",
+    "order1": "The number went through the steps left to right. Undoing goes right to left.",
+    "order2": "The last box is {step}. Undo it first.",
+    "rule1": "Look at the first pair: {a} goes in and {b} comes out.",
+    "rule2": "Try each rule on {a}. Then check that rule on the other pairs too.",
+    "check1": "Put {value} in at the start and do each step.",
+    "check2": "Does it come out as {out}?",
+    "undo1": "Start at the end, with {out}.",
+    "undoNext": "Now undo the next step, from the number you just found.",
+    "undo2": "This step was {step}. What is its opposite?",
+    "undo3": "Undo {step} with {undo}: work out {from} {undo}."
+  },
+  "spoken": {
+    "+": "add {n}",
+    "-": "take away {n}",
+    "*": "times {n}",
+    "/": "divide by {n}",
+    "keep": "spend {part}",
+    "undo": "undo {step}"
+  },
+  "keep": {
+    "box": "spend {part}"
+  },
+  "fraction": {
+    "2": "half",
+    "3": "a third",
+    "4": "a quarter",
+    "5": "a fifth",
+    "first": "{name} spent {part} of the money on {thing}.",
+    "next": "Then {name} spent {part} of what was left on {thing}."
+  },
+  "dur": {
+    "min": "{m} minutes",
+    "hour": {
+      "one": "{h} hour",
+      "other": "{h} hours"
+    },
+    "both": "{h} h {m} min"
+  },
+  "durShort": {
+    "min": "{m} min",
+    "hour": "{h} h",
+    "both": "{h} h {m} min"
+  },
+  "money": {
+    "riel": "{n} riel",
+    "dollar": "${n}",
+    "pound": "£{n}",
+    "had": "{name} had some money.",
+    "add": {
+      "0": "{then} {name} earned {amount} helping {friend}.",
+      "1": "{then} {friend} gave {name} {amount}."
+    },
+    "spend": "{then} {name} spent {amount} on {thing}.",
+    "now": "Now {name} has {amount}.",
+    "left": "Now {name} has {amount} left.",
+    "ask": "How much money did {name} have at the start?",
+    "thing": {
+      "0": "a book",
+      "1": "a snack",
+      "2": "a toy",
+      "3": "some fruit",
+      "4": "a pen",
+      "5": "a bus ticket"
+    }
+  },
+  "moneyShort": {
+    "riel": "{n}៛",
+    "dollar": "${n}",
+    "pound": "£{n}"
+  },
+  "word": {
+    "first": "First",
+    "then": "Then"
+  },
+  "names": {
+    "kh": "Dara, Sokha, Vanna, Bopha, Rithy, Sreypov, Visal, Chantrea",
+    "world": "Mia, Leo, Ava, Sam, Noah, Zoe, Omar, Lily"
+  },
+  "items": {
+    "marble": "marbles",
+    "mango": "mangoes",
+    "sticker": "stickers",
+    "pencil": "pencils",
+    "shell": "shells",
+    "bead": "beads"
+  },
+  "item": {
+    "marble": { "one": "{count} marble", "other": "{count} marbles" },
+    "mango": { "one": "{count} mango", "other": "{count} mangoes" },
+    "sticker": { "one": "{count} sticker", "other": "{count} stickers" },
+    "pencil": { "one": "{count} pencil", "other": "{count} pencils" },
+    "shell": { "one": "{count} shell", "other": "{count} shells" },
+    "bead": { "one": "{count} bead", "other": "{count} beads" }
+  },
+  "story": {
+    "had": "{name} had some {things}.",
+    "now": "Now {name} has {amount}.",
+    "ask": "How many {things} did {name} have at the start?"
+  },
+  "event": {
+    "add": {
+      "0": "{then} {friend} gave {name} {amount}.",
+      "1": "{then} {name} found {amount}."
+    },
+    "sub": {
+      "0": "{then} {name} gave {amount} to {friend}.",
+      "1": "{then} {name} lost {amount}."
+    }
+  },
+  "share": {
+    "div": "{name} shared some {things} equally between {n} friends. Each friend got {amount}. How many {things} were there?",
+    "mul": "{name} filled {n} bags with the same number of {things} in each. There were {amount} in all. How many {things} were in each bag?"
+  },
+  "time": {
+    "left": "{name} left home.",
+    "first": "First {name} {act} for {dur}.",
+    "then": "Then {name} {act} for {dur}.",
+    "end": "{name} got back home at {time}.",
+    "ask": "What time did {name} leave home?",
+    "act": {
+      "0": "walked to the market",
+      "1": "shopped for fruit",
+      "2": "ate lunch",
+      "3": "played football",
+      "4": "read at the library",
+      "5": "visited {friend}"
+    }
+  },
+  "grow": {
+    "double": "The number of {things} in a pond doubles every day. On day {day} there are {amount}. How many were there on day 1?",
+    "triple": "The number of {things} in a pond triples every day. On day {day} there are {amount}. How many were there on day 1?",
+    "lotus": "lotus flowers",
+    "lily": "water lilies"
+  },
+  "think": {
+    "start": "I think of a number.",
+    "add": "I add {n}.",
+    "sub": "I take away {n}.",
+    "mul": "I multiply it by {n}.",
+    "div": "I divide it by {n}.",
+    "double": "I double it.",
+    "halve": "I halve it.",
+    "end": "I get {n}. What is my number?"
+  },
+  "shop": {
+    "notebook": { "single": "notebook", "many": "notebooks" },
+    "pen": { "single": "pen", "many": "pens" },
+    "mango": { "single": "mango", "many": "mangoes" },
+    "ticket": { "single": "ticket", "many": "tickets" },
+    "extra": {
+      "0": "a bag",
+      "1": "a ruler",
+      "2": "a drink"
+    }
+  },
+  "weq": {
+    "mulAdd": "{name} buys {a} {things} that all cost the same, and {extra} for {b}. That is {total} in all. How much is one {thing}?",
+    "mulSub": "{name} buys {a} {things} that all cost the same. A coupon takes {b} off. {name} pays {total}. How much is one {thing}?",
+    "addMul": "{a} friends each buy a ticket and a snack that costs {b}. Together they pay {total}. How much is one ticket?"
+  }
+}

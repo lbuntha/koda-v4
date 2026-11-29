@@ -2260,6 +2260,165 @@
         "science/practice-sorting-g2",
         "science/practice-in-order-g2"
       ]
+    },
+    {
+      "id": "u172",
+      "unitNumber": 172,
+      "title": "Unit 172: Reverse Math — Undo One Step",
+      "description": "Grade 1: the number machine, undoing + and − within 20, start-unknown stories",
+      "icon": "kit-repeat",
+      "lessons": [
+        "reverse-math/what-comes-out",
+        "reverse-math/undo-a-plus",
+        "reverse-math/undo-a-minus",
+        "reverse-math/which-undoes-it",
+        "reverse-math/undo-to-twenty",
+        "reverse-math/first-backwards-story",
+        "reverse-math/is-it-right"
+      ]
+    },
+    {
+      "id": "u173",
+      "unitNumber": 173,
+      "title": "Unit 173: Reverse Math — Grade 1 Practice",
+      "description": "Grade 1: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "reverse-math/practice-grade-1"
+      ]
+    },
+    {
+      "id": "u174",
+      "unitNumber": 174,
+      "title": "Unit 174: Reverse Math — Two Steps Back",
+      "description": "Grade 2: undo to 100, two-step machines, undo order, rules, money stories",
+      "icon": "kit-repeat",
+      "lessons": [
+        "reverse-math/undo-tens",
+        "reverse-math/undo-to-hundred",
+        "reverse-math/two-boxes",
+        "reverse-math/last-box-first",
+        "reverse-math/find-the-rule",
+        "reverse-math/two-changes-story",
+        "reverse-math/pocket-money"
+      ]
+    },
+    {
+      "id": "u175",
+      "unitNumber": 175,
+      "title": "Unit 175: Reverse Math — Grade 2 Practice",
+      "description": "Grade 2: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "reverse-math/practice-grade-2"
+      ]
+    },
+    {
+      "id": "u176",
+      "unitNumber": 176,
+      "title": "Unit 176: Reverse Math — Times and Share",
+      "description": "Grade 3: undo × and ÷, opposites of all four, two steps with ×, sharing stories",
+      "icon": "kit-repeat",
+      "lessons": [
+        "reverse-math/times-machine",
+        "reverse-math/undo-times",
+        "reverse-math/undo-share",
+        "reverse-math/which-undoes-all-four",
+        "reverse-math/times-then-plus",
+        "reverse-math/find-the-times-rule",
+        "reverse-math/sharing-story",
+        "reverse-math/check-with-times"
+      ]
+    },
+    {
+      "id": "u177",
+      "unitNumber": 177,
+      "title": "Unit 177: Reverse Math — Grade 3 Practice",
+      "description": "Grade 3: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "reverse-math/practice-grade-3"
+      ]
+    },
+    {
+      "id": "u178",
+      "unitNumber": 178,
+      "title": "Unit 178: Reverse Math — Number Puzzles",
+      "description": "Grade 4: three steps, 'I think of a number', two-step rules, money and time",
+      "icon": "kit-repeat",
+      "lessons": [
+        "reverse-math/three-boxes",
+        "reverse-math/three-cards-in-order",
+        "reverse-math/think-of-a-number",
+        "reverse-math/think-harder",
+        "reverse-math/two-step-rule",
+        "reverse-math/shopping-backwards",
+        "reverse-math/when-did-she-leave",
+        "reverse-math/big-number-machine"
+      ]
+    },
+    {
+      "id": "u179",
+      "unitNumber": 179,
+      "title": "Unit 179: Reverse Math — Grade 4 Practice",
+      "description": "Grade 4: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "reverse-math/practice-grade-4"
+      ]
+    },
+    {
+      "id": "u180",
+      "unitNumber": 180,
+      "title": "Unit 180: Reverse Math — Longer Chains and Stories",
+      "description": "Grade 5: four steps, halving, doubling days, fraction stories, hours and minutes",
+      "icon": "kit-repeat",
+      "lessons": [
+        "reverse-math/four-boxes",
+        "reverse-math/undo-halving",
+        "reverse-math/doubling-days",
+        "reverse-math/fraction-left",
+        "reverse-math/think-four-steps",
+        "reverse-math/hours-and-minutes",
+        "reverse-math/mixed-backwards-stories"
+      ]
+    },
+    {
+      "id": "u181",
+      "unitNumber": 181,
+      "title": "Unit 181: Reverse Math — Grade 5 Practice",
+      "description": "Grade 5: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "reverse-math/practice-grade-5"
+      ]
+    },
+    {
+      "id": "u182",
+      "unitNumber": 182,
+      "title": "Unit 182: Reverse Math — Solve for x",
+      "description": "Grade 6: one- and two-step equations, brackets, decimals, story to equation",
+      "icon": "kit-repeat",
+      "lessons": [
+        "reverse-math/machine-to-x",
+        "reverse-math/two-step-x",
+        "reverse-math/brackets-first",
+        "reverse-math/check-by-putting-back",
+        "reverse-math/decimal-money",
+        "reverse-math/decimal-machine",
+        "reverse-math/story-to-equation",
+        "reverse-math/three-step-equations"
+      ]
+    },
+    {
+      "id": "u183",
+      "unitNumber": 183,
+      "title": "Unit 183: Reverse Math — Grade 6 Practice",
+      "description": "Grade 6: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "reverse-math/practice-grade-6"
+      ]
     }
   ]
 }

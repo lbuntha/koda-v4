@@ -1,0 +1,21 @@
+{
+  "_comment": [
+    "Reverse Math's read-aloud prompts: one fixed line per mode (the read-aloud button).",
+    "Lesson intros are picked up from lessons.json; reactions come from the common pack.",
+    "Generated story text is never recorded. Must match locales/en.json word for word."
+  ],
+  "subjects": [],
+  "templates": [],
+  "prompts": [
+    "Put the number through the machine. What comes out?",
+    "The number came out of the machine. Undo each step to find where it started.",
+    "Which step undoes this box?",
+    "Put the undo steps in order. Undo the last step first.",
+    "Every number went through the same rule. Which rule is it?",
+    "Run the number through the machine. Is it the right start?",
+    "Build the machine from the words, then undo it.",
+    "Undo each step to find x.",
+    "Read the story. Work back from the end to find the start."
+  ],
+  "phrases": []
+}

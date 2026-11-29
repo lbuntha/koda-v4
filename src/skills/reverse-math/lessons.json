@@ -1,0 +1,4509 @@
+{
+  "lessons": [
+    {
+      "id": "what-comes-out",
+      "title": "What Comes Out?",
+      "concept": "The Number Machine",
+      "conceptKey": "rm-machine-reader",
+      "requires": [],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "forward",
+          "chain": {
+            "ops": [
+              "+"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              1,
+              8
+            ],
+            "max": 10,
+            "operand": [
+              1,
+              5
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Put a number through a one-step machine and say what comes out.",
+          "stepByStep": [
+            "Find the number going in.",
+            "Do what the box says.",
+            "Type what comes out."
+          ],
+          "kidTip": "A machine always does the same thing to every number.",
+          "audioPrompt": "Put the number through the machine. What comes out?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-bolt",
+      "iconName": "zap",
+      "iconTone": "cyan",
+      "pedagogyTip": "Before anything is undone, the child meets the machine going forward: in, one step, out. Reversing only makes sense once 'the box does the same thing every time' is solid.",
+      "standards": [
+        "CCSS.1.OA.C.6"
+      ],
+      "trajectoryLevel": "reverse-forward",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "undo-a-plus",
+      "title": "Undo a Plus",
+      "concept": "Taking Away Undoes Adding",
+      "conceptKey": "rm-undo-add-subtract",
+      "requires": [
+        "rm-machine-reader"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              1,
+              8
+            ],
+            "max": 10,
+            "operand": [
+              1,
+              6
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find the start of a + machine by taking away.",
+          "stepByStep": [
+            "Tap Turn it around.",
+            "The plus becomes a minus.",
+            "Take away to find the start."
+          ],
+          "kidTip": "Adding and taking away undo each other.",
+          "audioPrompt": "The number came out of the machine. Undo the plus to find where it started."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-repeat",
+      "iconName": "sparkles",
+      "iconTone": "purple",
+      "pedagogyTip": "The flip is the lesson: + becomes −. Numbers stay within 10 so the only new idea is that an opposite step brings the number back.",
+      "standards": [
+        "CCSS.1.OA.D.8",
+        "CCSS.1.OA.B.4"
+      ],
+      "trajectoryLevel": "reverse-one-step",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "undo-a-minus",
+      "title": "Undo a Minus",
+      "concept": "Adding Undoes Taking Away",
+      "conceptKey": "rm-undo-add-subtract",
+      "requires": [
+        "rm-machine-reader"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "-"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              2,
+              10
+            ],
+            "max": 10,
+            "operand": [
+              1,
+              6
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find the start of a − machine by adding.",
+          "stepByStep": [
+            "Tap Turn it around.",
+            "The minus becomes a plus.",
+            "Add to find the start."
+          ],
+          "kidTip": "If some were taken away, put them back.",
+          "audioPrompt": "The number came out of the machine. Undo the minus to find where it started."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-repeat",
+      "iconName": "sparkles",
+      "iconTone": "purple",
+      "pedagogyTip": "The mirror of the last lesson. Children often subtract again here; the hint names that mistake rather than just marking it wrong.",
+      "standards": [
+        "CCSS.1.OA.D.8",
+        "CCSS.1.OA.B.4"
+      ],
+      "trajectoryLevel": "reverse-one-step",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "which-undoes-it",
+      "title": "Which Undoes It?",
+      "concept": "Opposite Steps",
+      "conceptKey": "rm-inverse-picker",
+      "requires": [
+        "rm-undo-add-subtract"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "pick-undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              1,
+              19
+            ],
+            "max": 20,
+            "operand": [
+              1,
+              9
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Choose the step that undoes a + or − box.",
+          "stepByStep": [
+            "Read the box.",
+            "Think: what brings the number back?",
+            "Tap that step."
+          ],
+          "kidTip": "The undo step uses the same number, with the opposite sign.",
+          "audioPrompt": "Which step undoes this box?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-question",
+      "iconName": "search",
+      "iconTone": "pink",
+      "pedagogyTip": "Naming the inverse without computing anything isolates the idea. Distractors are the same step again, the right sign with the wrong number, and a different operation.",
+      "standards": [
+        "CCSS.1.OA.B.4"
+      ],
+      "trajectoryLevel": "reverse-inverse",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "undo-to-twenty",
+      "title": "Undo to Twenty",
+      "concept": "Undo One Step",
+      "conceptKey": "rm-undo-add-subtract",
+      "requires": [
+        "rm-undo-add-subtract"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              1,
+              20
+            ],
+            "max": 20,
+            "operand": [
+              1,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo one + or − step with numbers up to 20.",
+          "stepByStep": [
+            "Turn the machine around.",
+            "Use the opposite step.",
+            "Check by running it forward."
+          ],
+          "kidTip": "Check: put your answer back in the machine. Do you get the end number?",
+          "audioPrompt": "Undo the step to find where the number started."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-repeat",
+      "iconName": "sparkles",
+      "iconTone": "purple",
+      "pedagogyTip": "Both signs, within 20. Each correct answer is shown running forward, so checking becomes a habit before it is taught on its own.",
+      "standards": [
+        "CCSS.1.OA.D.8"
+      ],
+      "trajectoryLevel": "reverse-one-step",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "first-backwards-story",
+      "title": "Story Backwards",
+      "concept": "Start-Unknown Stories",
+      "conceptKey": "rm-story-backwards",
+      "requires": [
+        "rm-undo-add-subtract"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 6,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              3,
+              15
+            ],
+            "max": 20,
+            "operand": [
+              1,
+              9
+            ]
+          },
+          "story": "start",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find how many there were at the start of a one-change story.",
+          "stepByStep": [
+            "Read the story.",
+            "Find the end number.",
+            "Undo the change to find the start."
+          ],
+          "kidTip": "The story tells you the end. Work back to the start.",
+          "audioPrompt": "Read the story. Work back from the end to find the start."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "layers",
+      "iconTone": "emerald",
+      "pedagogyTip": "Start-unknown stories are the hardest addition problem type for young children because the action runs forward but the thinking runs back. The timeline shows that visually.",
+      "standards": [
+        "CCSS.1.OA.A.1"
+      ],
+      "trajectoryLevel": "reverse-story",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "is-it-right",
+      "title": "Is It Right?",
+      "concept": "Check by Running Forward",
+      "conceptKey": "rm-forward-checker",
+      "requires": [
+        "rm-undo-add-subtract"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 7,
+        "question": {
+          "mode": "check",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              2,
+              18
+            ],
+            "max": 20,
+            "operand": [
+              1,
+              9
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Decide whether a claimed start is right by running it forward.",
+          "stepByStep": [
+            "Put the claimed number in at the start.",
+            "Do the step.",
+            "Does it give the end number?"
+          ],
+          "kidTip": "A start is right only if it comes out as the end number.",
+          "audioPrompt": "Run the number through the machine. Is it the right start?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "crown",
+      "iconTone": "indigo",
+      "pedagogyTip": "Wrong claims come from real mistakes (doing the step again, being one off), so judging them rehearses the check every later lesson relies on.",
+      "standards": [
+        "CCSS.1.OA.D.8"
+      ],
+      "trajectoryLevel": "reverse-check",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "practice-grade-1",
+      "title": "Practice: Undo One Step",
+      "concept": "Practice Without Help",
+      "conceptKey": "rm-undo-add-subtract",
+      "requires": [
+        "rm-undo-add-subtract"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 8,
+        "question": {
+          "mode": "undo",
+          "mix": [
+            {
+              "mode": "undo",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  1,
+                  20
+                ],
+                "max": 20,
+                "operand": [
+                  1,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "pick-undo",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  1,
+                  19
+                ],
+                "max": 20,
+                "operand": [
+                  1,
+                  9
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "start",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  3,
+                  15
+                ],
+                "max": 20,
+                "operand": [
+                  1,
+                  9
+                ]
+              }
+            },
+            {
+              "mode": "check",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  2,
+                  18
+                ],
+                "max": 20,
+                "operand": [
+                  1,
+                  9
+                ]
+              }
+            },
+            {
+              "mode": "forward",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  2,
+                  15
+                ],
+                "max": 20,
+                "operand": [
+                  1,
+                  5
+                ]
+              }
+            }
+          ],
+          "questionsPerRound": 10,
+          "practice": true
+        },
+        "play": {
+          "targetObjective": "Work backwards without help: undo one step.",
+          "stepByStep": [
+            "Read each question.",
+            "Undo the steps, last step first.",
+            "Check your answer by running it forward."
+          ],
+          "kidTip": "No hints here. Run your answer forward to check it.",
+          "audioPrompt": "Practice time. Work backwards to find each start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Grade 1 mixed: undo, choose the inverse, a story, and a check — cycled so all appear.",
+      "standards": [],
+      "trajectoryLevel": "reverse-one-step",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "undo-tens",
+      "title": "Undo Tens",
+      "concept": "Undo Adding Tens",
+      "conceptKey": "rm-undo-add-subtract",
+      "requires": [],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 9,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              1,
+              99
+            ],
+            "max": 100,
+            "operand": [
+              10,
+              90
+            ],
+            "operandStep": 10
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo + or − a multiple of ten, up to 100.",
+          "stepByStep": [
+            "Turn the machine around.",
+            "Undo the tens.",
+            "The ones stay the same."
+          ],
+          "kidTip": "Adding or taking away tens never changes the ones.",
+          "audioPrompt": "Undo the step to find where the number started."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-repeat",
+      "iconName": "sparkles",
+      "iconTone": "purple",
+      "pedagogyTip": "Tens first: the ones digit stays put, so the child sees structure rather than doing a hard calculation.",
+      "standards": [
+        "CCSS.1.NBT.C.4",
+        "CCSS.2.NBT.B.5"
+      ],
+      "trajectoryLevel": "reverse-one-step",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "undo-to-hundred",
+      "title": "Undo to 100",
+      "concept": "Undo One Step to 100",
+      "conceptKey": "rm-undo-add-subtract",
+      "requires": [
+        "rm-undo-add-subtract"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 10,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              1,
+              99
+            ],
+            "max": 100,
+            "operand": [
+              2,
+              60
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo any + or − step with numbers up to 100.",
+          "stepByStep": [
+            "Turn the machine around.",
+            "Use the opposite step.",
+            "Check by running it forward."
+          ],
+          "kidTip": "Undo means do the opposite.",
+          "audioPrompt": "Undo the step to find where the number started."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-repeat",
+      "iconName": "sparkles",
+      "iconTone": "purple",
+      "pedagogyTip": "Any two-digit change. The arithmetic is harder, the idea is the same, which is why it is safe to raise the numbers now.",
+      "standards": [
+        "CCSS.2.OA.A.1",
+        "CCSS.2.NBT.B.5"
+      ],
+      "trajectoryLevel": "reverse-one-step",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "two-boxes",
+      "title": "Two Boxes",
+      "concept": "Undo Two Steps",
+      "conceptKey": "rm-undo-two-steps",
+      "requires": [
+        "rm-undo-add-subtract"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 11,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              1,
+              40
+            ],
+            "max": 50,
+            "operand": [
+              1,
+              20
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo a two-step machine, one step at a time.",
+          "stepByStep": [
+            "Turn the machine around.",
+            "Undo the last box first.",
+            "Undo the first box last."
+          ],
+          "kidTip": "Write the number after each undo. It is where the next undo starts.",
+          "audioPrompt": "Undo each step to find where the number started."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-repeat",
+      "iconName": "layers",
+      "iconTone": "purple",
+      "pedagogyTip": "Two steps make order matter. Each row starts from the child's own previous answer, so a slip in row one is visible in row two.",
+      "standards": [
+        "CCSS.2.OA.A.1"
+      ],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "last-box-first",
+      "title": "Last Box First",
+      "concept": "Undo in Reverse Order",
+      "conceptKey": "rm-undo-order",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 12,
+        "question": {
+          "mode": "undo-order",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              1,
+              40
+            ],
+            "max": 50,
+            "operand": [
+              1,
+              20
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Put the undo steps in the right order.",
+          "stepByStep": [
+            "Find the last box.",
+            "Its undo goes first.",
+            "Then undo the box before it."
+          ],
+          "kidTip": "Like taking off socks and shoes: shoes come off first.",
+          "audioPrompt": "Put the undo steps in order. Undo the last step first."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-card",
+      "iconName": "footprints",
+      "iconTone": "pink",
+      "pedagogyTip": "Ordering without computing separates the two ideas — which step, and how. Cards are the undo steps, so choosing the opposite is already done for them.",
+      "standards": [],
+      "trajectoryLevel": "reverse-order",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "find-the-rule",
+      "title": "Find the Rule",
+      "concept": "Same Rule, Every Number",
+      "conceptKey": "rm-rule-finder",
+      "requires": [
+        "rm-undo-add-subtract"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 13,
+        "question": {
+          "mode": "find-rule",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              1,
+              30
+            ],
+            "max": 60,
+            "operand": [
+              2,
+              20
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find the + or − rule from three in-and-out pairs.",
+          "stepByStep": [
+            "Look at one pair.",
+            "Try a rule on it.",
+            "Check the rule on every pair."
+          ],
+          "kidTip": "A rule must work for every pair, not just one.",
+          "audioPrompt": "Every number went through the same rule. Which rule is it?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "search",
+      "iconTone": "cyan",
+      "pedagogyTip": "Inferring the step from inputs and outputs is reversing too. Wrong rules are built to fit one pair but not all, so checking every pair is required.",
+      "standards": [
+        "CCSS.3.OA.D.9"
+      ],
+      "trajectoryLevel": "reverse-rule",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "two-changes-story",
+      "title": "Two Changes",
+      "concept": "Stories With Two Changes",
+      "conceptKey": "rm-story-backwards",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 14,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              5,
+              60
+            ],
+            "max": 100,
+            "operand": [
+              2,
+              30
+            ]
+          },
+          "story": "two-changes",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Work back through a story with two changes.",
+          "stepByStep": [
+            "Read the story.",
+            "Undo the last change first.",
+            "Then undo the first change."
+          ],
+          "kidTip": "Start at the end of the story and walk back.",
+          "audioPrompt": "Read the story. Work back from the end to find the start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-words",
+      "iconName": "layers",
+      "iconTone": "emerald",
+      "pedagogyTip": "Two events, start unknown. The timeline mirrors the machine so the child transfers the method rather than learning a new one.",
+      "standards": [
+        "CCSS.2.OA.A.1"
+      ],
+      "trajectoryLevel": "reverse-story",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "pocket-money",
+      "title": "Pocket Money",
+      "concept": "Money Stories Backwards",
+      "conceptKey": "rm-story-backwards",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 15,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              5,
+              80
+            ],
+            "max": 100,
+            "operand": [
+              1,
+              40
+            ]
+          },
+          "story": "money",
+          "display": {
+            "kind": "money",
+            "rielUnit": 500
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find how much money someone had before they earned and spent.",
+          "stepByStep": [
+            "Read the story.",
+            "Undo what was spent: add it back.",
+            "Undo what was earned: take it away."
+          ],
+          "kidTip": "Spent money comes back when you undo. Earned money goes away.",
+          "audioPrompt": "Read the story. Work back to find how much money there was at the start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-piggy",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "Money is the everyday context where working backwards is natural. In Cambodia it is riel in 500s; elsewhere whole dollars or pounds.",
+      "standards": [
+        "CCSS.2.MD.C.8",
+        "CCSS.2.OA.A.1"
+      ],
+      "trajectoryLevel": "reverse-story",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "practice-grade-2",
+      "title": "Practice: Two Steps Back",
+      "concept": "Practice Without Help",
+      "conceptKey": "rm-undo-two-steps",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 16,
+        "question": {
+          "mode": "undo",
+          "mix": [
+            {
+              "mode": "undo",
+              "inverse": "hide",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  1,
+                  40
+                ],
+                "max": 50,
+                "operand": [
+                  1,
+                  20
+                ]
+              }
+            },
+            {
+              "mode": "undo-order",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  1,
+                  40
+                ],
+                "max": 50,
+                "operand": [
+                  1,
+                  20
+                ]
+              }
+            },
+            {
+              "mode": "find-rule",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  1,
+                  30
+                ],
+                "max": 60,
+                "operand": [
+                  2,
+                  20
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "two-changes",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  5,
+                  60
+                ],
+                "max": 100,
+                "operand": [
+                  2,
+                  30
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "money",
+              "display": {
+                "kind": "money",
+                "rielUnit": 500
+              },
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  5,
+                  80
+                ],
+                "max": 100,
+                "operand": [
+                  1,
+                  40
+                ]
+              }
+            }
+          ],
+          "questionsPerRound": 10,
+          "practice": true
+        },
+        "play": {
+          "targetObjective": "Work backwards without help: two steps back.",
+          "stepByStep": [
+            "Read each question.",
+            "Undo the steps, last step first.",
+            "Check your answer by running it forward."
+          ],
+          "kidTip": "No hints here. Run your answer forward to check it.",
+          "audioPrompt": "Practice time. Work backwards to find each start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Grade 2 mixed: two-step undo with the opposite hidden, ordering, rules and both story types.",
+      "standards": [],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "times-machine",
+      "title": "Times Machine",
+      "concept": "× and ÷ Machines",
+      "conceptKey": "rm-machine-reader",
+      "requires": [],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 17,
+        "question": {
+          "mode": "forward",
+          "chain": {
+            "ops": [
+              "*",
+              "/"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              2,
+              10
+            ],
+            "max": 100,
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Put a number through a × or ÷ box.",
+          "stepByStep": [
+            "Find the number going in.",
+            "Multiply or divide.",
+            "Type what comes out."
+          ],
+          "kidTip": "× makes groups. ÷ shares into equal groups.",
+          "audioPrompt": "Put the number through the machine. What comes out?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-bolt",
+      "iconName": "zap",
+      "iconTone": "cyan",
+      "pedagogyTip": "A forward warm-up for the new operations before they are undone.",
+      "standards": [
+        "CCSS.3.OA.C.7"
+      ],
+      "trajectoryLevel": "reverse-forward",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "undo-times",
+      "title": "Undo Times",
+      "concept": "Dividing Undoes Multiplying",
+      "conceptKey": "rm-undo-multiply-divide",
+      "requires": [
+        "rm-machine-reader"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 18,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "*"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              1,
+              10
+            ],
+            "max": 100,
+            "factors": [
+              2,
+              5,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find the start of a × machine by dividing.",
+          "stepByStep": [
+            "Turn the machine around.",
+            "The × becomes ÷.",
+            "Divide to find the start."
+          ],
+          "kidTip": "Multiplying and dividing undo each other.",
+          "audioPrompt": "Undo the times to find where the number started."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-repeat",
+      "iconName": "sparkles",
+      "iconTone": "purple",
+      "pedagogyTip": "Times 2, 5 and 10 only, so the new idea — ÷ undoes × — is not buried under hard facts.",
+      "standards": [
+        "CCSS.3.OA.B.6",
+        "CCSS.3.OA.A.4"
+      ],
+      "trajectoryLevel": "reverse-one-step",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "undo-share",
+      "title": "Undo Share",
+      "concept": "Multiplying Undoes Dividing",
+      "conceptKey": "rm-undo-multiply-divide",
+      "requires": [
+        "rm-undo-multiply-divide"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 19,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "/"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              4,
+              100
+            ],
+            "max": 100,
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find the start of a ÷ machine by multiplying.",
+          "stepByStep": [
+            "Turn the machine around.",
+            "The ÷ becomes ×.",
+            "Multiply to find the start."
+          ],
+          "kidTip": "If it was shared into groups, put the groups back together.",
+          "audioPrompt": "Undo the share to find where the number started."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-repeat",
+      "iconName": "sparkles",
+      "iconTone": "purple",
+      "pedagogyTip": "Every ÷ is exact. Undoing division by multiplying is the fact-family relationship used as a tool.",
+      "standards": [
+        "CCSS.3.OA.B.6"
+      ],
+      "trajectoryLevel": "reverse-one-step",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "which-undoes-all-four",
+      "title": "Opposites of All Four",
+      "concept": "Four Opposites",
+      "conceptKey": "rm-inverse-picker",
+      "requires": [
+        "rm-undo-multiply-divide"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 20,
+        "question": {
+          "mode": "pick-undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              2,
+              50
+            ],
+            "max": 100,
+            "operand": [
+              2,
+              20
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Choose the step that undoes any +, −, × or ÷ box.",
+          "stepByStep": [
+            "Read the box.",
+            "Find its opposite.",
+            "Use the same number."
+          ],
+          "kidTip": "+ and − are a pair. × and ÷ are a pair.",
+          "audioPrompt": "Which step undoes this box?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-question",
+      "iconName": "search",
+      "iconTone": "pink",
+      "pedagogyTip": "All four operations as two pairs. A common confusion is undoing × with −; it appears as a distractor.",
+      "standards": [
+        "CCSS.3.OA.B.6"
+      ],
+      "trajectoryLevel": "reverse-inverse",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "times-then-plus",
+      "title": "Times Then Plus",
+      "concept": "Two Steps With ×",
+      "conceptKey": "rm-undo-two-steps",
+      "requires": [
+        "rm-undo-multiply-divide"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 21,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "*",
+              "+",
+              "-"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              1,
+              10
+            ],
+            "max": 100,
+            "operand": [
+              1,
+              20
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "mustUse": [
+              "*"
+            ]
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo a two-step machine that uses ×.",
+          "stepByStep": [
+            "Undo the last box first.",
+            "Write the number you get.",
+            "Undo the first box from there."
+          ],
+          "kidTip": "Undo the last box first, even if it is the easy one.",
+          "audioPrompt": "Undo each step to find where the number started."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-repeat",
+      "iconName": "layers",
+      "iconTone": "purple",
+      "pedagogyTip": "The undo step is now hidden ('undo × 3'): the child supplies the opposite as well as the arithmetic.",
+      "standards": [
+        "CCSS.3.OA.D.8"
+      ],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "find-the-times-rule",
+      "title": "Find the Times Rule",
+      "concept": "× and ÷ Rules",
+      "conceptKey": "rm-rule-finder",
+      "requires": [
+        "rm-undo-multiply-divide"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 22,
+        "question": {
+          "mode": "find-rule",
+          "chain": {
+            "ops": [
+              "*",
+              "/"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              2,
+              60
+            ],
+            "max": 120,
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find a × or ÷ rule from three pairs.",
+          "stepByStep": [
+            "Look at one pair.",
+            "Is it bigger or smaller?",
+            "Check your rule on every pair."
+          ],
+          "kidTip": "Bigger out: × or +. Smaller out: ÷ or −. Then check.",
+          "audioPrompt": "Every number went through the same rule. Which rule is it?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "search",
+      "iconTone": "cyan",
+      "pedagogyTip": "Distractors include + n for × n — both make numbers bigger, only one fits every pair.",
+      "standards": [
+        "CCSS.3.OA.D.9"
+      ],
+      "trajectoryLevel": "reverse-rule",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "sharing-story",
+      "title": "Sharing Story",
+      "concept": "Equal Groups Backwards",
+      "conceptKey": "rm-story-backwards",
+      "requires": [
+        "rm-undo-multiply-divide"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 23,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "*",
+              "/"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              2,
+              60
+            ],
+            "max": 100,
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "story": "share",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find the whole or one group from an equal-sharing story.",
+          "stepByStep": [
+            "Read the story.",
+            "Is it shared, or put into equal bags?",
+            "Undo it."
+          ],
+          "kidTip": "Shared equally? Multiply back. Equal bags? Divide back.",
+          "audioPrompt": "Read the story. Work back from the end to find the start."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-words",
+      "iconName": "layers",
+      "iconTone": "emerald",
+      "pedagogyTip": "Both meanings of division appear, each written forward so the child must reverse it.",
+      "standards": [
+        "CCSS.3.OA.A.3",
+        "CCSS.3.OA.A.4"
+      ],
+      "trajectoryLevel": "reverse-story",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "check-with-times",
+      "title": "Check With Times",
+      "concept": "Check a Two-Step Answer",
+      "conceptKey": "rm-forward-checker",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 24,
+        "question": {
+          "mode": "check",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              2,
+              20
+            ],
+            "max": 100,
+            "operand": [
+              1,
+              20
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "mustUse": [
+              "*"
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Check a claimed start on a two-step machine.",
+          "stepByStep": [
+            "Put the claimed number in.",
+            "Do both boxes in order.",
+            "Compare with the end number."
+          ],
+          "kidTip": "Run it forward. If it lands on the end number, it is right.",
+          "audioPrompt": "Run the number through the machine. Is it the right start?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "crown",
+      "iconTone": "indigo",
+      "pedagogyTip": "Wrong claims include the wrong-order answer, the most common two-step error, so children learn to catch it.",
+      "standards": [
+        "CCSS.3.OA.D.8"
+      ],
+      "trajectoryLevel": "reverse-check",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "practice-grade-3",
+      "title": "Practice: All Four Back",
+      "concept": "Practice Without Help",
+      "conceptKey": "rm-undo-multiply-divide",
+      "requires": [
+        "rm-undo-multiply-divide"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 25,
+        "question": {
+          "mode": "undo",
+          "mix": [
+            {
+              "mode": "undo",
+              "inverse": "hide",
+              "chain": {
+                "ops": [
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  2,
+                  100
+                ],
+                "max": 100,
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "undo",
+              "inverse": "hide",
+              "chain": {
+                "ops": [
+                  "*",
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  1,
+                  10
+                ],
+                "max": 100,
+                "operand": [
+                  1,
+                  20
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                "mustUse": [
+                  "*"
+                ]
+              }
+            },
+            {
+              "mode": "pick-undo",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  2,
+                  50
+                ],
+                "max": 100,
+                "operand": [
+                  2,
+                  20
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "find-rule",
+              "chain": {
+                "ops": [
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  2,
+                  60
+                ],
+                "max": 120,
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "share",
+              "chain": {
+                "ops": [
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  2,
+                  60
+                ],
+                "max": 100,
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "check",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  2,
+                  20
+                ],
+                "max": 100,
+                "operand": [
+                  1,
+                  20
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                "mustUse": [
+                  "*"
+                ]
+              }
+            }
+          ],
+          "questionsPerRound": 10,
+          "practice": true
+        },
+        "play": {
+          "targetObjective": "Work backwards without help: all four back.",
+          "stepByStep": [
+            "Read each question.",
+            "Undo the steps, last step first.",
+            "Check your answer by running it forward."
+          ],
+          "kidTip": "No hints here. Run your answer forward to check it.",
+          "audioPrompt": "Practice time. Work backwards to find each start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Grade 3 mixed: one- and two-step undo with ×/÷, opposites, rules, sharing stories and checks.",
+      "standards": [],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "three-boxes",
+      "title": "Three Boxes",
+      "concept": "Undo Three Steps",
+      "conceptKey": "rm-undo-two-steps",
+      "requires": [],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 26,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "start": [
+              2,
+              30
+            ],
+            "max": 200,
+            "operand": [
+              1,
+              50
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo a three-step machine with all four operations.",
+          "stepByStep": [
+            "Turn the machine around.",
+            "Undo one box at a time, last first.",
+            "Check by running it forward."
+          ],
+          "kidTip": "One box at a time. Write every number down.",
+          "audioPrompt": "Undo each step to find where the number started."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-repeat",
+      "iconName": "layers",
+      "iconTone": "purple",
+      "pedagogyTip": "Three steps is where working memory fails without writing; the rows make the intermediate numbers visible.",
+      "standards": [
+        "CCSS.4.OA.A.3"
+      ],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "three-cards-in-order",
+      "title": "Three in Order",
+      "concept": "Order of Three Undo Steps",
+      "conceptKey": "rm-undo-order",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 27,
+        "question": {
+          "mode": "undo-order",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "start": [
+              2,
+              30
+            ],
+            "max": 200,
+            "operand": [
+              1,
+              50
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Put three undo steps in the right order.",
+          "stepByStep": [
+            "Find the last box.",
+            "Undo it first.",
+            "Keep going backwards."
+          ],
+          "kidTip": "Undo goes right to left.",
+          "audioPrompt": "Put the undo steps in order. Undo the last step first."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-card",
+      "iconName": "footprints",
+      "iconTone": "pink",
+      "pedagogyTip": "Three cards rule out lucky guessing (one in six).",
+      "standards": [],
+      "trajectoryLevel": "reverse-order",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "think-of-a-number",
+      "title": "I Think of a Number",
+      "concept": "Words to Machine",
+      "conceptKey": "rm-think-of-a-number",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 28,
+        "question": {
+          "mode": "think",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              2,
+              20
+            ],
+            "max": 100,
+            "operand": [
+              1,
+              20
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Turn 'I think of a number' words into a machine and undo it.",
+          "stepByStep": [
+            "Read the words.",
+            "Tap the steps in the order they happen.",
+            "Turn it around and undo."
+          ],
+          "kidTip": "'Double' means × 2. 'Halve' means ÷ 2.",
+          "audioPrompt": "Build the machine from the words, then undo it."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-words",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Translating words into steps is half the problem. Building the machine first makes the translation explicit before any arithmetic.",
+      "standards": [
+        "CCSS.4.OA.A.3"
+      ],
+      "trajectoryLevel": "reverse-think",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "think-harder",
+      "title": "Think Harder",
+      "concept": "Three-Step Number Puzzles",
+      "conceptKey": "rm-think-of-a-number",
+      "requires": [
+        "rm-think-of-a-number"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 29,
+        "question": {
+          "mode": "think",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "start": [
+              2,
+              20
+            ],
+            "max": 200,
+            "operand": [
+              1,
+              30
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Solve three-step 'I think of a number' puzzles.",
+          "stepByStep": [
+            "Read every step.",
+            "Build the machine.",
+            "Undo it, last step first."
+          ],
+          "kidTip": "Read slowly. Each sentence is one box.",
+          "audioPrompt": "Build the machine from the words, then undo it."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-words",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Three steps; decoy cards include the opposite of a step, the classic misreading.",
+      "standards": [
+        "CCSS.4.OA.A.3"
+      ],
+      "trajectoryLevel": "reverse-think",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "two-step-rule",
+      "title": "Two-Step Rule",
+      "concept": "Rules With Two Steps",
+      "conceptKey": "rm-rule-finder",
+      "requires": [],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 30,
+        "question": {
+          "mode": "find-rule",
+          "chain": {
+            "ops": [
+              "*",
+              "+",
+              "-"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              1,
+              10
+            ],
+            "max": 120,
+            "operand": [
+              1,
+              10
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "mustUse": [
+              "*"
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find a two-step rule from three pairs.",
+          "stepByStep": [
+            "Try the rule on the first pair.",
+            "Then on the second.",
+            "It must work on all three."
+          ],
+          "kidTip": "Order matters: × 2 then + 1 is not + 1 then × 2.",
+          "audioPrompt": "Every number went through the same rule. Which rule is it?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-target",
+      "iconName": "search",
+      "iconTone": "cyan",
+      "pedagogyTip": "Distractors include the same two steps in the other order, which fits no pair — order matters forwards as well as backwards.",
+      "standards": [
+        "CCSS.4.OA.C.5"
+      ],
+      "trajectoryLevel": "reverse-rule",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "shopping-backwards",
+      "title": "Shopping Backwards",
+      "concept": "Money Stories, Three Changes",
+      "conceptKey": "rm-story-backwards",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 31,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "start": [
+              50,
+              300
+            ],
+            "max": 400,
+            "operand": [
+              5,
+              150
+            ]
+          },
+          "story": "money",
+          "display": {
+            "kind": "money",
+            "rielUnit": 500
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Work back through three money changes.",
+          "stepByStep": [
+            "Read the whole story.",
+            "Undo the last change first.",
+            "Check by running forward."
+          ],
+          "kidTip": "Spent comes back. Earned goes away.",
+          "audioPrompt": "Read the story. Work back to find how much money there was at the start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-piggy",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "Larger amounts and three events. In Cambodia amounts are in 500-riel steps, as prices are.",
+      "standards": [
+        "CCSS.4.MD.A.2",
+        "CCSS.4.OA.A.3"
+      ],
+      "trajectoryLevel": "reverse-story",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "when-did-she-leave",
+      "title": "When Did It Start?",
+      "concept": "Time Backwards",
+      "conceptKey": "rm-time-backwards",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 32,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "+"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              84,
+              132
+            ],
+            "max": 216,
+            "operand": [
+              2,
+              11
+            ]
+          },
+          "story": "time",
+          "display": {
+            "kind": "time"
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find a start time by taking away the time things took.",
+          "stepByStep": [
+            "Read the end time.",
+            "Take away the last thing's time.",
+            "Then the one before."
+          ],
+          "kidTip": "Count back to the hour first, then the rest.",
+          "audioPrompt": "Read the story. Work back to find the start time."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-clock",
+      "iconName": "footprints",
+      "iconTone": "cyan",
+      "pedagogyTip": "Elapsed time is the most common real use of working backwards. Steps are in 5 minutes and may cross the hour.",
+      "standards": [
+        "CCSS.4.MD.A.2",
+        "CCSS.3.MD.A.1"
+      ],
+      "trajectoryLevel": "reverse-time",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "big-number-machine",
+      "title": "Big Number Machine",
+      "concept": "Undo With Big Numbers",
+      "conceptKey": "rm-undo-two-steps",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 33,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              2,
+              3
+            ],
+            "start": [
+              10,
+              300
+            ],
+            "max": 1000,
+            "operand": [
+              10,
+              400
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo a machine with numbers up to 1,000.",
+          "stepByStep": [
+            "Turn it around.",
+            "Undo each box.",
+            "Check forward."
+          ],
+          "kidTip": "Big numbers, same method.",
+          "audioPrompt": "Undo each step to find where the number started."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-repeat",
+      "iconName": "rocket",
+      "iconTone": "purple",
+      "pedagogyTip": "The method does not change with size; only the arithmetic does.",
+      "standards": [
+        "CCSS.4.NBT.B.4",
+        "CCSS.4.OA.A.3"
+      ],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "practice-grade-4",
+      "title": "Practice: Three Steps Back",
+      "concept": "Practice Without Help",
+      "conceptKey": "rm-undo-two-steps",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 34,
+        "question": {
+          "mode": "undo",
+          "mix": [
+            {
+              "mode": "undo",
+              "inverse": "hide",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  3,
+                  3
+                ],
+                "start": [
+                  2,
+                  30
+                ],
+                "max": 200,
+                "operand": [
+                  1,
+                  50
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "undo-order",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  3,
+                  3
+                ],
+                "start": [
+                  2,
+                  30
+                ],
+                "max": 200,
+                "operand": [
+                  1,
+                  50
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "think",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  2,
+                  3
+                ],
+                "start": [
+                  2,
+                  20
+                ],
+                "max": 200,
+                "operand": [
+                  1,
+                  30
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "find-rule",
+              "chain": {
+                "ops": [
+                  "*",
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  1,
+                  10
+                ],
+                "max": 120,
+                "operand": [
+                  1,
+                  10
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "mustUse": [
+                  "*"
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "money",
+              "display": {
+                "kind": "money",
+                "rielUnit": 500
+              },
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  3,
+                  3
+                ],
+                "start": [
+                  50,
+                  300
+                ],
+                "max": 400,
+                "operand": [
+                  5,
+                  150
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "time",
+              "display": {
+                "kind": "time"
+              },
+              "chain": {
+                "ops": [
+                  "+"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  84,
+                  132
+                ],
+                "max": 216,
+                "operand": [
+                  2,
+                  11
+                ]
+              }
+            }
+          ],
+          "questionsPerRound": 10,
+          "practice": true
+        },
+        "play": {
+          "targetObjective": "Work backwards without help: three steps back.",
+          "stepByStep": [
+            "Read each question.",
+            "Undo the steps, last step first.",
+            "Check your answer by running it forward."
+          ],
+          "kidTip": "No hints here. Run your answer forward to check it.",
+          "audioPrompt": "Practice time. Work backwards to find each start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Grade 4 mixed: three-step undo, ordering, number puzzles, two-step rules, money and time.",
+      "standards": [],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "four-boxes",
+      "title": "Four Boxes",
+      "concept": "Undo Four Steps",
+      "conceptKey": "rm-undo-two-steps",
+      "requires": [],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 35,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              4,
+              4
+            ],
+            "start": [
+              2,
+              40
+            ],
+            "max": 1000,
+            "operand": [
+              1,
+              100
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo a four-step machine.",
+          "stepByStep": [
+            "Turn it around.",
+            "Undo box by box, last first.",
+            "Check forward."
+          ],
+          "kidTip": "Long machine? Same idea, one box at a time.",
+          "audioPrompt": "Undo each step to find where the number started."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-repeat",
+      "iconName": "rocket",
+      "iconTone": "purple",
+      "pedagogyTip": "Four steps, all operations, up to 1,000.",
+      "standards": [
+        "CCSS.5.OA.A.1"
+      ],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "undo-halving",
+      "title": "Undo Halving",
+      "concept": "Halves and Quarters",
+      "conceptKey": "rm-fraction-undo",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 36,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "/",
+              "+",
+              "-"
+            ],
+            "steps": [
+              2,
+              3
+            ],
+            "start": [
+              8,
+              400
+            ],
+            "max": 1000,
+            "operand": [
+              1,
+              60
+            ],
+            "factors": [
+              2,
+              4
+            ],
+            "mustUse": [
+              "/"
+            ]
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo halving and quartering by doubling and multiplying by 4.",
+          "stepByStep": [
+            "Halving is ÷ 2. Undo it with × 2.",
+            "Quartering is ÷ 4. Undo it with × 4.",
+            "Undo the other boxes the usual way."
+          ],
+          "kidTip": "Half of something, doubled, is the whole thing again.",
+          "audioPrompt": "Undo each step to find where the number started."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-repeat",
+      "iconName": "circleDot",
+      "iconTone": "pink",
+      "pedagogyTip": "Unit fractions as division, undone by multiplying — the bridge to fraction stories.",
+      "standards": [
+        "CCSS.5.NF.B.7"
+      ],
+      "trajectoryLevel": "reverse-fraction",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "doubling-days",
+      "title": "Doubling Days",
+      "concept": "Growing Backwards",
+      "conceptKey": "rm-story-backwards",
+      "requires": [
+        "rm-undo-multiply-divide"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 37,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "*"
+            ],
+            "steps": [
+              3,
+              4
+            ],
+            "start": [
+              1,
+              12
+            ],
+            "max": 1000,
+            "factors": [
+              2
+            ]
+          },
+          "story": "doubling",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Work back through a pattern that doubles every day.",
+          "stepByStep": [
+            "Find the last day's number.",
+            "Halve it for the day before.",
+            "Keep halving back to day 1."
+          ],
+          "kidTip": "Doubles every day? Then go back by halving.",
+          "audioPrompt": "Read the story. Work back from the end to find the start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-calendar",
+      "iconName": "waves",
+      "iconTone": "emerald",
+      "pedagogyTip": "Repeated undoing of the same step: the classic lily-pond puzzle, kept to whole numbers.",
+      "standards": [
+        "CCSS.4.OA.C.5"
+      ],
+      "trajectoryLevel": "reverse-story",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "fraction-left",
+      "title": "Fraction Left",
+      "concept": "Spent a Fraction",
+      "conceptKey": "rm-fraction-undo",
+      "requires": [
+        "rm-fraction-undo"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 38,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "keep",
+              "-"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              20,
+              400
+            ],
+            "max": 400,
+            "operand": [
+              2,
+              50
+            ],
+            "keeps": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "mustUse": [
+              "keep"
+            ]
+          },
+          "story": "fraction",
+          "display": {
+            "kind": "money",
+            "rielUnit": 500
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find the starting money after spending a fraction of it.",
+          "stepByStep": [
+            "Undo the last change first.",
+            "If a third was spent, two thirds were left.",
+            "Divide by 2, multiply by 3 to undo it."
+          ],
+          "kidTip": "Spent a quarter? Three quarters are left. Find one quarter, then the whole.",
+          "audioPrompt": "Read the story. Work back to find how much money there was at the start."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-piggy",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "'Spent a third' leaves two thirds; undoing it is ÷ 2 × 3. The box shows that undo step so the child sees why.",
+      "standards": [
+        "CCSS.5.NF.B.6"
+      ],
+      "trajectoryLevel": "reverse-fraction",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "think-four-steps",
+      "title": "Number Puzzle Pro",
+      "concept": "Four-Step Number Puzzles",
+      "conceptKey": "rm-think-of-a-number",
+      "requires": [],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 39,
+        "question": {
+          "mode": "think",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              3,
+              4
+            ],
+            "start": [
+              2,
+              30
+            ],
+            "max": 1000,
+            "operand": [
+              1,
+              50
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Solve 'I think of a number' puzzles with up to four steps.",
+          "stepByStep": [
+            "Build the machine from the words.",
+            "Turn it around.",
+            "Undo every step."
+          ],
+          "kidTip": "Each sentence is one box. Keep them in order.",
+          "audioPrompt": "Build the machine from the words, then undo it."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-words",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Longer puzzles; the build stage refuses a wrong card with a reason, so reading carefully is taught, not punished.",
+      "standards": [
+        "CCSS.5.OA.A.1"
+      ],
+      "trajectoryLevel": "reverse-think",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "hours-and-minutes",
+      "title": "Hours and Minutes",
+      "concept": "Long Times Backwards",
+      "conceptKey": "rm-time-backwards",
+      "requires": [],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 40,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "+"
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "start": [
+              84,
+              120
+            ],
+            "max": 240,
+            "operand": [
+              3,
+              23
+            ]
+          },
+          "story": "time",
+          "display": {
+            "kind": "time"
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find a start time from three activities lasting hours and minutes.",
+          "stepByStep": [
+            "Read the end time.",
+            "Take away each time, last first.",
+            "Cross the hour carefully."
+          ],
+          "kidTip": "Take away the hours first, then the minutes.",
+          "audioPrompt": "Read the story. Work back to find the start time."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-clock",
+      "iconName": "footprints",
+      "iconTone": "cyan",
+      "pedagogyTip": "Durations up to almost two hours; a 12-hour clock, so going past noon is fine.",
+      "standards": [
+        "CCSS.4.MD.A.2"
+      ],
+      "trajectoryLevel": "reverse-time",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "mixed-backwards-stories",
+      "title": "Mixed Stories",
+      "concept": "Every Kind of Story",
+      "conceptKey": "rm-story-backwards",
+      "requires": [
+        "rm-story-backwards"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 41,
+        "question": {
+          "mode": "story",
+          "mix": [
+            {
+              "mode": "story",
+              "story": "money",
+              "display": {
+                "kind": "money",
+                "rielUnit": 500
+              },
+              "chain": {
+                "ops": [
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  3,
+                  3
+                ],
+                "start": [
+                  50,
+                  300
+                ],
+                "max": 400,
+                "operand": [
+                  5,
+                  150
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "share",
+              "chain": {
+                "ops": [
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  2,
+                  100
+                ],
+                "max": 200,
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "fraction",
+              "display": {
+                "kind": "money",
+                "rielUnit": 500
+              },
+              "chain": {
+                "ops": [
+                  "keep",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  20,
+                  400
+                ],
+                "max": 400,
+                "operand": [
+                  2,
+                  50
+                ],
+                "keeps": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "mustUse": [
+                  "keep"
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "time",
+              "display": {
+                "kind": "time"
+              },
+              "chain": {
+                "ops": [
+                  "+"
+                ],
+                "steps": [
+                  2,
+                  3
+                ],
+                "start": [
+                  84,
+                  120
+                ],
+                "max": 240,
+                "operand": [
+                  2,
+                  23
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "doubling",
+              "chain": {
+                "ops": [
+                  "*"
+                ],
+                "steps": [
+                  3,
+                  4
+                ],
+                "start": [
+                  1,
+                  10
+                ],
+                "max": 1000,
+                "factors": [
+                  3
+                ]
+              }
+            }
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Work backwards through every kind of story.",
+          "stepByStep": [
+            "Read the story.",
+            "Find the end.",
+            "Undo each change, last first."
+          ],
+          "kidTip": "Whatever the story, start at the end.",
+          "audioPrompt": "Read the story. Work back from the end to find the start."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-words",
+      "iconName": "layers",
+      "iconTone": "emerald",
+      "pedagogyTip": "Money, sharing, fractions, time and growth together, so the child picks the method from the story, not from the lesson title.",
+      "standards": [
+        "CCSS.5.OA.A.1"
+      ],
+      "trajectoryLevel": "reverse-story",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "practice-grade-5",
+      "title": "Practice: Longer Chains",
+      "concept": "Practice Without Help",
+      "conceptKey": "rm-fraction-undo",
+      "requires": [
+        "rm-fraction-undo"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 42,
+        "question": {
+          "mode": "undo",
+          "mix": [
+            {
+              "mode": "undo",
+              "inverse": "hide",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  4,
+                  4
+                ],
+                "start": [
+                  2,
+                  40
+                ],
+                "max": 1000,
+                "operand": [
+                  1,
+                  100
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "undo",
+              "inverse": "hide",
+              "chain": {
+                "ops": [
+                  "/",
+                  "+",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  3
+                ],
+                "start": [
+                  8,
+                  400
+                ],
+                "max": 1000,
+                "operand": [
+                  1,
+                  60
+                ],
+                "factors": [
+                  2,
+                  4
+                ],
+                "mustUse": [
+                  "/"
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "fraction",
+              "display": {
+                "kind": "money",
+                "rielUnit": 500
+              },
+              "chain": {
+                "ops": [
+                  "keep",
+                  "-"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  20,
+                  400
+                ],
+                "max": 400,
+                "operand": [
+                  2,
+                  50
+                ],
+                "keeps": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "mustUse": [
+                  "keep"
+                ]
+              }
+            },
+            {
+              "mode": "think",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  3,
+                  4
+                ],
+                "start": [
+                  2,
+                  30
+                ],
+                "max": 1000,
+                "operand": [
+                  1,
+                  50
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "time",
+              "display": {
+                "kind": "time"
+              },
+              "chain": {
+                "ops": [
+                  "+"
+                ],
+                "steps": [
+                  3,
+                  3
+                ],
+                "start": [
+                  84,
+                  120
+                ],
+                "max": 240,
+                "operand": [
+                  3,
+                  23
+                ]
+              }
+            },
+            {
+              "mode": "story",
+              "story": "doubling",
+              "chain": {
+                "ops": [
+                  "*"
+                ],
+                "steps": [
+                  3,
+                  4
+                ],
+                "start": [
+                  1,
+                  12
+                ],
+                "max": 1000,
+                "factors": [
+                  2
+                ]
+              }
+            }
+          ],
+          "questionsPerRound": 10,
+          "practice": true
+        },
+        "play": {
+          "targetObjective": "Work backwards without help: longer chains.",
+          "stepByStep": [
+            "Read each question.",
+            "Undo the steps, last step first.",
+            "Check your answer by running it forward."
+          ],
+          "kidTip": "No hints here. Run your answer forward to check it.",
+          "audioPrompt": "Practice time. Work backwards to find each start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Grade 5 mixed: four-step chains, halving, fraction stories, puzzles, time and growth.",
+      "standards": [],
+      "trajectoryLevel": "reverse-chain",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "machine-to-x",
+      "title": "Machine to x",
+      "concept": "One-Step Equations",
+      "conceptKey": "rm-equation-solver",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 43,
+        "question": {
+          "mode": "equation",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              1,
+              1
+            ],
+            "start": [
+              2,
+              50
+            ],
+            "max": 200,
+            "operand": [
+              1,
+              60
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Solve one-step equations like x + 7 = 15 and 4x = 28.",
+          "stepByStep": [
+            "x is the start of the machine.",
+            "Undo the step.",
+            "Check: put x back in."
+          ],
+          "kidTip": "An equation is a machine written in one line. 4x means 4 × x.",
+          "audioPrompt": "Undo each step to find x."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-question",
+      "iconName": "crown",
+      "iconTone": "indigo",
+      "pedagogyTip": "The machine sits under the equation so the child sees they are the same thing; 4x is introduced as 4 × x.",
+      "standards": [
+        "CCSS.6.EE.B.7"
+      ],
+      "trajectoryLevel": "reverse-equation",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "two-step-x",
+      "title": "Two-Step x",
+      "concept": "Two-Step Equations",
+      "conceptKey": "rm-equation-solver",
+      "requires": [
+        "rm-equation-solver"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 44,
+        "question": {
+          "mode": "equation",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              2,
+              30
+            ],
+            "max": 300,
+            "operand": [
+              1,
+              40
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "mustUse": [
+              "*"
+            ],
+            "brackets": "never"
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Solve equations like 3x + 5 = 26.",
+          "stepByStep": [
+            "Undo the + or − first.",
+            "Then undo the × or ÷.",
+            "Check by putting x back."
+          ],
+          "kidTip": "In 3x + 5, x was multiplied first, so undo the + 5 first.",
+          "audioPrompt": "Undo each step to find x."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-question",
+      "iconName": "crown",
+      "iconTone": "indigo",
+      "pedagogyTip": "Order of operations explains the undo order: 3x + 5 means × 3 then + 5, so + 5 is undone first.",
+      "standards": [
+        "CCSS.7.EE.B.4a"
+      ],
+      "trajectoryLevel": "reverse-equation",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "brackets-first",
+      "title": "Brackets First",
+      "concept": "Equations With Brackets",
+      "conceptKey": "rm-bracket-equation",
+      "requires": [
+        "rm-equation-solver"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 45,
+        "question": {
+          "mode": "equation",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              2,
+              30
+            ],
+            "max": 300,
+            "operand": [
+              1,
+              30
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "brackets": "require"
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Solve equations like (x + 4) × 3 = 27.",
+          "stepByStep": [
+            "Brackets happen first.",
+            "So undo the outside step first.",
+            "Then undo the step inside the brackets."
+          ],
+          "kidTip": "(x + 4) × 3: the + 4 happens first, so it is undone last.",
+          "audioPrompt": "Undo each step to find x."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-question",
+      "iconName": "crown",
+      "iconTone": "indigo",
+      "pedagogyTip": "Brackets change the order of steps, which changes the order of undoing — the clearest test that the child is reasoning, not pattern-matching.",
+      "standards": [
+        "CCSS.5.OA.A.1",
+        "CCSS.7.EE.B.4a"
+      ],
+      "trajectoryLevel": "reverse-equation",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "check-by-putting-back",
+      "title": "Put It Back",
+      "concept": "Check by Substitution",
+      "conceptKey": "rm-forward-checker",
+      "requires": [
+        "rm-equation-solver"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 46,
+        "question": {
+          "mode": "check",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              2,
+              30
+            ],
+            "max": 300,
+            "operand": [
+              1,
+              40
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "mustUse": [
+              "*"
+            ],
+            "brackets": "never"
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Decide whether a value of x is right by putting it back in.",
+          "stepByStep": [
+            "Put the value in for x.",
+            "Work out the left side.",
+            "Does it equal the right side?"
+          ],
+          "kidTip": "If putting it back gives the right side, it is right.",
+          "audioPrompt": "Put the number back in. Is it the right value of x?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "crown",
+      "iconTone": "indigo",
+      "pedagogyTip": "Substitution is the forward check, now in equation form.",
+      "standards": [
+        "CCSS.6.EE.B.5"
+      ],
+      "trajectoryLevel": "reverse-check",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "decimal-money",
+      "title": "Decimal Money",
+      "concept": "Money With Cents",
+      "conceptKey": "rm-decimal-undo",
+      "requires": [
+        "rm-undo-two-steps"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 47,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "+",
+              "-"
+            ],
+            "steps": [
+              2,
+              3
+            ],
+            "start": [
+              10,
+              300
+            ],
+            "max": 500,
+            "operand": [
+              5,
+              150
+            ]
+          },
+          "story": "money",
+          "display": {
+            "kind": "money",
+            "unit": 0.1
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Work back through money stories with cents.",
+          "stepByStep": [
+            "Line up the decimal points.",
+            "Undo the last change first.",
+            "Check forward."
+          ],
+          "kidTip": "Treat $2.50 like 250 cents if it helps.",
+          "audioPrompt": "Read the story. Work back to find how much money there was at the start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-piggy",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "Dollars and cents in every region (riel has no cents). Amounts are in 10-cent steps.",
+      "standards": [
+        "CCSS.5.NBT.B.7"
+      ],
+      "trajectoryLevel": "reverse-decimal",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "decimal-machine",
+      "title": "Decimal Machine",
+      "concept": "Undo With Decimals",
+      "conceptKey": "rm-decimal-undo",
+      "requires": [
+        "rm-decimal-undo"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 48,
+        "question": {
+          "mode": "undo",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              5,
+              200
+            ],
+            "max": 1000,
+            "operand": [
+              1,
+              99
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "display": {
+            "unit": 0.1
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Undo a machine with one-decimal-place numbers.",
+          "stepByStep": [
+            "Turn it around.",
+            "Undo each step.",
+            "Keep the decimal point in place."
+          ],
+          "kidTip": "× 2 undone is ÷ 2, even for 4.8.",
+          "audioPrompt": "Undo each step to find where the number started."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-repeat",
+      "iconName": "rocket",
+      "iconTone": "purple",
+      "pedagogyTip": "Tenths only, so the decimal is a place-value idea, not a new kind of arithmetic.",
+      "standards": [
+        "CCSS.5.NBT.B.7"
+      ],
+      "trajectoryLevel": "reverse-decimal",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "story-to-equation",
+      "title": "Story to Equation",
+      "concept": "Write the Equation",
+      "conceptKey": "rm-equation-solver",
+      "requires": [
+        "rm-equation-solver"
+      ],
+      "activity": "reverse-math/story",
+      "params": {
+        "level": 49,
+        "question": {
+          "mode": "story",
+          "chain": {
+            "ops": [
+              "*",
+              "+"
+            ],
+            "steps": [
+              2,
+              2
+            ],
+            "start": [
+              2,
+              20
+            ],
+            "max": 200,
+            "operand": [
+              1,
+              20
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "story": "write-equation",
+          "display": {
+            "kind": "money",
+            "rielUnit": 500
+          },
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Choose the equation for a story, then solve it.",
+          "stepByStep": [
+            "Read the story.",
+            "Pick the equation that tells it.",
+            "Undo it to find x."
+          ],
+          "kidTip": "x is the number you do not know yet.",
+          "audioPrompt": "Read the story. Choose its equation, then find x."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-words",
+      "iconName": "layers",
+      "iconTone": "emerald",
+      "pedagogyTip": "Modelling a story as an equation, then solving it by reversing. Wrong equations swap the numbers or the order.",
+      "standards": [
+        "CCSS.7.EE.B.4a",
+        "CCSS.6.EE.B.7"
+      ],
+      "trajectoryLevel": "reverse-equation",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "three-step-equations",
+      "title": "Three-Step Equations",
+      "concept": "Longer Equations",
+      "conceptKey": "rm-bracket-equation",
+      "requires": [
+        "rm-bracket-equation"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 50,
+        "question": {
+          "mode": "equation",
+          "chain": {
+            "ops": [
+              "+",
+              "-",
+              "*",
+              "/"
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "start": [
+              2,
+              20
+            ],
+            "max": 500,
+            "operand": [
+              1,
+              40
+            ],
+            "factors": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "brackets": "require"
+          },
+          "inverse": "hide",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Solve three-step equations with brackets.",
+          "stepByStep": [
+            "Find the step done last.",
+            "Undo steps from the outside in.",
+            "Check by putting x back."
+          ],
+          "kidTip": "Undo from the outside in.",
+          "audioPrompt": "Undo each step to find x."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-question",
+      "iconName": "crown",
+      "iconTone": "indigo",
+      "pedagogyTip": "The capstone: an equation like (2x + 3) × 4 − 5 = 47, undone from the outside in.",
+      "standards": [
+        "CCSS.7.EE.B.4a"
+      ],
+      "trajectoryLevel": "reverse-equation",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "practice-grade-6",
+      "title": "Practice: Solve for x",
+      "concept": "Practice Without Help",
+      "conceptKey": "rm-equation-solver",
+      "requires": [
+        "rm-equation-solver"
+      ],
+      "activity": "reverse-math/machine",
+      "params": {
+        "level": 51,
+        "question": {
+          "mode": "undo",
+          "mix": [
+            {
+              "mode": "equation",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  1,
+                  1
+                ],
+                "start": [
+                  2,
+                  50
+                ],
+                "max": 200,
+                "operand": [
+                  1,
+                  60
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              }
+            },
+            {
+              "mode": "equation",
+              "inverse": "hide",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  2,
+                  30
+                ],
+                "max": 300,
+                "operand": [
+                  1,
+                  40
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                "mustUse": [
+                  "*"
+                ],
+                "brackets": "never"
+              }
+            },
+            {
+              "mode": "equation",
+              "inverse": "hide",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  2,
+                  30
+                ],
+                "max": 300,
+                "operand": [
+                  1,
+                  30
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                "brackets": "require"
+              }
+            },
+            {
+              "mode": "check",
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*",
+                  "/"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  2,
+                  30
+                ],
+                "max": 300,
+                "operand": [
+                  1,
+                  40
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
+                "mustUse": [
+                  "*"
+                ],
+                "brackets": "never"
+              }
+            },
+            {
+              "mode": "story",
+              "story": "write-equation",
+              "display": {
+                "kind": "money",
+                "rielUnit": 500
+              },
+              "chain": {
+                "ops": [
+                  "*",
+                  "+"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  2,
+                  20
+                ],
+                "max": 200,
+                "operand": [
+                  1,
+                  20
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "mode": "undo",
+              "inverse": "hide",
+              "display": {
+                "unit": 0.1
+              },
+              "chain": {
+                "ops": [
+                  "+",
+                  "-",
+                  "*"
+                ],
+                "steps": [
+                  2,
+                  2
+                ],
+                "start": [
+                  5,
+                  200
+                ],
+                "max": 1000,
+                "operand": [
+                  1,
+                  99
+                ],
+                "factors": [
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ],
+          "questionsPerRound": 10,
+          "practice": true
+        },
+        "play": {
+          "targetObjective": "Work backwards without help: solve for x.",
+          "stepByStep": [
+            "Read each question.",
+            "Undo the steps, last step first.",
+            "Check your answer by running it forward."
+          ],
+          "kidTip": "No hints here. Run your answer forward to check it.",
+          "audioPrompt": "Practice time. Work backwards to find each start."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Grade 6 mixed: one- and two-step equations, brackets, substitution, story equations and decimals.",
+      "standards": [],
+      "trajectoryLevel": "reverse-equation",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    }
+  ]
+}

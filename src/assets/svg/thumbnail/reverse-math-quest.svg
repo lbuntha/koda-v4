@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 400 200">
+  <defs>
+    <linearGradient id="rmGround" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2E1A5E"/>
+      <stop offset="100%" stop-color="#120B2E"/>
+    </linearGradient>
+    <radialGradient id="rmGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="200" fill="url(#rmGround)"/>
+  <rect width="400" height="200" fill="url(#rmGlow)"/>
+  <!-- forward machine -->
+  <rect x="40" y="38" width="44" height="40" rx="10" fill="none" stroke="#34D399" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="62" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#34D399">?</text>
+  <text x="104" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#B9AEFF">→</text>
+  <rect x="122" y="38" width="64" height="40" rx="10" fill="#F4F1FF"/>
+  <text x="154" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#3B2A8C">× 2</text>
+  <text x="206" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#B9AEFF">→</text>
+  <rect x="224" y="38" width="64" height="40" rx="10" fill="#F4F1FF"/>
+  <text x="256" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#3B2A8C">+ 3</text>
+  <text x="308" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#B9AEFF">→</text>
+  <rect x="326" y="38" width="44" height="40" rx="10" fill="#C9BEFF"/>
+  <text x="348" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#241B5C">17</text>
+  <!-- turn-around arrow -->
+  <path d="M352 88 C 352 104, 352 108, 340 112" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+  <path d="M344 106 L 338 113 L 347 116" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- reversed machine -->
+  <rect x="326" y="122" width="44" height="40" rx="10" fill="#C9BEFF"/>
+  <text x="348" y="149" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#241B5C">17</text>
+  <text x="308" y="149" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#6EE7B7">←</text>
+  <rect x="224" y="122" width="64" height="40" rx="10" fill="#0F3B30" stroke="#34D399" stroke-width="2.5"/>
+  <text x="256" y="149" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#A7F3D0">− 3</text>
+  <text x="206" y="149" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#6EE7B7">←</text>
+  <rect x="122" y="122" width="64" height="40" rx="10" fill="#0F3B30" stroke="#34D399" stroke-width="2.5"/>
+  <text x="154" y="149" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#A7F3D0">÷ 2</text>
+  <text x="104" y="149" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#6EE7B7">←</text>
+  <rect x="40" y="122" width="44" height="40" rx="10" fill="#34D399"/>
+  <text x="62" y="149" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="22" fill="#0B2A22">7</text>
+</svg>

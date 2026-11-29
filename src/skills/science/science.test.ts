@@ -126,7 +126,9 @@ describe("Wonder Lab in the course", () => {
     expect(practiceUnits).toHaveLength(GRADES.length);
     for (const u of ours.filter((x) => !practiceUnits.includes(x))) expect(u.lessons.some((ref) => ref.includes("/practice-")), u.title).toBe(false);
     expect(ours.at(-1)).toBe(practiceUnits.at(-1));
-    expect(units.at(-1)).toBe(ours.at(-1));
+    // Wonder Lab's units sit together, with no other skill's unit between them.
+    const first = units.indexOf(ours[0]);
+    expect(units.slice(first, first + ours.length)).toEqual(ours);
   });
 
   it("gives every unit an icon from the art library", () => {
