@@ -1,0 +1,92 @@
+{
+  "id": "market-day",
+  "name": "Market Day",
+  "version": "0.1.0",
+  "description": "Shop at a Cambodian market in riel and in dollars. Meet the notes, pay exact prices, read and compare price tags, add up a basket, give and check change, stay in a budget, save up, find the best deal, and change dollars to riel ($1 = 4,000 ៛). Every round alternates the two currencies, and every question is new each time.",
+  "category": "core",
+  "author": "Koda Math Lab",
+  "iconName": "Store",
+  "tagline": "Shop, pay and get your change.",
+  "thumbnail": "market-day-quest",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      5,
+      9
+    ],
+    "category": "measurement"
+  },
+  "topics": [
+    "numbers",
+    "money",
+    "addition",
+    "subtraction"
+  ],
+  "teaches": [
+    "money-note-reader",
+    "money-value-orderer",
+    "money-skip-counter",
+    "money-exact-payer",
+    "money-fewest-notes",
+    "money-equivalent-payments",
+    "money-big-payer",
+    "money-price-reader",
+    "money-price-comparer",
+    "money-price-orderer",
+    "money-enough-checker",
+    "money-total-adder",
+    "money-total-estimator",
+    "money-receipt-checker",
+    "money-change-maker",
+    "money-change-finder",
+    "money-change-checker",
+    "money-budget-picker",
+    "money-budget-planner",
+    "money-saver",
+    "money-deal-comparer",
+    "money-exchanger",
+    "money-exchange-change",
+    "money-mixed-total"
+  ],
+  "requires": [
+    "counter"
+  ],
+  "features": [
+    {
+      "id": "audio_speech",
+      "name": "Spoken voice",
+      "description": "Reads the lesson prompt aloud and speaks hints. Turn off for a silent lesson.",
+      "isEnabled": true,
+      "tag": "Audio"
+    },
+    {
+      "id": "sound_chimes",
+      "name": "Sound chimes",
+      "description": "Plays a short sound when a note is tapped and when an answer is checked.",
+      "isEnabled": true,
+      "tag": "Audio"
+    },
+    {
+      "id": "haptic_feedback",
+      "name": "Haptic vibration",
+      "description": "Adds a small vibration when an answer is checked.",
+      "isEnabled": true,
+      "tag": "Haptic"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.95
+  },
+  "settingsSchema": [
+    {
+      "key": "speechRate",
+      "label": "Speech rate",
+      "help": "How fast Koda reads the prompt aloud.",
+      "type": "number",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05,
+      "unit": "x"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mdFishGround" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdFishBody" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#2563EB"/></linearGradient><linearGradient id="mdFishFin" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="34" ry="5" fill="url(#mdFishGround)"/>
+  
+  <path d="M 92 64 L 116 44 C 118 56 118 72 116 84 Z" fill="url(#mdFishFin)"/>
+  <path d="M 14 64 C 26 38 66 30 94 64 C 66 98 26 90 14 64 Z" fill="url(#mdFishBody)"/>
+  <path d="M 48 44 C 56 36 66 36 72 42" fill="url(#mdFishFin)"/>
+  <circle cx="32" cy="60" r="5.5" fill="#FFFFFF"/><circle cx="31" cy="60" r="3" fill="#0F172A"/>
+  <path d="M 46 52 C 52 60 52 70 46 78" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M 58 54 C 62 60 62 68 58 74" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

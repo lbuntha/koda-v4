@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mdTagGround" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdTagCard" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A7F3D0"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="34" ry="5" fill="url(#mdTagGround)"/>
+  
+  <path d="M 30 22 C 40 12 54 14 58 26" stroke="#475569" stroke-width="3" fill="none"/>
+  <path d="M 50 26 L 104 52 C 110 55 112 62 109 68 L 88 106 C 85 112 78 114 72 111 L 18 85 C 13 82 11 76 13 71 L 34 33 C 37 27 44 24 50 26 Z" fill="url(#mdTagCard)"/>
+  <circle cx="44" cy="38" r="6" fill="#FFFFFF"/>
+  <text x="64" y="84" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="28" fill="#064E3B" transform="rotate(26 64 74)">៛$</text>
+</svg>

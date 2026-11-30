@@ -1,0 +1,230 @@
+{
+  "title": "Market Day",
+  "listAnd": "{a} and {b}",
+  "say": {
+    "riel": "{n} riel",
+    "dollar": "{n} dollar",
+    "dollars": "{n} dollars"
+  },
+  "item": {
+    "mango": "mango",
+    "bananas": "bunch of bananas",
+    "fish": "fish",
+    "coconut": "coconut",
+    "cake": "cake",
+    "rice": "bag of rice",
+    "eggs": "tray of eggs",
+    "water": "bottle of water",
+    "noodles": "bowl of noodles",
+    "pencil": "pencil",
+    "notebook": "notebook",
+    "ball": "ball"
+  },
+  "prompt": {
+    "name": "Find the {amount} note.",
+    "orderNotes": "Tap the notes from the smallest to the biggest.",
+    "count": "Count the {amount} notes. How much money is it?",
+    "pay": "Pay {amount} for the {item}.",
+    "fewest": "Pay {amount} for the {item} with the fewest notes.",
+    "twoWays": "Pay {amount} for the {item}. Then pay it another way.",
+    "changeBuild": "The {item} costs {price}. The customer pays {paid}. Give the change.",
+    "read": "Find the one that costs {amount}.",
+    "more": "Tap the one that costs more.",
+    "less": "Tap the one that costs less.",
+    "order": "Tap them from the cheapest to the dearest.",
+    "enough": "You have {have}. Can you buy the {item}?",
+    "budget": "You have {have}. Tap everything you can buy.",
+    "budgetPair": "You have {have}. Pick two things you can buy together.",
+    "deal": "You want two of these. Which deal costs less?",
+    "total2": "How much do the two things cost altogether?",
+    "total3": "How much do the three things cost altogether?",
+    "estimate": "About how much is the basket? Pick the nearest {to}.",
+    "check": "Is the total on the receipt right?",
+    "change": "The {item} costs {price}. You pay {paid}. How much change?",
+    "payDollar": "The {item} costs {price}. You pay with $1. How much change in riel?",
+    "checkChange": "The {item} costs {price}. You paid {paid} and got {given} back. Is the change right?",
+    "save": "You save {per} a day. How many days until you can buy the {item}?",
+    "toRiel": "How many riel is {dollars}?",
+    "toDollars": "How many dollars is {riel}?",
+    "mixTotal": "The {a} is in dollars and the {b} is in riel. How much in riel altogether?"
+  },
+  "answer": {
+    "yes": "Yes",
+    "no": "No",
+    "totalRight": "The total is right",
+    "totalWrong": "The total is wrong",
+    "changeRight": "The change is right",
+    "missing": "{amount} is missing",
+    "days": "{count} days"
+  },
+  "deal": {
+    "bundle": "{count} for {price}",
+    "each": "{price} each"
+  },
+  "place": {
+    "riel": "{big} thousand, {small} hundred",
+    "dollars": "{big} tens, {small} ones"
+  },
+  "ui": {
+    "tray": "Your payment",
+    "trayChange": "Change to give",
+    "trayEmpty": "Tap notes in your wallet to pay.",
+    "trayEmptyChange": "Tap notes in the till to give change.",
+    "wallet": "Your wallet",
+    "till": "The till",
+    "pay": "Pay",
+    "give": "Give change",
+    "done": "Done",
+    "check": "Check",
+    "total": "Total",
+    "have": "You have",
+    "paid": "Paid",
+    "price": "Price",
+    "saveDay": "Save one day",
+    "day": "Day {n}",
+    "saved": "{amount} saved",
+    "enoughNow": "Enough now!",
+    "counted": "Counted: {amount}",
+    "pile": "Tap each note to count it",
+    "receipt": "Receipt",
+    "strip": "Count up: each box is {amount}",
+    "countedUp": "Counted up: {amount}",
+    "firstWay": "First way: {notes}",
+    "secondWay": "Now pay the same price another way.",
+    "choices": "Answers",
+    "placed": "In order",
+    "addNote": "Add {amount}",
+    "takeBack": "Take back {amount}",
+    "pick": "Pick {item}",
+    "unpick": "Put back {item}",
+    "rate": "$1 = 4,000 ៛",
+    "jar": "Saving jar: {amount}",
+    "stripBox": "Box {n}",
+    "basket": "Basket",
+    "notesGroup": "Notes",
+    "itemCost": "{item}, {price}"
+  },
+  "pad": {
+    "group": "Number pad",
+    "digit": "Type {digit}",
+    "delete": "Delete",
+    "answer": "Your answer: {value}",
+    "empty": "Your answer, empty"
+  },
+  "note": {
+    "emptyTray": "Put some notes in the tray first.",
+    "pickTwo": "Pick two things first.",
+    "pickOne": "Pick something first."
+  },
+  "right": {
+    "title": "You did it!",
+    "pay": "Exactly {amount}.",
+    "fewest": "{amount} with only {n} notes.",
+    "firstWay": "Good! Now pay {amount} a different way.",
+    "twoWays": "Two ways to pay {amount}.",
+    "change": "{amount} change. That is right.",
+    "answer": "{answer}. That is right.",
+    "order": "In order: {order}.",
+    "budget": "You can buy: {items}.",
+    "pair": "Together that is {total}. It fits in {have}."
+  },
+  "wrong": {
+    "title": "Not yet",
+    "short": "That is {paid}. You still need {need}.",
+    "over": "That is {paid}. It is {extra} too much.",
+    "fewest": "Right money! It can be done with only {n} notes.",
+    "sameWay": "Those are the same notes as before. Try a different way.",
+    "look": "Look again.",
+    "costs": "The {item} costs {price}.",
+    "order": "Not in order yet. Find the cheapest first.",
+    "orderNotes": "Not in order yet. Find the smallest note first.",
+    "budgetOver": "The {item} costs {price}. That is more than {have}.",
+    "budgetMissing": "Something else fits too. Look again.",
+    "pairOver": "Together that is {total}. That is more than {have}.",
+    "typed": "{typed} is not it. Count again."
+  },
+  "hint": {
+    "name": {
+      "look": "Look at the number on each note, not its colour.",
+      "digits": "Find the note that shows {amount}."
+    },
+    "orderNotes": {
+      "first": "Find the note with the smallest number first.",
+      "digits": "A number with more digits is more money."
+    },
+    "count": {
+      "live": "Tap every note in the pile. You have counted {n} of {of}.",
+      "worked": "Count by the note, not by ones: {seq}…"
+    },
+    "pay": {
+      "start": "Start with the biggest note that is not more than {amount}.",
+      "startChange": "Start with the biggest note that is not more than {amount}.",
+      "short": "You still need {need}.",
+      "over": "Too much. Take {extra} back.",
+      "ready": "That is exactly right. Press Pay!",
+      "readyChange": "That is exactly right. Press Give change!",
+      "other": "Use different notes from your first way.",
+      "worked": "One way: {notes}."
+    },
+    "change": {
+      "countUp": "Count up from {price} to {paid}.",
+      "worked": "{price} + ? = {paid}. Count up in small steps."
+    },
+    "read": {
+      "whole": "Read the whole number on each tag.",
+      "digits": "Look for {amount}. The digits must be in the same order."
+    },
+    "compare": {
+      "riel": "Compare the thousands first. Then compare the hundreds.",
+      "dollars": "Compare the tens first. Then compare the ones."
+    },
+    "enough": {
+      "compare": "Is {price} more than {have}?",
+      "places": "The price is {price}. You have {have}."
+    },
+    "budget": {
+      "rule": "A thing fits if its price is not more than {have}.",
+      "fits": "The {item} ({price}) fits.",
+      "tooMuch": "The {item} ({price}) is too much."
+    },
+    "pair": {
+      "cheapest": "Try the two cheapest things first.",
+      "add": "Add the two prices. The total must not be more than {have}."
+    },
+    "deal": {
+      "each": "Work out what {count} cost at {each} each.",
+      "worked": "{count} × {each} = {total}. Compare it with {bundle}."
+    },
+    "total": {
+      "riel": "Add the thousands, then add the hundreds.",
+      "dollars": "Add the tens, then add the ones.",
+      "partsRiel": "Thousands: {big}. Hundreds: {small}. Ten hundreds make one more thousand.",
+      "partsDollars": "Tens: {big}. Ones: {small}. Ten ones make one more ten."
+    },
+    "estimate": {
+      "add": "Add the prices, then go to the nearest {to}.",
+      "worked": "The total is {total}. Is it nearer to {lo} or to {hi}?"
+    },
+    "check": {
+      "add": "Add the prices yourself. Then look at the total.",
+      "worked": "{sum} = {total}."
+    },
+    "checkChange": {
+      "rule": "The right change is {paid} take away {price}.",
+      "worked": "The right change is {right}. You got {given}."
+    },
+    "save": {
+      "live": "Day {days}: {saved} saved. You need {goal}.",
+      "worked": "Tap Save one day until the jar has {goal} or more. Count the days."
+    },
+    "convert": {
+      "rate": "$1 is 4,000 ៛.",
+      "toRiel": "{n} dollars is {n} times 4,000 ៛.",
+      "toDollars": "How many 4,000s make {riel}?"
+    },
+    "mix": {
+      "first": "Change the dollars to riel first. $1 is 4,000 ៛.",
+      "worked": "{dollars} is {riel}. Then add {other}."
+    }
+  }
+}

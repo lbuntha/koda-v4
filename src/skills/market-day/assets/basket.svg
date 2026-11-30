@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mdBasketGround" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdBasketWeave" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#D6A56E"/><stop offset="100%" stop-color="#8B5A2B"/></linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="34" ry="5" fill="url(#mdBasketGround)"/>
+  
+  <path d="M 36 56 C 36 20 92 20 92 56" stroke="#8B5A2B" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="50" cy="56" r="12" fill="#FB923C"/><circle cx="74" cy="54" r="12" fill="#4ADE80"/><circle cx="62" cy="50" r="10" fill="#F472B6"/>
+  <path d="M 16 58 L 112 58 L 100 106 L 28 106 Z" fill="url(#mdBasketWeave)"/>
+  <path d="M 22 74 L 106 74 M 25 90 L 103 90" stroke="#7C4A2D" stroke-width="3"/>
+  <path d="M 44 58 L 46 106 M 64 58 L 64 106 M 84 58 L 82 106" stroke="#7C4A2D" stroke-opacity="0.6" stroke-width="3"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mdWalletGround" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdWalletLeather" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#9D174D"/></linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="34" ry="5" fill="url(#mdWalletGround)"/>
+  
+  <rect x="34" y="28" width="56" height="30" rx="3" fill="#059669" transform="rotate(-8 62 43)"/>
+  <rect x="40" y="32" width="56" height="30" rx="3" fill="#0EA5E9" transform="rotate(6 68 47)"/>
+  <rect x="18" y="46" width="92" height="60" rx="10" fill="url(#mdWalletLeather)"/>
+  <path d="M 76 64 L 110 64 L 110 88 L 76 88 C 70 88 66 84 66 76 C 66 68 70 64 76 64 Z" fill="#BE185D"/>
+  <circle cx="80" cy="76" r="5" fill="#FDF2F8"/>
+</svg>

@@ -101,8 +101,13 @@ describe("Reverse Math in the course", () => {
     });
   });
 
-  it("comes after every other unit", () => {
+  it("comes in one run, after every skill before it", () => {
+    // Skills added later (Market Day) append their units after Reverse Math's.
     const first = units.findIndex((u) => u.lessons.some((ref) => ref.startsWith("reverse-math/")));
-    expect(units.slice(first).every((u) => u.lessons.every((ref) => ref.startsWith("reverse-math/")))).toBe(true);
+    const run = units.slice(first);
+    const last = run.findIndex((u) => !u.lessons.some((ref) => ref.startsWith("reverse-math/")));
+    const own = last < 0 ? run : run.slice(0, last);
+    expect(own.every((u) => u.lessons.every((ref) => ref.startsWith("reverse-math/")))).toBe(true);
+    expect(run.slice(own.length).some((u) => u.lessons.some((ref) => ref.startsWith("reverse-math/")))).toBe(false);
   });
 });

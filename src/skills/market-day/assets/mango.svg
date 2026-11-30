@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mdMangoGround" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdMangoSkin" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#E11D48"/></linearGradient><linearGradient id="mdMangoLeaf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="#15803D"/></linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="34" ry="5" fill="url(#mdMangoGround)"/>
+  
+  <path d="M 30 70 C 28 42 52 26 76 32 C 102 38 108 66 96 88 C 84 108 54 112 40 98 C 33 91 31 82 30 70 Z" fill="url(#mdMangoSkin)"/>
+  <path d="M 66 33 C 64 24 66 18 70 14" stroke="#7C4A2D" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M 69 22 C 80 10 98 12 104 20 C 94 28 80 30 69 22 Z" fill="url(#mdMangoLeaf)"/>
+  <ellipse cx="52" cy="54" rx="10" ry="6" fill="#FFFFFF" fill-opacity="0.35" transform="rotate(-30 52 54)"/>
+</svg>

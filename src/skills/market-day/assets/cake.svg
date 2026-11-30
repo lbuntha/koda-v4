@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mdCakeGround" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdCakeSponge" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FBCFE8"/><stop offset="100%" stop-color="#EC4899"/></linearGradient><linearGradient id="mdCakePlate" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#94A3B8"/></linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="34" ry="5" fill="url(#mdCakeGround)"/>
+  
+  <ellipse cx="64" cy="104" rx="46" ry="8" fill="url(#mdCakePlate)"/>
+  <rect x="28" y="58" width="72" height="44" rx="10" fill="url(#mdCakeSponge)"/>
+  <path d="M 28 68 C 36 76 44 66 52 74 C 60 82 68 66 76 74 C 84 82 92 66 100 72 L 100 66 C 100 60 96 56 90 56 L 38 56 C 32 56 28 60 28 66 Z" fill="#FFFFFF"/>
+  <rect x="60" y="30" width="8" height="24" rx="3" fill="#818CF8"/>
+  <path d="M 64 18 C 70 24 70 30 64 32 C 58 30 58 24 64 18 Z" fill="#FB7185"/>
+</svg>

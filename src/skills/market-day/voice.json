@@ -1,0 +1,19 @@
+{
+  "_comment": [
+    "Market Day's fixed read-aloud lines. Prompts with a price in them ({amount}, {item}…) are spoken by the device voice, because every play has new numbers.",
+    "Lesson intros come from lessons.json; reactions come from the common pack."
+  ],
+  "subjects": [],
+  "templates": [],
+  "prompts": [
+    "Tap the notes from the smallest to the biggest.",
+    "Tap the one that costs more.",
+    "Tap the one that costs less.",
+    "Tap them from the cheapest to the dearest.",
+    "You want two of these. Which deal costs less?",
+    "How much do the two things cost altogether?",
+    "How much do the three things cost altogether?",
+    "Is the total on the receipt right?"
+  ],
+  "phrases": []
+}

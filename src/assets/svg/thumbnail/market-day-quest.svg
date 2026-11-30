@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 400 200">
+  <defs>
+    <linearGradient id="mdqSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#022C22"/>
+    </linearGradient>
+    <radialGradient id="mdqGlow" cx="50%" cy="60%" r="55%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mdqWood" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C08457"/>
+      <stop offset="100%" stop-color="#7C4A2D"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="200" fill="url(#mdqSky)"/>
+  <rect width="400" height="200" fill="url(#mdqGlow)"/>
+  <!-- awning -->
+  <rect x="60" y="30" width="280" height="26" fill="#FB7185"/>
+  <g fill="#FFFFFF"><rect x="88" y="30" width="28" height="26"/><rect x="144" y="30" width="28" height="26"/><rect x="200" y="30" width="28" height="26"/><rect x="256" y="30" width="28" height="26"/><rect x="312" y="30" width="28" height="26"/></g>
+  <path d="M 60 56 C 67 66 74 66 81 56 C 88 66 95 66 102 56 C 109 66 116 66 123 56 C 130 66 137 66 144 56 C 151 66 158 66 165 56 C 172 66 179 66 186 56 C 193 66 200 66 207 56 C 214 66 221 66 228 56 C 235 66 242 66 249 56 C 256 66 263 66 270 56 C 277 66 284 66 291 56 C 298 66 305 66 312 56 C 319 66 326 66 333 56 L 340 56 Z" fill="#E11D48"/>
+  <rect x="66" y="56" width="8" height="120" fill="#7C4A2D"/><rect x="326" y="56" width="8" height="120" fill="#7C4A2D"/>
+  <!-- counter with fruit -->
+  <rect x="50" y="138" width="300" height="40" rx="8" fill="url(#mdqWood)"/>
+  <circle cx="110" cy="124" r="16" fill="#FB923C"/><path d="M 110 108 C 116 100 124 100 128 104 C 122 110 116 110 110 108 Z" fill="#22C55E"/>
+  <ellipse cx="156" cy="128" rx="22" ry="12" fill="#38BDF8"/><path d="M 176 128 L 188 118 L 188 138 Z" fill="#2563EB"/>
+  <!-- notes -->
+  <g transform="translate(-20 0) rotate(-10 248 108)">
+    <rect x="206" y="86" width="84" height="42" rx="6" fill="#DB2777"/>
+    <rect x="211" y="91" width="74" height="32" rx="4" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2"/>
+    <text x="248" y="114" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="17" fill="#FFFFFF">10,000 ៛</text>
+  </g>
+  <g transform="translate(30 30) rotate(8 290 120)">
+    <rect x="254" y="98" width="72" height="40" rx="6" fill="#059669"/>
+    <rect x="259" y="103" width="62" height="30" rx="4" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2"/>
+    <text x="290" y="125" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#FFFFFF">$5</text>
+  </g>
+</svg>

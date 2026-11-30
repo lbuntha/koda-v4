@@ -1,0 +1,1678 @@
+{
+  "lessons": [
+    {
+      "id": "meet-the-notes",
+      "title": "Meet the Notes",
+      "concept": "Meet the Money",
+      "conceptKey": "money-note-reader",
+      "requires": [],
+      "activity": "market-day/notes",
+      "params": {
+        "level": 1,
+        "question": {
+          "mode": "name",
+          "notes": [
+            1,
+            5,
+            10
+          ],
+          "choices": 3,
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find a riel note and a dollar note by the number on it.",
+          "stepByStep": [
+            "Listen to the amount.",
+            "Look at the number on each note.",
+            "Tap the note that shows it."
+          ],
+          "kidTip": "Read the number on the note, not its colour.",
+          "audioPrompt": "Find the note the voice says."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-wallet",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "Riel and dollars alternate from the first question, so the child learns early that both are money and the number is what matters.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-notes",
+      "ageBand": [
+        5,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "bigger-notes",
+      "title": "Bigger Notes",
+      "concept": "Meet the Money",
+      "conceptKey": "money-note-reader",
+      "requires": [
+        "money-note-reader"
+      ],
+      "activity": "market-day/notes",
+      "params": {
+        "level": 2,
+        "question": {
+          "mode": "name",
+          "notes": [
+            1,
+            5,
+            10,
+            20,
+            50,
+            100
+          ],
+          "choices": 4,
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find every note from 100 ៛ to 10,000 ៛ and from $1 to $100.",
+          "stepByStep": [
+            "Listen to the amount.",
+            "Count the zeros.",
+            "Tap the right note."
+          ],
+          "kidTip": "More zeros means more money.",
+          "audioPrompt": "Find the note the voice says."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-wallet",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "All six notes, four choices. 1,000 ៛ and 10,000 ៛ sit side by side so the child counts the zeros.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-notes",
+      "ageBand": [
+        5,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "which-note-is-worth-more",
+      "title": "Smallest to Biggest",
+      "concept": "Meet the Money",
+      "conceptKey": "money-value-orderer",
+      "requires": [
+        "money-note-reader"
+      ],
+      "activity": "market-day/notes",
+      "params": {
+        "level": 3,
+        "question": {
+          "mode": "order-notes",
+          "notes": [
+            1,
+            5,
+            10,
+            20,
+            50,
+            100
+          ],
+          "items": 4,
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Put notes in order of how much they are worth.",
+          "stepByStep": [
+            "Find the smallest note.",
+            "Tap it first.",
+            "Then the next one, up to the biggest."
+          ],
+          "kidTip": "A bigger number buys more.",
+          "audioPrompt": "Tap the notes from the smallest to the biggest."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-wallet",
+      "iconName": "layers",
+      "iconTone": "emerald",
+      "pedagogyTip": "Stop check. Four notes to order; a wrong full order clears so the child starts again from the smallest.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-notes",
+      "ageBand": [
+        5,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "count-the-notes",
+      "title": "Count the Notes",
+      "concept": "Meet the Money",
+      "conceptKey": "money-skip-counter",
+      "requires": [
+        "money-note-reader"
+      ],
+      "activity": "market-day/notes",
+      "params": {
+        "level": 4,
+        "question": {
+          "mode": "count",
+          "notes": [
+            1,
+            5,
+            10
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Count a pile of one kind of note by skip counting.",
+          "stepByStep": [
+            "Tap each note.",
+            "Say the new total each time.",
+            "Pick the total."
+          ],
+          "kidTip": "Count by the note: 500, 1,000, 1,500…",
+          "audioPrompt": "Count the notes. How much money is it?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-wallet",
+      "iconName": "footprints",
+      "iconTone": "emerald",
+      "pedagogyTip": "Every tap moves the note into a row with the running total under it, so skip counting is seen, not just said.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-notes",
+      "ageBand": [
+        5,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "pay-with-one-kind",
+      "title": "Pay with One Kind",
+      "concept": "Fruit Stall",
+      "conceptKey": "money-exact-payer",
+      "requires": [
+        "money-skip-counter"
+      ],
+      "activity": "market-day/pay",
+      "params": {
+        "level": 5,
+        "question": {
+          "mode": "single",
+          "notes": [
+            1,
+            5,
+            10
+          ],
+          "price": [
+            1,
+            10
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Pay an exact price with notes that are all the same.",
+          "stepByStep": [
+            "Read the price.",
+            "Tap notes into the tray.",
+            "Press Pay when the tray shows the price."
+          ],
+          "kidTip": "Watch the tray total grow.",
+          "audioPrompt": "Pay the price with your notes."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-mango",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "One kind of note, so paying is skip counting with a goal.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-pay",
+      "ageBand": [
+        5,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "pay-with-mixed-notes",
+      "title": "Pay with Mixed Notes",
+      "concept": "Fruit Stall",
+      "conceptKey": "money-exact-payer",
+      "requires": [
+        "money-exact-payer"
+      ],
+      "activity": "market-day/pay",
+      "params": {
+        "level": 6,
+        "question": {
+          "mode": "mixed",
+          "notes": [
+            1,
+            5,
+            10
+          ],
+          "price": [
+            3,
+            20
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Pay an exact price with different notes.",
+          "stepByStep": [
+            "Start with the biggest note that fits.",
+            "Add smaller notes.",
+            "Press Pay at exactly the price."
+          ],
+          "kidTip": "Too much? Tap a note in the tray to take it back.",
+          "audioPrompt": "Pay the price with your notes."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-bananas",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "The wallet always has spare notes, so tapping everything is never the answer.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-pay",
+      "ageBand": [
+        5,
+        8
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "fewest-notes",
+      "title": "Fewest Notes",
+      "concept": "Fruit Stall",
+      "conceptKey": "money-fewest-notes",
+      "requires": [
+        "money-exact-payer"
+      ],
+      "activity": "market-day/pay",
+      "params": {
+        "level": 7,
+        "question": {
+          "mode": "fewest",
+          "notes": [
+            1,
+            5,
+            10,
+            20
+          ],
+          "price": [
+            6,
+            50
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Pay an exact price with as few notes as possible.",
+          "stepByStep": [
+            "Start with the biggest note that fits.",
+            "Keep using the biggest note you can.",
+            "Count your notes."
+          ],
+          "kidTip": "Big notes first means fewer notes.",
+          "audioPrompt": "Pay the price with the fewest notes."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-wallet",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "'Fewest' is judged against the notes in this wallet, never against notes the child does not have.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-pay",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "two-ways-to-pay",
+      "title": "Two Ways to Pay",
+      "concept": "Fruit Stall",
+      "conceptKey": "money-equivalent-payments",
+      "requires": [
+        "money-exact-payer"
+      ],
+      "activity": "market-day/pay",
+      "params": {
+        "level": 8,
+        "question": {
+          "mode": "two-ways",
+          "notes": [
+            1,
+            5,
+            10,
+            20
+          ],
+          "price": [
+            6,
+            40
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Pay the same price in two different ways.",
+          "stepByStep": [
+            "Pay the price once.",
+            "Pay it again with different notes.",
+            "Both ways are the same money."
+          ],
+          "kidTip": "Two 500 ៛ notes are the same as one 1,000 ៛ note.",
+          "audioPrompt": "Pay the price. Then pay it another way."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-coconut",
+      "iconName": "layers",
+      "iconTone": "emerald",
+      "pedagogyTip": "Equivalence: different notes, same value. The second way must use a different set of notes.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-pay",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "big-shopping",
+      "title": "Big Shopping",
+      "concept": "Fruit Stall",
+      "conceptKey": "money-big-payer",
+      "requires": [
+        "money-fewest-notes"
+      ],
+      "activity": "market-day/pay",
+      "params": {
+        "level": 9,
+        "question": {
+          "mode": "mixed",
+          "notes": [
+            1,
+            5,
+            10,
+            20,
+            50,
+            100
+          ],
+          "price": [
+            20,
+            100
+          ],
+          "stage": "P",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Pay bigger prices, up to 10,000 ៛ or $100.",
+          "stepByStep": [
+            "Read the price.",
+            "Use big notes first.",
+            "Check the tray total, then Pay."
+          ],
+          "kidTip": "Big notes first, then small ones.",
+          "audioPrompt": "Pay the price with your notes."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-basket",
+      "iconName": "gem",
+      "iconTone": "emerald",
+      "pedagogyTip": "Stop check: every note in play, prices up to the biggest note.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-pay",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "read-the-price-tag",
+      "title": "Read the Price Tag",
+      "concept": "Price Tags",
+      "conceptKey": "money-price-reader",
+      "requires": [
+        "money-note-reader"
+      ],
+      "activity": "market-day/stall",
+      "params": {
+        "level": 10,
+        "question": {
+          "mode": "read",
+          "price": [
+            5,
+            95
+          ],
+          "items": 3,
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find the item with a given price, even when tags look alike.",
+          "stepByStep": [
+            "Listen to the price.",
+            "Read every tag.",
+            "Tap the matching item."
+          ],
+          "kidTip": "Read the whole number. 1,500 is not 5,100.",
+          "audioPrompt": "Find the one that costs this much."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-tag",
+      "iconName": "search",
+      "iconTone": "cyan",
+      "pedagogyTip": "A look-alike tag (same digits, swapped) is often on the stall, so reading only the first digit fails.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-tags",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "which-costs-more",
+      "title": "Which Costs More?",
+      "concept": "Price Tags",
+      "conceptKey": "money-price-comparer",
+      "requires": [
+        "money-price-reader"
+      ],
+      "activity": "market-day/stall",
+      "params": {
+        "level": 11,
+        "question": {
+          "mode": "compare",
+          "price": [
+            3,
+            60
+          ],
+          "ask": "mixed",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Compare two prices.",
+          "stepByStep": [
+            "Read both tags.",
+            "Compare the biggest place first.",
+            "Tap the one the question asks for."
+          ],
+          "kidTip": "Listen: more or less?",
+          "audioPrompt": "Tap the one that costs more or less."
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-tag",
+      "iconName": "scale",
+      "iconTone": "cyan",
+      "pedagogyTip": "'More' and 'less' alternate so the child must listen, not just find the biggest.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-tags",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "cheapest-to-dearest",
+      "title": "Cheapest to Dearest",
+      "concept": "Price Tags",
+      "conceptKey": "money-price-orderer",
+      "requires": [
+        "money-price-comparer"
+      ],
+      "activity": "market-day/stall",
+      "params": {
+        "level": 12,
+        "question": {
+          "mode": "order",
+          "price": [
+            3,
+            60
+          ],
+          "items": 3,
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Order three items by price.",
+          "stepByStep": [
+            "Find the cheapest.",
+            "Then the next.",
+            "Then the dearest."
+          ],
+          "kidTip": "Same first digit? Look at the next one.",
+          "audioPrompt": "Tap them from the cheapest to the dearest."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-tag",
+      "iconName": "layers",
+      "iconTone": "cyan",
+      "pedagogyTip": "Two prices share a leading digit, so ordering needs the second place too.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-tags",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "do-i-have-enough",
+      "title": "Do I Have Enough?",
+      "concept": "Price Tags",
+      "conceptKey": "money-enough-checker",
+      "requires": [
+        "money-price-comparer"
+      ],
+      "activity": "market-day/stall",
+      "params": {
+        "level": 13,
+        "question": {
+          "mode": "enough",
+          "price": [
+            5,
+            60
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Decide if your money is enough to buy something.",
+          "stepByStep": [
+            "Read what you have.",
+            "Read the price.",
+            "Is the price more than you have?"
+          ],
+          "kidTip": "Enough means the price is not more than your money.",
+          "audioPrompt": "Can you buy it?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-wallet",
+      "iconName": "scale",
+      "iconTone": "cyan",
+      "pedagogyTip": "Stop check. Yes and no alternate; 'equal' counts as enough.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-tags",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "two-small-items",
+      "title": "Two Small Items",
+      "concept": "Shopping Basket",
+      "conceptKey": "money-total-adder",
+      "requires": [
+        "money-exact-payer"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 14,
+        "question": {
+          "mode": "total",
+          "price": [
+            1,
+            10
+          ],
+          "items": 2,
+          "stage": "C",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Add two small prices.",
+          "stepByStep": [
+            "Look at the notes under each item.",
+            "Count them all together.",
+            "Pick the total."
+          ],
+          "kidTip": "Count all the notes together.",
+          "audioPrompt": "How much do the two things cost altogether?"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "market-day-basket",
+      "iconName": "boxes",
+      "iconTone": "purple",
+      "pedagogyTip": "Concrete: each price is drawn as its fewest notes, so adding is counting notes.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-basket",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "two-bigger-items",
+      "title": "Two Bigger Items",
+      "concept": "Shopping Basket",
+      "conceptKey": "money-total-adder",
+      "requires": [
+        "money-total-adder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 15,
+        "question": {
+          "mode": "total",
+          "price": [
+            5,
+            60
+          ],
+          "items": 2,
+          "stage": "P",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Add two bigger prices with a bar.",
+          "stepByStep": [
+            "Read both tags.",
+            "Add the big place, then the small place.",
+            "Pick the total."
+          ],
+          "kidTip": "Add the thousands (or tens) first.",
+          "audioPrompt": "How much do the two things cost altogether?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-basket",
+      "iconName": "boxes",
+      "iconTone": "purple",
+      "pedagogyTip": "Pictorial: a bar model shows the two parts making the total.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-basket",
+      "ageBand": [
+        6,
+        9
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "basket-of-three",
+      "title": "Basket of Three",
+      "concept": "Shopping Basket",
+      "conceptKey": "money-total-adder",
+      "requires": [
+        "money-total-adder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 16,
+        "question": {
+          "mode": "total",
+          "price": [
+            3,
+            30
+          ],
+          "items": 3,
+          "stage": "P",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Add three prices.",
+          "stepByStep": [
+            "Add two prices.",
+            "Add the third.",
+            "Pick the total."
+          ],
+          "kidTip": "Add two first, then the last one.",
+          "audioPrompt": "How much do the three things cost altogether?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-basket",
+      "iconName": "boxes",
+      "iconTone": "purple",
+      "pedagogyTip": "Three addends; the bar has three parts.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-basket",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "about-how-much",
+      "title": "About How Much?",
+      "concept": "Shopping Basket",
+      "conceptKey": "money-total-estimator",
+      "requires": [
+        "money-total-adder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 17,
+        "question": {
+          "mode": "estimate",
+          "price": [
+            8,
+            45
+          ],
+          "items": 2,
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Estimate a total to the nearest 1,000 ៛ or $10.",
+          "stepByStep": [
+            "Add the prices.",
+            "Find the two round numbers it sits between.",
+            "Pick the nearer one."
+          ],
+          "kidTip": "Round to the nearest 1,000 ៛ or $10.",
+          "audioPrompt": "About how much is the basket?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-basket",
+      "iconName": "search",
+      "iconTone": "purple",
+      "pedagogyTip": "Totals ending in 5 are never asked, so there is always one nearest answer.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-basket",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "check-the-receipt",
+      "title": "Check the Receipt",
+      "concept": "Shopping Basket",
+      "conceptKey": "money-receipt-checker",
+      "requires": [
+        "money-total-adder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 18,
+        "question": {
+          "mode": "check",
+          "price": [
+            3,
+            30
+          ],
+          "items": 3,
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Check if the total on a receipt is right.",
+          "stepByStep": [
+            "Add the prices yourself.",
+            "Look at the receipt total.",
+            "Are they the same?"
+          ],
+          "kidTip": "Always check the total.",
+          "audioPrompt": "Is the total on the receipt right?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "market-day-till",
+      "iconName": "search",
+      "iconTone": "purple",
+      "pedagogyTip": "Stop check. Right and wrong receipts alternate; a wrong one is off by a believable slip.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-basket",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "build-the-change",
+      "title": "Build the Change",
+      "concept": "Change Counter",
+      "conceptKey": "money-change-maker",
+      "requires": [
+        "money-total-adder"
+      ],
+      "activity": "market-day/pay",
+      "params": {
+        "level": 19,
+        "question": {
+          "mode": "change-build",
+          "notes": [
+            1,
+            5
+          ],
+          "price": [
+            2,
+            9
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Give change by counting up from the price with notes.",
+          "stepByStep": [
+            "Read the price and what was paid.",
+            "Tap notes from the till.",
+            "Stop when price + change = paid."
+          ],
+          "kidTip": "Count up from the price to what was paid.",
+          "audioPrompt": "Give the change."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-till",
+      "iconName": "gem",
+      "iconTone": "pink",
+      "pedagogyTip": "Concrete: change is built note by note, counting up like a market seller.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-change",
+      "ageBand": [
+        6,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "count-up-to-change",
+      "title": "Count Up to the Change",
+      "concept": "Change Counter",
+      "conceptKey": "money-change-finder",
+      "requires": [
+        "money-change-maker"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 20,
+        "question": {
+          "mode": "change",
+          "price": [
+            11,
+            19
+          ],
+          "stage": "P",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Find change by counting up on a strip.",
+          "stepByStep": [
+            "Start at the price.",
+            "Tap boxes up to what was paid.",
+            "Count the boxes."
+          ],
+          "kidTip": "Each box is 100 ៛ or $1.",
+          "audioPrompt": "How much change?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-till",
+      "iconName": "footprints",
+      "iconTone": "pink",
+      "pedagogyTip": "Pictorial: a strip from price to paid; the boxes counted are the change.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-change",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "change-from-big-notes",
+      "title": "Change from Big Notes",
+      "concept": "Change Counter",
+      "conceptKey": "money-change-finder",
+      "requires": [
+        "money-change-finder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 21,
+        "question": {
+          "mode": "change",
+          "price": [
+            21,
+            95
+          ],
+          "answer": "pad",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Work out change from 5,000 ៛, 10,000 ៛, $50 or $100 and type it.",
+          "stepByStep": [
+            "Read the price and what was paid.",
+            "Count up in big jumps.",
+            "Type the change."
+          ],
+          "kidTip": "Jump to the next round number, then to what was paid.",
+          "audioPrompt": "How much change?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "market-day-till",
+      "iconName": "zap",
+      "iconTone": "pink",
+      "pedagogyTip": "Abstract: the number pad, no strip.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-change",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "is-the-change-right",
+      "title": "Is the Change Right?",
+      "concept": "Change Counter",
+      "conceptKey": "money-change-checker",
+      "requires": [
+        "money-change-finder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 22,
+        "question": {
+          "mode": "check-change",
+          "price": [
+            11,
+            45
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Check change and say what is missing.",
+          "stepByStep": [
+            "Work out the right change.",
+            "Count the change given.",
+            "Is anything missing?"
+          ],
+          "kidTip": "Always count your change.",
+          "audioPrompt": "Is the change right?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "market-day-till",
+      "iconName": "search",
+      "iconTone": "pink",
+      "pedagogyTip": "Stop check. Right change and short change alternate; the choices name how much is missing.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-change",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "what-can-i-buy",
+      "title": "What Can I Buy?",
+      "concept": "Budget Day",
+      "conceptKey": "money-budget-picker",
+      "requires": [
+        "money-enough-checker"
+      ],
+      "activity": "market-day/stall",
+      "params": {
+        "level": 23,
+        "question": {
+          "mode": "budget",
+          "price": [
+            5,
+            40
+          ],
+          "items": 4,
+          "stage": "C",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Pick everything that costs no more than your money.",
+          "stepByStep": [
+            "Look at your wallet.",
+            "Check each price.",
+            "Tap all that fit, then Done."
+          ],
+          "kidTip": "A thing fits if its price is not more than you have.",
+          "audioPrompt": "Tap everything you can buy."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-basket",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "At least one item fits and at least one does not.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-budget",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "two-things-in-budget",
+      "title": "Two Things in Budget",
+      "concept": "Budget Day",
+      "conceptKey": "money-budget-planner",
+      "requires": [
+        "money-budget-picker",
+        "money-total-adder"
+      ],
+      "activity": "market-day/stall",
+      "params": {
+        "level": 24,
+        "question": {
+          "mode": "budget-pair",
+          "price": [
+            5,
+            40
+          ],
+          "items": 4,
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Pick two items whose total fits your money.",
+          "stepByStep": [
+            "Pick two items.",
+            "Add their prices.",
+            "Is the total not more than you have?"
+          ],
+          "kidTip": "Try the two cheapest first.",
+          "audioPrompt": "Pick two things you can buy together."
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "market-day-basket",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Any fitting pair is right; one pair is always just over, so adding is needed.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-budget",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "saving-up",
+      "title": "Saving Up",
+      "concept": "Budget Day",
+      "conceptKey": "money-saver",
+      "requires": [
+        "money-skip-counter",
+        "money-total-adder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 25,
+        "question": {
+          "mode": "save",
+          "price": [
+            15,
+            40
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Work out how many days of saving buy something.",
+          "stepByStep": [
+            "Tap Save one day.",
+            "Watch the jar fill.",
+            "Count the days until it is enough."
+          ],
+          "kidTip": "Keep saving until the jar has enough.",
+          "audioPrompt": "How many days until you can buy it?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-jar",
+      "iconName": "battery",
+      "iconTone": "indigo",
+      "pedagogyTip": "The jar fills one note a day; the goal is often not a multiple, so the last day goes past it.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-budget",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "best-deal",
+      "title": "Best Deal",
+      "concept": "Budget Day",
+      "conceptKey": "money-deal-comparer",
+      "requires": [
+        "money-total-adder",
+        "money-price-comparer"
+      ],
+      "activity": "market-day/stall",
+      "params": {
+        "level": 26,
+        "question": {
+          "mode": "deal",
+          "price": [
+            4,
+            20
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Compare a bundle price with buying each one.",
+          "stepByStep": [
+            "Work out two at the 'each' price.",
+            "Compare it with the bundle.",
+            "Pick the cheaper deal."
+          ],
+          "kidTip": "Bundles are not always cheaper. Check!",
+          "audioPrompt": "Which deal costs less?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "market-day-tag",
+      "iconName": "crown",
+      "iconTone": "indigo",
+      "pedagogyTip": "Stop check. The bundle is cheaper only half the time, so 'pick the bundle' is not a rule.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-budget",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "dollars-to-riel",
+      "title": "Dollars to Riel",
+      "concept": "Dollars and Riel",
+      "conceptKey": "money-exchanger",
+      "requires": [
+        "money-skip-counter"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 27,
+        "question": {
+          "mode": "convert",
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Change dollars to riel and riel to dollars: $1 = 4,000 ៛.",
+          "stepByStep": [
+            "Remember $1 = 4,000 ៛.",
+            "Count 4,000 for every dollar.",
+            "Pick the answer."
+          ],
+          "kidTip": "$1 is 4,000 ៛.",
+          "audioPrompt": "How much is it in the other money?"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-wallet",
+      "iconName": "waves",
+      "iconTone": "cyan",
+      "pedagogyTip": "Cambodian markets price in both. The rate is fixed at 4,000 so the maths stays whole numbers.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-exchange",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "pay-a-dollar",
+      "title": "Pay with a Dollar",
+      "concept": "Dollars and Riel",
+      "conceptKey": "money-exchange-change",
+      "requires": [
+        "money-exchanger",
+        "money-change-finder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 28,
+        "question": {
+          "mode": "pay-dollar",
+          "price": [
+            10,
+            35
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Pay $1 for something priced in riel and get riel change.",
+          "stepByStep": [
+            "$1 is 4,000 ៛.",
+            "Count up from the price to 4,000 ៛.",
+            "Pick the change."
+          ],
+          "kidTip": "Change from a dollar comes back in riel.",
+          "audioPrompt": "How much change in riel?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "market-day-till",
+      "iconName": "waves",
+      "iconTone": "cyan",
+      "pedagogyTip": "As in a real market: pay a dollar, get riel back.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-exchange",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "dollars-and-riel-together",
+      "title": "Dollars and Riel Together",
+      "concept": "Dollars and Riel",
+      "conceptKey": "money-mixed-total",
+      "requires": [
+        "money-exchanger",
+        "money-total-adder"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 29,
+        "question": {
+          "mode": "mix-total",
+          "price": [
+            5,
+            35
+          ],
+          "questionsPerRound": 6
+        },
+        "play": {
+          "targetObjective": "Add a dollar price and a riel price, in riel.",
+          "stepByStep": [
+            "Change the dollars to riel.",
+            "Add the riel price.",
+            "Pick the total."
+          ],
+          "kidTip": "Change dollars to riel first.",
+          "audioPrompt": "How much in riel altogether?"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "market-day-basket",
+      "iconName": "waves",
+      "iconTone": "cyan",
+      "pedagogyTip": "Stop check: two currencies on one receipt.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-exchange",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "practice-paying",
+      "title": "Practice: Paying",
+      "concept": "Practice Without Help",
+      "conceptKey": "money-exact-payer",
+      "requires": [
+        "money-fewest-notes"
+      ],
+      "activity": "market-day/pay",
+      "params": {
+        "level": 30,
+        "question": {
+          "mode": "single",
+          "modes": [
+            "single",
+            "mixed",
+            "fewest"
+          ],
+          "practice": true,
+          "questionsPerRound": 10
+        },
+        "play": {
+          "targetObjective": "Practice: Paying without help.",
+          "stepByStep": [
+            "Read each question.",
+            "Work it out.",
+            "Check before you answer."
+          ],
+          "kidTip": "No hints here. Watch the tray total.",
+          "audioPrompt": "Practice time. Pay each price."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-wallet",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Single, mixed and fewest-note payments, cycled.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-practice",
+      "ageBand": [
+        5,
+        8
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "practice-prices",
+      "title": "Practice: Prices",
+      "concept": "Practice Without Help",
+      "conceptKey": "money-price-comparer",
+      "requires": [
+        "money-enough-checker"
+      ],
+      "activity": "market-day/stall",
+      "params": {
+        "level": 31,
+        "question": {
+          "mode": "read",
+          "modes": [
+            "read",
+            "compare",
+            "order",
+            "enough"
+          ],
+          "practice": true,
+          "questionsPerRound": 10
+        },
+        "play": {
+          "targetObjective": "Practice: Prices without help.",
+          "stepByStep": [
+            "Read each question.",
+            "Work it out.",
+            "Check before you answer."
+          ],
+          "kidTip": "No hints here. Read every digit.",
+          "audioPrompt": "Practice time. Read the prices."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-tag",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Reading, comparing, ordering and 'enough', cycled.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-practice",
+      "ageBand": [
+        6,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "practice-totals",
+      "title": "Practice: Totals",
+      "concept": "Practice Without Help",
+      "conceptKey": "money-total-adder",
+      "requires": [
+        "money-receipt-checker"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 32,
+        "question": {
+          "mode": "total",
+          "modes": [
+            "total",
+            "estimate",
+            "check"
+          ],
+          "practice": true,
+          "questionsPerRound": 10
+        },
+        "play": {
+          "targetObjective": "Practice: Totals without help.",
+          "stepByStep": [
+            "Read each question.",
+            "Work it out.",
+            "Check before you answer."
+          ],
+          "kidTip": "No hints here. Add carefully.",
+          "audioPrompt": "Practice time. Add up the shopping."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-basket",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Totals, estimates and receipts, cycled.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-practice",
+      "ageBand": [
+        6,
+        9
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "practice-change",
+      "title": "Practice: Change and Saving",
+      "concept": "Practice Without Help",
+      "conceptKey": "money-change-finder",
+      "requires": [
+        "money-change-checker",
+        "money-saver"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 33,
+        "question": {
+          "mode": "change",
+          "modes": [
+            "change",
+            "check-change",
+            "save",
+            "budget"
+          ],
+          "practice": true,
+          "questionsPerRound": 10
+        },
+        "play": {
+          "targetObjective": "Practice: Change and Saving without help.",
+          "stepByStep": [
+            "Read each question.",
+            "Work it out.",
+            "Check before you answer."
+          ],
+          "kidTip": "No hints here. Count up for change.",
+          "audioPrompt": "Practice time. Work out the change."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-till",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "Change, checking change, saving and budgets, cycled.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-practice",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "practice-dollars-and-riel",
+      "title": "Practice: Dollars and Riel",
+      "concept": "Practice Without Help",
+      "conceptKey": "money-exchanger",
+      "requires": [
+        "money-mixed-total"
+      ],
+      "activity": "market-day/till",
+      "params": {
+        "level": 34,
+        "question": {
+          "mode": "convert",
+          "modes": [
+            "convert",
+            "pay-dollar",
+            "mix-total"
+          ],
+          "practice": true,
+          "questionsPerRound": 10
+        },
+        "play": {
+          "targetObjective": "Practice: Dollars and Riel without help.",
+          "stepByStep": [
+            "Read each question.",
+            "Work it out.",
+            "Check before you answer."
+          ],
+          "kidTip": "No hints here. $1 is 4,000 ៛.",
+          "audioPrompt": "Practice time. Dollars and riel."
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "market-day-wallet",
+      "iconName": "star",
+      "iconTone": "indigo",
+      "pedagogyTip": "All three exchange modes, cycled.",
+      "standards": [
+        "CCSS.2.MD.C.8"
+      ],
+      "trajectoryLevel": "market-practice",
+      "ageBand": [
+        7,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    }
+  ]
+}

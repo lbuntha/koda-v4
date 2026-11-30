@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mdNoodlesGround" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdNoodlesBowl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F43F5E"/><stop offset="100%" stop-color="#9F1239"/></linearGradient><linearGradient id="mdNoodlesSoup" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FED7AA"/><stop offset="100%" stop-color="#FB923C"/></linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="34" ry="5" fill="url(#mdNoodlesGround)"/>
+  
+  <ellipse cx="64" cy="58" rx="46" ry="12" fill="url(#mdNoodlesSoup)"/>
+  <path d="M 30 56 C 40 46 50 66 60 56 C 70 46 80 66 90 56" stroke="#FFF7ED" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M 18 58 C 18 86 40 104 64 104 C 88 104 110 86 110 58 Z" fill="url(#mdNoodlesBowl)"/>
+  <path d="M 30 72 C 44 78 84 78 98 72" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="3" fill="none"/>
+  <rect x="70" y="16" width="5" height="48" rx="2" fill="#7C4A2D" transform="rotate(24 72 40)"/>
+  <rect x="80" y="18" width="5" height="48" rx="2" fill="#7C4A2D" transform="rotate(32 82 42)"/>
+</svg>

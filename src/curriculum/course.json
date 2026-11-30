@@ -2419,6 +2419,112 @@
       "lessons": [
         "reverse-math/practice-grade-6"
       ]
+    },
+    {
+      "id": "u184",
+      "unitNumber": 184,
+      "title": "Unit 184: Market Day — Meet the Money",
+      "description": "Riel and dollar notes: name, order, count",
+      "icon": "market-day-wallet",
+      "lessons": [
+        "market-day/meet-the-notes",
+        "market-day/bigger-notes",
+        "market-day/which-note-is-worth-more",
+        "market-day/count-the-notes"
+      ]
+    },
+    {
+      "id": "u185",
+      "unitNumber": 185,
+      "title": "Unit 185: Market Day — Fruit Stall",
+      "description": "Pay exact prices, fewest notes, two ways",
+      "icon": "market-day-mango",
+      "lessons": [
+        "market-day/pay-with-one-kind",
+        "market-day/pay-with-mixed-notes",
+        "market-day/fewest-notes",
+        "market-day/two-ways-to-pay",
+        "market-day/big-shopping"
+      ]
+    },
+    {
+      "id": "u186",
+      "unitNumber": 186,
+      "title": "Unit 186: Market Day — Price Tags",
+      "description": "Read, compare and order prices; enough money?",
+      "icon": "market-day-tag",
+      "lessons": [
+        "market-day/read-the-price-tag",
+        "market-day/which-costs-more",
+        "market-day/cheapest-to-dearest",
+        "market-day/do-i-have-enough"
+      ]
+    },
+    {
+      "id": "u187",
+      "unitNumber": 187,
+      "title": "Unit 187: Market Day — Shopping Basket",
+      "description": "Add a basket, estimate, check the receipt",
+      "icon": "market-day-basket",
+      "lessons": [
+        "market-day/two-small-items",
+        "market-day/two-bigger-items",
+        "market-day/basket-of-three",
+        "market-day/about-how-much",
+        "market-day/check-the-receipt"
+      ]
+    },
+    {
+      "id": "u188",
+      "unitNumber": 188,
+      "title": "Unit 188: Market Day — Change Counter",
+      "description": "Build, count up and check change",
+      "icon": "market-day-till",
+      "lessons": [
+        "market-day/build-the-change",
+        "market-day/count-up-to-change",
+        "market-day/change-from-big-notes",
+        "market-day/is-the-change-right"
+      ]
+    },
+    {
+      "id": "u189",
+      "unitNumber": 189,
+      "title": "Unit 189: Market Day — Budget Day",
+      "description": "Budgets, saving up, the best deal",
+      "icon": "market-day-jar",
+      "lessons": [
+        "market-day/what-can-i-buy",
+        "market-day/two-things-in-budget",
+        "market-day/saving-up",
+        "market-day/best-deal"
+      ]
+    },
+    {
+      "id": "u190",
+      "unitNumber": 190,
+      "title": "Unit 190: Market Day — Dollars and Riel",
+      "description": "$1 = 4,000 ៛: convert, change, mixed totals",
+      "icon": "market-day-stall",
+      "lessons": [
+        "market-day/dollars-to-riel",
+        "market-day/pay-a-dollar",
+        "market-day/dollars-and-riel-together"
+      ]
+    },
+    {
+      "id": "u191",
+      "unitNumber": 191,
+      "title": "Unit 191: Market Day — Practice",
+      "description": "Mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "market-day/practice-paying",
+        "market-day/practice-prices",
+        "market-day/practice-totals",
+        "market-day/practice-change",
+        "market-day/practice-dollars-and-riel"
+      ]
     }
   ]
 }
