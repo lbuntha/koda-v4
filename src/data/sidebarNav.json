@@ -73,6 +73,12 @@
      "requires": "content:write"
     },
     {
+     "id": "voice-studio",
+     "label": "Voice Studio",
+     "icon": "mic",
+     "requires": "content:write"
+    },
+    {
      "id": "trace-studio",
      "label": "Trace Studio",
      "icon": "pencil",

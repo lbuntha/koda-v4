@@ -11,6 +11,8 @@ import {
   speakWebSpeech,
 } from "../../utils/audio";
 import { playClip, stopClip, voiceFloorHeld } from "../../lib/voiceClips";
+import { noteHeardLine } from "../../lib/heardLines";
+import { BASE_LANGUAGE, currentLanguage } from "../../lib/i18n";
 import { triggerHaptic, triggerTapPopHaptic, type HapticType } from "../../utils/haptics";
 import type {
   KodaSDK,
@@ -287,6 +289,11 @@ export function createKodaSDK(
           await finished;
           return;
         }
+
+        // No recording in the learner's language: noted, so Voice Studio can
+        // offer this exact sentence to record (see `lib/heardLines.ts`).
+        const lang = currentLanguage();
+        if (lang !== BASE_LANGUAGE) noteHeardLine(skillId, lang, text);
 
         // Khmer has no server voice: a Khmer device voice, or silence.
         if (isKhmerText(text)) {

@@ -1,4 +1,6 @@
 import React, { useMemo, useState, useSyncExternalStore } from "react";
+import { VoiceWorkbench } from "../../voiceStudio/VoiceWorkbench";
+import { voiceLanguages } from "../../voiceStudio/prefs";
 import { SkillSubjectEditor } from "./SkillSubjectEditor";
 import {
   BookOpen,
@@ -756,7 +758,7 @@ export const ActivityTrail: React.FC<{ skillId: string }> = ({ skillId }) => {
 };
 
 /** The sections of one skill's page, each independent of the others. */
-type DetailTab = "features" | "listing" | "settings" | "lessons" | "practice" | "trail" | "translations";
+type DetailTab = "features" | "listing" | "settings" | "lessons" | "practice" | "trail" | "translations" | "voice";
 
 /**
  * The lessons of one section, as rows you can play or reword.
@@ -900,6 +902,7 @@ const SkillDetail: React.FC<{
   const translationPrefix = `skills.${manifest.id}.`;
   const translationCount = [...catalogMessages("en").keys()].filter((key) => key.startsWith(translationPrefix)).length;
   const canTranslate = translationCount > 0 && can("content:all");
+  const canVoice = can("content:write") && voiceLanguages().length > 0;
   /** "Touch and Count" for `orbit`, a lesson's title for `lessons.<id>`. */
   const translationSection = (section: string): string | undefined => {
     if (section.startsWith("lessons.")) {
@@ -937,6 +940,8 @@ const SkillDetail: React.FC<{
     ...(canTranslate
       ? [{ id: "translations" as const, label: translate("nav.translations"), count: translationCount }]
       : []),
+    /* Its voice in other languages — for someone who may record (see Voice Studio). */
+    ...(canVoice ? [{ id: "voice" as const, label: translate("voiceStudio.skillTab") }] : []),
   ];
 
   return (
@@ -1141,6 +1146,8 @@ const SkillDetail: React.FC<{
       {tab === "translations" && canTranslate && (
         <TranslationEditor prefix={translationPrefix} sectionLabel={translationSection} />
       )}
+
+      {tab === "voice" && canVoice && <VoiceWorkbench skillId={manifest.id} />}
     </div>
   );
 };

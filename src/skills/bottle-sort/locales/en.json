@@ -90,5 +90,20 @@
     "onTop": "Bottle {n} has {count} {name} on top.",
     "roomOne": "Count the room in bottle {n}, then move as many as fit.",
     "roomTwo": "Build the first result, then follow the second instruction from that rack."
+  },
+  "reactions": {
+    "correct": {
+      "0": "You sorted them all!",
+      "1": "Every bottle is one colour.",
+      "2": "That was a good plan.",
+      "3": "Neatly poured!",
+      "4": "All sorted."
+    },
+    "incorrect": {
+      "0": "That path ran out. Try another way.",
+      "1": "No pours left. Start again and plan ahead.",
+      "2": "Nearly. Think about which bottle to empty first.",
+      "3": "Have another go."
+    }
   }
 }

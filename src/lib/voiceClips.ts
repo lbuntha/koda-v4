@@ -1,3 +1,5 @@
+import { BASE_LANGUAGE, currentLanguage } from "./i18n";
+
 /**
  * Pre-recorded voice lines, played from disk instead of generated per utterance.
  *
@@ -120,6 +122,17 @@ const groupKey = (name: string, skillId?: string): string =>
  * of the round, while a dozen neutral ones sat unused in common.
  */
 const reactionPool = (name: string, skillId?: string): string[] => {
+  // In another language, that language's own praise wins outright: a Khmer
+  // round that answers in English half the time sounds broken, not varied.
+  // Never English praise in another language — that language's or silence.
+  const lang = currentLanguage();
+  if (lang !== BASE_LANGUAGE) {
+    // The skill's own praise in that language plus the shared set — the same
+    // rule as English — and silence rather than English when there is none.
+    const own = skillId && skillId !== COMMON_VOICE ? (groups.get(languageGroupKey(lang, name, skillId)) ?? []) : [];
+    const common = groups.get(languageGroupKey(lang, name, COMMON_VOICE)) ?? [];
+    return [...new Set([...own, ...common])];
+  }
   const own = skillId ? (groups.get(groupKey(name, skillId)) ?? []) : [];
   const common = groups.get(name) ?? [];
   return [...new Set([...own, ...common])];
@@ -236,6 +249,65 @@ export const registerCommonVoice = (
   files: Record<string, string>,
   declaredGroups: Record<string, { phrases?: string[] }> = {},
 ): number => register(manifest, files, declaredGroups, undefined, false);
+
+/** Where a skill's reactions in another language are filed. */
+const languageGroupKey = (lang: string, name: string, skillId?: string): string =>
+  `${lang}|${groupKey(name, skillId)}`;
+
+/**
+ * Recordings in other languages, kept apart from the English phrase map.
+ *
+ * Apart because a line's words are not always unique to one language: a skill
+ * that says the digit "7" says it in Khmer mode too, and a Khmer recording of
+ * "7" filed in the shared map would answer every English round as well. Keyed
+ * per language, and per tier — a skill's own line beats the shared one.
+ */
+const languageClips = new Map<string, Map<string, string>>();
+const languageCommon = new Map<string, Map<string, string>>();
+const tier = (store: Map<string, Map<string, string>>, lang: string) => {
+  if (!store.has(lang)) store.set(lang, new Map());
+  return store.get(lang)!;
+};
+
+/** The recording of `text` in `lang`, if Studio approved one. */
+export const languageClipUrl = (text: string, lang: string): string | undefined =>
+  languageClips.get(lang)?.get(key(text)) ?? languageCommon.get(lang)?.get(key(text));
+
+/** One recorded line in a language other than English, as Studio approved it. */
+export interface LanguageLine {
+  /** The sentence exactly as the app says it in that language — the lookup key. */
+  text: string;
+  /** A playable URL for its recording (a blob URL once it is on the device). */
+  url: string;
+  /** "correct" / "incorrect" when the line is a reaction rather than a sentence. */
+  group?: string | null;
+}
+
+/**
+ * Register a skill's recordings in another language.
+ *
+ * Sentences join the shared phrase map under their own words, so `playClip`
+ * finds a Khmer prompt exactly the way it finds an English one — the activity
+ * passes the sentence it is about to say and never knows which language it is.
+ * Reactions are filed per language and per skill (see `reactionPool`).
+ *
+ * Safe to call again: a later download replaces what an earlier one set.
+ */
+export const registerLanguageVoice = (lang: string, skillId: string, lines: readonly LanguageLine[]): number => {
+  const fresh = new Map<string, string[]>();
+  if (!owned.has(skillId)) owned.set(skillId, new Set());
+  for (const line of lines) {
+    if (line.group) {
+      const k = languageGroupKey(lang, line.group, skillId);
+      fresh.set(k, [...(fresh.get(k) ?? []), line.url]);
+    } else {
+      tier(skillId === COMMON_VOICE ? languageCommon : languageClips, lang).set(key(line.text), line.url);
+    }
+    owned.get(skillId)!.add(line.url);
+  }
+  for (const [k, urls] of fresh) groups.set(k, [...new Set(urls)]);
+  return lines.length;
+};
 
 /** How many variants a reaction can draw on. Zero means it stays silent. */
 export const groupSize = (name: string, skillId?: string): number =>
@@ -418,7 +490,10 @@ export const playReaction = (name: string, rate = 1, skillId?: string): boolean 
  * pitch, so a skill's `speechRate` setting still does something for a recording.
  */
 export const playClip = (text: string, rate = 1, onEnd?: () => void): boolean => {
-  const url = clipUrl(text);
+  // The learner's language first; a line with no recording there falls back to
+  // the shared map, which is how English and untranslated lines have always played.
+  const lang = currentLanguage();
+  const url = (lang !== BASE_LANGUAGE ? languageClipUrl(text, lang) : undefined) ?? clipUrl(text);
   if (!url) return false;
   return play(url, rate, onEnd);
 };

@@ -285,6 +285,15 @@ INDEXES: dict[str, list[IndexModel]] = {
             name="owner_registration_order",
         ),
     ],
+    "skill_voice": [
+        # One recording per line per language per skill; Studio upserts on it.
+        IndexModel([("skill", ASCENDING), ("lang", ASCENDING), ("text", ASCENDING)], unique=True, name="skill_voice_unique"),
+    ],
+    # Voice Studio "make all" runs: the newest per skill and language, and the running one.
+    "skill_voice_jobs": [
+        IndexModel([("skill", ASCENDING), ("lang", ASCENDING), ("createdAt", DESCENDING)], name="skill_voice_jobs_latest"),
+        IndexModel([("status", ASCENDING)], name="skill_voice_jobs_status"),
+    ],
     "translation_overrides": [
         # One correction per message per language; the editor upserts on it.
         IndexModel([("lang", ASCENDING), ("key", ASCENDING)], unique=True, name="translation_unique"),

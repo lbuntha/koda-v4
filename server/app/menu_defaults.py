@@ -43,6 +43,11 @@ DEFAULT_MENU: list[dict] = [
     # Where library books are written, reviewed and published. Same gate as Art.
     {"itemId": "library-studio", "label": "Library Studio", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 42},
+    # Where a skill's voice in another language (Khmer first) is made with AI or
+    # a microphone, re-recorded and approved. Same gate as Library Studio, whose
+    # recording store it shares.
+    {"itemId": "voice-studio", "label": "Voice Studio", "icon": "mic",
+     "requires": "content:write", "order": 46},
     # Where trace items and collections are made and published. Its own grant
     # (`trace:create`), which a Koda admin gives to chosen adults.
     {"itemId": "trace-studio", "label": "Trace Studio", "icon": "art:menu-trace-studio",

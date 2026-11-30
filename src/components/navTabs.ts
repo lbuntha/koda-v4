@@ -17,6 +17,8 @@ export type TabId =
   | "puzzle-studio"
   // Where trace items are made: strokes, steps, tests. content:write, like Library Studio.
   | "trace-studio"
+  // Where a skill's voice in another language is made, re-recorded and approved. content:write.
+  | "voice-studio"
   | "profile"
   | "leaderboard"
   | "skills"

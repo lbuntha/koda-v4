@@ -1,6 +1,8 @@
 import { useCallback, useState } from "react";
 import { translate } from "./i18n";
 import { clipUrlsFor } from "./voiceClips";
+import { currentLanguage } from "./i18n";
+import { loadSkillVoice } from "./skillVoice";
 
 /**
  * Making a skill playable with no network, as a step a child can see.
@@ -102,6 +104,10 @@ export async function prepareSkillOffline(
   skillId: string,
   onProgress?: (progress: OfflineProgress) => void,
 ): Promise<OfflineProgress> {
+  // The learner's own language first: its clips are cached by the load itself
+  // (Cache Storage), and registering them puts them in the count below.
+  // "common" is the shared voice (praise, number words) — `COMMON_VOICE`.
+  await Promise.all([loadSkillVoice(skillId, currentLanguage()), loadSkillVoice("common", currentLanguage())]);
   const urls = clipUrlsFor(skillId);
   const total = urls.length;
   let done = 0;

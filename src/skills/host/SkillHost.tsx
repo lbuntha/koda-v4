@@ -1,8 +1,10 @@
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "../../context/ThemeContext";
 import { getSkill, loadSkill, resolveActivity, skillLoadFailed, useLoadedSkill } from "../registry";
 import { UIButton, UIPageLoader } from "../../components/ui";
-import { translate } from "../../lib/i18n";
+import { translate, useT } from "../../lib/i18n";
+import { whenSkillVoiceReady } from "../../lib/skillVoice";
+import { COMMON_VOICE } from "../../lib/voiceClips";
 import { createKodaSDK, type KodaHost, type RoundObserver } from "../sdk/createKodaSDK";
 import type { ActivityLesson, LearnerSnapshot, SkillResult } from "../types";
 import type { LearningContext, LessonEntry } from "../../lib/learning/events";
@@ -128,6 +130,26 @@ export const SkillHost: React.FC<SkillHostProps> = ({
   const ownerId = activityRef.split("/")[0] ?? "";
   const ownerLoaded = useLoadedSkill(ownerId);
   const activity = resolveActivity(activityRef);
+  const { language } = useT();
+
+  // The skill's voice in the learner's language (Khmer is recorded in Studio and
+  // kept on the device). The round says its intro the moment it opens, so it
+  // waits — at most a moment — for the clips this device already holds. English
+  // ships with the app and never waits; with no network and nothing saved the
+  // skill speaks exactly as it did before.
+  const voiceKey = `${ownerId}:${language}`;
+  const [voiceReady, setVoiceReady] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    // The skill's own lines and the shared ones (praise, number words) together.
+    void Promise.all([whenSkillVoiceReady(ownerId, language), whenSkillVoiceReady(COMMON_VOICE, language)]).then(() => {
+      if (live) setVoiceReady(voiceKey);
+    });
+    return () => {
+      live = false;
+    };
+  }, [ownerId, language, voiceKey]);
+  const waitingForVoice = Boolean(ownerId) && language !== "en" && voiceReady !== voiceKey;
 
   /**
    * The host's callbacks, read through a ref.
@@ -280,6 +302,8 @@ export const SkillHost: React.FC<SkillHostProps> = ({
       </div>
     );
   }
+
+  if (waitingForVoice) return <UIPageLoader label={translate("round.gettingReady")} />;
 
   if (!activity) {
     // Visible rather than silent: a bad reference is a config bug worth seeing.

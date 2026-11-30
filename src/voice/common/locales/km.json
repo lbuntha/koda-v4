@@ -1,0 +1,30 @@
+{
+  "_comment": [
+    "What every skill can say in Khmer, recorded once in Voice Studio under 'Common (all skills)'.",
+    "Each list pairs line-for-line with the English in ../voice.json, so Studio shows the English beside it.",
+    "Edit the wording freely: a line whose words change shows as Missing again until it is re-recorded.",
+    "numberWords is what a skill says for a number in Khmer; index = the number."
+  ],
+  "groups": {
+    "correct": [
+      "ត្រូវហើយ! ធ្វើបានល្អ!",
+      "ល្អណាស់!",
+      "ត្រូវហើយ!",
+      "ធ្វើបានហើយ!",
+      "ល្អឥតខ្ចោះ!",
+      "អស្ចារ្យណាស់!",
+      "ពូកែណាស់!"
+    ],
+    "incorrect": [
+      "មិនទាន់ត្រូវទេ។ សាកម្ដងទៀត!",
+      "ជិតត្រូវហើយ! សាកម្ដងទៀត។",
+      "ស្ទើរតែត្រូវហើយ! សាកម្ដងទៀត។",
+      "អឹម មើលម្ដងទៀតណា។",
+      "ជិតដល់ហើយ! សាកម្ដងទៀត។"
+    ]
+  },
+  "numberWords": [
+    "សូន្យ", "មួយ", "ពីរ", "បី", "បួន", "ប្រាំ", "ប្រាំមួយ", "ប្រាំពីរ", "ប្រាំបី", "ប្រាំបួន", "ដប់",
+    "ដប់មួយ", "ដប់ពីរ", "ដប់បី", "ដប់បួន", "ដប់ប្រាំ", "ដប់ប្រាំមួយ", "ដប់ប្រាំពីរ", "ដប់ប្រាំបី", "ដប់ប្រាំបួន", "ម្ភៃ"
+  ]
+}

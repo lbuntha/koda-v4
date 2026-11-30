@@ -622,6 +622,25 @@ export interface Skill {
    * than the registration being an invisible import side effect.
    */
   assets?: string[];
+  /**
+   * Lines this skill says in `lang` that Voice Studio cannot find on its own.
+   *
+   * Studio already lists every lesson intro, and anything the app was heard to
+   * say with no recording. This is for the rest — number words, a prompt for
+   * each object it can show, its praise — so a skill can be recorded fully
+   * without anyone playing every lesson first. Optional.
+   */
+  voiceLines?: (lang: string) => VoiceLine[];
+}
+
+/** One line a skill says, as Voice Studio records it. */
+export interface VoiceLine {
+  /** The sentence exactly as the app says it in that language. */
+  text: string;
+  /** The same line in English, when there is one. */
+  base: string;
+  /** A reaction ("correct", "incorrect") rather than a sentence. */
+  group?: string;
 }
 
 /**
@@ -632,4 +651,4 @@ export interface Skill {
  * single activity. The full `Skill` is loaded when a round or a worksheet
  * asks for it — see `loadSkill` in the registry.
  */
-export type SkillInfo = Omit<Skill, "activities" | "assets">;
+export type SkillInfo = Omit<Skill, "activities" | "assets" | "voiceLines">;

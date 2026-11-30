@@ -770,5 +770,19 @@
     "pileCounted": "Pile {one} {n}, counted",
     "inBox": "in the box",
     "counted": "counted"
+  },
+  "reactions": {
+    "correct": {
+      "0": "That is the total!",
+      "1": "Yes — you added it!",
+      "2": "Great adding!",
+      "3": "You put them together!"
+    },
+    "incorrect": {
+      "0": "Not quite. Count once more.",
+      "1": "So close! Try counting again.",
+      "2": "Almost! Have another go.",
+      "3": "Good try. Let's count them together."
+    }
   }
 }

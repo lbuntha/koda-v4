@@ -243,5 +243,13 @@
     "makeTen": "Make a Ten",
     "makeHundred": "Make a Hundred",
     "check": "Check"
+  },
+  "reactions": {
+    "correct": {
+      "0": "Brilliant counting!"
+    },
+    "incorrect": {
+      "0": "Good try! Let's count again."
+    }
   }
 }

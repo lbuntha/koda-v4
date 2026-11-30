@@ -134,6 +134,7 @@ import {
   SubjectsPage,
   SvgAssetsPage,
   TraceStudio,
+  VoiceStudioPage,
   TranslationsPage,
   UsersPage,
 } from "./lazyPages";
@@ -398,6 +399,7 @@ export default function App() {
     if (activeTab === "translations" && !canRunContent) setActiveTab("home");
     if (activeTab === "subjects" && !canRunContent) setActiveTab("home");
     if (activeTab === "trace-studio" && !canTrace) setActiveTab("home");
+    if (activeTab === "voice-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "skills" && !canManageSkills) setActiveTab("home");
     if (activeTab === "koda" && !canOperate) setActiveTab("home");
     if (activeTab === "cleanup" && !canClean) setActiveTab("home");
@@ -1304,6 +1306,11 @@ export default function App() {
             </Deferred>
           )}
           {activeTab === "subjects" && canRunContent && <Deferred label="Loading Subjects"><SubjectsPage /></Deferred>}
+          {activeTab === "voice-studio" && canEditArt && (
+            <Deferred label="Loading Voice Studio">
+              <VoiceStudioPage />
+            </Deferred>
+          )}
           {activeTab === "translations" && canRunContent && (
             <Deferred label="Loading Translations">
               <TranslationsPage />

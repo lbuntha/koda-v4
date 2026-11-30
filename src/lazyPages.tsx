@@ -43,6 +43,7 @@ export const RebusPage = lazy(() => import("./rebus/RebusPage").then((m) => ({ d
 export const WordGuessPage = lazy(() => import("./puzzles/WordGuessPage").then((m) => ({ default: m.WordGuessPage })));
 export const PuzzleStudio = lazy(() => import("./puzzles/studio/PuzzleStudio").then((m) => ({ default: m.PuzzleStudio })));
 export const RebusStudio = lazy(() => import("./rebus/studio/RebusStudio").then((m) => ({ default: m.RebusStudio })));
+export const VoiceStudioPage = lazy(() => import("./voiceStudio/VoiceStudioPage").then((m) => ({ default: m.VoiceStudioPage })));
 export const TraceStudio = lazy(() => import("./trace/studio/TraceStudio").then((m) => ({ default: m.TraceStudio })));
 export const LibraryStudio = lazy(() => import("./library/studio/LibraryStudio").then((m) => ({ default: m.LibraryStudio })));
 export const SvgAssetsPage = lazy(() =>

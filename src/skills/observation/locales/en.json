@@ -258,5 +258,20 @@
     "highlighted": "Highlighted {region} search region",
     "toFind": "Differences to find",
     "differences": "Differences"
+  },
+  "reactions": {
+    "correct": {
+      "0": "Congratulations! You found every hidden object!",
+      "1": "Fantastic searching!",
+      "2": "You spotted every object!",
+      "3": "Great observation!",
+      "4": "That whole scene is complete!"
+    },
+    "incorrect": {
+      "0": "Not a match. Look carefully and try again!",
+      "1": "Good try. Look a little closer.",
+      "2": "Almost. Check another part of the scene.",
+      "3": "Keep searching. You can find it."
+    }
   }
 }

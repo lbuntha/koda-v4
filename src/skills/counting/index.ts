@@ -11,6 +11,7 @@ import { registerSkillArt } from "../../assets/svg/skillArt";
 import { registerSkillVoice } from "../../lib/voiceClips";
 import audioManifest from "./audio/manifest.json";
 import voiceJson from "./voice.json";
+import { countingVoiceLines } from "./internal/voiceLines";
 
 /**
  * Counting — the reference skill.
@@ -71,6 +72,7 @@ registerSkillVoice(
 export const skill: Skill = {
   ...info,
   assets,
+  voiceLines: countingVoiceLines,
 
   activities: {
     orbit: {

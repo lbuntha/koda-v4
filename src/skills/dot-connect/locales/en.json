@@ -57,5 +57,19 @@
     "gaps": "Every pair is joined, but some squares are empty. Fill them too.",
     "steps": "{letter} took {used} steps. It needs exactly {steps}."
   },
-  "undo": "Undo"
+  "undo": "Undo",
+  "reactions": {
+    "correct": {
+      "0": "Every pair is joined!",
+      "1": "The whole board is full.",
+      "2": "That was a good plan.",
+      "3": "Nicely joined!",
+      "4": "Solved!"
+    },
+    "incorrect": {
+      "0": "Nearly. Look for the empty squares.",
+      "1": "Nearly. Count the steps again.",
+      "2": "Have another go."
+    }
+  }
 }
