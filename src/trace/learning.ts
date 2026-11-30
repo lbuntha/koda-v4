@@ -32,10 +32,12 @@
 
 import { LessonTracker, type SupportKind } from "../lib/learning";
 import type { AgeRange } from "../lib/ages";
-import { modeOf, type StepId, type TraceItem } from "./geometry/types";
+import { activityOf, modeOf, type StepId, type TraceItem } from "./geometry/types";
 import type { LadderEvent } from "./progress/ladder";
 
 export const TRACE_SKILL_ID = "koda-trace";
+/** The activity id a colouring page is logged under; tracing logs "writing" or "drawing". */
+export const TRACE_COLOR_ACTIVITY = "color";
 
 /** Writing is mastered per script; drawing is one skill whatever is drawn. */
 export const conceptFor = (item: Pick<TraceItem, "kind" | "script">): string =>
@@ -59,6 +61,9 @@ export const TRACE_CONCEPT_NAMES: Readonly<Record<string, { lesson: string; skil
  */
 export const isLadderConcept = (conceptKey: string): boolean => conceptKey.startsWith("trace-") || conceptKey.startsWith("rebus-");
 
+/** A scored try: a ladder step, or colouring a picture (one try per Finish). */
+export type TryStep = StepId | "paint";
+
 /** The ladder moments that end an item — what a parent hears about. */
 export type TraceMilestone = Extract<LadderEvent, "canDo" | "rechecked" | "learned">;
 
@@ -67,7 +72,7 @@ export class TraceRecorder {
   private open = false;
   private n = 0;
   /** The try in progress: its id, and the step it is at. */
-  private question: { id: string; step: StepId } | null = null;
+  private question: { id: string; step: TryStep } | null = null;
 
   constructor(
     private item: TraceItem,
@@ -75,7 +80,7 @@ export class TraceRecorder {
   ) {
     this.tracker = new LessonTracker({
       skillId: TRACE_SKILL_ID,
-      activityId: modeOf(item.kind),
+      activityId: activityOf(item) === "color" ? TRACE_COLOR_ACTIVITY : modeOf(item.kind),
       lessonId: item.id,
       conceptKey: conceptFor(item),
       ageBand: options.ages ? [options.ages[0], options.ages[1]] : undefined,
@@ -92,7 +97,7 @@ export class TraceRecorder {
   }
 
   /** The try at `step`, put on screen if it is not already. */
-  private questionAt(step: StepId): string {
+  private questionAt(step: TryStep): string {
     this.ensureOpen();
     if (this.question?.step === step) return this.question.id;
     const id = `${this.item.id}:${step}:${this.n}`;
@@ -108,7 +113,7 @@ export class TraceRecorder {
   }
 
   /** A try at `step` scored: passed its bar or not, and the mistake shown, if any. Closes the try. */
-  attempt(step: StepId, a: { passed: boolean; score: number; fault?: string }) {
+  attempt(step: TryStep, a: { passed: boolean; score: number; fault?: string }) {
     if (step === "watch") return;
     const questionId = this.questionAt(step);
     this.tracker.answered({ questionId, correct: a.passed, given: a.passed ? String(a.score) : (a.fault ?? String(a.score)) });

@@ -21,6 +21,7 @@ const KIND_TONE: Record<PlanStepKind, string> = {
   continue: "bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
   read: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
   write: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300",
+  color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300",
   puzzle: "bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300",
 };
 

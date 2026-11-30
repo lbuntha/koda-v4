@@ -37,7 +37,7 @@ import { StarterPicks } from "./learn/StarterPicks";
 import { TodayPlanCard } from "./learn/TodayPlanCard";
 import { LearningJournal } from "./journal/LearningJournal";
 import { StudyFeedCard } from "./learn/StudyFeedCard";
-import { planFor, stepDone, type PlanStep } from "../lib/todayPlan";
+import { planEventsSince, planFor, stepDone, type PlanStep } from "../lib/todayPlan";
 import { readReview } from "../lib/learning/review";
 import { LearningLog, activeLearnerId, localDayOf } from "../lib/learning/learningLog";
 import { ChildSettingsAPI } from "../lib/childSettings";
@@ -695,11 +695,26 @@ export const Home: React.FC<HomeProps> = ({
             }}
           />
         ),
+        todayPicks.color && (
+          <UILessonCard
+            key={`color-${todayPicks.color.collection.id}`}
+            variant="row"
+            icon={<SidebarIcon name="art:menu-trace" size={40} className="h-10 w-10 shrink-0" />}
+            title={todayPicks.color.collection.title}
+            subject={t("todayPlan.kind.color")}
+            message={t(`today.color.${todayPicks.color.why}`, { link: linkName(todayPicks.color.link) })}
+            tone={TONE_FOR[todayPicks.color.why]}
+            onClick={() => {
+              playSound("pop");
+              onOpenCollection?.(todayPicks.color!.collection.id);
+            }}
+          />
+        ),
       ].filter(Boolean);
 
   /*
    * Today's plan: one review due, up to two mistakes, one new lesson, then a
-   * book and some writing (`lib/todayPlan.ts`). The learner's, not a parent's.
+   * book, some tracing and a colouring page (`lib/todayPlan.ts`). The learner's, not a parent's.
    */
   const planLearner = activeLearnerId();
   /** Whole days since this learner last finished something; null if never. */
@@ -737,9 +752,12 @@ export const Home: React.FC<HomeProps> = ({
         write: todayPicks.write
           ? { collectionId: todayPicks.write.collection.id, title: todayPicks.write.collection.title }
           : null,
+        color: todayPicks.color
+          ? { collectionId: todayPicks.color.collection.id, title: todayPicks.color.collection.title }
+          : null,
         puzzle: Boolean(onOpenWordGuess),
       });
-  const planEvents = plan ? LearningLog.all({ since: plan.createdAt }) : [];
+  const planEvents = plan ? LearningLog.all({ since: planEventsSince(plan) }) : [];
   const planDone = plan ? plan.steps.map((step) => stepDone(step, plan, planEvents, planLearner)) : [];
   const startStep = (step: PlanStep) => {
     if (step.ref) return start(step.ref);

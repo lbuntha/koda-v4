@@ -76,6 +76,15 @@ describe("TraceRecorder — writing, in the learning log", () => {
     expect(of("question_presented")).toHaveLength(2);
   });
 
+  it("records a finished colouring page as one paint try that completes the item", () => {
+    const r = fromCollection();
+    r.attempt("paint", { passed: false, score: 40 });
+    r.attempt("paint", { passed: true, score: 91 });
+    r.complete("learned", 3, 10);
+    expect(of("question_presented").map((q) => q.taskKind)).toEqual(["trace_paint", "trace_paint"]);
+    expect(of("lesson_completed")[0]).toMatchObject({ skillId: TRACE_SKILL_ID, milestone: "learned", stars: 3 });
+  });
+
   it("records leaving mid-item as abandoned", () => {
     const r = fromCollection();
     r.attempt("big", { passed: false, score: 20, fault: "start" });

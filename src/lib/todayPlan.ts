@@ -4,8 +4,8 @@ import { dueMistakes, dueTopics, type ReviewStore } from "./learning/review";
 /**
  * Today's plan: a short, ordered list of what to do today.
  *
- * One review that is due, up to two mistakes to fix, one new lesson, and a book
- * and some writing when there are picks for them. Ten minutes or so for a
+ * One review that is due, up to two mistakes to fix, one new lesson, and a book,
+ * some tracing and a colouring page when there are picks for them. Ten minutes or so for a
  * young child — long enough to move forward, short enough to finish.
  *
  * The plan is frozen for the day once built. Without that it would reshuffle
@@ -16,7 +16,8 @@ import { dueMistakes, dueTopics, type ReviewStore } from "./learning/review";
  * step done from anywhere in the app — the path, a subject page — ticks here.
  */
 
-export type PlanStepKind = "review" | "fix" | "new" | "continue" | "read" | "write" | "puzzle";
+/** `write` is tracing (letters, numbers, drawings); `color` is a colouring page. */
+export type PlanStepKind = "review" | "fix" | "new" | "continue" | "read" | "write" | "color" | "puzzle";
 
 export interface PlanStep {
   kind: PlanStepKind;
@@ -56,6 +57,7 @@ export interface PlanInput {
   newIsResume?: boolean;
   read?: { bookId: string; title: string } | null;
   write?: { collectionId: string; title: string } | null;
+  color?: { collectionId: string; title: string } | null;
   /** Whole days since the child last finished a lesson; null if never. */
   daysAway?: number | null;
   /** End the day with the daily Word Guess. */
@@ -65,6 +67,9 @@ export interface PlanInput {
 /** Word Guess, as its learning-log skill id (`src/puzzles/learning.ts`). */
 const WORD_GUESS = "koda-word-guess";
 const LIBRARY = "koda-library";
+const TRACE = "koda-trace";
+/** Colouring pages' activity id in the log (`src/trace/learning.ts`). */
+const COLOR_ACTIVITY = "color";
 
 export function buildPlan(input: PlanInput): TodayPlan {
   const steps: PlanStep[] = [];
@@ -93,6 +98,7 @@ export function buildPlan(input: PlanInput): TodayPlan {
   if (input.newRef) addLesson(input.newIsResume ? "continue" : "new", input.newRef);
   if (input.read) steps.push({ kind: "read", bookId: input.read.bookId, title: input.read.title });
   if (input.write) steps.push({ kind: "write", collectionId: input.write.collectionId, title: input.write.title });
+  if (input.color) steps.push({ kind: "color", collectionId: input.color.collectionId, title: input.color.title });
   /* Last on purpose: the fun one is the reward for the rest. */
   if (input.puzzle) steps.push({ kind: "puzzle" });
 
@@ -105,10 +111,26 @@ export function buildPlan(input: PlanInput): TodayPlan {
   };
 }
 
-/** Whether the log shows this step done since the plan was made. */
+/**
+ * Steps that ask for "some of this today" rather than one lesson. Anything of
+ * the kind done that day counts, even before the plan was made: a child who
+ * traced a picture first thing and opened Home afterwards has done the step.
+ * A lesson step only counts from the plan on, since it was picked as still to do.
+ */
+const DAY_STEPS: ReadonlySet<PlanStep["kind"]> = new Set(["read", "write", "color", "puzzle"]);
+
+/** The earliest log time any step of this plan can be ticked by: the start of its day. */
+export const planEventsSince = (plan: TodayPlan): string => {
+  const start = new Date(`${plan.day}T00:00:00`);
+  return Number.isNaN(start.getTime()) ? plan.createdAt : start.toISOString();
+};
+
+/** Whether the log shows this step done: since the plan was made, or that day for a day step. */
 export function stepDone(step: PlanStep, plan: TodayPlan, events: readonly LearningEvent[], learnerId: string): boolean {
+  const daily = DAY_STEPS.has(step.kind);
   return events.some((e) => {
-    if (e.learnerId !== learnerId || e.ts < plan.createdAt || e.entry === "preview") return false;
+    if (e.learnerId !== learnerId || e.entry === "preview") return false;
+    if (daily ? e.localDay !== plan.day && e.ts < plan.createdAt : e.ts < plan.createdAt) return false;
     switch (step.kind) {
       case "read":
         /* Finished in the page-by-page reader, or its questions done in the
@@ -123,8 +145,15 @@ export function stepDone(step: PlanStep, plan: TodayPlan, events: readonly Learn
         return e.type === "lesson_completed" && e.skillId === WORD_GUESS;
       case "write":
         /* A trace item's completion does not say which collection it came
-           from, so any finished writing counts — which is what the step asks. */
-        return e.type === "lesson_completed" && e.skillId === "koda-trace";
+           from, so any finished tracing counts — which is what the step asks.
+           A plan made before the Colour step existed has one step for both. */
+        return (
+          e.type === "lesson_completed" &&
+          e.skillId === TRACE &&
+          (e.activityId !== COLOR_ACTIVITY || !plan.steps.some((s) => s.kind === "color"))
+        );
+      case "color":
+        return e.type === "lesson_completed" && e.skillId === TRACE && e.activityId === COLOR_ACTIVITY;
       default:
         return e.type === "lesson_completed" && `${e.skillId}/${e.lessonId}` === step.ref;
     }

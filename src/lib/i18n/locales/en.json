@@ -347,6 +347,13 @@
       "linked": "Goes with {link}, which you learned lately.",
       "new": "Let's write something new!",
       "again": "Write it again so you don't forget."
+    },
+    "color": {
+      "checkUp": "Time to colour this one again!",
+      "continue": "Keep colouring where you stopped.",
+      "linked": "Goes with {link}, which you learned lately.",
+      "new": "Let's colour something new!",
+      "again": "Colour it again, your way."
     }
   },
   "lessonCard": {
@@ -6121,7 +6128,8 @@
       "new": "New",
       "continue": "Carry on",
       "read": "Read",
-      "write": "Write",
+      "write": "Trace",
+      "color": "Colour",
       "puzzle": "Puzzle"
     },
     "welcomeBack": "Welcome back! We'll start with an easy one.",

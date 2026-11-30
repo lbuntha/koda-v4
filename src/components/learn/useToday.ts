@@ -30,6 +30,7 @@ import { isRecheckDue } from "../../trace/progress/ladder";
 import { stateOf } from "../../trace/home";
 import { collectionTags } from "../../trace/tags";
 import { TRACE_SKILL_ID } from "../../trace/learning";
+import { activityOf } from "../../trace/geometry/types";
 
 /** How far back "lately" reaches, and how many finished things it counts. */
 const RECENT_DAYS = 14;
@@ -93,7 +94,13 @@ export function readPickFrom(books: readonly Passage[], lang: Language, ctx: Tod
   return toBook(pickRead(candidates, ctx), mine);
 }
 
-export function writePickFrom(bundles: readonly CollectionBundle[], ctx: TodayContext): WritePick | null {
+/** A collection is for colouring when most of its items are colouring pages; otherwise for tracing. */
+export const collectionActivity = (c: { items: CollectionBundle["items"] }): "trace" | "color" =>
+  c.items.filter((e) => activityOf(e.item) === "color").length * 2 > c.items.length ? "color" : "trace";
+
+/** Today's pick among the collections — all of them, or only the tracing or only the colouring ones. */
+export function writePickFrom(bundles: readonly CollectionBundle[], ctx: TodayContext, activity?: "trace" | "color"): WritePick | null {
+  if (activity) bundles = bundles.filter((c) => collectionActivity(c) === activity);
   const candidates: CollectionCandidate[] = bundles.map((c) => {
     const itemIds = c.items.map((e) => e.item.id);
     const s = stateOf({ id: c.id, itemIds }, (id) => TraceProgress.get(id));
@@ -141,7 +148,12 @@ export function useTodayContext(): TodayContext {
 }
 
 /** Home's Read and Write picks. */
-export function useTodayPicks(): { read: ReadPick | null; write: WritePick | null } {
+export function useTodayPicks(): { read: ReadPick | null; write: WritePick | null; color: WritePick | null } {
   const ctx = useTodayContext();
-  return { read: readPickFrom(BookStore.shelf(), readLang(), ctx), write: writePickFrom(shelfBundles(), ctx) };
+  const bundles = shelfBundles();
+  return {
+    read: readPickFrom(BookStore.shelf(), readLang(), ctx),
+    write: writePickFrom(bundles, ctx, "trace"),
+    color: writePickFrom(bundles, ctx, "color"),
+  };
 }

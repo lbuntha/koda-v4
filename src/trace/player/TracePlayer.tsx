@@ -374,14 +374,17 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     }
     const ends = !sandbox && result !== null && (event === "canDo" || event === "learned" || event === "rechecked");
     // Counted here, once, even when a colour step follows: the item is learned now.
-    if (ends) ActivityDone.announce();
+    // The learning log too — the colour step does not record it again.
+    if (ends) {
+      ActivityDone.announce();
+      recorder?.complete(event as "canDo" | "learned" | "rechecked", result.stars, xp);
+    }
     // The end screen brings its own fanfare.
     if (ends && needsColoring(item, TraceProgress.get(item.id))) {
       // Not finished yet: the colour step comes first, and its own end screen closes the item.
       playSound("levelup");
       setColorStep("ask");
     } else if (ends) {
-      recorder?.complete(event as "canDo" | "learned" | "rechecked", result.stars, xp);
       setFinished({ stars: result.stars, xp });
     }
     else soundFor(result, event);

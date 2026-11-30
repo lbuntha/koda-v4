@@ -177,7 +177,7 @@ export function TracePage({ onAwardXp, canCreate = false, onGoHome, onDeepChange
   const { hero: shelfHero, rows } = homeRows(shelfOf, (id) => TraceProgress.get(id));
   /* The banner is Today's Write pick — the same one Home offers — so a child who
      tapped it there finds it here. The shelf's own choice is the fallback. */
-  const todayPick = writePickFrom(collections, todayContext);
+  const todayPick = writePickFrom(collections, todayContext, "trace") ?? writePickFrom(collections, todayContext, "color");
   const hero = (todayPick && shelfOf.find((s) => s.id === todayPick.collection.id)) ?? shelfHero;
 
   return (

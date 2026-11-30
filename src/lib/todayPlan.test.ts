@@ -79,12 +79,34 @@ describe("ticking steps off", () => {
     expect(stepDone(fix, plan, [ev({ type: "lesson_completed", entry: "preview" })], "kid")).toBe(false);
   });
 
+  it("counts tracing, colouring, reading or a puzzle done earlier that day, before the plan was made", () => {
+    const write = plan.steps.find((s) => s.kind === "write")!;
+    const earlier = ev({ type: "lesson_completed", skillId: "koda-trace", lessonId: "ka", ts: "2026-11-20T01:00:00Z" });
+    expect(stepDone(write, plan, [earlier], "kid")).toBe(true);
+    expect(stepDone(write, plan, [{ ...earlier, ts: "2026-11-19T10:00:00Z", localDay: "2026-11-19" }], "kid")).toBe(false);
+    expect(stepDone(write, plan, [{ ...earlier, entry: "preview" }], "kid")).toBe(false);
+  });
+
   it("counts a finished book and any finished writing", () => {
     const read = plan.steps.find((s) => s.kind === "read")!;
     const write = plan.steps.find((s) => s.kind === "write")!;
     expect(stepDone(read, plan, [ev({ type: "reading_finished", skillId: "koda-library", lessonId: "book-1@3" })], "kid")).toBe(true);
     expect(stepDone(read, plan, [ev({ type: "reading_finished", skillId: "koda-library", lessonId: "book-10@1" })], "kid")).toBe(false);
     expect(stepDone(write, plan, [ev({ type: "lesson_completed", skillId: "koda-trace", lessonId: "ka" })], "kid")).toBe(true);
+  });
+
+  it("ticks Trace and Colour apart when the plan has both, and either on a plan with only Write", () => {
+    const both = buildPlan(input({ color: { collectionId: "garden", title: "Garden Friends" } }));
+    expect(both.steps.map((s) => s.kind).slice(-2)).toEqual(["write", "color"]);
+    const trace = both.steps.find((s) => s.kind === "write")!;
+    const color = both.steps.find((s) => s.kind === "color")!;
+    const traced = ev({ type: "lesson_completed", skillId: "koda-trace", lessonId: "ka", activityId: "writing" });
+    const painted = ev({ type: "lesson_completed", skillId: "koda-trace", lessonId: "snail", activityId: "color" });
+    expect([stepDone(trace, both, [traced], "kid"), stepDone(color, both, [traced], "kid")]).toEqual([true, false]);
+    expect([stepDone(trace, both, [painted], "kid"), stepDone(color, both, [painted], "kid")]).toEqual([false, true]);
+    // An older plan, made with one Write step for both.
+    const write = plan.steps.find((s) => s.kind === "write")!;
+    expect(stepDone(write, plan, [painted], "kid")).toBe(true);
   });
 
   it("counts a book whose questions were finished in the passage screen, which logs no reading events", () => {

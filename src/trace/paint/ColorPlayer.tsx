@@ -28,6 +28,7 @@ import { linesOf } from "../geometry/types";
 import { isDone } from "../home";
 import type { TracePlace } from "../player/TracePlayer";
 import { TraceProgress } from "../progress/store";
+import { TraceRecorder } from "../learning";
 import { stepXp } from "../progress/reward";
 import type { PaintScore } from "./areas";
 import { fillLeftovers } from "./leftovers";
@@ -117,8 +118,14 @@ const INK_LINE = "#1f2544";
 
 type Message = { tone: "correct" | "hint" | "nudge"; title: string; text?: string; action?: { label: string; run(): void }; /** Stays this long (ms) instead of its tone's usual time. */ hold?: number };
 
-export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, place, xpPerStep, onGoHome, afterTrace = false, freePaint = false }: Props) {
+export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, place, xpPerStep, onGoHome, afterTrace = false, freePaint = false, ages }: Props) {
   const { t } = useT();
+  /* A colouring page in the learning log, as tracing is (../learning.ts), so a
+     finished picture ticks Today's Write step and counts as a day practised.
+     Not after tracing (the tracing already recorded the item), not a Studio
+     test, not the child's own photo page. */
+  const [recorder] = useState(() => (sandbox || afterTrace || freePaint ? null : new TraceRecorder(item, { collectionId: source?.collectionId, ages })));
+  useEffect(() => () => recorder?.abandon(), [recorder]);
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version);
   const areas = useMemo(() => labelAreas(item), [item]);
   // Slivers no step owns join the step beside them, so a finished picture has no white bits.
@@ -778,6 +785,8 @@ export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, 
       }
       // A colour step after tracing was already counted when the tracing ended.
       if (!afterTrace) ActivityDone.announce();
+      recorder?.attempt("paint", { passed, score: Math.round(score.accuracy) });
+      if (passed) recorder?.complete("learned", score.stars, xp);
       TraceProgress.set(item.id, {
         ...prev,
         ...(afterTrace

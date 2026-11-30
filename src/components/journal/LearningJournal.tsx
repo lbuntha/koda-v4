@@ -39,7 +39,7 @@ let courseLessons: Map<string, { title: string; iconName?: string; iconTone?: st
 const APP_ACTIVITIES: Record<string, { name: string; art: string }> = {
   "koda-word-guess": { name: "wordGuess.title", art: "kit-words" },
   "koda-rebus": { name: "rebus.title", art: "kit-sparkle" },
-  "koda-trace": { name: "todayPlan.kind.write", art: "menu-trace" },
+  "koda-trace": { name: "learnHub.trace", art: "menu-trace" },
 };
 
 export function lessonNameOf(lesson: Pick<JournalLesson, "skillId" | "lessonId">): {
