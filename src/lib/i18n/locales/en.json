@@ -6734,6 +6734,27 @@
     "ownerPublishes": "The Koda owner publishes once every item is OK.",
     "saved": "Saved.",
     "published": "Published. Children read it now.",
-    "unpublished": "Unpublished. Children no longer read it."
+    "unpublished": "Unpublished. Children no longer read it.",
+    "meet": {
+      "title": "Meeting the letter",
+      "help": "What a child sees first: how the letter sounds, a hint for English speakers, and a word that starts with it.",
+      "name": "Sounds like",
+      "hint": "Hint for English speakers",
+      "word": "Word"
+    },
+    "picker": {
+      "title": "A picture for {what}",
+      "choose": "Choose a picture for {what}",
+      "upload": "Upload a picture",
+      "uploadHelp": "Made a picture somewhere else, with another AI or a camera? Upload it here. It is kept in the library, like a book's pictures.",
+      "uploadFailed": "The picture could not be uploaded. Try again.",
+      "none": "No picture",
+      "search": "Search pictures",
+      "icons": "Koda icons",
+      "noIcons": "No icon has that name.",
+      "library": "In the library",
+      "loading": "Looking…",
+      "noLibrary": "Nothing in the library matches."
+    }
   }
 }

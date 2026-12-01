@@ -8,6 +8,7 @@ import type { StepPlan } from "../trace/progress/ladder";
 import type { ItemProgress } from "../trace/progress/ladder";
 import type { CollectionBundle } from "../trace/data/api";
 import { PATH_LETTERS, type PathLetter } from "./letters";
+import type { PathMeet } from "./content";
 import { PATH_STEPS, type PathRecord, type PathStep } from "./progress";
 
 export interface TraceEntry {
@@ -102,3 +103,17 @@ export const canWrite = (p: ItemProgress | undefined): boolean => p?.status === 
 
 /** What a child is shown: the word and hint only once a Khmer reader has checked them; authors see them anyway. */
 export const showsContent = (letter: PathLetter, isAuthor: boolean): boolean => letter.checked || isAuthor;
+
+/**
+ * The letters as children see them: where the owner has published a letter's
+ * meeting content (Khmer Path Studio), it replaces the built-in name, hint and
+ * word, and counts as checked. Elsewhere the built-in list stands as it was.
+ */
+export function withPublished(letters: readonly PathLetter[], meetOf: (id: string) => PathMeet | null | undefined): PathLetter[] {
+  return letters.map((l) => {
+    const m = meetOf(l.id);
+    if (!m) return l;
+    const word = m.word ? { km: m.word.km, en: m.word.en, picture: m.word.picture ?? null, audio: m.word.audio ?? null } : undefined;
+    return { ...l, name: m.name || l.name, hint: m.hint || l.hint, word, checked: true };
+  });
+}

@@ -14,3 +14,43 @@ describe("Khmer Path content", () => {
     expect(checkedCount(emptyDraft())).toEqual({ ok: 0, total: 0 });
   });
 });
+
+import { PATH_LETTERS } from "./letters";
+import { withPublished } from "./path";
+import { mediaOf, type PublishedStop } from "./readContent";
+import { matchIcons } from "./studio/PicturePicker";
+import { pictureId } from "./content";
+
+describe("published letter content", () => {
+  it("replaces a letter's built-in name, hint and word, and counts it as checked", () => {
+    const word = { km: "កក", say: "", en: "ice", picture: "photo-" + "c".repeat(64), audio: "a".repeat(64), tiles: [] };
+    const letters = withPublished(PATH_LETTERS, (id) => (id === "ka" ? { name: "kaw", hint: "k as in skip", word } : null));
+    expect(letters[0]).toMatchObject({ id: "ka", hint: "k as in skip", checked: true, word: { km: "កក", picture: word.picture, audio: word.audio } });
+    expect(letters[1]).toBe(PATH_LETTERS[1]);
+  });
+
+  it("draws photos as photos and icons by their art name", () => {
+    expect(pictureId("island")).toBe("rebus-island");
+    expect(pictureId("photo-abc")).toBe("photo-abc");
+  });
+
+  it("finds icons by the start of their name first", () => {
+    expect(matchIcons("is", ["fish", "island", "cat"])).toEqual(["island", "fish"]);
+    expect(matchIcons("ice cream", ["ice-cream", "ice"])).toEqual(["ice-cream"]);
+  });
+
+  it("lists every photo and recording published, once, to keep on the device", () => {
+    const photo = "photo-" + "d".repeat(64);
+    const stop: PublishedStop = {
+      id: "ka",
+      rev: 1,
+      sounds: ["កា"],
+      soundAudio: { "កា": "1".repeat(64) },
+      meet: { name: "", hint: "", word: { km: "ក", say: "", en: "", picture: photo, audio: "2".repeat(64), tiles: [] } },
+      words: [{ km: "កោះ", say: "", en: "", picture: "island", audio: "2".repeat(64), tiles: [] }],
+      sentences: [],
+      build: [],
+    };
+    expect(mediaOf([stop])).toEqual({ photos: [photo], clips: ["2".repeat(64), "1".repeat(64)] });
+  });
+});

@@ -10,6 +10,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { accessToken, request } from "../lib/sync";
 import type { StopContent } from "./content";
+import { isPhoto, photoUrl } from "../library/photos";
+import { prefetchClips } from "../library/clips";
 
 export type PublishedStop = StopContent & { id: string; rev: number };
 
@@ -42,6 +44,17 @@ function set(next: Record<string, PublishedStop>) {
   listeners.forEach((l) => l());
 }
 
+/** Every photo and recording the published stops use. */
+export function mediaOf(stops: readonly PublishedStop[]): { photos: string[]; clips: string[] } {
+  const words = stops.flatMap((s) => [...s.words, ...s.build, ...(s.meet?.word ? [s.meet.word] : [])]);
+  const pictures = [...words.map((w) => w.picture), ...stops.flatMap((s) => s.sentences.flatMap((x) => x.pictures ?? []))];
+  const clips = [...words.map((w) => w.audio), ...stops.flatMap((s) => s.sentences.map((x) => x.audio)), ...stops.flatMap((s) => Object.values(s.soundAudio ?? {}))];
+  return {
+    photos: [...new Set(pictures.filter((p): p is string => isPhoto(p)))],
+    clips: [...new Set(clips.filter((c): c is string => Boolean(c)))],
+  };
+}
+
 /** True when a stop has something to read. */
 export const hasRead = (stop: PublishedStop | undefined): stop is PublishedStop =>
   Boolean(stop && (stop.sounds.length || stop.words.length || stop.sentences.length || stop.build.length));
@@ -65,6 +78,10 @@ export const ReadContent = {
         if (!token) return;
         const { stops } = await request<{ stops: PublishedStop[] }>("/khmer-path/stops", { token, timeoutMs: DEADLINE_MS });
         set(Object.fromEntries(stops.map((s) => [s.id, s])));
+        // Kept on the device now, while there is a connection, so the path works offline later.
+        const media = mediaOf(stops);
+        for (const p of media.photos) void photoUrl(p);
+        if (media.clips.length) void prefetchClips(media.clips);
       } catch {
         /* offline or the server is away: keep what we have */
       } finally {

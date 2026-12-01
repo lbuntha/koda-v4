@@ -15,13 +15,18 @@ import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UISectionHeader, UITextarea, UIToggle } from "../../components/ui";
 import { say } from "../../library/voice";
 import { messageOf } from "../../rebus/studio/useStudioAction";
-import { WordPicture } from "../../puzzles/ui/WordPicture";
+import { PicturePicker } from "./PicturePicker";
 import { pathStops, type Stop } from "../path";
-import { checkedCount, emptyDraft, parseTiles, tilesText, type PathSentence, type PathWord, type StopDraft } from "../content";
+import { checkedCount, emptyDraft, parseTiles, tilesText, type PathMeet, type PathSentence, type PathWord, type StopDraft } from "../content";
 import { KhmerPathStudioAPI, type StudioList, type StudioStop } from "./studioApi";
 
 type Word = PathWord & { ok: boolean };
 type Sentence = PathSentence & { ok: boolean };
+type Meet = PathMeet & { ok: boolean };
+
+/** A new Khmer text means a new reading: a recording of the old one no longer fits. */
+const dropStaleAudio = <T extends { km: string; audio?: string | null }>(item: T, patch: Partial<T>): Partial<T> =>
+  "km" in patch && patch.km !== item.km ? { ...patch, audio: null } : patch;
 
 const label = (stop: Stop) => (stop.kind === "letter" ? stop.letter.letter : stop.letters.map((l) => l.letter).join(" "));
 
@@ -148,9 +153,16 @@ const StopEditor: React.FC<{
   };
   /** Editing an item's text means it has to be checked again. */
   const editWord = (list: "words" | "build", i: number, patch: Partial<Word>) =>
-    change({ ...draft, [list]: draft[list].map((w, j) => (j === i ? { ...w, ...patch, ok: "ok" in patch ? Boolean(patch.ok) : false } : w)) });
+    change({ ...draft, [list]: draft[list].map((w, j) => (j === i ? { ...w, ...dropStaleAudio(w, patch), ok: "ok" in patch ? Boolean(patch.ok) : false } : w)) });
   const editSentence = (i: number, patch: Partial<Sentence>) =>
-    change({ ...draft, sentences: draft.sentences.map((s, j) => (j === i ? { ...s, ...patch, ok: "ok" in patch ? Boolean(patch.ok) : false } : s)) });
+    change({ ...draft, sentences: draft.sentences.map((s, j) => (j === i ? { ...s, ...dropStaleAudio(s, patch), ok: "ok" in patch ? Boolean(patch.ok) : false } : s)) });
+  /** Meeting the letter is one item: any change turns its OK off. */
+  const meet: Meet = draft.meet ?? { name: "", hint: "", word: null, ok: false };
+  const editMeet = (patch: Partial<Meet>) => change({ ...draft, meet: { ...meet, ...patch, ok: "ok" in patch ? Boolean(patch.ok) : false } });
+  const editMeetWord = (patch: Partial<PathWord>) => {
+    const word: PathWord = meet.word ?? { km: "", say: "", en: "", picture: null, tiles: [] };
+    editMeet({ word: { ...word, ...dropStaleAudio(word, patch) } });
+  };
 
   const act = async (fn: () => Promise<unknown>, done: string) => {
     setBusy(true);
@@ -178,12 +190,12 @@ const StopEditor: React.FC<{
       {draft[list].map((w, i) => (
         <div key={i} className={themeSystem.card("default", "space-y-3 p-3")}>
           <div className="flex flex-wrap items-end gap-3">
-            {w.picture ? <WordPicture id={`rebus-${w.picture}`} label={w.en || w.km} size={56} /> : null}
+            <PicturePicker value={w.picture} label={w.en || w.km} onChange={(picture) => editWord(list, i, { picture })} />
             <label className="min-w-24 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
               <UIInput lang="km" value={w.km} onChange={(e) => editWord(list, i, { km: e.target.value })} className="text-xl" />
             </label>
-            <button type="button" aria-label={t("khmerPathStudio.hear", { text: w.km })} onClick={() => void say(w.km, "km")} disabled={!w.km} className={themeSystem.button("ghost", "icon")}>
+            <button type="button" aria-label={t("khmerPathStudio.hear", { text: w.km })} onClick={() => void say(w.km, "km", w.audio ?? undefined)} disabled={!w.km} className={themeSystem.button("ghost", "icon")}>
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
             <label className="min-w-24 flex-1">
@@ -196,10 +208,6 @@ const StopEditor: React.FC<{
             </label>
           </div>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="min-w-28 flex-1">
-              <span className={FIELD}>{t("khmerPathStudio.picture")}</span>
-              <UIInput value={w.picture ?? ""} placeholder="island" onChange={(e) => editWord(list, i, { picture: e.target.value.trim() || null })} />
-            </label>
             <label className="min-w-32 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.tiles")}</span>
               <UIInput lang="km" defaultValue={tilesText(w.tiles)} onBlur={(e) => {
@@ -243,6 +251,44 @@ const StopEditor: React.FC<{
       )}
 
       {stop.kind === "letter" ? (
+        <section className={themeSystem.card("default", "space-y-3 p-4")} aria-label={t("khmerPathStudio.meet.title")}>
+          <h3 className="font-black text-ink">{t("khmerPathStudio.meet.title")}</h3>
+          <p className="text-sm text-muted">{t("khmerPathStudio.meet.help")}</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="min-w-24 flex-1">
+              <span className={FIELD}>{t("khmerPathStudio.meet.name")}</span>
+              <UIInput value={meet.name} placeholder="kaw" onChange={(e) => editMeet({ name: e.target.value })} />
+            </label>
+            <label className="min-w-48 flex-[3]">
+              <span className={FIELD}>{t("khmerPathStudio.meet.hint")}</span>
+              <UIInput value={meet.hint} onChange={(e) => editMeet({ hint: e.target.value })} />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <PicturePicker value={meet.word?.picture} label={meet.word?.en || meet.word?.km || ""} onChange={(picture) => editMeetWord({ picture })} />
+            <label className="min-w-24 flex-1">
+              <span className={FIELD}>{t("khmerPathStudio.meet.word")}</span>
+              <UIInput lang="km" value={meet.word?.km ?? ""} onChange={(e) => editMeetWord({ km: e.target.value })} className="text-xl" />
+            </label>
+            <button
+              type="button"
+              aria-label={t("khmerPathStudio.hear", { text: meet.word?.km ?? "" })}
+              onClick={() => meet.word && void say(meet.word.km, "km", meet.word.audio ?? undefined)}
+              disabled={!meet.word?.km}
+              className={themeSystem.button("ghost", "icon")}
+            >
+              <Volume2 className="h-5 w-5" aria-hidden />
+            </button>
+            <label className="min-w-32 flex-[2]">
+              <span className={FIELD}>{t("khmerPathStudio.english")}</span>
+              <UIInput value={meet.word?.en ?? ""} onChange={(e) => editMeetWord({ en: e.target.value })} />
+            </label>
+            <OkSwitch ok={meet.ok} onChange={() => editMeet({ ok: !meet.ok })} what={t("khmerPathStudio.meet.title")} />
+          </div>
+        </section>
+      ) : null}
+
+      {stop.kind === "letter" ? (
         <section className={themeSystem.card("default", "space-y-3 p-4")}>
           <h3 className="font-black text-ink">{t("khmerPathStudio.sounds")}</h3>
           <p className="text-sm text-muted">{t("khmerPathStudio.soundsHelp")}</p>
@@ -263,7 +309,7 @@ const StopEditor: React.FC<{
           </div>
           <div className="flex flex-wrap gap-2">
             {draft.sounds.map((s) => (
-              <button key={s} type="button" lang="km" onClick={() => void say(s, "km")} className="rounded-xl border-2 border-line px-3 py-1 text-2xl font-bold text-ink hover:border-indigo-300">
+              <button key={s} type="button" lang="km" onClick={() => void say(s, "km", draft.soundAudio?.[s])} className="rounded-xl border-2 border-line px-3 py-1 text-2xl font-bold text-ink hover:border-indigo-300">
                 {s}
               </button>
             ))}
@@ -287,7 +333,7 @@ const StopEditor: React.FC<{
                     <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
                     <UIInput lang="km" value={s.km} onChange={(e) => editSentence(i, { km: e.target.value })} className="text-xl" />
                   </label>
-                  <button type="button" aria-label={t("khmerPathStudio.hear", { text: s.km })} onClick={() => void say(s.km, "km")} disabled={!s.km} className={themeSystem.button("ghost", "icon")}>
+                  <button type="button" aria-label={t("khmerPathStudio.hear", { text: s.km })} onClick={() => void say(s.km, "km", s.audio ?? undefined)} disabled={!s.km} className={themeSystem.button("ghost", "icon")}>
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
                   <label className="min-w-48 flex-[2]">

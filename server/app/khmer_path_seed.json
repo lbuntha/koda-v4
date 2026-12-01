@@ -1,325 +1,1038 @@
 [
- {
-  "id": "ka",
-  "draft": {
-   "sounds": [
-    "កា",
-    "កិ",
-    "កុ",
-    "កេ",
-    "កែ",
-    "កោ"
-   ],
-   "soundsOk": false,
-   "words": [
-    {
-     "km": "កោះ",
-     "say": "kaoh",
-     "en": "island",
-     "picture": "island",
-     "tiles": [
-      "ក",
-      "ោះ"
-     ],
-     "ok": false
-    },
-    {
-     "km": "កុក",
-     "say": "kok",
-     "en": "egret (white bird)",
-     "picture": "bird",
-     "tiles": [
-      "ក",
-      "ុ",
-      "ក"
-     ],
-     "ok": false
-    },
-    {
-     "km": "កក",
-     "say": "kâk",
-     "en": "frozen, set hard",
-     "picture": "ice",
-     "tiles": [
-      "ក",
-      "ក"
-     ],
-     "ok": false
-    },
-    {
-     "km": "កែ",
-     "say": "kae",
-     "en": "to fix, to correct",
-     "picture": null,
-     "tiles": [
-      "ក",
-      "ែ"
-     ],
-     "ok": false
+  {
+    "id": "ka",
+    "draft": {
+      "sounds": [
+        "កា",
+        "កិ",
+        "កុ",
+        "កេ",
+        "កែ",
+        "កោ"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "កោះ",
+          "say": "kaoh",
+          "en": "island",
+          "picture": "island",
+          "tiles": [
+            "ក",
+            "ោះ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "កុក",
+          "say": "kok",
+          "en": "egret (white bird)",
+          "picture": "bird",
+          "tiles": [
+            "ក",
+            "ុ",
+            "ក"
+          ],
+          "ok": false
+        },
+        {
+          "km": "កក",
+          "say": "kâk",
+          "en": "frozen, set hard",
+          "picture": "ice",
+          "tiles": [
+            "ក",
+            "ក"
+          ],
+          "ok": false
+        },
+        {
+          "km": "កែ",
+          "say": "kae",
+          "en": "to fix, to correct",
+          "picture": null,
+          "tiles": [
+            "ក",
+            "ែ"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "kaw",
+        "hint": "k, like the k in skip",
+        "word": {
+          "km": "កង្កែប",
+          "say": "",
+          "en": "frog",
+          "picture": "frog",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
     }
-   ],
-   "sentences": [],
-   "build": [],
-   "note": ""
+  },
+  {
+    "id": "kha",
+    "draft": {
+      "sounds": [
+        "ខា",
+        "ខិ",
+        "ខុ",
+        "ខេ",
+        "ខែ",
+        "ខោ"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "ខោ",
+          "say": "khao",
+          "en": "trousers",
+          "picture": "pants",
+          "tiles": [
+            "ខ",
+            "ោ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ខាំ",
+          "say": "khăm",
+          "en": "to bite",
+          "picture": "dog",
+          "tiles": [
+            "ខ",
+            "ាំ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ខែ",
+          "say": "khae",
+          "en": "moon, month",
+          "picture": "moon",
+          "tiles": [
+            "ខ",
+            "ែ"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "khaw",
+        "hint": "k with a puff of air, like the k in kite",
+        "word": {
+          "km": "ខែ",
+          "say": "",
+          "en": "moon",
+          "picture": "moon",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ca",
+    "draft": {
+      "sounds": [
+        "ចា",
+        "ចិ",
+        "ចុ",
+        "ចេ",
+        "ចែ",
+        "ចោ"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "ចេក",
+          "say": "chek",
+          "en": "banana",
+          "picture": "banana",
+          "tiles": [
+            "ច",
+            "េ",
+            "ក"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចិក",
+          "say": "chĕk",
+          "en": "to peck",
+          "picture": "hen",
+          "tiles": [
+            "ច",
+            "ិ",
+            "ក"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចៅ",
+          "say": "chau",
+          "en": "grandchild",
+          "picture": null,
+          "tiles": [
+            "ច",
+            "ៅ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចែក",
+          "say": "chaek",
+          "en": "to share",
+          "picture": null,
+          "tiles": [
+            "ច",
+            "ែ",
+            "ក"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "chaw",
+        "hint": "a soft ch, between the j in jam and the ch in chip",
+        "word": {
+          "km": "ចាប",
+          "say": "",
+          "en": "sparrow",
+          "picture": "bird",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "cha",
+    "draft": {
+      "sounds": [
+        "ឆា",
+        "ឆិ",
+        "ឆុ",
+        "ឆេ",
+        "ឆែ",
+        "ឆោ"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "ឆេះ",
+          "say": "chheh",
+          "en": "to burn, on fire",
+          "picture": "fire",
+          "tiles": [
+            "ឆ",
+            "េះ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ឆៅ",
+          "say": "chhau",
+          "en": "raw, not cooked",
+          "picture": null,
+          "tiles": [
+            "ឆ",
+            "ៅ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ឆាក",
+          "say": "chhak",
+          "en": "stage (in a show)",
+          "picture": null,
+          "tiles": [
+            "ឆ",
+            "ា",
+            "ក"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "chhaw",
+        "hint": "ch with a puff of air, like the ch in cheese",
+        "word": {
+          "km": "ឆ្មា",
+          "say": "",
+          "en": "cat",
+          "picture": "cat",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "check-1",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [
+        {
+          "km": "ចៅ ចេះ ចែក ចេក។",
+          "en": "The grandchild knows how to share bananas.",
+          "question": "What does the grandchild share?",
+          "choices": [
+            "ចេក",
+            "ខែ",
+            "ខោ"
+          ],
+          "answer": "ចេក",
+          "pictures": [
+            "banana",
+            "moon",
+            "pants"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ខោ ចៅ។",
+          "en": "The grandchild's trousers.",
+          "question": "Whose trousers?",
+          "choices": [
+            "ចៅ",
+            "កុក",
+            "ខែ"
+          ],
+          "answer": "ចៅ",
+          "pictures": [],
+          "ok": false
+        }
+      ],
+      "build": [
+        {
+          "km": "ខោ",
+          "say": "khao",
+          "en": "trousers",
+          "picture": "pants",
+          "tiles": [
+            "ខ",
+            "ោ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចេក",
+          "say": "chek",
+          "en": "banana",
+          "picture": "banana",
+          "tiles": [
+            "ច",
+            "េ",
+            "ក"
+          ],
+          "ok": false
+        },
+        {
+          "km": "កោះ",
+          "say": "kaoh",
+          "en": "island",
+          "picture": "island",
+          "tiles": [
+            "ក",
+            "ោះ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ឆេះ",
+          "say": "chheh",
+          "en": "to burn",
+          "picture": "fire",
+          "tiles": [
+            "ឆ",
+            "េះ"
+          ],
+          "ok": false
+        }
+      ],
+      "note": "Questions for the Khmer reader: is កក fine on its own? Is 'egret' right for កុក? Spaces between words in sentences, or none as in the book? Is a dog fine for ខាំ?"
+    }
+  },
+  {
+    "id": "da",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "daw",
+        "hint": "d, like the d in dog",
+        "word": {
+          "km": "ដៃ",
+          "say": "",
+          "en": "hand",
+          "picture": "hand",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ttha",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "thaw",
+        "hint": "t with a puff of air, like the t in top",
+        "word": null,
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "nna",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "naw",
+        "hint": "n, like the n in net",
+        "word": null,
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ta",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "taw",
+        "hint": "t, like the t in stop",
+        "word": {
+          "km": "តុ",
+          "say": "",
+          "en": "table",
+          "picture": "table",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "tha",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "thaw",
+        "hint": "t with a puff of air, like the t in top",
+        "word": {
+          "km": "ថ្ម",
+          "say": "",
+          "en": "stone",
+          "picture": "stone",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ba",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "baw",
+        "hint": "b, like the b in ball",
+        "word": {
+          "km": "ប្រអប់",
+          "say": "",
+          "en": "box",
+          "picture": "box",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "pha",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "phaw",
+        "hint": "p with a puff of air, like the p in pen",
+        "word": {
+          "km": "ផ្កា",
+          "say": "",
+          "en": "flower",
+          "picture": "flower",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "sa",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "saw",
+        "hint": "s, like the s in sun",
+        "word": {
+          "km": "សេះ",
+          "say": "",
+          "en": "horse",
+          "picture": "horse",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ha",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "haw",
+        "hint": "h, like the h in hat",
+        "word": {
+          "km": "ហាង",
+          "say": "",
+          "en": "shop",
+          "picture": "shop",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "la1",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "law",
+        "hint": "l, like the l in lamp",
+        "word": {
+          "km": "ឡាន",
+          "say": "",
+          "en": "car",
+          "picture": "car",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "qa",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "aw",
+        "hint": "no sound of its own: it carries the vowel, like the a in all",
+        "word": {
+          "km": "អាវ",
+          "say": "",
+          "en": "shirt",
+          "picture": "shirt",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ko",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "koh",
+        "hint": "k, like ក, but said with oh",
+        "word": {
+          "km": "គោ",
+          "say": "",
+          "en": "cow",
+          "picture": "cow",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "kho",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "khoh",
+        "hint": "k with a puff of air, said with oh",
+        "word": {
+          "km": "ឃ្មុំ",
+          "say": "",
+          "en": "bee",
+          "picture": "bee",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ngo",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "ngoh",
+        "hint": "ng, like the ng at the end of sing",
+        "word": {
+          "km": "ងងុយ",
+          "say": "",
+          "en": "sleepy",
+          "picture": "sleep",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "co",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "choh",
+        "hint": "a soft ch, like ច, but said with oh",
+        "word": {
+          "km": "ជ្រូក",
+          "say": "",
+          "en": "pig",
+          "picture": "pig",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "cho",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "chhoh",
+        "hint": "ch with a puff of air, said with oh",
+        "word": {
+          "km": "ឈើ",
+          "say": "",
+          "en": "wood",
+          "picture": "wood",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "nyo",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "nyoh",
+        "hint": "ny, like the ny in canyon",
+        "word": {
+          "km": "ញញឹម",
+          "say": "",
+          "en": "smile",
+          "picture": "happy",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ddo",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "doh",
+        "hint": "d, like ដ, but said with oh",
+        "word": null,
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ttho",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "thoh",
+        "hint": "t with a puff of air, said with oh",
+        "word": null,
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "to",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "toh",
+        "hint": "t, like ត, but said with oh",
+        "word": {
+          "km": "ទឹក",
+          "say": "",
+          "en": "water",
+          "picture": "water",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "tho",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "thoh",
+        "hint": "t with a puff of air, said with oh",
+        "word": {
+          "km": "ធ្មេញ",
+          "say": "",
+          "en": "tooth",
+          "picture": "tooth",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "no",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "noh",
+        "hint": "n, like the n in no",
+        "word": {
+          "km": "នំ",
+          "say": "",
+          "en": "cake",
+          "picture": "cake",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "po",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "poh",
+        "hint": "p, like the p in spin",
+        "word": {
+          "km": "ពពក",
+          "say": "",
+          "en": "cloud",
+          "picture": "cloud",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "pho",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "phoh",
+        "hint": "p with a puff of air, said with oh",
+        "word": {
+          "km": "ភ្នំ",
+          "say": "",
+          "en": "mountain",
+          "picture": "mountain",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "mo",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "moh",
+        "hint": "m, like the m in moon",
+        "word": {
+          "km": "មាន់",
+          "say": "",
+          "en": "hen",
+          "picture": "hen",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "yo",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "yoh",
+        "hint": "y, like the y in yes",
+        "word": {
+          "km": "យន្តហោះ",
+          "say": "",
+          "en": "plane",
+          "picture": "plane",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "ro",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "roh",
+        "hint": "r, a quick tap of the tongue",
+        "word": {
+          "km": "រទេះ",
+          "say": "",
+          "en": "cart",
+          "picture": "cart",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "lo",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "loh",
+        "hint": "l, like the l in long",
+        "word": {
+          "km": "ល្ពៅ",
+          "say": "",
+          "en": "pumpkin",
+          "picture": "pumpkin",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      }
+    }
+  },
+  {
+    "id": "vo",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": "",
+      "meet": {
+        "name": "voh",
+        "hint": "v, a soft w-like v, like the w in wet",
+        "word": null,
+        "ok": false
+      }
+    }
   }
- },
- {
-  "id": "kha",
-  "draft": {
-   "sounds": [
-    "ខា",
-    "ខិ",
-    "ខុ",
-    "ខេ",
-    "ខែ",
-    "ខោ"
-   ],
-   "soundsOk": false,
-   "words": [
-    {
-     "km": "ខោ",
-     "say": "khao",
-     "en": "trousers",
-     "picture": "pants",
-     "tiles": [
-      "ខ",
-      "ោ"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ខាំ",
-     "say": "khăm",
-     "en": "to bite",
-     "picture": "dog",
-     "tiles": [
-      "ខ",
-      "ាំ"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ខែ",
-     "say": "khae",
-     "en": "moon, month",
-     "picture": "moon",
-     "tiles": [
-      "ខ",
-      "ែ"
-     ],
-     "ok": false
-    }
-   ],
-   "sentences": [],
-   "build": [],
-   "note": ""
-  }
- },
- {
-  "id": "ca",
-  "draft": {
-   "sounds": [
-    "ចា",
-    "ចិ",
-    "ចុ",
-    "ចេ",
-    "ចែ",
-    "ចោ"
-   ],
-   "soundsOk": false,
-   "words": [
-    {
-     "km": "ចេក",
-     "say": "chek",
-     "en": "banana",
-     "picture": "banana",
-     "tiles": [
-      "ច",
-      "េ",
-      "ក"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ចិក",
-     "say": "chĕk",
-     "en": "to peck",
-     "picture": "hen",
-     "tiles": [
-      "ច",
-      "ិ",
-      "ក"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ចៅ",
-     "say": "chau",
-     "en": "grandchild",
-     "picture": null,
-     "tiles": [
-      "ច",
-      "ៅ"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ចែក",
-     "say": "chaek",
-     "en": "to share",
-     "picture": null,
-     "tiles": [
-      "ច",
-      "ែ",
-      "ក"
-     ],
-     "ok": false
-    }
-   ],
-   "sentences": [],
-   "build": [],
-   "note": ""
-  }
- },
- {
-  "id": "cha",
-  "draft": {
-   "sounds": [
-    "ឆា",
-    "ឆិ",
-    "ឆុ",
-    "ឆេ",
-    "ឆែ",
-    "ឆោ"
-   ],
-   "soundsOk": false,
-   "words": [
-    {
-     "km": "ឆេះ",
-     "say": "chheh",
-     "en": "to burn, on fire",
-     "picture": "fire",
-     "tiles": [
-      "ឆ",
-      "េះ"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ឆៅ",
-     "say": "chhau",
-     "en": "raw, not cooked",
-     "picture": null,
-     "tiles": [
-      "ឆ",
-      "ៅ"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ឆាក",
-     "say": "chhak",
-     "en": "stage (in a show)",
-     "picture": null,
-     "tiles": [
-      "ឆ",
-      "ា",
-      "ក"
-     ],
-     "ok": false
-    }
-   ],
-   "sentences": [],
-   "build": [],
-   "note": ""
-  }
- },
- {
-  "id": "check-1",
-  "draft": {
-   "sounds": [],
-   "soundsOk": false,
-   "words": [],
-   "sentences": [
-    {
-     "km": "ចៅ ចេះ ចែក ចេក។",
-     "en": "The grandchild knows how to share bananas.",
-     "question": "What does the grandchild share?",
-     "choices": [
-      "ចេក",
-      "ខែ",
-      "ខោ"
-     ],
-     "answer": "ចេក",
-     "pictures": [
-      "banana",
-      "moon",
-      "pants"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ខោ ចៅ។",
-     "en": "The grandchild's trousers.",
-     "question": "Whose trousers?",
-     "choices": [
-      "ចៅ",
-      "កុក",
-      "ខែ"
-     ],
-     "answer": "ចៅ",
-     "pictures": [],
-     "ok": false
-    }
-   ],
-   "build": [
-    {
-     "km": "ខោ",
-     "say": "khao",
-     "en": "trousers",
-     "picture": "pants",
-     "tiles": [
-      "ខ",
-      "ោ"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ចេក",
-     "say": "chek",
-     "en": "banana",
-     "picture": "banana",
-     "tiles": [
-      "ច",
-      "េ",
-      "ក"
-     ],
-     "ok": false
-    },
-    {
-     "km": "កោះ",
-     "say": "kaoh",
-     "en": "island",
-     "picture": "island",
-     "tiles": [
-      "ក",
-      "ោះ"
-     ],
-     "ok": false
-    },
-    {
-     "km": "ឆេះ",
-     "say": "chheh",
-     "en": "to burn",
-     "picture": "fire",
-     "tiles": [
-      "ឆ",
-      "េះ"
-     ],
-     "ok": false
-    }
-   ],
-   "note": "Questions for the Khmer reader: is កក fine on its own? Is 'egret' right for កុក? Spaces between words in sentences, or none as in the book? Is a dog fine for ខាំ?"
-  }
- }
 ]

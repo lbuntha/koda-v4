@@ -18,6 +18,7 @@ import { say } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { scoreRound } from "../skills/kit/round/scoreRound";
 import type { FindQuestion } from "./find";
+import { pictureId } from "./content";
 import { KhmerPathRecorder, type RoundKind } from "./learning";
 
 interface Props {
@@ -52,7 +53,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
   const prompt = useMemo(() => {
     if (!q) return () => {};
     if (q.kind === "hear") return () => void sayUnit(q.answer.letter);
-    if (q.kind === "picture" && q.answer.word) return () => void say(q.answer.word!.km, "km");
+    if (q.kind === "picture" && q.answer.word) return () => void say(q.answer.word!.km, "km", q.answer.word!.audio ?? undefined);
     return () => {};
   }, [q]);
 
@@ -135,7 +136,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
           </button>
         ) : q.kind === "picture" && q.answer.word?.picture ? (
           <button type="button" onClick={prompt} aria-label={t("khmerPath.find.hearWord")} className="rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300">
-            <WordPicture id={`rebus-${q.answer.word.picture}`} label={q.answer.word.en} size={120} />
+            <WordPicture id={pictureId(q.answer.word.picture)} label={q.answer.word.en} size={120} />
           </button>
         ) : (
           <span lang="km" data-testid="find-shown" className="text-[6rem] font-bold leading-none text-ink">

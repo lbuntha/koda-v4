@@ -11,7 +11,7 @@ import type { PathSentence, PathWord } from "./content";
 import type { PublishedStop } from "./readContent";
 
 export type ReadStep =
-  | { kind: "sounds"; sounds: string[] }
+  | { kind: "sounds"; sounds: string[]; audio: Record<string, string> }
   | { kind: "picture"; word: PathWord; choices: string[] }
   | { kind: "listen"; word: PathWord }
   | { kind: "sentence"; sentence: PathSentence }
@@ -59,7 +59,7 @@ export function readSteps(stop: PublishedStop, all: Readonly<Record<string, Publ
   const seed = seedOf(stop.id);
   const pictures = Object.values(all).flatMap((s) => [...s.words, ...s.build].map((w) => w.picture).filter((p): p is string => Boolean(p)));
   const steps: ReadStep[] = [];
-  if (stop.sounds.length) steps.push({ kind: "sounds", sounds: stop.sounds });
+  if (stop.sounds.length) steps.push({ kind: "sounds", sounds: stop.sounds, audio: stop.soundAudio ?? {} });
   stop.words.forEach((word, i) => {
     steps.push(word.picture ? { kind: "picture", word, choices: pictureChoices(word.picture, pictures, seed + i * 13) } : { kind: "listen", word });
   });

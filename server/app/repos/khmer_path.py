@@ -82,4 +82,10 @@ async def ensure_seed(db: AsyncIOMotorDatabase, stops: list[dict[str, Any]], by:
             {"id": stop["id"], "draft": stop["draft"], "createdAt": t, "updatedAt": t, "updatedBy": by, "rev": 0, "published": None}
         )
         created += 1
+    # A stop made before letters had their meeting content gets it, once: only
+    # where there is none, so nothing an editor wrote is replaced.
+    for stop in stops:
+        meet = stop["draft"].get("meet")
+        if stop["id"] in have and meet:
+            await db.khmer_path_stops.update_one({"id": stop["id"], "draft.meet": None}, {"$set": {"draft.meet": meet}})
     return created

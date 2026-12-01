@@ -21,12 +21,13 @@ import { canSpeak, say } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { PATH_LETTERS, type PathLetter, type Series } from "./letters";
 import { KhmerPathProgress } from "./progress";
-import { canWrite, doneCount, metLetters, nextStop, pathStops, showsContent, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
+import { canWrite, doneCount, withPublished, metLetters, nextStop, pathStops, showsContent, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
 import { findRound, type RoundSettings } from "./find";
 import { FindRound } from "./FindRound";
 import { ReadRound } from "./ReadRound";
 import { readSteps } from "./read";
 import { hasRead, useReadContent } from "./readContent";
+import { pictureId } from "./content";
 
 interface Props {
   onExit(): void;
@@ -49,8 +50,10 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version);
   const record = KhmerPathProgress.all();
   const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles)), [shelf.bundles]);
-  const stops = useMemo(() => pathStops(), []);
   const reads = useReadContent();
+  // The letters as published in the Studio (name, hint, word), else as built in.
+  const letters = useMemo(() => withPublished(PATH_LETTERS, (id) => reads[id]?.meet), [reads]);
+  const stops = useMemo(() => pathStops(letters), [letters]);
   /** A stop with reading published asks for its Read step too. */
   const needsRead = useCallback((id: string) => hasRead(reads[id]), [reads]);
   const traceVersion = TraceProgress.version();
@@ -59,11 +62,11 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   // has its write step done: the ladder is the one record of writing.
   useEffect(() => {
     const rec = KhmerPathProgress.all();
-    for (const l of PATH_LETTERS) {
+    for (const l of letters) {
       const entry = traces.get(l.letter);
       if (entry && !rec[l.id]?.trace && canWrite(TraceProgress.get(entry.item.id))) KhmerPathProgress.mark(l.id, "trace");
     }
-  }, [traces, traceVersion]);
+  }, [traces, traceVersion, letters]);
   const [open, setOpen] = useState<Open | null>(null);
 
   const playing = open?.step === "trace";
@@ -85,7 +88,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   };
   const openStop = (stop: Stop) => setOpen(firstStep(stop));
   const after = (fromId: string) => {
-    const next = nextStop(KhmerPathProgress.all(), PATH_LETTERS, needsRead);
+    const next = nextStop(KhmerPathProgress.all(), letters, needsRead);
     return next && next.id !== fromId ? next : null;
   };
   const goOn = (fromId: string) => {
@@ -119,7 +122,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
         key={stop.id}
         title={t("khmerPath.check.title", { letters: stop.letters.map((l) => l.letter).join(" ") })}
         log={{ kind: "check", stopId: stop.id }}
-        questions={findRound(stop.letters, PATH_LETTERS, metLetters(KhmerPathProgress.all()), settings)}
+        questions={findRound(stop.letters, letters, metLetters(KhmerPathProgress.all()), settings)}
         onBack={() => setOpen(null)}
         onFinish={({ xp }) => {
           KhmerPathProgress.mark(stop.id, "find");
@@ -158,7 +161,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
           key={`${letter.id}-find`}
           title={t("khmerPath.find.title")}
           log={{ kind: "find", stopId: letter.id }}
-          questions={findRound([letter], PATH_LETTERS, metLetters(KhmerPathProgress.all()), settings)}
+          questions={findRound([letter], letters, metLetters(KhmerPathProgress.all()), settings)}
           onBack={() => setOpen({ id: letter.id, step: "meet" })}
           onFinish={({ xp }) => {
             KhmerPathProgress.mark(letter.id, "find");
@@ -209,11 +212,11 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
     );
   }
 
-  const next = nextStop(record, PATH_LETTERS, needsRead);
+  const next = nextStop(record, letters, needsRead);
   // Counts and ticks never go down when reading is published later: a letter
   // is learned once met, found and written. Reading still waiting is what the
   // big button offers next.
-  const done = doneCount(record);
+  const done = doneCount(record, letters);
   const series = (s: Series) => stops.filter((st) => (st.kind === "letter" ? st.letter.series : st.letters[0].series) === s);
 
   return (
@@ -379,11 +382,11 @@ const MeetLetter: React.FC<{
       {content && letter.word ? (
         <button
           type="button"
-          onClick={() => void say(letter.word!.km, "km")}
+          onClick={() => void say(letter.word!.km, "km", letter.word!.audio ?? undefined)}
           aria-label={t("khmerPath.hearWord", { word: letter.word.km })}
           className={`${themeSystem.card("interactive")} flex w-full items-center gap-4 p-4 text-left`}
         >
-          {letter.word.picture ? <WordPicture id={`rebus-${letter.word.picture}`} label={letter.word.en} size={72} /> : null}
+          {letter.word.picture ? <WordPicture id={pictureId(letter.word.picture)} label={letter.word.en} size={72} /> : null}
           <span className="min-w-0 flex-1">
             <span lang="km" className="block text-3xl font-bold text-ink">
               {letter.word.km}

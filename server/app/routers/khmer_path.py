@@ -25,6 +25,7 @@ from app.models.auth import Principal
 from app.models.common import Model
 from app.rebus_verify import icon_ids
 from app.repos import khmer_path as repo
+from app.repos import library as library_repo
 from app.security import principal_can
 
 router = APIRouter(prefix="/khmer-path", tags=["khmer-path"], dependencies=[AUTHENTICATED])
@@ -48,6 +49,12 @@ CanEdit = Annotated[Principal, Depends(_may_edit)]
 CanPublish = Annotated[Principal, Depends(_may_publish)]
 
 STOP_ID = re.compile(r"^(?:[a-z0-9]{1,12}|check-\d{1,2})$")
+# A recording or a photo in the library's stores: its id is the SHA-256 of its bytes.
+HASH = r"[0-9a-f]{64}"
+CLIP = Annotated[str, Field(pattern=f"^{HASH}$")]
+# A picture: one of Koda's icons by name, or a photo (`photo-<hash>`) as books store them.
+PHOTO_PREFIX = "photo-"
+PICTURE = Annotated[str, Field(max_length=80, pattern=f"^(?:[a-z0-9][a-z0-9-]{{0,39}}|{PHOTO_PREFIX}{HASH})$")]
 SHORT = 40
 LONG = 160
 
@@ -65,7 +72,9 @@ class Word(Model):
     km: str = Field(min_length=1, max_length=SHORT)
     say: str = Field(default="", max_length=SHORT)
     en: str = Field(default="", max_length=LONG)
-    picture: str | None = Field(default=None, max_length=SHORT)
+    picture: PICTURE | None = None
+    # A person's (or the AI's) reading of it, a library clip. Changing the word drops it.
+    audio: CLIP | None = None
     # The pieces a child puts in order to build it (ច · េ · ក). Empty: not built.
     tiles: list[Annotated[str, Field(min_length=1, max_length=8)]] = Field(default_factory=list, max_length=10)
     ok: bool = False
@@ -78,13 +87,27 @@ class Sentence(Model):
     choices: list[Annotated[str, Field(min_length=1, max_length=SHORT)]] = Field(default_factory=list, max_length=4)
     answer: str = Field(default="", max_length=SHORT)
     # Pictures for the choices, by choice — when the question is answered with pictures.
-    pictures: list[str | None] = Field(default_factory=list, max_length=4)
+    pictures: list[PICTURE | None] = Field(default_factory=list, max_length=4)
+    audio: CLIP | None = None
+    ok: bool = False
+
+
+class Meet(Model):
+    """Meeting a letter: how it sounds, a hint for English speakers, and a word that starts with it."""
+
+    name: str = Field(default="", max_length=SHORT)
+    hint: str = Field(default="", max_length=LONG)
+    word: Word | None = None
     ok: bool = False
 
 
 class StopDraft(Model):
     sounds: list[Annotated[str, Field(min_length=1, max_length=12)]] = Field(default_factory=list, max_length=12)
     sounds_ok: bool = Field(default=False, alias="soundsOk")
+    # A recording for each sound, by the sound.
+    sound_audio: dict[str, CLIP] = Field(default_factory=dict, alias="soundAudio", max_length=12)
+    # Letter stops only.
+    meet: Meet | None = None
     words: list[Word] = Field(default_factory=list, max_length=12)
     sentences: list[Sentence] = Field(default_factory=list, max_length=6)
     # Words to build at a check stop.
@@ -121,8 +144,12 @@ def _content(draft: dict[str, Any]) -> dict[str, Any]:
     def clean(row: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in row.items() if k != "ok"}
 
+    meet = draft.get("meet")
+    sounds = draft.get("sounds") or []
     return {
-        "sounds": draft.get("sounds") or [],
+        "sounds": sounds,
+        "soundAudio": {k: v for k, v in (draft.get("soundAudio") or {}).items() if k in sounds},
+        "meet": ({**clean(meet), "word": clean(meet["word"]) if meet.get("word") else None} if meet else None),
         "words": [clean(w) for w in draft.get("words") or []],
         "sentences": [clean(s) for s in draft.get("sentences") or []],
         "build": [clean(w) for w in draft.get("build") or []],
@@ -144,28 +171,64 @@ def _out(row: dict[str, Any]) -> StopOut:
     )
 
 
-def problems(draft: dict[str, Any]) -> list[str]:
+def photos_in(draft: dict[str, Any]) -> set[str]:
+    """The library photos a draft shows, by image id."""
+    meet = draft.get("meet") or {}
+    rows = [*(draft.get("words") or []), *(draft.get("build") or []), *([meet["word"]] if meet.get("word") else [])]
+    keys = [w.get("picture") for w in rows]
+    keys += [p for s in draft.get("sentences") or [] for p in s.get("pictures") or []]
+    return {k[len(PHOTO_PREFIX) :] for k in keys if k and k.startswith(PHOTO_PREFIX)}
+
+
+def problems(draft: dict[str, Any], missing_photos: set[str] | frozenset[str] = frozenset()) -> list[str]:
     """Why a stop cannot go live yet. Empty means it can."""
     out: list[str] = []
     words, sentences, build, sounds = (draft.get(k) or [] for k in ("words", "sentences", "build", "sounds"))
-    if not (words or sentences or build or sounds):
+    meet = draft.get("meet")
+    if not (words or sentences or build or sounds or meet):
         out.append("There is nothing to read in this stop yet.")
     if sounds and not draft.get("soundsOk"):
         out.append("The sounds are not marked OK.")
     icons = icon_ids()
-    for w in [*words, *build]:
-        if not w.get("ok"):
+
+    def picture(key: str | None) -> None:
+        if not key:
+            return
+        if key.startswith(PHOTO_PREFIX):
+            if key[len(PHOTO_PREFIX) :] in missing_photos:
+                out.append("A picture is missing from the library. Choose it again.")
+        elif f"rebus-{key}" not in icons:
+            out.append(f"Koda has no picture called {key}.")
+
+    def word(w: dict[str, Any], ok: bool) -> None:
+        if not ok:
             out.append(f"{w['km']} is not marked OK.")
         if w.get("tiles") and "".join(w["tiles"]) != w["km"]:
             out.append(f"The tiles for {w['km']} do not spell it.")
-        if w.get("picture") and f"rebus-{w['picture']}" not in icons:
-            out.append(f"Koda has no picture called {w['picture']}.")
+        picture(w.get("picture"))
+
+    if meet:
+        if not meet.get("ok"):
+            out.append("Meeting the letter is not marked OK.")
+        if meet.get("word"):
+            word(meet["word"], True)
+    for w in [*words, *build]:
+        word(w, bool(w.get("ok")))
     for s in sentences:
         if not s.get("ok"):
             out.append(f"{s['km']} is not marked OK.")
         if s.get("question") and (len(s.get("choices") or []) < 2 or not s.get("answer")):
             out.append(f"The question for {s['km']} needs at least two choices and an answer.")
+        for p in s.get("pictures") or []:
+            picture(p)
     return out
+
+
+async def problems_of(db: Any, drafts: list[dict[str, Any]]) -> list[list[str]]:
+    """`problems` for several drafts, with one look in the library for their photos."""
+    wanted: set[str] = set().union(*(photos_in(d) for d in drafts)) if drafts else set()
+    missing = await library_repo.missing_images(db, wanted)
+    return [problems(d, missing) for d in drafts]
 
 
 # ------------------------------------------------------------------ readers
@@ -185,7 +248,7 @@ async def studio_stops(db: Db, p: CanEdit) -> dict[str, Any]:
     rows = await repo.list_all(db)
     return {
         "stops": [_out(r).model_dump() for r in rows],
-        "problems": {r["id"]: problems(r.get("draft") or {}) for r in rows},
+        "problems": dict(zip([r["id"] for r in rows], await problems_of(db, [r.get("draft") or {} for r in rows]), strict=True)),
         "canPublish": principal_can(p, "content:all"),
     }
 
@@ -200,7 +263,7 @@ async def publish_stop(stop_id: str, db: Db, p: CanPublish) -> StopOut:
     row = await repo.get(db, _id(stop_id))
     if row is None:
         raise NotFound(f'No content for stop "{stop_id}".', "stop_not_found")
-    found = problems(row.get("draft") or {})
+    (found,) = await problems_of(db, [row.get("draft") or {}])
     if found:
         raise AppError(422, "not_publishable", "; ".join(found[:3]) + (" …" if len(found) > 3 else ""))
     return _out(await repo.publish(db, row["id"], _content(row["draft"]), p.subject_id))

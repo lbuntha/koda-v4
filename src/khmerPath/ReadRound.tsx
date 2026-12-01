@@ -15,6 +15,7 @@ import { useT } from "../lib/i18n";
 import { say } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { scoreRound } from "../skills/kit/round/scoreRound";
+import { pictureId } from "./content";
 import { KhmerPathRecorder } from "./learning";
 import { isScored, type ReadStep } from "./read";
 
@@ -32,10 +33,10 @@ const BIG_KM = "text-6xl font-bold leading-tight text-ink";
 const expectedOf = (s: ReadStep): string =>
   s.kind === "picture" ? s.word.picture ?? "" : s.kind === "build" ? s.word.km : s.kind === "sentence" ? s.sentence.answer : "";
 
-const HearButton: React.FC<{ text: string; label: string; big?: boolean }> = ({ text, label, big }) => (
+const HearButton: React.FC<{ text: string; clip?: string | null; label: string; big?: boolean }> = ({ text, clip, label, big }) => (
   <button
     type="button"
-    onClick={() => void say(text, "km")}
+    onClick={() => void say(text, "km", clip ?? undefined)}
     aria-label={label}
     className={`grid shrink-0 place-items-center rounded-full bg-indigo-600 text-white shadow transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${big ? "h-16 w-16" : "h-12 w-12"}`}
   >
@@ -62,7 +63,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
   useEffect(() => {
     if (!step || done) return;
     if (isScored(step)) recorder.current?.present(index, { taskKind: `khmer_read_${step.kind}`, prompt: step.kind === "sentence" ? step.sentence.km : step.kind, expected: expectedOf(step) });
-    if (step.kind === "listen" || step.kind === "picture") void say(step.word.km, "km");
+    if (step.kind === "listen" || step.kind === "picture") void say(step.word.km, "km", step.word.audio ?? undefined);
   }, [index, step, done]);
 
   if (done) {
@@ -164,7 +165,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
                 type="button"
                 lang="km"
                 onClick={() => {
-                  void say(s, "km");
+                  void say(s, "km", step.audio[s]);
                   setHeard(new Set([...heard, s]));
                 }}
                 aria-label={t("khmerPath.read.hear", { text: s })}
@@ -184,7 +185,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
             <span lang="km" data-testid="read-word" className={BIG_KM}>
               {step.word.km}
             </span>
-            <HearButton text={step.word.km} label={t("khmerPath.read.hear", { text: step.word.km })} />
+            <HearButton text={step.word.km} clip={step.word.audio} label={t("khmerPath.read.hear", { text: step.word.km })} />
           </div>
         ) : null}
         {step.kind === "listen" ? (
@@ -201,7 +202,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
               <span lang="km" data-testid="read-sentence" className="text-4xl font-bold leading-snug text-ink">
                 {step.sentence.km}
               </span>
-              <HearButton text={step.sentence.km} label={t("khmerPath.read.hear", { text: step.sentence.km })} />
+              <HearButton text={step.sentence.km} clip={step.sentence.audio} label={t("khmerPath.read.hear", { text: step.sentence.km })} />
             </div>
             {isScored(step) && step.sentence.question ? <p className="font-bold text-body">{step.sentence.question}</p> : null}
           </>
@@ -209,7 +210,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
 
         {step.kind === "build" ? (
           <>
-            {step.word.picture ? <WordPicture id={`rebus-${step.word.picture}`} label={step.word.en || step.word.km} size={96} /> : null}
+            {step.word.picture ? <WordPicture id={pictureId(step.word.picture)} label={step.word.en || step.word.km} size={96} /> : null}
             <div className="flex items-center gap-3">
               <div className="flex gap-2" aria-label={t("khmerPath.read.slots")} data-word={step.word.km}>
                 {/* Built: the pieces join into the word as it is written. */}
@@ -234,7 +235,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
                   </span>
                 ))}
               </div>
-              <HearButton text={step.word.km} label={t("khmerPath.read.hear", { text: step.word.km })} />
+              <HearButton text={step.word.km} clip={step.word.audio} label={t("khmerPath.read.hear", { text: step.word.km })} />
             </div>
           </>
         ) : null}
@@ -256,7 +257,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
                   right ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/50" : wrong ? "border-line bg-surface opacity-40" : "border-line bg-surface hover:border-indigo-300"
                 }`}
               >
-                <WordPicture id={`rebus-${p}`} label={p} size={72} />
+                <WordPicture id={pictureId(p)} label={p} size={72} />
                 {wrong ? <X aria-hidden className="absolute right-2 top-2 h-5 w-5 text-rose-500" /> : null}
                 {right ? <Check aria-hidden className="absolute right-2 top-2 h-5 w-5 text-emerald-600" /> : null}
               </button>
@@ -282,7 +283,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
                   right ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/50" : wrong ? "border-line bg-surface opacity-40" : "border-line bg-surface hover:border-indigo-300"
                 }`}
               >
-                {picture ? <WordPicture id={`rebus-${picture}`} label={c} size={56} /> : null}
+                {picture ? <WordPicture id={pictureId(picture)} label={c} size={56} /> : null}
                 <span lang="km" className="text-3xl font-bold text-ink">
                   {c}
                 </span>

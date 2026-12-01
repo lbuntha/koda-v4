@@ -17,31 +17,71 @@ async def _login(client, db, email, *, platform_role=None):
     return {"Authorization": f"Bearer {tokens['accessToken']}"}
 
 
+CLIP = "a" * 64
+
+
 def _checked(draft: dict) -> dict:
+    """Every item marked OK and given a voice, as a finished stop is."""
     d = copy.deepcopy(draft)
     d["soundsOk"] = True
+    d["soundAudio"] = {x: CLIP for x in d["sounds"]}
     for w in d["words"] + d["build"]:
         w["ok"] = True
+        w["audio"] = CLIP
     for s in d["sentences"]:
         s["ok"] = True
+        s["audio"] = CLIP
+    if d.get("meet"):
+        d["meet"]["ok"] = True
+        if d["meet"].get("word"):
+            d["meet"]["word"]["audio"] = CLIP
     return d
+
+
+GROUP_1 = ["ka", "kha", "ca", "cha", "check-1"]
 
 
 def test_the_seed_spells_every_word_with_its_tiles_and_uses_pictures_koda_has():
     from app.routers.khmer_path import problems
 
-    assert [s["id"] for s in SEED] == ["ka", "kha", "ca", "cha", "check-1"]
+    ids = [s["id"] for s in SEED]
+    assert ids[:5] == GROUP_1 and len(ids) == 34  # every letter has its meeting content
     for stop in SEED:
         found = problems(_checked(stop["draft"]))
         assert found == [], (stop["id"], found)
 
 
 async def test_the_seed_is_created_once_and_never_overwrites_an_edit(db):
-    assert await repo.ensure_seed(db, SEED, "system") == 5
+    assert await repo.ensure_seed(db, SEED, "system") == 34
     edited = _checked(SEED[0]["draft"])
     await repo.save_draft(db, "ka", edited, "u_reader")
     assert await repo.ensure_seed(db, SEED, "system") == 0
     assert (await repo.get(db, "ka"))["draft"]["soundsOk"] is True
+
+
+async def test_a_stop_from_before_letters_had_meeting_content_gets_it_once(db):
+    old = copy.deepcopy(SEED[0]["draft"])
+    old.pop("meet")
+    await repo.save_draft(db, "ka", old, "u_reader")
+    await repo.ensure_seed(db, SEED, "system")
+    meet = (await repo.get(db, "ka"))["draft"]["meet"]
+    assert meet["word"]["km"] == "កង្កែប" and meet["ok"] is False
+    # An editor's own meeting content is kept.
+    mine = {**old, "meet": {**meet, "hint": "my hint"}}
+    await repo.save_draft(db, "ka", mine, "u_reader")
+    await repo.ensure_seed(db, SEED, "system")
+    assert (await repo.get(db, "ka"))["draft"]["meet"]["hint"] == "my hint"
+
+
+def test_a_photo_must_be_in_the_library_and_voices_are_optional():
+    from app.routers.khmer_path import problems
+
+    d = _checked(SEED[0]["draft"])
+    d["words"][0]["audio"] = None  # voices come later: not needed to publish
+    d["words"][1]["picture"] = "photo-" + "b" * 64
+    assert problems(d, {"b" * 64}) == ["A picture is missing from the library. Choose it again."]
+    assert problems(d) == []
+    assert problems(_checked(SEED[0]["draft"])) == []
 
 
 async def test_an_editor_checks_items_and_only_the_owner_publishes_a_fully_checked_stop(client, db):
@@ -50,7 +90,7 @@ async def test_an_editor_checks_items_and_only_the_owner_publishes_a_fully_check
     owner = await _login(client, db, "owner@example.com", platform_role="core")
 
     listed = (await client.get("/khmer-path/studio/stops", headers=editor)).json()
-    assert {s["id"] for s in listed["stops"]} == {"ka", "kha", "ca", "cha", "check-1"}
+    assert set(GROUP_1) <= {s["id"] for s in listed["stops"]}
     assert "កោះ is not marked OK." in listed["problems"]["ka"]
     assert listed["canPublish"] is False
     assert (await client.get("/khmer-path/studio/stops", headers=owner)).json()["canPublish"] is True
@@ -70,7 +110,9 @@ async def test_an_editor_checks_items_and_only_the_owner_publishes_a_fully_check
     # Children get the frozen copy, without the editors' marks.
     live = (await client.get("/khmer-path/stops", headers=editor)).json()["stops"]
     assert [s["id"] for s in live] == ["ka"]
-    assert live[0]["words"][0] == {"km": "កោះ", "say": "kaoh", "en": "island", "picture": "island", "tiles": ["ក", "ោះ"]}
+    assert live[0]["words"][0] == {"km": "កោះ", "say": "kaoh", "en": "island", "picture": "island", "audio": CLIP, "tiles": ["ក", "ោះ"]}
+    assert "ok" not in live[0]["meet"] and "ok" not in live[0]["meet"]["word"]
+    assert live[0]["meet"]["word"]["km"] == "កង្កែប" and live[0]["soundAudio"]
 
     # Editing a live stop changes nothing for children until it is published again.
     changed = _checked(SEED[0]["draft"])

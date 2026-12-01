@@ -18,8 +18,10 @@ export interface PathWord {
   km: string;
   /** What it means, for the English hint line. */
   en: string;
-  /** An art-library picture name (`src/rebus/icons`), or none. */
-  picture?: string;
+  /** An art-library picture name (`src/rebus/icons`), a library photo (`photo-<hash>`), or none. */
+  picture?: string | null;
+  /** A recording of the word (a library clip id), once one is published. */
+  audio?: string | null;
 }
 
 export interface PathLetter {
