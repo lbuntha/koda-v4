@@ -6619,7 +6619,7 @@
   "khmerPath": {
     "title": "Learn Khmer",
     "entryText": "Read and write the Khmer letters, one a day.",
-    "hint": "One letter at a time: hear it, then write it.",
+    "hint": "One letter at a time: hear it, find it, then write it.",
     "progress": "{done} of {total} letters",
     "start": "Start with ក",
     "continue": "Next: {letter}",
@@ -6639,11 +6639,34 @@
     "tapToHear": "Tap to hear",
     "soundsLike": "Sounds like {hint}.",
     "hearWord": "Hear {word}",
-    "writeIt": "Now write it",
-    "gotIt": "Got it",
     "learned": "You learned {letter}!",
     "nextLetter": "Next letter: {letter}",
     "back": "Back",
-    "backToLetters": "All letters"
+    "backToLetters": "All letters",
+    "findIt": "Now find it",
+    "find": {
+      "title": "Hear and find",
+      "ask": {
+        "hear": "Tap the letter you hear.",
+        "picture": "Which letter does it start with?",
+        "same": "Find the same letter."
+      },
+      "hearAgain": "Hear it again",
+      "hearWord": "Hear the word",
+      "choose": "Choose a letter",
+      "right": "That's it!",
+      "notYet": "Not yet",
+      "tryAgainText": "Listen again and look closely.",
+      "tryAgain": "Try again",
+      "next": "Next",
+      "finished": "Well found!",
+      "score": "{n} of {total} right first time.",
+      "continue": "Continue"
+    },
+    "check": {
+      "title": "Check: {letters}",
+      "short": "Check",
+      "next": "Next: check what you learned"
+    }
   }
 }

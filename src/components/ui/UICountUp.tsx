@@ -31,30 +31,31 @@ export interface UICountUpProps {
  */
 export const UICountUp: React.FC<UICountUpProps> = ({ value, durationMs = 700, startAt, className = "", format = String, "aria-hidden": hidden }) => {
   const [shown, setShown] = useState(startAt ?? value);
-  const from = useRef(startAt ?? value);
+  // The number on screen right now: a climb starts from it. Kept apart from the
+  // effect's cleanup, so StrictMode's run–clean–run in development restarts the
+  // climb instead of marking it finished at 0.
+  const onScreen = useRef(startAt ?? value);
 
   useEffect(() => {
-    if (value === from.current) return;
+    if (value === onScreen.current) return;
     if (prefersReducedMotion()) {
-      from.current = value;
+      onScreen.current = value;
       setShown(value);
       return;
     }
     const start = performance.now();
-    const origin = from.current;
+    const origin = onScreen.current;
     let frame = 0;
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / durationMs);
       const eased = 1 - Math.pow(1 - t, 3);
-      setShown(Math.round(origin + (value - origin) * eased));
+      const n = Math.round(origin + (value - origin) * eased);
+      onScreen.current = n;
+      setShown(n);
       if (t < 1) frame = requestAnimationFrame(step);
-      else from.current = value;
     };
     frame = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(frame);
-      from.current = value;
-    };
+    return () => cancelAnimationFrame(frame);
   }, [value, durationMs]);
 
   return (

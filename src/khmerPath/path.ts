@@ -51,10 +51,39 @@ export function stateOf(letter: PathLetter, record: PathRecord): LetterState {
   return PATH_STEPS.every((s) => rec[s]) ? "done" : PATH_STEPS.some((s) => rec[s]) ? "started" : "new";
 }
 
-/** The letter the big button opens: the first in book order not done. Null when all are. */
+/** A stop on the path: one letter, or the check after a group (as the book's review pages). */
+export type Stop = { kind: "letter"; id: string; letter: PathLetter } | { kind: "check"; id: string; group: number; letters: PathLetter[] };
+
+export const checkId = (group: number) => `check-${group}`;
+
+/** Every stop in order: each group's letters, then its check. */
+export function pathStops(letters: readonly PathLetter[] = PATH_LETTERS): Stop[] {
+  const out: Stop[] = [];
+  letters.forEach((letter, i) => {
+    out.push({ kind: "letter", id: letter.id, letter });
+    const next = letters[i + 1];
+    if (!next || next.group !== letter.group) {
+      out.push({ kind: "check", id: checkId(letter.group), group: letter.group, letters: letters.filter((l) => l.group === letter.group) });
+    }
+  });
+  return out;
+}
+
+export const stopDone = (stop: Stop, record: PathRecord): boolean =>
+  stop.kind === "letter" ? stateOf(stop.letter, record) === "done" : Boolean(record[stop.id]?.find);
+
+/** What the big button opens: the first stop in order not done. Null when all are. */
+export function nextStop(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS): Stop | null {
+  return pathStops(letters).find((s) => !stopDone(s, record)) ?? null;
+}
+
+/** The next letter to learn (check stops aside). Null when all are. */
 export function nextLetter(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS): PathLetter | null {
   return letters.find((l) => stateOf(l, record) !== "done") ?? null;
 }
+
+/** Letters the child has at least met: the pool for wrong choices. */
+export const metLetters = (record: PathRecord): Set<string> => new Set(Object.keys(record).filter((id) => record[id]?.meet));
 
 export const doneCount = (record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS): number =>
   letters.filter((l) => stateOf(l, record) === "done").length;

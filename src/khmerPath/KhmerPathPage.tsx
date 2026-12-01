@@ -9,19 +9,21 @@
  */
 
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Check, PenLine, Play, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, ListChecks, PenLine, Play, Volume2 } from "lucide-react";
 import { UIBadge, UIButton, UIProgressBar } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
 import { useT } from "../lib/i18n";
 import { useTraceShelf } from "../trace/data/shelf";
 import { TraceProgress } from "../trace/progress/store";
 import { TracePlayer } from "../trace/player/TracePlayer";
-import { sayUnit, useUnitVoices } from "../library/unitVoices";
-import { say } from "../library/voice";
+import { UnitVoices, sayUnit, useUnitVoices } from "../library/unitVoices";
+import { canSpeak, say } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { PATH_LETTERS, type PathLetter, type Series } from "./letters";
 import { KhmerPathProgress } from "./progress";
-import { canWrite, doneCount, nextLetter, showsContent, stateOf, traceItemsFor } from "./path";
+import { canWrite, doneCount, metLetters, nextStop, pathStops, showsContent, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
+import { findRound, type RoundSettings } from "./find";
+import { FindRound } from "./FindRound";
 
 interface Props {
   onExit(): void;
@@ -34,7 +36,7 @@ interface Props {
 
 const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300";
 
-type Open = { id: string; step: "meet" | "trace" | "done" };
+type Open = { id: string; step: "meet" | "find" | "trace" | "done" | "check" };
 
 export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange }) => {
   const { t } = useT();
@@ -44,6 +46,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version);
   const record = KhmerPathProgress.all();
   const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles)), [shelf.bundles]);
+  const stops = useMemo(() => pathStops(), []);
   const [open, setOpen] = useState<Open | null>(null);
 
   const playing = open?.step === "trace";
@@ -52,9 +55,59 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   }, [playing, onPlayingChange]);
   useEffect(() => () => onPlayingChange?.(false), [onPlayingChange]);
 
-  const letter = open ? PATH_LETTERS.find((l) => l.id === open.id) ?? null : null;
-  if (open && letter) {
+  const settings: RoundSettings = {
+    canHear: (l) => Boolean(UnitVoices.clipFor(l.letter)) || canSpeak("km"),
+    showsWord: (l) => showsContent(l, isAuthor),
+  };
+  const openStop = (stop: Stop) => setOpen({ id: stop.id, step: stop.kind === "letter" ? "meet" : "check" });
+  const after = (fromId: string) => {
+    const next = nextStop(KhmerPathProgress.all());
+    return next && next.id !== fromId ? next : null;
+  };
+
+  const stop = open ? stops.find((s) => s.id === open.id) ?? null : null;
+
+  if (open && stop?.kind === "check") {
+    return (
+      <FindRound
+        key={stop.id}
+        title={t("khmerPath.check.title", { letters: stop.letters.map((l) => l.letter).join(" ") })}
+        questions={findRound(stop.letters, PATH_LETTERS, metLetters(KhmerPathProgress.all()), settings)}
+        onBack={() => setOpen(null)}
+        onFinish={({ xp }) => {
+          KhmerPathProgress.mark(stop.id, "find");
+          if (xp > 0) onAwardXp?.(xp);
+          const next = after(stop.id);
+          setOpen(next ? { id: next.id, step: next.kind === "letter" ? "meet" : "check" } : null);
+        }}
+      />
+    );
+  }
+
+  if (open && stop?.kind === "letter") {
+    const letter = stop.letter;
     const trace = traces.get(letter.letter);
+    const finishLetter = () => setOpen({ id: letter.id, step: "done" });
+    if (open.step === "find") {
+      return (
+        <FindRound
+          key={`${letter.id}-find`}
+          title={t("khmerPath.find.title")}
+          questions={findRound([letter], PATH_LETTERS, metLetters(KhmerPathProgress.all()), settings)}
+          onBack={() => setOpen({ id: letter.id, step: "meet" })}
+          onFinish={({ xp }) => {
+            KhmerPathProgress.mark(letter.id, "find");
+            if (xp > 0) onAwardXp?.(xp);
+            if (trace) setOpen({ id: letter.id, step: "trace" });
+            else {
+              // No published tracing for this letter yet: it is done once found.
+              KhmerPathProgress.mark(letter.id, "trace");
+              finishLetter();
+            }
+          }}
+        />
+      );
+    }
     if (open.step === "trace" && trace) {
       return (
         <TracePlayer
@@ -72,38 +125,25 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
       );
     }
     if (open.step === "done") {
-      const next = nextLetter(KhmerPathProgress.all());
-      return (
-        <LetterDone
-          letter={letter}
-          next={next}
-          onNext={() => next && setOpen({ id: next.id, step: "meet" })}
-          onBack={() => setOpen(null)}
-        />
-      );
+      const next = after(letter.id);
+      return <LetterDone letter={letter} next={next} onNext={() => next && openStop(next)} onBack={() => setOpen(null)} />;
     }
     return (
       <MeetLetter
         letter={letter}
         isAuthor={isAuthor}
-        canTrace={Boolean(trace)}
         onBack={() => setOpen(null)}
         onDone={() => {
           KhmerPathProgress.mark(letter.id, "meet");
-          // A letter with no published tracing yet is done once met.
-          if (trace) setOpen({ id: letter.id, step: "trace" });
-          else {
-            KhmerPathProgress.mark(letter.id, "trace");
-            setOpen({ id: letter.id, step: "done" });
-          }
+          setOpen({ id: letter.id, step: "find" });
         }}
       />
     );
   }
 
-  const next = nextLetter(record);
+  const next = nextStop(record);
   const done = doneCount(record);
-  const series = (s: Series) => PATH_LETTERS.filter((l) => l.series === s);
+  const series = (s: Series) => stops.filter((st) => (st.kind === "letter" ? st.letter.series : st.letters[0].series) === s);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-10">
@@ -127,16 +167,22 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
               {t("khmerPath.progress", { done: String(done), total: String(PATH_LETTERS.length) })}
             </p>
           </div>
-          {next ? (
+          {next?.kind === "letter" ? (
             <span lang="km" aria-hidden className="text-5xl font-bold leading-none text-indigo-700 dark:text-indigo-300">
-              {next.letter}
+              {next.letter.letter}
             </span>
+          ) : next ? (
+            <ListChecks aria-hidden className="h-10 w-10 text-indigo-700 dark:text-indigo-300" />
           ) : null}
         </div>
         <UIProgressBar value={done} max={PATH_LETTERS.length} label={t("khmerPath.title")} />
         {next ? (
-          <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={() => setOpen({ id: next.id, step: "meet" })}>
-            {done ? t("khmerPath.continue", { letter: next.letter }) : t("khmerPath.start")}
+          <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={() => openStop(next)}>
+            {next.kind === "check"
+              ? t("khmerPath.check.next")
+              : done || record[next.id]
+                ? t("khmerPath.continue", { letter: next.letter.letter })
+                : t("khmerPath.start")}
           </UIButton>
         ) : (
           <p className="rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
@@ -151,31 +197,53 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
             {t(s === 1 ? "khmerPath.series1" : "khmerPath.series2")}
           </h2>
           <ol className="grid grid-cols-5 gap-2 sm:grid-cols-8">
-            {series(s).map((l) => {
+            {series(s).map((st) => {
+              const isDone = stopDone(st, record);
+              const isNext = next?.id === st.id;
+              const tone = isDone
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
+                : isNext
+                  ? "border-indigo-400 bg-indigo-50 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200"
+                  : "border-line bg-surface text-ink";
+              const tick = isDone ? (
+                <span aria-hidden className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-emerald-500 text-white">
+                  <Check className="h-3 w-3" />
+                </span>
+              ) : null;
+              const base = `relative grid aspect-square w-full place-items-center rounded-2xl border-2 font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${tone}`;
+              if (st.kind === "check") {
+                const letters = st.letters.map((l) => l.letter).join(" ");
+                return (
+                  <li key={st.id}>
+                    <button
+                      type="button"
+                      onClick={() => openStop(st)}
+                      aria-label={`${t("khmerPath.check.title", { letters })}. ${t(`khmerPath.state.${isDone ? "done" : "new"}`)}`}
+                      className={`${base} text-xs`}
+                    >
+                      <span className="grid place-items-center gap-0.5">
+                        <ListChecks aria-hidden className="h-6 w-6" />
+                        <span>{t("khmerPath.check.short")}</span>
+                      </span>
+                      {tick}
+                    </button>
+                  </li>
+                );
+              }
+              const l = st.letter;
               const state = stateOf(l, record);
-              const isNext = next?.id === l.id;
               const trace = traces.get(l.letter);
               const writes = trace ? canWrite(TraceProgress.get(trace.item.id)) : false;
               return (
-                <li key={l.id}>
+                <li key={st.id}>
                   <button
                     type="button"
-                    onClick={() => setOpen({ id: l.id, step: "meet" })}
+                    onClick={() => openStop(st)}
                     aria-label={`${l.letter}. ${t(`khmerPath.state.${state}`)}${writes ? `. ${t("khmerPath.canWrite")}` : ""}`}
-                    className={`relative grid aspect-square w-full place-items-center rounded-2xl border-2 text-3xl font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                      state === "done"
-                        ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-                        : isNext
-                          ? "border-indigo-400 bg-indigo-50 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200"
-                          : "border-line bg-surface text-ink"
-                    }`}
+                    className={`${base} text-3xl`}
                   >
                     <span lang="km">{l.letter}</span>
-                    {state === "done" ? (
-                      <span aria-hidden className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-emerald-500 text-white">
-                        <Check className="h-3 w-3" />
-                      </span>
-                    ) : null}
+                    {tick}
                     {writes ? (
                       <span aria-hidden className="absolute bottom-1 right-1 text-indigo-600 dark:text-indigo-300">
                         <PenLine className="h-3.5 w-3.5" />
@@ -196,10 +264,9 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
 const MeetLetter: React.FC<{
   letter: PathLetter;
   isAuthor: boolean;
-  canTrace: boolean;
   onBack(): void;
   onDone(): void;
-}> = ({ letter, isAuthor, canTrace, onBack, onDone }) => {
+}> = ({ letter, isAuthor, onBack, onDone }) => {
   const { t, language } = useT();
   const content = showsContent(letter, isAuthor);
   const englishHints = language === "en";
@@ -256,15 +323,15 @@ const MeetLetter: React.FC<{
         </button>
       ) : null}
 
-      <UIButton fullWidth size="lg" icon={canTrace ? <PenLine className="h-5 w-5" /> : <Check className="h-5 w-5" />} onClick={onDone}>
-        {canTrace ? t("khmerPath.writeIt") : t("khmerPath.gotIt")}
+      <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={onDone}>
+        {t("khmerPath.findIt")}
       </UIButton>
     </div>
   );
 };
 
 /** The end of a letter: what was learned, and the next one. */
-const LetterDone: React.FC<{ letter: PathLetter; next: PathLetter | null; onNext(): void; onBack(): void }> = ({
+const LetterDone: React.FC<{ letter: PathLetter; next: Stop | null; onNext(): void; onBack(): void }> = ({
   letter,
   next,
   onNext,
@@ -279,7 +346,7 @@ const LetterDone: React.FC<{ letter: PathLetter; next: PathLetter | null; onNext
       <h2 className="text-2xl font-black text-ink">{t("khmerPath.learned", { letter: letter.letter })}</h2>
       {next ? (
         <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={onNext}>
-          {t("khmerPath.nextLetter", { letter: next.letter })}
+          {next.kind === "letter" ? t("khmerPath.nextLetter", { letter: next.letter.letter }) : t("khmerPath.check.next")}
         </UIButton>
       ) : (
         <p className="font-black text-emerald-800 dark:text-emerald-200">{t("khmerPath.allDone")}</p>

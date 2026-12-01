@@ -2,7 +2,7 @@
  * Where each child is on the Khmer Path — on the device first, synced as that
  * child's `khmerPath` document so another tablet and the parent see the same.
  *
- * One stamp per step per letter, and stamps only ever stay: the server merges
+ * One stamp per step per letter (a check stop has only `find`), and stamps only ever stay: the server merges
  * two devices' copies field by field (the earlier stamp wins, so "met on Monday"
  * is never moved to Tuesday by a second tablet). Whether a child *can write* a
  * letter is not kept here — that is the trace ladder's (`TraceProgress`).
@@ -11,13 +11,13 @@
 import { activeLearnerId } from "../lib/learning";
 import { SyncEngine, storageKeyFor } from "../lib/sync";
 
-export type PathStep = "meet" | "trace";
+export type PathStep = "meet" | "find" | "trace";
 
 /** When each step of one letter was first done (ms). */
 export type LetterRecord = Partial<Record<PathStep, number>>;
 export type PathRecord = Record<string, LetterRecord>;
 
-export const PATH_STEPS: readonly PathStep[] = ["meet", "trace"];
+export const PATH_STEPS: readonly PathStep[] = ["meet", "find", "trace"];
 
 const PREFIX = "koda_khmer_path_v1";
 const listeners = new Set<() => void>();

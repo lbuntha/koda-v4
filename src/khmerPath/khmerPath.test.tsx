@@ -4,7 +4,8 @@ import type { CollectionBundle } from "../trace/data/api";
 import { ICON_ART } from "../rebus/icons/library";
 import { PATH_LETTERS } from "./letters";
 import { KhmerPathProgress, mergePath } from "./progress";
-import { doneCount, nextLetter, stateOf, traceItemsFor } from "./path";
+import { doneCount, nextLetter, nextStop, pathStops, stateOf, traceItemsFor } from "./path";
+import { findRound } from "./find";
 
 /* A Khmer letter set as the owner publishes it: titles carry the letter, ids do not. */
 const item = (id: string, title: string, kind = "letter") => ({ item: { id, title, kind, strokes: [] }, plan: { steps: [] } });
@@ -13,8 +14,16 @@ const bundle = (id: string, language: string, items: ReturnType<typeof item>[]):
 
 const shelf = { bundles: {} as Record<string, CollectionBundle>, collections: [], checkedAt: 0 };
 vi.mock("../trace/data/shelf", () => ({ useTraceShelf: () => shelf }));
-vi.mock("../library/unitVoices", () => ({ sayUnit: vi.fn(async () => true), useUnitVoices: () => ({}) }));
-vi.mock("../library/voice", () => ({ say: vi.fn(async () => true) }));
+const voices = vi.hoisted(() => ({ said: [] as string[] }));
+vi.mock("../library/unitVoices", () => ({
+  sayUnit: vi.fn(async (unit: string) => {
+    voices.said.push(unit);
+    return true;
+  }),
+  useUnitVoices: () => ({}),
+  UnitVoices: { clipFor: () => undefined },
+}));
+vi.mock("../library/voice", () => ({ say: vi.fn(async () => true), canSpeak: () => true }));
 /* The real trace player needs a canvas; the path only cares what it reports. */
 vi.mock("../trace/player/TracePlayer", () => ({
   TracePlayer: (p: { item: { title: string }; onResult(step: string, r: { accepted: boolean; score: number }): void; onExit(): void }) => (
@@ -35,8 +44,21 @@ vi.mock("../trace/player/TracePlayer", () => ({
 
 const { KhmerPathPage } = await import("./KhmerPathPage");
 
+/** The letter this question wants: the one shown, else the one Koda last said. */
+const wanted = () => screen.queryByTestId("find-shown")?.textContent ?? voices.said[voices.said.length - 1];
+
+/** Answer a whole Hear-and-find round right, first time. */
+function findAllRight() {
+  for (let i = 0; i < 10 && !screen.queryByRole("button", { name: "Continue" }); i++) {
+    fireEvent.click(screen.getByRole("button", { name: wanted() }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+}
+
 beforeEach(() => {
   localStorage.clear();
+  voices.said.length = 0;
   shelf.bundles = {
     km: bundle("km-33", "km", [item("km-a3-ka", "ក — កង្កែប"), item("km-a3-kha", "ខ — ព្រះខែ"), item("km-consonant-1782", "គ")]),
   };
@@ -68,12 +90,39 @@ describe("the path's rules", () => {
     expect(found.has("k")).toBe(false);
   });
 
-  it("goes in book order, and a letter is done when it is met and written", () => {
+  it("goes in book order, and a letter is done when it is met, found and written", () => {
     expect(nextLetter({})?.letter).toBe("ក");
-    const record = { ka: { meet: 1, trace: 2 }, kha: { meet: 3 } };
+    const record = { ka: { meet: 1, find: 2, trace: 3 }, kha: { meet: 3, trace: 4 } };
     expect(stateOf(PATH_LETTERS[1], record)).toBe("started");
     expect(nextLetter(record)?.letter).toBe("ខ");
     expect(doneCount(record)).toBe(1);
+  });
+
+  it("puts a check stop after each group, as the book's review pages", () => {
+    const stops = pathStops();
+    expect(stops.filter((s) => s.kind === "check")).toHaveLength(8);
+    expect(stops.slice(0, 5).map((s) => (s.kind === "letter" ? s.letter.letter : s.id))).toEqual(["ក", "ខ", "ច", "ឆ", "check-1"]);
+    const group1 = Object.fromEntries(["ka", "kha", "ca", "cha"].map((id) => [id, { meet: 1, find: 1, trace: 1 }]));
+    expect(nextStop(group1)?.id).toBe("check-1");
+    expect(nextStop({ ...group1, "check-1": { find: 2 } })?.id).toBe("da");
+  });
+
+  it("asks fair questions: the answer among 2–3 others, never twice, and only what the phone can do", () => {
+    const ka = PATH_LETTERS[0];
+    const mute = { canHear: () => false, showsWord: () => false };
+    const round = findRound([ka], PATH_LETTERS, new Set(), mute);
+    expect(round).toHaveLength(4);
+    for (const q of round) {
+      expect(q.kind).toBe("same");
+      expect(q.choices.filter((c) => c.id === "ka")).toHaveLength(1);
+      expect(new Set(q.choices.map((c) => c.id)).size).toBe(q.choices.length);
+      expect(q.choices.length).toBeGreaterThanOrEqual(3);
+    }
+    const full = findRound([ka], PATH_LETTERS, new Set(), { canHear: () => true, showsWord: () => true });
+    expect(full.map((q) => q.kind)).toEqual(["hear", "same", "picture", "hear"]);
+    const group = PATH_LETTERS.filter((l) => l.group === 1);
+    const check = findRound(group, PATH_LETTERS, new Set(group.map((l) => l.id)), mute);
+    expect(new Set(check.map((q) => q.answer.id))).toEqual(new Set(group.map((l) => l.id)));
   });
 
   it("merges two tablets' copies, keeping each step's first day", () => {
@@ -95,13 +144,16 @@ describe("the Khmer Path page", () => {
     expect(screen.queryByText("កង្កែប")).toBeNull();
     expect(screen.queryByText(/Sounds like/)).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /Now write it/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    expect(screen.getByText("Tap the letter you hear.")).toBeTruthy();
+    findAllRight();
+    expect(KhmerPathProgress.all().ka?.find).toEqual(expect.any(Number));
     expect(screen.getByText("tracing ក — កង្កែប")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "pass a step" }));
     fireEvent.click(screen.getByRole("button", { name: "leave tracing" }));
 
     expect(screen.getByText("You learned ក!")).toBeTruthy();
-    expect(KhmerPathProgress.all().ka).toMatchObject({ meet: expect.any(Number), trace: expect.any(Number) });
+    expect(KhmerPathProgress.all().ka).toMatchObject({ meet: expect.any(Number), find: expect.any(Number), trace: expect.any(Number) });
     fireEvent.click(screen.getByRole("button", { name: /Next letter: ខ/ }));
     expect(screen.getByRole("button", { name: "Hear ខ" })).toBeTruthy();
   });
@@ -109,7 +161,8 @@ describe("the Khmer Path page", () => {
   it("goes back to the letter, not to done, when a child only watched or left without passing", () => {
     render(<KhmerPathPage onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Now write it/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    findAllRight();
     fireEvent.click(screen.getByRole("button", { name: "watch it" }));
     fireEvent.click(screen.getByRole("button", { name: "leave tracing" }));
     expect(screen.getByRole("button", { name: "Hear ក" })).toBeTruthy();
@@ -124,16 +177,46 @@ describe("the Khmer Path page", () => {
     expect(screen.getByText("Needs a Khmer check")).toBeTruthy();
   });
 
-  it("finishes a letter that has no tracing yet once it is met", () => {
+  it("crosses out a wrong letter, lets the child try again, and scores only first tries", () => {
+    const xp = vi.fn();
+    render(<KhmerPathPage onExit={() => {}} onAwardXp={xp} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    const wrong = screen
+      .getByRole("group", { name: "Choose a letter" })
+      .querySelectorAll("button");
+    const bad = [...wrong].find((b) => b.getAttribute("aria-label") !== "ក")!;
+    fireEvent.click(bad);
+    expect(screen.getByText("Not yet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect((bad as HTMLButtonElement).disabled).toBe(true);
+    findAllRight();
+    expect(screen.getByText("tracing ក — កង្កែប")).toBeTruthy();
+    expect(xp).toHaveBeenCalledTimes(1);
+  });
+
+  it("finishes a letter that has no tracing yet once it is met and found", () => {
     render(<KhmerPathPage onExit={() => {}} />);
     act(() => {
-      KhmerPathProgress.mark("ka", "meet");
-      KhmerPathProgress.mark("ka", "trace");
-      KhmerPathProgress.mark("kha", "meet");
-      KhmerPathProgress.mark("kha", "trace");
+      for (const id of ["ka", "kha"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
     });
     fireEvent.click(screen.getByRole("button", { name: /Next: ច/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Got it/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    findAllRight();
     expect(screen.getByText("You learned ច!")).toBeTruthy();
+  });
+
+  it("opens the group's check after its last letter, and moves on to the next group", () => {
+    const xp = vi.fn();
+    render(<KhmerPathPage onExit={() => {}} onAwardXp={xp} />);
+    act(() => {
+      for (const id of ["ka", "kha", "ca", "cha"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
+    });
+    fireEvent.click(screen.getByRole("button", { name: /check what you learned/ }));
+    expect(screen.getByText("Check: ក ខ ច ឆ")).toBeTruthy();
+    findAllRight();
+    expect(KhmerPathProgress.all()["check-1"]?.find).toEqual(expect.any(Number));
+    expect(xp).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Hear ដ" })).toBeTruthy();
   });
 });
