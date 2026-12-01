@@ -27,6 +27,7 @@ from app.repos import defaults as defaults_repo
 from app.repos import khmer_path as khmer_path_repo
 from app.repos import library as library_repo
 from app.repos import menu as menu_repo
+from app.repos import paths as paths_repo
 from app.repos import personas as personas_repo
 from app.repos import plans as plans_repo
 from app.repos import platform_roles as platform_roles_repo
@@ -57,6 +58,7 @@ from app.routers import (
     menu,
     notifications,
     paint,
+    paths,
     payway_checkout,
     payway_credentials,
     personas,
@@ -169,10 +171,12 @@ async def _prepare(db) -> None:
     # Every row moved from a line glyph to drawn artwork. Exact match
     # again, so only an icon nobody has changed follows the code.
     shipped_icons = {item["itemId"]: item["icon"] for item in DEFAULT_MENU}
-    redrawn = sum(await _each(
-        list(LEGACY_ICONS.items()),
-        lambda pair: menu_repo.replace_legacy_icon(db, pair[0], pair[1], shipped_icons[pair[0]]),
-    ))
+    redrawn = sum(
+        await _each(
+            list(LEGACY_ICONS.items()),
+            lambda pair: menu_repo.replace_legacy_icon(db, pair[0], pair[1], shipped_icons[pair[0]]),
+        )
+    )
     if redrawn:
         log.info("moved %s menu items onto their drawn icons", redrawn)
 
@@ -236,8 +240,19 @@ async def _prepare(db) -> None:
     # on day one. Create-if-absent: the Puzzle Studio's edits survive a restart.
     # The Khmer Path's first reading content, as unchecked drafts: a Khmer reader
     # checks each item and the owner publishes. Create-if-absent: edits survive.
+    # Language paths (docs/LANGUAGE_PATH_PLAN.md): the first Khmer Path store is
+    # copied into the Khmer course once, then the courses, units and stops are
+    # seeded create-if-absent.
+    adopted = await paths_repo.adopt_khmer_path_stops(db)
+    if adopted:
+        log.info("moved %s Khmer Path stops into the Khmer course", adopted)
+    seeded_by = await rebus_repo.first_admin_id(db) or rebus_repo.SYSTEM
+    course_seed = json.loads((Path(__file__).parent / "path_seed.json").read_text())
+    await paths_repo.ensure_courses(db, course_seed["courses"])
+    for course_id, units in course_seed["units"].items():
+        await paths_repo.ensure_units(db, course_id, units, seeded_by)
     path_seed = json.loads((Path(__file__).parent / "khmer_path_seed.json").read_text())
-    path_new = await khmer_path_repo.ensure_seed(db, path_seed, await rebus_repo.first_admin_id(db) or rebus_repo.SYSTEM)
+    path_new = await khmer_path_repo.ensure_seed(db, path_seed, seeded_by)
     if path_new:
         log.info("seeded %s Khmer Path stops", path_new)
 
@@ -351,6 +366,7 @@ def create_app() -> FastAPI:
         leaderboard.router,
         study_feed.router,
         khmer_path.router,
+        paths.router,
         library.router,
         menu.router,
         notifications.router,

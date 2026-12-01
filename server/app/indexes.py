@@ -44,7 +44,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     "billing_payments": [
         IndexModel(
-            [("familyId", ASCENDING)], unique=True, name="one_open_checkout",
+            [("familyId", ASCENDING)],
+            unique=True,
+            name="one_open_checkout",
             partialFilterExpression={"open": True},
         ),
         IndexModel(
@@ -167,8 +169,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         ),
         # Raw detail ages out; the rollup does not. 400 days keeps "a year of
         # practice still counts" true without an unbounded collection.
-        IndexModel([("receivedAt", ASCENDING)], expireAfterSeconds=400 * 24 * 3600,
-                   name="ttl_400d"),
+        IndexModel([("receivedAt", ASCENDING)], expireAfterSeconds=400 * 24 * 3600, name="ttl_400d"),
     ],
     "docs": [
         IndexModel(
@@ -209,8 +210,14 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("deletedAt", ASCENDING), ("publishedAt", DESCENDING)], name="library_book_published"),
         # Status counts within the level, language and shelf filters, from the index alone.
         IndexModel(
-            [("deletedAt", ASCENDING), ("summary.status", ASCENDING), ("summary.changed", ASCENDING),
-             ("summary.band", ASCENDING), ("summary.language", ASCENDING), ("summary.category", ASCENDING)],
+            [
+                ("deletedAt", ASCENDING),
+                ("summary.status", ASCENDING),
+                ("summary.changed", ASCENDING),
+                ("summary.band", ASCENDING),
+                ("summary.language", ASCENDING),
+                ("summary.category", ASCENDING),
+            ],
             name="library_book_status",
         ),
     ],
@@ -257,6 +264,13 @@ INDEXES: dict[str, list[IndexModel]] = {
     "khmer_path_stops": [
         IndexModel([("id", ASCENDING)], unique=True, name="khmer_path_stop_id_unique"),
     ],
+    # Language paths: a stop's id is unique within its course, as is a unit's.
+    "path_courses": [IndexModel([("id", ASCENDING)], unique=True, name="path_course_id_unique")],
+    "path_units": [
+        IndexModel([("course", ASCENDING), ("id", ASCENDING)], unique=True, name="path_unit_id_unique"),
+        IndexModel([("course", ASCENDING), ("order", ASCENDING)], name="path_unit_order"),
+    ],
+    "path_stops": [IndexModel([("course", ASCENDING), ("id", ASCENDING)], unique=True, name="path_stop_id_unique")],
     "trace_collections": [
         IndexModel([("id", ASCENDING)], unique=True, name="trace_collection_id_unique"),
         IndexModel([("deletedAt", ASCENDING), ("updatedAt", DESCENDING)], name="trace_collection_recent"),

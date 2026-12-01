@@ -14,7 +14,7 @@ nothing for children until it is published again.
 from __future__ import annotations
 
 import re
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import Field, model_validator
@@ -101,7 +101,13 @@ class Meet(Model):
     ok: bool = False
 
 
+#: The steps a stop can ask for, the same for every language (docs/LANGUAGE_PATH_PLAN.md).
+Step = Literal["meet", "find", "write", "read", "spell", "sentence"]
+
+
 class StopDraft(Model):
+    # What the child does here, in order. Empty: the app's own default for the stop.
+    steps: list[Step] = Field(default_factory=list, max_length=6)
     sounds: list[Annotated[str, Field(min_length=1, max_length=12)]] = Field(default_factory=list, max_length=12)
     sounds_ok: bool = Field(default=False, alias="soundsOk")
     # A recording for each sound, by the sound.
@@ -147,6 +153,7 @@ def _content(draft: dict[str, Any]) -> dict[str, Any]:
     meet = draft.get("meet")
     sounds = draft.get("sounds") or []
     return {
+        "steps": draft.get("steps") or [],
         "sounds": sounds,
         "soundAudio": {k: v for k, v in (draft.get("soundAudio") or {}).items() if k in sounds},
         "meet": ({**clean(meet), "word": clean(meet["word"]) if meet.get("word") else None} if meet else None),

@@ -95,14 +95,16 @@ sentences. The English trace sets already exist (A–Z, a–z, 0–9).
 5. **English course:** units for letters and phonics; I draft, the owner
    checks.
 
-## Questions for the owner
+## Decisions (owner, 2026-12-01)
 
-1. **The path's name.** Keep "Learn Khmer", with "Learn English" as a second
-   card? Or one "Languages" card where the child picks a course?
-2. **Course order.** Follow MoEYS Grade 1 exactly for Khmer? Which English
-   order: Cambridge Primary English phonics, or your own?
-3. **Who adds units.** Editors (`content:write`) add and fill units, and only
-   the owner publishes, as now?
+1. **One card.** It reads "Learn Khmer" while Khmer is the only course, and
+   "Learn" with a course choice once there are more.
+2. **MoEYS order, combined with Cambridge.** The Khmer course follows the MoEYS
+   Grade 1 book order. Every unit carries **curriculum tags**: which MoEYS
+   lesson and which Cambridge objective it covers. Tags are one shared shape
+   (`framework`, `stage`, `code`, `label`), so the later Cambridge plan for
+   math and science reuses it, and parents and schools see both.
+3. **Editors edit, the owner publishes**, as now: units, stops and items alike.
 
 ## Not in this plan
 

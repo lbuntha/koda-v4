@@ -73,7 +73,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -138,7 +145,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -217,7 +231,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -283,7 +304,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -371,7 +399,12 @@
           "ok": false
         }
       ],
-      "note": "Questions for the Khmer reader: is កក fine on its own? Is 'egret' right for កុក? Spaces between words in sentences, or none as in the book? Is a dog fine for ខាំ?"
+      "note": "Questions for the Khmer reader: is កក fine on its own? Is 'egret' right for កុក? Spaces between words in sentences, or none as in the book? Is a dog fine for ខាំ?",
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ]
     }
   },
   {
@@ -395,7 +428,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -412,7 +452,14 @@
         "hint": "t with a puff of air, like the t in top",
         "word": null,
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -429,7 +476,14 @@
         "hint": "n, like the n in net",
         "word": null,
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -453,7 +507,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -477,7 +538,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -501,7 +569,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -525,7 +600,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -549,7 +631,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -573,7 +662,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -597,7 +693,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -621,7 +724,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -645,7 +755,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -669,7 +786,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -693,7 +817,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -717,7 +848,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -741,7 +879,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -765,7 +910,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -782,7 +934,14 @@
         "hint": "d, like ដ, but said with oh",
         "word": null,
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -799,7 +958,14 @@
         "hint": "t with a puff of air, said with oh",
         "word": null,
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -823,7 +989,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -847,7 +1020,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -871,7 +1051,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -895,7 +1082,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -919,7 +1113,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -943,7 +1144,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -967,7 +1175,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -991,7 +1206,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -1015,7 +1237,14 @@
           "ok": false
         },
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
     }
   },
   {
@@ -1032,7 +1261,126 @@
         "hint": "v, a soft w-like v, like the w in wet",
         "word": null,
         "ok": false
-      }
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
+    }
+  },
+  {
+    "id": "check-2",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "check-3",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "check-4",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "check-5",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "check-6",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "check-7",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": ""
+    }
+  },
+  {
+    "id": "check-8",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [],
+      "build": [],
+      "note": ""
     }
   }
 ]

@@ -1,0 +1,211 @@
+{
+  "courses": [
+    {
+      "id": "km",
+      "language": "km",
+      "order": 1,
+      "title": {
+        "en": "Learn Khmer",
+        "km": "រៀនភាសាខ្មែរ"
+      },
+      "published": true
+    }
+  ],
+  "units": {
+    "km": [
+      {
+        "id": "km-u1",
+        "order": 1,
+        "title": {
+          "en": "ក ខ ច ឆ",
+          "km": "ក ខ ច ឆ"
+        },
+        "stops": [
+          "ka",
+          "kha",
+          "ca",
+          "cha",
+          "check-1"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: consonants, first series"
+          }
+        ],
+        "published": true
+      },
+      {
+        "id": "km-u2",
+        "order": 2,
+        "title": {
+          "en": "ដ ឋ ណ",
+          "km": "ដ ឋ ណ"
+        },
+        "stops": [
+          "da",
+          "ttha",
+          "nna",
+          "check-2"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: consonants, first series"
+          }
+        ],
+        "published": true
+      },
+      {
+        "id": "km-u3",
+        "order": 3,
+        "title": {
+          "en": "ត ថ ប ផ",
+          "km": "ត ថ ប ផ"
+        },
+        "stops": [
+          "ta",
+          "tha",
+          "ba",
+          "pha",
+          "check-3"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: consonants, first series"
+          }
+        ],
+        "published": true
+      },
+      {
+        "id": "km-u4",
+        "order": 4,
+        "title": {
+          "en": "ស ហ ឡ អ",
+          "km": "ស ហ ឡ អ"
+        },
+        "stops": [
+          "sa",
+          "ha",
+          "la1",
+          "qa",
+          "check-4"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: consonants, first series"
+          }
+        ],
+        "published": true
+      },
+      {
+        "id": "km-u5",
+        "order": 5,
+        "title": {
+          "en": "គ ឃ ង ជ ឈ ញ",
+          "km": "គ ឃ ង ជ ឈ ញ"
+        },
+        "stops": [
+          "ko",
+          "kho",
+          "ngo",
+          "co",
+          "cho",
+          "nyo",
+          "check-5"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: consonants, second series"
+          }
+        ],
+        "published": true
+      },
+      {
+        "id": "km-u6",
+        "order": 6,
+        "title": {
+          "en": "ឌ ឍ ទ ធ",
+          "km": "ឌ ឍ ទ ធ"
+        },
+        "stops": [
+          "ddo",
+          "ttho",
+          "to",
+          "tho",
+          "check-6"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: consonants, second series"
+          }
+        ],
+        "published": true
+      },
+      {
+        "id": "km-u7",
+        "order": 7,
+        "title": {
+          "en": "ន ព ភ ម",
+          "km": "ន ព ភ ម"
+        },
+        "stops": [
+          "no",
+          "po",
+          "pho",
+          "mo",
+          "check-7"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: consonants, second series"
+          }
+        ],
+        "published": true
+      },
+      {
+        "id": "km-u8",
+        "order": 8,
+        "title": {
+          "en": "យ រ ល វ",
+          "km": "យ រ ល វ"
+        },
+        "stops": [
+          "yo",
+          "ro",
+          "lo",
+          "vo",
+          "check-8"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: consonants, second series"
+          }
+        ],
+        "published": true
+      }
+    ]
+  }
+}
