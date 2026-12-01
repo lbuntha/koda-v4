@@ -119,6 +119,37 @@ async def ensure_stops(db: AsyncIOMotorDatabase, course: str, stops: list[dict[s
     return created
 
 
+def _untouched(row: dict[str, Any] | None) -> bool:
+    """Seeded and never saved by anyone since, nor published."""
+    return bool(row) and not row.get("rev") and not row.get("published") and row.get("createdAt") == row.get("updatedAt")
+
+
+async def refresh_untouched_stops(db: AsyncIOMotorDatabase, course: str, stops: list[dict[str, Any]]) -> int:
+    """Give a seeded stop the seed's newer draft, only while nobody has edited or published it."""
+    changed = 0
+    for stop in stops:
+        row = await get_stop(db, course, stop["id"])
+        if row is not None and _untouched(row) and row.get("draft") != stop["draft"]:
+            where = {"course": course, "id": stop["id"], "updatedAt": row["updatedAt"]}
+            res = await db.path_stops.update_one(where, {"$set": {"draft": stop["draft"]}})
+            changed += res.modified_count
+    return changed
+
+
+async def refresh_untouched_units(db: AsyncIOMotorDatabase, course: str, units: list[dict[str, Any]]) -> int:
+    """Give a seeded unit the seed's title, stops and tags, only while nobody has saved it. Whether it is live is left alone."""
+    changed = 0
+    for unit in units:
+        row = await get_unit(db, course, unit["id"])
+        if row is None or row.get("createdAt") != row.get("updatedAt"):
+            continue
+        fields = {k: unit[k] for k in ("title", "order", "stops", "tags") if k in unit}
+        if any(row.get(k) != v for k, v in fields.items()):
+            res = await db.path_units.update_one({"course": course, "id": unit["id"], "updatedAt": row["updatedAt"]}, {"$set": fields})
+            changed += res.modified_count
+    return changed
+
+
 async def adopt_khmer_path_stops(db: AsyncIOMotorDatabase) -> int:
     """Move the first Khmer Path store (`khmer_path_stops`) into the Khmer course, once per row.
 

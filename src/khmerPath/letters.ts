@@ -39,6 +39,8 @@ export interface PathLetter {
   word?: PathWord;
   /** A Khmer reader has checked `name`, `hint` and `word`. Until then children see only the letter. */
   checked: boolean;
+  /** The steps the Studio chose for this stop (meet, find, write, read, spell, sentence). None: every step. */
+  steps?: readonly string[];
 }
 
 const L = (

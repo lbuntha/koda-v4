@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { glyph, PATH_LETTERS } from "./letters";
 import { distractors } from "./find";
-import { lettersOf, pathStops, stopsFromUnits, unitReached } from "./path";
+import { coreOf, flowOf, lettersOf, pathStops, stopDone, stopsFromUnits, unitReached } from "./path";
 import type { PathMeet } from "./content";
 import { unitsToFetch, type PathUnit } from "./readContent";
 
@@ -77,5 +77,22 @@ describe("a course built from its units", () => {
     const units = [{ ...unit("km-u9", 9, ["vaa", "vi", "check-9"]), symbols: { vaa: "ា" } }];
     const stops = stopsFromUnits(units, PATH_LETTERS, () => null);
     expect(stops.map((s) => s.id)).toEqual(["vaa", "check-9"]);
+  });
+
+  it("follows each stop's chosen steps, and counts reading as learning only where nothing else is practised", () => {
+    expect(flowOf(undefined, false)).toEqual(["meet", "find", "trace", "read"]);
+    expect(coreOf(flowOf(["meet", "find", "write", "read", "spell"], false))).toEqual(["meet", "find", "trace"]);
+    // A finals lesson: meet, then read. A story: read only.
+    expect(flowOf(["meet", "read", "spell"], false)).toEqual(["meet", "read"]);
+    expect(coreOf(flowOf(["meet", "read", "spell"], false))).toEqual(["meet", "read"]);
+    expect(flowOf(["read", "sentence"], false)).toEqual(["read"]);
+    expect(flowOf(["sentence", "spell"], true)).toEqual(["read"]);
+
+    const units = [{ ...unit("km-u12", 12, ["g1l040", "check-12"]), symbols: { g1l040: "កក" } }];
+    const stops = stopsFromUnits(units, PATH_LETTERS, () => null, (id) => (id === "g1l040" ? ["meet", "read", "spell"] : ["sentence", "spell"]));
+    const [lesson, check] = stops;
+    expect(stopDone(lesson, { g1l040: { meet: 1 } })).toBe(false);
+    expect(stopDone(lesson, { g1l040: { meet: 1, read: 1 } })).toBe(true);
+    expect(stopDone(check, { "check-12": { read: 1 } })).toBe(true);
   });
 });

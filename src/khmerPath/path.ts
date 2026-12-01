@@ -50,17 +50,46 @@ export type LetterState = "done" | "started" | "new";
 export type NeedsRead = (stopId: string) => boolean;
 const noRead: NeedsRead = () => false;
 
-const CORE: readonly PathStep[] = ["meet", "find", "trace"];
+/** What each of the Studio's steps is on the path: spelling and sentences are part of Read. */
+const AS_PATH_STEP: Record<string, PathStep> = { meet: "meet", find: "find", write: "trace", read: "read", spell: "read", sentence: "read" };
+
+/**
+ * The path steps a stop asks for, in order. None chosen: a letter's four
+ * (meet, find, write, read), a check's two (find, read).
+ */
+export function flowOf(steps: readonly string[] | undefined, isCheck: boolean): PathStep[] {
+  const chosen = [...new Set((steps ?? []).map((s) => AS_PATH_STEP[s]).filter(Boolean))];
+  if (chosen.length) return PATH_STEPS.filter((s) => chosen.includes(s));
+  return isCheck ? ["find", "read"] : [...PATH_STEPS];
+}
+
+/**
+ * What makes a stop learned. A letter: meeting, finding and writing it; its
+ * reading is offered next, so a tick never goes away when reading is published
+ * later. A stop without find or write (a finals lesson, a story): its reading.
+ */
+export function coreOf(flow: readonly PathStep[]): PathStep[] {
+  const practised = flow.includes("find") || flow.includes("trace");
+  return practised ? flow.filter((s) => s !== "read") : [...flow];
+}
+
+/** Done: its core steps, and its reading too when it has reading published. */
+function doneWith(flow: readonly PathStep[], rec: Partial<Record<PathStep, unknown>> | undefined, readWaiting: boolean): boolean {
+  if (!rec) return false;
+  const steps = readWaiting && flow.includes("read") ? [...new Set([...coreOf(flow), "read" as const])] : coreOf(flow);
+  return steps.every((s) => rec[s]);
+}
 
 export function stateOf(letter: PathLetter, record: PathRecord, needsRead: NeedsRead = noRead): LetterState {
   const rec = record[letter.id];
   if (!rec) return "new";
-  const steps = needsRead(letter.id) ? [...CORE, "read" as const] : CORE;
-  return steps.every((s) => rec[s]) ? "done" : PATH_STEPS.some((s) => rec[s]) ? "started" : "new";
+  return doneWith(flowOf(letter.steps, false), rec, needsRead(letter.id)) ? "done" : PATH_STEPS.some((s) => rec[s]) ? "started" : "new";
 }
 
 /** A stop on the path: one letter, or the check after a group (as the book's review pages). */
-export type Stop = { kind: "letter"; id: string; letter: PathLetter } | { kind: "check"; id: string; group: number; letters: PathLetter[] };
+export type Stop =
+  | { kind: "letter"; id: string; letter: PathLetter }
+  | { kind: "check"; id: string; group: number; letters: PathLetter[]; steps?: readonly string[] };
 
 export const checkId = (group: number) => `check-${group}`;
 
@@ -108,6 +137,7 @@ export function stopsFromUnits(
   units: readonly UnitStops[] | null,
   letters: readonly PathLetter[] = PATH_LETTERS,
   meetOf: (id: string) => PathMeet | null | undefined = () => null,
+  stepsOf: (id: string) => readonly string[] | undefined = () => undefined,
 ): Stop[] {
   if (!units?.length) return pathStops(letters);
   const builtIn = new Map(letters.map((l) => [l.id, l]));
@@ -117,13 +147,17 @@ export function stopsFromUnits(
       // Its meeting once the unit's content is on the phone; before that, its symbol from the index.
       const symbol = u.symbols?.[id];
       const l = builtIn.get(id) ?? stopLetter(id, u, meetOf(id) ?? (symbol ? { symbol, name: "", hint: "", word: null } : null));
-      return l ? [[id, l] as const] : [];
+      const steps = stepsOf(id);
+      return l ? [[id, steps?.length ? { ...l, steps } : l] as const] : [];
     }));
     const own = [...byId.values()];
     for (const id of u.stops) {
       const letter = byId.get(id);
       if (letter) out.push({ kind: "letter", id, letter });
-      else if (id.startsWith("check-") && own.length) out.push({ kind: "check", id, group: u.order, letters: own });
+      else if (id.startsWith("check-") && own.length) {
+        const steps = stepsOf(id);
+        out.push({ kind: "check", id, group: u.order, letters: own, ...(steps?.length ? { steps } : {}) });
+      }
     }
   }
   return out;
@@ -134,15 +168,22 @@ export const lettersOf = (stops: readonly Stop[]): PathLetter[] => stops.flatMap
 
 /** The index of the unit the child is working in: the first with a stop not yet done. */
 export function unitReached(units: readonly UnitStops[], record: PathRecord): number {
-  const core = (id: string) => (id.startsWith("check-") ? Boolean(record[id]?.find) : Boolean(record[id]?.meet && record[id]?.find && record[id]?.trace));
+  // Without the stops' steps here: a stop counts as passed once found (and written), or read.
+  const core = (id: string) => {
+    const r = record[id];
+    return Boolean(r?.read) || (id.startsWith("check-") ? Boolean(r?.find) : Boolean(r?.meet && r?.find && r?.trace));
+  };
   const i = units.findIndex((u) => u.stops.some((id) => !core(id)));
   return i < 0 ? Math.max(0, units.length - 1) : i;
 }
 
+/** The stop's steps (the Studio's choice, else the defaults). */
+export const flowOfStop = (stop: Stop): PathStep[] => (stop.kind === "letter" ? flowOf(stop.letter.steps, false) : flowOf(stop.steps, true));
+
 export const stopDone = (stop: Stop, record: PathRecord, needsRead: NeedsRead = noRead): boolean =>
   stop.kind === "letter"
     ? stateOf(stop.letter, record, needsRead) === "done"
-    : Boolean(record[stop.id]?.find) && (!needsRead(stop.id) || Boolean(record[stop.id]?.read));
+    : doneWith(flowOf(stop.steps, true), record[stop.id], needsRead(stop.id));
 
 /** What the big button opens: the first stop in order not done. Null when all are. */
 export function nextStop(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS, needsRead: NeedsRead = noRead): Stop | null {

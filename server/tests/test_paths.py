@@ -28,7 +28,7 @@ async def _seed(db):
 def test_the_khmer_units_hold_every_seeded_stop_once():
     units = COURSES["units"]["km"]
     listed = [s for u in units for s in u["stops"]]
-    assert len(units) == 9 and len(listed) == len(set(listed))
+    assert len(units) == 30 and len(listed) == len(set(listed))
     assert set(listed) == {s["id"] for s in STOPS}
     assert all(u["tags"][0]["framework"] == "moeys" for u in units)
 
@@ -74,7 +74,7 @@ async def test_children_get_the_course_index_then_one_unit_at_a_time(client, db)
     assert (await client.get("/paths/studio/courses", headers=child)).json()["canPublish"] is False
 
     # The owner's studio sees every unit; an unknown unit or course is refused.
-    assert len((await client.get("/paths/studio/km", headers=owner)).json()["units"]) == 9
+    assert len((await client.get("/paths/studio/km", headers=owner)).json()["units"]) == 30
     assert (await client.get("/paths/km/units/km-u99", headers=child)).status_code == 404
     assert (await client.get("/paths/xx/units/km-u1", headers=child)).status_code == 404
 
@@ -111,3 +111,31 @@ async def test_an_editor_adds_a_unit_and_only_the_owner_puts_it_live(client, db)
     assert [s["id"] for s in listed["stops"]] == ["aa"] and listed["problems"]["aa"] == ["The sounds are not marked OK."]
     assert (await client.put("/paths/studio/km/stops/aa", headers=editor, json={"steps": ["dance"]})).status_code == 422
     assert (await client.put("/paths/studio/BAD/units/km-u9", headers=editor, json=vowels)).status_code == 400
+
+
+async def test_a_grown_seed_reaches_only_what_nobody_has_edited(db):
+    await _seed(db)
+    edited = await repo.save_stop(db, "km", "kha", {"note": "mine"}, "u_editor")
+    assert edited["draft"] == {"note": "mine"}
+    grown = [{**s, "draft": {**s["draft"], "note": "grown"}} for s in STOPS if s["id"] in ("ka", "kha")]
+    assert await repo.refresh_untouched_stops(db, "km", grown) == 1
+    assert (await repo.get_stop(db, "km", "ka"))["draft"]["note"] == "grown"
+    assert (await repo.get_stop(db, "km", "kha"))["draft"] == {"note": "mine"}
+
+    units = COURSES["units"]["km"]
+    await repo.save_unit(db, "km", "km-u10", {"title": {"en": "Unit 10"}, "order": 10, "stops": [], "tags": []}, "u_editor")
+    row = await repo.get_unit(db, "km", "km-u10")
+    await db.path_units.update_one({"id": "km-u10"}, {"$set": {"createdAt": row["updatedAt"]}})  # made, never saved again
+    assert await repo.refresh_untouched_units(db, "km", units) == 1
+    assert (await repo.get_unit(db, "km", "km-u10"))["stops"][:2] == ["g1l027", "g1l028"]
+
+
+def test_the_grade_1_course_follows_the_book():
+    units = COURSES["units"]["km"]
+    assert len(units) == 30 and units[8]["title"]["en"] == "Vowel signs" and len(units[8]["stops"]) == 24
+    by = {s["id"]: s["draft"] for s in STOPS}
+    assert by["g1l040"]["meet"]["symbol"] == "កក" and by["g1l040"]["steps"] == ["meet", "read", "spell"]
+    assert by["g1l101"]["steps"] == ["read", "sentence"] and by["g1l101"]["meet"]["symbol"] == "គ្រូ"
+    for s in STOPS:
+        for w in s["draft"]["words"] + s["draft"]["build"]:
+            assert not w["tiles"] or "".join(w["tiles"]) == w["km"], (s["id"], w["km"])

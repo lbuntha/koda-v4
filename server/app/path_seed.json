@@ -210,8 +210,8 @@
         "id": "km-u9",
         "order": 9,
         "title": {
-          "en": "Vowels ◌ា ◌ិ ◌ី ◌ឹ ◌ឺ",
-          "km": "ស្រៈ ◌ា ◌ិ ◌ី ◌ឹ ◌ឺ"
+          "en": "Vowel signs",
+          "km": "ស្រៈនិស្ស័យ"
         },
         "stops": [
           "vaa",
@@ -219,14 +219,540 @@
           "vii",
           "veu",
           "veuu",
+          "vu",
+          "vuu",
+          "vuo",
+          "vaeu",
+          "vuea",
+          "vie",
+          "ve",
+          "vae",
+          "vai",
+          "vao",
+          "vau",
+          "vom",
+          "vam",
+          "vaam",
+          "vah",
+          "vuh",
+          "veh",
+          "vaoh",
           "check-9"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: dependent vowels ា ិ ី ឹ ឺ"
+            "code": "L3",
+            "label": "Khmer Grade 1: vowel signs (ស្រៈនិស្ស័យ)"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u10",
+        "order": 10,
+        "title": {
+          "en": "The sign ៉",
+          "km": "សញ្ញា ៉ (មូសិកទន្ត)"
+        },
+        "stops": [
+          "g1l027",
+          "g1l028",
+          "g1l029",
+          "g1l030",
+          "g1l031",
+          "g1l032",
+          "g1l033",
+          "g1l034",
+          "check-10"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L29–36",
+            "label": "Khmer Grade 1: The sign ៉"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u11",
+        "order": 11,
+        "title": {
+          "en": "The sign ៊",
+          "km": "សញ្ញា ៊ (ត្រីសព្ទ)"
+        },
+        "stops": [
+          "g1l035",
+          "g1l036",
+          "g1l037",
+          "g1l038",
+          "check-11"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L37–40",
+            "label": "Khmer Grade 1: The sign ៊"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u12",
+        "order": 12,
+        "title": {
+          "en": "Final ក ង ច",
+          "km": "ព្យញ្ជនៈ​ខាងក្រោយ ក ង ច"
+        },
+        "stops": [
+          "g1l039",
+          "g1l040",
+          "g1l041",
+          "g1l042",
+          "g1l043",
+          "g1l044",
+          "g1l045",
+          "check-12"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L41–47",
+            "label": "Khmer Grade 1: Final ក ង ច"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u13",
+        "order": 13,
+        "title": {
+          "en": "Final ញ ត ន",
+          "km": "ព្យញ្ជនៈ​ខាងក្រោយ ញ ត ន"
+        },
+        "stops": [
+          "g1l046",
+          "g1l047",
+          "g1l048",
+          "g1l049",
+          "g1l050",
+          "g1l051",
+          "check-13"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L48–53",
+            "label": "Khmer Grade 1: Final ញ ត ន"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u14",
+        "order": 14,
+        "title": {
+          "en": "Final ប ម យ",
+          "km": "ព្យញ្ជនៈ​ខាងក្រោយ ប ម យ"
+        },
+        "stops": [
+          "g1l052",
+          "g1l053",
+          "g1l054",
+          "g1l055",
+          "g1l056",
+          "g1l057",
+          "check-14"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L54–59",
+            "label": "Khmer Grade 1: Final ប ម យ"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u15",
+        "order": 15,
+        "title": {
+          "en": "Final ល វ ស",
+          "km": "ព្យញ្ជនៈ​ខាងក្រោយ ល វ ស"
+        },
+        "stops": [
+          "g1l058",
+          "g1l059",
+          "g1l060",
+          "g1l061",
+          "g1l062",
+          "check-15"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L60–64",
+            "label": "Khmer Grade 1: Final ល វ ស"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u16",
+        "order": 16,
+        "title": {
+          "en": "Independent vowels",
+          "km": "ស្រៈពេញតួ"
+        },
+        "stops": [
+          "iqa",
+          "iqaa",
+          "ii",
+          "iii",
+          "iu",
+          "iuu",
+          "iuv",
+          "iry",
+          "iryy",
+          "ily",
+          "ilyy",
+          "ie",
+          "iai",
+          "io",
+          "iau",
+          "check-16"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L65–66",
+            "label": "Khmer Grade 1: Independent vowels"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u17",
+        "order": 17,
+        "title": {
+          "en": "Feet: ក",
+          "km": "ជើង ក"
+        },
+        "stops": [
+          "g1l065",
+          "g1l066",
+          "g1l067",
+          "check-17"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L67–69",
+            "label": "Khmer Grade 1: Feet: ក"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u18",
+        "order": 18,
+        "title": {
+          "en": "Feet: ខ",
+          "km": "ជើង ខ"
+        },
+        "stops": [
+          "g1l068",
+          "g1l069",
+          "check-18"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L70–71",
+            "label": "Khmer Grade 1: Feet: ខ"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u19",
+        "order": 19,
+        "title": {
+          "en": "Feet: គ ឃ",
+          "km": "ជើង គ ឃ"
+        },
+        "stops": [
+          "g1l070",
+          "g1l071",
+          "check-19"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L72–73",
+            "label": "Khmer Grade 1: Feet: គ ឃ"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u20",
+        "order": 20,
+        "title": {
+          "en": "Feet: ច ឆ",
+          "km": "ជើង ច ឆ"
+        },
+        "stops": [
+          "g1l072",
+          "g1l073",
+          "g1l074",
+          "g1l075",
+          "check-20"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L74–77",
+            "label": "Khmer Grade 1: Feet: ច ឆ"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u21",
+        "order": 21,
+        "title": {
+          "en": "Feet: ជ ឈ ត",
+          "km": "ជើង ជ ឈ ត"
+        },
+        "stops": [
+          "g1l076",
+          "g1l077",
+          "g1l078",
+          "check-21"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L78–80",
+            "label": "Khmer Grade 1: Feet: ជ ឈ ត"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u22",
+        "order": 22,
+        "title": {
+          "en": "Feet: ថ ទ",
+          "km": "ជើង ថ ទ"
+        },
+        "stops": [
+          "g1l079",
+          "g1l080",
+          "check-22"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L81–82",
+            "label": "Khmer Grade 1: Feet: ថ ទ"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u23",
+        "order": 23,
+        "title": {
+          "en": "Feet: ធ ប ផ",
+          "km": "ជើង ធ ប ផ"
+        },
+        "stops": [
+          "g1l081",
+          "g1l082",
+          "g1l083",
+          "check-23"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L83–85",
+            "label": "Khmer Grade 1: Feet: ធ ប ផ"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u24",
+        "order": 24,
+        "title": {
+          "en": "Feet: ផ ព ភ",
+          "km": "ជើង ផ ព ភ"
+        },
+        "stops": [
+          "g1l084",
+          "g1l085",
+          "g1l086",
+          "check-24"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L86–88",
+            "label": "Khmer Grade 1: Feet: ផ ព ភ"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u25",
+        "order": 25,
+        "title": {
+          "en": "Feet: ម",
+          "km": "ជើង ម"
+        },
+        "stops": [
+          "g1l087",
+          "g1l088",
+          "g1l089",
+          "check-25"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L89–91",
+            "label": "Khmer Grade 1: Feet: ម"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u26",
+        "order": 26,
+        "title": {
+          "en": "Feet: ល ស",
+          "km": "ជើង ល ស"
+        },
+        "stops": [
+          "g1l090",
+          "g1l091",
+          "g1l092",
+          "check-26"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L92–94",
+            "label": "Khmer Grade 1: Feet: ល ស"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u27",
+        "order": 27,
+        "title": {
+          "en": "Stacked letters: ង",
+          "km": "ព្យញ្ជនៈ​ត្រួត ង"
+        },
+        "stops": [
+          "g1l093",
+          "g1l094",
+          "check-27"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L95–96",
+            "label": "Khmer Grade 1: Stacked letters: ង"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u28",
+        "order": 28,
+        "title": {
+          "en": "Stacked letters: ញ ណ ន ម",
+          "km": "ព្យញ្ជនៈ​ត្រួត ញ ណ ន ម"
+        },
+        "stops": [
+          "g1l095",
+          "g1l096",
+          "g1l097",
+          "g1l098",
+          "check-28"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L97–100",
+            "label": "Khmer Grade 1: Stacked letters: ញ ណ ន ម"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u29",
+        "order": 29,
+        "title": {
+          "en": "Three-level stacks",
+          "km": "ព្យញ្ជនៈ​ត្រួត​បី​ជាន់"
+        },
+        "stops": [
+          "g1l099",
+          "g1l100",
+          "check-29"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L101–102",
+            "label": "Khmer Grade 1: Three-level stacks"
+          }
+        ],
+        "published": false
+      },
+      {
+        "id": "km-u30",
+        "order": 30,
+        "title": {
+          "en": "Reading: my teacher, my school",
+          "km": "អាន៖ គ្រូខ្ញុំ សាលាខ្ញុំ"
+        },
+        "stops": [
+          "g1l101",
+          "g1l102"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "L103–104",
+            "label": "Khmer Grade 1: Reading: my teacher, my school"
           }
         ],
         "published": false

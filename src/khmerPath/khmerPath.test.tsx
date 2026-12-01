@@ -221,7 +221,7 @@ describe("the Read step", () => {
       ReadContent.replace([READ_KA]);
     });
     render(<KhmerPathPage onExit={() => {}} />);
-    expect(screen.getByText("1 of 33 letters")).toBeTruthy();
+    expect(screen.getByText("1 of 33 learned")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Next: ក/ }));
     expect(screen.getByText("Tap each sound to hear it.")).toBeTruthy();
   });
@@ -292,14 +292,14 @@ describe("a unit of vowels", () => {
     const section = screen.getByRole("region", { name: "Vowels 1" });
     expect(within(section).getByRole("button", { name: /^◌ា\./ })).toBeTruthy();
     expect(within(section).getByRole("button", { name: /Check/ })).toBeTruthy();
-    expect(screen.getByText("0 of 2 letters")).toBeTruthy();
+    expect(screen.getByText("0 of 2 learned")).toBeTruthy();
   });
 });
 
 describe("the Khmer Path page", () => {
   it("opens the next letter with one button, then writes it, and moves on", () => {
     render(<KhmerPathPage onExit={() => {}} />);
-    expect(screen.getByText("0 of 33 letters")).toBeTruthy();
+    expect(screen.getByText("0 of 33 learned")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
 
     // A child sees the letter and can hear it, but not the unchecked word or hint.

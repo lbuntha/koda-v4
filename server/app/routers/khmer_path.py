@@ -110,16 +110,16 @@ Step = Literal["meet", "find", "write", "read", "spell", "sentence"]
 class StopDraft(Model):
     # What the child does here, in order. Empty: the app's own default for the stop.
     steps: list[Step] = Field(default_factory=list, max_length=6)
-    sounds: list[Annotated[str, Field(min_length=1, max_length=12)]] = Field(default_factory=list, max_length=12)
+    sounds: list[Annotated[str, Field(min_length=1, max_length=12)]] = Field(default_factory=list, max_length=48)
     sounds_ok: bool = Field(default=False, alias="soundsOk")
     # A recording for each sound, by the sound.
-    sound_audio: dict[str, CLIP] = Field(default_factory=dict, alias="soundAudio", max_length=12)
+    sound_audio: dict[str, CLIP] = Field(default_factory=dict, alias="soundAudio", max_length=48)
     # Letter stops only.
     meet: Meet | None = None
     words: list[Word] = Field(default_factory=list, max_length=12)
-    sentences: list[Sentence] = Field(default_factory=list, max_length=6)
+    sentences: list[Sentence] = Field(default_factory=list, max_length=16)
     # Words to build at a check stop.
-    build: list[Word] = Field(default_factory=list, max_length=8)
+    build: list[Word] = Field(default_factory=list, max_length=12)
     note: str = Field(default="", max_length=600)
 
     @model_validator(mode="after")
@@ -216,7 +216,9 @@ def problems(draft: dict[str, Any], missing_photos: set[str] | frozenset[str] = 
             out.append(f"The tiles for {w['km']} do not spell it.")
         picture(w.get("picture"))
 
-    if meet:
+    # The meeting is checked only when the child sees it (a Meet step, or the default steps).
+    steps = draft.get("steps") or []
+    if meet and (not steps or "meet" in steps):
         if not meet.get("ok"):
             out.append("Meeting the letter is not marked OK.")
         if meet.get("word"):

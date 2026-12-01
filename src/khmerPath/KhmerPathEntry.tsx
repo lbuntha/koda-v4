@@ -17,7 +17,7 @@ export const KhmerPathEntry: React.FC<{ onOpen(): void }> = ({ onOpen }) => {
   // Stored content only: the card never fetches, the path refreshes it when opened.
   // The same stops as the path: the course's units, with vowels … once published.
   const meetOf = (id: string) => ReadContent.get(id)?.meet;
-  const stops = stopsFromUnits(ReadContent.units("km"), withPublished(PATH_LETTERS, meetOf), meetOf);
+  const stops = stopsFromUnits(ReadContent.units("km"), withPublished(PATH_LETTERS, meetOf), meetOf, (id) => ReadContent.get(id)?.steps);
   const letters = lettersOf(stops);
   const needsRead = (id: string) => hasRead(ReadContent.get(id));
   const done = doneCount(record, letters); // never goes down when reading is published later

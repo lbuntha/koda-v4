@@ -249,12 +249,15 @@ async def _prepare(db) -> None:
     seeded_by = await rebus_repo.first_admin_id(db) or rebus_repo.SYSTEM
     course_seed = json.loads((Path(__file__).parent / "path_seed.json").read_text())
     await paths_repo.ensure_courses(db, course_seed["courses"])
-    for course_id, units in course_seed["units"].items():
-        await paths_repo.ensure_units(db, course_id, units, seeded_by)
     path_seed = json.loads((Path(__file__).parent / "khmer_path_seed.json").read_text())
     path_new = await khmer_path_repo.ensure_seed(db, path_seed, seeded_by)
-    if path_new:
-        log.info("seeded %s Khmer Path stops", path_new)
+    # A seed that grew (the Grade 1 book's lessons) reaches drafts and units nobody has edited yet.
+    path_refreshed = await paths_repo.refresh_untouched_stops(db, "km", path_seed)
+    for course_id, units in course_seed["units"].items():
+        await paths_repo.ensure_units(db, course_id, units, seeded_by)
+        path_refreshed += await paths_repo.refresh_untouched_units(db, course_id, units)
+    if path_new or path_refreshed:
+        log.info("seeded %s Khmer Path stops, refreshed %s untouched stops and units", path_new, path_refreshed)
 
     starter = json.loads((Path(__file__).parent / "daily_puzzle_seed.json").read_text())
     daily_new = await daily_puzzles_repo.ensure_seed(db, starter)

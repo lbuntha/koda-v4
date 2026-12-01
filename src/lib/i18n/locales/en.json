@@ -6621,7 +6621,7 @@
     "title": "Learn Khmer",
     "entryText": "Read and write the Khmer letters, one a day.",
     "hint": "One letter at a time: hear it, find it, then write it.",
-    "progress": "{done} of {total} letters",
+    "progress": "{done} of {total} learned",
     "start": "Start with {letter}",
     "continue": "Next: {letter}",
     "continueShort": "Keep going",
@@ -6741,7 +6741,8 @@
       "name": "Sounds like",
       "hint": "Hint for English speakers",
       "word": "Word",
-      "symbol": "Symbol"
+      "symbol": "Symbol",
+      "symbolHelp": "What the path shows for this stop. Without a Meet step, nothing else here needs checking."
     },
     "picker": {
       "title": "A picture for {what}",
@@ -6796,6 +6797,8 @@
       "read": "Read",
       "spell": "Spell",
       "sentence": "Sentence"
-    }
+    },
+    "bookLesson": "Book lesson {n}",
+    "markAllOk": "Mark all OK"
   }
 }

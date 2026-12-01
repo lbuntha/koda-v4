@@ -33,6 +33,15 @@ const STOP_ID = /^[a-z0-9]{1,12}$/;
 const isCheck = (id: string) => id.startsWith("check-");
 /** What a stop shows in lists: its letter, its symbol, or its id until it has one. */
 const symbolOf = (id: string, row: StudioStop | undefined) => letterById(id)?.letter || row?.draft.meet?.symbol || id;
+/** A stop's name in lists: its letter, its book lesson (g1l040 is the Grade 1 book's lesson 42), else its id. */
+const stopName = (id: string, t: (key: string, values?: Record<string, string>) => string) => {
+  if (isCheck(id)) return t("khmerPathStudio.checkStop");
+  const letter = letterById(id);
+  if (letter) return t("khmerPathStudio.letter", { letter: letter.letter });
+  const lesson = id.match(/^g1l(\d{3})$/);
+  return lesson ? t("khmerPathStudio.bookLesson", { n: String(Number(lesson[1]) + 2) }) : id;
+};
+
 /** A unit's title in the Studio's language, else any it has. */
 const titleOf = (title: Record<string, string>, lang: string) => title[lang] || Object.values(title).find(Boolean) || "";
 
@@ -408,7 +417,7 @@ const UnitEditor: React.FC<{
                     {isCheck(id) ? <ListChecks className="h-5 w-5" aria-hidden /> : symbolOf(id, row)}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate font-black text-ink">{isCheck(id) ? t("khmerPathStudio.checkStop") : id}</span>
+                    <span className="block truncate font-black text-ink">{stopName(id, t)}</span>
                     <span className={themeSystem.badge(status.variant)}>{t(status.key, status.values)}</span>
                   </span>
                 </button>
@@ -603,6 +612,16 @@ const StopEditor: React.FC<{
     });
 
   const { ok, total } = checkedCount(draft);
+  /** After reading the whole stop: every item OK at once (then Save). */
+  const markAllOk = () =>
+    change({
+      ...draft,
+      soundsOk: draft.sounds.length > 0 || draft.soundsOk,
+      words: draft.words.map((w) => ({ ...w, ok: true })),
+      build: draft.build.map((w) => ({ ...w, ok: true })),
+      sentences: draft.sentences.map((x) => ({ ...x, ok: true })),
+      meet: draft.meet ? { ...draft.meet, ok: true } : draft.meet,
+    });
   const blockers = dirty ? [t("khmerPathStudio.saveFirst")] : (problems ?? (row ? [] : [t("khmerPathStudio.status.empty")]));
 
   const wordRows = (list: "words" | "build") => (
@@ -726,6 +745,16 @@ const StopEditor: React.FC<{
           ))}
         </div>
       </section>
+
+      {!has("meet") && !letterById(stopId) && !isCheck(stopId) ? (
+        <section className={themeSystem.card("default", "space-y-2 p-4")}>
+          <label className="block w-40">
+            <span className={FIELD}>{t("khmerPathStudio.meet.symbol")}</span>
+            <UIInput lang={course} value={meet.symbol ?? ""} onChange={(e) => editMeet({ symbol: e.target.value })} className="text-xl" />
+          </label>
+          <p className="text-sm text-muted">{t("khmerPathStudio.meet.symbolHelp")}</p>
+        </section>
+      ) : null}
 
       {has("meet") ? (
         <section className={themeSystem.card("default", "space-y-3 p-4")} aria-label={t("khmerPathStudio.meet.title")}>
@@ -957,6 +986,11 @@ const StopEditor: React.FC<{
           <UIButton icon={<Save />} onClick={() => void save()} disabled={busy || !dirty}>
             {t("khmerPathStudio.save")}
           </UIButton>
+          {ok < total ? (
+            <UIButton variant="ghost" icon={<CheckCircle2 />} onClick={markAllOk} disabled={busy}>
+              {t("khmerPathStudio.markAllOk")}
+            </UIButton>
+          ) : null}
           {canPublish ? (
             <UIButton variant="secondary" icon={<Send />} onClick={() => void publish()} disabled={busy || blockers.length > 0}>
               {row?.publishedRev ? t("khmerPathStudio.publishAgain") : t("khmerPathStudio.publish")}
