@@ -24,6 +24,7 @@ from app.plan_defaults import DEFAULT_PLANS
 from app.repos import art as art_repo
 from app.repos import daily_puzzles as daily_puzzles_repo
 from app.repos import defaults as defaults_repo
+from app.repos import khmer_path as khmer_path_repo
 from app.repos import library as library_repo
 from app.repos import menu as menu_repo
 from app.repos import personas as personas_repo
@@ -49,6 +50,7 @@ from app.routers import (
     family,
     group_rooms,
     health,
+    khmer_path,
     leaderboard,
     learners,
     library,
@@ -232,6 +234,13 @@ async def _prepare(db) -> None:
 
     # The starter daily-puzzle words, published once so the daily puzzle works
     # on day one. Create-if-absent: the Puzzle Studio's edits survive a restart.
+    # The Khmer Path's first reading content, as unchecked drafts: a Khmer reader
+    # checks each item and the owner publishes. Create-if-absent: edits survive.
+    path_seed = json.loads((Path(__file__).parent / "khmer_path_seed.json").read_text())
+    path_new = await khmer_path_repo.ensure_seed(db, path_seed, await rebus_repo.first_admin_id(db) or rebus_repo.SYSTEM)
+    if path_new:
+        log.info("seeded %s Khmer Path stops", path_new)
+
     starter = json.loads((Path(__file__).parent / "daily_puzzle_seed.json").read_text())
     daily_new = await daily_puzzles_repo.ensure_seed(db, starter)
     if daily_new:
@@ -341,6 +350,7 @@ def create_app() -> FastAPI:
         learners.router,
         leaderboard.router,
         study_feed.router,
+        khmer_path.router,
         library.router,
         menu.router,
         notifications.router,

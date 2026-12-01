@@ -254,6 +254,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], unique=True, name="trace_item_id_unique"),
         IndexModel([("deletedAt", ASCENDING), ("updatedAt", DESCENDING)], name="trace_item_recent"),
     ],
+    "khmer_path_stops": [
+        IndexModel([("id", ASCENDING)], unique=True, name="khmer_path_stop_id_unique"),
+    ],
     "trace_collections": [
         IndexModel([("id", ASCENDING)], unique=True, name="trace_collection_id_unique"),
         IndexModel([("deletedAt", ASCENDING), ("updatedAt", DESCENDING)], name="trace_collection_recent"),

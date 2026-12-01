@@ -128,6 +128,7 @@ import {
   RebusPage,
   RebusStudio,
   PuzzleStudio,
+  KhmerPathStudio,
   WordGuessPage,
   KhmerPathPage,
   RolesPage,
@@ -400,6 +401,7 @@ export default function App() {
     if (activeTab === "library-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "rebus-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "puzzle-studio" && !canEditArt) setActiveTab("home");
+    if (activeTab === "khmer-path-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "translations" && !canRunContent) setActiveTab("home");
     if (activeTab === "subjects" && !canRunContent) setActiveTab("home");
     if (activeTab === "trace-studio" && !canTrace) setActiveTab("home");
@@ -1242,6 +1244,13 @@ export default function App() {
           {activeTab === "puzzle-studio" && canEditArt && (
             <Deferred label="Loading Puzzle Studio">
               <PuzzleStudio />
+            </Deferred>
+          )}
+
+          {/* TAB: KHMER PATH STUDIO — check the path's reading content item by item; the owner publishes (content:write) */}
+          {activeTab === "khmer-path-studio" && canEditArt && (
+            <Deferred label="Loading Khmer Path Studio">
+              <KhmerPathStudio />
             </Deferred>
           )}
 

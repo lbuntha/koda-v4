@@ -51,7 +51,8 @@
     "viewStatistics": "View statistics",
     "viewAchievements": "View achievements",
     "cleanup": "Data Cleanup",
-    "puzzle-studio": "Puzzle Studio"
+    "puzzle-studio": "Puzzle Studio",
+    "khmer-path-studio": "Khmer Path Studio"
   },
   "learnHub": {
     "categories": "What to do",
@@ -6668,5 +6669,54 @@
       "short": "Check",
       "next": "Next: check what you learned"
     }
+  },
+  "khmerPathStudio": {
+    "title": "Khmer Path Studio",
+    "subtitle": "Check what children read at each stop, item by item. Only items marked OK can go live.",
+    "group": "Group {n}",
+    "letter": "Letter {letter}",
+    "check": "Check: {letters}",
+    "status": {
+      "empty": "No content yet",
+      "live": "Live · version {rev}",
+      "changed": "Live · edited, not published",
+      "ready": "Ready to publish",
+      "checked": "{ok} of {total} OK"
+    },
+    "allStops": "All stops",
+    "sounds": "Sounds",
+    "soundsHelp": "The syllables a child taps to hear, with spaces between them. Tap one to hear it.",
+    "words": "Words",
+    "sentences": "Sentences",
+    "build": "Words to build",
+    "khmer": "Khmer",
+    "say": "Sounds like",
+    "english": "English",
+    "picture": "Picture",
+    "tiles": "Tiles (ក · ោះ)",
+    "choices": "Choices (ចេក · ខែ)",
+    "answer": "Answer",
+    "question": "Question (English)",
+    "hear": "Hear {text}",
+    "remove": "Remove",
+    "addWord": "Add a word",
+    "addSentence": "Add a sentence",
+    "tilesWrong": "These tiles do not spell the word.",
+    "ok": "OK",
+    "notChecked": "Not checked",
+    "okFor": "{what} checked OK",
+    "note": "Notes for the Khmer reader",
+    "noteHelp": "Questions and doubts. Children never see this.",
+    "notYet": "Not ready to publish yet:",
+    "readyText": "Every item is checked. Ready to publish.",
+    "saveFirst": "Save your changes first.",
+    "save": "Save",
+    "publish": "Publish",
+    "publishAgain": "Publish changes",
+    "unpublish": "Unpublish",
+    "ownerPublishes": "The Koda owner publishes once every item is OK.",
+    "saved": "Saved.",
+    "published": "Published. Children read it now.",
+    "unpublished": "Unpublished. Children no longer read it."
   }
 }

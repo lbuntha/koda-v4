@@ -42,6 +42,7 @@ export const GuestRoomScreen = lazy(() => import("./rebus/group/GuestRoomScreen"
 export const RebusPage = lazy(() => import("./rebus/RebusPage").then((m) => ({ default: m.RebusPage })));
 export const WordGuessPage = lazy(() => import("./puzzles/WordGuessPage").then((m) => ({ default: m.WordGuessPage })));
 export const KhmerPathPage = lazy(() => import("./khmerPath/KhmerPathPage").then((m) => ({ default: m.KhmerPathPage })));
+export const KhmerPathStudio = lazy(() => import("./khmerPath/studio/KhmerPathStudio").then((m) => ({ default: m.KhmerPathStudio })));
 export const PuzzleStudio = lazy(() => import("./puzzles/studio/PuzzleStudio").then((m) => ({ default: m.PuzzleStudio })));
 export const RebusStudio = lazy(() => import("./rebus/studio/RebusStudio").then((m) => ({ default: m.RebusStudio })));
 export const VoiceStudioPage = lazy(() => import("./voiceStudio/VoiceStudioPage").then((m) => ({ default: m.VoiceStudioPage })));

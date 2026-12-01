@@ -1,0 +1,325 @@
+[
+ {
+  "id": "ka",
+  "draft": {
+   "sounds": [
+    "កា",
+    "កិ",
+    "កុ",
+    "កេ",
+    "កែ",
+    "កោ"
+   ],
+   "soundsOk": false,
+   "words": [
+    {
+     "km": "កោះ",
+     "say": "kaoh",
+     "en": "island",
+     "picture": "island",
+     "tiles": [
+      "ក",
+      "ោះ"
+     ],
+     "ok": false
+    },
+    {
+     "km": "កុក",
+     "say": "kok",
+     "en": "egret (white bird)",
+     "picture": "bird",
+     "tiles": [
+      "ក",
+      "ុ",
+      "ក"
+     ],
+     "ok": false
+    },
+    {
+     "km": "កក",
+     "say": "kâk",
+     "en": "frozen, set hard",
+     "picture": "ice",
+     "tiles": [
+      "ក",
+      "ក"
+     ],
+     "ok": false
+    },
+    {
+     "km": "កែ",
+     "say": "kae",
+     "en": "to fix, to correct",
+     "picture": null,
+     "tiles": [
+      "ក",
+      "ែ"
+     ],
+     "ok": false
+    }
+   ],
+   "sentences": [],
+   "build": [],
+   "note": ""
+  }
+ },
+ {
+  "id": "kha",
+  "draft": {
+   "sounds": [
+    "ខា",
+    "ខិ",
+    "ខុ",
+    "ខេ",
+    "ខែ",
+    "ខោ"
+   ],
+   "soundsOk": false,
+   "words": [
+    {
+     "km": "ខោ",
+     "say": "khao",
+     "en": "trousers",
+     "picture": "pants",
+     "tiles": [
+      "ខ",
+      "ោ"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ខាំ",
+     "say": "khăm",
+     "en": "to bite",
+     "picture": "dog",
+     "tiles": [
+      "ខ",
+      "ាំ"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ខែ",
+     "say": "khae",
+     "en": "moon, month",
+     "picture": "moon",
+     "tiles": [
+      "ខ",
+      "ែ"
+     ],
+     "ok": false
+    }
+   ],
+   "sentences": [],
+   "build": [],
+   "note": ""
+  }
+ },
+ {
+  "id": "ca",
+  "draft": {
+   "sounds": [
+    "ចា",
+    "ចិ",
+    "ចុ",
+    "ចេ",
+    "ចែ",
+    "ចោ"
+   ],
+   "soundsOk": false,
+   "words": [
+    {
+     "km": "ចេក",
+     "say": "chek",
+     "en": "banana",
+     "picture": "banana",
+     "tiles": [
+      "ច",
+      "េ",
+      "ក"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ចិក",
+     "say": "chĕk",
+     "en": "to peck",
+     "picture": "hen",
+     "tiles": [
+      "ច",
+      "ិ",
+      "ក"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ចៅ",
+     "say": "chau",
+     "en": "grandchild",
+     "picture": null,
+     "tiles": [
+      "ច",
+      "ៅ"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ចែក",
+     "say": "chaek",
+     "en": "to share",
+     "picture": null,
+     "tiles": [
+      "ច",
+      "ែ",
+      "ក"
+     ],
+     "ok": false
+    }
+   ],
+   "sentences": [],
+   "build": [],
+   "note": ""
+  }
+ },
+ {
+  "id": "cha",
+  "draft": {
+   "sounds": [
+    "ឆា",
+    "ឆិ",
+    "ឆុ",
+    "ឆេ",
+    "ឆែ",
+    "ឆោ"
+   ],
+   "soundsOk": false,
+   "words": [
+    {
+     "km": "ឆេះ",
+     "say": "chheh",
+     "en": "to burn, on fire",
+     "picture": "fire",
+     "tiles": [
+      "ឆ",
+      "េះ"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ឆៅ",
+     "say": "chhau",
+     "en": "raw, not cooked",
+     "picture": null,
+     "tiles": [
+      "ឆ",
+      "ៅ"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ឆាក",
+     "say": "chhak",
+     "en": "stage (in a show)",
+     "picture": null,
+     "tiles": [
+      "ឆ",
+      "ា",
+      "ក"
+     ],
+     "ok": false
+    }
+   ],
+   "sentences": [],
+   "build": [],
+   "note": ""
+  }
+ },
+ {
+  "id": "check-1",
+  "draft": {
+   "sounds": [],
+   "soundsOk": false,
+   "words": [],
+   "sentences": [
+    {
+     "km": "ចៅ ចេះ ចែក ចេក។",
+     "en": "The grandchild knows how to share bananas.",
+     "question": "What does the grandchild share?",
+     "choices": [
+      "ចេក",
+      "ខែ",
+      "ខោ"
+     ],
+     "answer": "ចេក",
+     "pictures": [
+      "banana",
+      "moon",
+      "pants"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ខោ ចៅ។",
+     "en": "The grandchild's trousers.",
+     "question": "Whose trousers?",
+     "choices": [
+      "ចៅ",
+      "កុក",
+      "ខែ"
+     ],
+     "answer": "ចៅ",
+     "pictures": [],
+     "ok": false
+    }
+   ],
+   "build": [
+    {
+     "km": "ខោ",
+     "say": "khao",
+     "en": "trousers",
+     "picture": "pants",
+     "tiles": [
+      "ខ",
+      "ោ"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ចេក",
+     "say": "chek",
+     "en": "banana",
+     "picture": "banana",
+     "tiles": [
+      "ច",
+      "េ",
+      "ក"
+     ],
+     "ok": false
+    },
+    {
+     "km": "កោះ",
+     "say": "kaoh",
+     "en": "island",
+     "picture": "island",
+     "tiles": [
+      "ក",
+      "ោះ"
+     ],
+     "ok": false
+    },
+    {
+     "km": "ឆេះ",
+     "say": "chheh",
+     "en": "to burn",
+     "picture": "fire",
+     "tiles": [
+      "ឆ",
+      "េះ"
+     ],
+     "ok": false
+    }
+   ],
+   "note": "Questions for the Khmer reader: is កក fine on its own? Is 'egret' right for កុក? Spaces between words in sentences, or none as in the book? Is a dog fine for ខាំ?"
+  }
+ }
+]
