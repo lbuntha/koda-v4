@@ -21,12 +21,12 @@ import { canSpeak, say } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { PATH_LETTERS, type PathLetter, type Series } from "./letters";
 import { KhmerPathProgress } from "./progress";
-import { canWrite, doneCount, withPublished, metLetters, nextStop, pathStops, showsContent, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
+import { canWrite, doneCount, withPublished, metLetters, firstNotDone, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
 import { findRound, type RoundSettings } from "./find";
 import { FindRound } from "./FindRound";
 import { ReadRound } from "./ReadRound";
 import { readSteps } from "./read";
-import { hasRead, useReadContent } from "./readContent";
+import { hasRead, usePathUnits, useReadContent } from "./readContent";
 import { pictureId } from "./content";
 
 interface Props {
@@ -50,10 +50,13 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version);
   const record = KhmerPathProgress.all();
   const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles)), [shelf.bundles]);
-  const reads = useReadContent();
+  // The course's units (the Studio's), and the content of the ones near the child.
+  const units = usePathUnits("km");
+  const reached = units?.length ? unitReached(units, record) : 0;
+  const reads = useReadContent("km", (us) => unitReached(us, KhmerPathProgress.all()), units?.[reached]?.id ?? "");
   // The letters as published in the Studio (name, hint, word), else as built in.
   const letters = useMemo(() => withPublished(PATH_LETTERS, (id) => reads[id]?.meet), [reads]);
-  const stops = useMemo(() => pathStops(letters), [letters]);
+  const stops = useMemo(() => stopsFromUnits(units, letters), [units, letters]);
   /** A stop with reading published asks for its Read step too. */
   const needsRead = useCallback((id: string) => hasRead(reads[id]), [reads]);
   const traceVersion = TraceProgress.version();
@@ -88,7 +91,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   };
   const openStop = (stop: Stop) => setOpen(firstStep(stop));
   const after = (fromId: string) => {
-    const next = nextStop(KhmerPathProgress.all(), letters, needsRead);
+    const next = firstNotDone(stops, KhmerPathProgress.all(), needsRead);
     return next && next.id !== fromId ? next : null;
   };
   const goOn = (fromId: string) => {
@@ -212,7 +215,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
     );
   }
 
-  const next = nextStop(record, letters, needsRead);
+  const next = firstNotDone(stops, record, needsRead);
   // Counts and ticks never go down when reading is published later: a letter
   // is learned once met, found and written. Reading still waiting is what the
   // big button offers next.
@@ -256,7 +259,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
               ? t("khmerPath.check.next")
               : done || record[next.id]
                 ? t("khmerPath.continue", { letter: next.letter.letter })
-                : t("khmerPath.start")}
+                : t("khmerPath.start", { letter: next.letter.letter })}
           </UIButton>
         ) : (
           <p className="rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">

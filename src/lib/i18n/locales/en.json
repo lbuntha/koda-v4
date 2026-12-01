@@ -6622,7 +6622,7 @@
     "entryText": "Read and write the Khmer letters, one a day.",
     "hint": "One letter at a time: hear it, find it, then write it.",
     "progress": "{done} of {total} letters",
-    "start": "Start with ក",
+    "start": "Start with {letter}",
     "continue": "Next: {letter}",
     "continueShort": "Keep going",
     "allDone": "All 33 letters done. Great work!",

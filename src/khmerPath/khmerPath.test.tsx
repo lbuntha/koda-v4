@@ -258,6 +258,19 @@ describe("the Read step", () => {
   });
 });
 
+describe("the path from the course's units", () => {
+  it("follows the order the Studio's units give, not the built-in one", () => {
+    act(() =>
+      ReadContent.replace([], [
+        { id: "km-u1", order: 1, title: {}, tags: [], stops: ["kha", "ka", "ca", "cha", "check-1"] },
+        { id: "km-u2", order: 2, title: {}, tags: [], stops: ["da", "check-2"] },
+      ]),
+    );
+    render(<KhmerPathPage onExit={() => {}} />);
+    expect(screen.getByRole("button", { name: /Start with ខ/ })).toBeTruthy();
+  });
+});
+
 describe("the Khmer Path page", () => {
   it("opens the next letter with one button, then writes it, and moves on", () => {
     render(<KhmerPathPage onExit={() => {}} />);

@@ -77,6 +77,41 @@ export function pathStops(letters: readonly PathLetter[] = PATH_LETTERS): Stop[]
   return out;
 }
 
+/** A unit as the path needs it: its order and its stops (`PathUnit` from the course index). */
+export interface UnitStops {
+  id: string;
+  order: number;
+  stops: readonly string[];
+}
+
+/**
+ * Every stop in order, from the course's units (the Studio's), each unit's
+ * letters then its check. Before the first download, the built-in groups.
+ * A stop the app has no letter for yet (a vowel, a word family) is left out
+ * until the app can show it.
+ */
+export function stopsFromUnits(units: readonly UnitStops[] | null, letters: readonly PathLetter[] = PATH_LETTERS): Stop[] {
+  if (!units?.length) return pathStops(letters);
+  const byId = new Map(letters.map((l) => [l.id, l]));
+  const out: Stop[] = [];
+  for (const u of units) {
+    const own = u.stops.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
+    for (const id of u.stops) {
+      const letter = byId.get(id);
+      if (letter) out.push({ kind: "letter", id, letter });
+      else if (id.startsWith("check-") && own.length) out.push({ kind: "check", id, group: u.order, letters: own });
+    }
+  }
+  return out;
+}
+
+/** The index of the unit the child is working in: the first with a stop not yet done. */
+export function unitReached(units: readonly UnitStops[], record: PathRecord): number {
+  const core = (id: string) => (id.startsWith("check-") ? Boolean(record[id]?.find) : Boolean(record[id]?.meet && record[id]?.find && record[id]?.trace));
+  const i = units.findIndex((u) => u.stops.some((id) => !core(id)));
+  return i < 0 ? Math.max(0, units.length - 1) : i;
+}
+
 export const stopDone = (stop: Stop, record: PathRecord, needsRead: NeedsRead = noRead): boolean =>
   stop.kind === "letter"
     ? stateOf(stop.letter, record, needsRead) === "done"
@@ -86,6 +121,10 @@ export const stopDone = (stop: Stop, record: PathRecord, needsRead: NeedsRead = 
 export function nextStop(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS, needsRead: NeedsRead = noRead): Stop | null {
   return pathStops(letters).find((s) => !stopDone(s, record, needsRead)) ?? null;
 }
+
+/** The first of these stops not done: what the big button opens. Null when all are. */
+export const firstNotDone = (stops: readonly Stop[], record: PathRecord, needsRead: NeedsRead = noRead): Stop | null =>
+  stops.find((s) => !stopDone(s, record, needsRead)) ?? null;
 
 /** The next letter to learn (check stops aside). Null when all are. */
 export function nextLetter(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS, needsRead: NeedsRead = noRead): PathLetter | null {
