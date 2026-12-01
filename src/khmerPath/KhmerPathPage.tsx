@@ -47,6 +47,17 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   const record = KhmerPathProgress.all();
   const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles)), [shelf.bundles]);
   const stops = useMemo(() => pathStops(), []);
+  const traceVersion = TraceProgress.version();
+
+  // A letter the child can already write (here, in Trace, or on another device)
+  // has its write step done: the ladder is the one record of writing.
+  useEffect(() => {
+    const rec = KhmerPathProgress.all();
+    for (const l of PATH_LETTERS) {
+      const entry = traces.get(l.letter);
+      if (entry && !rec[l.id]?.trace && canWrite(TraceProgress.get(entry.item.id))) KhmerPathProgress.mark(l.id, "trace");
+    }
+  }, [traces, traceVersion]);
   const [open, setOpen] = useState<Open | null>(null);
 
   const playing = open?.step === "trace";
@@ -72,6 +83,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
       <FindRound
         key={stop.id}
         title={t("khmerPath.check.title", { letters: stop.letters.map((l) => l.letter).join(" ") })}
+        log={{ kind: "check", stopId: stop.id }}
         questions={findRound(stop.letters, PATH_LETTERS, metLetters(KhmerPathProgress.all()), settings)}
         onBack={() => setOpen(null)}
         onFinish={({ xp }) => {
@@ -93,6 +105,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
         <FindRound
           key={`${letter.id}-find`}
           title={t("khmerPath.find.title")}
+          log={{ kind: "find", stopId: letter.id }}
           questions={findRound([letter], PATH_LETTERS, metLetters(KhmerPathProgress.all()), settings)}
           onBack={() => setOpen({ id: letter.id, step: "meet" })}
           onFinish={({ xp }) => {
@@ -116,11 +129,12 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
           plan={trace.plan}
           source={trace.source}
           onAwardXp={onAwardXp}
-          onResult={(step, result) => {
-            // Watching the strokes is not writing: only a traced pass counts.
-            if (result.accepted && step !== "watch") KhmerPathProgress.mark(letter.id, "trace");
+          onExit={() => {
+            // Written when the trace ladder says so ("can write"), not on watching or a few tries.
+            const writes = canWrite(TraceProgress.get(trace.item.id));
+            if (writes) KhmerPathProgress.mark(letter.id, "trace");
+            setOpen({ id: letter.id, step: writes ? "done" : "meet" });
           }}
-          onExit={() => setOpen({ id: letter.id, step: KhmerPathProgress.all()[letter.id]?.trace ? "done" : "meet" })}
         />
       );
     }

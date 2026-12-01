@@ -71,6 +71,7 @@ MODULE_CONCEPT_NAMES: dict[str, str] = {
     "trace-write-latin": "Writing English letters and numbers",
     "trace-draw": "Drawing lines and pictures",
     "rebus-decoder": "Solving picture puzzles",
+    "khmer-letters": "Knowing the Khmer letters",
 }
 
 #: Writing is measured per letter on the trace ladder ("can write ក"), not per

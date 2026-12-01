@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { LIBRARY_CONCEPT_NAMES } from "../../library/session";
 import { TRACE_CONCEPT_NAMES } from "../../trace/learning";
+import { KHMER_PATH_CONCEPT_NAMES } from "../../khmerPath/learning";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
 
 import {
@@ -103,7 +104,7 @@ const conceptNames = (): Map<string, ConceptName> => {
     }
   }
   // Koda Library and Koda Trace are modules, not skills, so their concepts are named here.
-  for (const [key, name] of Object.entries({ ...LIBRARY_CONCEPT_NAMES, ...TRACE_CONCEPT_NAMES })) if (!names.has(key)) names.set(key, name);
+  for (const [key, name] of Object.entries({ ...LIBRARY_CONCEPT_NAMES, ...TRACE_CONCEPT_NAMES, ...KHMER_PATH_CONCEPT_NAMES })) if (!names.has(key)) names.set(key, name);
   return names;
 };
 

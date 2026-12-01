@@ -4,8 +4,11 @@ import type { CollectionBundle } from "../trace/data/api";
 import { ICON_ART } from "../rebus/icons/library";
 import { PATH_LETTERS } from "./letters";
 import { KhmerPathProgress, mergePath } from "./progress";
+import { TraceProgress } from "../trace/progress/store";
 import { doneCount, nextLetter, nextStop, pathStops, stateOf, traceItemsFor } from "./path";
 import { findRound } from "./find";
+import { LearningLog } from "../lib/learning";
+import { KHMER_PATH_SKILL_ID } from "./learning";
 
 /* A Khmer letter set as the owner publishes it: titles carry the letter, ids do not. */
 const item = (id: string, title: string, kind = "letter") => ({ item: { id, title, kind, strokes: [] }, plan: { steps: [] } });
@@ -24,23 +27,29 @@ vi.mock("../library/unitVoices", () => ({
   UnitVoices: { clipFor: () => undefined },
 }));
 vi.mock("../library/voice", () => ({ say: vi.fn(async () => true), canSpeak: () => true }));
-/* The real trace player needs a canvas; the path only cares what it reports. */
-vi.mock("../trace/player/TracePlayer", () => ({
-  TracePlayer: (p: { item: { title: string }; onResult(step: string, r: { accepted: boolean; score: number }): void; onExit(): void }) => (
-    <div>
-      <p>tracing {p.item.title}</p>
-      <button type="button" onClick={() => p.onResult("watch", { accepted: true, score: 100 })}>
-        watch it
-      </button>
-      <button type="button" onClick={() => p.onResult("big", { accepted: true, score: 90 })}>
-        pass a step
-      </button>
-      <button type="button" onClick={() => p.onExit()}>
-        leave tracing
-      </button>
-    </div>
-  ),
-}));
+/* The real trace player needs a canvas. Like it, this stand-in reports nothing
+   back: it only moves the trace ladder, which is what the path must read. */
+vi.mock("../trace/player/TracePlayer", async () => {
+  const { TraceProgress } = await import("../trace/progress/store");
+  const ladder = (id: string, status: string, passes: number) =>
+    TraceProgress.set(id, { step: "big", passes, fails: 0, status, best: { big: 90 }, updatedAt: Date.now() } as never);
+  return {
+    TracePlayer: (p: { item: { id: string; title: string }; onExit(): void }) => (
+      <div>
+        <p>tracing {p.item.title}</p>
+        <button type="button" onClick={() => ladder(p.item.id, "learning", 1)}>
+          pass a step
+        </button>
+        <button type="button" onClick={() => ladder(p.item.id, "canDo", 0)}>
+          can write it
+        </button>
+        <button type="button" onClick={() => p.onExit()}>
+          leave tracing
+        </button>
+      </div>
+    ),
+  };
+});
 
 const { KhmerPathPage } = await import("./KhmerPathPage");
 
@@ -58,6 +67,7 @@ function findAllRight() {
 
 beforeEach(() => {
   localStorage.clear();
+  LearningLog.clear();
   voices.said.length = 0;
   shelf.bundles = {
     km: bundle("km-33", "km", [item("km-a3-ka", "ក — កង្កែប"), item("km-a3-kha", "ខ — ព្រះខែ"), item("km-consonant-1782", "គ")]),
@@ -149,7 +159,7 @@ describe("the Khmer Path page", () => {
     findAllRight();
     expect(KhmerPathProgress.all().ka?.find).toEqual(expect.any(Number));
     expect(screen.getByText("tracing ក — កង្កែប")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "pass a step" }));
+    fireEvent.click(screen.getByRole("button", { name: "can write it" }));
     fireEvent.click(screen.getByRole("button", { name: "leave tracing" }));
 
     expect(screen.getByText("You learned ក!")).toBeTruthy();
@@ -158,15 +168,51 @@ describe("the Khmer Path page", () => {
     expect(screen.getByRole("button", { name: "Hear ខ" })).toBeTruthy();
   });
 
-  it("goes back to the letter, not to done, when a child only watched or left without passing", () => {
+  it("counts the letter written only when the trace ladder says the child can write it", () => {
     render(<KhmerPathPage onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
     fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
     findAllRight();
-    fireEvent.click(screen.getByRole("button", { name: "watch it" }));
+    fireEvent.click(screen.getByRole("button", { name: "pass a step" }));
     fireEvent.click(screen.getByRole("button", { name: "leave tracing" }));
     expect(screen.getByRole("button", { name: "Hear ក" })).toBeTruthy();
     expect(KhmerPathProgress.all().ka?.trace).toBeUndefined();
+  });
+
+  it("marks a letter written that the child already learned to write in Trace", () => {
+    act(() => {
+      TraceProgress.set("km-a3-kha", { step: "big", passes: 0, fails: 0, status: "learned", best: {}, updatedAt: 1 } as never);
+    });
+    render(<KhmerPathPage onExit={() => {}} />);
+    expect(KhmerPathProgress.all().kha?.trace).toEqual(expect.any(Number));
+    expect(KhmerPathProgress.all().ka?.trace).toBeUndefined();
+  });
+
+  it("logs each round as Learn Khmer, every tap an answer, so it shows in the journal and reports", () => {
+    render(<KhmerPathPage onExit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    const bad = [...screen.getByRole("group", { name: "Choose a letter" }).querySelectorAll("button")].find((b) => b.getAttribute("aria-label") !== "ក")!;
+    fireEvent.click(bad);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    findAllRight();
+    const log = LearningLog.all({ skillId: KHMER_PATH_SKILL_ID });
+    const types = log.map((e) => e.type);
+    expect(types.filter((t) => t === "lesson_started")).toHaveLength(1);
+    expect(types.filter((t) => t === "question_presented")).toHaveLength(4);
+    const answers = log.filter((e) => e.type === "answer_submitted") as Array<{ correct: boolean; given?: string; attempt: number }>;
+    expect(answers).toHaveLength(5);
+    expect(answers[0]).toMatchObject({ correct: false, attempt: 1 });
+    const done = log.find((e) => e.type === "lesson_completed") as { correctFirstTry: number; questionsAnswered: number; lessonId: string; activityId: string; conceptKey: string };
+    expect(done).toMatchObject({ correctFirstTry: 3, questionsAnswered: 4, lessonId: "khmer-path:ka", activityId: "find", conceptKey: "khmer-letters" });
+  });
+
+  it("logs nothing for opening a round and leaving at once", () => {
+    render(<KhmerPathPage onExit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(LearningLog.all({ skillId: KHMER_PATH_SKILL_ID })).toEqual([]);
   });
 
   it("shows an author the word and hint, marked as needing a check", () => {

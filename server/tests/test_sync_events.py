@@ -602,3 +602,20 @@ async def test_the_journal_returns_a_learner_s_reading_and_rounds_with_book_titl
     response = await client.get("/sync/journal/l_mia", headers={"Authorization": f"Bearer {other['accessToken']}"})
     assert response.status_code == 200
     assert response.json()["events"] == []
+
+
+async def test_khmer_path_rounds_count_as_writing(db):
+    """Learning the Khmer letters sits with tracing under Write, not under Think."""
+    from app.repos import events as events_repo
+
+    base = {"familyId": "f_1", "learnerId": "l_mia", "type": "lesson_completed", "localDay": "2026-12-01"}
+    await db.events.insert_many(
+        [
+            {**base, "eventId": "k1", "skillId": "koda-khmer-path"},
+            {**base, "eventId": "k2", "skillId": "koda-trace"},
+            {**base, "eventId": "k3", "skillId": "counting"},
+            {**base, "eventId": "k4", "skillId": "koda-library"},
+        ]
+    )
+    mix = await events_repo.rounds_by_category(db, "f_1", "l_mia", ["2026-12-01"])
+    assert mix == {"think": 1, "read": 1, "write": 2}

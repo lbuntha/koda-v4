@@ -8,7 +8,7 @@
  * round is scored by the app's own rule (stars and XP).
  */
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Volume2, X } from "lucide-react";
 import { UIAnswerFlash, UIButton, UIProgressBar, UIXpReward } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
@@ -18,11 +18,14 @@ import { say } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { scoreRound } from "../skills/kit/round/scoreRound";
 import type { FindQuestion } from "./find";
+import { KhmerPathRecorder, type RoundKind } from "./learning";
 
 interface Props {
   questions: readonly FindQuestion[];
   /** "Hear and find" for a letter, or the check stop's title. */
   title: string;
+  /** How the round is logged: a letter's find step, or a group's check, and its stop id. */
+  log: { kind: RoundKind; stopId: string };
   onBack(): void;
   /** The round is over: its XP (already scored) and how many were right first time. */
   onFinish(result: { xp: number; correctFirstTry: number; total: number }): void;
@@ -30,7 +33,7 @@ interface Props {
 
 const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300";
 
-export const FindRound: React.FC<Props> = ({ questions, title, onBack, onFinish }) => {
+export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFinish }) => {
   const { t } = useT();
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState<ReadonlySet<string>>(new Set());
@@ -38,6 +41,13 @@ export const FindRound: React.FC<Props> = ({ questions, title, onBack, onFinish 
   const [firstTry, setFirstTry] = useState(0);
   const [done, setDone] = useState<{ xp: number; correctFirstTry: number; total: number } | null>(null);
   const q = questions[index];
+  const recorder = useRef<KhmerPathRecorder | null>(null);
+  recorder.current ??= new KhmerPathRecorder(log.kind, log.stopId);
+
+  // The question on screen goes in the learning log (once, however often it renders).
+  useEffect(() => {
+    if (q && !done) recorder.current?.present(index, q);
+  }, [index, q, done]);
 
   const prompt = useMemo(() => {
     if (!q) return () => {};
@@ -65,6 +75,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, onBack, onFinish 
 
   const pick = (id: string) => {
     if (verdict || tried.has(id)) return;
+    recorder.current?.tapped(index, q.choices.find((c) => c.id === id)?.letter ?? id, id === q.answer.id);
     if (id === q.answer.id) {
       if (tried.size === 0) setFirstTry((n) => n + 1);
       setVerdict("correct");
@@ -83,6 +94,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, onBack, onFinish 
     }
     if (index + 1 >= questions.length) {
       const score = scoreRound({ correctFirstTry: firstTry, total: questions.length });
+      recorder.current?.complete(score.stars, score.xp);
       setDone({ xp: score.xp, correctFirstTry: firstTry, total: questions.length });
       return;
     }
@@ -94,7 +106,13 @@ export const FindRound: React.FC<Props> = ({ questions, title, onBack, onFinish 
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-10">
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onBack} aria-label={t("khmerPath.back")} className={themeSystem.button("ghost", "icon")}>
+        <button
+          type="button"
+          onClick={() => {
+            recorder.current?.abandon();
+            onBack();
+          }}
+          aria-label={t("khmerPath.back")} className={themeSystem.button("ghost", "icon")}>
           <ArrowLeft className="h-5 w-5" aria-hidden />
         </button>
         <p className={EYEBROW}>{title}</p>

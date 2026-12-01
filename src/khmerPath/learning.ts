@@ -1,0 +1,86 @@
+/**
+ * The Khmer Path in the learning log.
+ *
+ * The same `LessonTracker` every skill, book and Trace use, so a hear-and-find
+ * round counts as a day practised, shows in the child's journal and the parent's
+ * summary, and is counted under Write in Learn's Think · Read · Write (the
+ * server's `WRITE_SKILLS`). Writing the letter itself is already logged by
+ * Trace (`koda-trace`), through the trace player.
+ *
+ * The mapping:
+ * - **A lesson is one round**: a letter's hear-and-find (`find`), or a group's
+ *   check (`check`). Opened on the first tap, so opening a round and leaving
+ *   at once records nothing.
+ * - **A question is one tap-the-letter**; every tap is an answer, so a wrong
+ *   tap then the right one reads as "wrong first time", with the letter tapped.
+ * - Nothing is logged for meeting a letter: there is nothing to get right.
+ */
+
+import { LessonTracker } from "../lib/learning";
+import type { FindQuestion } from "./find";
+
+export const KHMER_PATH_SKILL_ID = "koda-khmer-path";
+export const KHMER_PATH_CONCEPT = "khmer-letters";
+
+/** What a parent reads for the concept, as the other modules name theirs. */
+export const KHMER_PATH_CONCEPT_NAMES: Readonly<Record<string, { lesson: string; skill: string }>> = {
+  [KHMER_PATH_CONCEPT]: { lesson: "Knowing the Khmer letters", skill: "Learn Khmer" },
+};
+
+export type RoundKind = "find" | "check";
+
+export class KhmerPathRecorder {
+  private tracker: LessonTracker;
+  private open = false;
+  /** The question on screen, and whether the log has it yet. */
+  private onScreen: { index: number; q: FindQuestion; logged: boolean } | null = null;
+
+  constructor(kind: RoundKind, stopId: string) {
+    this.tracker = new LessonTracker({
+      skillId: KHMER_PATH_SKILL_ID,
+      activityId: kind,
+      lessonId: `khmer-path:${stopId}`,
+      conceptKey: KHMER_PATH_CONCEPT,
+      practice: false,
+    });
+  }
+
+  private log(index: number, q: FindQuestion) {
+    this.tracker.present({ questionId: String(index), index, taskKind: `khmer_${q.kind}`, prompt: q.kind, expected: q.answer.letter, itemCount: q.choices.length });
+  }
+
+  /** Question `index` is on screen. Showing the same one again (a re-render) records nothing. */
+  present(index: number, q: FindQuestion) {
+    if (this.onScreen?.index === index) return;
+    this.onScreen = { index, q, logged: this.open };
+    if (this.open) this.log(index, q);
+  }
+
+  /** A letter was tapped. The first tap opens the round in the log. */
+  tapped(index: number, letter: string, correct: boolean) {
+    const shown = this.onScreen;
+    if (!shown || shown.index !== index) return;
+    if (!this.open) {
+      this.open = true;
+      this.tracker.startLesson("path");
+    }
+    if (!shown.logged) {
+      this.log(index, shown.q);
+      shown.logged = true;
+    }
+    this.tracker.answered({ questionId: String(index), correct, given: letter });
+  }
+
+  complete(stars: number, xpEarned: number) {
+    if (!this.open) return;
+    this.tracker.completeLesson({ stars, xpEarned });
+    this.open = false;
+  }
+
+  /** Left before the end. A no-op when nothing was answered. */
+  abandon() {
+    if (!this.open) return;
+    this.tracker.abandonLesson();
+    this.open = false;
+  }
+}

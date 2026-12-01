@@ -233,6 +233,9 @@ async def practised_on(
 #: Which of Learn's three a finished round belongs to, by the skill that sent it.
 READ_SKILL = "koda-library"
 WRITE_SKILL = "koda-trace"
+#: Learning the Khmer letters is writing too: its hear-and-find rounds count
+#: with the tracing they lead to.
+WRITE_SKILLS = {WRITE_SKILL, "koda-khmer-path"}
 
 
 _READING_QUIZ_PARTS = {
@@ -382,7 +385,7 @@ async def rounds_by_category(
         {"$group": {"_id": "$skillId", "n": {"$sum": 1}}},
     ]
     async for row in db.events.aggregate(pipeline):
-        key = "read" if row["_id"] == READ_SKILL else "write" if row["_id"] == WRITE_SKILL else "think"
+        key = "read" if row["_id"] == READ_SKILL else "write" if row["_id"] in WRITE_SKILLS else "think"
         out[key] += int(row["n"])
     return out
 

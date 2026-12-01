@@ -112,8 +112,9 @@ export const addDays = (day: string, n: number): string => {
 
 /* ---------- the rules ---------- */
 
-/* Games where a wrong try is how you play, not a slip to fix later. */
-const NOT_REVIEWED = new Set(["koda-word-guess"]);
+/* Games where a wrong try is how you play, not a slip to fix later; and the
+   Khmer Path, which reviews in its own check stops and has no lesson to reopen. */
+const NOT_REVIEWED = new Set(["koda-word-guess", "koda-khmer-path"]);
 
 /**
  * Admin previews and a skill without a lesson are not a child's practice.

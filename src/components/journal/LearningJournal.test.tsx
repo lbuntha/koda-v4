@@ -48,4 +48,9 @@ describe("LearningJournal", () => {
     render(<LearningJournal learnerId="l_1" learnerName="Dara" />);
     expect(screen.getByText("Dara's learning")).toBeTruthy();
   });
+
+  it("names a Khmer Path round Learn Khmer, as Koda's own activities are named", async () => {
+    const { lessonNameOf } = await import("./LearningJournal");
+    expect(lessonNameOf({ skillId: "koda-khmer-path", lessonId: "khmer-path:ka" })).toMatchObject({ skill: "Learn Khmer", lesson: null });
+  });
 });
