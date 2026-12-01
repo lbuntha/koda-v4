@@ -159,6 +159,9 @@ async def _prepare(db) -> None:
         log.info("removed the legacy Pathway badge from Dashboard")
     if await menu_repo.replace_legacy_label(db, "home", "Dashboard", "Home"):
         log.info("renamed the legacy Dashboard menu item to Home")
+    # The Khmer Path Studio builds a course for any language now.
+    if await menu_repo.replace_legacy_label(db, "khmer-path-studio", "Khmer Path Studio", "Language Studio"):
+        log.info("renamed the Khmer Path Studio menu item to Language Studio")
 
     # Profile and Settings no longer carry a badge. Both said what the row
     # already says — a badge earns its place by adding something the label does

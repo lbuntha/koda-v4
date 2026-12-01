@@ -139,3 +139,35 @@ def test_the_grade_1_course_follows_the_book():
     for s in STOPS:
         for w in s["draft"]["words"] + s["draft"]["build"]:
             assert not w["tiles"] or "".join(w["tiles"]) == w["km"], (s["id"], w["km"])
+
+
+async def test_an_editor_makes_a_course_in_any_language_and_only_the_owner_puts_it_live(client, db):
+    await _seed(db)
+    editor = await _login(client, db, "teacher@example.com", platform_role="creator")
+    owner = await _login(client, db, "owner@example.com", platform_role="core")
+
+    km = (await client.get("/paths/studio/courses", headers=editor)).json()["courses"][0]
+    assert km["tiles"] == "khmer" and km["helper"] == "en" and [c["id"] for c in km["classes"]] == ["1", "2"]
+
+    body = {
+        "language": "fr",
+        "helper": "km",
+        "title": {"fr": "Apprendre le français", "km": "រៀនភាសាបារាំង"},
+        "classes": [{"id": "vowel", "name": {"km": "ស្រៈ"}}],
+    }
+    fr = (await client.post("/paths/studio/courses", headers=editor, json=body)).json()
+    assert fr["id"] == "fr" and fr["published"] is False and fr["tiles"] == "letters" and fr["order"] == 2
+    assert (await client.post("/paths/studio/courses", headers=editor, json=body)).json()["id"] == "fr-2"
+    assert "fr" not in [c["id"] for c in (await client.get("/paths/courses", headers=editor)).json()["courses"]]
+
+    r = await client.put("/paths/studio/courses/fr", headers=editor, json={**body, "tiles": "typed"})
+    assert r.json()["tiles"] == "typed"
+    assert (await client.put("/paths/studio/courses/fr", headers=editor, json={**body, "language": "French"})).status_code == 422
+    assert (await client.post("/paths/studio/courses/fr/publish", headers=editor)).status_code == 403
+    assert (await client.post("/paths/studio/courses/fr/publish", headers=owner)).json()["published"] is True
+    assert "fr" in [c["id"] for c in (await client.get("/paths/courses", headers=editor)).json()["courses"]]
+    # A unit in the new course is saved and listed like any other.
+    await client.put(
+        "/paths/studio/fr/units/fr-u1", headers=editor, json={"title": {"fr": "Les voyelles"}, "order": 1, "stops": [], "tags": []}
+    )
+    assert [u["id"] for u in (await client.get("/paths/studio/fr", headers=editor)).json()["units"]] == ["fr-u1"]

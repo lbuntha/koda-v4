@@ -35,11 +35,28 @@ export const KhmerPathStudioAPI = {
 
 /* ------------------------------------------------------------------ courses and units (docs/LANGUAGE_PATH_PLAN.md) */
 
-export interface StudioCourse {
+/** A kind of letter a course teaches apart (Khmer's two series, vowels and consonants). */
+export interface LetterClass {
   id: string;
+  name: Record<string, string>;
+}
+
+/** How a course's words split into tiles: Khmer clusters, single letters, or as the editor types them. */
+export type TileRule = "khmer" | "letters" | "typed";
+
+/** A course's settings, as the Studio edits them. */
+export interface CourseIn {
   language: string;
+  /** The language meanings are written in. */
+  helper: string;
   title: Record<string, string>;
+  tiles: TileRule;
+  classes: LetterClass[];
   order: number;
+}
+
+export interface StudioCourse extends CourseIn {
+  id: string;
   published: boolean;
 }
 
@@ -73,6 +90,10 @@ const paths = async <T>(path: string, options: { method?: "GET" | "POST" | "PUT"
 
 export const PathStudioAPI = {
   courses: () => paths<{ courses: StudioCourse[]; canPublish: boolean }>("/courses"),
+  createCourse: (body: CourseIn) => paths<StudioCourse>("/courses", { method: "POST", body }),
+  saveCourse: (course: string, body: CourseIn) => paths<StudioCourse>(`/courses/${course}`, { method: "PUT", body }),
+  publishCourse: (course: string) => paths<StudioCourse>(`/courses/${course}/publish`, { method: "POST" }),
+  unpublishCourse: (course: string) => paths<StudioCourse>(`/courses/${course}/unpublish`, { method: "POST" }),
   units: (course: string) => paths<{ units: StudioUnit[]; canPublish: boolean }>(`/${course}`),
   saveUnit: (course: string, unit: string, body: UnitIn) => paths<StudioUnit>(`/${course}/units/${unit}`, { method: "PUT", body }),
   publishUnit: (course: string, unit: string) => paths<StudioUnit>(`/${course}/units/${unit}/publish`, { method: "POST" }),

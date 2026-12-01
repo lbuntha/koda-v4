@@ -8,7 +8,25 @@
         "en": "Learn Khmer",
         "km": "រៀនភាសាខ្មែរ"
       },
-      "published": true
+      "published": true,
+      "helper": "en",
+      "tiles": "khmer",
+      "classes": [
+        {
+          "id": "1",
+          "name": {
+            "en": "Series 1",
+            "km": "សំឡេងអ"
+          }
+        },
+        {
+          "id": "2",
+          "name": {
+            "en": "Series 2",
+            "km": "សំឡេងអូ"
+          }
+        }
+      ]
     }
   ],
   "units": {

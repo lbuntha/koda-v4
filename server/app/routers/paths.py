@@ -62,6 +62,43 @@ class Tag(Model):
     label: str = Field(default="", max_length=160)
 
 
+LANG = Annotated[str, Field(pattern=r"^[a-z]{2,3}$")]
+TILE_RULES = ("khmer", "letters", "typed")
+
+
+class LetterClass(Model):
+    """A kind of letter a course teaches apart (Khmer's two consonant series, English vowels and consonants)."""
+
+    id: str = Field(min_length=1, max_length=16, pattern=r"^[a-z0-9-]+$")
+    name: dict[str, Annotated[str, Field(max_length=60)]] = Field(default_factory=dict, max_length=8)
+
+
+class CourseIn(Model):
+    """A course's settings: what language it teaches, what language meanings are written in, how words split into tiles."""
+
+    language: LANG
+    helper: LANG = "en"
+    title: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=8)
+    tiles: str = Field(default="letters", pattern="^(" + "|".join(TILE_RULES) + ")$")
+    classes: list[LetterClass] = Field(default_factory=list, max_length=8)
+    order: int = Field(default=0, ge=0, le=10_000)
+
+
+def _course_out(row: dict[str, Any]) -> dict[str, Any]:
+    """A course and its settings; a course saved before settings existed gets its language's defaults."""
+    language = row.get("language") or row["id"]
+    return {
+        "id": row["id"],
+        "language": language,
+        "helper": row.get("helper") or "en",
+        "title": row.get("title") or {},
+        "tiles": row.get("tiles") or ("khmer" if language == "km" else "letters"),
+        "classes": row.get("classes") or [],
+        "order": row.get("order", 0),
+        "published": bool(row.get("published")),
+    }
+
+
 class UnitIn(Model):
     title: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=8)
     order: int = Field(ge=0, le=10_000)
@@ -104,7 +141,7 @@ async def courses(db: Db, _: CanRead) -> dict[str, Any]:
         # What the path draws for a stop that is not a built-in letter, before its unit's content is downloaded.
         symbols = await repo.published_symbols(db, c["id"])
         listed = [{**_unit_out(u), "symbols": {s: symbols[s] for s in u.get("stops") or [] if s in symbols}} for u in units]
-        out.append({"id": c["id"], "language": c.get("language"), "title": c.get("title"), "units": listed})
+        out.append({**_course_out(c), "units": listed})
     return {"courses": out}
 
 
@@ -125,8 +162,45 @@ async def unit_content(course: str, unit: str, db: Db, _: CanRead) -> dict[str, 
 async def studio_courses(db: Db, p: CanEdit) -> dict[str, Any]:
     """Every course, live or not, for the Studio's course picker."""
     rows = await repo.list_courses(db, published_only=False)
-    keep = ("id", "language", "title", "order", "published")
-    return {"courses": [{k: c.get(k) for k in keep} for c in rows], "canPublish": principal_can(p, "content:all")}
+    return {"courses": [_course_out(c) for c in rows], "canPublish": principal_can(p, "content:all")}
+
+
+@router.post("/studio/courses")
+async def create_course(body: CourseIn, db: Db, p: CanEdit) -> dict[str, Any]:
+    """A new course, not live. Its id is its language (fr), or the language and a number when that is taken (fr-2)."""
+    taken = {c["id"] for c in await repo.list_courses(db, published_only=False)}
+    course = (
+        body.language
+        if body.language not in taken
+        else next(f"{body.language}-{n}" for n in range(2, 1000) if f"{body.language}-{n}" not in taken)
+    )
+    order = body.order or len(taken) + 1
+    return _course_out(await repo.save_course(db, course, {**body.model_dump(), "order": order}, p.subject_id))
+
+
+@router.put("/studio/courses/{course}")
+async def save_course(course: str, body: CourseIn, db: Db, p: CanEdit) -> dict[str, Any]:
+    if await repo.get_course(db, _course(course)) is None:
+        raise NotFound("No such course.", "course_not_found")
+    return _course_out(await repo.save_course(db, course, body.model_dump(), p.subject_id))
+
+
+async def _set_course_live(course: str, db: Any, published: bool, by: str) -> dict[str, Any]:
+    if await repo.get_course(db, _course(course)) is None:
+        raise NotFound("No such course.", "course_not_found")
+    row = await repo.set_course_published(db, course, published, by)
+    assert row is not None
+    return _course_out(row)
+
+
+@router.post("/studio/courses/{course}/publish")
+async def publish_course(course: str, db: Db, p: CanPublish) -> dict[str, Any]:
+    return await _set_course_live(course, db, True, p.subject_id)
+
+
+@router.post("/studio/courses/{course}/unpublish")
+async def unpublish_course(course: str, db: Db, p: CanPublish) -> dict[str, Any]:
+    return await _set_course_live(course, db, False, p.subject_id)
 
 
 @router.get("/studio/{course}")

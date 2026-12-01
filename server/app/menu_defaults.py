@@ -60,9 +60,9 @@ DEFAULT_MENU: list[dict] = [
     # as Rebus Studio: a Content creator (a teacher) drafts, the owner publishes.
     {"itemId": "puzzle-studio", "label": "Puzzle Studio", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 44},
-    # Where the Khmer Path's reading content is checked item by item and
-    # published. Editors (`content:write`) check; only the owner publishes.
-    {"itemId": "khmer-path-studio", "label": "Khmer Path Studio", "icon": "art:menu-library-studio",
+    # The Language Studio: language courses, their units and stops, checked
+    # item by item. Editors (`content:write`) check; only the owner publishes.
+    {"itemId": "khmer-path-studio", "label": "Language Studio", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 44},
     {"itemId": "users", "label": "Users", "icon": "art:menu-users", "badge": "Manage",
      "requires": "user:manage", "order": 45},

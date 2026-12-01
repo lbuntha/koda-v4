@@ -11,14 +11,15 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, CheckCircle2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2, Volume2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, Settings2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UISectionHeader, UITextarea, UIToggle } from "../../components/ui";
-import { say } from "../../library/voice";
 import { messageOf } from "../../rebus/studio/useStudioAction";
 import { PicturePicker } from "./PicturePicker";
-import { ClipControls, geminiClip } from "./ClipControls";
+import { ClipControls, CourseLanguageContext, geminiClip, speak, useCourseLanguage } from "./ClipControls";
+import { CourseEditor } from "./CourseEditor";
+import { languageName } from "../languages";
 import { letterById } from "../letters";
 import { STEPS, checkedCount, defaultSteps, emptyDraft, parseTiles, tilesText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
 import { PathStudioAPI, type StudioCourse, type StudioStop, type StudioUnit, type UnitIn, type UnitTagIn } from "./studioApi";
@@ -83,18 +84,29 @@ export const KhmerPathStudio: React.FC = () => {
   const [units, setUnits] = useState<StudioUnit[] | null>(null);
   const [canPublish, setCanPublish] = useState(false);
   const [unitId, setUnitId] = useState<string | null>(null);
+  /** The course whose settings are open, or "new" for a new course. */
+  const [settings, setSettings] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    PathStudioAPI.courses()
-      .then((r) => {
-        setCourses(r.courses);
-        setCanPublish(r.canPublish);
-        // One course: straight to its units.
-        if (r.courses.length === 1) setCourse(r.courses[0].id);
-      })
-      .catch((e) => setError(messageOf(e)));
+  const refreshCourses = useCallback(async () => {
+    try {
+      const r = await PathStudioAPI.courses();
+      setCourses(r.courses);
+      setCanPublish(r.canPublish);
+      return r.courses;
+    } catch (e) {
+      setError(messageOf(e));
+      return null;
+    }
   }, []);
+  useEffect(() => {
+    // One course: straight to its units, as before there were more.
+    void refreshCourses().then((list) => {
+      if (list?.length === 1) setCourse(list[0].id);
+    });
+  }, [refreshCourses]);
+  const info = courses?.find((c) => c.id === course) ?? null;
+  const language = info?.language ?? course ?? "km";
 
   const refreshUnits = useCallback(async () => {
     if (!course) return;
@@ -113,7 +125,7 @@ export const KhmerPathStudio: React.FC = () => {
   const unit = units?.find((u) => u.id === unitId) ?? null;
   useEffect(() => {
     window.scrollTo?.({ top: 0 });
-  }, [unitId]);
+  }, [unitId, course, settings]);
 
   /** Swap a unit with its neighbour, and save both. */
   const move = async (i: number, by: -1 | 1) => {
@@ -146,7 +158,7 @@ export const KhmerPathStudio: React.FC = () => {
     const order = Math.max(0, ...units.map((u) => u.order)) + 1;
     try {
       await PathStudioAPI.saveUnit(course, `${course}-u${n}`, {
-        title: { en: t("khmerPathStudio.unit.newTitle", { n: String(n) }) },
+        title: { [info?.helper ?? "en"]: t("khmerPathStudio.unit.newTitle", { n: String(n) }) },
         order,
         stops: [],
         tags: [],
@@ -159,6 +171,7 @@ export const KhmerPathStudio: React.FC = () => {
   };
 
   return (
+    <CourseLanguageContext.Provider value={language}>
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <UISectionHeader title={t("khmerPathStudio.title")} subtitle={t("khmerPathStudio.subtitle")} icon={<ListChecks className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />} />
       {error && (
@@ -167,26 +180,74 @@ export const KhmerPathStudio: React.FC = () => {
         </p>
       )}
 
-      {!course ? (
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {(courses ?? []).map((c) => (
-            <li key={c.id}>
-              <button type="button" onClick={() => setCourse(c.id)} className={themeSystem.card("interactive", "w-full p-4 text-left font-black text-ink")}>
-                {titleOf(c.title, lang)}
-              </button>
-            </li>
-          ))}
-        </ul>
+      {settings ? (
+        <CourseEditor
+          key={settings}
+          course={settings === "new" ? null : (courses?.find((c) => c.id === settings) ?? null)}
+          canPublish={canPublish}
+          onBack={() => setSettings(null)}
+          onSaved={async (saved) => {
+            await refreshCourses();
+            if (settings === "new") {
+              setSettings(null);
+              setUnitId(null);
+              setUnits(null);
+              setCourse(saved.id);
+            }
+          }}
+        />
+      ) : !course ? (
+        <section className="space-y-3" aria-label={t("khmerPathStudio.course.list")}>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {(courses ?? []).map((c) => (
+              <li key={c.id} className={themeSystem.card("default", "flex items-center gap-2 p-3")}>
+                <button type="button" onClick={() => setCourse(c.id)} className="min-w-0 flex-1 text-left">
+                  <span lang={c.language} className="block truncate text-lg font-black text-ink">
+                    {titleOf(c.title, lang) || languageName(c.language)}
+                  </span>
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    <span className={themeSystem.badge(c.published ? "success" : "neutral")}>{c.published ? t("khmerPathStudio.unit.live") : t("khmerPathStudio.unit.notLive")}</span>
+                    <span className={themeSystem.badge("info")}>{languageName(c.language)}</span>
+                  </span>
+                </button>
+                <button type="button" aria-label={t("khmerPathStudio.course.settingsOf", { course: titleOf(c.title, lang) || c.id })} onClick={() => setSettings(c.id)} className={themeSystem.button("ghost", "icon")}>
+                  <Settings2 className="h-5 w-5" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <UIButton variant="secondary" icon={<Plus />} onClick={() => setSettings("new")} disabled={!courses}>
+            {t("khmerPathStudio.course.add")}
+          </UIButton>
+        </section>
       ) : unit ? (
         <UnitEditor key={unit.id} course={course} unit={unit} canPublish={canPublish} onBack={() => setUnitId(null)} onChanged={refreshUnits} />
       ) : (
         <section className="space-y-3" aria-label={t("khmerPathStudio.units")}>
+          <div className="flex flex-wrap items-center gap-2">
+            <UIButton
+              variant="ghost"
+              icon={<Undo2 />}
+              onClick={() => {
+                setCourse(null);
+                setUnits(null);
+              }}
+            >
+              {t("khmerPathStudio.course.all")}
+            </UIButton>
+            <h2 lang={language} className="min-w-0 flex-1 truncate text-xl font-black text-ink">
+              {info ? titleOf(info.title, lang) || languageName(info.language) : course}
+            </h2>
+            <UIButton variant="ghost" icon={<Settings2 />} onClick={() => setSettings(course)}>
+              {t("khmerPathStudio.course.settings")}
+            </UIButton>
+          </div>
           <ol className="space-y-2">
             {(units ?? []).map((u, i) => (
               <li key={u.id} className={themeSystem.card("default", "flex items-center gap-3 p-3")}>
                 <span className="w-8 shrink-0 text-center font-mono text-sm font-black text-muted">{i + 1}</span>
                 <button type="button" onClick={() => setUnitId(u.id)} className="min-w-0 flex-1 text-left">
-                  <span lang={course} className="block truncate text-lg font-black text-ink">
+                  <span lang={language} className="block truncate text-lg font-black text-ink">
                     {titleOf(u.title, lang) || u.id}
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
@@ -224,6 +285,7 @@ export const KhmerPathStudio: React.FC = () => {
         </section>
       )}
     </div>
+    </CourseLanguageContext.Provider>
   );
 };
 
@@ -237,6 +299,7 @@ const UnitEditor: React.FC<{
   onChanged(): Promise<void>;
 }> = ({ course, unit, canPublish, onBack, onChanged }) => {
   const { t } = useT();
+  const language = useCourseLanguage();
   const [form, setForm] = useState<UnitIn>({
     title: unit.title,
     order: unit.order,
@@ -333,7 +396,7 @@ const UnitEditor: React.FC<{
         <UIButton variant="ghost" icon={<Undo2 />} onClick={onBack}>
           {t("khmerPathStudio.allUnits")}
         </UIButton>
-        <h2 lang={course} className="text-xl font-black text-ink">
+        <h2 lang={language} className="text-xl font-black text-ink">
           {titleOf(form.title, course) || unit.id}
         </h2>
         <span className={themeSystem.badge(unit.published ? "success" : "neutral")}>{unit.published ? t("khmerPathStudio.unit.live") : t("khmerPathStudio.unit.notLive")}</span>
@@ -414,7 +477,7 @@ const UnitEditor: React.FC<{
             return (
               <li key={id} className="flex items-center gap-2 rounded-2xl border border-line p-2">
                 <button type="button" onClick={() => setOpenStop(id)} disabled={dirty} className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:opacity-60">
-                  <span lang={course} className="grid h-11 min-w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 px-2 text-xl font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
+                  <span lang={language} className="grid h-11 min-w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 px-2 text-xl font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
                     {isCheck(id) ? <ListChecks className="h-5 w-5" aria-hidden /> : symbolOf(id, row)}
                   </span>
                   <span className="min-w-0">
@@ -516,6 +579,7 @@ const StopEditor: React.FC<{
   onChanged(): Promise<void>;
 }> = ({ course, stopId, title, row, problems, canPublish, onBack, onChanged }) => {
   const { t } = useT();
+  const language = useCourseLanguage();
   const [draft, setDraft] = useState<StopDraft>(() => ({
     ...emptyDraft(),
     ...(row?.draft ?? {}),
@@ -638,7 +702,7 @@ const StopEditor: React.FC<{
     setVoicing({ done: 0, total: todo.length });
     try {
       for (const [n, item] of todo.entries()) {
-        setAudio(item.spot, await geminiClip(item.text));
+        setAudio(item.spot, await geminiClip(item.text, language));
         setVoicing({ done: n + 1, total: todo.length });
       }
       setMessage({ tone: "success", text: t("khmerPathStudio.voice.madeAll", { n: String(todo.length) }) });
@@ -675,12 +739,12 @@ const StopEditor: React.FC<{
             <PicturePicker value={w.picture} label={w.en || w.km} onChange={(picture) => editWord(list, i, { picture })} />
             <label className="min-w-24 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
-              <UIInput lang="km" value={w.km} onChange={(e) => editWord(list, i, { km: e.target.value })} className="text-xl" />
+              <UIInput lang={language} value={w.km} onChange={(e) => editWord(list, i, { km: e.target.value })} className="text-xl" />
             </label>
             <button
               type="button"
               aria-label={t("khmerPathStudio.hear", { text: w.km })}
-              onClick={() => void say(w.km, "km", w.audio ?? undefined)}
+              onClick={() => void speak(w.km, language, w.audio ?? undefined)}
               disabled={!w.km}
               className={`${themeSystem.button("ghost", "icon")} ${w.audio ? "text-emerald-600" : ""}`}
             >
@@ -700,7 +764,7 @@ const StopEditor: React.FC<{
             <label className="min-w-32 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.tiles")}</span>
               <UIInput
-                lang="km"
+                lang={language}
                 defaultValue={tilesText(w.tiles)}
                 onBlur={(e) => {
                   const tiles = parseTiles(e.target.value);
@@ -794,7 +858,7 @@ const StopEditor: React.FC<{
         <section className={themeSystem.card("default", "space-y-2 p-4")}>
           <label className="block w-40">
             <span className={FIELD}>{t("khmerPathStudio.meet.symbol")}</span>
-            <UIInput lang={course} value={meet.symbol ?? ""} onChange={(e) => editMeet({ symbol: e.target.value })} className="text-xl" />
+            <UIInput lang={language} value={meet.symbol ?? ""} onChange={(e) => editMeet({ symbol: e.target.value })} className="text-xl" />
           </label>
           <p className="text-sm text-muted">{t("khmerPathStudio.meet.symbolHelp")}</p>
         </section>
@@ -808,7 +872,7 @@ const StopEditor: React.FC<{
             {letterById(stopId) ? null : (
               <label className="w-28">
                 <span className={FIELD}>{t("khmerPathStudio.meet.symbol")}</span>
-                <UIInput lang={course} value={meet.symbol ?? ""} placeholder="ា" onChange={(e) => editMeet({ symbol: e.target.value })} className="text-xl" />
+                <UIInput lang={language} value={meet.symbol ?? ""} placeholder="ា" onChange={(e) => editMeet({ symbol: e.target.value })} className="text-xl" />
               </label>
             )}
             <label className="min-w-24 flex-1">
@@ -824,14 +888,14 @@ const StopEditor: React.FC<{
             <PicturePicker value={meet.word?.picture} label={meet.word?.en || meet.word?.km || ""} onChange={(picture) => editMeetWord({ picture })} />
             <label className="min-w-24 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.meet.word")}</span>
-              <UIInput lang="km" value={meet.word?.km ?? ""} onChange={(e) => editMeetWord({ km: e.target.value })} className="text-xl" />
+              <UIInput lang={language} value={meet.word?.km ?? ""} onChange={(e) => editMeetWord({ km: e.target.value })} className="text-xl" />
             </label>
             <button
               type="button"
               aria-label={t("khmerPathStudio.hear", {
                 text: meet.word?.km ?? "",
               })}
-              onClick={() => meet.word && void say(meet.word.km, "km", meet.word.audio ?? undefined)}
+              onClick={() => meet.word && void speak(meet.word.km, language, meet.word.audio ?? undefined)}
               disabled={!meet.word?.km}
               className={`${themeSystem.button("ghost", "icon")} ${meet.word?.audio ? "text-emerald-600" : ""}`}
             >
@@ -855,7 +919,7 @@ const StopEditor: React.FC<{
             <label className="min-w-48 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.sounds")}</span>
               <UIInput
-                lang="km"
+                lang={language}
                 value={soundsText}
                 onChange={(e) => {
                   setSoundsText(e.target.value);
@@ -875,8 +939,8 @@ const StopEditor: React.FC<{
               <span key={s} className="inline-flex items-center rounded-xl border-2 border-line pr-1">
                 <button
                   type="button"
-                  lang="km"
-                  onClick={() => void say(s, "km", draft.soundAudio?.[s])}
+                  lang={language}
+                  onClick={() => void speak(s, language, draft.soundAudio?.[s])}
                   className={`px-3 py-1 text-2xl font-bold ${draft.soundAudio?.[s] ? "text-emerald-700 dark:text-emerald-300" : "text-ink"}`}
                 >
                   {s}
@@ -902,12 +966,12 @@ const StopEditor: React.FC<{
               <div className="flex flex-wrap items-end gap-3">
                 <label className="min-w-48 flex-[2]">
                   <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
-                  <UIInput lang="km" value={s.km} onChange={(e) => editSentence(i, { km: e.target.value })} className="text-xl" />
+                  <UIInput lang={language} value={s.km} onChange={(e) => editSentence(i, { km: e.target.value })} className="text-xl" />
                 </label>
                 <button
                   type="button"
                   aria-label={t("khmerPathStudio.hear", { text: s.km })}
-                  onClick={() => void say(s.km, "km", s.audio ?? undefined)}
+                  onClick={() => void speak(s.km, language, s.audio ?? undefined)}
                   disabled={!s.km}
                   className={`${themeSystem.button("ghost", "icon")} ${s.audio ? "text-emerald-600" : ""}`}
                 >
@@ -927,7 +991,7 @@ const StopEditor: React.FC<{
                 <label className="min-w-32 flex-1">
                   <span className={FIELD}>{t("khmerPathStudio.choices")}</span>
                   <UIInput
-                    lang="km"
+                    lang={language}
                     defaultValue={s.choices.join(" · ")}
                     onBlur={(e) => {
                       const choices = parseTiles(e.target.value);
@@ -942,7 +1006,7 @@ const StopEditor: React.FC<{
                 <label className="min-w-24">
                   <span className={FIELD}>{t("khmerPathStudio.answer")}</span>
                   <select
-                    lang="km"
+                    lang={language}
                     value={s.answer}
                     onChange={(e) => editSentence(i, { answer: e.target.value })}
                     className="block h-11 rounded-xl border-2 border-line bg-surface px-3 text-lg text-ink"
@@ -1019,7 +1083,7 @@ const StopEditor: React.FC<{
             <p className="font-black text-ink">{t("khmerPathStudio.notYet")}</p>
             <ul className="mt-1 list-disc pl-5 text-sm text-body">
               {blockers.slice(0, 6).map((b) => (
-                <li key={b} lang="km">
+                <li key={b} lang={language}>
                   {b}
                 </li>
               ))}

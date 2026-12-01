@@ -1419,6 +1419,15 @@ app.post("/api/library/voice", async (req, res) => {
   const authorization = req.headers.authorization;
   const text = String(req.body?.text ?? "").trim().slice(0, 400);
   const language = req.body?.language === "km" ? "km" : "en";
+  // Any course's language (fr, th …) for the Language Studio; word timings stay as for English.
+  const spoken = typeof req.body?.language === "string" && /^[a-z]{2,3}$/.test(req.body.language) ? req.body.language : language;
+  const spokenName = (() => {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "language" }).of(spoken) ?? "English";
+    } catch {
+      return "English";
+    }
+  })();
   const askedWords = Array.isArray(req.body?.words) ? req.body.words : [];
   const words = askedWords.filter((word: unknown): word is string => typeof word === "string" && word.length <= 100).slice(0, 100);
   if (!authorization) return res.status(401).json({ error: { code: "auth", message: "Sign in to record a book." } });
@@ -1440,7 +1449,7 @@ app.post("/api/library/voice", async (req, res) => {
       ?? LIBRARY_VOICE_CHARACTERS.lila;
     const response = await ai.models.generateContent({
       model: process.env.GEMINI_TTS_MODEL ?? "gemini-3.1-flash-tts-preview",
-      contents: [{ parts: [{ text: `Read this ${language === "km" ? "Khmer" : "English"} sentence from a children's story aloud. ${character.direction} Read slowly and clearly, exactly as written. Do not translate or add anything: ${text}` }] }],
+      contents: [{ parts: [{ text: `Read this ${spokenName} sentence from a children's story aloud. ${character.direction} Read slowly and clearly, exactly as written. Do not translate or add anything: ${text}` }] }],
       config: {
         responseModalities: ["AUDIO"],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: character.voice } } },

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { Mic, Sparkles, Square, Trash2, Upload } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
@@ -6,6 +6,7 @@ import { tutorHeaders } from "../../lib/tutorApi";
 import { pcmToWav, uploadClip } from "../../library/clips";
 import { useRecorder } from "../../library/studio/recorder";
 import { asStandardAudio } from "../../library/studio/UnitNamesPanel";
+import { say } from "../../library/voice";
 
 /**
  * A recording for one item of a stop: record it here, upload a file, or ask
@@ -13,9 +14,31 @@ import { asStandardAudio } from "../../library/studio/UnitNamesPanel";
  * on phones for offline use) and the item stores only its id.
  */
 
+/** The language of the course being edited: what is typed, read aloud and recorded. */
+export const CourseLanguageContext = createContext("km");
+export const useCourseLanguage = () => useContext(CourseLanguageContext);
+
+/**
+ * Hear an item: its recording first, else the device's voice for the course's
+ * language (Khmer and English through the app's own voice).
+ */
+export async function speak(text: string, language: string, clip?: string | null): Promise<boolean> {
+  if (language === "km" || language === "en") return say(text, language, clip ?? undefined);
+  if (clip && (await say(text, "en", clip))) return true;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = language;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Gemini reads one line through the Library's voice route (billed: only when the owner presses a button). */
-export async function geminiClip(text: string): Promise<string> {
-  const res = await fetch("/api/library/voice", { method: "POST", headers: await tutorHeaders(), body: JSON.stringify({ text, words: [text], language: "km", character: "lila" }) });
+export async function geminiClip(text: string, language: string): Promise<string> {
+  const res = await fetch("/api/library/voice", { method: "POST", headers: await tutorHeaders(), body: JSON.stringify({ text, words: [text], language, character: "lila" }) });
   const body = (await res.json().catch(() => null)) as { audio?: string; error?: { message?: string } } | null;
   if (!res.ok || !body?.audio) throw new Error(body?.error?.message ?? "Gemini could not read it.");
   return (await uploadClip(pcmToWav(body.audio))).id;
@@ -23,6 +46,7 @@ export async function geminiClip(text: string): Promise<string> {
 
 export function ClipControls({ text, audio, onAudio, compact = false }: { text: string; audio: string | null | undefined; onAudio(id: string | null): void; compact?: boolean }) {
   const { t } = useT();
+  const language = useCourseLanguage();
   const recorder = useRecorder();
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -69,7 +93,7 @@ export function ClipControls({ text, audio, onAudio, compact = false }: { text: 
               if (f) void upload(f);
             }}
           />
-          <button type="button" aria-label={t("khmerPathStudio.voice.gemini", { text })} disabled={!text || busy || recording} onClick={() => void run(() => geminiClip(text))} className={button}>
+          <button type="button" aria-label={t("khmerPathStudio.voice.gemini", { text })} disabled={!text || busy || recording} onClick={() => void run(() => geminiClip(text, language))} className={button}>
             <Sparkles className={icon} aria-hidden />
           </button>
         </>

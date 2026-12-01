@@ -18,6 +18,10 @@ const stop = (id: string, draft: Partial<StudioStop["draft"]> = {}): StudioStop 
 
 const api = vi.hoisted(() => ({
   courses: vi.fn(),
+  createCourse: vi.fn(),
+  saveCourse: vi.fn(),
+  publishCourse: vi.fn(),
+  unpublishCourse: vi.fn(),
   units: vi.fn(),
   saveUnit: vi.fn(),
   publishUnit: vi.fn(),
@@ -33,10 +37,12 @@ vi.mock("./PicturePicker", () => ({ PicturePicker: () => null }));
 
 import { KhmerPathStudio } from "./KhmerPathStudio";
 
+const KM = { id: "km", language: "km", helper: "en", title: { en: "Learn Khmer" }, tiles: "khmer" as const, classes: [], order: 1, published: true };
+
 beforeEach(() => {
   vi.clearAllMocks();
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
-  api.courses.mockResolvedValue({ courses: [{ id: "km", language: "km", title: { en: "Learn Khmer" }, order: 1, published: true }], canPublish: true });
+  api.courses.mockResolvedValue({ courses: [KM], canPublish: true });
   api.units.mockResolvedValue({ units, canPublish: true });
   api.saveUnit.mockImplementation(async (_c: string, id: string, body: UnitIn) => ({ ...units[0], ...body, id }));
   api.unitStops.mockResolvedValue({ stops: [stop("ka"), stop("aa", { meet: { symbol: "ា", name: "aa", hint: "", word: null, ok: false } })], problems: { ka: ["x"] } });
@@ -94,5 +100,23 @@ describe("the path Studio", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
     expect(api.saveStop.mock.calls[0][2].steps).toEqual(["meet", "write"]);
+  });
+
+  it("makes a new course in a chosen language, not live, and opens it", async () => {
+    const fr = { ...KM, id: "fr", language: "fr", helper: "km", title: { fr: "Le français" }, tiles: "letters" as const, published: false };
+    api.createCourse.mockResolvedValue(fr);
+    render(<KhmerPathStudio />);
+    await screen.findByText("ក ខ");
+    fireEvent.click(screen.getByRole("button", { name: "All courses" }));
+    fireEvent.click(screen.getByRole("button", { name: "New course" }));
+    fireEvent.change(screen.getByLabelText("Language the course teaches"), { target: { value: "fr" } });
+    fireEvent.change(screen.getByLabelText("Language for meanings and hints"), { target: { value: "km" } });
+    fireEvent.change(screen.getByLabelText("Title in French · Français"), { target: { value: "Le français" } });
+    api.courses.mockResolvedValue({ courses: [KM, fr], canPublish: true });
+    api.units.mockResolvedValue({ units: [], canPublish: true });
+    fireEvent.click(screen.getByRole("button", { name: "Create course" }));
+    await waitFor(() => expect(api.createCourse).toHaveBeenCalledWith(expect.objectContaining({ language: "fr", helper: "km", tiles: "letters", title: { fr: "Le français" } })));
+    expect(await screen.findByRole("heading", { name: "Le français" })).toBeTruthy();
+    await waitFor(() => expect(api.units).toHaveBeenLastCalledWith("fr"));
   });
 });

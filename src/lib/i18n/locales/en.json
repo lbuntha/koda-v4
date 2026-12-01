@@ -52,7 +52,7 @@
     "viewAchievements": "View achievements",
     "cleanup": "Data Cleanup",
     "puzzle-studio": "Puzzle Studio",
-    "khmer-path-studio": "Khmer Path Studio"
+    "khmer-path-studio": "Language Studio"
   },
   "learnHub": {
     "categories": "What to do",
@@ -6688,8 +6688,8 @@
     }
   },
   "khmerPathStudio": {
-    "title": "Khmer Path Studio",
-    "subtitle": "Check what children read at each stop, item by item. Only items marked OK can go live.",
+    "title": "Language Studio",
+    "subtitle": "Build a course for any language: its units, its stops, and what children read, hear and write at each one.",
     "group": "Group {n}",
     "letter": "Letter {letter}",
     "check": "Check: {letters}",
@@ -6810,6 +6810,34 @@
       "makeMissing": "Make {n} missing voices with Gemini",
       "making": "Gemini: {done} of {total}…",
       "madeAll": "Made {n} voices. Save to keep them."
+    },
+    "course": {
+      "list": "Courses",
+      "all": "All courses",
+      "settings": "Course settings",
+      "settingsOf": "Settings for {course}",
+      "add": "New course",
+      "new": "New course",
+      "create": "Create course",
+      "language": "Language the course teaches",
+      "choose": "Choose a language",
+      "languageFixed": "A course's language stays as it was made: start a new course for another language.",
+      "helper": "Language for meanings and hints",
+      "helperHelp": "What the learner already reads: meanings, hints and letter kinds are written in it.",
+      "titleIn": "Title in {language}",
+      "tiles": "How words split into tiles",
+      "tileRule": {
+        "letters": "One tile per letter (c · a · t)",
+        "khmer": "Khmer clusters (consonant · foot · vowel)",
+        "typed": "As the editor types them"
+      },
+      "classes": "Kinds of letter",
+      "classesHelp": "Groups the course teaches apart, like Khmer's two consonant series or vowels and consonants. Find rounds keep wrong answers to the same kind.",
+      "className": "Name in {language}",
+      "addClass": "Add a kind",
+      "putLive": "Put course live",
+      "takeOff": "Take course off",
+      "back": "Back"
     }
   }
 }

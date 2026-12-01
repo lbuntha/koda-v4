@@ -182,7 +182,29 @@ async def ensure_courses(db: AsyncIOMotorDatabase, courses: list[dict[str, Any]]
         t = now()
         res = await db.path_courses.update_one({"id": c["id"]}, {"$setOnInsert": {**c, "createdAt": t, "updatedAt": t}}, upsert=True)
         created += 1 if res.upserted_id is not None else 0
+        # Settings added to the seed later reach a course that has none of its own yet.
+        for key in ("helper", "tiles", "classes"):
+            if key in c:
+                await db.path_courses.update_one({"id": c["id"], key: {"$exists": False}}, {"$set": {key: c[key]}})
     return created
+
+
+async def save_course(db: AsyncIOMotorDatabase, course: str, fields: dict[str, Any], by: str | None) -> dict[str, Any]:
+    """Create a course (not live) or change its settings. Whether it is live is set on its own."""
+    t = now()
+    await db.path_courses.update_one(
+        {"id": course},
+        {"$set": {**fields, "updatedAt": t, "updatedBy": by}, "$setOnInsert": {"id": course, "createdAt": t, "published": False}},
+        upsert=True,
+    )
+    row = await get_course(db, course)
+    assert row is not None
+    return row
+
+
+async def set_course_published(db: AsyncIOMotorDatabase, course: str, published: bool, by: str | None) -> dict[str, Any] | None:
+    await db.path_courses.update_one({"id": course}, {"$set": {"published": published, "publishedBy": by}})
+    return await get_course(db, course)
 
 
 # ------------------------------------------------------------------ units

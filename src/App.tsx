@@ -1249,7 +1249,7 @@ export default function App() {
 
           {/* TAB: KHMER PATH STUDIO — check the path's reading content item by item; the owner publishes (content:write) */}
           {activeTab === "khmer-path-studio" && canEditArt && (
-            <Deferred label="Loading Khmer Path Studio">
+            <Deferred label="Loading Language Studio">
               <KhmerPathStudio />
             </Deferred>
           )}
