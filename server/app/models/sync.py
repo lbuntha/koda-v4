@@ -42,6 +42,13 @@ DOC_KINDS = {
     # Review: one child's mistakes still to fix, when each topic is due again,
     # and what has been fixed. Merged entry by entry, newer wins.
     "reviewProgress",
+    # Today's plan for one child, so their phone and tablet show the same steps
+    # and tick what either finished. Same day: the plan made first wins and the
+    # `done` maps are joined. See `merge_today_plan`.
+    "todayPlan",
+    # Study time today for one child, one entry per device (seconds), so the
+    # daily cap counts every device together. See `merge_play_time`.
+    "playTime",
     # XP, as a grow-only counter per learner *per device*: key `<learner>:<device>`,
     # body `{total, days: {YYYY-MM-DD: xp}}`. Only that device writes its key, so
     # two devices can never cancel each other's XP; a learner's XP is the sum of
@@ -78,7 +85,7 @@ KIND_PERMISSIONS = {
 #: learners in one family — a student and their younger sibling — share a
 #: permission but not a record, and the key is the only thing that distinguishes
 #: them. An adult is unaffected: they have no learner id to be held to.
-LEARNER_OWNED_KINDS = {"goals", "childSettings", "traceProgress", "khmerPath", "rebusPlay", "reviewProgress"}
+LEARNER_OWNED_KINDS = {"goals", "childSettings", "traceProgress", "khmerPath", "rebusPlay", "reviewProgress", "todayPlan", "playTime"}
 
 #: Art bodies are markup rather than settings, so they need a ceiling the other
 #: kinds do not. 64 KB is a generous illustration and a firm "that is a mistake"

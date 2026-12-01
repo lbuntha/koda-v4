@@ -109,6 +109,81 @@ def merge_rebus_play(existing: dict[str, Any], incoming: dict[str, Any]) -> dict
 REVIEW_FIXED_CAP = 200
 
 
+def merge_play_time(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
+    """Two copies of one child's study time today, joined.
+
+    `{day, devices: {deviceId: seconds}}`. A later day wins whole; on the same
+    day each device keeps its larger reading, as its seconds only grow. Mirrors
+    `mergePlayTime` in `src/lib/playTimeMerge.ts`.
+    """
+
+    def devices_of(body: dict[str, Any]) -> dict[str, float]:
+        raw = body.get("devices")
+        if not isinstance(raw, dict):
+            return {}
+        return {
+            k: v for k, v in raw.items()
+            if isinstance(k, str) and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+        }
+
+    ed = existing.get("day") if isinstance(existing.get("day"), str) else ""
+    idy = incoming.get("day") if isinstance(incoming.get("day"), str) else ""
+    if ed != idy:
+        return {"day": ed, "devices": devices_of(existing)} if ed > idy else {"day": idy, "devices": devices_of(incoming)}
+    devices = devices_of(existing)
+    for key, seconds in devices_of(incoming).items():
+        devices[key] = max(devices.get(key, 0), seconds)
+    return {"day": ed, "devices": devices}
+
+
+def merge_today_plan(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
+    """Two devices' Today plans for one child, joined.
+
+    A later day wins whole. On the same day the plan made first wins (or, if
+    the review switch differs, the newer one), so both devices show one plan;
+    on equal start times the one with more steps. `done` is the union, the
+    earlier time kept. Mirrors `mergeTodayPlans` in `src/lib/todayPlanMerge.ts`.
+    """
+
+    def is_plan(body: Any) -> bool:
+        return (
+            isinstance(body, dict)
+            and isinstance(body.get("day"), str)
+            and isinstance(body.get("createdAt"), str)
+            and isinstance(body.get("steps"), list)
+        )
+
+    if not is_plan(incoming):
+        return existing if is_plan(existing) else incoming
+    if not is_plan(existing):
+        return incoming
+    if existing["day"] != incoming["day"]:
+        return existing if existing["day"] > incoming["day"] else incoming
+
+    ea, ia = existing["createdAt"], incoming["createdAt"]
+    if existing.get("reviewOn") != incoming.get("reviewOn"):
+        base = existing if ea >= ia else incoming
+    elif ea != ia:
+        base = existing if ea < ia else incoming
+    else:
+        base = existing if len(existing["steps"]) >= len(incoming["steps"]) else incoming
+
+    def done_of(body: dict[str, Any]) -> dict[str, str]:
+        raw = body.get("done")
+        if not isinstance(raw, dict):
+            return {}
+        return {k: v for k, v in raw.items() if isinstance(k, str) and isinstance(v, str)}
+
+    done = done_of(existing)
+    for key, at in done_of(incoming).items():
+        if key not in done or at < done[key]:
+            done[key] = at
+    merged = {k: v for k, v in base.items() if k != "done"}
+    if done:
+        merged["done"] = done
+    return merged
+
+
 def merge_review_progress(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
     """Two devices' review records for one child, joined.
 
@@ -353,6 +428,10 @@ async def _apply_mutation(
             body = merge_rebus_play(existing.get("body") or {}, mutation.body)
         elif mutation.kind == "reviewProgress" and not mutation.deleted:
             body = merge_review_progress(existing.get("body") or {}, mutation.body)
+        elif mutation.kind == "todayPlan" and not mutation.deleted:
+            body = merge_today_plan(existing.get("body") or {}, mutation.body)
+        elif mutation.kind == "playTime" and not mutation.deleted:
+            body = merge_play_time(existing.get("body") or {}, mutation.body)
         else:
             return Conflict(opId=mutation.op_id, doc=_as_sync_doc(existing))
 

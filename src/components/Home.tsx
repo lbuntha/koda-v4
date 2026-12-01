@@ -32,12 +32,14 @@ import { DailyGoalBanner } from "./DailyGoalBanner";
 import { ChildrenOverview } from "./account/ChildrenOverview";
 import { SvgAsset } from "../assets/svg";
 import { useT } from "../lib/i18n";
-import { useTodayPicks } from "./learn/useToday";
+import { shelfBundles, useTodayPicks } from "./learn/useToday";
 import { StarterPicks } from "./learn/StarterPicks";
 import { TodayPlanCard } from "./learn/TodayPlanCard";
 import { LearningJournal } from "./journal/LearningJournal";
 import { StudyFeedCard } from "./learn/StudyFeedCard";
-import { planEventsSince, planFor, stepDone, type PlanStep } from "../lib/todayPlan";
+import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, type PlanStep } from "../lib/todayPlan";
+import { BookStore } from "../library/bookStore";
+import { TraceShelf } from "../trace/data/shelf";
 import { readReview } from "../lib/learning/review";
 import { LearningLog, activeLearnerId, localDayOf } from "../lib/learning/learningLog";
 import { ChildSettingsAPI } from "../lib/childSettings";
@@ -425,10 +427,13 @@ export const Home: React.FC<HomeProps> = ({
     const offLog = LearningLog.subscribe(refreshPlan);
     const offSettings = ChildSettingsAPI.subscribe(refreshPlan);
     const offXp = XpToday.subscribe(refreshPlan);
+    /* The plan and its ticks from the learner's other devices, as they are pulled. */
+    const offPlan = TodayPlanStore.subscribe(refreshPlan);
     return () => {
       offLog();
       offSettings();
       offXp();
+      offPlan();
     };
   }, []);
   const [showAllSubjects, setShowAllSubjects] = React.useState(false);
@@ -735,7 +740,10 @@ export const Home: React.FC<HomeProps> = ({
       lesson && registeredIds.has(lesson.skillId) && !premiumLocked({ skillId: lesson.skillId, levelNumber: lesson.levelNumber }),
     );
   };
-  const plan = isParent
+  /* Until both shelves are read from storage they hold only the starter books
+     and no collections; a plan kept then would freeze those picks for the day. */
+  const shelvesReady = BookStore.ready() && TraceShelf.ready();
+  const frozenPlan = isParent
     ? null
     : planFor(planLearner, {
         day: localDayOf(new Date()),
@@ -756,9 +764,27 @@ export const Home: React.FC<HomeProps> = ({
           ? { collectionId: todayPicks.color.collection.id, title: todayPicks.color.collection.title }
           : null,
         puzzle: Boolean(onOpenWordGuess),
-      });
+      }, { keep: shelvesReady });
+  const plan =
+    frozenPlan && shelvesReady
+      ? healPlan(frozenPlan, {
+          hasBook: (id) => BookStore.shelf().some((b) => b.id === id),
+          hasCollection: (id) => shelfBundles().some((c) => c.id === id),
+          read: todayPicks.read ? { bookId: todayPicks.read.book.id, title: todayPicks.read.book.title } : null,
+          write: todayPicks.write ? { collectionId: todayPicks.write.collection.id, title: todayPicks.write.collection.title } : null,
+          color: todayPicks.color ? { collectionId: todayPicks.color.collection.id, title: todayPicks.color.collection.title } : null,
+        })
+      : frozenPlan;
   const planEvents = plan ? LearningLog.all({ since: planEventsSince(plan) }) : [];
-  const planDone = plan ? plan.steps.map((step) => stepDone(step, plan, planEvents, planLearner)) : [];
+  /** Done on this device, from its own log: what this device tells the others. */
+  const doneHere = plan ? plan.steps.map((step) => stepDone(step, plan, planEvents, planLearner)) : [];
+  const planDone = plan ? plan.steps.map((step, i) => doneHere[i] || Boolean(plan.done?.[stepKey(step)])) : [];
+  const doneHereKeys = plan ? plan.steps.filter((_, i) => doneHere[i]).map(stepKey).join("|") : "";
+  const planDay = plan?.day ?? "";
+  React.useEffect(() => {
+    if (!doneHereKeys || !planDay) return;
+    markStepsDone(planLearner, planDay, doneHereKeys.split("|"));
+  }, [doneHereKeys, planDay, planLearner]);
   const startStep = (step: PlanStep) => {
     if (step.ref) return start(step.ref);
     playSound("pop");

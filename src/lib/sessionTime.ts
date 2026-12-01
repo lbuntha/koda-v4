@@ -5,19 +5,21 @@ import { StreakAPI, dayKey } from "./streak";
 import { currentLearnerId } from "./learnerProgress";
 import { ChildSettingsAPI, type AllowedHours } from "./childSettings";
 import { noteDailyLimitReached } from "./learning/dailyLimit";
+import { learnerId as deviceId } from "./learning/learningLog";
+import { SessionAPI, SyncEngine } from "./sync";
+import { storageKeyFor } from "./sync/kinds";
+import { totalSeconds } from "./playTimeMerge";
 
 /**
  * How long a child has been playing today.
  *
- * Kept here rather than on the progress record, and deliberately **not
- * synced**. Two reasons, and the second is the honest one:
- *
- * 1. It changes every few seconds while a round is running. Pushing that would
- *    make a document that exists to hold settings into a telemetry stream.
- * 2. It is therefore per device. A child with a tablet *and* a phone gets the
- *    cap twice over. That is a real hole and it is not worth closing with a
- *    per-minute upload — closing it properly means deriving playtime from the
- *    event stream server-side, which is a different piece of work.
+ * This device's seconds are kept here, written every tick. They also go to
+ * the learner's other devices as a synced `playTime` document — one entry per
+ * device, sent at most once a minute and at once when the cap is reached — and
+ * the cap is read against the sum. Before, a child with a tablet *and* a phone
+ * got the cap twice over (Thana, on four devices, got it four times).
+ * Offline, a device counts what it knows: its own time plus whatever it last
+ * heard from the others.
  *
  * The day boundary is the streak's own, not midnight, so a household that has
  * moved `dayStartHour` to 4am gets one consistent idea of "today" across the
@@ -58,6 +60,63 @@ const read = (learnerId: string, now: Date = new Date()): Tally => {
     return { day: today(now), seconds: 0 };
   }
 };
+
+/* ---------- the other devices' time, synced ---------- */
+
+const playKey = (learnerId: string) => storageKeyFor("playTime", learnerId)!;
+type PlayDoc = { day: string; devices: Record<string, number> };
+
+const readPlay = (learnerId: string): PlayDoc | null => {
+  try {
+    const raw = localStorage.getItem(playKey(learnerId));
+    const parsed = raw ? (JSON.parse(raw) as PlayDoc) : null;
+    return parsed && typeof parsed.day === "string" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Seconds the learner's other devices have reported for `day`. */
+const othersSeconds = (learnerId: string, day: string): number => {
+  const doc = readPlay(learnerId);
+  if (!doc || doc.day !== day) return 0;
+  const others = Object.fromEntries(Object.entries(doc.devices ?? {}).filter(([id]) => id !== deviceId));
+  return totalSeconds({ day, devices: others }, day);
+};
+
+/** When this device last sent its time, per learner: once a minute is plenty. */
+const lastSent = new Map<string, number>();
+export const PLAY_SEND_MS = 60_000;
+
+const sharePlayTime = (learnerId: string, tally: Tally, force: boolean): void => {
+  const doc = readPlay(learnerId);
+  const devices = doc && doc.day === tally.day ? { ...doc.devices } : {};
+  devices[deviceId] = tally.seconds;
+  const next: PlayDoc = { day: tally.day, devices };
+  try {
+    localStorage.setItem(playKey(learnerId), JSON.stringify(next));
+  } catch {
+    /* the local tally still holds this device's time */
+  }
+  // Only the signed-in learner's own record: anything else is refused, and a
+  // refusal stops the whole upload queue.
+  if (SessionAPI.current()?.learnerId !== learnerId) return;
+  const now = Date.now();
+  if (!force && now - (lastSent.get(learnerId) ?? 0) < PLAY_SEND_MS) return;
+  lastSent.set(learnerId, now);
+  try {
+    SyncEngine.recordDoc("playTime", learnerId, next as unknown as Record<string, unknown>, { learnerId });
+  } catch {
+    /* offline or signed out: the next send carries it */
+  }
+};
+
+/* A pulled copy from another device moves the gate. */
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key && e.key.startsWith(playKey(""))) notify();
+  });
+}
 
 /** Whether a cap has been spent. `null` is no cap, and never reached. */
 export const capReached = (spentMinutes: number, cap: number | null): boolean =>
@@ -107,14 +166,15 @@ export const SessionTimeAPI = {
     return () => listeners.delete(cb);
   },
 
-  /** Minutes played today, rounded down — a part-minute has not been spent. */
+  /** Minutes played today on every device, rounded down — a part-minute has not been spent. */
   spentToday(learnerId: string = currentLearnerId(), now: Date = new Date()): number {
-    return Math.floor(read(learnerId, now).seconds / 60);
+    return Math.floor(SessionTimeAPI.secondsToday(learnerId, now) / 60);
   },
 
-  /** Seconds played today, for a caller that needs the finer reading. */
+  /** Seconds played today on every device, for a caller that needs the finer reading. */
   secondsToday(learnerId: string = currentLearnerId(), now: Date = new Date()): number {
-    return read(learnerId, now).seconds;
+    const mine = read(learnerId, now);
+    return mine.seconds + othersSeconds(learnerId, mine.day);
   },
 
   /** Add time to today's tally. */
@@ -131,9 +191,12 @@ export const SessionTimeAPI = {
     // The moment the day's minutes first reach the cap is the one a parent is
     // told about. Crossing, not "over": every later tick is the same fact.
     const cap = ChildSettingsAPI.current().sessionMinutes;
-    if (cap !== null && Math.floor(tally.seconds / 60) < cap && Math.floor(next.seconds / 60) >= cap) {
-      noteDailyLimitReached(cap, now);
-    }
+    const others = othersSeconds(learnerId, tally.day);
+    const crossed =
+      cap !== null && Math.floor((tally.seconds + others) / 60) < cap && Math.floor((next.seconds + others) / 60) >= cap;
+    if (crossed && cap !== null) noteDailyLimitReached(cap, now);
+    // Sent at once on the crossing, so the other devices close now, not a minute late.
+    sharePlayTime(learnerId, next, crossed);
     notify();
   },
 

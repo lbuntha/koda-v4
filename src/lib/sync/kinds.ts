@@ -10,6 +10,9 @@
  * updates the UI by the path the app uses anyway.
  */
 
+import { mergeTodayPlans } from "../todayPlanMerge";
+import { mergePlayTime } from "../playTimeMerge";
+
 export type DocKind =
   | "skill"
   | "lessonContent"
@@ -25,6 +28,8 @@ export type DocKind =
   | "khmerPath"
   | "rebusPlay"
   | "reviewProgress"
+  | "todayPlan"
+  | "playTime"
   | "xpDevice"
   | "xpBaseline";
 
@@ -277,6 +282,30 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: nudge("koda_review_v1"),
+  },
+  /*
+   * Today's plan for one child (`lib/todayPlan.ts`), so the phone and the
+   * tablet show the same steps and tick what either finished. Same day: the
+   * plan made first wins and `done` is joined (`todayPlanMerge.ts`).
+   */
+  todayPlan: {
+    storageKey: "koda_today_plan_v1",
+    scope: "learner",
+    shape: "whole",
+    merge: mergeTodayPlans,
+    notify: nudge("koda_today_plan_v1"),
+  },
+  /*
+   * Study time today, one entry per device (`lib/sessionTime.ts`), so the daily
+   * cap counts the phone and the tablet together. Same day: each device's
+   * larger reading; a later day replaces it (`playTimeMerge.ts`).
+   */
+  playTime: {
+    storageKey: "koda_play_time_v1",
+    scope: "learner",
+    shape: "whole",
+    merge: mergePlayTime,
+    notify: nudge("koda_play_time_v1"),
   },
   /*
    * XP, as one grow-only counter per learner per device (key

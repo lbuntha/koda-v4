@@ -57,18 +57,32 @@ if (carried && published.length) void bulkSet(KEY, carried);
 
 /* The stored copy arrives a moment after start. It only fills a gap: anything
    the server has already given is at least as new. */
-void bulkGet(KEY).then((raw) => {
-  if (fresh) return;
-  const stored = parse(raw);
-  if (!stored || !stored.length) return;
-  published = stored;
+/** Whether the stored copy (or the server's) has been read: before that the shelf is only the starters. */
+let loaded = false;
+const markLoaded = () => {
+  if (loaded) return;
+  loaded = true;
   version++;
   listeners.forEach((l) => l());
-});
+};
+void bulkGet(KEY)
+  .then((raw) => {
+    if (fresh) return;
+    const stored = parse(raw);
+    if (!stored || !stored.length) return;
+    published = stored;
+    version++;
+    listeners.forEach((l) => l());
+  })
+  .catch(() => {
+    /* no stored copy to read: the shelf is what it is */
+  })
+  .finally(markLoaded);
 
 function set(next: Passage[]) {
   published = next;
   fresh = true;
+  loaded = true;
   // A full or blocked store keeps the in-memory shelf for this session.
   void bulkSet(KEY, JSON.stringify(next));
   version++;
@@ -132,6 +146,13 @@ export const BookStore = {
   shelf(): Passage[] {
     return published.length ? [...published] : [...STARTER_PASSAGES];
   },
+
+  /**
+   * Whether `shelf()` is this device's real shelf yet. For a moment after start
+   * it is only the starters, while the stored copy is read; anything that keeps
+   * a pick (Today's plan) waits for this.
+   */
+  ready: () => loaded,
 
   /** Ask the server. Resolves either way; a failure keeps the shelf as it was. */
   refresh(): Promise<void> {

@@ -9,7 +9,7 @@ import { LetterWheel } from "../components/wheel/LetterWheel";
 import { ScoringAPI } from "../lib/scoring";
 import { bookAges, noteFor, type Language, type Passage } from "./data/passage";
 import { ringOf } from "./data/spellingDeck";
-import { useShelf } from "./bookStore";
+import { BookStore, useShelf } from "./bookStore";
 import { spellsWord, tilesOf } from "./data/tiles";
 import { unitLabel } from "./data/khmer";
 import { levelName, drawnLeftNote, nextUnit, orderFeedback, spellingLevel, unitCue, type SpellingLevel } from "./data/khmerCoach";
@@ -120,11 +120,21 @@ export function LibraryPage({ onAwardXp, onReaderChange, onBookChange, embedded 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- go only touches refs and setters
 
   // A Today pick from Home: open its page once, then let the host forget it.
+  // If the book is not on the shelf yet, wait while the shelf is still being
+  // read or downloaded rather than dropping the child on the catalog.
+  const openedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!openBookId) return;
-    if (shelf.some((b) => b.id === openBookId)) open(openBookId);
+    if (!openBookId) {
+      openedFor.current = null;
+      return;
+    }
+    if (openedFor.current === openBookId) return;
+    const found = shelf.some((b) => b.id === openBookId);
+    if (!found && !BookStore.ready()) return;
+    openedFor.current = openBookId;
+    if (found) open(openBookId);
     onOpened?.();
-  }, [openBookId]); // eslint-disable-line react-hooks/exhaustive-deps -- once per target, not per shelf change
+  }, [openBookId, shelf]); // eslint-disable-line react-hooks/exhaustive-deps -- open and onOpened are stable enough; the guard makes this once per target
 
   // scroll-mt: a phone's toolbar is sticky, and scrolling to the top must land
   // below it, or a book opens with its back link hidden under the bar.

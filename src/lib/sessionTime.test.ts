@@ -182,3 +182,23 @@ describe("the rule a cap is there to enforce", () => {
     expect(capReached(SessionTimeAPI.spentToday("l_mia"), CAP)).toBe(false);
   });
 });
+
+describe("time on the learner's other devices", () => {
+  it("counts toward today's minutes here, and this device's own entry is not counted twice", async () => {
+    const mod = await load();
+    const { learnerId: here } = await import("./learning/learningLog");
+    mod.SessionTimeAPI.record(120, "l_mia");
+    const day = JSON.parse(localStorage.getItem("koda_session_time_v1__l_mia")!).day;
+    localStorage.setItem(
+      "koda_play_time_v1__l_mia",
+      JSON.stringify({ day, devices: { d_tablet: 25 * 60, [here]: 120 } }),
+    );
+    expect(mod.SessionTimeAPI.spentToday("l_mia")).toBe(27);
+  });
+
+  it("ignores another device's time from an earlier day", async () => {
+    const mod = await load();
+    localStorage.setItem("koda_play_time_v1__l_mia", JSON.stringify({ day: "2001-01-01", devices: { d_tablet: 9999 } }));
+    expect(mod.SessionTimeAPI.spentToday("l_mia")).toBe(0);
+  });
+});

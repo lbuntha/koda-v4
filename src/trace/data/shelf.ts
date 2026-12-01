@@ -51,14 +51,24 @@ function legacy(): string | null {
 let current: Stored = parseStored(legacy()) ?? EMPTY;
 if (current !== EMPTY) void bulkSet(KEY, JSON.stringify(current)); // a copy from before the bulk store moves across
 
-void bulkGet(KEY).then((raw) => {
-  if (current !== EMPTY) return;
-  const stored = parseStored(raw);
-  if (!stored) return;
-  current = stored;
-  version++;
-  listeners.forEach((l) => l());
-});
+/** Whether the stored copy (or the server's) has been read; until then the shelf may just be empty. */
+let loaded = current !== EMPTY;
+void bulkGet(KEY)
+  .then((raw) => {
+    if (current !== EMPTY) return;
+    const stored = parseStored(raw);
+    if (!stored) return;
+    current = stored;
+  })
+  .catch(() => {
+    /* nothing stored to read */
+  })
+  .finally(() => {
+    if (loaded) return;
+    loaded = true;
+    version++;
+    listeners.forEach((l) => l());
+  });
 
 function read(): Stored {
   return current;
@@ -66,6 +76,7 @@ function read(): Stored {
 
 function write(s: Stored) {
   current = s;
+  loaded = true;
   // Not kept when storage is full or off: the shelf still shows what is in memory this session.
   void bulkSet(KEY, JSON.stringify(s));
   version++;
@@ -129,6 +140,8 @@ export const TraceShelf = {
   },
   version: () => version,
   read,
+  /** Whether `read()` is this device's real shelf yet, not the empty one before storage is read. */
+  ready: () => loaded,
 
   /** Fetch the list and any bundle whose revision changed. Never throws. */
   refresh(): Promise<void> {

@@ -459,10 +459,15 @@ export default function App() {
    */
   // Word Guess and a Rebus round are play too: before they ticked nothing, so a
   // child could spend the whole afternoon there with the cap never moving.
+  // Reading a book, tracing and the Khmer Path are study time as well: before
+  // they counted nothing, so a child could spend the afternoon in them.
   useSessionClock(
     inRound ||
       race !== null ||
-      (activeTab === "game" && learnCategory === "lessons" && (wordGuessOpen || (rebusOpen && rebusDeep))),
+      (activeTab === "game" &&
+        ((learnCategory === "lessons" && (wordGuessOpen || khmerPathOpen || (rebusOpen && rebusDeep))) ||
+          (learnCategory === "books" && libraryBookOpen) ||
+          (learnCategory === "trace" && traceDeep))),
   );
   // Someone signed in who opens an invitation link goes straight to the join screen for that room.
   useEffect(() => {
@@ -480,6 +485,15 @@ export default function App() {
   }, [session, raceArrival, setLearnCategory]);
 
   const { cap: sessionCap, dayDone, hours: studyHours, outsideHours } = useStudyGate();
+  /*
+   * Whether Read and Write close too. They used to stay open after the cap, and
+   * that is where the time went. A book or a picture already open is finished
+   * first, as a lesson round is: the screen changes when the child steps out.
+   */
+  const learnClosed =
+    (outsideHours || dayDone) &&
+    !(learnCategory === "books" && libraryReaderOpen) &&
+    !(learnCategory === "trace" && tracePlaying);
 
   /**
    * Open a lesson, unless today's time is gone or Koda is shut for the night.
@@ -976,7 +990,7 @@ export default function App() {
       // Only a running round wants the full width; the picker is a normal page.
       contained={!inLesson}
       hideMobileChrome={inBooks && libraryReaderOpen}
-      hideMobileTabBar={(inBooks && libraryBookOpen) || tracePlayingHere || khmerWritingHere || (activeTab === "game" && !inRound && learnCategory === "lessons" && ((rebusOpen && rebusDeep) || wordGuessOpen || race !== null) && !outsideHours && !dayDone)}
+      hideMobileTabBar={(inBooks && libraryBookOpen && !learnClosed) || (tracePlayingHere && !learnClosed) || khmerWritingHere || (activeTab === "game" && !inRound && learnCategory === "lessons" && ((rebusOpen && rebusDeep) || wordGuessOpen || race !== null) && !outsideHours && !dayDone)}
       /* Two shells, each hiding itself at the width that is not its own — the
          rail from `rail:` up, the toolbar and tab bar below it. A round stands
          both of them down: what a rail shows a five-year-old counting crowns is
@@ -1040,11 +1054,23 @@ export default function App() {
                     ? rebusOpen ? rebusDeep : true
                     : Boolean(selectedLearnSkillId) && !outsideHours && !dayDone
                   : learnCategory === "books"
-                    ? libraryBookOpen
-                    : traceDeep
+                    ? libraryBookOpen && !learnClosed
+                    : traceDeep && !learnClosed
               }
             >
-              {learnCategory === "books" ? (
+              {learnClosed && outsideHours && studyHours !== null ? (
+                /* Both reasons can be true at nine at night, and this one goes first
+                   because it names a time: "Koda wakes up at 7 AM" is something a
+                   five-year-old can act on, where "that's it for today" leaves them
+                   to work out when today ends. The cap will have reset by then
+                   anyway, so nothing is hidden by saying this instead. */
+                <KodaAsleepScreen opensAt={studyHours.from} onGoHome={() => setActiveTab("home")} />
+              ) : learnClosed && dayDone && sessionCap !== null ? (
+                /* Stands in for the picker, the shelf and the trace page rather
+                   than sitting beside them: a door a child can still tap is a door
+                   they will keep tapping. */
+                <DayDoneScreen cap={sessionCap} onGoHome={() => setActiveTab("home")} />
+              ) : learnCategory === "books" ? (
                 <LibraryPage
                   embedded
                   openBookId={learnTarget?.bookId}
@@ -1065,15 +1091,8 @@ export default function App() {
                   onGoHome={() => setActiveTab("home")}
                 />
               ) : outsideHours && studyHours !== null ? (
-                /* Both reasons can be true at nine at night, and this one goes first
-                   because it names a time: "Koda wakes up at 7 AM" is something a
-                   five-year-old can act on, where "that's it for today" leaves them
-                   to work out when today ends. The cap will have reset by then
-                   anyway, so nothing is hidden by saying this instead. */
                 <KodaAsleepScreen opensAt={studyHours.from} onGoHome={() => setActiveTab("home")} />
               ) : dayDone && sessionCap !== null ? (
-                /* Stands in for the picker rather than sitting beside it: a path a
-                   child can still tap is a path they will keep tapping. */
                 <DayDoneScreen cap={sessionCap} onGoHome={() => setActiveTab("home")} />
               ) : race && session ? (
                 <RacePage

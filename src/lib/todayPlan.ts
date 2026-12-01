@@ -1,5 +1,7 @@
 import type { LearningEvent } from "./learning/events";
 import { dueMistakes, dueTopics, type ReviewStore } from "./learning/review";
+import { SessionAPI, SyncEngine } from "./sync";
+import { storageKeyFor } from "./sync/kinds";
 
 /**
  * Today's plan: a short, ordered list of what to do today.
@@ -12,8 +14,11 @@ import { dueMistakes, dueTopics, type ReviewStore } from "./learning/review";
  * under the child: finishing the new lesson makes the recommender pick a newer
  * one, and the step they just ticked would disappear instead of staying ticked.
  *
- * Which steps are done is never stored; it is read off the learning log, so a
- * step done from anywhere in the app — the path, a subject page — ticks here.
+ * Which steps are done is read off this device's learning log, so a step done
+ * from anywhere in the app — the path, a subject page — ticks here. The log
+ * never leaves for another device, though, so the plan is also a synced learner
+ * document (`todayPlan`) carrying `done`: what any device saw finished. The
+ * phone then shows the tablet's plan and the tablet's ticks.
  */
 
 /** `write` is tracing (letters, numbers, drawings); `color` is a colouring page. */
@@ -38,6 +43,8 @@ export interface TodayPlan {
   /** Back after a break: the card says hello and the plan starts gently. */
   welcomeBack?: boolean;
   steps: PlanStep[];
+  /** Steps seen done on any device: `stepKey` → when first seen. */
+  done?: Record<string, string>;
 }
 
 export const MAX_FIX_STEPS = 2;
@@ -160,9 +167,64 @@ export function stepDone(step: PlanStep, plan: TodayPlan, events: readonly Learn
   });
 }
 
-/* ---------- storage: one plan per learner per day ---------- */
+/**
+ * Which `done` entry a step reads and writes. Lesson steps by lesson, since a
+ * review, a fix and a new lesson are all done by finishing it; a book by book;
+ * tracing, colouring and the puzzle by kind, as any of them that day counts.
+ */
+export const stepKey = (step: PlanStep): string => {
+  if (step.ref) return `lesson:${step.ref}`;
+  if (step.kind === "read") return `read:${step.bookId ?? ""}`;
+  return step.kind;
+};
 
-const keyFor = (learnerId: string) => `koda_today_plan_v1__${learnerId}`;
+/** Done here (this device's log) or on another device (the synced `done`). */
+export const stepDoneAnywhere = (
+  step: PlanStep,
+  plan: TodayPlan,
+  events: readonly LearningEvent[],
+  learnerId: string,
+): boolean => Boolean(plan.done?.[stepKey(step)]) || stepDone(step, plan, events, learnerId);
+
+/**
+ * The plan as shown, with a book or collection that is no longer on the shelf
+ * swapped for today's pick of the same kind.
+ *
+ * A frozen plan can point at a book that has gone: unpublished since the
+ * morning, or a bundled starter book picked in the moment before the real shelf
+ * loaded. Opening it then lands on the catalog with nothing to find. Only
+ * applied once the shelves have loaded, or every real book would look gone.
+ */
+export function healPlan(
+  plan: TodayPlan,
+  shelves: {
+    hasBook(id: string): boolean;
+    hasCollection(id: string): boolean;
+    read?: { bookId: string; title: string } | null;
+    write?: { collectionId: string; title: string } | null;
+    color?: { collectionId: string; title: string } | null;
+  },
+): TodayPlan {
+  let changed = false;
+  const steps = plan.steps.flatMap((step): PlanStep[] => {
+    if (step.kind === "read" && step.bookId && !shelves.hasBook(step.bookId)) {
+      changed = true;
+      return shelves.read ? [{ kind: "read", bookId: shelves.read.bookId, title: shelves.read.title }] : [];
+    }
+    if ((step.kind === "write" || step.kind === "color") && step.collectionId && !shelves.hasCollection(step.collectionId)) {
+      changed = true;
+      const pick = step.kind === "write" ? shelves.write : shelves.color;
+      return pick ? [{ kind: step.kind, collectionId: pick.collectionId, title: pick.title }] : [];
+    }
+    return [step];
+  });
+  return changed ? { ...plan, steps } : plan;
+}
+
+/* ---------- storage: one plan per learner per day, synced ---------- */
+
+/** `koda_today_plan_v1__<learnerId>`, where the sync engine also writes pulled copies. */
+const keyFor = (learnerId: string) => storageKeyFor("todayPlan", learnerId)!;
 
 const readPlan = (learnerId: string): TodayPlan | null => {
   try {
@@ -174,36 +236,90 @@ const readPlan = (learnerId: string): TodayPlan | null => {
   }
 };
 
+const sendPlan = (learnerId: string, plan: TodayPlan) => {
+  /* Only the signed-in learner's own plan. For a moment at start the active
+     learner is still this device's local id, and the server refuses a learner
+     session writing any record but its own; a refusal stops the whole queue. */
+  if (!learnerId || SessionAPI.current()?.learnerId !== learnerId) return;
+  try {
+    SyncEngine.recordDoc("todayPlan", learnerId, plan as unknown as Record<string, unknown>, { learnerId });
+  } catch {
+    /* offline or signed out: it goes with a later save, or stays on this device */
+  }
+};
+
+/** Keep it here and send it, so the learner's other devices show the same plan. */
+const savePlan = (learnerId: string, plan: TodayPlan) => {
+  try {
+    localStorage.setItem(keyFor(learnerId), JSON.stringify(plan));
+  } catch {
+    /* the plan still works for this visit */
+  }
+  sendPlan(learnerId, plan);
+};
+
 /**
- * Today's plan for a learner: the one already made today, or a new one.
+ * Note steps this device saw done, for the learner's other devices.
+ *
+ * Called after render with the steps the log shows done. Writes only when
+ * something is new, so it is quiet on every other render.
+ */
+export function markStepsDone(learnerId: string, day: string, keys: readonly string[], now = new Date()): void {
+  const stored = readPlan(learnerId);
+  if (!stored || stored.day !== day) return;
+  const fresh = keys.filter((k) => !stored.done?.[k]);
+  if (!fresh.length) return;
+  const at = now.toISOString();
+  const done = { ...(stored.done ?? {}) };
+  for (const k of fresh) done[k] = at;
+  savePlan(learnerId, { ...stored, done });
+}
+
+/* Repaint when a pulled copy lands (the sync engine nudges with a storage event). */
+let version = 0;
+const listeners = new Set<() => void>();
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key && !e.key.startsWith(keyFor(""))) return;
+    version += 1;
+    listeners.forEach((l) => l());
+  });
+}
+export const TodayPlanStore = {
+  subscribe(cb: () => void) {
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+  },
+  version: () => version,
+};
+
+/**
+ * Today's plan for a learner: the one already made today (here or on another
+ * device), or a new one.
  *
  * Rebuilt when the day changes or the review switch was flipped since. An
  * empty plan is not kept, so a child who has nothing yet gets one as soon as
- * there is something to put in it.
+ * there is something to put in it. Nor is one built before the book and trace
+ * shelves have loaded (`keep: false`): it would freeze whatever the shelves
+ * held in that first moment — the bundled starter books — for the whole day.
  */
-export function planFor(learnerId: string, input: PlanInput): TodayPlan {
+export function planFor(learnerId: string, input: PlanInput, options: { keep?: boolean } = {}): TodayPlan {
+  const keep = options.keep ?? true;
   const stored = readPlan(learnerId);
   if (stored && stored.day === input.day && stored.reviewOn === input.reviewOn && stored.steps.length) {
     /* A plan made before the puzzle step existed (or before the game was on)
        gains it at the end, keeping its start time so the ticks it has stay. */
     if (input.puzzle && !stored.steps.some((s) => s.kind === "puzzle")) {
       const grown = { ...stored, steps: [...stored.steps, { kind: "puzzle" as const }] };
-      try {
-        localStorage.setItem(keyFor(learnerId), JSON.stringify(grown));
-      } catch {
-        /* fine for this visit */
-      }
+      if (keep) savePlan(learnerId, grown);
       return grown;
     }
+    /* A plan kept before plans synced has never been sent; the engine skips a
+       body it already sent, so this costs nothing once it has gone. */
+    if (keep) sendPlan(learnerId, stored);
     return stored;
   }
   const plan = buildPlan(input);
-  if (plan.steps.length) {
-    try {
-      localStorage.setItem(keyFor(learnerId), JSON.stringify(plan));
-    } catch {
-      /* the plan still works for this visit */
-    }
-  }
+  if (plan.steps.length && keep) savePlan(learnerId, plan);
   return plan;
 }
