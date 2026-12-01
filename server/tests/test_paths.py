@@ -62,6 +62,10 @@ async def test_children_get_the_course_index_then_one_unit_at_a_time(client, db)
     stops = (await client.get("/paths/km/units/km-u1", headers=child)).json()["stops"]
     assert [s["id"] for s in stops] == ["ka"] and stops[0]["steps"] == ["meet", "find", "write", "read", "spell"]
 
+    studio_courses = (await client.get("/paths/studio/courses", headers=owner)).json()
+    assert [c["id"] for c in studio_courses["courses"]] == ["km"] and studio_courses["canPublish"] is True
+    assert (await client.get("/paths/studio/courses", headers=child)).json()["canPublish"] is False
+
     # The owner's studio sees every unit; an unknown unit or course is refused.
     assert len((await client.get("/paths/studio/km", headers=owner)).json()["units"]) == 8
     assert (await client.get("/paths/km/units/km-u99", headers=child)).status_code == 404

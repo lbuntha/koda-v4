@@ -33,6 +33,8 @@ export interface PathSentence {
 
 /** Meeting a letter: how it sounds, a hint for English speakers, and a word that starts with it. */
 export interface PathMeet {
+  /** What is being learned, as written (ក, ា, ្ក, "sh"). Empty: the stop's own letter. */
+  symbol?: string;
   name: string;
   hint: string;
   word: PathWord | null;
@@ -52,7 +54,16 @@ export interface StopContent {
 }
 
 /** The same, as an editor works on it: every item with its own "OK" mark. */
+/** The steps a stop can ask for, the same for every language. */
+export const STEPS = ["meet", "find", "write", "read", "spell", "sentence"] as const;
+export type StepKind = (typeof STEPS)[number];
+
+/** A stop's steps when the Studio has not chosen them: a letter's, or a unit check's. */
+export const defaultSteps = (isCheck: boolean): StepKind[] => (isCheck ? ["find", "sentence", "spell"] : ["meet", "find", "write", "read", "spell"]);
+
 export interface StopDraft {
+  /** What the child does at this stop, in order. Empty: `defaultSteps`. */
+  steps?: StepKind[];
   sounds: string[];
   soundsOk: boolean;
   soundAudio?: Record<string, string>;

@@ -1,75 +1,152 @@
 /**
- * Khmer Path Studio: where the path's reading content is checked and published.
+ * The path Studio: a language course's units, each unit's stops, and each
+ * stop's content (docs/LANGUAGE_PATH_PLAN.md).
  *
- * One stop at a time (ក, ខ, … and each group's check). Every item — the sounds,
- * each word, each sentence — has its own "OK" switch for the Khmer reader, and
- * changing an item's text turns its OK off again, so nothing goes live that was
- * not checked as it stands. Publishing is the owner's, and only once every item
- * in the stop is OK; children keep the published copy until the next publish.
+ * Course → units in order (add, rename, reorder, tag with the curriculum they
+ * cover, put live) → a unit's stops (add, reorder, remove) → one stop, whose
+ * steps are chosen here and whose every item — the sounds, each word, each
+ * sentence — has its own "OK" switch for the reader who checks it. Changing an
+ * item's text turns its OK off again. Editors do all of this; only the owner
+ * puts a unit or a stop live, and a stop only when every item in it is OK.
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ListChecks, Plus, Save, Send, Trash2, Undo2, Volume2 } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { ArrowDown, ArrowUp, CheckCircle2, ListChecks, Plus, Save, Send, Trash2, Undo2, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UISectionHeader, UITextarea, UIToggle } from "../../components/ui";
 import { say } from "../../library/voice";
 import { messageOf } from "../../rebus/studio/useStudioAction";
 import { PicturePicker } from "./PicturePicker";
-import { pathStops, type Stop } from "../path";
-import { checkedCount, emptyDraft, parseTiles, tilesText, type PathMeet, type PathSentence, type PathWord, type StopDraft } from "../content";
-import { KhmerPathStudioAPI, type StudioList, type StudioStop } from "./studioApi";
+import { letterById } from "../letters";
+import { STEPS, checkedCount, defaultSteps, emptyDraft, parseTiles, tilesText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
+import { PathStudioAPI, type StudioCourse, type StudioStop, type StudioUnit, type UnitIn, type UnitTagIn } from "./studioApi";
 
 type Word = PathWord & { ok: boolean };
 type Sentence = PathSentence & { ok: boolean };
 type Meet = PathMeet & { ok: boolean };
 
 /** A new Khmer text means a new reading: a recording of the old one no longer fits. */
-const dropStaleAudio = <T extends { km: string; audio?: string | null }>(item: T, patch: Partial<T>): Partial<T> =>
-  "km" in patch && patch.km !== item.km ? { ...patch, audio: null } : patch;
+const dropStaleAudio = <T extends { km: string; audio?: string | null }>(item: T, patch: Partial<T>): Partial<T> => ("km" in patch && patch.km !== item.km ? { ...patch, audio: null } : patch);
 
-const label = (stop: Stop) => (stop.kind === "letter" ? stop.letter.letter : stop.letters.map((l) => l.letter).join(" "));
+const STOP_ID = /^[a-z0-9]{1,12}$/;
+const isCheck = (id: string) => id.startsWith("check-");
+/** What a stop shows in lists: its letter, its symbol, or its id until it has one. */
+const symbolOf = (id: string, row: StudioStop | undefined) => letterById(id)?.letter || row?.draft.meet?.symbol || id;
+/** A unit's title in the Studio's language, else any it has. */
+const titleOf = (title: Record<string, string>, lang: string) => title[lang] || Object.values(title).find(Boolean) || "";
+
+/** How a curriculum is written: its own spelling, not shouted. */
+const FRAMEWORKS: Record<string, string> = { moeys: "MoEYS", cambridge: "Cambridge" };
+const tagText = (tag: UnitTagIn) => [FRAMEWORKS[tag.framework] ?? tag.framework, tag.stage, tag.code].filter(Boolean).join(" ");
 
 /** The badge for a stop in the list: where it stands, in words (never colour alone). */
-function statusOf(row: StudioStop | undefined, problems: string[] | undefined): { key: string; values?: Record<string, string>; variant: "neutral" | "primary" | "success" | "info" } {
+function statusOf(
+  row: StudioStop | undefined,
+  problems: string[] | undefined,
+): {
+  key: string;
+  values?: Record<string, string>;
+  variant: "neutral" | "primary" | "success" | "info";
+} {
   if (!row) return { key: "khmerPathStudio.status.empty", variant: "neutral" };
-  if (row.publishedRev && !row.changed) return { key: "khmerPathStudio.status.live", values: { rev: String(row.publishedRev) }, variant: "success" };
+  if (row.publishedRev && !row.changed)
+    return {
+      key: "khmerPathStudio.status.live",
+      values: { rev: String(row.publishedRev) },
+      variant: "success",
+    };
   if (row.publishedRev && row.changed) return { key: "khmerPathStudio.status.changed", variant: "info" };
   if (problems && problems.length === 0) return { key: "khmerPathStudio.status.ready", variant: "primary" };
   const { ok, total } = checkedCount(row.draft);
-  return { key: "khmerPathStudio.status.checked", values: { ok: String(ok), total: String(total) }, variant: "neutral" };
+  return {
+    key: "khmerPathStudio.status.checked",
+    values: { ok: String(ok), total: String(total) },
+    variant: "neutral",
+  };
 }
 
 export const KhmerPathStudio: React.FC = () => {
-  const { t } = useT();
-  const stops = useMemo(() => pathStops(), []);
-  const [list, setList] = useState<StudioList | null>(null);
+  const { t, language: lang } = useT();
+  const [courses, setCourses] = useState<StudioCourse[] | null>(null);
+  const [course, setCourse] = useState<string | null>(null);
+  const [units, setUnits] = useState<StudioUnit[] | null>(null);
+  const [canPublish, setCanPublish] = useState(false);
+  const [unitId, setUnitId] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  useEffect(() => {
+    PathStudioAPI.courses()
+      .then((r) => {
+        setCourses(r.courses);
+        setCanPublish(r.canPublish);
+        // One course: straight to its units.
+        if (r.courses.length === 1) setCourse(r.courses[0].id);
+      })
+      .catch((e) => setError(messageOf(e)));
+  }, []);
+
+  const refreshUnits = useCallback(async () => {
+    if (!course) return;
     try {
-      setList(await KhmerPathStudioAPI.list());
+      const r = await PathStudioAPI.units(course);
+      setUnits(r.units);
       setError("");
     } catch (e) {
       setError(messageOf(e));
     }
-  }, []);
+  }, [course]);
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void refreshUnits();
+  }, [refreshUnits]);
 
-  const rows = useMemo(() => new Map((list?.stops ?? []).map((s) => [s.id, s])), [list]);
-  const open = stops.find((s) => s.id === openId) ?? null;
-  const groups = useMemo(() => {
-    const out: Stop[][] = [];
-    for (const s of stops) {
-      const last = out[out.length - 1];
-      if (!last || last[last.length - 1].kind === "check") out.push([s]);
-      else last.push(s);
+  const unit = units?.find((u) => u.id === unitId) ?? null;
+  useEffect(() => {
+    window.scrollTo?.({ top: 0 });
+  }, [unitId]);
+
+  /** Swap a unit with its neighbour, and save both. */
+  const move = async (i: number, by: -1 | 1) => {
+    if (!units || !course) return;
+    const a = units[i];
+    const b = units[i + by];
+    if (!b) return;
+    try {
+      await PathStudioAPI.saveUnit(course, a.id, {
+        title: a.title,
+        stops: a.stops,
+        tags: a.tags,
+        order: b.order,
+      });
+      await PathStudioAPI.saveUnit(course, b.id, {
+        title: b.title,
+        stops: b.stops,
+        tags: b.tags,
+        order: a.order,
+      });
+      await refreshUnits();
+    } catch (e) {
+      setError(messageOf(e));
     }
-    return out;
-  }, [stops]);
+  };
+
+  const addUnit = async () => {
+    if (!units || !course) return;
+    const n = Math.max(0, ...units.map((u) => Number(u.id.match(/-u(\d+)/)?.[1] ?? 0))) + 1;
+    const order = Math.max(0, ...units.map((u) => u.order)) + 1;
+    try {
+      await PathStudioAPI.saveUnit(course, `${course}-u${n}`, {
+        title: { en: t("khmerPathStudio.unit.newTitle", { n: String(n) }) },
+        order,
+        stops: [],
+        tags: [],
+      });
+      await refreshUnits();
+      setUnitId(`${course}-u${n}`);
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
@@ -80,49 +157,336 @@ export const KhmerPathStudio: React.FC = () => {
         </p>
       )}
 
-      {open ? (
-        <StopEditor
-          key={open.id}
-          stop={open}
-          row={rows.get(open.id)}
-          problems={list?.problems[open.id]}
-          canPublish={list?.canPublish ?? false}
-          onBack={() => setOpenId(null)}
-          onChanged={refresh}
-        />
-      ) : (
-        <div className="space-y-4">
-          {groups.map((group, gi) => (
-            <section key={gi} aria-label={t("khmerPathStudio.group", { n: String(gi + 1) })} className="space-y-2">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">{t("khmerPathStudio.group", { n: String(gi + 1) })}</h2>
-              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {group.map((s) => {
-                  const status = statusOf(rows.get(s.id), list?.problems[s.id]);
-                  return (
-                    <li key={s.id}>
-                      <button
-                        type="button"
-                        onClick={() => setOpenId(s.id)}
-                        className={themeSystem.card("interactive", "flex w-full items-center gap-3 p-3 text-left")}
-                      >
-                        <span lang="km" className="grid h-12 min-w-12 shrink-0 place-items-center rounded-xl bg-indigo-50 px-2 text-2xl font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
-                          {s.kind === "check" ? <ListChecks className="h-6 w-6" aria-hidden /> : s.letter.letter}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-black text-ink">
-                            {s.kind === "check" ? t("khmerPathStudio.check", { letters: label(s) }) : t("khmerPathStudio.letter", { letter: label(s) })}
-                          </span>
-                          <span className={themeSystem.badge(status.variant, "mt-1")}>{t(status.key, status.values)}</span>
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+      {!course ? (
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {(courses ?? []).map((c) => (
+            <li key={c.id}>
+              <button type="button" onClick={() => setCourse(c.id)} className={themeSystem.card("interactive", "w-full p-4 text-left font-black text-ink")}>
+                {titleOf(c.title, lang)}
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
+      ) : unit ? (
+        <UnitEditor key={unit.id} course={course} unit={unit} canPublish={canPublish} onBack={() => setUnitId(null)} onChanged={refreshUnits} />
+      ) : (
+        <section className="space-y-3" aria-label={t("khmerPathStudio.units")}>
+          <ol className="space-y-2">
+            {(units ?? []).map((u, i) => (
+              <li key={u.id} className={themeSystem.card("default", "flex items-center gap-3 p-3")}>
+                <span className="w-8 shrink-0 text-center font-mono text-sm font-black text-muted">{i + 1}</span>
+                <button type="button" onClick={() => setUnitId(u.id)} className="min-w-0 flex-1 text-left">
+                  <span lang={course} className="block truncate text-lg font-black text-ink">
+                    {titleOf(u.title, lang) || u.id}
+                  </span>
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    <span className={themeSystem.badge(u.published ? "success" : "neutral")}>{u.published ? t("khmerPathStudio.unit.live") : t("khmerPathStudio.unit.notLive")}</span>
+                    <span className={themeSystem.badge("neutral")}>
+                      {t("khmerPathStudio.unit.stopCount", {
+                        n: String(u.stops.length),
+                      })}
+                    </span>
+                    {u.tags.map((tag, k) => (
+                      <span key={k} className={themeSystem.badge("info")}>
+                        {tagText(tag)}
+                      </span>
+                    ))}
+                  </span>
+                </button>
+                <button type="button" aria-label={t("khmerPathStudio.moveUp")} disabled={i === 0} onClick={() => void move(i, -1)} className={themeSystem.button("ghost", "icon")}>
+                  <ArrowUp className="h-5 w-5" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t("khmerPathStudio.moveDown")}
+                  disabled={i === (units?.length ?? 0) - 1}
+                  onClick={() => void move(i, 1)}
+                  className={themeSystem.button("ghost", "icon")}
+                >
+                  <ArrowDown className="h-5 w-5" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ol>
+          <UIButton variant="secondary" icon={<Plus />} onClick={() => void addUnit()} disabled={!units}>
+            {t("khmerPathStudio.unit.add")}
+          </UIButton>
+        </section>
       )}
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ unit */
+
+const UnitEditor: React.FC<{
+  course: string;
+  unit: StudioUnit;
+  canPublish: boolean;
+  onBack(): void;
+  onChanged(): Promise<void>;
+}> = ({ course, unit, canPublish, onBack, onChanged }) => {
+  const { t } = useT();
+  const [form, setForm] = useState<UnitIn>({
+    title: unit.title,
+    order: unit.order,
+    stops: unit.stops,
+    tags: unit.tags,
+  });
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
+  const [rows, setRows] = useState<Map<string, StudioStop>>(new Map());
+  const [problems, setProblems] = useState<Record<string, string[]>>({});
+  const [openStop, setOpenStop] = useState<string | null>(null);
+  const [newStop, setNewStop] = useState("");
+
+  const loadStops = useCallback(async () => {
+    try {
+      const r = await PathStudioAPI.unitStops(course, unit.id);
+      setRows(new Map(r.stops.map((s) => [s.id, s])));
+      setProblems(r.problems);
+    } catch (e) {
+      setMessage({ tone: "error", text: messageOf(e) });
+    }
+  }, [course, unit.id]);
+  useEffect(() => {
+    void loadStops();
+  }, [loadStops]);
+  useEffect(() => {
+    window.scrollTo?.({ top: 0 });
+  }, [openStop]);
+
+  const edit = (patch: Partial<UnitIn>) => {
+    setForm({ ...form, ...patch });
+    setDirty(true);
+    setMessage(null);
+  };
+  const editTag = (i: number, patch: Partial<UnitTagIn>) =>
+    edit({
+      tags: form.tags.map((tag, j) => (j === i ? { ...tag, ...patch } : tag)),
+    });
+  const moveStop = (i: number, by: -1 | 1) => {
+    const stops = [...form.stops];
+    [stops[i], stops[i + by]] = [stops[i + by], stops[i]];
+    edit({ stops });
+  };
+
+  const act = async (fn: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    try {
+      await fn();
+      setDirty(false);
+      await onChanged();
+      setMessage({ tone: "success", text: done });
+    } catch (e) {
+      setMessage({ tone: "error", text: messageOf(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (openStop) {
+    return (
+      <StopEditor
+        key={openStop}
+        course={course}
+        stopId={openStop}
+        title={
+          isCheck(openStop)
+            ? t("khmerPathStudio.check", {
+                letters: titleOf(form.title, course),
+              })
+            : t("khmerPathStudio.letter", {
+                letter: symbolOf(openStop, rows.get(openStop)),
+              })
+        }
+        row={rows.get(openStop)}
+        problems={problems[openStop]}
+        canPublish={canPublish}
+        onBack={() => setOpenStop(null)}
+        onChanged={loadStops}
+      />
+    );
+  }
+
+  const newId = newStop.trim().toLowerCase();
+  const canAdd = STOP_ID.test(newId) && !form.stops.includes(newId);
+  const blockers = dirty ? [t("khmerPathStudio.saveFirst")] : unit.problems;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <UIButton variant="ghost" icon={<Undo2 />} onClick={onBack}>
+          {t("khmerPathStudio.allUnits")}
+        </UIButton>
+        <h2 lang={course} className="text-xl font-black text-ink">
+          {titleOf(form.title, course) || unit.id}
+        </h2>
+        <span className={themeSystem.badge(unit.published ? "success" : "neutral")}>{unit.published ? t("khmerPathStudio.unit.live") : t("khmerPathStudio.unit.notLive")}</span>
+      </div>
+      {message && (
+        <p role={message.tone === "error" ? "alert" : "status"} className={themeSystem.flash(message.tone)}>
+          {message.text}
+        </p>
+      )}
+
+      <section className={themeSystem.card("default", "space-y-3 p-4")}>
+        <h3 className="font-black text-ink">{t("khmerPathStudio.unit.titles")}</h3>
+        <div className="flex flex-wrap gap-3">
+          {[course, "en"]
+            .filter((v, i, a) => a.indexOf(v) === i)
+            .map((code) => (
+              <label key={code} className="min-w-48 flex-1">
+                <span className={FIELD}>
+                  {t("khmerPathStudio.unit.titleIn", {
+                    lang: code.toUpperCase(),
+                  })}
+                </span>
+                <UIInput lang={code} value={form.title[code] ?? ""} onChange={(e) => edit({ title: { ...form.title, [code]: e.target.value } })} />
+              </label>
+            ))}
+        </div>
+      </section>
+
+      <section className={themeSystem.card("default", "space-y-3 p-4")}>
+        <h3 className="font-black text-ink">{t("khmerPathStudio.unit.tags")}</h3>
+        <p className="text-sm text-muted">{t("khmerPathStudio.unit.tagsHelp")}</p>
+        {form.tags.map((tag, i) => (
+          <div key={i} className="flex flex-wrap items-end gap-3">
+            <label className="w-40">
+              <span className={FIELD}>{t("khmerPathStudio.unit.framework")}</span>
+              <select value={tag.framework} onChange={(e) => editTag(i, { framework: e.target.value })} className="block h-11 w-full rounded-xl border-2 border-line bg-surface px-3 text-ink">
+                <option value="moeys">MoEYS</option>
+                <option value="cambridge">Cambridge</option>
+              </select>
+            </label>
+            <label className="w-28">
+              <span className={FIELD}>{t("khmerPathStudio.unit.stage")}</span>
+              <UIInput value={tag.stage} placeholder="Grade 1" onChange={(e) => editTag(i, { stage: e.target.value })} />
+            </label>
+            <label className="w-28">
+              <span className={FIELD}>{t("khmerPathStudio.unit.code")}</span>
+              <UIInput value={tag.code} placeholder="1Rw.01" onChange={(e) => editTag(i, { code: e.target.value })} />
+            </label>
+            <label className="min-w-48 flex-1">
+              <span className={FIELD}>{t("khmerPathStudio.unit.label")}</span>
+              <UIInput value={tag.label} onChange={(e) => editTag(i, { label: e.target.value })} />
+            </label>
+            <UIButton size="sm" variant="ghost" icon={<Trash2 />} onClick={() => edit({ tags: form.tags.filter((_, j) => j !== i) })}>
+              {t("khmerPathStudio.remove")}
+            </UIButton>
+          </div>
+        ))}
+        <UIButton
+          size="sm"
+          variant="secondary"
+          icon={<Plus />}
+          onClick={() =>
+            edit({
+              tags: [...form.tags, { framework: "cambridge", stage: "", code: "", label: "" }],
+            })
+          }
+        >
+          {t("khmerPathStudio.unit.addTag")}
+        </UIButton>
+      </section>
+
+      <section className={themeSystem.card("default", "space-y-3 p-4")}>
+        <h3 className="font-black text-ink">{t("khmerPathStudio.unit.stops")}</h3>
+        <ol className="space-y-2">
+          {form.stops.map((id, i) => {
+            const row = rows.get(id);
+            const status = statusOf(row, problems[id]);
+            return (
+              <li key={id} className="flex items-center gap-2 rounded-2xl border border-line p-2">
+                <button type="button" onClick={() => setOpenStop(id)} disabled={dirty} className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:opacity-60">
+                  <span lang={course} className="grid h-11 min-w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 px-2 text-xl font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
+                    {isCheck(id) ? <ListChecks className="h-5 w-5" aria-hidden /> : symbolOf(id, row)}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-black text-ink">{isCheck(id) ? t("khmerPathStudio.checkStop") : id}</span>
+                    <span className={themeSystem.badge(status.variant)}>{t(status.key, status.values)}</span>
+                  </span>
+                </button>
+                <button type="button" aria-label={t("khmerPathStudio.moveUp")} disabled={i === 0} onClick={() => moveStop(i, -1)} className={themeSystem.button("ghost", "icon")}>
+                  <ArrowUp className="h-5 w-5" aria-hidden />
+                </button>
+                <button type="button" aria-label={t("khmerPathStudio.moveDown")} disabled={i === form.stops.length - 1} onClick={() => moveStop(i, 1)} className={themeSystem.button("ghost", "icon")}>
+                  <ArrowDown className="h-5 w-5" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t("khmerPathStudio.unit.removeStop", { id })}
+                  onClick={() => edit({ stops: form.stops.filter((s) => s !== id) })}
+                  className={themeSystem.button("ghost", "icon")}
+                >
+                  <Trash2 className="h-5 w-5" aria-hidden />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        {dirty ? <p className="text-sm text-muted">{t("khmerPathStudio.unit.saveToOpen")}</p> : null}
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="w-48">
+            <span className={FIELD}>{t("khmerPathStudio.unit.newStop")}</span>
+            <UIInput value={newStop} placeholder="aa" onChange={(e) => setNewStop(e.target.value)} />
+          </label>
+          <UIButton
+            size="sm"
+            variant="secondary"
+            icon={<Plus />}
+            disabled={!canAdd}
+            onClick={() => {
+              edit({ stops: [...form.stops, newId] });
+              setNewStop("");
+            }}
+          >
+            {t("khmerPathStudio.unit.addStop")}
+          </UIButton>
+        </div>
+        <p className="text-xs text-muted">{t("khmerPathStudio.unit.newStopHelp")}</p>
+      </section>
+
+      <section className={themeSystem.card("default", "space-y-3 p-4")}>
+        {blockers.length ? (
+          <div>
+            <p className="font-black text-ink">{t("khmerPathStudio.notYet")}</p>
+            <ul className="mt-1 list-disc pl-5 text-sm text-body">
+              {blockers.map((b) => (
+                <li key={b}>{b}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          <UIButton icon={<Save />} onClick={() => void act(() => PathStudioAPI.saveUnit(course, unit.id, form), t("khmerPathStudio.saved"))} disabled={busy || !dirty}>
+            {t("khmerPathStudio.save")}
+          </UIButton>
+          {canPublish ? (
+            unit.published ? (
+              <UIButton variant="ghost" onClick={() => void act(() => PathStudioAPI.unpublishUnit(course, unit.id), t("khmerPathStudio.unit.unpublished"))} disabled={busy || dirty}>
+                {t("khmerPathStudio.unpublish")}
+              </UIButton>
+            ) : (
+              <UIButton
+                variant="secondary"
+                icon={<Send />}
+                onClick={() => void act(() => PathStudioAPI.publishUnit(course, unit.id), t("khmerPathStudio.unit.published"))}
+                disabled={busy || blockers.length > 0}
+              >
+                {t("khmerPathStudio.publish")}
+              </UIButton>
+            )
+          ) : (
+            <p className="self-center text-sm text-muted">{t("khmerPathStudio.ownerPublishes")}</p>
+          )}
+        </div>
+      </section>
     </div>
   );
 };
@@ -132,18 +496,26 @@ export const KhmerPathStudio: React.FC = () => {
 const FIELD = "block text-xs font-bold text-muted";
 
 const StopEditor: React.FC<{
-  stop: Stop;
+  course: string;
+  stopId: string;
+  title: string;
   row: StudioStop | undefined;
   problems: string[] | undefined;
   canPublish: boolean;
   onBack(): void;
   onChanged(): Promise<void>;
-}> = ({ stop, row, problems, canPublish, onBack, onChanged }) => {
+}> = ({ course, stopId, title, row, problems, canPublish, onBack, onChanged }) => {
   const { t } = useT();
-  const [draft, setDraft] = useState<StopDraft>(() => ({ ...emptyDraft(), ...(row?.draft ?? {}) }));
+  const [draft, setDraft] = useState<StopDraft>(() => ({
+    ...emptyDraft(),
+    ...(row?.draft ?? {}),
+  }));
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
   const [soundsText, setSoundsText] = useState(() => (row?.draft.sounds ?? []).join(" "));
 
   const change = (next: StopDraft) => {
@@ -153,14 +525,55 @@ const StopEditor: React.FC<{
   };
   /** Editing an item's text means it has to be checked again. */
   const editWord = (list: "words" | "build", i: number, patch: Partial<Word>) =>
-    change({ ...draft, [list]: draft[list].map((w, j) => (j === i ? { ...w, ...dropStaleAudio(w, patch), ok: "ok" in patch ? Boolean(patch.ok) : false } : w)) });
+    change({
+      ...draft,
+      [list]: draft[list].map((w, j) =>
+        j === i
+          ? {
+              ...w,
+              ...dropStaleAudio(w, patch),
+              ok: "ok" in patch ? Boolean(patch.ok) : false,
+            }
+          : w,
+      ),
+    });
   const editSentence = (i: number, patch: Partial<Sentence>) =>
-    change({ ...draft, sentences: draft.sentences.map((s, j) => (j === i ? { ...s, ...dropStaleAudio(s, patch), ok: "ok" in patch ? Boolean(patch.ok) : false } : s)) });
+    change({
+      ...draft,
+      sentences: draft.sentences.map((s, j) =>
+        j === i
+          ? {
+              ...s,
+              ...dropStaleAudio(s, patch),
+              ok: "ok" in patch ? Boolean(patch.ok) : false,
+            }
+          : s,
+      ),
+    });
   /** Meeting the letter is one item: any change turns its OK off. */
-  const meet: Meet = draft.meet ?? { name: "", hint: "", word: null, ok: false };
-  const editMeet = (patch: Partial<Meet>) => change({ ...draft, meet: { ...meet, ...patch, ok: "ok" in patch ? Boolean(patch.ok) : false } });
+  const meet: Meet = draft.meet ?? {
+    name: "",
+    hint: "",
+    word: null,
+    ok: false,
+  };
+  const editMeet = (patch: Partial<Meet>) =>
+    change({
+      ...draft,
+      meet: {
+        ...meet,
+        ...patch,
+        ok: "ok" in patch ? Boolean(patch.ok) : false,
+      },
+    });
   const editMeetWord = (patch: Partial<PathWord>) => {
-    const word: PathWord = meet.word ?? { km: "", say: "", en: "", picture: null, tiles: [] };
+    const word: PathWord = meet.word ?? {
+      km: "",
+      say: "",
+      en: "",
+      picture: null,
+      tiles: [],
+    };
     editMeet({ word: { ...word, ...dropStaleAudio(word, patch) } });
   };
 
@@ -177,13 +590,20 @@ const StopEditor: React.FC<{
       setBusy(false);
     }
   };
-  const save = () => act(() => KhmerPathStudioAPI.save(stop.id, draft), t("khmerPathStudio.saved"));
-  const publish = () => act(() => KhmerPathStudioAPI.publish(stop.id), t("khmerPathStudio.published"));
-  const unpublish = () => act(() => KhmerPathStudioAPI.unpublish(stop.id), t("khmerPathStudio.unpublished"));
+  const save = () => act(() => PathStudioAPI.saveStop(course, stopId, draft), t("khmerPathStudio.saved"));
+  const publish = () => act(() => PathStudioAPI.publishStop(course, stopId), t("khmerPathStudio.published"));
+  const unpublish = () => act(() => PathStudioAPI.unpublishStop(course, stopId), t("khmerPathStudio.unpublished"));
+  // The steps chosen here, else the stop's default; what the editor shows follows them.
+  const steps: StepKind[] = draft.steps?.length ? draft.steps : defaultSteps(isCheck(stopId));
+  const has = (step: StepKind) => steps.includes(step);
+  const toggleStep = (step: StepKind) =>
+    change({
+      ...draft,
+      steps: STEPS.filter((x) => (x === step ? !has(x) : has(x))),
+    });
 
   const { ok, total } = checkedCount(draft);
   const blockers = dirty ? [t("khmerPathStudio.saveFirst")] : (problems ?? (row ? [] : [t("khmerPathStudio.status.empty")]));
-  const title = stop.kind === "check" ? t("khmerPathStudio.check", { letters: label(stop) }) : t("khmerPathStudio.letter", { letter: label(stop) });
 
   const wordRows = (list: "words" | "build") => (
     <div className="space-y-3">
@@ -195,7 +615,13 @@ const StopEditor: React.FC<{
               <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
               <UIInput lang="km" value={w.km} onChange={(e) => editWord(list, i, { km: e.target.value })} className="text-xl" />
             </label>
-            <button type="button" aria-label={t("khmerPathStudio.hear", { text: w.km })} onClick={() => void say(w.km, "km", w.audio ?? undefined)} disabled={!w.km} className={themeSystem.button("ghost", "icon")}>
+            <button
+              type="button"
+              aria-label={t("khmerPathStudio.hear", { text: w.km })}
+              onClick={() => void say(w.km, "km", w.audio ?? undefined)}
+              disabled={!w.km}
+              className={themeSystem.button("ghost", "icon")}
+            >
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
             <label className="min-w-24 flex-1">
@@ -210,20 +636,44 @@ const StopEditor: React.FC<{
           <div className="flex flex-wrap items-end gap-3">
             <label className="min-w-32 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.tiles")}</span>
-              <UIInput lang="km" defaultValue={tilesText(w.tiles)} onBlur={(e) => {
+              <UIInput
+                lang="km"
+                defaultValue={tilesText(w.tiles)}
+                onBlur={(e) => {
                   const tiles = parseTiles(e.target.value);
                   if (tiles.join("|") !== w.tiles.join("|")) editWord(list, i, { tiles });
-                }} />
+                }}
+              />
             </label>
             <OkSwitch ok={w.ok} onChange={() => editWord(list, i, { ok: !w.ok })} what={w.km} />
-            <UIButton size="sm" variant="ghost" icon={<Trash2 />} onClick={() => change({ ...draft, [list]: draft[list].filter((_, j) => j !== i) })}>
+            <UIButton
+              size="sm"
+              variant="ghost"
+              icon={<Trash2 />}
+              onClick={() =>
+                change({
+                  ...draft,
+                  [list]: draft[list].filter((_, j) => j !== i),
+                })
+              }
+            >
               {t("khmerPathStudio.remove")}
             </UIButton>
           </div>
           {w.tiles.length > 0 && w.tiles.join("") !== w.km ? <p className="text-sm font-bold text-rose-600">{t("khmerPathStudio.tilesWrong")}</p> : null}
         </div>
       ))}
-      <UIButton size="sm" variant="secondary" icon={<Plus />} onClick={() => change({ ...draft, [list]: [...draft[list], { km: "", say: "", en: "", picture: null, tiles: [], ok: false }] })}>
+      <UIButton
+        size="sm"
+        variant="secondary"
+        icon={<Plus />}
+        onClick={() =>
+          change({
+            ...draft,
+            [list]: [...draft[list], { km: "", say: "", en: "", picture: null, tiles: [], ok: false }],
+          })
+        }
+      >
         {t("khmerPathStudio.addWord")}
       </UIButton>
     </div>
@@ -233,13 +683,22 @@ const StopEditor: React.FC<{
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <UIButton variant="ghost" icon={<Undo2 />} onClick={onBack}>
-          {t("khmerPathStudio.allStops")}
+          {t("khmerPathStudio.backToUnit")}
         </UIButton>
         <h2 className="text-xl font-black text-ink">{title}</h2>
-        <span className={themeSystem.badge(ok === total && total > 0 ? "success" : "neutral")}>{t("khmerPathStudio.status.checked", { ok: String(ok), total: String(total) })}</span>
+        <span className={themeSystem.badge(ok === total && total > 0 ? "success" : "neutral")}>
+          {t("khmerPathStudio.status.checked", {
+            ok: String(ok),
+            total: String(total),
+          })}
+        </span>
         {row?.publishedRev ? (
           <span className={themeSystem.badge(row.changed ? "info" : "success")}>
-            {row.changed ? t("khmerPathStudio.status.changed") : t("khmerPathStudio.status.live", { rev: String(row.publishedRev) })}
+            {row.changed
+              ? t("khmerPathStudio.status.changed")
+              : t("khmerPathStudio.status.live", {
+                  rev: String(row.publishedRev),
+                })}
           </span>
         ) : null}
       </div>
@@ -250,11 +709,35 @@ const StopEditor: React.FC<{
         </p>
       )}
 
-      {stop.kind === "letter" ? (
+      <section className={themeSystem.card("default", "space-y-3 p-4")} aria-label={t("khmerPathStudio.steps.title")}>
+        <h3 className="font-black text-ink">{t("khmerPathStudio.steps.title")}</h3>
+        <p className="text-sm text-muted">{t("khmerPathStudio.steps.help")}</p>
+        <div className="flex flex-wrap gap-2">
+          {STEPS.map((step) => (
+            <button
+              key={step}
+              type="button"
+              aria-pressed={has(step)}
+              onClick={() => toggleStep(step)}
+              className={`rounded-xl border-2 px-3 py-1.5 text-sm font-black ${has(step) ? "border-indigo-500 bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200" : "border-line text-muted"}`}
+            >
+              {t(`khmerPathStudio.steps.${step}`)}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {has("meet") ? (
         <section className={themeSystem.card("default", "space-y-3 p-4")} aria-label={t("khmerPathStudio.meet.title")}>
           <h3 className="font-black text-ink">{t("khmerPathStudio.meet.title")}</h3>
           <p className="text-sm text-muted">{t("khmerPathStudio.meet.help")}</p>
           <div className="flex flex-wrap items-end gap-3">
+            {letterById(stopId) ? null : (
+              <label className="w-28">
+                <span className={FIELD}>{t("khmerPathStudio.meet.symbol")}</span>
+                <UIInput lang={course} value={meet.symbol ?? ""} placeholder="ា" onChange={(e) => editMeet({ symbol: e.target.value })} className="text-xl" />
+              </label>
+            )}
             <label className="min-w-24 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.meet.name")}</span>
               <UIInput value={meet.name} placeholder="kaw" onChange={(e) => editMeet({ name: e.target.value })} />
@@ -272,7 +755,9 @@ const StopEditor: React.FC<{
             </label>
             <button
               type="button"
-              aria-label={t("khmerPathStudio.hear", { text: meet.word?.km ?? "" })}
+              aria-label={t("khmerPathStudio.hear", {
+                text: meet.word?.km ?? "",
+              })}
               onClick={() => meet.word && void say(meet.word.km, "km", meet.word.audio ?? undefined)}
               disabled={!meet.word?.km}
               className={themeSystem.button("ghost", "icon")}
@@ -288,7 +773,7 @@ const StopEditor: React.FC<{
         </section>
       ) : null}
 
-      {stop.kind === "letter" ? (
+      {!isCheck(stopId) && has("read") ? (
         <section className={themeSystem.card("default", "space-y-3 p-4")}>
           <h3 className="font-black text-ink">{t("khmerPathStudio.sounds")}</h3>
           <p className="text-sm text-muted">{t("khmerPathStudio.soundsHelp")}</p>
@@ -300,7 +785,11 @@ const StopEditor: React.FC<{
                 value={soundsText}
                 onChange={(e) => {
                   setSoundsText(e.target.value);
-                  change({ ...draft, sounds: parseTiles(e.target.value), soundsOk: false });
+                  change({
+                    ...draft,
+                    sounds: parseTiles(e.target.value),
+                    soundsOk: false,
+                  });
                 }}
                 className="text-xl"
               />
@@ -309,7 +798,13 @@ const StopEditor: React.FC<{
           </div>
           <div className="flex flex-wrap gap-2">
             {draft.sounds.map((s) => (
-              <button key={s} type="button" lang="km" onClick={() => void say(s, "km", draft.soundAudio?.[s])} className="rounded-xl border-2 border-line px-3 py-1 text-2xl font-bold text-ink hover:border-indigo-300">
+              <button
+                key={s}
+                type="button"
+                lang="km"
+                onClick={() => void say(s, "km", draft.soundAudio?.[s])}
+                className="rounded-xl border-2 border-line px-3 py-1 text-2xl font-bold text-ink hover:border-indigo-300"
+              >
                 {s}
               </button>
             ))}
@@ -317,80 +812,121 @@ const StopEditor: React.FC<{
         </section>
       ) : null}
 
-      {stop.kind === "letter" ? (
+      {!isCheck(stopId) && (has("find") || has("read") || has("spell")) ? (
         <section className="space-y-3">
           <h3 className="font-black text-ink">{t("khmerPathStudio.words")}</h3>
           {wordRows("words")}
         </section>
-      ) : (
-        <>
-          <section className="space-y-3">
-            <h3 className="font-black text-ink">{t("khmerPathStudio.sentences")}</h3>
-            {draft.sentences.map((s, i) => (
-              <div key={i} className={themeSystem.card("default", "space-y-3 p-3")}>
-                <div className="flex flex-wrap items-end gap-3">
-                  <label className="min-w-48 flex-[2]">
-                    <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
-                    <UIInput lang="km" value={s.km} onChange={(e) => editSentence(i, { km: e.target.value })} className="text-xl" />
-                  </label>
-                  <button type="button" aria-label={t("khmerPathStudio.hear", { text: s.km })} onClick={() => void say(s.km, "km", s.audio ?? undefined)} disabled={!s.km} className={themeSystem.button("ghost", "icon")}>
-              <Volume2 className="h-5 w-5" aria-hidden />
-            </button>
-                  <label className="min-w-48 flex-[2]">
-                    <span className={FIELD}>{t("khmerPathStudio.english")}</span>
-                    <UIInput value={s.en} onChange={(e) => editSentence(i, { en: e.target.value })} />
-                  </label>
-                </div>
-                <div className="flex flex-wrap items-end gap-3">
-                  <label className="min-w-48 flex-[2]">
-                    <span className={FIELD}>{t("khmerPathStudio.question")}</span>
-                    <UIInput value={s.question} onChange={(e) => editSentence(i, { question: e.target.value })} />
-                  </label>
-                  <label className="min-w-32 flex-1">
-                    <span className={FIELD}>{t("khmerPathStudio.choices")}</span>
-                    <UIInput lang="km" defaultValue={s.choices.join(" · ")} onBlur={(e) => {
-                        const choices = parseTiles(e.target.value);
-                        if (choices.join("|") !== s.choices.join("|")) editSentence(i, { choices, answer: choices.includes(s.answer) ? s.answer : "" });
-                      }} />
-                  </label>
-                  <label className="min-w-24">
-                    <span className={FIELD}>{t("khmerPathStudio.answer")}</span>
-                    <select
-                      lang="km"
-                      value={s.answer}
-                      onChange={(e) => editSentence(i, { answer: e.target.value })}
-                      className="block h-11 rounded-xl border-2 border-line bg-surface px-3 text-lg text-ink"
-                    >
-                      <option value="">—</option>
-                      {s.choices.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <OkSwitch ok={s.ok} onChange={() => editSentence(i, { ok: !s.ok })} what={s.km} />
-                  <UIButton size="sm" variant="ghost" icon={<Trash2 />} onClick={() => change({ ...draft, sentences: draft.sentences.filter((_, j) => j !== i) })}>
-                    {t("khmerPathStudio.remove")}
-                  </UIButton>
-                </div>
+      ) : null}
+      {has("sentence") ? (
+        <section className="space-y-3">
+          <h3 className="font-black text-ink">{t("khmerPathStudio.sentences")}</h3>
+          {draft.sentences.map((s, i) => (
+            <div key={i} className={themeSystem.card("default", "space-y-3 p-3")}>
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="min-w-48 flex-[2]">
+                  <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
+                  <UIInput lang="km" value={s.km} onChange={(e) => editSentence(i, { km: e.target.value })} className="text-xl" />
+                </label>
+                <button
+                  type="button"
+                  aria-label={t("khmerPathStudio.hear", { text: s.km })}
+                  onClick={() => void say(s.km, "km", s.audio ?? undefined)}
+                  disabled={!s.km}
+                  className={themeSystem.button("ghost", "icon")}
+                >
+                  <Volume2 className="h-5 w-5" aria-hidden />
+                </button>
+                <label className="min-w-48 flex-[2]">
+                  <span className={FIELD}>{t("khmerPathStudio.english")}</span>
+                  <UIInput value={s.en} onChange={(e) => editSentence(i, { en: e.target.value })} />
+                </label>
               </div>
-            ))}
-            <UIButton
-              size="sm"
-              variant="secondary"
-              icon={<Plus />}
-              onClick={() => change({ ...draft, sentences: [...draft.sentences, { km: "", en: "", question: "", choices: [], answer: "", pictures: [], ok: false }] })}
-            >
-              {t("khmerPathStudio.addSentence")}
-            </UIButton>
-          </section>
-          <section className="space-y-3">
-            <h3 className="font-black text-ink">{t("khmerPathStudio.build")}</h3>
-            {wordRows("build")}
-          </section>
-        </>
-      )}
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="min-w-48 flex-[2]">
+                  <span className={FIELD}>{t("khmerPathStudio.question")}</span>
+                  <UIInput value={s.question} onChange={(e) => editSentence(i, { question: e.target.value })} />
+                </label>
+                <label className="min-w-32 flex-1">
+                  <span className={FIELD}>{t("khmerPathStudio.choices")}</span>
+                  <UIInput
+                    lang="km"
+                    defaultValue={s.choices.join(" · ")}
+                    onBlur={(e) => {
+                      const choices = parseTiles(e.target.value);
+                      if (choices.join("|") !== s.choices.join("|"))
+                        editSentence(i, {
+                          choices,
+                          answer: choices.includes(s.answer) ? s.answer : "",
+                        });
+                    }}
+                  />
+                </label>
+                <label className="min-w-24">
+                  <span className={FIELD}>{t("khmerPathStudio.answer")}</span>
+                  <select
+                    lang="km"
+                    value={s.answer}
+                    onChange={(e) => editSentence(i, { answer: e.target.value })}
+                    className="block h-11 rounded-xl border-2 border-line bg-surface px-3 text-lg text-ink"
+                  >
+                    <option value="">—</option>
+                    {s.choices.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <OkSwitch ok={s.ok} onChange={() => editSentence(i, { ok: !s.ok })} what={s.km} />
+                <UIButton
+                  size="sm"
+                  variant="ghost"
+                  icon={<Trash2 />}
+                  onClick={() =>
+                    change({
+                      ...draft,
+                      sentences: draft.sentences.filter((_, j) => j !== i),
+                    })
+                  }
+                >
+                  {t("khmerPathStudio.remove")}
+                </UIButton>
+              </div>
+            </div>
+          ))}
+          <UIButton
+            size="sm"
+            variant="secondary"
+            icon={<Plus />}
+            onClick={() =>
+              change({
+                ...draft,
+                sentences: [
+                  ...draft.sentences,
+                  {
+                    km: "",
+                    en: "",
+                    question: "",
+                    choices: [],
+                    answer: "",
+                    pictures: [],
+                    ok: false,
+                  },
+                ],
+              })
+            }
+          >
+            {t("khmerPathStudio.addSentence")}
+          </UIButton>
+        </section>
+      ) : null}
+      {isCheck(stopId) && has("spell") ? (
+        <section className="space-y-3">
+          <h3 className="font-black text-ink">{t("khmerPathStudio.build")}</h3>
+          {wordRows("build")}
+        </section>
+      ) : null}
 
       <section className={themeSystem.card("default", "space-y-2 p-4")}>
         <label className="block">

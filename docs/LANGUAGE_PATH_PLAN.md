@@ -1,6 +1,6 @@
 # Language Path: one model for learning any language
 
-Status: **plan, for the owner to approve** (2026-12-01). Nothing here is built yet.
+Status (2026-12-01): approved; phases 1–3 built (server, app reads units, Studio). Phase 4 next.
 
 ## Why
 

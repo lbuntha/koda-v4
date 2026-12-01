@@ -118,6 +118,14 @@ async def unit_content(course: str, unit: str, db: Db, _: CanRead) -> dict[str, 
 # ------------------------------------------------------------------ studio: units
 
 
+@router.get("/studio/courses")
+async def studio_courses(db: Db, p: CanEdit) -> dict[str, Any]:
+    """Every course, live or not, for the Studio's course picker."""
+    rows = await repo.list_courses(db, published_only=False)
+    keep = ("id", "language", "title", "order", "published")
+    return {"courses": [{k: c.get(k) for k in keep} for c in rows], "canPublish": principal_can(p, "content:all")}
+
+
 @router.get("/studio/{course}")
 async def studio_course(course: str, db: Db, p: CanEdit) -> dict[str, Any]:
     """A course's units, published or not, and where each stands. No stop content: a unit opens on its own."""

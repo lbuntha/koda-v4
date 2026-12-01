@@ -1,0 +1,98 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { StudioStop, StudioUnit, UnitIn } from "./studioApi";
+
+const units: StudioUnit[] = [
+  { id: "km-u1", course: "km", order: 1, title: { km: "ក ខ" }, stops: ["ka", "kha", "check-1"], tags: [{ framework: "moeys", stage: "Grade 1", code: "", label: "" }], published: true, publishedAt: null, updatedAt: null, problems: [] },
+  { id: "km-u2", course: "km", order: 2, title: { km: "ច ឆ" }, stops: ["ca", "check-2"], tags: [], published: false, publishedAt: null, updatedAt: null, problems: [] },
+];
+const stop = (id: string, draft: Partial<StudioStop["draft"]> = {}): StudioStop => ({
+  id,
+  draft: { sounds: [], soundsOk: false, words: [], sentences: [], build: [], note: "", ...draft },
+  rev: 0,
+  publishedRev: null,
+  publishedAt: null,
+  updatedAt: "",
+  changed: false,
+});
+
+const api = vi.hoisted(() => ({
+  courses: vi.fn(),
+  units: vi.fn(),
+  saveUnit: vi.fn(),
+  publishUnit: vi.fn(),
+  unpublishUnit: vi.fn(),
+  unitStops: vi.fn(),
+  saveStop: vi.fn(),
+  publishStop: vi.fn(),
+  unpublishStop: vi.fn(),
+}));
+vi.mock("./studioApi", () => ({ PathStudioAPI: api }));
+vi.mock("../../library/voice", () => ({ say: vi.fn(async () => true) }));
+vi.mock("./PicturePicker", () => ({ PicturePicker: () => null }));
+
+import { KhmerPathStudio } from "./KhmerPathStudio";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  api.courses.mockResolvedValue({ courses: [{ id: "km", language: "km", title: { en: "Learn Khmer" }, order: 1, published: true }], canPublish: true });
+  api.units.mockResolvedValue({ units, canPublish: true });
+  api.saveUnit.mockImplementation(async (_c: string, id: string, body: UnitIn) => ({ ...units[0], ...body, id }));
+  api.unitStops.mockResolvedValue({ stops: [stop("ka"), stop("aa", { meet: { symbol: "ា", name: "aa", hint: "", word: null, ok: false } })], problems: { ka: ["x"] } });
+  api.saveStop.mockImplementation(async (_c: string, id: string, draft: StudioStop["draft"]) => stop(id, draft));
+});
+
+describe("the path Studio", () => {
+  it("opens the only course straight away, lists its units with their tags, and reorders them", async () => {
+    render(<KhmerPathStudio />);
+    expect(await screen.findByText("ក ខ")).toBeTruthy();
+    expect(screen.getByText("MoEYS Grade 1")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Move down" })[0]);
+    await waitFor(() => expect(api.saveUnit).toHaveBeenCalledTimes(2));
+    expect(api.saveUnit.mock.calls.map((c) => [c[1], c[2].order])).toEqual([
+      ["km-u1", 2],
+      ["km-u2", 1],
+    ]);
+  });
+
+  it("adds a unit with the next free id, after the last one", async () => {
+    render(<KhmerPathStudio />);
+    await screen.findByText("ក ខ");
+    fireEvent.click(screen.getByRole("button", { name: "Add a unit" }));
+    await waitFor(() => expect(api.saveUnit).toHaveBeenCalled());
+    expect(api.saveUnit.mock.calls[0].slice(0, 2)).toEqual(["km", "km-u3"]);
+    expect(api.saveUnit.mock.calls[0][2]).toMatchObject({ order: 3, stops: [] });
+  });
+
+  it("edits a unit's stops and curriculum tags, then saves them", async () => {
+    render(<KhmerPathStudio />);
+    fireEvent.click(await screen.findByText("ក ខ"));
+    fireEvent.change(await screen.findByLabelText("New stop id"), { target: { value: "AA" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add stop" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add a curriculum tag" }));
+    fireEvent.change(screen.getAllByLabelText("Code")[1], { target: { value: "1Rw.01" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.saveUnit).toHaveBeenCalled());
+    const body = api.saveUnit.mock.calls[0][2] as UnitIn;
+    expect(body.stops).toEqual(["ka", "kha", "check-1", "aa"]);
+    expect(body.tags[1]).toMatchObject({ framework: "cambridge", code: "1Rw.01" });
+  });
+
+  it("opens a stop, shows only its chosen steps' content, and saves the steps", async () => {
+    api.units.mockResolvedValue({ units: [{ ...units[0], stops: ["ka", "aa"] }], canPublish: true });
+    render(<KhmerPathStudio />);
+    fireEvent.click(await screen.findByText("ក ខ"));
+    fireEvent.click(await screen.findByText("aa"));
+    // A new kind of stop: its symbol is edited with its meeting.
+    expect(await screen.findByLabelText("Symbol")).toBeTruthy();
+    expect(screen.getByText("Words")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Read", pressed: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Find", pressed: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Spell", pressed: true }));
+    expect(screen.queryByText("Words")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
+    expect(api.saveStop.mock.calls[0][2].steps).toEqual(["meet", "write"]);
+  });
+});

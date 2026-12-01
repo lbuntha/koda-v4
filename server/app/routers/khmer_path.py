@@ -95,6 +95,8 @@ class Sentence(Model):
 class Meet(Model):
     """Meeting a letter: how it sounds, a hint for English speakers, and a word that starts with it."""
 
+    # What is being learned, as written: ក, ា, ្ក, "sh". Empty: the stop's own letter (the first consonants).
+    symbol: str = Field(default="", max_length=12)
     name: str = Field(default="", max_length=SHORT)
     hint: str = Field(default="", max_length=LONG)
     word: Word | None = None
