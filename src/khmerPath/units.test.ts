@@ -17,6 +17,9 @@ describe("a course built from its units", () => {
     expect(stops.map((s) => s.id)).toEqual(["kha", "ka", "check-1", "ca", "check-2"]);
     const check = stops.find((s) => s.id === "check-2");
     expect(check?.kind === "check" && check.letters.map((l) => l.id)).toEqual(["ca"]);
+    // A unit that is only a check (the whole chart) reviews every letter before it.
+    const whole = stopsFromUnits([unit("km-u1", 1, ["ka", "kha", "check-1"]), unit("km-u8", 8, ["check-8"])]).at(-1);
+    expect(whole?.kind === "check" && whole.letters.map((l) => l.id)).toEqual(["ka", "kha"]);
   });
 
   it("knows which unit the child is in", () => {

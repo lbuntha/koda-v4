@@ -774,103 +774,13 @@
       "sounds": [],
       "soundsOk": false,
       "words": [],
-      "sentences": [
-        {
-          "km": "ចៅ ចេះ ចែក ចេក។",
-          "en": "The grandchild knows how to share bananas.",
-          "question": "What does the grandchild share?",
-          "choices": [
-            "ចេក",
-            "ខែ",
-            "ខោ"
-          ],
-          "answer": "ចេក",
-          "pictures": [
-            "banana",
-            "moon",
-            "pants"
-          ],
-          "ok": false
-        },
-        {
-          "km": "ខោ ចៅ។",
-          "en": "The grandchild's trousers.",
-          "question": "Whose trousers?",
-          "choices": [
-            "ចៅ",
-            "កុក",
-            "ខែ"
-          ],
-          "answer": "ចៅ",
-          "pictures": [],
-          "ok": false
-        },
-        {
-          "km": "ចៅខំឆា។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        },
-        {
-          "km": "កុំឆាឆៅ។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        },
-        {
-          "km": "ចៃខាំចៅ។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        },
-        {
-          "km": "ចៅចុះកោះ។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        }
-      ],
+      "sentences": [],
       "build": [
         {
-          "km": "ខោ",
-          "say": "khao",
-          "en": "trousers",
-          "picture": "pants",
-          "tiles": [
-            "ខ",
-            "ោ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "ចេក",
-          "say": "chek",
-          "en": "banana",
-          "picture": "banana",
-          "tiles": [
-            "ច",
-            "េ",
-            "ក"
-          ],
-          "ok": false
-        },
-        {
           "km": "កោះ",
-          "say": "kaoh",
-          "en": "island",
-          "picture": "island",
+          "say": "",
+          "en": "",
+          "picture": null,
           "tiles": [
             "ក",
             "ោះ"
@@ -878,40 +788,62 @@
           "ok": false
         },
         {
-          "km": "ឆេះ",
-          "say": "chheh",
-          "en": "to burn",
-          "picture": "fire",
-          "tiles": [
-            "ឆ",
-            "េះ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "ឆា",
+          "km": "ខាំ",
           "say": "",
           "en": "",
           "picture": null,
           "tiles": [
-            "ឆ",
-            "ា"
+            "ខ",
+            "ាំ"
           ],
           "ok": false
         },
         {
-          "km": "ចៃ",
+          "km": "គោ",
           "say": "",
           "en": "",
           "picture": null,
           "tiles": [
-            "ច",
-            "ៃ"
+            "គ",
+            "ោ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ឃុំ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ឃ",
+            "ុំ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "គូ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "គ",
+            "ូ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ខោ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ខ",
+            "ោ"
           ],
           "ok": false
         }
       ],
-      "note": "Questions for the Khmer reader: is កក fine on its own? Is 'egret' right for កុក? Spaces between words in sentences, or none as in the book? Is a dog fine for ខាំ? Grade 1, MoEYS book lesson 8 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-006r.json). English meanings, pictures and questions are still to add.",
+      "note": "Grade 1: row 1 of the consonant chart (MoEYS book lesson 4). The book's review sentences and words that use only consonants met so far.",
       "steps": [
         "find",
         "sentence",
@@ -4745,6 +4677,178 @@
       "words": [],
       "sentences": [
         {
+          "km": "ចៅខំឆា។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        },
+        {
+          "km": "កុំឆាឆៅ។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        },
+        {
+          "km": "ចៃខាំចៅ។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        },
+        {
+          "km": "ចៅចុះកោះ។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        },
+        {
+          "km": "ចៅ ចេះ ចែក ចេក។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        },
+        {
+          "km": "ខោ ចៅ។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        }
+      ],
+      "build": [
+        {
+          "km": "ឆា",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ឆ",
+            "ា"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចៃ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ច",
+            "ៃ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ឆេះ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ឆ",
+            "េះ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចេះ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ច",
+            "េះ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចាំ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ច",
+            "ាំ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ញី",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ញ",
+            "ី"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ឈើ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ឈ",
+            "ើ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ជុំ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ជ",
+            "ុំ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចេក",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ច",
+            "េ",
+            "ក"
+          ],
+          "ok": false
+        }
+      ],
+      "note": "Grade 1: row 2 of the consonant chart (MoEYS book lesson 4). The book's review sentences and words that use only consonants met so far."
+    }
+  },
+  {
+    "id": "check-3",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [
+        {
           "km": "ដីណាឆេះ?",
           "en": "",
           "question": "",
@@ -4779,31 +4883,18 @@
           "answer": "",
           "pictures": [],
           "ok": false
+        },
+        {
+          "km": "កុំចាំដី។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
         }
       ],
       "build": [
-        {
-          "km": "ឆេះ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ឆ",
-            "េះ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "ចេះ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ច",
-            "េះ"
-          ],
-          "ok": false
-        },
         {
           "km": "ដោះ",
           "say": "",
@@ -4814,107 +4905,9 @@
             "ោះ"
           ],
           "ok": false
-        },
-        {
-          "km": "ខាំ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ខ",
-            "ាំ"
-          ],
-          "ok": false
         }
       ],
-      "note": "Grade 1, MoEYS book lesson 11 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-009r.json). English meanings, pictures and questions are still to add."
-    }
-  },
-  {
-    "id": "check-3",
-    "draft": {
-      "steps": [
-        "find",
-        "sentence",
-        "spell"
-      ],
-      "sounds": [],
-      "soundsOk": false,
-      "words": [],
-      "sentences": [
-        {
-          "km": "តាថាផើឆេះ។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        },
-        {
-          "km": "ចៅដាំតែ។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        },
-        {
-          "km": "កុំចាំដី។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        },
-        {
-          "km": "ចៃខាំតា។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        }
-      ],
-      "build": [
-        {
-          "km": "ផើ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ផ",
-            "ើ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "ចាំ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ច",
-            "ាំ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "តែ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ត",
-            "ែ"
-          ],
-          "ok": false
-        }
-      ],
-      "note": "Grade 1, MoEYS book lesson 13 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-011r.json). English meanings, pictures and questions are still to add."
+      "note": "Grade 1: row 3 of the consonant chart (MoEYS book lesson 4). The book's review sentences and words that use only consonants met so far."
     }
   },
   {
@@ -4930,7 +4923,7 @@
       "words": [],
       "sentences": [
         {
-          "km": "ហៅចៅបី។",
+          "km": "ចៅដាំតែ។",
           "en": "",
           "question": "",
           "choices": [],
@@ -4939,7 +4932,7 @@
           "ok": false
         },
         {
-          "km": "សេះចុះកោះ។",
+          "km": "ចៃខាំតា។",
           "en": "",
           "question": "",
           "choices": [],
@@ -4957,15 +4950,6 @@
           "ok": false
         },
         {
-          "km": "កៅអីឆេះ។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        },
-        {
           "km": "ថៅកែចេះចាំ។",
           "en": "",
           "question": "",
@@ -4973,84 +4957,9 @@
           "answer": "",
           "pictures": [],
           "ok": false
-        }
-      ],
-      "build": [
-        {
-          "km": "ហៅ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ហ",
-            "ៅ"
-          ],
-          "ok": false
         },
-        {
-          "km": "កោះ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ក",
-            "ោះ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "កៅអី",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ក",
-            "ៅ",
-            "អ",
-            "ី"
-          ],
-          "ok": false
-        },
-        {
-          "km": "ថៅកែ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ថ",
-            "ៅ",
-            "ក",
-            "ែ"
-          ],
-          "ok": false
-        }
-      ],
-      "note": "Grade 1, MoEYS book lesson 15 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-013r.json). English meanings, pictures and questions are still to add."
-    }
-  },
-  {
-    "id": "check-5",
-    "draft": {
-      "steps": [
-        "find",
-        "sentence",
-        "spell"
-      ],
-      "sounds": [],
-      "soundsOk": false,
-      "words": [],
-      "sentences": [
         {
           "km": "គោញីជាគោតា។",
-          "en": "",
-          "question": "",
-          "choices": [],
-          "answer": "",
-          "pictures": [],
-          "ok": false
-        },
-        {
-          "km": "គេកែកៅអីឈើ។",
           "en": "",
           "question": "",
           "choices": [],
@@ -5075,80 +4984,7 @@
           "answer": "",
           "pictures": [],
           "ok": false
-        }
-      ],
-      "build": [
-        {
-          "km": "ញី",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ញ",
-            "ី"
-          ],
-          "ok": false
         },
-        {
-          "km": "ឈើ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ឈ",
-            "ើ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "គោ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "គ",
-            "ោ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "ជុំ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ជ",
-            "ុំ"
-          ],
-          "ok": false
-        },
-        {
-          "km": "ឃុំ",
-          "say": "",
-          "en": "",
-          "picture": null,
-          "tiles": [
-            "ឃ",
-            "ុំ"
-          ],
-          "ok": false
-        }
-      ],
-      "note": "Grade 1, MoEYS book lesson 21 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-019r.json). English meanings, pictures and questions are still to add."
-    }
-  },
-  {
-    "id": "check-6",
-    "draft": {
-      "steps": [
-        "find",
-        "sentence",
-        "spell"
-      ],
-      "sounds": [],
-      "soundsOk": false,
-      "words": [],
-      "sentences": [
         {
           "km": "ទាទៅណា?",
           "en": "",
@@ -5188,6 +5024,30 @@
       ],
       "build": [
         {
+          "km": "តែ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ត",
+            "ែ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ថៅកែ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ថ",
+            "ៅ",
+            "ក",
+            "ែ"
+          ],
+          "ok": false
+        },
+        {
           "km": "ទា",
           "say": "",
           "en": "",
@@ -5221,22 +5081,22 @@
           "ok": false
         },
         {
-          "km": "គូ",
+          "km": "នំ",
           "say": "",
           "en": "",
           "picture": null,
           "tiles": [
-            "គ",
-            "ូ"
+            "ន",
+            "ំ"
           ],
           "ok": false
         }
       ],
-      "note": "Grade 1, MoEYS book lesson 24 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-022r.json). English meanings, pictures and questions are still to add."
+      "note": "Grade 1: row 4 of the consonant chart (MoEYS book lesson 4). The book's review sentences and words that use only consonants met so far."
     }
   },
   {
-    "id": "check-7",
+    "id": "check-5",
     "draft": {
       "steps": [
         "find",
@@ -5247,6 +5107,15 @@
       "soundsOk": false,
       "words": [],
       "sentences": [
+        {
+          "km": "តាថាផើឆេះ។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        },
         {
           "km": "ពូឆាមី។",
           "en": "",
@@ -5286,6 +5155,17 @@
       ],
       "build": [
         {
+          "km": "ផើ",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ផ",
+            "ើ"
+          ],
+          "ok": false
+        },
+        {
           "km": "ពូ",
           "say": "",
           "en": "",
@@ -5317,20 +5197,104 @@
             "ៅ"
           ],
           "ok": false
+        }
+      ],
+      "note": "Grade 1: row 5 of the consonant chart (MoEYS book lesson 4). The book's review sentences and words that use only consonants met so far."
+    }
+  },
+  {
+    "id": "check-6",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [
+        {
+          "km": "សេះចុះកោះ។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        }
+      ],
+      "build": [],
+      "note": "Grade 1: row 6 of the consonant chart (MoEYS book lesson 4). The book's review sentences and words that use only consonants met so far."
+    }
+  },
+  {
+    "id": "check-7",
+    "draft": {
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ],
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [
+        {
+          "km": "ហៅចៅបី។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
         },
         {
-          "km": "នំ",
+          "km": "កៅអីឆេះ។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        },
+        {
+          "km": "គេកែកៅអីឈើ។",
+          "en": "",
+          "question": "",
+          "choices": [],
+          "answer": "",
+          "pictures": [],
+          "ok": false
+        }
+      ],
+      "build": [
+        {
+          "km": "ហៅ",
           "say": "",
           "en": "",
           "picture": null,
           "tiles": [
-            "ន",
-            "ំ"
+            "ហ",
+            "ៅ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "កៅអី",
+          "say": "",
+          "en": "",
+          "picture": null,
+          "tiles": [
+            "ក",
+            "ៅ",
+            "អ",
+            "ី"
           ],
           "ok": false
         }
       ],
-      "note": "Grade 1, MoEYS book lesson 26 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-024r.json). English meanings, pictures and questions are still to add."
+      "note": "Grade 1: row 7 of the consonant chart (MoEYS book lesson 4). The book's review sentences and words that use only consonants met so far."
     }
   },
   {
@@ -5519,7 +5483,7 @@
           "ok": false
         }
       ],
-      "note": "Grade 1, MoEYS book lesson 28 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-026r.json). English meanings, pictures and questions are still to add. Grade 1, MoEYS book lesson 28 (review): Koda's own words and sentences in the book's order (docs/library-books/km-g1-026r2.json). English meanings, pictures and questions are still to add."
+      "note": "Grade 1: the whole chart of 33 consonants (MoEYS book lesson 4), reviewed with the book's last consonant review pages."
     }
   },
   {

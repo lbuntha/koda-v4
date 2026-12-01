@@ -1,7 +1,6 @@
 /**
- * The Khmer Path's letters, in the order the MoEYS Grade 1 book teaches them
- * (see docs/khmer-g1-lessons-map.md), not alphabet order: ក ខ ច ឆ first, the
- * second series after the whole first one.
+ * The Khmer Path's letters, in the order of the MoEYS Grade 1 book's chart of
+ * the 33 consonants (lesson 4, ព្យញ្ជនៈ ៣៣ តួ): five to a row, each row a unit.
  *
  * Content, not code: the word, its picture and the English hint for each letter
  * are written here and stay hidden from children until a Khmer reader has
@@ -54,41 +53,46 @@ const L = (
 ): PathLetter => ({ id, letter, series, group, name, hint, word, checked: false });
 
 export const PATH_LETTERS: readonly PathLetter[] = [
-  // First series — the inherent vowel sounds like "aw".
+  // Row 1 of the book's chart (lesson 4, ព្យញ្ជនៈ ៣៣ តួ).
   L("ka", "ក", 1, 1, "kaw", "k, like the k in skip", { km: "កង្កែប", en: "frog", picture: "frog" }),
   L("kha", "ខ", 1, 1, "khaw", "k with a puff of air, like the k in kite", { km: "ខែ", en: "moon", picture: "moon" }),
-  L("ca", "ច", 1, 1, "chaw", "a soft ch, between the j in jam and the ch in chip", { km: "ចាប", en: "sparrow", picture: "bird" }),
-  L("cha", "ឆ", 1, 1, "chhaw", "ch with a puff of air, like the ch in cheese", { km: "ឆ្មា", en: "cat", picture: "cat" }),
-  L("da", "ដ", 1, 2, "daw", "d, like the d in dog", { km: "ដៃ", en: "hand", picture: "hand" }),
-  L("ttha", "ឋ", 1, 2, "thaw", "t with a puff of air, like the t in top"),
-  L("nna", "ណ", 1, 2, "naw", "n, like the n in net"),
-  L("ta", "ត", 1, 3, "taw", "t, like the t in stop", { km: "តុ", en: "table", picture: "table" }),
-  L("tha", "ថ", 1, 3, "thaw", "t with a puff of air, like the t in top", { km: "ថ្ម", en: "stone", picture: "stone" }),
-  L("ba", "ប", 1, 3, "baw", "b, like the b in ball", { km: "ប្រអប់", en: "box", picture: "box" }),
-  L("pha", "ផ", 1, 3, "phaw", "p with a puff of air, like the p in pen", { km: "ផ្កា", en: "flower", picture: "flower" }),
-  L("sa", "ស", 1, 4, "saw", "s, like the s in sun", { km: "សេះ", en: "horse", picture: "horse" }),
-  L("ha", "ហ", 1, 4, "haw", "h, like the h in hat", { km: "ហាង", en: "shop", picture: "shop" }),
-  L("la1", "ឡ", 1, 4, "law", "l, like the l in lamp", { km: "ឡាន", en: "car", picture: "car" }),
-  L("qa", "អ", 1, 4, "aw", "no sound of its own: it carries the vowel, like the a in all", { km: "អាវ", en: "shirt", picture: "shirt" }),
-  // Second series — the same mouth shapes, but the inherent vowel sounds like "oh".
-  L("ko", "គ", 2, 5, "koh", "k, like ក, but said with oh", { km: "គោ", en: "cow", picture: "cow" }),
-  L("kho", "ឃ", 2, 5, "khoh", "k with a puff of air, said with oh", { km: "ឃ្មុំ", en: "bee", picture: "bee" }),
-  L("ngo", "ង", 2, 5, "ngoh", "ng, like the ng at the end of sing", { km: "ងងុយ", en: "sleepy", picture: "sleep" }),
-  L("co", "ជ", 2, 5, "choh", "a soft ch, like ច, but said with oh", { km: "ជ្រូក", en: "pig", picture: "pig" }),
-  L("cho", "ឈ", 2, 5, "chhoh", "ch with a puff of air, said with oh", { km: "ឈើ", en: "wood", picture: "wood" }),
-  L("nyo", "ញ", 2, 5, "nyoh", "ny, like the ny in canyon", { km: "ញញឹម", en: "smile", picture: "happy" }),
-  L("ddo", "ឌ", 2, 6, "doh", "d, like ដ, but said with oh"),
-  L("ttho", "ឍ", 2, 6, "thoh", "t with a puff of air, said with oh"),
-  L("to", "ទ", 2, 6, "toh", "t, like ត, but said with oh", { km: "ទឹក", en: "water", picture: "water" }),
-  L("tho", "ធ", 2, 6, "thoh", "t with a puff of air, said with oh", { km: "ធ្មេញ", en: "tooth", picture: "tooth" }),
-  L("no", "ន", 2, 7, "noh", "n, like the n in no", { km: "នំ", en: "cake", picture: "cake" }),
-  L("po", "ព", 2, 7, "poh", "p, like the p in spin", { km: "ពពក", en: "cloud", picture: "cloud" }),
-  L("pho", "ភ", 2, 7, "phoh", "p with a puff of air, said with oh", { km: "ភ្នំ", en: "mountain", picture: "mountain" }),
-  L("mo", "ម", 2, 7, "moh", "m, like the m in moon", { km: "មាន់", en: "hen", picture: "hen" }),
-  L("yo", "យ", 2, 8, "yoh", "y, like the y in yes", { km: "យន្តហោះ", en: "plane", picture: "plane" }),
-  L("ro", "រ", 2, 8, "roh", "r, a quick tap of the tongue", { km: "រទេះ", en: "cart", picture: "cart" }),
-  L("lo", "ល", 2, 8, "loh", "l, like the l in long", { km: "ល្ពៅ", en: "pumpkin", picture: "pumpkin" }),
-  L("vo", "វ", 2, 8, "voh", "v, a soft w-like v, like the w in wet"),
+  L("ko", "គ", 2, 1, "koh", "k, like ក, but said with oh", { km: "គោ", en: "cow", picture: "cow" }),
+  L("kho", "ឃ", 2, 1, "khoh", "k with a puff of air, said with oh", { km: "ឃ្មុំ", en: "bee", picture: "bee" }),
+  L("ngo", "ង", 2, 1, "ngoh", "ng, like the ng at the end of sing", { km: "ងងុយ", en: "sleepy", picture: "sleep" }),
+  // Row 2 of the book's chart (lesson 4, ព្យញ្ជនៈ ៣៣ តួ).
+  L("ca", "ច", 1, 2, "chaw", "a soft ch, between the j in jam and the ch in chip", { km: "ចាប", en: "sparrow", picture: "bird" }),
+  L("cha", "ឆ", 1, 2, "chhaw", "ch with a puff of air, like the ch in cheese", { km: "ឆ្មា", en: "cat", picture: "cat" }),
+  L("co", "ជ", 2, 2, "choh", "a soft ch, like ច, but said with oh", { km: "ជ្រូក", en: "pig", picture: "pig" }),
+  L("cho", "ឈ", 2, 2, "chhoh", "ch with a puff of air, said with oh", { km: "ឈើ", en: "wood", picture: "wood" }),
+  L("nyo", "ញ", 2, 2, "nyoh", "ny, like the ny in canyon", { km: "ញញឹម", en: "smile", picture: "happy" }),
+  // Row 3 of the book's chart (lesson 4, ព្យញ្ជនៈ ៣៣ តួ).
+  L("da", "ដ", 1, 3, "daw", "d, like the d in dog", { km: "ដៃ", en: "hand", picture: "hand" }),
+  L("ttha", "ឋ", 1, 3, "thaw", "t with a puff of air, like the t in top"),
+  L("ddo", "ឌ", 2, 3, "doh", "d, like ដ, but said with oh"),
+  L("ttho", "ឍ", 2, 3, "thoh", "t with a puff of air, said with oh"),
+  L("nna", "ណ", 1, 3, "naw", "n, like the n in net"),
+  // Row 4 of the book's chart (lesson 4, ព្យញ្ជនៈ ៣៣ តួ).
+  L("ta", "ត", 1, 4, "taw", "t, like the t in stop", { km: "តុ", en: "table", picture: "table" }),
+  L("tha", "ថ", 1, 4, "thaw", "t with a puff of air, like the t in top", { km: "ថ្ម", en: "stone", picture: "stone" }),
+  L("to", "ទ", 2, 4, "toh", "t, like ត, but said with oh", { km: "ទឹក", en: "water", picture: "water" }),
+  L("tho", "ធ", 2, 4, "thoh", "t with a puff of air, said with oh", { km: "ធ្មេញ", en: "tooth", picture: "tooth" }),
+  L("no", "ន", 2, 4, "noh", "n, like the n in no", { km: "នំ", en: "cake", picture: "cake" }),
+  // Row 5 of the book's chart (lesson 4, ព្យញ្ជនៈ ៣៣ តួ).
+  L("ba", "ប", 1, 5, "baw", "b, like the b in ball", { km: "ប្រអប់", en: "box", picture: "box" }),
+  L("pha", "ផ", 1, 5, "phaw", "p with a puff of air, like the p in pen", { km: "ផ្កា", en: "flower", picture: "flower" }),
+  L("po", "ព", 2, 5, "poh", "p, like the p in spin", { km: "ពពក", en: "cloud", picture: "cloud" }),
+  L("pho", "ភ", 2, 5, "phoh", "p with a puff of air, said with oh", { km: "ភ្នំ", en: "mountain", picture: "mountain" }),
+  L("mo", "ម", 2, 5, "moh", "m, like the m in moon", { km: "មាន់", en: "hen", picture: "hen" }),
+  // Row 6 of the book's chart (lesson 4, ព្យញ្ជនៈ ៣៣ តួ).
+  L("yo", "យ", 2, 6, "yoh", "y, like the y in yes", { km: "យន្តហោះ", en: "plane", picture: "plane" }),
+  L("ro", "រ", 2, 6, "roh", "r, a quick tap of the tongue", { km: "រទេះ", en: "cart", picture: "cart" }),
+  L("lo", "ល", 2, 6, "loh", "l, like the l in long", { km: "ល្ពៅ", en: "pumpkin", picture: "pumpkin" }),
+  L("vo", "វ", 2, 6, "voh", "v, a soft w-like v, like the w in wet"),
+  L("sa", "ស", 1, 6, "saw", "s, like the s in sun", { km: "សេះ", en: "horse", picture: "horse" }),
+  // Row 7 of the book's chart (lesson 4, ព្យញ្ជនៈ ៣៣ តួ).
+  L("ha", "ហ", 1, 7, "haw", "h, like the h in hat", { km: "ហាង", en: "shop", picture: "shop" }),
+  L("la1", "ឡ", 1, 7, "law", "l, like the l in lamp", { km: "ឡាន", en: "car", picture: "car" }),
+  L("qa", "អ", 1, 7, "aw", "no sound of its own: it carries the vowel, like the a in all", { km: "អាវ", en: "shirt", picture: "shirt" }),
 ];
 
 /** Khmer marks that are written on a consonant (dependent vowels, signs). */

@@ -17,22 +17,23 @@
         "id": "km-u1",
         "order": 1,
         "title": {
-          "en": "ក ខ ច ឆ",
-          "km": "ក ខ ច ឆ"
+          "en": "ក ខ គ ឃ ង",
+          "km": "ក ខ គ ឃ ង"
         },
         "stops": [
           "ka",
           "kha",
-          "ca",
-          "cha",
+          "ko",
+          "kho",
+          "ngo",
           "check-1"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: consonants, first series"
+            "code": "L4",
+            "label": "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)"
           }
         ],
         "published": true
@@ -41,21 +42,23 @@
         "id": "km-u2",
         "order": 2,
         "title": {
-          "en": "ដ ឋ ណ",
-          "km": "ដ ឋ ណ"
+          "en": "ច ឆ ជ ឈ ញ",
+          "km": "ច ឆ ជ ឈ ញ"
         },
         "stops": [
-          "da",
-          "ttha",
-          "nna",
+          "ca",
+          "cha",
+          "co",
+          "cho",
+          "nyo",
           "check-2"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: consonants, first series"
+            "code": "L4",
+            "label": "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)"
           }
         ],
         "published": true
@@ -64,22 +67,23 @@
         "id": "km-u3",
         "order": 3,
         "title": {
-          "en": "ត ថ ប ផ",
-          "km": "ត ថ ប ផ"
+          "en": "ដ ឋ ឌ ឍ ណ",
+          "km": "ដ ឋ ឌ ឍ ណ"
         },
         "stops": [
-          "ta",
-          "tha",
-          "ba",
-          "pha",
+          "da",
+          "ttha",
+          "ddo",
+          "ttho",
+          "nna",
           "check-3"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: consonants, first series"
+            "code": "L4",
+            "label": "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)"
           }
         ],
         "published": true
@@ -88,22 +92,23 @@
         "id": "km-u4",
         "order": 4,
         "title": {
-          "en": "ស ហ ឡ អ",
-          "km": "ស ហ ឡ អ"
+          "en": "ត ថ ទ ធ ន",
+          "km": "ត ថ ទ ធ ន"
         },
         "stops": [
-          "sa",
-          "ha",
-          "la1",
-          "qa",
+          "ta",
+          "tha",
+          "to",
+          "tho",
+          "no",
           "check-4"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: consonants, first series"
+            "code": "L4",
+            "label": "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)"
           }
         ],
         "published": true
@@ -112,24 +117,23 @@
         "id": "km-u5",
         "order": 5,
         "title": {
-          "en": "គ ឃ ង ជ ឈ ញ",
-          "km": "គ ឃ ង ជ ឈ ញ"
+          "en": "ប ផ ព ភ ម",
+          "km": "ប ផ ព ភ ម"
         },
         "stops": [
-          "ko",
-          "kho",
-          "ngo",
-          "co",
-          "cho",
-          "nyo",
+          "ba",
+          "pha",
+          "po",
+          "pho",
+          "mo",
           "check-5"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: consonants, second series"
+            "code": "L4",
+            "label": "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)"
           }
         ],
         "published": true
@@ -138,22 +142,23 @@
         "id": "km-u6",
         "order": 6,
         "title": {
-          "en": "ឌ ឍ ទ ធ",
-          "km": "ឌ ឍ ទ ធ"
+          "en": "យ រ ល វ ស",
+          "km": "យ រ ល វ ស"
         },
         "stops": [
-          "ddo",
-          "ttho",
-          "to",
-          "tho",
+          "yo",
+          "ro",
+          "lo",
+          "vo",
+          "sa",
           "check-6"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: consonants, second series"
+            "code": "L4",
+            "label": "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)"
           }
         ],
         "published": true
@@ -162,22 +167,21 @@
         "id": "km-u7",
         "order": 7,
         "title": {
-          "en": "ន ព ភ ម",
-          "km": "ន ព ភ ម"
+          "en": "ហ ឡ អ",
+          "km": "ហ ឡ អ"
         },
         "stops": [
-          "no",
-          "po",
-          "pho",
-          "mo",
+          "ha",
+          "la1",
+          "qa",
           "check-7"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: consonants, second series"
+            "code": "L4",
+            "label": "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)"
           }
         ],
         "published": true
@@ -186,22 +190,18 @@
         "id": "km-u8",
         "order": 8,
         "title": {
-          "en": "យ រ ល វ",
-          "km": "យ រ ល វ"
+          "en": "All 33 consonants",
+          "km": "ព្យញ្ជនៈ ៣៣ តួ"
         },
         "stops": [
-          "yo",
-          "ro",
-          "lo",
-          "vo",
           "check-8"
         ],
         "tags": [
           {
             "framework": "moeys",
             "stage": "Grade 1",
-            "code": "",
-            "label": "Khmer Grade 1: consonants, second series"
+            "code": "L4",
+            "label": "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)"
           }
         ],
         "published": true

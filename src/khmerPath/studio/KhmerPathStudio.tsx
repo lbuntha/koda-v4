@@ -11,13 +11,14 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, CheckCircle2, ListChecks, Plus, Save, Send, Trash2, Undo2, Volume2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UISectionHeader, UITextarea, UIToggle } from "../../components/ui";
 import { say } from "../../library/voice";
 import { messageOf } from "../../rebus/studio/useStudioAction";
 import { PicturePicker } from "./PicturePicker";
+import { ClipControls, geminiClip } from "./ClipControls";
 import { letterById } from "../letters";
 import { STEPS, checkedCount, defaultSteps, emptyDraft, parseTiles, tilesText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
 import { PathStudioAPI, type StudioCourse, type StudioStop, type StudioUnit, type UnitIn, type UnitTagIn } from "./studioApi";
@@ -525,6 +526,7 @@ const StopEditor: React.FC<{
     tone: "success" | "error";
     text: string;
   } | null>(null);
+  const [voicing, setVoicing] = useState<{ done: number; total: number } | null>(null);
   const [soundsText, setSoundsText] = useState(() => (row?.draft.sounds ?? []).join(" "));
 
   const change = (next: StopDraft) => {
@@ -605,6 +607,47 @@ const StopEditor: React.FC<{
   // The steps chosen here, else the stop's default; what the editor shows follows them.
   const steps: StepKind[] = draft.steps?.length ? draft.steps : defaultSteps(isCheck(stopId));
   const has = (step: StepKind) => steps.includes(step);
+  /** A recording changes only the item's audio: its OK stays (the text is what was checked). */
+  type Spot = { list: "words" | "build"; i: number } | { list: "sentences"; i: number } | { list: "meet" } | { list: "sound"; s: string };
+  const setAudio = (spot: Spot, audio: string | null) => {
+    setDraft((d) => {
+      if (spot.list === "sound") {
+        const soundAudio = { ...(d.soundAudio ?? {}) };
+        if (audio) soundAudio[spot.s] = audio;
+        else delete soundAudio[spot.s];
+        return { ...d, soundAudio };
+      }
+      if (spot.list === "meet") return d.meet?.word ? { ...d, meet: { ...d.meet, word: { ...d.meet.word, audio } } } : d;
+      if (spot.list === "sentences") return { ...d, sentences: d.sentences.map((x, j) => (j === spot.i ? { ...x, audio } : x)) };
+      const list = spot.list;
+      return { ...d, [list]: d[list].map((w, j) => (j === spot.i ? { ...w, audio } : w)) };
+    });
+    setDirty(true);
+    setMessage(null);
+  };
+  /** Every item in this stop that has text and no recording yet, in the order the Studio shows them. */
+  const unvoiced: { spot: Spot; text: string }[] = [
+    ...(has("meet") && meet.word?.km && !meet.word.audio ? [{ spot: { list: "meet" } as Spot, text: meet.word.km }] : []),
+    ...(has("read") && !isCheck(stopId) ? draft.sounds.filter((x) => !draft.soundAudio?.[x]).map((x) => ({ spot: { list: "sound", s: x } as Spot, text: x })) : []),
+    ...draft.words.flatMap((w, i) => (w.km && !w.audio ? [{ spot: { list: "words", i } as Spot, text: w.km }] : [])),
+    ...draft.build.flatMap((w, i) => (w.km && !w.audio ? [{ spot: { list: "build", i } as Spot, text: w.km }] : [])),
+    ...draft.sentences.flatMap((x, i) => (x.km && !x.audio ? [{ spot: { list: "sentences", i } as Spot, text: x.km }] : [])),
+  ];
+  const voiceMissing = async () => {
+    const todo = unvoiced;
+    setVoicing({ done: 0, total: todo.length });
+    try {
+      for (const [n, item] of todo.entries()) {
+        setAudio(item.spot, await geminiClip(item.text));
+        setVoicing({ done: n + 1, total: todo.length });
+      }
+      setMessage({ tone: "success", text: t("khmerPathStudio.voice.madeAll", { n: String(todo.length) }) });
+    } catch (e) {
+      setMessage({ tone: "error", text: messageOf(e) });
+    } finally {
+      setVoicing(null);
+    }
+  };
   const toggleStep = (step: StepKind) =>
     change({
       ...draft,
@@ -639,10 +682,11 @@ const StopEditor: React.FC<{
               aria-label={t("khmerPathStudio.hear", { text: w.km })}
               onClick={() => void say(w.km, "km", w.audio ?? undefined)}
               disabled={!w.km}
-              className={themeSystem.button("ghost", "icon")}
+              className={`${themeSystem.button("ghost", "icon")} ${w.audio ? "text-emerald-600" : ""}`}
             >
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
+            <ClipControls text={w.km} audio={w.audio} onAudio={(a) => setAudio({ list, i }, a)} />
             <label className="min-w-24 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.say")}</span>
               <UIInput value={w.say} onChange={(e) => editWord(list, i, { say: e.target.value })} />
@@ -789,10 +833,11 @@ const StopEditor: React.FC<{
               })}
               onClick={() => meet.word && void say(meet.word.km, "km", meet.word.audio ?? undefined)}
               disabled={!meet.word?.km}
-              className={themeSystem.button("ghost", "icon")}
+              className={`${themeSystem.button("ghost", "icon")} ${meet.word?.audio ? "text-emerald-600" : ""}`}
             >
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
+            <ClipControls text={meet.word?.km ?? ""} audio={meet.word?.audio} onAudio={(a) => setAudio({ list: "meet" }, a)} />
             <label className="min-w-32 flex-[2]">
               <span className={FIELD}>{t("khmerPathStudio.english")}</span>
               <UIInput value={meet.word?.en ?? ""} onChange={(e) => editMeetWord({ en: e.target.value })} />
@@ -827,15 +872,17 @@ const StopEditor: React.FC<{
           </div>
           <div className="flex flex-wrap gap-2">
             {draft.sounds.map((s) => (
-              <button
-                key={s}
-                type="button"
-                lang="km"
-                onClick={() => void say(s, "km", draft.soundAudio?.[s])}
-                className="rounded-xl border-2 border-line px-3 py-1 text-2xl font-bold text-ink hover:border-indigo-300"
-              >
-                {s}
-              </button>
+              <span key={s} className="inline-flex items-center rounded-xl border-2 border-line pr-1">
+                <button
+                  type="button"
+                  lang="km"
+                  onClick={() => void say(s, "km", draft.soundAudio?.[s])}
+                  className={`px-3 py-1 text-2xl font-bold ${draft.soundAudio?.[s] ? "text-emerald-700 dark:text-emerald-300" : "text-ink"}`}
+                >
+                  {s}
+                </button>
+                <ClipControls compact text={s} audio={draft.soundAudio?.[s]} onAudio={(a) => setAudio({ list: "sound", s }, a)} />
+              </span>
             ))}
           </div>
         </section>
@@ -862,10 +909,11 @@ const StopEditor: React.FC<{
                   aria-label={t("khmerPathStudio.hear", { text: s.km })}
                   onClick={() => void say(s.km, "km", s.audio ?? undefined)}
                   disabled={!s.km}
-                  className={themeSystem.button("ghost", "icon")}
+                  className={`${themeSystem.button("ghost", "icon")} ${s.audio ? "text-emerald-600" : ""}`}
                 >
                   <Volume2 className="h-5 w-5" aria-hidden />
                 </button>
+                <ClipControls text={s.km} audio={s.audio} onAudio={(a) => setAudio({ list: "sentences", i }, a)} />
                 <label className="min-w-48 flex-[2]">
                   <span className={FIELD}>{t("khmerPathStudio.english")}</span>
                   <UIInput value={s.en} onChange={(e) => editSentence(i, { en: e.target.value })} />
@@ -986,6 +1034,11 @@ const StopEditor: React.FC<{
           <UIButton icon={<Save />} onClick={() => void save()} disabled={busy || !dirty}>
             {t("khmerPathStudio.save")}
           </UIButton>
+          {unvoiced.length || voicing ? (
+            <UIButton variant="ghost" icon={<Sparkles />} onClick={() => void voiceMissing()} disabled={busy || voicing !== null}>
+              {voicing ? t("khmerPathStudio.voice.making", { done: String(voicing.done), total: String(voicing.total) }) : t("khmerPathStudio.voice.makeMissing", { n: String(unvoiced.length) })}
+            </UIButton>
+          ) : null}
           {ok < total ? (
             <UIButton variant="ghost" icon={<CheckCircle2 />} onClick={markAllOk} disabled={busy}>
               {t("khmerPathStudio.markAllOk")}

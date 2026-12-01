@@ -1,0 +1,86 @@
+import { useRef, useState } from "react";
+import { Mic, Sparkles, Square, Trash2, Upload } from "lucide-react";
+import { useT } from "../../lib/i18n";
+import { themeSystem } from "../../lib/themeSystem";
+import { tutorHeaders } from "../../lib/tutorApi";
+import { pcmToWav, uploadClip } from "../../library/clips";
+import { useRecorder } from "../../library/studio/recorder";
+import { asStandardAudio } from "../../library/studio/UnitNamesPanel";
+
+/**
+ * A recording for one item of a stop: record it here, upload a file, or ask
+ * Gemini. The clip is kept with the Library's clips (content-addressed, cached
+ * on phones for offline use) and the item stores only its id.
+ */
+
+/** Gemini reads one line through the Library's voice route (billed: only when the owner presses a button). */
+export async function geminiClip(text: string): Promise<string> {
+  const res = await fetch("/api/library/voice", { method: "POST", headers: await tutorHeaders(), body: JSON.stringify({ text, words: [text], language: "km", character: "lila" }) });
+  const body = (await res.json().catch(() => null)) as { audio?: string; error?: { message?: string } } | null;
+  if (!res.ok || !body?.audio) throw new Error(body?.error?.message ?? "Gemini could not read it.");
+  return (await uploadClip(pcmToWav(body.audio))).id;
+}
+
+export function ClipControls({ text, audio, onAudio, compact = false }: { text: string; audio: string | null | undefined; onAudio(id: string | null): void; compact?: boolean }) {
+  const { t } = useT();
+  const recorder = useRecorder();
+  const file = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const recording = recorder.recording !== null;
+  const run = async (job: () => Promise<string>) => {
+    setBusy(true);
+    setErr("");
+    try {
+      onAudio(await job());
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : t("khmerPathStudio.voice.failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const upload = (blob: Blob) => run(async () => (await uploadClip(asStandardAudio(blob))).id);
+  const icon = compact ? "h-4 w-4" : "h-5 w-5";
+  const button = themeSystem.button("ghost", "icon");
+  return (
+    <span className="inline-flex items-center gap-0.5" title={err || undefined}>
+      <button
+        type="button"
+        aria-label={recording ? t("khmerPathStudio.voice.stop") : t("khmerPathStudio.voice.record", { text })}
+        disabled={!text || busy}
+        onClick={() => (recording ? recorder.stop() : void recorder.start(text, (blob) => void upload(blob)).catch((e) => setErr(e instanceof Error ? e.message : String(e))))}
+        className={`${button} ${recording ? "text-rose-600" : ""}`}
+      >
+        {recording ? <Square className={icon} aria-hidden /> : <Mic className={icon} aria-hidden />}
+      </button>
+      {compact ? null : (
+        <>
+          <button type="button" aria-label={t("khmerPathStudio.voice.upload", { text })} disabled={!text || busy || recording} onClick={() => file.current?.click()} className={button}>
+            <Upload className={icon} aria-hidden />
+          </button>
+          <input
+            ref={file}
+            type="file"
+            accept="audio/*"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void upload(f);
+            }}
+          />
+          <button type="button" aria-label={t("khmerPathStudio.voice.gemini", { text })} disabled={!text || busy || recording} onClick={() => void run(() => geminiClip(text))} className={button}>
+            <Sparkles className={icon} aria-hidden />
+          </button>
+        </>
+      )}
+      {audio ? (
+        <button type="button" aria-label={t("khmerPathStudio.voice.remove", { text })} disabled={busy || recording} onClick={() => onAudio(null)} className={button}>
+          <Trash2 className={icon} aria-hidden />
+        </button>
+      ) : null}
+      {busy ? <span className="text-xs font-bold text-muted">…</span> : null}
+      {err ? <span role="alert" className="text-xs font-bold text-rose-600">{err}</span> : null}
+    </span>
+  );
+}

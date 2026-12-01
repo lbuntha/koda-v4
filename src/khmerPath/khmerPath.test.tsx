@@ -77,8 +77,8 @@ beforeEach(() => {
 });
 
 describe("the Khmer Path's letters", () => {
-  it("are the 33 consonants, each once, in the school book's teaching order", () => {
-    expect(PATH_LETTERS.map((l) => l.letter).join("")).toBe("កខចឆដឋណតថបផសហឡអគឃងជឈញឌឍទធនពភមយរលវ");
+  it("are the 33 consonants, each once, in the order of the school book's chart", () => {
+    expect(PATH_LETTERS.map((l) => l.letter).join("")).toBe("កខគឃងចឆជឈញដឋឌឍណតថទធនបផពភមយរលវសហឡអ");
     expect(new Set(PATH_LETTERS.map((l) => l.id)).size).toBe(33);
     expect(PATH_LETTERS.filter((l) => l.series === 1)).toHaveLength(15);
   });
@@ -112,11 +112,11 @@ describe("the path's rules", () => {
 
   it("puts a check stop after each group, as the book's review pages", () => {
     const stops = pathStops();
-    expect(stops.filter((s) => s.kind === "check")).toHaveLength(8);
-    expect(stops.slice(0, 5).map((s) => (s.kind === "letter" ? s.letter.letter : s.id))).toEqual(["ក", "ខ", "ច", "ឆ", "check-1"]);
-    const group1 = Object.fromEntries(["ka", "kha", "ca", "cha"].map((id) => [id, { meet: 1, find: 1, trace: 1 }]));
+    expect(stops.filter((s) => s.kind === "check")).toHaveLength(7);
+    expect(stops.slice(0, 6).map((s) => (s.kind === "letter" ? s.letter.letter : s.id))).toEqual(["ក", "ខ", "គ", "ឃ", "ង", "check-1"]);
+    const group1 = Object.fromEntries(["ka", "kha", "ko", "kho", "ngo"].map((id) => [id, { meet: 1, find: 1, trace: 1 }]));
     expect(nextStop(group1)?.id).toBe("check-1");
-    expect(nextStop({ ...group1, "check-1": { find: 2 } })?.id).toBe("da");
+    expect(nextStop({ ...group1, "check-1": { find: 2 } })?.id).toBe("ca");
   });
 
   it("asks fair questions: the answer among 2–3 others, never twice, and only what the phone can do", () => {
@@ -228,7 +228,7 @@ describe("the Read step", () => {
 
   it("reads a check's sentence and builds its words after the check's find round", () => {
     act(() => {
-      for (const id of ["ka", "kha", "ca", "cha"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
+      for (const id of ["ka", "kha", "ko", "kho", "ngo"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
       ReadContent.replace([READ_CHECK]);
     });
     render(<KhmerPathPage onExit={() => {}} />);
@@ -237,7 +237,7 @@ describe("the Read step", () => {
     expect(screen.getByText("Read the sentence.")).toBeTruthy();
     readAllRight(READ_CHECK);
     expect(KhmerPathProgress.all()["check-1"]).toMatchObject({ find: expect.any(Number), read: expect.any(Number) });
-    expect(screen.getByRole("button", { name: "Hear ដ" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hear ច" })).toBeTruthy();
   });
 
   it("crosses out a wrong tile and still lets the word be built", () => {
@@ -397,25 +397,25 @@ describe("the Khmer Path page", () => {
   it("finishes a letter that has no tracing yet once it is met and found", () => {
     render(<KhmerPathPage onExit={() => {}} />);
     act(() => {
-      for (const id of ["ka", "kha"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
+      for (const id of ["ka", "kha", "ko", "kho"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
     });
-    fireEvent.click(screen.getByRole("button", { name: /Next: ច/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Next: ង/ }));
     fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
     findAllRight();
-    expect(screen.getByText("You learned ច!")).toBeTruthy();
+    expect(screen.getByText("You learned ង!")).toBeTruthy();
   });
 
   it("opens the group's check after its last letter, and moves on to the next group", () => {
     const xp = vi.fn();
     render(<KhmerPathPage onExit={() => {}} onAwardXp={xp} />);
     act(() => {
-      for (const id of ["ka", "kha", "ca", "cha"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
+      for (const id of ["ka", "kha", "ko", "kho", "ngo"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
     });
     fireEvent.click(screen.getByRole("button", { name: /check what you learned/ }));
-    expect(screen.getByText("Check: ក ខ ច ឆ")).toBeTruthy();
+    expect(screen.getByText("Check: ក ខ គ ឃ ង")).toBeTruthy();
     findAllRight();
     expect(KhmerPathProgress.all()["check-1"]?.find).toEqual(expect.any(Number));
     expect(xp).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Hear ដ" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hear ច" })).toBeTruthy();
   });
 });

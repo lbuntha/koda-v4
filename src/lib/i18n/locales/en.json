@@ -6799,6 +6799,17 @@
       "sentence": "Sentence"
     },
     "bookLesson": "Book lesson {n}",
-    "markAllOk": "Mark all OK"
+    "markAllOk": "Mark all OK",
+    "voice": {
+      "record": "Record {text}",
+      "stop": "Stop recording",
+      "upload": "Upload a recording of {text}",
+      "gemini": "Make {text} with Gemini",
+      "remove": "Remove the recording of {text}",
+      "failed": "Could not save the recording.",
+      "makeMissing": "Make {n} missing voices with Gemini",
+      "making": "Gemini: {done} of {total}…",
+      "madeAll": "Made {n} voices. Save to keep them."
+    }
   }
 }

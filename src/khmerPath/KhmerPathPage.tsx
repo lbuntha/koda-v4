@@ -248,7 +248,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   // is learned once met, found and written. Reading still waiting is what the
   // big button offers next.
   const done = doneCount(record, letters);
-  // The consonants by series, as the book shows them; every other unit (vowels …) under its own title.
+  // One section per unit, under its title (the chart's rows, the vowels …).
   const unitTitle = (order: number) => {
     const title = units?.find((u) => u.order === order)?.title ?? {};
     return title[language] || title.en || Object.values(title).find(Boolean) || "";
@@ -256,10 +256,11 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   const sections: { key: string; title: string; stops: Stop[] }[] = [];
   for (const st of stops) {
     const first = st.kind === "letter" ? st.letter : st.letters[0];
-    const key = first.series ? `series-${first.series}` : `unit-${first.group}`;
+    const group = st.kind === "check" ? st.group : first.group;
+    const key = `unit-${group}`;
     let section = sections.find((x) => x.key === key);
     if (!section) {
-      section = { key, title: first.series ? t(first.series === 1 ? "khmerPath.series1" : "khmerPath.series2") : unitTitle(first.group), stops: [] };
+      section = { key, title: unitTitle(group) || (st.kind === "letter" ? lettersOf(stops).filter((l) => l.group === group).map((l) => l.letter).join(" ") : ""), stops: [] };
       sections.push(section);
     }
     section.stops.push(st);

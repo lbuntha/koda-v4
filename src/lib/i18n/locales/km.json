@@ -6571,6 +6571,17 @@
       "sentence": "ប្រយោគ"
     },
     "bookLesson": "មេរៀនទី {n}",
-    "markAllOk": "សម្គាល់ OK ទាំងអស់"
+    "markAllOk": "សម្គាល់ OK ទាំងអស់",
+    "voice": {
+      "record": "ថតសំឡេង {text}",
+      "stop": "ឈប់ថត",
+      "upload": "ផ្ទុកសំឡេង {text}",
+      "gemini": "បង្កើត {text} ដោយ Gemini",
+      "remove": "លុបសំឡេង {text}",
+      "failed": "មិនអាចរក្សាទុកសំឡេងបានទេ។",
+      "makeMissing": "បង្កើតសំឡេងដែលខ្វះ {n} ដោយ Gemini",
+      "making": "Gemini៖ {done} ក្នុងចំណោម {total}…",
+      "madeAll": "បានបង្កើតសំឡេង {n}។ ចុច រក្សាទុក ដើម្បីទុកវា។"
+    }
   }
 }

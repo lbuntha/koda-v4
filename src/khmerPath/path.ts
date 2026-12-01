@@ -148,9 +148,11 @@ export function stopsFromUnits(
       const symbol = u.symbols?.[id];
       const l = builtIn.get(id) ?? stopLetter(id, u, meetOf(id) ?? (symbol ? { symbol, name: "", hint: "", word: null } : null));
       const steps = stepsOf(id);
-      return l ? [[id, steps?.length ? { ...l, steps } : l] as const] : [];
+      const placed = l && l.group !== u.order ? { ...l, group: u.order } : l;
+      return placed ? [[id, steps?.length ? { ...placed, steps } : placed] as const] : [];
     }));
-    const own = [...byId.values()];
+    // A unit with only a check (the whole consonant chart) reviews every letter before it.
+    const own = u.stops.every((id) => id.startsWith("check-")) ? lettersOf(out) : [...byId.values()];
     for (const id of u.stops) {
       const letter = byId.get(id);
       if (letter) out.push({ kind: "letter", id, letter });

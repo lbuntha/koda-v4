@@ -111,6 +111,12 @@ for (let n = 3; n <= 26; n++) {
 }
 const CHECK_OF: Record<string, string> = { "006r": "check-1", "009r": "check-2", "011r": "check-3", "013r": "check-4", "019r": "check-5", "022r": "check-6", "024r": "check-7", "026r": "check-8", "026r2": "check-8" };
 const idOfLetter = new Map(PATH_LETTERS.map((l) => [l.letter, l.id]));
+/** PATH_LETTERS is in the chart's order (lesson 4): a letter's place in it, and the unit (row) it is in. */
+const chartAt = new Map(PATH_LETTERS.map((l, i) => [l.letter, i]));
+const rowOf = new Map(PATH_LETTERS.map((l) => [l.letter, l.group]));
+const ROWS = Math.max(...PATH_LETTERS.map((l) => l.group));
+/** The first row after which every consonant in this text has been met. */
+const rowReadable = (text: string) => Math.max(1, ...[...text].map((c) => rowOf.get(c) ?? 0));
 
 for (const s of old) put(structuredClone(s));
 for (const [n, letters] of Object.entries(LETTERS_OF)) {
@@ -125,20 +131,39 @@ for (const [n, letters] of Object.entries(LETTERS_OF)) {
     const have = new Set(d.words.map((w) => w.km));
     d.words = [...d.words, ...p.words.filter((w) => own(w) && !have.has(w) && tilesOf(w).length > 1).map((w) => word(w))].slice(0, 8);
     d.build = uniq(p.spell.filter(own)).map((w) => word(w));
-    // A lesson's sentences are read at its last letter, when all its letters are met.
+    // A lesson's sentences are read at whichever of its letters comes last on the chart, when all of them are met.
     const read = new Set(d.sentences.map((x) => x.km));
-    if (i === letters.length - 1) d.sentences = [...d.sentences, ...p.sentences.filter((x) => !read.has(x)).map(sentence)];
+    const last = letters.reduce((a, b) => ((chartAt.get(b) ?? 0) > (chartAt.get(a) ?? 0) ? b : a));
+    void i;
+    if (letter === last) d.sentences = [...d.sentences, ...p.sentences.filter((x) => !read.has(x)).map(sentence)];
     if (!d.note.includes(note(n))) d.note = [d.note, note(n)].filter(Boolean).join(" ");
   });
 }
+// The book's review pages follow its lessons, not the chart: each review sentence and spelling word goes to
+// the first row's check where every consonant in it has been met. The last review pages (lessons 27–28)
+// are the whole chart's review, check-8, a unit of its own after the seven rows.
+const pool = { sentences: [] as string[], spell: [] as string[] };
+const whole = { sentences: [] as string[], spell: [] as string[] };
 for (const [n, check] of Object.entries(CHECK_OF)) {
   const p = partsOf(lessons.get(n)!);
-  const d = out.get(check)!.draft;
-  const have = new Set(d.sentences.map((x) => x.km));
-  d.sentences = [...d.sentences, ...p.sentences.filter((x) => !have.has(x)).map(sentence)];
-  const built = new Set(d.build.map((w) => w.km));
-  d.build = [...d.build, ...uniq(p.spell).filter((w) => !built.has(w) && tilesOf(w).length > 1).map((w) => word(w))].slice(0, 10);
-  if (!d.note.includes(note(n))) d.note = [d.note, note(n)].filter(Boolean).join(" ");
+  const to = check === "check-8" ? whole : pool;
+  to.sentences.push(...p.sentences);
+  to.spell.push(...p.spell);
+}
+// What was written for the first checks before the book (kept, after the book's own).
+for (let row = 1; row <= ROWS; row++) {
+  const d = out.get(`check-${row}`)!.draft;
+  pool.sentences.push(...d.sentences.map((x) => x.km));
+  pool.spell.push(...d.build.map((w) => w.km));
+}
+for (let row = 1; row <= ROWS + 1; row++) {
+  const d = out.get(`check-${row}`)!.draft;
+  const take = (list: string[]) => (row > ROWS ? uniq(list) : uniq(list).filter((x) => rowReadable(x) === row));
+  const sentences = row > ROWS ? whole.sentences : pool.sentences;
+  const spell = row > ROWS ? whole.spell : pool.spell;
+  d.sentences = take(sentences).slice(0, 16).map(sentence);
+  d.build = take(spell).filter((w) => tilesOf(w).length > 1).slice(0, 12).map((w) => word(w));
+  d.note = row > ROWS ? "Grade 1: the whole chart of 33 consonants (MoEYS book lesson 4), reviewed with the book's last consonant review pages." : `Grade 1: row ${row} of the consonant chart (MoEYS book lesson 4). The book's review sentences and words that use only consonants met so far.`;
 }
 
 // Unit 9: every vowel sign.
@@ -181,8 +206,17 @@ const stepsOf = (n: string) => {
   return ["meet", "read", "spell"];
 };
 
-const units: Unit[] = JSON.parse(readFileSync(UNITS_FILE, "utf8")).units.km.filter((u: Unit) => u.order <= 8);
 const tag = (from: string, to: string, label: string): Tag => ({ framework: "moeys", stage: "Grade 1", code: `L${bookLesson(from)}–${bookLesson(to)}`, label });
+const CHART_TAG: Tag = { framework: "moeys", stage: "Grade 1", code: "L4", label: "Khmer Grade 1: the 33 consonants (ព្យញ្ជនៈ ៣៣ តួ)" };
+// Units 1–7: the chart's rows. Unit 8: the whole chart, reviewed. Live or not is kept from the seed as it was.
+const wasLive = new Map<string, boolean>(JSON.parse(readFileSync(UNITS_FILE, "utf8")).units.km.map((u: Unit) => [u.id, u.published]));
+const units: Unit[] = [];
+for (let row = 1; row <= ROWS; row++) {
+  const own = PATH_LETTERS.filter((l) => l.group === row);
+  const title = own.map((l) => l.letter).join(" ");
+  units.push({ id: `km-u${row}`, order: row, title: { en: title, km: title }, stops: [...own.map((l) => l.id), `check-${row}`], tags: [CHART_TAG], published: wasLive.get(`km-u${row}`) ?? false });
+}
+units.push({ id: "km-u8", order: 8, title: { en: "All 33 consonants", km: "ព្យញ្ជនៈ ៣៣ តួ" }, stops: ["check-8"], tags: [CHART_TAG], published: wasLive.get("km-u8") ?? false });
 units.push({
   id: "km-u9",
   order: 9,

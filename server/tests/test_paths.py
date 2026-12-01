@@ -52,7 +52,7 @@ async def test_children_get_the_course_index_then_one_unit_at_a_time(client, db)
     index = (await client.get("/paths/courses", headers=child)).json()["courses"]
     assert [c["id"] for c in index] == ["km"]
     units = index[0]["units"]
-    assert [u["id"] for u in units][:2] == ["km-u1", "km-u2"] and units[0]["stops"][:4] == ["ka", "kha", "ca", "cha"]
+    assert [u["id"] for u in units][:2] == ["km-u1", "km-u2"] and units[0]["stops"][:5] == ["ka", "kha", "ko", "kho", "ngo"]
     assert "draft" not in json.dumps(index)  # the index carries no content
 
     # A unit's content is only what is published.
