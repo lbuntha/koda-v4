@@ -210,7 +210,10 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   }
 
   const next = nextStop(record, PATH_LETTERS, needsRead);
-  const done = doneCount(record, PATH_LETTERS, needsRead);
+  // Counts and ticks never go down when reading is published later: a letter
+  // is learned once met, found and written. Reading still waiting is what the
+  // big button offers next.
+  const done = doneCount(record);
   const series = (s: Series) => stops.filter((st) => (st.kind === "letter" ? st.letter.series : st.letters[0].series) === s);
 
   return (
@@ -266,7 +269,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
           </h2>
           <ol className="grid grid-cols-5 gap-2 sm:grid-cols-8">
             {series(s).map((st) => {
-              const isDone = stopDone(st, record, needsRead);
+              const isDone = stopDone(st, record);
               const isNext = next?.id === st.id;
               const tone = isDone
                 ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
@@ -299,7 +302,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
                 );
               }
               const l = st.letter;
-              const state = stateOf(l, record, needsRead);
+              const state = stateOf(l, record);
               const trace = traces.get(l.letter);
               const writes = trace ? canWrite(TraceProgress.get(trace.item.id)) : false;
               return (

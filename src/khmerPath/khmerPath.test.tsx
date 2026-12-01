@@ -215,13 +215,13 @@ describe("the Read step", () => {
     expect(read).toMatchObject({ correctFirstTry: 3, questionsAnswered: 3 });
   });
 
-  it("opens straight on reading for a letter only waiting for it, and counts it not done till then", () => {
+  it("keeps a finished letter counted when its reading is published later, and offers the reading next", () => {
     act(() => {
       for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark("ka", step);
       ReadContent.replace([READ_KA]);
     });
     render(<KhmerPathPage onExit={() => {}} />);
-    expect(screen.getByText("0 of 33 letters")).toBeTruthy();
+    expect(screen.getByText("1 of 33 letters")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Next: ក/ }));
     expect(screen.getByText("Tap each sound to hear it.")).toBeTruthy();
   });

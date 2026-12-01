@@ -15,7 +15,7 @@ export const KhmerPathEntry: React.FC<{ onOpen(): void }> = ({ onOpen }) => {
   const record = KhmerPathProgress.all();
   // Stored content only: the card never fetches, the path refreshes it when opened.
   const needsRead = (id: string) => hasRead(ReadContent.get(id));
-  const done = doneCount(record, PATH_LETTERS, needsRead);
+  const done = doneCount(record); // never goes down when reading is published later
   const next = nextLetter(record, PATH_LETTERS, needsRead);
   const total = PATH_LETTERS.length;
   const label = (
