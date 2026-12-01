@@ -1,0 +1,112 @@
+# Language Path: one model for learning any language
+
+Status: **plan, for the owner to approve** (2026-12-01). Nothing here is built yet.
+
+## Why
+
+The Khmer Path works, but its shape stops at the 33 consonants. The letters,
+their 8 groups and their order are written in code (`src/khmerPath/letters.ts`).
+Adding vowels, feet, words and sentences, or an English course, would each need
+a programmer.
+
+The owner wants one clear model that any language can use, with three parts:
+**reading** (spelling is part of reading), **writing**, and checks along the way.
+All content lives in the Studio, so a course grows by adding units, not code.
+
+## The model
+
+```
+Course   Khmer, English, … one per language
+  Unit   a book chapter: "ក ខ ច ឆ", "Vowels 1", "Words with ា"
+    Stop one thing to learn: a letter, a vowel, a word family
+      Steps   chosen from one shared set, in order
+```
+
+**Steps** (the same set for every language):
+
+| Step | What the child does | Counts as |
+|---|---|---|
+| Meet | sees it, hears it, sees a word with it | reading |
+| Find | picks it out from others they have met | reading |
+| Write | traces it (Trace sets, the ladder decides "can write") | writing |
+| Read | taps sounds, reads words and picks the picture | reading |
+| Spell | builds a word from its pieces | reading |
+| Sentence | reads a sentence and answers it | reading |
+
+A **check** is a stop at the end of a unit. It uses Find, Sentence and Spell
+over everything in the unit.
+
+A stop lists only the steps it needs. A vowel stop might be Meet, Find, Write,
+Read. A word-family stop might be Read, Spell. A story stop might be Sentence
+only. Each step's content is what Phases A–C already store: sounds, words with
+pictures and tiles, sentences, recordings.
+
+## Same rules everywhere (already built for Khmer)
+
+- Every item has its own **OK**. Changing the text clears it. Only the owner
+  publishes, and only when every item is OK. Children read a frozen copy.
+- **Offline first.** What a phone has downloaded works without internet;
+  updates come in the background, with a deadline.
+- **Progress never goes down.** A stop is learned once its core steps are done.
+  A step added later is offered next, but never removes a tick.
+- **Logged** as reading or writing in the learning journal and parent reports.
+- **Pictures:** Koda icons, or uploaded by the owner. **Voices:** recorded
+  or uploaded later, optional until then.
+
+## Scale
+
+- A course index (its units, titles, how many stops) is small and comes first.
+  A unit's content is downloaded when the child reaches it, and kept on the
+  phone. A phone never downloads a course it is not learning.
+- Every stop has a stable id (`ka`, `en-a`, `km-vowel-aa`). Progress is
+  keyed by it, so adding or reordering units never breaks a child's record.
+- The Studio lists units, and opens one unit at a time, so it stays fast with
+  thousands of stops.
+- Find questions choose look-alikes from the course's own symbols, not a
+  Khmer-only list, so English gets b/d/p/q the way Khmer gets ច/ជ.
+
+## What happens to the Khmer Path
+
+- The 8 groups become **units 1–8** of the Khmer course. Stop ids stay the
+  same, so no child loses progress.
+- `letters.ts` becomes seed data only; the Studio is the source.
+- Then the course grows in MoEYS Grade 1 order, one unit at a time:
+  vowels → feet (subscripts) → independent vowels and signs → words →
+  sentences → short stories (linked to Library books).
+
+## English, the second course
+
+Same model, different content: letters A–Z (name and sound, "a as in
+apple"), phonics (sh, ch, th), short words (cat, sit), common words,
+sentences. The English trace sets already exist (A–Z, a–z, 0–9).
+
+## Phases (one at a time, owner checks each in the app)
+
+1. **Server:** courses and units on the server. Stops belong to a unit, and
+   each stop has its list of steps. The Khmer 8 groups move in as units 1–8.
+   Children's `/khmer-path/stops` keeps working until phase 2 ships.
+2. **App:** the path reads its units from the server instead of `letters.ts`.
+   Unit content is downloaded per unit and kept offline. It looks the same to
+   the child as today.
+3. **Studio:** pick a course; add, rename and reorder units; add stops and
+   choose their steps. Publishing works the same, per stop and per unit.
+4. **Khmer unit 9, vowels:** I draft the content, the owner checks it in the
+   Studio, then asks me to seed it to the VPS.
+5. **English course:** units for letters and phonics; I draft, the owner
+   checks.
+
+## Questions for the owner
+
+1. **The path's name.** Keep "Learn Khmer", with "Learn English" as a second
+   card? Or one "Languages" card where the child picks a course?
+2. **Course order.** Follow MoEYS Grade 1 exactly for Khmer? Which English
+   order: Cambridge Primary English phonics, or your own?
+3. **Who adds units.** Editors (`content:write`) add and fill units, and only
+   the owner publishes, as now?
+
+## Not in this plan
+
+- Cambridge curriculum tags for math and science. That is the next separate
+  plan, after this one.
+- AI pictures in the Studio. The owner makes pictures elsewhere and uploads
+  them.
