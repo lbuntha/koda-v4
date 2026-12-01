@@ -53,6 +53,22 @@ PUBLIC = {
     ("POST", "/v1/rebus/rooms/{code}/asked"),
     ("POST", "/v1/rebus/rooms/{code}/leave"),
     ("POST", "/v1/rebus/rooms/{code}/rematch"),
+    # Skill group play mounts the same room handlers under `/group/rooms` (see
+    # routers/group_rooms.py), so a guest joins a lesson race the same way, with
+    # the same seat token and join budget. `progress` takes the seat token too.
+    # Opening a skill room (`POST /v1/group/rooms`) still needs a signed-in user.
+    ("GET", "/v1/group/rooms/choices"),
+    ("POST", "/v1/group/rooms/{code}/join"),
+    ("GET", "/v1/group/rooms/{code}"),
+    ("POST", "/v1/group/rooms/{code}/start"),
+    ("POST", "/v1/group/rooms/{code}/lock"),
+    ("POST", "/v1/group/rooms/{code}/kick"),
+    ("POST", "/v1/group/rooms/{code}/accept"),
+    ("POST", "/v1/group/rooms/{code}/decline"),
+    ("POST", "/v1/group/rooms/{code}/asked"),
+    ("POST", "/v1/group/rooms/{code}/leave"),
+    ("POST", "/v1/group/rooms/{code}/rematch"),
+    ("POST", "/v1/group/rooms/{code}/progress"),
 }
 
 DOCS = {"/v1/docs", "/v1/openapi.json", "/v1/docs/oauth2-redirect"}
