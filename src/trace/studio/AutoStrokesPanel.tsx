@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Lock, Sparkles, Wand2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { UIButton, UIProgressBar } from "../../components/ui";
-import type { Stroke, TraceItem } from "../geometry/types";
+import type { Box, Stroke, TraceItem } from "../geometry/types";
 import type { Source } from "./autoStrokes";
 import { autoStrokes, canUseAi } from "./autoStrokes";
 import { TraceDrafts } from "./drafts";
@@ -40,7 +40,7 @@ function AiSwitch({ allowed, on, onChange }: { allowed: boolean | null; on: bool
 }
 
 /** One item: a rail button that opens the panel. */
-export function AutoStrokesButton({ item, onStrokes }: { item: TraceItem; onStrokes(strokes: Stroke[], guide?: { size: number; y: number }): void }) {
+export function AutoStrokesButton({ item, onStrokes }: { item: TraceItem; onStrokes(strokes: Stroke[], guide?: { size: number; y: number }, carrier?: Box): void }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -74,7 +74,7 @@ export function AutoStrokesButton({ item, onStrokes }: { item: TraceItem; onStro
         setNote({ tone: "bad", text: t("traceStudio.auto.nothing") });
         return;
       }
-      onStrokes(r.strokes, r.guide);
+      onStrokes(r.strokes, r.guide, r.carrier);
       setNote({
         tone: r.aiError ? "bad" : "good",
         text: r.aiError
@@ -149,7 +149,8 @@ export function AutoStrokesForSet({ itemIds, onDone }: { itemIds: string[]; onDo
       if (r && r.strokes.length) {
         const glyph = d.item.guide?.glyph;
         const guide = r.guide && glyph ? { ...d.item.guide, glyph: { ...glyph, ...r.guide } } : d.item.guide;
-        TraceDrafts.save({ ...d, item: { ...d.item, strokes: r.strokes, ...(guide ? { guide } : {}) } });
+        const carrier = r.carrier && d.item.carrier ? { ...d.item.carrier, box: r.carrier } : d.item.carrier;
+        TraceDrafts.save({ ...d, item: { ...d.item, strokes: r.strokes, ...(guide ? { guide } : {}), ...(carrier ? { carrier } : {}) } });
         if (r.usedAi) ai_++;
       }
       setProgress({ done: i + 1, total, ai: ai_ });

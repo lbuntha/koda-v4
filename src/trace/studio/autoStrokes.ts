@@ -13,9 +13,10 @@ import { request } from "../../lib/sync";
 import { accessToken } from "../../lib/sync/session";
 import { tutorHeaders } from "../../lib/tutorApi";
 import { polylineLength } from "../geometry/polyline";
-import type { Stroke, TraceItem } from "../geometry/types";
+import type { Box, Stroke, TraceItem } from "../geometry/types";
 import type { Mask, Piece, StrokePlanEntry } from "../geometry/vectorize";
 import { englishGuide, englishStrokes } from "./englishSet";
+import { orderKhmerMark } from "./khmerMarks";
 import { cleanPlan, pieces as toPieces, readingOrder, strokesFromPlan } from "../geometry/vectorize";
 
 export type Source = "glyph" | "image";
@@ -80,8 +81,37 @@ function toMask(ctx: CanvasRenderingContext2D, threshold?: number): Mask {
   return { w: SIZE, h: SIZE, on };
 }
 
+/** A rasterized guide; for a mark, also where its base letter really sits (item units). */
+export type GuideMask = Mask & { carrier?: Box };
+
+/**
+ * How far right (in mask pixels) the base letter sits inside the typed mark,
+ * found as the shift where the letter alone overlaps the whole most. Needed
+ * because Khmer shapes the pair: in "កេ" the vowel is drawn first, on the left,
+ * and pushes ក right — so the letter is not where it would be drawn alone.
+ */
+export function carrierShift(whole: Mask, carrier: Mask): number {
+  const ink: number[] = [];
+  for (let i = 0; i < carrier.on.length; i++) if (carrier.on[i]) ink.push(i);
+  let best = 0;
+  let bestHits = -1;
+  for (let dx = -Math.floor(whole.w / 2); dx <= Math.floor(whole.w / 2); dx++) {
+    let hits = 0;
+    for (const i of ink) {
+      const x = (i % carrier.w) + dx;
+      if (x >= 0 && x < whole.w && whole.on[i + dx]) hits++;
+    }
+    // Ties keep the smaller shift: an unshaped pair stays where it was drawn.
+    if (hits > bestHits || (hits === bestHits && Math.abs(dx) < Math.abs(best))) {
+      bestHits = hits;
+      best = dx;
+    }
+  }
+  return best;
+}
+
 /** The guide as a black-and-white mask, or null when there is no such guide. */
-export async function rasterizeGuide(item: TraceItem, source: Source): Promise<Mask | null> {
+export async function rasterizeGuide(item: TraceItem, source: Source): Promise<GuideMask | null> {
   const k = SIZE / 1000;
   const [, ctx] = canvas();
   if (source === "glyph") {
@@ -111,13 +141,23 @@ export async function rasterizeGuide(item: TraceItem, source: Source): Promise<M
       base.textAlign = "left";
       base.fillText(item.carrier.text, left, g.y * k);
       const carrier = toMask(base, 128);
-      // Remove the letter, with a pixel to spare so its edge does not stay behind.
+      const shift = carrierShift(mask, carrier);
+      // Remove the letter where it really is, with a pixel to spare so its edge does not stay behind.
       for (let y = 0; y < SIZE; y++)
         for (let x = 0; x < SIZE; x++) {
           let near = 0;
-          for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1 && !near; dx++) near = carrier.on[(y + dy) * SIZE + (x + dx)] ?? 0;
+          for (let dy = -1; dy <= 1 && !near; dy++)
+            for (let dx = -1; dx <= 1 && !near; dx++) {
+              const cx = x - shift + dx;
+              if (cx >= 0 && cx < SIZE) near = carrier.on[(y + dy) * SIZE + cx] ?? 0;
+            }
           if (near) mask.on[y * SIZE + x] = 0;
         }
+      // The faded letter the child sees is drawn like the guide's (same size, same baseline), so the mark sits on it.
+      const width = base.measureText(item.carrier.text).width / k;
+      const placed: GuideMask = mask;
+      placed.carrier = { x: Math.round((left + shift) / k), y: Math.round(g.y - g.size * 0.8), w: Math.round(width), h: g.size };
+      return placed;
     }
     return mask;
   }
@@ -229,6 +269,8 @@ export interface AutoResult {
   pieceCount: number;
   /** Set when the strokes were made for a guide letter's size and place (the English set): the guide should follow. */
   guide?: { size: number; y: number };
+  /** A mark's base letter, placed where it sits in the typed pair: the item's carrier box should follow. */
+  carrier?: Box;
 }
 
 /**
@@ -257,5 +299,9 @@ export async function autoStrokes(item: TraceItem, { source, useAi, newId }: { s
       aiError = e instanceof AiStrokesError ? e.code : "failed";
     }
   }
-  return { strokes: strokesFromPlan(list, plan, newId), usedAi, aiError, pieceCount: list.length };
+  let strokes = strokesFromPlan(list, plan, newId);
+  // A Khmer vowel or sign is taught in a fixed order (left part first, …): reading order is not it.
+  const mark = item.guide?.glyph?.text;
+  if (!usedAi && item.kind === "mark" && item.script === "khmer" && mask.carrier && mark) strokes = orderKhmerMark(strokes, mask.carrier, mark);
+  return { strokes, usedAi, aiError, pieceCount: list.length, ...(mask.carrier ? { carrier: mask.carrier } : {}) };
 }

@@ -613,9 +613,15 @@ function DraftEditor({ id, onClose }: { id: string; onClose(): void }) {
             <ShapePicker onPick={addPrimitive} />
             <AutoStrokesButton
               item={item}
-              onStrokes={(strokes, size) => {
+              onStrokes={(strokes, size, carrierBox) => {
                 const glyph = item.guide?.glyph;
-                edit({ ...item, strokes: renumber(strokes), ...(size && glyph && item.guide ? { guide: { ...item.guide, glyph: { ...glyph, ...size } } } : {}) });
+                edit({
+                  ...item,
+                  strokes: renumber(strokes),
+                  ...(size && glyph && item.guide ? { guide: { ...item.guide, glyph: { ...glyph, ...size } } } : {}),
+                  // A mark's faded base letter moves to where the letter really sits beside it.
+                  ...(carrierBox && item.carrier ? { carrier: { ...item.carrier, box: carrierBox } } : {}),
+                });
                 select(strokes.length ? 0 : null);
                 setMode("adjust");
               }}
