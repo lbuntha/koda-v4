@@ -1,49 +1,25 @@
-import { localDayOf } from "./learning/learningLog";
+import { learnerId as deviceId, localDayOf } from "./learning/learningLog";
+import { XpLedger } from "./xpLedger";
 
 /**
- * XP earned today, per learner.
+ * XP earned today, per learner — for the Today card.
  *
- * The profile keeps only the running total, so the day's share is counted here
- * as it is awarded. Local and per device on purpose: it is a cheer on the Today
- * card, not a record — the learning log stays the record.
+ * Once a per-device tally kept beside the running total; now a view of the XP
+ * ledger (`xpLedger.ts`), so the day's XP includes what the same child earned on
+ * their other devices, and agrees with the profile and the weekly board.
  */
-
-const keyFor = (learnerId: string) => `koda_xp_today_v1__${learnerId}`;
-const listeners = new Set<() => void>();
-
-interface Tally {
-  day: string;
-  xp: number;
-}
-
-const read = (learnerId: string): Tally | null => {
-  try {
-    const raw = localStorage.getItem(keyFor(learnerId));
-    return raw ? (JSON.parse(raw) as Tally) : null;
-  } catch {
-    return null;
-  }
-};
-
 export const XpToday = {
   /** XP this learner earned on `day` (today by default). */
   get(learnerId: string, day: string = localDayOf(new Date())): number {
-    const tally = read(learnerId);
-    return tally && tally.day === day ? tally.xp : 0;
+    return XpLedger.today(learnerId || deviceId, day);
   },
 
+  /** Award XP. The app awards through `XpLedger.add`; kept for callers that count a cheer. */
   add(learnerId: string, xp: number, day: string = localDayOf(new Date())): void {
-    if (!(xp > 0)) return;
-    try {
-      localStorage.setItem(keyFor(learnerId), JSON.stringify({ day, xp: XpToday.get(learnerId, day) + xp }));
-    } catch {
-      /* Storage full or blocked: the cheer is lost, the XP itself is not. */
-    }
-    listeners.forEach((fn) => fn());
+    XpLedger.add(learnerId || deviceId, xp, day);
   },
 
   subscribe(fn: () => void): () => void {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
+    return XpLedger.subscribe(fn);
   },
 };

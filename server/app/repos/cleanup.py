@@ -18,7 +18,7 @@ from app import painting_store
 from app.models.common import now
 from app.repos import notify_prefs, notify_schedule, paintings, push_tokens
 
-LEARNING_DOC_KINDS = ["progress", "levels"]
+LEARNING_DOC_KINDS = ["progress", "levels", "xpDevice", "xpBaseline"]
 
 
 async def _ids(cursor, field: str = "_id") -> list[Any]:

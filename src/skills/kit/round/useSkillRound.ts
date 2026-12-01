@@ -189,6 +189,10 @@ export function useSkillRound({
 
   /** Whether the open question has already been answered wrongly once. */
   const missedRef = useRef(false);
+  /* Set once the round is scored. The last question's controls stay on screen
+     under the result, and a tap there used to answer it again — finishing the
+     round, logging it and awarding its XP a second (third…) time. */
+  const finishedRef = useRef(false);
   /** Callbacks read through a ref: a skill writes them as inline arrows, so
    *  depending on them directly would restart the round on every render. */
   const fns = useRef({ nextQuestion, onComplete });
@@ -262,8 +266,9 @@ export function useSkillRound({
   const submit = useCallback(
     (outcome: AnswerOutcome) => {
       // One answer per question at a time: a second submit while feedback is
-      // showing is a double tap, not a second attempt.
-      if (feedback) return;
+      // showing is a double tap, not a second attempt. After the round is
+      // scored there is nothing left to answer.
+      if (feedback || finishedRef.current) return;
 
       koda.learning.answered({
         questionId: question.id,
@@ -325,6 +330,8 @@ export function useSkillRound({
 
   const finish = useCallback(
     (correctFirstTry: number) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
       const result = scoreRound({ correctFirstTry, total: totalQuestions });
       // Finished, so there is nothing to come back to. Cleared before anything
       // that can unmount this, or a resumed run would finish and still offer
@@ -445,6 +452,7 @@ export function useSkillRound({
     if (resumable) PracticeProgressAPI.clear(levelNumber);
     const q = fns.current.nextQuestion(1);
     missedRef.current = false;
+    finishedRef.current = false;
     deepestHintRef.current = 0;
     setHintRung(0);
     setIndex(1);

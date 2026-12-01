@@ -3,6 +3,7 @@ import { DAILY_GOAL_DEFAULT, DailyGoalAPI } from "./dailyGoal";
 import { levelFromXp } from "./level";
 import { learnerId as deviceLearnerId } from "./learning/learningLog";
 import { SessionAPI, SyncEngine, storageKeyFor } from "./sync";
+import { XpLedger } from "./xpLedger";
 
 /**
  * The learner's own progress, kept on this device.
@@ -121,12 +122,16 @@ export const loadProgress = (): UserProgress => {
   const key = progressKey();
   claimLegacy(LEGACY_PROGRESS_KEY, key);
   const stored = read(key, EMPTY_PROGRESS);
+  // XP is the ledger's sum over every device (`xpLedger.ts`); the record's copy
+  // is only a mirror for whatever still reads the raw document.
+  const xp = XpLedger.total(currentLearnerId());
   return {
     ...stored,
+    xp,
     dailyGoal: DailyGoalAPI.for(currentLearnerId()),
     // Read from XP rather than trusted: the stored copy is a mirror, and every
     // record written before levels were derived holds a stale 1.
-    level: levelFromXp(stored.xp),
+    level: levelFromXp(xp),
   };
 };
 
@@ -134,7 +139,9 @@ export const saveProgress = (p: UserProgress): void => {
   const learner = currentLearnerId();
   // The mirror is kept correct on the way out too, so the server's copy and
   // anything reading the raw document agree with what the app shows.
-  const record = { ...p, level: levelFromXp(p.xp) };
+  // `xpLedger` tells the server this XP is a display copy of the counters, which
+  // it replaces with its own sum — a device's copy is never the truth any more.
+  const record = { ...p, level: levelFromXp(p.xp), xpLedger: true };
   write(storageKeyFor("progress", learner)!, record);
   // Keyed by learner, and merged rather than overwritten on the server: two
   // devices playing the same child must never subtract XP from each other.
@@ -176,9 +183,12 @@ export const subscribeLearnerRecord = (cb: () => void): (() => void) => {
   // a goal set here (which raises no storage event, the browser only tells
   // other tabs) and one pulled from the device a parent set it on.
   const stopGoal = DailyGoalAPI.subscribe(cb);
+  // XP from another device (or this one) lands in the ledger, not the record.
+  const stopXp = XpLedger.subscribe(cb);
   return () => {
     window.removeEventListener("storage", onStorage);
     stopGoal();
+    stopXp();
   };
 };
 

@@ -35,7 +35,7 @@ from app.repos import counters, rollups
 from app.repos import docs as docs_repo
 from app.repos import events as events_repo
 from app.security.permissions import principal_can
-from app.services import milestones, progress
+from app.services import milestones, progress, xp_ledger
 from app.services.rollup import baseline_increments, increments_for
 
 
@@ -297,6 +297,18 @@ async def _apply_mutation(
         # `LEARNER_OWNED_KINDS`.
         raise Forbidden("A learner may only change their own record.")
 
+    if mutation.kind == "xpBaseline":
+        # The server's own record of what a learner had before counters. A device
+        # that could set it could give a child any XP it liked.
+        raise Forbidden("XP baselines are kept by the server.")
+
+    if (
+        principal.learner_id
+        and mutation.kind == "xpDevice"
+        and xp_ledger.learner_of(mutation.key) != principal.learner_id
+    ):
+        raise Forbidden("A learner may only change their own record.")
+
     if mutation.kind == "art" and not mutation.deleted:
         size = len(str(mutation.body.get("markup", "")).encode())
         if size > MAX_ART_BYTES:
@@ -310,7 +322,11 @@ async def _apply_mutation(
     current_rev = existing.get("rev", 0) if existing else 0
 
     body = mutation.body
-    if existing and current_rev != mutation.base_rev:
+    if mutation.kind == "xpDevice" and not mutation.deleted:
+        # One device's grow-only counter: always the larger of each figure, so a
+        # resend, a stale revision or a crossed upload can never lose or double XP.
+        body = xp_ledger.merge_counter((existing or {}).get("body") or {}, mutation.body)
+    elif existing and current_rev != mutation.base_rev:
         if mutation.kind == "progress" and not mutation.deleted:
             # Merged rather than refused: both devices are right about the child.
             body = merge_progress(existing.get("body") or {}, mutation.body)
@@ -324,8 +340,12 @@ async def _apply_mutation(
         else:
             return Conflict(opId=mutation.op_id, doc=_as_sync_doc(existing))
 
-    server_seq = await counters.next_seq(db, family_id)
     owner = mutation.learner_id or principal.learner_id
+    if mutation.kind == "progress" and not mutation.deleted:
+        # Once a learner has counters, their XP is the server's sum, not a device's copy.
+        body = await xp_ledger.settle_progress_xp(db, family_id, mutation.key, body)
+
+    server_seq = await counters.next_seq(db, family_id)
     saved = await docs_repo.put(
         db,
         family_id=family_id,
@@ -338,6 +358,16 @@ async def _apply_mutation(
         device_id=principal.device_id,
         deleted=mutation.deleted,
     )
+
+    if mutation.kind == "xpDevice" and not mutation.deleted:
+        learner = xp_ledger.learner_of(mutation.key)
+        days = sorted((body.get("days") or {}).keys())
+        await xp_ledger.ensure_baseline(
+            db, family_id, learner, owner,
+            legacy_hint=xp_ledger.num(body.get("legacyXp")),
+            first_day=days[0] if days else None,
+        )
+        await xp_ledger.publish_total(db, family_id, learner)
 
     if mutation.kind == "conceptBaseline" and not mutation.deleted and owner:
         # Stored *and* folded in. The document is kept because it is the record

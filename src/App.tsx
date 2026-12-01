@@ -1,6 +1,5 @@
 import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
-import { XpToday } from "./lib/xpToday";
-import { activeLearnerId } from "./lib/learning/learningLog";
+import { XpLedger } from "./lib/xpLedger";
 import { Megaphone } from "lucide-react";
 
 import { UserProgress } from "./types";
@@ -12,6 +11,7 @@ import { requireFeature } from "./lib/featureGate";
 import { PREMIUM_FEATURE, isPremiumLesson, premiumLocked } from "./lib/premiumLessons";
 import { authorizeLesson } from "./lib/lessonAccess";
 import {
+  currentLearnerId,
   loadCompletedLevels,
   loadProgress,
   saveCompletedLevels,
@@ -598,12 +598,15 @@ export default function App() {
     xpNow.current = userProgress.xp;
   }, [userProgress.xp]);
   const awardXp = useCallback((earnedXp: number) => {
-    XpToday.add(activeLearnerId(), earnedXp);
+    // Into this device's counter (`xpLedger.ts`): it syncs as its own document, so
+    // XP earned offline or on two devices at once adds up instead of cancelling.
+    const learner = currentLearnerId();
+    XpLedger.add(learner, earnedXp);
     const before = xpNow.current;
-    const after = before + Math.max(0, earnedXp);
+    const after = XpLedger.total(learner);
     xpNow.current = after;
     if (levelFromXp(after) > levelFromXp(before)) setLevelReached(levelFromXp(after));
-    setUserProgress((prev) => ({ ...prev, xp: prev.xp + earnedXp }));
+    setUserProgress((prev) => ({ ...prev, xp: after }));
   }, []);
   const closeLevelUp = useCallback(() => setLevelReached(null), []);
   // The record says what the run reached; this says what it reads as today, so

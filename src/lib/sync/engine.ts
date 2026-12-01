@@ -31,6 +31,15 @@ const BATCH_SIZE = 200;
 /** While the queue is non-empty and the network is up. */
 const IDLE_INTERVAL_MS = 30_000;
 
+/**
+ * How often an open, online device asks for other devices' changes.
+ *
+ * Without it a device only heard about another one when it opened, or after
+ * sending something itself — a tablet left on Home never saw the XP its child
+ * earned on the phone. A pull with nothing new is one small request.
+ */
+const PULL_INTERVAL_MS = 45_000;
+
 const BACKOFF_MIN_MS = 2_000;
 const BACKOFF_MAX_MS = 60_000;
 
@@ -392,15 +401,28 @@ export function start(): () => void {
     backoffMs = BACKOFF_MIN_MS;
     void flush();
   };
+  /* Coming back to the app is when a child looks at their XP, so it is when
+     to catch up with their other devices. Hidden is when to send. */
   const onHidden = () => {
     if (document.visibilityState === "hidden") void flush();
+    else catchUp();
+  };
+  const catchUp = () => {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    // A flush pulls once it has sent, so only an empty queue needs asking.
+    if (Outbox.size()) void flush();
+    else void pull().catch(() => undefined);
   };
 
   window.addEventListener("online", onOnline);
+  window.addEventListener("focus", catchUp);
   document.addEventListener("visibilitychange", onHidden);
   const interval = setInterval(() => {
     if (Outbox.size()) void flush();
   }, IDLE_INTERVAL_MS);
+  const pulling = setInterval(() => {
+    if (document.visibilityState === "visible") catchUp();
+  }, PULL_INTERVAL_MS);
 
   const unsubscribe = Outbox.subscribe(() => setStatus({}));
   void flush();
@@ -410,7 +432,9 @@ export function start(): () => void {
 
   return () => {
     window.removeEventListener("online", onOnline);
+    window.removeEventListener("focus", catchUp);
     document.removeEventListener("visibilitychange", onHidden);
+    clearInterval(pulling);
     clearInterval(interval);
     unsubscribe();
     started = false;

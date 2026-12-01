@@ -12,6 +12,8 @@ from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
+from app.services import xp_ledger
+
 
 @dataclass(frozen=True)
 class ScoringRules:
@@ -115,6 +117,7 @@ async def weekly_xp(
     totals = {subject: 0 for subject in subjects}
     if not subjects:
         return totals
+    by_day: dict[tuple[str, str], dict[str, int]] = {}
 
     scoring = await db.defaults.find_one({"_id": "scoring"}, {"value": 1})
     rules = sanitise_rules(scoring.get("value") if scoring else None)
@@ -136,8 +139,26 @@ async def weekly_xp(
                 for family_id, learner_id in subjects[offset : offset + 200]
             ],
         }
+        projection["localDay"] = 1
         async for event in db.events.find(query, projection):
             key = (event.get("familyId"), event.get("learnerId"))
             if key in totals:
-                totals[key] += xp_for_event(event, rules)
+                by_day.setdefault(key, {})
+                day = str(event.get("localDay"))
+                by_day[key][day] = by_day[key].get(day, 0) + xp_for_event(event, rules)
+
+    # A learner on XP counters (``xp_ledger``) is counted from them: every XP
+    # they earned, on any device, offline or not — the same figures their profile
+    # adds up. Days before their counters began still come from lessons.
+    first, last = start.isoformat(), end.isoformat()
+    for key in subjects:
+        family_id, learner_id = key
+        since, ledger_days = await xp_ledger.day_totals(db, family_id, learner_id)
+        events_days = by_day.get(key, {})
+        days = set(events_days) | set(ledger_days)
+        totals[key] = sum(
+            (ledger_days.get(day, 0) if since and day >= since else events_days.get(day, 0))
+            for day in days
+            if first <= day <= last
+        )
     return totals

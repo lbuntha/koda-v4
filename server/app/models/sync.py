@@ -39,6 +39,13 @@ DOC_KINDS = {
     # Review: one child's mistakes still to fix, when each topic is due again,
     # and what has been fixed. Merged entry by entry, newer wins.
     "reviewProgress",
+    # XP, as a grow-only counter per learner *per device*: key `<learner>:<device>`,
+    # body `{total, days: {YYYY-MM-DD: xp}}`. Only that device writes its key, so
+    # two devices can never cancel each other's XP; a learner's XP is the sum of
+    # their devices' counters plus `xpBaseline`. See `app/services/xp_ledger.py`.
+    "xpDevice",
+    # What a learner had before counters existed — written by the server only.
+    "xpBaseline",
 }
 
 #: Kinds that take more than being signed in to write.

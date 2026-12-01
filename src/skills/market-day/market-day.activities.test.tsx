@@ -140,6 +140,22 @@ describe("the till and the stall", () => {
     h.unmount();
   });
 
+  it("awards a finished round's XP once, however often the last answer is tapped again", async () => {
+    const { h, q } = open("meet-the-notes", { questions: 2 });
+    await answer(h, q(1));
+    await answer(h, q(2));
+    expect(h.koda.count("progress.awardXp")).toBe(1);
+    // The last question's notes are still on screen under the result.
+    const last = q(2).choices.find((c) => c.value === q(2).answer)!;
+    await h.press(last.spoken ?? last.label);
+    await h.press(last.spoken ?? last.label);
+    await h.settle();
+    expect(h.koda.count("progress.awardXp")).toBe(1);
+    expect(h.koda.count("learning.completeLesson")).toBe(1);
+    expect(h.results).toHaveLength(1);
+    h.unmount();
+  });
+
   it("says which item went over the budget", async () => {
     const { h, q } = open("what-can-i-buy");
     const over = q(1).items.find((s) => s.price > q(1).have!)!;

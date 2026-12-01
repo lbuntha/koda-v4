@@ -40,6 +40,11 @@ const LEARNING_KEYS = [
   // like the rest, so a reset that wipes the log and the queue but left this
   // would push the erased history back up on the next flush.
   "koda_unsent_totals_v1",
+  // XP counters, the server's baseline and the frozen pre-counter total.
+  "koda_xp_device_v1",
+  "koda_xp_baseline_v1",
+  "koda_xp_legacy_v1",
+  "koda_xp_today_v1",
 ];
 
 /** Every stored key one of `bases` names, including its per-learner variants. */

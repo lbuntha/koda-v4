@@ -23,7 +23,9 @@ export type DocKind =
   | "conceptBaseline"
   | "traceProgress"
   | "rebusPlay"
-  | "reviewProgress";
+  | "reviewProgress"
+  | "xpDevice"
+  | "xpBaseline";
 
 export interface KindSpec {
   /**
@@ -88,6 +90,30 @@ export const bestStars = (
   }
   return merged;
 };
+
+/**
+ * One device's XP counter, two copies of it: each figure only ever grows.
+ *
+ * Only the device in the key writes it, so the larger number is always the
+ * newer one — an older copy pulled back from the server can never take XP off.
+ */
+export const biggerCounter = (
+  local: Record<string, unknown>,
+  pulled: Record<string, unknown>,
+): Record<string, unknown> => {
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
+  const days: Record<string, number> = {};
+  for (const source of [pulled.days, local.days]) {
+    if (!source || typeof source !== "object") continue;
+    for (const [day, xp] of Object.entries(source as Record<string, unknown>)) days[day] = Math.max(days[day] ?? 0, num(xp));
+  }
+  const merged: Record<string, unknown> = { ...pulled, ...local, total: Math.max(num(local.total), num(pulled.total)), days };
+  if ("legacyXp" in local || "legacyXp" in pulled) merged.legacyXp = Math.max(num(local.legacyXp), num(pulled.legacyXp));
+  return merged;
+};
+
+/** Tells the XP ledger that a counter or baseline landed from another device. */
+const xpChanged = () => window.dispatchEvent(new Event("koda-xp-ledger"));
 
 /** The `storage` event only fires in *other* tabs, so this one is nudged by hand. */
 export const nudgeKey = (key: string): void => {
@@ -240,6 +266,26 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: nudge("koda_review_v1"),
+  },
+  /*
+   * XP, as one grow-only counter per learner per device (key
+   * `<learner>:<device>`): `{ total, days: { YYYY-MM-DD: xp } }`. A learner's XP
+   * is the sum of every device's counter plus `xpBaseline` — so two devices
+   * playing offline add up instead of cancelling (`lib/xpLedger.ts`).
+   */
+  xpDevice: {
+    storageKey: "koda_xp_device_v1",
+    scope: "learner",
+    shape: "whole",
+    merge: biggerCounter,
+    notify: xpChanged,
+  },
+  /* What the learner had before counters began. Written by the server only. */
+  xpBaseline: {
+    storageKey: "koda_xp_baseline_v1",
+    scope: "learner",
+    shape: "whole",
+    notify: xpChanged,
   },
 };
 
