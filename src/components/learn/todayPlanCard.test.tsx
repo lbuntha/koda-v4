@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { TodayPlanCard, planMessage } from "./TodayPlanCard";
+import { TodayPlanCard, planMessage, shownSteps } from "./TodayPlanCard";
 import type { TodayPlan } from "../../lib/todayPlan";
 
 const plan: TodayPlan = {
@@ -26,8 +26,8 @@ describe("Today's plan card", () => {
   it("shows progress and opens the first step not done with one button", () => {
     const onStart = vi.fn();
     render(<TodayPlanCard plan={plan} done={[true, false, false]} lessonLabel={label} onStart={onStart} />);
-    expect(screen.getByText("1 of 3 done")).toBeTruthy();
-    expect(screen.getByText("Fix a mistake")).toBeTruthy();
+    expect(screen.getByText("1/3 done")).toBeTruthy();
+    expect(screen.getByText("Fix")).toBeTruthy();
     expect(screen.getByText("My Cat")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Keep going/ }));
     expect(onStart).toHaveBeenCalledWith(plan.steps[1]);
@@ -35,10 +35,10 @@ describe("Today's plan card", () => {
 
   it("says Start today before anything is done, and celebrates when all is done", () => {
     const { rerender } = render(<TodayPlanCard plan={plan} done={[false, false, false]} lessonLabel={label} onStart={() => {}} />);
-    expect(screen.getByRole("button", { name: /Start today/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Start$/ })).toBeTruthy();
     rerender(<TodayPlanCard plan={plan} done={[true, true, true]} lessonLabel={label} onStart={() => {}} />);
-    expect(screen.queryByRole("button", { name: /Start today|Keep going/ })).toBeNull();
-    expect(screen.getByText(/All done for today/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Start$|Keep going/ })).toBeNull();
+    expect(screen.getByText(/All done/)).toBeTruthy();
   });
 
   it("welcomes a child back after a break", () => {
@@ -57,6 +57,40 @@ describe("Today's plan card", () => {
 
   it("shows the line on the card", () => {
     render(<TodayPlanCard plan={plan} done={[true, false, false]} lessonLabel={label} onStart={() => {}} streak={{ count: 3, cadence: "daily" }} />);
-    expect(screen.getByText("1 mistake is waiting to be fixed. You can do it!")).toBeTruthy();
+    expect(screen.getByText("1 mistake to fix.")).toBeTruthy();
+  });
+
+  it("shows three steps and folds the rest under More", () => {
+    const long: TodayPlan = {
+      ...plan,
+      steps: [
+        ...plan.steps,
+        { kind: "write", collectionId: "abc", title: "Letters A–Z" },
+        { kind: "puzzle" },
+      ],
+    };
+    render(<TodayPlanCard plan={long} done={[false, false, false, false, false]} lessonLabel={label} onStart={() => {}} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.queryByText("Letters A–Z")).toBeNull();
+    const more = screen.getByRole("button", { name: "More (2)" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(more);
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    expect(screen.getByText("Letters A–Z")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show less" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("never folds away the step the big button opens", () => {
+    expect(shownSteps(5, 0)).toEqual([0, 1, 2]);
+    expect(shownSteps(5, 3)).toEqual([2, 3, 4]); // first three done: show from the next one
+    expect(shownSteps(5, 4)).toEqual([2, 3, 4]);
+    expect(shownSteps(5, -1)).toEqual([0, 1, 2]); // all done
+    expect(shownSteps(2, 0)).toEqual([0, 1]);
+  });
+
+  it("has no More button when the plan fits", () => {
+    render(<TodayPlanCard plan={plan} done={[false, false, false]} lessonLabel={label} onStart={() => {}} />);
+    expect(screen.queryByRole("button", { name: /^More/ })).toBeNull();
   });
 });

@@ -6115,30 +6115,32 @@
   "todayPlan": {
     "xpToday": "+{xp} XP today",
     "title": "Today's plan",
-    "hint": "About 10 minutes. Old topics and mistakes come back a day or more later, so they stick.",
-    "progress": "{done} of {total} done",
-    "start": "Start today",
+    "hint": "About 10 minutes a day.",
+    "progress": "{done}/{total} done",
+    "start": "Start",
     "continue": "Keep going",
-    "allDone": "All done for today. Great work!",
-    "allDoneNote": "Come back tomorrow for a new plan.",
+    "allDone": "All done. Great work!",
+    "allDoneNote": "New plan tomorrow.",
     "doneLabel": "done",
     "kind": {
       "review": "Review",
-      "fix": "Fix a mistake",
+      "fix": "Fix",
       "new": "New",
-      "continue": "Carry on",
+      "continue": "Continue",
       "read": "Read",
       "write": "Trace",
       "color": "Colour",
       "puzzle": "Puzzle"
     },
-    "welcomeBack": "Welcome back! We'll start with an easy one.",
+    "welcomeBack": "Welcome back! Let's start easy.",
     "cheer": {
-      "oneMistake": "1 mistake is waiting to be fixed. You can do it!",
-      "mistakes": "{n} mistakes are waiting to be fixed. You can do it!",
-      "streak": "{n} days in a row! Keep it going today.",
-      "doneStreak": "That's {n} days in a row. See you tomorrow!"
+      "oneMistake": "1 mistake to fix.",
+      "mistakes": "{n} mistakes to fix.",
+      "streak": "{n} days in a row!",
+      "doneStreak": "{n} days in a row. See you tomorrow!"
     },
+    "more": "More ({n})",
+    "less": "Show less",
     "puzzleSubject": "Today's word"
   },
   "reviewReport": {

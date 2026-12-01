@@ -1,5 +1,5 @@
-import React from "react";
-import { Check, Play, Zap } from "lucide-react";
+import React, { useState } from "react";
+import { Check, ChevronDown, ChevronUp, Play, Zap } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { useT } from "../../lib/i18n";
 import type { PlanStep, PlanStepKind, TodayPlan } from "../../lib/todayPlan";
@@ -24,6 +24,20 @@ const KIND_TONE: Record<PlanStepKind, string> = {
   color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300",
   puzzle: "bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300",
 };
+
+/** Rows shown before "More": the card stays short on a phone. */
+export const PLAN_ROWS_SHOWN = 3;
+
+/**
+ * Which steps show while the list is folded: three in a row, starting so the
+ * next step is always among them — the big button opens it, and a child must be
+ * able to see what it will open. Done steps above it fold away first.
+ */
+export function shownSteps(total: number, next: number, rows = PLAN_ROWS_SHOWN): number[] {
+  if (total <= rows) return Array.from({ length: total }, (_, i) => i);
+  const start = next < 0 ? 0 : Math.min(next, total - rows);
+  return Array.from({ length: rows }, (_, i) => start + i);
+}
 
 export interface TodayPlanCardProps {
   plan: TodayPlan;
@@ -69,6 +83,10 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
   const next = plan.steps.findIndex((_, i) => !done[i]);
   const allDone = next === -1;
   const message = planMessage(plan, done, streak);
+  const [expanded, setExpanded] = useState(false);
+  const folded = shownSteps(total, next);
+  const visible = expanded ? plan.steps.map((_, i) => i) : folded;
+  const hidden = total - folded.length;
 
   const labelOf = (step: PlanStep): { title: string; subject: string } => {
     if (step.ref) return lessonLabel(step.ref) ?? { title: step.ref, subject: "" };
@@ -122,8 +140,9 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
         </UIButton>
       )}
 
-      <ol className="space-y-2">
-        {plan.steps.map((step, i) => {
+      <ol id="today-plan-steps" className="space-y-2">
+        {visible.map((i) => {
+          const step = plan.steps[i];
           const { title, subject } = labelOf(step);
           const isNext = i === next;
           return (
@@ -156,6 +175,19 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
           );
         })}
       </ol>
+
+      {hidden > 0 ? (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls="today-plan-steps"
+          onClick={() => setExpanded((open) => !open)}
+          className="flex w-full items-center justify-center gap-1 rounded-2xl py-2 text-sm font-black text-indigo-700 transition hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+        >
+          {expanded ? t("todayPlan.less") : t("todayPlan.more", { n: String(hidden) })}
+          {expanded ? <ChevronUp aria-hidden className="h-4 w-4" /> : <ChevronDown aria-hidden className="h-4 w-4" />}
+        </button>
+      ) : null}
     </section>
   );
 };
