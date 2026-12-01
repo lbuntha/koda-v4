@@ -27,7 +27,7 @@ export const ICON_ART: Readonly<Record<string, string>> = {
   blue: swatch(P.blue),
   green: swatch(P.green),
   black: swatch(P.ink),
-  white: swatch(P.white, P.soft),
+  white: swatch(P.white, P.mid),
 };
 
 export const ICON_PREFIX = "rebus-";

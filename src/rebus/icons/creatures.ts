@@ -63,7 +63,11 @@ export const CREATURES: Record<string, string> = {
     circle(26.5, 34, 3.4, P.white) + circle(37.5, 34, 3.4, P.white) +
     circle(26.5, 34, 1.7, P.ink) + circle(37.5, 34, 1.7, P.ink) +
     ellipse(32, 45, 4, 3, P.pink) + line("M32 48v2M28.5 51c2 2 5 2 7 0", P.white, 1.8),
-  jelly: path("M10 40c0-18 10-28 22-28s22 10 22 28z", P.rose) + rect(6, 40, 52, 10, P.pink, 5) + path("M20 20c2-4 6-6 10-6", "none", P.white).replace('stroke-width="2"', 'stroke-width="3"') + rect(24, 8, 4, 4, P.red, 2),
+  jelly:
+    ellipse(32, 49, 27, 7, P.ice, P.sky) +
+    path("M10 43l6-22c2-7 10-10 16-10s14 3 16 10l6 22c1 5-6 7-10 5-4 3-8 3-12 1-4 2-8 2-12-1-4 2-11 0-10-5z", P.rose, P.darkRed) +
+    line("M23 23l-3 21M32 24v22M41 23l3 21", P.darkRed, 2.5) +
+    line("M22 19c4-3 10-4 15-2", P.pink, 3),
   fly: ellipse(32, 38, 7, 14, P.ink) + circle(32, 22, 7, P.ink) + ellipse(20, 30, 10, 6, P.ice, P.sky).replace("<ellipse", '<ellipse transform="rotate(-30 20 30)"') + ellipse(44, 30, 10, 6, P.ice, P.sky).replace("<ellipse", '<ellipse transform="rotate(30 44 30)"') + circle(29, 20, 2, P.red) + circle(35, 20, 2, P.red),
   dragon: path("M6 36c0-14 10-24 24-24 8 0 14 4 18 10l10-2-6 10c4 12-4 24-18 26-4 4-12 4-18-2z", P.emerald) + path("M30 10l4-6 4 8zM40 14l6-4 0 8z", P.darkGreen) + circle(34, 24, 3, P.white) + circle(34, 24, 1.6, P.ink) + circle(52, 22, 1.6, P.ink) + path("M44 36c4 4 8 6 12 6", P.deepOrange, P.deepOrange).replace('stroke-width="2"', 'stroke-width="3"'),
   bug: ellipse(32, 38, 20, 18, P.red) + circle(32, 16, 8, P.ink) + line("M32 20v34", P.ink, 3) + circle(22, 34, 3.4, P.ink) + circle(42, 34, 3.4, P.ink) + circle(24, 46, 3, P.ink) + circle(40, 46, 3, P.ink) + line("M28 10l-6-6M36 10l6-6", P.ink, 2),

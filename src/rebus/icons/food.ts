@@ -4,7 +4,9 @@ import { PAL as P, circle, ellipse, line, path, rect } from "./draw";
 
 export const FOOD: Record<string, string> = {
   honey: rect(16, 24, 32, 32, P.orange, 8) + rect(18, 14, 28, 12, P.brown, 4) + rect(22, 34, 20, 14, P.cream, 3) + path("M16 30c4 0 4 8 8 8", P.peach, P.peach),
-  egg: ellipse(32, 34, 17, 22, P.white, P.soft) + ellipse(26, 26, 4, 7, P.pale),
+  egg:
+    path("M32 7C23 7 14 25 14 39a18 18 0 0 0 36 0C50 25 41 7 32 7z", P.white, P.mid).replace('stroke-width="2"', 'stroke-width="3"') +
+    line("M21 42c1 5 4 8 8 9", P.soft, 3),
   cheese: path("M6 42L54 22v22L6 52z", P.orange) + path("M6 42L54 22 40 12 6 30z", P.peach) + circle(22, 42, 3, P.deepOrange) + circle(36, 38, 3, P.deepOrange) + circle(46, 30, 2.5, P.deepOrange),
   butter: path("M8 32l30-10 18 8v14L26 54 8 46z", P.cream, P.tan) + path("M8 32l18 8 30-10", P.white, P.tan) + line("M26 40v14", P.tan, 2),
   milk: path("M22 8h20l4 12v34H18V20z", P.white, P.soft) + rect(22, 28, 20, 14, P.sky, 3) + path("M22 8h20l4 12H18z", P.blue),
@@ -14,7 +16,10 @@ export const FOOD: Record<string, string> = {
   corn: ellipse(32, 30, 11, 22, P.peach, P.orange) + line("M32 10v40M24 20h16M22 30h20M24 40h16", P.orange, 2) + path("M32 58c-14 0-20-14-18-26 6 10 12 14 18 14zM32 58c14 0 20-14 18-26-6 10-12 14-18 14z", P.green),
   bread: path("M10 28c0-12 10-16 22-16s22 4 22 16c0 4-2 6-4 7v17H14V35c-2-1-4-3-4-7z", P.tan, P.brown) + line("M24 24l4 8M34 22l4 8", P.brown, 3),
   cake: rect(10, 34, 44, 20, P.pink, 6) + rect(10, 34, 44, 8, P.rose, 4) + rect(30, 18, 4, 16, P.lav, 1) + path("M32 8c3 4 3 6 0 8-3-2-3-4 0-8z", P.deepOrange) + line("M16 48h32", P.white, 2),
-  pie: path("M6 46c0-12 12-22 26-22s26 10 26 22z", P.tan, P.brown) + path("M12 44c2-8 10-14 20-14s18 6 20 14z", P.red) + line("M22 32l4 10M34 30l-2 12M44 34l-6 8", P.brown, 3),
+  pie:
+    path("M6 31l6 15c4 10 36 10 40 0l6-15z", P.brown, P.darkBrown) +
+    ellipse(32, 29, 26, 14, P.peach, P.brown) +
+    line("M13 23l22 18M23 17l26 20M35 17l19 14M12 32l18-15M19 38l25-20M32 41l20-16", P.brown, 2.7),
   cup: path("M12 18h32v22a14 14 0 0 1-14 14H26a14 14 0 0 1-14-14z", P.sky, P.blue) + path("M44 24h6a6 6 0 0 1 0 14h-6", "none", P.blue).replace('stroke-width="2"', 'stroke-width="4"') + line("M20 26h16", P.ice, 3),
   pan: circle(26, 36, 20, P.mid) + circle(26, 36, 14, P.ink) + rect(44, 33, 18, 6, P.brown, 3),
   // A peanut shell lying on a slant: two lobes with a pinched waist and the net of little pits.

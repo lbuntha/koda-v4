@@ -30,7 +30,9 @@ export const HOME: Record<string, string> = {
   bone:
     path("M16 20a7 7 0 1 1 10-6l22 22a7 7 0 1 1 6 10 7 7 0 1 1-10 6L22 30a7 7 0 1 1-6-10z", P.white, P.mid),
   toe:
-    ellipse(32, 44, 18, 14, P.cream, P.brown) + circle(18, 22, 6, P.cream, P.brown) + circle(28, 16, 5.5, P.cream, P.brown) + circle(38, 14, 5, P.cream, P.brown) + circle(47, 18, 4.6, P.cream, P.brown),
+    path("M8 45c0-6 4-10 9-12l10-4c1-3 3-5 6-3 2-4 5-4 8-2 3-5 10-5 14-1 5 5 1 13-6 16-6 3-13 3-19 8-9 8-22 9-22-2z", P.cream, P.brown) +
+    path("M43 27c2-3 8-3 10 0 2 3-1 6-4 7l-5-1z", P.pink, P.darkRed) +
+    line("M47 7v11M43 14l4 4 4-4", P.darkRed, 3),
   hair:
     path("M32 6c-14 0-22 10-22 24 0 10 2 18 4 26 2-6 4-6 6-12 2-8 4-14 12-16 8 2 10 8 12 16 2 6 4 6 6 12 2-8 4-16 4-26C54 16 46 6 32 6z", P.darkBrown),
   door:
@@ -62,7 +64,11 @@ export const HOME: Record<string, string> = {
   bucket:
     path("M12 22h40l-4 34H16z", P.sky, P.navy) + ellipse(32, 22, 20, 5, P.ice, P.navy) + line("M14 22C14 4 50 4 50 22", P.mid, 3),
   brush:
-    rect(28, 28, 8, 30, P.brown, 3, P.darkBrown) + path("M22 6h20l2 22H20z", P.rose, P.darkRed) + line("M26 10v16M32 10v16M38 10v16", P.pink, 2),
+    '<g transform="rotate(-24 32 32)">' +
+    rect(26, 25, 9, 33, P.indigo, 4, P.navy) +
+    rect(20, 6, 16, 28, P.violet, 6, P.navy) +
+    line("M37 10h9M37 16h12M37 22h12M37 28h9", P.ink, 3) +
+    "</g>",
   comb:
     rect(6, 14, 52, 12, P.sky, 3, P.navy) + path("M10 26v22M16 26v22M22 26v22M28 26v22M34 26v22M40 26v22M46 26v22M52 26v22", "none", P.navy).replace(/stroke-width="2"/, 'stroke-width="3"'),
   soap:

@@ -9,12 +9,17 @@ export const THINGS: Record<string, string> = {
   home: path("M6 30L32 8l26 22z", P.indigo) + rect(12, 30, 40, 26, P.lav, 2) + rect(26, 38, 12, 18, P.violet, 2) + path("M32 34c-4-4-8 0-4 4l4 4 4-4c4-4 0-8-4-4z", P.rose),
   tie: path("M26 6h12l-3 10 6 36-9 8-9-8 6-36z", P.indigo) + path("M28 20h8l2 10h-12z", P.violet) + rect(24, 4, 16, 6, P.violet, 2),
   no: circle(32, 32, 24, "none", P.red).replace('stroke-width="2"', 'stroke-width="7"') + line("M15 49L49 15", P.red, 7),
-  way: path("M26 6h12l16 52H10z", P.mid) + line("M32 10v8M32 24v10M32 40v10", P.white, 3) + line("M26 6L10 58M38 6l16 52", P.soft, 2),
+  way:
+    line("M24 12v43M14 55h20", P.darkBrown, 5) +
+    path("M6 16h38V9l16 16-16 16v-7H6z", P.blue, P.navy) +
+    line("M15 25h29M39 20l5 5-5 5", P.white, 3),
   pain: circle(32, 32, 22, P.cream, P.tan) + rect(10, 26, 44, 12, P.peach, 4, P.orange).replace("<rect", '<rect transform="rotate(-30 32 32)"') + line("M32 20l-3-8M42 24l6-6M22 24l-6-6", P.red, 3) + circle(26, 34, 2, P.ink) + circle(40, 30, 2, P.ink),
   money: rect(6, 16, 52, 32, P.green, 5, P.darkGreen) + circle(32, 32, 10, P.emerald, P.darkGreen) + line("M32 26v12M28 30c0-3 8-3 8 0s-8 3-8 6 8 3 8 0", P.white, 2.5) + circle(14, 32, 3, P.darkGreen) + circle(50, 32, 3, P.darkGreen),
   cube: path("M32 6l22 12v26L32 58 10 44V18z", P.violet) + path("M32 6l22 12-22 12L10 18z", P.lav) + path("M32 30v28L10 44V18z", P.indigo),
   clock: circle(32, 32, 24, P.white, P.indigo).replace('stroke-width="2"', 'stroke-width="4"') + line("M32 16v16l10 6", P.ink, 4) + rays(32, 32, 19, 22, 12, P.violet, 2),
-  tooth: path("M16 10c8-4 12 2 16 2s8-6 16-2c6 4 4 16 0 24-2 8-2 20-8 20-4 0-4-10-8-10s-4 10-8 10c-6 0-6-12-8-20-4-8-6-20 0-24z", P.white, P.soft),
+  tooth:
+    path("M16 10c8-4 12 2 16 2s8-6 16-2c6 4 4 16 0 24-2 8-2 20-8 20-4 0-4-10-8-10s-4 10-8 10c-6 0-6-12-8-20-4-8-6-20 0-24z", P.white, P.mid) +
+    line("M24 18c4 3 12 3 16 0", P.soft, 3),
   nail: path("M26 6h12v6h-12z", P.mid) + path("M29 12h6v38l-3 8-3-8z", P.soft, P.mid),
   broken: path("M32 56C10 40 6 26 12 16c6-8 16-6 20 2l-6 8 8 6-6 10z", P.rose) + path("M32 56C54 40 58 26 52 16c-6-8-16-6-20 2l6 8-8 6 6 10z", P.red) + line("M32 18l-6 8 8 6-6 10", P.white, 3),
   cross: line("M14 14l36 36M50 14L14 50", P.red, 9),
@@ -43,7 +48,9 @@ export const THINGS: Record<string, string> = {
   ship: path("M6 36h52l-8 16H14z", P.indigo) + rect(18, 22, 28, 14, P.white, 2, P.mid) + circle(26, 29, 3, P.sky) + circle(38, 29, 3, P.sky) + rect(28, 10, 8, 12, P.red, 2) + path("M4 56c6-4 10 4 16 0s10 4 16 0 10 4 16 0 8 2 8 2v4H4z", P.sky),
   plane: path("M4 36l10-4 14 2L14 10h8l24 22 12-4c4-1 4 5 0 6l-12 4-8 20h-8l2-18-10 2-12 4z", P.mid) + path("M30 28L14 10h8l24 22z", P.sky),
   rise: line("M32 54V14M16 28l16-16 16 16", P.green, 7),
-  drop: path("M32 6C22 22 14 30 14 42a18 18 0 0 0 36 0C50 30 42 22 32 6z", P.ice) + path("M24 42a8 8 0 0 0 7 8", P.white, P.white),
+  drop:
+    path("M32 6C22 22 14 30 14 42a18 18 0 0 0 36 0C50 30 42 22 32 6z", P.sky, P.blue) +
+    line("M22 40c0 5 3 9 8 11", P.white, 3),
   man: circle(32, 14, 9, P.violet) + path("M20 28h24l4 18H40v14H24V46H16z", P.indigo),
   witch: path("M32 4l14 38H18z", P.indigo) + rect(6, 40, 52, 8, P.indigo, 4) + rect(20, 32, 24, 6, P.violet, 0) + rect(28, 30, 8, 10, P.orange, 2),
 };

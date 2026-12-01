@@ -94,8 +94,9 @@ const clock = (h: number, m: number): string => {
     circle(32, 32, 30, P.white, P.indigo).replace('stroke-width="2"', 'stroke-width="3"') +
     ticks +
     nums +
-    hand(((h % 12) + m / 60) * 30, 10, 4.5, P.ink) +
-    hand(m * 6, 15, 3, P.rose) +
+    // Keep the shorter hand on top so both lengths are visible at noon.
+    hand(m * 6, 17, 3, P.darkRed) +
+    hand(((h % 12) + m / 60) * 30, 10, 5.5, P.ink) +
     circle(32, 32, 2.6, P.ink)
   );
 };
@@ -153,16 +154,23 @@ const angle = (deg: number): string => {
 
 // ---- measuring ----------------------------------------------------------------------
 
-/** A thermometer showing `t` degrees, from -10 to 10, with 0 marked. */
+/** A thermometer with one tick per degree and labels every five degrees. */
 const thermometer = (t: number): string => {
-  const y = (v: number) => 44 - ((v + 10) / 20) * 36;
-  const ticks = [-10, -5, 0, 5, 10].map((v) => line(`M38 ${f1(y(v))}h${v === 0 ? 10 : 6}`, v === 0 ? P.darkRed : P.mid, v === 0 ? 2.5 : 1.8)).join("");
-  return (
-    rect(26, 4, 12, 44, P.white, 6, P.mid) +
-    circle(32, 52, 9, P.red, P.darkRed) +
-    rect(29.5, r1(y(t)), 5, r1(48 - y(t)), P.red, 2) +
-    ticks
-  );
+  const y = (degrees: number) => 47 - (degrees + 10) * 2;
+  const ticks = Array.from({ length: 21 }, (_, i) => {
+    const degrees = i - 10;
+    const major = degrees % 5 === 0;
+    return line(`M32 ${y(degrees)}h${major ? 8 : 4}`, major ? P.ink : P.mid, major ? 1.5 : 0.9);
+  }).join("");
+  const labels = [-10, -5, 0, 5, 10].map((degrees) => {
+    const label = String(degrees).replace("-", "−");
+    return `<text x="44" y="${y(degrees) + 2.5}" font-size="7.5" font-weight="700" fill="${P.ink}" font-family="system-ui,sans-serif">${label}</text>`;
+  }).join("");
+  return rect(17, 3, 12, 52, P.white, 6, P.ink) +
+    rect(20, y(t), 6, 55 - y(t), P.darkRed, 0) +
+    circle(23, 55, 6, P.darkRed) +
+    ticks +
+    labels;
 };
 
 /** A pencil lying along a ruler, `cm` long, for reading a length. */
