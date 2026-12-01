@@ -1382,5 +1382,475 @@
       "build": [],
       "note": ""
     }
+  },
+  {
+    "id": "vaa",
+    "draft": {
+      "sounds": [
+        "កា",
+        "ខា",
+        "ចា",
+        "តា",
+        "គា",
+        "ទា",
+        "ពា",
+        "មា"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "តា",
+          "say": "taa",
+          "en": "grandfather",
+          "picture": "man",
+          "tiles": [
+            "ត",
+            "ា"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចាប",
+          "say": "chaap",
+          "en": "sparrow",
+          "picture": "bird",
+          "tiles": [
+            "ច",
+            "ា",
+            "ប"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ការ",
+          "say": "kaa",
+          "en": "work",
+          "picture": null,
+          "tiles": [
+            "ក",
+            "ា",
+            "រ"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "Is the man picture fine for តា? The sounds show both series: កា (aa) and គា (ea).",
+      "meet": {
+        "symbol": "ា",
+        "name": "aa / ea",
+        "hint": "aa, like the a in father; ea, like the ea in ear, after a second-series letter",
+        "word": {
+          "km": "ទា",
+          "say": "tea",
+          "en": "duck",
+          "picture": "duck",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
+    }
+  },
+  {
+    "id": "vi",
+    "draft": {
+      "sounds": [
+        "កិ",
+        "ចិ",
+        "តិ",
+        "បិ",
+        "គិ",
+        "ទិ",
+        "ពិ",
+        "មិ"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "គិត",
+          "say": "kit",
+          "en": "to think",
+          "picture": null,
+          "tiles": [
+            "គ",
+            "ិ",
+            "ត"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ជិត",
+          "say": "chit",
+          "en": "near",
+          "picture": null,
+          "tiles": [
+            "ជ",
+            "ិ",
+            "ត"
+          ],
+          "ok": false
+        },
+        {
+          "km": "កិន",
+          "say": "ken",
+          "en": "to grind",
+          "picture": null,
+          "tiles": [
+            "ក",
+            "ិ",
+            "ន"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "Is a shop picture fine for ទិញ (to buy)? Are the 'say' spellings right?",
+      "meet": {
+        "symbol": "ិ",
+        "name": "e / i",
+        "hint": "e, like the e in bet; i, like the i in bit, after a second-series letter",
+        "word": {
+          "km": "ទិញ",
+          "say": "tinh",
+          "en": "to buy",
+          "picture": "shop",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
+    }
+  },
+  {
+    "id": "vii",
+    "draft": {
+      "sounds": [
+        "កី",
+        "ខី",
+        "ចី",
+        "តី",
+        "គី",
+        "ទី",
+        "ពី",
+        "មី"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "មីង",
+          "say": "ming",
+          "en": "aunt",
+          "picture": null,
+          "tiles": [
+            "ម",
+            "ី",
+            "ង"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ទីលាន",
+          "say": "tii lean",
+          "en": "a field, an open ground",
+          "picture": null,
+          "tiles": [
+            "ទ",
+            "ី",
+            "ល",
+            "ា",
+            "ន"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "ពីរ (two) needs a picture of the number 2: none in the Koda icons yet.",
+      "meet": {
+        "symbol": "ី",
+        "name": "ei / ii",
+        "hint": "ei, like the ey in they; ii, like the ee in see, after a second-series letter",
+        "word": {
+          "km": "ពីរ",
+          "say": "pii",
+          "en": "two",
+          "picture": null,
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
+    }
+  },
+  {
+    "id": "veu",
+    "draft": {
+      "sounds": [
+        "កឹ",
+        "ចឹ",
+        "តឹ",
+        "សឹ",
+        "គឹ",
+        "ទឹ",
+        "ពឹ",
+        "មឹ"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "ផឹក",
+          "say": "phuk",
+          "en": "to drink",
+          "picture": "cup",
+          "tiles": [
+            "ផ",
+            "ឹ",
+            "ក"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ខឹង",
+          "say": "khoeng",
+          "en": "angry",
+          "picture": "angry",
+          "tiles": [
+            "ខ",
+            "ឹ",
+            "ង"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ដឹង",
+          "say": "doeng",
+          "en": "to know",
+          "picture": null,
+          "tiles": [
+            "ដ",
+            "ឹ",
+            "ង"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "ទឹក is also the word for ទ (Meet). Is a different word better here?",
+      "meet": {
+        "symbol": "ឹ",
+        "name": "oe / eu",
+        "hint": "a short u, like the u in put said with a smile; deeper after a second-series letter",
+        "word": {
+          "km": "ទឹក",
+          "say": "tuk",
+          "en": "water",
+          "picture": "water",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
+    }
+  },
+  {
+    "id": "veuu",
+    "draft": {
+      "sounds": [
+        "កឺ",
+        "ខឺ",
+        "តឺ",
+        "បឺ",
+        "គឺ",
+        "ទឺ",
+        "ពឺ",
+        "លឺ"
+      ],
+      "soundsOk": false,
+      "words": [
+        {
+          "km": "គឺ",
+          "say": "keu",
+          "en": "is (this is …)",
+          "picture": null,
+          "tiles": [
+            "គ",
+            "ឺ"
+          ],
+          "ok": false
+        }
+      ],
+      "sentences": [],
+      "build": [],
+      "note": "Few everyday words use ឺ without signs or feet. Add a second word if there is one a child knows.",
+      "meet": {
+        "symbol": "ឺ",
+        "name": "eu / euu",
+        "hint": "the long ឹ: the same sound, held longer",
+        "word": {
+          "km": "ឈឺ",
+          "say": "chheu",
+          "en": "sick, it hurts",
+          "picture": "sick",
+          "tiles": [],
+          "ok": false
+        },
+        "ok": false
+      },
+      "steps": [
+        "meet",
+        "find",
+        "write",
+        "read",
+        "spell"
+      ]
+    }
+  },
+  {
+    "id": "check-9",
+    "draft": {
+      "sounds": [],
+      "soundsOk": false,
+      "words": [],
+      "sentences": [
+        {
+          "km": "តា ផឹក ទឹក។",
+          "en": "Grandfather drinks water.",
+          "question": "What does grandfather drink?",
+          "choices": [
+            "ទឹក",
+            "ទា",
+            "ចាប"
+          ],
+          "answer": "ទឹក",
+          "pictures": [
+            "water",
+            "duck",
+            "bird"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ទា ផឹក ទឹក។",
+          "en": "The duck drinks water.",
+          "question": "Who drinks water?",
+          "choices": [
+            "ទា",
+            "តា",
+            "ចាប"
+          ],
+          "answer": "ទា",
+          "pictures": [
+            "duck",
+            "man",
+            "bird"
+          ],
+          "ok": false
+        },
+        {
+          "km": "តា ឈឺ។",
+          "en": "Grandfather is sick.",
+          "question": "Who is sick?",
+          "choices": [
+            "តា",
+            "ទា",
+            "ចាប"
+          ],
+          "answer": "តា",
+          "pictures": [
+            "man",
+            "duck",
+            "bird"
+          ],
+          "ok": false
+        }
+      ],
+      "build": [
+        {
+          "km": "ទឹក",
+          "say": "tuk",
+          "en": "water",
+          "picture": "water",
+          "tiles": [
+            "ទ",
+            "ឹ",
+            "ក"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ចាប",
+          "say": "chaap",
+          "en": "sparrow",
+          "picture": "bird",
+          "tiles": [
+            "ច",
+            "ា",
+            "ប"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ពីរ",
+          "say": "pii",
+          "en": "two",
+          "picture": null,
+          "tiles": [
+            "ព",
+            "ី",
+            "រ"
+          ],
+          "ok": false
+        },
+        {
+          "km": "ឈឺ",
+          "say": "chheu",
+          "en": "sick",
+          "picture": "sick",
+          "tiles": [
+            "ឈ",
+            "ឺ"
+          ],
+          "ok": false
+        }
+      ],
+      "note": "Spaces between words in the sentences, as in units 1–8, or none as in the book?",
+      "steps": [
+        "find",
+        "sentence",
+        "spell"
+      ]
+    }
   }
 ]

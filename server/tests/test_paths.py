@@ -28,7 +28,7 @@ async def _seed(db):
 def test_the_khmer_units_hold_every_seeded_stop_once():
     units = COURSES["units"]["km"]
     listed = [s for u in units for s in u["stops"]]
-    assert len(units) == 8 and len(listed) == len(set(listed))
+    assert len(units) == 9 and len(listed) == len(set(listed))
     assert set(listed) == {s["id"] for s in STOPS}
     assert all(u["tags"][0]["framework"] == "moeys" for u in units)
 
@@ -62,12 +62,19 @@ async def test_children_get_the_course_index_then_one_unit_at_a_time(client, db)
     stops = (await client.get("/paths/km/units/km-u1", headers=child)).json()["stops"]
     assert [s["id"] for s in stops] == ["ka"] and stops[0]["steps"] == ["meet", "find", "write", "read", "spell"]
 
+    # A vowel's symbol is in the index once published, so the path can draw it before its unit downloads.
+    vaa = (await repo.get_stop(db, "km", "vaa"))["draft"]
+    await repo.publish_stop(db, "km", "vaa", {"meet": vaa["meet"]}, "owner")
+    await repo.set_unit_published(db, "km", "km-u9", True, "owner")
+    u9 = next(u for u in (await client.get("/paths/courses", headers=child)).json()["courses"][0]["units"] if u["id"] == "km-u9")
+    assert u9["symbols"] == {"vaa": "ា"}
+
     studio_courses = (await client.get("/paths/studio/courses", headers=owner)).json()
     assert [c["id"] for c in studio_courses["courses"]] == ["km"] and studio_courses["canPublish"] is True
     assert (await client.get("/paths/studio/courses", headers=child)).json()["canPublish"] is False
 
     # The owner's studio sees every unit; an unknown unit or course is refused.
-    assert len((await client.get("/paths/studio/km", headers=owner)).json()["units"]) == 8
+    assert len((await client.get("/paths/studio/km", headers=owner)).json()["units"]) == 9
     assert (await client.get("/paths/km/units/km-u99", headers=child)).status_code == 404
     assert (await client.get("/paths/xx/units/km-u1", headers=child)).status_code == 404
 

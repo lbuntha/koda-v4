@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { PATH_LETTERS } from "./letters";
-import { pathStops, stopsFromUnits, unitReached } from "./path";
+import { glyph, PATH_LETTERS } from "./letters";
+import { distractors } from "./find";
+import { lettersOf, pathStops, stopsFromUnits, unitReached } from "./path";
+import type { PathMeet } from "./content";
 import { unitsToFetch, type PathUnit } from "./readContent";
 
 const unit = (id: string, order: number, stops: string[]): PathUnit => ({ id, order, stops, title: {}, tags: [] });
@@ -30,9 +32,50 @@ describe("a course built from its units", () => {
     const fetched: Record<string, number> = { "km-u1": now - 1000, "km-u2": 0 };
     expect(unitsToFetch(units, 2, (id) => fetched[id], now)).toEqual(["km-u2", "km-u3", "km-u4"]);
     expect(unitsToFetch(units, 0, () => undefined, now)).toEqual(["km-u1", "km-u2"]);
+    // A unit further on that was opened early is kept fresh too, but never fetched unasked.
+    expect(unitsToFetch(units, 0, (id) => ({ "km-u5": 0, "km-u4": now - 1000 })[id], now)).toEqual(["km-u1", "km-u2", "km-u5"]);
   });
 
   it("covers every built-in letter in the seeded Khmer units", () => {
     expect(PATH_LETTERS.length).toBe(33);
+  });
+
+  it("shows a vowel once its meeting is published with a symbol, and checks it with its unit", () => {
+    const meets: Record<string, PathMeet> = {
+      vaa: { symbol: "◌ា", name: "aa", hint: "aa, like the a in father", word: { km: "ទា", say: "tea", en: "duck", picture: "duck", tiles: [] } },
+      vi: { symbol: "", name: "e", hint: "", word: null },
+    };
+    const units = [unit("km-u1", 1, ["ka", "check-1"]), unit("km-u9", 9, ["vaa", "vi", "check-9"])];
+    const stops = stopsFromUnits(units, PATH_LETTERS, (id) => meets[id]);
+    // vi has no symbol yet: left out.
+    expect(stops.map((s) => s.id)).toEqual(["ka", "check-1", "vaa", "check-9"]);
+    const aa = lettersOf(stops)[1];
+    expect(aa).toMatchObject({ id: "vaa", letter: "ា", series: 0, group: 9, name: "aa", checked: true, word: { km: "ទា", picture: "duck" } });
+    const check = stops[3];
+    expect(check.kind === "check" && check.letters.map((l) => l.id)).toEqual(["vaa"]);
+  });
+
+  it("draws a vowel on a dotted circle and a consonant as it is", () => {
+    expect(glyph("ា")).toBe("◌ា");
+    expect(glyph("ក")).toBe("ក");
+  });
+
+  it("finds a vowel among vowels, never among consonants", () => {
+    const meet = (symbol: string): PathMeet => ({ symbol, name: "", hint: "", word: null });
+    const symbols: Record<string, string> = { vaa: "ា", vi: "ិ", vii: "ី", veu: "ឹ" };
+    const units = [unit("km-u1", 1, ["ka", "kha", "ca", "check-1"]), unit("km-u9", 9, ["vaa", "vi", "vii", "veu", "check-9"])];
+    const all = lettersOf(stopsFromUnits(units, PATH_LETTERS, (id) => (symbols[id] ? meet(symbols[id]) : null)));
+    const vi = all.find((l) => l.id === "vi")!;
+    for (const kind of ["same", "hear"] as const) {
+      const wrong = distractors(vi, all, new Set(["ka", "kha", "vaa"]), 3, kind, 5);
+      expect(wrong.every((l) => l.series === 0)).toBe(true);
+    }
+    expect(distractors(vi, all, new Set(), 2, "same", 1).map((l) => l.letter).every((x) => ["ី", "ឹ"].includes(x))).toBe(true);
+  });
+
+  it("draws a vowel from the course index before its unit's content is downloaded", () => {
+    const units = [{ ...unit("km-u9", 9, ["vaa", "vi", "check-9"]), symbols: { vaa: "ា" } }];
+    const stops = stopsFromUnits(units, PATH_LETTERS, () => null);
+    expect(stops.map((s) => s.id)).toEqual(["vaa", "check-9"]);
   });
 });

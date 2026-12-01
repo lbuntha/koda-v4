@@ -11,7 +11,8 @@
  * empty for the checker to fill.
  */
 
-export type Series = 1 | 2;
+/** The consonant series (1, 2), or 0 for what is not a consonant: a vowel, a sign, a word family. */
+export type Series = 0 | 1 | 2;
 
 export interface PathWord {
   /** The Khmer word, which contains the letter (usually starts with it). */
@@ -87,5 +88,15 @@ export const PATH_LETTERS: readonly PathLetter[] = [
   L("lo", "ល", 2, 8, "loh", "l, like the l in long", { km: "ល្ពៅ", en: "pumpkin", picture: "pumpkin" }),
   L("vo", "វ", 2, 8, "voh", "v, a soft w-like v, like the w in wet"),
 ];
+
+/** Khmer marks that are written on a consonant (dependent vowels, signs). */
+const ON_A_LETTER = /^[\u17B6-\u17D3\u17DD]/u;
+const CIRCLE = "\u25CC";
+
+/** How a letter is drawn on its own: a vowel sits on a dotted circle, as in the book (◌ា). */
+export const glyph = (letter: string): string => (ON_A_LETTER.test(letter) ? CIRCLE + letter : letter);
+
+/** The symbol without a dotted circle someone typed in, as voices and tracings know it. */
+export const bareSymbol = (symbol: string): string => symbol.replaceAll(CIRCLE, "").trim();
 
 export const letterById = (id: string): PathLetter | undefined => PATH_LETTERS.find((l) => l.id === id);

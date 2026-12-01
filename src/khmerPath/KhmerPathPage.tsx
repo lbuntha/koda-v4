@@ -19,14 +19,14 @@ import { TracePlayer } from "../trace/player/TracePlayer";
 import { UnitVoices, sayUnit, useUnitVoices } from "../library/unitVoices";
 import { canSpeak, say } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
-import { PATH_LETTERS, type PathLetter, type Series } from "./letters";
+import { glyph, PATH_LETTERS, type PathLetter } from "./letters";
 import { KhmerPathProgress } from "./progress";
-import { canWrite, doneCount, withPublished, metLetters, firstNotDone, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
+import { canWrite, doneCount, lettersOf, withPublished, metLetters, firstNotDone, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
 import { findRound, type RoundSettings } from "./find";
 import { FindRound } from "./FindRound";
 import { ReadRound } from "./ReadRound";
 import { readSteps } from "./read";
-import { hasRead, usePathUnits, useReadContent } from "./readContent";
+import { hasRead, ReadContent, usePathUnits, useReadContent } from "./readContent";
 import { pictureId } from "./content";
 
 interface Props {
@@ -43,20 +43,24 @@ const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600
 type Open = { id: string; step: "meet" | "find" | "trace" | "read" | "done" | "check" | "checkRead" };
 
 export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange }) => {
-  const { t } = useT();
+  const { t, language } = useT();
   const shelf = useTraceShelf();
   useUnitVoices();
   useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version);
   const record = KhmerPathProgress.all();
-  const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles)), [shelf.bundles]);
   // The course's units (the Studio's), and the content of the ones near the child.
   const units = usePathUnits("km");
   const reached = units?.length ? unitReached(units, record) : 0;
   const reads = useReadContent("km", (us) => unitReached(us, KhmerPathProgress.all()), units?.[reached]?.id ?? "");
   // The letters as published in the Studio (name, hint, word), else as built in.
-  const letters = useMemo(() => withPublished(PATH_LETTERS, (id) => reads[id]?.meet), [reads]);
-  const stops = useMemo(() => stopsFromUnits(units, letters), [units, letters]);
+  // and the stops that are not built-in letters (vowels …) from their published meeting.
+  const stops = useMemo(() => {
+    const meetOf = (id: string) => reads[id]?.meet;
+    return stopsFromUnits(units, withPublished(PATH_LETTERS, meetOf), meetOf);
+  }, [units, reads]);
+  const letters = useMemo(() => lettersOf(stops), [stops]);
+  const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles), letters), [shelf.bundles, letters]);
   /** A stop with reading published asks for its Read step too. */
   const needsRead = useCallback((id: string) => hasRead(reads[id]), [reads]);
   const traceVersion = TraceProgress.version();
@@ -89,7 +93,12 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
     if (stop.kind === "check") return { id: stop.id, step: rec?.find && onlyRead ? "checkRead" : "check" };
     return { id: stop.id, step: rec?.meet && rec.find && rec.trace && onlyRead ? "read" : "meet" };
   };
-  const openStop = (stop: Stop) => setOpen(firstStep(stop));
+  const openStop = (stop: Stop) => {
+    // A stop further on than the units on this phone: fetch its unit now (quietly; the stored copy is used meanwhile).
+    const at = units?.findIndex((u) => u.stops.includes(stop.id)) ?? -1;
+    if (at >= 0 && !reads[stop.id]) void ReadContent.refresh("km", () => at);
+    setOpen(firstStep(stop));
+  };
   const after = (fromId: string) => {
     const next = firstNotDone(stops, KhmerPathProgress.all(), needsRead);
     return next && next.id !== fromId ? next : null;
@@ -123,7 +132,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
     return (
       <FindRound
         key={stop.id}
-        title={t("khmerPath.check.title", { letters: stop.letters.map((l) => l.letter).join(" ") })}
+        title={t("khmerPath.check.title", { letters: stop.letters.map((l) => glyph(l.letter)).join(" ") })}
         log={{ kind: "check", stopId: stop.id }}
         questions={findRound(stop.letters, letters, metLetters(KhmerPathProgress.all()), settings)}
         onBack={() => setOpen(null)}
@@ -220,7 +229,22 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   // is learned once met, found and written. Reading still waiting is what the
   // big button offers next.
   const done = doneCount(record, letters);
-  const series = (s: Series) => stops.filter((st) => (st.kind === "letter" ? st.letter.series : st.letters[0].series) === s);
+  // The consonants by series, as the book shows them; every other unit (vowels …) under its own title.
+  const unitTitle = (order: number) => {
+    const title = units?.find((u) => u.order === order)?.title ?? {};
+    return title[language] || title.en || Object.values(title).find(Boolean) || "";
+  };
+  const sections: { key: string; title: string; stops: Stop[] }[] = [];
+  for (const st of stops) {
+    const first = st.kind === "letter" ? st.letter : st.letters[0];
+    const key = first.series ? `series-${first.series}` : `unit-${first.group}`;
+    let section = sections.find((x) => x.key === key);
+    if (!section) {
+      section = { key, title: first.series ? t(first.series === 1 ? "khmerPath.series1" : "khmerPath.series2") : unitTitle(first.group), stops: [] };
+      sections.push(section);
+    }
+    section.stops.push(st);
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-10">
@@ -241,25 +265,25 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
           <div className="min-w-0">
             <p className="text-sm text-muted">{t("khmerPath.hint")}</p>
             <p className="mt-1 font-mono text-sm font-black text-ink tabular-nums">
-              {t("khmerPath.progress", { done: String(done), total: String(PATH_LETTERS.length) })}
+              {t("khmerPath.progress", { done: String(done), total: String(letters.length) })}
             </p>
           </div>
           {next?.kind === "letter" ? (
             <span lang="km" aria-hidden className="text-5xl font-bold leading-none text-indigo-700 dark:text-indigo-300">
-              {next.letter.letter}
+              {glyph(next.letter.letter)}
             </span>
           ) : next ? (
             <ListChecks aria-hidden className="h-10 w-10 text-indigo-700 dark:text-indigo-300" />
           ) : null}
         </div>
-        <UIProgressBar value={done} max={PATH_LETTERS.length} label={t("khmerPath.title")} />
+        <UIProgressBar value={done} max={letters.length} label={t("khmerPath.title")} />
         {next ? (
           <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={() => openStop(next)}>
             {next.kind === "check"
               ? t("khmerPath.check.next")
               : done || record[next.id]
-                ? t("khmerPath.continue", { letter: next.letter.letter })
-                : t("khmerPath.start", { letter: next.letter.letter })}
+                ? t("khmerPath.continue", { letter: glyph(next.letter.letter) })
+                : t("khmerPath.start", { letter: glyph(next.letter.letter) })}
           </UIButton>
         ) : (
           <p className="rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
@@ -268,13 +292,13 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
         )}
       </section>
 
-      {([1, 2] as const).map((s) => (
-        <section key={s} aria-labelledby={`khmer-series-${s}`} className="space-y-2">
-          <h2 id={`khmer-series-${s}`} className={EYEBROW}>
-            {t(s === 1 ? "khmerPath.series1" : "khmerPath.series2")}
+      {sections.map((section) => (
+        <section key={section.key} aria-labelledby={`khmer-${section.key}`} className="space-y-2">
+          <h2 id={`khmer-${section.key}`} lang={section.key.startsWith("unit") ? "km" : undefined} className={EYEBROW}>
+            {section.title}
           </h2>
           <ol className="grid grid-cols-5 gap-2 sm:grid-cols-8">
-            {series(s).map((st) => {
+            {section.stops.map((st) => {
               const isDone = stopDone(st, record);
               const isNext = next?.id === st.id;
               const tone = isDone
@@ -289,7 +313,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
               ) : null;
               const base = `relative grid aspect-square w-full place-items-center rounded-2xl border-2 font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${tone}`;
               if (st.kind === "check") {
-                const letters = st.letters.map((l) => l.letter).join(" ");
+                const letters = st.letters.map((l) => glyph(l.letter)).join(" ");
                 return (
                   <li key={st.id}>
                     <button
@@ -316,10 +340,10 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
                   <button
                     type="button"
                     onClick={() => openStop(st)}
-                    aria-label={`${l.letter}. ${t(`khmerPath.state.${state}`)}${writes ? `. ${t("khmerPath.canWrite")}` : ""}`}
-                    className={`${base} text-3xl`}
+                    aria-label={`${glyph(l.letter)}. ${t(`khmerPath.state.${state}`)}${writes ? `. ${t("khmerPath.canWrite")}` : ""}`}
+                    className={`${base} ${l.series === 0 ? "text-4xl" : "text-3xl"}`}
                   >
-                    <span lang="km">{l.letter}</span>
+                    <span lang="km">{glyph(l.letter)}</span>
                     {tick}
                     {writes ? (
                       <span aria-hidden className="absolute bottom-1 right-1 text-indigo-600 dark:text-indigo-300">
@@ -366,19 +390,19 @@ const MeetLetter: React.FC<{
       <button
         type="button"
         onClick={() => void sayUnit(letter.letter)}
-        aria-label={t("khmerPath.hearLetter", { letter: letter.letter })}
+        aria-label={t("khmerPath.hearLetter", { letter: glyph(letter.letter) })}
         className={`${themeSystem.card("interactive")} grid w-full place-items-center gap-1 py-8`}
       >
         <span lang="km" className="text-[7.5rem] font-bold leading-none text-ink">
-          {letter.letter}
+          {glyph(letter.letter)}
         </span>
         <span className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-700 dark:text-indigo-300">
           <Volume2 className="h-4 w-4" aria-hidden />
-          {content && englishHints ? `“${letter.name}”` : t("khmerPath.tapToHear")}
+          {content && englishHints && letter.name ? `“${letter.name}”` : t("khmerPath.tapToHear")}
         </span>
       </button>
 
-      {content && englishHints ? (
+      {content && englishHints && letter.hint ? (
         <p className="text-center text-base font-semibold text-body">{t("khmerPath.soundsLike", { hint: letter.hint })}</p>
       ) : null}
 
@@ -418,12 +442,12 @@ const LetterDone: React.FC<{ letter: PathLetter; next: Stop | null; onNext(): vo
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-10 pt-6 text-center">
       <span lang="km" className="block text-[6rem] font-bold leading-none text-emerald-700 dark:text-emerald-300">
-        {letter.letter}
+        {glyph(letter.letter)}
       </span>
-      <h2 className="text-2xl font-black text-ink">{t("khmerPath.learned", { letter: letter.letter })}</h2>
+      <h2 className="text-2xl font-black text-ink">{t("khmerPath.learned", { letter: glyph(letter.letter) })}</h2>
       {next ? (
         <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={onNext}>
-          {next.kind === "letter" ? t("khmerPath.nextLetter", { letter: next.letter.letter }) : t("khmerPath.check.next")}
+          {next.kind === "letter" ? t("khmerPath.nextLetter", { letter: glyph(next.letter.letter) }) : t("khmerPath.check.next")}
         </UIButton>
       ) : (
         <p className="font-black text-emerald-800 dark:text-emerald-200">{t("khmerPath.allDone")}</p>

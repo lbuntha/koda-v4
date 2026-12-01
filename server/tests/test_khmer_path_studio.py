@@ -45,7 +45,7 @@ def test_the_seed_spells_every_word_with_its_tiles_and_uses_pictures_koda_has():
     from app.routers.khmer_path import problems
 
     ids = [s["id"] for s in SEED]
-    assert ids[:5] == GROUP_1 and len(ids) == 41  # every letter, and a check for each of the 8 units
+    assert ids[:5] == GROUP_1 and len(ids) == 47  # every letter, the first vowels, and a check for each of the 9 units
     for stop in SEED:
         if not any(stop["draft"].get(k) for k in ("meet", "sounds", "words", "sentences", "build")):
             continue  # a unit's check, still to be written
@@ -54,7 +54,7 @@ def test_the_seed_spells_every_word_with_its_tiles_and_uses_pictures_koda_has():
 
 
 async def test_the_seed_is_created_once_and_never_overwrites_an_edit(db):
-    assert await repo.ensure_seed(db, SEED, "system") == 41
+    assert await repo.ensure_seed(db, SEED, "system") == 47
     edited = _checked(SEED[0]["draft"])
     await repo.save_draft(db, "ka", edited, "u_reader")
     assert await repo.ensure_seed(db, SEED, "system") == 0

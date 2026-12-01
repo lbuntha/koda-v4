@@ -205,6 +205,31 @@
           }
         ],
         "published": true
+      },
+      {
+        "id": "km-u9",
+        "order": 9,
+        "title": {
+          "en": "Vowels ◌ា ◌ិ ◌ី ◌ឹ ◌ឺ",
+          "km": "ស្រៈ ◌ា ◌ិ ◌ី ◌ឹ ◌ឺ"
+        },
+        "stops": [
+          "vaa",
+          "vi",
+          "vii",
+          "veu",
+          "veuu",
+          "check-9"
+        ],
+        "tags": [
+          {
+            "framework": "moeys",
+            "stage": "Grade 1",
+            "code": "",
+            "label": "Khmer Grade 1: dependent vowels ា ិ ី ឹ ឺ"
+          }
+        ],
+        "published": false
       }
     ]
   }

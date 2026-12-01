@@ -40,6 +40,13 @@ async def list_published_stops(db: AsyncIOMotorDatabase, course: str, ids: list[
     return [{"id": r["id"], **r["published"]} for r in rows]
 
 
+async def published_symbols(db: AsyncIOMotorDatabase, course: str) -> dict[str, str]:
+    """The symbol of every published stop that has one (a vowel's ា): small enough for the course index."""
+    query = {"course": course, "published.meet.symbol": {"$nin": [None, ""]}}
+    rows = db.path_stops.find(query, {"_id": 0, "id": 1, "published.meet.symbol": 1})
+    return {r["id"]: r["published"]["meet"]["symbol"] async for r in rows}
+
+
 async def get_stop(db: AsyncIOMotorDatabase, course: str, stop_id: str) -> dict[str, Any] | None:
     return await db.path_stops.find_one({"course": course, "id": stop_id}, {"_id": 0})
 

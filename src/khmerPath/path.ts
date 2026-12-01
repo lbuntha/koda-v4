@@ -7,7 +7,7 @@ import type { TraceItem } from "../trace/geometry/types";
 import type { StepPlan } from "../trace/progress/ladder";
 import type { ItemProgress } from "../trace/progress/ladder";
 import type { CollectionBundle } from "../trace/data/api";
-import { PATH_LETTERS, type PathLetter } from "./letters";
+import { bareSymbol, PATH_LETTERS, type PathLetter } from "./letters";
 import type { PathMeet } from "./content";
 import { PATH_STEPS, type PathRecord, type PathStep } from "./progress";
 
@@ -17,16 +17,16 @@ export interface TraceEntry {
   source: { collectionId: string; rev: number };
 }
 
-/** The letter an item writes: its title up to the first space ("ក — កង្កែប" → "ក"). */
-const letterOf = (item: TraceItem): string => (item.title ?? "").trim().split(/\s/)[0] ?? "";
+/** The letter an item writes: its title up to the first space ("ក — កង្កែប" → "ក", "◌ា" → "ា"). */
+const letterOf = (item: TraceItem): string => bareSymbol((item.title ?? "").trim().split(/\s/)[0] ?? "");
 
 /**
  * The published trace item for each letter, found by what it writes rather than
  * by id, so the path follows whichever Khmer letter set the owner publishes.
  * A Khmer collection that has more of the letters wins; within one, the first.
  */
-export function traceItemsFor(bundles: readonly CollectionBundle[]): Map<string, TraceEntry> {
-  const wanted = new Set(PATH_LETTERS.map((l) => l.letter));
+export function traceItemsFor(bundles: readonly CollectionBundle[], letters: readonly PathLetter[] = PATH_LETTERS): Map<string, TraceEntry> {
+  const wanted = new Set(letters.map((l) => l.letter));
   const khmer = bundles
     .filter((b) => b.language === "km")
     .map((b) => ({ b, n: b.items.filter((e) => e.item.kind === "letter" && wanted.has(letterOf(e.item))).length }))
@@ -82,20 +82,44 @@ export interface UnitStops {
   id: string;
   order: number;
   stops: readonly string[];
+  /** Symbols of the unit's published non-letter stops, from the course index. */
+  symbols?: Readonly<Record<string, string>>;
+}
+
+/**
+ * A stop that is not one of the built-in letters (a vowel, a sign, a word
+ * family), from its published meeting: its symbol, name, hint and word. None
+ * until the stop is published with a symbol; it is learned like a letter.
+ */
+export function stopLetter(id: string, unit: UnitStops, meet: PathMeet | null | undefined): PathLetter | null {
+  const symbol = bareSymbol(meet?.symbol ?? "");
+  if (!meet || !symbol || id.startsWith("check-")) return null;
+  const word = meet.word?.km ? { km: meet.word.km, en: meet.word.en, picture: meet.word.picture ?? null, audio: meet.word.audio ?? null } : undefined;
+  return { id, letter: symbol, series: 0, group: unit.order, name: meet.name, hint: meet.hint, word, checked: true };
 }
 
 /**
  * Every stop in order, from the course's units (the Studio's), each unit's
  * letters then its check. Before the first download, the built-in groups.
- * A stop the app has no letter for yet (a vowel, a word family) is left out
- * until the app can show it.
+ * A stop that is not a built-in letter shows once its published meeting has
+ * a symbol (`stopLetter`); until then it is left out.
  */
-export function stopsFromUnits(units: readonly UnitStops[] | null, letters: readonly PathLetter[] = PATH_LETTERS): Stop[] {
+export function stopsFromUnits(
+  units: readonly UnitStops[] | null,
+  letters: readonly PathLetter[] = PATH_LETTERS,
+  meetOf: (id: string) => PathMeet | null | undefined = () => null,
+): Stop[] {
   if (!units?.length) return pathStops(letters);
-  const byId = new Map(letters.map((l) => [l.id, l]));
+  const builtIn = new Map(letters.map((l) => [l.id, l]));
   const out: Stop[] = [];
   for (const u of units) {
-    const own = u.stops.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
+    const byId = new Map(u.stops.flatMap((id) => {
+      // Its meeting once the unit's content is on the phone; before that, its symbol from the index.
+      const symbol = u.symbols?.[id];
+      const l = builtIn.get(id) ?? stopLetter(id, u, meetOf(id) ?? (symbol ? { symbol, name: "", hint: "", word: null } : null));
+      return l ? [[id, l] as const] : [];
+    }));
+    const own = [...byId.values()];
     for (const id of u.stops) {
       const letter = byId.get(id);
       if (letter) out.push({ kind: "letter", id, letter });
@@ -104,6 +128,9 @@ export function stopsFromUnits(units: readonly UnitStops[] | null, letters: read
   }
   return out;
 }
+
+/** Every letter (and vowel …) on these stops, in order. */
+export const lettersOf = (stops: readonly Stop[]): PathLetter[] => stops.flatMap((s) => (s.kind === "letter" ? [s.letter] : []));
 
 /** The index of the unit the child is working in: the first with a stop not yet done. */
 export function unitReached(units: readonly UnitStops[], record: PathRecord): number {

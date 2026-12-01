@@ -101,7 +101,10 @@ async def courses(db: Db, _: CanRead) -> dict[str, Any]:
     out = []
     for c in await repo.list_courses(db, published_only=True):
         units = await repo.list_units(db, c["id"], published_only=True)
-        out.append({"id": c["id"], "language": c.get("language"), "title": c.get("title"), "units": [_unit_out(u) for u in units]})
+        # What the path draws for a stop that is not a built-in letter, before its unit's content is downloaded.
+        symbols = await repo.published_symbols(db, c["id"])
+        listed = [{**_unit_out(u), "symbols": {s: symbols[s] for s in u.get("stops") or [] if s in symbols}} for u in units]
+        out.append({"id": c["id"], "language": c.get("language"), "title": c.get("title"), "units": listed})
     return {"courses": out}
 
 

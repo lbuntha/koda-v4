@@ -3,21 +3,26 @@ import { Play } from "lucide-react";
 import { useT } from "../lib/i18n";
 import { themeSystem } from "../lib/themeSystem";
 import { UIProgressBar } from "../components/ui";
-import { PATH_LETTERS } from "./letters";
+import { glyph, PATH_LETTERS } from "./letters";
 import { KhmerPathProgress } from "./progress";
-import { doneCount, nextLetter } from "./path";
+import { doneCount, firstNotDone, lettersOf, stopsFromUnits, withPublished } from "./path";
 import { hasRead, ReadContent } from "./readContent";
 
 /** The Khmer Path card on the Learn shelf: the next letter, how far, one Play. */
 export const KhmerPathEntry: React.FC<{ onOpen(): void }> = ({ onOpen }) => {
   const { t } = useT();
   useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
+  useSyncExternalStore(ReadContent.subscribe, ReadContent.version);
   const record = KhmerPathProgress.all();
   // Stored content only: the card never fetches, the path refreshes it when opened.
+  // The same stops as the path: the course's units, with vowels … once published.
+  const meetOf = (id: string) => ReadContent.get(id)?.meet;
+  const stops = stopsFromUnits(ReadContent.units("km"), withPublished(PATH_LETTERS, meetOf), meetOf);
+  const letters = lettersOf(stops);
   const needsRead = (id: string) => hasRead(ReadContent.get(id));
-  const done = doneCount(record); // never goes down when reading is published later
-  const next = nextLetter(record, PATH_LETTERS, needsRead);
-  const total = PATH_LETTERS.length;
+  const done = doneCount(record, letters); // never goes down when reading is published later
+  const next = firstNotDone(stops.filter((s) => s.kind === "letter"), record, needsRead);
+  const total = letters.length;
   const label = (
     <>
       <Play className="fill-current" aria-hidden="true" />
@@ -37,7 +42,7 @@ export const KhmerPathEntry: React.FC<{ onOpen(): void }> = ({ onOpen }) => {
           aria-hidden
           className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-4xl font-bold text-indigo-700 transition-transform group-hover:-rotate-3 dark:bg-indigo-950 dark:text-indigo-300"
         >
-          {next?.letter ?? "ក"}
+          {next?.kind === "letter" ? glyph(next.letter.letter) : (letters[0]?.letter ?? "ក")}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-black text-ink">{t("khmerPath.title")}</span>

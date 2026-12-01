@@ -34,6 +34,8 @@ export interface PathUnit {
   title: Record<string, string>;
   stops: string[];
   tags: UnitTag[];
+  /** The symbol of each published stop that is not a built-in letter (a vowel's ា), so the path can draw it before the unit downloads. */
+  symbols?: Record<string, string>;
 }
 
 interface Stored {
@@ -105,10 +107,17 @@ export function mediaOf(stops: readonly PublishedStop[]): { photos: string[]; cl
 export const hasRead = (stop: PublishedStop | undefined): stop is PublishedStop =>
   Boolean(stop && (stop.sounds.length || stop.words.length || stop.sentences.length || stop.build.length));
 
-/** Which units to fetch now: the child's unit and the next always, the ones behind them when stale. */
+/**
+ * Which units to fetch now: the child's unit and the next always; the ones
+ * behind them when stale (or never fetched); one further on only if this phone
+ * already has it (opened early) and it is stale.
+ */
 export function unitsToFetch(units: readonly PathUnit[], reached: number, fetchedAt: (id: string) => number | undefined, now = Date.now()): string[] {
   const here = Math.max(0, Math.min(reached, units.length - 1));
-  return units.filter((u, i) => i === here || i === here + 1 || (i < here && now - (fetchedAt(u.id) ?? 0) > STALE_MS)).map((u) => u.id);
+  const stale = (id: string, at = fetchedAt(id)) => now - (at ?? 0) > STALE_MS;
+  return units
+    .filter((u, i) => i === here || i === here + 1 || (i < here && stale(u.id)) || (i > here + 1 && fetchedAt(u.id) !== undefined && stale(u.id)))
+    .map((u) => u.id);
 }
 
 async function fetchUnit(course: string, unit: string, token: string): Promise<PublishedStop[] | null> {

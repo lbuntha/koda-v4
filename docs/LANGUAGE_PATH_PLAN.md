@@ -1,6 +1,6 @@
 # Language Path: one model for learning any language
 
-Status (2026-12-01): approved; phases 1–3 built (server, app reads units, Studio). Phase 4 next.
+Status (2026-12-01): approved; phases 1–4 built (server, app reads units, Studio, vowel stops + unit 9 drafts for the owner to check). Phase 5 (English) next.
 
 ## Why
 

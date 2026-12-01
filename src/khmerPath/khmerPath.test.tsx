@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CollectionBundle } from "../trace/data/api";
 import { ICON_ART } from "../rebus/icons/library";
@@ -268,6 +268,31 @@ describe("the path from the course's units", () => {
     );
     render(<KhmerPathPage onExit={() => {}} />);
     expect(screen.getByRole("button", { name: /Start with ខ/ })).toBeTruthy();
+  });
+});
+
+describe("a unit of vowels", () => {
+  it("shows its published vowels under the unit's title, after the consonants", () => {
+    const vaa: PublishedStop = {
+      id: "vaa",
+      rev: 1,
+      sounds: [],
+      words: [],
+      sentences: [],
+      build: [],
+      meet: { symbol: "ា", name: "aa", hint: "aa, like the a in father", word: null },
+    };
+    act(() =>
+      ReadContent.replace([vaa], [
+        { id: "km-u1", order: 1, title: {}, tags: [], stops: ["ka", "check-1"] },
+        { id: "km-u9", order: 9, title: { en: "Vowels 1", km: "ស្រៈ ១" }, tags: [], stops: ["vaa", "vi", "check-9"] },
+      ]),
+    );
+    render(<KhmerPathPage onExit={() => {}} />);
+    const section = screen.getByRole("region", { name: "Vowels 1" });
+    expect(within(section).getByRole("button", { name: /^◌ា\./ })).toBeTruthy();
+    expect(within(section).getByRole("button", { name: /Check/ })).toBeTruthy();
+    expect(screen.getByText("0 of 2 letters")).toBeTruthy();
   });
 });
 

@@ -8,6 +8,7 @@
  * round is scored by the app's own rule (stars and XP).
  */
 
+import { glyph } from "./letters";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Volume2, X } from "lucide-react";
 import { UIAnswerFlash, UIButton, UIProgressBar, UIXpReward } from "../components/ui";
@@ -140,7 +141,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
           </button>
         ) : (
           <span lang="km" data-testid="find-shown" className="text-[6rem] font-bold leading-none text-ink">
-            {q.answer.letter}
+            {glyph(q.answer.letter)}
           </span>
         )}
       </section>
@@ -155,7 +156,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
               type="button"
               onClick={() => pick(c.id)}
               disabled={wrong}
-              aria-label={c.letter}
+              aria-label={glyph(c.letter)}
               className={`relative grid aspect-square place-items-center rounded-3xl border-2 text-5xl font-bold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${
                 right
                   ? "border-emerald-400 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
@@ -164,7 +165,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
                     : "border-line bg-surface text-ink hover:border-indigo-300"
               }`}
             >
-              <span lang="km">{c.letter}</span>
+              <span lang="km">{glyph(c.letter)}</span>
               {wrong ? <X aria-hidden className="absolute right-2 top-2 h-5 w-5 text-rose-500" /> : null}
               {right ? <Check aria-hidden className="absolute right-2 top-2 h-5 w-5 text-emerald-600" /> : null}
             </button>

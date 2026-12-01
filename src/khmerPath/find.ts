@@ -36,6 +36,11 @@ const LOOKALIKES: readonly string[][] = [
   ["ន", "ហ", "អ", "ឡ"],
   ["ណ", "ញ", "ង"],
   ["ល", "វ", "ស", "រ"],
+  // Vowels
+  ["ិ", "ី", "ឹ", "ឺ"],
+  ["ុ", "ូ", "ួ"],
+  ["េ", "ែ", "ៃ", "ើ"],
+  ["ោ", "ៅ", "ា"],
 ]
 
 /** A seeded shuffle, so a round is the same when replayed in a test and different from letter to letter. */
@@ -61,7 +66,8 @@ export function distractors(
   kind: FindKind,
   seed: number,
 ): PathLetter[] {
-  const others = all.filter((l) => l.id !== answer.id);
+  // A vowel is found among vowels, a consonant among consonants.
+  const others = all.filter((l) => l.id !== answer.id && (l.series === 0) === (answer.series === 0));
   const byLetter = new Map(all.map((l) => [l.letter, l]));
   const lookalikes = LOOKALIKES.filter((g) => g.includes(answer.letter))
     .flat()
