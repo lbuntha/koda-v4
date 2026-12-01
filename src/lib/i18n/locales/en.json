@@ -4136,7 +4136,14 @@
       "label": "How to practise",
       "steps": "Steps",
       "myWay": "My way",
+      "practice": "Practice row",
       "justDraw": "Just draw"
+    },
+    "practice": {
+      "hint": "Start at the green dot. Trace the letter three times.",
+      "progress": "{done} of {total} traced",
+      "complete": "Practice row complete.",
+      "again": "Practise again"
     },
     "switch": {
       "ghost": "Ghost",
@@ -6608,5 +6615,35 @@
       "totalApproved": "Approved",
       "caption": "Voice by skill"
     }
+  },
+  "khmerPath": {
+    "title": "Learn Khmer",
+    "entryText": "Read and write the Khmer letters, one a day.",
+    "hint": "One letter at a time: hear it, then write it.",
+    "progress": "{done} of {total} letters",
+    "start": "Start with ក",
+    "continue": "Next: {letter}",
+    "continueShort": "Keep going",
+    "allDone": "All 33 letters done. Great work!",
+    "series1": "First series",
+    "series2": "Second series",
+    "state": {
+      "done": "done",
+      "started": "started",
+      "new": "not started"
+    },
+    "canWrite": "can write",
+    "meetTitle": "New letter",
+    "needsCheck": "Needs a Khmer check",
+    "hearLetter": "Hear {letter}",
+    "tapToHear": "Tap to hear",
+    "soundsLike": "Sounds like {hint}.",
+    "hearWord": "Hear {word}",
+    "writeIt": "Now write it",
+    "gotIt": "Got it",
+    "learned": "You learned {letter}!",
+    "nextLetter": "Next letter: {letter}",
+    "back": "Back",
+    "backToLetters": "All letters"
   }
 }

@@ -1,0 +1,60 @@
+import React, { useSyncExternalStore } from "react";
+import { Play } from "lucide-react";
+import { useT } from "../lib/i18n";
+import { themeSystem } from "../lib/themeSystem";
+import { UIProgressBar } from "../components/ui";
+import { PATH_LETTERS } from "./letters";
+import { KhmerPathProgress } from "./progress";
+import { doneCount, nextLetter } from "./path";
+
+/** The Khmer Path card on the Learn shelf: the next letter, how far, one Play. */
+export const KhmerPathEntry: React.FC<{ onOpen(): void }> = ({ onOpen }) => {
+  const { t } = useT();
+  useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
+  const record = KhmerPathProgress.all();
+  const done = doneCount(record);
+  const next = nextLetter(record);
+  const total = PATH_LETTERS.length;
+  const label = (
+    <>
+      <Play className="fill-current" aria-hidden="true" />
+      {done ? t("khmerPath.continueShort") : t("common.play")}
+    </>
+  );
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${t("khmerPath.title")}. ${t("khmerPath.entryText")}`}
+      className={themeSystem.card("interactive", "group w-full p-4 text-left")}
+    >
+      <span className="flex items-center gap-4">
+        <span
+          lang="km"
+          aria-hidden
+          className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-4xl font-bold text-indigo-700 transition-transform group-hover:-rotate-3 dark:bg-indigo-950 dark:text-indigo-300"
+        >
+          {next?.letter ?? "ក"}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-black text-ink">{t("khmerPath.title")}</span>
+          <span className="mt-0.5 block text-sm text-body">{t("khmerPath.entryText")}</span>
+          <span className="mt-2 flex items-center gap-2">
+            <span className="min-w-0 flex-1">
+              <UIProgressBar value={done} max={total} label={t("khmerPath.title")} />
+            </span>
+            <span className="shrink-0 font-mono text-xs font-black text-muted tabular-nums">
+              {done}/{total}
+            </span>
+          </span>
+        </span>
+        <span className="hidden shrink-0 sm:block">
+          <span className={`${themeSystem.button("primary", "md")} pointer-events-none`}>{label}</span>
+        </span>
+      </span>
+      <span className="mt-3 block sm:hidden">
+        <span className={`${themeSystem.button("primary", "md")} pointer-events-none w-full`}>{label}</span>
+      </span>
+    </button>
+  );
+};

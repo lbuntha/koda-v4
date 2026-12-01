@@ -129,6 +129,7 @@ import {
   RebusStudio,
   PuzzleStudio,
   WordGuessPage,
+  KhmerPathPage,
   RolesPage,
   SkillManagerPage,
   SubjectsPage,
@@ -152,6 +153,9 @@ export default function App() {
   const [rebusOpen, setRebusOpen] = useState(false);
   /* Word Guess sits on the same Think shelf as Rebus and opens the same way. */
   const [wordGuessOpen, setWordGuessOpen] = useState(false);
+  const [khmerPathOpen, setKhmerPathOpen] = useState(false);
+  /* A letter on the Khmer Path is being written: the phone gets its whole screen, as in Trace. */
+  const [khmerWriting, setKhmerWriting] = useState(false);
   const [rebusDeep, setRebusDeep] = useState(false);
   // An invitation link to a Rebus Rush room: a guest sees the join screen before sign-in, a signed-in player is taken to it.
   const [roomCode, setRoomCode] = useState<string | null>(roomCodeFromUrl);
@@ -963,13 +967,14 @@ export default function App() {
   const inLesson = activeTab === "game" && inRound;
   const inBooks = activeTab === "game" && !inRound && learnCategory === "books";
   const tracePlayingHere = activeTab === "game" && !inRound && learnCategory === "trace" && tracePlaying;
+  const khmerWritingHere = activeTab === "game" && !inRound && learnCategory === "lessons" && khmerPathOpen && khmerWriting;
 
   return (
     <MainLayout
       // Only a running round wants the full width; the picker is a normal page.
       contained={!inLesson}
       hideMobileChrome={inBooks && libraryReaderOpen}
-      hideMobileTabBar={(inBooks && libraryBookOpen) || tracePlayingHere || (activeTab === "game" && !inRound && learnCategory === "lessons" && ((rebusOpen && rebusDeep) || wordGuessOpen || race !== null) && !outsideHours && !dayDone)}
+      hideMobileTabBar={(inBooks && libraryBookOpen) || tracePlayingHere || khmerWritingHere || (activeTab === "game" && !inRound && learnCategory === "lessons" && ((rebusOpen && rebusDeep) || wordGuessOpen || race !== null) && !outsideHours && !dayDone)}
       /* Two shells, each hiding itself at the width that is not its own — the
          rail from `rail:` up, the toolbar and tab bar below it. A round stands
          both of them down: what a rail shows a five-year-old counting crowns is
@@ -1029,7 +1034,7 @@ export default function App() {
                 learnCategory === "lessons"
                   ? race !== null && !outsideHours && !dayDone
                     ? true
-                    : (rebusOpen || wordGuessOpen) && !outsideHours && !dayDone
+                    : (rebusOpen || wordGuessOpen || khmerPathOpen) && !outsideHours && !dayDone
                     ? rebusOpen ? rebusDeep : true
                     : Boolean(selectedLearnSkillId) && !outsideHours && !dayDone
                   : learnCategory === "books"
@@ -1085,6 +1090,13 @@ export default function App() {
                     setRebusOpen(true);
                   }}
                 />
+              ) : khmerPathOpen ? (
+                <KhmerPathPage
+                  isAuthor={canTrace}
+                  onAwardXp={(earnedXp) => awardXp(earnedXp)}
+                  onPlayingChange={setKhmerWriting}
+                  onExit={() => setKhmerPathOpen(false)}
+                />
               ) : wordGuessOpen ? (
                 <WordGuessPage
                   onAwardXp={(earnedXp) => awardXp(earnedXp)}
@@ -1124,6 +1136,7 @@ export default function App() {
                   onStartLesson={startLesson}
                   onOpenRebus={() => setRebusOpen(true)}
                   onOpenWordGuess={() => setWordGuessOpen(true)}
+                  onOpenKhmerPath={() => setKhmerPathOpen(true)}
                 />
               )}
             </LearnHub>
@@ -1168,6 +1181,7 @@ export default function App() {
               onOpenRebus={() => {
                 setInRound(false);
                 setLearnCategory("lessons");
+                setKhmerPathOpen(false);
                 setRebusOpen(true);
                 setActiveTab("game");
               }}
@@ -1175,6 +1189,7 @@ export default function App() {
                 setInRound(false);
                 setLearnCategory("lessons");
                 setRebusOpen(false);
+                setKhmerPathOpen(false);
                 setWordGuessOpen(true);
                 setActiveTab("game");
               }}
@@ -1367,7 +1382,7 @@ export default function App() {
         * about where Koda is.
         */}
       {/* A Trace item open is a focused activity like a round: its own tools sit where the button would. */}
-      {!inLesson && !tracePlayingHere && !isLiveVoiceOpen && !isKodaAskOpen && (
+      {!inLesson && !tracePlayingHere && !khmerWritingHere && !isLiveVoiceOpen && !isKodaAskOpen && (
         <KodaFab
           onAsk={(mode) => (mode === "voice" ? setIsLiveVoiceOpen(true) : setIsKodaAskOpen(true))}
         />

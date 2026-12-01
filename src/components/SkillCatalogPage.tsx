@@ -14,6 +14,7 @@ import { refreshSystem } from "../lib/sync/system";
 import { useT } from "../lib/i18n";
 import { RebusEntry } from "../rebus/ui/RebusEntry";
 import { WordGuessEntry } from "../puzzles/ui/WordGuessEntry";
+import { KhmerPathEntry } from "../khmerPath/KhmerPathEntry";
 import { useSystem } from "../lib/sync/useSystem";
 import { StarterPicks } from "./learn/StarterPicks";
 
@@ -27,6 +28,8 @@ export interface SkillCatalogPageProps {
   onOpenRebus?(): void;
   /** Opens Word Guess, the daily word puzzle beside it. */
   onOpenWordGuess?(): void;
+  /** Open the Khmer Path (letters in the school book's order). */
+  onOpenKhmerPath?(): void;
   /** Shown inside Learn, which carries the page's title: keep only the admin badge. */
   embedded?: boolean;
 }
@@ -62,6 +65,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   onStartLesson,
   onOpenRebus,
   onOpenWordGuess,
+  onOpenKhmerPath,
   embedded = false,
 }) => {
   const { skills, viewer } = useSkillCatalog(completedLevels);
@@ -282,6 +286,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
         />
       )}
 
+      {onOpenKhmerPath && <KhmerPathEntry onOpen={onOpenKhmerPath} />}
       {onOpenWordGuess && <WordGuessEntry onOpen={onOpenWordGuess} />}
       {onOpenRebus && system.allows("rebus.enabled") && <RebusEntry onOpen={onOpenRebus} />}
 

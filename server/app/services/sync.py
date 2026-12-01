@@ -63,6 +63,20 @@ def merge_trace_progress(existing: dict[str, Any], incoming: dict[str, Any]) -> 
     return merged
 
 
+def merge_khmer_path(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
+    """Each letter's step stamps, the earlier kept: a step done stays done, on its first day."""
+    merged = {k: dict(v) for k, v in existing.items() if isinstance(v, dict)}
+    for letter, steps in incoming.items():
+        if not isinstance(steps, dict):
+            continue
+        have = merged.setdefault(letter, {})
+        for step, at in steps.items():
+            if isinstance(at, (int, float)) and not isinstance(at, bool):
+                if not isinstance(have.get(step), (int, float)) or at < have[step]:
+                    have[step] = at
+    return merged
+
+
 REBUS_SEEN_CAP = 2000
 REBUS_RESULTS_CAP = 3000
 
@@ -333,6 +347,8 @@ async def _apply_mutation(
         elif mutation.kind == "traceProgress" and not mutation.deleted:
             # Item by item: two tablets the same child uses each know some items best.
             body = merge_trace_progress(existing.get("body") or {}, mutation.body)
+        elif mutation.kind == "khmerPath" and not mutation.deleted:
+            body = merge_khmer_path(existing.get("body") or {}, mutation.body)
         elif mutation.kind == "rebusPlay" and not mutation.deleted:
             body = merge_rebus_play(existing.get("body") or {}, mutation.body)
         elif mutation.kind == "reviewProgress" and not mutation.deleted:
