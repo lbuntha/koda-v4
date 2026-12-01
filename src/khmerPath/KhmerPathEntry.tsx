@@ -6,14 +6,17 @@ import { UIProgressBar } from "../components/ui";
 import { PATH_LETTERS } from "./letters";
 import { KhmerPathProgress } from "./progress";
 import { doneCount, nextLetter } from "./path";
+import { hasRead, ReadContent } from "./readContent";
 
 /** The Khmer Path card on the Learn shelf: the next letter, how far, one Play. */
 export const KhmerPathEntry: React.FC<{ onOpen(): void }> = ({ onOpen }) => {
   const { t } = useT();
   useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
   const record = KhmerPathProgress.all();
-  const done = doneCount(record);
-  const next = nextLetter(record);
+  // Stored content only: the card never fetches, the path refreshes it when opened.
+  const needsRead = (id: string) => hasRead(ReadContent.get(id));
+  const done = doneCount(record, PATH_LETTERS, needsRead);
+  const next = nextLetter(record, PATH_LETTERS, needsRead);
   const total = PATH_LETTERS.length;
   const label = (
     <>

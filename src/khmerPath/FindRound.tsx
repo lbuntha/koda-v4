@@ -46,7 +46,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
 
   // The question on screen goes in the learning log (once, however often it renders).
   useEffect(() => {
-    if (q && !done) recorder.current?.present(index, q);
+    if (q && !done) recorder.current?.present(index, { taskKind: `khmer_${q.kind}`, prompt: q.kind, expected: q.answer.letter, itemCount: q.choices.length });
   }, [index, q, done]);
 
   const prompt = useMemo(() => {

@@ -8,7 +8,7 @@
  * them (see letters.ts); authors see them with a "needs a check" badge.
  */
 
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, Check, ListChecks, PenLine, Play, Volume2 } from "lucide-react";
 import { UIBadge, UIButton, UIProgressBar } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
@@ -24,6 +24,9 @@ import { KhmerPathProgress } from "./progress";
 import { canWrite, doneCount, metLetters, nextStop, pathStops, showsContent, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
 import { findRound, type RoundSettings } from "./find";
 import { FindRound } from "./FindRound";
+import { ReadRound } from "./ReadRound";
+import { readSteps } from "./read";
+import { hasRead, useReadContent } from "./readContent";
 
 interface Props {
   onExit(): void;
@@ -36,7 +39,7 @@ interface Props {
 
 const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300";
 
-type Open = { id: string; step: "meet" | "find" | "trace" | "done" | "check" };
+type Open = { id: string; step: "meet" | "find" | "trace" | "read" | "done" | "check" | "checkRead" };
 
 export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange }) => {
   const { t } = useT();
@@ -47,6 +50,9 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   const record = KhmerPathProgress.all();
   const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles)), [shelf.bundles]);
   const stops = useMemo(() => pathStops(), []);
+  const reads = useReadContent();
+  /** A stop with reading published asks for its Read step too. */
+  const needsRead = useCallback((id: string) => hasRead(reads[id]), [reads]);
   const traceVersion = TraceProgress.version();
 
   // A letter the child can already write (here, in Trace, or on another device)
@@ -70,13 +76,42 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
     canHear: (l) => Boolean(UnitVoices.clipFor(l.letter)) || canSpeak("km"),
     showsWord: (l) => showsContent(l, isAuthor),
   };
-  const openStop = (stop: Stop) => setOpen({ id: stop.id, step: stop.kind === "letter" ? "meet" : "check" });
+  /** Opening a stop: where the child left off when only its reading is left, else from the start. */
+  const firstStep = (stop: Stop): Open => {
+    const rec = KhmerPathProgress.all()[stop.id];
+    const onlyRead = needsRead(stop.id) && !rec?.read;
+    if (stop.kind === "check") return { id: stop.id, step: rec?.find && onlyRead ? "checkRead" : "check" };
+    return { id: stop.id, step: rec?.meet && rec.find && rec.trace && onlyRead ? "read" : "meet" };
+  };
+  const openStop = (stop: Stop) => setOpen(firstStep(stop));
   const after = (fromId: string) => {
-    const next = nextStop(KhmerPathProgress.all());
+    const next = nextStop(KhmerPathProgress.all(), PATH_LETTERS, needsRead);
     return next && next.id !== fromId ? next : null;
   };
+  const goOn = (fromId: string) => {
+    const next = after(fromId);
+    setOpen(next ? firstStep(next) : null);
+  };
+  const readTitle = t("khmerPath.read.title");
 
   const stop = open ? stops.find((s) => s.id === open.id) ?? null : null;
+
+  if (open && stop?.kind === "check" && open.step === "checkRead" && hasRead(reads[stop.id])) {
+    return (
+      <ReadRound
+        key={`${stop.id}-read`}
+        title={readTitle}
+        stopId={stop.id}
+        steps={readSteps(reads[stop.id], reads)}
+        onBack={() => setOpen(null)}
+        onFinish={({ xp }) => {
+          KhmerPathProgress.mark(stop.id, "read");
+          if (xp > 0) onAwardXp?.(xp);
+          goOn(stop.id);
+        }}
+      />
+    );
+  }
 
   if (open && stop?.kind === "check") {
     return (
@@ -89,8 +124,8 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
         onFinish={({ xp }) => {
           KhmerPathProgress.mark(stop.id, "find");
           if (xp > 0) onAwardXp?.(xp);
-          const next = after(stop.id);
-          setOpen(next ? { id: next.id, step: next.kind === "letter" ? "meet" : "check" } : null);
+          if (needsRead(stop.id)) setOpen({ id: stop.id, step: "checkRead" });
+          else goOn(stop.id);
         }}
       />
     );
@@ -99,7 +134,24 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   if (open && stop?.kind === "letter") {
     const letter = stop.letter;
     const trace = traces.get(letter.letter);
-    const finishLetter = () => setOpen({ id: letter.id, step: "done" });
+    /** Written: on to reading when the stop has it, else the letter is done. */
+    const finishLetter = () => setOpen({ id: letter.id, step: needsRead(letter.id) ? "read" : "done" });
+    if (open.step === "read" && hasRead(reads[letter.id])) {
+      return (
+        <ReadRound
+          key={`${letter.id}-read`}
+          title={readTitle}
+          stopId={letter.id}
+          steps={readSteps(reads[letter.id], reads)}
+          onBack={() => setOpen(null)}
+          onFinish={({ xp }) => {
+            KhmerPathProgress.mark(letter.id, "read");
+            if (xp > 0) onAwardXp?.(xp);
+            setOpen({ id: letter.id, step: "done" });
+          }}
+        />
+      );
+    }
     if (open.step === "find") {
       return (
         <FindRound
@@ -132,8 +184,10 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
           onExit={() => {
             // Written when the trace ladder says so ("can write"), not on watching or a few tries.
             const writes = canWrite(TraceProgress.get(trace.item.id));
-            if (writes) KhmerPathProgress.mark(letter.id, "trace");
-            setOpen({ id: letter.id, step: writes ? "done" : "meet" });
+            if (writes) {
+              KhmerPathProgress.mark(letter.id, "trace");
+              finishLetter();
+            } else setOpen({ id: letter.id, step: "meet" });
           }}
         />
       );
@@ -155,8 +209,8 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
     );
   }
 
-  const next = nextStop(record);
-  const done = doneCount(record);
+  const next = nextStop(record, PATH_LETTERS, needsRead);
+  const done = doneCount(record, PATH_LETTERS, needsRead);
   const series = (s: Series) => stops.filter((st) => (st.kind === "letter" ? st.letter.series : st.letters[0].series) === s);
 
   return (
@@ -212,7 +266,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
           </h2>
           <ol className="grid grid-cols-5 gap-2 sm:grid-cols-8">
             {series(s).map((st) => {
-              const isDone = stopDone(st, record);
+              const isDone = stopDone(st, record, needsRead);
               const isNext = next?.id === st.id;
               const tone = isDone
                 ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
@@ -245,7 +299,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
                 );
               }
               const l = st.letter;
-              const state = stateOf(l, record);
+              const state = stateOf(l, record, needsRead);
               const trace = traces.get(l.letter);
               const writes = trace ? canWrite(TraceProgress.get(trace.item.id)) : false;
               return (

@@ -11,13 +11,14 @@
 import { activeLearnerId } from "../lib/learning";
 import { SyncEngine, storageKeyFor } from "../lib/sync";
 
-export type PathStep = "meet" | "find" | "trace";
+export type PathStep = "meet" | "find" | "trace" | "read";
 
 /** When each step of one letter was first done (ms). */
 export type LetterRecord = Partial<Record<PathStep, number>>;
 export type PathRecord = Record<string, LetterRecord>;
 
-export const PATH_STEPS: readonly PathStep[] = ["meet", "find", "trace"];
+/** Every step a record can hold (merged field by field). `read` is only asked where a stop has reading published. */
+export const PATH_STEPS: readonly PathStep[] = ["meet", "find", "trace", "read"];
 
 const PREFIX = "koda_khmer_path_v1";
 const listeners = new Set<() => void>();

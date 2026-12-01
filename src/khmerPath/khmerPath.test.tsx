@@ -9,6 +9,7 @@ import { doneCount, nextLetter, nextStop, pathStops, stateOf, traceItemsFor } fr
 import { findRound } from "./find";
 import { LearningLog } from "../lib/learning";
 import { KHMER_PATH_SKILL_ID } from "./learning";
+import { ReadContent, type PublishedStop } from "./readContent";
 
 /* A Khmer letter set as the owner publishes it: titles carry the letter, ids do not. */
 const item = (id: string, title: string, kind = "letter") => ({ item: { id, title, kind, strokes: [] }, plan: { steps: [] } });
@@ -67,6 +68,7 @@ function findAllRight() {
 
 beforeEach(() => {
   localStorage.clear();
+  ReadContent.replace([]);
   LearningLog.clear();
   voices.said.length = 0;
   shelf.bundles = {
@@ -140,6 +142,119 @@ describe("the path's rules", () => {
       ka: { meet: 2, trace: 9 },
       kha: { meet: 4 },
     });
+  });
+});
+
+/* Reading for ក and group 1's check, as the owner would publish it. */
+const READ_KA: PublishedStop = {
+  id: "ka",
+  rev: 1,
+  sounds: ["កា", "កិ"],
+  words: [
+    { km: "កោះ", say: "kaoh", en: "island", picture: "island", tiles: ["ក", "ោះ"] },
+    { km: "កែ", say: "kae", en: "to fix", picture: null, tiles: ["ក", "ែ"] },
+  ],
+  sentences: [],
+  build: [],
+};
+const READ_CHECK: PublishedStop = {
+  id: "check-1",
+  rev: 1,
+  sounds: [],
+  words: [],
+  sentences: [{ km: "ខោ ចៅ។", en: "", question: "Whose trousers?", choices: ["ចៅ", "ខែ"], answer: "ចៅ" }],
+  build: [{ km: "ចេក", say: "", en: "banana", picture: "banana", tiles: ["ច", "េ", "ក"] }],
+};
+
+/** Read a whole stop right, first time, knowing its content. */
+function readAllRight(stop: PublishedStop) {
+  const pictures = new Map([...stop.words, ...stop.build].map((w) => [w.km, w.picture]));
+  for (let i = 0; i < 20 && !screen.queryByRole("button", { name: "Continue" }); i++) {
+    for (const s of stop.sounds) {
+      const b = screen.queryByRole("button", { name: `Hear ${s}` });
+      if (b) fireEvent.click(b);
+    }
+    const word = screen.queryByTestId("read-word")?.textContent;
+    const sentence = stop.sentences.find((x) => x.km === screen.queryByTestId("read-sentence")?.textContent);
+    const slots = screen.queryByLabelText("The word so far");
+    if (word && pictures.get(word)) fireEvent.click(screen.getByRole("button", { name: pictures.get(word)! }));
+    else if (sentence) fireEvent.click(screen.getByRole("button", { name: sentence.answer }));
+    else if (slots) {
+      const target = [...stop.words, ...stop.build].find((w) => w.km === slots.getAttribute("data-word"))!;
+      for (const tile of target.tiles) {
+        const free = screen.getAllByRole("button", { name: tile }).find((b) => !(b as HTMLButtonElement).disabled)!;
+        fireEvent.click(free);
+      }
+    }
+    fireEvent.click(screen.getAllByRole("button", { name: "Next" })[0]);
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+}
+
+describe("the Read step", () => {
+  it("comes after writing when a letter has reading published, and the letter is done only once read", () => {
+    act(() => ReadContent.replace([READ_KA]));
+    const xp = vi.fn();
+    render(<KhmerPathPage onExit={() => {}} onAwardXp={xp} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    findAllRight();
+    fireEvent.click(screen.getByRole("button", { name: "can write it" }));
+    fireEvent.click(screen.getByRole("button", { name: "leave tracing" }));
+
+    expect(screen.getByText("Tap each sound to hear it.")).toBeTruthy();
+    // Every sound must be heard before moving on.
+    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(KhmerPathProgress.all().ka?.read).toBeUndefined();
+    readAllRight(READ_KA);
+
+    expect(screen.getByText("You learned ក!")).toBeTruthy();
+    expect(KhmerPathProgress.all().ka?.read).toEqual(expect.any(Number));
+    const read = LearningLog.all({ skillId: KHMER_PATH_SKILL_ID }).find((e) => e.type === "lesson_completed" && e.activityId === "read") as unknown as { correctFirstTry: number; questionsAnswered: number };
+    // One picture to choose and two words to build, all right first time.
+    expect(read).toMatchObject({ correctFirstTry: 3, questionsAnswered: 3 });
+  });
+
+  it("opens straight on reading for a letter only waiting for it, and counts it not done till then", () => {
+    act(() => {
+      for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark("ka", step);
+      ReadContent.replace([READ_KA]);
+    });
+    render(<KhmerPathPage onExit={() => {}} />);
+    expect(screen.getByText("0 of 33 letters")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Next: ក/ }));
+    expect(screen.getByText("Tap each sound to hear it.")).toBeTruthy();
+  });
+
+  it("reads a check's sentence and builds its words after the check's find round", () => {
+    act(() => {
+      for (const id of ["ka", "kha", "ca", "cha"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
+      ReadContent.replace([READ_CHECK]);
+    });
+    render(<KhmerPathPage onExit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /check what you learned/ }));
+    findAllRight();
+    expect(screen.getByText("Read the sentence.")).toBeTruthy();
+    readAllRight(READ_CHECK);
+    expect(KhmerPathProgress.all()["check-1"]).toMatchObject({ find: expect.any(Number), read: expect.any(Number) });
+    expect(screen.getByRole("button", { name: "Hear ដ" })).toBeTruthy();
+  });
+
+  it("crosses out a wrong tile and still lets the word be built", () => {
+    act(() => {
+      for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark("ka", step);
+      ReadContent.replace([{ ...READ_KA, sounds: [], words: [{ km: "កែ", say: "", en: "", picture: null, tiles: ["ក", "ែ"] }] }]);
+    });
+    render(<KhmerPathPage onExit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /Next: ក/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" })); // read along
+    fireEvent.click(screen.getByRole("button", { name: "ែ" }));
+    expect(screen.queryByText("That's it!")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "ក" }));
+    fireEvent.click(screen.getByRole("button", { name: "ែ" }));
+    expect(screen.getByText("That's it!")).toBeTruthy();
+    // The pieces join into the word as written.
+    expect(screen.getByTestId("read-built").textContent).toBe("កែ");
   });
 });
 

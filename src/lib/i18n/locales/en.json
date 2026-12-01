@@ -6664,6 +6664,23 @@
       "score": "{n} of {total} right first time.",
       "continue": "Continue"
     },
+    "read": {
+      "title": "Read",
+      "ask": {
+        "sounds": "Tap each sound to hear it.",
+        "picture": "Read the word. Which picture is it?",
+        "listen": "Read it, then tap to hear it.",
+        "sentence": "Read the sentence.",
+        "build": "Build the word: tap the pieces in order."
+      },
+      "hear": "Hear {text}",
+      "slots": "The word so far",
+      "tiles": "Pieces to tap",
+      "choosePicture": "Choose a picture",
+      "chooseAnswer": "Choose an answer",
+      "tryAgainText": "Read it again and look closely.",
+      "finished": "Well read!"
+    },
     "check": {
       "title": "Check: {letters}",
       "short": "Check",

@@ -8,7 +8,7 @@ import type { StepPlan } from "../trace/progress/ladder";
 import type { ItemProgress } from "../trace/progress/ladder";
 import type { CollectionBundle } from "../trace/data/api";
 import { PATH_LETTERS, type PathLetter } from "./letters";
-import { PATH_STEPS, type PathRecord } from "./progress";
+import { PATH_STEPS, type PathRecord, type PathStep } from "./progress";
 
 export interface TraceEntry {
   item: TraceItem;
@@ -45,10 +45,17 @@ export function traceItemsFor(bundles: readonly CollectionBundle[]): Map<string,
 
 export type LetterState = "done" | "started" | "new";
 
-export function stateOf(letter: PathLetter, record: PathRecord): LetterState {
+/** Whether a stop has reading published, so its Read step is part of being done. */
+export type NeedsRead = (stopId: string) => boolean;
+const noRead: NeedsRead = () => false;
+
+const CORE: readonly PathStep[] = ["meet", "find", "trace"];
+
+export function stateOf(letter: PathLetter, record: PathRecord, needsRead: NeedsRead = noRead): LetterState {
   const rec = record[letter.id];
   if (!rec) return "new";
-  return PATH_STEPS.every((s) => rec[s]) ? "done" : PATH_STEPS.some((s) => rec[s]) ? "started" : "new";
+  const steps = needsRead(letter.id) ? [...CORE, "read" as const] : CORE;
+  return steps.every((s) => rec[s]) ? "done" : PATH_STEPS.some((s) => rec[s]) ? "started" : "new";
 }
 
 /** A stop on the path: one letter, or the check after a group (as the book's review pages). */
@@ -69,24 +76,26 @@ export function pathStops(letters: readonly PathLetter[] = PATH_LETTERS): Stop[]
   return out;
 }
 
-export const stopDone = (stop: Stop, record: PathRecord): boolean =>
-  stop.kind === "letter" ? stateOf(stop.letter, record) === "done" : Boolean(record[stop.id]?.find);
+export const stopDone = (stop: Stop, record: PathRecord, needsRead: NeedsRead = noRead): boolean =>
+  stop.kind === "letter"
+    ? stateOf(stop.letter, record, needsRead) === "done"
+    : Boolean(record[stop.id]?.find) && (!needsRead(stop.id) || Boolean(record[stop.id]?.read));
 
 /** What the big button opens: the first stop in order not done. Null when all are. */
-export function nextStop(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS): Stop | null {
-  return pathStops(letters).find((s) => !stopDone(s, record)) ?? null;
+export function nextStop(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS, needsRead: NeedsRead = noRead): Stop | null {
+  return pathStops(letters).find((s) => !stopDone(s, record, needsRead)) ?? null;
 }
 
 /** The next letter to learn (check stops aside). Null when all are. */
-export function nextLetter(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS): PathLetter | null {
-  return letters.find((l) => stateOf(l, record) !== "done") ?? null;
+export function nextLetter(record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS, needsRead: NeedsRead = noRead): PathLetter | null {
+  return letters.find((l) => stateOf(l, record, needsRead) !== "done") ?? null;
 }
 
 /** Letters the child has at least met: the pool for wrong choices. */
 export const metLetters = (record: PathRecord): Set<string> => new Set(Object.keys(record).filter((id) => record[id]?.meet));
 
-export const doneCount = (record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS): number =>
-  letters.filter((l) => stateOf(l, record) === "done").length;
+export const doneCount = (record: PathRecord, letters: readonly PathLetter[] = PATH_LETTERS, needsRead: NeedsRead = noRead): number =>
+  letters.filter((l) => stateOf(l, record, needsRead) === "done").length;
 
 /** The trace ladder says the child can write it (and has not lost it at a check-up). */
 export const canWrite = (p: ItemProgress | undefined): boolean => p?.status === "canDo" || p?.status === "learned";

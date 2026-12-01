@@ -13,11 +13,12 @@
  *   at once records nothing.
  * - **A question is one tap-the-letter**; every tap is an answer, so a wrong
  *   tap then the right one reads as "wrong first time", with the letter tapped.
- * - Nothing is logged for meeting a letter: there is nothing to get right.
+ * - A Read round (`read`) logs each picture, sentence question and word built.
+ * - Nothing is logged for meeting a letter, or for tapping sounds to hear them:
+ *   there is nothing to get right.
  */
 
 import { LessonTracker } from "../lib/learning";
-import type { FindQuestion } from "./find";
 
 export const KHMER_PATH_SKILL_ID = "koda-khmer-path";
 export const KHMER_PATH_CONCEPT = "khmer-letters";
@@ -27,13 +28,25 @@ export const KHMER_PATH_CONCEPT_NAMES: Readonly<Record<string, { lesson: string;
   [KHMER_PATH_CONCEPT]: { lesson: "Knowing the Khmer letters", skill: "Learn Khmer" },
 };
 
-export type RoundKind = "find" | "check";
+/** A letter's hear-and-find, a group's check, or a stop's reading. */
+export type RoundKind = "find" | "check" | "read";
+
+/** One question as the log sees it. */
+export interface LoggedQuestion {
+  /** e.g. `khmer_hear`, `khmer_read_picture`, `khmer_build`. */
+  taskKind: string;
+  /** What is asked, in a word ("hear", a sentence). */
+  prompt?: string;
+  /** The right answer, as text. */
+  expected: string;
+  itemCount?: number;
+}
 
 export class KhmerPathRecorder {
   private tracker: LessonTracker;
   private open = false;
   /** The question on screen, and whether the log has it yet. */
-  private onScreen: { index: number; q: FindQuestion; logged: boolean } | null = null;
+  private onScreen: { index: number; q: LoggedQuestion; logged: boolean } | null = null;
 
   constructor(kind: RoundKind, stopId: string) {
     this.tracker = new LessonTracker({
@@ -45,12 +58,12 @@ export class KhmerPathRecorder {
     });
   }
 
-  private log(index: number, q: FindQuestion) {
-    this.tracker.present({ questionId: String(index), index, taskKind: `khmer_${q.kind}`, prompt: q.kind, expected: q.answer.letter, itemCount: q.choices.length });
+  private log(index: number, q: LoggedQuestion) {
+    this.tracker.present({ questionId: String(index), index, ...q });
   }
 
   /** Question `index` is on screen. Showing the same one again (a re-render) records nothing. */
-  present(index: number, q: FindQuestion) {
+  present(index: number, q: LoggedQuestion) {
     if (this.onScreen?.index === index) return;
     this.onScreen = { index, q, logged: this.open };
     if (this.open) this.log(index, q);
