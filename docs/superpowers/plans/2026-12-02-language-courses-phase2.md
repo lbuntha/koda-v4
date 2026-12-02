@@ -175,7 +175,29 @@ Plus: every seed stop validates as `StopDraft`; every consonant in the seed has 
 - [ ] **Step 4: Run** tsc, `npx vitest run src/khmerPath src/lib/i18n`, `npm run lint` — all clean.
 - [ ] **Step 5: Commit** — "Language Studio: edit text and help per language, titles, symbols and letter kinds".
 
-### Task 6: Phase gate in the running app
+### Task 6: AI voices and pictures in the Studio
+
+**Files:**
+- Modify: `src/khmerPath/studio/ClipControls.tsx` (`geminiClip(text, language)` already exists), `KhmerPathStudio.tsx` (UnitEditor: "Make missing voices for this unit"; help blocks get `ClipControls` for `help.{lang}.audio`), `PicturePicker.tsx` ("Make with AI" panel)
+- Modify: `server/app/routers/khmer_path.py` — `HelpText.audio: CLIP | None`; `problems` unchanged (audio is optional)
+- Test: `src/khmerPath/studio/studio.test.tsx`, `server/tests/test_khmer_path_studio.py`
+
+**Interfaces:**
+- Consumes: `generateBookImage(prompt, "portrait", provider, style)` and `cropToShape` from `src/library/imageGenerationApi.ts`, `uploadPhoto(blob)` from `src/library/photos.ts` (returns the photo key used as `picture`), `geminiClip` (Task 5 context gives the language).
+- Produces (UI):
+  - UnitEditor: **Make missing voices for this unit (N)** — loads each stop's draft, fills missing course-language and help-language voices with Gemini, saves each stop; shows "stop k of n"; stops on the first error and says which stop.
+  - Help block: a voice control for the meaning, in that help language.
+  - PicturePicker: **Make with AI** — prompt prefilled `"{text} ({meaning in the first help language})"`, provider Gemini/ChatGPT, style flat/painted/3d; preview, then **Use it** uploads and sets `picture`.
+  - StopEditor: **Make missing pictures (N)** for words and the meet word with no picture.
+  - Anything AI made sets the item's `ok` to false.
+
+- [ ] **Step 1: Write the failing tests:** the unit button calls `geminiClip` once per missing item across two mocked stops and `saveStop` twice; a help meaning's voice is saved at `help.en.audio`; "Make with AI" → Use it sets `picture` to the uploaded key and `ok` false; server accepts and returns `help.en.audio`.
+- [ ] **Step 2: Run, expect FAIL.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run** `npx vitest run src/khmerPath`, `npm run lint`, server tests — PASS.
+- [ ] **Step 5: Commit** — "Language Studio: AI voices for a whole unit and for help, AI pictures".
+
+### Task 7: Phase gate in the running app
 
 - [ ] Server: `pytest -q tests/test_path_items.py tests/test_paths.py tests/test_khmer_path_studio.py tests/test_khmer_path.py tests/test_menu.py` (serial, one file group at a time; never `-n`).
 - [ ] App: `npx vitest run` (full suite, phase gate), `npm run lint`, `npx tsc --noEmit`.

@@ -123,6 +123,23 @@ Sentence { text, audio, help{lang: {meaning}}, question, choices, answer, pictur
 - A "Split" button fills a word's tiles by the course's tile rule.
 - Recording and Gemini voices: unchanged, in the course's language.
 
+## Voices and pictures: made by AI tools in the Studio (owner, 2026-12-02)
+
+The owner wants the Studio's AI tools to make voices and pictures, each run
+only when an editor presses a button (Gemini and ChatGPT are billed per call).
+
+- **Voices of the course language:** per item (built), per stop (built), and a
+  new **Make missing voices for this unit** that walks the unit's stops.
+- **Voices of the help:** a meaning can be heard in the learner's language
+  (`help.{lang}.audio`), made by AI or recorded, so a child who cannot read yet
+  hears "ឆ្មា" for "cat". Made per item and with the same missing-voices buttons.
+- **Pictures:** the picture button gains **Make with AI** (Gemini or ChatGPT,
+  the Library's `generateBookImage`, a square crop), prefilled with the word and
+  its meaning; the result is a library photo, reused by any course. A
+  **Make missing pictures** button per stop fills words with no picture.
+- Everything made by AI arrives unchecked: its item's OK turns off until a
+  person looks at it.
+
 ## Child path
 
 - One path screen driven by the course (language, font, letter kinds, help).
