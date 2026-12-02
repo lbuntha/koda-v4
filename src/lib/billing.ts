@@ -150,6 +150,53 @@ const writeCache = (key: string, value: Entitlements): void => {
   }
 };
 
+/**
+ * A paid plan whose end date has passed is the free plan, whatever the server
+ * last said.
+ *
+ * The server already stops honouring it (`services/entitlements.py`), but this
+ * device keeps the last answer for offline use, and that copy never expired: a
+ * tablet left open, or offline, past the end date kept every paid feature. No
+ * end date is an open-ended grant, and staff are off the catalogue.
+ */
+const lapsed = (row: Entitlements, now = Date.now()): boolean =>
+  row.planId !== FREE_ENTITLEMENTS.planId &&
+  row.planId !== "staff" &&
+  row.renewsAt !== null &&
+  Date.parse(row.renewsAt) <= now;
+
+const honoured = (row: Entitlements): Entitlements =>
+  lapsed(row)
+    ? {
+        ...FREE_ENTITLEMENTS,
+        learnersUsed: row.learnersUsed,
+        canAddLearner: row.learnersUsed < FREE_ENTITLEMENTS.learnerLimit,
+        status: "expired",
+      }
+    : row;
+
+/* Flip the screens at the moment a plan runs out, not at the next reload, and
+   ask the server then: a renewal may already be there. */
+let expiryTimer: ReturnType<typeof setTimeout> | null = null;
+let armedFor: string | null = null;
+/** setTimeout's ceiling (~24.8 days); a later end is re-armed when this fires. */
+const MAX_DELAY = 2_147_483_647;
+const armExpiry = (row: Entitlements): void => {
+  const ends = row.renewsAt && !lapsed(row) ? Date.parse(row.renewsAt) : NaN;
+  const key = Number.isFinite(ends) ? `${row.planId}@${row.renewsAt}` : null;
+  if (key === armedFor) return;
+  if (expiryTimer) clearTimeout(expiryTimer);
+  expiryTimer = null;
+  armedFor = key;
+  if (!key) return;
+  expiryTimer = setTimeout(() => {
+    expiryTimer = null;
+    armedFor = null;
+    notify();
+    void Billing.refresh();
+  }, Math.min(Math.max(ends - Date.now(), 0) + 1_000, MAX_DELAY));
+};
+
 export const Billing = {
   version: () => version,
 
@@ -161,8 +208,9 @@ export const Billing = {
   /** The plan in force, as far as this device knows. */
   current(): Entitlements {
     const key = subject();
-    if (current && currentSubject === key) return current;
-    return (key && readCache(key)) || FREE_ENTITLEMENTS;
+    const row = current && currentSubject === key ? current : (key && readCache(key)) || FREE_ENTITLEMENTS;
+    armExpiry(row);
+    return honoured(row);
   },
 
   /** Whether the plan includes a feature. The question every gate asks. */
@@ -282,3 +330,22 @@ export const formatPrice = (cents: number, currency = "USD"): string => {
   const symbol = currency === "USD" ? "$" : `${currency} `;
   return cents % 100 === 0 ? `${symbol}${cents / 100}` : `${symbol}${(cents / 100).toFixed(2)}`;
 };
+
+/*
+ * Ask again when the app comes back to the front, at most every five minutes.
+ *
+ * The plan used to be read once, when an account appeared. A family that
+ * renewed on a parent's phone, or whose plan ran out while a tablet sat on the
+ * Home screen for a week, saw the old answer until somebody reloaded.
+ */
+const RECHECK_MS = 5 * 60_000;
+let lastCheck = 0;
+if (typeof window !== "undefined") {
+  const recheck = () => {
+    if (document.visibilityState !== "visible" || Date.now() - lastCheck < RECHECK_MS) return;
+    lastCheck = Date.now();
+    void Billing.refresh();
+  };
+  window.addEventListener("focus", recheck);
+  document.addEventListener("visibilitychange", recheck);
+}
