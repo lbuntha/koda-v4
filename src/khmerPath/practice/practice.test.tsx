@@ -135,3 +135,14 @@ describe("the practice screen", () => {
     expect(Missed.recent("km", 5)).toEqual([]);
   });
 });
+
+describe("the Mastered screen's prize", () => {
+  it("uncovers the whole picture once every stop of the unit is done, even when the grid has a spare square", async () => {
+    const { Mastered } = await import("./Mastered");
+    const { container } = render(<Mastered title="Done" result={null} prize={{ picture: null, pieces: 5, open: 5 }} next={null} onNext={() => {}} onBack={() => {}} />);
+    expect(container.querySelectorAll("[data-covered=true]")).toHaveLength(0);
+    cleanup();
+    const half = render(<Mastered title="Done" result={null} prize={{ picture: null, pieces: 5, open: 2 }} next={null} onNext={() => {}} onBack={() => {}} />);
+    expect(half.container.querySelectorAll("[data-covered=true]")).toHaveLength(4);
+  });
+});

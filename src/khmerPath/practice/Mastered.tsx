@@ -43,9 +43,11 @@ const PrizeBoard: React.FC<{ prize: Prize }> = ({ prize }) => {
         {prize.picture ? <WordPicture id={pictureId(prize.picture)} label="" size={128} /> : <Star aria-hidden className="h-28 w-28 fill-indigo-500 text-indigo-500" />}
       </div>
       <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
-        {Array.from({ length: cols * rows }, (_, i) => (
-          <span key={i} className={`border border-white/70 transition-opacity duration-700 dark:border-slate-900/70 ${i < prize.open ? "opacity-0" : "bg-indigo-200 dark:bg-indigo-900"}`} />
-        ))}
+        {Array.from({ length: cols * rows }, (_, i) => {
+          // A spare square (5 pieces on a 3 × 2 grid) opens with the last piece.
+          const covered = prize.open < prize.pieces && (i >= prize.open);
+          return <span key={i} data-covered={covered} className={`border border-white/70 transition-opacity duration-700 dark:border-slate-900/70 ${covered ? "bg-indigo-200 dark:bg-indigo-900" : "opacity-0"}`} />;
+        })}
       </div>
     </div>
   );
