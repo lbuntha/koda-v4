@@ -6902,6 +6902,27 @@
       "working": "Asking AI…",
       "failed": "The suggestions could not be made. Try again.",
       "none": "AI found no new words with the letters taught so far."
+    },
+    "practice": {
+      "title": "Practice",
+      "help": "What children practise at this stop:",
+      "more": "To add more:",
+      "kinds": {
+        "hearLetter": "Hear the letter",
+        "same": "Find the same letter",
+        "picture": "Picture to letter",
+        "readPick": "Read the word, pick its picture",
+        "gap": "Fill the missing piece",
+        "build": "Build the word",
+        "answer": "Answer a question about a sentence",
+        "read": "Read a sentence"
+      },
+      "tips": {
+        "picture": "Add a picture to a word",
+        "recording": "Record the letter or its sound name",
+        "question": "Give a sentence a question",
+        "words": "Add words with pieces to build"
+      }
     }
   },
   "languagePath": {

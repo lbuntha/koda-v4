@@ -26,6 +26,7 @@ import { normalizeDraft, splitTiles } from "../items";
 import { isCheck, makePicture, missingPictures, missingVoices, picturePrompt, stepsOf, withAudio, withPicture, type ItemRef, type VoiceSpot } from "./aiFill";
 import { PathStudioAPI, type StudioStop } from "./studioApi";
 import { DraftPath } from "./draftCourse";
+import { PracticeCheck } from "./PracticeCheck";
 import { suggest } from "./aiSuggest";
 import { canSpeakAny } from "../../library/voice";
 
@@ -580,6 +581,7 @@ export const StopEditor: React.FC<{
           {t("khmerPathStudio.flow.silentWarn", { language: languageName(language), n: String(unvoiced.length) })}
         </p>
       ) : null}
+      <PracticeCheck course={course} stopId={stopId} draft={draft} language={language} help={helpLangs[0] ?? null} />
       <span className={themeSystem.badge(ok === total && total > 0 ? "success" : "neutral")}>{t("khmerPathStudio.status.checked", { ok: String(ok), total: String(total) })}</span>
       {blockers.length ? (
         <div>

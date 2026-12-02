@@ -297,6 +297,17 @@ describe("the path Studio", () => {
     expect(Object.keys(localStorage).filter((k) => k.startsWith("koda_khmer_path") || k.startsWith("koda_path_missed") || k.startsWith("koda_path_practice"))).toEqual([]);
   });
 
+  it("shows which practice questions a stop can make and what would add more", async () => {
+    voice.speaks = false;
+    await openLesson({ ...MEET, words: [{ text: "កុក", help: { en: { meaning: "egret" } }, picture: null, tiles: ["ក", "ុ", "ក"], ok: true }] });
+    goTo("Publish");
+    const card = screen.getByRole("region", { name: "Practice" });
+    expect(within(card).getByText("Build the word")).toBeTruthy();
+    expect(within(card).queryByText("Hear the letter")).toBeNull();
+    expect(within(card).getByText("Add a picture to a word")).toBeTruthy();
+    expect(within(card).getByText("Record the letter or its sound name")).toBeTruthy();
+  });
+
   it("warns before publishing a stop children's phones cannot read aloud", async () => {
     voice.speaks = false;
     await openLesson(MEET);
