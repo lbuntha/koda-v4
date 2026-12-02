@@ -15,6 +15,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { accessToken, request } from "../lib/sync";
 import type { StopContent } from "./content";
+import { normalizeContent } from "./items";
 import { isPhoto, photoUrl } from "../library/photos";
 import { prefetchClips } from "../library/clips";
 
@@ -73,7 +74,8 @@ function merge(s: Stored): Record<string, PublishedStop> {
   const out: Record<string, PublishedStop> = {};
   // The earlier copy first, so a unit fetched since wins.
   const ids = Object.keys(s.units).sort((a, b) => Number(b === EARLIER) - Number(a === EARLIER));
-  for (const id of ids) for (const stop of s.units[id].stops) out[stop.id] = stop;
+  // Content saved on this phone may be in the first Khmer Path's shape (km, en): read it in the shared one.
+  for (const id of ids) for (const stop of s.units[id].stops) out[stop.id] = { ...stop, ...normalizeContent(stop) } as PublishedStop;
   return out;
 }
 

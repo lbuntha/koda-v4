@@ -151,8 +151,8 @@ const READ_KA: PublishedStop = {
   rev: 1,
   sounds: ["កា", "កិ"],
   words: [
-    { km: "កោះ", say: "kaoh", en: "island", picture: "island", tiles: ["ក", "ោះ"] },
-    { km: "កែ", say: "kae", en: "to fix", picture: null, tiles: ["ក", "ែ"] },
+    { text: "កោះ", help: { en: { meaning: "island", sayAs: "kaoh" } }, picture: "island", tiles: ["ក", "ោះ"] },
+    { text: "កែ", help: { en: { meaning: "to fix", sayAs: "kae" } }, picture: null, tiles: ["ក", "ែ"] },
   ],
   sentences: [],
   build: [],
@@ -162,25 +162,25 @@ const READ_CHECK: PublishedStop = {
   rev: 1,
   sounds: [],
   words: [],
-  sentences: [{ km: "ខោ ចៅ។", en: "", question: "Whose trousers?", choices: ["ចៅ", "ខែ"], answer: "ចៅ" }],
-  build: [{ km: "ចេក", say: "", en: "banana", picture: "banana", tiles: ["ច", "េ", "ក"] }],
+  sentences: [{ text: "ខោ ចៅ។", help: {}, question: "Whose trousers?", choices: ["ចៅ", "ខែ"], answer: "ចៅ" }],
+  build: [{ text: "ចេក", help: { en: { meaning: "banana" } }, picture: "banana", tiles: ["ច", "េ", "ក"] }],
 };
 
 /** Read a whole stop right, first time, knowing its content. */
 function readAllRight(stop: PublishedStop) {
-  const pictures = new Map([...stop.words, ...stop.build].map((w) => [w.km, w.picture]));
+  const pictures = new Map([...stop.words, ...stop.build].map((w) => [w.text, w.picture]));
   for (let i = 0; i < 20 && !screen.queryByRole("button", { name: "Continue" }); i++) {
     for (const s of stop.sounds) {
       const b = screen.queryByRole("button", { name: `Hear ${s}` });
       if (b) fireEvent.click(b);
     }
     const word = screen.queryByTestId("read-word")?.textContent;
-    const sentence = stop.sentences.find((x) => x.km === screen.queryByTestId("read-sentence")?.textContent);
+    const sentence = stop.sentences.find((x) => x.text === screen.queryByTestId("read-sentence")?.textContent);
     const slots = screen.queryByLabelText("The word so far");
     if (word && pictures.get(word)) fireEvent.click(screen.getByRole("button", { name: pictures.get(word)! }));
     else if (sentence) fireEvent.click(screen.getByRole("button", { name: sentence.answer }));
     else if (slots) {
-      const target = [...stop.words, ...stop.build].find((w) => w.km === slots.getAttribute("data-word"))!;
+      const target = [...stop.words, ...stop.build].find((w) => w.text === slots.getAttribute("data-word"))!;
       for (const tile of target.tiles) {
         const free = screen.getAllByRole("button", { name: tile }).find((b) => !(b as HTMLButtonElement).disabled)!;
         fireEvent.click(free);
@@ -243,7 +243,7 @@ describe("the Read step", () => {
   it("crosses out a wrong tile and still lets the word be built", () => {
     act(() => {
       for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark("ka", step);
-      ReadContent.replace([{ ...READ_KA, sounds: [], words: [{ km: "កែ", say: "", en: "", picture: null, tiles: ["ក", "ែ"] }] }]);
+      ReadContent.replace([{ ...READ_KA, sounds: [], words: [{ text: "កែ", help: {}, picture: null, tiles: ["ក", "ែ"] }] }]);
     });
     render(<KhmerPathPage onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Next: ក/ }));
@@ -273,15 +273,16 @@ describe("the path from the course's units", () => {
 
 describe("a unit of vowels", () => {
   it("shows its published vowels under the unit's title, after the consonants", () => {
-    const vaa: PublishedStop = {
+    const vaa = {
       id: "vaa",
       rev: 1,
       sounds: [],
       words: [],
       sentences: [],
       build: [],
+      // Kept in the first Khmer Path's shape on purpose: content saved on a phone before languages had their own.
       meet: { symbol: "ា", name: "aa", hint: "aa, like the a in father", word: null },
-    };
+    } as unknown as PublishedStop;
     act(() =>
       ReadContent.replace([vaa], [
         { id: "km-u1", order: 1, title: {}, tags: [], stops: ["ka", "check-1"] },

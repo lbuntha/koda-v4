@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { glyph, PATH_LETTERS } from "./letters";
 import { distractors } from "./find";
-import { coreOf, flowOf, lettersOf, pathStops, stopDone, stopsFromUnits, unitReached } from "./path";
-import type { PathMeet } from "./content";
+import { coreOf, flowOf, lettersOf, pathStops, stopDone, stopsFromUnits, unitReached, type Published } from "./path";
 import { unitsToFetch, type PathUnit } from "./readContent";
 
 const unit = (id: string, order: number, stops: string[]): PathUnit => ({ id, order, stops, title: {}, tags: [] });
@@ -44,12 +43,12 @@ describe("a course built from its units", () => {
   });
 
   it("shows a vowel once its meeting is published with a symbol, and checks it with its unit", () => {
-    const meets: Record<string, PathMeet> = {
-      vaa: { symbol: "◌ា", name: "aa", hint: "aa, like the a in father", word: { km: "ទា", say: "tea", en: "duck", picture: "duck", tiles: [] } },
-      vi: { symbol: "", name: "e", hint: "", word: null },
+    const published: Record<string, Published> = {
+      vaa: { symbol: "◌ា", meet: { help: { en: { sayAs: "aa", hint: "aa, like the a in father" } }, word: { text: "ទា", help: { en: { meaning: "duck", sayAs: "tea" } }, picture: "duck", tiles: [] } } },
+      vi: { symbol: "", meet: { help: { en: { sayAs: "e" } }, word: null } },
     };
     const units = [unit("km-u1", 1, ["ka", "check-1"]), unit("km-u9", 9, ["vaa", "vi", "check-9"])];
-    const stops = stopsFromUnits(units, PATH_LETTERS, (id) => meets[id]);
+    const stops = stopsFromUnits(units, PATH_LETTERS, (id) => published[id]);
     // vi has no symbol yet: left out.
     expect(stops.map((s) => s.id)).toEqual(["ka", "check-1", "vaa", "check-9"]);
     const aa = lettersOf(stops)[1];
@@ -64,7 +63,7 @@ describe("a course built from its units", () => {
   });
 
   it("finds a vowel among vowels, never among consonants", () => {
-    const meet = (symbol: string): PathMeet => ({ symbol, name: "", hint: "", word: null });
+    const meet = (symbol: string): Published => ({ symbol, meet: { help: {}, word: null } });
     const symbols: Record<string, string> = { vaa: "ា", vi: "ិ", vii: "ី", veu: "ឹ" };
     const units = [unit("km-u1", 1, ["ka", "kha", "ca", "check-1"]), unit("km-u9", 9, ["vaa", "vi", "vii", "veu", "check-9"])];
     const all = lettersOf(stopsFromUnits(units, PATH_LETTERS, (id) => (symbols[id] ? meet(symbols[id]) : null)));

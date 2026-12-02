@@ -7,9 +7,9 @@ const ka: PublishedStop = {
   rev: 1,
   sounds: ["កា", "កិ"],
   words: [
-    { km: "កោះ", say: "kaoh", en: "island", picture: "island", tiles: ["ក", "ោះ"] },
-    { km: "កែ", say: "kae", en: "to fix", picture: null, tiles: ["ក", "ែ"] },
-    { km: "កុក", say: "kok", en: "egret", picture: "bird", tiles: ["ក", "ុ", "ក"] },
+    { text: "កោះ", help: { en: { meaning: "island", sayAs: "kaoh" } }, picture: "island", tiles: ["ក", "ោះ"] },
+    { text: "កែ", help: { en: { meaning: "to fix", sayAs: "kae" } }, picture: null, tiles: ["ក", "ែ"] },
+    { text: "កុក", help: { en: { meaning: "egret", sayAs: "kok" } }, picture: "bird", tiles: ["ក", "ុ", "ក"] },
   ],
   sentences: [],
   build: [],
@@ -19,8 +19,8 @@ const check: PublishedStop = {
   rev: 1,
   sounds: [],
   words: [],
-  sentences: [{ km: "ខោ ចៅ។", en: "", question: "Whose?", choices: ["ចៅ", "ខែ"], answer: "ចៅ" }],
-  build: [{ km: "ចេក", say: "", en: "banana", picture: "banana", tiles: ["ច", "េ", "ក"] }],
+  sentences: [{ text: "ខោ ចៅ។", help: {}, question: "Whose?", choices: ["ចៅ", "ខែ"], answer: "ចៅ" }],
+  build: [{ text: "ចេក", help: { en: { meaning: "banana" } }, picture: "banana", tiles: ["ច", "េ", "ក"] }],
 };
 
 describe("the Read step's questions", () => {

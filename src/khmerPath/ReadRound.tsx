@@ -7,6 +7,7 @@
  * and tried again, Koda's answer flash, and the app's own stars and XP.
  */
 
+import { helpOf } from "./items";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Volume2, X } from "lucide-react";
 import { UIAnswerFlash, UIButton, UIProgressBar, UIXpReward } from "../components/ui";
@@ -31,7 +32,7 @@ const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600
 const BIG_KM = "text-6xl font-bold leading-tight text-ink";
 
 const expectedOf = (s: ReadStep): string =>
-  s.kind === "picture" ? s.word.picture ?? "" : s.kind === "build" ? s.word.km : s.kind === "sentence" ? s.sentence.answer : "";
+  s.kind === "picture" ? s.word.picture ?? "" : s.kind === "build" ? s.word.text : s.kind === "sentence" ? s.sentence.answer : "";
 
 const HearButton: React.FC<{ text: string; clip?: string | null; label: string; big?: boolean }> = ({ text, clip, label, big }) => (
   <button
@@ -62,8 +63,8 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
   // A scored step goes in the learning log once it is on screen; a word or sentence says itself.
   useEffect(() => {
     if (!step || done) return;
-    if (isScored(step)) recorder.current?.present(index, { taskKind: `khmer_read_${step.kind}`, prompt: step.kind === "sentence" ? step.sentence.km : step.kind, expected: expectedOf(step) });
-    if (step.kind === "listen" || step.kind === "picture") void say(step.word.km, "km", step.word.audio ?? undefined);
+    if (isScored(step)) recorder.current?.present(index, { taskKind: `khmer_read_${step.kind}`, prompt: step.kind === "sentence" ? step.sentence.text : step.kind, expected: expectedOf(step) });
+    if (step.kind === "listen" || step.kind === "picture") void say(step.word.text, "km", step.word.audio ?? undefined);
   }, [index, step, done]);
 
   if (done) {
@@ -125,7 +126,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
     const next = [...built, i];
     setBuilt(next);
     if (next.length === step.word.tiles.length) {
-      recorder.current?.tapped(index, step.word.km, true);
+      recorder.current?.tapped(index, step.word.text, true);
       if (!tried.has("miss")) setFirstTry((n) => n + 1);
       setVerdict("correct");
     }
@@ -183,16 +184,16 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
         {step.kind === "picture" || step.kind === "listen" ? (
           <div className="flex items-center gap-4">
             <span lang="km" data-testid="read-word" className={BIG_KM}>
-              {step.word.km}
+              {step.word.text}
             </span>
-            <HearButton text={step.word.km} clip={step.word.audio} label={t("khmerPath.read.hear", { text: step.word.km })} />
+            <HearButton text={step.word.text} clip={step.word.audio} label={t("khmerPath.read.hear", { text: step.word.text })} />
           </div>
         ) : null}
         {step.kind === "listen" ? (
           <p className="text-sm text-muted">
-            {step.word.say ? <span className="font-mono font-bold">{step.word.say}</span> : null}
-            {step.word.say && step.word.en ? " · " : null}
-            {step.word.en}
+            {helpOf(step.word, "en").sayAs ? <span className="font-mono font-bold">{helpOf(step.word, "en").sayAs}</span> : null}
+            {helpOf(step.word, "en").sayAs && helpOf(step.word, "en").meaning ? " · " : null}
+            {helpOf(step.word, "en").meaning}
           </p>
         ) : null}
 
@@ -200,9 +201,9 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
           <>
             <div className="flex items-center gap-4">
               <span lang="km" data-testid="read-sentence" className="text-4xl font-bold leading-snug text-ink">
-                {step.sentence.km}
+                {step.sentence.text}
               </span>
-              <HearButton text={step.sentence.km} clip={step.sentence.audio} label={t("khmerPath.read.hear", { text: step.sentence.km })} />
+              <HearButton text={step.sentence.text} clip={step.sentence.audio} label={t("khmerPath.read.hear", { text: step.sentence.text })} />
             </div>
             {isScored(step) && step.sentence.question ? <p className="font-bold text-body">{step.sentence.question}</p> : null}
           </>
@@ -210,9 +211,9 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
 
         {step.kind === "build" ? (
           <>
-            {step.word.picture ? <WordPicture id={pictureId(step.word.picture)} label={step.word.en || step.word.km} size={96} /> : null}
+            {step.word.picture ? <WordPicture id={pictureId(step.word.picture)} label={helpOf(step.word, "en").meaning || step.word.text} size={96} /> : null}
             <div className="flex items-center gap-3">
-              <div className="flex gap-2" aria-label={t("khmerPath.read.slots")} data-word={step.word.km}>
+              <div className="flex gap-2" aria-label={t("khmerPath.read.slots")} data-word={step.word.text}>
                 {/* Built: the pieces join into the word as it is written. */}
                 {built.length === step.word.tiles.length ? (
                   <span
@@ -220,7 +221,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
                     data-testid="read-built"
                     className="grid h-16 place-items-center rounded-2xl border-2 border-emerald-300 bg-emerald-50 px-5 text-5xl font-bold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
                   >
-                    {step.word.km}
+                    {step.word.text}
                   </span>
                 ) : null}
                 {built.length === step.word.tiles.length ? null : step.word.tiles.map((_, k) => (
@@ -235,7 +236,7 @@ export const ReadRound: React.FC<Props> = ({ steps, title, stopId, onBack, onFin
                   </span>
                 ))}
               </div>
-              <HearButton text={step.word.km} clip={step.word.audio} label={t("khmerPath.read.hear", { text: step.word.km })} />
+              <HearButton text={step.word.text} clip={step.word.audio} label={t("khmerPath.read.hear", { text: step.word.text })} />
             </div>
           </>
         ) : null}

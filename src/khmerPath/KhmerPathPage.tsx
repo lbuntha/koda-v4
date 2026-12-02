@@ -62,8 +62,8 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   // The letters as published in the Studio (name, hint, word), else as built in.
   // and the stops that are not built-in letters (vowels …) from their published meeting.
   const stops = useMemo(() => {
-    const meetOf = (id: string) => reads[id]?.meet;
-    return stopsFromUnits(units, withPublished(PATH_LETTERS, meetOf), meetOf, (id) => reads[id]?.steps);
+    const contentOf = (id: string) => reads[id];
+    return stopsFromUnits(units, withPublished(PATH_LETTERS, contentOf), contentOf, (id) => reads[id]?.steps);
   }, [units, reads]);
   const letters = useMemo(() => lettersOf(stops), [stops]);
   const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles), letters), [shelf.bundles, letters]);

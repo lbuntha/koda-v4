@@ -7,11 +7,21 @@
  * only ever made of items a Khmer reader marked OK.
  */
 
+/** Help for a learner who reads one language: what it means, how it sounds in their script, a hint, the meaning said aloud. */
+export interface HelpText {
+  meaning?: string;
+  sayAs?: string;
+  hint?: string;
+  audio?: string | null;
+}
+
+/** Help per learner language, by language code: `{ en: { meaning: "frog" } }`. */
+export type Help = Record<string, HelpText>;
+
 export interface PathWord {
-  km: string;
-  /** Roughly how it sounds, for English readers ("kaoh"). */
-  say: string;
-  en: string;
+  /** The word in the course's language. */
+  text: string;
+  help: Help;
   /** One of Koda's icons by name (`island`, drawn as `rebus-island`), a library photo (`photo-<hash>`), or none. */
   picture?: string | null;
   /** A recording of it (a library clip id). None yet: the device's voice reads it. */
@@ -21,8 +31,8 @@ export interface PathWord {
 }
 
 export interface PathSentence {
-  km: string;
-  en: string;
+  text: string;
+  help: Help;
   question: string;
   choices: string[];
   answer: string;
@@ -31,17 +41,20 @@ export interface PathSentence {
   audio?: string | null;
 }
 
-/** Meeting a letter: how it sounds, a hint for English speakers, and a word that starts with it. */
+/** Meeting a letter: a word that starts with it, and help (how it sounds, a hint) per learner language. */
 export interface PathMeet {
-  /** What is being learned, as written (ក, ា, ្ក, "sh"). Empty: the stop's own letter. */
-  symbol?: string;
-  name: string;
-  hint: string;
+  help: Help;
   word: PathWord | null;
 }
 
 /** What children get for one stop. */
 export interface StopContent {
+  /** The stop's name per language ("Book lesson 42"). */
+  title?: Record<string, string>;
+  /** What is learned, as written: ក, ា, កក, "sh". Empty for a check. */
+  symbol?: string;
+  /** Which of the course's kinds of letter it is (Khmer "1" or "2"). */
+  kind?: string;
   sounds: string[];
   /** Recordings of the sounds, by sound. */
   soundAudio?: Record<string, string>;
@@ -62,6 +75,9 @@ export type StepKind = (typeof STEPS)[number];
 export const defaultSteps = (isCheck: boolean): StepKind[] => (isCheck ? ["find", "sentence", "spell"] : ["meet", "find", "write", "read", "spell"]);
 
 export interface StopDraft {
+  title?: Record<string, string>;
+  symbol?: string;
+  kind?: string;
   /** What the child does at this stop, in order. Empty: `defaultSteps`. */
   steps?: StepKind[];
   sounds: string[];

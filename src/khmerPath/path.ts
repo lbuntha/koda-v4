@@ -8,7 +8,8 @@ import type { StepPlan } from "../trace/progress/ladder";
 import type { ItemProgress } from "../trace/progress/ladder";
 import type { CollectionBundle } from "../trace/data/api";
 import { bareSymbol, PATH_LETTERS, type PathLetter } from "./letters";
-import type { PathMeet } from "./content";
+import type { PathMeet, StopContent } from "./content";
+import { helpOf } from "./items";
 import { PATH_STEPS, type PathRecord, type PathStep } from "./progress";
 
 export interface TraceEntry {
@@ -120,11 +121,20 @@ export interface UnitStops {
  * family), from its published meeting: its symbol, name, hint and word. None
  * until the stop is published with a symbol; it is learned like a letter.
  */
-export function stopLetter(id: string, unit: UnitStops, meet: PathMeet | null | undefined): PathLetter | null {
-  const symbol = bareSymbol(meet?.symbol ?? "");
-  if (!meet || !symbol || id.startsWith("check-")) return null;
-  const word = meet.word?.km ? { km: meet.word.km, en: meet.word.en, picture: meet.word.picture ?? null, audio: meet.word.audio ?? null } : undefined;
-  return { id, letter: symbol, series: 0, group: unit.order, name: meet.name, hint: meet.hint, word, checked: true };
+export function stopLetter(id: string, unit: UnitStops, c: Published | null | undefined): PathLetter | null {
+  const symbol = bareSymbol(c?.symbol ?? "");
+  if (!c || !symbol || id.startsWith("check-")) return null;
+  const en = helpOf(c.meet, "en");
+  return { id, letter: symbol, series: 0, group: unit.order, name: en.sayAs, hint: en.hint, word: letterWord(c.meet), checked: true };
+}
+
+/** What the path needs of a stop's published content to draw it: its symbol and its meeting. */
+export type Published = Pick<StopContent, "symbol" | "meet">;
+
+/** A meeting's word as the path's letters carry it (English help, as before languages had their own). */
+function letterWord(meet: PathMeet | null | undefined): PathLetter["word"] {
+  const w = meet?.word;
+  return w?.text ? { km: w.text, en: helpOf(w, "en").meaning, picture: w.picture ?? null, audio: w.audio ?? null } : undefined;
 }
 
 /**
@@ -136,7 +146,7 @@ export function stopLetter(id: string, unit: UnitStops, meet: PathMeet | null | 
 export function stopsFromUnits(
   units: readonly UnitStops[] | null,
   letters: readonly PathLetter[] = PATH_LETTERS,
-  meetOf: (id: string) => PathMeet | null | undefined = () => null,
+  contentOf: (id: string) => Published | null | undefined = () => null,
   stepsOf: (id: string) => readonly string[] | undefined = () => undefined,
 ): Stop[] {
   if (!units?.length) return pathStops(letters);
@@ -146,7 +156,7 @@ export function stopsFromUnits(
     const byId = new Map(u.stops.flatMap((id) => {
       // Its meeting once the unit's content is on the phone; before that, its symbol from the index.
       const symbol = u.symbols?.[id];
-      const l = builtIn.get(id) ?? stopLetter(id, u, meetOf(id) ?? (symbol ? { symbol, name: "", hint: "", word: null } : null));
+      const l = builtIn.get(id) ?? stopLetter(id, u, contentOf(id) ?? (symbol ? { symbol, meet: null } : null));
       const steps = stepsOf(id);
       const placed = l && l.group !== u.order ? { ...l, group: u.order } : l;
       return placed ? [[id, steps?.length ? { ...placed, steps } : placed] as const] : [];
@@ -218,11 +228,11 @@ export const showsContent = (letter: PathLetter, isAuthor: boolean): boolean => 
  * meeting content (Khmer Path Studio), it replaces the built-in name, hint and
  * word, and counts as checked. Elsewhere the built-in list stands as it was.
  */
-export function withPublished(letters: readonly PathLetter[], meetOf: (id: string) => PathMeet | null | undefined): PathLetter[] {
+export function withPublished(letters: readonly PathLetter[], contentOf: (id: string) => Published | null | undefined): PathLetter[] {
   return letters.map((l) => {
-    const m = meetOf(l.id);
+    const m = contentOf(l.id)?.meet;
     if (!m) return l;
-    const word = m.word ? { km: m.word.km, en: m.word.en, picture: m.word.picture ?? null, audio: m.word.audio ?? null } : undefined;
-    return { ...l, name: m.name || l.name, hint: m.hint || l.hint, word, checked: true };
+    const en = helpOf(m, "en");
+    return { ...l, name: en.sayAs || l.name, hint: en.hint || l.hint, word: letterWord(m), checked: true };
   });
 }

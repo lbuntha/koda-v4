@@ -9,7 +9,7 @@ describe("Khmer Path content", () => {
   });
 
   it("counts the sounds as one item, and every word and sentence", () => {
-    const d = { ...emptyDraft(), sounds: ["កា"], soundsOk: true, words: [{ km: "កោះ", say: "", en: "", tiles: [], ok: false }] };
+    const d = { ...emptyDraft(), sounds: ["កា"], soundsOk: true, words: [{ text: "កោះ", help: {}, tiles: [], ok: false }] };
     expect(checkedCount(d)).toEqual({ ok: 1, total: 2 });
     expect(checkedCount(emptyDraft())).toEqual({ ok: 0, total: 0 });
   });
@@ -23,8 +23,8 @@ import { pictureId } from "./content";
 
 describe("published letter content", () => {
   it("replaces a letter's built-in name, hint and word, and counts it as checked", () => {
-    const word = { km: "កក", say: "", en: "ice", picture: "photo-" + "c".repeat(64), audio: "a".repeat(64), tiles: [] };
-    const letters = withPublished(PATH_LETTERS, (id) => (id === "ka" ? { name: "kaw", hint: "k as in skip", word } : null));
+    const word = { text: "កក", help: { en: { meaning: "ice" } }, picture: "photo-" + "c".repeat(64), audio: "a".repeat(64), tiles: [] };
+    const letters = withPublished(PATH_LETTERS, (id) => (id === "ka" ? { meet: { help: { en: { sayAs: "kaw", hint: "k as in skip" } }, word } } : null));
     expect(letters[0]).toMatchObject({ id: "ka", hint: "k as in skip", checked: true, word: { km: "កក", picture: word.picture, audio: word.audio } });
     expect(letters[1]).toBe(PATH_LETTERS[1]);
   });
@@ -46,8 +46,8 @@ describe("published letter content", () => {
       rev: 1,
       sounds: ["កា"],
       soundAudio: { "កា": "1".repeat(64) },
-      meet: { name: "", hint: "", word: { km: "ក", say: "", en: "", picture: photo, audio: "2".repeat(64), tiles: [] } },
-      words: [{ km: "កោះ", say: "", en: "", picture: "island", audio: "2".repeat(64), tiles: [] }],
+      meet: { help: {}, word: { text: "ក", help: {}, picture: photo, audio: "2".repeat(64), tiles: [] } },
+      words: [{ text: "កោះ", help: {}, picture: "island", audio: "2".repeat(64), tiles: [] }],
       sentences: [],
       build: [],
     };
