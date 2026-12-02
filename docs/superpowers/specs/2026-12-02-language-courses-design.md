@@ -140,6 +140,21 @@ only when an editor presses a button (Gemini and ChatGPT are billed per call).
 - Everything made by AI arrives unchecked: its item's OK turns off until a
   person looks at it.
 
+## Studio flow like the Library Studio (owner, 2026-12-02)
+
+Approach A (chosen over "lessons as Library books", which does not fit stops,
+and "one shared studio frame", which would rework the Library Studio while it
+has the owner's uncommitted work): the Language Studio takes the Library
+Studio's look and step flow and reuses its separate parts (recorder,
+`batchPictures.ts`, `imageGenerationApi.ts`, `UIStepper`, the front page's
+search and filters). The Library Studio itself is not changed.
+
+- A stop opens as steps: ① Content (symbol, title, words, sentences, tiles)
+  → ② Help (per help language) → ③ Pictures → ④ Voice → ⑤ Preview (as the
+  child sees it) → ⑥ Publish (checks, OK marks, publish).
+- A unit's stop list gets search and filters: not checked, ready, live,
+  missing voices, missing pictures.
+
 ## Child path
 
 - One path screen driven by the course (language, font, letter kinds, help).

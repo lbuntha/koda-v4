@@ -197,7 +197,24 @@ Plus: every seed stop validates as `StopDraft`; every consonant in the seed has 
 - [ ] **Step 4: Run** `npx vitest run src/khmerPath`, `npm run lint`, server tests — PASS.
 - [ ] **Step 5: Commit** — "Language Studio: AI voices for a whole unit and for help, AI pictures".
 
-### Task 7: Phase gate in the running app
+### Task 7: A Library-style step flow for stops
+
+**Files:**
+- Create: `src/khmerPath/studio/StopSteps.tsx` (the stepper and the six step panels, split out of StopEditor), `src/khmerPath/studio/stopFilters.ts` (pure: a stop's status and what it is missing)
+- Modify: `src/khmerPath/studio/KhmerPathStudio.tsx` (UnitEditor list gets search + filter chips; StopEditor renders `StopSteps`)
+- Test: `src/khmerPath/studio/stopFilters.test.ts`, `studio.test.tsx`
+
+**Interfaces:**
+- Consumes: `UIStepper` (`src/components/ui`), Task 5/6 editors, the child's `ReadRound`/meet view for ⑤ Preview (read-only, no progress written).
+- Produces: `stopFacts(row: StudioStop | undefined, problems: string[] | undefined, course: CourseSettings) => { status: "empty" | "draft" | "ready" | "live" | "changed"; missingVoices: number; missingPictures: number }`; filters `all | notChecked | ready | live | missingVoices | missingPictures`, plus text search over title, symbol and words.
+
+- [ ] **Step 1: Write the failing tests:** `stopFacts` counts missing voices (items with text and no audio, plus help meanings with no audio when the course has help) and missing pictures (words and meet word); the stop list filtered to "missing pictures" shows only those stops; the stepper moves ① → ⑥ and Publish shows the problems list.
+- [ ] **Step 2: Run, expect FAIL.**
+- [ ] **Step 3: Implement.** Library Studio files are imported, never edited.
+- [ ] **Step 4: Run** `npx vitest run src/khmerPath`, lint, tsc — PASS.
+- [ ] **Step 5: Commit** — "Language Studio: stops in steps, like the Library Studio, with search and filters".
+
+### Task 8: Phase gate in the running app
 
 - [ ] Server: `pytest -q tests/test_path_items.py tests/test_paths.py tests/test_khmer_path_studio.py tests/test_khmer_path.py tests/test_menu.py` (serial, one file group at a time; never `-n`).
 - [ ] App: `npx vitest run` (full suite, phase gate), `npm run lint`, `npx tsc --noEmit`.
