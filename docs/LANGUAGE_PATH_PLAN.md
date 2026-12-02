@@ -95,6 +95,19 @@ sentences. The English trace sets already exist (A–Z, a–z, 0–9).
 5. **English course:** units for letters and phonics; I draft, the owner
    checks.
 
+### Status, 2026-12-02: learn fast, practice to mastery (steps 0–3, local, not deployed)
+
+Plan: docs/superpowers/plans/2026-12-02-learn-fast-practice.md. Every course's
+stop is now practised to 100 (src/khmerPath/practice/): +15 / −8, Challenge Zone
+from 80 (+10 / −10), a why card after each mistake, the question back two later,
+the meter kept per stop on the device. Practice replaces the Find and Read rounds
+(FindRound/ReadRound deleted); questions come from what a stop already has.
+Mastered shows the skills' stars and XP (`scoreRound`) and the unit's prize
+picture. The Studio's Publish step lists a stop's practice kinds and what would
+add more. Checked in Chrome at 390px: English ck and Khmer ក via Play this course.
+Next (step 4): content — look-alikes and sentence questions per stop; step 5:
+review in Today + mastery in the parent report.
+
 ### Status, 2026-12-02: phase 3 built, the child's path for any language (local, not deployed)
 
 Design: docs/superpowers/specs/2026-12-02-language-path-phase3-design.md; plan:
