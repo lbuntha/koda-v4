@@ -257,3 +257,25 @@ async def test_a_kind_of_letter_the_seed_adds_reaches_a_course_without_changing_
     await repo.ensure_courses(db, seed)
     classes = (await db.path_courses.find_one({"id": "en"}))["classes"]
     assert classes == [*mine, team]
+
+
+async def test_studio_data_is_sent_compressed_to_a_slow_phone(client, db):
+    await _seed(db)
+    dev = await _login(client, db, "dev@example.com", platform_role="developer")
+    r = await client.get("/paths/studio/km", headers={**dev, "Accept-Encoding": "gzip"})
+    assert r.status_code == 200
+    assert r.headers.get("content-encoding") == "gzip"
+    assert r.json()["units"], "the client still reads it as JSON"
+
+
+async def test_the_studio_reads_a_whole_course_s_stops_in_one_request(client, db):
+    await _seed(db)
+    dev = await _login(client, db, "dev@example.com", platform_role="developer")
+    whole = await client.get("/paths/studio/en/stops", headers=dev)
+    assert whole.status_code == 200, whole.text
+    units = (await client.get("/paths/studio/en", headers=dev)).json()["units"]
+    one_by_one = []
+    for u in units:
+        one_by_one += (await client.get(f"/paths/studio/en/units/{u['id']}/stops", headers=dev)).json()["stops"]
+    assert sorted(s["id"] for s in whole.json()["stops"]) == sorted(s["id"] for s in one_by_one)
+    assert (await client.get("/paths/studio/zz/stops", headers=dev)).status_code == 404

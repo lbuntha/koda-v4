@@ -27,6 +27,7 @@ const api = vi.hoisted(() => ({
   publishUnit: vi.fn(),
   unpublishUnit: vi.fn(),
   unitStops: vi.fn(),
+  courseStops: vi.fn(),
   saveStop: vi.fn(),
   publishStop: vi.fn(),
   unpublishStop: vi.fn(),
@@ -53,6 +54,7 @@ const drafts = vi.hoisted(() => ({ suggest: vi.fn() }));
 vi.mock("./aiSuggest", () => ({ suggest: drafts.suggest }));
 
 import { KhmerPathStudio } from "./KhmerPathStudio";
+import { StudioCache } from "./studioCache";
 import { LearningLog } from "../../lib/learning";
 
 /** Go to one of a stop's steps (Content, Help, Pictures, Voice, Preview, Publish). */
@@ -67,6 +69,9 @@ beforeEach(() => {
   api.courses.mockResolvedValue({ courses: [KM], canPublish: true });
   api.units.mockResolvedValue({ units, canPublish: true });
   api.saveUnit.mockImplementation(async (_c: string, id: string, body: UnitIn) => ({ ...units[0], ...body, id }));
+  localStorage.clear();
+  StudioCache.reset();
+  api.courseStops.mockResolvedValue({ stops: [stop("ka"), stop("aa", { title: { en: "aa" }, symbol: "ា" })] });
   api.unitStops.mockResolvedValue({ stops: [stop("ka"), stop("aa", { title: { en: "aa" }, symbol: "ា", meet: { help: { en: { sayAs: "aa" } }, word: null, ok: false } })], problems: { ka: ["x"] } });
   api.saveStop.mockImplementation(async (_c: string, id: string, draft: StudioStop["draft"]) => stop(id, draft));
   ai.geminiClip.mockResolvedValue(CLIP);
@@ -327,18 +332,37 @@ describe("the path Studio", () => {
     fireEvent.click(screen.getByRole("button", { name: "Play this course" }));
     // The path screens load on first use: give them time on a cold run.
     expect(await screen.findByRole("button", { name: /Start with ក/ }, { timeout: 5000 })).toBeTruthy();
-    expect(api.unitStops).toHaveBeenCalledTimes(2);
+    // The whole course in one request, not one per unit.
+    expect(api.courseStops).toHaveBeenCalledTimes(1);
+    expect(api.unitStops).not.toHaveBeenCalled();
   });
 
-  it("opens Khmer's sound names on its full chart, and comes back", async () => {
-    render(<KhmerPathStudio />);
+  it("opens a course's units at once from the last visit, then brings them up to date", async () => {
+    const { unmount } = render(<KhmerPathStudio />);
     await screen.findByText("ក ខ");
-    fireEvent.click(screen.getByRole("button", { name: "Sound names" }));
-    expect(await screen.findByRole("heading", { name: "Khmer sound names" })).toBeTruthy();
-    expect(document.querySelectorAll("[data-unit]").length).toBeGreaterThan(100);
-    expect(api.unitStops).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Language Studio" }));
-    expect(await screen.findByText("ក ខ")).toBeTruthy();
+    unmount();
+    StudioCache.reset({ keepStored: true });
+    api.courses.mockReturnValue(new Promise(() => {}));
+    api.units.mockReturnValue(new Promise(() => {}));
+    render(<KhmerPathStudio />);
+    // No answer from the server yet: the last copy shows straight away.
+    expect(screen.getByText("ក ខ")).toBeTruthy();
+  });
+
+  it("shows a unit's stops from the last visit, but opens a stop only once the server's copy is in", async () => {
+    render(<KhmerPathStudio />);
+    fireEvent.click(await screen.findByText("ក ខ"));
+    const first = await screen.findByRole("button", { name: /ក/ });
+    await waitFor(() => expect((first as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: "All units" }));
+    let answer: (v: unknown) => void = () => {};
+    api.unitStops.mockReturnValue(new Promise((r) => (answer = r)));
+    fireEvent.click(await screen.findByText("ក ខ"));
+    // Listed at once from the last visit, but not opened from an old copy: it could be saved over a newer one.
+    const listed = screen.getAllByRole("button", { name: /ក/ })[0] as HTMLButtonElement;
+    expect(listed.disabled).toBe(true);
+    answer({ stops: [stop("ka"), stop("aa", { title: { en: "aa" }, symbol: "ា" })], problems: {} });
+    await waitFor(() => expect((screen.getAllByRole("button", { name: /ក/ })[0] as HTMLButtonElement).disabled).toBe(false));
   });
 
   it("opens another course's sound names on the letters its stops teach, in teaching order", async () => {
@@ -346,7 +370,7 @@ describe("the path Studio", () => {
     api.courses.mockResolvedValue({ courses: [en], canPublish: true });
     api.units.mockResolvedValue({ units: [{ ...units[0], id: "en-u1", stops: ["ent", "ens", "ensh", "check-1"] }], canPublish: true });
     // The server lists a unit's stops by id; the page keeps the unit's teaching order (t before s).
-    api.unitStops.mockResolvedValue({ stops: [stop("check-1", { symbol: "" }), stop("ens", { symbol: "s", kind: "consonant" }), stop("ensh", { symbol: "sh" }), stop("ent", { symbol: "t", kind: "consonant" })], problems: {} });
+    api.courseStops.mockResolvedValue({ stops: [stop("check-1", { symbol: "" }), stop("ens", { symbol: "s", kind: "consonant" }), stop("ensh", { symbol: "sh" }), stop("ent", { symbol: "t", kind: "consonant" })] });
     render(<KhmerPathStudio />);
     await screen.findByText("ក ខ");
     fireEvent.click(screen.getByRole("button", { name: "Sound names" }));

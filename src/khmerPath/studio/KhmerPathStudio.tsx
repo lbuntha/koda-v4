@@ -28,6 +28,7 @@ import { isCheck, missingVoices, withAudio } from "./aiFill";
 import { DraftPath } from "./draftCourse";
 import { SoundNamesPage, type SoundPiece } from "../../soundNames/SoundNamesPage";
 import type { StopDraft } from "../content";
+import { StudioCache, cacheKeys } from "./studioCache";
 import { PathStudioAPI, type StudioCourse, type StudioStop, type StudioUnit, type UnitIn, type UnitTagIn } from "./studioApi";
 
 const STOP_ID = /^[a-z0-9]{1,12}$/;
@@ -67,10 +68,12 @@ function statusOf(
 
 export const KhmerPathStudio: React.FC = () => {
   const { t, language: lang } = useT();
-  const [courses, setCourses] = useState<StudioCourse[] | null>(null);
-  const [course, setCourse] = useState<string | null>(null);
-  const [units, setUnits] = useState<StudioUnit[] | null>(null);
-  const [canPublish, setCanPublish] = useState(false);
+  // The last copy shows at once; the server's fresh one follows.
+  const [cached] = useState(() => StudioCache.get<{ courses: StudioCourse[]; canPublish: boolean }>(cacheKeys.courses));
+  const [courses, setCourses] = useState<StudioCourse[] | null>(cached?.courses ?? null);
+  const [course, setCourse] = useState<string | null>(cached?.courses.length === 1 ? cached.courses[0].id : null);
+  const [units, setUnits] = useState<StudioUnit[] | null>(() => (course ? StudioCache.get<StudioUnit[]>(cacheKeys.units(course)) ?? null : null));
+  const [canPublish, setCanPublish] = useState(cached?.canPublish ?? false);
   const [unitId, setUnitId] = useState<string | null>(null);
   /** The course whose settings are open, or "new" for a new course. */
   const [settings, setSettings] = useState<string | null>(null);
@@ -85,6 +88,7 @@ export const KhmerPathStudio: React.FC = () => {
       const r = await PathStudioAPI.courses();
       setCourses(r.courses);
       setCanPublish(r.canPublish);
+      StudioCache.set(cacheKeys.courses, r);
       return r.courses;
     } catch (e) {
       setError(messageOf(e));
@@ -105,14 +109,24 @@ export const KhmerPathStudio: React.FC = () => {
     try {
       const r = await PathStudioAPI.units(course);
       setUnits(r.units);
+      StudioCache.set(cacheKeys.units(course), r.units);
       setError("");
     } catch (e) {
       setError(messageOf(e));
     }
   }, [course]);
   useEffect(() => {
+    if (course) setUnits(StudioCache.get<StudioUnit[]>(cacheKeys.units(course)) ?? null);
+  }, [course]);
+  useEffect(() => {
     void refreshUnits();
   }, [refreshUnits]);
+  /** Every stop of the course, in one request. */
+  const courseStops = async (id: string) => {
+    const r = await PathStudioAPI.courseStops(id);
+    StudioCache.set(cacheKeys.courseStops(id), r.stops, false);
+    return r.stops;
+  };
 
   const unit = units?.find((u) => u.id === unitId) ?? null;
   useEffect(() => {
@@ -255,8 +269,8 @@ export const KhmerPathStudio: React.FC = () => {
               onClick={async () => {
                 // Every unit's drafts, played as a child would meet them; nothing is recorded.
                 try {
-                  const all = await Promise.all((units ?? []).map((u) => PathStudioAPI.unitStops(course, u.id)));
-                  setPlaying(Object.fromEntries(all.flatMap((r) => r.stops).map((row) => [row.id, normalizeDraft(row.draft as StopDraft)])));
+                  const all = await courseStops(course);
+                  setPlaying(Object.fromEntries(all.map((row) => [row.id, normalizeDraft(row.draft as StopDraft)])));
                 } catch (e) {
                   setError(messageOf(e));
                 }
@@ -272,9 +286,9 @@ export const KhmerPathStudio: React.FC = () => {
                 if (course === "km") return setSounds([]);
                 // The letters the course's stops teach, in unit order.
                 try {
-                  const all = await Promise.all((units ?? []).map((u) => PathStudioAPI.unitStops(course, u.id)));
-                  // In teaching order: each unit's own stop order (the server lists a unit's stops by id).
-                  const byId = new Map(all.flatMap((r) => r.stops).map((row) => [row.id, row.draft as StopDraft]));
+                  const all = await courseStops(course);
+                  // In teaching order: each unit's own stop order (the server lists stops by id).
+                  const byId = new Map(all.map((row) => [row.id, row.draft as StopDraft]));
                   setSounds(
                     (units ?? []).flatMap((u) =>
                       u.stops.flatMap((id) => {
@@ -365,8 +379,12 @@ const UnitEditor: React.FC<{
     tone: "success" | "error";
     text: string;
   } | null>(null);
-  const [rows, setRows] = useState<Map<string, StudioStop>>(new Map());
-  const [problems, setProblems] = useState<Record<string, string[]>>({});
+  const asRows = (stops: readonly StudioStop[]) => new Map(stops.map((s) => [s.id, { ...s, draft: normalizeDraft(s.draft) }]));
+  const [lastCopy] = useState(() => StudioCache.get<{ stops: StudioStop[]; problems: Record<string, string[]> }>(cacheKeys.stops(course, unit.id)));
+  const [rows, setRows] = useState<Map<string, StudioStop>>(() => asRows(lastCopy?.stops ?? []));
+  const [problems, setProblems] = useState<Record<string, string[]>>(lastCopy?.problems ?? {});
+  /** The server's copy is in: a stop opens only then, so an old copy is never saved over a newer one. */
+  const [fresh, setFresh] = useState(false);
   const [openStop, setOpenStop] = useState<string | null>(null);
   const [newStop, setNewStop] = useState("");
   const [filter, setFilter] = useState<StopFilter>("all");
@@ -376,8 +394,10 @@ const UnitEditor: React.FC<{
     try {
       const r = await PathStudioAPI.unitStops(course, unit.id);
       // A draft saved before languages had their own help opens, and saves, in the shared shape.
-      setRows(new Map(r.stops.map((s) => [s.id, { ...s, draft: normalizeDraft(s.draft) }])));
+      setRows(asRows(r.stops));
       setProblems(r.problems);
+      setFresh(true);
+      StudioCache.set(cacheKeys.stops(course, unit.id), r);
     } catch (e) {
       setMessage({ tone: "error", text: messageOf(e) });
     }
@@ -423,8 +443,14 @@ const UnitEditor: React.FC<{
   const taughtBefore = async (stopId: string): Promise<string[]> => {
     const symbolOfRow = (id: string, row?: StudioStop) => row?.draft.symbol || letterById(id)?.letter || "";
     const earlier = allUnits.filter((u) => u.order < unit.order);
-    const loaded = await Promise.all(earlier.map((u) => PathStudioAPI.unitStops(course, u.id).catch(() => ({ stops: [] as StudioStop[] }))));
-    const earlierRows = new Map(loaded.flatMap((r) => r.stops).map((r) => [r.id, r]));
+    const all = earlier.length
+      ? StudioCache.get<StudioStop[]>(cacheKeys.courseStops(course)) ??
+        (await PathStudioAPI.courseStops(course).then(
+          (r) => (StudioCache.set(cacheKeys.courseStops(course), r.stops, false), r.stops),
+          () => [] as StudioStop[],
+        ))
+      : [];
+    const earlierRows = new Map(all.map((r) => [r.id, r]));
     const before = [...earlier.flatMap((u) => u.stops).map((id) => symbolOfRow(id, earlierRows.get(id))), ...form.stops.slice(0, form.stops.indexOf(stopId)).map((id) => symbolOfRow(id, rows.get(id)))];
     return before.filter(Boolean);
   };
@@ -600,7 +626,7 @@ const UnitEditor: React.FC<{
             const status = statusOf(row, problems[id]);
             return (
               <li key={id} className="flex items-center gap-2 rounded-2xl border border-line p-2">
-                <button type="button" onClick={() => setOpenStop(id)} disabled={dirty} className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:opacity-60">
+                <button type="button" onClick={() => setOpenStop(id)} disabled={dirty || !fresh} className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:opacity-60">
                   <span lang={language} className="grid h-11 min-w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 px-2 text-xl font-bold text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
                     {isCheck(id) ? <ListChecks className="h-5 w-5" aria-hidden /> : symbolOf(id, row)}
                   </span>

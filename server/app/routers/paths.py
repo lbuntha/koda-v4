@@ -251,6 +251,16 @@ async def unpublish_unit(course: str, unit: str, db: Db, p: CanPublish) -> dict[
 # ------------------------------------------------------------------ studio: stops
 
 
+@router.get("/studio/{course}/stops")
+async def studio_course_stops(course: str, db: Db, _: CanEdit) -> dict[str, Any]:
+    """Every stop of a course's units in one answer ("Play this course", sound names, AI's taught-before list)."""
+    if await repo.get_course(db, _course(course)) is None:
+        raise NotFound("No such course.", "course_not_found")
+    units = await repo.list_units(db, course, published_only=False)
+    rows = await repo.list_stops(db, course, [s for u in units for s in (u.get("stops") or [])])
+    return {"stops": [_out(r).model_dump() for r in rows]}
+
+
 @router.get("/studio/{course}/units/{unit}/stops")
 async def studio_unit_stops(course: str, unit: str, db: Db, _: CanEdit) -> dict[str, Any]:
     row = await repo.get_unit(db, _course(course), _unit(unit))

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 
 from app import boot, errors
 from app import db as database
@@ -363,6 +364,11 @@ def create_app() -> FastAPI:
     )
 
     app.add_middleware(RequestContextMiddleware)
+
+    # JSON goes out gzipped: a course's drafts are ~400 KB as text and ~10x smaller
+    # compressed, on phones with slow, unstable internet. Nginx only gzips HTML,
+    # so it has to happen here. Audio and images are left as they are (Starlette's defaults).
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     errors.install(app)
 
