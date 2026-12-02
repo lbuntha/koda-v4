@@ -14,8 +14,7 @@ import { ArrowLeft, Check, Volume2, X } from "lucide-react";
 import { UIAnswerFlash, UIButton, UIProgressBar, UIXpReward } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
 import { useT } from "../lib/i18n";
-import { sayUnit } from "../library/unitVoices";
-import { say } from "../library/voice";
+import { sayLetter, sayText, usePathCourse } from "./pathCourse";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { scoreRound } from "../skills/kit/round/scoreRound";
 import type { FindQuestion } from "./find";
@@ -37,14 +36,16 @@ const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600
 
 export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFinish }) => {
   const { t } = useT();
+  const pc = usePathCourse();
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState<ReadonlySet<string>>(new Set());
   const [verdict, setVerdict] = useState<"correct" | "tryAgain" | null>(null);
   const [firstTry, setFirstTry] = useState(0);
   const [done, setDone] = useState<{ xp: number; correctFirstTry: number; total: number } | null>(null);
   const q = questions[index];
+  // A Studio preview logs nothing.
   const recorder = useRef<KhmerPathRecorder | null>(null);
-  recorder.current ??= new KhmerPathRecorder(log.kind, log.stopId);
+  if (pc.logs) recorder.current ??= new KhmerPathRecorder(log.kind, log.stopId, pc.id);
 
   // The question on screen goes in the learning log (once, however often it renders).
   useEffect(() => {
@@ -53,10 +54,10 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
 
   const prompt = useMemo(() => {
     if (!q) return () => {};
-    if (q.kind === "hear") return () => void sayUnit(q.answer.letter);
-    if (q.kind === "picture" && q.answer.word) return () => void say(q.answer.word!.km, "km", q.answer.word!.audio ?? undefined);
+    if (q.kind === "hear") return () => void sayLetter(pc, q.answer.letter);
+    if (q.kind === "picture" && q.answer.word) return () => void sayText(pc, q.answer.word!.km, q.answer.word!.audio);
     return () => {};
-  }, [q]);
+  }, [q, pc]);
 
   // Each new question says itself (a hear question is nothing without it).
   useEffect(() => {
@@ -140,7 +141,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
             <WordPicture id={pictureId(q.answer.word.picture)} label={q.answer.word.en} size={120} />
           </button>
         ) : (
-          <span lang="km" data-testid="find-shown" className="text-[6rem] font-bold leading-none text-ink">
+          <span lang={pc.language} dir={pc.dir} data-testid="find-shown" className="text-[6rem] font-bold leading-none text-ink">
             {glyph(q.answer.letter)}
           </span>
         )}
@@ -165,7 +166,7 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
                     : "border-line bg-surface text-ink hover:border-indigo-300"
               }`}
             >
-              <span lang="km">{glyph(c.letter)}</span>
+              <span lang={pc.language} dir={pc.dir}>{glyph(c.letter)}</span>
               {wrong ? <X aria-hidden className="absolute right-2 top-2 h-5 w-5 text-rose-500" /> : null}
               {right ? <Check aria-hidden className="absolute right-2 top-2 h-5 w-5 text-emerald-600" /> : null}
             </button>

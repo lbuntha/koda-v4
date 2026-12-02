@@ -26,10 +26,10 @@ const letterOf = (item: TraceItem): string => bareSymbol((item.title ?? "").trim
  * by id, so the path follows whichever Khmer letter set the owner publishes.
  * A Khmer collection that has more of the letters wins; within one, the first.
  */
-export function traceItemsFor(bundles: readonly CollectionBundle[], letters: readonly PathLetter[] = PATH_LETTERS): Map<string, TraceEntry> {
+export function traceItemsFor(bundles: readonly CollectionBundle[], letters: readonly PathLetter[] = PATH_LETTERS, language = "km"): Map<string, TraceEntry> {
   const wanted = new Set(letters.map((l) => l.letter));
   const khmer = bundles
-    .filter((b) => b.language === "km")
+    .filter((b) => b.language === language)
     .map((b) => ({ b, n: b.items.filter((e) => e.item.kind === "letter" && wanted.has(letterOf(e.item))).length }))
     .filter((x) => x.n > 0)
     .sort((x, y) => y.n - x.n);
@@ -121,20 +121,33 @@ export interface UnitStops {
  * family), from its published meeting: its symbol, name, hint and word. None
  * until the stop is published with a symbol; it is learned like a letter.
  */
-export function stopLetter(id: string, unit: UnitStops, c: Published | null | undefined): PathLetter | null {
+export function stopLetter(id: string, unit: UnitStops, c: Published | null | undefined, help: string | null = "en"): PathLetter | null {
   const symbol = bareSymbol(c?.symbol ?? "");
   if (!c || !symbol || id.startsWith("check-")) return null;
-  const en = helpOf(c.meet, "en");
-  return { id, letter: symbol, series: 0, group: unit.order, name: en.sayAs, hint: en.hint, word: letterWord(c.meet), checked: true };
+  const h = help ? helpOf(c.meet, help) : null;
+  return {
+    id,
+    letter: symbol,
+    series: 0,
+    ...(c.kind ? { kind: c.kind } : {}),
+    group: unit.order,
+    name: h?.sayAs ?? "",
+    hint: h?.hint ?? "",
+    word: letterWord(c.meet, help),
+    checked: true,
+  };
 }
 
-/** What the path needs of a stop's published content to draw it: its symbol and its meeting. */
-export type Published = Pick<StopContent, "symbol" | "meet">;
+/** What the path needs of a stop's published content to draw it: its symbol, its kind and its meeting. */
+export type Published = Pick<StopContent, "symbol" | "meet"> & Partial<Pick<StopContent, "kind">>;
 
-/** A meeting's word as the path's letters carry it (English help, as before languages had their own). */
-function letterWord(meet: PathMeet | null | undefined): PathLetter["word"] {
+/** A meeting's word as the path's letters carry it, with its meaning in the learner's help language (none: no meaning). */
+function letterWord(meet: PathMeet | null | undefined, help: string | null): PathLetter["word"] {
   const w = meet?.word;
-  return w?.text ? { km: w.text, en: helpOf(w, "en").meaning, picture: w.picture ?? null, audio: w.audio ?? null } : undefined;
+  if (!w?.text) return undefined;
+  const h = help ? helpOf(w, help) : null;
+  const meaningAudio = help ? (w.help?.[help]?.audio ?? null) : null;
+  return { km: w.text, en: h?.meaning ?? "", picture: w.picture ?? null, audio: w.audio ?? null, meaningAudio };
 }
 
 /**
@@ -148,6 +161,7 @@ export function stopsFromUnits(
   letters: readonly PathLetter[] = PATH_LETTERS,
   contentOf: (id: string) => Published | null | undefined = () => null,
   stepsOf: (id: string) => readonly string[] | undefined = () => undefined,
+  help: string | null = "en",
 ): Stop[] {
   if (!units?.length) return pathStops(letters);
   const builtIn = new Map(letters.map((l) => [l.id, l]));
@@ -156,7 +170,7 @@ export function stopsFromUnits(
     const byId = new Map(u.stops.flatMap((id) => {
       // Its meeting once the unit's content is on the phone; before that, its symbol from the index.
       const symbol = u.symbols?.[id];
-      const l = builtIn.get(id) ?? stopLetter(id, u, contentOf(id) ?? (symbol ? { symbol, meet: null } : null));
+      const l = builtIn.get(id) ?? stopLetter(id, u, contentOf(id) ?? (symbol ? { symbol, meet: null } : null), help);
       const steps = stepsOf(id);
       const placed = l && l.group !== u.order ? { ...l, group: u.order } : l;
       return placed ? [[id, steps?.length ? { ...placed, steps } : placed] as const] : [];
@@ -228,11 +242,13 @@ export const showsContent = (letter: PathLetter, isAuthor: boolean): boolean => 
  * meeting content (Khmer Path Studio), it replaces the built-in name, hint and
  * word, and counts as checked. Elsewhere the built-in list stands as it was.
  */
-export function withPublished(letters: readonly PathLetter[], contentOf: (id: string) => Published | null | undefined): PathLetter[] {
+export function withPublished(letters: readonly PathLetter[], contentOf: (id: string) => Published | null | undefined, help: string | null = "en"): PathLetter[] {
   return letters.map((l) => {
     const m = contentOf(l.id)?.meet;
-    if (!m) return l;
-    const en = helpOf(m, "en");
-    return { ...l, name: en.sayAs || l.name, hint: en.hint || l.hint, word: letterWord(m), checked: true };
+    // The built-in letters' names, hints and meanings are English: kept only for a learner reading English help.
+    const own = help === "en" ? l : { ...l, name: "", hint: "", word: l.word ? { ...l.word, en: "" } : undefined };
+    if (!m) return own;
+    const h = help ? helpOf(m, help) : null;
+    return { ...own, name: h?.sayAs || own.name, hint: h?.hint || own.hint, word: letterWord(m, help), checked: true };
   });
 }

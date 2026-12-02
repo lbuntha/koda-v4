@@ -66,8 +66,10 @@ export function distractors(
   kind: FindKind,
   seed: number,
 ): PathLetter[] {
-  // A vowel is found among vowels, a consonant among consonants.
-  const others = all.filter((l) => l.id !== answer.id && (l.series === 0) === (answer.series === 0));
+  // Found among its own kind: the course's kind when both letters have one (English vowels, consonants),
+  // else a vowel among vowels and a consonant among consonants, as the built-in Khmer letters always were.
+  const sameKind = (l: PathLetter) => (l.kind && answer.kind ? l.kind === answer.kind : (l.series === 0) === (answer.series === 0));
+  const others = all.filter((l) => l.id !== answer.id && sameKind(l));
   const byLetter = new Map(all.map((l) => [l.letter, l]));
   const lookalikes = LOOKALIKES.filter((g) => g.includes(answer.letter))
     .flat()

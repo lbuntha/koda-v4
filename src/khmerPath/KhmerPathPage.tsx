@@ -16,18 +16,20 @@ import { useT } from "../lib/i18n";
 import { useTraceShelf } from "../trace/data/shelf";
 import { TraceProgress } from "../trace/progress/store";
 import { TracePlayer } from "../trace/player/TracePlayer";
-import { UnitVoices, sayUnit, useUnitVoices } from "../library/unitVoices";
-import { canSpeak, say } from "../library/voice";
+import { UnitVoices, useUnitVoices } from "../library/unitVoices";
+import { canSpeak, canSpeakAny } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { glyph, PATH_LETTERS, type PathLetter } from "./letters";
-import { KhmerPathProgress, type PathStep } from "./progress";
-import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, withPublished, metLetters, firstNotDone, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop } from "./path";
+import { KhmerPathProgress, type PathProgressStore, type PathStep } from "./progress";
+import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, withPublished, metLetters, firstNotDone, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop, type UnitStops } from "./path";
 import { findRound, type RoundSettings } from "./find";
 import { FindRound } from "./FindRound";
 import { ReadRound } from "./ReadRound";
 import { readSteps } from "./read";
-import { hasRead, ReadContent, usePathUnits, useReadContent } from "./readContent";
+import { hasRead, ReadContent, useCourseView, usePathUnits } from "./readContent";
 import { pictureId } from "./content";
+import type { CourseView } from "./course";
+import { PathCourseProvider, pathCourseOf, sayIn, sayLetter, sayText, usePathCourse } from "./pathCourse";
 
 interface Props {
   onExit(): void;
@@ -36,6 +38,14 @@ interface Props {
   isAuthor?: boolean;
   /** A letter is being written — the host can give the phone its whole screen. */
   onPlayingChange?(playing: boolean): void;
+  /** A live course to play, by id (Khmer when unsaid). */
+  courseId?: string;
+  /** A course given whole (the Studio's drafts): played as given, nothing downloaded. */
+  course?: CourseView;
+  /** Where progress goes: the learner's record for this course unless given (a preview keeps it in memory). */
+  progress?: PathProgressStore;
+  /** A preview: nothing goes in the learning log and nothing is downloaded. */
+  practiceOnly?: boolean;
 }
 
 /** A letter's tile: a vowel sign larger (it is small on its circle), a longer symbol (កក, គ្រូ, a word) smaller. */
@@ -48,25 +58,52 @@ const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600
 
 type Open = { id: string; step: "meet" | "find" | "trace" | "read" | "done" | "check" | "checkRead" };
 
-export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange }) => {
+/** The path: a live course (Khmer unless `courseId` says), or a course given whole (`course`). */
+export const KhmerPathPage: React.FC<Props> = (props) =>
+  props.course ? <PathScreen {...props} course={props.course} /> : <LivePath {...props} courseId={props.courseId ?? "km"} />;
+
+/** A live course: its units, and the content of the ones near the child, downloaded as the child goes. */
+const LivePath: React.FC<Props & { courseId: string }> = ({ courseId, ...rest }) => {
+  useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
+  const units = usePathUnits(courseId);
+  const reachedOf = (us: readonly UnitStops[]) => unitReached(us, KhmerPathProgress.forCourse(courseId).all());
+  const reached = units?.length ? reachedOf(units) : 0;
+  const course = useCourseView(courseId, reachedOf, units?.[reached]?.id ?? "");
+  return <PathScreen {...rest} course={course} />;
+};
+
+/** The course's settings for every screen inside: language, help, whether practice is logged. */
+const PathScreen: React.FC<Props & { course: CourseView }> = (props) => {
+  const { language } = useT();
+  const { course, practiceOnly = false } = props;
+  const pc = useMemo(() => pathCourseOf(course, language, !practiceOnly), [course, language, practiceOnly]);
+  return (
+    <PathCourseProvider value={pc}>
+      <PathBody {...props} />
+    </PathCourseProvider>
+  );
+};
+
+const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, course, progress, practiceOnly = false }) => {
   const { t, language } = useT();
   const shelf = useTraceShelf();
   useUnitVoices();
   useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version);
-  const record = KhmerPathProgress.all();
-  // The course's units (the Studio's), and the content of the ones near the child.
-  const units = usePathUnits("km");
-  const reached = units?.length ? unitReached(units, record) : 0;
-  const reads = useReadContent("km", (us) => unitReached(us, KhmerPathProgress.all()), units?.[reached]?.id ?? "");
-  // The letters as published in the Studio (name, hint, word), else as built in.
-  // and the stops that are not built-in letters (vowels …) from their published meeting.
+  const store = useMemo(() => progress ?? KhmerPathProgress.forCourse(course.id), [progress, course.id]);
+  const record = store.all();
+  const pc = usePathCourse();
+  const units = course.units;
+  const reads = course.content;
+  // The letters as published in the Studio (name, hint, word), else as built in (Khmer's 33),
+  // and the stops that are not built-in letters (vowels, another course's letters) from their published meeting.
   const stops = useMemo(() => {
     const contentOf = (id: string) => reads[id];
-    return stopsFromUnits(units, withPublished(PATH_LETTERS, contentOf), contentOf, (id) => reads[id]?.steps);
-  }, [units, reads]);
+    const builtIn = course.id === "km" ? withPublished(PATH_LETTERS, contentOf, pc.help) : [];
+    return stopsFromUnits(units, builtIn, contentOf, (id) => reads[id]?.steps, pc.help);
+  }, [units, reads, course.id, pc.help]);
   const letters = useMemo(() => lettersOf(stops), [stops]);
-  const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles), letters), [shelf.bundles, letters]);
+  const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles), letters, course.language), [shelf.bundles, letters, course.language]);
   /** A stop with reading published asks for its Read step too. */
   const needsRead = useCallback((id: string) => hasRead(reads[id]), [reads]);
   const traceVersion = TraceProgress.version();
@@ -74,12 +111,12 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   // A letter the child can already write (here, in Trace, or on another device)
   // has its write step done: the ladder is the one record of writing.
   useEffect(() => {
-    const rec = KhmerPathProgress.all();
+    const rec = store.all();
     for (const l of letters) {
       const entry = traces.get(l.letter);
-      if (entry && !rec[l.id]?.trace && canWrite(TraceProgress.get(entry.item.id))) KhmerPathProgress.mark(l.id, "trace");
+      if (entry && !rec[l.id]?.trace && canWrite(TraceProgress.get(entry.item.id))) store.mark(l.id, "trace");
     }
-  }, [traces, traceVersion, letters]);
+  }, [traces, traceVersion, letters, store]);
   const [open, setOpen] = useState<Open | null>(null);
 
   const playing = open?.step === "trace";
@@ -89,7 +126,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   useEffect(() => () => onPlayingChange?.(false), [onPlayingChange]);
 
   const settings: RoundSettings = {
-    canHear: (l) => Boolean(UnitVoices.clipFor(l.letter)) || canSpeak("km"),
+    canHear: (l) => (course.language === "km" ? Boolean(UnitVoices.clipFor(l.letter)) || canSpeak("km") : canSpeakAny(course.language)),
     showsWord: (l) => showsContent(l, isAuthor),
   };
   /** A step this stop can show now: no tracing published, or no reading published, is passed over. */
@@ -101,7 +138,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
       : { id: stop.id, step: step === "trace" ? "trace" : step };
   /** Opening a stop: where the child left off when only its reading is left, else at its first step. */
   const firstStep = (stop: Stop): Open => {
-    const rec = KhmerPathProgress.all()[stop.id];
+    const rec = store.all()[stop.id];
     const flow = flowOfStop(stop);
     const coreDone = coreOf(flow).every((s) => s === "read" || rec?.[s]);
     if (coreDone && flow.includes("read") && !rec?.read && canShow(stop, "read") && coreOf(flow).some((s) => s !== "read")) return asOpen(stop, "read");
@@ -112,7 +149,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
     const flow = flowOfStop(stop);
     for (const s of flow.slice(flow.indexOf(from) + 1)) {
       if (s === "trace" && !canShow(stop, s)) {
-        KhmerPathProgress.mark(stop.id, "trace");
+        store.mark(stop.id, "trace");
         continue;
       }
       if (canShow(stop, s)) return setOpen(asOpen(stop, s));
@@ -123,11 +160,11 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   const openStop = (stop: Stop) => {
     // A stop further on than the units on this phone: fetch its unit now (quietly; the stored copy is used meanwhile).
     const at = units?.findIndex((u) => u.stops.includes(stop.id)) ?? -1;
-    if (at >= 0 && !reads[stop.id]) void ReadContent.refresh("km", () => at);
+    if (at >= 0 && !reads[stop.id] && !practiceOnly) void ReadContent.refresh(course.id, () => at);
     setOpen(firstStep(stop));
   };
   const after = (fromId: string) => {
-    const next = firstNotDone(stops, KhmerPathProgress.all(), needsRead);
+    const next = firstNotDone(stops, store.all(), needsRead);
     return next && next.id !== fromId ? next : null;
   };
   const goOn = (fromId: string) => {
@@ -147,7 +184,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
         steps={readSteps(reads[stop.id], reads)}
         onBack={() => setOpen(null)}
         onFinish={({ xp }) => {
-          KhmerPathProgress.mark(stop.id, "read");
+          store.mark(stop.id, "read");
           if (xp > 0) onAwardXp?.(xp);
           advance(stop, "read");
         }}
@@ -161,10 +198,10 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
         key={stop.id}
         title={t("khmerPath.check.title", { letters: stop.letters.map((l) => glyph(l.letter)).join(" ") })}
         log={{ kind: "check", stopId: stop.id }}
-        questions={findRound(stop.letters, letters, metLetters(KhmerPathProgress.all()), settings)}
+        questions={findRound(stop.letters, letters, metLetters(store.all()), settings)}
         onBack={() => setOpen(null)}
         onFinish={({ xp }) => {
-          KhmerPathProgress.mark(stop.id, "find");
+          store.mark(stop.id, "find");
           if (xp > 0) onAwardXp?.(xp);
           advance(stop, "find");
         }}
@@ -184,7 +221,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
           steps={readSteps(reads[letter.id], reads)}
           onBack={() => setOpen(null)}
           onFinish={({ xp }) => {
-            KhmerPathProgress.mark(letter.id, "read");
+            store.mark(letter.id, "read");
             if (xp > 0) onAwardXp?.(xp);
             advance(stop, "read");
           }}
@@ -197,10 +234,10 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
           key={`${letter.id}-find`}
           title={t("khmerPath.find.title")}
           log={{ kind: "find", stopId: letter.id }}
-          questions={findRound([letter], letters, metLetters(KhmerPathProgress.all()), settings)}
+          questions={findRound([letter], letters, metLetters(store.all()), settings)}
           onBack={() => setOpen({ id: letter.id, step: "meet" })}
           onFinish={({ xp }) => {
-            KhmerPathProgress.mark(letter.id, "find");
+            store.mark(letter.id, "find");
             if (xp > 0) onAwardXp?.(xp);
             advance(stop, "find");
           }}
@@ -219,7 +256,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
             // Written when the trace ladder says so ("can write"), not on watching or a few tries.
             const writes = canWrite(TraceProgress.get(trace.item.id));
             if (writes) {
-              KhmerPathProgress.mark(letter.id, "trace");
+              store.mark(letter.id, "trace");
               advance(stop, "trace");
             } else setOpen({ id: letter.id, step: "meet" });
           }}
@@ -236,7 +273,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
         isAuthor={isAuthor}
         onBack={() => setOpen(null)}
         onDone={() => {
-          KhmerPathProgress.mark(letter.id, "meet");
+          store.mark(letter.id, "meet");
           advance(stop, "meet");
         }}
       />
@@ -289,7 +326,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
             </p>
           </div>
           {next?.kind === "letter" ? (
-            <span lang="km" aria-hidden className="text-5xl font-bold leading-none text-indigo-700 dark:text-indigo-300">
+            <span lang={pc.language} dir={pc.dir} aria-hidden className="text-5xl font-bold leading-none text-indigo-700 dark:text-indigo-300">
               {glyph(next.letter.letter)}
             </span>
           ) : next ? (
@@ -314,7 +351,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
 
       {sections.map((section) => (
         <section key={section.key} aria-labelledby={`khmer-${section.key}`} className="space-y-2">
-          <h2 id={`khmer-${section.key}`} lang={section.key.startsWith("unit") ? "km" : undefined} className={EYEBROW}>
+          <h2 id={`khmer-${section.key}`} lang={section.key.startsWith("unit") ? pc.language : undefined} className={EYEBROW}>
             {section.title}
           </h2>
           <ol className="grid grid-cols-5 gap-2 sm:grid-cols-8">
@@ -363,7 +400,7 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
                     aria-label={`${glyph(l.letter)}. ${t(`khmerPath.state.${state}`)}${writes ? `. ${t("khmerPath.canWrite")}` : ""}`}
                     className={`${base} ${tileSize(l)}`}
                   >
-                    <span lang="km">{glyph(l.letter)}</span>
+                    <span lang={pc.language} dir={pc.dir}>{glyph(l.letter)}</span>
                     {tick}
                     {writes ? (
                       <span aria-hidden className="absolute bottom-1 right-1 text-indigo-600 dark:text-indigo-300">
@@ -381,21 +418,23 @@ export const KhmerPathPage: React.FC<Props> = ({ onExit, onAwardXp, isAuthor = f
   );
 };
 
-/** Step 1: the letter, its name, and a word with it. */
+/** Step 1: the letter, its name, and a word with it — help in the learner's help language, if they read one. */
 const MeetLetter: React.FC<{
   letter: PathLetter;
   isAuthor: boolean;
   onBack(): void;
   onDone(): void;
 }> = ({ letter, isAuthor, onBack, onDone }) => {
-  const { t, language } = useT();
+  const { t } = useT();
+  const pc = usePathCourse();
   const content = showsContent(letter, isAuthor);
-  const englishHints = language === "en";
+  const helped = pc.help !== null;
+  const word = letter.word;
 
   // Say the letter's name as it appears: hearing it is the point of this step.
   useEffect(() => {
-    void sayUnit(letter.letter);
-  }, [letter.letter]);
+    void sayLetter(pc, letter.letter);
+  }, [letter.letter, pc]);
 
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-10">
@@ -409,39 +448,50 @@ const MeetLetter: React.FC<{
 
       <button
         type="button"
-        onClick={() => void sayUnit(letter.letter)}
+        onClick={() => void sayLetter(pc, letter.letter)}
         aria-label={t("khmerPath.hearLetter", { letter: glyph(letter.letter) })}
         className={`${themeSystem.card("interactive")} grid w-full place-items-center gap-1 py-8`}
       >
-        <span lang="km" className="text-[7.5rem] font-bold leading-none text-ink">
+        <span lang={pc.language} dir={pc.dir} data-testid="meet-symbol" className="text-[7.5rem] font-bold leading-none text-ink">
           {glyph(letter.letter)}
         </span>
         <span className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-700 dark:text-indigo-300">
           <Volume2 className="h-4 w-4" aria-hidden />
-          {content && englishHints && letter.name ? `“${letter.name}”` : t("khmerPath.tapToHear")}
+          {content && helped && letter.name ? `“${letter.name}”` : t("khmerPath.tapToHear")}
         </span>
       </button>
 
-      {content && englishHints && letter.hint ? (
-        <p className="text-center text-base font-semibold text-body">{t("khmerPath.soundsLike", { hint: letter.hint })}</p>
+      {content && helped && letter.hint ? (
+        <p data-testid="meet-hint" lang={pc.help ?? undefined} className="text-center text-base font-semibold text-body">
+          {t("khmerPath.soundsLike", { hint: letter.hint })}
+        </p>
       ) : null}
 
-      {content && letter.word ? (
-        <button
-          type="button"
-          onClick={() => void say(letter.word!.km, "km", letter.word!.audio ?? undefined)}
-          aria-label={t("khmerPath.hearWord", { word: letter.word.km })}
-          className={`${themeSystem.card("interactive")} flex w-full items-center gap-4 p-4 text-left`}
-        >
-          {letter.word.picture ? <WordPicture id={pictureId(letter.word.picture)} label={letter.word.en} size={72} /> : null}
-          <span className="min-w-0 flex-1">
-            <span lang="km" className="block text-3xl font-bold text-ink">
-              {letter.word.km}
+      {content && word ? (
+        <div className={`${themeSystem.card("default")} space-y-2 p-4`}>
+          <button
+            type="button"
+            onClick={() => void sayText(pc, word.km, word.audio)}
+            aria-label={t("khmerPath.hearWord", { word: word.km })}
+            className="flex w-full items-center gap-4 rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            {word.picture ? <WordPicture id={pictureId(word.picture)} label={word.en || word.km} size={72} /> : null}
+            <span lang={pc.language} dir={pc.dir} className="min-w-0 flex-1 text-3xl font-bold text-ink">
+              {word.km}
             </span>
-            {englishHints ? <span className="block text-sm text-muted">{letter.word.en}</span> : null}
-          </span>
-          <Volume2 className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden />
-        </button>
+            <Volume2 className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden />
+          </button>
+          {helped && word.en ? (
+            <button
+              type="button"
+              onClick={() => void sayIn(pc.help!, word.en, word.meaningAudio)}
+              className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <span lang={pc.help!}>{word.en}</span>
+              <Volume2 className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={onDone}>
@@ -459,9 +509,10 @@ const LetterDone: React.FC<{ letter: PathLetter; next: Stop | null; onNext(): vo
   onBack,
 }) => {
   const { t } = useT();
+  const pc = usePathCourse();
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-10 pt-6 text-center">
-      <span lang="km" className="block text-[6rem] font-bold leading-none text-emerald-700 dark:text-emerald-300">
+      <span lang={pc.language} dir={pc.dir} className="block text-[6rem] font-bold leading-none text-emerald-700 dark:text-emerald-300">
         {glyph(letter.letter)}
       </span>
       <h2 className="text-2xl font-black text-ink">{t("khmerPath.learned", { letter: glyph(letter.letter) })}</h2>

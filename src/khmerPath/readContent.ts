@@ -224,7 +224,7 @@ export function useCourseView(course: string, reached: (units: readonly PathUnit
   const content = useReadContent(course, reached, reachedKey);
   const units = ReadContent.units(course);
   const info = ReadContent.courses().find((c) => c.id === course) ?? courseFallback(course);
-  return { ...info, units, contentOf: (id: string) => content[id] };
+  return { ...info, units, content };
 }
 
 /** A course's units, as last downloaded (null before the first download). */

@@ -10,6 +10,8 @@ import { findRound } from "./find";
 import { LearningLog } from "../lib/learning";
 import { KHMER_PATH_SKILL_ID } from "./learning";
 import { ReadContent, type PublishedStop } from "./readContent";
+import { PreferencesAPI } from "../lib/preferences";
+import type { CourseInfo } from "./course";
 
 /* A Khmer letter set as the owner publishes it: titles carry the letter, ids do not. */
 const item = (id: string, title: string, kind = "letter") => ({ item: { id, title, kind, strokes: [] }, plan: { steps: [] } });
@@ -27,7 +29,16 @@ vi.mock("../library/unitVoices", () => ({
   useUnitVoices: () => ({}),
   UnitVoices: { clipFor: () => undefined },
 }));
-vi.mock("../library/voice", () => ({ say: vi.fn(async () => true), canSpeak: () => true }));
+const speech = vi.hoisted(() => ({ any: [] as [string, string, string | undefined][] }));
+vi.mock("../library/voice", () => ({
+  say: vi.fn(async () => true),
+  canSpeak: () => true,
+  canSpeakAny: () => true,
+  sayAny: vi.fn(async (text: string, lang: string, clip?: string) => {
+    speech.any.push([text, lang, clip]);
+    return true;
+  }),
+}));
 /* The real trace player needs a canvas. Like it, this stand-in reports nothing
    back: it only moves the trace ladder, which is what the path must read. */
 vi.mock("../trace/player/TracePlayer", async () => {
@@ -71,6 +82,8 @@ beforeEach(() => {
   ReadContent.replace([]);
   LearningLog.clear();
   voices.said.length = 0;
+  speech.any.length = 0;
+  PreferencesAPI.update({ language: "en" });
   shelf.bundles = {
     km: bundle("km-33", "km", [item("km-a3-ka", "ក — កង្កែប"), item("km-a3-kha", "ខ — ព្រះខែ"), item("km-consonant-1782", "គ")]),
   };
@@ -418,5 +431,92 @@ describe("the Khmer Path page", () => {
     expect(KhmerPathProgress.all()["check-1"]?.find).toEqual(expect.any(Number));
     expect(xp).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Hear ច" })).toBeTruthy();
+  });
+});
+
+/* A small English course for Khmer-speaking children: help is in Khmer. */
+const EN: CourseInfo = {
+  id: "en",
+  language: "en",
+  help: ["km"],
+  tiles: "letters",
+  classes: [
+    { id: "consonant", name: { en: "Consonants" } },
+    { id: "vowel", name: { en: "Vowels" } },
+  ],
+  title: { en: "Letters and sounds" },
+};
+const enStop = (id: string, symbol: string, kind: string, word: string, meaning: string): PublishedStop =>
+  ({
+    id,
+    rev: 1,
+    symbol,
+    kind,
+    title: { en: symbol },
+    steps: ["meet", "find"],
+    meet: { help: { km: { sayAs: `${symbol}-km`, hint: `hint-${symbol}` } }, word: { text: word, help: { km: { meaning, audio: `clip-${word}` } }, picture: null, audio: null }, ok: true },
+    sounds: [],
+    soundAudio: {},
+    words: [],
+    build: [],
+    sentences: [],
+    note: "",
+  }) as unknown as PublishedStop;
+
+function openEnglish(info: CourseInfo = EN, stops = [enStop("en-s", "s", "consonant", "sun", "ព្រះអាទិត្យ"), enStop("en-t", "t", "consonant", "top", "កំពូល"), enStop("en-a", "a", "vowel", "ant", "ស្រមោច"), enStop("en-p", "p", "consonant", "pan", "ខ្ទះ")]) {
+  act(() => ReadContent.replace(stops, [{ id: "en-u1", order: 1, title: { en: "s a t p" }, tags: [], stops: [...stops.map((s) => s.id), "check-1"] }], info.id, info));
+  const view = { ...info, units: ReadContent.units(info.id), content: ReadContent.all(info.id) };
+  return render(<KhmerPathPage onExit={() => {}} course={view} />);
+}
+
+describe("a course in another language", () => {
+  it("plays on the same path, in its own language, with help in the learner's", () => {
+    PreferencesAPI.update({ language: "km" });
+    openEnglish();
+    fireEvent.click(screen.getAllByRole("button", { name: /^s\./ })[0]);
+    const big = screen.getByTestId("meet-symbol");
+    expect(big.getAttribute("lang")).toBe("en");
+    expect(screen.getByTestId("meet-hint").textContent).toContain("hint-s");
+    expect(screen.getByText("ព្រះអាទិត្យ")).toBeTruthy();
+  });
+
+  it("reads aloud in the course's language, and a meaning in its own", () => {
+    PreferencesAPI.update({ language: "km" });
+    openEnglish();
+    fireEvent.click(screen.getAllByRole("button", { name: /^s\./ })[0]);
+    fireEvent.click(screen.getByTestId("meet-symbol").closest("button")!);
+    expect(speech.any.some(([text, lang]) => text === "s" && lang === "en")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /ព្រះអាទិត្យ/ }));
+    expect(speech.any).toContainEqual(["ព្រះអាទិត្យ", "km", "clip-sun"]);
+  });
+
+  it("finds a consonant among consonants, never a vowel", () => {
+    openEnglish();
+    fireEvent.click(screen.getAllByRole("button", { name: /^s\./ })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    for (let i = 0; i < 4 && !screen.queryByRole("button", { name: "Continue" }); i++) {
+      expect(screen.queryByRole("button", { name: "a" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "s" }));
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    }
+  });
+
+  it("keeps a Khmer reader on the Khmer course free of English hints, as before", () => {
+    PreferencesAPI.update({ language: "km" });
+    render(<KhmerPathPage onExit={() => {}} isAuthor />);
+    fireEvent.click(screen.getAllByRole("button")[1]);
+    expect(screen.getByTestId("meet-symbol").textContent).toBe("ក");
+    expect(screen.queryByTestId("meet-hint")).toBeNull();
+    expect(screen.queryByText(/kaw/)).toBeNull();
+  });
+
+  it("shows a course with no help languages without empty hint lines", () => {
+    const fr = { ...EN, id: "fr", language: "fr", help: [] };
+    openEnglish(fr, [enStop("fr-s", "s", "consonant", "soleil", "sun")]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^s\./ })[0]);
+    expect(screen.getByText("soleil")).toBeTruthy();
+    expect(screen.queryByTestId("meet-hint")).toBeNull();
+    expect(screen.queryByText("sun")).toBeNull();
+    expect(screen.getByRole("button", { name: /soleil/ })).toBeTruthy();
   });
 });

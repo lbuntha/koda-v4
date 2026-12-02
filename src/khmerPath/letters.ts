@@ -14,14 +14,16 @@
 export type Series = 0 | 1 | 2;
 
 export interface PathWord {
-  /** The Khmer word, which contains the letter (usually starts with it). */
+  /** The word in the course's language, which contains the letter (usually starts with it). Named `km` from the first course. */
   km: string;
-  /** What it means, for the English hint line. */
+  /** What it means, in the learner's help language (English for the built-in letters). */
   en: string;
   /** An art-library picture name (`src/rebus/icons`), a library photo (`photo-<hash>`), or none. */
   picture?: string | null;
   /** A recording of the word (a library clip id), once one is published. */
   audio?: string | null;
+  /** A recording of `en` (the meaning, in the learner's help language). */
+  meaningAudio?: string | null;
 }
 
 export interface PathLetter {
@@ -29,6 +31,8 @@ export interface PathLetter {
   id: string;
   letter: string;
   series: Series;
+  /** The course's kind of letter (Khmer "1"/"2", English "vowel" …). None: found among every letter. */
+  kind?: string;
   /** The group of letters the book teaches together, then reviews. */
   group: number;
   /** How the name sounds, written for an English reader ("kaw", "koh"). */

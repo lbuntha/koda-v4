@@ -25,7 +25,8 @@ export interface CourseInfo {
 /** A course ready to play: its settings, its units, and its stops' content. */
 export interface CourseView extends CourseInfo {
   units: readonly PathUnit[] | null;
-  contentOf(stopId: string): PublishedStop | undefined;
+  /** Every stop's content this view has, by stop id. */
+  content: Readonly<Record<string, PublishedStop>>;
 }
 
 /** What the path knows of the Khmer course before its index has downloaded. */
