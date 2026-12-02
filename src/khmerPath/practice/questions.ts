@@ -56,10 +56,13 @@ export interface PracticeInput {
 
 const LETTER_KIND: Record<"hearLetter" | "same" | "picture", FindKind> = { hearLetter: "hear", same: "same", picture: "picture" };
 
-/** The answer and `count` wrong letters, never the same letter twice; any letter of the course when its own kind runs short. */
+/**
+ * The answer and up to `count` wrong letters, never the same letter twice: of its own kind (a consonant among
+ * consonants); any letter of the course only when its kind has fewer than two others (a lone letter team).
+ */
 function letterChoices(answer: PathLetter, input: PracticeInput, kind: "hearLetter" | "same" | "picture", count: number, seed: number): PathLetter[] {
   const wrong = distractors(answer, input.all, input.met, count, LETTER_KIND[kind], seed);
-  for (const l of shuffle(input.all, seed + 3)) {
+  for (const l of wrong.length >= 2 ? [] : shuffle(input.all, seed + 3)) {
     if (wrong.length >= count) break;
     if (l.id !== answer.id && !wrong.some((w) => w.id === l.id)) wrong.push(l);
   }
@@ -99,7 +102,8 @@ export function practiceFor(input: PracticeInput): { normal: PracticeQuestion[];
   const symbols = [...new Set([content?.symbol ?? "", ...targets.map((t) => t.letter)].map(bareSymbol).filter(Boolean))];
   const words: PathWord[] = [];
   for (const w of [...(content?.meet?.word ? [content.meet.word] : []), ...(content?.words ?? []), ...(content?.build ?? [])]) {
-    if (!words.some((x) => x.text === w.text)) words.push(w);
+    // A meeting's word may come without tiles: it is read and pictured, not built.
+    if (!words.some((x) => x.text === w.text)) words.push({ ...w, tiles: w.tiles ?? [] });
   }
   const normal: PracticeQuestion[] = [];
   const challenge: PracticeQuestion[] = [];
@@ -120,9 +124,10 @@ export function practiceFor(input: PracticeInput): { normal: PracticeQuestion[];
     if (settings.showsWord(l) && l.word?.picture) normal.push(letterQuestion(l, "picture", false, i * 3 + 2));
     challenge.push(letterQuestion(l, "same", true, i * 3 + 101));
   });
-  (input.review ?? [])
-    .filter((r) => !targets.some((t) => t.id === r.id))
-    .forEach((r, i) => normal.push(letterQuestion(r, settings.canHear(r) ? "hearLetter" : "same", false, 200 + i)));
+  // Letters missed before (a check): first, so they come back early.
+  normal.unshift(
+    ...(input.review ?? []).filter((r) => !targets.some((t) => t.id === r.id)).map((r, i) => letterQuestion(r, settings.canHear(r) ? "hearLetter" : "same", false, 200 + i)),
+  );
 
   // Words: pick the picture, fill the gap, build.
   const pictures = [...words.map((w) => w.picture), ...input.all.map((l) => l.word?.picture)].filter((p): p is string => Boolean(p));

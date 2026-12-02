@@ -22,11 +22,11 @@ import { WordPicture } from "../puzzles/ui/WordPicture";
 import { glyph, PATH_LETTERS, type PathLetter } from "./letters";
 import { KhmerPathProgress, type PathProgressStore, type PathStep } from "./progress";
 import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, withPublished, metLetters, firstNotDone, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop, type UnitStops } from "./path";
-import { findRound, type RoundSettings } from "./find";
+import type { RoundSettings } from "./find";
 import { Missed } from "./missed";
-import { FindRound } from "./FindRound";
-import { ReadRound } from "./ReadRound";
-import { readSteps } from "./read";
+import { PracticeRound } from "./practice/PracticeRound";
+import { practiceFor } from "./practice/questions";
+import { Mastered, type Prize } from "./practice/Mastered";
 import { hasRead, ReadContent, useCourseView, usePathUnits } from "./readContent";
 import { pictureId } from "./content";
 import type { CourseView } from "./course";
@@ -122,6 +122,8 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
     }
   }, [traces, traceVersion, letters, store]);
   const [open, setOpen] = useState<Open | null>(null);
+  /** The last practice's reward, for its stop's Mastered screen (after its writing, if any). */
+  const [result, setResult] = useState<{ id: string; stars: 1 | 2 | 3; xp: number; mistakes: number } | null>(null);
 
   const playing = open?.step === "trace";
   useEffect(() => {
@@ -133,6 +135,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
     canHear: (l) => (course.language === "km" ? Boolean(SoundNames.clipFor("km", l.letter)) || canSpeak("km") : Boolean(SoundNames.clipFor(course.id, l.letter)) || canSpeakAny(course.language)),
     showsWord: (l) => showsContent(l, isAuthor),
   };
+  const canHearText = (_text: string, clip?: string | null) => Boolean(clip) || (course.language === "km" ? canSpeak("km") : canSpeakAny(course.language));
   /** A step this stop can show now: no tracing published, or no reading published, is passed over. */
   const canShow = (stop: Stop, step: PathStep) =>
     step === "read" ? hasRead(reads[stop.id]) : step === "trace" ? stop.kind === "letter" && traces.has(stop.letter.letter) : true;
@@ -165,10 +168,66 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
         store.mark(stop.id, "trace");
         continue;
       }
+      // Reading is practised with the letter: once mastered, it is done.
+      if (s === "read" && store.all()[stop.id]?.read) continue;
       if (canShow(stop, s)) return setOpen(asOpen(stop, s));
     }
-    if (stop.kind === "check") goOn(stop.id);
-    else setOpen({ id: stop.id, step: "done" });
+    setOpen({ id: stop.id, step: "done" });
+  };
+  /** Practice reached 100: the stop's find (and its reading) are done, XP as a skill gives it, then its writing if it has one left. */
+  const mastered = (stop: Stop, r: { stars: 1 | 2 | 3; xp: number; mistakes: number }) => {
+    store.mark(stop.id, "find");
+    if (canShow(stop, "read")) store.mark(stop.id, "read");
+    if (pc.logs && r.xp > 0) onAwardXp?.(r.xp);
+    setResult({ id: stop.id, ...r });
+    const flow = flowOfStop(stop);
+    if (flow.includes("trace") && !store.all()[stop.id]?.trace && canShow(stop, "trace")) return setOpen(asOpen(stop, "trace"));
+    if (flow.includes("trace") && !canShow(stop, "trace")) store.mark(stop.id, "trace");
+    setOpen({ id: stop.id, step: "done" });
+  };
+  /** The unit's prize: one piece per stop of the unit done, its first picture word (else a star). */
+  const prizeOf = (stopId: string): Prize | null => {
+    const unit = units?.find((u) => u.stops.includes(stopId));
+    if (!unit) return null;
+    const inUnit = stops.filter((s) => unit.stops.includes(s.id));
+    const rec = store.all();
+    const picture = inUnit.map((s) => (s.kind === "letter" && showsContent(s.letter, isAuthor) ? s.letter.word?.picture : null)).find(Boolean) ?? null;
+    return { picture, pieces: inUnit.length, open: inUnit.filter((s) => stopDone(s, rec, needsRead)).length };
+  };
+  /** A stop's practice: its letters, its words and sentences, and (a check) letters missed before. */
+  const practise = (stop: Stop, title: string, onBack: () => void) => (
+    <PracticeRound
+      key={`${stop.id}-practice`}
+      stopId={stop.id}
+      title={title}
+      hint={stop.kind === "letter" && showsContent(stop.letter, isAuthor) ? stop.letter.hint : undefined}
+      log={{ kind: stop.kind === "check" ? "check" : "find", stopId: stop.id }}
+      questions={practiceFor({
+        targets: stop.kind === "letter" ? [stop.letter] : stop.letters,
+        content: reads[stop.id] ?? null,
+        all: letters,
+        met: metLetters(store.all()),
+        settings,
+        canHearText,
+        review: stop.kind === "check" ? letters.filter((l) => open?.review?.includes(l.id)) : [],
+      })}
+      onBack={onBack}
+      onMastered={(r) => mastered(stop, r)}
+    />
+  );
+  const masteredScreen = (stop: Stop) => {
+    const next = after(stop.id);
+    return (
+      <Mastered
+        title={stop.kind === "letter" ? t("khmerPath.learned", { letter: glyph(stop.letter.letter) }) : t("khmerPath.practice.checkDone")}
+        symbol={stop.kind === "letter" ? stop.letter.letter : undefined}
+        result={result?.id === stop.id ? result : null}
+        prize={prizeOf(stop.id)}
+        next={next}
+        onNext={() => next && openStop(next)}
+        onBack={() => setOpen(null)}
+      />
+    );
   };
   const openStop = (stop: Stop) => {
     // A stop further on than the units on this phone: fetch its unit now (quietly; the stored copy is used meanwhile).
@@ -180,11 +239,6 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
     const next = firstNotDone(stops, store.all(), needsRead);
     return next && next.id !== fromId ? next : null;
   };
-  const goOn = (fromId: string) => {
-    const next = after(fromId);
-    setOpen(next ? firstStep(next) : null);
-  };
-  const readTitle = t("khmerPath.read.title");
   /** The course's own name in the app's language (Khmer's is "Learn Khmer", as always). */
   const courseTitle = course.id === "km" ? t("khmerPath.title") : course.title[language] || course.title.en || languageName(course.language);
 
@@ -202,74 +256,16 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
 
   const stop = open ? stops.find((s) => s.id === open.id) ?? null : null;
 
-  if (open && stop?.kind === "check" && open.step === "checkRead" && hasRead(reads[stop.id])) {
-    return (
-      <ReadRound
-        key={`${stop.id}-read`}
-        title={readTitle}
-        stopId={stop.id}
-        steps={readSteps(reads[stop.id], reads)}
-        onBack={() => setOpen(null)}
-        onFinish={({ xp }) => {
-          store.mark(stop.id, "read");
-          if (xp > 0) onAwardXp?.(xp);
-          advance(stop, "read");
-        }}
-      />
-    );
-  }
-
   if (open && stop?.kind === "check") {
-    return (
-      <FindRound
-        key={stop.id}
-        title={t("khmerPath.check.title", { letters: stop.letters.map((l) => glyph(l.letter)).join(" ") })}
-        log={{ kind: "check", stopId: stop.id }}
-        questions={findRound(stop.letters, letters, metLetters(store.all()), settings, letters.filter((l) => open.review?.includes(l.id)))}
-        onBack={() => setOpen(null)}
-        onFinish={({ xp }) => {
-          store.mark(stop.id, "find");
-          if (xp > 0) onAwardXp?.(xp);
-          advance(stop, "find");
-        }}
-      />
-    );
+    if (open.step === "done") return masteredScreen(stop);
+    return practise(stop, t("khmerPath.check.title", { letters: stop.letters.map((l) => glyph(l.letter)).join(" ") }), () => setOpen(null));
   }
 
   if (open && stop?.kind === "letter") {
     const letter = stop.letter;
     const trace = traces.get(letter.letter);
-    if (open.step === "read" && hasRead(reads[letter.id])) {
-      return (
-        <ReadRound
-          key={`${letter.id}-read`}
-          title={readTitle}
-          stopId={letter.id}
-          steps={readSteps(reads[letter.id], reads)}
-          onBack={() => setOpen(null)}
-          onFinish={({ xp }) => {
-            store.mark(letter.id, "read");
-            if (xp > 0) onAwardXp?.(xp);
-            advance(stop, "read");
-          }}
-        />
-      );
-    }
-    if (open.step === "find") {
-      return (
-        <FindRound
-          key={`${letter.id}-find`}
-          title={t("khmerPath.find.title")}
-          log={{ kind: "find", stopId: letter.id }}
-          questions={findRound([letter], letters, metLetters(store.all()), settings)}
-          onBack={() => setOpen({ id: letter.id, step: "meet" })}
-          onFinish={({ xp }) => {
-            store.mark(letter.id, "find");
-            if (xp > 0) onAwardXp?.(xp);
-            advance(stop, "find");
-          }}
-        />
-      );
+    if (open.step === "find" || (open.step === "read" && hasRead(reads[letter.id]))) {
+      return practise(stop, glyph(letter.letter), () => setOpen({ id: letter.id, step: "meet" }));
     }
     if (open.step === "trace" && trace) {
       return (
@@ -290,10 +286,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
         />
       );
     }
-    if (open.step === "done") {
-      const next = after(letter.id);
-      return <LetterDone letter={letter} next={next} onNext={() => next && openStop(next)} onBack={() => setOpen(null)} />;
-    }
+    if (open.step === "done") return masteredScreen(stop);
     return (
       <MeetLetter
         letter={letter}
@@ -529,30 +522,3 @@ const MeetLetter: React.FC<{
 };
 
 /** The end of a letter: what was learned, and the next one. */
-const LetterDone: React.FC<{ letter: PathLetter; next: Stop | null; onNext(): void; onBack(): void }> = ({
-  letter,
-  next,
-  onNext,
-  onBack,
-}) => {
-  const { t } = useT();
-  const pc = usePathCourse();
-  return (
-    <div className="mx-auto max-w-xl space-y-5 pb-10 pt-6 text-center">
-      <span lang={pc.language} dir={pc.dir} className="block text-[6rem] font-bold leading-none text-emerald-700 dark:text-emerald-300">
-        {glyph(letter.letter)}
-      </span>
-      <h2 className="text-2xl font-black text-ink">{t("khmerPath.learned", { letter: glyph(letter.letter) })}</h2>
-      {next ? (
-        <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={onNext}>
-          {next.kind === "letter" ? t("khmerPath.nextLetter", { letter: glyph(next.letter.letter) }) : t("khmerPath.check.next")}
-        </UIButton>
-      ) : (
-        <p className="font-black text-emerald-800 dark:text-emerald-200">{t("khmerPath.allDone")}</p>
-      )}
-      <UIButton fullWidth variant="secondary" onClick={onBack}>
-        {t("khmerPath.backToLetters")}
-      </UIButton>
-    </div>
-  );
-};

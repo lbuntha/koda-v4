@@ -6623,7 +6623,7 @@
     "nextLetter": "Next letter: {letter}",
     "back": "Back",
     "backToLetters": "All letters",
-    "findIt": "Now find it",
+    "findIt": "Practise to 100",
     "find": {
       "title": "Hear and find",
       "ask": {
@@ -6689,7 +6689,11 @@
         "title": "Not quite. Look again:",
         "hear": "Hear it again",
         "gotIt": "Got it"
-      }
+      },
+      "mastered": "Mastered!",
+      "checkDone": "Check done!",
+      "stars": "{n} of 3 stars",
+      "prize": "Prize picture: {n} of {total} pieces"
     }
   },
   "khmerPathStudio": {

@@ -22,6 +22,8 @@ export function scoreAfter(score: number, right: boolean): number {
 
 export interface Queued {
   key: string;
+  /** The kind of question: the first pass takes one of each kind in turn. */
+  kind?: string;
   challenge: boolean;
   /** False: shown to read, without points, once per round. */
   scored: boolean;
@@ -47,8 +49,17 @@ function shuffle<T>(list: readonly T[], seed: number): T[] {
   return out;
 }
 
+/** One of each kind in turn (kinds in the order they first appear), each kind keeping its own order. */
+function alternate<Q extends Queued>(list: readonly Q[]): Q[] {
+  const byKind = new Map<string, Q[]>();
+  for (const q of list) byKind.set(q.kind ?? "", [...(byKind.get(q.kind ?? "") ?? []), q]);
+  const out: Q[] = [];
+  for (let i = 0; out.length < list.length; i++) for (const qs of byKind.values()) if (qs[i]) out.push(qs[i]);
+  return out;
+}
+
 export function startQueue<Q extends Queued>(normal: Q[], challenge: Q[], seed: number): QueueState<Q> {
-  return { normal: [...normal], challenge: [...challenge], pool: { normal: [...normal], challenge: [...challenge] }, served: 0, last: null, seed };
+  return { normal: alternate(normal), challenge: alternate(challenge), pool: { normal: [...normal], challenge: [...challenge] }, served: 0, last: null, seed };
 }
 
 /** Another pass over a pool: shuffled, scored questions only, not starting with the one just asked. */

@@ -290,11 +290,11 @@ describe("the path Studio", () => {
     goTo("Preview");
     expect(screen.getByRole("button", { name: "Hear ក" })).toBeTruthy();
     expect(screen.getByText(/Sounds like k, like the k in skip/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
-    const choice = within(screen.getByRole("group", { name: "Choose a letter" })).getAllByRole("button")[0];
+    fireEvent.click(screen.getByRole("button", { name: /Practise to 100/ }));
+    const choice = within(screen.getByRole("group", { name: "Choose an answer" })).getAllByRole("button")[0];
     fireEvent.click(choice);
     expect(LearningLog.all()).toEqual([]);
-    expect(Object.keys(localStorage).filter((k) => k.startsWith("koda_khmer_path") || k.startsWith("koda_path_missed"))).toEqual([]);
+    expect(Object.keys(localStorage).filter((k) => k.startsWith("koda_khmer_path") || k.startsWith("koda_path_missed") || k.startsWith("koda_path_practice"))).toEqual([]);
   });
 
   it("warns before publishing a stop children's phones cannot read aloud", async () => {

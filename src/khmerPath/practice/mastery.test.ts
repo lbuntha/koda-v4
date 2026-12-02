@@ -46,6 +46,12 @@ describe("mastery", () => {
     expect(after.slice(0, 2)).not.toContain(first.q.key);
   });
 
+  it("alternates kinds on the first pass, keeping each kind's own order", () => {
+    const k = (key: string, kind: string) => ({ key, kind, challenge: false, scored: true });
+    const { keys } = serve(startQueue([k("x1", "x"), k("x2", "x"), k("x3", "x"), k("y1", "y"), k("z1", "z")], [], 4) as never, 5);
+    expect(keys).toEqual(["x1", "y1", "z1", "x2", "x3"]);
+  });
+
   it("refills an empty list without repeating the last question", () => {
     let s = startQueue([q("a"), q("b"), q("c")], [], 5);
     const keys: string[] = [];

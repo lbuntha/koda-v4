@@ -221,7 +221,7 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
         </p>
       ) : null}
 
-      <section className={`${themeSystem.card("default")} grid place-items-center gap-4 px-4 py-6 text-center`}>
+      <section data-testid="practice-card" data-kind={q.kind} className={`${themeSystem.card("default")} grid place-items-center gap-4 px-4 py-6 text-center`}>
         <p className="text-lg font-black text-ink">{t(`khmerPath.practice.ask.${q.kind}`)}</p>
 
         {q.kind === "hearLetter" ? hearBtn(() => void sayLetter(pc, q.answer.letter), true) : null}
@@ -248,7 +248,7 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
         {q.kind === "gap" || q.kind === "build" ? (
           <>
             {q.word.picture ? <WordPicture id={pictureId(q.word.picture)} label={help(q.word) || q.word.text} size={96} /> : null}
-            <div className="flex flex-wrap justify-center gap-2" aria-label={t("khmerPath.practice.slots")} lang={pc.language} dir={pc.dir}>
+            <div className="flex flex-wrap justify-center gap-2" aria-label={t("khmerPath.practice.slots")} data-word={q.word.text} data-at={q.kind === "gap" ? q.at : undefined} lang={pc.language} dir={pc.dir}>
               {q.word.tiles.map((tile, k) => {
                 const filled = q.kind === "gap" ? k !== q.at || verdict === "right" : built[k] !== undefined;
                 const shown = q.kind === "gap" ? tile : built[k] !== undefined ? q.tiles[built[k]] : "";
@@ -271,7 +271,7 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
         {q.kind === "answer" || q.kind === "read" ? (
           <>
             <div className="flex items-center gap-3">
-              <span lang={pc.language} dir={pc.dir} className="text-4xl font-bold leading-snug text-ink">
+              <span lang={pc.language} dir={pc.dir} data-testid="practice-sentence" className="text-4xl font-bold leading-snug text-ink">
                 {q.sentence.text}
               </span>
               {hearBtn(() => void sayText(pc, q.sentence.text, q.sentence.audio))}

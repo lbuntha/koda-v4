@@ -53,6 +53,24 @@ describe("practice questions from a stop", () => {
     }
   });
 
+  it("finds a letter among its own kind when the course has two others, even in the Challenge Zone", () => {
+    const course = [E("s", "s", "consonant"), E("t", "t", "consonant"), E("p", "p", "consonant"), E("a", "a", "vowel"), E("i", "i", "vowel")];
+    const { normal, challenge } = practiceFor({ ...base, all: course, targets: [course[0]], content: null, settings: every });
+    for (const q of [...normal, ...challenge]) if (q.kind === "same" || q.kind === "hearLetter") expect(q.choices.every((c) => c.kind === "consonant")).toBe(true);
+  });
+
+  it("a word published without tiles is read and pictured, never built", () => {
+    const meetOnly = { ...ckContent, words: [], meet: { help: {}, word: { text: "sock", help: {}, picture: "sock" } as never } };
+    const { normal } = practiceFor({ ...base, all: english, targets: [ck], content: meetOnly, settings: every });
+    expect(normal.some((q) => q.kind === "readPick")).toBe(true);
+    expect(normal.some((q) => q.kind === "build" || q.kind === "gap")).toBe(false);
+  });
+
+  it("asks a letter missed before first, so a check brings it back early", () => {
+    const { normal } = practiceFor({ ...base, targets: PATH_LETTERS.slice(5, 10), content: null, settings: every, review: [ka] });
+    expect(normal.findIndex((q) => "answer" in q && q.answer.id === "ka")).toBe(0);
+  });
+
   it("a Khmer letter with no words, picture or voice still has scored questions (same)", () => {
     const { normal } = practiceFor({ ...base, targets: [ka], content: null, settings: silent });
     expect(normal.length).toBeGreaterThan(0);
