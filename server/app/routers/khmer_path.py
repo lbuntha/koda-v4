@@ -23,6 +23,7 @@ from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import AppError, Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import Model
+from app.path_items import to_new, with_legacy
 from app.rebus_verify import icon_ids
 from app.repos import khmer_path as repo
 from app.repos import library as library_repo
@@ -68,10 +69,24 @@ def _id(raw: str) -> str:
 # ------------------------------------------------------------------ shapes
 
 
+LANG = Annotated[str, Field(pattern=r"^[a-z]{2,3}$")]
+
+
+class HelpText(Model):
+    """Help for a learner who reads this language: what it means, how it sounds in their script, a hint, and the meaning said aloud."""
+
+    meaning: str = Field(default="", max_length=LONG)
+    sayAs: str = Field(default="", max_length=SHORT)
+    hint: str = Field(default="", max_length=LONG)
+    audio: CLIP | None = None
+
+
+Help = dict[LANG, HelpText]
+
+
 class Word(Model):
-    km: str = Field(min_length=1, max_length=SHORT)
-    say: str = Field(default="", max_length=SHORT)
-    en: str = Field(default="", max_length=LONG)
+    text: str = Field(min_length=1, max_length=SHORT)
+    help: Help = Field(default_factory=dict, max_length=8)
     picture: PICTURE | None = None
     # A person's (or the AI's) reading of it, a library clip. Changing the word drops it.
     audio: CLIP | None = None
@@ -81,8 +96,8 @@ class Word(Model):
 
 
 class Sentence(Model):
-    km: str = Field(min_length=1, max_length=LONG)
-    en: str = Field(default="", max_length=LONG)
+    text: str = Field(min_length=1, max_length=LONG)
+    help: Help = Field(default_factory=dict, max_length=8)
     question: str = Field(default="", max_length=LONG)
     choices: list[Annotated[str, Field(min_length=1, max_length=SHORT)]] = Field(default_factory=list, max_length=4)
     answer: str = Field(default="", max_length=SHORT)
@@ -93,12 +108,9 @@ class Sentence(Model):
 
 
 class Meet(Model):
-    """Meeting a letter: how it sounds, a hint for English speakers, and a word that starts with it."""
+    """Meeting a letter: a word that starts with it, and help (how it sounds, a hint) per learner language."""
 
-    # What is being learned, as written: ក, ា, ្ក, "sh". Empty: the stop's own letter (the first consonants).
-    symbol: str = Field(default="", max_length=12)
-    name: str = Field(default="", max_length=SHORT)
-    hint: str = Field(default="", max_length=LONG)
+    help: Help = Field(default_factory=dict, max_length=8)
     word: Word | None = None
     ok: bool = False
 
@@ -108,6 +120,12 @@ Step = Literal["meet", "find", "write", "read", "spell", "sentence"]
 
 
 class StopDraft(Model):
+    # The stop's name in the Studio and on the path, per language ("Book lesson 42").
+    title: dict[LANG, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=8)
+    # What is learned, as written: ក, ា, កក, "sh". Empty for a check.
+    symbol: str = Field(default="", max_length=12)
+    # Which of the course's kinds of letter it is (Khmer "1" or "2"), if any.
+    kind: str = Field(default="", max_length=16, pattern=r"^[a-z0-9-]*$")
     # What the child does here, in order. Empty: the app's own default for the stop.
     steps: list[Step] = Field(default_factory=list, max_length=6)
     sounds: list[Annotated[str, Field(min_length=1, max_length=12)]] = Field(default_factory=list, max_length=48)
@@ -122,11 +140,16 @@ class StopDraft(Model):
     build: list[Word] = Field(default_factory=list, max_length=12)
     note: str = Field(default="", max_length=600)
 
+    @model_validator(mode="before")
+    @classmethod
+    def _from_the_old_shape(cls, data: Any) -> Any:
+        return to_new(data) if isinstance(data, dict) else data
+
     @model_validator(mode="after")
     def _answers_are_choices(self) -> StopDraft:
         for s in self.sentences:
             if s.choices and s.answer and s.answer not in s.choices:
-                raise ValueError(f'"{s.answer}" is not one of the choices for "{s.km}".')
+                raise ValueError(f'"{s.answer}" is not one of the choices for "{s.text}".')
         return self
 
 
@@ -152,9 +175,13 @@ def _content(draft: dict[str, Any]) -> dict[str, Any]:
     def clean(row: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in row.items() if k != "ok"}
 
+    draft = to_new(draft)
     meet = draft.get("meet")
     sounds = draft.get("sounds") or []
     return {
+        "title": draft.get("title") or {},
+        "symbol": draft.get("symbol") or "",
+        "kind": draft.get("kind") or "",
         "steps": draft.get("steps") or [],
         "sounds": sounds,
         "soundAudio": {k: v for k, v in (draft.get("soundAudio") or {}).items() if k in sounds},
@@ -182,6 +209,7 @@ def _out(row: dict[str, Any]) -> StopOut:
 
 def photos_in(draft: dict[str, Any]) -> set[str]:
     """The library photos a draft shows, by image id."""
+    draft = to_new(draft)
     meet = draft.get("meet") or {}
     rows = [*(draft.get("words") or []), *(draft.get("build") or []), *([meet["word"]] if meet.get("word") else [])]
     keys = [w.get("picture") for w in rows]
@@ -192,6 +220,7 @@ def photos_in(draft: dict[str, Any]) -> set[str]:
 def problems(draft: dict[str, Any], missing_photos: set[str] | frozenset[str] = frozenset()) -> list[str]:
     """Why a stop cannot go live yet. Empty means it can."""
     out: list[str] = []
+    draft = to_new(draft)
     words, sentences, build, sounds = (draft.get(k) or [] for k in ("words", "sentences", "build", "sounds"))
     meet = draft.get("meet")
     if not (words or sentences or build or sounds or meet):
@@ -211,9 +240,9 @@ def problems(draft: dict[str, Any], missing_photos: set[str] | frozenset[str] = 
 
     def word(w: dict[str, Any], ok: bool) -> None:
         if not ok:
-            out.append(f"{w['km']} is not marked OK.")
-        if w.get("tiles") and "".join(w["tiles"]) != w["km"]:
-            out.append(f"The tiles for {w['km']} do not spell it.")
+            out.append(f"{w['text']} is not marked OK.")
+        if w.get("tiles") and "".join(w["tiles"]) != w["text"]:
+            out.append(f"The tiles for {w['text']} do not spell it.")
         picture(w.get("picture"))
 
     # The meeting is checked only when the child sees it (a Meet step, or the default steps).
@@ -227,9 +256,9 @@ def problems(draft: dict[str, Any], missing_photos: set[str] | frozenset[str] = 
         word(w, bool(w.get("ok")))
     for s in sentences:
         if not s.get("ok"):
-            out.append(f"{s['km']} is not marked OK.")
+            out.append(f"{s['text']} is not marked OK.")
         if s.get("question") and (len(s.get("choices") or []) < 2 or not s.get("answer")):
-            out.append(f"The question for {s['km']} needs at least two choices and an answer.")
+            out.append(f"The question for {s['text']} needs at least two choices and an answer.")
         for p in s.get("pictures") or []:
             picture(p)
     return out
@@ -248,7 +277,8 @@ async def problems_of(db: Any, drafts: list[dict[str, Any]]) -> list[list[str]]:
 @router.get("/stops")
 async def published_stops(db: Db, _: CanRead) -> dict[str, list[dict[str, Any]]]:
     """Everything children read on the path, one entry per published stop."""
-    return {"stops": await repo.list_published(db)}
+    # The new item shape, with the old fields beside it for apps that still read them.
+    return {"stops": [with_legacy(to_new(s)) for s in await repo.list_published(db)]}
 
 
 # ------------------------------------------------------------------ studio

@@ -42,9 +42,10 @@ async def list_published_stops(db: AsyncIOMotorDatabase, course: str, ids: list[
 
 async def published_symbols(db: AsyncIOMotorDatabase, course: str) -> dict[str, str]:
     """The symbol of every published stop that has one (a vowel's ា): small enough for the course index."""
-    query = {"course": course, "published.meet.symbol": {"$nin": [None, ""]}}
-    rows = db.path_stops.find(query, {"_id": 0, "id": 1, "published.meet.symbol": 1})
-    return {r["id"]: r["published"]["meet"]["symbol"] async for r in rows}
+    # The stop's own symbol; a stop published before the move keeps it on its meeting.
+    query = {"course": course, "$or": [{"published.symbol": {"$nin": [None, ""]}}, {"published.meet.symbol": {"$nin": [None, ""]}}]}
+    rows = db.path_stops.find(query, {"_id": 0, "id": 1, "published.symbol": 1, "published.meet.symbol": 1})
+    return {r["id"]: r["published"].get("symbol") or r["published"]["meet"]["symbol"] async for r in rows}
 
 
 async def get_stop(db: AsyncIOMotorDatabase, course: str, stop_id: str) -> dict[str, Any] | None:
@@ -183,7 +184,7 @@ async def ensure_courses(db: AsyncIOMotorDatabase, courses: list[dict[str, Any]]
         res = await db.path_courses.update_one({"id": c["id"]}, {"$setOnInsert": {**c, "createdAt": t, "updatedAt": t}}, upsert=True)
         created += 1 if res.upserted_id is not None else 0
         # Settings added to the seed later reach a course that has none of its own yet.
-        for key in ("helper", "tiles", "classes"):
+        for key in ("help", "tiles", "classes"):
             if key in c:
                 await db.path_courses.update_one({"id": c["id"], key: {"$exists": False}}, {"$set": {key: c[key]}})
     return created

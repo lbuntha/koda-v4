@@ -21,6 +21,7 @@ from pydantic import Field
 from app.deps import AUTHENTICATED, Db
 from app.errors import AppError, NotFound
 from app.models.common import Model
+from app.path_items import to_new, with_legacy
 from app.repos import paths as repo
 from app.routers.khmer_path import STOP_ID, CanEdit, CanPublish, CanRead, StopDraft, _content, _draft_dump, _out, problems_of
 from app.security import principal_can
@@ -77,7 +78,8 @@ class CourseIn(Model):
     """A course's settings: what language it teaches, what language meanings are written in, how words split into tiles."""
 
     language: LANG
-    helper: LANG = "en"
+    # The languages learners may get help in (meanings, hints, sounds-like). May be empty.
+    help: list[LANG] = Field(default_factory=list, max_length=8)
     title: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=8)
     tiles: str = Field(default="letters", pattern="^(" + "|".join(TILE_RULES) + ")$")
     classes: list[LetterClass] = Field(default_factory=list, max_length=8)
@@ -90,7 +92,7 @@ def _course_out(row: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": row["id"],
         "language": language,
-        "helper": row.get("helper") or "en",
+        "help": row["help"] if isinstance(row.get("help"), list) else [row.get("helper") or "en"],
         "title": row.get("title") or {},
         "tiles": row.get("tiles") or ("khmer" if language == "km" else "letters"),
         "classes": row.get("classes") or [],
@@ -152,7 +154,8 @@ async def unit_content(course: str, unit: str, db: Db, _: CanRead) -> dict[str, 
     if row is None or not row.get("published"):
         raise NotFound("No such unit.", "unit_not_found")
     stops = await repo.list_published_stops(db, course, list(row.get("stops") or []))
-    return {"unit": _unit_out(row), "stops": stops}
+    # The new item shape, with the old fields beside it for apps that still read them.
+    return {"unit": _unit_out(row), "stops": [with_legacy(to_new(s)) for s in stops]}
 
 
 # ------------------------------------------------------------------ studio: units

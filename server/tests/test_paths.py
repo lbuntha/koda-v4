@@ -147,11 +147,11 @@ async def test_an_editor_makes_a_course_in_any_language_and_only_the_owner_puts_
     owner = await _login(client, db, "owner@example.com", platform_role="core")
 
     km = (await client.get("/paths/studio/courses", headers=editor)).json()["courses"][0]
-    assert km["tiles"] == "khmer" and km["helper"] == "en" and [c["id"] for c in km["classes"]] == ["1", "2"]
+    assert km["tiles"] == "khmer" and km["help"] == ["en"] and [c["id"] for c in km["classes"]] == ["1", "2"]
 
     body = {
         "language": "fr",
-        "helper": "km",
+        "help": ["km"],
         "title": {"fr": "Apprendre le français", "km": "រៀនភាសាបារាំង"},
         "classes": [{"id": "vowel", "name": {"km": "ស្រៈ"}}],
     }
@@ -171,3 +171,28 @@ async def test_an_editor_makes_a_course_in_any_language_and_only_the_owner_puts_
         "/paths/studio/fr/units/fr-u1", headers=editor, json={"title": {"fr": "Les voyelles"}, "order": 1, "stops": [], "tags": []}
     )
     assert [u["id"] for u in (await client.get("/paths/studio/fr", headers=editor)).json()["units"]] == ["fr-u1"]
+
+
+async def test_older_apps_still_read_km_and_en_and_the_index_reads_the_stop_symbol(client, db):
+    await _seed(db)
+    child = await _login(client, db, "old-app@example.com", platform_role="creator")
+    ka = (await repo.get_stop(db, "km", "ka"))["draft"]
+    await repo.publish_stop(
+        db, "km", "ka", {"words": [{"text": "ខែ", "help": {"en": {"meaning": "moon"}}, "tiles": []}], "steps": ka["steps"]}, "owner"
+    )
+    word = (await client.get("/paths/km/units/km-u1", headers=child)).json()["stops"][0]["words"][0]
+    assert word["km"] == word["text"] == "ខែ" and word["en"] == "moon"
+    await repo.publish_stop(db, "km", "vaa", {"symbol": "ា", "meet": {"word": None, "help": {}}}, "owner")
+    await repo.set_unit_published(db, "km", "km-u9", True, "owner")
+    u9 = next(u for u in (await client.get("/paths/courses", headers=child)).json()["courses"][0]["units"] if u["id"] == "km-u9")
+    assert u9["symbols"] == {"vaa": "ា"}
+
+
+async def test_a_course_offers_several_help_languages_and_an_old_row_reads_its_single_one(client, db):
+    await _seed(db)
+    editor = await _login(client, db, "help@example.com", platform_role="creator")
+    fr = (await client.post("/paths/studio/courses", headers=editor, json={"language": "fr", "help": ["km", "en"]})).json()
+    assert fr["help"] == ["km", "en"]
+    await db.path_courses.update_one({"id": "fr"}, {"$unset": {"help": ""}, "$set": {"helper": "km"}})
+    listed = (await client.get("/paths/studio/courses", headers=editor)).json()["courses"]
+    assert next(c for c in listed if c["id"] == "fr")["help"] == ["km"]

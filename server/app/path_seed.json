@@ -9,7 +9,6 @@
         "km": "រៀនភាសាខ្មែរ"
       },
       "published": true,
-      "helper": "en",
       "tiles": "khmer",
       "classes": [
         {
@@ -26,6 +25,9 @@
             "km": "សំឡេងអូ"
           }
         }
+      ],
+      "help": [
+        "en"
       ]
     }
   ],

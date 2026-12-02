@@ -112,7 +112,16 @@ async def test_an_editor_checks_items_and_only_the_owner_publishes_a_fully_check
     # Children get the frozen copy, without the editors' marks.
     live = (await client.get("/khmer-path/stops", headers=editor)).json()["stops"]
     assert [s["id"] for s in live] == ["ka"]
-    assert live[0]["words"][0] == {"km": "កោះ", "say": "kaoh", "en": "island", "picture": "island", "audio": CLIP, "tiles": ["ក", "ោះ"]}
+    help_en = {"meaning": "island", "sayAs": "kaoh", "hint": "", "audio": None}
+    old_fields = {"km": "កោះ", "say": "kaoh", "en": "island"}
+    assert live[0]["words"][0] == {
+        "text": "កោះ",
+        "help": {"en": help_en},
+        "picture": "island",
+        "audio": CLIP,
+        "tiles": ["ក", "ោះ"],
+        **old_fields,
+    }
     assert "ok" not in live[0]["meet"] and "ok" not in live[0]["meet"]["word"]
     assert live[0]["meet"]["word"]["km"] == "កង្កែប" and live[0]["soundAudio"]
 
@@ -134,3 +143,21 @@ async def test_a_bad_draft_is_refused(client, db, signup_body):
     tokens = (await client.post("/auth/signup", json=signup_body("parent@example.com"))).json()
     parent = {"Authorization": f"Bearer {tokens['accessToken']}"}
     assert (await client.get("/khmer-path/studio/stops", headers=parent)).status_code == 403
+
+
+async def test_an_old_shape_body_is_saved_in_the_new_shape(client, db):
+    editor = await _login(client, db, "shape@example.com", platform_role="creator")
+    body = {"words": [{"km": "ខែ", "en": "moon", "ok": True}], "meet": {"symbol": "ក", "hint": "k", "word": None, "ok": True}}
+    r = await client.put("/khmer-path/studio/stops/ka", headers=editor, json=body)
+    assert r.status_code == 200, r.text
+    draft = r.json()["draft"]
+    assert draft["words"][0] == {
+        "text": "ខែ",
+        "help": {"en": {"meaning": "moon", "sayAs": "", "hint": "", "audio": None}},
+        "tiles": [],
+        "picture": None,
+        "audio": None,
+        "ok": True,
+    }
+    assert draft["symbol"] == "ក" and draft["meet"]["help"]["en"]["hint"] == "k"
+    assert draft["title"] == {} and draft["kind"] == ""
