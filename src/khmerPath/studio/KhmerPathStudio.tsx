@@ -21,6 +21,7 @@ import { CourseEditor } from "./CourseEditor";
 import { FIELD, StopEditor } from "./StopSteps";
 import { STOP_FILTERS, passesFilter, stopFacts, stopMatches, stopName, symbolOf, type StopFilter } from "./stopFilters";
 import { languageName } from "../languages";
+import { letterById } from "../letters";
 import { checkedCount } from "../content";
 import { normalizeDraft } from "../items";
 import { isCheck, missingVoices, withAudio } from "./aiFill";
@@ -216,7 +217,7 @@ export const KhmerPathStudio: React.FC = () => {
           </UIButton>
         </section>
       ) : unit ? (
-        <UnitEditor key={unit.id} course={course} unit={unit} canPublish={canPublish} onBack={() => setUnitId(null)} onChanged={refreshUnits} />
+        <UnitEditor key={unit.id} course={course} unit={unit} allUnits={units ?? []} canPublish={canPublish} onBack={() => setUnitId(null)} onChanged={refreshUnits} />
       ) : (
         <section className="space-y-3" aria-label={t("khmerPathStudio.units")}>
           <div className="flex flex-wrap items-center gap-2">
@@ -305,10 +306,12 @@ export const KhmerPathStudio: React.FC = () => {
 const UnitEditor: React.FC<{
   course: string;
   unit: StudioUnit;
+  /** Every unit of the course, so a stop knows the letters taught before it. */
+  allUnits: readonly StudioUnit[];
   canPublish: boolean;
   onBack(): void;
   onChanged(): Promise<void>;
-}> = ({ course, unit, canPublish, onBack, onChanged }) => {
+}> = ({ course, unit, allUnits, canPublish, onBack, onChanged }) => {
   const { t, language: lang } = useT();
   const settings = useCourseSettings();
   const { language, help: helpLangs } = settings;
@@ -379,6 +382,16 @@ const UnitEditor: React.FC<{
   };
 
   /** The unit's stops with something to voice: Gemini reads them stop by stop, and each stop is saved as it is done. */
+  /** The symbols taught before a stop: every earlier unit's stops, then this unit's up to it (read when AI is asked, not before). */
+  const taughtBefore = async (stopId: string): Promise<string[]> => {
+    const symbolOfRow = (id: string, row?: StudioStop) => row?.draft.symbol || letterById(id)?.letter || "";
+    const earlier = allUnits.filter((u) => u.order < unit.order);
+    const loaded = await Promise.all(earlier.map((u) => PathStudioAPI.unitStops(course, u.id).catch(() => ({ stops: [] as StudioStop[] }))));
+    const earlierRows = new Map(loaded.flatMap((r) => r.stops).map((r) => [r.id, r]));
+    const before = [...earlier.flatMap((u) => u.stops).map((id) => symbolOfRow(id, earlierRows.get(id))), ...form.stops.slice(0, form.stops.indexOf(stopId)).map((id) => symbolOfRow(id, rows.get(id)))];
+    return before.filter(Boolean);
+  };
+
   const toVoice = form.stops.flatMap((id) => {
     const row = rows.get(id);
     const todo = row ? missingVoices(row.draft, id, language, helpLangs) : [];
@@ -430,6 +443,7 @@ const UnitEditor: React.FC<{
         canPublish={canPublish}
         onBack={() => setOpenStop(null)}
         onChanged={loadStops}
+        taughtBefore={() => taughtBefore(openStop)}
       />
     );
   }

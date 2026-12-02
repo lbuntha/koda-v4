@@ -294,6 +294,7 @@ const STUDIO_AI_ROUTES = new Set([
   "/api/library/story", "/api/library/draft", "/api/library/voice", "/api/library/voice/openai",
   "/api/library/image/gemini", "/api/library/image/prompt", "/api/library/image/openai",
   "/api/library/match-question", "/api/library/word-notes", "/api/library/correct-question",
+  "/api/path/suggest",
 ]);
 
 // Lazy initialize Gemini client
@@ -2279,6 +2280,75 @@ app.post("/api/library/word-notes", async (req, res) => {
   } catch (error: any) {
     console.error("Error in /api/library/word-notes:", error);
     res.status(502).json({ error: { code: "word_notes_failed", message: error?.message ?? "The suggestions could not be made." } });
+  }
+});
+
+/**
+ * Language Studio: AI drafts of words or sentences for one stop of a language
+ * course, for a reader to check. Only short everyday words a young child knows,
+ * using only the letters taught so far, each with its meaning in every help
+ * language. The app keeps only words whose letters were taught and turns every
+ * suggestion's OK off; nothing reaches a child until a reader checks it.
+ */
+const PATH_SUGGEST_BRIEF = (kind: "words" | "sentences", language: string, help: string[], taught: string[], have: string[], count: number) => {
+  const name = (code: string) => {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
+  const helpLine = help.length
+    ? `For each, give its meaning in ${help.map(name).join(", ")} (keys ${help.join(", ")}), short and plain, as a young child's word card would.`
+    : "Give no meanings.";
+  return `You help a teacher write a beginner ${name(language)} reading course for young children (ages 5–8), one letter or sound at a time.
+The letters taught so far are: ${taught.join(" ")}
+${kind === "words"
+    ? `Suggest ${count} short, common, concrete ${name(language)} words a young child knows (things, animals, actions), spelled ONLY with those letters (marks and vowel signs written on them are fine). Prefer words that can be drawn as a picture.`
+    : `Suggest ${count} very short, simple ${name(language)} sentences (3–6 words) a young child can read, using mostly those letters. No names of real people or brands.`}
+${have.length ? `The lesson already has: ${have.slice(0, 60).join(" | ")}. Do not repeat these.` : ""}
+Write the ${kind === "words" ? "word" : "sentence"} in standard ${name(language)} spelling, in its own script. Nothing unsafe or unkind for children.
+${helpLine}
+Reply with JSON only: {"items":[{"text":"...","help":{${help.map((h) => `"${h}":{"meaning":"..."}`).join(",")}}}]}`;
+};
+
+app.post("/api/path/suggest", async (req, res) => {
+  const { provider: askedProvider, kind: askedKind, language, help, taught, have, count } = req.body ?? {};
+  const authorization = req.headers.authorization;
+  const kind = askedKind === "sentences" ? "sentences" : "words";
+  const lang = typeof language === "string" && /^[a-z]{2,3}$/.test(language) ? language : "";
+  const helpLangs: string[] = Array.isArray(help) ? help.filter((h: unknown) => typeof h === "string" && /^[a-z]{2,3}$/.test(h)).slice(0, 8) : [];
+  const letters: string[] = Array.isArray(taught) ? taught.slice(0, 200).map((x: unknown) => String(x ?? "").slice(0, 12)).filter(Boolean) : [];
+  const done: string[] = Array.isArray(have) ? have.slice(0, 200).map((x: unknown) => String(x ?? "").slice(0, 120)) : [];
+  const n = Math.max(1, Math.min(8, Number(count) || 6));
+  if (!authorization) return res.status(401).json({ error: { code: "auth", message: "Sign in to get suggestions." } });
+  if (!lang || !letters.length) return res.status(400).json({ error: { code: "bad_request", message: "Give the stop a symbol first." } });
+  try {
+    const may = await fetch(`${API_URL}/v1/library/can-author`, { headers: { Authorization: authorization } });
+    if (may.status === 401) return res.status(401).json({ error: { code: "auth", message: "Your session has ended. Sign in again." } });
+    if (!may.ok) return res.status(403).json({ error: { code: "not_an_operator", message: "Only an operator can make suggestions." } });
+    if (!(await systemAllows("ai.libraryDrafts", authorization))) return res.status(503).json({ error: { code: "feature_disabled", message: "AI drafts are switched off." } });
+    const answer = await askLibraryAi(authorization, askedProvider, PATH_SUGGEST_BRIEF(kind, lang, helpLangs, letters, done, n), `${kind} for a ${lang} course`, res);
+    if (!answer) return;
+    const made = extractJson(answer.text) as { items?: unknown } | null;
+    const clean = (x: unknown, max: number) => String(x ?? "").trim().slice(0, max);
+    const items = Array.isArray(made?.items)
+      ? (made.items as any[]).flatMap((it) => {
+          const text = clean(it?.text, kind === "words" ? 40 : 160);
+          if (!text) return [];
+          const helpOut: Record<string, { meaning: string }> = {};
+          for (const h of helpLangs) {
+            const meaning = clean(it?.help?.[h]?.meaning, 80);
+            if (meaning) helpOut[h] = { meaning };
+          }
+          return [{ text, help: helpOut }];
+        }).slice(0, n)
+      : [];
+    if (!items.length) return res.status(502).json({ error: { code: "not_json", message: "The AI did not return usable suggestions. Try again." } });
+    res.json({ items, provider: answer.provider });
+  } catch (error: any) {
+    console.error("Error in /api/path/suggest:", error);
+    res.status(502).json({ error: { code: "suggest_failed", message: error?.message ?? "The suggestions could not be made." } });
   }
 });
 

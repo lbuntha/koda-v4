@@ -48,6 +48,8 @@ const ai = vi.hoisted(() => ({ geminiClip: vi.fn(), generateBookImage: vi.fn(), 
 vi.mock("./ClipControls", async (importOriginal) => ({ ...(await importOriginal<typeof import("./ClipControls")>()), geminiClip: ai.geminiClip }));
 vi.mock("../../library/imageGenerationApi", () => ({ generateBookImage: ai.generateBookImage, cropToShape: async (b: Blob) => b }));
 vi.mock("../../library/photos", () => ({ uploadAiPicture: ai.uploadAiPicture }));
+const drafts = vi.hoisted(() => ({ suggest: vi.fn() }));
+vi.mock("./aiSuggest", () => ({ suggest: drafts.suggest }));
 
 import { KhmerPathStudio } from "./KhmerPathStudio";
 import { LearningLog } from "../../lib/learning";
@@ -309,8 +311,19 @@ describe("the path Studio", () => {
 
   it("plays the whole course's drafts on the child's path", async () => {
     render(<KhmerPathStudio />);
-    fireEvent.click(await screen.findByRole("button", { name: "Play this course" }));
-    expect(await screen.findByRole("button", { name: /Start with ក/ })).toBeTruthy();
+    await screen.findByText("ក ខ");
+    fireEvent.click(screen.getByRole("button", { name: "Play this course" }));
+    // The path screens load on first use: give them time on a cold run.
+    expect(await screen.findByRole("button", { name: /Start with ក/ }, { timeout: 5000 })).toBeTruthy();
     expect(api.unitStops).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks AI for words with the letters taught so far, and adds them unchecked", async () => {
+    drafts.suggest.mockResolvedValue([{ text: "កក", help: { en: { meaning: "frozen" } }, picture: null, tiles: [], ok: false }]);
+    await openLesson({ symbol: "ក", steps: ["read"], words: [] });
+    fireEvent.click(screen.getByRole("button", { name: "Suggest words" }));
+    await waitFor(() => expect(screen.getAllByDisplayValue("កក").length).toBeGreaterThan(0));
+    expect(drafts.suggest).toHaveBeenCalledWith("words", expect.objectContaining({ language: "km", help: ["en"], taught: expect.arrayContaining(["ក"]) }));
+    expect(screen.getByRole("switch", { name: /កក/ }).getAttribute("aria-checked")).toBe("false");
   });
 });

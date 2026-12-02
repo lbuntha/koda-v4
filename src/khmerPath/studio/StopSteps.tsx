@@ -26,6 +26,7 @@ import { normalizeDraft, splitTiles } from "../items";
 import { isCheck, makePicture, missingPictures, missingVoices, picturePrompt, stepsOf, withAudio, withPicture, type ItemRef, type VoiceSpot } from "./aiFill";
 import { PathStudioAPI, type StudioStop } from "./studioApi";
 import { DraftPath } from "./draftCourse";
+import { suggest } from "./aiSuggest";
 import { canSpeakAny } from "../../library/voice";
 
 type Word = PathWord & { ok: boolean };
@@ -49,7 +50,9 @@ export const StopEditor: React.FC<{
   canPublish: boolean;
   onBack(): void;
   onChanged(): Promise<void>;
-}> = ({ course, stopId, title, row, problems, canPublish, onBack, onChanged }) => {
+  /** The symbols taught before this stop (earlier units and stops), for AI suggestions. */
+  taughtBefore?(): Promise<string[]>;
+}> = ({ course, stopId, title, row, problems, canPublish, onBack, onChanged, taughtBefore }) => {
   const { t, language: uiLang } = useT();
   const { language, help: helpLangs, tiles: tileRule, classes } = useCourseSettings();
   const [draft, setDraft] = useState<StopDraft>(() => normalizeDraft({ ...emptyDraft(), ...(row?.draft ?? {}) }));
@@ -61,6 +64,7 @@ export const StopEditor: React.FC<{
   const [voicing, setVoicing] = useState<{ done: number; total: number } | null>(null);
   const [picturing, setPicturing] = useState<{ done: number; total: number } | null>(null);
   const [soundsText, setSoundsText] = useState(() => (row?.draft.sounds ?? []).join(" "));
+  const [suggesting, setSuggesting] = useState<"words" | "sentences" | null>(null);
 
   const change = (next: StopDraft) => {
     setDraft(next);
@@ -98,6 +102,31 @@ export const StopEditor: React.FC<{
       setBusy(false);
     }
   };
+  /** AI drafts words or sentences that use the letters taught so far; each arrives with its OK off for a reader to check. */
+  const suggestInto = async (list: "words" | "build" | "sentences") => {
+    const kind = list === "sentences" ? "sentences" : "words";
+    setSuggesting(kind);
+    setMessage(null);
+    try {
+      const before = (await taughtBefore?.()) ?? [];
+      const taught = [...before, draft.symbol ?? "", letterById(stopId)?.letter ?? ""].filter(Boolean);
+      const have = (list === "sentences" ? draft.sentences : draft[list]).map((x) => x.text);
+      const input = { language, help: helpLangs, taught, have, count: kind === "words" ? 6 : 4 };
+      if (kind === "words") {
+        const words = await suggest("words", input);
+        const l = list as "words" | "build";
+        change({ ...draft, [l]: [...draft[l], ...words.map((w) => ({ ...w, tiles: splitTiles(w.text, tileRule) }))] });
+      } else {
+        const sentences = await suggest("sentences", input);
+        change({ ...draft, sentences: [...draft.sentences, ...sentences.map((x) => ({ ...x, pictures: [] }))] });
+      }
+    } catch (e) {
+      setMessage({ tone: "error", text: messageOf(e) });
+    } finally {
+      setSuggesting(null);
+    }
+  };
+
   const save = () => act(() => PathStudioAPI.saveStop(course, stopId, draft), t("khmerPathStudio.saved"));
   const publish = () => act(() => PathStudioAPI.publishStop(course, stopId), t("khmerPathStudio.published"));
   const unpublish = () => act(() => PathStudioAPI.unpublishStop(course, stopId), t("khmerPathStudio.unpublished"));
@@ -234,9 +263,14 @@ export const StopEditor: React.FC<{
           {w.tiles.length > 0 && w.tiles.join("") !== w.text ? <p className="text-sm font-bold text-rose-600">{t("khmerPathStudio.tilesWrong")}</p> : null}
         </div>
       ))}
-      <UIButton size="sm" variant="secondary" icon={<Plus />} onClick={() => change({ ...draft, [list]: [...draft[list], { text: "", help: {}, picture: null, tiles: [], ok: false }] })}>
-        {t("khmerPathStudio.addWord")}
-      </UIButton>
+      <div className="flex flex-wrap gap-2">
+        <UIButton size="sm" variant="secondary" icon={<Plus />} onClick={() => change({ ...draft, [list]: [...draft[list], { text: "", help: {}, picture: null, tiles: [], ok: false }] })}>
+          {t("khmerPathStudio.addWord")}
+        </UIButton>
+        <UIButton size="sm" variant="ghost" icon={<Sparkles />} disabled={busy || suggesting !== null} onClick={() => void suggestInto(list)}>
+          {suggesting === "words" ? t("khmerPathStudio.suggest.working") : t("khmerPathStudio.suggest.words")}
+        </UIButton>
+      </div>
     </div>
   );
 
@@ -396,6 +430,9 @@ export const StopEditor: React.FC<{
             onClick={() => change({ ...draft, sentences: [...draft.sentences, { text: "", help: {}, question: "", choices: [], answer: "", pictures: [], ok: false }] })}
           >
             {t("khmerPathStudio.addSentence")}
+          </UIButton>
+          <UIButton size="sm" variant="ghost" icon={<Sparkles />} disabled={busy || suggesting !== null} onClick={() => void suggestInto("sentences")}>
+            {suggesting === "sentences" ? t("khmerPathStudio.suggest.working") : t("khmerPathStudio.suggest.sentences")}
           </UIButton>
         </section>
       ) : null}

@@ -6886,6 +6886,13 @@
       "live": "Live",
       "missingVoices": "Missing voices",
       "missingPictures": "Missing pictures"
+    },
+    "suggest": {
+      "words": "Suggest words",
+      "sentences": "Suggest sentences",
+      "working": "Asking AI…",
+      "failed": "The suggestions could not be made. Try again.",
+      "none": "AI found no new words with the letters taught so far."
     }
   },
   "languagePath": {
