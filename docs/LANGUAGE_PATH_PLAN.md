@@ -95,6 +95,27 @@ sentences. The English trace sets already exist (A–Z, a–z, 0–9).
 5. **English course:** units for letters and phonics; I draft, the owner
    checks.
 
+### Status, 2026-12-02: language courses phase 2 built (local, not deployed)
+
+Design: docs/superpowers/specs/2026-12-02-language-courses-design.md; plan:
+docs/superpowers/plans/2026-12-02-language-courses-phase2.md.
+
+- One item shape for every course: `text` plus help per learner language
+  (`help.en.meaning`, `sayAs`, `hint`, `audio`). No English base. A stop has a
+  `title` per language, a `symbol` and a letter `kind`. A course has `help`
+  languages (none, one or several) instead of one helper language.
+- Stored stops move to the new shape when the API starts (once; untouched rows
+  stay untouched). The 33 consonants carry their symbol, kind and title as
+  content. Older apps still get `km`/`en`/`say` beside the new fields.
+- The path reads either shape (offline caches on phones keep working).
+- Language Studio: a stop opens as steps (Content → Help → Pictures → Voice →
+  Preview → Publish); unit list has search and filters; AI voices for a whole
+  unit or a stop, AI pictures per word or all missing; anything AI made needs
+  its OK again.
+- Next: phase 3, the child path for any course (help language chosen by the
+  course, Preview from the real round), then the VPS deploy when asked
+  (back up path data first).
+
 ## Decisions (owner, 2026-12-01)
 
 1. **One card.** It reads "Learn Khmer" while Khmer is the only course, and
