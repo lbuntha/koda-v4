@@ -67,12 +67,12 @@ async def test_a_stop_from_before_letters_had_meeting_content_gets_it_once(db):
     await repo.save_draft(db, "ka", old, "u_reader")
     await repo.ensure_seed(db, SEED, "system")
     meet = (await repo.get(db, "ka"))["draft"]["meet"]
-    assert meet["word"]["km"] == "កង្កែប" and meet["ok"] is False
+    assert meet["word"]["text"] == "កង្កែប" and meet["ok"] is False
     # An editor's own meeting content is kept.
-    mine = {**old, "meet": {**meet, "hint": "my hint"}}
+    mine = {**old, "meet": {**meet, "help": {"en": {"hint": "my hint"}}}}
     await repo.save_draft(db, "ka", mine, "u_reader")
     await repo.ensure_seed(db, SEED, "system")
-    assert (await repo.get(db, "ka"))["draft"]["meet"]["hint"] == "my hint"
+    assert (await repo.get(db, "ka"))["draft"]["meet"]["help"]["en"]["hint"] == "my hint"
 
 
 def test_a_photo_must_be_in_the_library_and_voices_are_optional():

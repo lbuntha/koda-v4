@@ -64,7 +64,7 @@ async def test_children_get_the_course_index_then_one_unit_at_a_time(client, db)
 
     # A vowel's symbol is in the index once published, so the path can draw it before its unit downloads.
     vaa = (await repo.get_stop(db, "km", "vaa"))["draft"]
-    await repo.publish_stop(db, "km", "vaa", {"meet": vaa["meet"]}, "owner")
+    await repo.publish_stop(db, "km", "vaa", {"symbol": vaa["symbol"], "meet": vaa["meet"]}, "owner")
     await repo.set_unit_published(db, "km", "km-u9", True, "owner")
     u9 = next(u for u in (await client.get("/paths/courses", headers=child)).json()["courses"][0]["units"] if u["id"] == "km-u9")
     assert u9["symbols"] == {"vaa": "ា"}
@@ -134,11 +134,11 @@ def test_the_grade_1_course_follows_the_book():
     units = COURSES["units"]["km"]
     assert len(units) == 30 and units[8]["title"]["en"] == "Vowel signs" and len(units[8]["stops"]) == 24
     by = {s["id"]: s["draft"] for s in STOPS}
-    assert by["g1l040"]["meet"]["symbol"] == "កក" and by["g1l040"]["steps"] == ["meet", "read", "spell"]
-    assert by["g1l101"]["steps"] == ["read", "sentence"] and by["g1l101"]["meet"]["symbol"] == "គ្រូ"
+    assert by["g1l040"]["symbol"] == "កក" and by["g1l040"]["steps"] == ["meet", "read", "spell"]
+    assert by["g1l101"]["steps"] == ["read", "sentence"] and by["g1l101"]["symbol"] == "គ្រូ"
     for s in STOPS:
         for w in s["draft"]["words"] + s["draft"]["build"]:
-            assert not w["tiles"] or "".join(w["tiles"]) == w["km"], (s["id"], w["km"])
+            assert not w["tiles"] or "".join(w["tiles"]) == w["text"], (s["id"], w["text"])
 
 
 async def test_an_editor_makes_a_course_in_any_language_and_only_the_owner_puts_it_live(client, db):
@@ -196,3 +196,29 @@ async def test_a_course_offers_several_help_languages_and_an_old_row_reads_its_s
     await db.path_courses.update_one({"id": "fr"}, {"$unset": {"help": ""}, "$set": {"helper": "km"}})
     listed = (await client.get("/paths/studio/courses", headers=editor)).json()["courses"]
     assert next(c for c in listed if c["id"] == "fr")["help"] == ["km"]
+
+
+async def test_the_move_converts_once_keeps_untouched_rows_untouched_and_never_overwrites_edits(db):
+    await _seed(db)
+    t = (await repo.get_stop(db, "km", "kha"))["updatedAt"]
+    await db.path_stops.update_one({"id": "kha"}, {"$set": {"draft.words": [{"km": "ខែ", "en": "moon", "ok": False}], "draft.symbol": ""}})
+    old_meet = {"symbol": "", "hint": "mine", "word": None, "ok": True}
+    await db.path_stops.update_one({"id": "ka"}, {"$set": {"draft.symbol": "", "draft.kind": "", "draft.meet": old_meet}})
+    assert await repo.migrate_items(db) >= 1
+    assert await repo.migrate_items(db) == 0
+    kha = await repo.get_stop(db, "km", "kha")
+    assert kha["draft"]["words"][0]["text"] == "ខែ" and kha["updatedAt"] == t
+    await repo.fill_letters(db, "km", STOPS)
+    ka = (await repo.get_stop(db, "km", "ka"))["draft"]
+    assert ka["symbol"] == "ក" and ka["kind"] == "1" and ka["meet"]["help"]["en"]["hint"] == "mine"
+
+
+def test_every_seed_stop_is_in_the_new_shape_and_every_consonant_has_its_symbol_and_kind():
+    from app.routers.khmer_path import StopDraft
+
+    by = {s["id"]: s["draft"] for s in STOPS}
+    for s in STOPS:
+        assert StopDraft.model_validate(s["draft"]).model_dump(by_alias=True) is not None
+        assert "km" not in json.dumps([s["draft"].get(k) for k in ("words", "build", "sentences")]), s["id"]
+    assert by["ka"]["symbol"] == "ក" and by["ka"]["kind"] == "1" and by["ko"]["kind"] == "2"
+    assert by["g1l040"]["title"] == {"en": "Book lesson 42", "km": "មេរៀនទី ៤២"}

@@ -21,6 +21,7 @@ from typing import Any
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app.models.common import now
+from app.path_items import to_new
 
 # ------------------------------------------------------------------ stops
 
@@ -148,6 +149,46 @@ async def refresh_untouched_units(db: AsyncIOMotorDatabase, course: str, units: 
         if any(row.get(k) != v for k, v in fields.items()):
             res = await db.path_units.update_one({"course": course, "id": unit["id"], "updatedAt": row["updatedAt"]}, {"$set": fields})
             changed += res.modified_count
+    return changed
+
+
+async def migrate_items(db: AsyncIOMotorDatabase) -> int:
+    """Move every stored stop to the item shape every course shares (path_items).
+
+    Runs at start-up; changes nothing the second time. `updatedAt` is left alone,
+    so a stop nobody edited still counts as untouched for the seed refresh.
+    """
+    changed = 0
+    async for row in db.path_stops.find({}, {"_id": 1, "draft": 1, "published": 1}):
+        fields: dict[str, Any] = {}
+        for key in ("draft", "published"):
+            value = row.get(key)
+            if isinstance(value, dict) and to_new(value) != value:
+                fields[key] = to_new(value)
+        if fields:
+            await db.path_stops.update_one({"_id": row["_id"]}, {"$set": fields})
+            changed += 1
+    return changed
+
+
+async def fill_letters(db: AsyncIOMotorDatabase, course: str, seed: list[dict[str, Any]]) -> int:
+    """Give a stop the seed's symbol, letter kind and title where it has none yet; never overwrite what is there."""
+    changed = 0
+    for stop in seed:
+        row = await get_stop(db, course, stop["id"])
+        if row is None:
+            continue
+        fields: dict[str, Any] = {}
+        for key in ("draft", "published"):
+            have = row.get(key)
+            if not isinstance(have, dict):
+                continue
+            for field in ("symbol", "kind", "title"):
+                if stop["draft"].get(field) and not have.get(field):
+                    fields[f"{key}.{field}"] = stop["draft"][field]
+        if fields:
+            await db.path_stops.update_one({"course": course, "id": stop["id"]}, {"$set": fields})
+            changed += 1
     return changed
 
 

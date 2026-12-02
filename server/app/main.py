@@ -249,6 +249,11 @@ async def _prepare(db) -> None:
     adopted = await paths_repo.adopt_khmer_path_stops(db)
     if adopted:
         log.info("moved %s Khmer Path stops into the Khmer course", adopted)
+    # Every stop in the item shape all courses share; the consonants get their symbol and kind as content.
+    moved = await paths_repo.migrate_items(db)
+    filled = await paths_repo.fill_letters(db, "km", json.loads((Path(__file__).parent / "khmer_path_seed.json").read_text()))
+    if moved or filled:
+        log.info("moved %s path stops to the shared item shape, filled letters on %s", moved, filled)
     seeded_by = await rebus_repo.first_admin_id(db) or rebus_repo.SYSTEM
     course_seed = json.loads((Path(__file__).parent / "path_seed.json").read_text())
     await paths_repo.ensure_courses(db, course_seed["courses"])

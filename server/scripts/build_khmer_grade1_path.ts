@@ -99,7 +99,60 @@ const wordsWithVowel = (v: string, not: string) => consonantLessonWords.filter((
 
 /* ------------------------------------------------------------------ stops */
 
-const old: SeedStop[] = JSON.parse(readFileSync(STOPS_FILE, "utf8"));
+/* The seed is stored in the item shape every course shares (server/app/path_items.py): `text` plus
+   help per language. This script works in the first Khmer Path's shape (km, en, say), so it reads
+   either shape into that one, and writes the shared shape back. */
+type AnyItem = Record<string, unknown> & { km?: string; text?: string; help?: Record<string, Record<string, string>> };
+const itemToOld = (i: AnyItem) => {
+  if (i.km !== undefined) return i;
+  const { text, help, ...rest } = i;
+  const en = help?.en ?? {};
+  return { km: text ?? "", say: en.sayAs ?? "", en: en.meaning ?? "", ...rest };
+};
+const itemToNew = (i: AnyItem) => {
+  const { km, en, say, ...rest } = i as AnyItem & { en?: string; say?: string };
+  const help: Record<string, string> = {};
+  if (en) help.meaning = en;
+  if (say) help.sayAs = say;
+  return { text: km ?? "", help: Object.keys(help).length ? { en: help } : {}, ...rest };
+};
+function draftToOld(raw: Record<string, any>): Draft {
+  const d: Record<string, any> = { ...raw };
+  for (const k of ["words", "build", "sentences"]) d[k] = (d[k] ?? []).map(itemToOld);
+  if (d.meet) {
+    const en = d.meet.help?.en ?? {};
+    const { help, ...meet } = d.meet;
+    void help;
+    d.meet = { symbol: d.symbol ?? meet.symbol ?? "", name: meet.name ?? en.sayAs ?? "", hint: meet.hint ?? en.hint ?? "", ...meet, word: meet.word ? itemToOld(meet.word) : null };
+    if (!d.meet.symbol) delete d.meet.symbol;
+  }
+  delete d.symbol;
+  delete d.kind;
+  delete d.title;
+  return d as Draft;
+}
+const KHMER_DIGITS = "០១២៣៤៥៦៧៨៩";
+const khmerNumber = (n: number) => String(n).replace(/\d/g, (c) => KHMER_DIGITS[Number(c)]);
+function draftToNew(id: string, d: Draft): Record<string, unknown> {
+  const letter = PATH_LETTERS.find((l) => l.id === id);
+  const symbol = letter?.letter ?? d.meet?.symbol ?? "";
+  const lesson = id.match(/^g1l(\d{3})$/);
+  const book = lesson ? Number(lesson[1]) + 2 : 0;
+  const title = id.startsWith("check-") ? { en: "Unit check", km: "ពិនិត្យ" } : lesson ? { en: `Book lesson ${book}`, km: `មេរៀនទី ${khmerNumber(book)}` } : symbol ? { km: symbol } : {};
+  const out: Record<string, any> = { title, symbol, kind: letter ? String(letter.series) : "", ...d };
+  for (const k of ["words", "build", "sentences"]) out[k] = (d as any)[k].map(itemToNew);
+  if (d.meet) {
+    const { symbol: _s, name, hint, word, ...meet } = d.meet;
+    void _s;
+    const en: Record<string, string> = {};
+    if (name || letter?.name) en.sayAs = name || letter!.name;
+    if (hint || letter?.hint) en.hint = hint || letter!.hint;
+    const w = word ?? (letter?.word ? { km: letter.word.km, say: "", en: letter.word.en, picture: letter.word.picture ?? null, tiles: [], ok: false } : null);
+    out.meet = { ...meet, help: Object.keys(en).length ? { en } : {}, word: w ? itemToNew(w as AnyItem) : null };
+  }
+  return out;
+}
+const old: SeedStop[] = (JSON.parse(readFileSync(STOPS_FILE, "utf8")) as { id: string; draft: Record<string, any> }[]).map((s) => ({ id: s.id, draft: draftToOld(s.draft) }));
 const out = new Map<string, SeedStop>();
 const put = (s: SeedStop) => out.set(s.id, s);
 
@@ -363,7 +416,7 @@ if (missing.length) throw new Error(`units list stops with no content: ${missing
 const unlisted = all.filter((s) => !listed.includes(s.id)).map((s) => s.id);
 if (unlisted.length) throw new Error(`stops in no unit: ${unlisted.join(" ")}`);
 
-writeFileSync(STOPS_FILE, JSON.stringify(all, null, 2) + "\n");
+writeFileSync(STOPS_FILE, JSON.stringify(all.map((s) => ({ id: s.id, draft: draftToNew(s.id, s.draft) })), null, 2) + "\n");
 const seed = JSON.parse(readFileSync(UNITS_FILE, "utf8"));
 seed.units.km = units;
 writeFileSync(UNITS_FILE, JSON.stringify(seed, null, 2) + "\n");
