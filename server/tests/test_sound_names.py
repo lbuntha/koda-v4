@@ -92,3 +92,11 @@ async def test_the_library_recordings_move_in_once_and_the_library_route_is_gone
 
     dev = await _login(client, db, "dev@example.com", platform_role="developer")
     assert (await client.get("/library/unit-voices", headers=dev)).status_code == 404
+
+
+async def test_a_khmer_piece_can_carry_how_it_sounds_for_the_ai_voice(client, db):
+    await paths_repo.ensure_courses(db, COURSES["courses"])
+    dev = await _login(client, db, "dev@example.com", platform_role="developer")
+    r = await client.put("/sound-names/km", json={"unit": "ក", "name": "kaw"}, headers=dev)
+    assert r.status_code == 200, r.text
+    assert r.json() == {"voices": {}, "names": {"ក": "kaw"}}

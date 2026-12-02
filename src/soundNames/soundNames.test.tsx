@@ -61,6 +61,23 @@ describe("Khmer sound names, in the Language Studio", () => {
     expect(request).toHaveBeenCalledWith("/sound-names/km", expect.objectContaining({ body: { unit: "ក", clip: "a".repeat(64) } }));
   });
 
+  it("lets an editor write how a Khmer piece sounds (kaw), and the AI voice reads that, not the script", async () => {
+    request.mockImplementation(async (_p, opts) => {
+      const body = (opts as { body?: { name?: string; clip?: string } })?.body;
+      return { voices: body?.clip ? { ក: body.clip } : {}, names: { ក: "kaw" } };
+    });
+    render(<SoundNamesPage course={{ id: "km", language: "km" }} backLabel="Language Studio" onClose={() => {}} />);
+    const box = screen.getByRole("textbox", { name: "How ក sounds" });
+    fireEvent.change(box, { target: { value: " kaw " } });
+    await act(async () => { fireEvent.blur(box); });
+    expect(request).toHaveBeenCalledWith("/sound-names/km", expect.objectContaining({ method: "PUT", body: { unit: "ក", name: "kaw" } }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: `Make ${unitName("ក")} with AI` })); });
+    // Written in Latin letters, it is read the way an English reader would say it.
+    expect(geminiClip).toHaveBeenCalledWith("kaw", "en");
+    // The child still sees the classroom name.
+    expect(SoundNames.spoken("km", "ក")).toBe(unitName("ក"));
+  });
+
   it("keeps the Library's old recordings on a phone that has not been online since", async () => {
     localStorage.clear();
     localStorage.setItem("koda_library_unit_voices_v1", JSON.stringify({ [FOOT]: "b".repeat(64) }));

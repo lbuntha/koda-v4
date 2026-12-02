@@ -6947,6 +6947,8 @@
     "letters": "{count} letters",
     "empty": "This course has no letters yet. Add stops with a symbol, then come back.",
     "nameOf": "What is said for {piece}",
+    "soundsLike": "How {piece} sounds",
+    "soundsLikeHint": "Sounds like…",
     "ai": "Make {name} with AI",
     "aiAll": "Make all missing with AI",
     "aiWorking": "Making {done} of {total}…",

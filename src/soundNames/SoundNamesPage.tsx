@@ -122,6 +122,30 @@ export function SoundNamesPage({
   const spoken = (u: string) => SoundNames.spoken(course.id, u);
   const label = (u: string) => (khmer ? unitLabel(u) : u);
   const font = khmer ? KHMER : "";
+  /**
+   * What the AI voice reads for a piece: the name an editor wrote, else the piece's
+   * spoken name. A sound written in Latin letters for a piece in another script
+   * ("kaw" for ក) is read as English spelling, not as the course's language.
+   */
+  const readAloud = (u: string): { text: string; language: string } => {
+    const written = names[u]?.trim();
+    if (!written) return { text: spoken(u), language: course.language };
+    const latinSound = /^[\p{Script=Latin}\s'’.-]+$/u.test(written) && !/\p{Script=Latin}/u.test(u);
+    return { text: written, language: latinSound ? "en" : course.language };
+  };
+  /** The box where an editor writes what is said (other courses) or how it sounds (Khmer). */
+  const nameBox = (u: string, chart: boolean) => (
+    <input
+      key={names[u] ?? ""}
+      lang={khmer ? undefined : course.language}
+      defaultValue={names[u] ?? ""}
+      placeholder={khmer ? t("soundNames.soundsLikeHint") : u}
+      maxLength={40}
+      aria-label={khmer ? t("soundNames.soundsLike", { piece: u }) : t("soundNames.nameOf", { piece: u })}
+      onBlur={(e) => void rename(u, e.target.value)}
+      className={chart ? "w-full min-w-0 rounded-lg border border-line bg-surface px-1.5 py-1 text-center text-sm text-ink" : "mt-1 w-full max-w-[12rem] rounded-lg border border-line bg-surface px-2 py-1 text-sm text-ink"}
+    />
+  );
 
   const keep = async (unit: string, blob: Blob) => {
     setBusy(unit);
@@ -158,7 +182,8 @@ export function SoundNamesPage({
   const aiOne = async (unit: string): Promise<boolean> => {
     setBusy(unit);
     try {
-      await SoundNames.save(course.id, unit, { clip: await geminiClip(spoken(unit), course.language) });
+      const say = readAloud(unit);
+      await SoundNames.save(course.id, unit, { clip: await geminiClip(say.text, say.language) });
       return true;
     } catch (e) {
       setErr(t("soundNames.aiFailed", { name: spoken(unit), reason: e instanceof Error ? e.message : "" }));
@@ -294,18 +319,7 @@ export function SoundNamesPage({
                       <span lang={course.language} className={`grid h-12 w-full place-items-center text-3xl font-bold leading-none text-indigo-950 dark:text-indigo-100 ${font}`} aria-label={u}>
                         {label(u)}
                       </span>
-                      {!khmer && (
-                        <input
-                          key={names[u] ?? ""}
-                          lang={course.language}
-                          defaultValue={names[u] ?? ""}
-                          placeholder={u}
-                          maxLength={40}
-                          aria-label={t("soundNames.nameOf", { piece: u })}
-                          onBlur={(e) => void rename(u, e.target.value)}
-                          className="w-full min-w-0 rounded-lg border border-line bg-surface px-1.5 py-1 text-center text-sm text-ink"
-                        />
-                      )}
+                      {nameBox(u, true)}
                       <span className={`h-1.5 w-1.5 rounded-full ${clip ? "bg-emerald-500" : "bg-slate-300"}`} aria-label={busy === u ? t("soundNames.saving") : clip ? t("soundNames.recordedCap") : t("soundNames.notRecorded")} />
                       <span className="flex max-w-full flex-wrap justify-center gap-1">{controls(u, true)}</span>
                     </li>
@@ -316,6 +330,7 @@ export function SoundNamesPage({
                     <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full bg-surface-muted text-2xl text-ink ${font}`} aria-hidden="true">{label(u)}</span>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-lg font-bold text-ink ${font}`}>{spoken(u)}</span>
+                      {nameBox(u, false)}
                       <span className={`text-xs font-bold ${clip ? "text-emerald-700 dark:text-emerald-400" : "text-muted"}`}>{busy === u ? t("soundNames.saving") : clip ? `✓ ${t("soundNames.recordedCap")}` : t("soundNames.notRecorded")}</span>
                     </span>
                     <span className="flex flex-wrap justify-end gap-1">{controls(u, false)}</span>

@@ -70,8 +70,9 @@ async def put_sound_name(course: str, body: SoundNameWrite, db: Db, p: CanEdit) 
         if body.clip is not None and (not CLIP_ID.fullmatch(body.clip) or await audio_store.missing({body.clip})):
             raise AppError(422, "missing_audio", "Upload the recording first.")
         changes["clip"] = body.clip
-    # Khmer pieces carry their classroom names in the app; other courses name theirs here.
-    if "name" in body.model_fields_set and course != "km":
+    # What the voice says for a piece. Khmer's classroom names stay in the app; its
+    # name here is only how an editor writes the sound for the AI voice ("kaw").
+    if "name" in body.model_fields_set:
         name = (body.name or "").strip()
         if len(name) > MAX_NAME:
             raise AppError(400, "invalid_name", f"A name is at most {MAX_NAME} characters.")
