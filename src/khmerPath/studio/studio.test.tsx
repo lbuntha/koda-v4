@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LetterClass, StudioStop, StudioUnit, UnitIn } from "./studioApi";
 
@@ -42,6 +42,9 @@ vi.mock("../../library/imageGenerationApi", () => ({ generateBookImage: ai.gener
 vi.mock("../../library/photos", () => ({ uploadAiPicture: ai.uploadAiPicture }));
 
 import { KhmerPathStudio } from "./KhmerPathStudio";
+
+/** Go to one of a stop's steps (Content, Help, Pictures, Voice, Preview, Publish). */
+const goTo = (step: string) => fireEvent.click(within(screen.getByRole("list", { name: "Stop steps" })).getByRole("button", { name: new RegExp(step) }));
 
 const KM = { id: "km", language: "km", help: ["en"], title: { en: "Learn Khmer" }, tiles: "khmer" as const, classes: [] as LetterClass[], order: 1, published: true };
 
@@ -131,10 +134,10 @@ describe("the path Studio", () => {
     await waitFor(() => expect(api.units).toHaveBeenLastCalledWith("fr"));
   });
 
-  const openLesson = async (draft: Record<string, unknown>, course = KM) => {
+  const openLesson = async (draft: Record<string, unknown>, course = KM, problems: string[] = []) => {
     api.courses.mockResolvedValue({ courses: [course], canPublish: true });
     api.units.mockResolvedValue({ units: [{ ...units[0], stops: ["g1l040"] }], canPublish: true });
-    api.unitStops.mockResolvedValue({ stops: [stop("g1l040", { title: { en: "Book lesson 42" }, steps: ["read"], ...draft } as Partial<StudioStop["draft"]>)], problems: {} });
+    api.unitStops.mockResolvedValue({ stops: [stop("g1l040", { title: { en: "Book lesson 42" }, steps: ["read"], ...draft } as Partial<StudioStop["draft"]>)], problems: { g1l040: problems } });
     render(<KhmerPathStudio />);
     fireEvent.click(await screen.findByText("ក ខ"));
     fireEvent.click(await screen.findByText("Book lesson 42"));
@@ -144,6 +147,7 @@ describe("the path Studio", () => {
   it("opens a stop saved in the first Khmer Path's shape, and saves it as text and help", async () => {
     await openLesson({ words: [{ km: "កោះ", en: "island", say: "kaoh", tiles: [], ok: true }] });
     expect((screen.getByLabelText("Khmer · ខ្មែរ") as HTMLInputElement).value).toBe("កោះ");
+    goTo("Help");
     fireEvent.change(screen.getByLabelText("Meaning in English"), { target: { value: "isle" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
@@ -154,6 +158,7 @@ describe("the path Studio", () => {
   it("asks for help in each of the course's help languages", async () => {
     const word = { text: "ខែ", help: {}, tiles: [], ok: false };
     await openLesson({ words: [word] }, { ...KM, help: ["en", "fr"] });
+    goTo("Help");
     expect(screen.getByLabelText("Meaning in English")).toBeTruthy();
     expect(screen.getByLabelText("Meaning in French · Français")).toBeTruthy();
     expect(screen.getByLabelText("Sounds like (for French · Français readers)")).toBeTruthy();
@@ -161,6 +166,7 @@ describe("the path Studio", () => {
 
   it("has no help fields for a course without help languages", async () => {
     await openLesson({ words: [{ text: "ខែ", help: {}, tiles: [], ok: false }] }, { ...KM, help: [] });
+    goTo("Help");
     expect(screen.queryByLabelText(/^Meaning in/)).toBeNull();
   });
 
@@ -206,6 +212,7 @@ describe("the path Studio", () => {
 
   it("voices a help meaning in its own language and keeps it there", async () => {
     await openLesson({ words: [{ text: "ខែ", audio: CLIP, help: { en: { meaning: "moon" } }, tiles: [], ok: true }] });
+    goTo("Voice");
     fireEvent.click(screen.getByRole("button", { name: "Make 1 missing voices with Gemini" }));
     await screen.findByText("Made 1 voices. Save to keep them.");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -216,11 +223,44 @@ describe("the path Studio", () => {
 
   it("makes the missing pictures with AI, from the word and its meaning, and asks for them to be checked", async () => {
     await openLesson({ steps: ["find"], words: [{ text: "ខែ", audio: CLIP, help: { en: { meaning: "moon" } }, tiles: [], ok: true }] });
+    goTo("Pictures");
     fireEvent.click(screen.getByRole("button", { name: "Make 1 missing pictures with AI" }));
     await screen.findByText("Made 1 pictures. Save to keep them.");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
     expect(ai.generateBookImage.mock.calls[0][0]).toContain("ខែ (moon)");
     expect(api.saveStop.mock.calls[0][2].words[0]).toMatchObject({ picture: PHOTO, ok: false });
+  });
+
+  it("filters a unit's stops to those missing pictures, and finds one by name", async () => {
+    const word = (picture: string | null) => ({ text: "ក", help: {}, picture, tiles: [], ok: false });
+    api.units.mockResolvedValue({ units: [{ ...units[0], stops: ["ka", "kha"] }], canPublish: true });
+    api.unitStops.mockResolvedValue({
+      stops: [stop("ka", { title: { en: "Ka" }, steps: ["find"], words: [word("island")] }), stop("kha", { title: { en: "Kha" }, steps: ["find"], words: [word(null)] })],
+      problems: {},
+    });
+    render(<KhmerPathStudio />);
+    fireEvent.click(await screen.findByText("ក ខ"));
+    expect(await screen.findByText("Ka")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Missing pictures" }));
+    expect(screen.queryByText("Ka")).toBeNull();
+    expect(screen.getByText("Kha")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    fireEvent.change(screen.getByLabelText("Search stops"), { target: { value: "ka" } });
+    expect(screen.getByText("Ka")).toBeTruthy();
+    expect(screen.queryByText("Kha")).toBeNull();
+  });
+
+  it("walks a stop from Content to Publish, and Publish lists what is still missing", async () => {
+    await openLesson({ words: [{ text: "ខែ", help: {}, tiles: [], ok: false }] }, KM, ["A word has no picture."]);
+    for (const heading of ["Help", "Pictures", "Voice", "Preview", "Publish"]) {
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
+    }
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    expect(screen.getByText("A word has no picture.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Publish" })).toHaveProperty("disabled", true);
+    goTo("Content");
+    expect(screen.getByLabelText("Khmer · ខ្មែរ")).toBeTruthy();
   });
 });

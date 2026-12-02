@@ -6862,6 +6862,28 @@
       "makeMissing": "Make {n} missing pictures with AI",
       "making": "AI pictures: {done} of {total}…",
       "madeAll": "Made {n} pictures. Save to keep them."
+    },
+    "flow": {
+      "label": "Stop steps",
+      "content": "Content",
+      "help": "Help",
+      "pictures": "Pictures",
+      "voice": "Voice",
+      "preview": "Preview",
+      "publish": "Publish",
+      "next": "Next",
+      "noHelp": "This course has no help languages. Add them in the course settings.",
+      "previewLabel": "What a child sees",
+      "previewHelp": "The stop as a child sees it. Nothing here counts as their practice."
+    },
+    "filter": {
+      "search": "Search stops",
+      "all": "All",
+      "notChecked": "Not checked",
+      "ready": "Ready",
+      "live": "Live",
+      "missingVoices": "Missing voices",
+      "missingPictures": "Missing pictures"
     }
   }
 }
