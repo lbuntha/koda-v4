@@ -24,6 +24,7 @@ vi.mock("./sync", async () => {
   return {
     storageKeyFor: kinds.storageKeyFor,
     SyncEngine: { recordDoc: (...args: unknown[]) => recordDoc(...args) },
+    SessionAPI: { current: () => ({ learnerId: "l_mia" }) },
   };
 });
 
