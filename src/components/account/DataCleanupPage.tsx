@@ -208,7 +208,6 @@ export const DataCleanupPage: React.FC = () => {
   const [pickedCollections, setPickedCollections] = useState<Set<string>>(new Set());
   const [books, setBooks] = useState<BookRow[] | null>(null);
   const [pickedBooks, setPickedBooks] = useState<Set<string>>(new Set());
-  const [includeUnitVoices, setIncludeUnitVoices] = useState(false);
 
   const call = useCallback(async <T,>(path: string, body?: unknown): Promise<T> => {
     const token = await accessToken();
@@ -467,7 +466,7 @@ export const DataCleanupPage: React.FC = () => {
         const result = await call<{ deleted: Record<string, number> }>(
           "/admin/cleanup/library/delete",
           mode === "all"
-            ? { all: true, confirm: word, includeUnitVoices }
+            ? { all: true, confirm: word }
             : mode === "bin"
               ? { purgeDeleted: true }
               : { bookIds: [...pickedBooks] },
@@ -772,14 +771,6 @@ export const DataCleanupPage: React.FC = () => {
             </UIButton>
           </div>
           <DangerCard title={translate("admin.dataCleanup.deleteAllLibrary")} body={translate("admin.dataCleanup.deleteAllLibraryCard")}>
-            <label className="flex w-full items-center gap-2 text-xs text-body">
-              <Check
-                checked={includeUnitVoices}
-                onChange={() => setIncludeUnitVoices((v) => !v)}
-                label={translate("admin.dataCleanup.includeUnitVoices", { count: summary?.libraryUnitVoices ?? 0 })}
-              />
-              {translate("admin.dataCleanup.includeUnitVoices", { count: summary?.libraryUnitVoices ?? 0 })}
-            </label>
             <UIButton variant="danger" size="sm" icon={<BookX />} disabled={busy} onClick={() => deleteLibrary("all")}>
               {translate("admin.dataCleanup.deleteAllLibrary")}
             </UIButton>

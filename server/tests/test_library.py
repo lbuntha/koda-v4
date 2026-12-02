@@ -398,31 +398,6 @@ async def test_a_page_text_size_and_alignment_are_kept_and_checked(client, db):
     assert (await client.put("/library/drafts/text-book", json=_draft(book), headers=dev)).status_code == 400
 
 
-async def test_a_unit_name_recording_is_kept_by_unit_and_read_by_every_reader(client, db, signup_body):
-    dev = await _login(client, db, "dev@example.com", platform_role="developer")
-    clip = (await client.post("/library/audio", json={"mime": "audio/wav", "data": _b64(WAV)}, headers=dev)).json()["id"]
-    foot = "\u17d2\u1798"  # ◌្ម, said "ជើងម"
-    put = await client.put("/library/unit-voices", json={"unit": foot, "clip": clip}, headers=dev)
-    assert put.status_code == 200, put.text
-    assert put.json()["voices"] == {foot: clip}
-
-    tokens = (await client.post("/auth/signup", json=signup_body())).json()
-    parent = {"Authorization": f"Bearer {tokens['accessToken']}"}
-    assert (await client.get("/library/unit-voices", headers=parent)).json()["voices"] == {foot: clip}
-    assert (await client.put("/library/unit-voices", json={"unit": foot, "clip": None}, headers=parent)).status_code == 403
-
-    await client.put("/library/unit-voices", json={"unit": foot, "clip": None}, headers=dev)
-    assert (await client.get("/library/unit-voices", headers=dev)).json()["voices"] == {}
-
-
-async def test_a_unit_name_must_be_one_unit_and_its_recording_must_exist(client, db):
-    dev = await _login(client, db, "dev@example.com", platform_role="developer")
-    clip = (await client.post("/library/audio", json={"mime": "audio/wav", "data": _b64(WAV)}, headers=dev)).json()["id"]
-    for bad in ("mango", "\u1781\u17d2\u1798\u17c2\u179a", ""):
-        assert (await client.put("/library/unit-voices", json={"unit": bad, "clip": clip}, headers=dev)).status_code == 400
-    assert (await client.put("/library/unit-voices", json={"unit": "\u1780", "clip": "f" * 64}, headers=dev)).status_code == 422
-
-
 # ------------------------------------------------------------- the studio list
 
 

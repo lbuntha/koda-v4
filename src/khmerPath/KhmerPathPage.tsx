@@ -16,7 +16,7 @@ import { useT } from "../lib/i18n";
 import { useTraceShelf } from "../trace/data/shelf";
 import { TraceProgress } from "../trace/progress/store";
 import { TracePlayer } from "../trace/player/TracePlayer";
-import { UnitVoices, useUnitVoices } from "../library/unitVoices";
+import { SoundNames, useSoundNames } from "../soundNames/store";
 import { canSpeak, canSpeakAny } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { glyph, PATH_LETTERS, type PathLetter } from "./letters";
@@ -91,7 +91,7 @@ const PathScreen: React.FC<Props & { course: CourseView }> = (props) => {
 const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, course, progress, practiceOnly = false, startAt }) => {
   const { t, language } = useT();
   const shelf = useTraceShelf();
-  useUnitVoices();
+  useSoundNames(course.id);
   useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version);
   const store = useMemo(() => progress ?? KhmerPathProgress.forCourse(course.id), [progress, course.id]);
@@ -130,7 +130,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
   useEffect(() => () => onPlayingChange?.(false), [onPlayingChange]);
 
   const settings: RoundSettings = {
-    canHear: (l) => (course.language === "km" ? Boolean(UnitVoices.clipFor(l.letter)) || canSpeak("km") : canSpeakAny(course.language)),
+    canHear: (l) => (course.language === "km" ? Boolean(SoundNames.clipFor("km", l.letter)) || canSpeak("km") : Boolean(SoundNames.clipFor(course.id, l.letter)) || canSpeakAny(course.language)),
     showsWord: (l) => showsContent(l, isAuthor),
   };
   /** A step this stop can show now: no tracing published, or no reading published, is passed over. */

@@ -41,7 +41,7 @@ beforeEach(() => {
 });
 
 const renderHome = (props: Partial<Parameters<typeof StudioHome>[0]> = {}) =>
-  render(<StudioHome meta={META} onOpen={vi.fn()} onNew={vi.fn()} onSoundNames={vi.fn()} {...props} />);
+  render(<StudioHome meta={META} onOpen={vi.fn()} onNew={vi.fn()} {...props} />);
 
 describe("the studio list", () => {
   it("shows a page of books with their status, and counts in the tabs", async () => {

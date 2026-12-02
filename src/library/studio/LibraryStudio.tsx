@@ -11,7 +11,6 @@ import { notesQuiz } from "../session";
 import { bookTopics } from "../tags";
 import { PagesStep } from "./PagesStep";
 import { PageTextBar } from "./PageTextBar";
-import { UnitNamesPanel } from "./UnitNamesPanel";
 import { StudioHome } from "./StudioHome";
 import { useRecorder } from "./recorder";
 import { WordVoicePanel } from "./WordVoicePanel";
@@ -87,7 +86,6 @@ export function LibraryStudio() {
   const [open, setOpen] = useState<{ row: BookRow | null; reports: BookReport[] } | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   const [openError, setOpenError] = useState("");
-  const [names, setNames] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -108,7 +106,6 @@ export function LibraryStudio() {
     }
   };
 
-  if (names) return <UnitNamesPanel onClose={() => setNames(false)} />;
 
   if (open) {
     return (
@@ -135,7 +132,6 @@ export function LibraryStudio() {
         refreshKey={refreshKey}
         onOpen={(b) => void openBook(b)}
         onNew={() => setOpen({ row: null, reports: [] })}
-        onSoundNames={() => setNames(true)}
       />
     </>
   );

@@ -2,10 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Mic, Play, Sparkles, Square, Trash2, Upload } from "lucide-react";
 import type { Passage } from "../data/passage";
 import { core } from "../data/text";
-import { clipSizes, uploadClip } from "../clips";
+import { asStandardAudio, clipSizes, uploadClip } from "../clips";
 import { say } from "../voice";
 import { useRecorder } from "./recorder";
-import { asStandardAudio } from "./UnitNamesPanel";
 import { useT } from "../../lib/i18n";
 
 /**

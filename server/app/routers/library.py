@@ -650,41 +650,6 @@ async def get_image(image_id: str, db: Db, _: CanRead) -> Response:
     )
 
 
-# ------------------------------------------------------------ Khmer unit names
-
-
-class UnitVoices(Model):
-    voices: dict[str, str]
-
-
-class UnitVoiceWrite(Model):
-    unit: str
-    clip: str | None = None
-
-
-def _is_spelling_unit(unit: str) -> bool:
-    """One spelling unit: 1–3 Khmer characters that split into exactly itself."""
-    if not unit or len(unit) > 3 or not all(0x1780 <= ord(c) <= 0x17FF for c in unit):
-        return False
-    return spelling_units(unit) == [unit]
-
-
-@router.get("/unit-voices")
-async def list_unit_voices(db: Db, _: CanRead) -> UnitVoices:
-    """Every recorded Khmer unit name: unit → clip id. Small; a device keeps a copy."""
-    return UnitVoices(voices=await library_repo.unit_voices(db))
-
-
-@router.put("/unit-voices")
-async def put_unit_voice(body: UnitVoiceWrite, db: Db, p: CanWrite) -> UnitVoices:
-    if not _is_spelling_unit(body.unit):
-        raise AppError(400, "invalid_unit", "That is not one Khmer spelling unit.")
-    if body.clip is not None and (not CLIP_ID.fullmatch(body.clip) or await audio_store.missing({body.clip})):
-        raise AppError(422, "missing_audio", "Upload the recording first.")
-    await library_repo.set_unit_voice(db, body.unit, body.clip, p.subject_id)
-    return UnitVoices(voices=await library_repo.unit_voices(db))
-
-
 # ------------------------------------------------------------------ reports
 
 

@@ -25,7 +25,8 @@ Layout:
     library/books/<id>.json         the book row: published revision (and draft)
     library/images/<sha256>.<ext>   a photo; its id is the hash of its bytes
     library/audio/<sha256>.m4a      a recording; its id is the hash of its bytes
-    library/unit-voices.json        {unit: clip} for Khmer spelling units
+    sound-names.json                [{course, unit, clip?, name?}] each course's piece names
+    (library/unit-voices.json       older packs: {unit: clip} for Khmer, still read)
     trace/collections/<id>.json     the collection row
     trace/items/<id>.json           each item row the collection uses
 """
@@ -42,6 +43,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from app import audio_store
 from app.models.common import now
 from app.repos import library as library_repo
+from app.repos import sound_names as sound_names_repo
 from app.repos import trace as trace_repo
 from app.repos.rebus import SYSTEM, first_admin_id
 from app.routers.library import clip_ids_of, photo_ids_of
@@ -87,10 +89,10 @@ async def export_pack(db: AsyncIOMotorDatabase, out: Path) -> dict[str, Any]:
         photos |= photo_ids_of(book["published"])
         clips |= clip_ids_of(book["published"])
 
-    voices = await library_repo.unit_voices(db)
-    if voices:
-        _write_json(out / "library" / "unit-voices.json", voices)
-        clips |= set(voices.values())
+    sound_rows = await sound_names_repo.everything(db)
+    if sound_rows:
+        _write_json(out / "sound-names.json", sound_rows)
+        clips |= {row["clip"] for row in sound_rows if row.get("clip")}
 
     for photo_id in sorted(photos):
         row = await library_repo.get_image(db, photo_id)
@@ -201,15 +203,18 @@ async def import_pack(db: AsyncIOMotorDatabase, src: Path, *, update: bool = Fal
         if not dry_run:
             await audio_store.put_raw(path.stem, data)
 
-    voices_path = src / "library" / "unit-voices.json"
-    if voices_path.is_file():
-        for unit, clip in _read_json(voices_path).items():
-            if await db.library_unit_voices.find_one({"unit": unit}, {"_id": 1}):
-                tally("unitVoices", "kept")
-                continue
-            tally("unitVoices", "added")
-            if not dry_run:
-                await library_repo.set_unit_voice(db, unit, clip, owner)
+    sound_rows = _read_json(src / "sound-names.json") if (src / "sound-names.json").is_file() else []
+    old_voices = src / "library" / "unit-voices.json"
+    if old_voices.is_file():
+        sound_rows += [{"course": "km", "unit": unit, "clip": clip} for unit, clip in _read_json(old_voices).items()]
+    for row in sound_rows:
+        if await db.sound_names.find_one({"course": row["course"], "unit": row["unit"]}, {"_id": 1}):
+            tally("soundNames", "kept")
+            continue
+        tally("soundNames", "added")
+        if not dry_run:
+            changes = {k: row[k] for k in ("clip", "name") if row.get(k)}
+            await sound_names_repo.save(db, row["course"], row["unit"], changes, owner)
 
     for path in _files(src / "library" / "books", ".json"):
         book = _read_json(path)

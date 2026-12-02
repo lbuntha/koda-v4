@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Mic, Sparkles, Square, Trash2, Volume2, X } from "lucide-react";
 import { useT } from "../../lib/i18n";
-import { uploadClip } from "../../library/clips";
+import { asStandardAudio, uploadClip } from "../../library/clips";
 import { say } from "../../library/voice";
 import { useRecorder } from "../../library/studio/recorder";
 import { tutorHeaders } from "../../lib/tutorApi";
-import { asStandardAudio } from "../../library/studio/UnitNamesPanel";
 import { OPENAI_VOICES, orderedFor, type VoxVoice } from "../../library/voxApi";
 import type { TraceItem } from "../geometry/types";
 import { canUseAi } from "./autoStrokes";

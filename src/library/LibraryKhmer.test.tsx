@@ -5,7 +5,7 @@ import { LibraryProgress } from "./progress";
 import { STARTER_PASSAGES } from "./data/starterPassages";
 import { spellingUnits, unitLabel } from "./data/khmer";
 import { unitCue, unitName } from "./data/khmerCoach";
-import { UnitVoices } from "./unitVoices";
+import { SoundNames } from "../soundNames/store";
 import { say } from "./voice";
 import type { ComprehensionQuestion, SpellQuestion, VocabQuestion } from "./data/passage";
 
@@ -121,13 +121,13 @@ describe("spelling a Khmer word", () => {
     }
     const units = spellingUnits(spells[2].word);
     const clip = "a".repeat(64);
-    UnitVoices.reset({ [units[1]]: clip });
+    SoundNames.reset("km", { voices: { [units[1]]: clip } });
     vi.mocked(say).mockClear();
     tap([units[0]]);
     expect(say).toHaveBeenLastCalledWith(unitName(units[0]), "km", undefined);
     tap([units[1]]);
     expect(say).toHaveBeenLastCalledWith(unitName(units[1]), "km", clip);
-    UnitVoices.reset();
+    SoundNames.reset("km");
   });
 
   it("names the next piece in the hint, following the trace", async () => {

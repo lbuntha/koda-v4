@@ -11,7 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Play, Settings2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, AudioLines, Play, Settings2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UISectionHeader } from "../../components/ui";
@@ -26,6 +26,7 @@ import { checkedCount } from "../content";
 import { normalizeDraft } from "../items";
 import { isCheck, missingVoices, withAudio } from "./aiFill";
 import { DraftPath } from "./draftCourse";
+import { SoundNamesPage, type SoundPiece } from "../../soundNames/SoundNamesPage";
 import type { StopDraft } from "../content";
 import { PathStudioAPI, type StudioCourse, type StudioStop, type StudioUnit, type UnitIn, type UnitTagIn } from "./studioApi";
 
@@ -76,6 +77,8 @@ export const KhmerPathStudio: React.FC = () => {
   const [error, setError] = useState("");
   /** The whole course's drafts, playing on the child's path ("Play this course"). */
   const [playing, setPlaying] = useState<Record<string, StopDraft> | null>(null);
+  /** The course's sound names page, with the letters its stops teach (Khmer uses its own chart). */
+  const [sounds, setSounds] = useState<SoundPiece[] | null>(null);
 
   const refreshCourses = useCallback(async () => {
     try {
@@ -185,6 +188,14 @@ export const KhmerPathStudio: React.FC = () => {
             }
           }}
         />
+      ) : course && sounds ? (
+        <SoundNamesPage
+          course={{ id: course, language }}
+          pieces={sounds}
+          classes={info?.classes ?? []}
+          backLabel={t("nav.khmer-path-studio")}
+          onClose={() => setSounds(null)}
+        />
       ) : course && playing && units ? (
         <DraftPath
           info={{ id: course, language, help: info?.help ?? [], tiles: info?.tiles ?? "letters", classes: info?.classes ?? [], title: info?.title ?? {} }}
@@ -252,6 +263,32 @@ export const KhmerPathStudio: React.FC = () => {
               }}
             >
               {t("khmerPathStudio.course.play")}
+            </UIButton>
+            <UIButton
+              variant="secondary"
+              icon={<AudioLines />}
+              disabled={course !== "km" && !units}
+              onClick={async () => {
+                if (course === "km") return setSounds([]);
+                // The letters the course's stops teach, in unit order.
+                try {
+                  const all = await Promise.all((units ?? []).map((u) => PathStudioAPI.unitStops(course, u.id)));
+                  // In teaching order: each unit's own stop order (the server lists a unit's stops by id).
+                  const byId = new Map(all.flatMap((r) => r.stops).map((row) => [row.id, row.draft as StopDraft]));
+                  setSounds(
+                    (units ?? []).flatMap((u) =>
+                      u.stops.flatMap((id) => {
+                        const d = byId.get(id);
+                        return d?.symbol ? [{ unit: d.symbol, kind: d.kind }] : [];
+                      }),
+                    ),
+                  );
+                } catch (e) {
+                  setError(messageOf(e));
+                }
+              }}
+            >
+              {t("soundNames.open")}
             </UIButton>
           </div>
           <ol className="space-y-2">

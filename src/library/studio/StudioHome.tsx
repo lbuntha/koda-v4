@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BookPlus, ChevronDown, Mic, Pencil, RefreshCw, Trash2, Wrench, X } from "lucide-react";
-import { UIBadge, UIButton, UIDataTable, UIDialog, UIFlashMessage, UIMenu, UIMenuItem, UIPageHeader, UIPagination, UISpinner, UITabs, type UIDataTableColumn, UISearchInput } from "../../components/ui";
+import { BookPlus, Pencil, RefreshCw, Trash2, X } from "lucide-react";
+import { UIBadge, UIButton, UIDataTable, UIDialog, UIFlashMessage, UIPageHeader, UIPagination, UISpinner, UITabs, type UIDataTableColumn, UISearchInput } from "../../components/ui";
 import { themeSystem } from "../../lib/themeSystem";
 import { deleteBook, fetchStudioBooks, type BookSummary, type StudioMeta, type StudioPage, type StudioQuery, type StudioStatus } from "../api";
 import { BANDS, type Band } from "../data/passage";
@@ -81,14 +81,13 @@ export interface StudioHomeProps {
   /** Opening a row: the id of the book, its summary for an instant title. */
   onOpen(book: BookSummary): void;
   onNew(): void;
-  onSoundNames(): void;
   /** The id being opened, to show on its row while the full book loads. */
   opening?: string | null;
   /** Bumped by the parent after an edit, so the list is fetched again. */
   refreshKey?: number;
 }
 
-export function StudioHome({ meta, onOpen, onNew, onSoundNames, opening = null, refreshKey = 0 }: StudioHomeProps) {
+export function StudioHome({ meta, onOpen, onNew, opening = null, refreshKey = 0 }: StudioHomeProps) {
   const { t, language } = useT();
   const [view, setViewState] = useState<View>(() => readView(meta));
   const [query, setQuery] = useState("");
@@ -307,13 +306,6 @@ export function StudioHome({ meta, onOpen, onNew, onSoundNames, opening = null, 
         subtitle={t("studio.subtitle")}
         action={
           <div className="flex flex-wrap gap-2">
-            <UIMenu align="end" className="w-60" trigger={({ toggle, isOpen }) => (
-              <UIButton variant="secondary" icon={<Wrench />} iconRight={<ChevronDown />} aria-haspopup="menu" aria-expanded={isOpen} onClick={toggle}>{t("studio.tools")}</UIButton>
-            )}>
-              {({ close }) => (
-                <UIMenuItem icon={<Mic className="h-4 w-4" />} onSelect={() => { close(); onSoundNames(); }}>{t("studio.soundNames")}</UIMenuItem>
-              )}
-            </UIMenu>
             <UIButton variant="primary" icon={<BookPlus />} onClick={onNew}>{t("studio.newBook")}</UIButton>
           </div>
         }

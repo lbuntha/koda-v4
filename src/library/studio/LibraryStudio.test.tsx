@@ -52,11 +52,7 @@ vi.mock("../photos", async (orig) => ({ ...(await orig<typeof import("../photos"
 
 import { LibraryStudio } from "./LibraryStudio";
 import { uploadClip } from "../clips";
-import { UnitVoices } from "../unitVoices";
 import { STARTER_PASSAGES } from "../data/starterPassages";
-import { spellingUnits } from "../data/khmer";
-import { unitName } from "../data/khmerCoach";
-import { asStandardAudio } from "./UnitNamesPanel";
 
 // Three words the picture library can draw (market, mango, bananas), so a Words part can be made.
 const STORY = "Sokha goes to the market with her mother.\nShe buys a mango and two bananas.\nThe mango is sweet.\nThey walk home under the hot sun.";
@@ -90,35 +86,12 @@ async function startBook() {
   fireEvent.change(counts[2], { target: { value: "3" } });
 }
 
-describe("Khmer sound names", () => {
-  const KM = STARTER_PASSAGES.find((p) => p.language === "km")!;
-
-  it("lists the units the studio's Khmer books spell first, and saves an uploaded recording", async () => {
-    api.fetchSpellingUnitsInUse.mockResolvedValueOnce([...new Set(KM.questions.flatMap((q) => (q.kind === "spell" ? spellingUnits(q.word) : [])))]);
-    const save = vi.spyOn(UnitVoices, "save").mockResolvedValue();
+describe("Library Studio", () => {
+  it("has no sound names: they are recorded in the Language Studio now", async () => {
     render(<LibraryStudio />);
-    fireEvent.click(await screen.findByRole("button", { name: "Tools" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Khmer sound names" }));
-
-    const used = new Set(KM.questions.flatMap((q) => (q.kind === "spell" ? spellingUnits(q.word) : [])));
-    expect((await screen.findByRole("button", { name: `Used in books (${used.size})` })).getAttribute("aria-pressed")).toBe("false");
-    expect(document.querySelectorAll("[data-unit]").length).toBeGreaterThan(used.size);
-
-    const foot = [...used].find((u) => u.startsWith("\u17D2"))!;
-    const input = document.querySelector(`[data-unit="${foot}"] input[type=file]`)!;
-    const file = new File([new Uint8Array([1, 2, 3])], "name.m4a", { type: "audio/x-m4a" });
-    await act(async () => { fireEvent.change(input, { target: { files: [file] } }); });
-    expect(save).toHaveBeenCalledWith(foot, "c".repeat(64));
-    expect(screen.getByLabelText(`Upload a recording of ${unitName(foot)}`)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: /^All \(/ }));
-    expect(document.querySelectorAll("[data-unit]").length).toBeGreaterThan(100);
-    save.mockRestore();
-  });
-
-  it("sends a phone's m4a under the name the server accepts", () => {
-    expect(asStandardAudio(new Blob([], { type: "audio/x-m4a" })).type).toBe("audio/mp4");
-    expect(asStandardAudio(new Blob([], { type: "audio/webm" })).type).toBe("audio/webm");
+    await screen.findByText(/No books yet/);
+    expect(screen.queryByRole("button", { name: "Tools" })).toBeNull();
+    expect(screen.queryByText(/sound names/i)).toBeNull();
   });
 });
 

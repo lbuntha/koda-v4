@@ -168,7 +168,7 @@ async def test_library_deletes_books_with_revisions_and_reports(client, db):
     ])
     await db.library_revisions.insert_many([{"bookId": "cat", "rev": 1}, {"bookId": "cat", "rev": 2}])
     await db.library_reports.insert_one({"id": "r1", "bookId": "cat", "resolvedAt": None, "createdAt": t})
-    await db.library_unit_voices.insert_one({"unit": "ក", "clip": "c"})
+    await db.sound_names.insert_one({"course": "km", "unit": "ក", "clip": "c"})
 
     books = (await client.get("/admin/cleanup/library", headers=admin)).json()["books"]
     assert {b["id"]: b["reports"] for b in books} == {"cat": 1, "dog": 0}
@@ -178,5 +178,5 @@ async def test_library_deletes_books_with_revisions_and_reports(client, db):
 
     r = await client.post("/admin/cleanup/library/delete", headers=admin, json={"all": True, "confirm": "DELETE"})
     assert r.json()["deleted"]["books"] == 1
-    # Recorded unit names are kept unless asked for.
-    assert await db.library_unit_voices.count_documents({}) == 1
+    # Sound names belong to the Language Studio: emptying the Library never touches them.
+    assert await db.sound_names.count_documents({}) == 1

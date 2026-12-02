@@ -7,7 +7,7 @@
 
 import React, { createContext, useContext } from "react";
 import { useT } from "../lib/i18n";
-import { sayUnit } from "../library/unitVoices";
+import { SoundNames, sayUnit } from "../soundNames/store";
 import { sayAny } from "../library/voice";
 import { helpLangFor, KHMER_COURSE, textDir } from "./course";
 
@@ -44,9 +44,15 @@ export const pathCourseOf = (course: { id: string; language: string; help: strin
   logs,
 });
 
-/** Say a letter: Khmer's from its unit voices (as always), another course's from its recording or this device's voice for the language. */
-export const sayLetter = (course: Pick<PathCourse, "language">, symbol: string, clip?: string | null): Promise<boolean> =>
-  course.language === "km" ? sayUnit(symbol) : sayAny(symbol, course.language, clip ?? undefined);
+/**
+ * Say a letter by its sound name (Language Studio → Sound names): Khmer's from
+ * its recorded classroom names (as always); another course's from its recording,
+ * else this device's voice reading the name written for it.
+ */
+export const sayLetter = (course: Pick<PathCourse, "id" | "language">, symbol: string, clip?: string | null): Promise<boolean> =>
+  course.language === "km"
+    ? sayUnit(symbol)
+    : sayAny(SoundNames.spoken(course.id, symbol), course.language, clip ?? SoundNames.clipFor(course.id, symbol));
 
 /** Say a word or sentence of the course. */
 export const sayText = (course: Pick<PathCourse, "language">, text: string, clip?: string | null): Promise<boolean> =>

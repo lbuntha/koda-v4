@@ -58,7 +58,6 @@ class LibraryDeleteIn(Model):
     book_ids: Ids = Field(alias="bookIds")
     purge_deleted: bool = Field(default=False, alias="purgeDeleted")
     all: bool = False
-    include_unit_voices: bool = Field(default=False, alias="includeUnitVoices")
     confirm: str = ""
 
 
@@ -226,7 +225,7 @@ async def library_listing(db: Db, p: CanClean) -> dict[str, list[dict[str, Any]]
 async def delete_library(body: LibraryDeleteIn, db: Db, p: CanClean) -> CleanupOut:
     if body.all:
         _confirmed(body.confirm)
-        return CleanupOut(deleted=await cleanup_repo.delete_all_library(db, body.include_unit_voices))
+        return CleanupOut(deleted=await cleanup_repo.delete_all_library(db))
     book_ids = list(body.book_ids)
     if body.purge_deleted:
         book_ids += [r["id"] for r in await db.library_books.find({"deletedAt": {"$ne": None}}, {"id": 1}).to_list(length=None)]

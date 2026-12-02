@@ -10,6 +10,7 @@ import pytest
 
 from app import audio_store, content_pack
 from app.repos import library as library_repo
+from app.repos import sound_names as sound_names_repo
 from app.repos import trace as trace_repo
 from app.settings import settings
 
@@ -48,7 +49,8 @@ async def _author(db):
     await library_repo.save_draft(db, "bot", passage, {}, "author")
     await library_repo.publish(db, "bot", passage, "author")
     await library_repo.save_draft(db, "unpublished", {**passage, "title": "Not yet"}, {}, "author")
-    await library_repo.set_unit_voice(db, "ក", clip_id, "author")
+    await sound_names_repo.save(db, "km", "ក", {"clip": clip_id}, "author")
+    await sound_names_repo.save(db, "en", "sh", {"name": "shh"}, "author")
 
     await trace_repo.save_item(db, "t-1", {"item": {"id": "t-1", "title": "A"}, "plan": {}, "tests": []}, "author")
     await trace_repo.save_collection(db, "c-1", {"title": "Letters", "itemIds": ["t-1"], "order": 1}, "author")
@@ -76,7 +78,8 @@ async def test_a_fresh_database_gets_what_children_read(db, target, tmp_path):
     assert bytes((await library_repo.get_image(target, image_id))["data"]) == PNG
     assert await audio_store.get(clip_id) == b"test-m4a:sentence-one"
     assert await audio_store.get(word_id) == b"test-m4a:word-one"
-    assert await library_repo.unit_voices(target) == {"ក": clip_id}
+    assert (await sound_names_repo.voices(target, "km"))["voices"] == {"ក": clip_id}
+    assert (await sound_names_repo.voices(target, "en"))["names"] == {"sh": "shh"}
     assert await target.library_revisions.count_documents({"bookId": "bot", "rev": 1}) == 1
 
     assert [c["id"] for c in await trace_repo.list_published(target)] == ["c-1"]

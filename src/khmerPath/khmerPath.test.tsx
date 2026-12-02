@@ -22,13 +22,17 @@ const bundle = (id: string, language: string, items: ReturnType<typeof item>[]):
 const shelf = { bundles: {} as Record<string, CollectionBundle>, collections: [], checkedAt: 0 };
 vi.mock("../trace/data/shelf", () => ({ useTraceShelf: () => shelf }));
 const voices = vi.hoisted(() => ({ said: [] as string[] }));
-vi.mock("../library/unitVoices", () => ({
+const soundNames = vi.hoisted(() => ({ en: { voices: {} as Record<string, string>, names: {} as Record<string, string> } }));
+vi.mock("../soundNames/store", () => ({
   sayUnit: vi.fn(async (unit: string) => {
     voices.said.push(unit);
     return true;
   }),
-  useUnitVoices: () => ({}),
-  UnitVoices: { clipFor: () => undefined },
+  useSoundNames: () => ({ voices: {}, names: {} }),
+  SoundNames: {
+    clipFor: (course: string, unit: string) => (course === "en" ? soundNames.en.voices[unit] : undefined),
+    spoken: (course: string, unit: string) => (course === "en" ? soundNames.en.names[unit] || unit : unit),
+  },
 }));
 const speech = vi.hoisted(() => ({ any: [] as [string, string, string | undefined][] }));
 vi.mock("../library/voice", () => ({
@@ -540,6 +544,14 @@ describe("a course in another language", () => {
     expect(speech.any.some(([text, lang]) => text === "s" && lang === "en")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: /ព្រះអាទិត្យ/ }));
     expect(speech.any).toContainEqual(["ព្រះអាទិត្យ", "km", "clip-sun"]);
+  });
+
+  it("says a letter by its sound name, recorded in the Language Studio", () => {
+    soundNames.en = { voices: { s: "clip-sss" }, names: { s: "sss" } };
+    openEnglish();
+    fireEvent.click(screen.getAllByRole("button", { name: /^s\./ })[0]);
+    expect(speech.any).toContainEqual(["sss", "en", "clip-sss"]);
+    soundNames.en = { voices: {}, names: {} };
   });
 
   it("finds a consonant among consonants, never a vowel", () => {

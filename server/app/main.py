@@ -33,6 +33,7 @@ from app.repos import plans as plans_repo
 from app.repos import platform_roles as platform_roles_repo
 from app.repos import rebus as rebus_repo
 from app.repos import skills as skills_repo
+from app.repos import sound_names as sound_names_repo
 from app.repos import system as system_repo
 from app.role_defaults import DEFAULT_PLATFORM_ROLES
 from app.routers import (
@@ -71,6 +72,7 @@ from app.routers import (
     skill_voice,
     skill_voice_jobs,
     skills,
+    sound_names,
     study_feed,
     sync,
     system,
@@ -254,6 +256,9 @@ async def _prepare(db) -> None:
     filled = await paths_repo.fill_letters(db, "km", json.loads((Path(__file__).parent / "khmer_path_seed.json").read_text()))
     if moved or filled:
         log.info("moved %s path stops to the shared item shape, filled letters on %s", moved, filled)
+    # Khmer sound names left the Library for the Language Studio (2026-12-02): bring old recordings over once.
+    if sound_moved := await sound_names_repo.move_library_voices(db):
+        log.info("moved %s Khmer sound names from the Library", sound_moved)
     seeded_by = await rebus_repo.first_admin_id(db) or rebus_repo.SYSTEM
     course_seed = json.loads((Path(__file__).parent / "path_seed.json").read_text())
     await paths_repo.ensure_courses(db, course_seed["courses"])
@@ -396,6 +401,7 @@ def create_app() -> FastAPI:
         group_rooms.router,
         skill_registrations.router,
         skill_voice.router,
+        sound_names.router,
         skill_voice_jobs.router,
         sync.router,
         system.router,

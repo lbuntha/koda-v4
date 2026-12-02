@@ -1,7 +1,6 @@
 import { accessToken, request } from '../lib/sync';
 import { tutorHeaders } from '../lib/tutorApi';
-import { pcmToWav, uploadClip } from '../library/clips';
-import { asStandardAudio } from '../library/studio/UnitNamesPanel';
+import { asStandardAudio, pcmToWav, uploadClip } from '../library/clips';
 import { loadSkillVoice } from '../lib/skillVoice';
 import { translate } from '../lib/i18n';
 import type { SavedLine } from './lines';

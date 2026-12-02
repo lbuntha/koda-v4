@@ -14,7 +14,7 @@ import { spellsWord, tilesOf } from "./data/tiles";
 import { unitLabel } from "./data/khmer";
 import { levelName, drawnLeftNote, nextUnit, orderFeedback, spellingLevel, unitCue, type SpellingLevel } from "./data/khmerCoach";
 import { motion, useReducedMotion } from "motion/react";
-import { prefetchUnits, sayUnit, useUnitVoices } from "./unitVoices";
+import { prefetchUnits, sayUnit, useSoundNames } from "../soundNames/store";
 import { BookRecorder } from "./learning";
 import { Picture } from "./Picture";
 import { isPhoto } from "./photos";
@@ -1124,7 +1124,7 @@ function SpellQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
   const nextOnRing = ring.map((t, i) => (t === next.unit ? i : -1)).filter((i) => i >= 0)[seen] ?? ring.indexOf(next.unit);
   // Each piece's name, recorded by a person where there is a recording. Fetched
   // when the word comes up, so it is there offline next time.
-  useUnitVoices();
+  useSoundNames("km");
   useEffect(() => {
     if (km) prefetchUnits(ring);
   }, [km, ring]);

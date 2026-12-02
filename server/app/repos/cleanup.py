@@ -268,7 +268,7 @@ async def delete_books(db: AsyncIOMotorDatabase, book_ids: list[str]) -> dict[st
     }
 
 
-async def delete_all_library(db: AsyncIOMotorDatabase, include_unit_voices: bool) -> dict[str, int]:
+async def delete_all_library(db: AsyncIOMotorDatabase) -> dict[str, int]:
     counts = {
         "books": (await db.library_books.delete_many({})).deleted_count,
         "revisions": (await db.library_revisions.delete_many({})).deleted_count,
@@ -276,8 +276,6 @@ async def delete_all_library(db: AsyncIOMotorDatabase, include_unit_voices: bool
         # Photos are only ever placed in books, so with no books none is used.
         "images": (await db.library_images.delete_many({})).deleted_count,
     }
-    if include_unit_voices:
-        counts["unitVoices"] = (await db.library_unit_voices.delete_many({})).deleted_count
     return counts
 
 
@@ -299,5 +297,4 @@ async def summary(db: AsyncIOMotorDatabase) -> dict[str, int]:
         "tracePaintings": await count("trace_paintings"),
         "libraryBooks": await count("library_books"),
         "libraryImages": await count("library_images"),
-        "libraryUnitVoices": await count("library_unit_voices"),
     }

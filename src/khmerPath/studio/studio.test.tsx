@@ -38,8 +38,9 @@ vi.mock("../../library/voice", () => ({
   sayAny: vi.fn(async () => true),
   canSpeak: () => voice.speaks,
   canSpeakAny: () => voice.speaks,
+  stop: vi.fn(),
 }));
-vi.mock("../../library/unitVoices", () => ({ sayUnit: vi.fn(async () => true), useUnitVoices: () => ({}), UnitVoices: { clipFor: () => undefined } }));
+vi.mock("../../soundNames/store", () => ({ sayUnit: vi.fn(async () => true), useSoundNames: () => ({ voices: {}, names: {} }), SoundNames: { clipFor: () => undefined, spoken: (_c: string, u: string) => u } }));
 vi.mock("../../trace/data/shelf", () => ({ useTraceShelf: () => ({ bundles: {}, collections: [], checkedAt: 0 }) }));
 vi.mock("./PicturePicker", () => ({ PicturePicker: () => null }));
 const CLIP = "c".repeat(64);
@@ -316,6 +317,31 @@ describe("the path Studio", () => {
     // The path screens load on first use: give them time on a cold run.
     expect(await screen.findByRole("button", { name: /Start with ក/ }, { timeout: 5000 })).toBeTruthy();
     expect(api.unitStops).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens Khmer's sound names on its full chart, and comes back", async () => {
+    render(<KhmerPathStudio />);
+    await screen.findByText("ក ខ");
+    fireEvent.click(screen.getByRole("button", { name: "Sound names" }));
+    expect(await screen.findByRole("heading", { name: "Khmer sound names" })).toBeTruthy();
+    expect(document.querySelectorAll("[data-unit]").length).toBeGreaterThan(100);
+    expect(api.unitStops).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Language Studio" }));
+    expect(await screen.findByText("ក ខ")).toBeTruthy();
+  });
+
+  it("opens another course's sound names on the letters its stops teach, in teaching order", async () => {
+    const en = { ...KM, id: "en", language: "en", help: ["km"], title: { en: "Letters and sounds" }, tiles: "letters" as const, classes: [{ id: "consonant", name: { en: "Consonants" } }] };
+    api.courses.mockResolvedValue({ courses: [en], canPublish: true });
+    api.units.mockResolvedValue({ units: [{ ...units[0], id: "en-u1", stops: ["ent", "ens", "ensh", "check-1"] }], canPublish: true });
+    // The server lists a unit's stops by id; the page keeps the unit's teaching order (t before s).
+    api.unitStops.mockResolvedValue({ stops: [stop("check-1", { symbol: "" }), stop("ens", { symbol: "s", kind: "consonant" }), stop("ensh", { symbol: "sh" }), stop("ent", { symbol: "t", kind: "consonant" })], problems: {} });
+    render(<KhmerPathStudio />);
+    await screen.findByText("ក ខ");
+    fireEvent.click(screen.getByRole("button", { name: "Sound names" }));
+    expect(await screen.findByRole("heading", { name: "Sound names" })).toBeTruthy();
+    expect([...within(screen.getByRole("region", { name: "Consonants" })).getAllByRole("listitem")].map((li) => li.getAttribute("data-unit"))).toEqual(["t", "s"]);
+    expect([...within(screen.getByRole("region", { name: "Other letters" })).getAllByRole("listitem")].map((li) => li.getAttribute("data-unit"))).toEqual(["sh"]);
   });
 
   it("asks AI for words with the letters taught so far, and adds them unchecked", async () => {

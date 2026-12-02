@@ -493,26 +493,3 @@ async def missing_images(db: AsyncIOMotorDatabase, image_ids: set[str]) -> set[s
         return set()
     found = await db.library_images.find({"id": {"$in": list(image_ids)}}, {"id": 1}).to_list(length=len(image_ids))
     return image_ids - {row["id"] for row in found}
-
-
-# ------------------------------------------------------------ Khmer unit names
-#
-# One recording per spelling unit (ក, ◌្ម, ◌ែ …) saying its classroom name, so a
-# child hears "ជើងម" and not a machine guessing. Keyed by the unit itself, not
-# its name: names may be corrected after review, the unit never changes.
-
-
-async def unit_voices(db: AsyncIOMotorDatabase) -> dict[str, str]:
-    rows = await db.library_unit_voices.find({}, {"_id": 0, "unit": 1, "clip": 1}).to_list(length=1000)
-    return {row["unit"]: row["clip"] for row in rows}
-
-
-async def set_unit_voice(db: AsyncIOMotorDatabase, unit: str, clip: str | None, by: str | None) -> None:
-    if clip is None:
-        await db.library_unit_voices.delete_one({"unit": unit})
-        return
-    await db.library_unit_voices.update_one(
-        {"unit": unit},
-        {"$set": {"unit": unit, "clip": clip, "updatedAt": now(), "updatedBy": by}},
-        upsert=True,
-    )

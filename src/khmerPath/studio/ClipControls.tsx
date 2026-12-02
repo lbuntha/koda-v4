@@ -3,9 +3,8 @@ import { Mic, Sparkles, Square, Trash2, Upload } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { tutorHeaders } from "../../lib/tutorApi";
-import { pcmToWav, uploadClip } from "../../library/clips";
+import { asStandardAudio, pcmToWav, uploadClip } from "../../library/clips";
 import { useRecorder } from "../../library/studio/recorder";
-import { asStandardAudio } from "../../library/studio/UnitNamesPanel";
 import { say } from "../../library/voice";
 import type { LetterClass, TileRule } from "./studioApi";
 

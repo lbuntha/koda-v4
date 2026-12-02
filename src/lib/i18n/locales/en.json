@@ -833,7 +833,6 @@
   "studio": {
     "eyebrow": "Koda Library",
     "subtitle": "Write a story, let a model draft the questions, check them, and publish to every child’s library.",
-    "soundNames": "Khmer sound names",
     "newBook": "New book",
     "byStatus": "Books by status",
     "books": "Books",
@@ -1334,24 +1333,6 @@
       "noMic": "This browser cannot record from a microphone — upload a recording instead.",
       "readIt": "Read {word} in the chosen voice"
     },
-    "units": {
-      "intro": "Record each piece’s classroom name once — a child hears it as they choose the tile, and when a hint names the next piece. Say the name clearly, as a teacher would in class. Without a recording, a device with a Khmer voice reads the name; most phones have none.",
-      "usedRecorded": "{done} of the {total} the books use",
-      "show": "Show",
-      "usedInBooks": "Used in books ({count})",
-      "all": "All ({count})",
-      "noMic": "This browser cannot use the microphone here — upload recordings from a phone instead.",
-      "basicLetters": "{count} basic letters",
-      "vowels": "{count} vowels",
-      "group": {
-        "consonants": "Consonants",
-        "independentVowels": "Independent vowels",
-        "feet": "Feet (subscripts)",
-        "vowels": "Vowels",
-        "shifters": "Consonant shifters",
-        "signs": "Signs"
-      }
-    },
     "summary": {
       "recovered": "Your unsaved edits have been recovered.",
       "recoveryStale": "This draft changed since your unsaved edits, so you are seeing the newer saved version.",
@@ -1447,7 +1428,6 @@
       },
       "options": "Picture options"
     },
-    "tools": "Tools",
     "rev": "rev {rev}",
     "selectBook": "Select {title}",
     "selectedCount": {
@@ -3934,8 +3914,7 @@
       "deleteBooksSelectedExplain": "Deletes {count} books with every published revision and report.",
       "deleteAllLibrary": "Delete all Library data",
       "deleteAllLibraryCard": "Every book, revision, report and photo. Children's Books shelf becomes empty.",
-      "deleteAllLibraryExplain": "Deletes {books} books with all their revisions and reports, and {images} photos.",
-      "includeUnitVoices": "Also delete the {count} recorded Khmer unit names"
+      "deleteAllLibraryExplain": "Deletes {books} books with all their revisions and reports, and {images} photos."
     }
   },
   "app": {
@@ -6899,5 +6878,48 @@
     "title": "Learn",
     "entryText": "read and write it, one letter at a time.",
     "choose": "Other courses"
+  },
+  "soundNames": {
+    "title": "Sound names",
+    "khmerTitle": "Khmer sound names",
+    "open": "Sound names",
+    "otherIntro": "Record what each letter is called or how it sounds, once. A child hears it when the letter is shown and as they choose it. Type what the AI voice should say if the letter alone reads wrongly (\"sss\" for s).",
+    "group": {
+      "consonants": "Consonants",
+      "independentVowels": "Independent vowels",
+      "feet": "Feet (subscripts)",
+      "vowels": "Vowels",
+      "shifters": "Consonant shifters",
+      "signs": "Signs",
+      "other": "Other letters"
+    },
+    "letters": "{count} letters",
+    "empty": "This course has no letters yet. Add stops with a symbol, then come back.",
+    "nameOf": "What is said for {piece}",
+    "ai": "Make {name} with AI",
+    "aiAll": "Make all missing with AI",
+    "aiWorking": "Making {done} of {total}…",
+    "aiNote": "AI voice is billed: it runs only when you press it, and never replaces a recording.",
+    "aiFailed": "The AI voice could not make {name}: {reason}",
+    "saving": "Saving…",
+    "intro": "Record each piece’s classroom name once — a child hears it as they choose the tile, and when a hint names the next piece. Say the name clearly, as a teacher would in class. Without a recording, a device with a Khmer voice reads the name; most phones have none.",
+    "usedRecorded": "{done} of the {total} the books use",
+    "show": "Show",
+    "usedInBooks": "Used in books ({count})",
+    "all": "All ({count})",
+    "noMic": "This browser cannot use the microphone here — upload recordings from a phone instead.",
+    "basicLetters": "{count} basic letters",
+    "vowels": "{count} vowels",
+    "recordedOf": "{done} of {total} recorded",
+    "recordedCap": "Recorded",
+    "notRecorded": "not recorded",
+    "playName": "Play {name}",
+    "recordName": "Record {name}",
+    "stopRecording": "Stop recording {name}",
+    "uploadFor": "Upload a recording of {name}",
+    "remove": "Remove the recording of {line}",
+    "saveFailed": "The recording could not be saved.",
+    "removeFailed": "Could not remove it.",
+    "micFailed": "The microphone could not be opened."
   }
 }

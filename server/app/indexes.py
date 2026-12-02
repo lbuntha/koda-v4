@@ -244,6 +244,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     "library_unit_voices": [
         IndexModel([("unit", ASCENDING)], unique=True, name="library_unit_voice_unique"),
     ],
+    "sound_names": [
+        IndexModel([("course", ASCENDING), ("unit", ASCENDING)], unique=True, name="sound_name_unique"),
+    ],
     "library_images": [
         IndexModel([("id", ASCENDING)], unique=True, name="library_image_id_unique"),
         IndexModel([("source", ASCENDING), ("madeAt", DESCENDING)], name="library_images_by_source", sparse=True),

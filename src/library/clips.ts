@@ -193,6 +193,10 @@ export async function prefetchBook(p: BookClips, onProgress?: (p: ClipProgress) 
 }
 
 /** Upload a recording. Authors only; the server checks. */
+/** Phone recorders label the same formats several ways; the server takes the standard names. */
+const STANDARD: Record<string, string> = { "audio/x-m4a": "audio/mp4", "audio/m4a": "audio/mp4", "audio/aac": "audio/mp4", "audio/mp3": "audio/mpeg", "audio/x-wav": "audio/wav", "audio/wave": "audio/wav" };
+export const asStandardAudio = (b: Blob): Blob => (STANDARD[b.type] ? new Blob([b], { type: STANDARD[b.type] }) : b);
+
 /**
  * Store a recording and return its clip id. `route` is who is asking: Trace
  * creators upload through `/trace/audio` because they need not be library
