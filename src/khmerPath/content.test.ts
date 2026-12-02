@@ -53,4 +53,17 @@ describe("published letter content", () => {
     };
     expect(mediaOf([stop])).toEqual({ photos: [photo], clips: ["2".repeat(64), "1".repeat(64)] });
   });
+
+  it("keeps the help meanings' voices on the device too", () => {
+    const stop = {
+      id: "en-s",
+      rev: 1,
+      sounds: [],
+      meet: { help: {}, word: { text: "sun", help: { km: { meaning: "ព្រះអាទិត្យ", audio: "c-9" } }, picture: null, audio: null, tiles: [] } },
+      words: [{ text: "sat", help: { km: { meaning: "អង្គុយ", audio: "c-8" } }, picture: null, audio: null, tiles: [] }],
+      sentences: [{ text: "I sat.", help: { km: { meaning: "ខ្ញុំអង្គុយ", audio: "c-7" } }, answer: "", choices: [], audio: null }],
+      build: [],
+    } as unknown as PublishedStop;
+    expect(mediaOf([stop]).clips.sort()).toEqual(["c-7", "c-8", "c-9"]);
+  });
 });

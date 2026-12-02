@@ -105,10 +105,13 @@ export function findRound(
   all: readonly PathLetter[],
   met: ReadonlySet<string>,
   settings: RoundSettings,
+  /** Letters from before this check that the learner missed: each asked once more (at most 3). */
+  review: readonly PathLetter[] = [],
 ): FindQuestion[] {
   const seed = seedOf(targets.map((t) => t.letter).join(""));
   const single = targets.length === 1;
-  const answers = single ? [targets[0], targets[0], targets[0], targets[0]] : shuffle([...targets, targets[0]], seed);
+  const again = single ? [] : review.filter((r) => !targets.some((t) => t.id === r.id)).slice(0, 3);
+  const answers = single ? [targets[0], targets[0], targets[0], targets[0]] : shuffle([...targets, targets[0], ...again], seed);
   return answers.map((answer, i) => {
     // A single letter: hear it, see it among look-alikes, its picture, hear it again with more choices.
     const wanted: FindKind[] = single ? ["hear", "same", "picture", "hear"] : (["hear", "picture", "same"] as FindKind[]);

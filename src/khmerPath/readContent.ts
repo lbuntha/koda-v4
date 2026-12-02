@@ -110,7 +110,9 @@ function set(next: Stored) {
 export function mediaOf(stops: readonly PublishedStop[]): { photos: string[]; clips: string[] } {
   const words = stops.flatMap((s) => [...s.words, ...s.build, ...(s.meet?.word ? [s.meet.word] : [])]);
   const pictures = [...words.map((w) => w.picture), ...stops.flatMap((s) => s.sentences.flatMap((x) => x.pictures ?? []))];
-  const clips = [...words.map((w) => w.audio), ...stops.flatMap((s) => s.sentences.map((x) => x.audio)), ...stops.flatMap((s) => Object.values(s.soundAudio ?? {}))];
+  // The help meanings' voices too, so a learner hears them offline.
+  const helpClips = [...words, ...stops.flatMap((s) => s.sentences)].flatMap((x) => Object.values(x.help ?? {}).map((h) => h?.audio));
+  const clips = [...words.map((w) => w.audio), ...stops.flatMap((s) => s.sentences.map((x) => x.audio)), ...stops.flatMap((s) => Object.values(s.soundAudio ?? {})), ...helpClips];
   return {
     photos: [...new Set(pictures.filter((p): p is string => isPhoto(p)))],
     clips: [...new Set(clips.filter((c): c is string => Boolean(c)))],

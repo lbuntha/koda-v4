@@ -23,6 +23,7 @@ import { glyph, PATH_LETTERS, type PathLetter } from "./letters";
 import { KhmerPathProgress, type PathProgressStore, type PathStep } from "./progress";
 import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, withPublished, metLetters, firstNotDone, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop, type UnitStops } from "./path";
 import { findRound, type RoundSettings } from "./find";
+import { Missed } from "./missed";
 import { FindRound } from "./FindRound";
 import { ReadRound } from "./ReadRound";
 import { readSteps } from "./read";
@@ -56,7 +57,7 @@ const tileSize = (l: PathLetter) => {
 
 const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300";
 
-type Open = { id: string; step: "meet" | "find" | "trace" | "read" | "done" | "check" | "checkRead" };
+type Open = { id: string; step: "meet" | "find" | "trace" | "read" | "done" | "check" | "checkRead"; review?: string[] };
 
 /** The path: a live course (Khmer unless `courseId` says), or a course given whole (`course`). */
 export const KhmerPathPage: React.FC<Props> = (props) =>
@@ -132,9 +133,18 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
   /** A step this stop can show now: no tracing published, or no reading published, is passed over. */
   const canShow = (stop: Stop, step: PathStep) =>
     step === "read" ? hasRead(reads[stop.id]) : step === "trace" ? stop.kind === "letter" && traces.has(stop.letter.letter) : true;
+  /** A check's review, chosen when it opens: letters missed before, met before this unit (newest first). */
+  const reviewFor = (stop: Extract<Stop, { kind: "check" }>): string[] => {
+    const met = store.all();
+    return Missed.recent(course.id, 6)
+      .filter((id) => met[id]?.meet && !stop.letters.some((l) => l.id === id))
+      .slice(0, 3);
+  };
   const asOpen = (stop: Stop, step: PathStep | "done"): Open =>
     stop.kind === "check"
-      ? { id: stop.id, step: step === "read" ? "checkRead" : "check" }
+      ? step === "read"
+        ? { id: stop.id, step: "checkRead" }
+        : { id: stop.id, step: "check", ...(pc.logs ? { review: reviewFor(stop) } : {}) }
       : { id: stop.id, step: step === "trace" ? "trace" : step };
   /** Opening a stop: where the child left off when only its reading is left, else at its first step. */
   const firstStep = (stop: Stop): Open => {
@@ -198,7 +208,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
         key={stop.id}
         title={t("khmerPath.check.title", { letters: stop.letters.map((l) => glyph(l.letter)).join(" ") })}
         log={{ kind: "check", stopId: stop.id }}
-        questions={findRound(stop.letters, letters, metLetters(store.all()), settings)}
+        questions={findRound(stop.letters, letters, metLetters(store.all()), settings, letters.filter((l) => open.review?.includes(l.id)))}
         onBack={() => setOpen(null)}
         onFinish={({ xp }) => {
           store.mark(stop.id, "find");

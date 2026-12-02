@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CollectionBundle } from "../trace/data/api";
 import { ICON_ART } from "../rebus/icons/library";
@@ -7,6 +7,7 @@ import { KhmerPathProgress, mergePath } from "./progress";
 import { TraceProgress } from "../trace/progress/store";
 import { doneCount, nextLetter, nextStop, pathStops, stateOf, traceItemsFor } from "./path";
 import { findRound } from "./find";
+import { Missed } from "./missed";
 import { LearningLog } from "../lib/learning";
 import { KHMER_PATH_SKILL_ID } from "./learning";
 import { ReadContent, type PublishedStop } from "./readContent";
@@ -431,6 +432,45 @@ describe("the Khmer Path page", () => {
     expect(KhmerPathProgress.all()["check-1"]?.find).toEqual(expect.any(Number));
     expect(xp).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Hear ច" })).toBeTruthy();
+  });
+});
+
+describe("studying fast", () => {
+  const all = () => PATH_LETTERS.slice(0, 10);
+  const settings = { canHear: () => true, showsWord: () => true };
+
+  it("brings a missed letter back into a later check, once", () => {
+    const [ka, , , , , ca, cha, co, cho, nyo] = all();
+    const round = findRound([ca, cha, co, cho, nyo], all(), new Set(), settings, [ka]);
+    expect(round.filter((q) => q.answer.id === "ka")).toHaveLength(1);
+    for (const l of [ca, cha, co, cho, nyo]) expect(round.some((q) => q.answer.id === l.id)).toBe(true);
+    expect(findRound([ca, cha, co, cho, nyo], all(), new Set(), settings).map((q) => q.answer.id)).toEqual(
+      findRound([ca, cha, co, cho, nyo], all(), new Set(), settings, []).map((q) => q.answer.id),
+    );
+  });
+
+  it("remembers a letter tapped wrong first, and asks it again in the next unit's check", () => {
+    render(<KhmerPathPage onExit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    const bad = [...screen.getByRole("group", { name: "Choose a letter" }).querySelectorAll("button")].find((b) => b.getAttribute("aria-label") !== "ក")!;
+    fireEvent.click(bad);
+    expect(Missed.recent("km", 3)).toEqual(["ka"]);
+    cleanup();
+    act(() => {
+      for (const id of ["ka", "kha", "ko", "kho", "ngo", "ca", "cha", "co", "cho", "nyo"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
+      KhmerPathProgress.mark("check-1", "find");
+    });
+    render(<KhmerPathPage onExit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /check what you learned/ }));
+    const asked: string[] = [];
+    for (let i = 0; i < 10 && !screen.queryByRole("button", { name: "Continue" }); i++) {
+      asked.push(wanted());
+      fireEvent.click(screen.getByRole("button", { name: wanted() }));
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    }
+    expect(asked).toContain("ក");
+    expect(Missed.recent("km", 3)).toEqual([]);
   });
 });
 

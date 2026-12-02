@@ -20,6 +20,7 @@ import { scoreRound } from "../skills/kit/round/scoreRound";
 import type { FindQuestion } from "./find";
 import { pictureId } from "./content";
 import { KhmerPathRecorder, type RoundKind } from "./learning";
+import { Missed } from "./missed";
 
 interface Props {
   questions: readonly FindQuestion[];
@@ -79,6 +80,11 @@ export const FindRound: React.FC<Props> = ({ questions, title, log, onBack, onFi
   const pick = (id: string) => {
     if (verdict || tried.has(id)) return;
     recorder.current?.tapped(index, q.choices.find((c) => c.id === id)?.letter ?? id, id === q.answer.id);
+    // A letter missed first is brought back in a later check; found first time, it is not.
+    if (pc.logs && tried.size === 0) {
+      if (id === q.answer.id) Missed.clear(pc.id, q.answer.id);
+      else Missed.mark(pc.id, q.answer.id);
+    }
     if (id === q.answer.id) {
       if (tried.size === 0) setFirstTry((n) => n + 1);
       setVerdict("correct");
