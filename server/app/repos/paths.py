@@ -228,6 +228,10 @@ async def ensure_courses(db: AsyncIOMotorDatabase, courses: list[dict[str, Any]]
         for key in ("help", "tiles", "classes"):
             if key in c:
                 await db.path_courses.update_one({"id": c["id"], key: {"$exists": False}}, {"$set": {key: c[key]}})
+        # A kind of letter the seed adds (English's "Letter teams") joins the course's own, which stay as edited.
+        for cls in c.get("classes", []):
+            lacking = {"id": c["id"], "classes": {"$exists": True}, "classes.id": {"$ne": cls["id"]}}
+            await db.path_courses.update_one(lacking, {"$push": {"classes": cls}})
     return created
 
 

@@ -246,3 +246,14 @@ async def test_the_english_test_course_is_seeded_not_live(client, db):
     # Create-if-absent: a second seed adds nothing.
     for course, stops in COURSES["stops"].items():
         assert await repo.ensure_stops(db, course, stops, "system") == 0
+
+
+async def test_a_kind_of_letter_the_seed_adds_reaches_a_course_without_changing_the_editors_own(db):
+    mine = [{"id": "vowel", "name": {"en": "My vowels"}}, {"id": "mine", "name": {"en": "Mine"}}]
+    team = {"id": "team", "name": {"en": "Letter teams"}}
+    await db.path_courses.insert_one({"id": "en", "language": "en", "classes": mine})
+    seed = [{"id": "en", "language": "en", "classes": [{"id": "vowel", "name": {"en": "Vowels"}}, team]}]
+    await repo.ensure_courses(db, seed)
+    await repo.ensure_courses(db, seed)
+    classes = (await db.path_courses.find_one({"id": "en"}))["classes"]
+    assert classes == [*mine, team]

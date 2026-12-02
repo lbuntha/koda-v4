@@ -54,6 +54,13 @@
             "en": "Vowels",
             "km": "ស្រៈ"
           }
+        },
+        {
+          "id": "team",
+          "name": {
+            "en": "Letter teams",
+            "km": "ក្រុមអក្សរ"
+          }
         }
       ],
       "help": [
@@ -830,14 +837,186 @@
         "id": "en-u2",
         "order": 2,
         "title": {
-          "en": "i n sh",
-          "km": "i n sh"
+          "en": "i n m d",
+          "km": "i n m d"
         },
         "stops": [
           "eni",
           "enn",
-          "ensh",
+          "enm",
+          "end",
           "check-2"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u3",
+        "order": 3,
+        "title": {
+          "en": "g o c k",
+          "km": "g o c k"
+        },
+        "stops": [
+          "eng",
+          "eno",
+          "enc",
+          "enk",
+          "check-3"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u4",
+        "order": 4,
+        "title": {
+          "en": "ck e u r",
+          "km": "ck e u r"
+        },
+        "stops": [
+          "enck",
+          "ene",
+          "enu",
+          "enr",
+          "check-4"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u5",
+        "order": 5,
+        "title": {
+          "en": "h b f ff l ll ss",
+          "km": "h b f ff l ll ss"
+        },
+        "stops": [
+          "enh",
+          "enb",
+          "enf",
+          "enff",
+          "enl",
+          "enll",
+          "enss",
+          "check-5"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u6",
+        "order": 6,
+        "title": {
+          "en": "j v w x",
+          "km": "j v w x"
+        },
+        "stops": [
+          "enj",
+          "env",
+          "enw",
+          "enx",
+          "check-6"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u7",
+        "order": 7,
+        "title": {
+          "en": "y z zz qu",
+          "km": "y z zz qu"
+        },
+        "stops": [
+          "eny",
+          "enz",
+          "enzz",
+          "enqu",
+          "check-7"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u8",
+        "order": 8,
+        "title": {
+          "en": "ch sh th ng",
+          "km": "ch sh th ng"
+        },
+        "stops": [
+          "ench",
+          "ensh",
+          "enth",
+          "enng",
+          "check-8"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u9",
+        "order": 9,
+        "title": {
+          "en": "ai ee igh oa",
+          "km": "ai ee igh oa"
+        },
+        "stops": [
+          "enai",
+          "enee",
+          "enigh",
+          "enoa",
+          "check-9"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u10",
+        "order": 10,
+        "title": {
+          "en": "oo ar or ur",
+          "km": "oo ar or ur"
+        },
+        "stops": [
+          "enoo",
+          "enar",
+          "enor",
+          "enur",
+          "check-10"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u11",
+        "order": 11,
+        "title": {
+          "en": "ow oi ear air",
+          "km": "ow oi ear air"
+        },
+        "stops": [
+          "enow",
+          "enoi",
+          "enear",
+          "enair",
+          "check-11"
+        ],
+        "tags": [],
+        "published": false
+      },
+      {
+        "id": "en-u12",
+        "order": 12,
+        "title": {
+          "en": "ure er",
+          "km": "ure er"
+        },
+        "stops": [
+          "enure",
+          "ener",
+          "check-12"
         ],
         "tags": [],
         "published": false
@@ -857,8 +1036,7 @@
           "steps": [
             "meet",
             "find",
-            "write",
-            "read"
+            "write"
           ],
           "meet": {
             "ok": false,
@@ -882,26 +1060,10 @@
           },
           "sounds": [],
           "soundsOk": false,
-          "words": [
-            {
-              "text": "sat",
-              "help": {
-                "km": {
-                  "meaning": "បានអង្គុយ"
-                }
-              },
-              "picture": null,
-              "tiles": [
-                "s",
-                "a",
-                "t"
-              ],
-              "ok": false
-            }
-          ],
+          "words": [],
           "build": [],
           "sentences": [],
-          "note": "Test course: a Khmer reader checks every Khmer line before it goes live."
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
         }
       },
       {
@@ -942,6 +1104,64 @@
           "soundsOk": false,
           "words": [
             {
+              "text": "as",
+              "help": {
+                "km": {
+                  "meaning": "ដូចជា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "a",
+                "s"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [],
+          "sentences": [],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "ent",
+        "draft": {
+          "title": {
+            "en": "t"
+          },
+          "symbol": "t",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ត",
+                "hint": "ត ក្នុងពាក្យ តា"
+              }
+            },
+            "word": {
+              "text": "tiger",
+              "help": {
+                "km": {
+                  "meaning": "ខ្លា"
+                }
+              },
+              "picture": "tiger",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
               "text": "at",
               "help": {
                 "km": {
@@ -971,83 +1191,25 @@
               "ok": false
             }
           ],
-          "build": [],
-          "sentences": [],
-          "note": "Test course: a Khmer reader checks every Khmer line before it goes live."
-        }
-      },
-      {
-        "id": "ent",
-        "draft": {
-          "title": {
-            "en": "t"
-          },
-          "symbol": "t",
-          "kind": "consonant",
-          "steps": [
-            "meet",
-            "find",
-            "write",
-            "read"
-          ],
-          "meet": {
-            "ok": false,
-            "help": {
-              "km": {
-                "sayAs": "ត",
-                "hint": "ត ក្នុងពាក្យ តា"
-              }
-            },
-            "word": {
-              "text": "tiger",
-              "help": {
-                "km": {
-                  "meaning": "ខ្លា"
-                }
-              },
-              "picture": "tiger",
-              "tiles": [],
-              "ok": false
-            }
-          },
-          "sounds": [],
-          "soundsOk": false,
-          "words": [
+          "build": [
             {
-              "text": "tap",
+              "text": "sat",
               "help": {
                 "km": {
-                  "meaning": "ប៉ះថ្នមៗ"
+                  "meaning": "បានអង្គុយ"
                 }
               },
               "picture": null,
               "tiles": [
-                "t",
+                "s",
                 "a",
-                "p"
-              ],
-              "ok": false
-            },
-            {
-              "text": "taps",
-              "help": {
-                "km": {
-                  "meaning": "ប៉ះថ្នមៗ ច្រើនដង"
-                }
-              },
-              "picture": null,
-              "tiles": [
-                "t",
-                "a",
-                "p",
-                "s"
+                "t"
               ],
               "ok": false
             }
           ],
-          "build": [],
           "sentences": [],
-          "note": "Test course: a Khmer reader checks every Khmer line before it goes live."
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
         }
       },
       {
@@ -1062,7 +1224,8 @@
             "meet",
             "find",
             "write",
-            "read"
+            "read",
+            "spell"
           ],
           "meet": {
             "ok": false,
@@ -1087,6 +1250,21 @@
           "sounds": [],
           "soundsOk": false,
           "words": [
+            {
+              "text": "tap",
+              "help": {
+                "km": {
+                  "meaning": "ប៉ះថ្នមៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "a",
+                "p"
+              ],
+              "ok": false
+            },
             {
               "text": "pat",
               "help": {
@@ -1118,9 +1296,40 @@
               "ok": false
             }
           ],
-          "build": [],
+          "build": [
+            {
+              "text": "tap",
+              "help": {
+                "km": {
+                  "meaning": "ប៉ះថ្នមៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "a",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "pat",
+              "help": {
+                "km": {
+                  "meaning": "ទះថ្នមៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "a",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
           "sentences": [],
-          "note": "Test course: a Khmer reader checks every Khmer line before it goes live."
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
         }
       },
       {
@@ -1188,7 +1397,7 @@
             }
           ],
           "sentences": [],
-          "note": ""
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
         }
       },
       {
@@ -1203,7 +1412,8 @@
             "meet",
             "find",
             "write",
-            "read"
+            "read",
+            "spell"
           ],
           "meet": {
             "ok": false,
@@ -1228,6 +1438,20 @@
           "sounds": [],
           "soundsOk": false,
           "words": [
+            {
+              "text": "it",
+              "help": {
+                "km": {
+                  "meaning": "វា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "i",
+                "t"
+              ],
+              "ok": false
+            },
             {
               "text": "sit",
               "help": {
@@ -1274,9 +1498,40 @@
               "ok": false
             }
           ],
-          "build": [],
+          "build": [
+            {
+              "text": "sit",
+              "help": {
+                "km": {
+                  "meaning": "អង្គុយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "tip",
+              "help": {
+                "km": {
+                  "meaning": "ចុង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "i",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
           "sentences": [],
-          "note": "Test course: a Khmer reader checks every Khmer line before it goes live."
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
         }
       },
       {
@@ -1291,7 +1546,8 @@
             "meet",
             "find",
             "write",
-            "read"
+            "read",
+            "spell"
           ],
           "meet": {
             "ok": false,
@@ -1332,6 +1588,20 @@
               "ok": false
             },
             {
+              "text": "in",
+              "help": {
+                "km": {
+                  "meaning": "ក្នុង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "i",
+                "n"
+              ],
+              "ok": false
+            },
+            {
               "text": "tin",
               "help": {
                 "km": {
@@ -1362,9 +1632,4320 @@
               "ok": false
             }
           ],
-          "build": [],
+          "build": [
+            {
+              "text": "pin",
+              "help": {
+                "km": {
+                  "meaning": "ម្ជុលខ្ទាស់"
+                }
+              },
+              "picture": "pin",
+              "tiles": [
+                "p",
+                "i",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "nap",
+              "help": {
+                "km": {
+                  "meaning": "ដេកថ្ងៃ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "n",
+                "a",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
           "sentences": [],
-          "note": "Test course: a Khmer reader checks every Khmer line before it goes live."
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enm",
+        "draft": {
+          "title": {
+            "en": "m"
+          },
+          "symbol": "m",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ម",
+                "hint": "ម ក្នុងពាក្យ ម្ដាយ"
+              }
+            },
+            "word": {
+              "text": "man",
+              "help": {
+                "km": {
+                  "meaning": "បុរស"
+                }
+              },
+              "picture": "man",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "map",
+              "help": {
+                "km": {
+                  "meaning": "ផែនទី"
+                }
+              },
+              "picture": "map",
+              "tiles": [
+                "m",
+                "a",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "man",
+              "help": {
+                "km": {
+                  "meaning": "បុរស"
+                }
+              },
+              "picture": "man",
+              "tiles": [
+                "m",
+                "a",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "mat",
+              "help": {
+                "km": {
+                  "meaning": "កន្ទេល"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "m",
+                "a",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "map",
+              "help": {
+                "km": {
+                  "meaning": "ផែនទី"
+                }
+              },
+              "picture": "map",
+              "tiles": [
+                "m",
+                "a",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "man",
+              "help": {
+                "km": {
+                  "meaning": "បុរស"
+                }
+              },
+              "picture": "man",
+              "tiles": [
+                "m",
+                "a",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "end",
+        "draft": {
+          "title": {
+            "en": "d"
+          },
+          "symbol": "d",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ដ",
+                "hint": "ដ ក្នុងពាក្យ ដៃ"
+              }
+            },
+            "word": {
+              "text": "drum",
+              "help": {
+                "km": {
+                  "meaning": "ស្គរ"
+                }
+              },
+              "picture": "drum",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "dad",
+              "help": {
+                "km": {
+                  "meaning": "ប៉ា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "d",
+                "a",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "and",
+              "help": {
+                "km": {
+                  "meaning": "និង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "a",
+                "n",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "dip",
+              "help": {
+                "km": {
+                  "meaning": "ជ្រលក់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "d",
+                "i",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sad",
+              "help": {
+                "km": {
+                  "meaning": "ក្រៀមក្រំ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "a",
+                "d"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "dad",
+              "help": {
+                "km": {
+                  "meaning": "ប៉ា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "d",
+                "a",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sad",
+              "help": {
+                "km": {
+                  "meaning": "ក្រៀមក្រំ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "a",
+                "d"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-2",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "pin",
+              "help": {
+                "km": {
+                  "meaning": "ម្ជុលខ្ទាស់"
+                }
+              },
+              "picture": "pin",
+              "tiles": [
+                "p",
+                "i",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "map",
+              "help": {
+                "km": {
+                  "meaning": "ផែនទី"
+                }
+              },
+              "picture": "map",
+              "tiles": [
+                "m",
+                "a",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sit",
+              "help": {
+                "km": {
+                  "meaning": "អង្គុយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A man sat.",
+              "help": {
+                "km": {
+                  "meaning": "បុរសម្នាក់អង្គុយ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "eng",
+        "draft": {
+          "title": {
+            "en": "g"
+          },
+          "symbol": "g",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ហ្គ",
+                "hint": "ហ្គ ក្នុងពាក្យ ហ្គាស"
+              }
+            },
+            "word": {
+              "text": "goat",
+              "help": {
+                "km": {
+                  "meaning": "ពពែ"
+                }
+              },
+              "picture": "goat",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "pig",
+              "help": {
+                "km": {
+                  "meaning": "ជ្រូក"
+                }
+              },
+              "picture": "pig",
+              "tiles": [
+                "p",
+                "i",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "dig",
+              "help": {
+                "km": {
+                  "meaning": "ជីក"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "d",
+                "i",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "gap",
+              "help": {
+                "km": {
+                  "meaning": "ចន្លោះ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "g",
+                "a",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "tag",
+              "help": {
+                "km": {
+                  "meaning": "ស្លាក"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "a",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "pig",
+              "help": {
+                "km": {
+                  "meaning": "ជ្រូក"
+                }
+              },
+              "picture": "pig",
+              "tiles": [
+                "p",
+                "i",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "dig",
+              "help": {
+                "km": {
+                  "meaning": "ជីក"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "d",
+                "i",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A pig is in a pit.",
+              "help": {
+                "km": {
+                  "meaning": "ជ្រូកនៅក្នុងរណ្ដៅ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "eno",
+        "draft": {
+          "title": {
+            "en": "o"
+          },
+          "symbol": "o",
+          "kind": "vowel",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អ",
+                "hint": "អ ខ្លីៗ ក្នុងពាក្យ dog"
+              }
+            },
+            "word": {
+              "text": "dog",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្កែ"
+                }
+              },
+              "picture": "dog",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "dog",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្កែ"
+                }
+              },
+              "picture": "dog",
+              "tiles": [
+                "d",
+                "o",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "pot",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្នាំង"
+                }
+              },
+              "picture": "pot",
+              "tiles": [
+                "p",
+                "o",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "on",
+              "help": {
+                "km": {
+                  "meaning": "លើ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "o",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "top",
+              "help": {
+                "km": {
+                  "meaning": "កំពូល"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "o",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "dog",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្កែ"
+                }
+              },
+              "picture": "dog",
+              "tiles": [
+                "d",
+                "o",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "pot",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្នាំង"
+                }
+              },
+              "picture": "pot",
+              "tiles": [
+                "p",
+                "o",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A dog is on top.",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្កែនៅខាងលើ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enc",
+        "draft": {
+          "title": {
+            "en": "c"
+          },
+          "symbol": "c",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ក",
+                "hint": "ក ក្នុងពាក្យ cat"
+              }
+            },
+            "word": {
+              "text": "cat",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្មា"
+                }
+              },
+              "picture": "cat",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "cat",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្មា"
+                }
+              },
+              "picture": "cat",
+              "tiles": [
+                "c",
+                "a",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "cap",
+              "help": {
+                "km": {
+                  "meaning": "មួក"
+                }
+              },
+              "picture": "cap",
+              "tiles": [
+                "c",
+                "a",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "can",
+              "help": {
+                "km": {
+                  "meaning": "អាច"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "c",
+                "a",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "cot",
+              "help": {
+                "km": {
+                  "meaning": "គ្រែតូច"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "c",
+                "o",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "cat",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្មា"
+                }
+              },
+              "picture": "cat",
+              "tiles": [
+                "c",
+                "a",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "cap",
+              "help": {
+                "km": {
+                  "meaning": "មួក"
+                }
+              },
+              "picture": "cap",
+              "tiles": [
+                "c",
+                "a",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A cat can nap.",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្មាអាចដេកថ្ងៃ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enk",
+        "draft": {
+          "title": {
+            "en": "k"
+          },
+          "symbol": "k",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ក",
+                "hint": "ក ដូច c ដែរ"
+              }
+            },
+            "word": {
+              "text": "kite",
+              "help": {
+                "km": {
+                  "meaning": "ខ្លែង"
+                }
+              },
+              "picture": "kite",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "kid",
+              "help": {
+                "km": {
+                  "meaning": "ក្មេង"
+                }
+              },
+              "picture": "kid",
+              "tiles": [
+                "k",
+                "i",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "kit",
+              "help": {
+                "km": {
+                  "meaning": "ឧបករណ៍មួយឈុត"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "k",
+                "i",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "skip",
+              "help": {
+                "km": {
+                  "meaning": "លោត"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "k",
+                "i",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "kid",
+              "help": {
+                "km": {
+                  "meaning": "ក្មេង"
+                }
+              },
+              "picture": "kid",
+              "tiles": [
+                "k",
+                "i",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "kit",
+              "help": {
+                "km": {
+                  "meaning": "ឧបករណ៍មួយឈុត"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "k",
+                "i",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A kid can skip.",
+              "help": {
+                "km": {
+                  "meaning": "ក្មេងអាចលោត។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-3",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "dog",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្កែ"
+                }
+              },
+              "picture": "dog",
+              "tiles": [
+                "d",
+                "o",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "cat",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្មា"
+                }
+              },
+              "picture": "cat",
+              "tiles": [
+                "c",
+                "a",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "kid",
+              "help": {
+                "km": {
+                  "meaning": "ក្មេង"
+                }
+              },
+              "picture": "kid",
+              "tiles": [
+                "k",
+                "i",
+                "d"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A cat and a dog nap.",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្មា និងឆ្កែដេកថ្ងៃ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enck",
+        "draft": {
+          "title": {
+            "en": "ck"
+          },
+          "symbol": "ck",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ក",
+                "hint": "ck និយាយ ក ដូច c និង k"
+              }
+            },
+            "word": {
+              "text": "duck",
+              "help": {
+                "km": {
+                  "meaning": "ទា"
+                }
+              },
+              "picture": "duck",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "sock",
+              "help": {
+                "km": {
+                  "meaning": "ស្រោមជើង"
+                }
+              },
+              "picture": "sock",
+              "tiles": [
+                "s",
+                "o",
+                "ck"
+              ],
+              "ok": false
+            },
+            {
+              "text": "kick",
+              "help": {
+                "km": {
+                  "meaning": "ទាត់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "k",
+                "i",
+                "ck"
+              ],
+              "ok": false
+            },
+            {
+              "text": "pick",
+              "help": {
+                "km": {
+                  "meaning": "រើស"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "i",
+                "ck"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sick",
+              "help": {
+                "km": {
+                  "meaning": "ឈឺ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "ck"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "sock",
+              "help": {
+                "km": {
+                  "meaning": "ស្រោមជើង"
+                }
+              },
+              "picture": "sock",
+              "tiles": [
+                "s",
+                "o",
+                "ck"
+              ],
+              "ok": false
+            },
+            {
+              "text": "kick",
+              "help": {
+                "km": {
+                  "meaning": "ទាត់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "k",
+                "i",
+                "ck"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A kid can kick.",
+              "help": {
+                "km": {
+                  "meaning": "ក្មេងអាចទាត់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "ene",
+        "draft": {
+          "title": {
+            "en": "e"
+          },
+          "symbol": "e",
+          "kind": "vowel",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អេ",
+                "hint": "អេ ខ្លីៗ ក្នុងពាក្យ egg"
+              }
+            },
+            "word": {
+              "text": "egg",
+              "help": {
+                "km": {
+                  "meaning": "ពងមាន់"
+                }
+              },
+              "picture": "egg",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "pen",
+              "help": {
+                "km": {
+                  "meaning": "ប៊ិច"
+                }
+              },
+              "picture": "pen",
+              "tiles": [
+                "p",
+                "e",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "net",
+              "help": {
+                "km": {
+                  "meaning": "សំណាញ់"
+                }
+              },
+              "picture": "net",
+              "tiles": [
+                "n",
+                "e",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "ten",
+              "help": {
+                "km": {
+                  "meaning": "ដប់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "e",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "peg",
+              "help": {
+                "km": {
+                  "meaning": "ស្នៀត"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "e",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "pen",
+              "help": {
+                "km": {
+                  "meaning": "ប៊ិច"
+                }
+              },
+              "picture": "pen",
+              "tiles": [
+                "p",
+                "e",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "net",
+              "help": {
+                "km": {
+                  "meaning": "សំណាញ់"
+                }
+              },
+              "picture": "net",
+              "tiles": [
+                "n",
+                "e",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Ten men sat.",
+              "help": {
+                "km": {
+                  "meaning": "បុរសដប់នាក់អង្គុយ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enu",
+        "draft": {
+          "title": {
+            "en": "u"
+          },
+          "symbol": "u",
+          "kind": "vowel",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អា",
+                "hint": "អា ខ្លីៗ ក្នុងពាក្យ up"
+              }
+            },
+            "word": {
+              "text": "umbrella",
+              "help": {
+                "km": {
+                  "meaning": "ឆ័ត្រ"
+                }
+              },
+              "picture": "umbrella",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "sun",
+              "help": {
+                "km": {
+                  "meaning": "ព្រះអាទិត្យ"
+                }
+              },
+              "picture": "sun",
+              "tiles": [
+                "s",
+                "u",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "cup",
+              "help": {
+                "km": {
+                  "meaning": "ពែង"
+                }
+              },
+              "picture": "cup",
+              "tiles": [
+                "c",
+                "u",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "duck",
+              "help": {
+                "km": {
+                  "meaning": "ទា"
+                }
+              },
+              "picture": "duck",
+              "tiles": [
+                "d",
+                "u",
+                "ck"
+              ],
+              "ok": false
+            },
+            {
+              "text": "up",
+              "help": {
+                "km": {
+                  "meaning": "ឡើងលើ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "u",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "cup",
+              "help": {
+                "km": {
+                  "meaning": "ពែង"
+                }
+              },
+              "picture": "cup",
+              "tiles": [
+                "c",
+                "u",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sun",
+              "help": {
+                "km": {
+                  "meaning": "ព្រះអាទិត្យ"
+                }
+              },
+              "picture": "sun",
+              "tiles": [
+                "s",
+                "u",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A duck sat in mud.",
+              "help": {
+                "km": {
+                  "meaning": "ទាអង្គុយក្នុងភក់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enr",
+        "draft": {
+          "title": {
+            "en": "r"
+          },
+          "symbol": "r",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "រ",
+                "hint": "រ ក្នុងពាក្យ red"
+              }
+            },
+            "word": {
+              "text": "red",
+              "help": {
+                "km": {
+                  "meaning": "ក្រហម"
+                }
+              },
+              "picture": "red",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "rug",
+              "help": {
+                "km": {
+                  "meaning": "កម្រាលព្រំ"
+                }
+              },
+              "picture": "rug",
+              "tiles": [
+                "r",
+                "u",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "red",
+              "help": {
+                "km": {
+                  "meaning": "ក្រហម"
+                }
+              },
+              "picture": "red",
+              "tiles": [
+                "r",
+                "e",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "rat",
+              "help": {
+                "km": {
+                  "meaning": "កណ្ដុរ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "r",
+                "a",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "run",
+              "help": {
+                "km": {
+                  "meaning": "រត់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "r",
+                "u",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "rug",
+              "help": {
+                "km": {
+                  "meaning": "កម្រាលព្រំ"
+                }
+              },
+              "picture": "rug",
+              "tiles": [
+                "r",
+                "u",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "run",
+              "help": {
+                "km": {
+                  "meaning": "រត់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "r",
+                "u",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A rat can run.",
+              "help": {
+                "km": {
+                  "meaning": "កណ្ដុរអាចរត់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-4",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "duck",
+              "help": {
+                "km": {
+                  "meaning": "ទា"
+                }
+              },
+              "picture": "duck",
+              "tiles": [
+                "d",
+                "u",
+                "ck"
+              ],
+              "ok": false
+            },
+            {
+              "text": "red",
+              "help": {
+                "km": {
+                  "meaning": "ក្រហម"
+                }
+              },
+              "picture": "red",
+              "tiles": [
+                "r",
+                "e",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sun",
+              "help": {
+                "km": {
+                  "meaning": "ព្រះអាទិត្យ"
+                }
+              },
+              "picture": "sun",
+              "tiles": [
+                "s",
+                "u",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A red duck can run.",
+              "help": {
+                "km": {
+                  "meaning": "ទាក្រហមអាចរត់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enh",
+        "draft": {
+          "title": {
+            "en": "h"
+          },
+          "symbol": "h",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ហ",
+                "hint": "ហ ក្នុងពាក្យ ហា"
+              }
+            },
+            "word": {
+              "text": "hat",
+              "help": {
+                "km": {
+                  "meaning": "មួក"
+                }
+              },
+              "picture": "hat",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "hat",
+              "help": {
+                "km": {
+                  "meaning": "មួក"
+                }
+              },
+              "picture": "hat",
+              "tiles": [
+                "h",
+                "a",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hen",
+              "help": {
+                "km": {
+                  "meaning": "មេមាន់"
+                }
+              },
+              "picture": "hen",
+              "tiles": [
+                "h",
+                "e",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hot",
+              "help": {
+                "km": {
+                  "meaning": "ក្ដៅ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "h",
+                "o",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hug",
+              "help": {
+                "km": {
+                  "meaning": "ឱប"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "h",
+                "u",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "hat",
+              "help": {
+                "km": {
+                  "meaning": "មួក"
+                }
+              },
+              "picture": "hat",
+              "tiles": [
+                "h",
+                "a",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hen",
+              "help": {
+                "km": {
+                  "meaning": "មេមាន់"
+                }
+              },
+              "picture": "hen",
+              "tiles": [
+                "h",
+                "e",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Mum can hug a kid.",
+              "help": {
+                "km": {
+                  "meaning": "ម្ដាយអាចឱបក្មេង។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enb",
+        "draft": {
+          "title": {
+            "en": "b"
+          },
+          "symbol": "b",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ប",
+                "hint": "ប ក្នុងពាក្យ បាល់"
+              }
+            },
+            "word": {
+              "text": "bus",
+              "help": {
+                "km": {
+                  "meaning": "ឡានក្រុង"
+                }
+              },
+              "picture": "bus",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "bed",
+              "help": {
+                "km": {
+                  "meaning": "គ្រែ"
+                }
+              },
+              "picture": "bed",
+              "tiles": [
+                "b",
+                "e",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "bag",
+              "help": {
+                "km": {
+                  "meaning": "កាបូប"
+                }
+              },
+              "picture": "bag",
+              "tiles": [
+                "b",
+                "a",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "bat",
+              "help": {
+                "km": {
+                  "meaning": "ប្រចៀវ"
+                }
+              },
+              "picture": "bat",
+              "tiles": [
+                "b",
+                "a",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "bus",
+              "help": {
+                "km": {
+                  "meaning": "ឡានក្រុង"
+                }
+              },
+              "picture": "bus",
+              "tiles": [
+                "b",
+                "u",
+                "s"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "bed",
+              "help": {
+                "km": {
+                  "meaning": "គ្រែ"
+                }
+              },
+              "picture": "bed",
+              "tiles": [
+                "b",
+                "e",
+                "d"
+              ],
+              "ok": false
+            },
+            {
+              "text": "bag",
+              "help": {
+                "km": {
+                  "meaning": "កាបូប"
+                }
+              },
+              "picture": "bag",
+              "tiles": [
+                "b",
+                "a",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A bat is in a bag.",
+              "help": {
+                "km": {
+                  "meaning": "ប្រចៀវនៅក្នុងកាបូប។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enf",
+        "draft": {
+          "title": {
+            "en": "f"
+          },
+          "symbol": "f",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ហ្វ",
+                "hint": "ហ្វ ខាំបបូរមាត់ក្រោមថ្នមៗ"
+              }
+            },
+            "word": {
+              "text": "fan",
+              "help": {
+                "km": {
+                  "meaning": "កង្ហារ"
+                }
+              },
+              "picture": "fan",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "fan",
+              "help": {
+                "km": {
+                  "meaning": "កង្ហារ"
+                }
+              },
+              "picture": "fan",
+              "tiles": [
+                "f",
+                "a",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fun",
+              "help": {
+                "km": {
+                  "meaning": "សប្បាយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "u",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fit",
+              "help": {
+                "km": {
+                  "meaning": "សម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "i",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fig",
+              "help": {
+                "km": {
+                  "meaning": "ផ្លែល្វា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "i",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "fan",
+              "help": {
+                "km": {
+                  "meaning": "កង្ហារ"
+                }
+              },
+              "picture": "fan",
+              "tiles": [
+                "f",
+                "a",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fun",
+              "help": {
+                "km": {
+                  "meaning": "សប្បាយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "u",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Dad has a big fan.",
+              "help": {
+                "km": {
+                  "meaning": "ប៉ាមានកង្ហារធំមួយ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enff",
+        "draft": {
+          "title": {
+            "en": "ff"
+          },
+          "symbol": "ff",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ហ្វ",
+                "hint": "ff និយាយ ហ្វ ដូច f"
+              }
+            },
+            "word": {
+              "text": "off",
+              "help": {
+                "km": {
+                  "meaning": "បិទ"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "off",
+              "help": {
+                "km": {
+                  "meaning": "បិទ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "o",
+                "ff"
+              ],
+              "ok": false
+            },
+            {
+              "text": "puff",
+              "help": {
+                "km": {
+                  "meaning": "ផ្លុំ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "u",
+                "ff"
+              ],
+              "ok": false
+            },
+            {
+              "text": "cuff",
+              "help": {
+                "km": {
+                  "meaning": "ចុងដៃអាវ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "c",
+                "u",
+                "ff"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "off",
+              "help": {
+                "km": {
+                  "meaning": "បិទ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "o",
+                "ff"
+              ],
+              "ok": false
+            },
+            {
+              "text": "puff",
+              "help": {
+                "km": {
+                  "meaning": "ផ្លុំ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "u",
+                "ff"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Huff and puff!",
+              "help": {
+                "km": {
+                  "meaning": "ដកដង្ហើមខ្លាំងៗ!"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enl",
+        "draft": {
+          "title": {
+            "en": "l"
+          },
+          "symbol": "l",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ល",
+                "hint": "ល ក្នុងពាក្យ លា"
+              }
+            },
+            "word": {
+              "text": "leg",
+              "help": {
+                "km": {
+                  "meaning": "ជើង"
+                }
+              },
+              "picture": "leg",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "leg",
+              "help": {
+                "km": {
+                  "meaning": "ជើង"
+                }
+              },
+              "picture": "leg",
+              "tiles": [
+                "l",
+                "e",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "lip",
+              "help": {
+                "km": {
+                  "meaning": "បបូរមាត់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "l",
+                "i",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "log",
+              "help": {
+                "km": {
+                  "meaning": "ដុំឈើ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "l",
+                "o",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "lamp",
+              "help": {
+                "km": {
+                  "meaning": "ចង្កៀង"
+                }
+              },
+              "picture": "lamp",
+              "tiles": [
+                "l",
+                "a",
+                "m",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "leg",
+              "help": {
+                "km": {
+                  "meaning": "ជើង"
+                }
+              },
+              "picture": "leg",
+              "tiles": [
+                "l",
+                "e",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "lip",
+              "help": {
+                "km": {
+                  "meaning": "បបូរមាត់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "l",
+                "i",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Let us sit on a log.",
+              "help": {
+                "km": {
+                  "meaning": "តោះអង្គុយលើដុំឈើ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enll",
+        "draft": {
+          "title": {
+            "en": "ll"
+          },
+          "symbol": "ll",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ល",
+                "hint": "ll និយាយ ល ដូច l"
+              }
+            },
+            "word": {
+              "text": "bell",
+              "help": {
+                "km": {
+                  "meaning": "កណ្ដឹង"
+                }
+              },
+              "picture": "bell",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "bell",
+              "help": {
+                "km": {
+                  "meaning": "កណ្ដឹង"
+                }
+              },
+              "picture": "bell",
+              "tiles": [
+                "b",
+                "e",
+                "ll"
+              ],
+              "ok": false
+            },
+            {
+              "text": "doll",
+              "help": {
+                "km": {
+                  "meaning": "តុក្កតា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "d",
+                "o",
+                "ll"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hill",
+              "help": {
+                "km": {
+                  "meaning": "ភ្នំតូច"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "h",
+                "i",
+                "ll"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fill",
+              "help": {
+                "km": {
+                  "meaning": "បំពេញ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "i",
+                "ll"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "bell",
+              "help": {
+                "km": {
+                  "meaning": "កណ្ដឹង"
+                }
+              },
+              "picture": "bell",
+              "tiles": [
+                "b",
+                "e",
+                "ll"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hill",
+              "help": {
+                "km": {
+                  "meaning": "ភ្នំតូច"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "h",
+                "i",
+                "ll"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A doll fell off a hill.",
+              "help": {
+                "km": {
+                  "meaning": "តុក្កតាធ្លាក់ពីលើភ្នំតូច។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enss",
+        "draft": {
+          "title": {
+            "en": "ss"
+          },
+          "symbol": "ss",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ស",
+                "hint": "ss និយាយ ស ដូច s"
+              }
+            },
+            "word": {
+              "text": "kiss",
+              "help": {
+                "km": {
+                  "meaning": "ថើប"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "kiss",
+              "help": {
+                "km": {
+                  "meaning": "ថើប"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "k",
+                "i",
+                "ss"
+              ],
+              "ok": false
+            },
+            {
+              "text": "mess",
+              "help": {
+                "km": {
+                  "meaning": "រញ៉េរញ៉ៃ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "m",
+                "e",
+                "ss"
+              ],
+              "ok": false
+            },
+            {
+              "text": "less",
+              "help": {
+                "km": {
+                  "meaning": "តិចជាង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "l",
+                "e",
+                "ss"
+              ],
+              "ok": false
+            },
+            {
+              "text": "boss",
+              "help": {
+                "km": {
+                  "meaning": "ចៅហ្វាយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "b",
+                "o",
+                "ss"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "kiss",
+              "help": {
+                "km": {
+                  "meaning": "ថើប"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "k",
+                "i",
+                "ss"
+              ],
+              "ok": false
+            },
+            {
+              "text": "mess",
+              "help": {
+                "km": {
+                  "meaning": "រញ៉េរញ៉ៃ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "m",
+                "e",
+                "ss"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Dad and Mum kiss.",
+              "help": {
+                "km": {
+                  "meaning": "ប៉ា និងម្ដាយថើបគ្នា។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-5",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "bell",
+              "help": {
+                "km": {
+                  "meaning": "កណ្ដឹង"
+                }
+              },
+              "picture": "bell",
+              "tiles": [
+                "b",
+                "e",
+                "ll"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fan",
+              "help": {
+                "km": {
+                  "meaning": "កង្ហារ"
+                }
+              },
+              "picture": "fan",
+              "tiles": [
+                "f",
+                "a",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "bed",
+              "help": {
+                "km": {
+                  "meaning": "គ្រែ"
+                }
+              },
+              "picture": "bed",
+              "tiles": [
+                "b",
+                "e",
+                "d"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Dad has a big red bag.",
+              "help": {
+                "km": {
+                  "meaning": "ប៉ាមានកាបូបក្រហមធំមួយ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enj",
+        "draft": {
+          "title": {
+            "en": "j"
+          },
+          "symbol": "j",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ជ",
+                "hint": "ជ ក្នុងពាក្យ ជា"
+              }
+            },
+            "word": {
+              "text": "jam",
+              "help": {
+                "km": {
+                  "meaning": "ដំណាប់"
+                }
+              },
+              "picture": "jam",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "jam",
+              "help": {
+                "km": {
+                  "meaning": "ដំណាប់"
+                }
+              },
+              "picture": "jam",
+              "tiles": [
+                "j",
+                "a",
+                "m"
+              ],
+              "ok": false
+            },
+            {
+              "text": "jug",
+              "help": {
+                "km": {
+                  "meaning": "ក្អម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "j",
+                "u",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "jet",
+              "help": {
+                "km": {
+                  "meaning": "យន្តហោះ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "j",
+                "e",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "jog",
+              "help": {
+                "km": {
+                  "meaning": "រត់ហាត់ប្រាណ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "j",
+                "o",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "jam",
+              "help": {
+                "km": {
+                  "meaning": "ដំណាប់"
+                }
+              },
+              "picture": "jam",
+              "tiles": [
+                "j",
+                "a",
+                "m"
+              ],
+              "ok": false
+            },
+            {
+              "text": "jug",
+              "help": {
+                "km": {
+                  "meaning": "ក្អម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "j",
+                "u",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Jim can jog.",
+              "help": {
+                "km": {
+                  "meaning": "ជីមអាចរត់ហាត់ប្រាណ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "env",
+        "draft": {
+          "title": {
+            "en": "v"
+          },
+          "symbol": "v",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "វ",
+                "hint": "វ ខាំបបូរមាត់ក្រោមថ្នមៗ"
+              }
+            },
+            "word": {
+              "text": "van",
+              "help": {
+                "km": {
+                  "meaning": "ឡានដឹកទំនិញ"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "van",
+              "help": {
+                "km": {
+                  "meaning": "ឡានដឹកទំនិញ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "v",
+                "a",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "vet",
+              "help": {
+                "km": {
+                  "meaning": "ពេទ្យសត្វ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "v",
+                "e",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "vest",
+              "help": {
+                "km": {
+                  "meaning": "អាវកាក់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "v",
+                "e",
+                "s",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "van",
+              "help": {
+                "km": {
+                  "meaning": "ឡានដឹកទំនិញ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "v",
+                "a",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "vet",
+              "help": {
+                "km": {
+                  "meaning": "ពេទ្យសត្វ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "v",
+                "e",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A vet has a van.",
+              "help": {
+                "km": {
+                  "meaning": "ពេទ្យសត្វមានឡានមួយ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enw",
+        "draft": {
+          "title": {
+            "en": "w"
+          },
+          "symbol": "w",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "វ",
+                "hint": "វ មូលបបូរមាត់ ក្នុងពាក្យ wet"
+              }
+            },
+            "word": {
+              "text": "web",
+              "help": {
+                "km": {
+                  "meaning": "សំណាញ់ពីងពាង"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "wet",
+              "help": {
+                "km": {
+                  "meaning": "សើម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "w",
+                "e",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "web",
+              "help": {
+                "km": {
+                  "meaning": "សំណាញ់ពីងពាង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "w",
+                "e",
+                "b"
+              ],
+              "ok": false
+            },
+            {
+              "text": "wig",
+              "help": {
+                "km": {
+                  "meaning": "សក់ពាក់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "w",
+                "i",
+                "g"
+              ],
+              "ok": false
+            },
+            {
+              "text": "win",
+              "help": {
+                "km": {
+                  "meaning": "ឈ្នះ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "w",
+                "i",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "wet",
+              "help": {
+                "km": {
+                  "meaning": "សើម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "w",
+                "e",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "win",
+              "help": {
+                "km": {
+                  "meaning": "ឈ្នះ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "w",
+                "i",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A dog got wet.",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្កែសើម។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enx",
+        "draft": {
+          "title": {
+            "en": "x"
+          },
+          "symbol": "x",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ក្ស",
+                "hint": "ក្ស ក្នុងពាក្យ box"
+              }
+            },
+            "word": {
+              "text": "box",
+              "help": {
+                "km": {
+                  "meaning": "ប្រអប់"
+                }
+              },
+              "picture": "box",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "box",
+              "help": {
+                "km": {
+                  "meaning": "ប្រអប់"
+                }
+              },
+              "picture": "box",
+              "tiles": [
+                "b",
+                "o",
+                "x"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fox",
+              "help": {
+                "km": {
+                  "meaning": "កញ្ជ្រោង"
+                }
+              },
+              "picture": "fox",
+              "tiles": [
+                "f",
+                "o",
+                "x"
+              ],
+              "ok": false
+            },
+            {
+              "text": "six",
+              "help": {
+                "km": {
+                  "meaning": "ប្រាំមួយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "x"
+              ],
+              "ok": false
+            },
+            {
+              "text": "mix",
+              "help": {
+                "km": {
+                  "meaning": "លាយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "m",
+                "i",
+                "x"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "box",
+              "help": {
+                "km": {
+                  "meaning": "ប្រអប់"
+                }
+              },
+              "picture": "box",
+              "tiles": [
+                "b",
+                "o",
+                "x"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fox",
+              "help": {
+                "km": {
+                  "meaning": "កញ្ជ្រោង"
+                }
+              },
+              "picture": "fox",
+              "tiles": [
+                "f",
+                "o",
+                "x"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A fox is in a box.",
+              "help": {
+                "km": {
+                  "meaning": "កញ្ជ្រោងនៅក្នុងប្រអប់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-6",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "jam",
+              "help": {
+                "km": {
+                  "meaning": "ដំណាប់"
+                }
+              },
+              "picture": "jam",
+              "tiles": [
+                "j",
+                "a",
+                "m"
+              ],
+              "ok": false
+            },
+            {
+              "text": "box",
+              "help": {
+                "km": {
+                  "meaning": "ប្រអប់"
+                }
+              },
+              "picture": "box",
+              "tiles": [
+                "b",
+                "o",
+                "x"
+              ],
+              "ok": false
+            },
+            {
+              "text": "van",
+              "help": {
+                "km": {
+                  "meaning": "ឡានដឹកទំនិញ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "v",
+                "a",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Jim has six jugs.",
+              "help": {
+                "km": {
+                  "meaning": "ជីមមានក្អមប្រាំមួយ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "eny",
+        "draft": {
+          "title": {
+            "en": "y"
+          },
+          "symbol": "y",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "យ",
+                "hint": "យ ក្នុងពាក្យ yes"
+              }
+            },
+            "word": {
+              "text": "yes",
+              "help": {
+                "km": {
+                  "meaning": "បាទ / ចាស"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "yes",
+              "help": {
+                "km": {
+                  "meaning": "បាទ / ចាស"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "y",
+                "e",
+                "s"
+              ],
+              "ok": false
+            },
+            {
+              "text": "yet",
+              "help": {
+                "km": {
+                  "meaning": "នៅឡើយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "y",
+                "e",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "yum",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្ងាញ់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "y",
+                "u",
+                "m"
+              ],
+              "ok": false
+            },
+            {
+              "text": "yell",
+              "help": {
+                "km": {
+                  "meaning": "ស្រែក"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "y",
+                "e",
+                "ll"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "yes",
+              "help": {
+                "km": {
+                  "meaning": "បាទ / ចាស"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "y",
+                "e",
+                "s"
+              ],
+              "ok": false
+            },
+            {
+              "text": "yum",
+              "help": {
+                "km": {
+                  "meaning": "ឆ្ងាញ់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "y",
+                "u",
+                "m"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Yes, it is yum!",
+              "help": {
+                "km": {
+                  "meaning": "បាទ វាឆ្ងាញ់!"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enz",
+        "draft": {
+          "title": {
+            "en": "z"
+          },
+          "symbol": "z",
+          "kind": "consonant",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ហ្ស",
+                "hint": "ហ្ស ដូចសំឡេងឃ្មុំ zzz"
+              }
+            },
+            "word": {
+              "text": "zebra",
+              "help": {
+                "km": {
+                  "meaning": "សេះបង្កង់"
+                }
+              },
+              "picture": "zebra",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "zip",
+              "help": {
+                "km": {
+                  "meaning": "រ៉ូត"
+                }
+              },
+              "picture": "zip",
+              "tiles": [
+                "z",
+                "i",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "zap",
+              "help": {
+                "km": {
+                  "meaning": "បាញ់ភ្លាម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "z",
+                "a",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "zigzag",
+              "help": {
+                "km": {
+                  "meaning": "ក្ងិកក្ងក់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "z",
+                "i",
+                "g",
+                "z",
+                "a",
+                "g"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "zip",
+              "help": {
+                "km": {
+                  "meaning": "រ៉ូត"
+                }
+              },
+              "picture": "zip",
+              "tiles": [
+                "z",
+                "i",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "zap",
+              "help": {
+                "km": {
+                  "meaning": "បាញ់ភ្លាម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "z",
+                "a",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Zip up a bag.",
+              "help": {
+                "km": {
+                  "meaning": "រ៉ូតកាបូបឡើង។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enzz",
+        "draft": {
+          "title": {
+            "en": "zz"
+          },
+          "symbol": "zz",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ហ្ស",
+                "hint": "zz និយាយ ហ្ស ដូច z"
+              }
+            },
+            "word": {
+              "text": "buzz",
+              "help": {
+                "km": {
+                  "meaning": "ហ៊ឹងៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "buzz",
+              "help": {
+                "km": {
+                  "meaning": "ហ៊ឹងៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "b",
+                "u",
+                "zz"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fizz",
+              "help": {
+                "km": {
+                  "meaning": "ពពុះ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "i",
+                "zz"
+              ],
+              "ok": false
+            },
+            {
+              "text": "jazz",
+              "help": {
+                "km": {
+                  "meaning": "ចង្វាក់ជែស"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "j",
+                "a",
+                "zz"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "buzz",
+              "help": {
+                "km": {
+                  "meaning": "ហ៊ឹងៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "b",
+                "u",
+                "zz"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fizz",
+              "help": {
+                "km": {
+                  "meaning": "ពពុះ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "i",
+                "zz"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A bug can buzz.",
+              "help": {
+                "km": {
+                  "meaning": "សត្វល្អិតអាចហ៊ឹងៗ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enqu",
+        "draft": {
+          "title": {
+            "en": "qu"
+          },
+          "symbol": "qu",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ខ្វ",
+                "hint": "qu និយាយ ខ្វ ក្នុងពាក្យ queen"
+              }
+            },
+            "word": {
+              "text": "queen",
+              "help": {
+                "km": {
+                  "meaning": "ម្ចាស់ក្សត្រី"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "quiz",
+              "help": {
+                "km": {
+                  "meaning": "សំណួរខ្លីៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "qu",
+                "i",
+                "z"
+              ],
+              "ok": false
+            },
+            {
+              "text": "quit",
+              "help": {
+                "km": {
+                  "meaning": "ឈប់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "qu",
+                "i",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "quick",
+              "help": {
+                "km": {
+                  "meaning": "លឿន"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "qu",
+                "i",
+                "ck"
+              ],
+              "ok": false
+            },
+            {
+              "text": "quack",
+              "help": {
+                "km": {
+                  "meaning": "ក្វាក់ៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "qu",
+                "a",
+                "ck"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "quiz",
+              "help": {
+                "km": {
+                  "meaning": "សំណួរខ្លីៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "qu",
+                "i",
+                "z"
+              ],
+              "ok": false
+            },
+            {
+              "text": "quick",
+              "help": {
+                "km": {
+                  "meaning": "លឿន"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "qu",
+                "i",
+                "ck"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A duck can quack.",
+              "help": {
+                "km": {
+                  "meaning": "ទាអាចយំក្វាក់ៗ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-7",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "yes",
+              "help": {
+                "km": {
+                  "meaning": "បាទ / ចាស"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "y",
+                "e",
+                "s"
+              ],
+              "ok": false
+            },
+            {
+              "text": "zip",
+              "help": {
+                "km": {
+                  "meaning": "រ៉ូត"
+                }
+              },
+              "picture": "zip",
+              "tiles": [
+                "z",
+                "i",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "quiz",
+              "help": {
+                "km": {
+                  "meaning": "សំណួរខ្លីៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "qu",
+                "i",
+                "z"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A quick fox can zigzag.",
+              "help": {
+                "km": {
+                  "meaning": "កញ្ជ្រោងលឿនអាចរត់ក្ងិកក្ងក់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "ench",
+        "draft": {
+          "title": {
+            "en": "ch"
+          },
+          "symbol": "ch",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ឆ",
+                "hint": "ch និយាយ ឆ ក្នុងពាក្យ chair"
+              }
+            },
+            "word": {
+              "text": "chick",
+              "help": {
+                "km": {
+                  "meaning": "កូនមាន់"
+                }
+              },
+              "picture": "chick",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "chin",
+              "help": {
+                "km": {
+                  "meaning": "ចង្កា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "ch",
+                "i",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "chop",
+              "help": {
+                "km": {
+                  "meaning": "កាប់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "ch",
+                "o",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "chip",
+              "help": {
+                "km": {
+                  "meaning": "បន្ទះតូចៗ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "ch",
+                "i",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "rich",
+              "help": {
+                "km": {
+                  "meaning": "អ្នកមាន"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "r",
+                "i",
+                "ch"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "chin",
+              "help": {
+                "km": {
+                  "meaning": "ចង្កា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "ch",
+                "i",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "chop",
+              "help": {
+                "km": {
+                  "meaning": "កាប់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "ch",
+                "o",
+                "p"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Chop it up.",
+              "help": {
+                "km": {
+                  "meaning": "កាប់វាឲ្យល្អិត។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
         }
       },
       {
@@ -1374,12 +5955,14 @@
             "en": "sh"
           },
           "symbol": "sh",
-          "kind": "consonant",
+          "kind": "team",
           "steps": [
             "meet",
             "find",
             "write",
-            "read"
+            "read",
+            "spell",
+            "sentence"
           ],
           "meet": {
             "ok": false,
@@ -1420,28 +6003,403 @@
               "ok": false
             },
             {
-              "text": "shin",
+              "text": "shop",
               "help": {
                 "km": {
-                  "meaning": "ស្មងជើង"
+                  "meaning": "ហាង"
                 }
               },
-              "picture": null,
+              "picture": "shop",
               "tiles": [
                 "sh",
+                "o",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fish",
+              "help": {
+                "km": {
+                  "meaning": "ត្រី"
+                }
+              },
+              "picture": "fish",
+              "tiles": [
+                "f",
                 "i",
-                "n"
+                "sh"
+              ],
+              "ok": false
+            },
+            {
+              "text": "shell",
+              "help": {
+                "km": {
+                  "meaning": "សំបក"
+                }
+              },
+              "picture": "shell",
+              "tiles": [
+                "sh",
+                "e",
+                "ll"
               ],
               "ok": false
             }
           ],
-          "build": [],
-          "sentences": [],
-          "note": "Test course: a Khmer reader checks every Khmer line before it goes live."
+          "build": [
+            {
+              "text": "ship",
+              "help": {
+                "km": {
+                  "meaning": "កប៉ាល់"
+                }
+              },
+              "picture": "ship",
+              "tiles": [
+                "sh",
+                "i",
+                "p"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fish",
+              "help": {
+                "km": {
+                  "meaning": "ត្រី"
+                }
+              },
+              "picture": "fish",
+              "tiles": [
+                "f",
+                "i",
+                "sh"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A fish is in a net.",
+              "help": {
+                "km": {
+                  "meaning": "ត្រីនៅក្នុងសំណាញ់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
         }
       },
       {
-        "id": "check-2",
+        "id": "enth",
+        "draft": {
+          "title": {
+            "en": "th"
+          },
+          "symbol": "th",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ថ",
+                "hint": "ថ អណ្ដាតនៅចន្លោះធ្មេញ"
+              }
+            },
+            "word": {
+              "text": "thumb",
+              "help": {
+                "km": {
+                  "meaning": "មេដៃ"
+                }
+              },
+              "picture": "thumb",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "thin",
+              "help": {
+                "km": {
+                  "meaning": "ស្គម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "th",
+                "i",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "moth",
+              "help": {
+                "km": {
+                  "meaning": "មេអំបៅ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "m",
+                "o",
+                "th"
+              ],
+              "ok": false
+            },
+            {
+              "text": "bath",
+              "help": {
+                "km": {
+                  "meaning": "ងូតទឹក"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "b",
+                "a",
+                "th"
+              ],
+              "ok": false
+            },
+            {
+              "text": "with",
+              "help": {
+                "km": {
+                  "meaning": "ជាមួយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "w",
+                "i",
+                "th"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "thin",
+              "help": {
+                "km": {
+                  "meaning": "ស្គម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "th",
+                "i",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "moth",
+              "help": {
+                "km": {
+                  "meaning": "មេអំបៅ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "m",
+                "o",
+                "th"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A thin moth sat on a rug.",
+              "help": {
+                "km": {
+                  "meaning": "មេអំបៅស្គមមួយទុំលើកម្រាលព្រំ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enng",
+        "draft": {
+          "title": {
+            "en": "ng"
+          },
+          "symbol": "ng",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "ង",
+                "hint": "ង ក្នុងពាក្យ ring"
+              }
+            },
+            "word": {
+              "text": "ring",
+              "help": {
+                "km": {
+                  "meaning": "ចិញ្ចៀន"
+                }
+              },
+              "picture": "ring",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "ring",
+              "help": {
+                "km": {
+                  "meaning": "ចិញ្ចៀន"
+                }
+              },
+              "picture": "ring",
+              "tiles": [
+                "r",
+                "i",
+                "ng"
+              ],
+              "ok": false
+            },
+            {
+              "text": "king",
+              "help": {
+                "km": {
+                  "meaning": "ស្ដេច"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "k",
+                "i",
+                "ng"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sing",
+              "help": {
+                "km": {
+                  "meaning": "ច្រៀង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "ng"
+              ],
+              "ok": false
+            },
+            {
+              "text": "long",
+              "help": {
+                "km": {
+                  "meaning": "វែង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "l",
+                "o",
+                "ng"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "ring",
+              "help": {
+                "km": {
+                  "meaning": "ចិញ្ចៀន"
+                }
+              },
+              "picture": "ring",
+              "tiles": [
+                "r",
+                "i",
+                "ng"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sing",
+              "help": {
+                "km": {
+                  "meaning": "ច្រៀង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "ng"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A king can sing a song.",
+              "help": {
+                "km": {
+                  "meaning": "ស្ដេចអាចច្រៀងបទមួយ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-8",
         "draft": {
           "title": {
             "en": "Unit check",
@@ -1451,6 +6409,7 @@
           "kind": "",
           "steps": [
             "find",
+            "sentence",
             "spell"
           ],
           "meet": null,
@@ -1459,53 +6418,2479 @@
           "words": [],
           "build": [
             {
-              "text": "pin",
+              "text": "fish",
               "help": {
                 "km": {
-                  "meaning": "ម្ជុលខ្ទាស់"
+                  "meaning": "ត្រី"
+                }
+              },
+              "picture": "fish",
+              "tiles": [
+                "f",
+                "i",
+                "sh"
+              ],
+              "ok": false
+            },
+            {
+              "text": "chin",
+              "help": {
+                "km": {
+                  "meaning": "ចង្កា"
                 }
               },
               "picture": null,
               "tiles": [
-                "p",
+                "ch",
                 "i",
                 "n"
               ],
               "ok": false
             },
             {
-              "text": "tip",
+              "text": "ring",
               "help": {
                 "km": {
-                  "meaning": "ចុង"
+                  "meaning": "ចិញ្ចៀន"
+                }
+              },
+              "picture": "ring",
+              "tiles": [
+                "r",
+                "i",
+                "ng"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A rich king has a ship.",
+              "help": {
+                "km": {
+                  "meaning": "ស្ដេចអ្នកមានម្នាក់មានកប៉ាល់មួយ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enai",
+        "draft": {
+          "title": {
+            "en": "ai"
+          },
+          "symbol": "ai",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អេ",
+                "hint": "ai និយាយ អេ វែង ក្នុងពាក្យ rain"
+              }
+            },
+            "word": {
+              "text": "rain",
+              "help": {
+                "km": {
+                  "meaning": "ភ្លៀង"
+                }
+              },
+              "picture": "rain",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "rain",
+              "help": {
+                "km": {
+                  "meaning": "ភ្លៀង"
+                }
+              },
+              "picture": "rain",
+              "tiles": [
+                "r",
+                "ai",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "snail",
+              "help": {
+                "km": {
+                  "meaning": "ខ្យង"
+                }
+              },
+              "picture": "snail",
+              "tiles": [
+                "s",
+                "n",
+                "ai",
+                "l"
+              ],
+              "ok": false
+            },
+            {
+              "text": "tail",
+              "help": {
+                "km": {
+                  "meaning": "កន្ទុយ"
                 }
               },
               "picture": null,
               "tiles": [
                 "t",
-                "i",
+                "ai",
+                "l"
+              ],
+              "ok": false
+            },
+            {
+              "text": "wait",
+              "help": {
+                "km": {
+                  "meaning": "រង់ចាំ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "w",
+                "ai",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "rain",
+              "help": {
+                "km": {
+                  "meaning": "ភ្លៀង"
+                }
+              },
+              "picture": "rain",
+              "tiles": [
+                "r",
+                "ai",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "tail",
+              "help": {
+                "km": {
+                  "meaning": "កន្ទុយ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "ai",
+                "l"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A snail has a shell.",
+              "help": {
+                "km": {
+                  "meaning": "ខ្យងមានសំបក។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enee",
+        "draft": {
+          "title": {
+            "en": "ee"
+          },
+          "symbol": "ee",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អ៊ី",
+                "hint": "ee និយាយ អ៊ី វែង ក្នុងពាក្យ tree"
+              }
+            },
+            "word": {
+              "text": "tree",
+              "help": {
+                "km": {
+                  "meaning": "ដើមឈើ"
+                }
+              },
+              "picture": "tree",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "tree",
+              "help": {
+                "km": {
+                  "meaning": "ដើមឈើ"
+                }
+              },
+              "picture": "tree",
+              "tiles": [
+                "t",
+                "r",
+                "ee"
+              ],
+              "ok": false
+            },
+            {
+              "text": "bee",
+              "help": {
+                "km": {
+                  "meaning": "ឃ្មុំ"
+                }
+              },
+              "picture": "bee",
+              "tiles": [
+                "b",
+                "ee"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sheep",
+              "help": {
+                "km": {
+                  "meaning": "ចៀម"
+                }
+              },
+              "picture": "sheep",
+              "tiles": [
+                "sh",
+                "ee",
                 "p"
               ],
               "ok": false
             },
             {
-              "text": "nap",
+              "text": "feet",
               "help": {
                 "km": {
-                  "meaning": "ដេកថ្ងៃ"
+                  "meaning": "ជើង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "ee",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "see",
+              "help": {
+                "km": {
+                  "meaning": "មើលឃើញ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "ee"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "bee",
+              "help": {
+                "km": {
+                  "meaning": "ឃ្មុំ"
+                }
+              },
+              "picture": "bee",
+              "tiles": [
+                "b",
+                "ee"
+              ],
+              "ok": false
+            },
+            {
+              "text": "feet",
+              "help": {
+                "km": {
+                  "meaning": "ជើង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "ee",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Sam can see a bee.",
+              "help": {
+                "km": {
+                  "meaning": "សំអាចមើលឃើញឃ្មុំ។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enigh",
+        "draft": {
+          "title": {
+            "en": "igh"
+          },
+          "symbol": "igh",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អាយ",
+                "hint": "igh និយាយ អាយ ក្នុងពាក្យ night"
+              }
+            },
+            "word": {
+              "text": "light",
+              "help": {
+                "km": {
+                  "meaning": "ពន្លឺ"
+                }
+              },
+              "picture": "light",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "light",
+              "help": {
+                "km": {
+                  "meaning": "ពន្លឺ"
+                }
+              },
+              "picture": "light",
+              "tiles": [
+                "l",
+                "igh",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "night",
+              "help": {
+                "km": {
+                  "meaning": "យប់"
                 }
               },
               "picture": null,
               "tiles": [
                 "n",
-                "a",
-                "p"
+                "igh",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "high",
+              "help": {
+                "km": {
+                  "meaning": "ខ្ពស់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "h",
+                "igh"
+              ],
+              "ok": false
+            },
+            {
+              "text": "right",
+              "help": {
+                "km": {
+                  "meaning": "ត្រូវ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "r",
+                "igh",
+                "t"
               ],
               "ok": false
             }
           ],
-          "sentences": [],
-          "note": ""
+          "build": [
+            {
+              "text": "night",
+              "help": {
+                "km": {
+                  "meaning": "យប់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "n",
+                "igh",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "high",
+              "help": {
+                "km": {
+                  "meaning": "ខ្ពស់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "h",
+                "igh"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "It is night.",
+              "help": {
+                "km": {
+                  "meaning": "ពេលនេះជាពេលយប់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enoa",
+        "draft": {
+          "title": {
+            "en": "oa"
+          },
+          "symbol": "oa",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អូ",
+                "hint": "oa និយាយ អូ ក្នុងពាក្យ boat"
+              }
+            },
+            "word": {
+              "text": "boat",
+              "help": {
+                "km": {
+                  "meaning": "ទូក"
+                }
+              },
+              "picture": "boat",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "boat",
+              "help": {
+                "km": {
+                  "meaning": "ទូក"
+                }
+              },
+              "picture": "boat",
+              "tiles": [
+                "b",
+                "oa",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "goat",
+              "help": {
+                "km": {
+                  "meaning": "ពពែ"
+                }
+              },
+              "picture": "goat",
+              "tiles": [
+                "g",
+                "oa",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "coat",
+              "help": {
+                "km": {
+                  "meaning": "អាវធំ"
+                }
+              },
+              "picture": "coat",
+              "tiles": [
+                "c",
+                "oa",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "road",
+              "help": {
+                "km": {
+                  "meaning": "ផ្លូវ"
+                }
+              },
+              "picture": "road",
+              "tiles": [
+                "r",
+                "oa",
+                "d"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "boat",
+              "help": {
+                "km": {
+                  "meaning": "ទូក"
+                }
+              },
+              "picture": "boat",
+              "tiles": [
+                "b",
+                "oa",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "coat",
+              "help": {
+                "km": {
+                  "meaning": "អាវធំ"
+                }
+              },
+              "picture": "coat",
+              "tiles": [
+                "c",
+                "oa",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A goat is on a boat.",
+              "help": {
+                "km": {
+                  "meaning": "ពពែនៅលើទូក។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-9",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "rain",
+              "help": {
+                "km": {
+                  "meaning": "ភ្លៀង"
+                }
+              },
+              "picture": "rain",
+              "tiles": [
+                "r",
+                "ai",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "tree",
+              "help": {
+                "km": {
+                  "meaning": "ដើមឈើ"
+                }
+              },
+              "picture": "tree",
+              "tiles": [
+                "t",
+                "r",
+                "ee"
+              ],
+              "ok": false
+            },
+            {
+              "text": "boat",
+              "help": {
+                "km": {
+                  "meaning": "ទូក"
+                }
+              },
+              "picture": "boat",
+              "tiles": [
+                "b",
+                "oa",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A goat sat in rain at night.",
+              "help": {
+                "km": {
+                  "meaning": "ពពែអង្គុយក្នុងភ្លៀងពេលយប់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enoo",
+        "draft": {
+          "title": {
+            "en": "oo"
+          },
+          "symbol": "oo",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អ៊ូ",
+                "hint": "oo និយាយ អ៊ូ វែង ក្នុងពាក្យ moon"
+              }
+            },
+            "word": {
+              "text": "moon",
+              "help": {
+                "km": {
+                  "meaning": "ព្រះចន្ទ"
+                }
+              },
+              "picture": "moon",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "moon",
+              "help": {
+                "km": {
+                  "meaning": "ព្រះចន្ទ"
+                }
+              },
+              "picture": "moon",
+              "tiles": [
+                "m",
+                "oo",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "spoon",
+              "help": {
+                "km": {
+                  "meaning": "ស្លាបព្រា"
+                }
+              },
+              "picture": "spoon",
+              "tiles": [
+                "s",
+                "p",
+                "oo",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "zoo",
+              "help": {
+                "km": {
+                  "meaning": "សួនសត្វ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "z",
+                "oo"
+              ],
+              "ok": false
+            },
+            {
+              "text": "food",
+              "help": {
+                "km": {
+                  "meaning": "អាហារ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "oo",
+                "d"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "moon",
+              "help": {
+                "km": {
+                  "meaning": "ព្រះចន្ទ"
+                }
+              },
+              "picture": "moon",
+              "tiles": [
+                "m",
+                "oo",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "zoo",
+              "help": {
+                "km": {
+                  "meaning": "សួនសត្វ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "z",
+                "oo"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A moon is up at night.",
+              "help": {
+                "km": {
+                  "meaning": "ព្រះចន្ទរះនៅពេលយប់។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enar",
+        "draft": {
+          "title": {
+            "en": "ar"
+          },
+          "symbol": "ar",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អា",
+                "hint": "ar និយាយ អា វែង ក្នុងពាក្យ car"
+              }
+            },
+            "word": {
+              "text": "car",
+              "help": {
+                "km": {
+                  "meaning": "ឡាន"
+                }
+              },
+              "picture": "car",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "car",
+              "help": {
+                "km": {
+                  "meaning": "ឡាន"
+                }
+              },
+              "picture": "car",
+              "tiles": [
+                "c",
+                "ar"
+              ],
+              "ok": false
+            },
+            {
+              "text": "star",
+              "help": {
+                "km": {
+                  "meaning": "ផ្កាយ"
+                }
+              },
+              "picture": "star",
+              "tiles": [
+                "s",
+                "t",
+                "ar"
+              ],
+              "ok": false
+            },
+            {
+              "text": "farm",
+              "help": {
+                "km": {
+                  "meaning": "កសិដ្ឋាន"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "ar",
+                "m"
+              ],
+              "ok": false
+            },
+            {
+              "text": "dark",
+              "help": {
+                "km": {
+                  "meaning": "ងងឹត"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "d",
+                "ar",
+                "k"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "car",
+              "help": {
+                "km": {
+                  "meaning": "ឡាន"
+                }
+              },
+              "picture": "car",
+              "tiles": [
+                "c",
+                "ar"
+              ],
+              "ok": false
+            },
+            {
+              "text": "star",
+              "help": {
+                "km": {
+                  "meaning": "ផ្កាយ"
+                }
+              },
+              "picture": "star",
+              "tiles": [
+                "s",
+                "t",
+                "ar"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A car is in a dark park.",
+              "help": {
+                "km": {
+                  "meaning": "ឡាននៅក្នុងសួនច្បារងងឹត។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enor",
+        "draft": {
+          "title": {
+            "en": "or"
+          },
+          "symbol": "or",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អ",
+                "hint": "or និយាយ អ វែង ក្នុងពាក្យ fork"
+              }
+            },
+            "word": {
+              "text": "fork",
+              "help": {
+                "km": {
+                  "meaning": "សម"
+                }
+              },
+              "picture": "fork",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "fork",
+              "help": {
+                "km": {
+                  "meaning": "សម"
+                }
+              },
+              "picture": "fork",
+              "tiles": [
+                "f",
+                "or",
+                "k"
+              ],
+              "ok": false
+            },
+            {
+              "text": "corn",
+              "help": {
+                "km": {
+                  "meaning": "ពោត"
+                }
+              },
+              "picture": "corn",
+              "tiles": [
+                "c",
+                "or",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sort",
+              "help": {
+                "km": {
+                  "meaning": "តម្រៀប"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "or",
+                "t"
+              ],
+              "ok": false
+            },
+            {
+              "text": "storm",
+              "help": {
+                "km": {
+                  "meaning": "ព្យុះ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "t",
+                "or",
+                "m"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "fork",
+              "help": {
+                "km": {
+                  "meaning": "សម"
+                }
+              },
+              "picture": "fork",
+              "tiles": [
+                "f",
+                "or",
+                "k"
+              ],
+              "ok": false
+            },
+            {
+              "text": "corn",
+              "help": {
+                "km": {
+                  "meaning": "ពោត"
+                }
+              },
+              "picture": "corn",
+              "tiles": [
+                "c",
+                "or",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A storm hit a farm.",
+              "help": {
+                "km": {
+                  "meaning": "ព្យុះបោកបក់កសិដ្ឋាន។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enur",
+        "draft": {
+          "title": {
+            "en": "ur"
+          },
+          "symbol": "ur",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អឺ",
+                "hint": "ur និយាយ អឺ ក្នុងពាក្យ turn"
+              }
+            },
+            "word": {
+              "text": "fur",
+              "help": {
+                "km": {
+                  "meaning": "រោមសត្វ"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "fur",
+              "help": {
+                "km": {
+                  "meaning": "រោមសត្វ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "ur"
+              ],
+              "ok": false
+            },
+            {
+              "text": "turn",
+              "help": {
+                "km": {
+                  "meaning": "បត់ / វេន"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "ur",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "burn",
+              "help": {
+                "km": {
+                  "meaning": "ឆេះ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "b",
+                "ur",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hurt",
+              "help": {
+                "km": {
+                  "meaning": "ឈឺ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "h",
+                "ur",
+                "t"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "fur",
+              "help": {
+                "km": {
+                  "meaning": "រោមសត្វ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "ur"
+              ],
+              "ok": false
+            },
+            {
+              "text": "turn",
+              "help": {
+                "km": {
+                  "meaning": "បត់ / វេន"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "ur",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Turn left at a shop.",
+              "help": {
+                "km": {
+                  "meaning": "បត់ឆ្វេងនៅហាង។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-10",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "moon",
+              "help": {
+                "km": {
+                  "meaning": "ព្រះចន្ទ"
+                }
+              },
+              "picture": "moon",
+              "tiles": [
+                "m",
+                "oo",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "car",
+              "help": {
+                "km": {
+                  "meaning": "ឡាន"
+                }
+              },
+              "picture": "car",
+              "tiles": [
+                "c",
+                "ar"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fork",
+              "help": {
+                "km": {
+                  "meaning": "សម"
+                }
+              },
+              "picture": "fork",
+              "tiles": [
+                "f",
+                "or",
+                "k"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Look at a star!",
+              "help": {
+                "km": {
+                  "meaning": "មើលផ្កាយ!"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enow",
+        "draft": {
+          "title": {
+            "en": "ow"
+          },
+          "symbol": "ow",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អៅ",
+                "hint": "ow និយាយ អៅ ក្នុងពាក្យ cow"
+              }
+            },
+            "word": {
+              "text": "cow",
+              "help": {
+                "km": {
+                  "meaning": "គោ"
+                }
+              },
+              "picture": "cow",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "cow",
+              "help": {
+                "km": {
+                  "meaning": "គោ"
+                }
+              },
+              "picture": "cow",
+              "tiles": [
+                "c",
+                "ow"
+              ],
+              "ok": false
+            },
+            {
+              "text": "owl",
+              "help": {
+                "km": {
+                  "meaning": "មៀម"
+                }
+              },
+              "picture": "owl",
+              "tiles": [
+                "ow",
+                "l"
+              ],
+              "ok": false
+            },
+            {
+              "text": "now",
+              "help": {
+                "km": {
+                  "meaning": "ឥឡូវ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "n",
+                "ow"
+              ],
+              "ok": false
+            },
+            {
+              "text": "town",
+              "help": {
+                "km": {
+                  "meaning": "ទីក្រុង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "t",
+                "ow",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "down",
+              "help": {
+                "km": {
+                  "meaning": "ចុះក្រោម"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "d",
+                "ow",
+                "n"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "cow",
+              "help": {
+                "km": {
+                  "meaning": "គោ"
+                }
+              },
+              "picture": "cow",
+              "tiles": [
+                "c",
+                "ow"
+              ],
+              "ok": false
+            },
+            {
+              "text": "owl",
+              "help": {
+                "km": {
+                  "meaning": "មៀម"
+                }
+              },
+              "picture": "owl",
+              "tiles": [
+                "ow",
+                "l"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "An owl is in a town.",
+              "help": {
+                "km": {
+                  "meaning": "មៀមនៅក្នុងទីក្រុង។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enoi",
+        "draft": {
+          "title": {
+            "en": "oi"
+          },
+          "symbol": "oi",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អយ",
+                "hint": "oi និយាយ អយ ក្នុងពាក្យ coin"
+              }
+            },
+            "word": {
+              "text": "coin",
+              "help": {
+                "km": {
+                  "meaning": "កាក់"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "coin",
+              "help": {
+                "km": {
+                  "meaning": "កាក់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "c",
+                "oi",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "oil",
+              "help": {
+                "km": {
+                  "meaning": "ប្រេង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "oi",
+                "l"
+              ],
+              "ok": false
+            },
+            {
+              "text": "soil",
+              "help": {
+                "km": {
+                  "meaning": "ដី"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "oi",
+                "l"
+              ],
+              "ok": false
+            },
+            {
+              "text": "boil",
+              "help": {
+                "km": {
+                  "meaning": "ស្ងោរ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "b",
+                "oi",
+                "l"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "coin",
+              "help": {
+                "km": {
+                  "meaning": "កាក់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "c",
+                "oi",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "oil",
+              "help": {
+                "km": {
+                  "meaning": "ប្រេង"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "oi",
+                "l"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Boil it in a pot.",
+              "help": {
+                "km": {
+                  "meaning": "ស្ងោរវានៅក្នុងឆ្នាំង។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enear",
+        "draft": {
+          "title": {
+            "en": "ear"
+          },
+          "symbol": "ear",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អៀ",
+                "hint": "ear និយាយ អៀ ក្នុងពាក្យ ear"
+              }
+            },
+            "word": {
+              "text": "ear",
+              "help": {
+                "km": {
+                  "meaning": "ត្រចៀក"
+                }
+              },
+              "picture": "ear",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "ear",
+              "help": {
+                "km": {
+                  "meaning": "ត្រចៀក"
+                }
+              },
+              "picture": "ear",
+              "tiles": [
+                "ear"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hear",
+              "help": {
+                "km": {
+                  "meaning": "ឮ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "h",
+                "ear"
+              ],
+              "ok": false
+            },
+            {
+              "text": "near",
+              "help": {
+                "km": {
+                  "meaning": "ជិត"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "n",
+                "ear"
+              ],
+              "ok": false
+            },
+            {
+              "text": "beard",
+              "help": {
+                "km": {
+                  "meaning": "ពុកចង្កា"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "b",
+                "ear",
+                "d"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "ear",
+              "help": {
+                "km": {
+                  "meaning": "ត្រចៀក"
+                }
+              },
+              "picture": "ear",
+              "tiles": [
+                "ear"
+              ],
+              "ok": false
+            },
+            {
+              "text": "near",
+              "help": {
+                "km": {
+                  "meaning": "ជិត"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "n",
+                "ear"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Can a fish hear?",
+              "help": {
+                "km": {
+                  "meaning": "ត្រីអាចឮទេ?"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enair",
+        "draft": {
+          "title": {
+            "en": "air"
+          },
+          "symbol": "air",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អែ",
+                "hint": "air និយាយ អែ ក្នុងពាក្យ hair"
+              }
+            },
+            "word": {
+              "text": "chair",
+              "help": {
+                "km": {
+                  "meaning": "កៅអី"
+                }
+              },
+              "picture": "chair",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "chair",
+              "help": {
+                "km": {
+                  "meaning": "កៅអី"
+                }
+              },
+              "picture": "chair",
+              "tiles": [
+                "ch",
+                "air"
+              ],
+              "ok": false
+            },
+            {
+              "text": "hair",
+              "help": {
+                "km": {
+                  "meaning": "សក់"
+                }
+              },
+              "picture": "hair",
+              "tiles": [
+                "h",
+                "air"
+              ],
+              "ok": false
+            },
+            {
+              "text": "fair",
+              "help": {
+                "km": {
+                  "meaning": "យុត្តិធម៌"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "f",
+                "air"
+              ],
+              "ok": false
+            },
+            {
+              "text": "pair",
+              "help": {
+                "km": {
+                  "meaning": "មួយគូ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "air"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "hair",
+              "help": {
+                "km": {
+                  "meaning": "សក់"
+                }
+              },
+              "picture": "hair",
+              "tiles": [
+                "h",
+                "air"
+              ],
+              "ok": false
+            },
+            {
+              "text": "pair",
+              "help": {
+                "km": {
+                  "meaning": "មួយគូ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "air"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Sit on a chair.",
+              "help": {
+                "km": {
+                  "meaning": "អង្គុយលើកៅអី។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-11",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "cow",
+              "help": {
+                "km": {
+                  "meaning": "គោ"
+                }
+              },
+              "picture": "cow",
+              "tiles": [
+                "c",
+                "ow"
+              ],
+              "ok": false
+            },
+            {
+              "text": "coin",
+              "help": {
+                "km": {
+                  "meaning": "កាក់"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "c",
+                "oi",
+                "n"
+              ],
+              "ok": false
+            },
+            {
+              "text": "chair",
+              "help": {
+                "km": {
+                  "meaning": "កៅអី"
+                }
+              },
+              "picture": "chair",
+              "tiles": [
+                "ch",
+                "air"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A cow can hear an owl.",
+              "help": {
+                "km": {
+                  "meaning": "គោអាចឮសំឡេងមៀម។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "enure",
+        "draft": {
+          "title": {
+            "en": "ure"
+          },
+          "symbol": "ure",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "យួ",
+                "hint": "ure និយាយ យួ ក្នុងពាក្យ pure"
+              }
+            },
+            "word": {
+              "text": "pure",
+              "help": {
+                "km": {
+                  "meaning": "បរិសុទ្ធ"
+                }
+              },
+              "picture": null,
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "pure",
+              "help": {
+                "km": {
+                  "meaning": "បរិសុទ្ធ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "ure"
+              ],
+              "ok": false
+            },
+            {
+              "text": "cure",
+              "help": {
+                "km": {
+                  "meaning": "ព្យាបាល"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "c",
+                "ure"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "pure",
+              "help": {
+                "km": {
+                  "meaning": "បរិសុទ្ធ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "ure"
+              ],
+              "ok": false
+            },
+            {
+              "text": "cure",
+              "help": {
+                "km": {
+                  "meaning": "ព្យាបាល"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "c",
+                "ure"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Can a vet cure a cat?",
+              "help": {
+                "km": {
+                  "meaning": "ពេទ្យសត្វអាចព្យាបាលឆ្មាបានទេ?"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "ener",
+        "draft": {
+          "title": {
+            "en": "er"
+          },
+          "symbol": "er",
+          "kind": "team",
+          "steps": [
+            "meet",
+            "find",
+            "write",
+            "read",
+            "spell",
+            "sentence"
+          ],
+          "meet": {
+            "ok": false,
+            "help": {
+              "km": {
+                "sayAs": "អឺ",
+                "hint": "er និយាយ អឺ ខ្លីៗ ក្នុងពាក្យ sister"
+              }
+            },
+            "word": {
+              "text": "hammer",
+              "help": {
+                "km": {
+                  "meaning": "ញញួរ"
+                }
+              },
+              "picture": "hammer",
+              "tiles": [],
+              "ok": false
+            }
+          },
+          "sounds": [],
+          "soundsOk": false,
+          "words": [
+            {
+              "text": "hammer",
+              "help": {
+                "km": {
+                  "meaning": "ញញួរ"
+                }
+              },
+              "picture": "hammer",
+              "tiles": [
+                "h",
+                "a",
+                "m",
+                "m",
+                "er"
+              ],
+              "ok": false
+            },
+            {
+              "text": "ladder",
+              "help": {
+                "km": {
+                  "meaning": "ជណ្ដើរ"
+                }
+              },
+              "picture": "ladder",
+              "tiles": [
+                "l",
+                "a",
+                "d",
+                "d",
+                "er"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sister",
+              "help": {
+                "km": {
+                  "meaning": "បងស្រី / ប្អូនស្រី"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "s",
+                "t",
+                "er"
+              ],
+              "ok": false
+            },
+            {
+              "text": "letter",
+              "help": {
+                "km": {
+                  "meaning": "សំបុត្រ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "l",
+                "e",
+                "t",
+                "t",
+                "er"
+              ],
+              "ok": false
+            }
+          ],
+          "build": [
+            {
+              "text": "sister",
+              "help": {
+                "km": {
+                  "meaning": "បងស្រី / ប្អូនស្រី"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "s",
+                "t",
+                "er"
+              ],
+              "ok": false
+            },
+            {
+              "text": "letter",
+              "help": {
+                "km": {
+                  "meaning": "សំបុត្រ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "l",
+                "e",
+                "t",
+                "t",
+                "er"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "Get a hammer and a ladder.",
+              "help": {
+                "km": {
+                  "meaning": "យកញញួរ និងជណ្ដើរមក។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
+        }
+      },
+      {
+        "id": "check-12",
+        "draft": {
+          "title": {
+            "en": "Unit check",
+            "km": "ពិនិត្យ"
+          },
+          "symbol": "",
+          "kind": "",
+          "steps": [
+            "find",
+            "sentence",
+            "spell"
+          ],
+          "meet": null,
+          "sounds": [],
+          "soundsOk": false,
+          "words": [],
+          "build": [
+            {
+              "text": "pure",
+              "help": {
+                "km": {
+                  "meaning": "បរិសុទ្ធ"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "p",
+                "ure"
+              ],
+              "ok": false
+            },
+            {
+              "text": "sister",
+              "help": {
+                "km": {
+                  "meaning": "បងស្រី / ប្អូនស្រី"
+                }
+              },
+              "picture": null,
+              "tiles": [
+                "s",
+                "i",
+                "s",
+                "t",
+                "er"
+              ],
+              "ok": false
+            },
+            {
+              "text": "ladder",
+              "help": {
+                "km": {
+                  "meaning": "ជណ្ដើរ"
+                }
+              },
+              "picture": "ladder",
+              "tiles": [
+                "l",
+                "a",
+                "d",
+                "d",
+                "er"
+              ],
+              "ok": false
+            }
+          ],
+          "sentences": [
+            {
+              "text": "A sister has a letter for Dad.",
+              "help": {
+                "km": {
+                  "meaning": "បងស្រីមានសំបុត្រមួយសម្រាប់ប៉ា។"
+                }
+              },
+              "question": "",
+              "choices": [],
+              "answer": "",
+              "pictures": [],
+              "ok": false
+            }
+          ],
+          "note": "Drafted by Koda: a Khmer reader checks every Khmer line before it goes live."
         }
       }
     ]
