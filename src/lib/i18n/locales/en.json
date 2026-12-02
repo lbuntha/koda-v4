@@ -6664,6 +6664,32 @@
       "title": "Check: {letters}",
       "short": "Check",
       "next": "Next: check what you learned"
+    },
+    "practice": {
+      "title": "Practice",
+      "meter": "Mastery",
+      "challenge": "Challenge zone",
+      "right": "That's it!",
+      "next": "Next",
+      "ask": {
+        "hearLetter": "Tap the letter you hear.",
+        "same": "Find the same letter.",
+        "picture": "Which letter does it start with?",
+        "readPick": "Read the word. Which picture is it?",
+        "gap": "Fill in the missing piece.",
+        "build": "Build the word: tap the pieces in order.",
+        "answer": "Read, then answer.",
+        "read": "Read it, then tap to hear it."
+      },
+      "hear": "Hear it",
+      "choose": "Choose an answer",
+      "tiles": "Pieces to tap",
+      "slots": "The word so far",
+      "why": {
+        "title": "Not quite. Look again:",
+        "hear": "Hear it again",
+        "gotIt": "Got it"
+      }
     }
   },
   "khmerPathStudio": {
