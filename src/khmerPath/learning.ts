@@ -22,6 +22,10 @@ import { LessonTracker } from "../lib/learning";
 
 export const KHMER_PATH_SKILL_ID = "koda-khmer-path";
 export const KHMER_PATH_CONCEPT = "khmer-letters";
+/** Another course's practice logs under its own skill (koda-path-en); Khmer keeps the id its children's history has. */
+export const LANGUAGE_PATH_PREFIX = "koda-path-";
+export const pathSkillId = (course: string): string => (course === "km" ? KHMER_PATH_SKILL_ID : `${LANGUAGE_PATH_PREFIX}${course}`);
+export const isPathSkill = (skillId: string): boolean => skillId === KHMER_PATH_SKILL_ID || skillId.startsWith(LANGUAGE_PATH_PREFIX);
 
 /** What a parent reads for the concept, as the other modules name theirs. */
 export const KHMER_PATH_CONCEPT_NAMES: Readonly<Record<string, { lesson: string; skill: string }>> = {
@@ -48,12 +52,12 @@ export class KhmerPathRecorder {
   /** The question on screen, and whether the log has it yet. */
   private onScreen: { index: number; q: LoggedQuestion; logged: boolean } | null = null;
 
-  constructor(kind: RoundKind, stopId: string) {
+  constructor(kind: RoundKind, stopId: string, course = "km") {
     this.tracker = new LessonTracker({
-      skillId: KHMER_PATH_SKILL_ID,
+      skillId: pathSkillId(course),
       activityId: kind,
-      lessonId: `khmer-path:${stopId}`,
-      conceptKey: KHMER_PATH_CONCEPT,
+      lessonId: course === "km" ? `khmer-path:${stopId}` : `path-${course}:${stopId}`,
+      conceptKey: course === "km" ? KHMER_PATH_CONCEPT : `${course}-letters`,
       practice: false,
     });
   }

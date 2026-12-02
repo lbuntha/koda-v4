@@ -236,6 +236,12 @@ WRITE_SKILL = "koda-trace"
 #: Learning the Khmer letters is writing too: its hear-and-find rounds count
 #: with the tracing they lead to.
 WRITE_SKILLS = {WRITE_SKILL, "koda-khmer-path"}
+# Every other language course's path logs as koda-path-<course> (koda-path-en …).
+LANGUAGE_PATH_PREFIX = "koda-path-"
+
+
+def is_write_skill(skill_id: str) -> bool:
+    return skill_id in WRITE_SKILLS or str(skill_id or "").startswith(LANGUAGE_PATH_PREFIX)
 
 
 _READING_QUIZ_PARTS = {
@@ -385,7 +391,7 @@ async def rounds_by_category(
         {"$group": {"_id": "$skillId", "n": {"$sum": 1}}},
     ]
     async for row in db.events.aggregate(pipeline):
-        key = "read" if row["_id"] == READ_SKILL else "write" if row["_id"] in WRITE_SKILLS else "think"
+        key = "read" if row["_id"] == READ_SKILL else "write" if is_write_skill(row["_id"]) else "think"
         out[key] += int(row["n"])
     return out
 

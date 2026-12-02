@@ -619,3 +619,13 @@ async def test_khmer_path_rounds_count_as_writing(db):
     )
     mix = await events_repo.rounds_by_category(db, "f_1", "l_mia", ["2026-12-01"])
     assert mix == {"think": 1, "read": 1, "write": 2}
+
+
+async def test_a_language_course_counts_under_write(db):
+    """Any language course's rounds sit with the Khmer Path's under Write."""
+    from app.repos import events as events_repo
+
+    base = {"familyId": "f_1", "learnerId": "l_mia", "type": "lesson_completed", "localDay": "2026-12-01"}
+    await db.events.insert_many([{**base, "eventId": "e1", "skillId": "koda-path-en"}, {**base, "eventId": "e2", "skillId": "counting"}])
+    mix = await events_repo.rounds_by_category(db, "f_1", "l_mia", ["2026-12-01"])
+    assert mix == {"think": 1, "read": 0, "write": 1}

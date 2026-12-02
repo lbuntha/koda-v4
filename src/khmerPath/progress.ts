@@ -64,6 +64,22 @@ export function mergePath(a: PathRecord, b: PathRecord): PathRecord {
   return out;
 }
 
+/** A stop's key in the learner's record: Khmer's by its bare id (as children's records already hold it), another course's under the course. */
+export const progressId = (course: string, stopId: string): string => (course === "km" ? stopId : `${course}:${stopId}`);
+
+/** One course's view of a record: its stops, by their own ids. */
+function courseRecord(record: PathRecord, course: string): PathRecord {
+  if (course === "km") return Object.fromEntries(Object.entries(record).filter(([id]) => !id.includes(":")));
+  const prefix = `${course}:`;
+  return Object.fromEntries(Object.entries(record).filter(([id]) => id.startsWith(prefix)).map(([id, r]) => [id.slice(prefix.length), r]));
+}
+
+/** Where a path keeps progress: a course's stops in the learner's record, or (a preview) memory only. */
+export interface PathProgressStore {
+  all(): PathRecord;
+  mark(stopId: string, step: PathStep, at?: number): void;
+}
+
 export const KhmerPathProgress = {
   subscribe(cb: () => void) {
     listeners.add(cb);
@@ -75,6 +91,14 @@ export const KhmerPathProgress = {
 
   all(learner = activeLearnerId()): PathRecord {
     return read(learner);
+  },
+
+  /** One course's progress for the active learner, keyed by the course's own stop ids. */
+  forCourse(course: string): PathProgressStore {
+    return {
+      all: () => courseRecord(read(activeLearnerId()), course),
+      mark: (stopId, step, at = Date.now()) => KhmerPathProgress.mark(progressId(course, stopId), step, at),
+    };
   },
 
   /** Mark one step of one letter done. Doing it again changes nothing. */

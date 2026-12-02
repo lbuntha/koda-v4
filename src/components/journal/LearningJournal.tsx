@@ -50,7 +50,8 @@ export function lessonNameOf(lesson: Pick<JournalLesson, "skillId" | "lessonId">
   iconTone?: string;
   art?: string;
 } {
-  const app = APP_ACTIVITIES[lesson.skillId];
+  // Every language course's path is named as the Khmer Path is (one Learn card).
+  const app = APP_ACTIVITIES[lesson.skillId] ?? (lesson.skillId.startsWith("koda-path-") ? APP_ACTIVITIES["koda-khmer-path"] : undefined);
   if (app) return { skill: translate(app.name), lesson: null, art: app.art };
   courseLessons ??= new Map(getCourseLessons().map((l) => [`${l.skillId}/${l.id}`, { title: l.title, iconName: l.iconName, iconTone: l.iconTone }]));
   const found = courseLessons.get(`${lesson.skillId}/${lesson.lessonId}`);
