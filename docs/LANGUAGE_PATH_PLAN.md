@@ -95,6 +95,28 @@ sentences. The English trace sets already exist (A–Z, a–z, 0–9).
 5. **English course:** units for letters and phonics; I draft, the owner
    checks.
 
+### Status, 2026-12-02: phase 3 built, the child's path for any language (local, not deployed)
+
+Design: docs/superpowers/specs/2026-12-02-language-path-phase3-design.md; plan:
+docs/superpowers/plans/2026-12-02-language-path-phase3.md (commits e5ae639..30b9df5).
+
+- One path screen plays any course: its language (voice, `lang`, direction),
+  the learner's help language (the app's language if the course has it; none
+  for a reader of the course's own language; else the course's first), its
+  kinds of letter (Find's wrong answers), its tracing set. Khmer plays as before.
+- Progress per course (Khmer keeps its keys; others `course:stop`); practice
+  logs as `koda-path-<course>` under Write.
+- Checks bring back letters the learner missed before (up to 3, newest first).
+  Help-meaning voices are saved offline with the unit.
+- Learn: "Learn Khmer" while Khmer is the only live course; with two or more,
+  "Learn", Play continues the last course, a button per other course.
+- Studio: Preview and "Play this course" use the real path, recording nothing;
+  a warning before publishing a stop whose voices are missing when phones
+  cannot speak the language; "Suggest words / sentences" (billed AI, only
+  taught letters, every suggestion unchecked).
+- Seeded, not live: "Letters and sounds", English for Khmer-speaking children
+  (s a t p, i n sh), Khmer help written by Claude: a Khmer reader checks it.
+
 ### Status, 2026-12-02: language courses phase 2 built (local, not deployed)
 
 Design: docs/superpowers/specs/2026-12-02-language-courses-design.md; plan:
