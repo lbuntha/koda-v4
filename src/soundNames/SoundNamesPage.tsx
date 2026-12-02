@@ -122,16 +122,10 @@ export function SoundNamesPage({
   const spoken = (u: string) => SoundNames.spoken(course.id, u);
   const label = (u: string) => (khmer ? unitLabel(u) : u);
   const font = khmer ? KHMER : "";
-  /**
-   * What the AI voice reads for a piece: the name an editor wrote, else the piece's
-   * spoken name. A sound written in Latin letters for a piece in another script
-   * ("kaw" for ក) is read as English spelling, not as the course's language.
-   */
-  const readAloud = (u: string): { text: string; language: string } => {
+  /** What the AI voice says for a piece: the name an editor wrote, else the piece's spoken name. */
+  const readAloud = (u: string): { text: string; written: boolean } => {
     const written = names[u]?.trim();
-    if (!written) return { text: spoken(u), language: course.language };
-    const latinSound = /^[\p{Script=Latin}\s'’.-]+$/u.test(written) && !/\p{Script=Latin}/u.test(u);
-    return { text: written, language: latinSound ? "en" : course.language };
+    return written ? { text: written, written: true } : { text: spoken(u), written: false };
   };
   /** The box where an editor writes what is said (other courses) or how it sounds (Khmer). */
   const nameBox = (u: string, chart: boolean) => (
@@ -183,7 +177,7 @@ export function SoundNamesPage({
     setBusy(unit);
     try {
       const say = readAloud(unit);
-      await SoundNames.save(course.id, unit, { clip: await geminiClip(say.text, say.language) });
+      await SoundNames.save(course.id, unit, { clip: await geminiClip(say.text, course.language, { piece: unit, written: say.written }) });
       return true;
     } catch (e) {
       setErr(t("soundNames.aiFailed", { name: spoken(unit), reason: e instanceof Error ? e.message : "" }));

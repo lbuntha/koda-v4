@@ -10,6 +10,7 @@ import { createProxyMiddleware } from "http-proxy-middleware";
 import { kodaSystemPrompt, resolveCharacter } from "./tutor/persona";
 import { generate as generateRebus } from "./src/rebus/generate/pipeline";
 import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
+import { soundVoicePrompt } from "./src/soundNames/voicePrompt";
 
 dotenv.config();
 
@@ -1448,9 +1449,15 @@ app.post("/api/library/voice", async (req, res) => {
     const characterId = String(req.body?.character ?? "lila");
     const character = LIBRARY_VOICE_CHARACTERS[characterId as keyof typeof LIBRARY_VOICE_CHARACTERS]
       ?? LIBRARY_VOICE_CHARACTERS.lila;
+    // Sound names: one piece, said as a teacher names it, not read as a story sentence.
+    const sound = req.body?.sound;
+    const soundAsk =
+      sound && typeof sound.piece === "string" && sound.piece.length <= 20
+        ? soundVoicePrompt({ piece: sound.piece, say: text.slice(0, 60), written: sound.written === true, language: spoken })
+        : null;
     const response = await ai.models.generateContent({
       model: process.env.GEMINI_TTS_MODEL ?? "gemini-3.1-flash-tts-preview",
-      contents: [{ parts: [{ text: `Read this ${spokenName} sentence from a children's story aloud. ${character.direction} Read slowly and clearly, exactly as written. Do not translate or add anything: ${text}` }] }],
+      contents: [{ parts: [{ text: soundAsk ?? `Read this ${spokenName} sentence from a children's story aloud. ${character.direction} Read slowly and clearly, exactly as written. Do not translate or add anything: ${text}` }] }],
       config: {
         responseModalities: ["AUDIO"],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: character.voice } } },
@@ -1458,7 +1465,8 @@ app.post("/api/library/voice", async (req, res) => {
     });
     const audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
     if (!audio) return res.status(502).json({ error: { code: "no_audio", message: "The voice returned no audio. Try again." } });
-    const cues = await libraryWordCues(ai, audio, language, words.length ? words : text.split(/\s+/));
+    // One sound has no words to time: no second (billed) call.
+    const cues = soundAsk ? [] : await libraryWordCues(ai, audio, language, words.length ? words : text.split(/\s+/));
     res.json({ audio, cues, mimeType: "audio/pcm;rate=24000" });
   } catch (error: any) {
     console.error("Error in /api/library/voice:", error);

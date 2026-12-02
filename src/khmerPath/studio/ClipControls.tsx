@@ -44,8 +44,9 @@ export async function speak(text: string, language: string, clip?: string | null
 }
 
 /** Gemini reads one line through the Library's voice route (billed: only when the owner presses a button). */
-export async function geminiClip(text: string, language: string): Promise<string> {
-  const res = await fetch("/api/library/voice", { method: "POST", headers: await tutorHeaders(), body: JSON.stringify({ text, words: [text], language, character: "lila" }) });
+/** `sound`: a Sound names piece, said as a teacher names it rather than read as a sentence. */
+export async function geminiClip(text: string, language: string, sound?: { piece: string; written: boolean }): Promise<string> {
+  const res = await fetch("/api/library/voice", { method: "POST", headers: await tutorHeaders(), body: JSON.stringify({ text, words: [text], language, character: "lila", sound }) });
   const body = (await res.json().catch(() => null)) as { audio?: string; error?: { message?: string } } | null;
   if (!res.ok || !body?.audio) throw new Error(body?.error?.message ?? "Gemini could not read it.");
   return (await uploadClip(pcmToWav(body.audio))).id;

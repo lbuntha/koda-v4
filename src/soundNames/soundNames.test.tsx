@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const geminiClip = vi.hoisted(() => vi.fn(async (_text: string, _lang: string) => "a".repeat(64)));
+const geminiClip = vi.hoisted(() => vi.fn(async (_text: string, _lang: string, _sound?: unknown) => "a".repeat(64)));
 const fetchSpellingUnitsInUse = vi.hoisted(() => vi.fn(async () => [] as string[]));
 const request = vi.hoisted(() => vi.fn(async (_path: string, _opts?: unknown): Promise<unknown> => ({ voices: {}, names: {} })));
 vi.mock("../khmerPath/studio/ClipControls", () => ({ geminiClip }));
@@ -57,7 +57,7 @@ describe("Khmer sound names, in the Language Studio", () => {
   it("asks the AI voice for a piece's classroom name, in Khmer", async () => {
     render(<SoundNamesPage course={{ id: "km", language: "km" }} backLabel="Language Studio" onClose={() => {}} />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: `Make ${unitName("ក")} with AI` })); });
-    expect(geminiClip).toHaveBeenCalledWith(unitName("ក"), "km");
+    expect(geminiClip).toHaveBeenCalledWith(unitName("ក"), "km", { piece: "ក", written: false });
     expect(request).toHaveBeenCalledWith("/sound-names/km", expect.objectContaining({ body: { unit: "ក", clip: "a".repeat(64) } }));
   });
 
@@ -72,8 +72,8 @@ describe("Khmer sound names, in the Language Studio", () => {
     await act(async () => { fireEvent.blur(box); });
     expect(request).toHaveBeenCalledWith("/sound-names/km", expect.objectContaining({ method: "PUT", body: { unit: "ក", name: "kaw" } }));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: `Make ${unitName("ក")} with AI` })); });
-    // Written in Latin letters, it is read the way an English reader would say it.
-    expect(geminiClip).toHaveBeenCalledWith("kaw", "en");
+    // The voice is told it is the editor's writing of that piece's sound.
+    expect(geminiClip).toHaveBeenCalledWith("kaw", "km", { piece: "ក", written: true });
     // The child still sees the classroom name.
     expect(SoundNames.spoken("km", "ក")).toBe(unitName("ក"));
   });
@@ -111,7 +111,7 @@ describe("another course's sound names", () => {
     expect(request).toHaveBeenCalledWith("/sound-names/en", expect.objectContaining({ method: "PUT", body: { unit: "s", name: "sss" } }));
 
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Make sss with AI" })); });
-    expect(geminiClip).toHaveBeenCalledWith("sss", "en");
+    expect(geminiClip).toHaveBeenCalledWith("sss", "en", { piece: "s", written: true });
   });
 
   it("makes every missing piece with AI in one press, and stops at the first failure", async () => {
