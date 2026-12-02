@@ -43,8 +43,11 @@ const LOOKALIKES: readonly string[][] = [
   ["ោ", "ៅ", "ា"],
 ]
 
+/** The letters that look like `letter` (itself left out). */
+export const lookalikesOf = (letter: string): string[] => [...new Set(LOOKALIKES.filter((g) => g.includes(letter)).flat())].filter((l) => l !== letter);
+
 /** A seeded shuffle, so a round is the same when replayed in a test and different from letter to letter. */
-function shuffle<T>(list: readonly T[], seed: number): T[] {
+export function shuffle<T>(list: readonly T[], seed: number): T[] {
   const out = [...list];
   let s = seed || 1;
   for (let i = out.length - 1; i > 0; i--) {
@@ -55,7 +58,7 @@ function shuffle<T>(list: readonly T[], seed: number): T[] {
   return out;
 }
 
-const seedOf = (text: string) => [...text].reduce((h, c) => (h * 31 + (c.codePointAt(0) ?? 0)) & 0x7fffffff, 7);
+export const seedOf = (text: string) => [...text].reduce((h, c) => (h * 31 + (c.codePointAt(0) ?? 0)) & 0x7fffffff, 7);
 
 /** Wrong choices for `answer`: look-alikes for "same", else met letters, then its group, then neighbours. */
 export function distractors(
