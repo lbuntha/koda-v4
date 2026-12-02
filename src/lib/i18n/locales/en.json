@@ -6885,5 +6885,10 @@
       "missingVoices": "Missing voices",
       "missingPictures": "Missing pictures"
     }
+  },
+  "languagePath": {
+    "title": "Learn",
+    "entryText": "read and write it, one letter at a time.",
+    "choose": "Other courses"
   }
 }

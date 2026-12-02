@@ -6657,5 +6657,10 @@
       "missingVoices": "ខ្វះសំឡេង",
       "missingPictures": "ខ្វះរូបភាព"
     }
+  },
+  "languagePath": {
+    "title": "រៀនភាសា",
+    "entryText": "អាន និងសរសេរ ម្ដងមួយអក្សរ។",
+    "choose": "វគ្គផ្សេងទៀត"
   }
 }

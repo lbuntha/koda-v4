@@ -29,7 +29,8 @@ export interface SkillCatalogPageProps {
   /** Opens Word Guess, the daily word puzzle beside it. */
   onOpenWordGuess?(): void;
   /** Open the Khmer Path (letters in the school book's order). */
-  onOpenKhmerPath?(): void;
+  /** Open a language course's path (Khmer unless another is chosen). */
+  onOpenKhmerPath?(course: string): void;
   /** Shown inside Learn, which carries the page's title: keep only the admin badge. */
   embedded?: boolean;
 }

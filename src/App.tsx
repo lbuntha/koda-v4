@@ -154,7 +154,8 @@ export default function App() {
   const [rebusOpen, setRebusOpen] = useState(false);
   /* Word Guess sits on the same Think shelf as Rebus and opens the same way. */
   const [wordGuessOpen, setWordGuessOpen] = useState(false);
-  const [khmerPathOpen, setKhmerPathOpen] = useState(false);
+  /** The language course whose path is open ("km" …), or none. */
+  const [khmerPathOpen, setKhmerPathOpen] = useState<string | null>(null);
   /* A letter on the Khmer Path is being written: the phone gets its whole screen, as in Trace. */
   const [khmerWriting, setKhmerWriting] = useState(false);
   const [rebusDeep, setRebusDeep] = useState(false);
@@ -465,7 +466,7 @@ export default function App() {
     inRound ||
       race !== null ||
       (activeTab === "game" &&
-        ((learnCategory === "lessons" && (wordGuessOpen || khmerPathOpen || (rebusOpen && rebusDeep))) ||
+        ((learnCategory === "lessons" && (wordGuessOpen || Boolean(khmerPathOpen) || (rebusOpen && rebusDeep))) ||
           (learnCategory === "books" && libraryBookOpen) ||
           (learnCategory === "trace" && traceDeep))),
   );
@@ -983,7 +984,7 @@ export default function App() {
   const inLesson = activeTab === "game" && inRound;
   const inBooks = activeTab === "game" && !inRound && learnCategory === "books";
   const tracePlayingHere = activeTab === "game" && !inRound && learnCategory === "trace" && tracePlaying;
-  const khmerWritingHere = activeTab === "game" && !inRound && learnCategory === "lessons" && khmerPathOpen && khmerWriting;
+  const khmerWritingHere = activeTab === "game" && !inRound && learnCategory === "lessons" && Boolean(khmerPathOpen) && khmerWriting;
 
   return (
     <MainLayout
@@ -1113,10 +1114,12 @@ export default function App() {
                 />
               ) : khmerPathOpen ? (
                 <KhmerPathPage
+                  key={khmerPathOpen}
+                  courseId={khmerPathOpen}
                   isAuthor={canTrace}
                   onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onPlayingChange={setKhmerWriting}
-                  onExit={() => setKhmerPathOpen(false)}
+                  onExit={() => setKhmerPathOpen(null)}
                 />
               ) : wordGuessOpen ? (
                 <WordGuessPage
@@ -1157,7 +1160,7 @@ export default function App() {
                   onStartLesson={startLesson}
                   onOpenRebus={() => setRebusOpen(true)}
                   onOpenWordGuess={() => setWordGuessOpen(true)}
-                  onOpenKhmerPath={() => setKhmerPathOpen(true)}
+                  onOpenKhmerPath={(course) => setKhmerPathOpen(course)}
                 />
               )}
             </LearnHub>
@@ -1202,7 +1205,7 @@ export default function App() {
               onOpenRebus={() => {
                 setInRound(false);
                 setLearnCategory("lessons");
-                setKhmerPathOpen(false);
+                setKhmerPathOpen(null);
                 setRebusOpen(true);
                 setActiveTab("game");
               }}
@@ -1210,7 +1213,7 @@ export default function App() {
                 setInRound(false);
                 setLearnCategory("lessons");
                 setRebusOpen(false);
-                setKhmerPathOpen(false);
+                setKhmerPathOpen(null);
                 setWordGuessOpen(true);
                 setActiveTab("game");
               }}
