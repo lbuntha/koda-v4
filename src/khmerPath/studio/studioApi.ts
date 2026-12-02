@@ -42,13 +42,14 @@ export interface LetterClass {
 }
 
 /** How a course's words split into tiles: Khmer clusters, single letters, or as the editor types them. */
-export type TileRule = "khmer" | "letters" | "typed";
+export type { TileRule } from "../items";
+import type { TileRule } from "../items";
 
 /** A course's settings, as the Studio edits them. */
 export interface CourseIn {
   language: string;
-  /** The language meanings are written in. */
-  helper: string;
+  /** The languages learners read help in (meanings, how it sounds, hints), in order. Empty: no help. */
+  help: string[];
   title: Record<string, string>;
   tiles: TileRule;
   classes: LetterClass[];

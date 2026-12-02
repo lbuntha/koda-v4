@@ -6690,9 +6690,6 @@
   "khmerPathStudio": {
     "title": "Language Studio",
     "subtitle": "Build a course for any language: its units, its stops, and what children read, hear and write at each one.",
-    "group": "Group {n}",
-    "letter": "Letter {letter}",
-    "check": "Check: {letters}",
     "status": {
       "empty": "No content yet",
       "live": "Live · version {rev}",
@@ -6700,17 +6697,13 @@
       "ready": "Ready to publish",
       "checked": "{ok} of {total} OK"
     },
-    "allStops": "All stops",
     "sounds": "Sounds",
     "soundsHelp": "The syllables a child taps to hear, with spaces between them. Tap one to hear it.",
     "words": "Words",
     "sentences": "Sentences",
     "build": "Words to build",
-    "khmer": "Khmer",
-    "say": "Sounds like",
-    "english": "English",
     "picture": "Picture",
-    "tiles": "Tiles (ក · ោះ)",
+    "tiles": "Tiles",
     "choices": "Choices (ចេក · ខែ)",
     "answer": "Answer",
     "question": "Question (English)",
@@ -6737,12 +6730,9 @@
     "unpublished": "Unpublished. Children no longer read it.",
     "meet": {
       "title": "Meeting the letter",
-      "help": "What a child sees first: how the letter sounds, a hint for English speakers, and a word that starts with it.",
-      "name": "Sounds like",
-      "hint": "Hint for English speakers",
+      "help": "What a child sees first: how it sounds and a hint in each help language, and a word that starts with it.",
       "word": "Word",
-      "symbol": "Symbol",
-      "symbolHelp": "What the path shows for this stop. Without a Meet step, nothing else here needs checking."
+      "symbol": "Symbol"
     },
     "picker": {
       "title": "A picture for {what}",
@@ -6798,7 +6788,6 @@
       "spell": "Spell",
       "sentence": "Sentence"
     },
-    "bookLesson": "Book lesson {n}",
     "markAllOk": "Mark all OK",
     "voice": {
       "record": "Record {text}",
@@ -6822,8 +6811,6 @@
       "language": "Language the course teaches",
       "choose": "Choose a language",
       "languageFixed": "A course's language stays as it was made: start a new course for another language.",
-      "helper": "Language for meanings and hints",
-      "helperHelp": "What the learner already reads: meanings, hints and letter kinds are written in it.",
       "titleIn": "Title in {language}",
       "tiles": "How words split into tiles",
       "tileRule": {
@@ -6837,7 +6824,21 @@
       "addClass": "Add a kind",
       "putLive": "Put course live",
       "takeOff": "Take course off",
-      "back": "Back"
+      "back": "Back",
+      "help": "Help languages",
+      "helpHelp": "What learners already read. Meanings, how words sound and hints are written in each language ticked, in this order. Tick none for a course without help."
+    },
+    "split": "Split",
+    "splitFor": "Split {text} into tiles",
+    "stop": {
+      "title": "This stop",
+      "kind": "Letter kind",
+      "symbolHelp": "The symbol is what the path shows for this stop (ក, ា, កក). The title names it in lists."
+    },
+    "help": {
+      "meaning": "Meaning in {language}",
+      "sayAs": "Sounds like (for {language} readers)",
+      "hint": "Hint for {language} readers"
     }
   }
 }

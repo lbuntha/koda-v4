@@ -7,6 +7,7 @@ import { pcmToWav, uploadClip } from "../../library/clips";
 import { useRecorder } from "../../library/studio/recorder";
 import { asStandardAudio } from "../../library/studio/UnitNamesPanel";
 import { say } from "../../library/voice";
+import type { LetterClass, TileRule } from "./studioApi";
 
 /**
  * A recording for one item of a stop: record it here, upload a file, or ask
@@ -14,9 +15,16 @@ import { say } from "../../library/voice";
  * on phones for offline use) and the item stores only its id.
  */
 
-/** The language of the course being edited: what is typed, read aloud and recorded. */
-export const CourseLanguageContext = createContext("km");
-export const useCourseLanguage = () => useContext(CourseLanguageContext);
+/** The settings of the course being edited: its language (what is typed, read aloud and recorded), its help languages, tile rule and letter kinds. */
+export interface CourseSettings {
+  language: string;
+  help: string[];
+  tiles: TileRule;
+  classes: LetterClass[];
+}
+export const CourseSettingsContext = createContext<CourseSettings>({ language: "km", help: ["en"], tiles: "khmer", classes: [] });
+export const useCourseSettings = () => useContext(CourseSettingsContext);
+export const useCourseLanguage = () => useContext(CourseSettingsContext).language;
 
 /**
  * Hear an item: its recording first, else the device's voice for the course's

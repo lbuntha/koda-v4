@@ -1,6 +1,6 @@
 /**
- * A course's settings in the Language Studio: which language it teaches, which
- * language its meanings are written in, its title in both, how its words split
+ * A course's settings in the Language Studio: which language it teaches, the
+ * languages its learners read help in (none, one or several), its title in each, how its words split
  * into tiles, and the kinds of letter it teaches apart. A new course starts
  * not live; only the owner puts a course live.
  */
@@ -17,7 +17,7 @@ import { PathStudioAPI, type CourseIn, type StudioCourse, type TileRule } from "
 const FIELD = "block text-xs font-bold text-muted";
 const TILE_RULES: TileRule[] = ["letters", "khmer", "typed"];
 
-const blank = (): CourseIn => ({ language: "", helper: "en", title: {}, tiles: "letters", classes: [], order: 0 });
+const blank = (): CourseIn => ({ language: "", help: ["en"], title: {}, tiles: "letters", classes: [], order: 0 });
 
 export const CourseEditor: React.FC<{
   course: StudioCourse | null;
@@ -27,7 +27,7 @@ export const CourseEditor: React.FC<{
 }> = ({ course, canPublish, onBack, onSaved }) => {
   const { t } = useT();
   const [form, setForm] = useState<CourseIn>(() =>
-    course ? { language: course.language, helper: course.helper, title: course.title, tiles: course.tiles, classes: course.classes, order: course.order } : blank(),
+    course ? { language: course.language, help: course.help ?? [], title: course.title, tiles: course.tiles, classes: course.classes, order: course.order } : blank(),
   );
   const [live, setLive] = useState(course?.published ?? false);
   const [dirty, setDirty] = useState(!course);
@@ -59,7 +59,11 @@ export const CourseEditor: React.FC<{
     while (taken.has(`c${n}`)) n++;
     return `c${n}`;
   };
-  const titleLanguages = [...new Set([form.language, form.helper].filter(Boolean))];
+  const titleLanguages = [...new Set([form.language, ...form.help].filter(Boolean))];
+  /** Kinds of letter are named in the first help language, else the course's own. */
+  const nameLang = form.help[0] ?? form.language;
+  /** Ticking adds a language at the end: the order ticked is the order learners see. */
+  const toggleHelp = (code: string) => change({ help: form.help.includes(code) ? form.help.filter((x) => x !== code) : [...form.help, code] });
 
   return (
     <section className="space-y-4" aria-label={course ? t("khmerPathStudio.course.settings") : t("khmerPathStudio.course.new")}>
@@ -86,19 +90,18 @@ export const CourseEditor: React.FC<{
           </label>
           {course ? <p className="mt-1 text-xs text-muted">{t("khmerPathStudio.course.languageFixed")}</p> : null}
         </div>
-        <div>
-          <label className="block">
-            <span className={FIELD}>{t("khmerPathStudio.course.helper")}</span>
-            <UISelect value={form.helper} onChange={(e) => change({ helper: e.target.value })}>
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {languageName(l.code)}
-                </option>
-              ))}
-            </UISelect>
-          </label>
-          <p className="mt-1 text-xs text-muted">{t("khmerPathStudio.course.helperHelp")}</p>
-        </div>
+        <fieldset className="sm:col-span-2">
+          <legend className={FIELD}>{t("khmerPathStudio.course.help")}</legend>
+          <p className="mb-2 text-xs text-muted">{t("khmerPathStudio.course.helpHelp")}</p>
+          <div className="flex flex-wrap gap-2">
+            {LANGUAGES.filter((l) => l.code !== form.language).map((l) => (
+              <label key={l.code} className={`flex items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-sm font-bold ${form.help.includes(l.code) ? "border-indigo-500 text-indigo-800 dark:text-indigo-200" : "border-line text-body"}`}>
+                <input type="checkbox" className="h-4 w-4 accent-indigo-600" checked={form.help.includes(l.code)} onChange={() => toggleHelp(l.code)} />
+                {languageName(l.code)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {titleLanguages.map((code) => (
           <label key={code} className="block">
             <span className={FIELD}>{t("khmerPathStudio.course.titleIn", { language: languageName(code) })}</span>
@@ -123,11 +126,11 @@ export const CourseEditor: React.FC<{
         {form.classes.map((c, i) => (
           <div key={c.id} className="flex items-end gap-2">
             <label className="min-w-0 flex-1">
-              <span className={FIELD}>{t("khmerPathStudio.course.className", { language: languageName(form.helper) })}</span>
+              <span className={FIELD}>{t("khmerPathStudio.course.className", { language: languageName(nameLang) })}</span>
               <UIInput
-                lang={form.helper}
-                value={c.name[form.helper] ?? Object.values(c.name)[0] ?? ""}
-                onChange={(e) => change({ classes: form.classes.map((x, j) => (j === i ? { ...x, name: { ...x.name, [form.helper]: e.target.value } } : x)) })}
+                lang={nameLang}
+                value={c.name[nameLang] ?? Object.values(c.name)[0] ?? ""}
+                onChange={(e) => change({ classes: form.classes.map((x, j) => (j === i ? { ...x, name: { ...x.name, [nameLang]: e.target.value } } : x)) })}
               />
             </label>
             <button type="button" aria-label={t("khmerPathStudio.remove")} onClick={() => change({ classes: form.classes.filter((_, j) => j !== i) })} className={themeSystem.button("ghost", "icon")}>

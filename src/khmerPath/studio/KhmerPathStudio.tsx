@@ -17,31 +17,29 @@ import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UISectionHeader, UITextarea, UIToggle } from "../../components/ui";
 import { messageOf } from "../../rebus/studio/useStudioAction";
 import { PicturePicker } from "./PicturePicker";
-import { ClipControls, CourseLanguageContext, geminiClip, speak, useCourseLanguage } from "./ClipControls";
+import { ClipControls, CourseSettingsContext, geminiClip, speak, useCourseLanguage, useCourseSettings } from "./ClipControls";
 import { CourseEditor } from "./CourseEditor";
 import { languageName } from "../languages";
 import { letterById } from "../letters";
-import { STEPS, checkedCount, defaultSteps, emptyDraft, parseTiles, tilesText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
+import { STEPS, checkedCount, defaultSteps, emptyDraft, parseTiles, tilesText, type Help, type HelpText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
+import { normalizeDraft, splitTiles } from "../items";
 import { PathStudioAPI, type StudioCourse, type StudioStop, type StudioUnit, type UnitIn, type UnitTagIn } from "./studioApi";
 
 type Word = PathWord & { ok: boolean };
 type Sentence = PathSentence & { ok: boolean };
 type Meet = PathMeet & { ok: boolean };
 
-/** A new Khmer text means a new reading: a recording of the old one no longer fits. */
-const dropStaleAudio = <T extends { km: string; audio?: string | null }>(item: T, patch: Partial<T>): Partial<T> => ("km" in patch && patch.km !== item.km ? { ...patch, audio: null } : patch);
+/** A new text means a new reading: a recording of the old one no longer fits. */
+const dropStaleAudio = <T extends { text: string; audio?: string | null }>(item: T, patch: Partial<T>): Partial<T> => ("text" in patch && patch.text !== item.text ? { ...patch, audio: null } : patch);
 
 const STOP_ID = /^[a-z0-9]{1,12}$/;
 const isCheck = (id: string) => id.startsWith("check-");
-/** What a stop shows in lists: its letter, its symbol, or its id until it has one. */
-const symbolOf = (id: string, row: StudioStop | undefined) => letterById(id)?.letter || row?.draft.meet?.symbol || id;
-/** A stop's name in lists: its letter, its book lesson (g1l040 is the Grade 1 book's lesson 42), else its id. */
-const stopName = (id: string, t: (key: string, values?: Record<string, string>) => string) => {
-  if (isCheck(id)) return t("khmerPathStudio.checkStop");
-  const letter = letterById(id);
-  if (letter) return t("khmerPathStudio.letter", { letter: letter.letter });
-  const lesson = id.match(/^g1l(\d{3})$/);
-  return lesson ? t("khmerPathStudio.bookLesson", { n: String(Number(lesson[1]) + 2) }) : id;
+/** What a stop shows in lists: its symbol, a built-in letter, or its id until it has one. */
+const symbolOf = (id: string, row: StudioStop | undefined) => row?.draft.symbol || letterById(id)?.letter || id;
+/** A stop's name in lists: its title in the Studio's language, else in the course's, else its symbol or id. */
+const stopName = (id: string, row: StudioStop | undefined, uiLang: string, courseLang: string, t: (key: string) => string) => {
+  const title = row?.draft.title ?? {};
+  return title[uiLang] || title[courseLang] || (isCheck(id) ? t("khmerPathStudio.checkStop") : symbolOf(id, row));
 };
 
 /** A unit's title in the Studio's language, else any it has. */
@@ -158,7 +156,7 @@ export const KhmerPathStudio: React.FC = () => {
     const order = Math.max(0, ...units.map((u) => u.order)) + 1;
     try {
       await PathStudioAPI.saveUnit(course, `${course}-u${n}`, {
-        title: { [info?.helper ?? "en"]: t("khmerPathStudio.unit.newTitle", { n: String(n) }) },
+        title: { [info?.help[0] ?? lang]: t("khmerPathStudio.unit.newTitle", { n: String(n) }) },
         order,
         stops: [],
         tags: [],
@@ -171,7 +169,7 @@ export const KhmerPathStudio: React.FC = () => {
   };
 
   return (
-    <CourseLanguageContext.Provider value={language}>
+    <CourseSettingsContext.Provider value={{ language, help: info?.help ?? ["en"], tiles: info?.tiles ?? "khmer", classes: info?.classes ?? [] }}>
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <UISectionHeader title={t("khmerPathStudio.title")} subtitle={t("khmerPathStudio.subtitle")} icon={<ListChecks className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />} />
       {error && (
@@ -285,7 +283,7 @@ export const KhmerPathStudio: React.FC = () => {
         </section>
       )}
     </div>
-    </CourseLanguageContext.Provider>
+    </CourseSettingsContext.Provider>
   );
 };
 
@@ -298,7 +296,7 @@ const UnitEditor: React.FC<{
   onBack(): void;
   onChanged(): Promise<void>;
 }> = ({ course, unit, canPublish, onBack, onChanged }) => {
-  const { t } = useT();
+  const { t, language: lang } = useT();
   const language = useCourseLanguage();
   const [form, setForm] = useState<UnitIn>({
     title: unit.title,
@@ -320,7 +318,8 @@ const UnitEditor: React.FC<{
   const loadStops = useCallback(async () => {
     try {
       const r = await PathStudioAPI.unitStops(course, unit.id);
-      setRows(new Map(r.stops.map((s) => [s.id, s])));
+      // A draft saved before languages had their own help opens, and saves, in the shared shape.
+      setRows(new Map(r.stops.map((s) => [s.id, { ...s, draft: normalizeDraft(s.draft) }])));
       setProblems(r.problems);
     } catch (e) {
       setMessage({ tone: "error", text: messageOf(e) });
@@ -368,15 +367,7 @@ const UnitEditor: React.FC<{
         key={openStop}
         course={course}
         stopId={openStop}
-        title={
-          isCheck(openStop)
-            ? t("khmerPathStudio.check", {
-                letters: titleOf(form.title, course),
-              })
-            : t("khmerPathStudio.letter", {
-                letter: symbolOf(openStop, rows.get(openStop)),
-              })
-        }
+        title={stopName(openStop, rows.get(openStop), lang, language, t)}
         row={rows.get(openStop)}
         problems={problems[openStop]}
         canPublish={canPublish}
@@ -481,7 +472,7 @@ const UnitEditor: React.FC<{
                     {isCheck(id) ? <ListChecks className="h-5 w-5" aria-hidden /> : symbolOf(id, row)}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate font-black text-ink">{stopName(id, t)}</span>
+                    <span className="block truncate font-black text-ink">{stopName(id, row, lang, language, t)}</span>
                     <span className={themeSystem.badge(status.variant)}>{t(status.key, status.values)}</span>
                   </span>
                 </button>
@@ -578,12 +569,9 @@ const StopEditor: React.FC<{
   onBack(): void;
   onChanged(): Promise<void>;
 }> = ({ course, stopId, title, row, problems, canPublish, onBack, onChanged }) => {
-  const { t } = useT();
-  const language = useCourseLanguage();
-  const [draft, setDraft] = useState<StopDraft>(() => ({
-    ...emptyDraft(),
-    ...(row?.draft ?? {}),
-  }));
+  const { t, language: uiLang } = useT();
+  const { language, help: helpLangs, tiles: tileRule, classes } = useCourseSettings();
+  const [draft, setDraft] = useState<StopDraft>(() => normalizeDraft({ ...emptyDraft(), ...(row?.draft ?? {}) }));
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{
@@ -626,12 +614,7 @@ const StopEditor: React.FC<{
       ),
     });
   /** Meeting the letter is one item: any change turns its OK off. */
-  const meet: Meet = draft.meet ?? {
-    name: "",
-    hint: "",
-    word: null,
-    ok: false,
-  };
+  const meet: Meet = draft.meet ?? { help: {}, word: null, ok: false };
   const editMeet = (patch: Partial<Meet>) =>
     change({
       ...draft,
@@ -642,15 +625,15 @@ const StopEditor: React.FC<{
       },
     });
   const editMeetWord = (patch: Partial<PathWord>) => {
-    const word: PathWord = meet.word ?? {
-      km: "",
-      say: "",
-      en: "",
-      picture: null,
-      tiles: [],
-    };
+    const word: PathWord = meet.word ?? { text: "", help: {}, picture: null, tiles: [] };
     editMeet({ word: { ...word, ...dropStaleAudio(word, patch) } });
   };
+
+  /** The stop's own name, symbol and kind: not items a reader marks OK. */
+  const editHead = (patch: Pick<StopDraft, "title" | "symbol" | "kind">) => change({ ...draft, ...patch });
+  const titleLangs = [...new Set([language, ...helpLangs])];
+  /** The name learners read for an item, for pictures and labels: the first help language's meaning, else its text. */
+  const meaningOf = (item: { text: string; help: Help }) => (helpLangs[0] && item.help[helpLangs[0]]?.meaning) || item.text;
 
   const act = async (fn: () => Promise<unknown>, done: string) => {
     setBusy(true);
@@ -691,11 +674,11 @@ const StopEditor: React.FC<{
   };
   /** Every item in this stop that has text and no recording yet, in the order the Studio shows them. */
   const unvoiced: { spot: Spot; text: string }[] = [
-    ...(has("meet") && meet.word?.km && !meet.word.audio ? [{ spot: { list: "meet" } as Spot, text: meet.word.km }] : []),
+    ...(has("meet") && meet.word?.text && !meet.word.audio ? [{ spot: { list: "meet" } as Spot, text: meet.word.text }] : []),
     ...(has("read") && !isCheck(stopId) ? draft.sounds.filter((x) => !draft.soundAudio?.[x]).map((x) => ({ spot: { list: "sound", s: x } as Spot, text: x })) : []),
-    ...draft.words.flatMap((w, i) => (w.km && !w.audio ? [{ spot: { list: "words", i } as Spot, text: w.km }] : [])),
-    ...draft.build.flatMap((w, i) => (w.km && !w.audio ? [{ spot: { list: "build", i } as Spot, text: w.km }] : [])),
-    ...draft.sentences.flatMap((x, i) => (x.km && !x.audio ? [{ spot: { list: "sentences", i } as Spot, text: x.km }] : [])),
+    ...draft.words.flatMap((w, i) => (w.text && !w.audio ? [{ spot: { list: "words", i } as Spot, text: w.text }] : [])),
+    ...draft.build.flatMap((w, i) => (w.text && !w.audio ? [{ spot: { list: "build", i } as Spot, text: w.text }] : [])),
+    ...draft.sentences.flatMap((x, i) => (x.text && !x.audio ? [{ spot: { list: "sentences", i } as Spot, text: x.text }] : [])),
   ];
   const voiceMissing = async () => {
     const todo = unvoiced;
@@ -736,34 +719,28 @@ const StopEditor: React.FC<{
       {draft[list].map((w, i) => (
         <div key={i} className={themeSystem.card("default", "space-y-3 p-3")}>
           <div className="flex flex-wrap items-end gap-3">
-            <PicturePicker value={w.picture} label={w.en || w.km} onChange={(picture) => editWord(list, i, { picture })} />
+            <PicturePicker value={w.picture} label={meaningOf(w)} onChange={(picture) => editWord(list, i, { picture })} />
             <label className="min-w-24 flex-1">
-              <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
-              <UIInput lang={language} value={w.km} onChange={(e) => editWord(list, i, { km: e.target.value })} className="text-xl" />
+              <span className={FIELD}>{languageName(language)}</span>
+              <UIInput lang={language} value={w.text} onChange={(e) => editWord(list, i, { text: e.target.value })} className="text-xl" />
             </label>
             <button
               type="button"
-              aria-label={t("khmerPathStudio.hear", { text: w.km })}
-              onClick={() => void speak(w.km, language, w.audio ?? undefined)}
-              disabled={!w.km}
+              aria-label={t("khmerPathStudio.hear", { text: w.text })}
+              onClick={() => void speak(w.text, language, w.audio ?? undefined)}
+              disabled={!w.text}
               className={`${themeSystem.button("ghost", "icon")} ${w.audio ? "text-emerald-600" : ""}`}
             >
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
-            <ClipControls text={w.km} audio={w.audio} onAudio={(a) => setAudio({ list, i }, a)} />
-            <label className="min-w-24 flex-1">
-              <span className={FIELD}>{t("khmerPathStudio.say")}</span>
-              <UIInput value={w.say} onChange={(e) => editWord(list, i, { say: e.target.value })} />
-            </label>
-            <label className="min-w-32 flex-[2]">
-              <span className={FIELD}>{t("khmerPathStudio.english")}</span>
-              <UIInput value={w.en} onChange={(e) => editWord(list, i, { en: e.target.value })} />
-            </label>
+            <ClipControls text={w.text} audio={w.audio} onAudio={(a) => setAudio({ list, i }, a)} />
           </div>
+          <HelpFields help={w.help} fields={["meaning", "sayAs"]} onChange={(help) => editWord(list, i, { help })} />
           <div className="flex flex-wrap items-end gap-3">
             <label className="min-w-32 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.tiles")}</span>
               <UIInput
+                key={w.tiles.join("|")}
                 lang={language}
                 defaultValue={tilesText(w.tiles)}
                 onBlur={(e) => {
@@ -772,7 +749,12 @@ const StopEditor: React.FC<{
                 }}
               />
             </label>
-            <OkSwitch ok={w.ok} onChange={() => editWord(list, i, { ok: !w.ok })} what={w.km} />
+            {tileRule !== "typed" ? (
+              <UIButton size="sm" variant="ghost" aria-label={t("khmerPathStudio.splitFor", { text: w.text })} disabled={!w.text} onClick={() => editWord(list, i, { tiles: splitTiles(w.text, tileRule) })}>
+                {t("khmerPathStudio.split")}
+              </UIButton>
+            ) : null}
+            <OkSwitch ok={w.ok} onChange={() => editWord(list, i, { ok: !w.ok })} what={w.text} />
             <UIButton
               size="sm"
               variant="ghost"
@@ -787,7 +769,7 @@ const StopEditor: React.FC<{
               {t("khmerPathStudio.remove")}
             </UIButton>
           </div>
-          {w.tiles.length > 0 && w.tiles.join("") !== w.km ? <p className="text-sm font-bold text-rose-600">{t("khmerPathStudio.tilesWrong")}</p> : null}
+          {w.tiles.length > 0 && w.tiles.join("") !== w.text ? <p className="text-sm font-bold text-rose-600">{t("khmerPathStudio.tilesWrong")}</p> : null}
         </div>
       ))}
       <UIButton
@@ -797,7 +779,7 @@ const StopEditor: React.FC<{
         onClick={() =>
           change({
             ...draft,
-            [list]: [...draft[list], { km: "", say: "", en: "", picture: null, tiles: [], ok: false }],
+            [list]: [...draft[list], { text: "", help: {}, picture: null, tiles: [], ok: false }],
           })
         }
       >
@@ -854,60 +836,71 @@ const StopEditor: React.FC<{
         </div>
       </section>
 
-      {!has("meet") && !letterById(stopId) && !isCheck(stopId) ? (
-        <section className={themeSystem.card("default", "space-y-2 p-4")}>
-          <label className="block w-40">
-            <span className={FIELD}>{t("khmerPathStudio.meet.symbol")}</span>
-            <UIInput lang={language} value={meet.symbol ?? ""} onChange={(e) => editMeet({ symbol: e.target.value })} className="text-xl" />
-          </label>
-          <p className="text-sm text-muted">{t("khmerPathStudio.meet.symbolHelp")}</p>
-        </section>
-      ) : null}
+      <section className={themeSystem.card("default", "space-y-3 p-4")} aria-label={t("khmerPathStudio.stop.title")}>
+        <div className="flex flex-wrap items-end gap-3">
+          {titleLangs.map((code) => (
+            <label key={code} className="min-w-40 flex-1">
+              <span className={FIELD}>{t("khmerPathStudio.course.titleIn", { language: languageName(code) })}</span>
+              <UIInput
+                lang={code}
+                value={draft.title?.[code] ?? ""}
+                onChange={(e) => {
+                  const title = { ...(draft.title ?? {}), [code]: e.target.value };
+                  if (!e.target.value) delete title[code];
+                  editHead({ title });
+                }}
+              />
+            </label>
+          ))}
+          {isCheck(stopId) ? null : (
+            <label className="w-32">
+              <span className={FIELD}>{t("khmerPathStudio.meet.symbol")}</span>
+              <UIInput lang={language} value={draft.symbol ?? ""} placeholder={letterById(stopId)?.letter} onChange={(e) => editHead({ symbol: e.target.value })} className="text-xl" />
+            </label>
+          )}
+          {isCheck(stopId) || classes.length === 0 ? null : (
+            <label className="w-44">
+              <span className={FIELD}>{t("khmerPathStudio.stop.kind")}</span>
+              <select value={draft.kind ?? ""} onChange={(e) => editHead({ kind: e.target.value })} className="block h-11 w-full rounded-xl border-2 border-line bg-surface px-3 text-ink">
+                <option value="">—</option>
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name[uiLang] || (helpLangs[0] && c.name[helpLangs[0]]) || Object.values(c.name).find(Boolean) || c.id}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        {isCheck(stopId) ? null : <p className="text-sm text-muted">{t("khmerPathStudio.stop.symbolHelp")}</p>}
+      </section>
 
       {has("meet") ? (
         <section className={themeSystem.card("default", "space-y-3 p-4")} aria-label={t("khmerPathStudio.meet.title")}>
           <h3 className="font-black text-ink">{t("khmerPathStudio.meet.title")}</h3>
           <p className="text-sm text-muted">{t("khmerPathStudio.meet.help")}</p>
+          <HelpFields help={meet.help} fields={["sayAs", "hint"]} onChange={(help) => editMeet({ help })} />
           <div className="flex flex-wrap items-end gap-3">
-            {letterById(stopId) ? null : (
-              <label className="w-28">
-                <span className={FIELD}>{t("khmerPathStudio.meet.symbol")}</span>
-                <UIInput lang={language} value={meet.symbol ?? ""} placeholder="ា" onChange={(e) => editMeet({ symbol: e.target.value })} className="text-xl" />
-              </label>
-            )}
-            <label className="min-w-24 flex-1">
-              <span className={FIELD}>{t("khmerPathStudio.meet.name")}</span>
-              <UIInput value={meet.name} placeholder="kaw" onChange={(e) => editMeet({ name: e.target.value })} />
-            </label>
-            <label className="min-w-48 flex-[3]">
-              <span className={FIELD}>{t("khmerPathStudio.meet.hint")}</span>
-              <UIInput value={meet.hint} onChange={(e) => editMeet({ hint: e.target.value })} />
-            </label>
-          </div>
-          <div className="flex flex-wrap items-end gap-3">
-            <PicturePicker value={meet.word?.picture} label={meet.word?.en || meet.word?.km || ""} onChange={(picture) => editMeetWord({ picture })} />
+            <PicturePicker value={meet.word?.picture} label={meet.word ? meaningOf(meet.word) : ""} onChange={(picture) => editMeetWord({ picture })} />
             <label className="min-w-24 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.meet.word")}</span>
-              <UIInput lang={language} value={meet.word?.km ?? ""} onChange={(e) => editMeetWord({ km: e.target.value })} className="text-xl" />
+              <UIInput lang={language} value={meet.word?.text ?? ""} onChange={(e) => editMeetWord({ text: e.target.value })} className="text-xl" />
             </label>
             <button
               type="button"
               aria-label={t("khmerPathStudio.hear", {
-                text: meet.word?.km ?? "",
+                text: meet.word?.text ?? "",
               })}
-              onClick={() => meet.word && void speak(meet.word.km, language, meet.word.audio ?? undefined)}
-              disabled={!meet.word?.km}
+              onClick={() => meet.word && void speak(meet.word.text, language, meet.word.audio ?? undefined)}
+              disabled={!meet.word?.text}
               className={`${themeSystem.button("ghost", "icon")} ${meet.word?.audio ? "text-emerald-600" : ""}`}
             >
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
-            <ClipControls text={meet.word?.km ?? ""} audio={meet.word?.audio} onAudio={(a) => setAudio({ list: "meet" }, a)} />
-            <label className="min-w-32 flex-[2]">
-              <span className={FIELD}>{t("khmerPathStudio.english")}</span>
-              <UIInput value={meet.word?.en ?? ""} onChange={(e) => editMeetWord({ en: e.target.value })} />
-            </label>
+            <ClipControls text={meet.word?.text ?? ""} audio={meet.word?.audio} onAudio={(a) => setAudio({ list: "meet" }, a)} />
             <OkSwitch ok={meet.ok} onChange={() => editMeet({ ok: !meet.ok })} what={t("khmerPathStudio.meet.title")} />
           </div>
+          <HelpFields help={meet.word?.help ?? {}} fields={["meaning"]} onChange={(help) => editMeetWord({ help })} />
         </section>
       ) : null}
 
@@ -965,24 +958,21 @@ const StopEditor: React.FC<{
             <div key={i} className={themeSystem.card("default", "space-y-3 p-3")}>
               <div className="flex flex-wrap items-end gap-3">
                 <label className="min-w-48 flex-[2]">
-                  <span className={FIELD}>{t("khmerPathStudio.khmer")}</span>
-                  <UIInput lang={language} value={s.km} onChange={(e) => editSentence(i, { km: e.target.value })} className="text-xl" />
+                  <span className={FIELD}>{languageName(language)}</span>
+                  <UIInput lang={language} value={s.text} onChange={(e) => editSentence(i, { text: e.target.value })} className="text-xl" />
                 </label>
                 <button
                   type="button"
-                  aria-label={t("khmerPathStudio.hear", { text: s.km })}
-                  onClick={() => void speak(s.km, language, s.audio ?? undefined)}
-                  disabled={!s.km}
+                  aria-label={t("khmerPathStudio.hear", { text: s.text })}
+                  onClick={() => void speak(s.text, language, s.audio ?? undefined)}
+                  disabled={!s.text}
                   className={`${themeSystem.button("ghost", "icon")} ${s.audio ? "text-emerald-600" : ""}`}
                 >
                   <Volume2 className="h-5 w-5" aria-hidden />
                 </button>
-                <ClipControls text={s.km} audio={s.audio} onAudio={(a) => setAudio({ list: "sentences", i }, a)} />
-                <label className="min-w-48 flex-[2]">
-                  <span className={FIELD}>{t("khmerPathStudio.english")}</span>
-                  <UIInput value={s.en} onChange={(e) => editSentence(i, { en: e.target.value })} />
-                </label>
+                <ClipControls text={s.text} audio={s.audio} onAudio={(a) => setAudio({ list: "sentences", i }, a)} />
               </div>
+              <HelpFields help={s.help} fields={["meaning"]} onChange={(help) => editSentence(i, { help })} />
               <div className="flex flex-wrap items-end gap-3">
                 <label className="min-w-48 flex-[2]">
                   <span className={FIELD}>{t("khmerPathStudio.question")}</span>
@@ -1019,7 +1009,7 @@ const StopEditor: React.FC<{
                     ))}
                   </select>
                 </label>
-                <OkSwitch ok={s.ok} onChange={() => editSentence(i, { ok: !s.ok })} what={s.km} />
+                <OkSwitch ok={s.ok} onChange={() => editSentence(i, { ok: !s.ok })} what={s.text} />
                 <UIButton
                   size="sm"
                   variant="ghost"
@@ -1046,8 +1036,8 @@ const StopEditor: React.FC<{
                 sentences: [
                   ...draft.sentences,
                   {
-                    km: "",
-                    en: "",
+                    text: "",
+                    help: {},
                     question: "",
                     choices: [],
                     answer: "",
@@ -1122,6 +1112,41 @@ const StopEditor: React.FC<{
           ) : null}
         </div>
       </section>
+    </div>
+  );
+};
+
+type HelpField = Exclude<keyof HelpText, "audio">;
+const HELP_LABEL: Record<HelpField, string> = { meaning: "khmerPathStudio.help.meaning", sayAs: "khmerPathStudio.help.sayAs", hint: "khmerPathStudio.help.hint" };
+
+/**
+ * An item's help for each of the course's help languages (none: nothing shown).
+ * An emptied field is dropped, and a language left with nothing is dropped too,
+ * so a saved item carries only the help someone wrote.
+ */
+const HelpFields: React.FC<{ help: Help; fields: HelpField[]; onChange(help: Help): void }> = ({ help, fields, onChange }) => {
+  const { t } = useT();
+  const { help: langs } = useCourseSettings();
+  if (!langs.length) return null;
+  const set = (lang: string, field: HelpField, value: string) => {
+    const one: HelpText = { ...(help[lang] ?? {}), [field]: value };
+    if (!value) delete one[field];
+    const next: Help = { ...help, [lang]: one };
+    if (!Object.keys(one).length) delete next[lang];
+    onChange(next);
+  };
+  return (
+    <div className="space-y-2">
+      {langs.map((lang) => (
+        <div key={lang} className="flex flex-wrap items-end gap-3 rounded-xl bg-surface-muted p-2">
+          {fields.map((field) => (
+            <label key={field} className={field === "hint" ? "min-w-48 flex-[3]" : "min-w-32 flex-1"}>
+              <span className={FIELD}>{t(HELP_LABEL[field], { language: languageName(lang) })}</span>
+              <UIInput lang={lang} value={help[lang]?.[field] ?? ""} onChange={(e) => set(lang, field, e.target.value)} />
+            </label>
+          ))}
+        </div>
+      ))}
     </div>
   );
 };
