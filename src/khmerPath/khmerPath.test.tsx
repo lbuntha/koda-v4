@@ -527,6 +527,11 @@ describe("a course in another language", () => {
     expect(screen.getByText("ព្រះអាទិត្យ")).toBeTruthy();
   });
 
+  it("is headed by the course's own title, not Learn Khmer", () => {
+    openEnglish();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Letters and sounds");
+  });
+
   it("reads aloud in the course's language, and a meaning in its own", () => {
     PreferencesAPI.update({ language: "km" });
     openEnglish();

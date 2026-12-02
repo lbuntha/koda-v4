@@ -30,6 +30,7 @@ import { readSteps } from "./read";
 import { hasRead, ReadContent, useCourseView, usePathUnits } from "./readContent";
 import { pictureId } from "./content";
 import type { CourseView } from "./course";
+import { languageName } from "./languages";
 import { PathCourseProvider, pathCourseOf, sayIn, sayLetter, sayText, usePathCourse } from "./pathCourse";
 
 interface Props {
@@ -184,6 +185,8 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
     setOpen(next ? firstStep(next) : null);
   };
   const readTitle = t("khmerPath.read.title");
+  /** The course's own name in the app's language (Khmer's is "Learn Khmer", as always). */
+  const courseTitle = course.id === "km" ? t("khmerPath.title") : course.title[language] || course.title.en || languageName(course.language);
 
   // The Studio's Preview opens its stop at once, the way a child would meet it.
   const [started, setStarted] = useState(false);
@@ -338,7 +341,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
         >
           <ArrowLeft className="h-5 w-5" aria-hidden />
         </button>
-        <h1 className="text-xl font-black text-ink">{t("khmerPath.title")}</h1>
+        <h1 className="text-xl font-black text-ink">{courseTitle}</h1>
       </div>
 
       <section className={`${themeSystem.card("default")} ${themeSystem.spacing.card} space-y-4`}>
@@ -357,7 +360,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
             <ListChecks aria-hidden className="h-10 w-10 text-indigo-700 dark:text-indigo-300" />
           ) : null}
         </div>
-        <UIProgressBar value={done} max={letters.length} label={t("khmerPath.title")} />
+        <UIProgressBar value={done} max={letters.length} label={courseTitle} />
         {next ? (
           <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={() => openStop(next)}>
             {next.kind === "check"
