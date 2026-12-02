@@ -200,6 +200,19 @@ export const SessionTimeAPI = {
     notify();
   },
 
+  /**
+   * Send this device's time now, skipping the once-a-minute wait.
+   *
+   * For when play stops: an activity closing, or the app going to the
+   * background. Without it, the last part-minute stayed on this device until
+   * the child played here again, and the phone counted that much too little.
+   * Sending a body already sent costs nothing — the engine skips it.
+   */
+  share(learnerId: string = currentLearnerId(), now: Date = new Date()): void {
+    const tally = read(learnerId, now);
+    if (tally.seconds > 0) sharePlayTime(learnerId, tally, true);
+  },
+
   /** Give a child their day back. A parent's decision, never a child's. */
   reset(learnerId: string = currentLearnerId()): void {
     try {
@@ -233,7 +246,16 @@ export function useSessionClock(active: boolean): void {
         SessionTimeAPI.record(TICK_MS / 1000, learnerId);
       }
     }, TICK_MS);
-    return () => window.clearInterval(timer);
+    // Play stopping is when the other devices should hear the last of it.
+    const onHidden = () => {
+      if (document.visibilityState === "hidden") SessionTimeAPI.share(learnerId);
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onHidden);
+      SessionTimeAPI.share(learnerId);
+    };
   }, [active]);
 }
 

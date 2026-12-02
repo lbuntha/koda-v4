@@ -127,6 +127,44 @@ describe("the clock only counts time a child actually spends playing", () => {
     expect(mod.SessionTimeAPI.spentToday()).toBe(2);
   });
 
+  /** The seconds of the last `playTime` doc sent for this device. */
+  const lastSentSeconds = (): number | undefined => {
+    const calls = recordDoc.mock.calls.filter((c) => c[0] === "playTime");
+    const body = calls.at(-1)?.[2] as { devices: Record<string, number> } | undefined;
+    return body ? Math.max(...Object.values(body.devices)) : undefined;
+  };
+
+  it("sends the last part-minute when the round closes, not when the child next plays here", async () => {
+    const mod = await load();
+    useClock();
+    const view = render(<Round open clock={mod.useSessionClock} />);
+
+    act(() => {
+      vi.advanceTimersByTime(3 * mod.TICK_MS);
+    });
+    // Sent on the first tick, then held back by the once-a-minute wait.
+    expect(lastSentSeconds()).toBe(15);
+
+    view.rerender(<Round open={false} clock={mod.useSessionClock} />);
+    expect(lastSentSeconds()).toBe(45);
+  });
+
+  it("sends it when the app goes to the background", async () => {
+    const mod = await load();
+    useClock();
+    render(<Round open clock={mod.useSessionClock} />);
+
+    act(() => {
+      vi.advanceTimersByTime(2 * mod.TICK_MS);
+    });
+    showTab("hidden");
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    expect(lastSentSeconds()).toBe(30);
+  });
+
   it("does not spend a child's day on a tablet lying face down", async () => {
     const mod = await load();
     useClock();
