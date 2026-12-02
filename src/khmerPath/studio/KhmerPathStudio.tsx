@@ -11,18 +11,19 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, CheckCircle2, Settings2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2, Volume2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, ImagePlus, Settings2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UISectionHeader, UITextarea, UIToggle } from "../../components/ui";
 import { messageOf } from "../../rebus/studio/useStudioAction";
 import { PicturePicker } from "./PicturePicker";
-import { ClipControls, CourseSettingsContext, geminiClip, speak, useCourseLanguage, useCourseSettings } from "./ClipControls";
+import { ClipControls, CourseSettingsContext, geminiClip, speak, useCourseSettings } from "./ClipControls";
 import { CourseEditor } from "./CourseEditor";
 import { languageName } from "../languages";
 import { letterById } from "../letters";
 import { STEPS, checkedCount, defaultSteps, emptyDraft, parseTiles, tilesText, type Help, type HelpText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
 import { normalizeDraft, splitTiles } from "../items";
+import { isCheck, makePicture, missingPictures, missingVoices, picturePrompt, withAudio, withPicture, type VoiceSpot } from "./aiFill";
 import { PathStudioAPI, type StudioCourse, type StudioStop, type StudioUnit, type UnitIn, type UnitTagIn } from "./studioApi";
 
 type Word = PathWord & { ok: boolean };
@@ -33,7 +34,6 @@ type Meet = PathMeet & { ok: boolean };
 const dropStaleAudio = <T extends { text: string; audio?: string | null }>(item: T, patch: Partial<T>): Partial<T> => ("text" in patch && patch.text !== item.text ? { ...patch, audio: null } : patch);
 
 const STOP_ID = /^[a-z0-9]{1,12}$/;
-const isCheck = (id: string) => id.startsWith("check-");
 /** What a stop shows in lists: its symbol, a built-in letter, or its id until it has one. */
 const symbolOf = (id: string, row: StudioStop | undefined) => row?.draft.symbol || letterById(id)?.letter || id;
 /** A stop's name in lists: its title in the Studio's language, else in the course's, else its symbol or id. */
@@ -297,7 +297,8 @@ const UnitEditor: React.FC<{
   onChanged(): Promise<void>;
 }> = ({ course, unit, canPublish, onBack, onChanged }) => {
   const { t, language: lang } = useT();
-  const language = useCourseLanguage();
+  const { language, help: helpLangs } = useCourseSettings();
+  const [voicing, setVoicing] = useState<{ k: number; n: number } | null>(null);
   const [form, setForm] = useState<UnitIn>({
     title: unit.title,
     order: unit.order,
@@ -358,6 +359,46 @@ const UnitEditor: React.FC<{
       setMessage({ tone: "error", text: messageOf(e) });
     } finally {
       setBusy(false);
+    }
+  };
+
+  /** The unit's stops with something to voice: Gemini reads them stop by stop, and each stop is saved as it is done. */
+  const toVoice = form.stops.flatMap((id) => {
+    const row = rows.get(id);
+    const todo = row ? missingVoices(row.draft, id, language, helpLangs) : [];
+    return row && todo.length ? [{ id, row, todo }] : [];
+  });
+  const voiceCount = toVoice.reduce((n, s) => n + s.todo.length, 0);
+  const voiceUnit = async () => {
+    setMessage(null);
+    let made = 0;
+    try {
+      for (const [k, { id, row, todo }] of toVoice.entries()) {
+        setVoicing({ k: k + 1, n: toVoice.length });
+        let draft = row.draft;
+        let failed: unknown = null;
+        for (const item of todo) {
+          try {
+            draft = withAudio(draft, item.spot, await geminiClip(item.text, item.language), true);
+            made++;
+          } catch (e) {
+            failed = e;
+            break;
+          }
+        }
+        // What was made before a failure is kept: the stop is saved either way.
+        if (draft !== row.draft) await PathStudioAPI.saveStop(course, id, draft);
+        if (failed) {
+          setMessage({ tone: "error", text: t("khmerPathStudio.voice.unitFailed", { stop: stopName(id, row, lang, language, t), reason: messageOf(failed) }) });
+          return;
+        }
+      }
+      setMessage({ tone: "success", text: t("khmerPathStudio.voice.unitDone", { n: String(made) }) });
+    } catch (e) {
+      setMessage({ tone: "error", text: messageOf(e) });
+    } finally {
+      setVoicing(null);
+      await loadStops();
     }
   };
 
@@ -460,7 +501,14 @@ const UnitEditor: React.FC<{
       </section>
 
       <section className={themeSystem.card("default", "space-y-3 p-4")}>
-        <h3 className="font-black text-ink">{t("khmerPathStudio.unit.stops")}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-black text-ink">{t("khmerPathStudio.unit.stops")}</h3>
+          {voiceCount || voicing ? (
+            <UIButton size="sm" variant="ghost" icon={<Sparkles />} onClick={() => void voiceUnit()} disabled={busy || voicing !== null}>
+              {voicing ? t("khmerPathStudio.voice.unitMaking", { k: String(voicing.k), n: String(voicing.n) }) : t("khmerPathStudio.voice.makeUnit", { n: String(voiceCount) })}
+            </UIButton>
+          ) : null}
+        </div>
         <ol className="space-y-2">
           {form.stops.map((id, i) => {
             const row = rows.get(id);
@@ -579,6 +627,7 @@ const StopEditor: React.FC<{
     text: string;
   } | null>(null);
   const [voicing, setVoicing] = useState<{ done: number; total: number } | null>(null);
+  const [picturing, setPicturing] = useState<{ done: number; total: number } | null>(null);
   const [soundsText, setSoundsText] = useState(() => (row?.draft.sounds ?? []).join(" "));
 
   const change = (next: StopDraft) => {
@@ -654,38 +703,38 @@ const StopEditor: React.FC<{
   // The steps chosen here, else the stop's default; what the editor shows follows them.
   const steps: StepKind[] = draft.steps?.length ? draft.steps : defaultSteps(isCheck(stopId));
   const has = (step: StepKind) => steps.includes(step);
-  /** A recording changes only the item's audio: its OK stays (the text is what was checked). */
-  type Spot = { list: "words" | "build"; i: number } | { list: "sentences"; i: number } | { list: "meet" } | { list: "sound"; s: string };
-  const setAudio = (spot: Spot, audio: string | null) => {
-    setDraft((d) => {
-      if (spot.list === "sound") {
-        const soundAudio = { ...(d.soundAudio ?? {}) };
-        if (audio) soundAudio[spot.s] = audio;
-        else delete soundAudio[spot.s];
-        return { ...d, soundAudio };
-      }
-      if (spot.list === "meet") return d.meet?.word ? { ...d, meet: { ...d.meet, word: { ...d.meet.word, audio } } } : d;
-      if (spot.list === "sentences") return { ...d, sentences: d.sentences.map((x, j) => (j === spot.i ? { ...x, audio } : x)) };
-      const list = spot.list;
-      return { ...d, [list]: d[list].map((w, j) => (j === spot.i ? { ...w, audio } : w)) };
-    });
+  /** A recording someone made keeps the item's OK (the text is what was checked); one Gemini made turns it off. */
+  const setAudio = (spot: VoiceSpot, audio: string | null, ai = false) => {
+    setDraft((d) => withAudio(d, spot, audio, ai));
     setDirty(true);
     setMessage(null);
   };
-  /** Every item in this stop that has text and no recording yet, in the order the Studio shows them. */
-  const unvoiced: { spot: Spot; text: string }[] = [
-    ...(has("meet") && meet.word?.text && !meet.word.audio ? [{ spot: { list: "meet" } as Spot, text: meet.word.text }] : []),
-    ...(has("read") && !isCheck(stopId) ? draft.sounds.filter((x) => !draft.soundAudio?.[x]).map((x) => ({ spot: { list: "sound", s: x } as Spot, text: x })) : []),
-    ...draft.words.flatMap((w, i) => (w.text && !w.audio ? [{ spot: { list: "words", i } as Spot, text: w.text }] : [])),
-    ...draft.build.flatMap((w, i) => (w.text && !w.audio ? [{ spot: { list: "build", i } as Spot, text: w.text }] : [])),
-    ...draft.sentences.flatMap((x, i) => (x.text && !x.audio ? [{ spot: { list: "sentences", i } as Spot, text: x.text }] : [])),
-  ];
+  /** Every text, sound and help meaning this stop shows with no recording yet, in the order the Studio shows them. */
+  const unvoiced = missingVoices(draft, stopId, language, helpLangs);
+  const unpictured = missingPictures(draft, stopId, helpLangs);
+  const picturesMissing = async () => {
+    const todo = unpictured;
+    setPicturing({ done: 0, total: todo.length });
+    try {
+      for (const [n, item] of todo.entries()) {
+        const picture = await makePicture(item.prompt);
+        setDraft((d) => withPicture(d, item.ref, picture));
+        setDirty(true);
+        setPicturing({ done: n + 1, total: todo.length });
+      }
+      setMessage({ tone: "success", text: t("khmerPathStudio.aiPicture.madeAll", { n: String(todo.length) }) });
+    } catch (e) {
+      setMessage({ tone: "error", text: messageOf(e) });
+    } finally {
+      setPicturing(null);
+    }
+  };
   const voiceMissing = async () => {
     const todo = unvoiced;
     setVoicing({ done: 0, total: todo.length });
     try {
       for (const [n, item] of todo.entries()) {
-        setAudio(item.spot, await geminiClip(item.text, language));
+        setAudio(item.spot, await geminiClip(item.text, item.language), true);
         setVoicing({ done: n + 1, total: todo.length });
       }
       setMessage({ tone: "success", text: t("khmerPathStudio.voice.madeAll", { n: String(todo.length) }) });
@@ -719,7 +768,7 @@ const StopEditor: React.FC<{
       {draft[list].map((w, i) => (
         <div key={i} className={themeSystem.card("default", "space-y-3 p-3")}>
           <div className="flex flex-wrap items-end gap-3">
-            <PicturePicker value={w.picture} label={meaningOf(w)} onChange={(picture) => editWord(list, i, { picture })} />
+            <PicturePicker value={w.picture} label={meaningOf(w)} prompt={picturePrompt(w, helpLangs)} onChange={(picture) => editWord(list, i, { picture })} />
             <label className="min-w-24 flex-1">
               <span className={FIELD}>{languageName(language)}</span>
               <UIInput lang={language} value={w.text} onChange={(e) => editWord(list, i, { text: e.target.value })} className="text-xl" />
@@ -733,9 +782,14 @@ const StopEditor: React.FC<{
             >
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
-            <ClipControls text={w.text} audio={w.audio} onAudio={(a) => setAudio({ list, i }, a)} />
+            <ClipControls text={w.text} audio={w.audio} onAudio={(a, byAi) => setAudio({ kind: "text", ref: { list, i } }, a, byAi)} />
           </div>
-          <HelpFields help={w.help} fields={["meaning", "sayAs"]} onChange={(help) => editWord(list, i, { help })} />
+          <HelpFields
+            help={w.help}
+            fields={["meaning", "sayAs"]}
+            onChange={(help) => editWord(list, i, { help })}
+            onVoice={(lang, a, byAi) => setAudio({ kind: "help", ref: { list, i }, lang }, a, byAi)}
+          />
           <div className="flex flex-wrap items-end gap-3">
             <label className="min-w-32 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.tiles")}</span>
@@ -881,7 +935,7 @@ const StopEditor: React.FC<{
           <p className="text-sm text-muted">{t("khmerPathStudio.meet.help")}</p>
           <HelpFields help={meet.help} fields={["sayAs", "hint"]} onChange={(help) => editMeet({ help })} />
           <div className="flex flex-wrap items-end gap-3">
-            <PicturePicker value={meet.word?.picture} label={meet.word ? meaningOf(meet.word) : ""} onChange={(picture) => editMeetWord({ picture })} />
+            <PicturePicker value={meet.word?.picture} label={meet.word ? meaningOf(meet.word) : ""} prompt={meet.word ? picturePrompt(meet.word, helpLangs) : ""} onChange={(picture) => editMeetWord({ picture })} />
             <label className="min-w-24 flex-1">
               <span className={FIELD}>{t("khmerPathStudio.meet.word")}</span>
               <UIInput lang={language} value={meet.word?.text ?? ""} onChange={(e) => editMeetWord({ text: e.target.value })} className="text-xl" />
@@ -897,10 +951,15 @@ const StopEditor: React.FC<{
             >
               <Volume2 className="h-5 w-5" aria-hidden />
             </button>
-            <ClipControls text={meet.word?.text ?? ""} audio={meet.word?.audio} onAudio={(a) => setAudio({ list: "meet" }, a)} />
+            <ClipControls text={meet.word?.text ?? ""} audio={meet.word?.audio} onAudio={(a, byAi) => setAudio({ kind: "text", ref: { list: "meet" } }, a, byAi)} />
             <OkSwitch ok={meet.ok} onChange={() => editMeet({ ok: !meet.ok })} what={t("khmerPathStudio.meet.title")} />
           </div>
-          <HelpFields help={meet.word?.help ?? {}} fields={["meaning"]} onChange={(help) => editMeetWord({ help })} />
+          <HelpFields
+            help={meet.word?.help ?? {}}
+            fields={["meaning"]}
+            onChange={(help) => editMeetWord({ help })}
+            onVoice={(lang, a, byAi) => setAudio({ kind: "help", ref: { list: "meet" }, lang }, a, byAi)}
+          />
         </section>
       ) : null}
 
@@ -938,7 +997,7 @@ const StopEditor: React.FC<{
                 >
                   {s}
                 </button>
-                <ClipControls compact text={s} audio={draft.soundAudio?.[s]} onAudio={(a) => setAudio({ list: "sound", s }, a)} />
+                <ClipControls compact text={s} audio={draft.soundAudio?.[s]} onAudio={(a, byAi) => setAudio({ kind: "sound", s }, a, byAi)} />
               </span>
             ))}
           </div>
@@ -970,9 +1029,14 @@ const StopEditor: React.FC<{
                 >
                   <Volume2 className="h-5 w-5" aria-hidden />
                 </button>
-                <ClipControls text={s.text} audio={s.audio} onAudio={(a) => setAudio({ list: "sentences", i }, a)} />
+                <ClipControls text={s.text} audio={s.audio} onAudio={(a, byAi) => setAudio({ kind: "text", ref: { list: "sentences", i } }, a, byAi)} />
               </div>
-              <HelpFields help={s.help} fields={["meaning"]} onChange={(help) => editSentence(i, { help })} />
+              <HelpFields
+                help={s.help}
+                fields={["meaning"]}
+                onChange={(help) => editSentence(i, { help })}
+                onVoice={(lang, a, byAi) => setAudio({ kind: "help", ref: { list: "sentences", i }, lang }, a, byAi)}
+              />
               <div className="flex flex-wrap items-end gap-3">
                 <label className="min-w-48 flex-[2]">
                   <span className={FIELD}>{t("khmerPathStudio.question")}</span>
@@ -1093,6 +1157,13 @@ const StopEditor: React.FC<{
               {voicing ? t("khmerPathStudio.voice.making", { done: String(voicing.done), total: String(voicing.total) }) : t("khmerPathStudio.voice.makeMissing", { n: String(unvoiced.length) })}
             </UIButton>
           ) : null}
+          {unpictured.length || picturing ? (
+            <UIButton variant="ghost" icon={<ImagePlus />} onClick={() => void picturesMissing()} disabled={busy || picturing !== null}>
+              {picturing
+                ? t("khmerPathStudio.aiPicture.making", { done: String(picturing.done), total: String(picturing.total) })
+                : t("khmerPathStudio.aiPicture.makeMissing", { n: String(unpictured.length) })}
+            </UIButton>
+          ) : null}
           {ok < total ? (
             <UIButton variant="ghost" icon={<CheckCircle2 />} onClick={markAllOk} disabled={busy}>
               {t("khmerPathStudio.markAllOk")}
@@ -1124,7 +1195,13 @@ const HELP_LABEL: Record<HelpField, string> = { meaning: "khmerPathStudio.help.m
  * An emptied field is dropped, and a language left with nothing is dropped too,
  * so a saved item carries only the help someone wrote.
  */
-const HelpFields: React.FC<{ help: Help; fields: HelpField[]; onChange(help: Help): void }> = ({ help, fields, onChange }) => {
+const HelpFields: React.FC<{
+  help: Help;
+  fields: HelpField[];
+  onChange(help: Help): void;
+  /** A recording of the meaning, in that help language. */
+  onVoice?(lang: string, audio: string | null, ai?: boolean): void;
+}> = ({ help, fields, onChange, onVoice }) => {
   const { t } = useT();
   const { help: langs } = useCourseSettings();
   if (!langs.length) return null;
@@ -1140,10 +1217,15 @@ const HelpFields: React.FC<{ help: Help; fields: HelpField[]; onChange(help: Hel
       {langs.map((lang) => (
         <div key={lang} className="flex flex-wrap items-end gap-3 rounded-xl bg-surface-muted p-2">
           {fields.map((field) => (
-            <label key={field} className={field === "hint" ? "min-w-48 flex-[3]" : "min-w-32 flex-1"}>
-              <span className={FIELD}>{t(HELP_LABEL[field], { language: languageName(lang) })}</span>
-              <UIInput lang={lang} value={help[lang]?.[field] ?? ""} onChange={(e) => set(lang, field, e.target.value)} />
-            </label>
+            <React.Fragment key={field}>
+              <label className={field === "hint" ? "min-w-48 flex-[3]" : "min-w-32 flex-1"}>
+                <span className={FIELD}>{t(HELP_LABEL[field], { language: languageName(lang) })}</span>
+                <UIInput lang={lang} value={help[lang]?.[field] ?? ""} onChange={(e) => set(lang, field, e.target.value)} />
+              </label>
+              {field === "meaning" && onVoice ? (
+                <ClipControls language={lang} text={help[lang]?.meaning ?? ""} audio={help[lang]?.audio} onAudio={(a, byAi) => onVoice(lang, a, byAi)} />
+              ) : null}
+            </React.Fragment>
           ))}
         </div>
       ))}

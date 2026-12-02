@@ -161,3 +161,15 @@ async def test_an_old_shape_body_is_saved_in_the_new_shape(client, db):
     }
     assert draft["symbol"] == "ក" and draft["meet"]["help"]["en"]["hint"] == "k"
     assert draft["title"] == {} and draft["kind"] == ""
+
+
+async def test_a_help_meaning_keeps_its_own_voice_in_that_language(client, db):
+    editor = await _login(client, db, "voice@example.com", platform_role="creator")
+    clip = "c" * 64
+    body = {"words": [{"text": "ខែ", "help": {"en": {"meaning": "moon", "audio": clip}, "fr": {"meaning": "lune"}}, "ok": False}]}
+    r = await client.put("/khmer-path/studio/stops/ka", headers=editor, json=body)
+    assert r.status_code == 200, r.text
+    help_ = r.json()["draft"]["words"][0]["help"]
+    assert help_["en"]["audio"] == clip and help_["fr"]["audio"] is None
+    bad = {"words": [{"text": "ខែ", "help": {"en": {"meaning": "moon", "audio": "not-a-clip"}}, "ok": False}]}
+    assert (await client.put("/khmer-path/studio/stops/ka", headers=editor, json=bad)).status_code == 422

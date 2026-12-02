@@ -34,6 +34,12 @@ const api = vi.hoisted(() => ({
 vi.mock("./studioApi", () => ({ PathStudioAPI: api }));
 vi.mock("../../library/voice", () => ({ say: vi.fn(async () => true) }));
 vi.mock("./PicturePicker", () => ({ PicturePicker: () => null }));
+const CLIP = "c".repeat(64);
+const PHOTO = "photo-" + "e".repeat(64);
+const ai = vi.hoisted(() => ({ geminiClip: vi.fn(), generateBookImage: vi.fn(), uploadAiPicture: vi.fn() }));
+vi.mock("./ClipControls", async (importOriginal) => ({ ...(await importOriginal<typeof import("./ClipControls")>()), geminiClip: ai.geminiClip }));
+vi.mock("../../library/imageGenerationApi", () => ({ generateBookImage: ai.generateBookImage, cropToShape: async (b: Blob) => b }));
+vi.mock("../../library/photos", () => ({ uploadAiPicture: ai.uploadAiPicture }));
 
 import { KhmerPathStudio } from "./KhmerPathStudio";
 
@@ -47,6 +53,9 @@ beforeEach(() => {
   api.saveUnit.mockImplementation(async (_c: string, id: string, body: UnitIn) => ({ ...units[0], ...body, id }));
   api.unitStops.mockResolvedValue({ stops: [stop("ka"), stop("aa", { title: { en: "aa" }, symbol: "ា", meet: { help: { en: { sayAs: "aa" } }, word: null, ok: false } })], problems: { ka: ["x"] } });
   api.saveStop.mockImplementation(async (_c: string, id: string, draft: StudioStop["draft"]) => stop(id, draft));
+  ai.geminiClip.mockResolvedValue(CLIP);
+  ai.generateBookImage.mockResolvedValue(new Blob(["x"]));
+  ai.uploadAiPicture.mockResolvedValue(PHOTO);
 });
 
 describe("the path Studio", () => {
@@ -169,5 +178,49 @@ describe("the path Studio", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
     expect(api.saveStop.mock.calls[0][2]).toMatchObject({ title: { en: "Ice" }, symbol: "កក", kind: "2" });
+  });
+
+  it("voices every missing item in a unit with Gemini, stop by stop, and saves each stop", async () => {
+    const word = (text: string, extra = {}) => ({ text, help: {}, tiles: [], ok: true, ...extra });
+    api.units.mockResolvedValue({ units: [{ ...units[0], stops: ["ka", "kha"] }], canPublish: true });
+    api.unitStops.mockResolvedValue({
+      stops: [
+        stop("ka", { steps: ["find"], words: [word("កោះ"), word("កែ", { audio: CLIP })] }),
+        stop("kha", { steps: ["find"], words: [word("ខែ", { help: { en: { meaning: "moon" } } })] }),
+      ],
+      problems: {},
+    });
+    render(<KhmerPathStudio />);
+    fireEvent.click(await screen.findByText("ក ខ"));
+    fireEvent.click(await screen.findByRole("button", { name: "Make 3 missing voices for this unit" }));
+    await waitFor(() => expect(api.saveStop).toHaveBeenCalledTimes(2));
+    expect(ai.geminiClip.mock.calls).toEqual([
+      ["កោះ", "km"],
+      ["ខែ", "km"],
+      ["moon", "en"],
+    ]);
+    const kha = api.saveStop.mock.calls[1][2].words[0];
+    // A voice Gemini made is checked again, like any AI work.
+    expect(kha).toMatchObject({ audio: CLIP, help: { en: { meaning: "moon", audio: CLIP } }, ok: false });
+  });
+
+  it("voices a help meaning in its own language and keeps it there", async () => {
+    await openLesson({ words: [{ text: "ខែ", audio: CLIP, help: { en: { meaning: "moon" } }, tiles: [], ok: true }] });
+    fireEvent.click(screen.getByRole("button", { name: "Make 1 missing voices with Gemini" }));
+    await screen.findByText("Made 1 voices. Save to keep them.");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
+    expect(ai.geminiClip).toHaveBeenCalledWith("moon", "en");
+    expect(api.saveStop.mock.calls[0][2].words[0]).toMatchObject({ audio: CLIP, help: { en: { meaning: "moon", audio: CLIP } }, ok: false });
+  });
+
+  it("makes the missing pictures with AI, from the word and its meaning, and asks for them to be checked", async () => {
+    await openLesson({ steps: ["find"], words: [{ text: "ខែ", audio: CLIP, help: { en: { meaning: "moon" } }, tiles: [], ok: true }] });
+    fireEvent.click(screen.getByRole("button", { name: "Make 1 missing pictures with AI" }));
+    await screen.findByText("Made 1 pictures. Save to keep them.");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
+    expect(ai.generateBookImage.mock.calls[0][0]).toContain("ខែ (moon)");
+    expect(api.saveStop.mock.calls[0][2].words[0]).toMatchObject({ picture: PHOTO, ok: false });
   });
 });

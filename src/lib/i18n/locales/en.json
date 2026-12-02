@@ -6746,7 +6746,21 @@
       "noIcons": "No icon has that name.",
       "library": "In the library",
       "loading": "Looking…",
-      "noLibrary": "Nothing in the library matches."
+      "noLibrary": "Nothing in the library matches.",
+      "ai": "Make with AI",
+      "describe": "Describe the picture",
+      "provider": "Made by",
+      "look": "Look",
+      "looks": {
+        "flat": "Flat",
+        "painted": "Painted",
+        "3d": "3D"
+      },
+      "make": "Make with AI",
+      "madeAlt": "The picture AI made",
+      "useIt": "Use it",
+      "makeFailed": "The picture could not be made. Try again.",
+      "aiHelp": "Look at the picture before you use it. Its item is marked to check again."
     },
     "units": "Units",
     "allUnits": "All units",
@@ -6798,7 +6812,11 @@
       "failed": "Could not save the recording.",
       "makeMissing": "Make {n} missing voices with Gemini",
       "making": "Gemini: {done} of {total}…",
-      "madeAll": "Made {n} voices. Save to keep them."
+      "madeAll": "Made {n} voices. Save to keep them.",
+      "makeUnit": "Make {n} missing voices for this unit",
+      "unitMaking": "Gemini: stop {k} of {n}…",
+      "unitDone": "Made {n} voices and saved them. Each needs checking.",
+      "unitFailed": "Stopped at {stop}: {reason}. What was made before it is saved."
     },
     "course": {
       "list": "Courses",
@@ -6839,6 +6857,11 @@
       "meaning": "Meaning in {language}",
       "sayAs": "Sounds like (for {language} readers)",
       "hint": "Hint for {language} readers"
+    },
+    "aiPicture": {
+      "makeMissing": "Make {n} missing pictures with AI",
+      "making": "AI pictures: {done} of {total}…",
+      "madeAll": "Made {n} pictures. Save to keep them."
     }
   }
 }

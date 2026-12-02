@@ -52,19 +52,34 @@ export async function geminiClip(text: string, language: string): Promise<string
   return (await uploadClip(pcmToWav(body.audio))).id;
 }
 
-export function ClipControls({ text, audio, onAudio, compact = false }: { text: string; audio: string | null | undefined; onAudio(id: string | null): void; compact?: boolean }) {
+export function ClipControls({
+  text,
+  audio,
+  onAudio,
+  compact = false,
+  language: own,
+}: {
+  text: string;
+  audio: string | null | undefined;
+  /** `ai`: Gemini made it, so the item is checked again. */
+  onAudio(id: string | null, ai?: boolean): void;
+  compact?: boolean;
+  /** What the text is in, when not the course's language (a meaning in a help language). */
+  language?: string;
+}) {
   const { t } = useT();
-  const language = useCourseLanguage();
+  const courseLanguage = useCourseLanguage();
+  const language = own ?? courseLanguage;
   const recorder = useRecorder();
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const recording = recorder.recording !== null;
-  const run = async (job: () => Promise<string>) => {
+  const run = async (job: () => Promise<string>, ai = false) => {
     setBusy(true);
     setErr("");
     try {
-      onAudio(await job());
+      onAudio(await job(), ai);
     } catch (e) {
       setErr(e instanceof Error ? e.message : t("khmerPathStudio.voice.failed"));
     } finally {
@@ -101,7 +116,7 @@ export function ClipControls({ text, audio, onAudio, compact = false }: { text: 
               if (f) void upload(f);
             }}
           />
-          <button type="button" aria-label={t("khmerPathStudio.voice.gemini", { text })} disabled={!text || busy || recording} onClick={() => void run(() => geminiClip(text, language))} className={button}>
+          <button type="button" aria-label={t("khmerPathStudio.voice.gemini", { text })} disabled={!text || busy || recording} onClick={() => void run(() => geminiClip(text, language), true)} className={button}>
             <Sparkles className={icon} aria-hidden />
           </button>
         </>
