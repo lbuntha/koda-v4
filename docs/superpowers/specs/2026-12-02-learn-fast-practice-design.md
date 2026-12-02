@@ -39,8 +39,9 @@ the unit's prize). One engine and one set of screens for every course.
    learner's help (hint or meaning) in their help language; a reader of the
    course's own language (Khmer children) gets the piece's sound name instead.
    "Got it" goes on.
-7. **Mastered:** star, XP (the app's own XP, through the existing round
-   recorder), the unit's prize picture with one piece uncovered per mastered
+7. **Mastered:** stars and XP exactly as skills give them (owner: "xp should
+   follow skill"): `scoreRound` on first-try accuracy over the practice, the
+   same tracker and reward display; the meter's points are not XP; the unit's prize picture with one piece uncovered per mastered
    stop of the unit, "Next" to the next stop.
 8. **Language Studio:** Preview and Play this course show the new rounds. The
    Publish step shows a **practice check**: which question kinds the stop can

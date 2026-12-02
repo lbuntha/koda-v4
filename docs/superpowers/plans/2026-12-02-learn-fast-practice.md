@@ -17,6 +17,7 @@
 - "Hear" questions only when `settings.canHear(letter)` / the word has `audio` or the device can speak the language. A Khmer child is never asked to listen to silence.
 - Progress keys unchanged: mastery marks `find` and (when the stop has reading) `read`. A stop already done stays done.
 - `pc.logs === false` (Studio preview): no saved score, no `Missed`, no learning log, no XP.
+- XP follows the skills' rule (owner, 2026-12-02: "xp should follow skill"): stars and XP only from `scoreRound({ correctFirstTry, total })` over the whole practice (first-try right ÷ questions answered), recorded through `KhmerPathRecorder.complete` (the same `completeLesson` tracker as skills), shown with `UIXpReward`. The meter's +15/−8 are mastery points, never XP. No flat XP amounts anywhere.
 - No yellow, no emoji (icons from lucide / Koda art). Use `themeSystem` + `UI*` primitives. Strings in en + km catalogs.
 - Phone first: everything fits a 390px wide screen.
 
@@ -118,9 +119,9 @@ it("the Studio report names what would add questions", ...);   // no picture, no
 
 **Interfaces:**
 - Consumes: Task 1 engine, Task 2 questions, `usePathCourse()`, `sayLetter`/`sayText`/`sayIn`, `KhmerPathRecorder`, `Missed`, `scoreRound`, `SoundNames.spoken`.
-- Produces: `PracticeRound: React.FC<{ stopId: string; title: string; questions: { normal: PracticeQuestion[]; challenge: PracticeQuestion[] }; log: { kind: RoundKind; stopId: string }; onBack(): void; onMastered(result: { xp: number; mistakes: number }): void }>`
+- Produces: `PracticeRound: React.FC<{ stopId: string; title: string; questions: { normal: PracticeQuestion[]; challenge: PracticeQuestion[] }; log: { kind: RoundKind; stopId: string }; onBack(): void; onMastered(result: { stars: 1 | 2 | 3; xp: number; mistakes: number }): void }>`
 
-UI as the mock: top bar (back, symbol, meter `role="progressbar"` with `aria-valuenow`, score number), "Challenge zone" label from 80, floating +n/−n, one question card, choices grid (pictures via `WordPicture`/`SvgAsset`, letters large in the course `lang`/`dir`), build slots + tiles, gap slots. A wrong answer → `WhyCard` (bottom sheet: parts with the lit piece, hear button, the line: `pc.help` ? (letter → `letter.hint`; word → `helpOf(word, pc.help).meaning`) : `SoundNames.spoken(pc.id, parts[hi])`; "Got it"). Score starts at `PracticeScores.get` (0 if it was 100), saved after each answer when `pc.logs`. XP on mastery: `scoreRound({ correctFirstTry, total: answered })`. Logs answers through the recorder (`taskKind: "path_" + kind`); `Missed.mark/clear` on letter questions, only when `pc.logs`.
+UI as the mock: top bar (back, symbol, meter `role="progressbar"` with `aria-valuenow`, score number), "Challenge zone" label from 80, floating +n/−n, one question card, choices grid (pictures via `WordPicture`/`SvgAsset`, letters large in the course `lang`/`dir`), build slots + tiles, gap slots. A wrong answer → `WhyCard` (bottom sheet: parts with the lit piece, hear button, the line: `pc.help` ? (letter → `letter.hint`; word → `helpOf(word, pc.help).meaning`) : `SoundNames.spoken(pc.id, parts[hi])`; "Got it"). Score starts at `PracticeScores.get` (0 if it was 100), saved after each answer when `pc.logs`. On mastery: `scoreRound({ correctFirstTry, total: answered })` (unscored "read" questions not counted) → `recorder.complete(stars, xp)` → `onMastered({ stars, xp, … })`; no other XP. Logs answers through the recorder (`taskKind: "path_" + kind`); `Missed.mark/clear` on letter questions, only when `pc.logs`.
 
 - [ ] **Step 1: Failing tests** (render with a `PathCourseProvider`, voice mocked):
 
@@ -128,7 +129,8 @@ UI as the mock: top bar (back, symbol, meter `role="progressbar"` with `aria-val
 it("fills the meter 15 a right answer and takes 8 for a wrong one", ...);        // aria-valuenow 0 → 15 → 7
 it("shows the why card after a mistake, with the learner's help line", ...);    // English ck for a Khmer reader: Khmer hint
 it("a Khmer reader of the Khmer course sees the piece's sound name, not English", ...);
-it("says Challenge zone from 80 and finishes at 100 with XP", ...);
+it("says Challenge zone from 80 and finishes at 100", ...);
+it("gives the skills' stars and XP: scoreRound over first-try answers, not the meter's points", ...);   // 6 right first try of 8 answered → scoreRound({6, 8})
 it("comes back to the meter where the child left it", ...);                      // Review Focus 3
 it("in the Studio preview saves nothing and logs nothing", ...);                 // Review Focus 4
 ```
@@ -147,7 +149,7 @@ it("in the Studio preview saves nothing and logs nothing", ...);                
 
 **Interfaces:**
 - Consumes: Tasks 1–3.
-- Produces: `Mastered: React.FC<{ title: string; xp: number; mistakes: number; prize: { picture: string | null; pieces: number; open: number }; next: Stop | null; onNext(): void; onBack(): void }>`; prize per unit: picture = the unit's first stop's meet word picture (else lucide star), pieces = the unit's stop count, open = stops of the unit done.
+- Produces: `Mastered: React.FC<{ title: string; stars: 1 | 2 | 3; xp: number; mistakes: number; prize: { picture: string | null; pieces: number; open: number }; next: Stop | null; onNext(): void; onBack(): void }>`; prize per unit: picture = the unit's first stop's meet word picture (else lucide star), pieces = the unit's stop count, open = stops of the unit done. The reward is the skills' `UIXpReward` (stars + XP), the prize below it.
 
 On mastery: `store.mark(id, "find")`; also `"read"` when `canShow(stop, "read")`; award XP; then `advance(stop, "read")` (Write next when there is tracing, else Mastered; a check goes on to the next stop after its Mastered). Opening a stop whose `find` is done but `read` is not → practice (as today's "read only" re-entry).
 
