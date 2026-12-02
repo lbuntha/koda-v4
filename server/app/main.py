@@ -264,6 +264,9 @@ async def _prepare(db) -> None:
     for course_id, units in course_seed["units"].items():
         await paths_repo.ensure_units(db, course_id, units, seeded_by)
         path_refreshed += await paths_repo.refresh_untouched_units(db, course_id, units)
+    # Other courses' starter stops (the English test course), create-if-absent: Studio edits survive.
+    for course_id, stops in course_seed.get("stops", {}).items():
+        path_new += await paths_repo.ensure_stops(db, course_id, stops, seeded_by)
     if path_new or path_refreshed:
         log.info("seeded %s Khmer Path stops, refreshed %s untouched stops and units", path_new, path_refreshed)
 

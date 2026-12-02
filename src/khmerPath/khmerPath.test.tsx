@@ -104,6 +104,13 @@ describe("the Khmer Path's letters", () => {
     }
     expect(PATH_LETTERS.every((l) => !l.checked)).toBe(true);
   });
+
+  it("seeds a test course whose pictures Koda has", async () => {
+    const seed = (await import("../../server/app/path_seed.json")).default as unknown as { stops: Record<string, { draft: { meet: { word: { picture: string | null } } | null; words: { picture: string | null }[] } }[]> };
+    const pictures = seed.stops.en.flatMap((s) => [s.draft.meet?.word.picture, ...s.draft.words.map((w) => w.picture)]).filter((p): p is string => Boolean(p));
+    expect(pictures.length).toBeGreaterThan(5);
+    for (const p of pictures) expect(ICON_ART[p], p).toBeTruthy();
+  });
 });
 
 describe("the path's rules", () => {

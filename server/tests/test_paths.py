@@ -23,6 +23,8 @@ async def _seed(db):
     for course, units in COURSES["units"].items():
         await repo.ensure_units(db, course, units, "system")
     await repo.ensure_stops(db, "km", STOPS, "system")
+    for course, stops in COURSES.get("stops", {}).items():
+        await repo.ensure_stops(db, course, stops, "system")
 
 
 def test_the_khmer_units_hold_every_seeded_stop_once():
@@ -70,7 +72,7 @@ async def test_children_get_the_course_index_then_one_unit_at_a_time(client, db)
     assert u9["symbols"] == {"vaa": "ា"}
 
     studio_courses = (await client.get("/paths/studio/courses", headers=owner)).json()
-    assert [c["id"] for c in studio_courses["courses"]] == ["km"] and studio_courses["canPublish"] is True
+    assert [c["id"] for c in studio_courses["courses"]] == ["km", "en"] and studio_courses["canPublish"] is True
     assert (await client.get("/paths/studio/courses", headers=child)).json()["canPublish"] is False
 
     # The owner's studio sees every unit; an unknown unit or course is refused.
@@ -156,7 +158,8 @@ async def test_an_editor_makes_a_course_in_any_language_and_only_the_owner_puts_
         "classes": [{"id": "vowel", "name": {"km": "ស្រៈ"}}],
     }
     fr = (await client.post("/paths/studio/courses", headers=editor, json=body)).json()
-    assert fr["id"] == "fr" and fr["published"] is False and fr["tiles"] == "letters" and fr["order"] == 2
+    # After Khmer and the English test course.
+    assert fr["id"] == "fr" and fr["published"] is False and fr["tiles"] == "letters" and fr["order"] == 3
     assert (await client.post("/paths/studio/courses", headers=editor, json=body)).json()["id"] == "fr-2"
     assert "fr" not in [c["id"] for c in (await client.get("/paths/courses", headers=editor)).json()["courses"]]
 
@@ -222,3 +225,24 @@ def test_every_seed_stop_is_in_the_new_shape_and_every_consonant_has_its_symbol_
         assert "km" not in json.dumps([s["draft"].get(k) for k in ("words", "build", "sentences")]), s["id"]
     assert by["ka"]["symbol"] == "ក" and by["ka"]["kind"] == "1" and by["ko"]["kind"] == "2"
     assert by["g1l040"]["title"] == {"en": "Book lesson 42", "km": "មេរៀនទី ៤២"}
+
+
+async def test_the_english_test_course_is_seeded_not_live(client, db):
+    """A second language to play in the Studio: English for Khmer-speaking children, help in Khmer, not live."""
+    await _seed(db)
+    child = await _login(client, db, "reader@example.com", platform_role="creator")
+    owner = await _login(client, db, "owner@example.com", platform_role="core")
+    assert [c["id"] for c in (await client.get("/paths/courses", headers=child)).json()["courses"]] == ["km"]
+    en = next(c for c in (await client.get("/paths/studio/courses", headers=owner)).json()["courses"] if c["id"] == "en")
+    assert en["help"] == ["km"] and en["language"] == "en" and en["published"] is False
+    assert (await repo.get_stop(db, "en", "ensh"))["draft"]["symbol"] == "sh"
+    u1 = next(u for u in COURSES["units"]["en"] if u["id"] == "en-u1")
+    rows = {r["id"]: r["draft"] for r in await repo.list_stops(db, "en", u1["stops"])}
+    for draft in rows.values():
+        for w in draft["words"] + draft["build"]:
+            assert set(w["text"]) <= set("satp"), w["text"]
+            assert w["ok"] is False and w["help"]["km"]["meaning"]
+    assert all(not d["meet"] or d["meet"]["help"]["km"]["sayAs"] for d in rows.values())
+    # Create-if-absent: a second seed adds nothing.
+    for course, stops in COURSES["stops"].items():
+        assert await repo.ensure_stops(db, course, stops, "system") == 0
