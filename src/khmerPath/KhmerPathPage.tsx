@@ -47,6 +47,8 @@ interface Props {
   progress?: PathProgressStore;
   /** A preview: nothing goes in the learning log and nothing is downloaded. */
   practiceOnly?: boolean;
+  /** Open this stop at once (the Studio's Preview step). */
+  startAt?: string;
 }
 
 /** A letter's tile: a vowel sign larger (it is small on its circle), a longer symbol (កក, គ្រូ, a word) smaller. */
@@ -85,7 +87,7 @@ const PathScreen: React.FC<Props & { course: CourseView }> = (props) => {
   );
 };
 
-const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, course, progress, practiceOnly = false }) => {
+const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, course, progress, practiceOnly = false, startAt }) => {
   const { t, language } = useT();
   const shelf = useTraceShelf();
   useUnitVoices();
@@ -182,6 +184,18 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
     setOpen(next ? firstStep(next) : null);
   };
   const readTitle = t("khmerPath.read.title");
+
+  // The Studio's Preview opens its stop at once, the way a child would meet it.
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    if (started || !startAt) return;
+    const s = stops.find((x) => x.id === startAt);
+    if (s) {
+      setStarted(true);
+      setOpen(firstStep(s));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the stop is there
+  }, [startAt, stops, started]);
 
   const stop = open ? stops.find((s) => s.id === open.id) ?? null : null;
 

@@ -6844,7 +6844,8 @@
       "takeOff": "Take course off",
       "back": "Back",
       "help": "Help languages",
-      "helpHelp": "What learners already read. Meanings, how words sound and hints are written in each language ticked, in this order. Tick none for a course without help."
+      "helpHelp": "What learners already read. Meanings, how words sound and hints are written in each language ticked, in this order. Tick none for a course without help.",
+      "play": "Play this course"
     },
     "split": "Split",
     "splitFor": "Split {text} into tiles",
@@ -6874,7 +6875,8 @@
       "next": "Next",
       "noHelp": "This course has no help languages. Add them in the course settings.",
       "previewLabel": "What a child sees",
-      "previewHelp": "The stop as a child sees it. Nothing here counts as their practice."
+      "previewHelp": "The stop as a child sees it. Nothing here counts as their practice.",
+      "silentWarn": "Children's phones cannot read {language} aloud. Make or record the {n} missing voices before publishing."
     },
     "filter": {
       "search": "Search stops",

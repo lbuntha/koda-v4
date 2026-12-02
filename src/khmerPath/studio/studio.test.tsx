@@ -32,7 +32,15 @@ const api = vi.hoisted(() => ({
   unpublishStop: vi.fn(),
 }));
 vi.mock("./studioApi", () => ({ PathStudioAPI: api }));
-vi.mock("../../library/voice", () => ({ say: vi.fn(async () => true) }));
+const voice = vi.hoisted(() => ({ speaks: true }));
+vi.mock("../../library/voice", () => ({
+  say: vi.fn(async () => true),
+  sayAny: vi.fn(async () => true),
+  canSpeak: () => voice.speaks,
+  canSpeakAny: () => voice.speaks,
+}));
+vi.mock("../../library/unitVoices", () => ({ sayUnit: vi.fn(async () => true), useUnitVoices: () => ({}), UnitVoices: { clipFor: () => undefined } }));
+vi.mock("../../trace/data/shelf", () => ({ useTraceShelf: () => ({ bundles: {}, collections: [], checkedAt: 0 }) }));
 vi.mock("./PicturePicker", () => ({ PicturePicker: () => null }));
 const CLIP = "c".repeat(64);
 const PHOTO = "photo-" + "e".repeat(64);
@@ -42,6 +50,7 @@ vi.mock("../../library/imageGenerationApi", () => ({ generateBookImage: ai.gener
 vi.mock("../../library/photos", () => ({ uploadAiPicture: ai.uploadAiPicture }));
 
 import { KhmerPathStudio } from "./KhmerPathStudio";
+import { LearningLog } from "../../lib/learning";
 
 /** Go to one of a stop's steps (Content, Help, Pictures, Voice, Preview, Publish). */
 const goTo = (step: string) => fireEvent.click(within(screen.getByRole("list", { name: "Stop steps" })).getByRole("button", { name: new RegExp(step) }));
@@ -50,6 +59,7 @@ const KM = { id: "km", language: "km", help: ["en"], title: { en: "Learn Khmer" 
 
 beforeEach(() => {
   vi.clearAllMocks();
+  voice.speaks = true;
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   api.courses.mockResolvedValue({ courses: [KM], canPublish: true });
   api.units.mockResolvedValue({ units, canPublish: true });
@@ -262,5 +272,45 @@ describe("the path Studio", () => {
     expect(screen.getByRole("button", { name: "Publish" })).toHaveProperty("disabled", true);
     goTo("Content");
     expect(screen.getByLabelText("Khmer · ខ្មែរ")).toBeTruthy();
+  });
+
+  const MEET = {
+    symbol: "ក",
+    steps: ["meet", "find"],
+    meet: { help: { en: { sayAs: "kaw", hint: "k, like the k in skip" } }, word: { text: "កង្កែប", help: { en: { meaning: "frog" } }, picture: null, tiles: [] }, ok: true },
+  };
+
+  it("previews a stop on the child's real screens, and records nothing", async () => {
+    localStorage.clear();
+    LearningLog.clear();
+    await openLesson(MEET);
+    goTo("Preview");
+    expect(screen.getByRole("button", { name: "Hear ក" })).toBeTruthy();
+    expect(screen.getByText(/Sounds like k, like the k in skip/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Now find it/ }));
+    const choice = within(screen.getByRole("group", { name: "Choose a letter" })).getAllByRole("button")[0];
+    fireEvent.click(choice);
+    expect(LearningLog.all()).toEqual([]);
+    expect(Object.keys(localStorage).filter((k) => k.startsWith("koda_khmer_path") || k.startsWith("koda_path_missed"))).toEqual([]);
+  });
+
+  it("warns before publishing a stop children's phones cannot read aloud", async () => {
+    voice.speaks = false;
+    await openLesson(MEET);
+    goTo("Publish");
+    expect(screen.getByText(/cannot read Khmer · ខ្មែរ aloud/)).toBeTruthy();
+  });
+
+  it("does not warn when phones can read the course's language", async () => {
+    await openLesson(MEET);
+    goTo("Publish");
+    expect(screen.queryByText(/cannot read .* aloud/)).toBeNull();
+  });
+
+  it("plays the whole course's drafts on the child's path", async () => {
+    render(<KhmerPathStudio />);
+    fireEvent.click(await screen.findByRole("button", { name: "Play this course" }));
+    expect(await screen.findByRole("button", { name: /Start with ក/ })).toBeTruthy();
+    expect(api.unitStops).toHaveBeenCalledTimes(2);
   });
 });

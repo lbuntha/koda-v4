@@ -11,7 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Settings2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Play, Settings2, Sparkles, ListChecks, Plus, Save, Send, Trash2, Undo2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UISectionHeader } from "../../components/ui";
@@ -24,6 +24,8 @@ import { languageName } from "../languages";
 import { checkedCount } from "../content";
 import { normalizeDraft } from "../items";
 import { isCheck, missingVoices, withAudio } from "./aiFill";
+import { DraftPath } from "./draftCourse";
+import type { StopDraft } from "../content";
 import { PathStudioAPI, type StudioCourse, type StudioStop, type StudioUnit, type UnitIn, type UnitTagIn } from "./studioApi";
 
 const STOP_ID = /^[a-z0-9]{1,12}$/;
@@ -71,6 +73,8 @@ export const KhmerPathStudio: React.FC = () => {
   /** The course whose settings are open, or "new" for a new course. */
   const [settings, setSettings] = useState<string | null>(null);
   const [error, setError] = useState("");
+  /** The whole course's drafts, playing on the child's path ("Play this course"). */
+  const [playing, setPlaying] = useState<Record<string, StopDraft> | null>(null);
 
   const refreshCourses = useCallback(async () => {
     try {
@@ -180,6 +184,13 @@ export const KhmerPathStudio: React.FC = () => {
             }
           }}
         />
+      ) : course && playing && units ? (
+        <DraftPath
+          info={{ id: course, language, help: info?.help ?? [], tiles: info?.tiles ?? "letters", classes: info?.classes ?? [], title: info?.title ?? {} }}
+          units={units.map((u) => ({ id: u.id, order: u.order, title: u.title, stops: u.stops, tags: [] }))}
+          drafts={playing}
+          onExit={() => setPlaying(null)}
+        />
       ) : !course ? (
         <section className="space-y-3" aria-label={t("khmerPathStudio.course.list")}>
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -224,6 +235,22 @@ export const KhmerPathStudio: React.FC = () => {
             </h2>
             <UIButton variant="ghost" icon={<Settings2 />} onClick={() => setSettings(course)}>
               {t("khmerPathStudio.course.settings")}
+            </UIButton>
+            <UIButton
+              variant="secondary"
+              icon={<Play />}
+              disabled={!units?.length}
+              onClick={async () => {
+                // Every unit's drafts, played as a child would meet them; nothing is recorded.
+                try {
+                  const all = await Promise.all((units ?? []).map((u) => PathStudioAPI.unitStops(course, u.id)));
+                  setPlaying(Object.fromEntries(all.flatMap((r) => r.stops).map((row) => [row.id, normalizeDraft(row.draft as StopDraft)])));
+                } catch (e) {
+                  setError(messageOf(e));
+                }
+              }}
+            >
+              {t("khmerPathStudio.course.play")}
             </UIButton>
           </div>
           <ol className="space-y-2">

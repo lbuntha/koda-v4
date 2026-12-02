@@ -17,15 +17,16 @@ import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UIInput, UIStepper, UITextarea, UIToggle } from "../../components/ui";
 import { messageOf } from "../../rebus/studio/useStudioAction";
-import { WordPicture } from "../../puzzles/ui/WordPicture";
 import { PicturePicker } from "./PicturePicker";
 import { ClipControls, geminiClip, speak, useCourseSettings } from "./ClipControls";
 import { languageName } from "../languages";
 import { letterById } from "../letters";
-import { STEPS, checkedCount, emptyDraft, parseTiles, pictureId, tilesText, type Help, type HelpText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
+import { STEPS, checkedCount, emptyDraft, parseTiles, tilesText, type Help, type HelpText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
 import { normalizeDraft, splitTiles } from "../items";
 import { isCheck, makePicture, missingPictures, missingVoices, picturePrompt, stepsOf, withAudio, withPicture, type ItemRef, type VoiceSpot } from "./aiFill";
 import { PathStudioAPI, type StudioStop } from "./studioApi";
+import { DraftPath } from "./draftCourse";
+import { canSpeakAny } from "../../library/voice";
 
 type Word = PathWord & { ok: boolean };
 type Sentence = PathSentence & { ok: boolean };
@@ -517,50 +518,19 @@ export const StopEditor: React.FC<{
 
   /* ---------------------------------------------------------------- ⑤ preview */
 
+  // The child's real screens, playing this draft: nothing is recorded, nothing downloaded.
+  const previewInfo = { id: course, language, help: helpLangs, tiles: tileRule, classes, title: {} };
   const preview = (
-    <section aria-label={t("khmerPathStudio.flow.previewLabel")} className="space-y-4 rounded-3xl border-2 border-line bg-surface p-5">
+    <section aria-label={t("khmerPathStudio.flow.previewLabel")} className="space-y-4 rounded-3xl border-2 border-line bg-surface p-3 sm:p-5">
       <p className="text-sm text-muted">{t("khmerPathStudio.flow.previewHelp")}</p>
-      {draft.symbol ? (
-        <p lang={language} className="text-center text-6xl font-bold text-ink">
-          {draft.symbol}
-        </p>
-      ) : null}
-      {showMeet && meet.word?.text ? (
-        <div className="flex items-center justify-center gap-3">
-          {meet.word.picture ? <WordPicture id={pictureId(meet.word.picture)} label={meaningOf(meet.word)} size={72} /> : null}
-          <span>
-            <span lang={language} className="block text-3xl font-bold text-ink">
-              {meet.word.text}
-            </span>
-            <span className="block text-sm text-muted">{meaningOf(meet.word) !== meet.word.text ? meaningOf(meet.word) : ""}</span>
-          </span>
-          {hearButton(meet.word.text, meet.word.audio)}
-        </div>
-      ) : null}
-      {(showWords ? draft.words : showBuild ? draft.build : []).length ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {(showWords ? draft.words : draft.build).map((w, i) => (
-            <div key={i} className="flex flex-col items-center gap-1 rounded-2xl border border-line p-3">
-              {w.picture ? <WordPicture id={pictureId(w.picture)} label={meaningOf(w)} size={64} /> : null}
-              <span lang={language} className="text-2xl font-bold text-ink">
-                {w.text}
-              </span>
-              {meaningOf(w) !== w.text ? <span className="text-sm text-muted">{meaningOf(w)}</span> : null}
-              {hearButton(w.text, w.audio)}
-            </div>
-          ))}
-        </div>
-      ) : null}
-      {showSentences
-        ? draft.sentences.map((s, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <span lang={language} className="text-xl font-bold text-ink">
-                {s.text}
-              </span>
-              {hearButton(s.text, s.audio)}
-            </div>
-          ))
-        : null}
+      <DraftPath
+        key={JSON.stringify(draft)}
+        info={previewInfo}
+        units={[{ id: "preview", order: 1, title: {}, stops: [stopId], tags: [] }]}
+        drafts={{ [stopId]: draft }}
+        startAt={stopId}
+        onExit={() => go(FLOW.indexOf("voice"))}
+      />
     </section>
   );
 
@@ -568,6 +538,11 @@ export const StopEditor: React.FC<{
 
   const publishStep = (
     <section className={themeSystem.card("default", "space-y-3 p-4")}>
+      {unvoiced.length && !canSpeakAny(language) ? (
+        <p role="note" className={themeSystem.flash("warning", "text-sm font-semibold")}>
+          {t("khmerPathStudio.flow.silentWarn", { language: languageName(language), n: String(unvoiced.length) })}
+        </p>
+      ) : null}
       <span className={themeSystem.badge(ok === total && total > 0 ? "success" : "neutral")}>{t("khmerPathStudio.status.checked", { ok: String(ok), total: String(total) })}</span>
       {blockers.length ? (
         <div>
