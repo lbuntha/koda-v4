@@ -95,11 +95,11 @@ export const PATH_LETTERS: readonly PathLetter[] = [
   L("qa", "អ", 1, 7, "aw", "no sound of its own: it carries the vowel, like the a in all", { km: "អាវ", en: "shirt", picture: "shirt" }),
 ];
 
-/** Khmer marks that are written on a consonant (dependent vowels, signs). */
-const ON_A_LETTER = /^[\u17B6-\u17D3\u17DD]/u;
+/** A mark written on a letter (a Khmer or Thai vowel sign, a Hindi matra, an accent): any combining mark. */
+const ON_A_LETTER = /^\p{M}/u;
 const CIRCLE = "\u25CC";
 
-/** How a letter is drawn on its own: a vowel sits on a dotted circle, as in the book (◌ា). */
+/** How a symbol is drawn on its own: a mark sits on a dotted circle, as in the book (◌ា), in every script. */
 export const glyph = (letter: string): string => (ON_A_LETTER.test(letter) ? CIRCLE + letter : letter);
 
 /** The symbol without a dotted circle someone typed in, as voices and tracings know it. */

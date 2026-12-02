@@ -225,3 +225,46 @@ export function stop() {
     /* no speech engine */
   }
 }
+
+/** A device voice for any language code (fr, ar, zh …), or none. */
+function anyDeviceVoice(lang: string): SpeechSynthesisVoice | null {
+  try {
+    const want = lang.toLowerCase();
+    return window.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith(want)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether this device can read a language course's text aloud without a recording. */
+export function canSpeakAny(lang: string): boolean {
+  if (lang === "en" || lang === "km") return canSpeak(lang);
+  return isVoiceEnabled() && anyDeviceVoice(lang) !== null;
+}
+
+/**
+ * Say `text` in any course's language: its recording first; English and Khmer
+ * as `say` does; another language only with this device's voice for it, never
+ * an English voice reading French. Resolves `true` when something played.
+ */
+export async function sayAny(text: string, lang: string, clipId?: string): Promise<boolean> {
+  if (lang === "en" || lang === "km") return say(text, lang, clipId);
+  if (!text || voiceFloorHeld()) return false;
+  stop();
+  if (clipId && (await playRecording(clipId))) return true;
+  if (!isVoiceEnabled()) return false;
+  const v = anyDeviceVoice(lang);
+  if (!v) return false;
+  return new Promise<boolean>((resolve) => {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = v;
+      u.lang = v.lang;
+      u.onend = () => resolve(true);
+      u.onerror = () => resolve(false);
+      window.speechSynthesis.speak(u);
+    } catch {
+      resolve(false);
+    }
+  });
+}

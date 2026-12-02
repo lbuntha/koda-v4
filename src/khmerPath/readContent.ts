@@ -18,6 +18,7 @@ import type { StopContent } from "./content";
 import { normalizeContent } from "./items";
 import { isPhoto, photoUrl } from "../library/photos";
 import { prefetchClips } from "../library/clips";
+import { courseFallback, type CourseInfo, type CourseView } from "./course";
 
 export type PublishedStop = StopContent & { id: string; rev: number; steps?: string[] };
 
@@ -42,9 +43,14 @@ export interface PathUnit {
 interface Stored {
   /** Units by course, in order. */
   index: Record<string, PathUnit[]>;
-  /** Published stops by unit, and when they were fetched. */
-  units: Record<string, { stops: PublishedStop[]; at: number }>;
+  /** Published stops by unit (`unitKey`), which course they are in (Khmer when unsaid), and when they were fetched. */
+  units: Record<string, { stops: PublishedStop[]; at: number; course?: string }>;
+  /** Every live course's settings, as the index last listed them. */
+  courses?: CourseInfo[];
 }
+
+/** Where a unit's content is kept: Khmer's by its own id (as phones already keep it), another course's under the course. */
+const unitKey = (course: string, unit: string) => (course === "km" ? unit : `${course}/${unit}`);
 
 const KEY = "koda_path_content_v1";
 /** What the first Khmer Path kept (every published stop at once), read once so an offline phone keeps it. */
@@ -70,14 +76,20 @@ function load(): Stored {
   return { index: {}, units: {} };
 }
 
-function merge(s: Stored): Record<string, PublishedStop> {
-  const out: Record<string, PublishedStop> = {};
+/** Stops by course, then by id: two courses may both have a `check-1`. */
+function merge(s: Stored): Record<string, Record<string, PublishedStop>> {
+  const out: Record<string, Record<string, PublishedStop>> = {};
   // The earlier copy first, so a unit fetched since wins.
   const ids = Object.keys(s.units).sort((a, b) => Number(b === EARLIER) - Number(a === EARLIER));
   // Content saved on this phone may be in the first Khmer Path's shape (km, en): read it in the shared one.
-  for (const id of ids) for (const stop of s.units[id].stops) out[stop.id] = { ...stop, ...normalizeContent(stop) } as PublishedStop;
+  for (const id of ids) {
+    const course = (out[s.units[id].course ?? "km"] ??= {});
+    for (const stop of s.units[id].stops) course[stop.id] = { ...stop, ...normalizeContent(stop) } as PublishedStop;
+  }
   return out;
 }
+
+const NONE: Readonly<Record<string, PublishedStop>> = Object.freeze({});
 
 let state = load();
 let byStop = merge(state);
@@ -139,8 +151,10 @@ export const ReadContent = {
     };
   },
   version: () => version,
-  all: (): Readonly<Record<string, PublishedStop>> => byStop,
-  get: (stopId: string): PublishedStop | undefined => byStop[stopId],
+  all: (course = "km"): Readonly<Record<string, PublishedStop>> => byStop[course] ?? NONE,
+  get: (stopId: string, course = "km"): PublishedStop | undefined => byStop[course]?.[stopId],
+  /** Every live course this device has heard of (none before the first download). */
+  courses: (): readonly CourseInfo[] => state.courses ?? [],
   /** A course's units as last downloaded. Null before the first download. */
   units: (course: string): readonly PathUnit[] | null => state.index[course] ?? null,
 
@@ -155,19 +169,21 @@ export const ReadContent = {
       try {
         const token = await accessToken();
         if (!token) return;
-        const { courses } = await request<{ courses: { id: string; units: PathUnit[] }[] }>("/paths/courses", { token, timeoutMs: DEADLINE_MS });
+        const { courses } = await request<{ courses: (CourseInfo & { units: PathUnit[] })[] }>("/paths/courses", { token, timeoutMs: DEADLINE_MS });
         const units = courses.find((c) => c.id === course)?.units ?? [];
-        set({ ...state, index: { ...state.index, [course]: units } });
-        const wanted = unitsToFetch(units, reached(units), (id) => state.units[id]?.at);
+        const infos = courses.map(({ units: _units, ...c }) => ({ ...courseFallback(c.id), ...c }));
+        set({ ...state, courses: infos, index: { ...state.index, [course]: units } });
+        const wanted = unitsToFetch(units, reached(units), (id) => state.units[unitKey(course, id)]?.at);
         const got = await Promise.all(wanted.map(async (id) => [id, await fetchUnit(course, id, token)] as const));
         const fresh = got.filter((g): g is readonly [string, PublishedStop[]] => g[1] !== null);
         if (!fresh.length) return;
         // Units no longer in any course are dropped with their content, and the
         // first Khmer Path's copy once this course's units have come down.
-        const live = new Set(Object.values(state.index).flatMap((us) => us.map((u) => u.id)));
+        const live = new Set(Object.entries(state.index).flatMap(([c, us]) => us.map((u) => unitKey(c, u.id))));
         const kept = Object.entries(state.units).filter(([id]) => live.has(id));
         const at = Date.now();
-        set({ ...state, units: Object.fromEntries([...kept, ...fresh.map(([id, stops]) => [id, { stops, at }] as const)]) });
+        const fetched = fresh.map(([id, stops]) => [unitKey(course, id), { stops, at, ...(course === "km" ? {} : { course }) }] as const);
+        set({ ...state, units: Object.fromEntries([...kept, ...fetched]) });
         // Kept on the device now, while there is a connection, so the path works offline later.
         const media = mediaOf(fresh.flatMap(([, stops]) => stops));
         for (const p of media.photos) void photoUrl(p);
@@ -182,9 +198,14 @@ export const ReadContent = {
     return job;
   },
 
-  /** For tests: these stops as one unit's content, and optionally the course index. */
-  replace(stops: PublishedStop[], units?: PathUnit[], course = "km") {
-    set({ index: units ? { [course]: units } : {}, units: { _test: { stops, at: Date.now() } } });
+  /** For tests: these stops as one course's content (other courses kept), and optionally its index and settings. */
+  replace(stops: PublishedStop[], units?: PathUnit[], course = "km", info?: CourseInfo) {
+    const others = Object.entries(state.units).filter(([, u]) => (u.course ?? "km") !== course);
+    const index = { ...state.index };
+    if (units) index[course] = units;
+    else delete index[course];
+    const courses = [...(state.courses ?? []).filter((c) => c.id !== course), ...(info ? [info] : [])];
+    set({ index, courses, units: Object.fromEntries([...others, [unitKey(course, "_test"), { stops, at: Date.now(), ...(course === "km" ? {} : { course }) }]]) });
   },
 };
 
@@ -195,7 +216,15 @@ export function useReadContent(course = "km", reached: (units: readonly PathUnit
     void ReadContent.refresh(course, reached);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- on the course or a new unit, not on every render's function
   }, [course, reachedKey]);
-  return ReadContent.all();
+  return ReadContent.all(course);
+}
+
+/** A live course as the path plays it: its settings (as last downloaded), units and content, refreshed as the child goes. */
+export function useCourseView(course: string, reached: (units: readonly PathUnit[]) => number = () => 0, reachedKey = ""): CourseView {
+  const content = useReadContent(course, reached, reachedKey);
+  const units = ReadContent.units(course);
+  const info = ReadContent.courses().find((c) => c.id === course) ?? courseFallback(course);
+  return { ...info, units, contentOf: (id: string) => content[id] };
 }
 
 /** A course's units, as last downloaded (null before the first download). */
