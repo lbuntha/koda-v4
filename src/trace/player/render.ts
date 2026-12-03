@@ -387,6 +387,25 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, s: number
   for (const e of loose) ink(e);
 }
 
+/** Quiet copies beside the active square in the practice row. */
+export function drawPracticeCopy(ctx: CanvasRenderingContext2D, item: TraceItem, prepared: PreparedStroke[], completed: boolean, s: number) {
+  ctx.fillStyle = COLORS.paper;
+  ctx.fillRect(0, 0, 1000 * s, 1000 * s);
+  drawGrid(ctx, item, s);
+  ctx.strokeStyle = ctx.fillStyle = completed ? COLORS.ok : COLORS.ghost;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const p of prepared) {
+    if (p.dot) {
+      ghostDot(ctx, p.start, p.stroke.radius ?? 20, lookOf(item, p.stroke), s, completed ? COLORS.ok : COLORS.ghost);
+    } else {
+      ctx.lineWidth = inkWidth(p.stroke.width, lookOf(item, p.stroke).thin) * s;
+      line(ctx, p.track.points, s);
+      ctx.stroke();
+    }
+  }
+}
+
 /**
  * Watch stroke order: the magic pen draws strokes up to `progress`
  * (0…n, where 1.5 = stroke 1 done, stroke 2 half drawn).

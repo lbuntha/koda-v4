@@ -10,7 +10,7 @@
 
 import { ActivityDone } from "../../lib/streak";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, Check, CircleDot, Eraser, Eye, Flag, Ghost, Grid3x3, Hash, ListOrdered, MoveRight, Palette, RotateCcw, Route, SlidersHorizontal, Sparkles, Undo2, ChevronDown, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleDot, Columns3, Eraser, Eye, Flag, Ghost, Grid3x3, Hash, ListOrdered, MoveRight, Palette, RotateCcw, Route, SlidersHorizontal, Sparkles, Undo2, ChevronDown, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { UIBadge, UIButton, UIKidMessage, UIModal, UITextarea } from "../../components/ui";
 import { themeSystem } from "../../lib/themeSystem";
@@ -44,7 +44,8 @@ import { reportProblem } from "../data/shelf";
 import type { PlayMode, Switch, Switches } from "./help";
 import { SWITCHES, myWayScoring, stepSwitches } from "./help";
 import type { Scene, SceneInk } from "./render";
-import { badge, drawScene, drawWatch } from "./render";
+import { badge, COLORS, drawPracticeCopy, drawScene, drawWatch } from "./render";
+import { PRACTICE_COPIES, slateFrames, slatePoint } from "./practiceSlate";
 
 interface Props {
   item: TraceItem;
@@ -91,6 +92,7 @@ const SWITCH_ICON: Record<Switch, React.ReactNode> = {
 const MODE_ICON: Record<PlayMode, React.ReactNode> = {
   steps: <ListOrdered className="h-4 w-4" />,
   myWay: <SlidersHorizontal className="h-4 w-4" />,
+  practice: <Columns3 className="h-4 w-4" />,
   justDraw: <Palette className="h-4 w-4" />,
 };
 
@@ -117,13 +119,18 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   const sandbox = forceStep !== undefined;
   const mode = modeOf(item.kind);
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version);
-  const progress = TraceProgress.get(item.id);
+  const storedProgress = TraceProgress.get(item.id);
+  // A collection revision can remove the step this learner was practising.
+  const progress = plan.steps.some(({ id }) => id === storedProgress.step)
+    ? storedProgress
+    : { ...storedProgress, step: plan.canDoAt, passes: 0, fails: 0 };
   const [recheck, setRecheck] = useState(() => isRecheckDue(TraceProgress.get(item.id)));
   /* This item in the learning log (see ../learning.ts). None for a Studio test run. */
   const [recorder] = useState(() => (sandbox ? null : new TraceRecorder(item, { collectionId: source?.collectionId, ages })));
   useEffect(() => () => recorder?.abandon(), [recorder]);
 
   const [play, setPlay] = useState<PlayMode>("steps");
+  const [copiesDone, setCopiesDone] = useState(0);
   const [mySwitches, setMySwitches] = useState<Switches>(() => stepSwitches(progress.step));
   const [drill, setDrill] = useState<number | null>(null);
   const [watchOnly, setWatchOnly] = useState<number | null>(null);
@@ -160,6 +167,11 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     return { ...item, id: `${item.id}#drill`, strokes: [{ ...stroke, order: 1, join: "lift" }] };
   }, [item, drill]);
   const prepared = useMemo(() => prepareItem(active), [active]);
+  const practiceAvailable = !sandbox && item.kind === "letter";
+  const practising = play === "practice";
+  const rowDone = practising && copiesDone === PRACTICE_COPIES;
+  const activeCopy = practising ? Math.min(copiesDone, PRACTICE_COPIES - 1) : null;
+  const fadedCopy = practising && copiesDone > 0;
 
   const step: StepId =
     drill !== null ? "guided" : forceStep ? forceStep : play === "steps" ? (recheck ? plan.canDoAt : progress.step) : play === "myWay" ? myWayScoring(mySwitches).step : "guided";
@@ -179,11 +191,12 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
         ? { ghost: mySwitches.ghost, strokes: false, arrows: false, numbers: false, startDot: false, grid: true }
         : memoryLeft > 0
           ? { ...stepSwitches("memory"), ghost: true }
-          : stepSwitches(step);
+          : stepSwitches(fadedCopy ? "faded" : step);
 
   /* ------------------------------------------------------------ canvas */
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const scaleRef = useRef(1);
+  const practiceRef = useRef({ activeCopy, copiesDone });
+  practiceRef.current = { activeCopy, copiesDone };
   const inkRef = useRef<InkEntry[]>([]);
   const drawingRef = useRef<InkPoint[] | null>(null);
   const watchRef = useRef({ progress: 0 });
@@ -199,8 +212,8 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     done,
     aids,
     radii: prepared.map((p) => radius(p.stroke.width, opts)),
-    assist: play === "justDraw" ? 0 : step === "big" ? 0.5 : step === "guided" ? 0.25 : 0,
-    dotted: step === "faded" || (play === "myWay" && !mySwitches.strokes),
+    assist: play === "justDraw" || fadedCopy ? 0 : step === "big" ? 0.5 : step === "guided" ? 0.25 : 0,
+    dotted: fadedCopy || step === "faded" || (play === "myWay" && !mySwitches.strokes),
     dimOthers: aids.includes("numbersDim"),
   };
 
@@ -209,10 +222,8 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     if (!canvas) return;
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
-      const w = canvas.clientWidth;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(w * dpr);
-      scaleRef.current = (w * dpr) / 1000;
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -221,17 +232,37 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     const loop = (now: number) => {
       const ctx = canvas.getContext("2d");
       const scene = sceneRef.current;
-      if (ctx && scene) {
-        const s = scaleRef.current;
-        if (watchingRef.current) {
-          drawWatch(ctx, scene.item, scene.prepared, watchRef.current.progress, s, watchOnlyRef.current ?? undefined);
-        } else {
-          const shown = reviewRef.current;
-          const ink: SceneInk[] = shown
-            ? shown.ink.map((points) => ({ points, state: shown.accepted ? "ok" : "pending" }))
-            : inkRef.current.filter((e) => !e.hidden);
-          if (drawingRef.current) ink.push({ points: drawingRef.current, state: "pending" });
-          drawScene(ctx, { ...scene, ink, pulse: (Math.sin(now / 260) + 1) / 2 }, s);
+      if (ctx && scene && canvas.width && canvas.height) {
+        const practice = practiceRef.current;
+        const frames = slateFrames(canvas.width, canvas.height, practice.activeCopy);
+        const shown = reviewRef.current;
+        const ink: SceneInk[] = shown
+          ? shown.ink.map((points) => ({ points, state: shown.accepted ? "ok" : "pending" }))
+          : inkRef.current.filter((e) => !e.hidden);
+        if (drawingRef.current) ink.push({ points: drawingRef.current, state: "pending" });
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const frame of frames) {
+          ctx.save();
+          ctx.translate(frame.x, frame.y);
+          ctx.beginPath();
+          ctx.rect(0, 0, frame.size, frame.size);
+          ctx.clip();
+          const s = frame.size / 1000;
+          const completed = practice.activeCopy !== null && frame.copy < practice.copiesDone;
+          if (completed || (practice.activeCopy !== null && frame.copy !== practice.activeCopy)) {
+            drawPracticeCopy(ctx, scene.item, scene.prepared, completed, s);
+          } else if (watchingRef.current) {
+            drawWatch(ctx, scene.item, scene.prepared, watchRef.current.progress, s, watchOnlyRef.current ?? undefined);
+          } else {
+            drawScene(ctx, { ...scene, ink, pulse: (Math.sin(now / 260) + 1) / 2 }, s);
+          }
+          if (frames.length > 1 && frame.copy === practice.activeCopy && !completed) {
+            const border = 7 * s;
+            ctx.strokeStyle = COLORS.band;
+            ctx.lineWidth = border;
+            ctx.strokeRect(border / 2, border / 2, frame.size - border, frame.size - border);
+          }
+          ctx.restore();
         }
       }
       frame = requestAnimationFrame(loop);
@@ -299,6 +330,17 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     setReview(null);
   }, []);
 
+  const changeMode = (next: PlayMode) => {
+    setPlay(next);
+    setCopiesDone(0);
+    setDrill(null);
+    setWatchOnly(null);
+    setSuggestion(null);
+    setCoach(initialCoach);
+    setMemoryLeft(0);
+    resetAttempt();
+  };
+
   // A pass moves on by itself after the praise, as a right answer does in a skill round; the button is there to go sooner.
   useEffect(() => {
     if (!outcome?.result?.accepted || play === "justDraw" || finished) return;
@@ -333,6 +375,14 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   const bar = ruleFor(plan, step)?.pass ?? 0;
 
   const finish = (result: AttemptResult | null) => {
+    if (practising) {
+      if (result?.accepted) {
+        playSound(copiesDone + 1 === PRACTICE_COPIES ? "levelup" : "success");
+        setCopiesDone((done) => Math.min(done + 1, PRACTICE_COPIES));
+        resetAttempt();
+      }
+      return;
+    }
     let event: LadderEvent | null = null;
     let counted = false;
     let passes: { done: number; of: number } | undefined;
@@ -400,7 +450,10 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     else playSound("hint");
   };
 
-  const score = (entries: InkEntry[]) => scoreAttempt(active, cleanInk(entries.map((e) => e.raw)), opts);
+  const score = (entries: InkEntry[]) => {
+    const strokes = practising ? entries.filter((entry) => entry.state !== "rejected") : entries;
+    return scoreAttempt(active, cleanInk(strokes.map((entry) => entry.raw)), opts);
+  };
 
   const penUp = () => {
     const raw = drawingRef.current;
@@ -450,7 +503,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
       const at = prepared.findIndex((p) => p.stroke.order === failed.order);
       const c = coachStroke(coach, failed.order, failed.fault, prepared[at]?.stroke.shape ?? "free");
       setCoach(c.state);
-      if (c.suggestion) setSuggestion(c.suggestion);
+      if (!practising && c.suggestion) setSuggestion(c.suggestion);
       const fb: Feedback =
         failed.fault === "order" && failed.drewInstead !== undefined
           ? { fault: "order", order: failed.drewInstead, expected: failed.order, shape: prepared[at]?.stroke.shape ?? "free" }
@@ -494,16 +547,19 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   };
 
   /* ------------------------------------------------------------ pointer */
-  const canDraw = !watching && !outcome && memoryLeft === 0 && !introShown;
+  const canDraw = !watching && !outcome && !rowDone && memoryLeft === 0 && !introShown;
   const toUnits = (e: { clientX: number; clientY: number }): InkPoint => {
     const r = canvasRef.current!.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * 1000, y: ((e.clientY - r.top) / r.height) * 1000, t: performance.now() };
+    const frame = slateFrames(r.width, r.height, activeCopy).find((f) => f.copy === (activeCopy ?? 0))!;
+    return { ...slatePoint(frame, { x: e.clientX - r.left, y: e.clientY - r.top }), t: performance.now() };
   };
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!canDraw) return;
     if (drawingRef.current) return; // a second finger or the palm: ignore while a pen is down
+    const point = toUnits(e);
+    if (point.x < 0 || point.x > 1000 || point.y < 0 || point.y > 1000) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drawingRef.current = [toUnits(e)];
+    drawingRef.current = [point];
   };
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const d = drawingRef.current;
@@ -558,7 +614,9 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   const partHint = nowPart && parts.length > 1 ? t("trace.partHint", { n: nowPart.index + 1, total: parts.length, title: nowPart.title ?? t("trace.partNext") }) : null;
 
   const hint =
-    drill !== null
+    practising
+      ? t(rowDone ? "trace.practice.complete" : "trace.practice.hint")
+      : drill !== null
       ? t("trace.hint.drill")
       : play === "myWay"
         ? t("trace.hint.myWay")
@@ -576,7 +634,8 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   // A switch the look turns off on every stroke is not offered.
   const looks = item.strokes.map((s) => lookOf(item, s));
   const helpList = play === "justDraw" ? (["ghost"] as Switch[]) : SWITCHES.filter((sw) => !(sw === "numbers" && looks.every((l) => l.hideNumbers)) && !(sw === "arrows" && looks.every((l) => l.hideArrows)));
-  const locked = play === "steps" || drill !== null;
+  const locked = play === "steps" || practising || drill !== null;
+  const modes: PlayMode[] = ["steps", "myWay", ...(practiceAvailable ? ["practice" as const] : mode === "drawing" ? ["justDraw" as const] : [])];
 
   // How a try went, in the same message a skill's quiz answers with.
   const celebrated = outcome?.event === "up" || outcome?.event === "canDo" || outcome?.event === "learned" || outcome?.event === "rechecked";
@@ -607,16 +666,12 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     <>
       {!sandbox && (
         <div className="grid grid-cols-3 gap-1 rounded-2xl bg-surface-muted p-1" role="radiogroup" aria-label={t("trace.mode.label")}>
-          {(["steps", "myWay", ...(mode === "drawing" ? (["justDraw"] as const) : [])] as PlayMode[]).map((m) => (
+          {modes.map((m) => (
             <button
               key={m}
               role="radio"
               aria-checked={play === m}
-              onClick={() => {
-                setPlay(m);
-                setDrill(null);
-                resetAttempt();
-              }}
+              onClick={() => changeMode(m)}
               className={`flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-2 text-xs font-semibold transition @min-[20rem]/aside:flex-row @min-[20rem]/aside:justify-center @min-[20rem]/aside:gap-1.5 @min-[20rem]/aside:text-sm ${
                 play === m ? "bg-surface text-indigo-700 shadow-sm dark:text-indigo-300" : "text-body hover:text-ink"
               }`}
@@ -763,6 +818,17 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
               />
             )}
           </div>
+          {practiceAvailable && (
+            <UIButton
+              size="sm"
+              variant={practising ? "primary" : "ghost"}
+              icon={<Columns3 className="h-4 w-4" />}
+              aria-pressed={practising}
+              onClick={() => changeMode(practising ? "steps" : "practice")}
+            >
+              {t("trace.mode.practice")}
+            </UIButton>
+          )}
           <div className="@3xl:hidden">
             <RoundIcon label={t("trace.flow.moreOptions")} onClick={() => setSheet(true)}>
               <SlidersHorizontal className="h-5 w-5" />
@@ -777,15 +843,26 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
         </header>
       )}
 
-      <div className="grid items-start gap-5 @3xl:grid-cols-[minmax(0,1fr)_300px] [@media(orientation:landscape)_and_(max-height:640px)]:grid-cols-1">
+      <div className={`grid items-start gap-5 ${practising ? "" : "@3xl:grid-cols-[minmax(0,1fr)_300px] [@media(orientation:landscape)_and_(max-height:640px)]:grid-cols-1"}`}>
         {/* The slate, as large as the screen allows */}
-        <section className="flex min-w-0 flex-col items-center gap-3 [@media(orientation:landscape)_and_(max-height:640px)]:flex-row [@media(orientation:landscape)_and_(max-height:640px)]:items-center [@media(orientation:landscape)_and_(max-height:640px)]:justify-center">
-          <p className={`w-full text-center text-base font-medium text-body [@media(orientation:landscape)_and_(max-height:640px)]:hidden ${introShown || outcome ? "invisible" : ""}`}>{hint}</p>
-          <div className="relative aspect-square w-[min(100%,calc(100dvh_-_22rem))] rail:w-[min(100%,calc(100dvh_-_16rem))] shrink-0 [@media(orientation:landscape)_and_(max-height:640px)]:w-[calc(100dvh_-_8rem)]">
+        <section className={`flex min-w-0 flex-col items-center gap-3 ${practising ? "" : "[@media(orientation:landscape)_and_(max-height:640px)]:flex-row [@media(orientation:landscape)_and_(max-height:640px)]:justify-center"}`}>
+          {practising ? (
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
+              <p className="text-base font-medium text-body">{hint}</p>
+              <p role="status" className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+                {t("trace.practice.progress", { done: copiesDone, total: PRACTICE_COPIES })}
+              </p>
+            </div>
+          ) : (
+            <p className={`w-full text-center text-base font-medium text-body [@media(orientation:landscape)_and_(max-height:640px)]:hidden ${introShown || outcome ? "invisible" : ""}`}>{hint}</p>
+          )}
+          <div className={`relative aspect-square shrink-0 ${practising
+            ? "w-full max-w-96 @min-[36rem]:aspect-[3/1] @min-[36rem]:max-w-[54rem]"
+            : "w-[min(100%,calc(100dvh_-_22rem))] rail:w-[min(100%,calc(100dvh_-_16rem))] [@media(orientation:landscape)_and_(max-height:640px)]:w-[calc(100dvh_-_8rem)]"}`}>
             <canvas
               ref={canvasRef}
               aria-label={t("trace.slate")}
-              className="absolute inset-0 block h-full w-full touch-none rounded-3xl ring-1 ring-line"
+              className="absolute inset-0 block h-full w-full touch-none rounded-3xl bg-surface-muted ring-1 ring-line"
               style={{ cursor: canDraw ? "crosshair" : "default" }}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -823,7 +900,11 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
 
           {/* Actions: big round touch targets, the main one wide — a column beside the slate on a short landscape screen */}
           <div className="relative flex min-h-12 w-full max-w-xl items-center justify-center gap-2.5 [@media(orientation:landscape)_and_(max-height:640px)]:w-auto [@media(orientation:landscape)_and_(max-height:640px)]:flex-col [@media(orientation:landscape)_and_(max-height:640px)]:[&>button]:flex-none">
-            {watching ? (
+            {rowDone ? (
+              <MainButton onClick={() => changeMode("practice")} icon={<RotateCcw />}>
+                {t("trace.practice.again")}
+              </MainButton>
+            ) : watching ? (
               <>
                 <RoundIcon label={t("trace.action.watchAgain")} onClick={() => setWatchKey((k) => k + 1)}>
                   <RotateCcw className="h-5 w-5" />
@@ -875,7 +956,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
 
         {/* How to practise, help, and what the coach suggests */}
         <aside className="@container/aside flex min-w-0 flex-col gap-3">
-          <p className="hidden text-base font-medium text-body [@media(orientation:landscape)_and_(max-height:640px)]:block">{hint}</p>
+          {!practising && <p className="hidden text-base font-medium text-body [@media(orientation:landscape)_and_(max-height:640px)]:block">{hint}</p>}
           {suggestion && (
             <div className="flex flex-col gap-3 rounded-3xl border-2 border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-900/40">
               <p className="flex items-start gap-2 text-base font-semibold text-ink">
@@ -902,7 +983,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
 
           <details
             className="group hidden rounded-3xl bg-surface ring-1 ring-line @3xl:block"
-            open={sandbox || play !== "steps" || undefined}
+            open={sandbox || play === "myWay" || play === "justDraw" || undefined}
           >
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-body">
               <SlidersHorizontal className="h-4 w-4 text-indigo-600" />

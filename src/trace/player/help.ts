@@ -12,7 +12,7 @@ export const SWITCHES = ["ghost", "strokes", "arrows", "numbers", "startDot", "g
 export type Switch = (typeof SWITCHES)[number];
 export type Switches = Record<Switch, boolean>;
 
-export type PlayMode = "steps" | "myWay" | "justDraw";
+export type PlayMode = "steps" | "myWay" | "practice" | "justDraw";
 
 const ALL_ON: Switches = { ghost: true, strokes: true, arrows: true, numbers: true, startDot: true, grid: true };
 
