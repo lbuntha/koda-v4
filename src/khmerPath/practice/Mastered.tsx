@@ -53,9 +53,29 @@ const PrizeBoard: React.FC<{ prize: Prize }> = ({ prize }) => {
   );
 };
 
+/**
+ * A label with a course letter in it ("You learned ក!"): the letter marked as the course's language,
+ * so it gets that script's font at a readable size, not the label's own font.
+ */
+const WithLetter: React.FC<{ text: string; letter: string }> = ({ text, letter }) => {
+  const pc = usePathCourse();
+  const at = letter ? text.indexOf(letter) : -1;
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span lang={pc.language} dir={pc.dir} className="text-[1.3em] leading-none">
+        {letter}
+      </span>
+      {text.slice(at + letter.length)}
+    </>
+  );
+};
+
 export const Mastered: React.FC<Props> = ({ title, symbol, result, prize, next, onNext, onBack }) => {
   const { t } = useT();
   const pc = usePathCourse();
+  const nextLetter = next?.kind === "letter" ? glyph(next.letter.letter) : "";
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-10 pt-6 text-center">
       {symbol ? (
@@ -63,7 +83,9 @@ export const Mastered: React.FC<Props> = ({ title, symbol, result, prize, next, 
           {glyph(symbol)}
         </span>
       ) : null}
-      <h2 className="text-2xl font-black text-ink">{title}</h2>
+      <h2 className="text-2xl font-black text-ink">
+        <WithLetter text={title} letter={symbol ? glyph(symbol) : ""} />
+      </h2>
       {result ? (
         <>
           <div className="flex justify-center gap-1" role="img" aria-label={t("khmerPath.practice.stars", { n: String(result.stars) })}>
@@ -77,7 +99,7 @@ export const Mastered: React.FC<Props> = ({ title, symbol, result, prize, next, 
       {prize && prize.pieces > 1 ? <PrizeBoard prize={prize} /> : null}
       {next ? (
         <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={onNext}>
-          {next.kind === "letter" ? t("khmerPath.nextLetter", { letter: glyph(next.letter.letter) }) : t("khmerPath.check.next")}
+          {nextLetter ? <WithLetter text={t("khmerPath.nextLetter", { letter: nextLetter })} letter={nextLetter} /> : t("khmerPath.check.next")}
         </UIButton>
       ) : (
         <p className="font-black text-emerald-800 dark:text-emerald-200">{t("khmerPath.allDone")}</p>

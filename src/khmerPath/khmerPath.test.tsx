@@ -239,7 +239,7 @@ describe("practice with a stop's reading", () => {
     fireEvent.click(screen.getByRole("button", { name: "can write it" }));
     fireEvent.click(screen.getByRole("button", { name: "leave tracing" }));
 
-    expect(screen.getByText("You learned ក!")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "You learned ក!" })).toBeTruthy();
     expect(KhmerPathProgress.all().ka).toMatchObject({ find: expect.any(Number), read: expect.any(Number), trace: expect.any(Number) });
     expect(xp).toHaveBeenCalledTimes(1);
     const done = LearningLog.all({ skillId: KHMER_PATH_SKILL_ID }).find((e) => e.type === "lesson_completed") as unknown as { correctFirstTry: number; questionsAnswered: number };
@@ -257,7 +257,7 @@ describe("practice with a stop's reading", () => {
     expect(mastery()).toBeTruthy();
     practiseToMastery([READ_KA]);
     expect(KhmerPathProgress.all().ka?.read).toEqual(expect.any(Number));
-    expect(screen.getByText("You learned ក!")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "You learned ក!" })).toBeTruthy();
   });
 
   it("a check practises the unit's letters, words and sentences", () => {
@@ -348,7 +348,7 @@ describe("the Khmer Path page", () => {
     fireEvent.click(screen.getByRole("button", { name: "can write it" }));
     fireEvent.click(screen.getByRole("button", { name: "leave tracing" }));
 
-    expect(screen.getByText("You learned ក!")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "You learned ក!" })).toBeTruthy();
     expect(KhmerPathProgress.all().ka).toMatchObject({ meet: expect.any(Number), find: expect.any(Number), trace: expect.any(Number) });
     fireEvent.click(screen.getByRole("button", { name: /Next letter: ខ/ }));
     expect(screen.getByRole("button", { name: "Hear ខ" })).toBeTruthy();
@@ -430,7 +430,7 @@ describe("the Khmer Path page", () => {
     fireEvent.click(screen.getByRole("button", { name: /Next: ង/ }));
     fireEvent.click(screen.getByRole("button", { name: /Practise to 100/ }));
     practiseToMastery();
-    expect(screen.getByText("You learned ង!")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "You learned ង!" })).toBeTruthy();
   });
 
   it("opens the group's check after its last letter, and moves on to the next group", () => {
