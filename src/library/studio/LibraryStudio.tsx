@@ -137,9 +137,8 @@ export function LibraryStudio() {
   );
 }
 
-/** What a server draft says, to tell whether unsaved work still starts from it. */
-const draftFingerprint = (d: Pick<Draft, "title" | "sentences"> | null | undefined) =>
-  d ? JSON.stringify({ title: d.title, lines: d.sentences.map((s) => s.words) }) : "";
+/** Include quiz, media, and layout edits when comparing recovery with the server. */
+const draftFingerprint = (draft: Draft | null | undefined) => draft ? JSON.stringify(draft) : "";
 
 type VoiceSection = "understand" | "match" | "words" | "opposite" | "spell";
 const oppositeBoards = (draft: Draft) => notesQuiz({ ...draft, rev: 0 }, "opposite");
@@ -218,10 +217,16 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
   const [recovered, setRecovered] = useState(false);
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(recoveryKey) ?? "null");
-      if (saved?.dirty && typeof saved.base === "string" && saved.base !== base) {
-        localStorage.removeItem(recoveryKey);
+      const raw = localStorage.getItem(recoveryKey);
+      const saved = JSON.parse(raw ?? "null");
+      if (raw && saved?.dirty && (saved.base ?? "") !== base) {
         setNote({ kind: "info", text: t("studio.summary.recoveryStale") });
+        try {
+          localStorage.setItem(`${recoveryKey}-backup-${Date.now()}`, raw);
+          localStorage.removeItem(recoveryKey);
+        } catch {
+          return; // Keep the original recovery entry if its backup could not be saved.
+        }
       } else if (saved?.input && saved?.dirty) {
         // Work recovered from before ages were required starts from its band's, like a saved book.
         const band = (saved.input.band in BANDS ? saved.input.band : "A") as Band;
@@ -293,7 +298,7 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
       const saved = await saveDraft(id, passage, confirmed, source === "offline" ? "offline" : source);
       setInput((current) => ({ ...current, id }));
       setStatus({ rev: saved.rev, published: saved.status === "published" });
-      setBase(draftFingerprint(passage));
+      setBase(draftFingerprint(saved.draft ?? { ...passage, id }));
       setDirty(false);
       setNote({ kind: "ok", text: t("studio.saved") });
       return true;
@@ -843,7 +848,7 @@ function ReviewStep({ draft, verdict, confirmed, onConfirmed, onEdit, target, so
     need.match !== undefined
       ? { id: "match" as const, label: `${meetsTarget(count("match"), need.match) ? "✓" : "✕"} ${t("library.part.match")}`, count: `${count("match")}/${need.match}` }
       : { id: "match" as const, label: t("library.part.match"), count: String(count("match")) },
-    { id: "notes", label: t("studio.notes.tab"), count: String(Object.values(draft.wordNotes ?? {}).filter((n) => n.reading || n.opposite).length) },
+    { id: "notes", label: t("studio.notes.tab"), count: String(Object.values(draft.wordNotes ?? {}).filter((n) => n.reading || n.opposite || n.meaning).length) },
   ];
   // One piece fixes the word, several split it, none deletes it.
   const applyWordEdit = (sid: string, index: number, pieces: string[]) => {

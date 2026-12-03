@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STARTER_PASSAGES } from "./data/starterPassages";
 import { SCORING_DEFAULTS } from "../lib/scoring";
-import { LIBRARY_CONCEPT_NAMES, conceptFor, isFirstTry, itemId, minutesToRead, parentSummary, quizOf, reward, tally, taskKindOf, wordsToPractise, type Outcome } from "./session";
+import { LIBRARY_CONCEPT_NAMES, conceptFor, isFirstTry, itemId, minutesToRead, parentSummary, quizOf, rereadSentence, reward, tally, taskKindOf, wordsToPractise, type Outcome } from "./session";
 
 const [MARKET, RAINY, MARKET_KM] = STARTER_PASSAGES;
 const clean = (part: Outcome["part"], id: string, word?: string): Outcome => ({ part, id, word, wrong: 0, hints: 0, reread: false });
@@ -18,6 +18,13 @@ describe("quizOf", () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect(ids.every((id) => id.startsWith(`${p.id}/`))).toBe(true);
     }
+  });
+
+  it("opens the related sentence for comprehension, picture words, and spelling", () => {
+    const items = quizOf(MARKET);
+    expect(rereadSentence(MARKET, items[0])).toBe("s4");
+    expect(rereadSentence(MARKET, items[2])).toBe("s2"); // banana appears as bananas
+    expect(rereadSentence(MARKET, items[4])).toBe("s1");
   });
 
   it("names each part's task kind so they never average together", () => {

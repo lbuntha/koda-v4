@@ -1,8 +1,8 @@
 import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
-import { PAGE_HEADING_LIMIT, PAGE_TEXT_ALIGNS, PAGE_TEXT_SIZES, PICTURE_PLACES, type PageDesign, type PageTextSize, type PicturePlace } from "../data/passage";
+import { PAGE_HEADING_LIMIT, PAGE_TEXT_ALIGNS, PAGE_TEXT_SIZES, PICTURE_PLACES, READING_HELP_LIMIT, type PageDesign, type PageTextSize, type PicturePlace } from "../data/passage";
 import type { PageChoice } from "../bookLayout";
 import type { ReaderPage } from "../BookReader";
-import { UIInput, UISelect } from "../../components/ui";
+import { UIInput, UISelect, UITextarea } from "../../components/ui";
 import { useT } from "../../lib/i18n";
 
 /**
@@ -86,6 +86,18 @@ export function PageTextBar({ page, onText }: { page: ReaderPage | null; onText(
               </label>
             )}
           </div>
+          <details key={page.n} className="w-full rounded-xl border border-line bg-surface px-3 py-2">
+            <summary className="koda-admin-label cursor-pointer">{t("reader.readingHelp")}</summary>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {(["why", "recap"] as const).map((kind) => (
+                <label key={kind} className="grid gap-1">
+                  <span className="koda-admin-label">{t(`reader.help.${kind}`)}</span>
+                  <UITextarea rows={2} maxLength={READING_HELP_LIMIT} value={page.design[kind] ?? ""}
+                    onChange={(e) => changeDesign({ [kind]: e.target.value || undefined })} />
+                </label>
+              ))}
+            </div>
+          </details>
         </>
       )}
     </div>

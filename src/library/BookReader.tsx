@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { Mic, Square, Volume2, X } from "lucide-react";
 import { bookAges, noteFor, PAGE_TEXT_SIZES, type PageDesign, type Passage, type PicturePlace, type Sentence } from "./data/passage";
@@ -13,7 +13,7 @@ import { minutesToRead, quizOf } from "./session";
 import { canSpeak, say, stop } from "./voice";
 import { prefetchBook, prefetchClips, recordingAudioSupported } from "./clips";
 import { playSound } from "../utils/audio";
-import { UIReaderFrame, UIReaderPagination, UIReaderToolbar } from "../components/ui";
+import { UIArtIcon, UIReaderFrame, UIReaderPagination, UIReaderToolbar } from "../components/ui";
 import { useTheme } from "../context/ThemeContext";
 import { useT } from "../lib/i18n";
 import { SessionAPI } from "../lib/sync";
@@ -302,8 +302,9 @@ export interface ReaderPage {
   at: PicturePlace;
 }
 
-export function BookReader({ book, onBack, onReady, preview = false, pageControls }: {
+export function BookReader({ book, onBack, onReady, preview = false, pageControls, reread }: {
   book: Passage; onBack(): void; onReady(): void; preview?: boolean;
+  reread?: { sentenceId: string | null; highlight: boolean };
   /**
    * Controls for the page on screen, drawn under the toolbar — the studio's
    * preview sets each page's text there and sees it change in place. Called with
@@ -316,9 +317,26 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   const quizSize = useMemo(() => quizOf(book).length, [book]);
   const hasQuiz = quizSize > 0;
   const pages = useMemo(() => layoutBook(book), [book]);
+  const hasReadingHelp = useMemo(() =>
+    Object.values(book.wordNotes ?? {}).some((note) => note.meaning?.trim()) ||
+    pages.story.some((story) => {
+      const { why, recap } = pageDesign(story);
+      return why?.trim() || recap?.trim();
+    }), [book.wordNotes, pages]);
+  const [readingHelp, setReadingHelp] = useState(false);
+  const [helpDetail, setHelpDetail] = useState<"why" | "recap" | null>(null);
+  const helpDialog = useRef<HTMLDialogElement>(null);
+  const helpTitle = useId();
+  useLayoutEffect(() => {
+    const dialog = helpDialog.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, [helpDetail]);
   const reduce = useReducedMotion() ?? false;
   const km = book.language === "km";
-  const [page, setPageState] = useState(0);
+  const sentenceId = reread?.sentenceId;
+  const evidence = reread?.highlight ? sentenceId : undefined;
+  const firstPage = sentenceId ? pages.story.findIndex((story) => story.some(({ sentence }) => sentence.id === sentenceId)) + 1 : 0;
+  const [page, setPageState] = useState(firstPage);
   const [turning, setTurning] = useState<Turn | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [playingWord, setPlayingWord] = useState<{ sentence: string; index: number } | null>(null);
@@ -332,6 +350,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   // Set when a page was asked to read aloud and nothing came out of it.
   const [silent, setSilent] = useState(false);
   const [peek, setPeek] = useState<string | null>(null);
+  const [peekMeaningOpen, setPeekMeaningOpen] = useState(false);
   const [peekAnchor, setPeekAnchor] = useState<HTMLElement | null>(null);
   const [peekPosition, setPeekPosition] = useState<{ left: number; top: number; side: "top" | "bottom" | "left" | "right" } | null>(null);
   const peekRef = useRef<HTMLDivElement>(null);
@@ -341,7 +360,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   const autoTurnRef = useRef(autoTurn);
   autoTurnRef.current = autoTurn;
   // "Read to my grown-ups": only a child's own session can send, never a preview.
-  const [canRecord] = useState(() => !preview && Boolean(SessionAPI.current()?.learnerId) && canRecordVoice());
+  const [canRecord] = useState(() => !preview && !reread && Boolean(SessionAPI.current()?.learnerId) && canRecordVoice());
   const voice = useVoiceNote(book, page);
   const recording = voice.stage === "recording" || voice.stage === "asking";
   const recordingRef = useRef(recording);
@@ -360,9 +379,9 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   }, [leaving, voice.unsent]);
   // The cover settles in once, when the book is opened — not every time a
   // reader turns back to it.
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(firstPage !== 0);
   const run = useRef(0);
-  const pageRef = useRef(0);
+  const pageRef = useRef(firstPage);
   const turnRef = useRef<Turn | null>(null);
   const spring = useRef<{ stop(): void } | null>(null);
   const bookEl = useRef<HTMLElement>(null);
@@ -371,6 +390,21 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   const swallowClick = useRef(false);
   const last = pages.count - 1;
   const pageSentences = useMemo(() => page > 0 ? pages.story[page - 1] ?? [] : [], [page, pages]);
+  const design = pageDesign(pageSentences);
+  useLayoutEffect(() => {
+    if (!evidence || page !== firstPage) return;
+    const frame = requestAnimationFrame(() => {
+      const scroller = scrollEl.current;
+      const hint = scroller?.querySelector("[data-reread-evidence]");
+      if (!scroller || !hint) return;
+      const viewport = scroller.getBoundingClientRect();
+      const target = hint.getBoundingClientRect();
+      if (target.top < viewport.top || target.bottom > viewport.bottom) {
+        scroller.scrollTop += target.top - viewport.top;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [evidence, firstPage, page]);
   const pageAudioIds = useMemo(
     () => pageSentences.map((item) => item.sentence.audio).filter((id): id is string => Boolean(id)),
     [pageSentences],
@@ -382,9 +416,10 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const record = useMemo(() => new ReadingRecorder(book, pages.count, preview ? "preview" : "picker"), [book.id, book.rev, pages.count, preview]);
   useEffect(() => {
+    if (reread) return;
     record.start();
     return () => record.close();
-  }, [record]);
+  }, [record, reread]);
 
   useLayoutEffect(() => {
     if (!peek || !peekAnchor || !peekRef.current) return;
@@ -410,7 +445,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
-  }, [peek, peekAnchor]);
+  }, [peek, peekAnchor, peekMeaningOpen]);
 
   // The turning sheet, driven by a finger or a spring. Shade, cast shadow and
   // curl all follow its angle, so they can never disagree with it.
@@ -428,6 +463,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
     pageRef.current = p;
     record.turnTo(p);
     setPageState(p);
+    setHelpDetail(null);
     setOpened(true);
     setSilent(false);
     if (scrollEl.current) scrollEl.current.scrollTop = 0;
@@ -546,8 +582,14 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   // ← and → turn the page, unless someone is typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (helpDialog.current?.open) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (reread && e.key === "Escape") {
+        e.preventDefault();
+        onBack();
+        return;
+      }
       if (e.key === "ArrowRight") turn(pageRef.current + 1);
       else if (e.key === "ArrowLeft") turn(pageRef.current - 1);
       else return;
@@ -616,6 +658,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
     if (reading) hush();
     record.tapWord(w);
     setPeek(w);
+    setPeekMeaningOpen(false);
     setPeekAnchor(target ?? null);
     setPeekPosition(null);
     hear(w);
@@ -666,7 +709,10 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   };
 
   const peekNote = peek ? noteFor(book, peek) : undefined;
+  const peekMeaning = peekNote?.meaning?.trim();
   const peekPic = peek ? book.pictures[peek.toLowerCase()] ?? book.pictures[peek] : undefined;
+  const peekClip = peek && !(book.noRecording ?? []).includes(peek)
+    ? book.wordAudio?.[peek] ?? book.wordAudio?.[peek.toLowerCase()] : undefined;
   const scale = TEXT_STEPS[textStep];
   // The words are one size for the whole book, set by its fullest page; each
   // page's picture then fits whatever room its own page has left (see FittedSheet).
@@ -675,7 +721,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   const sheet = (i: number) => (
     <FittedSheet index={i} count={pages.count} box={scrollEl} scale={scale} words={words}>
       {(fit) => i === 0 ? <TitlePage book={book} km={km} fit={fit} intro={!opened && !reduce} /> : (
-        <StoryPage book={book} sentences={pages.story[i - 1]} picture={pages.pictures[i - 1]} at={pages.places[i - 1]} text={pages.texts[i - 1]} stepStart={pages.stepStarts[i - 1]} scale={scale} fit={fit} words={words} playing={playing} playingWord={playingWord} peek={peek} onWord={tapWord} end={i === last} />
+        <StoryPage book={book} sentences={pages.story[i - 1]} picture={pages.pictures[i - 1]} at={pages.places[i - 1]} text={pages.texts[i - 1]} stepStart={pages.stepStarts[i - 1]} scale={scale} fit={fit} words={words} playing={playing} playingWord={playingWord} peek={peek} onWord={tapWord} end={i === last} readingHelp={readingHelp} evidence={evidence} />
       )}
     </FittedSheet>
   );
@@ -708,6 +754,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
       progress={last > 0 ? page / last : 1}
       toolbar={<UIReaderToolbar
         onBack={() => leaveBy(onBack)}
+        backLabel={reread ? t("reader.backToQuiz") : undefined}
         onSmallerText={() => setTextStep(textStep - 1)}
         onLargerText={() => setTextStep(textStep + 1)}
         smallerDisabled={textStep === 0}
@@ -745,7 +792,31 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
       </UIReaderToolbar>}
       controls={(() => {
         const story = pages.story[page - 1];
-        const authoring = pageControls?.(story ? { n: page, ids: story.map((s) => s.sentence.id), text: pages.texts[page - 1], design: pageDesign(story), at: pages.places[page - 1] } : null);
+        const authoring = pageControls?.(story ? { n: page, ids: story.map((s) => s.sentence.id), text: pages.texts[page - 1], design, at: pages.places[page - 1] } : null);
+        const help = hasReadingHelp && (
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 pb-1">
+            <button type="button" aria-pressed={readingHelp}
+              onClick={() => {
+                setReadingHelp(!readingHelp);
+                setPeek(null);
+                setPeekAnchor(null);
+                setPeekPosition(null);
+              }}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 aria-pressed:border-indigo-300 aria-pressed:bg-indigo-100 aria-pressed:text-indigo-900 dark:aria-pressed:bg-indigo-950 dark:aria-pressed:text-indigo-100"
+            >
+              <UIArtIcon id="kit-help" className="h-6 w-6" />
+              {t("reader.readingHelp")}
+            </button>
+            {readingHelp && (["why", "recap"] as const).map((kind) => design[kind]?.trim() && (
+              <button key={kind} type="button" aria-haspopup="dialog"
+                onClick={() => { hush(); setHelpDetail(kind); }}
+                className="min-h-10 rounded-full px-3 text-sm font-semibold text-indigo-700 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-200"
+              >
+                {t(`reader.help.${kind}`)}
+              </button>
+            ))}
+          </div>
+        );
         const reading = canRecord && voice.stage !== "idle" ? (
           <VoiceNoteBar
             voice={voice}
@@ -756,7 +827,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
             } : undefined}
           />
         ) : null;
-        return authoring || reading ? <div className="grid gap-2">{authoring}{reading}</div> : undefined;
+        return authoring || reading || help ? <div className="grid gap-2">{help}{authoring}{reading}</div> : undefined;
       })()}
       footer={<UIReaderPagination
         page={page}
@@ -766,8 +837,8 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
         onNext={() => turn(page + 1)}
         onComplete={() => leaveBy(() => { hush(); record.finish(); onReady(); })}
         // A book with no questions has nothing to check: the last page just finishes it.
-        completeLabel={hasQuiz ? undefined : t("reader.finishBook")}
-        completeHint={hasQuiz ? t("reader.quizCount", { count: quizSize }) : undefined}
+        completeLabel={reread ? t("reader.continueQuiz") : hasQuiz ? undefined : t("reader.finishBook")}
+        completeHint={hasQuiz && !reread ? t("reader.quizCount", { count: quizSize }) : undefined}
         completeArt={hasQuiz ? "kit-star" : "kit-party"}
       />}
     >
@@ -811,6 +882,23 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
         )}
       </section>
 
+      {helpDetail && (
+        <dialog ref={helpDialog} aria-labelledby={helpTitle} aria-describedby={`${helpTitle}-text`} onClose={() => setHelpDetail(null)}
+          className="m-auto max-h-[75svh] w-[min(calc(100vw-2rem),30rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-5 text-ink shadow-xl backdrop:bg-black/35"
+        >
+          <h2 id={helpTitle} className="text-lg font-semibold">{t(`reader.help.${helpDetail}`)}</h2>
+          <p id={`${helpTitle}-text`} lang={book.language} className={`mt-2 whitespace-pre-line text-base leading-relaxed [overflow-wrap:anywhere] ${km ? KHMER : SERIF}`}>{design[helpDetail]}</p>
+          <button type="button" onClick={() => {
+            helpDialog.current?.close();
+            setHelpDetail(null);
+          }}
+            className="mt-4 min-h-10 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            {t("common.close")}
+          </button>
+        </dialog>
+      )}
+
       {peek && peekAnchor ? (
         <div ref={peekRef} role="tooltip" aria-label={t("reader.wordHelperFor", { word: peek })} aria-live="polite" data-word-tooltip style={{ left: peekPosition?.left ?? 0, top: peekPosition?.top ?? 0, visibility: peekPosition ? "visible" : "hidden" }} className="koda-tooltip-in fixed z-50 flex w-[min(calc(100vw-1.5rem),24rem)] items-center gap-3 rounded-2xl border border-indigo-100 bg-white px-4 py-3 pr-12 shadow-xl dark:border-indigo-900 dark:bg-surface">
           <span aria-hidden="true" className={`absolute h-4 w-4 rotate-45 border-indigo-100 bg-white dark:border-indigo-900 dark:bg-surface ${peekPosition?.side === "top" ? "-bottom-2 left-1/2 -translate-x-1/2 border-b border-r" : peekPosition?.side === "left" ? "-right-2 top-1/2 -translate-y-1/2 border-r border-t" : peekPosition?.side === "right" ? "-left-2 top-1/2 -translate-y-1/2 border-b border-l" : "-top-2 left-1/2 -translate-x-1/2 border-l border-t"}`} />
@@ -820,9 +908,18 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
             <span className={`block text-xl font-bold leading-tight text-ink ${km ? KHMER : SERIF}`}>{peek}</span>
             {peekNote?.reading && <span className={`block text-sm text-ink ${km ? KHMER : ""}`}>{t("library.word.readAs", { word: peek })} <b>{peekNote.reading}</b></span>}
             {peekNote?.opposite && <span className={`block text-sm text-ink ${km ? KHMER : ""}`}>{t("library.word.opposite")} <b>{peekNote.opposite}</b></span>}
-            <span className="text-xs text-muted">{peekPic ? t("reader.pictureWordHint") : t("reader.tapSpeaker")}</span>
+            {peekMeaning && !readingHelp && (
+              <button type="button" aria-expanded={peekMeaningOpen} onClick={() => setPeekMeaningOpen(!peekMeaningOpen)}
+                className="block min-h-9 rounded-sm text-sm font-semibold text-indigo-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-200"
+              >
+                {t(peekMeaningOpen ? "reader.hideMeaning" : "reader.showMeaning")}
+              </button>
+            )}
+            {(readingHelp || peekMeaningOpen) && peekMeaning && <span className={`block py-1 text-sm leading-relaxed text-ink ${km ? KHMER : ""}`} lang={book.language}>{peekMeaning}</span>}
+            {!peekMeaning && <span className="block text-sm text-muted">{t("reader.noExplanation")}</span>}
+            {(peekPic || peekClip) && <span className="text-xs text-muted">{t(peekPic ? (peekClip ? "reader.pictureWordHint" : "reader.pictureWord") : "reader.tapSpeaker")}</span>}
           </span>
-          {(canSpeak(book.language) || book.wordAudio?.[peek] || book.wordAudio?.[peek.toLowerCase()]) && (
+          {peekClip && (
             <button type="button" onClick={() => hear(peek)} aria-label={`Hear ${peek}`} className={round}>
               <Volume2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -957,7 +1054,7 @@ const ALIGN: Record<PageText["align"], string> = { left: "", center: "text-cente
  */
 const phoneSize = (size: number) => 1 + (size - 1) * 0.6;
 
-const StoryPage = memo(function StoryPage({ book, sentences, picture, at = "top", text = DEFAULT_TEXT, stepStart, scale, fit, words, playing, playingWord, peek, onWord, end }: {
+const StoryPage = memo(function StoryPage({ book, sentences, picture, at = "top", text = DEFAULT_TEXT, stepStart, scale, fit, words, playing, playingWord, peek, onWord, end, readingHelp = false, evidence }: {
   book: Passage;
   sentences: SetSentence[];
   /** The reader's text size, as a multiple of the page's own size; the page's fit is applied on top. */
@@ -978,7 +1075,10 @@ const StoryPage = memo(function StoryPage({ book, sentences, picture, at = "top"
   peek: string | null;
   onWord(w: string, target: HTMLElement): void;
   end: boolean;
+  readingHelp?: boolean;
+  evidence?: string | null;
 }) {
+  const { t } = useT();
   const km = book.language === "km";
   const wordsEl = useRef<HTMLDivElement>(null);
   const introEl = useRef<HTMLDivElement>(null);
@@ -1038,13 +1138,18 @@ const StoryPage = memo(function StoryPage({ book, sentences, picture, at = "top"
             <span
               data-sentence={s.sentence.id}
               data-playing={playing === s.sentence.id || undefined}
-              className={`rounded-sm box-decoration-clone transition-colors duration-300 motion-reduce:transition-none ${playing && playing !== s.sentence.id ? "text-neutral-400 dark:text-neutral-500" : ""}`}
+              data-reread-evidence={s.sentence.id === evidence || undefined}
+              className={`rounded-sm box-decoration-clone transition-colors duration-300 motion-reduce:transition-none ${s.sentence.id === evidence ? "bg-indigo-100 text-indigo-950 dark:bg-indigo-900 dark:text-indigo-100" : playing && playing !== s.sentence.id ? "text-neutral-400 dark:text-neutral-500" : ""}`}
             >
+              {s.sentence.id === evidence && (
+                <span className="mr-1.5 inline-block rounded-full bg-indigo-600 px-2 py-0.5 align-middle font-sans text-xs font-semibold leading-normal text-white">{t("library.lookHere")}</span>
+              )}
               {s.tokens.map((t, k) => (
                 <span key={k}>
                   <Word
                     token={t}
                     active={peek === t.word}
+                    hasMeaning={readingHelp && Boolean(noteFor(book, t.word)?.meaning?.trim())}
                     speaking={playingWord?.sentence === s.sentence.id && playingWord.index === s.sentence.words.length - s.tokens.length + k}
                     onWord={onWord}
                   />
@@ -1142,12 +1247,12 @@ function ReadMarker({ box, word, scale }: { box: RefObject<HTMLElement | null>; 
  * words the quiz asks about — are buttons a keyboard stops on; a Tab through
  * every word of a story would be a chore, not help.
  */
-function Word({ token, active, speaking, onWord }: { token: SetToken; active: boolean; speaking: boolean; onWord(w: string, target: HTMLElement): void }) {
-  const mark = active ? "underline decoration-2 underline-offset-[0.2em]" : "";
+function Word({ token, active, speaking, hasMeaning, onWord }: { token: SetToken; active: boolean; speaking: boolean; hasMeaning: boolean; onWord(w: string, target: HTMLElement): void }) {
+  const mark = active ? "underline decoration-2 underline-offset-[0.2em]" : hasMeaning ? "underline decoration-dotted underline-offset-[0.2em]" : "";
   const spoken = speaking ? "text-neutral-950 dark:text-white" : "";
-  if (token.emphasis === "key") {
+  if (token.emphasis === "key" || hasMeaning) {
     return (
-      <button type="button" onClick={(event) => onWord(token.word, event.currentTarget)} aria-label={token.word} data-speaking={speaking || undefined} className={`cursor-pointer rounded-sm font-bold transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none ${mark} ${spoken}`}>
+      <button type="button" onClick={(event) => onWord(token.word, event.currentTarget)} aria-label={token.word} data-speaking={speaking || undefined} className={`cursor-pointer rounded-sm transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none ${token.emphasis === "key" ? "font-bold" : token.emphasis === "name" ? "italic" : ""} ${mark} ${spoken}`}>
         {token.text}
       </button>
     );

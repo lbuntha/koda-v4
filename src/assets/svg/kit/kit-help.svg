@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Help</title>
+  <defs>
+    <linearGradient id="kitHelpGradient" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0" stop-color="#8B5CF6" />
+      <stop offset="1" stop-color="#4338CA" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="44" fill="url(#kitHelpGradient)" />
+  <path d="M26 31a30 30 0 0 1 27-12" fill="none" stroke="#DDD6FE" stroke-width="4" stroke-linecap="round" opacity=".7" />
+  <path d="M37 40a13 13 0 1 1 21 10c-6 4-8 7-8 12" fill="none" stroke="#FFF" stroke-width="8" stroke-linecap="round" />
+  <circle cx="50" cy="75" r="5" fill="#FFF" />
+</svg>

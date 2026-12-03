@@ -131,6 +131,7 @@ export interface Sentence {
 }
 
 export const PAGE_HEADING_LIMIT = 80;
+export const READING_HELP_LIMIT = 400;
 
 export interface PageDesign {
   heading?: string;
@@ -138,20 +139,25 @@ export interface PageDesign {
   tone?: "sky" | "sun";
   /** In a step layout, use the first sentence as an unnumbered introduction. */
   intro?: boolean;
+  /** An optional explanation or recap a reader can open from this page. */
+  why?: string;
+  recap?: string;
 }
 
-/** What an author adds about one story word. Either part may be missing. */
+/** Optional notes about a story word. */
 export interface WordNote {
   /** How to say it, split by beat: ប្រជាប្រិយ is read "ប្រជា ប្រី". */
   reading?: string;
   /** A word meaning the opposite: big → small. */
   opposite?: string;
+  /** What the word means in this story. */
+  meaning?: string;
 }
 
 /** A word's note, found as written or in lower case (English is keyed lower case). */
 export function noteFor(book: Pick<Passage, "wordNotes">, word: string): WordNote | undefined {
   const note = book.wordNotes?.[word] ?? book.wordNotes?.[word.toLowerCase()];
-  return note && (note.reading || note.opposite) ? note : undefined;
+  return note && (note.reading || note.opposite || note.meaning) ? note : undefined;
 }
 
 export type PicturePlace = "top" | "bottom" | "left" | "right";
@@ -285,8 +291,10 @@ export interface Passage {
   wordAudio?: Record<string, string>;
   /** Words with no recording, so tapping one shows text and no dead speaker. */
   noRecording?: string[];
-  /** Where the text came from — a person reading a draft should know. */
+  /** Short credit shown on the book page. */
   provenance?: string;
+  /** Attribution for an adapted work, displayed separately from the book credit. */
+  sourceCredit?: { text: string; url: string; licenseUrl: string };
   learningTakeaway?: string;
   /** What finishing the book pays at three stars; the app's XP per level when absent. */
   xp?: number | null;

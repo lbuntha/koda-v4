@@ -200,13 +200,15 @@ def _clean(passage: dict[str, Any]) -> dict[str, Any]:
             raise AppError(400, "invalid_passage", "A page's text lines up left, center or right.")
         if "pageDesign" in s:
             design = s["pageDesign"]
-            if not isinstance(design, dict) or not design.keys() <= {"heading", "layout", "tone", "intro"}:
+            if not isinstance(design, dict) or not design.keys() <= {"heading", "layout", "tone", "intro", "why", "recap"}:
                 raise AppError(400, "invalid_passage", "The page design is malformed.")
             if ("heading" in design and (not isinstance(design["heading"], str) or len(design["heading"]) > 80)
                     or "layout" in design and design["layout"] != "steps"
                     or "tone" in design and design["tone"] not in ("sky", "sun")
                     or "intro" in design and not isinstance(design["intro"], bool)):
                 raise AppError(400, "invalid_passage", "The page design has an invalid heading, layout, colour or introduction.")
+            if any(key in design and (not isinstance(design[key], str) or too_long(design[key])) for key in ("why", "recap")):
+                raise AppError(400, "invalid_passage", f"Page explanations and recaps must be text of at most {MAX_TEXT} characters.")
     if not (isinstance(passage.get("picture"), str) and PICTURE_KEY.fullmatch(passage["picture"])):
         raise AppError(400, "invalid_passage", "The cover picture must be a picture key.")
     for q in questions:
@@ -239,7 +241,7 @@ def _clean(passage: dict[str, Any]) -> dict[str, Any]:
             for word, note in notes.items()
         )
     ):
-        raise AppError(400, "invalid_passage", "A word's reading or opposite is malformed or too long.")
+        raise AppError(400, "invalid_passage", "A word note is malformed or too long.")
     in_quiz = passage.get("notesInQuiz")
     if in_quiz is not None and (
         not isinstance(in_quiz, dict) or any(k not in ("opposite", "reading") or not isinstance(v, bool) for k, v in in_quiz.items())

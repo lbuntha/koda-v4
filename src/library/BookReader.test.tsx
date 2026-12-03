@@ -5,11 +5,12 @@ import { layoutBook, paginate, withPageChoice } from "./bookLayout";
 import { STARTER_PASSAGES } from "./data/starterPassages";
 
 const voice = vi.hoisted(() => ({
+  canSpeak: vi.fn(() => false),
   sentenceSpeaks: vi.fn(() => false),
   say: vi.fn(async (_text: string, _language?: string, _clipId?: string, _onTime?: (elapsedMs: number | null, durationMs?: number) => void) => true),
   voiceStatus: vi.fn<() => "ok" | "off" | "no-voice">(() => "no-voice"),
 }));
-vi.mock("./voice", () => ({ canSpeak: () => false, bookSpeaks: () => false, stop: vi.fn(), ...voice }));
+vi.mock("./voice", () => ({ bookSpeaks: () => false, stop: vi.fn(), ...voice }));
 vi.mock("./clips", () => ({ prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), ...clips }));
 vi.mock("../assets/svg", () => ({ SvgAsset: ({ fallback }: { fallback?: React.ReactNode }) => <>{fallback}</>, SvgMarkup: () => null }));
 vi.mock("./photos", async (orig) => ({ ...(await orig<typeof import("./photos")>()), photoUrl: vi.fn(async () => "blob:farm"), knownPhotoUrl: () => null }));
@@ -24,6 +25,7 @@ const MARKET = STARTER_PASSAGES[0];
 const PHOTO = "photo-" + "c".repeat(64);
 
 beforeEach(() => {
+  voice.canSpeak.mockReturnValue(false);
   voice.sentenceSpeaks.mockReset();
   voice.sentenceSpeaks.mockReturnValue(false);
   voice.say.mockReset();
@@ -41,6 +43,59 @@ const recorded = () => {
   const firstPageIds = new Set(layoutBook(MARKET).story[0].map((s) => s.sentence.id));
   return { ...MARKET, sentences: MARKET.sentences.map((s) => firstPageIds.has(s.id) ? { ...s, audio: "a".repeat(64) } : s) };
 };
+
+describe("optional Reading help", () => {
+  it("keeps help off until enabled, then opens a word meaning and a page explanation", () => {
+    const prototype = HTMLDialogElement.prototype;
+    const original = Object.getOwnPropertyDescriptor(prototype, "showModal");
+    Object.defineProperty(prototype, "showModal", {
+      configurable: true,
+      value(this: HTMLDialogElement) { this.setAttribute("open", ""); },
+    });
+    try {
+      voice.canSpeak.mockReturnValue(true);
+      const book = {
+        ...MARKET,
+        wordNotes: { mother: { meaning: "A parent." } },
+        wordAudio: { mango: "a".repeat(64) },
+        sentences: MARKET.sentences.map((s, i) => i === 0 ? {
+          ...s,
+          pageDesign: { why: "They wanted fruit from the market.", recap: "They went to the market." },
+        } : s),
+      };
+      const { container } = render(<BookReader book={book} preview onBack={() => {}} onReady={() => {}} />);
+      const toggle = screen.getByRole("button", { name: "Help" });
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+      expect(screen.queryByRole("button", { name: "Why?" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "mother" })).toBeNull();
+      fireEvent.click(container.querySelector('[data-word="mother"]')!);
+      expect(screen.queryByRole("button", { name: "Hear mother" })).toBeNull();
+      expect(screen.queryByText("No explanation")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Show meaning" }));
+      expect(screen.getByText("A parent.")).toBeTruthy();
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      fireEvent.click(screen.getByRole("button", { name: "mango" }));
+      expect(screen.getByText("No explanation")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Show meaning" })).toBeNull();
+      expect(screen.getByRole("button", { name: "Hear mango" })).toBeTruthy();
+      fireEvent.click(toggle);
+      fireEvent.click(screen.getByRole("button", { name: "mother" }));
+      expect(screen.getByText("A parent.")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Why?" }));
+      const dialog = screen.getByRole("dialog", { name: "Why?" });
+      expect(dialog.textContent).toContain("They wanted fruit from the market.");
+      fireEvent.keyDown(window, { key: "ArrowRight" });
+      expect(screen.getByLabelText("Page 1 of 2")).toBeTruthy();
+      fireEvent(dialog, new Event("close"));
+      fireEvent.click(screen.getByRole("button", { name: "Quick recap" }));
+      expect(screen.getByRole("dialog", { name: "Quick recap" }).textContent).toContain("They went to the market.");
+    } finally {
+      if (original) Object.defineProperty(prototype, "showModal", original);
+      else Reflect.deleteProperty(prototype, "showModal");
+    }
+  });
+});
 
 describe("auto turn", () => {
   const allRecorded = () => ({ ...MARKET, sentences: MARKET.sentences.map((s) => ({ ...s, audio: "a".repeat(64) })) });

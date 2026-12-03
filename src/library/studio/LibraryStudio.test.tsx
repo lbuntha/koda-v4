@@ -59,6 +59,7 @@ const STORY = "Sokha goes to the market with her mother.\nShe buys a mango and t
 
 beforeEach(() => {
   vi.clearAllMocks();
+  api.fetchStudioBooks.mockReset();
   localStorage.clear();
 });
 
@@ -87,6 +88,38 @@ async function startBook() {
 }
 
 describe("Library Studio", () => {
+  it.each(["story-only", "full draft"] as const)("keeps a newer saved quiz visible over %s recovery", async (format) => {
+    const book = STARTER_PASSAGES.find((p) => p.id === "starter-market")!;
+    const oldDraft = {
+      ...book,
+      questions: book.questions.map((q) => q.id === "q1" ? { ...q, prompt: "Where did they discover the market?" } : q),
+    };
+    const recoveryKey = `koda-studio-recovery-${book.id}`;
+    const recovery = JSON.stringify({
+      draft: oldDraft,
+      input: { id: book.id, title: book.title, band: book.band },
+      dirty: true,
+      base: JSON.stringify(format === "story-only" ? { title: book.title, lines: book.sentences.map((s) => s.words) } : oldDraft),
+    });
+    localStorage.setItem(recoveryKey, recovery);
+    api.fetchStudioBooks.mockImplementation(async () => ({
+      books: [{ ...book, status: "draft", questions: book.questions.length, sentences: book.sentences.length }],
+      page: 1, pageSize: 25, total: 1, pages: 1,
+      stats: { all: 1, draft: 1, published: 0, changed: 0, reported: 0 },
+      facets: { languages: [], bands: [], categories: [] },
+    }));
+    api.fetchDraft.mockResolvedValueOnce({ ...book, status: "draft", draft: book });
+    render(<LibraryStudio />);
+    fireEvent.click(await screen.findByRole("button", { name: book.title }));
+    expect(await screen.findByText(/you are seeing the newer saved version/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /Understand/ }));
+    expect(screen.getByDisplayValue("Where did they walk after the market?")).toBeTruthy();
+    expect(screen.queryByDisplayValue("Where did they discover the market?")).toBeNull();
+    expect(localStorage.getItem(recoveryKey)).toBeNull();
+    const backup = Object.keys(localStorage).find((key) => key.startsWith(`${recoveryKey}-backup-`));
+    expect(backup && localStorage.getItem(backup)).toBe(recovery);
+  });
+
   it("has no sound names: they are recorded in the Language Studio now", async () => {
     render(<LibraryStudio />);
     await screen.findByText(/No books yet/);

@@ -1,6 +1,6 @@
 import type React from "react";
 import { ActivityDone } from "../lib/streak";
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { LANG_KEY, readLang } from "./lang";
 import { readPickFrom, useTodayContext } from "../components/learn/useToday";
@@ -19,14 +19,14 @@ import { BookRecorder } from "./learning";
 import { Picture } from "./Picture";
 import { isPhoto } from "./photos";
 import { LibraryProgress, type BookProgress } from "./progress";
-import { OPTIONAL_PARTS, PARTS, notesQuiz, isFirstTry, minutesToRead, parentSummary, quizOf, reward, tally, wordsToPractise, type Outcome, type QuizItem } from "./session";
+import { OPTIONAL_PARTS, PARTS, notesQuiz, isFirstTry, minutesToRead, parentSummary, quizOf, rereadSentence, reward, tally, wordsToPractise, type Outcome, type QuizItem } from "./session";
 import { playBookRecording, stop } from "./voice";
 import { prefetchBook } from "./clips";
 import { prefetchPhotos } from "./photos";
 import { reportBook, type ReportReason } from "./api";
 import { BookReader, type ReaderPage } from "./BookReader";
 import { playSound } from "../utils/audio";
-import { UIAnswerFlash, UIArtIcon, UIButton, UICard, UICarousel, UIMenu, UIMenuItem, UIGuideBubble, UIBookCard, UILinkButton, UIQuizToolbar, UIModal, UIMatchPairs, UISearchInput } from "../components/ui";
+import { UIAnswerFlash, UIArtIcon, UIButton, UICard, UICarousel, UIMenu, UIMenuItem, UIGuideBubble, UIBookCard, UILinkButton, UIQuizToolbar, UIMatchPairs, UISearchInput } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
 import type { SvgAssetId } from "../assets/svg";
 import "./khmerFont";
@@ -209,6 +209,7 @@ export function BookPreview({ book, onExit, pageControls }: { book: Passage; onE
       {screen === "read" && <Reader book={book} preview pageControls={pageControls} onBack={onExit} onReady={() => (quizOf(book).length ? setScreen("quiz") : onExit())} />}
       {screen === "quiz" && <Quiz book={book} preview onLeave={onExit} onFinish={(o) => { setOutcomes(o); setScreen("results"); }} />}
       {screen === "results" && <Results book={book} outcomes={outcomes} earned={null} onShelf={onExit} onAgain={() => setScreen("read")} />}
+      {screen === "read" && book.sourceCredit && <BookCredits book={book} />}
     </div>
   );
 }
@@ -616,11 +617,31 @@ function BookPage({ book, onBack, onRead }: { book: Passage; onBack(): void; onR
                   : `🔊 ${tr("library.voice.partial", { ready: clips.ready, total: clips.total })}`}
             </p>
           )}
-          {book.provenance && <p className="mt-4 text-xs text-muted">{book.provenance}</p>}
+          <BookCredits book={book} />
           <ReportBook book={book} />
         </div>
       </div>
     </div>
+  );
+}
+
+function BookCredits({ book }: { book: Passage }) {
+  const { t: tr } = useT();
+  const credit = book.sourceCredit;
+  return (
+    <>
+      {book.provenance && <p lang={book.language} className={`mt-4 text-xs text-muted ${kh(book)}`}>{book.provenance}</p>}
+      {typeof credit?.text === "string" && credit.text.trim() && (
+        <details className="mt-2 text-xs text-muted">
+          <summary className="w-fit cursor-pointer">{tr("library.sourceCredits")}</summary>
+          <p lang={book.language} className={`mt-2 leading-relaxed ${kh(book)}`}>{credit.text}</p>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            {typeof credit.url === "string" && credit.url.startsWith("https://") && <a href={credit.url} className="underline">{tr("library.originalStory")}</a>}
+            {typeof credit.licenseUrl === "string" && credit.licenseUrl.startsWith("https://") && <a href={credit.licenseUrl} className="underline">{tr("library.sourceLicense")}</a>}
+          </div>
+        </details>
+      )}
+    </>
   );
 }
 
@@ -706,7 +727,9 @@ function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onL
   const recorder = useMemo(() => new BookRecorder(book), [book]);
   const [i, setI] = useState(0);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
-  const [sheet, setSheet] = useState<{ evidence: string | null } | null>(null);
+  const [reread, setReread] = useState<{ sentenceId: string | null; highlight: boolean } | null>(null);
+  const rereadView = useRef<HTMLElement>(null);
+  const rereadOpener = useRef<HTMLElement | null>(null);
   const [hintHost, setHintHost] = useState<HTMLDivElement | null>(null);
   // The verdict on an answer: the same pop-up card the lessons use, so a child
   // meets one way of being told "right" or "not yet" everywhere in Koda.
@@ -715,6 +738,14 @@ function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onL
   const cur = useRef<Outcome | null>(null);
   const finished = useRef(false);
   const item = quiz[i];
+  useLayoutEffect(() => {
+    if (reread) {
+      rereadView.current?.focus({ preventScroll: true });
+    } else {
+      rereadOpener.current?.focus({ preventScroll: true });
+      rereadOpener.current = null;
+    }
+  }, [reread]);
 
   useEffect(() => {
     recorder.start(preview ? "preview" : "picker");
@@ -729,11 +760,16 @@ function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onL
     recorder.present(item);
   }, [item, recorder]);
 
-  const readAgain = (evidence: string | null = null) => {
+  const readAgain = () => {
     stop();
+    rereadOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (cur.current) cur.current.reread = true;
     recorder.support("reveal");
-    setSheet({ evidence });
+    setReread({ sentenceId: item ? rereadSentence(book, item) : null, highlight: item?.part === "understand" });
+  };
+  const closeReread = () => {
+    stop();
+    setReread(null);
   };
   const correct = () => {
     const done = [...outcomes, cur.current!];
@@ -759,10 +795,10 @@ function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onL
   const doneIn = (part: QuizItem["part"]) => outcomes.filter((o) => o.part === part).length;
   const parts = PARTS.map((p) => ({ p, n: quiz.filter((q) => q.part === p).length })).filter(({ p, n }) => n > 0 || !OPTIONAL_PARTS.has(p));
 
-  return (
-    <div>
+  const questionView = (
+    <div hidden={reread !== null}>
       <div className="mb-4">
-        <UIQuizToolbar onBack={onLeave} onReadAgain={() => readAgain()} hintHostRef={setHintHost} />
+        <UIQuizToolbar onBack={onLeave} onReadAgain={readAgain} hintHostRef={setHintHost} />
       </div>
       {/* The parts as steps: where the child is, what is done, what is next. */}
       <ol className={`mb-4 grid gap-2 ${parts.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`} aria-label={tr("library.progress")}>
@@ -819,7 +855,6 @@ function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onL
           onHint={(level) => {
             cur.current!.hints = Math.max(cur.current!.hints, level);
             recorder.support("hint", level);
-            if (level === 2 && item.part === "understand") readAgain(item.question.evidence);
             if (level === 2 && item.part === "words" && item.question.audio) void playBookRecording(item.question.audio);
           }}
           hintHost={hintHost}
@@ -850,29 +885,17 @@ function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onL
         />
       )}
 
-      {sheet && <StorySheet book={book} evidence={sheet.evidence} onClose={() => setSheet(null)} />}
     </div>
   );
-}
-
-function StorySheet({ book, evidence, onClose }: { book: Passage; evidence: string | null; onClose(): void }) {
-  const { t: tr } = useT();
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
   return (
-    <UIModal isOpen onClose={onClose} title={book.title} ariaLabel={tr("library.readAgainTitle", { title: book.title })} maxWidth="max-w-3xl" tone="plain">
-      <ol className="grid gap-2">
-        {book.sentences.map((s) => (
-          <li key={s.id} className={`flex items-center gap-3 px-1 py-2.5 ${s.id === evidence ? "font-semibold text-indigo-900 dark:text-indigo-100" : "text-ink"}`}>
-            <span className={`text-lg ${kh(book)}`}>{s.text}</span>
-            {s.id === evidence && <span className="ml-auto shrink-0 rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-black text-white">◂ {tr("library.lookHere")}</span>}
-          </li>
-        ))}
-      </ol>
-    </UIModal>
+    <>
+      {questionView}
+      {reread && (
+        <section ref={rereadView} tabIndex={-1} aria-label={tr("library.readAgainTitle", { title: book.title })} className="outline-none">
+          <Reader book={book} reread={reread} preview={preview} onBack={closeReread} onReady={closeReread} />
+        </section>
+      )}
+    </>
   );
 }
 
@@ -967,8 +990,8 @@ function ChoiceQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
     const level = hint + 1;
     setHint(level);
     onHint(level);
-    if (level === 1) setHintText(pics ? tr("library.hint.sayWord") : tr("library.hint.inStory"));
-    if (level === 2) setHintText(pics ? tr(q.audio ? "library.hint.listenWord" : "library.hint.sayWord") : tr("library.hint.lookHere"));
+    if (level === 1) setHintText(tr("library.hint.sayWord"));
+    if (level === 2) setHintText(tr(q.audio ? "library.hint.listenWord" : "library.hint.sayWord"));
     if (level === 3) {
       const candidate = q.options.map((_, i) => i).find((i) => i !== q.answer && !wrong.includes(i) && !out.includes(i));
       if (candidate !== undefined) setOut((o) => [...o, candidate]);
@@ -1011,7 +1034,7 @@ function ChoiceQuestion({ book, item, onWrong, onRight, onHint, hintHost }: {
         })}
       </div>
       {right && q.kind === "vocab" && <WordNotes book={book} word={q.word} className="mt-4" />}
-      <HintBar text={hintText} level={hint} onHint={nextHint} host={hintHost} />
+      {pics && <HintBar text={hintText} level={hint} onHint={nextHint} host={hintHost} />}
     </div>
   );
 }

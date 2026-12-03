@@ -11,6 +11,7 @@
 
 import { BANDS, noteFor, type Band, type ComprehensionQuestion, type MatchPair, type MatchQuestion, type Passage, type VocabQuestion } from "./data/passage";
 import { buildSpellingDeck, type DeckWord } from "./data/spellingDeck";
+import { core } from "./data/text";
 import { translate } from "../lib/i18n";
 
 export type Part = "understand" | "match" | "words" | "opposite" | "reading" | "spell";
@@ -42,6 +43,27 @@ export function quizOf(p: Passage): QuizItem[] {
     ...notesQuiz(p, "reading").map((question) => ({ part: "reading" as const, question })),
     ...buildSpellingDeck(p).map((word) => ({ part: "spell" as const, word })),
   ];
+}
+
+/** Where to reopen the story from the current quiz question. */
+export function rereadSentence(book: Pick<Passage, "language" | "sentences">, item: QuizItem): string | null {
+  switch (item.part) {
+    case "understand": return item.question.evidence;
+    case "spell": return item.word.sentenceId;
+    case "match": return item.question.pairs.find(({ evidence }) => book.sentences.some(({ id }) => id === evidence))?.evidence ?? null;
+  }
+
+  const normalize = (word: string) => core(word).normalize("NFC").toLowerCase();
+  const words = item.part === "words" ? [item.question.word] : item.question.pairs.map(({ left }) => left);
+  const targets = new Set(words.map(normalize).filter(Boolean));
+  if (item.part === "words" && book.language === "en") {
+    const word = normalize(item.question.word);
+    if (word) {
+      targets.add(`${word}s`);
+      targets.add(`${word}es`);
+    }
+  }
+  return book.sentences.find((sentence) => sentence.words.some((word) => targets.has(normalize(word))))?.id ?? null;
 }
 
 /** Most pairs on one board: more than this crowds a phone. */

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import type { WordNote } from "../../data/passage";
+import { READING_HELP_LIMIT, type WordNote } from "../../data/passage";
 import { core } from "../../data/text";
 import { requestAiWordNotes, type Provider } from "../../api";
 import { SectionEmpty, SectionHeader } from "./SectionHeader";
@@ -15,7 +15,7 @@ function storyWordList(draft: Draft): string[] {
   return [...new Set(draft.sentences.flatMap((s) => s.words.map((w) => (km ? core(w) : core(w).toLowerCase())).filter(Boolean)))];
 }
 
-/** Story words given a reading (ប្រជាប្រិយ → ប្រជា ប្រី) and an opposite (ធំ → តូច). Its own section, not tied to a question. */
+/** Optional meanings, readings, and opposites for words from the story. */
 export function WordNotesFields({ draft, provider, onChange, onInQuiz }: {
   draft: Draft; provider?: Provider; onChange(notes: Record<string, WordNote>): void; onInQuiz(next: NonNullable<Draft["notesInQuiz"]>): void;
 }) {
@@ -71,7 +71,7 @@ export function WordNotesFields({ draft, provider, onChange, onInQuiz }: {
 
   const set = (word: string, patch: WordNote) => {
     const next = { ...notes[word], ...patch };
-    for (const k of ["reading", "opposite"] as const) if (!next[k]) delete next[k];
+    for (const k of ["reading", "opposite", "meaning"] as const) if (!next[k]) delete next[k];
     onChange({ ...notes, [word]: next });
   };
   const remove = (word: string) => {
@@ -79,7 +79,7 @@ export function WordNotesFields({ draft, provider, onChange, onInQuiz }: {
     onChange(rest);
   };
 
-  const filled = Object.values(notes).filter((n) => n.reading || n.opposite).length;
+  const filled = Object.values(notes).filter((n) => n.reading || n.opposite || n.meaning).length;
   return (
     <div className="grid gap-3">
       <SectionHeader
@@ -153,6 +153,11 @@ export function WordNotesFields({ draft, provider, onChange, onInQuiz }: {
             className="grid h-10 w-10 place-items-center rounded-xl text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950">
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
+          <label className="sm:col-span-3 sm:col-start-2">
+            <span className="koda-admin-label block">{t("studio.notes.meaning")}</span>
+            <UIInput className={font} lang={draft.language} maxLength={READING_HELP_LIMIT} value={note.meaning ?? ""}
+              onChange={(e) => set(word, { meaning: e.target.value })} />
+          </label>
         </div>
       ))}
     </div>

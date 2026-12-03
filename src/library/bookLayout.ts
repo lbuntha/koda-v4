@@ -194,7 +194,7 @@ export function withPageChoice<T extends Pick<Passage, "sentences">>(
         ...(at && at !== "top" ? { pictureAt: at } : {}),
         ...(size && size !== "normal" ? { textSize: size } : {}),
         ...(align && align !== "left" ? { textAlign: align } : {}),
-        ...(design && (design.heading || design.layout || design.tone || design.intro) ? { pageDesign: design } : {}),
+        ...(design && (design.heading || design.layout || design.tone || design.intro || design.why || design.recap) ? { pageDesign: design } : {}),
       };
     }),
   };

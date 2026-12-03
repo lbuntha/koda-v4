@@ -305,6 +305,11 @@
     "markup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">\n  <title>Hint</title>\n  <circle cx=\"50\" cy=\"30\" r=\"20\" fill=\"#8B5CF6\" />\n  <path fill=\"#A78BFA\" d=\"M50 10 A20 20 0 0 0 34 42 L42 36 A10 10 0 0 1 50 20 Z\" />\n  <rect x=\"42\" y=\"48\" width=\"16\" height=\"8\" rx=\"3\" fill=\"#6D28D9\" />\n  <path fill=\"#FFFFFF\" d=\"M50 18 C51 25 52 26 59 28 C52 30 51 31 50 38 C49 31 48 30 41 28 C48 26 49 25 50 18 Z\" />\n  <path fill=\"#FBCFB0\" d=\"M10 74 C18 66 30 62 42 64 L60 66 a6 6 0 0 1 0 12 H48 L66 80 L84 70 a7 7 0 0 1 8 11 L70 94 H30 L10 88 Z\" />\n  <path fill=\"#F9B892\" d=\"M10 74 C18 66 30 62 42 64 L48 65 C36 66 24 72 18 80 L10 82 Z\" />\n</svg>"
   },
   {
+    "id": "kit-help",
+    "category": "kit",
+    "markup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">\n  <title>Help</title>\n  <defs>\n    <linearGradient id=\"kitHelpGradient\" x1=\"12%\" y1=\"8%\" x2=\"88%\" y2=\"92%\">\n      <stop offset=\"0\" stop-color=\"#8B5CF6\" />\n      <stop offset=\"1\" stop-color=\"#4338CA\" />\n    </linearGradient>\n  </defs>\n  <circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"url(#kitHelpGradient)\" />\n  <path d=\"M26 31a30 30 0 0 1 27-12\" fill=\"none\" stroke=\"#DDD6FE\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".7\" />\n  <path d=\"M37 40a13 13 0 1 1 21 10c-6 4-8 7-8 12\" fill=\"none\" stroke=\"#FFF\" stroke-width=\"8\" stroke-linecap=\"round\" />\n  <circle cx=\"50\" cy=\"75\" r=\"5\" fill=\"#FFF\" />\n</svg>"
+  },
+  {
     "id": "kit-hint",
     "category": "kit",
     "markup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">\n  <title>Hint</title>\n  <path fill=\"#8B5CF6\" d=\"M50 10 a28 28 0 0 1 17 50 c-4 3 -6 7 -6 11 V74 H39 V71 c0 -4 -2 -8 -6 -11 A28 28 0 0 1 50 10 Z\" />\n  <path fill=\"#A78BFA\" d=\"M50 10 a28 28 0 0 1 14 3.8 L30 52 A28 28 0 0 1 50 10 Z\" />\n  <path fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M43 58 L50 44 L57 58\" opacity=\"0.9\" />\n  <rect x=\"38\" y=\"76\" width=\"24\" height=\"7\" rx=\"3.5\" fill=\"#6366F1\" />\n  <rect x=\"42\" y=\"85\" width=\"16\" height=\"7\" rx=\"3.5\" fill=\"#6366F1\" />\n  <circle cx=\"41\" cy=\"27\" r=\"5\" fill=\"#FFFFFF\" opacity=\"0.85\" />\n</svg>"

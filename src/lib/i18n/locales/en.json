@@ -568,6 +568,8 @@
   "reader": {
     "back": "Back",
     "backToBook": "Back to book",
+    "backToQuiz": "Back to quiz",
+    "continueQuiz": "Continue quiz",
     "textSize": "Text size",
     "smaller": "Smaller text",
     "larger": "Larger text",
@@ -588,7 +590,16 @@
     "pageOf": "Page {page} of {total}",
     "wordHelper": "Word helper",
     "wordHelperFor": "Word helper: {word}",
+    "readingHelp": "Help",
+    "showMeaning": "Show meaning",
+    "hideMeaning": "Hide meaning",
+    "noExplanation": "No explanation",
+    "help": {
+      "why": "Why?",
+      "recap": "Quick recap"
+    },
     "pictureWordHint": "Picture word · tap the speaker to hear it",
+    "pictureWord": "Picture word",
     "tapSpeaker": "Tap the speaker to hear it",
     "autoTurn": "Turn pages by themselves",
     "autoTurnOn": "Auto turn is on: pages turn by themselves after reading",
@@ -1468,10 +1479,11 @@
     },
     "notes": {
       "tab": "Read & opposite",
-      "help": "Pick any story word and add how to read it, its opposite, or both. Children see them when they tap the word, in the book’s word list, after a Words question — and in the quiz, if you tick it below.",
+      "help": "Pick a story word and add its meaning, how to read it, or its opposite. Readers can turn on Help and tap a word to see its meaning.",
       "word": "Word",
       "notInStory": "no longer in the story",
       "reading": "How to read",
+      "meaning": "Meaning in this story",
       "opposite": "Opposite word",
       "readingHintKm": "e.g. ប្រជា ប្រី",
       "readingHintEn": "e.g. el·e·phant",

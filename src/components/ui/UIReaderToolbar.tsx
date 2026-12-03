@@ -47,10 +47,9 @@ export const UIReaderToolbar: React.FC<UIReaderToolbarProps> = ({
   return (
   <div className={`mobile-reader-toolbar ${className}`}>
     <div className="mobile-reader-toolbar-row flex items-center justify-between gap-2 py-1">
-      <button type="button" onClick={onBack} aria-label={t("reader.backToBook")} className="-ml-2 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-2.5 sm:pr-4 text-sm font-bold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {/* The word only where it fits: on a phone the arrow alone keeps all the tools on one row. */}
-        <span className="hidden sm:inline">{backLabel ?? t("reader.back")}</span>
+      <button type="button" onClick={onBack} aria-label={backLabel ?? t("reader.backToBook")} className={`-ml-2 inline-flex h-11 min-w-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:pr-4 ${backLabel ? "" : "shrink-0"}`}>
+        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className={backLabel ? "text-left leading-tight" : "hidden sm:inline"}>{backLabel ?? t("reader.back")}</span>
       </button>
       <div className="flex min-w-0 items-center gap-0.5 rounded-full bg-surface-muted/60 p-0.5 dark:bg-surface-muted/50">
         <div role="group" aria-label={t("reader.textSize")} className="flex items-center">

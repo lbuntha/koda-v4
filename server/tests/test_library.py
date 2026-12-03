@@ -398,6 +398,25 @@ async def test_a_page_text_size_and_alignment_are_kept_and_checked(client, db):
     assert (await client.put("/library/drafts/text-book", json=_draft(book), headers=dev)).status_code == 400
 
 
+async def test_reading_help_is_saved_and_bounded(client, db):
+    dev = await _login(client, db, "dev@example.com", platform_role="developer")
+    book = copy.deepcopy(MARKET)
+    design = {"why": "They went to buy fruit.", "recap": "They walked to the market."}
+    book["sentences"][0]["pageDesign"] = design
+    book["wordNotes"] = {"mango": {"meaning": "A sweet fruit."}}
+    url = "/library/drafts/reading-help-book"
+
+    saved = await client.put(url, json=_draft(book), headers=dev)
+    assert saved.status_code == 200, saved.text
+    draft = (await client.get(url, headers=dev)).json()["draft"]
+    assert draft["sentences"][0]["pageDesign"] == design
+    assert draft["wordNotes"] == book["wordNotes"]
+
+    for field, bad in (("why", False), ("recap", "x" * 401)):
+        book["sentences"][0]["pageDesign"] = {**design, field: bad}
+        assert (await client.put(url, json=_draft(book), headers=dev)).status_code == 400
+
+
 # ------------------------------------------------------------- the studio list
 
 

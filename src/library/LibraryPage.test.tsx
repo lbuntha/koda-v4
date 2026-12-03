@@ -144,6 +144,28 @@ it("uses the question's Studio recording independently of Koda voice", () => {
   expect(stop).toHaveBeenCalled();
 });
 
+it("shows the Koda credit separately from the original story attribution in a draft preview", () => {
+  render(<BookPreview book={{
+    ...MARKET,
+    provenance: "Prepared by Koda.",
+    sourceCredit: {
+      text: "Adapted from a Creative Commons story.",
+      url: "https://example.org/story",
+      licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    },
+  }} onExit={vi.fn()} />);
+
+  const credit = screen.getByText("Prepared by Koda.");
+  const summary = screen.getByText("Story credits");
+  const details = summary.closest("details");
+  expect(details?.contains(credit)).toBe(false);
+  expect(details?.open).toBe(false);
+  fireEvent.click(summary);
+  expect(details?.open).toBe(true);
+  expect(screen.getByRole("link", { name: "Original story" }).getAttribute("href")).toBe("https://example.org/story");
+  expect(screen.getByRole("link", { name: "Source license" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by/4.0/");
+});
+
 it("plays saved Match, Words, Opposites, and Spell recordings in the quiz", async () => {
   const book = structuredClone(MARKET);
   book.questions.push({
@@ -207,32 +229,53 @@ describe("a whole book, as a child plays it", () => {
     expect(screen.getByRole("group", { name: "Cover" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     fireEvent.click(screen.getByRole("button", { name: "mango" })); // bold: the quiz asks about it
-    expect(screen.getByText("Picture word · tap the speaker to hear it")).toBeTruthy();
+    expect(screen.getByText("Picture word")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     fireEvent.click(screen.getByRole("button", { name: "Quiz time!" }));
 
     // Understand 1: one wrong answer first. It stays, locked and marked — and
     // each answer has its own sound, not the page-turn one BookReader just used.
     expect(screen.getByText("Where did they walk after the market?")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Hint/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "To the market" }));
     expect(playSound).toHaveBeenLastCalledWith("error");
     const wrong = screen.getByRole("button", { name: "To the market, not this one" }) as HTMLButtonElement;
+    expect(wrong.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(screen.getByText("Where did they walk after the market?")).toBeTruthy();
+    const readAgain = screen.getByRole("button", { name: "Read again" });
+    readAgain.focus();
+    fireEvent.click(readAgain);
+    const book = screen.getByRole("region", { name: /Read again/ });
+    expect(document.activeElement).toBe(book);
+    expect(within(book).getByRole("group", { name: "Page 2 of 2" })).toBeTruthy();
+    expect(within(book).getByText("Look here")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Home" })).toBeNull();
+    fireEvent.click(within(book).getByRole("button", { name: "Previous page" }));
+    fireEvent.click(within(book).getByRole("button", { name: "Previous page" }));
+    expect(within(book).getByRole("group", { name: "Cover" })).toBeTruthy();
+    fireEvent.click(within(book).getByRole("button", { name: "Next page" }));
+    expect(within(book).getByRole("group", { name: "Page 1 of 2" })).toBeTruthy();
+    fireEvent.click(within(book).getByRole("button", { name: "Next page" }));
+    fireEvent.click(within(book).getByRole("button", { name: "Continue quiz" }));
+    expect(document.activeElement).toBe(readAgain);
     expect(wrong.disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Home" }));
     expect(playSound).toHaveBeenLastCalledWith("success");
     await advance();
 
-    // Understand 2: take two hints; the second opens the story at the evidence.
-    fireEvent.click(screen.getByRole("button", { name: "Hint (1 of 3)" }));
-    fireEvent.click(screen.getByRole("button", { name: "Hint (2 of 3)" }));
-    const sheet = screen.getByRole("dialog", { name: /Read again/ });
-    expect(within(sheet).getByText("◂ Look here").closest("li")!.textContent).toContain("The mango is sweet.");
-    fireEvent.click(within(sheet).getByRole("button", { name: /Close/ }));
+    // Understand 2: Read again opens the story at the new question's evidence.
+    fireEvent.click(screen.getByRole("button", { name: "Read again" }));
+    const looking = screen.getByRole("region", { name: /Read again/ });
+    const evidencePage = within(looking).getByRole("group", { name: "Page 2 of 2" });
+    expect(within(evidencePage).getByText("Look here").closest("[data-reread-evidence]")!.textContent).toContain("The mango is sweet.");
+    fireEvent.click(within(looking).getByRole("button", { name: "Back to quiz" }));
     fireEvent.click(screen.getByRole("button", { name: "The mango" }));
     expect(playSound).toHaveBeenLastCalledWith("success");
     await advance();
 
     // Words: pictures, named for a screen reader.
+    expect(screen.getByRole("button", { name: "Hint (1 of 3)" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "banana" }));
     expect(playSound).toHaveBeenLastCalledWith("success");
     await advance();
@@ -241,6 +284,7 @@ describe("a whole book, as a child plays it", () => {
 
     // Spell: the story sentence with a gap, on the ring. One wrong trace first.
     expect(screen.getByText("Finish the sentence")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hint (1 of 3)" })).toBeTruthy();
     traceWord(["M", "A", "R"]);
     expect(playSound).toHaveBeenLastCalledWith("error");
     traceWord(["M", "A", "R", "K", "E", "T"]);
@@ -281,7 +325,7 @@ describe("a whole book, as a child plays it", () => {
     const answers = events.filter((e) => e.type === "answer_submitted") as Array<{ correct: boolean; given?: string; expected?: string }>;
     expect(answers.filter((a) => !a.correct).map((a) => a.given)).toEqual(["To the market", "MAR"]);
     expect(answers.filter((a) => a.correct)).toHaveLength(7);
-    expect(events.filter((e) => e.type === "support_used")).toHaveLength(3); // two hints + the story opened at the evidence
+    expect(events.filter((e) => e.type === "support_used")).toHaveLength(2); // two visits to the story
     expect(events.every((e) => e.lessonId === "starter-market@1" && e.conceptKey === "read-and-answer")).toBe(true);
   });
 });
