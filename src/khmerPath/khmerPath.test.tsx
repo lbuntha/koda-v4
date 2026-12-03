@@ -16,6 +16,14 @@ import type { CourseInfo } from "./course";
 import { ADVANCE_MS } from "./practice/PracticeRound";
 import { PracticeScores } from "./practice/mastery";
 
+// A learner registered for the course (as a skill is registered); tests that need otherwise change it.
+const reg = vi.hoisted(() => ({ registered: true, age: null as number | null, register: vi.fn(async () => {}) }));
+vi.mock("./courseRegistration", () => ({
+  courseRegistrationId: (c: string) => `course:${c}`,
+  useCourseRegistrations: () => ({ age: reg.age, showAll: false, isRegistered: () => reg.registered, register: reg.register, unregister: vi.fn() }),
+}));
+
+
 /* A Khmer letter set as the owner publishes it: titles carry the letter, ids do not. */
 const item = (id: string, title: string, kind = "letter") => ({ item: { id, title, kind, strokes: [] }, plan: { steps: [] } });
 const bundle = (id: string, language: string, items: ReturnType<typeof item>[]): CollectionBundle =>
@@ -115,6 +123,9 @@ function practiseToMastery(content: readonly PublishedStop[] = []): string[] {
 afterEach(() => vi.useRealTimers());
 
 beforeEach(() => {
+  reg.registered = true;
+  reg.age = null;
+  reg.register.mockClear();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   PracticeScores.reset();
   localStorage.clear();
@@ -330,6 +341,21 @@ describe("a unit of vowels", () => {
 });
 
 describe("the Khmer Path page", () => {
+  it("opens nothing until the learner registers, as a skill does; then Register is the big button", () => {
+    reg.registered = false;
+    render(<KhmerPathPage onExit={() => {}} />);
+    expect(screen.queryByRole("button", { name: /Start with ក/ })).toBeNull();
+    expect((screen.getByRole("button", { name: "ក. locked" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Register" }));
+    expect(reg.register).toHaveBeenCalledWith("km");
+  });
+
+  it("opens letters in order once registered: the next waits for the one before", () => {
+    render(<KhmerPathPage onExit={() => {}} />);
+    expect((screen.getByRole("button", { name: "ក. not started" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "ខ. locked" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("opens the next letter with one button, then writes it, and moves on", () => {
     render(<KhmerPathPage onExit={() => {}} />);
     expect(screen.getByText("0 of 33 learned")).toBeTruthy();

@@ -95,6 +95,11 @@ async def test_an_editor_adds_a_unit_and_only_the_owner_puts_it_live(client, db)
     }
     r = await client.put("/paths/studio/km/units/km-u9", headers=editor, json=vowels)
     assert r.status_code == 200 and r.json()["published"] is False
+    assert r.json()["ages"] is None  # no age range: every age
+    # Who the unit is for, [from, to]: saved as given, and never backwards.
+    assert (await client.put("/paths/studio/km/units/km-u9", headers=editor, json={**vowels, "ages": [9, 6]})).status_code == 422
+    r = await client.put("/paths/studio/km/units/km-u9", headers=editor, json={**vowels, "ages": [5, 8]})
+    assert r.status_code == 200 and r.json()["ages"] == [5, 8]
     assert "km-u9" not in [u["id"] for u in (await client.get("/paths/courses", headers=editor)).json()["courses"][0]["units"]]
 
     assert (await client.post("/paths/studio/km/units/km-u9/publish", headers=editor)).status_code == 403

@@ -6622,7 +6622,8 @@
     "state": {
       "done": "done",
       "started": "started",
-      "new": "not started"
+      "new": "not started",
+      "locked": "locked"
     },
     "canWrite": "can write",
     "meetTitle": "New letter",
@@ -6706,7 +6707,9 @@
       "checkDone": "Check done!",
       "stars": "{n} of 3 stars",
       "prize": "Prize picture: {n} of {total} pieces"
-    }
+    },
+    "register": "Register",
+    "registerHint": "Register for this course to start. Letters open one by one, at your level."
   },
   "khmerPathStudio": {
     "title": "Language Studio",
@@ -6811,7 +6814,12 @@
       "addStop": "Add stop",
       "newStopHelp": "A short id that never changes (aa, ae, check-9): children's progress is kept under it.",
       "published": "The unit is live: children see it on the path.",
-      "unpublished": "The unit is hidden from children."
+      "unpublished": "The unit is hidden from children.",
+      "ages": "Ages",
+      "agesHelp": "Who this unit is for, like a skill lesson. Learners older than this range find it already open. Learners more than a year younger do not see it yet. In between, its letters open one by one. Leave both empty for every age (best for the first units of a language).",
+      "agesFrom": "From age",
+      "agesTo": "To age",
+      "agesWrong": "Ages go from 3 to 99, and \"From\" is not more than \"To\"."
     },
     "steps": {
       "title": "Steps",

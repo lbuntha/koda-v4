@@ -9,7 +9,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Check, ListChecks, PenLine, Play, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, ListChecks, Lock, PenLine, Play, Plus, Volume2 } from "lucide-react";
 import { UIBadge, UIButton, UIProgressBar } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
 import { useT } from "../lib/i18n";
@@ -20,8 +20,9 @@ import { SoundNames, useSoundNames } from "../soundNames/store";
 import { canSpeak, canSpeakAny } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { glyph, PATH_LETTERS, type PathLetter } from "./letters";
-import { KhmerPathProgress, type PathProgressStore, type PathStep } from "./progress";
-import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, withPublished, metLetters, firstNotDone, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop, type UnitStops } from "./path";
+import { KhmerPathProgress, type PathProgressStore, type PathRecord, type PathStep } from "./progress";
+import { useCourseRegistrations } from "./courseRegistration";
+import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, withPublished, metLetters, planPath, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop, type UnitStops } from "./path";
 import type { RoundSettings } from "./find";
 import { Missed } from "./missed";
 import { PracticeRound } from "./practice/PracticeRound";
@@ -63,11 +64,12 @@ const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600
 type Open = { id: string; step: "meet" | "find" | "trace" | "read" | "done" | "check" | "checkRead"; review?: string[] };
 
 /** The path: a live course (Khmer unless `courseId` says), or a course given whole (`course`). */
+// A course given whole is a preview: everything open. A live course opens as skills do (registered, in order, by age).
 export const KhmerPathPage: React.FC<Props> = (props) =>
-  props.course ? <PathScreen {...props} course={props.course} /> : <LivePath {...props} courseId={props.courseId ?? "km"} />;
+  props.course ? <PathScreen {...props} course={props.course} /> : <LivePath {...props} courseId={props.courseId ?? "km"} gated />;
 
 /** A live course: its units, and the content of the ones near the child, downloaded as the child goes. */
-const LivePath: React.FC<Props & { courseId: string }> = ({ courseId, ...rest }) => {
+const LivePath: React.FC<Props & { courseId: string; gated: boolean }> = ({ courseId, ...rest }) => {
   useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
   const units = usePathUnits(courseId);
   const reachedOf = (us: readonly UnitStops[]) => unitReached(us, KhmerPathProgress.forCourse(courseId).all());
@@ -77,7 +79,7 @@ const LivePath: React.FC<Props & { courseId: string }> = ({ courseId, ...rest })
 };
 
 /** The course's settings for every screen inside: language, help, whether practice is logged. */
-const PathScreen: React.FC<Props & { course: CourseView }> = (props) => {
+const PathScreen: React.FC<Props & { course: CourseView; gated?: boolean }> = (props) => {
   const { language } = useT();
   const { course, practiceOnly = false } = props;
   const pc = useMemo(() => pathCourseOf(course, language, !practiceOnly), [course, language, practiceOnly]);
@@ -88,8 +90,13 @@ const PathScreen: React.FC<Props & { course: CourseView }> = (props) => {
   );
 };
 
-const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, course, progress, practiceOnly = false, startAt }) => {
+const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, course, progress, practiceOnly = false, startAt, gated = false }) => {
   const { t, language } = useT();
+  const registration = useCourseRegistrations();
+  // Authors see the whole course; a learner registers, then it opens in order by their age.
+  const opensAll = !gated || isAuthor;
+  const registered = opensAll || registration.isRegistered(course.id);
+  const [registering, setRegistering] = useState(false);
   const shelf = useTraceShelf();
   useSoundNames(course.id);
   useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);
@@ -243,8 +250,9 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
     if (at >= 0 && !reads[stop.id] && !practiceOnly) void ReadContent.refresh(course.id, () => at);
     setOpen(firstStep(stop));
   };
+  const planOf = (rec: PathRecord) => planPath(stops, units ?? [], rec, { age: registration.age, all: opensAll, needsRead });
   const after = (fromId: string) => {
-    const next = firstNotDone(stops, store.all(), needsRead);
+    const next = planOf(store.all()).next;
     return next && next.id !== fromId ? next : null;
   };
   /** The course's own name in the app's language (Khmer's is "Learn Khmer", as always). */
@@ -308,7 +316,16 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
     );
   }
 
-  const next = firstNotDone(stops, record, needsRead);
+  const plan = planOf(record);
+  const next = registered ? plan.next : null;
+  const register = async () => {
+    setRegistering(true);
+    try {
+      await registration.register(course.id);
+    } finally {
+      setRegistering(false);
+    }
+  };
   // Counts and ticks never go down when reading is published later: a letter
   // is learned once met, found and written. Reading still waiting is what the
   // big button offers next.
@@ -320,6 +337,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
   };
   const sections: { key: string; title: string; stops: Stop[] }[] = [];
   for (const st of stops) {
+    if (plan.hidden.has(st.kind === "check" ? st.group : st.letter.group)) continue;
     const first = st.kind === "letter" ? st.letter : st.letters[0];
     const group = st.kind === "check" ? st.group : first.group;
     const key = `unit-${group}`;
@@ -362,7 +380,14 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
           ) : null}
         </div>
         <UIProgressBar value={done} max={letters.length} label={courseTitle} />
-        {next ? (
+        {!registered ? (
+          <>
+            <p className="text-sm text-body">{t("khmerPath.registerHint")}</p>
+            <UIButton fullWidth size="lg" icon={<Plus className="h-5 w-5" />} isLoading={registering} onClick={() => void register()}>
+              {t("khmerPath.register")}
+            </UIButton>
+          </>
+        ) : next ? (
           <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={() => openStop(next)}>
             {next.kind === "check"
               ? t("khmerPath.check.next")
@@ -386,14 +411,22 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
             {section.stops.map((st) => {
               const isDone = stopDone(st, record);
               const isNext = next?.id === st.id;
+              // Not open yet: registered, the ones before it done (or a unit below their age).
+              const locked = !registered || !plan.open.has(st.id);
               const tone = isDone
                 ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
                 : isNext
                   ? "border-indigo-400 bg-indigo-50 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200"
-                  : "border-line bg-surface text-ink";
+                  : locked
+                    ? "border-line bg-surface-muted text-muted opacity-60"
+                    : "border-line bg-surface text-ink";
               const tick = isDone ? (
                 <span aria-hidden className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-emerald-500 text-white">
                   <Check className="h-3 w-3" />
+                </span>
+              ) : locked ? (
+                <span aria-hidden className="absolute right-1 top-1 text-muted">
+                  <Lock className="h-3.5 w-3.5" />
                 </span>
               ) : null;
               const base = `relative grid aspect-square w-full place-items-center rounded-2xl border-2 font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${tone}`;
@@ -403,8 +436,9 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
                   <li key={st.id}>
                     <button
                       type="button"
+                      disabled={locked}
                       onClick={() => openStop(st)}
-                      aria-label={`${t("khmerPath.check.title", { letters })}. ${t(`khmerPath.state.${isDone ? "done" : "new"}`)}`}
+                      aria-label={`${t("khmerPath.check.title", { letters })}. ${t(`khmerPath.state.${isDone ? "done" : locked ? "locked" : "new"}`)}`}
                       className={`${base} text-xs`}
                     >
                       <span className="grid place-items-center gap-0.5">
@@ -424,8 +458,9 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
                 <li key={st.id}>
                   <button
                     type="button"
+                    disabled={locked}
                     onClick={() => openStop(st)}
-                    aria-label={`${glyph(l.letter)}. ${t(`khmerPath.state.${state}`)}${writes ? `. ${t("khmerPath.canWrite")}` : ""}`}
+                    aria-label={`${glyph(l.letter)}. ${t(`khmerPath.state.${locked ? "locked" : state}`)}${writes ? `. ${t("khmerPath.canWrite")}` : ""}`}
                     className={`${base} ${tileSize(l)}`}
                   >
                     <span lang={pc.language} dir={pc.dir}>{glyph(l.letter)}</span>

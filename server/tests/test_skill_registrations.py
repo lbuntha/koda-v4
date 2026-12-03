@@ -92,3 +92,26 @@ async def test_a_child_cannot_register_a_skill_above_their_age(client, db, signu
     # Older than the range is fine: going back to easier work is allowed.
     older = await child(12)
     assert (await client.post("/skill-registrations/early-math", headers=older)).status_code == 201
+
+
+async def test_a_live_language_course_registers_like_a_skill(client, db, signup_body):
+    """`course:km` sits on the same list as skills; only a live course can be joined."""
+    await db.path_courses.insert_many(
+        [
+            {"id": "km", "language": "km", "title": {"en": "Khmer"}, "published": True, "order": 0},
+            {"id": "fr", "language": "fr", "title": {"en": "French"}, "published": False, "order": 1},
+        ]
+    )
+    _, auth = await _signup(client, signup_body())
+
+    added = await client.post("/skill-registrations/course:km", headers=auth)
+    assert added.status_code == 201, added.text
+    assert added.json()["skillId"] == "course:km"
+    listed = (await client.get("/skill-registrations", headers=auth)).json()["registrations"]
+    assert [item["skillId"] for item in listed] == ["course:km"]
+
+    assert (await client.post("/skill-registrations/course:fr", headers=auth)).status_code == 404
+    assert (await client.post("/skill-registrations/course:xx", headers=auth)).status_code == 404
+
+    assert (await client.delete("/skill-registrations/course:km", headers=auth)).status_code == 204
+    assert (await client.get("/skill-registrations", headers=auth)).json()["registrations"] == []

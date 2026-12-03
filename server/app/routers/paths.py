@@ -16,7 +16,7 @@ import re
 from typing import Annotated, Any
 
 from fastapi import APIRouter
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.deps import AUTHENTICATED, Db
 from app.errors import AppError, NotFound
@@ -114,10 +114,19 @@ class UnitIn(Model):
     order: int = Field(ge=0, le=10_000)
     stops: list[Annotated[str, Field(pattern=STOP_ID.pattern)]] = Field(default_factory=list, max_length=60)
     tags: list[Tag] = Field(default_factory=list, max_length=12)
+    #: Who the unit is for, [from, to] years old; none: every age. Below a learner it starts open,
+    #: more than a year above it is held back, as a skill's lesson age bands are.
+    ages: Annotated[list[Annotated[int, Field(ge=3, le=99)]], Field(min_length=2, max_length=2)] | None = None
+
+    @model_validator(mode="after")
+    def _ages_in_order(self) -> UnitIn:
+        if self.ages and self.ages[0] > self.ages[1]:
+            raise ValueError("ages must be [from, to] with from <= to")
+        return self
 
 
 def _unit_out(row: dict[str, Any]) -> dict[str, Any]:
-    keep = ("id", "course", "order", "title", "stops", "tags", "published", "publishedAt", "updatedBy")
+    keep = ("id", "course", "order", "title", "stops", "tags", "ages", "published", "publishedAt", "updatedBy")
     out = {k: row.get(k) for k in keep}
     out["updatedAt"] = row["updatedAt"].isoformat() if row.get("updatedAt") else None
     return out

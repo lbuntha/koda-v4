@@ -78,6 +78,8 @@ export interface UnitIn {
   order: number;
   stops: string[];
   tags: UnitTagIn[];
+  /** Who the unit is for, [from, to] years old; none: every age. */
+  ages?: [number, number] | null;
 }
 
 export interface StudioUnit extends UnitIn {

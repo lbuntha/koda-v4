@@ -36,6 +36,8 @@ export interface PathUnit {
   title: Record<string, string>;
   stops: string[];
   tags: UnitTag[];
+  /** Who the unit is for, [from, to] years old; none: every age. */
+  ages?: [number, number] | null;
   /** The symbol of each published stop that is not a built-in letter (a vowel's ា), so the path can draw it before the unit downloads. */
   symbols?: Record<string, string>;
 }

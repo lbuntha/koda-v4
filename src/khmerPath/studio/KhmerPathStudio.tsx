@@ -147,12 +147,14 @@ export const KhmerPathStudio: React.FC = () => {
         title: a.title,
         stops: a.stops,
         tags: a.tags,
+        ages: a.ages ?? null,
         order: b.order,
       });
       await PathStudioAPI.saveUnit(course, b.id, {
         title: b.title,
         stops: b.stops,
         tags: b.tags,
+        ages: b.ages ?? null,
         order: a.order,
       });
       await refreshUnits();
@@ -401,6 +403,7 @@ const UnitEditor: React.FC<{
     order: unit.order,
     stops: unit.stops,
     tags: unit.tags,
+    ages: unit.ages ?? null,
   });
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -587,6 +590,8 @@ const UnitEditor: React.FC<{
         </div>
       </section>
 
+      <UnitAges ages={form.ages ?? null} onChange={(ages) => edit({ ages })} />
+
       <section className={themeSystem.card("default", "space-y-3 p-4")}>
         <h3 className="font-black text-ink">{t("khmerPathStudio.unit.tags")}</h3>
         <p className="text-sm text-muted">{t("khmerPathStudio.unit.tagsHelp")}</p>
@@ -748,5 +753,41 @@ const UnitEditor: React.FC<{
         </div>
       </section>
     </div>
+  );
+};
+
+/**
+ * Who a unit is for, [from, to] years old, as a skill's lessons carry: below a
+ * learner it starts open, more than a year above them it is held back, and in
+ * between it opens in order. Both empty: every age.
+ */
+const UnitAges: React.FC<{ ages: [number, number] | null; onChange(ages: [number, number] | null): void }> = ({ ages, onChange }) => {
+  const { t } = useT();
+  const [from, setFrom] = useState(ages ? String(ages[0]) : "");
+  const [to, setTo] = useState(ages ? String(ages[1]) : "");
+  const valid = (f: string, tt: string) => Boolean(f && tt) && Number(f) >= 3 && Number(tt) <= 99 && Number(f) <= Number(tt);
+  const set = (f: string, tt: string) => {
+    setFrom(f);
+    setTo(tt);
+    if (!f && !tt) onChange(null);
+    else if (valid(f, tt)) onChange([Number(f), Number(tt)]);
+  };
+  const wrong = Boolean(from || to) && !valid(from, to);
+  return (
+    <section className={themeSystem.card("default", "space-y-3 p-4")}>
+      <h3 className="font-black text-ink">{t("khmerPathStudio.unit.ages")}</h3>
+      <p className="text-sm text-muted">{t("khmerPathStudio.unit.agesHelp")}</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="w-28">
+          <span className={FIELD}>{t("khmerPathStudio.unit.agesFrom")}</span>
+          <UIInput type="number" inputMode="numeric" min={3} max={99} value={from} onChange={(e) => set(e.target.value, to)} />
+        </label>
+        <label className="w-28">
+          <span className={FIELD}>{t("khmerPathStudio.unit.agesTo")}</span>
+          <UIInput type="number" inputMode="numeric" min={3} max={99} value={to} onChange={(e) => set(from, e.target.value)} />
+        </label>
+      </div>
+      {wrong ? <p className="text-sm font-bold text-rose-700 dark:text-rose-300">{t("khmerPathStudio.unit.agesWrong")}</p> : null}
+    </section>
   );
 };
