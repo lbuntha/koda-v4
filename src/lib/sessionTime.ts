@@ -373,3 +373,63 @@ export function useStudyGate(): StudyGate {
 
   return studyGateNow();
 }
+
+/** The share of the day's minutes at which the child is told time is running low. */
+export const ALERT_SHARE = 0.8;
+/** How long the alert stays on screen. */
+export const ALERT_MS = 4_000;
+
+const ALERT_KEY = "koda_time_alert_v1";
+
+/**
+ * Whether the "time is running low" alert is due: a cap is set, at least 80% of
+ * it is spent, and it is not spent yet (the closed screen says that instead).
+ */
+export const alertDue = (spentMinutes: number, cap: number | null): boolean =>
+  cap !== null && cap > 0 && spentMinutes >= Math.ceil(cap * ALERT_SHARE) && spentMinutes < cap;
+
+/** The day the alert was last shown to a learner on this device, so it shows once a day. */
+export const TimeAlertAPI = {
+  shownOn(learnerId: string = currentLearnerId()): string | null {
+    try {
+      return localStorage.getItem(`${ALERT_KEY}__${learnerId}`);
+    } catch {
+      return null;
+    }
+  },
+  markShown(learnerId: string = currentLearnerId(), now: Date = new Date()): void {
+    try {
+      localStorage.setItem(`${ALERT_KEY}__${learnerId}`, today(now));
+    } catch {
+      /* without storage it may show again: a reminder twice is harmless */
+    }
+  },
+  /** Whether it has been shown already this learning day. */
+  shownToday(learnerId: string = currentLearnerId(), now: Date = new Date()): boolean {
+    return TimeAlertAPI.shownOn(learnerId) === today(now);
+  },
+};
+
+/**
+ * The minutes left when the alert should flash now, else `null`.
+ *
+ * Fires once, the first time the day's minutes pass 80% of the cap, then clears
+ * itself after `ALERT_MS`. It is remembered for the day, so moving between
+ * screens or reopening the app does not show it again.
+ */
+export function useTimeAlert(): number | null {
+  const { cap, spent, left } = useStudyGate();
+  const [showing, setShowing] = useState<number | null>(null);
+  const due = alertDue(spent, cap);
+  useEffect(() => {
+    if (!due || left === null || TimeAlertAPI.shownToday()) return;
+    TimeAlertAPI.markShown();
+    setShowing(left);
+  }, [due, left]);
+  useEffect(() => {
+    if (showing === null) return;
+    const id = setTimeout(() => setShowing(null), ALERT_MS);
+    return () => clearTimeout(id);
+  }, [showing]);
+  return showing;
+}

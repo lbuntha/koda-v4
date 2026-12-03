@@ -12,6 +12,7 @@ export * from "./UIMatchPairs";
 export * from "./UIGuideBubble";
 export * from "./UIKidMessage";
 export * from "./UIAnswerFlash";
+export { UITimeAlert, type UITimeAlertProps } from "./UITimeAlert";
 export * from "./UILessonCard";
 export * from "./UILessonIcon";
 export * from "./UIMenu";

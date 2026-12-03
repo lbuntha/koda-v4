@@ -645,6 +645,26 @@ html.theme-light,
 }
 .ui-burst { animation: ui-burst 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 
+/* Time running low (UITimeAlert): one soft flash, then a card that shows for ~4s and fades. */
+@keyframes ui-time-flash {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ui-time-flash { animation: ui-time-flash 1.2s ease-out both; }
+@keyframes ui-time-card {
+  0% { transform: scale(0.85); opacity: 0; }
+  8% { transform: scale(1.04); opacity: 1; }
+  12% { transform: scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ui-time-card { animation: ui-time-card 4s ease-out both; }
+/* Less motion: no flash at all (it would stay as a tint); the card just shows, then goes. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-time-flash { display: none; }
+}
+
 /* A medallion that pops in with a little overshoot. */
 @keyframes ui-pop-in {
   0% { transform: scale(0.4); opacity: 0; }
@@ -757,6 +777,8 @@ html.theme-light,
   .koda-bob,
   .koda-celebrate-icon,
   .ui-burst,
+  .ui-time-flash,
+  .ui-time-card,
   .ui-pop-in,
   .ui-shake,
   .ui-tick,

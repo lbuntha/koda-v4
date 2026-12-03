@@ -102,6 +102,7 @@ import {
 import { refreshNotificationToken } from "./lib/push";
 import { onNotificationClick } from "./lib/push/landing";
 import { DayDoneScreen } from "./components/DayDoneScreen";
+import { TimeLowAlert } from "./components/TimeLowAlert";
 import { ParentSetup, setupSeenKey } from "./components/onboarding/ParentSetup";
 import { AboutYou, shouldAskAboutYou } from "./components/onboarding/AboutYou";
 import { AvatarPickerModal } from "./components/account/AvatarPickerModal";
@@ -987,6 +988,7 @@ export default function App() {
   const khmerWritingHere = activeTab === "game" && !inRound && learnCategory === "lessons" && Boolean(khmerPathOpen) && khmerWriting;
 
   return (
+    <>
     <MainLayout
       // Only a running round wants the full width; the picker is a normal page.
       contained={!inLesson}
@@ -1470,5 +1472,8 @@ export default function App() {
         onAwardXp={awardXp}
       />
     </MainLayout>
+    {/* Time running low: once a day, at 80% of the minutes a grown-up set, a 4-second flash over any screen. */}
+    <TimeLowAlert />
+    </>
   );
 }

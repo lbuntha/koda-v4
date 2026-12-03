@@ -1548,7 +1548,12 @@
     },
     "saved": "Everything you earned is saved.",
     "savedToday": "Everything you earned today is saved.",
-    "backHome": "Back home"
+    "backHome": "Back home",
+    "timeLow": {
+      "one": "1 minute left today",
+      "many": "{minutes} minutes left today",
+      "body": "Time to finish up soon."
+    }
   },
   "catalog": {
     "error": {

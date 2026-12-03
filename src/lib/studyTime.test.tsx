@@ -481,3 +481,41 @@ describe("the screen a child is shown when Koda is asleep", () => {
     expect(ways).toEqual(["Back home"]);
   });
 });
+
+describe("the time-running-low alert", () => {
+  const Alert: React.FC<{ hook: Loaded["useTimeAlert"] }> = ({ hook }) => {
+    const left = hook();
+    return left === null ? null : <p>{left} left</p>;
+  };
+
+  it("is due from 80% of the cap until the cap itself, and never without one", async () => {
+    const { alertDue } = await load();
+    expect(alertDue(23, 30)).toBe(false);
+    expect(alertDue(24, 30)).toBe(true);
+    expect(alertDue(29, 30)).toBe(true);
+    expect(alertDue(30, 30)).toBe(false); // spent: the closed screen says so instead
+    expect(alertDue(500, null)).toBe(false);
+  });
+
+  it("flashes once at 80%, goes after 4 seconds, and does not come back that day", async () => {
+    useClock();
+    const mod = await load();
+    mod.ChildSettingsAPI.set("l_mia", { sessionMinutes: 10 });
+    act(() => mod.SessionTimeAPI.record(7 * 60));
+    const { unmount } = render(<Alert hook={mod.useTimeAlert} />);
+    expect(screen.queryByText(/left/)).toBeNull();
+
+    act(() => mod.SessionTimeAPI.record(60)); // 8 of 10 minutes
+    expect(screen.getByText("2 left")).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(mod.ALERT_MS);
+    });
+    expect(screen.queryByText(/left/)).toBeNull();
+
+    // Another screen, or the app opened again: not again today.
+    unmount();
+    render(<Alert hook={mod.useTimeAlert} />);
+    act(() => mod.SessionTimeAPI.record(60));
+    expect(screen.queryByText(/left/)).toBeNull();
+  });
+});
