@@ -13,13 +13,20 @@ export const LONG_WORD = 12;
 /** Longer than this many letters is long for a beginner's sentence (Khmer has no spaces to count words by). */
 export const LONG_SENTENCE = 60;
 
-export type PublishWarning = { kind: "newLetters" | "longWord" | "longSentence"; text: string };
+export type PublishWarning = { kind: "newLetters" | "longWord" | "longSentence" | "noMeaning"; text: string };
 
 const length = (text: string) => [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].length;
 
-/** The warnings for a stop, given the symbols taught up to and including it (empty: not checked). */
-export function publishWarnings(draft: StopDraft, taught: readonly string[]): PublishWarning[] {
+/**
+ * The warnings for a stop, given the symbols taught up to and including it (empty: not checked), and
+ * the help language whose missing meanings only warn (Khmer's course: the server blocks them elsewhere).
+ */
+export function publishWarnings(draft: StopDraft, taught: readonly string[], meaningIn: string | null = null): PublishWarning[] {
   const out: PublishWarning[] = [];
+  if (meaningIn) {
+    const all = [...(draft.meet?.word ? [draft.meet.word] : []), ...draft.words, ...draft.build];
+    for (const w of all) if (w.text && !w.help[meaningIn]?.meaning?.trim()) out.push({ kind: "noMeaning", text: w.text });
+  }
   const words = [...(draft.meet?.word ? [draft.meet.word] : []), ...draft.words, ...draft.build].map((w) => w.text).filter(Boolean);
   const sentences = draft.sentences.map((s) => s.text).filter(Boolean);
   for (const text of [...new Set([...words, ...sentences])]) {

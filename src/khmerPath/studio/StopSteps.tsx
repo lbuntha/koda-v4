@@ -212,7 +212,7 @@ export const StopEditor: React.FC<{
     };
     // Once per stop: the letters before it do not change while it is open.
   }, [stopId]);
-  const warnings = publishWarnings(draft, taught);
+  const warnings = publishWarnings(draft, taught, language === "km" ? (helpLangs[0] ?? null) : null);
 
   /** Every word or sentence the stop shows, with where it lives, in the order the Studio shows them. */
   const items: { ref: ItemRef; item: PathWord | PathSentence }[] = [

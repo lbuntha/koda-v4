@@ -100,7 +100,9 @@ def content_problems(draft: dict[str, Any], course: dict[str, Any]) -> list[str]
                     out.append(f"The meaning of {label!r} {why}.")
                 if not _script_ok(meaning, lang):
                     out.append(f"The meaning of {label!r} is not written in {_language_name(lang)}.")
-        if needs_meaning and first_help and not ((help_.get(first_help) or {}).get("meaning") or "").strip():
+        # Khmer's course is mostly for Khmer children, who read no help: its missing meanings are a
+        # warning in the Studio (publishWarnings.ts), not a block. Every other course needs them.
+        if needs_meaning and first_help and language != "km" and not ((help_.get(first_help) or {}).get("meaning") or "").strip():
             out.append(f"{label!r} has no meaning in {_language_name(first_help)}.")
 
     meet = draft.get("meet") or {}

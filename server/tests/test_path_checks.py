@@ -43,6 +43,8 @@ def test_khmer_in_a_non_standard_order_is_caught():
 def test_a_word_needs_a_meaning_in_the_first_help_language():
     assert "'ship' has no meaning in Khmer." in content_problems({"words": [word("ship")]}, EN)
     assert content_problems({"words": [word("ship")]}, {**EN, "help": []}) == []
+    # Khmer's course only warns (in the Studio): its children read no help.
+    assert content_problems({"words": [word("បី")]}, KM) == []
 
 
 def test_a_question_s_answer_must_be_a_choice():

@@ -12,6 +12,12 @@ describe("what the Publish step asks the editor to look at", () => {
     expect(publishWarnings(draft, [])).toEqual([]);
   });
 
+  it("flags a word with no meaning in the given help language (Khmer's course: a warning, not a block)", () => {
+    const draft = { ...emptyDraft(), words: [word("បី"), { ...word("ពីរ"), help: { en: { meaning: "two" } } }] };
+    expect(publishWarnings(draft, [], "en")).toEqual([{ kind: "noMeaning", text: "បី" }]);
+    expect(publishWarnings(draft, [])).toEqual([]);
+  });
+
   it("flags a long word or sentence for a beginner", () => {
     const draft = { ...emptyDraft(), words: [word("extraordinarily")], sentences: [sentence("A ".repeat(40).trim())] };
     expect(publishWarnings(draft, []).map((w) => w.kind)).toEqual(["longWord", "longSentence"]);

@@ -6951,7 +6951,8 @@
       "newLetters": "“{text}” uses letters not taught yet.",
       "longWord": "“{text}” is a long word for a beginner.",
       "longSentence": "“{text}” is a long sentence for a beginner.",
-      "more": "and {n} more"
+      "more": "and {n} more",
+      "noMeaning": "“{text}” has no meaning in the help language yet."
     }
   },
   "languagePath": {
