@@ -304,6 +304,25 @@ const MatchBurst: React.FC = () => (
   </span>
 );
 
+const SandcastleShoreEffects: React.FC<{ complete: boolean }> = ({ complete }) => (
+  <svg aria-hidden="true" data-scene-effect={complete ? "celebration" : "arrival"}
+    className="pointer-events-none absolute inset-0 z-[1] h-full w-full" viewBox="0 0 1000 750">
+    {complete ? (
+      <motion.g initial={{ opacity: 0, y: 14 }} animate={{ opacity: [0, 1, 0], y: -12 }}
+        transition={{ duration: .75, delay: .18, ease: "easeOut" }} fill="#fff8d9">
+        <path d="M702 76q3 16 16 19-13 3-16 19-3-16-16-19 13-3 16-19Z" />
+        <path d="M827 69q3 13 13 16-10 3-13 16-3-13-13-16 10-3 13-16Z" />
+        <path d="M839 132q2 9 10 12-8 2-10 11-2-9-10-11 8-3 10-12Z" />
+      </motion.g>
+    ) : (
+      <motion.path d="M0 261c135-25 209 30 343 15s216-42 361-16 194 18 296-4"
+        fill="none" stroke="#fffdf1" strokeWidth={6}
+        initial={{ opacity: 0, y: -8 }} animate={{ opacity: [0, .75, 0], y: 15 }}
+        transition={{ duration: .9, ease: "easeOut" }} />
+    )}
+  </svg>
+);
+
 export const ObjectHunt: React.FC<ActivityProps<ObjectHuntParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
   const setup = useMemo<ObjectHuntSetup>(() => ({ ...params, ...params.question }), [params]);
@@ -457,7 +476,7 @@ export const ObjectHunt: React.FC<ActivityProps<ObjectHuntParams>> = ({ params, 
       guide={practising ? undefined : guide} guideMethod={observationGuideMethod(params)} nudge={nudge}
       iconName="Search" iconTone="indigo"
       onReadAloud={practising || !speechEnabled ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(promptFor(question), { rate: speechRate }); }}>
-      <section aria-label={to("hunt.sceneLabel", { scene: sceneName(question.scene.id) })} className="mx-auto w-full max-w-[760px] space-y-3 md:space-y-2">
+      <section aria-label={to("hunt.sceneLabel", { scene: sceneName(question.scene.id) })} className="mx-auto w-full max-w-[760px] space-y-3 sm:space-y-1">
         {listViewEnabled && (
         <div className="flex items-center justify-end gap-1" role="group" aria-label={to("hunt.searchView")}>
           <button type="button" aria-pressed={view === "scene"} onClick={() => setViewMode("scene")}
@@ -472,28 +491,26 @@ export const ObjectHunt: React.FC<ActivityProps<ObjectHuntParams>> = ({ params, 
         )}
         <p className="sr-only" aria-live="polite">{to("hunt.foundCount", { found: String(found.size), total: String(question.targets.length) })}</p>
         {view === "scene" ? (
+        // Cap the 4:3 board by available height on desktop so the tray stays in view.
         <motion.div initial={motionOK ? { scale: .975, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={SPRING.settle}
-          className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border-[6px] border-white bg-sky-100 shadow-[0_22px_55px_rgba(30,70,100,0.22)] ring-1 ring-sky-200/60">
+          className="relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-[2rem] border-[6px] border-white bg-sky-100 shadow-[0_22px_55px_rgba(30,70,100,0.22)] ring-1 ring-sky-200/60 sm:max-w-[max(20.5rem,calc((100dvh-21rem)*4/3))]">
           <div className="absolute inset-0">
             <SvgAsset id={question.scene.backdrop} size="100%" cover className="h-full w-full" />
           </div>
-          {motionOK && <>
-            <motion.div aria-hidden className="pointer-events-none absolute left-[-18%] top-[41%] z-[1] h-2 w-[42%] rounded-full bg-white/50 blur-[1px]" animate={{ x: [0, 560, 0], opacity: [.35, .75, .35] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }} />
-            <motion.div aria-hidden className="pointer-events-none absolute right-[-12%] top-[49%] z-[1] h-1.5 w-[32%] rounded-full bg-cyan-50/60" animate={{ x: [0, -440, 0], opacity: [.25, .65, .25] }} transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }} />
-            <motion.div aria-hidden className="pointer-events-none absolute left-[10%] top-[12%] z-[1] h-2 w-2 rounded-full bg-white shadow-[18px_8px_0_2px_rgba(255,255,255,.8),42px_-4px_0_1px_rgba(255,255,255,.65)]" animate={{ x: [0, 35, 0], y: [0, -4, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }} />
-          </>}
+          {motionOK && question.scene.id === "beach-sandcastle-shore" && (
+            <SandcastleShoreEffects key={question.id} complete={round.feedback?.status === "correct"} />
+          )}
           {question.objects.map((object, index) => {
             const key = keyOf(object);
             const isFound = found.has(key);
             const isTarget = question.targets.includes(key);
             const isCelebrating = celebratingId === key;
-            const baseRotation = object.rotation ?? 0;
             return (
               <motion.button key={key} type="button" aria-label={to("hunt.searchItem", { n: String(index + 1) })}
                 ref={(node) => { if (node) sceneObjectRefs.current.set(key, node); else sceneObjectRefs.current.delete(key); }}
                 data-object-id={key} data-match-state={isCelebrating ? "celebrating" : isFound ? "found" : "searching"}
-                onClick={() => choose(object)} initial={motionOK ? { opacity: 0, y: 8, rotate: baseRotation } : false} whileTap={motionOK ? { scale: .88 } : undefined} whileHover={motionOK && !isFound ? { scale: 1.05 } : undefined}
-                animate={isCelebrating && motionOK ? { opacity: .38, y: 2, scale: .88, rotate: baseRotation } : { opacity: 1, y: 0, scale: 1, rotate: baseRotation }}
+                onClick={() => choose(object)} initial={motionOK ? { opacity: 0 } : false}
+                animate={{ opacity: isCelebrating && motionOK ? .38 : 1 }}
                 transition={isCelebrating && motionOK ? { type: "spring", stiffness: 520, damping: 22, mass: .65 } : { ...SPRING.enter, delay: stagger(index, .045, .35) }}
                 className="absolute grid cursor-pointer place-items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
                 style={{ left: `${object.x - object.hitPadding}%`, top: `${object.y - object.hitPadding}%`, width: `${object.width + object.hitPadding * 2}%`, height: `${object.height + object.hitPadding * 2}%`, zIndex: object.z }}>
@@ -504,6 +521,7 @@ export const ObjectHunt: React.FC<ActivityProps<ObjectHuntParams>> = ({ params, 
                 <span data-visual-scale={isTarget ? "target" : "ordinary"} className="pointer-events-none grid h-full w-full place-items-center transition-transform duration-200"
                   style={{
                     transform: `scale(${question.targetScale * (object.visualScale ?? 1)})${object.mirrored ? " scaleX(-1)" : ""}`,
+                    rotate: `${object.rotation ?? 0}deg`,
                     opacity: isFound ? 1 : .85,
                     // Shadow rounds flatten every object to its outline, so only
                     // contour is left to match. Camouflage rounds drain colour
@@ -543,7 +561,7 @@ export const ObjectHunt: React.FC<ActivityProps<ObjectHuntParams>> = ({ params, 
           </motion.div>
         )}
         <motion.div initial={motionOK ? { y: 10, opacity: 0 } : false} animate={{ y: 0, opacity: 1 }} transition={SPRING.enter}
-          className="flex items-center justify-center gap-5 overflow-x-auto px-3 py-2" aria-label={to("hunt.toFind")}>
+          className="flex items-center justify-center gap-5 overflow-x-auto px-3 py-2 sm:py-0" aria-label={to("hunt.toFind")}>
           {question.category ? (
             // No preview art: showing pictures would hand back the template the
             // level exists to remove. The card names the group and counts down.

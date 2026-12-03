@@ -1,10 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fireEvent } from "@testing-library/react";
+import { useMotionOK } from "../kit";
 import { renderActivity } from "../kit/testing";
 import { skill } from ".";
 import { buildQuestion } from "./activities/ObjectHunt";
 
 const hunt = skill.activities["object-hunt"];
+
+vi.mock("../kit", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../kit")>(),
+  useMotionOK: vi.fn(() => true),
+}));
 
 describe("the hidden-object game", () => {
   it("keeps matches marked, accepts any target order, and celebrates the last", async () => {
@@ -62,6 +68,35 @@ describe("the hidden-object game", () => {
     expect(h.koda.only("sound.play")[0]?.args[0]).toBe("success");
     expect(h.koda.count("learning.answered")).toBe(1);
     h.unmount();
+  });
+
+  it.each([true, false])("scores Sandcastle Shore with motion enabled=%s", (motionOK) => {
+    vi.mocked(useMotionOK).mockReturnValue(motionOK);
+    const params = { seed: "shore-motion", mode: "rotation" as const, objectCount: 6, targetCount: 2, questionsPerRound: 1 };
+    const question = buildQuestion(params, 1);
+    const h = renderActivity(hunt, { params });
+    try {
+      const effect = () => document.querySelector("[data-scene-effect]")?.getAttribute("data-scene-effect");
+      const choose = (target: string) => {
+        const index = question.objects.findIndex((object) => object.id === target);
+        const button = h.screen.getByRole("button", { name: `Search item ${index + 1}` });
+        const art = button.querySelector<HTMLElement>("[data-visual-scale]");
+        expect(art?.style.rotate).toBe(`${question.objects[index].rotation}deg`);
+        expect(button.style.rotate).toBe("");
+        fireEvent.click(button);
+      };
+
+      expect(effect()).toBe(motionOK ? "arrival" : undefined);
+      choose(question.targets[0]);
+      expect(effect()).toBe(motionOK ? "arrival" : undefined);
+      expect(h.koda.count("learning.answered")).toBe(0);
+      choose(question.targets[1]);
+      expect(effect()).toBe(motionOK ? "celebration" : undefined);
+      expect(h.koda.count("learning.answered")).toBe(1);
+    } finally {
+      h.unmount();
+      vi.mocked(useMotionOK).mockReturnValue(true);
+    }
   });
 
   it("draws hidden targets smaller without shrinking their tap areas", () => {
