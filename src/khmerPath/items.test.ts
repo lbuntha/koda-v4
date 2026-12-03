@@ -40,3 +40,23 @@ describe("one item shape for every language", () => {
     expect(splitTiles("x", "typed")).toEqual([]);
   });
 });
+
+describe("splitTiles with a course's letter teams", () => {
+  const teams = ["sh", "igh", "ee", "th"];
+  it("keeps a team as one tile, the longest first", () => {
+    expect(splitTiles("ship", "letters", teams)).toEqual(["sh", "i", "p"]);
+    expect(splitTiles("light", "letters", teams)).toEqual(["l", "igh", "t"]);
+    expect(splitTiles("sheep", "letters", teams)).toEqual(["sh", "ee", "p"]);
+  });
+  it("matches a team whatever its case, and keeps the word's own letters", () => {
+    expect(splitTiles("Ship", "letters", teams)).toEqual(["Sh", "i", "p"]);
+  });
+  it("splits letter by letter without teams, and ignores a one-letter team", () => {
+    expect(splitTiles("ship", "letters")).toEqual(["s", "h", "i", "p"]);
+    expect(splitTiles("cat", "letters", ["a"])).toEqual(["c", "a", "t"]);
+  });
+  it("leaves the Khmer and typed rules as they were", () => {
+    expect(splitTiles("sh", "typed", teams)).toEqual([]);
+    expect(splitTiles("កា", "khmer", teams)).toEqual(splitTiles("កា", "khmer"));
+  });
+});

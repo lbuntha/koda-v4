@@ -23,6 +23,7 @@ from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import AppError, Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import Model
+from app.path_checks import content_problems
 from app.path_items import to_new, with_legacy
 from app.rebus_verify import icon_ids
 from app.repos import khmer_path as repo
@@ -264,11 +265,12 @@ def problems(draft: dict[str, Any], missing_photos: set[str] | frozenset[str] = 
     return out
 
 
-async def problems_of(db: Any, drafts: list[dict[str, Any]]) -> list[list[str]]:
-    """`problems` for several drafts, with one look in the library for their photos."""
+async def problems_of(db: Any, drafts: list[dict[str, Any]], course: dict[str, Any] | None = None) -> list[list[str]]:
+    """`problems` for several drafts, with one look in the library for their photos; with the course,
+    also the content checks a language course's stop needs (`path_checks`)."""
     wanted: set[str] = set().union(*(photos_in(d) for d in drafts)) if drafts else set()
     missing = await library_repo.missing_images(db, wanted)
-    return [problems(d, missing) for d in drafts]
+    return [problems(d, missing) + (content_problems(to_new(d), course) if course else []) for d in drafts]
 
 
 # ------------------------------------------------------------------ readers

@@ -12,12 +12,13 @@ import { canSpeakAny } from "../../library/voice";
 import { SoundNames } from "../../soundNames/store";
 import type { StopDraft } from "../content";
 import { letterById, PATH_LETTERS, type PathLetter } from "../letters";
+import type { Lookalikes } from "../find";
 import { stopLetter } from "../path";
 import { practiceReport } from "../practice/questions";
 import { isCheck } from "./aiFill";
 import { draftContent } from "./draftCourse";
 
-export const PracticeCheck: React.FC<{ course: string; stopId: string; draft: StopDraft; language: string; help: string | null }> = ({ course, stopId, draft, language, help }) => {
+export const PracticeCheck: React.FC<{ course: string; stopId: string; draft: StopDraft; language: string; help: string | null; lookalikes: Lookalikes }> = ({ course, stopId, draft, language, help, lookalikes }) => {
   const { t } = useT();
   const id = useId();
   const content = draftContent(stopId, draft);
@@ -31,6 +32,7 @@ export const PracticeCheck: React.FC<{ course: string; stopId: string; draft: St
     met: new Set(),
     settings: { canHear: (l) => Boolean(SoundNames.clipFor(course, l.letter)) || speaks, showsWord: () => true },
     canHearText: (_text, clip) => Boolean(clip) || speaks,
+    lookalikes,
   });
   return (
     <section aria-labelledby={id} className="space-y-2 rounded-2xl border border-line p-3">

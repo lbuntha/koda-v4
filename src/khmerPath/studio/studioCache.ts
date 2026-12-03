@@ -43,4 +43,5 @@ export const cacheKeys = {
   units: (course: string) => `units:${course}`,
   stops: (course: string, unit: string) => `stops:${course}:${unit}`,
   courseStops: (course: string) => `course-stops:${course}`,
+  checklist: (course: string) => `checklist:${course}`,
 };

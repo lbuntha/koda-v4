@@ -182,12 +182,20 @@ def build() -> tuple[list[dict], list[dict]]:
     return units, stops
 
 
+# Lower-case letters children mix up: "find the same" and spelling offer these as wrong answers.
+LOOKALIKES = [["b", "d", "p", "q"], ["m", "n", "u"], ["i", "j", "l"], ["h", "n"], ["f", "t"], ["v", "w", "y"], ["a", "e", "o"]]
+
+
 def main() -> None:
     seed = json.loads(SEED.read_text())
     units, stops = build()
+    # Every sound written with more than one letter (sh, igh) stays one tile when the Studio splits a word.
+    teams = sorted({s["draft"]["symbol"] for s in stops if len(s["draft"].get("symbol") or "") > 1}, key=lambda t: (-len(t), t))
     for course in seed["courses"]:
         if course["id"] == "en":
             course["classes"] = CLASSES
+            course["lookalikes"] = LOOKALIKES
+            course["teams"] = teams
     seed["units"]["en"] = units
     seed["stops"]["en"] = stops
     SEED.write_text(json.dumps(seed, ensure_ascii=False, indent=2) + "\n")

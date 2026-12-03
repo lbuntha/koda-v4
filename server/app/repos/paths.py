@@ -225,7 +225,7 @@ async def ensure_courses(db: AsyncIOMotorDatabase, courses: list[dict[str, Any]]
         res = await db.path_courses.update_one({"id": c["id"]}, {"$setOnInsert": {**c, "createdAt": t, "updatedAt": t}}, upsert=True)
         created += 1 if res.upserted_id is not None else 0
         # Settings added to the seed later reach a course that has none of its own yet.
-        for key in ("help", "tiles", "classes"):
+        for key in ("help", "tiles", "classes", "lookalikes", "teams"):
             if key in c:
                 await db.path_courses.update_one({"id": c["id"], key: {"$exists": False}}, {"$set": {key: c[key]}})
         # A kind of letter the seed adds (English's "Letter teams") joins the course's own, which stay as edited.

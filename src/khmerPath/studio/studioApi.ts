@@ -53,6 +53,10 @@ export interface CourseIn {
   title: Record<string, string>;
   tiles: TileRule;
   classes: LetterClass[];
+  /** Letters that look alike, one group each (b d p q): wrong answers in practice. */
+  lookalikes: string[][];
+  /** Letter teams kept as one tile when a word is split (sh, igh). */
+  teams: string[];
   order: number;
 }
 
@@ -100,7 +104,7 @@ export const PathStudioAPI = {
   publishUnit: (course: string, unit: string) => paths<StudioUnit>(`/${course}/units/${unit}/publish`, { method: "POST" }),
   unpublishUnit: (course: string, unit: string) => paths<StudioUnit>(`/${course}/units/${unit}/unpublish`, { method: "POST" }),
   /** Every stop of a course's units in one answer. */
-  courseStops: (course: string) => paths<{ stops: StudioStop[] }>(`/${course}/stops`),
+  courseStops: (course: string) => paths<{ stops: StudioStop[]; problems?: Record<string, string[]> }>(`/${course}/stops`),
   unitStops: (course: string, unit: string) => paths<{ stops: StudioStop[]; problems: Record<string, string[]> }>(`/${course}/units/${unit}/stops`),
   saveStop: (course: string, id: string, draft: StopDraft) => paths<StudioStop>(`/${course}/stops/${id}`, { method: "PUT", body: draft }),
   publishStop: (course: string, id: string) => paths<StudioStop>(`/${course}/stops/${id}/publish`, { method: "POST" }),

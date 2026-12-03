@@ -21,6 +21,7 @@ from pydantic import Field
 from app.deps import AUTHENTICATED, Db
 from app.errors import AppError, NotFound
 from app.models.common import Model
+from app.path_checks import built_in
 from app.path_items import to_new, with_legacy
 from app.repos import paths as repo
 from app.routers.khmer_path import STOP_ID, CanEdit, CanPublish, CanRead, StopDraft, _content, _draft_dump, _out, problems_of
@@ -65,6 +66,7 @@ class Tag(Model):
 
 LANG = Annotated[str, Field(pattern=r"^[a-z]{2,3}$")]
 TILE_RULES = ("khmer", "letters", "typed")
+SYMBOL = Annotated[str, Field(min_length=1, max_length=8)]
 
 
 class LetterClass(Model):
@@ -83,6 +85,10 @@ class CourseIn(Model):
     title: dict[str, Annotated[str, Field(max_length=80)]] = Field(default_factory=dict, max_length=8)
     tiles: str = Field(default="letters", pattern="^(" + "|".join(TILE_RULES) + ")$")
     classes: list[LetterClass] = Field(default_factory=list, max_length=8)
+    # Letters that look alike (b d p q; ក គ ត): wrong answers in "find the same" and spelling.
+    lookalikes: list[Annotated[list[SYMBOL], Field(min_length=2, max_length=12)]] = Field(default_factory=list, max_length=60)
+    # Letter teams kept as one tile when a word is split (sh, igh). Only the "letters" rule uses them.
+    teams: list[SYMBOL] = Field(default_factory=list, max_length=120)
     order: int = Field(default=0, ge=0, le=10_000)
 
 
@@ -96,6 +102,8 @@ def _course_out(row: dict[str, Any]) -> dict[str, Any]:
         "title": row.get("title") or {},
         "tiles": row.get("tiles") or ("khmer" if language == "km" else "letters"),
         "classes": row.get("classes") or [],
+        "lookalikes": row.get("lookalikes") or [],
+        "teams": row.get("teams") or [],
         "order": row.get("order", 0),
         "published": bool(row.get("published")),
     }
@@ -129,6 +137,16 @@ def unit_problems(unit: dict[str, Any], others: list[dict[str, Any]]) -> list[st
         if s in elsewhere:
             out.append(f'"{s}" is already in unit {elsewhere[s]}.')
     return out
+
+
+async def _stops_not_live(db: Any, course: str, stops: list[str]) -> list[str]:
+    """A unit goes live only when each of its stops is: children read published content, never drafts.
+    Khmer's built-in consonants and unit checks play without it (`path_checks.built_in`)."""
+    rows = {r["id"]: r for r in await repo.list_stops(db, course, stops)}
+    waiting = [s for s in stops if not (rows.get(s) or {}).get("published") and not built_in(course, s, (rows.get(s) or {}).get("draft"))]
+    if not waiting:
+        return []
+    return [f"{len(waiting)} of its stops are not live yet: {', '.join(waiting[:5])}{' …' if len(waiting) > 5 else ''}."]
 
 
 # ------------------------------------------------------------------ readers
@@ -231,6 +249,7 @@ async def _set_published(course: str, unit: str, db: Any, published: bool, by: s
         raise NotFound("No such unit.", "unit_not_found")
     if published:
         found = unit_problems(row, await repo.list_units(db, course, published_only=False))
+        found += await _stops_not_live(db, course, list(row.get("stops") or []))
         if found:
             raise AppError(422, "not_publishable", "; ".join(found[:3]))
     out = await repo.set_unit_published(db, course, unit, published, by)
@@ -253,12 +272,15 @@ async def unpublish_unit(course: str, unit: str, db: Db, p: CanPublish) -> dict[
 
 @router.get("/studio/{course}/stops")
 async def studio_course_stops(course: str, db: Db, _: CanEdit) -> dict[str, Any]:
-    """Every stop of a course's units in one answer ("Play this course", sound names, AI's taught-before list)."""
-    if await repo.get_course(db, _course(course)) is None:
+    """Every stop of a course's units in one answer ("Play this course", sound names, AI's taught-before list),
+    and what still keeps each from going live, for the course's "what's left" checklist."""
+    info = await repo.get_course(db, _course(course))
+    if info is None:
         raise NotFound("No such course.", "course_not_found")
     units = await repo.list_units(db, course, published_only=False)
     rows = await repo.list_stops(db, course, [s for u in units for s in (u.get("stops") or [])])
-    return {"stops": [_out(r).model_dump() for r in rows]}
+    found = await problems_of(db, [r.get("draft") or {} for r in rows], _course_out(info))
+    return {"stops": [_out(r).model_dump() for r in rows], "problems": {r["id"]: f for r, f in zip(rows, found, strict=True)}}
 
 
 @router.get("/studio/{course}/units/{unit}/stops")
@@ -267,7 +289,8 @@ async def studio_unit_stops(course: str, unit: str, db: Db, _: CanEdit) -> dict[
     if row is None:
         raise NotFound("No such unit.", "unit_not_found")
     rows = await repo.list_stops(db, course, list(row.get("stops") or []))
-    found = await problems_of(db, [r.get("draft") or {} for r in rows])
+    info = await repo.get_course(db, course)
+    found = await problems_of(db, [r.get("draft") or {} for r in rows], _course_out(info) if info else None)
     return {"stops": [_out(r).model_dump() for r in rows], "problems": {r["id"]: f for r, f in zip(rows, found, strict=True)}}
 
 
@@ -283,7 +306,8 @@ async def publish_stop(course: str, stop: str, db: Db, p: CanPublish) -> dict[st
     row = await repo.get_stop(db, _course(course), _stop(stop))
     if row is None:
         raise NotFound(f'No content for stop "{stop}".', "stop_not_found")
-    (found,) = await problems_of(db, [row.get("draft") or {}])
+    info = await repo.get_course(db, course)
+    (found,) = await problems_of(db, [row.get("draft") or {}], _course_out(info) if info else None)
     if found:
         raise AppError(422, "not_publishable", "; ".join(found[:3]) + (" …" if len(found) > 3 else ""))
     return _out(await repo.publish_stop(db, course, stop, _content(row["draft"]), p.subject_id)).model_dump()

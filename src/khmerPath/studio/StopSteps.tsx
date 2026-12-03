@@ -28,6 +28,8 @@ import { PathStudioAPI, type StudioStop } from "./studioApi";
 import { DraftPath, type DraftPool } from "./draftCourse";
 import { StudioCache, cacheKeys } from "./studioCache";
 import { PracticeCheck } from "./PracticeCheck";
+import { lookalikeGroups } from "../course";
+import { publishWarnings } from "./publishWarnings";
 import { suggest } from "./aiSuggest";
 import { canSpeakAny } from "../../library/voice";
 
@@ -56,7 +58,7 @@ export const StopEditor: React.FC<{
   taughtBefore?(): Promise<string[]>;
 }> = ({ course, stopId, title, row, problems, canPublish, onBack, onChanged, taughtBefore }) => {
   const { t, language: uiLang } = useT();
-  const { language, help: helpLangs, tiles: tileRule, classes } = useCourseSettings();
+  const { language, help: helpLangs, tiles: tileRule, classes, lookalikes, teams } = useCourseSettings();
   const [draft, setDraft] = useState<StopDraft>(() => normalizeDraft({ ...emptyDraft(), ...(row?.draft ?? {}) }));
   const [step, setStep] = useState(0);
   const [previewed, setPreviewed] = useState(false);
@@ -117,7 +119,7 @@ export const StopEditor: React.FC<{
       if (kind === "words") {
         const words = await suggest("words", input);
         const l = list as "words" | "build";
-        change({ ...draft, [l]: [...draft[l], ...words.map((w) => ({ ...w, tiles: splitTiles(w.text, tileRule) }))] });
+        change({ ...draft, [l]: [...draft[l], ...words.map((w) => ({ ...w, tiles: splitTiles(w.text, tileRule, teams) }))] });
       } else {
         const sentences = await suggest("sentences", input);
         change({ ...draft, sentences: [...draft.sentences, ...sentences.map((x) => ({ ...x, pictures: [] }))] });
@@ -198,6 +200,19 @@ export const StopEditor: React.FC<{
       meet: draft.meet ? { ...draft.meet, ok: true } : draft.meet,
     });
   const blockers = dirty ? [t("khmerPathStudio.saveFirst")] : (problems ?? (row ? [] : [t("khmerPathStudio.status.empty")]));
+  // The letters taught up to this stop, once, for the Publish step's "check" list.
+  const [taught, setTaught] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    void taughtBefore?.()
+      .then((before) => live && setTaught([...before, draft.symbol ?? "", letterById(stopId)?.letter ?? ""].filter(Boolean)))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+    // Once per stop: the letters before it do not change while it is open.
+  }, [stopId]);
+  const warnings = publishWarnings(draft, taught);
 
   /** Every word or sentence the stop shows, with where it lives, in the order the Studio shows them. */
   const items: { ref: ItemRef; item: PathWord | PathSentence }[] = [
@@ -252,7 +267,7 @@ export const StopEditor: React.FC<{
               />
             </label>
             {tileRule !== "typed" ? (
-              <UIButton size="sm" variant="ghost" aria-label={t("khmerPathStudio.splitFor", { text: w.text })} disabled={!w.text} onClick={() => editWord(list, i, { tiles: splitTiles(w.text, tileRule) })}>
+              <UIButton size="sm" variant="ghost" aria-label={t("khmerPathStudio.splitFor", { text: w.text })} disabled={!w.text} onClick={() => editWord(list, i, { tiles: splitTiles(w.text, tileRule, teams) })}>
                 {t("khmerPathStudio.split")}
               </UIButton>
             ) : null}
@@ -559,7 +574,7 @@ export const StopEditor: React.FC<{
   /* ---------------------------------------------------------------- ⑤ preview */
 
   // The child's real screens, playing this draft: nothing is recorded, nothing downloaded.
-  const previewInfo = { id: course, language, help: helpLangs, tiles: tileRule, classes, title: {} };
+  const previewInfo = { id: course, language, help: helpLangs, tiles: tileRule, classes, title: {}, lookalikes, teams };
   // The course's other stops, so a preview's practice has wrong answers to offer.
   // Loaded when the stop opens (one request, kept for the visit), so it is in before Preview.
   const [pool, setPool] = useState<DraftPool | undefined>(undefined);
@@ -604,17 +619,18 @@ export const StopEditor: React.FC<{
           {t("khmerPathStudio.flow.silentWarn", { language: languageName(language), n: String(unvoiced.length) })}
         </p>
       ) : null}
-      <PracticeCheck course={course} stopId={stopId} draft={draft} language={language} help={helpLangs[0] ?? null} />
+      <PracticeCheck course={course} stopId={stopId} draft={draft} language={language} help={helpLangs[0] ?? null} lookalikes={lookalikeGroups({ language, lookalikes })} />
       <span className={themeSystem.badge(ok === total && total > 0 ? "success" : "neutral")}>{t("khmerPathStudio.status.checked", { ok: String(ok), total: String(total) })}</span>
       {blockers.length ? (
         <div>
           <p className="font-black text-ink">{t("khmerPathStudio.notYet")}</p>
           <ul className="mt-1 list-disc pl-5 text-sm text-body">
-            {blockers.slice(0, 6).map((b) => (
+            {blockers.slice(0, 8).map((b) => (
               <li key={b} lang={language}>
                 {b}
               </li>
             ))}
+            {blockers.length > 8 ? <li>{t("khmerPathStudio.checks.more", { n: String(blockers.length - 8) })}</li> : null}
           </ul>
         </div>
       ) : (
@@ -622,6 +638,19 @@ export const StopEditor: React.FC<{
           <CheckCircle2 className="h-5 w-5" aria-hidden /> {t("khmerPathStudio.readyText")}
         </p>
       )}
+      {warnings.length ? (
+        <div className={themeSystem.flash("info", "text-sm")}>
+          <p className="font-black">{t("khmerPathStudio.checks.title")}</p>
+          <ul className="mt-1 list-disc pl-5">
+            {warnings.slice(0, 8).map((w) => (
+              <li key={w.kind + w.text}>
+                {t(`khmerPathStudio.checks.${w.kind}`, { text: w.text })}
+              </li>
+            ))}
+            {warnings.length > 8 ? <li>{t("khmerPathStudio.checks.more", { n: String(warnings.length - 8) })}</li> : null}
+          </ul>
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {ok < total ? (
           <UIButton variant="ghost" icon={<CheckCircle2 />} onClick={markAllOk} disabled={busy}>

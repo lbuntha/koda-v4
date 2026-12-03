@@ -1,6 +1,7 @@
 """Language paths: courses, units and stops, for any language (docs/LANGUAGE_PATH_PLAN.md)."""
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.repos import paths as repo
@@ -97,6 +98,13 @@ async def test_an_editor_adds_a_unit_and_only_the_owner_puts_it_live(client, db)
     assert "km-u9" not in [u["id"] for u in (await client.get("/paths/courses", headers=editor)).json()["courses"][0]["units"]]
 
     assert (await client.post("/paths/studio/km/units/km-u9/publish", headers=editor)).status_code == 403
+    # Not while its stops are drafts: children read only published stops.
+    r = await client.post("/paths/studio/km/units/km-u9/publish", headers=owner)
+    assert r.status_code == 422 and "2 of its stops are not live yet: aa, i." in r.json()["error"]["message"]
+    for stop_id in ("aa", "i"):
+        live = {"published": {"rev": 1, "sounds": ["កា"]}}
+        first = {"updatedAt": datetime.now(UTC)}
+        await db.path_stops.update_one({"course": "km", "id": stop_id}, {"$set": live, "$setOnInsert": first}, upsert=True)
     assert (await client.post("/paths/studio/km/units/km-u9/publish", headers=owner)).status_code == 200
     assert "km-u9" in [u["id"] for u in (await client.get("/paths/courses", headers=editor)).json()["courses"][0]["units"]]
 
@@ -110,7 +118,8 @@ async def test_an_editor_adds_a_unit_and_only_the_owner_puts_it_live(client, db)
     r = await client.put("/paths/studio/km/stops/aa", headers=editor, json={"steps": ["meet", "find", "write"], "sounds": ["កា"]})
     assert r.status_code == 200
     listed = (await client.get("/paths/studio/km/units/km-u9/stops", headers=editor)).json()
-    assert [s["id"] for s in listed["stops"]] == ["aa"] and listed["problems"]["aa"] == ["The sounds are not marked OK."]
+    assert [s["id"] for s in listed["stops"]] == ["aa", "i"]
+    assert listed["problems"]["aa"] == ["The sounds are not marked OK.", "The Meet step is on, but there is nothing to meet."]
     assert (await client.put("/paths/studio/km/stops/aa", headers=editor, json={"steps": ["dance"]})).status_code == 422
     assert (await client.put("/paths/studio/BAD/units/km-u9", headers=editor, json=vowels)).status_code == 400
 
@@ -150,6 +159,7 @@ async def test_an_editor_makes_a_course_in_any_language_and_only_the_owner_puts_
 
     km = (await client.get("/paths/studio/courses", headers=editor)).json()["courses"][0]
     assert km["tiles"] == "khmer" and km["help"] == ["en"] and [c["id"] for c in km["classes"]] == ["1", "2"]
+    assert km["lookalikes"][0] == ["ក", "គ", "ត"] and km["teams"] == []
 
     body = {
         "language": "fr",
@@ -165,6 +175,10 @@ async def test_an_editor_makes_a_course_in_any_language_and_only_the_owner_puts_
 
     r = await client.put("/paths/studio/courses/fr", headers=editor, json={**body, "tiles": "typed"})
     assert r.json()["tiles"] == "typed"
+    # Look-alikes and letter teams are the course's own: saved, and sent to children with the course.
+    r = await client.put("/paths/studio/courses/fr", headers=editor, json={**body, "lookalikes": [["b", "d"]], "teams": ["ou", "eau"]})
+    assert r.json()["lookalikes"] == [["b", "d"]] and r.json()["teams"] == ["ou", "eau"]
+    assert (await client.put("/paths/studio/courses/fr", headers=editor, json={**body, "lookalikes": [["b"]]})).status_code == 422
     assert (await client.put("/paths/studio/courses/fr", headers=editor, json={**body, "language": "French"})).status_code == 422
     assert (await client.post("/paths/studio/courses/fr/publish", headers=editor)).status_code == 403
     assert (await client.post("/paths/studio/courses/fr/publish", headers=owner)).json()["published"] is True
@@ -274,8 +288,12 @@ async def test_the_studio_reads_a_whole_course_s_stops_in_one_request(client, db
     whole = await client.get("/paths/studio/en/stops", headers=dev)
     assert whole.status_code == 200, whole.text
     units = (await client.get("/paths/studio/en", headers=dev)).json()["units"]
-    one_by_one = []
+    one_by_one, problems = [], {}
     for u in units:
-        one_by_one += (await client.get(f"/paths/studio/en/units/{u['id']}/stops", headers=dev)).json()["stops"]
+        unit = (await client.get(f"/paths/studio/en/units/{u['id']}/stops", headers=dev)).json()
+        one_by_one += unit["stops"]
+        problems |= unit["problems"]
     assert sorted(s["id"] for s in whole.json()["stops"]) == sorted(s["id"] for s in one_by_one)
+    # The course checklist counts "ready" by the same problems each unit shows.
+    assert whole.json()["problems"] == problems
     assert (await client.get("/paths/studio/zz/stops", headers=dev)).status_code == 404

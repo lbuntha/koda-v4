@@ -7,7 +7,7 @@
  * that matters lit up, shown after a mistake.
  */
 
-import { distractors, lookalikesOf, seedOf, shuffle, type FindKind, type RoundSettings } from "../find";
+import { distractors, KHMER_LOOKALIKES, lookalikesOf, seedOf, shuffle, type FindKind, type Lookalikes, type RoundSettings } from "../find";
 import { bareSymbol, type PathLetter } from "../letters";
 import type { PathSentence, PathWord, StopContent } from "../content";
 import { mixedTiles, pictureChoices } from "../read";
@@ -52,6 +52,8 @@ export interface PracticeInput {
   canHearText(text: string, clip?: string | null): boolean;
   /** Letters missed before (a check): asked once more. */
   review?: PathLetter[];
+  /** The course's look-alike groups (Language Studio → course settings); Khmer's when unsaid. */
+  lookalikes?: Lookalikes;
 }
 
 const LETTER_KIND: Record<"hearLetter" | "same" | "picture", FindKind> = { hearLetter: "hear", same: "same", picture: "picture" };
@@ -61,7 +63,7 @@ const LETTER_KIND: Record<"hearLetter" | "same" | "picture", FindKind> = { hearL
  * consonants); any letter of the course only when its kind has fewer than two others (a lone letter team).
  */
 function letterChoices(answer: PathLetter, input: PracticeInput, kind: "hearLetter" | "same" | "picture", count: number, seed: number): PathLetter[] {
-  const wrong = distractors(answer, input.all, input.met, count, LETTER_KIND[kind], seed);
+  const wrong = distractors(answer, input.all, input.met, count, LETTER_KIND[kind], seed, input.lookalikes ?? KHMER_LOOKALIKES);
   for (const l of wrong.length >= 2 ? [] : shuffle(input.all, seed + 3)) {
     if (wrong.length >= count) break;
     if (l.id !== answer.id && !wrong.some((w) => w.id === l.id)) wrong.push(l);
@@ -98,6 +100,7 @@ function otherPieces(answer: string, avoid: readonly string[], first: readonly s
 
 export function practiceFor(input: PracticeInput): { normal: PracticeQuestion[]; challenge: PracticeQuestion[] } {
   const { targets, content, settings } = input;
+  const groups = input.lookalikes ?? KHMER_LOOKALIKES;
   const seed = seedOf(targets.map((t) => t.letter).join("") + (content?.symbol ?? ""));
   const symbols = [...new Set([content?.symbol ?? "", ...targets.map((t) => t.letter)].map(bareSymbol).filter(Boolean))];
   const words: PathWord[] = [];
@@ -141,7 +144,7 @@ export function practiceFor(input: PracticeInput): { normal: PracticeQuestion[];
     const found = pieceOf(word.tiles, symbols);
     const at = found >= 0 ? found : word.tiles.length - 1;
     const piece = word.tiles[at];
-    const alike = [...piece].flatMap((ch) => lookalikesOf(ch).map((l) => piece.replace(ch, l)));
+    const alike = [...piece].flatMap((ch) => lookalikesOf(ch, groups).map((l) => piece.replace(ch, l)));
     const fromCourse = input.all.map((l) => bareSymbol(l.letter));
     for (const hard of [false, true]) {
       const others = hard ? otherPieces(piece, [], alike, [...allTiles, ...fromCourse], 2, s + 1) : otherPieces(piece, [], allTiles, [...alike, ...fromCourse], 2, s + 1);
@@ -149,7 +152,7 @@ export function practiceFor(input: PracticeInput): { normal: PracticeQuestion[];
       (hard ? challenge : normal).push({ key: `gap:${word.text}${hard ? ":c" : ""}`, kind: "gap", challenge: hard, scored: true, word, at, choices: shuffle([piece, ...others], s + 2), why: wordWhy(word, symbols, at) });
     }
     normal.push({ key: `build:${word.text}`, kind: "build", challenge: false, scored: true, word, tiles: mixedTiles(word.tiles, s + 3), why: wordWhy(word, symbols) });
-    const extras = otherPieces("", word.tiles, word.tiles.flatMap((t) => [...t].flatMap(lookalikesOf)), [...allTiles, ...fromCourse], 2, s + 4);
+    const extras = otherPieces("", word.tiles, word.tiles.flatMap((t) => [...t].flatMap((ch) => lookalikesOf(ch, groups))), [...allTiles, ...fromCourse], 2, s + 4);
     if (extras.length === 2) {
       challenge.push({ key: `build:${word.text}:c`, kind: "build", challenge: true, scored: true, word, tiles: shuffle([...word.tiles, ...extras], s + 5), why: wordWhy(word, symbols) });
     }

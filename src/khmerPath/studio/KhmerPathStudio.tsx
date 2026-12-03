@@ -19,6 +19,7 @@ import { messageOf } from "../../rebus/studio/useStudioAction";
 import { CourseSettingsContext, geminiClip, useCourseSettings } from "./ClipControls";
 import { CourseEditor } from "./CourseEditor";
 import { FIELD, StopEditor } from "./StopSteps";
+import { CourseChecklist } from "./CourseChecklist";
 import { STOP_FILTERS, passesFilter, stopFacts, stopMatches, stopName, symbolOf, type StopFilter } from "./stopFilters";
 import { languageName } from "../languages";
 import { letterById } from "../letters";
@@ -75,6 +76,8 @@ export const KhmerPathStudio: React.FC = () => {
   const [units, setUnits] = useState<StudioUnit[] | null>(() => (course ? StudioCache.get<StudioUnit[]>(cacheKeys.units(course)) ?? null : null));
   const [canPublish, setCanPublish] = useState(cached?.canPublish ?? false);
   const [unitId, setUnitId] = useState<string | null>(null);
+  /** A stop to open as its unit opens (from the course checklist). */
+  const [startStop, setStartStop] = useState<string | null>(null);
   /** The course whose settings are open, or "new" for a new course. */
   const [settings, setSettings] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -177,7 +180,7 @@ export const KhmerPathStudio: React.FC = () => {
   };
 
   return (
-    <CourseSettingsContext.Provider value={{ language, help: info?.help ?? ["en"], tiles: info?.tiles ?? "khmer", classes: info?.classes ?? [] }}>
+    <CourseSettingsContext.Provider value={{ language, help: info?.help ?? ["en"], tiles: info?.tiles ?? "khmer", classes: info?.classes ?? [], lookalikes: info?.lookalikes, teams: info?.teams }}>
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
       <UISectionHeader title={t("khmerPathStudio.title")} subtitle={t("khmerPathStudio.subtitle")} icon={<ListChecks className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />} />
       {error && (
@@ -212,7 +215,7 @@ export const KhmerPathStudio: React.FC = () => {
         />
       ) : course && playing && units ? (
         <DraftPath
-          info={{ id: course, language, help: info?.help ?? [], tiles: info?.tiles ?? "letters", classes: info?.classes ?? [], title: info?.title ?? {} }}
+          info={{ id: course, language, help: info?.help ?? [], tiles: info?.tiles ?? "letters", classes: info?.classes ?? [], title: info?.title ?? {}, lookalikes: info?.lookalikes, teams: info?.teams }}
           units={units.map((u) => ({ id: u.id, order: u.order, title: u.title, stops: u.stops, tags: [] }))}
           drafts={playing}
           onExit={() => setPlaying(null)}
@@ -242,7 +245,19 @@ export const KhmerPathStudio: React.FC = () => {
           </UIButton>
         </section>
       ) : unit ? (
-        <UnitEditor key={unit.id} course={course} unit={unit} allUnits={units ?? []} canPublish={canPublish} onBack={() => setUnitId(null)} onChanged={refreshUnits} />
+        <UnitEditor
+          key={unit.id}
+          course={course}
+          unit={unit}
+          allUnits={units ?? []}
+          canPublish={canPublish}
+          startStop={startStop}
+          onBack={() => {
+            setUnitId(null);
+            setStartStop(null);
+          }}
+          onChanged={refreshUnits}
+        />
       ) : (
         <section className="space-y-3" aria-label={t("khmerPathStudio.units")}>
           <div className="flex flex-wrap items-center gap-2">
@@ -305,6 +320,18 @@ export const KhmerPathStudio: React.FC = () => {
               {t("soundNames.open")}
             </UIButton>
           </div>
+          {units?.length ? (
+            <CourseChecklist
+              key={course}
+              course={course}
+              units={units}
+              unitTitle={(u) => titleOf(u.title, lang) || u.id}
+              onOpenStop={(unit, stop) => {
+                setStartStop(stop);
+                setUnitId(unit);
+              }}
+            />
+          ) : null}
           <ol className="space-y-2">
             {(units ?? []).map((u, i) => (
               <li key={u.id} className={themeSystem.card("default", "flex items-center gap-3 p-3")}>
@@ -360,9 +387,11 @@ const UnitEditor: React.FC<{
   /** Every unit of the course, so a stop knows the letters taught before it. */
   allUnits: readonly StudioUnit[];
   canPublish: boolean;
+  /** A stop to open once the unit's stops are in (the course checklist's choice). */
+  startStop?: string | null;
   onBack(): void;
   onChanged(): Promise<void>;
-}> = ({ course, unit, allUnits, canPublish, onBack, onChanged }) => {
+}> = ({ course, unit, allUnits, canPublish, startStop = null, onBack, onChanged }) => {
   const { t, language: lang } = useT();
   const settings = useCourseSettings();
   const { language, help: helpLangs } = settings;
@@ -405,6 +434,14 @@ const UnitEditor: React.FC<{
   useEffect(() => {
     void loadStops();
   }, [loadStops]);
+  // The checklist's stop opens once the server's copy is in, as a tap on the list would.
+  const [wanted, setWanted] = useState(startStop);
+  useEffect(() => {
+    if (fresh && wanted) {
+      setOpenStop(wanted);
+      setWanted(null);
+    }
+  }, [fresh, wanted]);
   useEffect(() => {
     window.scrollTo?.({ top: 0 });
   }, [openStop]);

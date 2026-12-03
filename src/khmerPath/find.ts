@@ -25,8 +25,12 @@ export interface FindQuestion {
   choices: PathLetter[];
 }
 
-/** Letters that look alike, so "find the same" is worth doing. */
-const LOOKALIKES: readonly string[][] = [
+/**
+ * Khmer's letters that look alike, so "find the same" is worth doing. Every course keeps its own
+ * groups in its settings (Language Studio); this is Khmer's seed, and what a phone uses for Khmer
+ * when its saved course came down before courses had them.
+ */
+export const KHMER_LOOKALIKES: readonly (readonly string[])[] = [
   ["ក", "គ", "ត"],
   ["ខ", "ឆ", "ឌ", "ឃ"],
   ["ច", "ថ", "ឋ"],
@@ -43,8 +47,12 @@ const LOOKALIKES: readonly string[][] = [
   ["ោ", "ៅ", "ា"],
 ]
 
-/** The letters that look like `letter` (itself left out). */
-export const lookalikesOf = (letter: string): string[] => [...new Set(LOOKALIKES.filter((g) => g.includes(letter)).flat())].filter((l) => l !== letter);
+/** A course's look-alike groups: one group is letters children mix up. */
+export type Lookalikes = readonly (readonly string[])[];
+
+/** The letters that look like `letter` in `groups` (itself left out). */
+export const lookalikesOf = (letter: string, groups: Lookalikes = KHMER_LOOKALIKES): string[] =>
+  [...new Set(groups.filter((g) => g.includes(letter)).flat())].filter((l) => l !== letter);
 
 /** A seeded shuffle, so a round is the same when replayed in a test and different from letter to letter. */
 export function shuffle<T>(list: readonly T[], seed: number): T[] {
@@ -68,14 +76,14 @@ export function distractors(
   count: number,
   kind: FindKind,
   seed: number,
+  groups: Lookalikes = KHMER_LOOKALIKES,
 ): PathLetter[] {
   // Found among its own kind: the course's kind when both letters have one (English vowels, consonants),
   // else a vowel among vowels and a consonant among consonants, as the built-in Khmer letters always were.
   const sameKind = (l: PathLetter) => (l.kind && answer.kind ? l.kind === answer.kind : (l.series === 0) === (answer.series === 0));
   const others = all.filter((l) => l.id !== answer.id && sameKind(l));
   const byLetter = new Map(all.map((l) => [l.letter, l]));
-  const lookalikes = LOOKALIKES.filter((g) => g.includes(answer.letter))
-    .flat()
+  const lookalikes = lookalikesOf(answer.letter, groups)
     .map((ch) => byLetter.get(ch))
     .filter((l): l is PathLetter => Boolean(l) && l!.id !== answer.id);
   const tiers =
@@ -110,6 +118,7 @@ export function findRound(
   settings: RoundSettings,
   /** Letters from before this check that the learner missed: each asked once more (at most 3). */
   review: readonly PathLetter[] = [],
+  groups: Lookalikes = KHMER_LOOKALIKES,
 ): FindQuestion[] {
   const seed = seedOf(targets.map((t) => t.letter).join(""));
   const single = targets.length === 1;
@@ -122,7 +131,7 @@ export function findRound(
     if (kind === "picture" && !(settings.showsWord(answer) && answer.word?.picture)) kind = "hear";
     if (kind === "hear" && !settings.canHear(answer)) kind = "same";
     const count = single && i === 3 ? 3 : 2;
-    const choices = shuffle([answer, ...distractors(answer, all, met, count, kind, seed + i)], seed + i * 7);
+    const choices = shuffle([answer, ...distractors(answer, all, met, count, kind, seed + i, groups)], seed + i * 7);
     return { kind, answer, choices };
   });
 }

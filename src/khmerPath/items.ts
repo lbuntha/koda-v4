@@ -88,9 +88,26 @@ export function helpOf(thing: { help?: Help } | null | undefined, lang: string):
 /** How a course splits words into tiles (Language Studio course settings). */
 export type TileRule = "khmer" | "letters" | "typed";
 
-export function splitTiles(text: string, rule: TileRule): string[] {
+/**
+ * A word's tiles. "letters": one per letter, except a course's letter teams (sh, igh), which stay one
+ * tile, the longest team first ("light" → l·igh·t). A team matches whatever its case ("Ship" → Sh·i·p).
+ */
+export function splitTiles(text: string, rule: TileRule, teams: readonly string[] = []): string[] {
   if (rule === "typed") return [];
   if (rule === "khmer") return spellingUnits(normalizeKhmer(text));
   const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-  return [...seg.segment(text)].map((s) => s.segment).filter((s) => s.trim());
+  const letters = [...seg.segment(text)].map((s) => s.segment);
+  const byLength = teams
+    .map((t) => [...seg.segment(t.toLocaleLowerCase())].map((s) => s.segment))
+    .filter((t) => t.length > 1)
+    .sort((a, b) => b.length - a.length);
+  const out: string[] = [];
+  for (let i = 0; i < letters.length; ) {
+    const team = byLength.find((t) => t.every((ch, j) => letters[i + j]?.toLocaleLowerCase() === ch));
+    const n = team ? team.length : 1;
+    const tile = letters.slice(i, i + n).join("");
+    if (tile.trim()) out.push(tile);
+    i += n;
+  }
+  return out;
 }

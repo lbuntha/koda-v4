@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { glyph, PATH_LETTERS } from "./letters";
-import { distractors } from "./find";
+import { distractors, KHMER_LOOKALIKES } from "./find";
+import { lookalikeGroups } from "./course";
 import { coreOf, flowOf, lettersOf, pathStops, stopDone, stopsFromUnits, unitReached, type Published } from "./path";
 import { unitsToFetch, type PathUnit } from "./readContent";
 
@@ -96,5 +97,19 @@ describe("a course built from its units", () => {
     expect(stopDone(lesson, { g1l040: { meet: 1 } })).toBe(false);
     expect(stopDone(lesson, { g1l040: { meet: 1, read: 1 } })).toBe(true);
     expect(stopDone(check, { "check-12": { read: 1 } })).toBe(true);
+  });
+});
+
+describe("look-alike letters are the course's own", () => {
+  const en = "abcdefghijklmnopqrstuvwxyz".split("").map((letter) => ({ id: `en-${letter}`, letter, series: 1 as const, kind: "letter", group: 1, name: letter, hint: "", checked: true, steps: [] }));
+  const b = en.find((l) => l.letter === "b")!;
+  it("offers b's look-alikes from the course's groups in 'find the same'", () => {
+    const wrong = distractors(b, en, new Set(), 3, "same", 1, [["b", "d", "p", "q"]]);
+    expect(wrong.map((l) => l.letter).sort()).toEqual(["d", "p", "q"]);
+  });
+  it("uses no Khmer groups for a course with none", () => {
+    expect(lookalikeGroups({ language: "en" })).toEqual([]);
+    expect(lookalikeGroups({ language: "km" })).toBe(KHMER_LOOKALIKES);
+    expect(lookalikeGroups({ language: "km", lookalikes: [["ក", "គ"]] })).toEqual([["ក", "គ"]]);
   });
 });

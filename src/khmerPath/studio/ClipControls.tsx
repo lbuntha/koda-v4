@@ -20,6 +20,8 @@ export interface CourseSettings {
   help: string[];
   tiles: TileRule;
   classes: LetterClass[];
+  lookalikes?: string[][];
+  teams?: string[];
 }
 export const CourseSettingsContext = createContext<CourseSettings>({ language: "km", help: ["en"], tiles: "khmer", classes: [] });
 export const useCourseSettings = () => useContext(CourseSettingsContext);

@@ -29,7 +29,7 @@ import { practiceFor } from "./practice/questions";
 import { Mastered, type Prize } from "./practice/Mastered";
 import { hasRead, ReadContent, useCourseView, usePathUnits } from "./readContent";
 import { pictureId } from "./content";
-import type { CourseView } from "./course";
+import { lookalikeGroups, type CourseView } from "./course";
 import { languageName } from "./languages";
 import { PathCourseProvider, pathCourseOf, sayIn, sayLetter, sayText, usePathCourse } from "./pathCourse";
 
@@ -217,6 +217,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
         settings,
         canHearText,
         review: stop.kind === "check" ? letters.filter((l) => open?.review?.includes(l.id)) : [],
+        lookalikes: lookalikeGroups(course),
       })}
       onBack={onBack}
       onMastered={(r) => mastered(stop, r)}

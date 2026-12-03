@@ -1,7 +1,8 @@
 /**
  * A course's settings in the Language Studio: which language it teaches, the
  * languages its learners read help in (none, one or several), its title in each, how its words split
- * into tiles, and the kinds of letter it teaches apart. A new course starts
+ * into tiles (and the letter teams kept as one tile), the kinds of letter it teaches apart,
+ * and the letters that look alike (wrong answers in practice). A new course starts
  * not live; only the owner puts a course live.
  */
 
@@ -9,7 +10,7 @@ import React, { useState } from "react";
 import { Plus, Save, Send, Trash2, Undo2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIButton, UIInput, UISelect } from "../../components/ui";
+import { UIButton, UIInput, UISelect, UITextarea } from "../../components/ui";
 import { messageOf } from "../../rebus/studio/useStudioAction";
 import { LANGUAGES, languageName } from "../languages";
 import { PathStudioAPI, type CourseIn, type StudioCourse, type TileRule } from "./studioApi";
@@ -17,7 +18,20 @@ import { PathStudioAPI, type CourseIn, type StudioCourse, type TileRule } from "
 const FIELD = "block text-xs font-bold text-muted";
 const TILE_RULES: TileRule[] = ["letters", "khmer", "typed"];
 
-const blank = (): CourseIn => ({ language: "", help: ["en"], title: {}, tiles: "letters", classes: [], order: 0 });
+const blank = (): CourseIn => ({ language: "", help: ["en"], title: {}, tiles: "letters", classes: [], lookalikes: [], teams: [], order: 0 });
+
+/** Symbols as typed: split on spaces or commas, each once, at most 8 characters. */
+const symbolsOf = (text: string): string[] => [...new Set(text.split(/[\s,]+/).filter((x) => x && x.length <= 8))];
+/** One look-alike group per line; a line with fewer than two letters is not a group. */
+export const parseLookalikes = (text: string): string[][] =>
+  text
+    .split("\n")
+    .map(symbolsOf)
+    .filter((g) => g.length >= 2)
+    .slice(0, 60)
+    .map((g) => g.slice(0, 12));
+/** Letter teams: two letters or more each. */
+export const parseTeams = (text: string): string[] => symbolsOf(text).filter((t) => [...t].length > 1).slice(0, 120);
 
 export const CourseEditor: React.FC<{
   course: StudioCourse | null;
@@ -27,8 +41,13 @@ export const CourseEditor: React.FC<{
 }> = ({ course, canPublish, onBack, onSaved }) => {
   const { t } = useT();
   const [form, setForm] = useState<CourseIn>(() =>
-    course ? { language: course.language, help: course.help ?? [], title: course.title, tiles: course.tiles, classes: course.classes, order: course.order } : blank(),
+    course
+      ? { language: course.language, help: course.help ?? [], title: course.title, tiles: course.tiles, classes: course.classes, lookalikes: course.lookalikes ?? [], teams: course.teams ?? [], order: course.order }
+      : blank(),
   );
+  // Typed as text and read on each change, so a half-typed line keeps its spaces.
+  const [lookText, setLookText] = useState(() => (course?.lookalikes ?? []).map((g) => g.join(" ")).join("\n"));
+  const [teamText, setTeamText] = useState(() => (course?.teams ?? []).join(" "));
   const [live, setLive] = useState(course?.published ?? false);
   const [dirty, setDirty] = useState(!course);
   const [busy, setBusy] = useState(false);
@@ -117,6 +136,35 @@ export const CourseEditor: React.FC<{
               </option>
             ))}
           </UISelect>
+        </label>
+        {form.tiles === "letters" ? (
+          <label className="block sm:col-span-2">
+            <span className={FIELD}>{t("khmerPathStudio.course.teams")}</span>
+            <UIInput
+              lang={form.language || undefined}
+              value={teamText}
+              placeholder="sh ch th ee igh"
+              onChange={(e) => {
+                setTeamText(e.target.value);
+                change({ teams: parseTeams(e.target.value) });
+              }}
+            />
+            <span className="mt-1 block text-xs text-muted">{t("khmerPathStudio.course.teamsHelp")}</span>
+          </label>
+        ) : null}
+        <label className="block sm:col-span-2">
+          <span className={FIELD}>{t("khmerPathStudio.course.lookalikes")}</span>
+          <UITextarea
+            lang={form.language || undefined}
+            rows={4}
+            value={lookText}
+            placeholder={"b d p q\nm n u"}
+            onChange={(e) => {
+              setLookText(e.target.value);
+              change({ lookalikes: parseLookalikes(e.target.value) });
+            }}
+          />
+          <span className="mt-1 block text-xs text-muted">{t("khmerPathStudio.course.lookalikesHelp")}</span>
         </label>
       </div>
 

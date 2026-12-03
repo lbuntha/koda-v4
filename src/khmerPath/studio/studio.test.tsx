@@ -51,7 +51,7 @@ vi.mock("./ClipControls", async (importOriginal) => ({ ...(await importOriginal<
 vi.mock("../../library/imageGenerationApi", () => ({ generateBookImage: ai.generateBookImage, cropToShape: async (b: Blob) => b }));
 vi.mock("../../library/photos", () => ({ uploadAiPicture: ai.uploadAiPicture }));
 const drafts = vi.hoisted(() => ({ suggest: vi.fn() }));
-vi.mock("./aiSuggest", () => ({ suggest: drafts.suggest }));
+vi.mock("./aiSuggest", async (importOriginal) => ({ ...(await importOriginal<typeof import("./aiSuggest")>()), suggest: drafts.suggest }));
 
 import { KhmerPathStudio } from "./KhmerPathStudio";
 import { StudioCache } from "./studioCache";
@@ -269,6 +269,31 @@ describe("the path Studio", () => {
     expect(screen.queryByText("Kha")).toBeNull();
   });
 
+  it("counts what is left across the whole course, and opens a stop from the count in its unit", async () => {
+    const word = (picture: string | null) => ({ text: "ក", help: {}, picture, tiles: [], ok: false });
+    const kha = stop("kha", { title: { en: "Kha" }, steps: ["find"], words: [word(null)] });
+    const ca = { ...stop("ca", { title: { en: "Ca" }, steps: ["find"], words: [word("island")] }), publishedRev: 1 };
+    api.courseStops.mockResolvedValue({ stops: [stop("ka", { title: { en: "Ka" }, steps: ["find"], words: [word("island")] }), kha, ca], problems: { ka: [], kha: ["x"], ca: [] } });
+    api.unitStops.mockResolvedValue({ stops: [stop("ka"), kha], problems: { kha: ["x"] } });
+    render(<KhmerPathStudio />);
+    const list = await screen.findByRole("region", { name: "What's left before this course can go live" });
+    expect(within(list).getByText("5 stops · 1 of 2 units live")).toBeTruthy();
+    await within(list).findByRole("button", { name: /Live 1/ });
+    // ca is live, ka is ready; kha, check-1 and check-2 (no draft yet) are not checked; only kha lacks a picture.
+    expect(within(list).getByRole("button", { name: /Ready 1/ })).toBeTruthy();
+    expect(within(list).getByRole("button", { name: /Not checked 3/ })).toBeTruthy();
+    // Every word here has no recording yet.
+    expect(within(list).getByRole("button", { name: /Missing voices 3/ })).toBeTruthy();
+    fireEvent.click(within(list).getByRole("button", { name: /Missing pictures 1/ }));
+    const missing = within(list).getByRole("list", { name: "Missing pictures" });
+    expect(within(missing).getByText("Kha")).toBeTruthy();
+    expect(within(missing).getByText("ក ខ")).toBeTruthy();
+    fireEvent.click(within(missing).getByRole("button", { name: /Kha/ }));
+    // The stop's own editor, in its unit, once the unit's stops are in.
+    expect(await screen.findByRole("list", { name: "Stop steps" })).toBeTruthy();
+    expect(api.unitStops).toHaveBeenCalledWith("km", "km-u1");
+  });
+
   it("walks a stop from Content to Publish, and Publish lists what is still missing", async () => {
     await openLesson({ words: [{ text: "ខែ", help: {}, tiles: [], ok: false }] }, KM, ["A word has no picture."]);
     for (const heading of ["Help", "Pictures", "Voice", "Preview", "Publish"]) {
@@ -340,8 +365,8 @@ describe("the path Studio", () => {
     fireEvent.click(screen.getByRole("button", { name: "Play this course" }));
     // The path screens load on first use: give them time on a cold run.
     expect(await screen.findByRole("button", { name: /Start with ក/ }, { timeout: 5000 })).toBeTruthy();
-    // The whole course in one request, not one per unit.
-    expect(api.courseStops).toHaveBeenCalledTimes(1);
+    // The whole course in one request (and one for the "what's left" checklist), not one per unit.
+    expect(api.courseStops).toHaveBeenCalledTimes(2);
     expect(api.unitStops).not.toHaveBeenCalled();
   });
 

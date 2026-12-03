@@ -6845,6 +6845,10 @@
         "khmer": "Khmer clusters (consonant · foot · vowel)",
         "typed": "As the editor types them"
       },
+      "teams": "Letter teams",
+      "teamsHelp": "Letters that make one sound, kept as one tile when a word is split: sh · i · p, l · igh · t. Separate them with spaces.",
+      "lookalikes": "Letters that look alike",
+      "lookalikesHelp": "One group per line, letters separated by spaces (b d p q). Practice offers these as the wrong answers, so children learn to tell them apart.",
       "classes": "Kinds of letter",
       "classesHelp": "Groups the course teaches apart, like Khmer's two consonant series or vowels and consonants. Find rounds keep wrong answers to the same kind.",
       "className": "Name in {language}",
@@ -6923,6 +6927,19 @@
         "question": "Give a sentence a question",
         "words": "Add words with pieces to build"
       }
+    },
+    "checklist": {
+      "title": "What's left before this course can go live",
+      "stops": "{n} stops",
+      "units": "{live} of {total} units live",
+      "loading": "Counting…"
+    },
+    "checks": {
+      "title": "Check before publishing (does not stop it)",
+      "newLetters": "“{text}” uses letters not taught yet.",
+      "longWord": "“{text}” is a long word for a beginner.",
+      "longSentence": "“{text}” is a long sentence for a beginner.",
+      "more": "and {n} more"
     }
   },
   "languagePath": {

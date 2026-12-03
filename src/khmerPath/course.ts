@@ -4,6 +4,7 @@
  * language-specific from here, so a new course needs the Studio, not code.
  */
 
+import { KHMER_LOOKALIKES, type Lookalikes } from "./find";
 import type { PathUnit, PublishedStop } from "./readContent";
 
 export interface CourseClass {
@@ -20,6 +21,10 @@ export interface CourseInfo {
   classes: CourseClass[];
   tiles: string;
   title: Record<string, string>;
+  /** Letters that look alike, one group each (b d p q). Missing on a course saved before they existed. */
+  lookalikes?: string[][];
+  /** Letter teams kept as one tile when a word is split (sh, igh). */
+  teams?: string[];
 }
 
 /** A course ready to play: its settings, its units, and its stops' content. */
@@ -42,7 +47,12 @@ export const KHMER_COURSE: CourseInfo = {
     { id: "2", name: { en: "Series 2", km: "សំឡេងអូ" } },
   ],
   title: { en: "Learn Khmer", km: "រៀនភាសាខ្មែរ" },
+  lookalikes: KHMER_LOOKALIKES.map((g) => [...g]),
 };
+
+/** A course's look-alike groups: its own, else Khmer's for a Khmer course saved before courses had them. */
+export const lookalikeGroups = (course: Pick<CourseInfo, "language" | "lookalikes">): Lookalikes =>
+  course.lookalikes?.length ? course.lookalikes : course.language === "km" ? KHMER_LOOKALIKES : [];
 
 /** A course this device has not heard of yet: its id is its language until the index says otherwise. */
 export const courseFallback = (id: string): CourseInfo =>
