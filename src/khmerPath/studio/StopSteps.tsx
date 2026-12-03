@@ -123,7 +123,8 @@ export const StopEditor: React.FC<{
         change({ ...draft, sentences: [...draft.sentences, ...sentences.map((x) => ({ ...x, pictures: [] }))] });
       }
     } catch (e) {
-      setMessage({ tone: "error", text: messageOf(e) });
+      // AI's own reason (no key, switched off, no words with these letters), not a blanket "try again".
+      setMessage({ tone: "error", text: e instanceof Error && e.message ? e.message : messageOf(e) });
     } finally {
       setSuggesting(null);
     }

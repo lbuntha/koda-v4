@@ -387,6 +387,13 @@ describe("the path Studio", () => {
     expect([...within(screen.getByRole("region", { name: "Other letters" })).getAllByRole("listitem")].map((li) => li.getAttribute("data-unit"))).toEqual(["sh"]);
   });
 
+  it("says why AI suggestions did not work, not a blanket \"try again\"", async () => {
+    drafts.suggest.mockRejectedValue(new Error("AI found no new words with the letters taught so far."));
+    await openLesson({ symbol: "ក", steps: ["read"], words: [] });
+    fireEvent.click(screen.getByRole("button", { name: "Suggest words" }));
+    expect(await screen.findByText("AI found no new words with the letters taught so far.")).toBeTruthy();
+  });
+
   it("asks AI for words with the letters taught so far, and adds them unchecked", async () => {
     drafts.suggest.mockResolvedValue([{ text: "កក", help: { en: { meaning: "frozen" } }, picture: null, tiles: [], ok: false }]);
     await openLesson({ symbol: "ក", steps: ["read"], words: [] });
