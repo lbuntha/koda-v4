@@ -302,6 +302,14 @@ describe("the path Studio", () => {
     expect(Object.keys(localStorage).filter((k) => k.startsWith("koda_khmer_path") || k.startsWith("koda_path_missed") || k.startsWith("koda_path_practice"))).toEqual([]);
   });
 
+  it("previews practice with the course's other letters as wrong answers, not one lone choice", async () => {
+    api.courseStops.mockResolvedValue({ stops: [stop("ka"), stop("kha", { symbol: "ខ" }), stop("ko", { symbol: "គ" })] });
+    await openLesson(MEET);
+    goTo("Preview");
+    fireEvent.click(screen.getByRole("button", { name: /Practise to 100/ }));
+    await waitFor(() => expect(within(screen.getByRole("group", { name: "Choose an answer" })).getAllByRole("button").length).toBeGreaterThan(1));
+  });
+
   it("shows which practice questions a stop can make and what would add more", async () => {
     voice.speaks = false;
     await openLesson({ ...MEET, words: [{ text: "កុក", help: { en: { meaning: "egret" } }, picture: null, tiles: ["ក", "ុ", "ក"], ok: true }] });

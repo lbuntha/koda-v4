@@ -107,6 +107,13 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
     return stopsFromUnits(units, builtIn, contentOf, (id) => reads[id]?.steps, pc.help);
   }, [units, reads, course.id, pc.help]);
   const letters = useMemo(() => lettersOf(stops), [stops]);
+  /** Practice's wrong answers: the path's letters, and a preview's other letters of the course. */
+  const choiceLetters = useMemo(() => {
+    if (!course.poolUnits?.length) return letters;
+    const builtIn = course.id === "km" ? withPublished(PATH_LETTERS, (id) => reads[id], pc.help) : [];
+    const more = lettersOf(stopsFromUnits(course.poolUnits, builtIn, (id) => reads[id], (id) => reads[id]?.steps, pc.help));
+    return [...letters, ...more.filter((l) => !letters.some((k) => k.id === l.id || k.letter === l.letter))];
+  }, [course.poolUnits, course.id, letters, reads, pc.help]);
   const traces = useMemo(() => traceItemsFor(Object.values(shelf.bundles), letters, course.language), [shelf.bundles, letters, course.language]);
   /** A stop with reading published asks for its Read step too. */
   const needsRead = useCallback((id: string) => hasRead(reads[id]), [reads]);
@@ -205,7 +212,7 @@ const PathBody: React.FC<Props & { course: CourseView }> = ({ onExit, onAwardXp,
       questions={practiceFor({
         targets: stop.kind === "letter" ? [stop.letter] : stop.letters,
         content: reads[stop.id] ?? null,
-        all: letters,
+        all: choiceLetters,
         met: metLetters(store.all()),
         settings,
         canHearText,

@@ -16,10 +16,14 @@ import type { PathUnit, PublishedStop } from "../readContent";
 export const draftContent = (id: string, draft: StopDraft): PublishedStop =>
   ({ ...draft, ...normalizeContent(draft), id, rev: 0, steps: draft.steps }) as unknown as PublishedStop;
 
-export function draftCourseView(info: CourseInfo, units: readonly PathUnit[], drafts: Readonly<Record<string, StopDraft>>): CourseView {
-  const content = Object.fromEntries(Object.entries(drafts).map(([id, d]) => [id, draftContent(id, d)]));
-  return { ...info, units: [...units], content };
+export function draftCourseView(info: CourseInfo, units: readonly PathUnit[], drafts: Readonly<Record<string, StopDraft>>, pool?: DraftPool): CourseView {
+  const all = { ...(pool?.drafts ?? {}), ...drafts };
+  const content = Object.fromEntries(Object.entries(all).map(([id, d]) => [id, draftContent(id, d)]));
+  return { ...info, units: [...units], content, poolUnits: pool?.units };
 }
+
+/** The rest of the course, for practice's wrong answers in a one-stop preview. */
+export type DraftPool = { units: readonly PathUnit[]; drafts: Readonly<Record<string, StopDraft>> };
 
 /** Progress kept in memory: a preview's taps count on screen and vanish when it closes. */
 export function memoryProgress(onChange: () => void): PathProgressStore {
@@ -40,10 +44,11 @@ export const DraftPath: React.FC<{
   units: readonly PathUnit[];
   drafts: Readonly<Record<string, StopDraft>>;
   startAt?: string;
+  pool?: DraftPool;
   onExit(): void;
-}> = ({ info, units, drafts, startAt, onExit }) => {
+}> = ({ info, units, drafts, startAt, pool, onExit }) => {
   const [, setTick] = useState(0);
   const progress = useMemo(() => memoryProgress(() => setTick((n) => n + 1)), []);
-  const course = useMemo(() => draftCourseView(info, units, drafts), [info, units, drafts]);
+  const course = useMemo(() => draftCourseView(info, units, drafts, pool), [info, units, drafts, pool]);
   return <KhmerPathPage course={course} progress={progress} practiceOnly isAuthor startAt={startAt} onExit={onExit} />;
 };

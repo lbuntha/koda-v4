@@ -11,7 +11,7 @@
  * lists what still stands in the way, and only the owner publishes.
  */
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, ImagePlus, Plus, Save, Send, Sparkles, Trash2, Undo2, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
@@ -25,7 +25,8 @@ import { STEPS, checkedCount, emptyDraft, parseTiles, tilesText, type Help, type
 import { normalizeDraft, splitTiles } from "../items";
 import { isCheck, makePicture, missingPictures, missingVoices, picturePrompt, stepsOf, withAudio, withPicture, type ItemRef, type VoiceSpot } from "./aiFill";
 import { PathStudioAPI, type StudioStop } from "./studioApi";
-import { DraftPath } from "./draftCourse";
+import { DraftPath, type DraftPool } from "./draftCourse";
+import { StudioCache, cacheKeys } from "./studioCache";
 import { PracticeCheck } from "./PracticeCheck";
 import { suggest } from "./aiSuggest";
 import { canSpeakAny } from "../../library/voice";
@@ -558,6 +559,26 @@ export const StopEditor: React.FC<{
 
   // The child's real screens, playing this draft: nothing is recorded, nothing downloaded.
   const previewInfo = { id: course, language, help: helpLangs, tiles: tileRule, classes, title: {} };
+  // The course's other stops, so a preview's practice has wrong answers to offer.
+  // Loaded when the stop opens (one request, kept for the visit), so it is in before Preview.
+  const [pool, setPool] = useState<DraftPool | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    const use = (stops: readonly StudioStop[]) => {
+      const others = stops.filter((s) => s.id !== stopId);
+      if (live && others.length) setPool({ units: [{ id: "pool", order: 0, title: {}, stops: others.map((s) => s.id), tags: [] }], drafts: Object.fromEntries(others.map((s) => [s.id, normalizeDraft(s.draft as StopDraft)])) });
+    };
+    const kept = StudioCache.get<StudioStop[]>(cacheKeys.courseStops(course));
+    if (kept) use(kept);
+    else
+      void PathStudioAPI.courseStops(course).then(
+        (r) => (StudioCache.set(cacheKeys.courseStops(course), r.stops, false), use(r.stops)),
+        () => {},
+      );
+    return () => {
+      live = false;
+    };
+  }, [course, stopId]);
   const preview = (
     <section aria-label={t("khmerPathStudio.flow.previewLabel")} className="space-y-4 rounded-3xl border-2 border-line bg-surface p-3 sm:p-5">
       <p className="text-sm text-muted">{t("khmerPathStudio.flow.previewHelp")}</p>
@@ -567,6 +588,7 @@ export const StopEditor: React.FC<{
         units={[{ id: "preview", order: 1, title: {}, stops: [stopId], tags: [] }]}
         drafts={{ [stopId]: draft }}
         startAt={stopId}
+        pool={pool}
         onExit={() => go(FLOW.indexOf("voice"))}
       />
     </section>

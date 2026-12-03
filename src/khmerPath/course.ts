@@ -27,6 +27,8 @@ export interface CourseView extends CourseInfo {
   units: readonly PathUnit[] | null;
   /** Every stop's content this view has, by stop id. */
   content: Readonly<Record<string, PublishedStop>>;
+  /** Units whose letters are only wrong answers in practice, never shown (a Studio preview of one stop). */
+  poolUnits?: readonly PathUnit[];
 }
 
 /** What the path knows of the Khmer course before its index has downloaded. */
