@@ -23,7 +23,7 @@ import { glyph, PATH_LETTERS, type PathLetter } from "./letters";
 import { activeLearnerId } from "../lib/learning";
 import { MeetChoice } from "./meetChoice";
 import { KhmerPathProgress, type PathProgressStore, type PathRecord, type PathStep } from "./progress";
-import { useCourseRegistrations } from "./courseRegistration";
+import { prepareCourseForOffline, useCourseRegistrations } from "./courseRegistration";
 import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, meetWordFor, withPublished, metLetters, planPath, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop, type UnitStops } from "./path";
 import type { RoundSettings } from "./find";
 import { Missed } from "./missed";
@@ -99,6 +99,12 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
   const opensAll = !gated || isAuthor;
   const registered = opensAll || registration.isRegistered(course.id);
   const [registering, setRegistering] = useState(false);
+  useEffect(() => {
+    if (!gated || !registered || practiceOnly) return;
+    const prepare = () => void prepareCourseForOffline(course.id).catch(() => undefined);
+    window.addEventListener("online", prepare);
+    return () => window.removeEventListener("online", prepare);
+  }, [course.id, gated, practiceOnly, registered]);
   const shelf = useTraceShelf();
   useSoundNames(course.id);
   useSyncExternalStore(KhmerPathProgress.subscribe, KhmerPathProgress.version);

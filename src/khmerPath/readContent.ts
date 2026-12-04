@@ -121,6 +121,15 @@ export function mediaOf(stops: readonly PublishedStop[]): { photos: string[]; cl
   };
 }
 
+export async function cacheStopMedia(stops: readonly PublishedStop[], letterClips: readonly string[] = []): Promise<void> {
+  const media = mediaOf(stops);
+  const clips = [...new Set([...media.clips, ...letterClips])];
+  await Promise.allSettled([
+    ...media.photos.map((picture) => photoUrl(picture)),
+    ...(clips.length ? [prefetchClips(clips)] : []),
+  ]);
+}
+
 /** True when a stop has something to read. */
 export const hasRead = (stop: PublishedStop | undefined): stop is PublishedStop =>
   Boolean(stop && (stop.sounds.length || stop.words.length || stop.sentences.length || stop.build.length));
@@ -189,9 +198,7 @@ export const ReadContent = {
         const fetched = fresh.map(([id, stops]) => [unitKey(course, id), { stops, at, ...(course === "km" ? {} : { course }) }] as const);
         set({ ...state, units: Object.fromEntries([...kept, ...fetched]) });
         // Kept on the device now, while there is a connection, so the path works offline later.
-        const media = mediaOf(fresh.flatMap(([, stops]) => stops));
-        for (const p of media.photos) void photoUrl(p);
-        if (media.clips.length) void prefetchClips(media.clips);
+        void cacheStopMedia(fresh.flatMap(([, stops]) => stops));
       } catch {
         /* offline or the server is away: keep what we have */
       } finally {
