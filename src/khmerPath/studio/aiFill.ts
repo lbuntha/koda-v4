@@ -13,7 +13,9 @@ import { uploadAiPicture } from "../../library/photos";
 import { defaultSteps, type HelpText, type PathWord, type StepKind, type StopDraft } from "../content";
 
 /** One word or sentence in a stop. */
-export type ItemRef = { list: "words" | "build" | "sentences"; i: number } | { list: "meet" };
+export type ItemRef = { list: "words" | "build" | "sentences" | "meetMore"; i: number } | { list: "meet" };
+/** The meeting's key words: its main one, then its others. */
+export const isMeetRef = (ref: ItemRef) => ref.list === "meet" || ref.list === "meetMore";
 /** Where a recording goes: an item's text, an item's meaning in one help language, or a sound. */
 export type VoiceSpot = { kind: "text"; ref: ItemRef } | { kind: "help"; ref: ItemRef; lang: string } | { kind: "sound"; s: string };
 
@@ -29,6 +31,7 @@ function shownItems(draft: StopDraft, stopId: string): { ref: ItemRef; item: Ite
   const check = isCheck(stopId);
   return [
     ...(has("meet") && draft.meet?.word ? [{ ref: { list: "meet" } as ItemRef, item: draft.meet.word }] : []),
+    ...(has("meet") ? (draft.meet?.more ?? []).map((item, i) => ({ ref: { list: "meetMore", i } as ItemRef, item })) : []),
     ...(!check && (has("find") || has("read") || has("spell")) ? draft.words.map((item, i) => ({ ref: { list: "words", i } as ItemRef, item })) : []),
     ...(has("sentence") ? draft.sentences.map((item, i) => ({ ref: { list: "sentences", i } as ItemRef, item })) : []),
     ...(check && has("spell") ? draft.build.map((item, i) => ({ ref: { list: "build", i } as ItemRef, item })) : []),
@@ -55,12 +58,13 @@ export function missingVoices(draft: StopDraft, stopId: string, language: string
   ];
   // The meeting's word first, then the sounds, then the rest: the order the Studio shows them.
   const shown = shownItems(draft, stopId);
-  return [...shown.filter((x) => x.ref.list === "meet").flatMap(voicesOf), ...sounds, ...shown.filter((x) => x.ref.list !== "meet").flatMap(voicesOf)];
+  return [...shown.filter((x) => isMeetRef(x.ref)).flatMap(voicesOf), ...sounds, ...shown.filter((x) => !isMeetRef(x.ref)).flatMap(voicesOf)];
 }
 
 function patchItem(draft: StopDraft, ref: ItemRef, fn: <T extends Item>(item: T) => T, ai: boolean): StopDraft {
   const ok = (was: boolean) => (ai ? false : was);
   if (ref.list === "meet") return draft.meet?.word ? { ...draft, meet: { ...draft.meet, word: fn(draft.meet.word), ok: ok(draft.meet.ok) } } : draft;
+  if (ref.list === "meetMore") return draft.meet ? { ...draft, meet: { ...draft.meet, more: (draft.meet.more ?? []).map((w, j) => (j === ref.i ? fn(w) : w)), ok: ok(draft.meet.ok) } } : draft;
   if (ref.list === "sentences") return { ...draft, sentences: draft.sentences.map((x, j) => (j === ref.i ? { ...fn(x), ok: ok(x.ok) } : x)) };
   const list = ref.list;
   return { ...draft, [list]: draft[list].map((w, j) => (j === ref.i ? { ...fn(w), ok: ok(w.ok) } : w)) };

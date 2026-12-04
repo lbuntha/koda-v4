@@ -134,6 +134,24 @@ async def test_an_editor_checks_items_and_only_the_owner_publishes_a_fully_check
     assert live[0]["words"][0]["en"] == "island"
 
 
+async def test_a_meeting_publishes_its_other_key_words(client, db):
+    await repo.ensure_seed(db, SEED, "system")
+    owner = await _login(client, db, "owner@example.com", platform_role="core")
+    draft = _checked(SEED[0]["draft"])
+    draft["meet"]["more"] = [
+        {"text": "កាត", "help": {}, "picture": None, "tiles": [], "audio": CLIP},
+        {"text": "កូន", "help": {}, "picture": "island", "tiles": []},
+    ]
+    assert (await client.put("/khmer-path/studio/stops/ka", headers=owner, json=draft)).status_code == 200
+    assert (await client.post("/khmer-path/studio/stops/ka/publish", headers=owner)).status_code == 200
+    live = (await client.get("/khmer-path/stops", headers=owner)).json()["stops"]
+    more = live[0]["meet"]["more"]
+    assert [w["text"] for w in more] == ["កាត", "កូន"]
+    # A key word may have no picture.
+    assert more[0]["picture"] is None and more[1]["picture"] == "island"
+    assert live[0]["meet"]["word"]["text"] == "កង្កែប"
+
+
 async def test_a_bad_draft_is_refused(client, db, signup_body):
     editor = await _login(client, db, "teacher@example.com", platform_role="creator")
     bad = {"sentences": [{"km": "ខោ ចៅ។", "choices": ["ចៅ", "ខែ"], "answer": "កក"}]}

@@ -9,7 +9,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Check, ListChecks, Lock, PenLine, Play, Plus, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, ListChecks, Lock, PenLine, Play, Plus, Star, Volume2 } from "lucide-react";
 import { UIBadge, UIButton, UIProgressBar } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
 import { useT } from "../lib/i18n";
@@ -20,9 +20,11 @@ import { SoundNames, useSoundNames } from "../soundNames/store";
 import { canSpeak, canSpeakAny } from "../library/voice";
 import { WordPicture } from "../puzzles/ui/WordPicture";
 import { glyph, PATH_LETTERS, type PathLetter } from "./letters";
+import { activeLearnerId } from "../lib/learning";
+import { MeetChoice } from "./meetChoice";
 import { KhmerPathProgress, type PathProgressStore, type PathRecord, type PathStep } from "./progress";
 import { useCourseRegistrations } from "./courseRegistration";
-import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, withPublished, metLetters, planPath, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop, type UnitStops } from "./path";
+import { canWrite, coreOf, doneCount, flowOfStop, lettersOf, meetWordFor, withPublished, metLetters, planPath, showsContent, stopsFromUnits, unitReached, stateOf, stopDone, traceItemsFor, type Stop, type UnitStops } from "./path";
 import type { RoundSettings } from "./find";
 import { Missed } from "./missed";
 import { PracticeRound } from "./practice/PracticeRound";
@@ -481,6 +483,9 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
   );
 };
 
+/** How long a child has to pick a key word before the recommended one is picked for them. */
+const MEET_PICK_SECONDS = 4;
+
 /** Step 1: the letter, its name, and a word with it — help in the learner's help language, if they read one. */
 const MeetLetter: React.FC<{
   letter: PathLetter;
@@ -492,7 +497,30 @@ const MeetLetter: React.FC<{
   const pc = usePathCourse();
   const content = showsContent(letter, isAuthor);
   const helped = pc.help !== null;
-  const word = letter.word;
+  // A letter with several key words: the child picks one the first time (the recommended one after
+  // a few seconds), and meets it with that word from then on. One key word: no choice to make.
+  const learner = activeLearnerId();
+  const keyWords = content ? (letter.meetWords ?? []) : [];
+  const recommended = meetWordFor(letter, learner);
+  const [chosenText, setChosenText] = useState(() => MeetChoice.get(learner, pc.id, letter.id));
+  const chosen = keyWords.find((w) => w.km === chosenText);
+  const picking = keyWords.length > 1 && !chosen;
+  const word = chosen ?? recommended;
+  const choose = useCallback(
+    (w: NonNullable<typeof word>, hear: boolean) => {
+      MeetChoice.set(learner, pc.id, letter.id, w.km);
+      setChosenText(w.km);
+      if (hear) void sayText(pc, w.km, w.audio);
+    },
+    [learner, letter.id, pc],
+  );
+  const [left, setLeft] = useState(MEET_PICK_SECONDS);
+  useEffect(() => {
+    if (!picking || !recommended) return;
+    if (left <= 0) return choose(recommended, false);
+    const id = window.setTimeout(() => setLeft((n) => n - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [picking, left, recommended, choose]);
 
   // Say the letter's name as it appears: hearing it is the point of this step.
   useEffect(() => {
@@ -530,7 +558,39 @@ const MeetLetter: React.FC<{
         </p>
       ) : null}
 
-      {content && word ? (
+      {picking && recommended ? (
+        <div className="space-y-3" data-testid="meet-pick">
+          <p className="text-center text-base font-black text-ink">{t("khmerPath.pickWord")}</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {keyWords.map((w) => {
+              const isRecommended = w.km === recommended.km;
+              return (
+                <button
+                  key={w.km}
+                  type="button"
+                  onClick={() => choose(w, true)}
+                  aria-label={t("khmerPath.pickThis", { word: w.km })}
+                  className={`${themeSystem.card("interactive")} relative grid place-items-center gap-2 p-3 ${isRecommended ? "ring-2 ring-indigo-500" : ""}`}
+                >
+                  {isRecommended ? <Star aria-hidden className="absolute right-2 top-2 h-5 w-5 fill-indigo-500 text-indigo-500" /> : null}
+                  {w.picture ? <WordPicture id={pictureId(w.picture)} label={w.en || w.km} size={64} /> : null}
+                  <span lang={pc.language} dir={pc.dir} className="text-2xl font-bold text-ink">
+                    {w.km}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="space-y-1" aria-live="polite">
+            <p className="text-center text-sm font-semibold text-muted">{t("khmerPath.pickedIn", { n: String(Math.max(left, 0)) })}</p>
+            <div className="mx-auto h-1.5 w-40 overflow-hidden rounded-full bg-indigo-100 dark:bg-indigo-950">
+              <div className="h-full rounded-full bg-indigo-500 transition-[width] duration-1000 ease-linear" style={{ width: `${(Math.max(left - 1, 0) / MEET_PICK_SECONDS) * 100}%` }} />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {content && word && !picking ? (
         <div className={`${themeSystem.card("default")} space-y-2 p-4`}>
           <button
             type="button"
@@ -557,7 +617,10 @@ const MeetLetter: React.FC<{
         </div>
       ) : null}
 
-      <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={onDone}>
+      <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={() => {
+          if (picking && recommended) choose(recommended, false);
+          onDone();
+        }}>
         {t("khmerPath.findIt")}
       </UIButton>
     </div>

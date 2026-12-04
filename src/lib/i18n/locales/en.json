@@ -6641,6 +6641,9 @@
     "nextLetter": "Next letter: {letter}",
     "back": "Back",
     "backToLetters": "All letters",
+    "pickWord": "Pick a word",
+    "pickThis": "Pick {word}",
+    "pickedIn": "Picked for you in {n}…",
     "findIt": "Practise to 100",
     "find": {
       "title": "Hear and find",
@@ -6711,7 +6714,9 @@
       "mastered": "Mastered!",
       "checkDone": "Check done!",
       "stars": "{n} of 3 stars",
-      "prize": "Prize picture: {n} of {total} pieces"
+      "prize": "Prize picture: {n} of {total} pieces",
+      "prizeLeft": "Finish {n} more to see the whole picture",
+      "prizeDone": "You uncovered the whole picture!"
     },
     "register": "Register",
     "registerHint": "Register for this course to start. Letters open one by one, at your level."
@@ -6761,7 +6766,10 @@
       "title": "Meeting the letter",
       "help": "What a child sees first: how it sounds and a hint in each help language, and a word that starts with it.",
       "word": "Word",
-      "symbol": "Symbol"
+      "symbol": "Symbol",
+      "moreWord": "Key word {n}",
+      "addMore": "Add another key word",
+      "moreHelp": "Each child sees one key word, always the same one. The first word is the main one: the unit's prize picture comes from it."
     },
     "picker": {
       "title": "A picture for {what}",

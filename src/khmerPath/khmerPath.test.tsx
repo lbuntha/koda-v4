@@ -621,10 +621,12 @@ describe("a course in another language", () => {
     fireEvent.click(screen.getByRole("button", { name: /Practise to 100/ }));
     practiseToMastery();
     expect(screen.getByRole("img", { name: "Prize picture: 1 of 5 pieces" })).toBeTruthy();
+    expect(screen.getByText("Finish 4 more to see the whole picture")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Next letter: t/ }));
     fireEvent.click(screen.getByRole("button", { name: /Practise to 100/ }));
     practiseToMastery();
     expect(screen.getByRole("img", { name: "Prize picture: 2 of 5 pieces" })).toBeTruthy();
+    expect(screen.getByText("Finish 3 more to see the whole picture")).toBeTruthy();
   });
 
   it("shows a course with no help languages without empty hint lines", () => {
@@ -635,5 +637,38 @@ describe("a course in another language", () => {
     expect(screen.queryByTestId("meet-hint")).toBeNull();
     expect(screen.queryByText("sun")).toBeNull();
     expect(screen.getByRole("button", { name: /soleil/ })).toBeTruthy();
+  });
+});
+
+describe("meeting a letter with several key words", () => {
+  const kw = (text: string, meaning: string, picture: string | null) => ({ text, help: { en: { meaning } }, picture, tiles: [] });
+  const KA_KEYS: PublishedStop = { ...READ_KA, meet: { help: {}, word: kw("កង្កែប", "frog", "frog"), more: [kw("កាត", "card", null), kw("កូន", "child", null)] } };
+  const openMeet = () => {
+    render(<KhmerPathPage onExit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
+  };
+
+  it("lets the child pick one, and meets them with it from then on", () => {
+    act(() => ReadContent.replace([KA_KEYS]));
+    openMeet();
+    expect(screen.getByTestId("meet-pick")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Pick កូន" }));
+    expect(screen.queryByTestId("meet-pick")).toBeNull();
+    expect(screen.getByRole("button", { name: /Hear កូន/ })).toBeTruthy();
+
+    cleanup();
+    openMeet();
+    expect(screen.queryByTestId("meet-pick")).toBeNull();
+    expect(screen.getByRole("button", { name: /Hear កូន/ })).toBeTruthy();
+  });
+
+  it("picks the recommended word after 4 seconds with no tap", () => {
+    act(() => ReadContent.replace([KA_KEYS]));
+    openMeet();
+    expect(screen.getByText("Picked for you in 4…")).toBeTruthy();
+    for (let i = 0; i < 4; i++) act(() => vi.advanceTimersByTime(1000));
+    expect(screen.queryByTestId("meet-pick")).toBeNull();
+    const shown = ["កង្កែប", "កាត", "កូន"].filter((w) => screen.queryByRole("button", { name: new RegExp(`Hear ${w}`) }));
+    expect(shown).toHaveLength(1);
   });
 });

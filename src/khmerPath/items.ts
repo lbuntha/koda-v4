@@ -39,8 +39,9 @@ function item<T extends PathWord | PathSentence>(raw: unknown): T {
 function meetFrom(raw: unknown): (PathMeet & { ok?: boolean }) | null {
   if (!isObj(raw)) return null;
   const isNew = "help" in raw;
-  const rest = Object.fromEntries(Object.entries(raw).filter(([k]) => !["symbol", "name", "hint", "help", "word"].includes(k)));
-  return { ...rest, help: helpFrom(raw, isNew ? {} : { sayAs: raw.name, hint: raw.hint }), word: isObj(raw.word) ? item<PathWord>(raw.word) : null };
+  const rest = Object.fromEntries(Object.entries(raw).filter(([k]) => !["symbol", "name", "hint", "help", "word", "more"].includes(k)));
+  const more = Array.isArray(raw.more) ? raw.more.filter(isObj).map((w) => item<PathWord>(w)) : [];
+  return { ...rest, help: helpFrom(raw, isNew ? {} : { sayAs: raw.name, hint: raw.hint }), word: isObj(raw.word) ? item<PathWord>(raw.word) : null, ...(more.length ? { more } : {}) };
 }
 
 function common(raw: unknown) {

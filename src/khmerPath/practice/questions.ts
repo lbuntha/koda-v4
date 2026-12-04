@@ -104,7 +104,7 @@ export function practiceFor(input: PracticeInput): { normal: PracticeQuestion[];
   const seed = seedOf(targets.map((t) => t.letter).join("") + (content?.symbol ?? ""));
   const symbols = [...new Set([content?.symbol ?? "", ...targets.map((t) => t.letter)].map(bareSymbol).filter(Boolean))];
   const words: PathWord[] = [];
-  for (const w of [...(content?.meet?.word ? [content.meet.word] : []), ...(content?.words ?? []), ...(content?.build ?? [])]) {
+  for (const w of [...(content?.meet?.word ? [content.meet.word] : []), ...(content?.meet?.more ?? []), ...(content?.words ?? []), ...(content?.build ?? [])]) {
     // A meeting's word may come without tiles: it is read and pictured, not built.
     if (!words.some((x) => x.text === w.text)) words.push({ ...w, tiles: w.tiles ?? [] });
   }

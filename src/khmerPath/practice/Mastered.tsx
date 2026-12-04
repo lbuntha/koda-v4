@@ -37,17 +37,23 @@ const PrizeBoard: React.FC<{ prize: Prize }> = ({ prize }) => {
   const { t } = useT();
   const cols = Math.ceil(Math.sqrt(prize.pieces));
   const rows = Math.ceil(prize.pieces / cols);
+  const left = prize.pieces - prize.open;
   return (
-    <div role="img" aria-label={t("khmerPath.practice.prize", { n: String(prize.open), total: String(prize.pieces) })} className="relative mx-auto h-40 w-40 overflow-hidden rounded-3xl border-2 border-indigo-200 bg-white dark:border-indigo-800 dark:bg-slate-900">
-      <div className="absolute inset-0 grid place-items-center">
-        {prize.picture ? <WordPicture id={pictureId(prize.picture)} label="" size={128} /> : <Star aria-hidden className="h-28 w-28 fill-indigo-500 text-indigo-500" />}
-      </div>
-      <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
-        {Array.from({ length: cols * rows }, (_, i) => {
-          // A spare square (5 pieces on a 3 × 2 grid) opens with the last piece.
-          const covered = prize.open < prize.pieces && (i >= prize.open);
-          return <span key={i} data-covered={covered} className={`border border-white/70 transition-opacity duration-700 dark:border-slate-900/70 ${covered ? "bg-indigo-200 dark:bg-indigo-900" : "opacity-0"}`} />;
-        })}
+    <div className="space-y-2">
+      <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+        {left > 0 ? t("khmerPath.practice.prizeLeft", { n: String(left) }) : t("khmerPath.practice.prizeDone")}
+      </p>
+      <div role="img" aria-label={t("khmerPath.practice.prize", { n: String(prize.open), total: String(prize.pieces) })} className="relative mx-auto h-40 w-40 overflow-hidden rounded-3xl border-2 border-indigo-200 bg-white dark:border-indigo-800 dark:bg-slate-900">
+        <div className="absolute inset-0 grid place-items-center">
+          {prize.picture ? <WordPicture id={pictureId(prize.picture)} label="" size={128} /> : <Star aria-hidden className="h-28 w-28 fill-indigo-500 text-indigo-500" />}
+        </div>
+        <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
+          {Array.from({ length: cols * rows }, (_, i) => {
+            // A spare square (5 pieces on a 3 × 2 grid) opens with the last piece.
+            const covered = prize.open < prize.pieces && (i >= prize.open);
+            return <span key={i} data-covered={covered} className={`border border-white/70 transition-opacity duration-700 dark:border-slate-900/70 ${covered ? "bg-indigo-200 dark:bg-indigo-900" : "opacity-0"}`} />;
+          })}
+        </div>
       </div>
     </div>
   );

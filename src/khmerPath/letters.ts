@@ -40,6 +40,8 @@ export interface PathLetter {
   /** One short line for a child who reads English: what the letter sounds like. */
   hint: string;
   word?: PathWord;
+  /** Every key word of the meeting, the main one (`word`) first, when it has more than one. */
+  meetWords?: PathWord[];
   /** A Khmer reader has checked `name`, `hint` and `word`. Until then children see only the letter. */
   checked: boolean;
   /** The steps the Studio chose for this stop (meet, find, write, read, spell, sentence). None: every step. */

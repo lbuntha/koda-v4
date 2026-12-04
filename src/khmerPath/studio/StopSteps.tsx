@@ -40,6 +40,9 @@ type Meet = PathMeet & { ok: boolean };
 export const FIELD = "block text-xs font-bold text-muted";
 
 /** A new text means a new reading: a recording of the old one no longer fits. */
+/** Other key words a meeting may have besides its main one (the server allows as many). */
+const MAX_MEET_MORE = 4;
+
 const dropStaleAudio = <T extends { text: string; audio?: string | null }>(item: T, patch: Partial<T>): Partial<T> => ("text" in patch && patch.text !== item.text ? { ...patch, audio: null } : patch);
 
 const FLOW = ["content", "help", "pictures", "voice", "preview", "publish"] as const;
@@ -87,6 +90,9 @@ export const StopEditor: React.FC<{
     const word: PathWord = meet.word ?? { text: "", help: {}, picture: null, tiles: [] };
     editMeet({ word: { ...word, ...dropStaleAudio(word, patch) } });
   };
+  /** The meeting's other key words: a child is shown one of all of them. */
+  const more = meet.more ?? [];
+  const editMeetMore = (i: number, patch: Partial<PathWord>) => editMeet({ more: more.map((w, j) => (j === i ? { ...w, ...dropStaleAudio(w, patch) } : w)) });
   /** The stop's own name, symbol and kind: not items a reader marks OK. */
   const editHead = (patch: Pick<StopDraft, "title" | "symbol" | "kind">) => change({ ...draft, ...patch });
   const titleLangs = [...new Set([language, ...helpLangs])];
@@ -132,7 +138,9 @@ export const StopEditor: React.FC<{
     }
   };
 
-  const save = () => act(() => PathStudioAPI.saveStop(course, stopId, draft), t("khmerPathStudio.saved"));
+  // An extra key word left empty is not kept.
+  const save = () =>
+    act(() => PathStudioAPI.saveStop(course, stopId, draft.meet?.more ? { ...draft, meet: { ...draft.meet, more: draft.meet.more.filter((w) => w.text.trim()) } } : draft), t("khmerPathStudio.saved"));
   const publish = () => act(() => PathStudioAPI.publishStop(course, stopId), t("khmerPathStudio.published"));
   const unpublish = () => act(() => PathStudioAPI.unpublishStop(course, stopId), t("khmerPathStudio.unpublished"));
 
@@ -217,13 +225,15 @@ export const StopEditor: React.FC<{
   /** Every word or sentence the stop shows, with where it lives, in the order the Studio shows them. */
   const items: { ref: ItemRef; item: PathWord | PathSentence }[] = [
     ...(showMeet && meet.word ? [{ ref: { list: "meet" } as ItemRef, item: meet.word }] : []),
+    ...(showMeet ? more.map((item, i) => ({ ref: { list: "meetMore", i } as ItemRef, item })) : []),
     ...(showWords ? draft.words.map((item, i) => ({ ref: { list: "words", i } as ItemRef, item })) : []),
     ...(showSentences ? draft.sentences.map((item, i) => ({ ref: { list: "sentences", i } as ItemRef, item })) : []),
     ...(showBuild ? draft.build.map((item, i) => ({ ref: { list: "build", i } as ItemRef, item })) : []),
   ];
   const editHelp = (ref: ItemRef, help: Help) =>
-    ref.list === "meet" ? editMeetWord({ help }) : ref.list === "sentences" ? editSentence(ref.i, { help }) : editWord(ref.list, ref.i, { help });
-  const editPicture = (ref: ItemRef, picture: string | null) => (ref.list === "meet" ? editMeetWord({ picture }) : ref.list === "sentences" ? undefined : editWord(ref.list, ref.i, { picture }));
+    ref.list === "meet" ? editMeetWord({ help }) : ref.list === "meetMore" ? editMeetMore(ref.i, { help }) : ref.list === "sentences" ? editSentence(ref.i, { help }) : editWord(ref.list, ref.i, { help });
+  const editPicture = (ref: ItemRef, picture: string | null) =>
+    ref.list === "meet" ? editMeetWord({ picture }) : ref.list === "meetMore" ? editMeetMore(ref.i, { picture }) : ref.list === "sentences" ? undefined : editWord(ref.list, ref.i, { picture });
 
   const hearButton = (text: string, audio: string | null | undefined, lang = language) => (
     <button
@@ -363,6 +373,26 @@ export const StopEditor: React.FC<{
             {hearButton(meet.word?.text ?? "", meet.word?.audio)}
             <OkSwitch ok={meet.ok} onChange={() => editMeet({ ok: !meet.ok })} what={t("khmerPathStudio.meet.title")} />
           </div>
+          {more.map((w, i) => (
+            <div key={i} className="flex flex-wrap items-end gap-3">
+              <label className="min-w-24 flex-1">
+                <span className={FIELD}>{t("khmerPathStudio.meet.moreWord", { n: String(i + 2) })}</span>
+                <UIInput lang={language} value={w.text} onChange={(e) => editMeetMore(i, { text: e.target.value })} className="text-xl" />
+              </label>
+              {hearButton(w.text, w.audio)}
+              <UIButton size="sm" variant="ghost" icon={<Trash2 />} onClick={() => editMeet({ more: more.filter((_, j) => j !== i) })}>
+                {t("khmerPathStudio.remove")}
+              </UIButton>
+            </div>
+          ))}
+          {meet.word?.text && more.length < MAX_MEET_MORE ? (
+            <div className="space-y-1">
+              <UIButton size="sm" variant="secondary" icon={<Plus />} onClick={() => editMeet({ more: [...more, { text: "", help: {}, picture: null, tiles: [] }] })}>
+                {t("khmerPathStudio.meet.addMore")}
+              </UIButton>
+              <p className="text-xs text-muted">{t("khmerPathStudio.meet.moreHelp")}</p>
+            </div>
+          ) : null}
         </section>
       ) : null}
 

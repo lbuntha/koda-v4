@@ -112,6 +112,9 @@ def content_problems(draft: dict[str, Any], course: dict[str, Any]) -> list[str]
     if meet.get("word"):
         text_checks(meet["word"].get("text") or "", "The word")
         help_checks(meet["word"], meet["word"].get("text") or "", True)
+    for w in meet.get("more") or []:
+        text_checks(w.get("text") or "", "The word")
+        help_checks(w, w.get("text") or "", True)
     for w in words:
         text_checks(w.get("text") or "", "The word")
         help_checks(w, w.get("text") or "", True)

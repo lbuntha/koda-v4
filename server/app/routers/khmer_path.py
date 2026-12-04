@@ -112,7 +112,10 @@ class Meet(Model):
     """Meeting a letter: a word that starts with it, and help (how it sounds, a hint) per learner language."""
 
     help: Help = Field(default_factory=dict, max_length=8)
+    # The main key word: the unit's prize picture comes from it.
     word: Word | None = None
+    # Other key words: each child is shown one of all of them, the same one every time.
+    more: list[Word] = Field(default_factory=list, max_length=4)
     ok: bool = False
 
 
@@ -186,7 +189,11 @@ def _content(draft: dict[str, Any]) -> dict[str, Any]:
         "steps": draft.get("steps") or [],
         "sounds": sounds,
         "soundAudio": {k: v for k, v in (draft.get("soundAudio") or {}).items() if k in sounds},
-        "meet": ({**clean(meet), "word": clean(meet["word"]) if meet.get("word") else None} if meet else None),
+        "meet": (
+            {**clean(meet), "word": clean(meet["word"]) if meet.get("word") else None, "more": [clean(w) for w in meet.get("more") or []]}
+            if meet
+            else None
+        ),
         "words": [clean(w) for w in draft.get("words") or []],
         "sentences": [clean(s) for s in draft.get("sentences") or []],
         "build": [clean(w) for w in draft.get("build") or []],
@@ -253,6 +260,8 @@ def problems(draft: dict[str, Any], missing_photos: set[str] | frozenset[str] = 
             out.append("Meeting the letter is not marked OK.")
         if meet.get("word"):
             word(meet["word"], True)
+        for w in meet.get("more") or []:
+            word(w, True)
     for w in [*words, *build]:
         word(w, bool(w.get("ok")))
     for s in sentences:

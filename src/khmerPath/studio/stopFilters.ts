@@ -66,6 +66,7 @@ export function stopMatches(id: string, row: StudioStop | undefined, query: stri
     d?.symbol ?? "",
     ...Object.values(d?.title ?? {}),
     d?.meet?.word?.text ?? "",
+    ...(d?.meet?.more ?? []).map((w) => w.text),
     ...(d ? [...d.words, ...d.build, ...d.sentences].map((x) => x.text) : []),
   ];
   return texts.some((x) => x.toLowerCase().includes(q));

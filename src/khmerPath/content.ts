@@ -44,7 +44,10 @@ export interface PathSentence {
 /** Meeting a letter: a word that starts with it, and help (how it sounds, a hint) per learner language. */
 export interface PathMeet {
   help: Help;
+  /** The main key word: the one the unit's prize picture comes from. */
   word: PathWord | null;
+  /** Other key words for the letter. Each child is shown one of all of them (`meetWordFor`), the same one every time. */
+  more?: PathWord[];
 }
 
 /** What children get for one stop. */

@@ -110,7 +110,7 @@ function set(next: Stored) {
 
 /** Every photo and recording the published stops use. */
 export function mediaOf(stops: readonly PublishedStop[]): { photos: string[]; clips: string[] } {
-  const words = stops.flatMap((s) => [...s.words, ...s.build, ...(s.meet?.word ? [s.meet.word] : [])]);
+  const words = stops.flatMap((s) => [...s.words, ...s.build, ...(s.meet?.word ? [s.meet.word] : []), ...(s.meet?.more ?? [])]);
   const pictures = [...words.map((w) => w.picture), ...stops.flatMap((s) => s.sentences.flatMap((x) => x.pictures ?? []))];
   // The help meanings' voices too, so a learner hears them offline.
   const helpClips = [...words, ...stops.flatMap((s) => s.sentences)].flatMap((x) => Object.values(x.help ?? {}).map((h) => h?.audio));

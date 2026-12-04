@@ -136,6 +136,7 @@ export function stopLetter(id: string, unit: UnitStops, c: Published | null | un
     name: h?.sayAs ?? "",
     hint: h?.hint ?? "",
     word: letterWord(c.meet, help),
+    ...keyWords(c.meet, help),
     checked: true,
   };
 }
@@ -145,7 +146,28 @@ export type Published = Pick<StopContent, "symbol" | "meet"> & Partial<Pick<Stop
 
 /** A meeting's word as the path's letters carry it, with its meaning in the learner's help language (none: no meaning). */
 function letterWord(meet: PathMeet | null | undefined, help: string | null): PathLetter["word"] {
-  const w = meet?.word;
+  return asLetterWord(meet?.word, help);
+}
+
+/** The meeting's other key words, when it has any: `meetWords` holds every key word, the main one first. */
+function keyWords(meet: PathMeet | null | undefined, help: string | null): Pick<PathLetter, "meetWords"> {
+  const all = [meet?.word, ...(meet?.more ?? [])].map((w) => asLetterWord(w, help)).filter((w): w is NonNullable<typeof w> => Boolean(w));
+  return all.length > 1 ? { meetWords: all } : {};
+}
+
+/**
+ * The key word one child meets a letter with: one of its key words, picked from the learner and the
+ * letter, so it is the same on every visit and every device, and differs from child to child.
+ */
+export function meetWordFor(letter: PathLetter, learner: string): PathLetter["word"] {
+  const all = letter.meetWords?.length ? letter.meetWords : letter.word ? [letter.word] : [];
+  if (all.length < 2) return all[0];
+  let h = 0;
+  for (const ch of `${learner}:${letter.id}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return all[h % all.length];
+}
+
+function asLetterWord(w: PathMeet["word"] | undefined, help: string | null): PathLetter["word"] {
   if (!w?.text) return undefined;
   const h = help ? helpOf(w, help) : null;
   const meaningAudio = help ? (w.help?.[help]?.audio ?? null) : null;
@@ -251,7 +273,7 @@ export function withPublished(letters: readonly PathLetter[], contentOf: (id: st
     const own = help === "en" ? l : { ...l, name: "", hint: "", word: l.word ? { ...l.word, en: "" } : undefined };
     if (!m) return own;
     const h = help ? helpOf(m, help) : null;
-    return { ...own, name: h?.sayAs || own.name, hint: h?.hint || own.hint, word: letterWord(m, help), checked: true };
+    return { ...own, name: h?.sayAs || own.name, hint: h?.hint || own.hint, word: letterWord(m, help), ...keyWords(m, help), checked: true };
   });
 }
 

@@ -46,6 +46,8 @@ def to_new(draft: dict[str, Any]) -> dict[str, Any]:
         m["help"] = _merge_help(meet.get("help"), "en", {"hint": meet.get("hint") or "", "sayAs": meet.get("name") or ""})
         if isinstance(meet.get("word"), dict):
             m["word"] = item_to_new(meet["word"])
+        if isinstance(meet.get("more"), list):
+            m["more"] = [item_to_new(w) if isinstance(w, dict) else w for w in meet["more"]]
         if meet.get("symbol") and not out.get("symbol"):
             out["symbol"] = meet["symbol"]
         out["meet"] = m
