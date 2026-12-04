@@ -34,6 +34,7 @@ export interface QueueState<Q extends Queued> {
   challenge: Q[];
   pool: { normal: Q[]; challenge: Q[] };
   served: number;
+  seenKinds: ReadonlySet<string>;
   last: string | null;
   seed: number;
 }
@@ -59,7 +60,7 @@ function alternate<Q extends Queued>(list: readonly Q[]): Q[] {
 }
 
 export function startQueue<Q extends Queued>(normal: Q[], challenge: Q[], seed: number): QueueState<Q> {
-  return { normal: alternate(normal), challenge: alternate(challenge), pool: { normal: [...normal], challenge: [...challenge] }, served: 0, last: null, seed };
+  return { normal: alternate(normal), challenge: alternate(challenge), pool: { normal: [...normal], challenge: [...challenge] }, served: 0, seenKinds: new Set(), last: null, seed };
 }
 
 /** Another pass over a pool: shuffled, scored questions only, not starting with the one just asked. */
@@ -73,15 +74,20 @@ function refill<Q extends Queued>(pool: readonly Q[], last: string | null, seed:
 }
 
 export function nextQuestion<Q extends Queued>(s: QueueState<Q>, score: number): { q: Q; s: QueueState<Q> } {
-  const which: "normal" | "challenge" = score >= CHALLENGE_AT && s.pool.challenge.length > 0 ? "challenge" : "normal";
+  const inChallenge = score >= CHALLENGE_AT && s.pool.challenge.length > 0;
+  // Give new activity types priority as the round enters the Challenge Zone.
+  const introduction = inChallenge && s.served > 0 ? s.normal.findIndex((q) => q.kind && !s.seenKinds.has(q.kind)) : -1;
+  const which: "normal" | "challenge" = inChallenge && introduction < 0 ? "challenge" : "normal";
   let list = s[which];
   if (!list.length) list = refill(s.pool[which], s.last, s.seed + s.served + 1);
   // A list that came out empty (only unscored questions): the other list, or ask again what there is.
   if (!list.length) list = s.pool[which].length ? [...s.pool[which]] : [...s.pool.normal, ...s.pool.challenge];
+  if (introduction > 0) list = [list[introduction], ...list.slice(0, introduction), ...list.slice(introduction + 1)];
   // Not the same question twice in a row when another is waiting.
   if (list.length > 1 && list[0].key === s.last) list = [list[1], list[0], ...list.slice(2)];
   const [q, ...rest] = list;
-  return { q, s: { ...s, [which]: rest, served: s.served + 1, last: q.key } };
+  const seenKinds = q.kind && !s.seenKinds.has(q.kind) ? new Set([...s.seenKinds, q.kind]) : s.seenKinds;
+  return { q, s: { ...s, [which]: rest, served: s.served + 1, seenKinds, last: q.key } };
 }
 
 /** A missed question comes back two questions later. */

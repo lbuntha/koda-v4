@@ -160,6 +160,7 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
   const icon = (value: string, right: boolean) =>
     picked === value ? right ? <Check aria-hidden className="absolute right-2 top-2 h-5 w-5 text-emerald-600" /> : <X aria-hidden className="absolute right-2 top-2 h-5 w-5 text-rose-500" /> : null;
   const help = (w: PathWord) => (pc.readHelp ? helpOf(w, pc.readHelp).meaning : "");
+  const sentenceMeaning = "sentence" in q && pc.readHelp ? helpOf(q.sentence, pc.readHelp).meaning : "";
   const hearBtn = (onHear: () => void, big = false) => (
     <button
       type="button"
@@ -277,6 +278,12 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
               {hearBtn(() => void sayText(pc, q.sentence.text, q.sentence.audio))}
             </div>
             {q.kind === "answer" && q.sentence.question ? <p className="font-bold text-body">{q.sentence.question}</p> : null}
+            {sentenceMeaning && (
+              <details key={served} className="text-sm text-body">
+                <summary className="cursor-pointer font-semibold text-indigo-700 dark:text-indigo-300">{t("reader.showMeaning")}</summary>
+                <p className="mt-2" lang={pc.readHelp ?? undefined}>{sentenceMeaning}</p>
+              </details>
+            )}
           </>
         ) : null}
       </section>

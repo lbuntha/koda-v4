@@ -3,7 +3,7 @@ import { BookOpen, ChevronRight, Lightbulb, Puzzle, Sparkles, X } from "lucide-r
 import { useT } from "../lib/i18n";
 import { closeItems, closedKeys, fitsAge, itemKey, showing, useWhatsNew, type NewItem } from "../lib/whatsNew";
 import type { SkillCatalogEntry } from "../lib/skillCatalog";
-import { SvgAsset } from "../assets/svg";
+import { Picture } from "../library/Picture";
 import { UIButton, UISkillThumbnail } from "./ui";
 
 const ICON = { skill: Lightbulb, book: BookOpen, rebus: Puzzle } as const;
@@ -90,7 +90,7 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ who, age, allAges = false, s
   const art = entry ? (
     <UISkillThumbnail thumbnail={entry.thumbnail} fallbackIconName={entry.iconName} category={entry.category} size="lg" fill cover />
   ) : lead.kind === "book" && lead.picture ? (
-    <SvgAsset id={lead.picture} size="100%" fallback={<span className="grid h-full w-full place-items-center">{glyph}</span>} />
+    <Picture key={lead.picture} name={lead.picture} whole />
   ) : (
     <span className="grid h-full w-full place-items-center">{glyph}</span>
   );
@@ -147,9 +147,15 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ who, age, allAges = false, s
                   aria-label={t(`whatsNew.open.${item.kind}`, { name: name(item) })}
                   className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-surface-muted focus:outline-none focus-visible:bg-surface-muted sm:px-5"
                 >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
+                  {item.kind === "book" && item.picture ? (
+                    <span aria-hidden="true" className="block h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line bg-surface-muted">
+                      <Picture key={item.picture} name={item.picture} whole />
+                    </span>
+                  ) : (
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold text-ink">{name(item)}</span>
                     <span className="block text-xs text-muted">

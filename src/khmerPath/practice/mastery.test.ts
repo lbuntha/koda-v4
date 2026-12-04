@@ -46,6 +46,15 @@ describe("mastery", () => {
     expect(after.slice(0, 2)).not.toContain(first.q.key);
   });
 
+  it("gives an unseen activity priority before a challenge can end the round", () => {
+    const normal = [{ ...q("letter"), kind: "same" }, { ...q("sentence"), kind: "answer" }];
+    const challenge = [{ ...q("hard-letter", true), kind: "same" }];
+    const first = nextQuestion(startQueue(normal, challenge, 3), 0);
+    const next = nextQuestion(first.s, 90);
+    expect(next.q.key).toBe("sentence");
+    expect(nextQuestion(next.s, 90).q.key).toBe("hard-letter");
+  });
+
   it("alternates kinds on the first pass, keeping each kind's own order", () => {
     const k = (key: string, kind: string) => ({ key, kind, challenge: false, scored: true });
     const { keys } = serve(startQueue([k("x1", "x"), k("x2", "x"), k("x3", "x"), k("y1", "y"), k("z1", "z")], [], 4) as never, 5);

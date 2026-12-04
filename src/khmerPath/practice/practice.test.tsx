@@ -60,6 +60,32 @@ describe("the practice screen", () => {
     vi.useRealTimers();
   });
 
+  it("lets an English-speaking beginner reveal a sentence's meaning", () => {
+    const questions = practiceFor({
+      targets: [], all: [], met: new Set(), settings: silent, canHearText: () => true,
+      content: {
+        sounds: [], words: [], build: [],
+        sentences: [{
+          text: "កុកឈរ។", help: { en: { meaning: "The egret is standing." } },
+          question: "តើសត្វអ្វីឈរ?", choices: ["កង្កែប", "កុក"], answer: "កុក",
+        }],
+      },
+    });
+    render(
+      <PathCourseProvider value={pathCourseOf(KHMER_COURSE, "en", false)}>
+        <PracticeRound stopId="ka" title="ក" questions={questions} log={{ kind: "find", stopId: "ka" }} onBack={() => {}} onMastered={() => {}} />
+      </PathCourseProvider>,
+    );
+    const toggle = screen.getByText("Show meaning");
+    const details = toggle.closest("details")!;
+    expect(details.open).toBe(false);
+    fireEvent.click(toggle);
+    expect(details.open).toBe(true);
+    expect(within(details).getByText("The egret is standing.").lang).toBe("en");
+    fireEvent.click(screen.getByRole("button", { name: "កុក" }));
+    expect(meter()).toBe(15);
+  });
+
   it("fills the meter 15 a right answer and takes 8 for a wrong one", async () => {
     play();
     expect(meter()).toBe(0);
