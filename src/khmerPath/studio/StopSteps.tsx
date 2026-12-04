@@ -23,7 +23,7 @@ import { languageName } from "../languages";
 import { letterById } from "../letters";
 import { STEPS, checkedCount, emptyDraft, parseTiles, tilesText, type Help, type HelpText, type PathMeet, type PathSentence, type PathWord, type StepKind, type StopDraft } from "../content";
 import { normalizeDraft, splitTiles } from "../items";
-import { isCheck, makePicture, missingPictures, missingVoices, picturePrompt, stepsOf, withAudio, withPicture, type ItemRef, type VoiceSpot } from "./aiFill";
+import { groupStudioItems, isCheck, isMeetRef, makePicture, missingPictures, missingVoices, pictureGroups, picturePrompt, stepsOf, voiceGroups, withAudio, withHelp, withPicture, type ItemRef, type VoiceSpot } from "./aiFill";
 import { PathStudioAPI, type StudioStop } from "./studioApi";
 import { DraftPath, type DraftPool } from "./draftCourse";
 import { StudioCache, cacheKeys } from "./studioCache";
@@ -184,7 +184,7 @@ export const StopEditor: React.FC<{
     try {
       for (const [n, item] of todo.entries()) {
         const picture = await makePicture(item.prompt);
-        setDraft((d) => withPicture(d, item.ref, picture));
+        setDraft((d) => withPicture(d, item.refs, picture));
         setDirty(true);
         setPicturing({ done: n + 1, total: todo.length });
       }
@@ -230,10 +230,6 @@ export const StopEditor: React.FC<{
     ...(showSentences ? draft.sentences.map((item, i) => ({ ref: { list: "sentences", i } as ItemRef, item })) : []),
     ...(showBuild ? draft.build.map((item, i) => ({ ref: { list: "build", i } as ItemRef, item })) : []),
   ];
-  const editHelp = (ref: ItemRef, help: Help) =>
-    ref.list === "meet" ? editMeetWord({ help }) : ref.list === "meetMore" ? editMeetMore(ref.i, { help }) : ref.list === "sentences" ? editSentence(ref.i, { help }) : editWord(ref.list, ref.i, { help });
-  const editPicture = (ref: ItemRef, picture: string | null) =>
-    ref.list === "meet" ? editMeetWord({ picture }) : ref.list === "meetMore" ? editMeetMore(ref.i, { picture }) : ref.list === "sentences" ? undefined : editWord(ref.list, ref.i, { picture });
 
   const hearButton = (text: string, audio: string | null | undefined, lang = language) => (
     <button
@@ -251,6 +247,10 @@ export const StopEditor: React.FC<{
       {text || "…"}
     </span>
   );
+  const sharedItem = (refs: readonly ItemRef[]) =>
+    has("read") && refs.some(isMeetRef) && refs.some((ref) => ref.list === "words") ? (
+      <span className="koda-admin-chip text-muted">{t("khmerPathStudio.flow.sharedMeetRead")}</span>
+    ) : null;
 
   /* ---------------------------------------------------------------- ① content */
 
@@ -514,10 +514,10 @@ export const StopEditor: React.FC<{
           <HelpFields help={meet.help} fields={["sayAs", "hint"]} onChange={(h) => editMeet({ help: h })} />
         </div>
       ) : null}
-      {items.map(({ ref, item }) => (
-        <div key={`${ref.list}-${"i" in ref ? ref.i : 0}`} className={themeSystem.card("default", "space-y-2 p-3")}>
-          {itemText(item.text)}
-          <HelpFields help={item.help} fields={ref.list === "sentences" ? ["meaning"] : ["meaning", "sayAs"]} onChange={(h) => editHelp(ref, h)} />
+      {groupStudioItems(items, (item) => Object.entries(item.help).sort(([a], [b]) => a.localeCompare(b))).map(({ key, refs, item }) => (
+        <div key={key} className={themeSystem.card("default", "space-y-2 p-3")}>
+          <div className="flex flex-wrap items-center gap-2">{itemText(item.text)}{sharedItem(refs)}</div>
+          <HelpFields help={item.help} fields={refs[0].list === "sentences" ? ["meaning"] : ["meaning", "sayAs"]} onChange={(h) => change(withHelp(draft, refs, h))} />
         </div>
       ))}
     </>
@@ -525,7 +525,7 @@ export const StopEditor: React.FC<{
 
   /* ---------------------------------------------------------------- ③ pictures */
 
-  const pictured = items.filter(({ ref }) => ref.list !== "sentences") as { ref: ItemRef; item: PathWord }[];
+  const pictured = pictureGroups(draft, stopId, helpLangs);
   const pictures = (
     <>
       {unpictured.length || picturing ? (
@@ -536,12 +536,13 @@ export const StopEditor: React.FC<{
         </UIButton>
       ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
-        {pictured.map(({ ref, item }) => (
-          <div key={`${ref.list}-${"i" in ref ? ref.i : 0}`} className={themeSystem.card("default", "flex items-center gap-3 p-3")}>
-            <PicturePicker value={item.picture} label={meaningOf(item)} prompt={picturePrompt(item, helpLangs)} onChange={(picture) => editPicture(ref, picture)} />
+        {pictured.map(({ key, refs, item }) => (
+          <div key={key} className={themeSystem.card("default", "flex items-center gap-3 p-3")}>
+            <PicturePicker value={item.picture} label={meaningOf(item)} prompt={picturePrompt(item, helpLangs)} onChange={(picture) => change(withPicture(draft, refs, picture))} />
             <span className="min-w-0">
               {itemText(item.text)}
               <span className="block truncate text-sm text-muted">{meaningOf(item) !== item.text ? meaningOf(item) : ""}</span>
+              {sharedItem(refs)}
             </span>
           </div>
         ))}
@@ -578,12 +579,13 @@ export const StopEditor: React.FC<{
           </div>
         </div>
       ) : null}
-      {items.map(({ ref, item }) => (
-        <div key={`${ref.list}-${"i" in ref ? ref.i : 0}`} className={themeSystem.card("default", "space-y-2 p-3")}>
+      {voiceGroups(draft, stopId, helpLangs).map(({ key, refs, item }) => (
+        <div key={key} className={themeSystem.card("default", "space-y-2 p-3")}>
           <div className="flex flex-wrap items-center gap-2">
             {itemText(item.text)}
+            {sharedItem(refs)}
             {hearButton(item.text, item.audio)}
-            <ClipControls text={item.text} audio={item.audio} onAudio={(a, byAi) => setAudio({ kind: "text", ref }, a, byAi)} />
+            <ClipControls text={item.text} audio={item.audio} onAudio={(a, byAi) => setAudio({ kind: "text", refs }, a, byAi)} />
           </div>
           {helpLangs.map((lang) =>
             item.help[lang]?.meaning ? (
@@ -592,7 +594,7 @@ export const StopEditor: React.FC<{
                   {languageName(lang)}: {item.help[lang]?.meaning}
                 </span>
                 {hearButton(item.help[lang]?.meaning ?? "", item.help[lang]?.audio, lang)}
-                <ClipControls language={lang} text={item.help[lang]?.meaning ?? ""} audio={item.help[lang]?.audio} onAudio={(a, byAi) => setAudio({ kind: "help", ref, lang }, a, byAi)} />
+                <ClipControls language={lang} text={item.help[lang]?.meaning ?? ""} audio={item.help[lang]?.audio} onAudio={(a, byAi) => setAudio({ kind: "help", refs, lang }, a, byAi)} />
               </div>
             ) : null,
           )}

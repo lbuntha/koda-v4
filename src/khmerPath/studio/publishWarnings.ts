@@ -23,11 +23,12 @@ const length = (text: string) => [...new Intl.Segmenter(undefined, { granularity
  */
 export function publishWarnings(draft: StopDraft, taught: readonly string[], meaningIn: string | null = null): PublishWarning[] {
   const out: PublishWarning[] = [];
+  const items = [...(draft.meet?.word ? [draft.meet.word] : []), ...(draft.meet?.more ?? []), ...draft.words, ...draft.build];
   if (meaningIn) {
-    const all = [...(draft.meet?.word ? [draft.meet.word] : []), ...(draft.meet?.more ?? []), ...draft.words, ...draft.build];
-    for (const w of all) if (w.text && !w.help[meaningIn]?.meaning?.trim()) out.push({ kind: "noMeaning", text: w.text });
+    const missing = items.filter((w) => w.text && !w.help[meaningIn]?.meaning?.trim()).map((w) => w.text);
+    for (const text of new Set(missing)) out.push({ kind: "noMeaning", text });
   }
-  const words = [...(draft.meet?.word ? [draft.meet.word] : []), ...(draft.meet?.more ?? []), ...draft.words, ...draft.build].map((w) => w.text).filter(Boolean);
+  const words = items.map((w) => w.text).filter(Boolean);
   const sentences = draft.sentences.map((s) => s.text).filter(Boolean);
   for (const text of [...new Set([...words, ...sentences])]) {
     if (taught.length && !usesOnly(text, taught)) out.push({ kind: "newLetters", text });

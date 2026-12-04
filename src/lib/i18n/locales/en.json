@@ -6920,6 +6920,7 @@
       "publish": "Publish",
       "next": "Next",
       "noHelp": "This course has no help languages. Add them in the course settings.",
+      "sharedMeetRead": "Used in Meet and Read",
       "previewLabel": "What a child sees",
       "previewHelp": "The stop as a child sees it. Nothing here counts as their practice.",
       "silentWarn": "Children's phones cannot read {language} aloud. Make or record the {n} missing voices before publishing."

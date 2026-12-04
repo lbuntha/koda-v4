@@ -23,7 +23,7 @@ describe("what a stop still needs", () => {
     expect(stopFacts(r, undefined, { ...KM, help: [] }).missingVoices).toBe(1);
   });
 
-  it("counts pictures for words and the meeting's word, never for sentences", () => {
+  it("counts a shared missing word picture once and skips sentences", () => {
     const word = { text: "ក", help: {}, tiles: [], ok: false };
     const r = row("ka", {
       steps: ["meet", "find", "sentence"],
@@ -31,7 +31,7 @@ describe("what a stop still needs", () => {
       words: [word, { ...word, picture: "island" }],
       sentences: [{ text: "ក។", help: {}, question: "", choices: [], answer: "", ok: false }],
     });
-    expect(stopFacts(r, undefined, KM).missingPictures).toBe(2);
+    expect(stopFacts(r, undefined, KM).missingPictures).toBe(1);
   });
 
   it("says where a stop stands", () => {

@@ -43,7 +43,10 @@ vi.mock("../../library/voice", () => ({
 }));
 vi.mock("../../soundNames/store", () => ({ sayUnit: vi.fn(async () => true), useSoundNames: () => ({ voices: {}, names: {} }), SoundNames: { clipFor: () => undefined, spoken: (_c: string, u: string) => u } }));
 vi.mock("../../trace/data/shelf", () => ({ useTraceShelf: () => ({ bundles: {}, collections: [], checkedAt: 0 }) }));
-vi.mock("./PicturePicker", () => ({ PicturePicker: () => null }));
+vi.mock("./PicturePicker", () => ({
+  PicturePicker: ({ label, onChange }: { label: string; onChange(picture: string): void }) =>
+    <button type="button" onClick={() => onChange(PHOTO)}>Change picture for {label}</button>,
+}));
 const CLIP = "c".repeat(64);
 const PHOTO = "photo-" + "e".repeat(64);
 const ai = vi.hoisted(() => ({ geminiClip: vi.fn(), generateBookImage: vi.fn(), uploadAiPicture: vi.fn() }));
@@ -239,6 +242,26 @@ describe("the path Studio", () => {
     expect(api.saveStop.mock.calls[0][2].words[0]).toMatchObject({ audio: CLIP, help: { en: { meaning: "moon", audio: CLIP } }, ok: false });
   });
 
+  it("shows one Voice row and makes one recording for a word shared by Meet and Read", async () => {
+    const egret = { text: "កុក", help: { en: { meaning: "egret", audio: CLIP } }, picture: "bird", tiles: ["ក", "ុ", "ក"], ok: true };
+    await openLesson({
+      steps: ["meet", "read"],
+      meet: { help: {}, word: egret, ok: true },
+      words: [egret],
+    });
+    goTo("Voice");
+    expect(screen.getAllByText("English: egret")).toHaveLength(1);
+    expect(screen.getByText("Used in Meet and Read")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Make 1 missing voices with Gemini" }));
+    await screen.findByText("Made 1 voices. Save to keep them.");
+    expect(ai.geminiClip.mock.calls).toEqual([["កុក", "km"]]);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
+    const saved = api.saveStop.mock.calls[0][2];
+    expect(saved.meet.word.audio).toBe(CLIP);
+    expect(saved.words[0].audio).toBe(CLIP);
+  });
+
   it("makes the missing pictures with AI, from the word and its meaning, and asks for them to be checked", async () => {
     await openLesson({ steps: ["find"], words: [{ text: "ខែ", audio: CLIP, help: { en: { meaning: "moon" } }, tiles: [], ok: true }] });
     goTo("Pictures");
@@ -248,6 +271,30 @@ describe("the path Studio", () => {
     await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
     expect(ai.generateBookImage.mock.calls[0][0]).toContain("ខែ (moon)");
     expect(api.saveStop.mock.calls[0][2].words[0]).toMatchObject({ picture: PHOTO, ok: false });
+  });
+
+  it("edits shared Meet and Read help and pictures once per word", async () => {
+    const egret = { text: "កុក", help: { en: { meaning: "egret", sayAs: "kok" } }, picture: "bird", tiles: ["ក", "ុ", "ក"], ok: true };
+    await openLesson({
+      steps: ["meet", "read"],
+      meet: { help: {}, word: { text: "កង្កែប", help: { en: { meaning: "frog" } }, picture: "frog", tiles: [] }, more: [egret], ok: true },
+      words: [egret],
+    });
+    goTo("Help");
+    const meaning = screen.getByDisplayValue("egret");
+    meaning.focus();
+    fireEvent.change(meaning, { target: { value: "white egret" } });
+    expect(document.activeElement).toBe(meaning);
+
+    goTo("Pictures");
+    fireEvent.click(screen.getByRole("button", { name: "Change picture for white egret" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.saveStop).toHaveBeenCalled());
+    const saved = api.saveStop.mock.calls[0][2];
+    const expected = { text: "កុក", help: { en: { meaning: "white egret", sayAs: "kok" } }, picture: PHOTO };
+    expect(saved.meet.more[0]).toMatchObject(expected);
+    expect(saved.words[0]).toMatchObject(expected);
+    expect(saved.meet.word.picture).toBe("frog");
   });
 
   it("filters a unit's stops to those missing pictures, and finds one by name", async () => {
