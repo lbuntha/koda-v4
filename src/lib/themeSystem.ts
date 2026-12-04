@@ -499,9 +499,6 @@ export const themeSystem = {
       "transition-[background-color,border-color,transform] duration-150 hover:border-indigo-300 hover:bg-indigo-50/60 active:scale-95 " +
       "dark:hover:border-indigo-700 dark:hover:bg-indigo-950/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 " +
       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none",
-    back:
-      "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink transition-colors hover:bg-surface-muted " +
-      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
   },
 
   /*

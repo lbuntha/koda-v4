@@ -21,7 +21,7 @@ vi.mock("./voice", () => ({ canSpeak: vi.fn(() => false), voiceStatus: () => "no
 vi.mock("./clips", () => ({ prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), uploadClip: vi.fn(async () => "c".repeat(64)), pcmToWav: vi.fn(() => new Blob()) }));
 const reportBook = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("./api", () => ({ reportBook, fetchPublished: vi.fn(async () => { throw new Error("offline"); }) }));
-vi.mock("../assets/svg", () => ({ SvgAsset: ({ fallback }: { fallback?: React.ReactNode }) => <>{fallback}</>, SvgMarkup: () => null }));
+vi.mock("../assets/svg", () => ({ SvgAsset: ({ id, fallback }: { id: string; fallback?: React.ReactNode }) => <span data-art-id={id}>{fallback}</span>, SvgMarkup: () => null }));
 const playSound = vi.hoisted(() => vi.fn());
 vi.mock("../utils/audio", () => ({ playSound }));
 
@@ -236,6 +236,7 @@ describe("a whole book, as a child plays it", () => {
     // Understand 1: one wrong answer first. It stays, locked and marked — and
     // each answer has its own sound, not the page-turn one BookReader just used.
     expect(screen.getByText("Where did they walk after the market?")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Back", exact: true }).querySelector('[data-art-id="kit-reader-back"]')).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Hint/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "To the market" }));
     expect(playSound).toHaveBeenLastCalledWith("error");

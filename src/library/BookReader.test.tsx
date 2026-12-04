@@ -45,6 +45,18 @@ const recorded = () => {
 };
 
 describe("optional Reading help", () => {
+  it("shows Help only on pages with usable reading help", () => {
+    const book = { ...MARKET, wordNotes: { mother: { meaning: "A parent." }, absent: { meaning: "Not here." } } };
+    render(<BookReader book={book} preview onBack={() => {}} onReady={() => {}} />);
+    expect(screen.queryByRole("button", { name: "Help" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Help" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.queryByRole("button", { name: "Help" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    expect(screen.getByRole("button", { name: "Help" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("keeps help off until enabled, then opens a word meaning and a page explanation", () => {
     const prototype = HTMLDialogElement.prototype;
     const original = Object.getOwnPropertyDescriptor(prototype, "showModal");
@@ -64,9 +76,9 @@ describe("optional Reading help", () => {
         } : s),
       };
       const { container } = render(<BookReader book={book} preview onBack={() => {}} onReady={() => {}} />);
+      fireEvent.click(screen.getByRole("button", { name: "Next page" }));
       const toggle = screen.getByRole("button", { name: "Help" });
       expect(toggle.getAttribute("aria-pressed")).toBe("false");
-      fireEvent.click(screen.getByRole("button", { name: "Next page" }));
       expect(screen.queryByRole("button", { name: "Why?" })).toBeNull();
       expect(screen.queryByRole("button", { name: "mother" })).toBeNull();
       fireEvent.click(container.querySelector('[data-word="mother"]')!);

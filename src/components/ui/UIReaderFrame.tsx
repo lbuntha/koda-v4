@@ -1,7 +1,8 @@
 import React, { type RefObject } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIArtIcon } from "./UIArtIcon";
+import { UIReaderBackButton } from "./UIReaderToolbar";
 import { useT } from "../../lib/i18n";
 
 export interface UIReaderFrameProps {
@@ -63,10 +64,7 @@ export const UIQuizToolbar: React.FC<UIQuizToolbarProps> = ({ onBack, onReadAgai
   return (
   <div className="mobile-reader-toolbar">
     <div className="mobile-reader-toolbar-row flex items-center justify-between gap-2">
-      <button type="button" onClick={onBack} aria-label={t("reader.back")} className={`-ml-1 ${themeSystem.quiz.back}`}>
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span className="hidden sm:inline">{t("reader.back")}</span>
-      </button>
+      <UIReaderBackButton onBack={onBack} ariaLabel={t("reader.back")} />
       <div className="flex items-center gap-2">
         <button type="button" onClick={onReadAgain} className={themeSystem.quiz.tool}>
           <UIArtIcon id="kit-read-again" className="h-7 w-7" />

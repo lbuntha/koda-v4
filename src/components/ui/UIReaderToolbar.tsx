@@ -29,6 +29,16 @@ export interface UIReaderToolbarProps {
  */
 const tool = "grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-full text-ink transition-[background-color,color,transform] duration-150 hover:bg-surface-muted active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:active:scale-100 motion-reduce:transition-none [&>svg]:h-[1.15rem] [&>svg]:w-[1.15rem]";
 
+export function UIReaderBackButton({ onBack, label, ariaLabel }: { onBack(): void; label?: string; ariaLabel: string }) {
+  const { t } = useT();
+  return (
+    <button type="button" onClick={onBack} aria-label={label ?? ariaLabel} className={`-ml-2 inline-flex h-11 min-w-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:pr-4 ${label ? "" : "shrink-0"}`}>
+      <UIArtIcon id="kit-reader-back" className="h-6 w-6 sm:h-7 sm:w-7" />
+      <span className={label ? "min-w-0 text-left leading-tight [overflow-wrap:anywhere]" : "hidden sm:inline"}>{label ?? t("reader.back")}</span>
+    </button>
+  );
+}
+
 /** Shared reader controls: one mobile-safe toolbar for books and other readers. */
 export const UIReaderToolbar: React.FC<UIReaderToolbarProps> = ({
   onBack,
@@ -48,10 +58,7 @@ export const UIReaderToolbar: React.FC<UIReaderToolbarProps> = ({
   return (
   <div className={`mobile-reader-toolbar ${className}`}>
     <div className="mobile-reader-toolbar-row flex items-center justify-between gap-2 py-1">
-      <button type="button" onClick={onBack} aria-label={backLabel ?? t("reader.backToBook")} className={`-ml-2 inline-flex h-11 min-w-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:pr-4 ${backLabel ? "" : "shrink-0"}`}>
-        <UIArtIcon id="kit-reader-back" className="h-6 w-6 sm:h-7 sm:w-7" />
-        <span className={backLabel ? "min-w-0 text-left leading-tight [overflow-wrap:anywhere]" : "hidden sm:inline"}>{backLabel ?? t("reader.back")}</span>
-      </button>
+      <UIReaderBackButton onBack={onBack} label={backLabel} ariaLabel={t("reader.backToBook")} />
       <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-surface-muted/60 p-0.5 dark:bg-surface-muted/50">
         <div role="group" aria-label={t("reader.textSize")} className="flex items-center">
           <button type="button" onClick={onSmallerText} disabled={smallerDisabled} aria-label={t("reader.smaller")} title={t("reader.smaller")} className={tool}>

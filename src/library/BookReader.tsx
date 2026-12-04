@@ -317,12 +317,6 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   const quizSize = useMemo(() => quizOf(book).length, [book]);
   const hasQuiz = quizSize > 0;
   const pages = useMemo(() => layoutBook(book), [book]);
-  const hasReadingHelp = useMemo(() =>
-    Object.values(book.wordNotes ?? {}).some((note) => note.meaning?.trim()) ||
-    pages.story.some((story) => {
-      const { why, recap } = pageDesign(story);
-      return why?.trim() || recap?.trim();
-    }), [book.wordNotes, pages]);
   const [readingHelp, setReadingHelp] = useState(false);
   const [helpDetail, setHelpDetail] = useState<"why" | "recap" | null>(null);
   const helpDialog = useRef<HTMLDialogElement>(null);
@@ -391,6 +385,8 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   const last = pages.count - 1;
   const pageSentences = useMemo(() => page > 0 ? pages.story[page - 1] ?? [] : [], [page, pages]);
   const design = pageDesign(pageSentences);
+  const hasPageHelp = Boolean(design.why?.trim() || design.recap?.trim()) ||
+    pageSentences.some(({ tokens }) => tokens.some(({ word }) => noteFor(book, word)?.meaning?.trim()));
   useLayoutEffect(() => {
     if (!evidence || page !== firstPage) return;
     const frame = requestAnimationFrame(() => {
@@ -793,7 +789,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
       controls={(() => {
         const story = pages.story[page - 1];
         const authoring = pageControls?.(story ? { n: page, ids: story.map((s) => s.sentence.id), text: pages.texts[page - 1], design, at: pages.places[page - 1] } : null);
-        const help = hasReadingHelp && (
+        const help = hasPageHelp && (
           <div className="flex min-w-0 flex-wrap items-center gap-1.5 pb-1">
             <button type="button" aria-pressed={readingHelp}
               onClick={() => {
