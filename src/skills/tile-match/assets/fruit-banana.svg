@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="mdBananasGround" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mdBananasSkin" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#86EFAC"/><stop offset="100%" stop-color="#16A34A"/></linearGradient><linearGradient id="mdBananasDark" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="#166534"/></linearGradient>
+  </defs>
+  <ellipse cx="64" cy="116" rx="34" ry="5" fill="url(#mdBananasGround)"/>
+  
+  <path d="M 26 54 C 34 92 76 106 104 84 C 108 81 106 76 101 78 C 78 88 48 80 38 50 Z" fill="url(#mdBananasDark)"/>
+  <path d="M 30 46 C 40 84 80 96 106 70 C 110 66 107 61 102 64 C 80 78 52 72 42 42 Z" fill="url(#mdBananasSkin)"/>
+  <path d="M 36 38 C 48 72 84 80 104 54 C 107 50 104 46 100 49 C 82 64 58 60 48 34 Z" fill="url(#mdBananasSkin)"/>
+  <rect x="34" y="26" width="16" height="16" rx="4" fill="#7C4A2D" transform="rotate(-20 42 34)"/>
+  <path d="M 52 54 C 62 66 76 68 88 62" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

@@ -2525,6 +2525,180 @@
         "market-day/practice-change",
         "market-day/practice-dollars-and-riel"
       ]
+    },
+    {
+      "id": "u192",
+      "unitNumber": 192,
+      "title": "Unit 192: Tile Match — Match to 20",
+      "description": "Grade 1: counting forms, number words, make ten, add and take away to 20",
+      "icon": "kit-card",
+      "lessons": [
+        "tile-match/fruit-warm-up",
+        "tile-match/count-to-five",
+        "tile-match/count-to-ten",
+        "tile-match/number-words",
+        "tile-match/make-ten-pairs",
+        "tile-match/add-within-ten",
+        "tile-match/take-away-ten",
+        "tile-match/fact-family",
+        "tile-match/teen-numbers",
+        "tile-match/add-sub-twenty"
+      ]
+    },
+    {
+      "id": "u193",
+      "unitNumber": 193,
+      "title": "Unit 193: Tile Match — Grade 1 Practice",
+      "description": "Grade 1: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tile-match/practice-grade-1"
+      ]
+    },
+    {
+      "id": "u194",
+      "unitNumber": 194,
+      "title": "Unit 194: Tile Match — Match to 1,000",
+      "description": "Grade 2: place value, odd and even, money, clocks, equal groups, to 1,000",
+      "icon": "kit-card",
+      "lessons": [
+        "tile-match/tens-and-ones",
+        "tile-match/ten-more-ten-less",
+        "tile-match/add-two-digit",
+        "tile-match/subtract-two-digit",
+        "tile-match/odd-or-even",
+        "tile-match/money-match",
+        "tile-match/clock-match",
+        "tile-match/equal-groups",
+        "tile-match/hundreds-tens-ones",
+        "tile-match/add-sub-thousand"
+      ]
+    },
+    {
+      "id": "u195",
+      "unitNumber": 195,
+      "title": "Unit 195: Tile Match — Grade 2 Practice",
+      "description": "Grade 2: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tile-match/practice-grade-2"
+      ]
+    },
+    {
+      "id": "u196",
+      "unitNumber": 196,
+      "title": "Unit 196: Tile Match — Times and Fractions",
+      "description": "Grade 3: times tables, division, fact families, fractions, units, multiples",
+      "icon": "kit-card",
+      "lessons": [
+        "tile-match/times-two-five-ten",
+        "tile-match/times-three-four-six",
+        "tile-match/times-seven-eight-nine",
+        "tile-match/fair-share",
+        "tile-match/times-divide-family",
+        "tile-match/factor-pairs-make",
+        "tile-match/halves-quarters",
+        "tile-match/same-fraction",
+        "tile-match/measure-match",
+        "tile-match/multiples-of"
+      ]
+    },
+    {
+      "id": "u197",
+      "unitNumber": 197,
+      "title": "Unit 197: Tile Match — Grade 3 Practice",
+      "description": "Grade 3: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tile-match/practice-grade-3"
+      ]
+    },
+    {
+      "id": "u198",
+      "unitNumber": 198,
+      "title": "Unit 198: Tile Match — Factors and Decimals",
+      "description": "Grade 4: bigger ×, remainders, factors, primes, fractions, tenths, rounding, area",
+      "icon": "kit-card",
+      "lessons": [
+        "tile-match/split-to-multiply",
+        "tile-match/divide-remainder",
+        "tile-match/all-the-factors",
+        "tile-match/prime-or-not",
+        "tile-match/fraction-families",
+        "tile-match/mixed-numbers",
+        "tile-match/tenths",
+        "tile-match/round-it",
+        "tile-match/area-match",
+        "tile-match/times-before-plus"
+      ]
+    },
+    {
+      "id": "u199",
+      "unitNumber": 199,
+      "title": "Unit 199: Tile Match — Grade 4 Practice",
+      "description": "Grade 4: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tile-match/practice-grade-4"
+      ]
+    },
+    {
+      "id": "u200",
+      "unitNumber": 200,
+      "title": "Unit 200: Tile Match — Decimals, Percent and Powers",
+      "description": "Grade 5: hundredths, decimals, fraction × and +, percent, powers, volume, brackets",
+      "icon": "kit-card",
+      "lessons": [
+        "tile-match/hundredths",
+        "tile-match/decimal-add-sub",
+        "tile-match/whole-times-fraction",
+        "tile-match/add-unlike-fractions",
+        "tile-match/percent-match",
+        "tile-match/squares-and-cubes",
+        "tile-match/count-the-cubes",
+        "tile-match/brackets-first",
+        "tile-match/long-multiply-divide",
+        "tile-match/metric-decimals"
+      ]
+    },
+    {
+      "id": "u201",
+      "unitNumber": 201,
+      "title": "Unit 201: Tile Match — Grade 5 Practice",
+      "description": "Grade 5: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tile-match/practice-grade-5"
+      ]
+    },
+    {
+      "id": "u202",
+      "unitNumber": 202,
+      "title": "Unit 202: Tile Match — Ratio, Integers and Algebra",
+      "description": "Grade 6: ratio, percent of, integers, x, like terms, equations, ÷ fractions, roots",
+      "icon": "kit-card",
+      "lessons": [
+        "tile-match/equal-ratios",
+        "tile-match/percent-of",
+        "tile-match/below-zero",
+        "tile-match/add-sub-integers",
+        "tile-match/put-x-in",
+        "tile-match/like-terms",
+        "tile-match/solve-for-x",
+        "tile-match/divide-fractions",
+        "tile-match/fraction-decimal-percent",
+        "tile-match/square-roots"
+      ]
+    },
+    {
+      "id": "u203",
+      "unitNumber": 203,
+      "title": "Unit 203: Tile Match — Grade 6 Practice",
+      "description": "Grade 6: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tile-match/practice-grade-6"
+      ]
     }
   ]
 }

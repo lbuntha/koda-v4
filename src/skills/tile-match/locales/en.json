@@ -1,0 +1,162 @@
+{
+  "title": "Tile Match",
+  "prompt": {
+    "picture": "Match 3 the same!",
+    "equal": "Match 3 worth the same!",
+    "pair": "Find 2 that go together!",
+    "property": "Match 3 with the same rule!",
+    "practice": "Practice time. No hints!"
+  },
+  "howto": {
+    "title": "How to play",
+    "1": "Tap a bright tile. It goes to your tray.",
+    "2": "Find 3 tiles that are worth the same.",
+    "3": "Three the same? They clear! Clear the whole board to win."
+  },
+  "hint": {
+    "look": "Look for tiles that are worth the same.",
+    "lookPicture": "Look for three pictures that are the same.",
+    "lookPair": "Look for two tiles that go together.",
+    "lookProperty": "Read each number. Which ones follow the same rule?",
+    "trayEmpty": "Work out each bright tile first. Which ones are worth the same?",
+    "tray": "You have {face}. That's {value}. Find another {value}.",
+    "trayPicture": "You have a picture in your tray. Find the same picture.",
+    "trayPair": "You have {face}. Find the tile that goes with it.",
+    "trayProperty": "You have {face}. It is {rule}. Find more like it.",
+    "worked": "These match: {list}. Tap them!",
+    "workedOne": "Take {face} next.",
+    "stuck": "No match is open. Try Undo or Shuffle.",
+    "workedPicture": "The glowing tiles match. Tap them!"
+  },
+  "oops": {
+    "look_alike": "Careful! {face} is {value}. Look at the sign again.",
+    "near_value": "So close! {face} is {value}. Count again.",
+    "spread": "Too many kinds in your tray. Finish one group first."
+  },
+  "tray": {
+    "label": "Tray, {n} of 7",
+    "empty": "Empty space",
+    "oneLeft": "Only one space left!",
+    "fullTitle": "Tray full!",
+    "fullMessage": "Undo, or try again."
+  },
+  "button": {
+    "undo": "Undo",
+    "shuffle": "Shuffle",
+    "left": "{n} left"
+  },
+  "shuffle": "All mixed up! New places.",
+  "match": {
+    "0": "Match!",
+    "1": "Nice thinking!",
+    "2": "You worked it out!",
+    "3": "Great eyes!"
+  },
+  "boardClear": "Board clear!",
+  "boardClearMessage": "Every tile matched.",
+  "next": "Here comes the next board!",
+  "flash": {
+    "equal": "{list} = {value}",
+    "pair": "{list}",
+    "property": "{list}: {rule}"
+  },
+  "board": {
+    "label": "Tile board",
+    "tile": "{face}",
+    "covered": "Covered tile",
+    "glow": "{face}, hint"
+  },
+  "tip": {
+    "1": "Work out every bright tile before you tap.",
+    "2": "Finish one group before you start another.",
+    "3": "Take the tile that opens up the most tiles underneath.",
+    "4": "Is the third one hidden? Wait before you take two.",
+    "5": "Plus or times? Read the sign carefully.",
+    "6": "Stuck? Undo or Shuffle can save you."
+  },
+  "word": {
+    "0": "zero",
+    "1": "one",
+    "2": "two",
+    "3": "three",
+    "4": "four",
+    "5": "five",
+    "6": "six",
+    "7": "seven",
+    "8": "eight",
+    "9": "nine",
+    "10": "ten",
+    "11": "eleven",
+    "12": "twelve",
+    "13": "thirteen",
+    "14": "fourteen",
+    "15": "fifteen",
+    "16": "sixteen",
+    "17": "seventeen",
+    "18": "eighteen",
+    "19": "nineteen",
+    "20": "twenty"
+  },
+  "face": {
+    "dots": "{n} dots",
+    "tenframe": "ten-frame with {n}",
+    "objects": "{n} pictures",
+    "blocks": "{hundreds} hundreds, {tens} tens, {ones} ones",
+    "array": "{rows} rows of {cols}",
+    "pie": "circle, {n} of {d} parts shaded",
+    "bar": "bar, {n} of {d} parts shaded",
+    "grid": "{n} of 100 squares shaded",
+    "area": "rectangle {w} by {h}",
+    "cubes": "cube stack {l} by {w} by {h}",
+    "ratio": "{a} red to {b} blue",
+    "numberline": "number line at {at}",
+    "clock": "clock showing {time}",
+    "hto": "{h} hundreds {t} tens {o} ones",
+    "tensOnes": "{t} tens {o} ones"
+  },
+  "value": {
+    "family": "{a}, {b} and {c}",
+    "makes": "{a} and {b} make {target}",
+    "remainder": "{q} r {r}"
+  },
+  "prop": {
+    "even": "even",
+    "odd": "odd",
+    "multiple": "multiples of {n}",
+    "prime": "prime",
+    "composite": "not prime",
+    "round": "rounds to {n}"
+  },
+  "clock": {
+    "oclock": "{h} o'clock",
+    "half": "half past {h}",
+    "quarterPast": "quarter past {h}",
+    "quarterTo": "quarter to {h}"
+  },
+  "frac": {
+    "unit2": "one half",
+    "unit3": "one third",
+    "unit4": "one quarter",
+    "unit5": "one fifth",
+    "unit6": "one sixth",
+    "unit8": "one eighth",
+    "unit10": "one tenth",
+    "unit12": "one twelfth",
+    "tenths": "{n} tenths",
+    "of": "{p} of {n}"
+  },
+  "pct": {
+    "of": "{p}% of {n}"
+  },
+  "unit": {
+    "squares": "{n} squares",
+    "cubes": "{n} cubes"
+  },
+  "alg": {
+    "when": "x = {x}"
+  },
+  "game": {
+    "title": "Tile Match",
+    "board": "Board {n} of {total}"
+  }
+}

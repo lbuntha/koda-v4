@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "Tile Match's spoken lines: one prompt per board kind, plus Koda's fixed lines.",
+    "Generated values are never recorded. Must match locales/en.json word for word."
+  ],
+  "subjects": [],
+  "templates": [],
+  "prompts": [
+    "Match 3 the same!",
+    "Match 3 worth the same!",
+    "Find 2 that go together!",
+    "Match 3 with the same rule!",
+    "Practice time. No hints!"
+  ],
+  "phrases": [
+    "Only one space left!",
+    "Tray full! Undo, or try again.",
+    "All mixed up! New places.",
+    "Board clear!",
+    "Match!",
+    "Nice thinking!",
+    "You worked it out!",
+    "Great eyes!",
+    "Work out every bright tile before you tap.",
+    "Finish one group before you start another.",
+    "Take the tile that opens up the most tiles underneath.",
+    "Is the third one hidden? Wait before you take two.",
+    "Plus or times? Read the sign carefully.",
+    "Stuck? Undo or Shuffle can save you."
+  ]
+}

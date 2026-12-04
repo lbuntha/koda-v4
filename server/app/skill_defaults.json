@@ -43899,5 +43899,3871 @@
         ]
       }
     ]
+  },
+  {
+    "id": "tile-match",
+    "name": "Tile Match",
+    "version": "0.1.0",
+    "description": "Tap the top tiles. Three tiles worth the same (like 3 + 4, 7 and seven dots) clear from your tray. Clear the board to win! Grades 1 to 6, every board new.",
+    "category": "core",
+    "author": "Koda Math Lab",
+    "iconName": "Layers",
+    "tagline": "Match 3 worth the same!",
+    "thumbnail": "tile-match-quest",
+    "status": "draft",
+    "audience": {
+      "ages": [
+        6,
+        12
+      ],
+      "category": "operations"
+    },
+    "topics": [
+      "numbers",
+      "addition",
+      "subtraction",
+      "multiplication",
+      "division",
+      "fractions",
+      "logic"
+    ],
+    "teaches": [
+      "tm-tile-match",
+      "tm-count-forms",
+      "tm-number-words",
+      "tm-bonds-ten",
+      "tm-add-ten",
+      "tm-sub-ten",
+      "tm-fact-family",
+      "tm-teens",
+      "tm-add-sub-twenty",
+      "tm-place-value",
+      "tm-add-100",
+      "tm-sub-100",
+      "tm-odd-even",
+      "tm-money",
+      "tm-time",
+      "tm-equal-groups",
+      "tm-add-sub-1000",
+      "tm-times-easy",
+      "tm-times-mid",
+      "tm-times-hard",
+      "tm-divide",
+      "tm-mul-div-family",
+      "tm-unit-fraction",
+      "tm-equiv-fraction",
+      "tm-units",
+      "tm-multiples",
+      "tm-multiply-big",
+      "tm-remainder",
+      "tm-factors",
+      "tm-primes",
+      "tm-mixed-number",
+      "tm-decimal-tenths",
+      "tm-rounding",
+      "tm-area",
+      "tm-order-ops",
+      "tm-decimal-hundredths",
+      "tm-decimal-ops",
+      "tm-fraction-times",
+      "tm-fraction-add",
+      "tm-percent",
+      "tm-powers",
+      "tm-volume",
+      "tm-ratio",
+      "tm-percent-of",
+      "tm-integers",
+      "tm-substitute",
+      "tm-like-terms",
+      "tm-one-step-eq",
+      "tm-fraction-divide"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads the lesson prompt aloud and speaks Koda's lines. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Plays a short sound when a tile is tapped and when a group clears.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "Adds a small vibration when a group clears or the tray fills.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.95,
+      "undos": 2,
+      "shuffles": 1
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda reads aloud.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "undos",
+        "label": "Undos per board",
+        "help": "How many times a child can take back a tile on each board.",
+        "type": "number",
+        "min": 0,
+        "max": 5,
+        "step": 1
+      },
+      {
+        "key": "shuffles",
+        "label": "Shuffles per board",
+        "help": "How many times a child can shuffle the tiles on each board.",
+        "type": "number",
+        "min": 0,
+        "max": 3,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "fruit-warm-up",
+        "title": "Fruit Warm-up",
+        "concept": "Tap bright tiles and match 3 pictures that are the same",
+        "conceptKey": "tm-tile-match",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 1,
+          "question": {
+            "topic": "picture",
+            "groups": [
+              4,
+              5
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1,
+            "theme": [
+              "fruit"
+            ],
+            "gentle": true
+          },
+          "play": {
+            "targetObjective": "Tap bright tiles and match 3 pictures that are the same.",
+            "stepByStep": [
+              "Bright tiles are on top. Dim tiles are covered.",
+              "Tap a bright tile to put it in your tray.",
+              "Get 3 the same in the tray and they clear."
+            ],
+            "kidTip": "Finish one group before you start another.",
+            "audioPrompt": "Match 3 the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-sparkle",
+        "iconName": "sparkles",
+        "iconTone": "pink",
+        "pedagogyTip": "The game itself, with no maths yet: tap, tray, three the same. Everything after this changes only what 'the same' means.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "count-to-five",
+        "title": "Count to Five",
+        "concept": "Match a number with the same number of dots and pictures",
+        "conceptKey": "tm-count-forms",
+        "requires": [
+          "tm-tile-match"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 2,
+          "question": {
+            "topic": "count-5",
+            "min": 1,
+            "max": 5,
+            "groups": [
+              4,
+              4
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1,
+            "gentle": true
+          },
+          "play": {
+            "targetObjective": "Match a number with the same number of dots and pictures.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Count the dots and pictures. Read the numbers.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Work out every bright tile before you tap.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "star",
+        "iconTone": "cyan",
+        "pedagogyTip": "Three looks for one amount: the numeral, dots and objects. Matching them is the heart of number sense.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "count-to-ten",
+        "title": "Count to Ten",
+        "concept": "Match numbers to 10 with dots, ten-frames and pictures",
+        "conceptKey": "tm-count-forms",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 3,
+          "question": {
+            "topic": "count",
+            "min": 1,
+            "max": 10,
+            "groups": [
+              5,
+              5
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1,
+            "gentle": true
+          },
+          "play": {
+            "targetObjective": "Match numbers to 10 with dots, ten-frames and pictures.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "A full ten-frame is 10. Count the empty boxes too.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "A ten-frame row holds 5. Use it to count fast.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "star",
+        "iconTone": "cyan",
+        "pedagogyTip": "The ten-frame lets a child see 7 as 5 and 2 more without counting one by one.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "number-words",
+        "title": "Number Words",
+        "concept": "Match number words with numerals and dots",
+        "conceptKey": "tm-number-words",
+        "requires": [
+          "tm-count-forms"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 4,
+          "question": {
+            "topic": "words",
+            "min": 1,
+            "max": 10,
+            "groups": [
+              5,
+              5
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1,
+            "gentle": true
+          },
+          "play": {
+            "targetObjective": "Match number words with numerals and dots.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Read the word. Which number is it?",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Say the word out loud, then find its number.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-words",
+        "iconName": "search",
+        "iconTone": "purple",
+        "pedagogyTip": "Number words are read, not counted. Pairing them with a numeral and a picture links the three.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "make-ten-pairs",
+        "title": "Make Ten",
+        "concept": "Find two numbers that make 10",
+        "conceptKey": "tm-bonds-ten",
+        "requires": [
+          "tm-number-words"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 5,
+          "question": {
+            "topic": "bond",
+            "target": 10,
+            "groups": [
+              5,
+              5
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1
+          },
+          "play": {
+            "targetObjective": "Find two numbers that make 10.",
+            "stepByStep": [
+              "Look at a bright number.",
+              "How many more make 10?",
+              "Tap that number too. The pair clears!"
+            ],
+            "kidTip": "Use a ten-frame: count the empty boxes.",
+            "audioPrompt": "Find 2 that go together!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "circleDot",
+        "iconTone": "emerald",
+        "pedagogyTip": "Pairs to 10 are the most used facts in early arithmetic. Here the second tile must be found, not just recognised.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "add-within-ten",
+        "title": "Add Within 10",
+        "concept": "Match sums to 10 with their answers",
+        "conceptKey": "tm-add-ten",
+        "requires": [
+          "tm-bonds-ten"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 6,
+          "question": {
+            "topic": "add",
+            "min": 2,
+            "max": 10,
+            "groups": [
+              5,
+              5
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1
+          },
+          "play": {
+            "targetObjective": "Match sums to 10 with their answers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Add the two numbers on a tile.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "3 + 4 and 5 + 2 are both 7. Different sums can match!",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "indigo",
+        "pedagogyTip": "Two different sums sit in the same group, so the child sees that 3 + 4 and 5 + 2 are equal.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "take-away-ten",
+        "title": "Take Away Within 10",
+        "concept": "Match take-aways to 10 with their answers",
+        "conceptKey": "tm-sub-ten",
+        "requires": [
+          "tm-add-ten"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 7,
+          "question": {
+            "topic": "sub",
+            "min": 0,
+            "max": 10,
+            "groups": [
+              5,
+              5
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1
+          },
+          "play": {
+            "targetObjective": "Match take-aways to 10 with their answers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Start with the first number and take away the second.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Count back from the bigger number.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "indigo",
+        "pedagogyTip": "Differences shown with pictures and numerals. Two different take-aways share a group.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "fact-family",
+        "title": "Fact Families",
+        "concept": "Match sums and take-aways that use the same three numbers",
+        "conceptKey": "tm-fact-family",
+        "requires": [
+          "tm-sub-ten"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 8,
+          "question": {
+            "topic": "family-add",
+            "max": 10,
+            "groups": [
+              5,
+              5
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1
+          },
+          "play": {
+            "targetObjective": "Match sums and take-aways that use the same three numbers.",
+            "stepByStep": [
+              "Look at the three numbers on a tile.",
+              "3 + 4, 4 + 3, 7 − 3 and 7 − 4 are one family.",
+              "Match 3 tiles from the same family."
+            ],
+            "kidTip": "If 3 + 4 = 7, then 7 − 4 = 3.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-family",
+        "iconName": "layers",
+        "iconTone": "purple",
+        "pedagogyTip": "A fact family groups tiles by their three numbers, which builds the link between adding and taking away.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "teen-numbers",
+        "title": "Teen Numbers",
+        "concept": "Match teen numbers with ten and some more",
+        "conceptKey": "tm-teens",
+        "requires": [
+          "tm-fact-family"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 9,
+          "question": {
+            "topic": "teens",
+            "groups": [
+              5,
+              5
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1
+          },
+          "play": {
+            "targetObjective": "Match teen numbers with ten and some more.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "A teen number is ten and some more.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "14 is 10 and 4.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-star",
+        "iconName": "star",
+        "iconTone": "cyan",
+        "pedagogyTip": "Ten and some ones: the first place-value idea, shown with two ten-frames.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "add-sub-twenty",
+        "title": "Add and Take Away to 20",
+        "concept": "Match sums and take-aways to 20",
+        "conceptKey": "tm-add-sub-twenty",
+        "requires": [
+          "tm-teens"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 10,
+          "question": {
+            "topic": "addsub",
+            "min": 5,
+            "max": 20,
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 1,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match sums and take-aways to 20.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Watch the sign: + or −.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Plus or times? Read the sign carefully.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "indigo",
+        "pedagogyTip": "Mixed + and − to 20, with one look-alike group (3 × 4 next to 3 + 4) to make the sign matter.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-grade-1",
+        "title": "Practice: Match to 20",
+        "concept": "Practice Without Help",
+        "conceptKey": "tm-add-sub-twenty",
+        "requires": [
+          "tm-add-sub-twenty"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 11,
+          "question": {
+            "topic": "count",
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "maxOpen": 2,
+            "mix": [
+              {
+                "topics": [
+                  "count",
+                  "words"
+                ],
+                "min": 1,
+                "max": 10
+              },
+              {
+                "topic": "bond",
+                "target": 10,
+                "groups": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "topics": [
+                  "add",
+                  "sub"
+                ],
+                "min": 2,
+                "max": 10
+              },
+              {
+                "topics": [
+                  "teens",
+                  "addsub"
+                ],
+                "min": 5,
+                "max": 20
+              },
+              {
+                "topic": "family-add",
+                "max": 10
+              }
+            ],
+            "questionsPerRound": 5,
+            "practice": true
+          },
+          "play": {
+            "targetObjective": "Clear every board without help.",
+            "stepByStep": [
+              "Work out every bright tile.",
+              "Finish one group before you start another.",
+              "Use Undo if the tray gets full."
+            ],
+            "kidTip": "No hints here. Plan before you tap.",
+            "audioPrompt": "Practice time. No hints!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "star",
+        "iconTone": "indigo",
+        "pedagogyTip": "Grade 1 mixed boards: every topic of the grade, five boards, no hints.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "tens-and-ones",
+        "title": "Tens and Ones",
+        "concept": "Match two-digit numbers with tens and ones",
+        "conceptKey": "tm-place-value",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 12,
+          "question": {
+            "topic": "tens-ones",
+            "min": 11,
+            "max": 99,
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match two-digit numbers with tens and ones.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Count the tens rods, then the ones.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "47 is 4 tens and 7 ones.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Numerals, expanded form and base-ten blocks for one number.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "ten-more-ten-less",
+        "title": "Ten More, Ten Less",
+        "concept": "Match numbers that are 10 more or 10 less",
+        "conceptKey": "tm-place-value",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 13,
+          "question": {
+            "topic": "ten-more",
+            "min": 20,
+            "max": 89,
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match numbers that are 10 more or 10 less.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Adding 10 changes only the tens.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "36 + 10: the 3 tens become 4 tens.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Adding or taking 10 changes one digit. Seeing it in two expressions makes the pattern visible.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "add-two-digit",
+        "title": "Add Two-Digit Numbers",
+        "concept": "Match two-digit sums with their answers",
+        "conceptKey": "tm-add-100",
+        "requires": [
+          "tm-place-value"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 14,
+          "question": {
+            "topic": "add2",
+            "min": 30,
+            "max": 99,
+            "regroup": "any",
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match two-digit sums with their answers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Add the tens, then the ones.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Make a ten when the ones add up to 10 or more.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "indigo",
+        "pedagogyTip": "Sums to 100, with and without regrouping, two different sums per group.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "subtract-two-digit",
+        "title": "Subtract Two-Digit Numbers",
+        "concept": "Match two-digit differences with their answers",
+        "conceptKey": "tm-sub-100",
+        "requires": [
+          "tm-add-100"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 15,
+          "question": {
+            "topic": "sub2",
+            "min": 10,
+            "max": 80,
+            "regroup": "any",
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match two-digit differences with their answers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Take away the tens, then the ones.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Not enough ones? Break a ten into 10 ones.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "indigo",
+        "pedagogyTip": "Differences to 100 with blocks, so regrouping can be seen.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "odd-or-even",
+        "title": "Odd or Even",
+        "concept": "Match 3 numbers that are all odd or all even",
+        "conceptKey": "tm-odd-even",
+        "requires": [
+          "tm-sub-100"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 16,
+          "question": {
+            "topic": "odd-even",
+            "min": 1,
+            "max": 50,
+            "props": [
+              "even",
+              "odd"
+            ],
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match 3 numbers that are all odd or all even.",
+            "stepByStep": [
+              "Look at the last digit of each number.",
+              "0, 2, 4, 6, 8 at the end means even.",
+              "Match 3 evens or 3 odds."
+            ],
+            "kidTip": "Only the ones digit decides odd or even.",
+            "audioPrompt": "Match 3 with the same rule!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-question",
+        "iconName": "dice",
+        "iconTone": "pink",
+        "pedagogyTip": "A rule board: tiles clear when they share a property, not a value.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "money-match",
+        "title": "Money Match",
+        "concept": "Match money that adds up to the same amount",
+        "conceptKey": "tm-money",
+        "requires": [
+          "tm-odd-even"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 17,
+          "question": {
+            "topic": "money",
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match money that adds up to the same amount.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Add up the notes on each tile.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Start with the biggest note.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-piggy",
+        "iconName": "gem",
+        "iconTone": "emerald",
+        "pedagogyTip": "Two different handfuls of notes and the amount written. Uses the child's own currency.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "clock-match",
+        "title": "Clock Match",
+        "concept": "Match clocks with digital times and words",
+        "conceptKey": "tm-time",
+        "requires": [
+          "tm-money"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 18,
+          "question": {
+            "topic": "clock",
+            "tables": [
+              0,
+              30,
+              15,
+              45
+            ],
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match clocks with digital times and words.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "The short hand shows the hour. The long hand shows the minutes.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Long hand on 6: half past. On 3: quarter past.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-clock",
+        "iconName": "search",
+        "iconTone": "purple",
+        "pedagogyTip": "Analogue, digital and spoken times for o'clock, half past and quarters.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "equal-groups",
+        "title": "Equal Groups",
+        "concept": "Match repeated adding with rows of dots and totals",
+        "conceptKey": "tm-equal-groups",
+        "requires": [
+          "tm-time"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 19,
+          "question": {
+            "topic": "equal-groups",
+            "tables": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              2
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match repeated adding with rows of dots and totals.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Count the rows, then how many in each row.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "3 rows of 4 is 4 + 4 + 4.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Repeated addition and arrays: the ground multiplication is built on.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "hundreds-tens-ones",
+        "title": "Hundreds, Tens and Ones",
+        "concept": "Match three-digit numbers with hundreds, tens and ones",
+        "conceptKey": "tm-place-value",
+        "requires": [
+          "tm-equal-groups"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 20,
+          "question": {
+            "topic": "hto",
+            "min": 101,
+            "max": 999,
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              2,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match three-digit numbers with hundreds, tens and ones.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Count the flats, then the rods, then the ones.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "345 is 300 + 40 + 5.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Three-digit place value with blocks and expanded form.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "add-sub-thousand",
+        "title": "Add and Subtract to 1,000",
+        "concept": "Match sums and differences to 1,000",
+        "conceptKey": "tm-add-sub-1000",
+        "requires": [
+          "tm-equal-groups"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 21,
+          "question": {
+            "topic": "addsub3",
+            "min": 100,
+            "max": 999,
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              2,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match sums and differences to 1,000.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Line up hundreds, tens and ones.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Plus or minus? Read the sign first.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "indigo",
+        "pedagogyTip": "Three-digit + and −, with one look-alike (a + b next to a − b).",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "practice-grade-2",
+        "title": "Practice: Match to 1,000",
+        "concept": "Practice Without Help",
+        "conceptKey": "tm-add-sub-1000",
+        "requires": [
+          "tm-add-sub-1000"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 22,
+          "question": {
+            "topic": "tens-ones",
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              2,
+              3
+            ],
+            "maxOpen": 2,
+            "mix": [
+              {
+                "topics": [
+                  "tens-ones",
+                  "ten-more",
+                  "add2",
+                  "sub2"
+                ],
+                "min": 20,
+                "max": 89,
+                "regroup": "any"
+              },
+              {
+                "topic": "odd-even",
+                "min": 1,
+                "max": 50,
+                "props": [
+                  "even",
+                  "odd"
+                ]
+              },
+              {
+                "topic": "money"
+              },
+              {
+                "topic": "clock",
+                "tables": [
+                  0,
+                  15,
+                  30,
+                  45
+                ]
+              },
+              {
+                "topics": [
+                  "hto",
+                  "addsub3",
+                  "equal-groups"
+                ],
+                "min": 101,
+                "max": 999
+              }
+            ],
+            "questionsPerRound": 5,
+            "practice": true
+          },
+          "play": {
+            "targetObjective": "Clear every board without help.",
+            "stepByStep": [
+              "Work out every bright tile.",
+              "Finish one group before you start another.",
+              "Use Undo if the tray gets full."
+            ],
+            "kidTip": "No hints here. Plan before you tap.",
+            "audioPrompt": "Practice time. No hints!"
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "star",
+        "iconTone": "indigo",
+        "pedagogyTip": "Grade 2 mixed boards: every topic of the grade, five boards, no hints.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "times-two-five-ten",
+        "title": "Times 2, 5 and 10",
+        "concept": "Match times facts for 2, 5 and 10",
+        "conceptKey": "tm-times-easy",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 23,
+          "question": {
+            "topic": "times",
+            "tables": [
+              2,
+              5,
+              10
+            ],
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match times facts for 2, 5 and 10.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Skip count to find each answer.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "5 × 3 is the same as 3 × 5.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "The easiest tables first, with arrays and both orders of each fact.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "times-three-four-six",
+        "title": "Times 3, 4 and 6",
+        "concept": "Match times facts for 3, 4 and 6",
+        "conceptKey": "tm-times-mid",
+        "requires": [
+          "tm-times-easy"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 24,
+          "question": {
+            "topic": "times",
+            "tables": [
+              3,
+              4,
+              6
+            ],
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match times facts for 3, 4 and 6.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Use a fact you know: 6 × 4 is double 3 × 4.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Double the 3s to get the 6s.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Middle tables, linked by doubling.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "times-seven-eight-nine",
+        "title": "Times 7, 8 and 9",
+        "concept": "Match times facts for 7, 8 and 9",
+        "conceptKey": "tm-times-hard",
+        "requires": [
+          "tm-times-mid"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 25,
+          "question": {
+            "topic": "times",
+            "tables": [
+              7,
+              8,
+              9
+            ],
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match times facts for 7, 8 and 9.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Use a nearby fact: 9 × 6 is 10 × 6 take away 6.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Plus or times? Read the sign carefully.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Hardest tables, with a look-alike group (6 + 4 beside 6 × 4).",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "fair-share",
+        "title": "Fair Share",
+        "concept": "Match division facts with their answers",
+        "conceptKey": "tm-divide",
+        "requires": [
+          "tm-times-hard"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 26,
+          "question": {
+            "topic": "divide",
+            "tables": [
+              2,
+              3,
+              4,
+              5,
+              10
+            ],
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match division facts with their answers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Share the big number into equal groups.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "12 ÷ 3: how many 3s make 12?",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Two different divisions with the same answer share a group.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "times-divide-family",
+        "title": "Times and Divide Families",
+        "concept": "Match times and divide facts from the same family",
+        "conceptKey": "tm-mul-div-family",
+        "requires": [
+          "tm-divide"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 27,
+          "question": {
+            "topic": "family-times",
+            "tables": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match times and divide facts from the same family.",
+            "stepByStep": [
+              "Find the three numbers on a tile.",
+              "3 × 4, 4 × 3, 12 ÷ 3 and 12 ÷ 4 are one family.",
+              "Match 3 tiles from the same family."
+            ],
+            "kidTip": "If 3 × 4 = 12, then 12 ÷ 4 = 3.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-family",
+        "iconName": "layers",
+        "iconTone": "purple",
+        "pedagogyTip": "Multiplication and division as one family of facts.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "factor-pairs-make",
+        "title": "Times Pairs",
+        "concept": "Match each times fact with its answer",
+        "conceptKey": "tm-times-mid",
+        "requires": [
+          "tm-mul-div-family"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 28,
+          "question": {
+            "topic": "product-pair",
+            "tables": [
+              3,
+              4,
+              6,
+              7,
+              8,
+              9
+            ],
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match each times fact with its answer.",
+            "stepByStep": [
+              "Look at a times fact.",
+              "Work out the answer.",
+              "Find that answer and tap it. The pair clears!"
+            ],
+            "kidTip": "Know your tables? Find the answer fast.",
+            "audioPrompt": "Find 2 that go together!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "circleDot",
+        "iconTone": "emerald",
+        "pedagogyTip": "Fact and answer as a pair, at speed.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "halves-quarters",
+        "title": "Halves, Thirds and Quarters",
+        "concept": "Match fractions with shaded shapes and words",
+        "conceptKey": "tm-unit-fraction",
+        "requires": [
+          "tm-mul-div-family"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 29,
+          "question": {
+            "topic": "unit-frac",
+            "dens": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              8
+            ],
+            "groups": [
+              6,
+              6
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match fractions with shaded shapes and words.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Count the equal parts, then the shaded part.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "The bottom number says how many equal parts.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "circleDot",
+        "iconTone": "pink",
+        "pedagogyTip": "Unit fractions as symbol, word, circle and bar.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "same-fraction",
+        "title": "Same Amount Fractions",
+        "concept": "Find fractions that are the same amount",
+        "conceptKey": "tm-equiv-fraction",
+        "requires": [
+          "tm-unit-fraction"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 30,
+          "question": {
+            "topic": "equiv-frac",
+            "dens": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Find fractions that are the same amount.",
+            "stepByStep": [
+              "Look at how much is shaded.",
+              "Halves, quarters and eighths can be equal.",
+              "Match 3 that show the same amount."
+            ],
+            "kidTip": "2/4 is the same as 1/2. Imagine the pieces joined.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "circleDot",
+        "iconTone": "pink",
+        "pedagogyTip": "Equivalent fractions shown as symbols and pictures.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "measure-match",
+        "title": "Measure Match",
+        "concept": "Match measures written in different units",
+        "conceptKey": "tm-units",
+        "requires": [
+          "tm-equiv-fraction"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 31,
+          "question": {
+            "topic": "units",
+            "units": [
+              "length",
+              "mass",
+              "time",
+              "capacity"
+            ],
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match measures written in different units.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "1 m = 100 cm. 1 kg = 1000 g. 1 h = 60 min.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Change the big unit into the small one.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "ruler",
+        "iconTone": "emerald",
+        "pedagogyTip": "Length, mass, capacity and time in two units each.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "multiples-of",
+        "title": "Multiples",
+        "concept": "Match 3 numbers that are in the same times table",
+        "conceptKey": "tm-multiples",
+        "requires": [
+          "tm-units"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 32,
+          "question": {
+            "topic": "multiples",
+            "min": 6,
+            "max": 100,
+            "props": [
+              "multiple-3",
+              "multiple-4",
+              "multiple-5"
+            ],
+            "groups": [
+              7,
+              7
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match 3 numbers that are in the same times table.",
+            "stepByStep": [
+              "Read the number.",
+              "Is it in the 3, 4 or 5 times table?",
+              "Match 3 from the same table."
+            ],
+            "kidTip": "Multiples of 5 end in 0 or 5.",
+            "audioPrompt": "Match 3 with the same rule!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-question",
+        "iconName": "dice",
+        "iconTone": "pink",
+        "pedagogyTip": "Rule board: each number is a multiple of exactly one of the listed numbers.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "practice-grade-3",
+        "title": "Practice: Times, Divide and Fractions",
+        "concept": "Practice Without Help",
+        "conceptKey": "tm-times-hard",
+        "requires": [
+          "tm-times-hard"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 33,
+          "question": {
+            "topic": "times",
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "maxOpen": 2,
+            "mix": [
+              {
+                "topic": "times",
+                "tables": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ]
+              },
+              {
+                "topics": [
+                  "divide",
+                  "family-times"
+                ],
+                "tables": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              },
+              {
+                "topic": "product-pair",
+                "tables": [
+                  3,
+                  4,
+                  6,
+                  7,
+                  8,
+                  9
+                ],
+                "groups": [
+                  8,
+                  8
+                ]
+              },
+              {
+                "topics": [
+                  "unit-frac",
+                  "equiv-frac"
+                ],
+                "dens": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              },
+              {
+                "topic": "multiples",
+                "min": 6,
+                "max": 100,
+                "props": [
+                  "multiple-3",
+                  "multiple-4",
+                  "multiple-5"
+                ]
+              }
+            ],
+            "questionsPerRound": 5,
+            "practice": true
+          },
+          "play": {
+            "targetObjective": "Clear every board without help.",
+            "stepByStep": [
+              "Work out every bright tile.",
+              "Finish one group before you start another.",
+              "Use Undo if the tray gets full."
+            ],
+            "kidTip": "No hints here. Plan before you tap.",
+            "audioPrompt": "Practice time. No hints!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "star",
+        "iconTone": "indigo",
+        "pedagogyTip": "Grade 3 mixed boards: every topic of the grade, five boards, no hints.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "split-to-multiply",
+        "title": "Split to Multiply",
+        "concept": "Match bigger times facts by splitting into tens and ones",
+        "conceptKey": "tm-multiply-big",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 34,
+          "question": {
+            "topic": "split-mult",
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match bigger times facts by splitting into tens and ones.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "23 × 4 is 20 × 4 and 3 × 4.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Multiply the tens, then the ones, then add.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Two-digit by one-digit through partitioning.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "divide-remainder",
+        "title": "Leftovers",
+        "concept": "Match divisions with remainders",
+        "conceptKey": "tm-remainder",
+        "requires": [
+          "tm-multiply-big"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 35,
+          "question": {
+            "topic": "remainder",
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match divisions with remainders.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "How many whole groups? What is left over?",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "17 ÷ 5 is 3 groups and 2 left over.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Remainders as 'r' notation and as d × q + r.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "all-the-factors",
+        "title": "Factor Pairs",
+        "concept": "Match different times facts that make the same number",
+        "conceptKey": "tm-factors",
+        "requires": [
+          "tm-remainder"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 36,
+          "question": {
+            "topic": "factors",
+            "min": 12,
+            "max": 60,
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match different times facts that make the same number.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Which two numbers multiply to make it?",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "24 is 2 × 12, 3 × 8 and 4 × 6.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "circleDot",
+        "iconTone": "emerald",
+        "pedagogyTip": "A number's factor pairs grouped together.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "prime-or-not",
+        "title": "Prime or Not",
+        "concept": "Match 3 primes, or 3 numbers that are not prime",
+        "conceptKey": "tm-primes",
+        "requires": [
+          "tm-factors"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 37,
+          "question": {
+            "topic": "prime",
+            "min": 2,
+            "max": 50,
+            "props": [
+              "prime",
+              "composite"
+            ],
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match 3 primes, or 3 numbers that are not prime.",
+            "stepByStep": [
+              "Can the number be split into equal groups?",
+              "A prime has only two factors: 1 and itself.",
+              "Match 3 primes or 3 that are not prime."
+            ],
+            "kidTip": "Even numbers bigger than 2 are never prime.",
+            "audioPrompt": "Match 3 with the same rule!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-question",
+        "iconName": "dice",
+        "iconTone": "pink",
+        "pedagogyTip": "Rule board for primes and composites.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "fraction-families",
+        "title": "Fraction Families",
+        "concept": "Match equal fractions with bars and number lines",
+        "conceptKey": "tm-equiv-fraction",
+        "requires": [
+          "tm-primes"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 38,
+          "question": {
+            "topic": "frac-family",
+            "dens": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "max": 2,
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match equal fractions with bars and number lines.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Multiply top and bottom by the same number.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Same amount, smaller pieces: more of them.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "circleDot",
+        "iconTone": "pink",
+        "pedagogyTip": "Equivalent fractions with denominators to 12 and on a number line.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "mixed-numbers",
+        "title": "Mixed Numbers",
+        "concept": "Match fractions bigger than 1 with mixed numbers",
+        "conceptKey": "tm-mixed-number",
+        "requires": [
+          "tm-equiv-fraction"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 39,
+          "question": {
+            "topic": "mixed",
+            "dens": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match fractions bigger than 1 with mixed numbers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "How many wholes? What is left?",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "5/4 is 4 quarters and 1 more: 1¼.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "circleDot",
+        "iconTone": "pink",
+        "pedagogyTip": "Improper fractions and mixed numbers, on bars and a number line.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "tenths",
+        "title": "Tenths",
+        "concept": "Match decimals with tenths and shaded grids",
+        "conceptKey": "tm-decimal-tenths",
+        "requires": [
+          "tm-mixed-number"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 40,
+          "question": {
+            "topic": "tenths",
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match decimals with tenths and shaded grids.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "0.3 means 3 tenths.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Look at the number after the point.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Decimals as tenths, with a look-alike (0.3 beside 0.03).",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "round-it",
+        "title": "Round It",
+        "concept": "Match 3 numbers that round to the same ten",
+        "conceptKey": "tm-rounding",
+        "requires": [
+          "tm-decimal-tenths"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 41,
+          "question": {
+            "topic": "rounding",
+            "min": 100,
+            "max": 990,
+            "to": 10,
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match 3 numbers that round to the same ten.",
+            "stepByStep": [
+              "Look at the ones digit.",
+              "5 or more rounds up. Less than 5 rounds down.",
+              "Match 3 that round to the same number."
+            ],
+            "kidTip": "The ones digit decides: up or down?",
+            "audioPrompt": "Match 3 with the same rule!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-question",
+        "iconName": "dice",
+        "iconTone": "pink",
+        "pedagogyTip": "Rule board: tiles clear by the ten they round to.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "area-match",
+        "title": "Area Match",
+        "concept": "Match rectangles with their area",
+        "conceptKey": "tm-area",
+        "requires": [
+          "tm-rounding"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 42,
+          "question": {
+            "topic": "area",
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match rectangles with their area.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Area = rows × columns of squares.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Count one row, then times by the rows.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "ruler",
+        "iconTone": "emerald",
+        "pedagogyTip": "Area as an array of unit squares.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "times-before-plus",
+        "title": "Times Before Plus",
+        "concept": "Match number sentences where times comes before plus",
+        "conceptKey": "tm-order-ops",
+        "requires": [
+          "tm-area"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 43,
+          "question": {
+            "topic": "order-ops",
+            "groups": [
+              8,
+              8
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match number sentences where times comes before plus.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Do × before +.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "2 + 3 × 4: times first, so 2 + 12.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Order of operations, with brackets as the look-alike.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "practice-grade-4",
+        "title": "Practice: Factors, Fractions and Decimals",
+        "concept": "Practice Without Help",
+        "conceptKey": "tm-order-ops",
+        "requires": [
+          "tm-order-ops"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 44,
+          "question": {
+            "topic": "split-mult",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "maxOpen": 2,
+            "mix": [
+              {
+                "topics": [
+                  "split-mult",
+                  "remainder",
+                  "factors"
+                ],
+                "min": 12,
+                "max": 60
+              },
+              {
+                "topic": "prime",
+                "min": 2,
+                "max": 50,
+                "props": [
+                  "prime",
+                  "composite"
+                ]
+              },
+              {
+                "topics": [
+                  "frac-family",
+                  "mixed"
+                ],
+                "dens": [
+                  3,
+                  4,
+                  5
+                ],
+                "max": 2
+              },
+              {
+                "topics": [
+                  "tenths",
+                  "area",
+                  "order-ops"
+                ]
+              },
+              {
+                "topic": "rounding",
+                "min": 100,
+                "max": 990,
+                "to": 10
+              }
+            ],
+            "questionsPerRound": 5,
+            "practice": true
+          },
+          "play": {
+            "targetObjective": "Clear every board without help.",
+            "stepByStep": [
+              "Work out every bright tile.",
+              "Finish one group before you start another.",
+              "Use Undo if the tray gets full."
+            ],
+            "kidTip": "No hints here. Plan before you tap.",
+            "audioPrompt": "Practice time. No hints!"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "star",
+        "iconTone": "indigo",
+        "pedagogyTip": "Grade 4 mixed boards: every topic of the grade, five boards, no hints.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "hundredths",
+        "title": "Hundredths",
+        "concept": "Match hundredths as decimals, fractions and grids",
+        "conceptKey": "tm-decimal-hundredths",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 45,
+          "question": {
+            "topic": "hundredths",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match hundredths as decimals, fractions and grids.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "0.25 is 25 hundredths.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Count the shaded squares out of 100.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Hundredths in three forms, with simple fractions where they exist.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "decimal-add-sub",
+        "title": "Add and Subtract Decimals",
+        "concept": "Match decimal sums and differences",
+        "conceptKey": "tm-decimal-ops",
+        "requires": [
+          "tm-decimal-hundredths"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 46,
+          "question": {
+            "topic": "dec-addsub",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match decimal sums and differences.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Line up the decimal points.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Tenths add to tenths.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "indigo",
+        "pedagogyTip": "Decimal + and −, with a look-alike place value (1.2 beside 0.12).",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "whole-times-fraction",
+        "title": "Whole Times Fraction",
+        "concept": "Match a whole number times a fraction",
+        "conceptKey": "tm-fraction-times",
+        "requires": [
+          "tm-decimal-ops"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 47,
+          "question": {
+            "topic": "frac-times",
+            "dens": [
+              3,
+              4,
+              5,
+              6,
+              8
+            ],
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match a whole number times a fraction.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "3 × ¼ is 3 quarters.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Times the top number only.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "circleDot",
+        "iconTone": "pink",
+        "pedagogyTip": "Multiplying a unit fraction as repeated parts.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "add-unlike-fractions",
+        "title": "Add Fractions",
+        "concept": "Match sums of fractions with different bottoms",
+        "conceptKey": "tm-fraction-add",
+        "requires": [
+          "tm-fraction-times"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 48,
+          "question": {
+            "topic": "frac-add",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match sums of fractions with different bottoms.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Make the bottoms the same first.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "½ is the same as 2/4.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "circleDot",
+        "iconTone": "pink",
+        "pedagogyTip": "Adding fractions where one denominator is a multiple of the other.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "percent-match",
+        "title": "Percent Match",
+        "concept": "Match percents with fractions, decimals and grids",
+        "conceptKey": "tm-percent",
+        "requires": [
+          "tm-fraction-add"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 49,
+          "question": {
+            "topic": "percent",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match percents with fractions, decimals and grids.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Percent means out of 100.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "50% is half.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Percent, fraction, decimal and grid for one amount.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "squares-and-cubes",
+        "title": "Squares and Cubes",
+        "concept": "Match squares and cubes with their values",
+        "conceptKey": "tm-powers",
+        "requires": [
+          "tm-percent"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 50,
+          "question": {
+            "topic": "powers",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match squares and cubes with their values.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "4² means 4 × 4.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "The small number says how many times to multiply.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Powers, with 4 × 2 as the look-alike of 4².",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "count-the-cubes",
+        "title": "Count the Cubes",
+        "concept": "Match cube stacks with their volume",
+        "conceptKey": "tm-volume",
+        "requires": [
+          "tm-powers"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 51,
+          "question": {
+            "topic": "volume",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              3
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match cube stacks with their volume.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Volume = length × width × height.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Count one layer, then times by the layers.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "ruler",
+        "iconTone": "emerald",
+        "pedagogyTip": "Volume from a picture of unit cubes.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "brackets-first",
+        "title": "Brackets First",
+        "concept": "Match number sentences with brackets",
+        "conceptKey": "tm-order-ops",
+        "requires": [
+          "tm-volume"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 52,
+          "question": {
+            "topic": "brackets",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match number sentences with brackets.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Work out the brackets first.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "(2 + 3) × 4: brackets first, so 5 × 4.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Brackets, with the unbracketed sentence as the look-alike.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "long-multiply-divide",
+        "title": "Big Times and Divide",
+        "concept": "Match two-digit times facts and divisions",
+        "conceptKey": "tm-multiply-big",
+        "requires": [
+          "tm-order-ops"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 53,
+          "question": {
+            "topic": "long-ops",
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match two-digit times facts and divisions.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Split the numbers to multiply.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "24 × 15 = 24 × 10 + 24 × 5.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Two-digit by two-digit multiplication and division.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "metric-decimals",
+        "title": "Metric Decimals",
+        "concept": "Match measures in decimals and two units",
+        "conceptKey": "tm-units",
+        "requires": [
+          "tm-multiply-big"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 54,
+          "question": {
+            "topic": "metric-dec",
+            "units": [
+              "length",
+              "mass",
+              "capacity"
+            ],
+            "groups": [
+              9,
+              9
+            ],
+            "layers": [
+              3,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match measures in decimals and two units.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "1.5 kg is 1 kg and half a kg.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "1 kg = 1000 g, so 0.5 kg = 500 g.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "ruler",
+        "iconTone": "emerald",
+        "pedagogyTip": "Decimal measures converted between units.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "practice-grade-5",
+        "title": "Practice: Decimals, Percent and Powers",
+        "concept": "Practice Without Help",
+        "conceptKey": "tm-percent",
+        "requires": [
+          "tm-percent"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 55,
+          "question": {
+            "topic": "hundredths",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              3,
+              4
+            ],
+            "maxOpen": 2,
+            "mix": [
+              {
+                "topics": [
+                  "hundredths",
+                  "percent"
+                ]
+              },
+              {
+                "topics": [
+                  "dec-addsub",
+                  "long-ops"
+                ]
+              },
+              {
+                "topics": [
+                  "frac-times",
+                  "frac-add"
+                ],
+                "dens": [
+                  3,
+                  4,
+                  5,
+                  6,
+                  8
+                ]
+              },
+              {
+                "topics": [
+                  "powers",
+                  "volume",
+                  "brackets"
+                ]
+              },
+              {
+                "topic": "metric-dec",
+                "units": [
+                  "length",
+                  "mass",
+                  "capacity"
+                ]
+              }
+            ],
+            "questionsPerRound": 5,
+            "practice": true
+          },
+          "play": {
+            "targetObjective": "Clear every board without help.",
+            "stepByStep": [
+              "Work out every bright tile.",
+              "Finish one group before you start another.",
+              "Use Undo if the tray gets full."
+            ],
+            "kidTip": "No hints here. Plan before you tap.",
+            "audioPrompt": "Practice time. No hints!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "star",
+        "iconTone": "indigo",
+        "pedagogyTip": "Grade 5 mixed boards: every topic of the grade, five boards, no hints.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "equal-ratios",
+        "title": "Equal Ratios",
+        "concept": "Match ratios that are equal",
+        "conceptKey": "tm-ratio",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 56,
+          "question": {
+            "topic": "ratio",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match ratios that are equal.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Multiply both sides by the same number.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "2 : 3 is the same as 4 : 6.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "layers",
+        "iconTone": "cyan",
+        "pedagogyTip": "Equivalent ratios as numbers and coloured bars.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "percent-of",
+        "title": "Percent Of",
+        "concept": "Match percents of amounts with their answers",
+        "conceptKey": "tm-percent-of",
+        "requires": [
+          "tm-ratio"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 57,
+          "question": {
+            "topic": "percent-of",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match percents of amounts with their answers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "25% is a quarter.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Find 10% first, then build up.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "Percent of an amount, beside the same fraction of it.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "below-zero",
+        "title": "Below Zero",
+        "concept": "Match negative numbers with number lines",
+        "conceptKey": "tm-integers",
+        "requires": [
+          "tm-percent-of"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 58,
+          "question": {
+            "topic": "integers",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2,
+            "decoys": 1
+          },
+          "play": {
+            "targetObjective": "Match negative numbers with number lines.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Numbers below zero have a minus sign.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "−3 is 3 steps left of zero.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "waves",
+        "iconTone": "emerald",
+        "pedagogyTip": "Negative numbers, with the positive as the look-alike.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "add-sub-integers",
+        "title": "Add and Subtract Integers",
+        "concept": "Match sums and differences with negative numbers",
+        "conceptKey": "tm-integers",
+        "requires": [],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 59,
+          "question": {
+            "topic": "int-ops",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match sums and differences with negative numbers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Adding a negative moves left.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Taking away a negative is adding.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "indigo",
+        "pedagogyTip": "Integer + and −, including subtracting a negative.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "put-x-in",
+        "title": "Put x In",
+        "concept": "Match expressions with their value for the given x",
+        "conceptKey": "tm-substitute",
+        "requires": [
+          "tm-integers"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 60,
+          "question": {
+            "topic": "substitute",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match expressions with their value for the given x.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Put the number in place of x.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "2x means 2 × x.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Substitution into linear expressions.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "like-terms",
+        "title": "Like Terms",
+        "concept": "Match expressions that simplify to the same thing",
+        "conceptKey": "tm-like-terms",
+        "requires": [
+          "tm-substitute"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 61,
+          "question": {
+            "topic": "like-terms",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match expressions that simplify to the same thing.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Add or take away the x terms.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "3x + 2x is 5x.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Collecting like terms.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "solve-for-x",
+        "title": "Solve for x",
+        "concept": "Match equations that have the same answer",
+        "conceptKey": "tm-one-step-eq",
+        "requires": [
+          "tm-like-terms"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 62,
+          "question": {
+            "topic": "solve",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match equations that have the same answer.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Undo what was done to x.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "x + 5 = 12: take 5 from both sides.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "circleDot",
+        "iconTone": "emerald",
+        "pedagogyTip": "One-step equations grouped by solution.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "divide-fractions",
+        "title": "Divide Fractions",
+        "concept": "Match fraction divisions with their answers",
+        "conceptKey": "tm-fraction-divide",
+        "requires": [
+          "tm-one-step-eq"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 63,
+          "question": {
+            "topic": "frac-divide",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match fraction divisions with their answers.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "½ ÷ ¼: how many quarters fit in a half?",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Dividing by a fraction asks 'how many fit?'",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "circleDot",
+        "iconTone": "pink",
+        "pedagogyTip": "Division of fractions as 'how many fit'.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "fraction-decimal-percent",
+        "title": "Fraction, Decimal, Percent",
+        "concept": "Match a fraction, a decimal and a percent of the same amount",
+        "conceptKey": "tm-percent",
+        "requires": [
+          "tm-fraction-divide"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 64,
+          "question": {
+            "topic": "fdp",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match a fraction, a decimal and a percent of the same amount.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "Change each into hundredths.",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "⅗ = 6/10 = 0.6 = 60%.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "boxes",
+        "iconTone": "cyan",
+        "pedagogyTip": "The three ways to write a part of a whole.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "square-roots",
+        "title": "Square Roots",
+        "concept": "Match square roots with their values",
+        "conceptKey": "tm-powers",
+        "requires": [
+          "tm-percent"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 65,
+          "question": {
+            "topic": "roots",
+            "groups": [
+              10,
+              10
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "questionsPerRound": 3,
+            "maxOpen": 2
+          },
+          "play": {
+            "targetObjective": "Match square roots with their values.",
+            "stepByStep": [
+              "Look at every bright tile and work out what it is worth.",
+              "√49 asks: what times itself makes 49?",
+              "Tap 3 that are worth the same. They clear!"
+            ],
+            "kidTip": "Know your squares to find roots.",
+            "audioPrompt": "Match 3 worth the same!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-bolt",
+        "iconName": "zap",
+        "iconTone": "purple",
+        "pedagogyTip": "Square roots as the inverse of squaring.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "practice-grade-6",
+        "title": "Practice: Ratio, Integers and Algebra",
+        "concept": "Practice Without Help",
+        "conceptKey": "tm-one-step-eq",
+        "requires": [
+          "tm-one-step-eq"
+        ],
+        "activity": "tile-match/board",
+        "params": {
+          "level": 66,
+          "question": {
+            "topic": "ratio",
+            "groups": [
+              12,
+              12
+            ],
+            "layers": [
+              4,
+              4
+            ],
+            "maxOpen": 2,
+            "mix": [
+              {
+                "topics": [
+                  "ratio",
+                  "fdp",
+                  "percent-of"
+                ]
+              },
+              {
+                "topics": [
+                  "integers",
+                  "int-ops"
+                ]
+              },
+              {
+                "topics": [
+                  "substitute",
+                  "like-terms",
+                  "solve"
+                ]
+              },
+              {
+                "topics": [
+                  "frac-divide",
+                  "roots"
+                ],
+                "groups": [
+                  9,
+                  9
+                ]
+              },
+              {
+                "topics": [
+                  "ratio",
+                  "int-ops",
+                  "solve",
+                  "roots"
+                ]
+              }
+            ],
+            "questionsPerRound": 5,
+            "practice": true
+          },
+          "play": {
+            "targetObjective": "Clear every board without help.",
+            "stepByStep": [
+              "Work out every bright tile.",
+              "Finish one group before you start another.",
+              "Use Undo if the tray gets full."
+            ],
+            "kidTip": "No hints here. Plan before you tap.",
+            "audioPrompt": "Practice time. No hints!"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "star",
+        "iconTone": "indigo",
+        "pedagogyTip": "Grade 6 mixed boards: every topic of the grade, five boards, no hints.",
+        "standards": [],
+        "trajectoryLevel": "tile-match-equivalence",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      }
+    ]
   }
 ]
