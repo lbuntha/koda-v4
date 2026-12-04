@@ -6,6 +6,7 @@ import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { LanguageSwitch } from "../account/SignInScreen";
+import { KodaWordmark } from "../ui/KodaWordmark";
 import { KodaShowcase } from "./KodaShowcase";
 
 /**
@@ -96,10 +97,7 @@ export const LandingPage: React.FC<{ onStart: () => void; onSignIn: () => void }
         <span aria-hidden className="pointer-events-none absolute -bottom-24 right-[-4rem] h-72 w-72 rounded-full bg-pink-400/25" />
 
         <header className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
-          <span className="inline-flex items-center gap-2">
-            <img src="/favicon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-lg ring-2 ring-white/40" />
-            <span className="text-lg font-extrabold tracking-tight">Koda</span>
-          </span>
+          <KodaWordmark onDark />
           <div className="flex items-center gap-2">
             <div className="rounded-xl bg-white/90 dark:bg-surface/90">
               <LanguageSwitch />
@@ -228,10 +226,7 @@ export const LandingPage: React.FC<{ onStart: () => void; onSignIn: () => void }
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <span className="inline-flex items-center gap-2">
-              <img src="/favicon.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
-              <span className="text-base font-extrabold tracking-tight text-ink">Koda</span>
-            </span>
+            <KodaWordmark />
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">{t("landing.footer.about")}</p>
           </div>
           <div>

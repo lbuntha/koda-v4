@@ -1,6 +1,7 @@
 import React from "react";
-import { ArrowLeft, ChevronsRight, Moon, Pause, Sun, Volume2 } from "lucide-react";
+import { ChevronsRight, Pause, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
+import { UIArtIcon } from "./UIArtIcon";
 
 export interface UIReaderToolbarProps {
   onBack(): void;
@@ -48,16 +49,16 @@ export const UIReaderToolbar: React.FC<UIReaderToolbarProps> = ({
   <div className={`mobile-reader-toolbar ${className}`}>
     <div className="mobile-reader-toolbar-row flex items-center justify-between gap-2 py-1">
       <button type="button" onClick={onBack} aria-label={backLabel ?? t("reader.backToBook")} className={`-ml-2 inline-flex h-11 min-w-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:pr-4 ${backLabel ? "" : "shrink-0"}`}>
-        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className={backLabel ? "text-left leading-tight" : "hidden sm:inline"}>{backLabel ?? t("reader.back")}</span>
+        <UIArtIcon id="kit-reader-back" className="h-6 w-6 sm:h-7 sm:w-7" />
+        <span className={backLabel ? "min-w-0 text-left leading-tight [overflow-wrap:anywhere]" : "hidden sm:inline"}>{backLabel ?? t("reader.back")}</span>
       </button>
-      <div className="flex min-w-0 items-center gap-0.5 rounded-full bg-surface-muted/60 p-0.5 dark:bg-surface-muted/50">
+      <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-surface-muted/60 p-0.5 dark:bg-surface-muted/50">
         <div role="group" aria-label={t("reader.textSize")} className="flex items-center">
-          <button type="button" onClick={onSmallerText} disabled={smallerDisabled} aria-label={t("reader.smaller")} className={tool}>
-            <span aria-hidden="true" className="font-serif text-sm font-bold leading-none">A</span>
+          <button type="button" onClick={onSmallerText} disabled={smallerDisabled} aria-label={t("reader.smaller")} title={t("reader.smaller")} className={tool}>
+            <UIArtIcon id="kit-reader-small-text" className="h-7 w-7" />
           </button>
-          <button type="button" onClick={onLargerText} disabled={largerDisabled} aria-label={t("reader.larger")} className={tool}>
-            <span aria-hidden="true" className="font-serif text-xl font-bold leading-none">A</span>
+          <button type="button" onClick={onLargerText} disabled={largerDisabled} aria-label={t("reader.larger")} title={t("reader.larger")} className={tool}>
+            <UIArtIcon id="kit-reader-large-text" className="h-7 w-7" />
           </button>
         </div>
         <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line" />
@@ -87,7 +88,7 @@ export const UIReaderToolbar: React.FC<UIReaderToolbarProps> = ({
           </button>
         )}
         <button type="button" onClick={onToggleDark} aria-label={dark ? t("reader.lightMode") : t("reader.darkMode")} aria-pressed={dark} title={dark ? t("reader.lightMode") : t("reader.darkMode")} className={tool}>
-          {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          <UIArtIcon id={dark ? "kit-reader-light-mode" : "kit-reader-dark-mode"} className="h-7 w-7" />
         </button>
         {children}
       </div>

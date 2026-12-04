@@ -4,6 +4,7 @@ import { ArrowLeft, WifiOff } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { AccountForm, type AccountMode } from "./AccountForm";
 import { LanguagePicker } from "../LanguagePicker";
+import { KodaWordmark } from "../ui/KodaWordmark";
 import { availableLanguages, useT } from "../../lib/i18n";
 import { PreferencesAPI } from "../../lib/preferences";
 import { playSound } from "../../utils/audio";
@@ -75,13 +76,6 @@ export const SignInScreen: React.FC<{
   return (
     <div className="min-h-dvh w-full bg-canvas flex flex-col">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 pt-4 sm:px-6">
-        {/* The product's own mark (public/favicon.svg), the same tile as the
-            installed app's icon. Here only on a computer, where the intro
-            column is laid out without it. */}
-        <span className={`hidden items-center gap-2 ${onBack ? "" : "lg:inline-flex"}`}>
-          <img src="/favicon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
-          <span className="text-lg font-extrabold tracking-tight text-ink">Koda</span>
-        </span>
         {onBack ? (
           <button
             type="button"
@@ -92,20 +86,21 @@ export const SignInScreen: React.FC<{
             {t("reader.back")}
           </button>
         ) : (
-          <span className="lg:hidden" />
+          <>
+            <span className="lg:hidden" />
+            <div className="hidden lg:block">
+              <KodaWordmark />
+            </div>
+          </>
         )}
         <LanguageSwitch />
       </header>
 
       <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-10">
         <section className="text-center lg:text-left">
-          <img
-            src="/favicon.svg"
-            alt=""
-            width={56}
-            height={56}
-            className="mx-auto mb-4 h-14 w-14 rounded-2xl shadow-lg shadow-indigo-600/25 lg:hidden"
-          />
+          <div className={onBack ? "mb-4" : "mb-4 lg:hidden"}>
+            <KodaWordmark />
+          </div>
           <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-balance text-ink sm:text-3xl lg:text-5xl">
             {t("signIn.headline")}
           </h1>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="231" height="74" viewBox="0 0 231 74" role="img" aria-label="Koda">
+
+  <g transform="translate(-5 0) scale(0.578125)">
+    <defs>
+    <linearGradient id="koda-tile-gradient" x1="4" y1="4" x2="122" y2="126" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8D56F2"/>
+      <stop offset=".52" stop-color="#6139D4"/>
+      <stop offset="1" stop-color="#3D2AA6"/>
+    </linearGradient>
+    <linearGradient id="koda-glyph-gradient" x1="37" y1="27" x2="90" y2="103" gradientUnits="userSpaceOnUse">
+      <stop offset=".5" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EEE7FF"/>
+    </linearGradient>
+  </defs>
+  <path id="koda-glyph" d="
+    M33 22H54C83 22 103 39 103 64S83 106 54 106H33Q25 106 25 98V30Q25 22 33 22Z
+    M40 34H54Q58 34 62 35Q64 35 62 37L40 55Q38 57 38 54V36Q38 34 40 34Z
+    M40 73L62 91Q64 93 62 93Q58 94 54 94H40Q38 94 38 92V74Q38 71 40 73Z
+    M48 62L75 41Q77 39 79 41C87 46 91 54 91 64S87 82 79 87Q77 89 75 87L48 66Q46 64 48 62Z" fill-rule="evenodd" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(75 9)" fill="none" stroke="#FFFFFF" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 7V47M6 29 28 7M12 23 30 47"/>
+    <path transform="translate(1 0)" d="M64 33C64 42 58 48 50 48S36 42 36 33 42 18 50 18 64 24 64 33Z"/>
+    <path transform="translate(4 0)" d="M99 33C99 42 93 48 85 48S71 42 71 33 77 18 85 18 99 24 99 33ZM99 7V47"/>
+    <path transform="translate(7 0)" d="M135 33C135 42 129 48 121 48S107 42 107 33 113 18 121 18 135 24 135 33ZM135 19V47"/>
+  </g>
+</svg>

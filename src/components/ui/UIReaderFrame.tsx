@@ -1,5 +1,5 @@
 import React, { type RefObject } from "react";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIArtIcon } from "./UIArtIcon";
 import { useT } from "../../lib/i18n";
@@ -93,11 +93,7 @@ export interface UIReaderPaginationProps {
   completeArt?: "kit-star" | "kit-party";
 }
 
-/**
- * The page arrows: round, and plain enough not to compete with the page. "Next"
- * is filled, because going on is what a reader is there to do.
- */
-const turnButton = "grid h-12 w-12 shrink-0 place-items-center rounded-full border transition-[background-color,transform,opacity] duration-150 active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-0 motion-reduce:transition-none [&>svg]:h-5 [&>svg]:w-5";
+const turnButton = "grid h-12 w-12 shrink-0 place-items-center rounded-full transition-[background-color,transform,opacity] duration-150 hover:bg-surface-muted active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-0 motion-reduce:transition-none";
 
 /** Shared book pagination, including the reader's final full-width action. */
 export const UIReaderPagination: React.FC<UIReaderPaginationProps> = ({
@@ -124,8 +120,8 @@ export const UIReaderPagination: React.FC<UIReaderPaginationProps> = ({
     const label = completeLabel ?? t("reader.quizTime");
     return (
       <nav aria-label={t("reader.pages")} className="ui-reader-pagination">
-        <button type="button" onClick={onPrevious} disabled={page === 0} aria-label={t("reader.previousPage")} className={`${turnButton} border-line bg-surface text-ink hover:bg-surface-muted`}>
-          <ChevronLeft aria-hidden="true" />
+        <button type="button" onClick={onPrevious} disabled={page === 0} aria-label={t("reader.previousPage")} className={turnButton}>
+          <UIArtIcon id="kit-reader-back" className="h-9 w-9" />
         </button>
         <button
           type="button"
@@ -150,8 +146,8 @@ export const UIReaderPagination: React.FC<UIReaderPaginationProps> = ({
 
   return (
     <nav aria-label={t("reader.pages")} className="ui-reader-pagination">
-      <button type="button" onClick={onPrevious} disabled={page === 0} aria-label={t("reader.previousPage")} className={`${turnButton} border-line bg-surface text-ink hover:bg-surface-muted`}>
-        <ChevronLeft aria-hidden="true" />
+      <button type="button" onClick={onPrevious} disabled={page === 0} aria-label={t("reader.previousPage")} className={turnButton}>
+        <UIArtIcon id="kit-reader-back" className="h-9 w-9" />
       </button>
       <div className="flex min-w-0 flex-col items-center gap-2">
         <span className="text-xs font-bold uppercase tracking-[0.14em] tabular-nums text-muted" aria-live="polite">
@@ -166,8 +162,8 @@ export const UIReaderPagination: React.FC<UIReaderPaginationProps> = ({
           </span>
         )}
       </div>
-      <button type="button" onClick={onNext} aria-label={t("reader.nextPage")} className={`${turnButton} border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500`}>
-        <ChevronRight aria-hidden="true" />
+      <button type="button" onClick={onNext} aria-label={t("reader.nextPage")} className={turnButton}>
+        <UIArtIcon id="kit-reader-next" className="h-11 w-11" />
       </button>
     </nav>
   );
