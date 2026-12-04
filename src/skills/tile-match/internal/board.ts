@@ -39,6 +39,8 @@ export interface BoardSpec extends TopicParams {
   maxOpen?: number;
   /** The first group's tiles are all uncovered from the start. */
   gentle?: boolean;
+  /** Tiles in a group: 3 (default) or 4. Pair boards are always 2. */
+  match?: 3 | 4;
 }
 
 export interface Tile {
@@ -82,7 +84,7 @@ function makeGroups(spec: BoardSpec, rand: Rand, region: Region, art: string[], 
   if (names.some((n) => !TOPICS[n])) throw new Error(`Unknown Tile Match topic in ${names.join(", ")}`);
   if (kinds.size !== 1) throw new Error(`Tile Match topics on one board must clear the same way: ${names.join(", ")}`);
   const kind = [...kinds][0]!;
-  const size = kind === "pair" ? 2 : 3;
+  const size = kind === "pair" ? 2 : kind === "property" ? 3 : spec.match === 4 ? 4 : 3;
   const texts = new Set<string>();
   const ctx = { rand, region, p: spec, art, used: texts };
 
@@ -230,6 +232,70 @@ const wouldMatch = (board: Board, tray: Tile[], tile: Tile): boolean => clearabl
  * uncovered right now. Either way the tray has room for it.
  */
 export function hintGroup(board: Board, alive: ReadonlySet<number>, tray: Tile[]): number[] | null {
+  // Best: a way to clear the whole board from here. Hint the moves it starts
+  // with that can be tapped now, up to the first group it clears.
+  const plan = solveFrom(board, alive, tray);
+  if (plan?.length) {
+    // Walk the plan to its first clear. If every tile of that run can be tapped
+    // now and they all finish one group, name them together; else name the next tile.
+    const free = new Set(freeTiles(board, alive));
+    let held = [...tray];
+    const run: number[] = [];
+    for (const id of plan) {
+      run.push(id);
+      held = trayInsert(held, board.tiles[id]);
+      const clear = clearable(board, held);
+      if (clear) {
+        const key = board.tiles[id].key;
+        const together = run.every((r) => free.has(r) && board.tiles[r].key === key);
+        return together ? run : [plan[0]];
+      }
+    }
+    return [plan[0]];
+  }
+  return greedyHint(board, alive, tray);
+}
+
+/**
+ * A move order that clears the board from this state, or null if none was
+ * found within `budget` positions. Depth first, trying the likeliest moves
+ * first: finish a group, add to one in the tray, then the value with the most
+ * tiles showing. Positions already seen are skipped.
+ */
+export function solveFrom(board: Board, alive: ReadonlySet<number>, tray: Tile[], budget = 4000): number[] | null {
+  const seen = new Set<string>();
+  let spent = 0;
+  const keyOf = (left: Set<number>, held: Tile[]) => `${[...left].sort((x, y) => x - y).join(",")}|${held.map((t) => t.id).sort((x, y) => x - y).join(",")}`;
+  const walk = (left: Set<number>, held: Tile[]): number[] | null => {
+    if (left.size === 0) return held.length === 0 ? [] : null;
+    if (spent++ > budget) return null;
+    const k = keyOf(left, held);
+    if (seen.has(k)) return null;
+    seen.add(k);
+    const free = freeTiles(board, left).map((id) => board.tiles[id]);
+    const inTray = (t: Tile) => held.filter((h) => h.key === t.key).length;
+    const showing = (t: Tile) => free.filter((o) => o.key === t.key).length;
+    const score = (t: Tile) => (wouldMatch(board, held, t) ? 1000 : 0) + inTray(t) * 50 + showing(t) * 10;
+    for (const t of [...free].sort((x, y) => score(y) - score(x))) {
+      let next = trayInsert(held, t);
+      const clear = clearable(board, next);
+      if (clear) {
+        const gone = new Set(clear.map((c) => c.id));
+        next = next.filter((h) => !gone.has(h.id));
+      } else if (next.length >= TRAY_SIZE) continue;
+      const rest = new Set(left);
+      rest.delete(t.id);
+      const tail = walk(rest, next);
+      if (tail) return [t.id, ...tail];
+      if (spent > budget) return null;
+    }
+    return null;
+  };
+  return walk(new Set(alive), [...tray]);
+}
+
+/** The old rule, when no full plan is found in time. */
+function greedyHint(board: Board, alive: ReadonlySet<number>, tray: Tile[]): number[] | null {
   const free = freeTiles(board, alive).map((id) => board.tiles[id]);
   const room = TRAY_SIZE - tray.length;
   for (const started of tray) {

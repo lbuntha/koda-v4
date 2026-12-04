@@ -12,8 +12,9 @@ import { buildQuestion, type TileQuestion, type TileSetup } from "./internal/que
 
 const lessonSetup = (id: string): TileSetup => (skill.lessons.find((l) => l.id === id)!.params as { question: TileSetup }).question;
 
-function open(id: string, opts: { seed?: string; questions?: number; settings?: Record<string, unknown>; features?: Record<string, boolean> } = {}) {
-  const question: TileSetup = { ...lessonSetup(id), seed: opts.seed ?? id, ...(opts.questions ? { questionsPerRound: opts.questions } : {}) };
+function open(id: string, opts: { seed?: string; questions?: number; settings?: Record<string, unknown>; features?: Record<string, boolean>; adapt?: boolean } = {}) {
+  // Boards keep the lesson's size unless a test is about boards that adapt.
+  const question: TileSetup = { ...lessonSetup(id), seed: opts.seed ?? id, adapt: opts.adapt ?? false, ...(opts.questions ? { questionsPerRound: opts.questions } : {}) };
   const h = renderActivity(skill.activities.board, { params: { question }, settings: { praiseMs: 0, ...opts.settings }, features: opts.features });
   const q = (n: number): TileQuestion => buildQuestion(question, n, question.seed!, "INTL");
   return { h, q };
@@ -183,6 +184,72 @@ describe("hints and practice", () => {
     const { h, q } = open("add-within-ten", { features: { audio_speech: false }, questions: 1 });
     await clearBoard(h, q(1));
     expect(h.koda.count("speech.say")).toBe(0);
+    h.unmount();
+  });
+});
+
+describe("stars, best score, boards that adapt, today's board", () => {
+  it("gives 3 stars for a clean board and keeps it as the lesson's best", async () => {
+    window.localStorage.clear();
+    const { h, q } = open("count-to-ten", { questions: 1 });
+    expect(h.screen.getByTestId("tile-stars").getAttribute("aria-label")).toMatch(/3 stars/);
+    await clearBoard(h, q(1));
+    h.unmount();
+    // The best shows next time the lesson opens.
+    const again = open("count-to-ten", { questions: 1 });
+    expect(again.h.screen.getByTestId("tile-best").textContent).toMatch(/Best: 3 of 3 stars/);
+    again.h.unmount();
+  });
+
+  it("a full tray costs a star", async () => {
+    let found: { h: ActivityHarness; picks: number[] } | null = null;
+    for (let s = 0; s < 40 && !found; s += 1) {
+      const { h, q } = open("times-three-four-six", { seed: `star-${s}`, questions: 1 });
+      const picks = fillWithoutClearing(q(1));
+      if (picks) found = { h, picks }; else h.unmount();
+    }
+    const { h, picks } = found!;
+    for (const id of picks) await tap(h, id);
+    expect(h.screen.getByTestId("tile-stars").getAttribute("aria-label")).toMatch(/2 stars/);
+    h.unmount();
+  });
+
+  it("grows the next board after a 3-star board, and says so", async () => {
+    const { h, q } = open("count-to-ten", { questions: 2, adapt: true });
+    await clearBoard(h, q(1));
+    await h.settle(100);
+    const setup = { ...lessonSetup("count-to-ten"), seed: "count-to-ten", adapt: true };
+    const bigger = buildQuestion(setup, 2, "count-to-ten", "INTL", { step: 1 });
+    expect(bigger.step).toBe(1);
+    expect(bigger.board.groups.length).toBe(q(2).board.groups.length + 1);
+    const shown = h.screen.getByRole("group", { name: /tile board/i }).querySelectorAll("[data-tile]").length;
+    expect(shown).toBe(freeTiles(bigger.board, new Set(bigger.board.tiles.map((t) => t.id))).length);
+    expect(h.text()).toMatch(/A bigger board/);
+    h.unmount();
+  });
+
+  it("steps back down when a topic has no room for a bigger board", () => {
+    const setup = lessonSetup("shape-sides");
+    const q = buildQuestion(setup, 1, "shapes", "INTL", { step: 2 });
+    expect(q.step).toBeLessThan(2);
+    expect(q.board.groups.length).toBeLessThanOrEqual(5);
+  });
+
+  it("deals one board for everyone on a day: the same with any seed", () => {
+    const setup = lessonSetup("daily-board-grade-3");
+    const a = buildQuestion(setup, 1, "daily-2026-12-05", "INTL", { offset: 20427 });
+    const b = buildQuestion(setup, 1, "daily-2026-12-05", "INTL", { offset: 20427 });
+    expect(a.board.tiles.map((t) => t.face.text)).toEqual(b.board.tiles.map((t) => t.face.text));
+    const next = buildQuestion(setup, 1, "daily-2026-12-06", "INTL", { offset: 20428 });
+    expect(next.board.tiles.map((t) => t.face.text)).not.toEqual(a.board.tiles.map((t) => t.face.text));
+  });
+
+  it("clears 4 at a time on a Match 4 board", async () => {
+    const { h, q } = open("match-four-times", { questions: 1 });
+    expect(q(1).board.size).toBe(4);
+    expect(q(1).prompt).toBe("Match 4 worth the same!");
+    await clearBoard(h, q(1));
+    expect(lastAnswer(h)).toContain("true");
     h.unmount();
   });
 });

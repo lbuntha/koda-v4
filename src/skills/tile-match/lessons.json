@@ -3725,6 +3725,1069 @@
       "curricula": {
         "KH": "G6"
       }
+    },
+    {
+      "id": "shape-sides",
+      "title": "Shape Sides",
+      "concept": "Match flat shapes with their names, sides and corners",
+      "conceptKey": "tm-shapes",
+      "requires": [
+        "tm-count-forms"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 67,
+        "question": {
+          "topic": "shapes",
+          "groups": [
+            4,
+            5
+          ],
+          "layers": [
+            2,
+            2
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 1
+        },
+        "play": {
+          "targetObjective": "Match flat shapes with their names, sides and corners.",
+          "stepByStep": [
+            "Look at every bright tile and work out what it is worth.",
+            "Count the sides of each shape.",
+            "Tap 3 that are worth the same. They clear!"
+          ],
+          "kidTip": "A triangle has 3 sides and 3 corners.",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-star",
+      "iconName": "star",
+      "iconTone": "pink",
+      "pedagogyTip": "Shapes by their sides: the drawing, the name and the count are one idea.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "tally-marks",
+      "title": "Tally Marks",
+      "concept": "Match tally marks with numbers, ten-frames and words",
+      "conceptKey": "tm-tally",
+      "requires": [
+        "tm-place-value"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 68,
+        "question": {
+          "topic": "tally",
+          "min": 3,
+          "max": 20,
+          "groups": [
+            5,
+            5
+          ],
+          "layers": [
+            2,
+            2
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2
+        },
+        "play": {
+          "targetObjective": "Match tally marks with numbers, ten-frames and words.",
+          "stepByStep": [
+            "Look at every bright tile and work out what it is worth.",
+            "Each crossed bundle is 5.",
+            "Tap 3 that are worth the same. They clear!"
+          ],
+          "kidTip": "Count the bundles in fives, then the single sticks.",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-card",
+      "iconName": "boxes",
+      "iconTone": "cyan",
+      "pedagogyTip": "Tally marks: the first data tool, read in fives.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "time-five-minutes",
+      "title": "Time to Five Minutes",
+      "concept": "Match clocks, digital times and words to five minutes",
+      "conceptKey": "tm-time-five",
+      "requires": [
+        "tm-time"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 69,
+        "question": {
+          "topic": "clock-5",
+          "groups": [
+            6,
+            6
+          ],
+          "layers": [
+            2,
+            3
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2
+        },
+        "play": {
+          "targetObjective": "Match clocks, digital times and words to five minutes.",
+          "stepByStep": [
+            "Look at every bright tile and work out what it is worth.",
+            "Each number on the clock is 5 minutes for the long hand.",
+            "Tap 3 that are worth the same. They clear!"
+          ],
+          "kidTip": "The long hand on 5 means 25 minutes past.",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-bolt",
+      "iconName": "circleDot",
+      "iconTone": "purple",
+      "pedagogyTip": "Reading the minute hand in fives, with past and to.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "match-four-count",
+      "title": "Match 4: Tally and Count",
+      "concept": "Match 4 tiles worth the same: tallies, numbers, words and more",
+      "conceptKey": "tm-match-four",
+      "requires": [
+        "tm-tally"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 70,
+        "question": {
+          "topic": "tally",
+          "min": 3,
+          "max": 20,
+          "groups": [
+            4,
+            5
+          ],
+          "layers": [
+            2,
+            3
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2,
+          "match": 4
+        },
+        "play": {
+          "targetObjective": "Match 4 tiles worth the same: tallies, numbers, words and more.",
+          "stepByStep": [
+            "Look at every bright tile and work out what it is worth.",
+            "This time a group is 4 tiles.",
+            "Tap 4 that are worth the same. They clear!"
+          ],
+          "kidTip": "With 4 in a group, the tray fills fast. Plan first!",
+          "audioPrompt": "Match 4 worth the same!"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-target",
+      "iconName": "layers",
+      "iconTone": "indigo",
+      "pedagogyTip": "Four forms per value: the tray has less spare room, so planning matters more.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "how-long-until",
+      "title": "How Long Until?",
+      "concept": "Match a time plus or minus minutes with the clock it lands on",
+      "conceptKey": "tm-elapsed",
+      "requires": [
+        "tm-time-five"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 71,
+        "question": {
+          "topic": "elapsed",
+          "groups": [
+            6,
+            6
+          ],
+          "layers": [
+            3,
+            3
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2
+        },
+        "play": {
+          "targetObjective": "Match a time plus or minus minutes with the clock it lands on.",
+          "stepByStep": [
+            "Look at every bright tile and work out what it is worth.",
+            "Count on in fives or tens from the start time.",
+            "Tap 3 that are worth the same. They clear!"
+          ],
+          "kidTip": "3:40 + 20 minutes: 3:40, 3:50, 4:00.",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-bolt",
+      "iconName": "circleDot",
+      "iconTone": "purple",
+      "pedagogyTip": "Elapsed time: adding minutes across the hour.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "match-four-times",
+      "title": "Match 4: Times Tables",
+      "concept": "Match 4 tiles worth the same product",
+      "conceptKey": "tm-match-four-times",
+      "requires": [
+        "tm-times-hard"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 72,
+        "question": {
+          "topic": "times",
+          "tables": [
+            3,
+            4,
+            6,
+            7,
+            8
+          ],
+          "groups": [
+            6,
+            6
+          ],
+          "layers": [
+            3,
+            3
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2,
+          "match": 4
+        },
+        "play": {
+          "targetObjective": "Match 4 tiles worth the same product.",
+          "stepByStep": [
+            "Work out every times tile.",
+            "A group is 4 tiles this time.",
+            "Tap 4 worth the same. They clear!"
+          ],
+          "kidTip": "6 × 4, 4 × 6, 24 and an array of 24 all match.",
+          "audioPrompt": "Match 4 worth the same!"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "layers",
+      "iconTone": "indigo",
+      "pedagogyTip": "Four forms of one product, including the turned-around fact.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "match-four-decimals",
+      "title": "Match 4: Fractions and Decimals",
+      "concept": "Match 4 tiles worth the same: fractions, decimals and pictures",
+      "conceptKey": "tm-match-four-decimals",
+      "requires": [
+        "tm-decimal-tenths"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 73,
+        "question": {
+          "topic": "tenths",
+          "groups": [
+            6,
+            6
+          ],
+          "layers": [
+            3,
+            3
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2,
+          "topics": [
+            "tenths",
+            "mixed"
+          ],
+          "match": 4
+        },
+        "play": {
+          "targetObjective": "Match 4 tiles worth the same: fractions, decimals and pictures.",
+          "stepByStep": [
+            "Work out every tile.",
+            "A group is 4 tiles this time.",
+            "Tap 4 worth the same. They clear!"
+          ],
+          "kidTip": "0.5, 5/10, ½ and a half-shaded bar are one group.",
+          "audioPrompt": "Match 4 worth the same!"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-target",
+      "iconName": "layers",
+      "iconTone": "indigo",
+      "pedagogyTip": "Four forms of one rational number.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "match-four-percent",
+      "title": "Match 4: Percent",
+      "concept": "Match 4 tiles worth the same: percent, decimals, fractions and grids",
+      "conceptKey": "tm-match-four-percent",
+      "requires": [
+        "tm-percent"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 74,
+        "question": {
+          "topic": "percent",
+          "groups": [
+            7,
+            7
+          ],
+          "layers": [
+            3,
+            4
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2,
+          "topics": [
+            "percent",
+            "hundredths"
+          ],
+          "match": 4
+        },
+        "play": {
+          "targetObjective": "Match 4 tiles worth the same: percent, decimals, fractions and grids.",
+          "stepByStep": [
+            "Work out every tile.",
+            "A group is 4 tiles this time.",
+            "Tap 4 worth the same. They clear!"
+          ],
+          "kidTip": "25%, 0.25, ¼ and 25 shaded squares all match.",
+          "audioPrompt": "Match 4 worth the same!"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-target",
+      "iconName": "layers",
+      "iconTone": "indigo",
+      "pedagogyTip": "Four forms of one amount: percent ties fractions and decimals together.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "two-step-equations",
+      "title": "Two-Step Equations",
+      "concept": "Match two-step equations with the value of x",
+      "conceptKey": "tm-two-step-eq",
+      "requires": [
+        "tm-one-step-eq"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 75,
+        "question": {
+          "topic": "solve2",
+          "groups": [
+            9,
+            9
+          ],
+          "layers": [
+            4,
+            4
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2
+        },
+        "play": {
+          "targetObjective": "Match two-step equations with the value of x.",
+          "stepByStep": [
+            "Look at every bright tile and work out what it is worth.",
+            "Undo the + or − first, then the ×.",
+            "Tap 3 that are worth the same. They clear!"
+          ],
+          "kidTip": "2x + 3 = 11: take 3, then halve. x = 4.",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-bolt",
+      "iconName": "zap",
+      "iconTone": "purple",
+      "pedagogyTip": "Two operations undone in reverse order.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "match-four-integers",
+      "title": "Match 4: Integers and Ratios",
+      "concept": "Match 4 tiles worth the same: integers, ratios and percents",
+      "conceptKey": "tm-match-four-integers",
+      "requires": [
+        "tm-integers"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 76,
+        "question": {
+          "topic": "int-ops",
+          "groups": [
+            7,
+            7
+          ],
+          "layers": [
+            4,
+            4
+          ],
+          "questionsPerRound": 3,
+          "maxOpen": 2,
+          "topics": [
+            "int-ops",
+            "ratio",
+            "fdp"
+          ],
+          "match": 4
+        },
+        "play": {
+          "targetObjective": "Match 4 tiles worth the same: integers, ratios and percents.",
+          "stepByStep": [
+            "Work out every tile.",
+            "A group is 4 tiles this time.",
+            "Tap 4 worth the same. They clear!"
+          ],
+          "kidTip": "Read the sign of every number.",
+          "audioPrompt": "Match 4 worth the same!"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-target",
+      "iconName": "layers",
+      "iconTone": "indigo",
+      "pedagogyTip": "Four forms per value on the deepest boards.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
+    },
+    {
+      "id": "daily-board-grade-1",
+      "title": "Today's Board: Grade 1",
+      "concept": "A new board every day",
+      "conceptKey": "tm-daily-1",
+      "requires": [
+        "tm-tile-match"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 77,
+        "question": {
+          "topic": "count",
+          "groups": [
+            6,
+            6
+          ],
+          "layers": [
+            2,
+            2
+          ],
+          "maxOpen": 1,
+          "mix": [
+            {
+              "min": 1,
+              "max": 10,
+              "topics": [
+                "count",
+                "words"
+              ]
+            },
+            {
+              "min": 2,
+              "max": 10,
+              "topics": [
+                "add",
+                "sub"
+              ]
+            },
+            {
+              "min": 5,
+              "max": 20,
+              "topics": [
+                "teens",
+                "addsub"
+              ]
+            },
+            {
+              "max": 10,
+              "topics": [
+                "family-add"
+              ]
+            }
+          ],
+          "questionsPerRound": 1,
+          "daily": true
+        },
+        "play": {
+          "targetObjective": "Clear today's board. A new one comes tomorrow.",
+          "stepByStep": [
+            "Work out every bright tile.",
+            "Match 3 worth the same.",
+            "Clear the board for 3 stars, then beat your time."
+          ],
+          "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sparkle",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Grade 1: one mixed board a day, the same for every child that day.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        6,
+        7
+      ],
+      "curricula": {
+        "KH": "G1"
+      }
+    },
+    {
+      "id": "daily-board-grade-2",
+      "title": "Today's Board: Grade 2",
+      "concept": "A new board every day",
+      "conceptKey": "tm-daily-2",
+      "requires": [
+        "tm-place-value"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 78,
+        "question": {
+          "topic": "tens-ones",
+          "groups": [
+            7,
+            7
+          ],
+          "layers": [
+            2,
+            3
+          ],
+          "maxOpen": 2,
+          "mix": [
+            {
+              "min": 20,
+              "max": 89,
+              "regroup": "any",
+              "topics": [
+                "tens-ones",
+                "ten-more",
+                "add2",
+                "sub2"
+              ]
+            },
+            {
+              "topics": [
+                "money"
+              ]
+            },
+            {
+              "tables": [
+                0,
+                15,
+                30,
+                45
+              ],
+              "topics": [
+                "clock"
+              ]
+            },
+            {
+              "min": 101,
+              "max": 999,
+              "topics": [
+                "hto",
+                "addsub3",
+                "equal-groups"
+              ]
+            }
+          ],
+          "questionsPerRound": 1,
+          "daily": true
+        },
+        "play": {
+          "targetObjective": "Clear today's board. A new one comes tomorrow.",
+          "stepByStep": [
+            "Work out every bright tile.",
+            "Match 3 worth the same.",
+            "Clear the board for 3 stars, then beat your time."
+          ],
+          "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Easy",
+      "icon": "kit-sparkle",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Grade 2: one mixed board a day, the same for every child that day.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        7,
+        8
+      ],
+      "curricula": {
+        "KH": "G2"
+      }
+    },
+    {
+      "id": "daily-board-grade-3",
+      "title": "Today's Board: Grade 3",
+      "concept": "A new board every day",
+      "conceptKey": "tm-daily-3",
+      "requires": [
+        "tm-times-easy"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 79,
+        "question": {
+          "topic": "times",
+          "groups": [
+            8,
+            8
+          ],
+          "layers": [
+            3,
+            3
+          ],
+          "maxOpen": 2,
+          "mix": [
+            {
+              "tables": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              "topics": [
+                "times"
+              ]
+            },
+            {
+              "tables": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "topics": [
+                "divide",
+                "family-times"
+              ]
+            },
+            {
+              "dens": [
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "topics": [
+                "unit-frac",
+                "equiv-frac"
+              ]
+            }
+          ],
+          "questionsPerRound": 1,
+          "daily": true
+        },
+        "play": {
+          "targetObjective": "Clear today's board. A new one comes tomorrow.",
+          "stepByStep": [
+            "Work out every bright tile.",
+            "Match 3 worth the same.",
+            "Clear the board for 3 stars, then beat your time."
+          ],
+          "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-sparkle",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Grade 3: one mixed board a day, the same for every child that day.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        8,
+        9
+      ],
+      "curricula": {
+        "KH": "G3"
+      }
+    },
+    {
+      "id": "daily-board-grade-4",
+      "title": "Today's Board: Grade 4",
+      "concept": "A new board every day",
+      "conceptKey": "tm-daily-4",
+      "requires": [
+        "tm-multiply-big"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 80,
+        "question": {
+          "topic": "split-mult",
+          "groups": [
+            9,
+            9
+          ],
+          "layers": [
+            3,
+            3
+          ],
+          "maxOpen": 2,
+          "mix": [
+            {
+              "min": 12,
+              "max": 60,
+              "topics": [
+                "split-mult",
+                "remainder",
+                "factors"
+              ]
+            },
+            {
+              "dens": [
+                3,
+                4,
+                5
+              ],
+              "max": 2,
+              "topics": [
+                "frac-family",
+                "mixed"
+              ]
+            },
+            {
+              "topics": [
+                "tenths",
+                "area",
+                "order-ops"
+              ]
+            }
+          ],
+          "questionsPerRound": 1,
+          "daily": true
+        },
+        "play": {
+          "targetObjective": "Clear today's board. A new one comes tomorrow.",
+          "stepByStep": [
+            "Work out every bright tile.",
+            "Match 3 worth the same.",
+            "Clear the board for 3 stars, then beat your time."
+          ],
+          "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Medium",
+      "icon": "kit-sparkle",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Grade 4: one mixed board a day, the same for every child that day.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        9,
+        10
+      ],
+      "curricula": {
+        "KH": "G4"
+      }
+    },
+    {
+      "id": "daily-board-grade-5",
+      "title": "Today's Board: Grade 5",
+      "concept": "A new board every day",
+      "conceptKey": "tm-daily-5",
+      "requires": [
+        "tm-decimal-hundredths"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 81,
+        "question": {
+          "topic": "hundredths",
+          "groups": [
+            10,
+            10
+          ],
+          "layers": [
+            3,
+            4
+          ],
+          "maxOpen": 2,
+          "mix": [
+            {
+              "topics": [
+                "hundredths",
+                "percent"
+              ]
+            },
+            {
+              "topics": [
+                "dec-addsub",
+                "long-ops"
+              ]
+            },
+            {
+              "dens": [
+                3,
+                4,
+                5,
+                6,
+                8
+              ],
+              "topics": [
+                "frac-times",
+                "frac-add"
+              ]
+            },
+            {
+              "topics": [
+                "powers",
+                "volume",
+                "brackets"
+              ]
+            },
+            {
+              "units": [
+                "length",
+                "mass",
+                "capacity"
+              ],
+              "topics": [
+                "metric-dec"
+              ]
+            }
+          ],
+          "questionsPerRound": 1,
+          "daily": true
+        },
+        "play": {
+          "targetObjective": "Clear today's board. A new one comes tomorrow.",
+          "stepByStep": [
+            "Work out every bright tile.",
+            "Match 3 worth the same.",
+            "Clear the board for 3 stars, then beat your time."
+          ],
+          "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-sparkle",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Grade 5: one mixed board a day, the same for every child that day.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        10,
+        11
+      ],
+      "curricula": {
+        "KH": "G5"
+      }
+    },
+    {
+      "id": "daily-board-grade-6",
+      "title": "Today's Board: Grade 6",
+      "concept": "A new board every day",
+      "conceptKey": "tm-daily-6",
+      "requires": [
+        "tm-ratio"
+      ],
+      "activity": "tile-match/board",
+      "params": {
+        "level": 82,
+        "question": {
+          "topic": "ratio",
+          "groups": [
+            12,
+            12
+          ],
+          "layers": [
+            4,
+            4
+          ],
+          "maxOpen": 2,
+          "mix": [
+            {
+              "topics": [
+                "ratio",
+                "fdp",
+                "percent-of"
+              ]
+            },
+            {
+              "topics": [
+                "integers",
+                "int-ops"
+              ]
+            },
+            {
+              "topics": [
+                "substitute",
+                "like-terms",
+                "solve"
+              ]
+            },
+            {
+              "groups": [
+                9,
+                9
+              ],
+              "topics": [
+                "frac-divide",
+                "roots"
+              ]
+            },
+            {
+              "topics": [
+                "ratio",
+                "int-ops",
+                "solve",
+                "roots"
+              ]
+            }
+          ],
+          "questionsPerRound": 1,
+          "daily": true
+        },
+        "play": {
+          "targetObjective": "Clear today's board. A new one comes tomorrow.",
+          "stepByStep": [
+            "Work out every bright tile.",
+            "Match 3 worth the same.",
+            "Clear the board for 3 stars, then beat your time."
+          ],
+          "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+          "audioPrompt": "Match 3 worth the same!"
+        }
+      },
+      "difficulty": "Hard",
+      "icon": "kit-sparkle",
+      "iconName": "sparkles",
+      "iconTone": "pink",
+      "pedagogyTip": "Grade 6: one mixed board a day, the same for every child that day.",
+      "standards": [],
+      "trajectoryLevel": "tile-match-equivalence",
+      "ageBand": [
+        11,
+        12
+      ],
+      "curricula": {
+        "KH": "G6"
+      }
     }
   ]
 }

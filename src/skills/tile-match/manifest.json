@@ -1,7 +1,7 @@
 {
   "id": "tile-match",
   "name": "Tile Match",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tap the top tiles. Three tiles worth the same (like 3 + 4, 7 and seven dots) clear from your tray. Clear the board to win! Grades 1 to 6, every board new.",
   "category": "core",
   "author": "Koda Math Lab",
@@ -74,7 +74,23 @@
     "tm-substitute",
     "tm-like-terms",
     "tm-one-step-eq",
-    "tm-fraction-divide"
+    "tm-fraction-divide",
+    "tm-shapes",
+    "tm-tally",
+    "tm-time-five",
+    "tm-match-four",
+    "tm-elapsed",
+    "tm-match-four-times",
+    "tm-match-four-decimals",
+    "tm-match-four-percent",
+    "tm-two-step-eq",
+    "tm-match-four-integers",
+    "tm-daily-1",
+    "tm-daily-2",
+    "tm-daily-3",
+    "tm-daily-4",
+    "tm-daily-5",
+    "tm-daily-6"
   ],
   "requires": [],
   "features": [

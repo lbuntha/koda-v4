@@ -2542,7 +2542,9 @@
         "tile-match/take-away-ten",
         "tile-match/fact-family",
         "tile-match/teen-numbers",
-        "tile-match/add-sub-twenty"
+        "tile-match/add-sub-twenty",
+        "tile-match/shape-sides",
+        "tile-match/daily-board-grade-1"
       ]
     },
     {
@@ -2571,7 +2573,11 @@
         "tile-match/clock-match",
         "tile-match/equal-groups",
         "tile-match/hundreds-tens-ones",
-        "tile-match/add-sub-thousand"
+        "tile-match/add-sub-thousand",
+        "tile-match/tally-marks",
+        "tile-match/time-five-minutes",
+        "tile-match/match-four-count",
+        "tile-match/daily-board-grade-2"
       ]
     },
     {
@@ -2600,7 +2606,10 @@
         "tile-match/halves-quarters",
         "tile-match/same-fraction",
         "tile-match/measure-match",
-        "tile-match/multiples-of"
+        "tile-match/multiples-of",
+        "tile-match/how-long-until",
+        "tile-match/match-four-times",
+        "tile-match/daily-board-grade-3"
       ]
     },
     {
@@ -2629,7 +2638,9 @@
         "tile-match/tenths",
         "tile-match/round-it",
         "tile-match/area-match",
-        "tile-match/times-before-plus"
+        "tile-match/times-before-plus",
+        "tile-match/match-four-decimals",
+        "tile-match/daily-board-grade-4"
       ]
     },
     {
@@ -2658,7 +2669,9 @@
         "tile-match/count-the-cubes",
         "tile-match/brackets-first",
         "tile-match/long-multiply-divide",
-        "tile-match/metric-decimals"
+        "tile-match/metric-decimals",
+        "tile-match/match-four-percent",
+        "tile-match/daily-board-grade-5"
       ]
     },
     {
@@ -2687,7 +2700,10 @@
         "tile-match/solve-for-x",
         "tile-match/divide-fractions",
         "tile-match/fraction-decimal-percent",
-        "tile-match/square-roots"
+        "tile-match/square-roots",
+        "tile-match/two-step-equations",
+        "tile-match/match-four-integers",
+        "tile-match/daily-board-grade-6"
       ]
     },
     {

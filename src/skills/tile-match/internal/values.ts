@@ -868,13 +868,102 @@ const solveTopic: Topic = {
   },
 };
 
+/* ---------- shapes, tallies, time, two-step equations ---------- */
+
+/** Flat shapes by their sides: the drawing, its name, its sides, its corners. */
+const SHAPE_SIDES = [3, 4, 5, 6, 8];
+const shapesTopic: Topic = {
+  kind: "equal",
+  make({ rand }) {
+    const sides = pick(rand, SHAPE_SIDES);
+    const drawing: Face = { kind: "shape", sides, turn: randInt(rand, 0, 3), text: tx("face.shape", { name: tx(`shape.${sides}`) }) };
+    return group(`sides${sides}`, tx("shape.sides", { n: sides }), shuffle(rand, [
+      drawing,
+      expr(tx(`shape.${sides}`)),
+      expr(tx("shape.sides", { n: sides })),
+      expr(tx("shape.corners", { n: sides })),
+    ]));
+  },
+};
+
+/** Tally marks: groups of five, crossed. */
+const tallyTopic: Topic = {
+  kind: "equal",
+  make({ rand, p }) {
+    const [lo, hi] = range(p, 3, 20);
+    const n = randInt(rand, lo, hi);
+    const tally: Face = { kind: "tally", n, text: tx("face.tally", { n }) };
+    const faces: Face[] = [tally, numeral(n)];
+    if (n <= 10) faces.push(tenframe(n), dots(n));
+    else faces.push(expr(plus(10, n - 10)), expr(plus(5, n - 5)));
+    if (n <= 20) faces.push(word(n));
+    return group(`n${n}`, num(n), shuffle(rand, faces));
+  },
+};
+
+const clockWords = (h: number, m: number): string => {
+  if (m === 0) return tx("clock.oclock", { h });
+  if (m === 30) return tx("clock.half", { h });
+  if (m === 15) return tx("clock.quarterPast", { h });
+  if (m === 45) return tx("clock.quarterTo", { h: (h % 12) + 1 });
+  return m < 30 ? tx("clock.past", { m, h }) : tx("clock.to", { m: 60 - m, h: (h % 12) + 1 });
+};
+const digital = (h: number, m: number): string => `${h}:${String(m).padStart(2, "0")}`;
+const clockFace = (h: number, m: number): Face => ({ kind: "clock", h, m, text: tx("face.clock", { time: digital(h, m) }) });
+
+/** Time to five minutes: the clock, the digits, the words. */
+const clockFiveTopic: Topic = {
+  kind: "equal",
+  make({ rand }) {
+    const h = randInt(rand, 1, 12);
+    const m = pick(rand, [5, 10, 20, 25, 35, 40, 50, 55, 15, 45]);
+    return group(`t${h}-${m}`, digital(h, m), shuffle(rand, [clockFace(h, m), numeral(digital(h, m)), expr(clockWords(h, m))]));
+  },
+};
+
+/** Elapsed time: a start time plus (or minus) minutes lands on the clock. */
+const elapsedTopic: Topic = {
+  kind: "equal",
+  make({ rand }) {
+    const h = randInt(rand, 1, 11);
+    const m = pick(rand, [0, 15, 30, 45, 10, 20, 40, 50]);
+    const end = h * 60 + m;
+    const from = (d: number) => {
+      const s = end - d;
+      return digital(Math.floor(s / 60), s % 60);
+    };
+    const to = (d: number) => {
+      const e = end + d;
+      return digital(((Math.floor(e / 60) - 1) % 12) + 1, e % 60);
+    };
+    const [d1, d2] = shuffle(rand, [10, 15, 20, 25, 30, 40, 45]).slice(0, 2);
+    const faces: Face[] = [clockFace(h, m), numeral(digital(h, m))];
+    if (end - d1 >= 60) faces.push(expr(tx("time.plus", { time: from(d1), n: d1 })));
+    faces.push(expr(tx("time.minus", { time: to(d2), n: d2 })));
+    return group(`t${h}-${m}`, digital(h, m), shuffle(rand, faces));
+  },
+};
+
+/** Two-step equations: ax + b = c, ax − b = c, a(x + b) = c, all giving x. */
+const solveTwoTopic: Topic = {
+  kind: "equal",
+  make({ rand }) {
+    const x = randInt(rand, 2, 12);
+    const a = randInt(rand, 2, 5);
+    const b = randInt(rand, 1, 9);
+    const forms = [`${a}x + ${b} = ${a * x + b}`, `${a}(x + ${b}) = ${a * (x + b)}`];
+    if (a * x - b > 0) forms.push(`${a}x ${MINUS} ${b} = ${a * x - b}`);
+    return group(`x=${x}`, `x = ${x}`, [...shuffle(rand, forms).slice(0, 2).map(expr), numeral(`x = ${x}`)]);
+  },
+};
+
 const pictureTopic: Topic = {
   kind: "picture",
   make({ rand, art }) {
     const a = pick(rand, art);
     // The picture's name, for a screen reader: tile-match-fruit-apple → "apple".
     const face: Face = { kind: "picture", art: a, text: a.replace(/^tile-match-[a-z]+-/, "").replace(/-/g, " ") };
-    return { key: `pic-${a}`, value: "", faces: [face, face, face] };
+    return { key: `pic-${a}`, value: "", faces: [face, { ...face }, { ...face }, { ...face }] };
   },
 };
 
@@ -937,6 +1026,11 @@ export const TOPICS: Record<string, Topic> = {
   "frac-divide": fractionDivideTopic,
   fdp: fdpTopic,
   roots: rootsTopic,
+  shapes: shapesTopic,
+  tally: tallyTopic,
+  "clock-5": clockFiveTopic,
+  elapsed: elapsedTopic,
+  solve2: solveTwoTopic,
 };
 
 export type TopicName = keyof typeof TOPICS;

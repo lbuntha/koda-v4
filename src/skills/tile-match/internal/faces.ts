@@ -24,13 +24,15 @@ export type Face =
   | { kind: "numberline"; at: number; min: number; max: number; step: number; label?: string; text: string }
   | { kind: "area"; w: number; h: number; text: string }
   | { kind: "cubes"; l: number; w: number; h: number; text: string }
-  | { kind: "ratio"; a: number; b: number; text: string };
+  | { kind: "ratio"; a: number; b: number; text: string }
+  | { kind: "shape"; sides: number; turn: number; text: string }
+  | { kind: "tally"; n: number; text: string };
 
 export type FaceKind = Face["kind"];
 
 export const FACE_KINDS: readonly FaceKind[] = [
   "picture", "numeral", "expr", "word", "dots", "tenframe", "objects", "blocks", "money", "clock",
-  "array", "pie", "bar", "grid", "numberline", "area", "cubes", "ratio",
+  "array", "pie", "bar", "grid", "numberline", "area", "cubes", "ratio", "shape", "tally",
 ];
 
 /** A proper minus sign, and the times and divide signs a child sees in a book. */

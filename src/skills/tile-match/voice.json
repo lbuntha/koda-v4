@@ -10,7 +10,9 @@
     "Match 3 worth the same!",
     "Find 2 that go together!",
     "Match 3 with the same rule!",
-    "Practice time. No hints!"
+    "Practice time. No hints!",
+    "Match 4 worth the same!",
+    "Match 4 the same!"
   ],
   "phrases": [
     "Only one space left!",
@@ -26,6 +28,10 @@
     "Take the tile that opens up the most tiles underneath.",
     "Is the third one hidden? Wait before you take two.",
     "Plus or times? Read the sign carefully.",
-    "Stuck? Undo or Shuffle can save you."
+    "Stuck? Undo or Shuffle can save you.",
+    "3 stars!",
+    "2 stars!",
+    "You're doing great! A bigger board.",
+    "Let's try a smaller board."
   ]
 }

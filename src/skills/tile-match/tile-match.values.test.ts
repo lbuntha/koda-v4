@@ -4,6 +4,7 @@ import { buildBoard } from "./internal/board";
 import type { Face } from "./internal/faces";
 import { specAt, type TileSetup } from "./internal/questions";
 import { seededRandom } from "./internal/rng";
+import { TOPICS } from "./internal/values";
 
 /*
  * Every face is worked out again here, from its text or picture, without the
@@ -134,6 +135,75 @@ describe("every face in a group is worth the same", () => {
           const value = Function("x", `return ${lhs.replace(/(\d)x/g, "$1*x").replace(/÷/g, "/").replace(/−/g, "-")};`)(x) as number;
           expect(value, f.text).toBe(Number(rhs));
         }
+      }
+    }
+  });
+});
+
+describe("new topics: every face is worth the group's value", () => {
+  const groupsOf = (topic: string, n = 200) => {
+    const rand = seededRandom(`new-${topic}`);
+    const out = [];
+    for (let i = 0; i < n; i += 1) {
+      const g = TOPICS[topic].make({ rand, region: "INTL", p: {}, art: [] });
+      if (g) out.push(g);
+    }
+    return out;
+  };
+  const minutes = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  };
+
+  it("elapsed time: start ± minutes lands on the clock", () => {
+    for (const g of groupsOf("elapsed")) {
+      const at = minutes(g.value);
+      for (const f of g.faces) {
+        if (f.kind === "clock") expect(f.h * 60 + f.m, g.value).toBe(at);
+        const m = f.text.match(/^(\d+:\d\d) ([+−]) (\d+) min$/);
+        if (m) {
+          let t = minutes(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]);
+          t = ((t - 60) % 720 + 720) % 720 + 60; // 12-hour clock, hours 1–12
+          expect(t, f.text).toBe(at);
+        }
+      }
+    }
+  });
+
+  it("time to five minutes: clock, digits and words agree", () => {
+    for (const g of groupsOf("clock-5")) {
+      const at = minutes(g.value);
+      for (const f of g.faces) {
+        if (f.kind === "clock") expect(f.h * 60 + f.m).toBe(at);
+        const past = f.text.match(/^(\d+) past (\d+)$/);
+        if (past) expect(Number(past[2]) * 60 + Number(past[1])).toBe(at);
+        const to = f.text.match(/^(\d+) to (\d+)$/);
+        if (to) expect(((Number(to[2]) * 60 - Number(to[1]) - 60 + 720) % 720) + 60).toBe(at);
+      }
+      expect(at % 5).toBe(0);
+    }
+  });
+
+  it("two-step equations solve to the group's x", () => {
+    for (const g of groupsOf("solve2")) {
+      const x = Number(g.value.replace("x = ", ""));
+      for (const f of g.faces) {
+        const lin = f.text.match(/^(\d+)x ([+−]) (\d+) = (\d+)$/);
+        if (lin) expect(Number(lin[1]) * x + (lin[2] === "+" ? 1 : -1) * Number(lin[3]), f.text).toBe(Number(lin[4]));
+        const br = f.text.match(/^(\d+)\(x \+ (\d+)\) = (\d+)$/);
+        if (br) expect(Number(br[1]) * (x + Number(br[2])), f.text).toBe(Number(br[3]));
+      }
+    }
+  });
+
+  it("tallies and shapes show their own count", () => {
+    for (const g of groupsOf("tally")) for (const f of g.faces) if (f.kind === "tally") expect(String(f.n)).toBe(g.value);
+    for (const g of groupsOf("shapes")) {
+      const n = Number(g.key.replace("sides", ""));
+      for (const f of g.faces) {
+        if (f.kind === "shape") expect(f.sides).toBe(n);
+        const m = f.text.match(/^(\d+) (sides|corners)$/);
+        if (m) expect(Number(m[1])).toBe(n);
       }
     }
   });

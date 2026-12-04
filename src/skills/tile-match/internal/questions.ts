@@ -14,10 +14,16 @@ export interface TileSetup extends BoardSpec {
   mix?: BoardSpec[];
   /** Fixes the first play's boards (tests, previews). Replays always get new ones. */
   seed?: string;
+  /** Today's board: one seed for everyone on a day, and the mix steps by day. */
+  daily?: boolean;
+  /** Off: boards keep the lesson's size whatever happens. */
+  adapt?: boolean;
 }
 
 export interface TileQuestion extends RoundQuestion {
   board: Board;
+  /** Groups added (or, below 0, taken away) to fit how the child is doing. */
+  step: number;
 }
 
 export const specAt = (setup: TileSetup, index: number): BoardSpec => {
@@ -26,21 +32,46 @@ export const specAt = (setup: TileSetup, index: number): BoardSpec => {
   return { ...base, ...mix[(index - 1) % mix.length] };
 };
 
-export function promptFor(kind: Board["kind"], practising = false): string {
-  return practising ? tx("prompt.practice") : tx(`prompt.${kind}`);
+export function promptFor(kind: Board["kind"], practising = false, size = 3): string {
+  if (practising) return tx("prompt.practice");
+  return size === 4 && (kind === "equal" || kind === "picture") ? tx(`prompt.${kind}4`) : tx(`prompt.${kind}`);
 }
 
-export function buildQuestion(setup: TileSetup, index: number, seed: string, region: Region = "INTL"): TileQuestion {
-  const spec = specAt(setup, index);
-  const board = buildBoard(spec, seededRandom(`${seed}#${index}`), region);
+/** The spec with `step` more groups, never fewer than three. */
+const resized = (spec: BoardSpec, step: number): BoardSpec => {
+  if (!step) return spec;
+  const [lo, hi] = spec.groups ?? [4, 5];
+  return { ...spec, groups: [Math.max(3, lo + step), Math.max(3, hi + step)] };
+};
+
+export function buildQuestion(
+  setup: TileSetup,
+  index: number,
+  seed: string,
+  region: Region = "INTL",
+  opts: { step?: number; offset?: number } = {},
+): TileQuestion {
+  const spec = specAt(setup, index + (opts.offset ?? 0));
+  // A bigger board can ask a topic for more values than it has: step back down until it fits.
+  let usedStep = opts.step ?? 0;
+  let board: Board | null = null;
+  while (!board) {
+    try {
+      board = buildBoard(resized(spec, usedStep), seededRandom(`${seed}#${index}`), region);
+    } catch (error) {
+      if (usedStep === 0) throw error;
+      usedStep -= Math.sign(usedStep);
+    }
+  }
   return {
     id: `tile-match-${seed}-${index}`,
     taskKind: `tile_match_${board.kind}`,
-    prompt: promptFor(board.kind, Boolean(setup.practice)),
+    prompt: promptFor(board.kind, Boolean(setup.practice), board.size),
     // What "right" means for a board: every tile cleared, in this many groups.
     expected: `clear ${board.tiles.length} tiles in ${board.groups.length} groups`,
     itemCount: board.tiles.length,
     board,
+    step: usedStep,
   };
 }
 
@@ -64,14 +95,14 @@ export function flashText(board: Board, cleared: Tile[]): string {
  * (and the board lights it up).
  */
 export function tileHints(board: Board, alive: ReadonlySet<number>, tray: Tile[]): string[] {
-  const look = board.kind === "picture" ? tx("hint.lookPicture") : board.kind === "pair" ? tx("hint.lookPair") : board.kind === "property" ? tx("hint.lookProperty") : tx("hint.look");
+  const look = board.kind === "picture" ? tx(board.size === 4 ? "hint.lookPicture4" : "hint.lookPicture") : board.kind === "pair" ? tx("hint.lookPair") : board.kind === "property" ? tx("hint.lookProperty") : tx("hint.look");
   let context: string;
   const first = tray[0];
   if (!first) context = tx("hint.trayEmpty");
   else if (board.kind === "picture") context = tx("hint.trayPicture");
   else if (board.kind === "pair") context = tx("hint.trayPair", { face: first.face.text });
   else if (board.kind === "property") context = tx("hint.trayProperty", { face: first.face.text, rule: board.groups[first.group].value });
-  else context = tx("hint.tray", { face: first.face.text, value: board.groups[first.group].value });
+  else context = tx(board.size === 4 ? "hint.tray4" : "hint.tray", { face: first.face.text, value: board.groups[first.group].value });
   const ids = hintGroup(board, alive, tray);
   const faces = (ids ?? []).map((id) => board.tiles[id].face.text);
   const worked = !ids

@@ -5,7 +5,9 @@
     "equal": "Match 3 worth the same!",
     "pair": "Find 2 that go together!",
     "property": "Match 3 with the same rule!",
-    "practice": "Practice time. No hints!"
+    "practice": "Practice time. No hints!",
+    "equal4": "Match 4 worth the same!",
+    "picture4": "Match 4 the same!"
   },
   "howto": {
     "title": "How to play",
@@ -26,7 +28,9 @@
     "worked": "These match: {list}. Tap them!",
     "workedOne": "Take {face} next.",
     "stuck": "No match is open. Try Undo or Shuffle.",
-    "workedPicture": "The glowing tiles match. Tap them!"
+    "workedPicture": "The glowing tiles match. Tap them!",
+    "lookPicture4": "Look for four pictures that are the same.",
+    "tray4": "You have {face}. That's {value}. Find 3 more worth {value}."
   },
   "oops": {
     "look_alike": "Careful! {face} is {value}. Look at the sign again.",
@@ -112,7 +116,9 @@
     "numberline": "number line at {at}",
     "clock": "clock showing {time}",
     "hto": "{h} hundreds {t} tens {o} ones",
-    "tensOnes": "{t} tens {o} ones"
+    "tensOnes": "{t} tens {o} ones",
+    "shape": "{name} shape",
+    "tally": "{n} tally marks"
   },
   "value": {
     "family": "{a}, {b} and {c}",
@@ -131,7 +137,9 @@
     "oclock": "{h} o'clock",
     "half": "half past {h}",
     "quarterPast": "quarter past {h}",
-    "quarterTo": "quarter to {h}"
+    "quarterTo": "quarter to {h}",
+    "past": "{m} past {h}",
+    "to": "{m} to {h}"
   },
   "frac": {
     "unit2": "one half",
@@ -158,5 +166,35 @@
   "game": {
     "title": "Tile Match",
     "board": "Board {n} of {total}"
+  },
+  "stars": {
+    "title3": "3 stars!",
+    "title2": "2 stars!",
+    "title1": "Board clear!",
+    "message": "{n} stars in {time}.",
+    "newBest": "New best!",
+    "best": "Best: {n} of {of} stars in {time}",
+    "live": "{n} stars on this board"
+  },
+  "daily": {
+    "badge": "Today's board",
+    "tomorrow": "Come back tomorrow for a new board!"
+  },
+  "adapt": {
+    "up": "You're doing great! A bigger board.",
+    "down": "Let's try a smaller board."
+  },
+  "shape": {
+    "3": "triangle",
+    "4": "square",
+    "5": "pentagon",
+    "6": "hexagon",
+    "8": "octagon",
+    "sides": "{n} sides",
+    "corners": "{n} corners"
+  },
+  "time": {
+    "plus": "{time} + {n} min",
+    "minus": "{time} − {n} min"
   }
 }

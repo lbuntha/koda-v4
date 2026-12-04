@@ -329,6 +329,49 @@ const Ratio: React.FC<{ a: number; b: number }> = ({ a, b }) => {
   );
 };
 
+/* ---------- shapes and tallies ---------- */
+
+/** A regular flat shape, turned a little so a square is not always "upright". */
+const SHAPE_FILL = [VIOLET, SKY, ROSE, EMERALD];
+const Shape: React.FC<{ sides: number; turn: number }> = ({ sides, turn }) => {
+  const start = -Math.PI / 2 + (turn * Math.PI) / (sides * 2);
+  const points = Array.from({ length: sides }, (_, i) => {
+    const a = start + (i * 2 * Math.PI) / sides;
+    return `${(50 + 36 * Math.cos(a)).toFixed(1)},${(52 + 36 * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+  const fill = SHAPE_FILL[(sides + turn) % SHAPE_FILL.length];
+  return (
+    <Svg>
+      <polygon points={points} fill={fill} fillOpacity={0.25} stroke={fill} strokeWidth={5} strokeLinejoin="round" />
+    </Svg>
+  );
+};
+
+/** Tally marks: four sticks and a crossing stroke for every five. */
+const Tally: React.FC<{ n: number }> = ({ n }) => {
+  const fives = Math.floor(n / 5);
+  const rest = n % 5;
+  const bundles = fives + (rest ? 1 : 0);
+  const perRow = bundles > 2 ? 2 : bundles;
+  const rows = Math.ceil(bundles / Math.max(perRow, 1));
+  const bw = 34;
+  const bh = rows > 1 ? 30 : 44;
+  const x0 = 50 - (perRow * bw + (perRow - 1) * 8) / 2;
+  const y0 = 50 - (rows * bh + (rows - 1) * 8) / 2;
+  const marks: React.ReactNode[] = [];
+  for (let b = 0; b < bundles; b += 1) {
+    const count = b < fives ? 5 : rest;
+    const bx = x0 + (b % perRow) * (bw + 8);
+    const by = y0 + Math.floor(b / perRow) * (bh + 8);
+    for (let i = 0; i < Math.min(count, 4); i += 1) {
+      const x = bx + 4 + i * 8.5;
+      marks.push(<line key={`${b}-${i}`} x1={x} y1={by} x2={x} y2={by + bh} stroke={INK} strokeWidth={4} strokeLinecap="round" />);
+    }
+    if (count === 5) marks.push(<line key={`${b}-x`} x1={bx} y1={by + bh * 0.8} x2={bx + bw} y2={by + bh * 0.2} stroke={ROSE} strokeWidth={4} strokeLinecap="round" />);
+  }
+  return <Svg>{marks}</Svg>;
+};
+
 export const FaceView: React.FC<{ face: Face }> = ({ face }) => {
   switch (face.kind) {
     case "picture":
@@ -365,5 +408,9 @@ export const FaceView: React.FC<{ face: Face }> = ({ face }) => {
       return <Cubes l={face.l} w={face.w} h={face.h} />;
     case "ratio":
       return <Ratio a={face.a} b={face.b} />;
+    case "shape":
+      return <Shape sides={face.sides} turn={face.turn} />;
+    case "tally":
+      return <Tally n={face.n} />;
   }
 };

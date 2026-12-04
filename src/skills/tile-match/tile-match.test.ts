@@ -18,21 +18,32 @@ const isPracticeLesson = (lesson: (typeof skill.lessons)[number]): boolean => Bo
 const grade = (lesson: (typeof skill.lessons)[number]): number => Number(lesson.curricula?.KH?.slice(1));
 
 describe("Tile Match registration", () => {
-  it("ships 60 teaching and 6 practice lessons over Grades 1–6, as a draft", () => {
-    expect(skill.lessons).toHaveLength(66);
+  it("ships 70 teaching, 6 practice and 6 daily lessons over Grades 1–6, as a draft", () => {
+    expect(skill.lessons).toHaveLength(82);
     expect(skill.lessons.filter(isPracticeLesson)).toHaveLength(6);
-    expect(skill.lessons.map((l) => (l.params as { level: number }).level)).toEqual(Array.from({ length: 66 }, (_, i) => i + 1));
+    expect(skill.lessons.filter((l) => (question(l) as { daily?: boolean }).daily)).toHaveLength(6);
+    expect(skill.lessons.map((l) => (l.params as { level: number }).level)).toEqual(Array.from({ length: 82 }, (_, i) => i + 1));
     expect([...new Set(skill.lessons.map(grade))]).toEqual([1, 2, 3, 4, 5, 6]);
     expect(Object.keys(skill.activities)).toEqual(["board"]);
     expect(skill.manifest.status).toBe("draft");
   });
 
-  it("gives every grade ten teaching lessons and its practice last", () => {
+  it("gives every grade ten first lessons and its practice, then (appended later) new lessons and a daily board", () => {
+    const first = skill.lessons.slice(0, 66);
     for (let g = 1; g <= 6; g += 1) {
-      const lessons = skill.lessons.filter((l) => grade(l) === g);
+      const lessons = first.filter((l) => grade(l) === g);
       expect(lessons, `grade ${g}`).toHaveLength(11);
       expect(isPracticeLesson(lessons[10]), `grade ${g}`).toBe(true);
+      const later = skill.lessons.slice(66).filter((l) => grade(l) === g);
+      expect(later.some((l) => (question(l) as { daily?: boolean }).daily), `grade ${g}`).toBe(true);
+      expect(later.some(isPracticeLesson), `grade ${g}`).toBe(false);
     }
+  });
+
+  it("asks for groups of 4 only where every board can make them", () => {
+    const four = skill.lessons.filter((l) => (question(l) as { match?: number }).match === 4);
+    expect(four.length).toBeGreaterThanOrEqual(5);
+    for (const l of four) expect((l.params as { play: { audioPrompt: string } }).play.audioPrompt, l.id).toBe(en.prompt.equal4);
   });
 
   it("fits each grade's ages: Grade 1 is 6–7, Grade 6 is 11–12", () => {
@@ -91,8 +102,14 @@ describe("Tile Match in the course", () => {
   const units = (course as { units: { lessons: string[]; title: string }[] }).units;
   const ours = units.filter((u) => u.lessons.some((ref) => ref.startsWith("tile-match/")));
 
-  it("places every lesson exactly once, in level order", () => {
-    expect(ours.flatMap((u) => u.lessons)).toEqual(skill.lessons.map((l) => `tile-match/${l.id}`));
+  it("places every lesson exactly once, in level order inside each unit", () => {
+    const placed = ours.flatMap((u) => u.lessons);
+    expect([...placed].sort()).toEqual(skill.lessons.map((l) => `tile-match/${l.id}`).sort());
+    const level = new Map(skill.lessons.map((l) => [`tile-match/${l.id}`, (l.params as { level: number }).level]));
+    for (const unit of ours) {
+      const levels = unit.lessons.map((ref) => level.get(ref)!);
+      expect(levels, unit.title).toEqual([...levels].sort((a, b) => a - b));
+    }
   });
 
   it("keeps teaching and practice in separate units, one pair per grade", () => {
