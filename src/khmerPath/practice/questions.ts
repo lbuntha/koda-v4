@@ -119,12 +119,19 @@ export function practiceFor(input: PracticeInput): { normal: PracticeQuestion[];
     scored: true,
     answer: l,
     choices: letterChoices(l, input, kind, hard ? 3 : 2, seed + n * 17),
-    why: letterWhy(l, words),
+    why: letterWhy(l, kind === "picture" ? words.filter((word) => word.text === l.word?.km) : words),
   });
   targets.forEach((l, i) => {
     if (settings.canHear(l)) normal.push(letterQuestion(l, "hearLetter", false, i * 3));
     normal.push(letterQuestion(l, "same", false, i * 3 + 1));
-    if (settings.showsWord(l) && l.word?.picture) normal.push(letterQuestion(l, "picture", false, i * 3 + 2));
+    if (settings.showsWord(l)) {
+      const keyWords = l.meetWords?.length ? l.meetWords : l.word ? [l.word] : [];
+      for (const [index, word] of keyWords.entries()) {
+        if (!word.picture) continue;
+        const question = letterQuestion({ ...l, word }, "picture", false, i * 3 + 2 + index * 19);
+        normal.push(index === 0 ? question : { ...question, key: `${question.key}:${word.km}` });
+      }
+    }
     challenge.push(letterQuestion(l, "same", true, i * 3 + 101));
   });
   // Letters missed before (a check): first, so they come back early.
@@ -133,7 +140,10 @@ export function practiceFor(input: PracticeInput): { normal: PracticeQuestion[];
   );
 
   // Words: pick the picture, fill the gap, build.
-  const pictures = [...words.map((w) => w.picture), ...input.all.map((l) => l.word?.picture)].filter((p): p is string => Boolean(p));
+  const lessonPictures = [...new Set(words.map((w) => w.picture).filter((p): p is string => Boolean(p)))];
+  const pictures = lessonPictures.length >= 3
+    ? lessonPictures
+    : [...lessonPictures, ...input.all.map((l) => l.word?.picture).filter((p): p is string => Boolean(p))];
   const allTiles = words.flatMap((w) => w.tiles);
   words.forEach((word, i) => {
     const s = seed + 300 + i * 29;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RoundSettings } from "../find";
 import { PATH_LETTERS, type PathLetter } from "../letters";
 import type { StopContent } from "../content";
+import { withPublished } from "../path";
 import { practiceFor, practiceReport, type PracticeQuestion } from "./questions";
 
 const ka = PATH_LETTERS[0]; // ក, frog
@@ -57,6 +58,22 @@ describe("practice questions from a stop", () => {
     const course = [E("s", "s", "consonant"), E("t", "t", "consonant"), E("p", "p", "consonant"), E("a", "a", "vowel"), E("i", "i", "vowel")];
     const { normal, challenge } = practiceFor({ ...base, all: course, targets: [course[0]], content: null, settings: every });
     for (const q of [...normal, ...challenge]) if (q.kind === "same" || q.kind === "hearLetter") expect(q.choices.every((c) => c.kind === "consonant")).toBe(true);
+  });
+
+  it("uses each illustrated Meet word for Find and keeps picture answers within the lesson when possible", () => {
+    const frog = { text: "កង្កែប", help: {}, picture: "frog", tiles: [] };
+    const egret = { ...kaContent.words[1], picture: "egret" };
+    const content = { ...kaContent, words: [egret, kaContent.words[0]], meet: { help: {}, word: frog, more: [egret, kaContent.words[0]] } };
+    const targets = withPublished([ka], () => content);
+    const { normal } = practiceFor({ ...base, targets, content, settings: every });
+    const find = normal.filter((q): q is Extract<PracticeQuestion, { answer: PathLetter }> => q.kind === "picture");
+    expect(find.map((q) => q.answer.word?.picture)).toEqual(["frog", "egret", "island"]);
+    expect(find[0].key).toBe("picture:ka");
+    expect(new Set(find.map((q) => q.key)).size).toBe(3);
+    expect(find[2].why.say).toBe("កោះ");
+    for (const q of normal) {
+      if (q.kind === "readPick") expect([...q.choices].sort()).toEqual(["egret", "frog", "island"]);
+    }
   });
 
   it("a word published without tiles is read and pictured, never built", () => {
