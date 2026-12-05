@@ -147,10 +147,18 @@
       "description": "Keeps the fraction you started with faintly behind the new one, so an equal fraction is seen rather than asserted. Never shown during practice.",
       "isEnabled": true,
       "tag": "Cognitive"
+    },
+    {
+      "id": "premium_lessons",
+      "name": "Charge for later lessons",
+      "description": "How many lessons stay free is \u201cFree lessons\u201d on the Settings tab; the rest need a plan that includes the full course.",
+      "isEnabled": false,
+      "tag": "Plan"
     }
   ],
   "settings": {
-    "coachPatience": "normal"
+    "coachPatience": "normal",
+    "freeLessons": 10
   },
   "settingsSchema": [
     {
@@ -163,6 +171,15 @@
         { "value": "normal", "label": "Normal" },
         { "value": "quick", "label": "Quick" }
       ]
+    },
+    {
+      "key": "freeLessons",
+      "label": "Free lessons",
+      "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1
     }
   ]
 }

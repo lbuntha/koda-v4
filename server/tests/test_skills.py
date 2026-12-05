@@ -311,3 +311,23 @@ async def test_deploy_adds_a_feature_a_later_release_declares_and_keeps_the_oper
     assert [f["id"] for f in features].count("group_play") == 1
     assert next(f for f in features if f["id"] == "group_play")["isEnabled"] is True
     assert next(f for f in features if f["id"] == first[0]["id"])["isEnabled"] is False
+
+
+async def test_deploy_adds_a_setting_a_later_release_declares_and_keeps_the_operator_s_values(db):
+    default = _bundled("number-merge")
+    first = {k: v for k, v in (default.get("settings") or {}).items() if k != "freeLessons"}
+    first["speechRate"] = 1.0
+    await skills_repo.seed_default(db, {**default, "settings": first})
+    # An operator changes the original setting.
+    await db.skill_registry.update_one({"id": "number-merge"}, {"$set": {"settings.speechRate": 1.5}})
+
+    later = {**default, "settings": {**first, "freeLessons": 10}}
+    await skills_repo.seed_default(db, later)
+    settings = (await skills_repo.get(db, "number-merge"))["settings"]
+    assert settings["freeLessons"] == 10
+    assert settings["speechRate"] == 1.5
+
+    # A value the operator sets afterwards survives the next deploy.
+    await db.skill_registry.update_one({"id": "number-merge"}, {"$set": {"settings.freeLessons": 3}})
+    await skills_repo.seed_default(db, later)
+    assert (await skills_repo.get(db, "number-merge"))["settings"]["freeLessons"] == 3

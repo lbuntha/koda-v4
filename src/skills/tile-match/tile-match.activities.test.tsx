@@ -224,7 +224,9 @@ describe("stars, best score, boards that adapt, today's board", () => {
     expect(bigger.board.groups.length).toBe(q(2).board.groups.length + 1);
     const shown = h.screen.getByRole("group", { name: /tile board/i }).querySelectorAll("[data-tile]").length;
     expect(shown).toBe(freeTiles(bigger.board, new Set(bigger.board.tiles.map((t) => t.id))).length);
-    expect(h.text()).toMatch(/A bigger board/);
+    // The pill hides itself after 1.8 s of real time, which a busy machine can pass before
+    // this line runs; the same line is also spoken, and the spoken record does not go away.
+    expect(h.koda.only("speech.say").map((call) => String(call.args[0]))).toContainEqual(expect.stringMatching(/A bigger board/));
     h.unmount();
   });
 

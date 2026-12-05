@@ -111,7 +111,8 @@ describe("every activity a lesson names actually exists", () => {
 });
 
 describe("every declared feature changes something", () => {
-  it("declares seven, and no more than it uses", () => {
+  // premium_lessons is read by src/lib/premiumLessons.ts, as for every skill that charges.
+  it("declares eight, and no more than it uses", () => {
     expect(skill.features.map((f) => f.id).sort()).toEqual([
       "audio_speech",
       "counting_badges",
@@ -119,6 +120,7 @@ describe("every declared feature changes something", () => {
       "guide_voice",
       "haptic_feedback",
       "inverse_scaffold",
+      "premium_lessons",
       "sound_chimes",
     ]);
   });

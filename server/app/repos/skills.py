@@ -69,7 +69,23 @@ async def seed_default(db: AsyncIOMotorDatabase, manifest: dict[str, Any]) -> bo
     )
     if result.upserted_id is None:
         await _add_new_features(db, skill_id, manifest.get("features") or [])
+        await _add_new_settings(db, skill_id, manifest.get("settings") or {})
     return result.upserted_id is not None
+
+
+async def _add_new_settings(db: AsyncIOMotorDatabase, skill_id: str, declared: dict[str, Any]) -> None:
+    """Give an existing row the settings a later release declared, at the manifest's value.
+
+    The same rule as features: a value already on the row is the operator's and
+    is never touched, so only keys the row has never had are written.
+    """
+    row = await db.skill_registry.find_one({"id": skill_id}, {"settings": 1})
+    have = (row or {}).get("settings") or {}
+    if not isinstance(have, dict):
+        return
+    missing = {f"settings.{key}": value for key, value in declared.items() if key not in have}
+    if missing:
+        await db.skill_registry.update_one({"id": skill_id}, {"$set": missing})
 
 
 async def _add_new_features(db: AsyncIOMotorDatabase, skill_id: str, declared: list[dict[str, Any]]) -> None:

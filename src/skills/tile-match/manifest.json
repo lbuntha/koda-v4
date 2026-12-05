@@ -121,12 +121,20 @@
       "description": "Adds a small vibration when a group clears or the tray fills.",
       "isEnabled": true,
       "tag": "Haptic"
+    },
+    {
+      "id": "premium_lessons",
+      "name": "Charge for later lessons",
+      "description": "How many lessons stay free is \u201cFree lessons\u201d on the Settings tab; the rest need a plan that includes the full course.",
+      "isEnabled": false,
+      "tag": "Plan"
     }
   ],
   "settings": {
     "speechRate": 0.95,
     "undos": 2,
-    "shuffles": 1
+    "shuffles": 1,
+    "freeLessons": 10
   },
   "settingsSchema": [
     {
@@ -155,6 +163,15 @@
       "type": "number",
       "min": 0,
       "max": 3,
+      "step": 1
+    },
+    {
+      "key": "freeLessons",
+      "label": "Free lessons",
+      "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+      "type": "number",
+      "min": 0,
+      "max": 100,
       "step": 1
     }
   ]

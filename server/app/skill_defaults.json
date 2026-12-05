@@ -5548,10 +5548,18 @@
         "description": "Lets children drag from corner to corner to draw a box. Turn off to draw by tapping two corners only.",
         "isEnabled": true,
         "tag": "Input"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "speechRate": 0.95
+      "speechRate": 0.95,
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -5563,6 +5571,15 @@
         "max": 2,
         "step": 0.05,
         "unit": "x"
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -7783,6 +7800,13 @@
         "description": "Labels warm-up, guided, activity and milestone steps.",
         "isEnabled": true,
         "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
@@ -7791,7 +7815,8 @@
       "guidedLabel": "",
       "milestoneLabel": "",
       "speechRate": 0.95,
-      "coachPatience": "normal"
+      "coachPatience": "normal",
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -7855,6 +7880,15 @@
             "label": "Quick"
           }
         ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -11221,10 +11255,18 @@
         "description": "Adds a small vibration when the grid is checked.",
         "isEnabled": true,
         "tag": "Haptic"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "speechRate": 0.95
+      "speechRate": 0.95,
+      "freeLessons": 5
     },
     "settingsSchema": [
       {
@@ -11236,6 +11278,15 @@
         "max": 2,
         "step": 0.05,
         "unit": "x"
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -13093,13 +13144,21 @@
         "description": "Shows the matching multiplication beside the division being worked. Never offered during practice.",
         "isEnabled": true,
         "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
       "coachPatience": "normal",
       "coachMode": "once",
       "coachIdleSeconds": 15,
-      "remainderNotation": "r"
+      "remainderNotation": "r",
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -13163,6 +13222,15 @@
             "label": "3 rem 2"
           }
         ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -17402,10 +17470,18 @@
         "description": "Keeps the fraction you started with faintly behind the new one, so an equal fraction is seen rather than asserted. Never shown during practice.",
         "isEnabled": true,
         "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "coachPatience": "normal"
+      "coachPatience": "normal",
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -17427,6 +17503,15 @@
             "label": "Quick"
           }
         ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -20667,10 +20752,18 @@
         "description": "Adds a small vibration when an answer is checked.",
         "isEnabled": true,
         "tag": "Haptic"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "speechRate": 0.95
+      "speechRate": 0.95,
+      "freeLessons": 5
     },
     "settingsSchema": [
       {
@@ -20682,6 +20775,15 @@
         "max": 2,
         "step": 0.05,
         "unit": "x"
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -22446,10 +22548,18 @@
         "description": "The balance beam tips, water rises, the scale needle swings and the thermometer climbs. Off: each one jumps straight to its value.",
         "isEnabled": true,
         "tag": "Motion"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "speechRate": 0.95
+      "speechRate": 0.95,
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -22461,6 +22571,15 @@
         "max": 2,
         "step": 0.05,
         "unit": "x"
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -27923,10 +28042,18 @@
         "description": "Lets children drag a number onto its neighbour. Turn off to merge by tapping only.",
         "isEnabled": true,
         "tag": "Input"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "speechRate": 0.95
+      "speechRate": 0.95,
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -27938,6 +28065,15 @@
         "max": 2,
         "step": 0.05,
         "unit": "x"
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -31475,10 +31611,18 @@
         "description": "Adds a small vibration when an answer is checked.",
         "isEnabled": true,
         "tag": "Haptic"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "speechRate": 0.95
+      "speechRate": 0.95,
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -31490,6 +31634,15 @@
         "max": 2,
         "step": 0.05,
         "unit": "x"
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -36074,10 +36227,18 @@
         "description": "Adds a small vibration when an answer is right or wrong.",
         "isEnabled": true,
         "tag": "Haptic"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "speechRate": 0.95
+      "speechRate": 0.95,
+      "freeLessons": 5
     },
     "settingsSchema": [
       {
@@ -36089,6 +36250,15 @@
         "max": 2,
         "step": 0.05,
         "unit": "x"
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -41835,10 +42005,18 @@
         "description": "Adds a small vibration when a puzzle is solved or a move is found.",
         "isEnabled": true,
         "tag": "Haptic"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
-      "speechRate": 0.95
+      "speechRate": 0.95,
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -41850,6 +42028,15 @@
         "max": 2,
         "step": 0.05,
         "unit": "x"
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       }
     ],
     "lessons": [
@@ -44023,12 +44210,20 @@
         "description": "Adds a small vibration when a group clears or the tray fills.",
         "isEnabled": true,
         "tag": "Haptic"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       }
     ],
     "settings": {
       "speechRate": 0.95,
       "undos": 2,
-      "shuffles": 1
+      "shuffles": 1,
+      "freeLessons": 10
     },
     "settingsSchema": [
       {
@@ -44057,6 +44252,15 @@
         "type": "number",
         "min": 0,
         "max": 3,
+        "step": 1
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
         "step": 1
       }
     ],
