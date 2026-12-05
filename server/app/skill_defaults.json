@@ -44088,6 +44088,1393 @@
     ]
   },
   {
+    "id": "tangram",
+    "name": "Tangram",
+    "version": "0.4.0",
+    "description": "Turn and flip seven colorful pieces, solve silhouettes and new mystery shapes, compare area, and design your own, across 31 lessons for Grades 1–6.",
+    "category": "core",
+    "author": "Koda Math Lab",
+    "iconName": "Shapes",
+    "tagline": "Seven pieces, many shapes",
+    "thumbnail": "tangram-quest",
+    "status": "draft",
+    "audience": {
+      "ages": [
+        6,
+        12
+      ],
+      "category": "geometry"
+    },
+    "topics": [
+      "shapes",
+      "logic"
+    ],
+    "teaches": [
+      "tg-g1-learn-the-controls",
+      "tg-g1-two-make-a-triangle",
+      "tg-g1-big-and-big",
+      "tg-g1-one-quarter-turn",
+      "tg-g2-three-make-a-square",
+      "tg-g2-turn-to-fit",
+      "tg-g2-flip-the-slant",
+      "tg-g2-flip-then-turn",
+      "tg-g3-build-a-square",
+      "tg-g3-turn-and-flip",
+      "tg-g3-mirror-the-arrow",
+      "tg-g3-build-a-banner",
+      "tg-g4-start-at-a-corner",
+      "tg-g4-small-silhouettes",
+      "tg-g4-triangle-silhouette",
+      "tg-g4-measure-in-triangles",
+      "tg-g5-sideways-silhouette",
+      "tg-g5-rethink-the-banner",
+      "tg-g5-new-shapes",
+      "tg-g5-same-area-different-shape",
+      "tg-g5-halves-and-quarters",
+      "tg-g6-mystery-shapes",
+      "tg-g6-mystery-seven",
+      "tg-g6-design-with-three",
+      "tg-g6-design-with-seven"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "group_play",
+        "name": "Play together",
+        "description": "Friends race the same lesson with the same puzzles. XP and stars come from each child’s own answers.",
+        "isEnabled": true,
+        "tag": "Group"
+      },
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Read the puzzle prompt aloud on request.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Plays short sounds when pieces fit and when an answer is checked.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "Adds light vibration when pieces fit or an answer is checked.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "drag_place",
+        "name": "Drag to place",
+        "description": "Lets children drag pieces onto the board. Tap and keyboard placement stay available.",
+        "isEnabled": true,
+        "tag": "Input"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
+      }
+    ],
+    "settings": {
+      "speechRate": 0.95,
+      "snapHelp": "normal",
+      "startTurns": "lesson",
+      "hintOffer": "off",
+      "freeLessons": 10
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda reads the prompt aloud.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
+      },
+      {
+        "key": "snapHelp",
+        "label": "Snap help",
+        "help": "How close a dropped piece must land to snap into place. Gentle helps young children on small phones.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "gentle",
+            "label": "Gentle"
+          },
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "exact",
+            "label": "Exact"
+          }
+        ]
+      },
+      {
+        "key": "startTurns",
+        "label": "Starting turns",
+        "help": "Whether tray pieces start turned. By lesson turns them from Grade 3; the other choices apply to every lesson.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "lesson",
+            "label": "By lesson"
+          },
+          {
+            "value": "unturned",
+            "label": "Unturned"
+          },
+          {
+            "value": "turned",
+            "label": "Turned"
+          }
+        ]
+      },
+      {
+        "key": "hintOffer",
+        "label": "Offer a hint when stuck",
+        "help": "After this long with no progress, the board says “Stuck? Tap Hint for help.” It never opens the hint itself, so stars are not affected. Not shown in practice.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "30",
+            "label": "30 s"
+          },
+          {
+            "value": "60",
+            "label": "60 s"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
+      }
+    ],
+    "lessons": [
+      {
+        "id": "learn-the-controls",
+        "title": "Learn the Controls",
+        "concept": "Follow the highlighted piece and fill each shape.",
+        "conceptKey": "tg-g1-learn-the-controls",
+        "requires": [],
+        "activity": "tangram/board",
+        "params": {
+          "level": 1,
+          "question": {
+            "puzzles": [
+              "pairSquare",
+              "pairTriangle"
+            ],
+            "tutorial": true,
+            "questionsPerRound": 2
+          },
+          "play": {
+            "audioPrompt": "Follow the highlighted piece and fill the shape."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "two-make-a-triangle",
+        "title": "Two Small Triangles",
+        "concept": "Join two small triangles into a triangle, a square or a slanted shape.",
+        "conceptKey": "tg-g1-two-make-a-triangle",
+        "requires": [
+          "tg-g1-learn-the-controls"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 2,
+          "question": {
+            "pool": [
+              "pairTriangle",
+              "pairSquare",
+              "doubleSlant"
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "audioPrompt": "Join the two small triangles to fill the shape.",
+            "stepByStep": [
+              "Pick a small triangle and find its line.",
+              "Turn the other one until it matches the space left."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "big-and-big",
+        "title": "Two Big Triangles",
+        "concept": "Join the two large triangles into new shapes.",
+        "conceptKey": "tg-g1-big-and-big",
+        "requires": [
+          "tg-g1-two-make-a-triangle"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 3,
+          "question": {
+            "pool": [
+              "duoLarge",
+              "duoDiamond",
+              "duoSlant"
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "audioPrompt": "Join the two big triangles to fill the shape.",
+            "stepByStep": [
+              "Put one big triangle on its line.",
+              "Turn the second one to fill the rest."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "one-quarter-turn",
+        "title": "Turn to Fill the Gap",
+        "concept": "One piece is already in. Look at the gap, then turn the last piece to fit.",
+        "conceptKey": "tg-g1-one-quarter-turn",
+        "requires": [
+          "tg-g1-big-and-big"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 4,
+          "question": {
+            "pool": [
+              "pairTriangle",
+              "pairSquare",
+              "doubleSlant",
+              "duoLarge",
+              "duoDiamond",
+              "duoSlant"
+            ],
+            "starterPieces": 1,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "audioPrompt": "Look at the gap. Turn the last piece to fit.",
+            "stepByStep": [
+              "Look at the shape of the gap.",
+              "Tap Turn until the piece looks the same, then place it."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "practice-grade-1",
+        "title": "Practice: Two Pieces",
+        "concept": "Build each shape with two pieces on your own.",
+        "conceptKey": "tg-g1-one-quarter-turn",
+        "requires": [
+          "tg-g1-one-quarter-turn"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 5,
+          "question": {
+            "pool": [
+              "pairTriangle",
+              "pairSquare",
+              "doubleSlant",
+              "duoLarge",
+              "duoDiamond",
+              "duoSlant"
+            ],
+            "questionsPerRound": 4,
+            "practice": true
+          },
+          "play": {
+            "audioPrompt": "Build each shape with two pieces."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "target",
+        "iconTone": "purple",
+        "ageBand": [
+          6,
+          7
+        ],
+        "curricula": {
+          "KH": "G1"
+        }
+      },
+      {
+        "id": "three-make-a-square",
+        "title": "Three Pieces",
+        "concept": "Fit one medium and two small triangles into each shape.",
+        "conceptKey": "tg-g2-three-make-a-square",
+        "requires": [],
+        "activity": "tangram/board",
+        "params": {
+          "level": 6,
+          "question": {
+            "pool": [
+              "trioSquare",
+              "trioTriangle",
+              "trioSlant"
+            ],
+            "questionsPerRound": 3
+          },
+          "play": {
+            "audioPrompt": "Fit the three triangles into the shape.",
+            "stepByStep": [
+              "Start with the medium triangle.",
+              "Turn the small triangles to fill the gaps."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "turn-to-fit",
+        "title": "Turn to Fit",
+        "concept": "Look at each gap before deciding which way to turn a piece.",
+        "conceptKey": "tg-g2-turn-to-fit",
+        "requires": [
+          "tg-g2-three-make-a-square"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 7,
+          "question": {
+            "pool": [
+              "trioSquare",
+              "trioTriangle",
+              "trioSlant"
+            ],
+            "starterPieces": 1,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "audioPrompt": "Look at each gap, then turn the pieces to fit.",
+            "stepByStep": [
+              "Find the gap with the sharpest corner first.",
+              "Turn a piece so its corner points into that gap."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "flip-the-slant",
+        "title": "Flip the Slant",
+        "concept": "Flip the parallelogram so its slant matches the outline.",
+        "conceptKey": "tg-g2-flip-the-slant",
+        "requires": [
+          "tg-g2-turn-to-fit"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 8,
+          "question": {
+            "pool": [
+              "slant"
+            ],
+            "flip": true,
+            "questionsPerRound": 2
+          },
+          "play": {
+            "audioPrompt": "Flip the parallelogram so its slant matches the shape.",
+            "stepByStep": [
+              "Compare the slant of the piece with the slant of the space.",
+              "If they lean different ways, tap Flip."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "flip-then-turn",
+        "title": "Flip, Then Turn",
+        "concept": "Flip the parallelogram, turn it, and fit two small triangles around it.",
+        "conceptKey": "tg-g2-flip-then-turn",
+        "requires": [
+          "tg-g2-flip-the-slant"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 9,
+          "question": {
+            "pool": [
+              "slantTriangle"
+            ],
+            "flip": true,
+            "questionsPerRound": 3
+          },
+          "play": {
+            "audioPrompt": "Flip and turn the parallelogram, then add the small triangles.",
+            "stepByStep": [
+              "Flip the parallelogram first.",
+              "Turn it until it matches its lines."
+            ]
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "practice-grade-2",
+        "title": "Practice: Turns and Flips",
+        "concept": "Turn and flip three pieces to fill each shape.",
+        "conceptKey": "tg-g2-flip-then-turn",
+        "requires": [
+          "tg-g2-flip-then-turn"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 10,
+          "question": {
+            "pool": [
+              "trioSquare",
+              "trioTriangle",
+              "trioSlant",
+              "slant",
+              "slantTriangle"
+            ],
+            "questionsPerRound": 4,
+            "practice": true
+          },
+          "play": {
+            "audioPrompt": "Turn and flip the pieces to fill each shape."
+          }
+        },
+        "difficulty": "Easy",
+        "icon": "kit-target",
+        "iconName": "target",
+        "iconTone": "purple",
+        "ageBand": [
+          7,
+          8
+        ],
+        "curricula": {
+          "KH": "G2"
+        }
+      },
+      {
+        "id": "build-a-square",
+        "title": "Build a Square",
+        "concept": "Combine all seven pieces to make a square.",
+        "conceptKey": "tg-g3-build-a-square",
+        "requires": [],
+        "activity": "tangram/board",
+        "params": {
+          "level": 11,
+          "question": {
+            "pool": [
+              "square"
+            ],
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Fit all seven pieces into the lines inside the square.",
+            "stepByStep": [
+              "Find a spot for one of the large triangles.",
+              "Turn or flip the remaining pieces so they match the lines."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "turn-and-flip",
+        "title": "Build an Arrow",
+        "concept": "Turn triangles and flip the parallelogram to make an arrow.",
+        "conceptKey": "tg-g3-turn-and-flip",
+        "requires": [
+          "tg-g3-build-a-square"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 12,
+          "question": {
+            "pool": [
+              "arrow"
+            ],
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Turn and flip the pieces to build the arrow.",
+            "stepByStep": [
+              "Turn the triangles so their sides follow the arrow.",
+              "Flip the parallelogram if its slant leans the wrong way."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "mirror-the-arrow",
+        "title": "Mirror the Arrow",
+        "concept": "Finish an arrow whose parallelogram must be flipped.",
+        "conceptKey": "tg-g3-mirror-the-arrow",
+        "requires": [
+          "tg-g3-turn-and-flip"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 13,
+          "question": {
+            "pool": [
+              "arrow"
+            ],
+            "flip": true,
+            "starterPieces": 2,
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Finish the arrow. The parallelogram needs a flip.",
+            "stepByStep": [
+              "Two big triangles are already in.",
+              "Check which way the slant leans before you place the parallelogram."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "build-a-banner",
+        "title": "Banner and Triangle",
+        "concept": "Finish the banner or the big triangle with the five pieces left.",
+        "conceptKey": "tg-g3-build-a-banner",
+        "requires": [
+          "tg-g3-mirror-the-arrow"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 14,
+          "question": {
+            "pool": [
+              "band",
+              "triangle"
+            ],
+            "starterPieces": 2,
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Use the five pieces left to finish the shape.",
+            "stepByStep": [
+              "The two big triangles are in place.",
+              "Fill the corners first, then the middle."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "practice-grade-3",
+        "title": "Practice: Seven Pieces",
+        "concept": "Use all seven pieces to build each shape.",
+        "conceptKey": "tg-g3-build-a-banner",
+        "requires": [
+          "tg-g3-build-a-banner"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 15,
+          "question": {
+            "pool": [
+              "square",
+              "arrow",
+              "band",
+              "triangle"
+            ],
+            "questionsPerRound": 3,
+            "practice": true,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Use all seven pieces to build each shape."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "target",
+        "iconTone": "purple",
+        "ageBand": [
+          8,
+          9
+        ],
+        "curricula": {
+          "KH": "G3"
+        }
+      },
+      {
+        "id": "start-at-a-corner",
+        "title": "Big Triangles, No Lines",
+        "concept": "Fit two big triangles using only the outside edge.",
+        "conceptKey": "tg-g4-start-at-a-corner",
+        "requires": [],
+        "activity": "tangram/board",
+        "params": {
+          "level": 16,
+          "question": {
+            "pool": [
+              "duoLarge",
+              "duoDiamond",
+              "duoSlant"
+            ],
+            "guided": false,
+            "questionsPerRound": 3,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Only the outside edge is shown. Fit the two big triangles.",
+            "stepByStep": [
+              "Find a corner that only a big triangle can fill.",
+              "Place the second triangle in the space left."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "small-silhouettes",
+        "title": "Three Pieces, No Lines",
+        "concept": "Fill small outlines with three pieces and no lines inside.",
+        "conceptKey": "tg-g4-small-silhouettes",
+        "requires": [
+          "tg-g4-start-at-a-corner"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 17,
+          "question": {
+            "pool": [
+              "trioSquare",
+              "trioTriangle",
+              "trioSlant",
+              "slantTriangle"
+            ],
+            "guided": false,
+            "questionsPerRound": 3,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Fill the outline with three pieces.",
+            "stepByStep": [
+              "Place the biggest piece first.",
+              "If a gap is left, try Undo and turn a piece."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "triangle-silhouette",
+        "title": "Seven-Piece Outline",
+        "concept": "Finish a seven-piece shape by reading only its outside edge.",
+        "conceptKey": "tg-g4-triangle-silhouette",
+        "requires": [
+          "tg-g4-small-silhouettes"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 18,
+          "question": {
+            "pool": [
+              "triangle",
+              "square"
+            ],
+            "guided": false,
+            "starterPieces": 2,
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Two pieces are in. Fill the rest of the outline.",
+            "stepByStep": [
+              "Use the outside edge to find spots for the big pieces.",
+              "Arrange the rest so no gap is left."
+            ]
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "measure-in-triangles",
+        "title": "Measure in Triangles",
+        "concept": "Count how many small triangles cover the target.",
+        "conceptKey": "tg-g4-measure-in-triangles",
+        "requires": [
+          "tg-g4-triangle-silhouette"
+        ],
+        "activity": "tangram/area",
+        "params": {
+          "level": 19,
+          "question": {
+            "tasks": [
+              "mediumCount",
+              "squareCount",
+              "slantCount",
+              "trapCount",
+              "trioCount",
+              "largeCount",
+              "bigCount"
+            ],
+            "questionsPerRound": 4
+          },
+          "play": {
+            "audioPrompt": "How many small triangles cover the shape?"
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "practice-grade-4",
+        "title": "Practice: Outlines",
+        "concept": "Fill each outline on your own.",
+        "conceptKey": "tg-g4-measure-in-triangles",
+        "requires": [
+          "tg-g4-measure-in-triangles"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 20,
+          "question": {
+            "pool": [
+              "duoDiamond",
+              "duoSlant",
+              "trioTriangle",
+              "trioSlant",
+              "slantTriangle",
+              "triangle"
+            ],
+            "guided": false,
+            "questionsPerRound": 4,
+            "practice": true,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Fill each outline."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-target",
+        "iconName": "target",
+        "iconTone": "purple",
+        "ageBand": [
+          9,
+          10
+        ],
+        "curricula": {
+          "KH": "G4"
+        }
+      },
+      {
+        "id": "sideways-silhouette",
+        "title": "Outline Only",
+        "concept": "Build a seven-piece shape from its outside edge alone.",
+        "conceptKey": "tg-g5-sideways-silhouette",
+        "requires": [],
+        "activity": "tangram/board",
+        "params": {
+          "level": 21,
+          "question": {
+            "pool": [
+              "triangle",
+              "square",
+              "arrow"
+            ],
+            "guided": false,
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Use all seven pieces to fill the outline.",
+            "stepByStep": [
+              "Find the places only a big triangle can fit.",
+              "Save the small pieces for the last gaps."
+            ]
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "rethink-the-banner",
+        "title": "Rethink the Shape",
+        "concept": "Fill the banner or arrow with no lines. Undo if you get stuck.",
+        "conceptKey": "tg-g5-rethink-the-banner",
+        "requires": [
+          "tg-g5-sideways-silhouette"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 22,
+          "question": {
+            "pool": [
+              "band",
+              "arrow"
+            ],
+            "guided": false,
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Fill the shape. Use Undo if you get stuck.",
+            "stepByStep": [
+              "A piece can fit and still leave a gap later.",
+              "Undo a few pieces and try another way."
+            ]
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "new-shapes",
+        "title": "New Shapes",
+        "concept": "Build a hexagon and a trapezoid you have not seen before.",
+        "conceptKey": "tg-g5-new-shapes",
+        "requires": [
+          "tg-g5-rethink-the-banner"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 23,
+          "question": {
+            "pool": [
+              "hexagon",
+              "rightTrap"
+            ],
+            "guided": false,
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Use all seven pieces to fill the new shape.",
+            "stepByStep": [
+              "Look for straight edges where a big triangle fits.",
+              "Fill the slanted corners with the parallelogram or small triangles."
+            ]
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "same-area-different-shape",
+        "title": "Same Area, Different Shape",
+        "concept": "Compare how much space the two figures cover.",
+        "conceptKey": "tg-g5-same-area-different-shape",
+        "requires": [
+          "tg-g5-new-shapes"
+        ],
+        "activity": "tangram/area",
+        "params": {
+          "level": 24,
+          "question": {
+            "tasks": [
+              "equalPair",
+              "equalSlant",
+              "equalFull",
+              "equalBand",
+              "moreThree",
+              "moreTrap",
+              "moreBig",
+              "moreHexagon"
+            ],
+            "questionsPerRound": 4
+          },
+          "play": {
+            "audioPrompt": "Which shape covers more area?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "halves-and-quarters",
+        "title": "Halves, Quarters and Eighths",
+        "concept": "Compare the bright part with the whole shape.",
+        "conceptKey": "tg-g5-halves-and-quarters",
+        "requires": [
+          "tg-g5-same-area-different-shape"
+        ],
+        "activity": "tangram/area",
+        "params": {
+          "level": 25,
+          "question": {
+            "tasks": [
+              "half",
+              "trioHalf",
+              "halfWhole",
+              "quarter",
+              "trioQuarter",
+              "eighth",
+              "squareEighth"
+            ],
+            "questionsPerRound": 4
+          },
+          "play": {
+            "audioPrompt": "What fraction of the whole is bright?"
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "practice-grade-5",
+        "title": "Practice: Seven-Piece Outlines",
+        "concept": "Fill each seven-piece outline on your own.",
+        "conceptKey": "tg-g5-halves-and-quarters",
+        "requires": [
+          "tg-g5-halves-and-quarters"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 26,
+          "question": {
+            "pool": [
+              "triangle",
+              "square",
+              "arrow",
+              "band",
+              "hexagon",
+              "rightTrap"
+            ],
+            "guided": false,
+            "questionsPerRound": 3,
+            "practice": true,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Use all seven pieces to fill each outline."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "target",
+        "iconTone": "purple",
+        "ageBand": [
+          10,
+          11
+        ],
+        "curricula": {
+          "KH": "G5"
+        }
+      },
+      {
+        "id": "mystery-shapes",
+        "title": "Mystery Shapes",
+        "concept": "Every play makes new shapes from four or five pieces.",
+        "conceptKey": "tg-g6-mystery-shapes",
+        "requires": [],
+        "activity": "tangram/board",
+        "params": {
+          "level": 27,
+          "question": {
+            "pool": [
+              "mystery4",
+              "mystery5"
+            ],
+            "guided": false,
+            "questionsPerRound": 3,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Fill the mystery shape with the pieces in the tray.",
+            "stepByStep": [
+              "Every shape here can be solved.",
+              "Start where the edge only fits one piece."
+            ]
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "mystery-seven",
+        "title": "Mystery Seven",
+        "concept": "Solve a new seven-piece shape that nobody has seen before.",
+        "conceptKey": "tg-g6-mystery-seven",
+        "requires": [
+          "tg-g6-mystery-shapes"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 28,
+          "question": {
+            "pool": [
+              "mystery7"
+            ],
+            "guided": false,
+            "questionsPerRound": 2,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Use all seven pieces to fill the mystery shape.",
+            "stepByStep": [
+              "Find the big triangles' spots first.",
+              "Use Undo when a gap appears."
+            ]
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "design-with-three",
+        "title": "Design with Three",
+        "concept": "Make two figures of your own with three pieces. Join them along their edges.",
+        "conceptKey": "tg-g6-design-with-three",
+        "requires": [
+          "tg-g6-mystery-seven"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 29,
+          "question": {
+            "pool": [
+              "freeTrio"
+            ],
+            "guided": false,
+            "questionsPerRound": 2
+          },
+          "play": {
+            "audioPrompt": "Make your own shape with three pieces. Join them along their sides."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "design-with-seven",
+        "title": "Design with Seven",
+        "concept": "Build two figures of your own, joining all seven pieces each time.",
+        "conceptKey": "tg-g6-design-with-seven",
+        "requires": [
+          "tg-g6-design-with-three"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 30,
+          "question": {
+            "pool": [
+              "free"
+            ],
+            "guided": false,
+            "questionsPerRound": 2
+          },
+          "play": {
+            "audioPrompt": "Build any shape with all seven pieces joined together."
+          }
+        },
+        "difficulty": "Medium",
+        "icon": "kit-card",
+        "iconName": "shapes",
+        "iconTone": "purple",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      },
+      {
+        "id": "practice-final-mix",
+        "title": "Practice: Final Mix",
+        "concept": "Solve new mystery shapes and hard outlines on your own.",
+        "conceptKey": "tg-g6-design-with-seven",
+        "requires": [
+          "tg-g6-design-with-seven"
+        ],
+        "activity": "tangram/board",
+        "params": {
+          "level": 31,
+          "question": {
+            "pool": [
+              "mystery5",
+              "mystery7",
+              "hexagon",
+              "rightTrap",
+              "band"
+            ],
+            "guided": false,
+            "questionsPerRound": 4,
+            "practice": true,
+            "trayTurns": "random"
+          },
+          "play": {
+            "audioPrompt": "Fill each shape on your own."
+          }
+        },
+        "difficulty": "Hard",
+        "icon": "kit-target",
+        "iconName": "target",
+        "iconTone": "purple",
+        "ageBand": [
+          11,
+          12
+        ],
+        "curricula": {
+          "KH": "G6"
+        }
+      }
+    ]
+  },
+  {
     "id": "tile-match",
     "name": "Tile Match",
     "version": "0.2.1",

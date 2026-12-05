@@ -14,8 +14,10 @@ import {
   Thermometer,
   Scale,
   Search,
+  Shapes,
   Sparkles,
   Star,
+  Target,
   Waves,
   Zap,
 } from "lucide-react";
@@ -46,8 +48,10 @@ export const lessonIcons = {
   thermometer: Thermometer,
   scale: Scale,
   search: Search,
+  shapes: Shapes,
   sparkles: Sparkles,
   star: Star,
+  target: Target,
   waves: Waves,
   zap: Zap,
 } satisfies Record<string, LucideIcon>;

@@ -1,0 +1,183 @@
+{
+  "id": "tangram",
+  "name": "Tangram",
+  "version": "0.4.0",
+  "description": "Turn and flip seven colorful pieces, solve silhouettes and new mystery shapes, compare area, and design your own, across 31 lessons for Grades 1–6.",
+  "category": "core",
+  "author": "Koda Math Lab",
+  "iconName": "Shapes",
+  "tagline": "Seven pieces, many shapes",
+  "thumbnail": "tangram-quest",
+  "status": "draft",
+  "audience": {
+    "ages": [
+      6,
+      12
+    ],
+    "category": "geometry"
+  },
+  "topics": [
+    "shapes",
+    "logic"
+  ],
+  "teaches": [
+    "tg-g1-learn-the-controls",
+    "tg-g1-two-make-a-triangle",
+    "tg-g1-big-and-big",
+    "tg-g1-one-quarter-turn",
+    "tg-g2-three-make-a-square",
+    "tg-g2-turn-to-fit",
+    "tg-g2-flip-the-slant",
+    "tg-g2-flip-then-turn",
+    "tg-g3-build-a-square",
+    "tg-g3-turn-and-flip",
+    "tg-g3-mirror-the-arrow",
+    "tg-g3-build-a-banner",
+    "tg-g4-start-at-a-corner",
+    "tg-g4-small-silhouettes",
+    "tg-g4-triangle-silhouette",
+    "tg-g4-measure-in-triangles",
+    "tg-g5-sideways-silhouette",
+    "tg-g5-rethink-the-banner",
+    "tg-g5-new-shapes",
+    "tg-g5-same-area-different-shape",
+    "tg-g5-halves-and-quarters",
+    "tg-g6-mystery-shapes",
+    "tg-g6-mystery-seven",
+    "tg-g6-design-with-three",
+    "tg-g6-design-with-seven"
+  ],
+  "requires": [],
+  "features": [
+    {
+      "id": "group_play",
+      "name": "Play together",
+      "description": "Friends race the same lesson with the same puzzles. XP and stars come from each child’s own answers.",
+      "isEnabled": true,
+      "tag": "Group"
+    },
+    {
+      "id": "audio_speech",
+      "name": "Spoken voice",
+      "description": "Read the puzzle prompt aloud on request.",
+      "isEnabled": true,
+      "tag": "Audio"
+    },
+    {
+      "id": "sound_chimes",
+      "name": "Sound chimes",
+      "description": "Plays short sounds when pieces fit and when an answer is checked.",
+      "isEnabled": true,
+      "tag": "Audio"
+    },
+    {
+      "id": "haptic_feedback",
+      "name": "Haptic vibration",
+      "description": "Adds light vibration when pieces fit or an answer is checked.",
+      "isEnabled": true,
+      "tag": "Haptic"
+    },
+    {
+      "id": "drag_place",
+      "name": "Drag to place",
+      "description": "Lets children drag pieces onto the board. Tap and keyboard placement stay available.",
+      "isEnabled": true,
+      "tag": "Input"
+    },
+    {
+      "id": "premium_lessons",
+      "name": "Charge for later lessons",
+      "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
+      "isEnabled": false,
+      "tag": "Plan"
+    }
+  ],
+  "settings": {
+    "speechRate": 0.95,
+    "snapHelp": "normal",
+    "startTurns": "lesson",
+    "hintOffer": "off",
+    "freeLessons": 10
+  },
+  "settingsSchema": [
+    {
+      "key": "speechRate",
+      "label": "Speech rate",
+      "help": "How fast Koda reads the prompt aloud.",
+      "type": "number",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05,
+      "unit": "x"
+    },
+    {
+      "key": "snapHelp",
+      "label": "Snap help",
+      "help": "How close a dropped piece must land to snap into place. Gentle helps young children on small phones.",
+      "type": "choice",
+      "options": [
+        {
+          "value": "gentle",
+          "label": "Gentle"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "exact",
+          "label": "Exact"
+        }
+      ]
+    },
+    {
+      "key": "startTurns",
+      "label": "Starting turns",
+      "help": "Whether tray pieces start turned. By lesson turns them from Grade 3; the other choices apply to every lesson.",
+      "type": "choice",
+      "options": [
+        {
+          "value": "lesson",
+          "label": "By lesson"
+        },
+        {
+          "value": "unturned",
+          "label": "Unturned"
+        },
+        {
+          "value": "turned",
+          "label": "Turned"
+        }
+      ]
+    },
+    {
+      "key": "hintOffer",
+      "label": "Offer a hint when stuck",
+      "help": "After this long with no progress, the board says “Stuck? Tap Hint for help.” It never opens the hint itself, so stars are not affected. Not shown in practice.",
+      "type": "choice",
+      "options": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "30",
+          "label": "30 s"
+        },
+        {
+          "value": "60",
+          "label": "60 s"
+        }
+      ]
+    },
+    {
+      "key": "freeLessons",
+      "label": "Free lessons",
+      "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1
+    }
+  ]
+}

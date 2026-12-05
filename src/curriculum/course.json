@@ -2715,6 +2715,145 @@
       "lessons": [
         "tile-match/practice-grade-6"
       ]
+    },
+    {
+      "id": "u204",
+      "unitNumber": 204,
+      "title": "Unit 204: Tangram — Two Pieces",
+      "description": "Grade 1: join two pieces, then turn one to fill a gap",
+      "icon": "kit-card",
+      "lessons": [
+        "tangram/learn-the-controls",
+        "tangram/two-make-a-triangle",
+        "tangram/big-and-big",
+        "tangram/one-quarter-turn"
+      ]
+    },
+    {
+      "id": "u205",
+      "unitNumber": 205,
+      "title": "Unit 205: Tangram — Grade 1 Practice",
+      "description": "Grade 1: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tangram/practice-grade-1"
+      ]
+    },
+    {
+      "id": "u206",
+      "unitNumber": 206,
+      "title": "Unit 206: Tangram — Turns and Flips",
+      "description": "Grade 2: three pieces, quarter turns and flipping the parallelogram",
+      "icon": "kit-card",
+      "lessons": [
+        "tangram/three-make-a-square",
+        "tangram/turn-to-fit",
+        "tangram/flip-the-slant",
+        "tangram/flip-then-turn"
+      ]
+    },
+    {
+      "id": "u207",
+      "unitNumber": 207,
+      "title": "Unit 207: Tangram — Grade 2 Practice",
+      "description": "Grade 2: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tangram/practice-grade-2"
+      ]
+    },
+    {
+      "id": "u208",
+      "unitNumber": 208,
+      "title": "Unit 208: Tangram — Seven Pieces with Lines",
+      "description": "Grade 3: all seven pieces with lines to follow",
+      "icon": "kit-card",
+      "lessons": [
+        "tangram/build-a-square",
+        "tangram/turn-and-flip",
+        "tangram/mirror-the-arrow",
+        "tangram/build-a-banner"
+      ]
+    },
+    {
+      "id": "u209",
+      "unitNumber": 209,
+      "title": "Unit 209: Tangram — Grade 3 Practice",
+      "description": "Grade 3: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tangram/practice-grade-3"
+      ]
+    },
+    {
+      "id": "u210",
+      "unitNumber": 210,
+      "title": "Unit 210: Tangram — Outlines and Area",
+      "description": "Grade 4: outlines with no lines inside, and measuring area",
+      "icon": "kit-card",
+      "lessons": [
+        "tangram/start-at-a-corner",
+        "tangram/small-silhouettes",
+        "tangram/triangle-silhouette",
+        "tangram/measure-in-triangles"
+      ]
+    },
+    {
+      "id": "u211",
+      "unitNumber": 211,
+      "title": "Unit 211: Tangram — Grade 4 Practice",
+      "description": "Grade 4: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tangram/practice-grade-4"
+      ]
+    },
+    {
+      "id": "u212",
+      "unitNumber": 212,
+      "title": "Unit 212: Tangram — Hard Outlines and Fractions",
+      "description": "Grade 5: seven-piece outlines, comparing area and fractions",
+      "icon": "kit-card",
+      "lessons": [
+        "tangram/sideways-silhouette",
+        "tangram/rethink-the-banner",
+        "tangram/new-shapes",
+        "tangram/same-area-different-shape",
+        "tangram/halves-and-quarters"
+      ]
+    },
+    {
+      "id": "u213",
+      "unitNumber": 213,
+      "title": "Unit 213: Tangram — Grade 5 Practice",
+      "description": "Grade 5: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tangram/practice-grade-5"
+      ]
+    },
+    {
+      "id": "u214",
+      "unitNumber": 214,
+      "title": "Unit 214: Tangram — Mystery Shapes and Design",
+      "description": "Grade 6: new mystery shapes every play, and your own designs",
+      "icon": "kit-card",
+      "lessons": [
+        "tangram/mystery-shapes",
+        "tangram/mystery-seven",
+        "tangram/design-with-three",
+        "tangram/design-with-seven"
+      ]
+    },
+    {
+      "id": "u215",
+      "unitNumber": 215,
+      "title": "Unit 215: Tangram — Grade 6 Practice",
+      "description": "Grade 6: mixed practice without help",
+      "icon": "kit-target",
+      "lessons": [
+        "tangram/practice-final-mix"
+      ]
     }
   ]
 }

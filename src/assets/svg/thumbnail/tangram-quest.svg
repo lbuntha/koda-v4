@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="210" viewBox="0 0 320 210" role="img" aria-labelledby="title">
+  <title id="title">Colorful tangram pieces forming an arrow</title>
+  <defs>
+    <linearGradient id="canvas" x2="100%" y2="100%">
+      <stop stop-color="#FFF4FF"/>
+      <stop offset="1" stop-color="#E7E2FF"/>
+    </linearGradient>
+    <linearGradient id="purple" x2="65%" y2="100%"><stop stop-color="#C2A8FF"/><stop offset="1" stop-color="#8658DF"/></linearGradient>
+    <linearGradient id="blue" x2="65%" y2="100%"><stop stop-color="#ABE6FF"/><stop offset="1" stop-color="#479AEA"/></linearGradient>
+    <linearGradient id="mint" x2="65%" y2="100%"><stop stop-color="#ACF4D5"/><stop offset="1" stop-color="#3AB894"/></linearGradient>
+    <linearGradient id="coral" x2="65%" y2="100%"><stop stop-color="#FFC7C2"/><stop offset="1" stop-color="#F0716E"/></linearGradient>
+    <linearGradient id="pink" x2="65%" y2="100%"><stop stop-color="#FFD3E5"/><stop offset="1" stop-color="#F275AC"/></linearGradient>
+    <linearGradient id="aqua" x2="65%" y2="100%"><stop stop-color="#B9FAFC"/><stop offset="1" stop-color="#4EC6DE"/></linearGradient>
+    <linearGradient id="peach" x2="65%" y2="100%"><stop stop-color="#FFDAB4"/><stop offset="1" stop-color="#F59668"/></linearGradient>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="7.5" cy="7.5" r="1" fill="#9D7BCB" opacity=".26"/>
+    </pattern>
+  </defs>
+  <rect width="320" height="210" rx="25" fill="url(#canvas)"/>
+  <rect x="20" y="19" width="280" height="172" rx="24" fill="#FAF7FF"/>
+  <rect x="20" y="19" width="280" height="172" rx="24" fill="url(#dots)"/>
+  <path d="M48 51v19m-9-9h18m219 82v18m-9-9h18M267 38v12m-6-6h12" fill="none" stroke="#B291E4" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="52" cy="155" r="4" fill="#FFC0D9"/>
+  <circle cx="265" cy="82" r="4" fill="#9EE8DF"/>
+  <g transform="translate(69 42) scale(30)" stroke-width=".065" stroke-linejoin="round">
+    <polygon points="2,2 6,2 4,4" fill="url(#purple)" stroke="#744DC0"/>
+    <polygon points="6,2 2,2 4,0" fill="url(#blue)" stroke="#418AD0"/>
+    <polygon points="0,4 0,2 2,4" fill="url(#mint)" stroke="#369E82"/>
+    <polygon points="3,3 1,3 2,2" fill="url(#coral)" stroke="#D2454B"/>
+    <polygon points="0,2 0,0 1,1" fill="url(#pink)" stroke="#D96398"/>
+    <polygon points="1,1 2,2 1,3 0,2" fill="url(#aqua)" stroke="#3EABBE"/>
+    <polygon points="3,3 1,3 2,4 4,4" fill="url(#peach)" stroke="#D97E59"/>
+    <path d="M2 2h4m-6 0v2m1-3 1 1m-1 1h2" fill="none" stroke="#fff" stroke-opacity=".54" stroke-width=".037"/>
+  </g>
+</svg>

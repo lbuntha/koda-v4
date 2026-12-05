@@ -1,0 +1,176 @@
+.tangram-layout {
+  container: tangram / inline-size;
+}
+
+.tangram-board {
+  width: min(100%, 21rem, 47svh);
+}
+
+.tangram-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr));
+}
+
+.tangram-tray--full {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.tangram-tray--full > * {
+  grid-column: span 2;
+}
+
+.tangram-tray--full > :nth-child(5) {
+  grid-column: 2 / span 2;
+}
+
+@container tangram (min-width: 21rem) {
+  .tangram-tray--full {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .tangram-tray--full > *,
+  .tangram-tray--full > :nth-child(5) {
+    grid-column: auto;
+  }
+}
+
+@container tangram (min-width: 44rem) {
+  .tangram-layout__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .tangram-hint-preview {
+    animation: tangram-hint-preview 550ms ease-out;
+  }
+
+  @keyframes tangram-hint-preview {
+    from { opacity: 0; transform: translateY(-.48px); }
+    to { opacity: .48; transform: translateY(0); }
+  }
+
+  .tangram-piece-settled {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+/* Motion: a held piece turns, flips and shakes like a real one; placed pieces
+   drop in; a solved shape glows and its pieces cheer in turn. */
+.tangram-tray button {
+  transition: transform 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tangram-tray button[aria-pressed="true"] {
+    transform: translateY(-3px);
+  }
+
+  .tangram-turn,
+  .tangram-flip,
+  .tangram-nudge,
+  .tangram-piece-cheer {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .tangram-turn {
+    animation: tangram-turn 200ms cubic-bezier(.2, .9, .3, 1.2);
+  }
+
+  @keyframes tangram-turn {
+    from { transform: rotate(-90deg); }
+    to { transform: rotate(0); }
+  }
+
+  .tangram-flip {
+    animation: tangram-flip 220ms ease-out;
+  }
+
+  @keyframes tangram-flip {
+    from { transform: scaleX(-1); }
+    50% { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  .tangram-nudge {
+    animation: tangram-nudge 300ms ease-in-out;
+  }
+
+  @keyframes tangram-nudge {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-.12px); }
+    40% { transform: translateX(.12px); }
+    60% { transform: translateX(-.08px); }
+    80% { transform: translateX(.05px); }
+  }
+
+  .tangram-piece-settled {
+    animation: tangram-drop 240ms cubic-bezier(.3, 1.4, .5, 1);
+  }
+
+  @keyframes tangram-drop {
+    from { opacity: .7; transform: scale(1.08); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .tangram-piece-cheer {
+    animation: tangram-cheer 420ms ease-out both;
+    animation-delay: calc(var(--tangram-i, 0) * 70ms);
+  }
+
+  @keyframes tangram-cheer {
+    0%, 100% { transform: scale(1); }
+    45% { transform: scale(1.07); }
+  }
+
+  .tangram-solved-glow {
+    animation: tangram-glow 900ms ease-out both;
+  }
+
+  @keyframes tangram-glow {
+    from { opacity: 0; stroke-width: .5; }
+    40% { opacity: .9; }
+    to { opacity: .55; stroke-width: .16; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tangram-area {
+    animation: tangram-area-in 240ms ease-out;
+  }
+
+  @keyframes tangram-area-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tangram-unit {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tangram-unit-in 260ms ease-out both;
+    animation-delay: calc(var(--tangram-i, 0) * 60ms);
+  }
+
+  @keyframes tangram-unit-in {
+    /* Scale only: a dimmed piece keeps its own opacity. */
+    from { transform: scale(.4); }
+    to { transform: scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tangram-stuck {
+    display: inline-block;
+    animation: tangram-stuck 1.6s ease-in-out 2;
+  }
+
+  @keyframes tangram-stuck {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+}

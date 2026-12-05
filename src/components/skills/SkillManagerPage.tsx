@@ -208,10 +208,11 @@ const SettingControl: React.FC<{
   }
 
   if (field.type === "choice") {
+    // Stacks on a phone: three long option labels beside the help text squeezed it to one word a line.
     return (
-      <div className="flex items-center justify-between gap-4 py-3">
+      <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         {label}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
           {field.options.map((opt) => (
             <button
               key={opt.value}
