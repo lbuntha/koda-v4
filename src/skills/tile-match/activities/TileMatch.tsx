@@ -166,7 +166,9 @@ export const TileMatch: React.FC<ActivityProps<TileParams>> = ({ params, koda, o
   const furthest = useRef(0);
   const asked = useRef(new Map<number, TileQuestion>());
   /* Boards grow after a clean clear and shrink after a hard one (teaching lessons only). */
-  const adapts = !practising && !daily && setup.adapt !== false;
+  // A given seed means a race or a fixed preview: every player must get the same boards,
+  // so boards only adapt then when asked to outright.
+  const adapts = !practising && !daily && (setup.seed ? setup.adapt === true : setup.adapt !== false);
   const step = useRef(0);
   /* Each board's stars and seconds this round, for the round's score. */
   const results = useRef(new Map<number, { stars: number; seconds: number }>());

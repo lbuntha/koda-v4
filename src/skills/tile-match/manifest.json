@@ -1,7 +1,7 @@
 {
   "id": "tile-match",
   "name": "Tile Match",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Tap the top tiles. Three tiles worth the same (like 3 + 4, 7 and seven dots) clear from your tray. Clear the board to win! Grades 1 to 6, every board new.",
   "category": "core",
   "author": "Koda Math Lab",
@@ -94,6 +94,13 @@
   ],
   "requires": [],
   "features": [
+    {
+      "id": "group_play",
+      "name": "Play together",
+      "description": "Friends race the same lesson with the same boards. Boards don't grow or shrink in a race, so everyone plays the same ones. XP and stars still come from each child's own answers.",
+      "isEnabled": true,
+      "tag": "Group"
+    },
     {
       "id": "audio_speech",
       "name": "Spoken voice",
