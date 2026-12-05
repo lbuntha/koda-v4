@@ -1553,6 +1553,13 @@
       "one": "1 minute left today",
       "many": "{minutes} minutes left today",
       "body": "Time to finish up soon."
+    },
+    "freeDone": {
+      "title": "That's today's free time!",
+      "body": "You've used your {minutes} free minutes today. Come back tomorrow for more!",
+      "grownUpsLabel": "For grown-ups",
+      "grownUps": "The Free plan gives every child {minutes} minutes a day with everything in Koda. A Koda plan opens learning with no daily limit.",
+      "seePlans": "See plans"
     }
   },
   "catalog": {
@@ -1768,7 +1775,9 @@
       "aria": "Daily time limit",
       "noLimit": "No limit",
       "minutes": "{count} min",
-      "finish": "Started rounds can finish."
+      "finish": "Started rounds can finish.",
+      "freeLocked": "Free plan: {count} minutes a day",
+      "freeHint": "On the Free plan every child gets the same daily minutes, and they can't be changed here. With a Koda plan you choose the limit yourself, or no limit."
     },
     "hours": {
       "title": "Play hours",

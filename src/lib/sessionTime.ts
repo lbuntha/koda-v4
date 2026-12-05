@@ -6,7 +6,8 @@ import { currentLearnerId } from "./learnerProgress";
 import { ChildSettingsAPI, type AllowedHours } from "./childSettings";
 import { noteDailyLimitReached } from "./learning/dailyLimit";
 import { learnerId as deviceId } from "./learning/learningLog";
-import { SessionAPI, SyncEngine } from "./sync";
+import { Permissions, SessionAPI, SyncEngine, System } from "./sync";
+import { Billing } from "./billing";
 import { storageKeyFor } from "./sync/kinds";
 import { totalSeconds } from "./playTimeMerge";
 
@@ -154,6 +155,41 @@ export const hourLabel = (hour: number): string => {
   return translate(hour < 18 ? "time.afternoon" : "time.evening", { hour: String(hour - 12) });
 };
 
+/* ---------- the Free plan's daily minutes ---------- */
+
+/** The Admin > System setting: minutes a day on the Free plan, or "off". */
+export const FREE_MINUTES_SETTING = "plan.freeMinutes";
+/** What a device assumes before it has heard the setting. Matches the server's default. */
+export const DEFAULT_FREE_MINUTES = 15;
+
+/**
+ * Minutes a day the Free plan gives each child, or `null` when it gives no limit.
+ *
+ * Everything is open on Free — every skill, book and course — for this many
+ * minutes a day; a paid plan has no Koda limit at all (a grown-up's own limit
+ * still holds). Operators and staff are never limited: they are testing, not
+ * learning. Per child, because the minutes are counted per learner.
+ */
+export function freePlanMinutes(): number | null {
+  if (Billing.current().planId !== "free") return null;
+  if (Permissions.can("system:write")) return null;
+  const raw = System.snapshot()[FREE_MINUTES_SETTING];
+  if (raw === undefined || raw === true) return DEFAULT_FREE_MINUTES;
+  if (raw === false || raw === "off") return null;
+  const n = Number.parseInt(String(raw), 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** Which limit holds today: the grown-up's, the Free plan's, or none. */
+export type CapReason = "parent" | "plan" | null;
+
+/** The smaller of the grown-up's cap and the plan's, and which one it is. A tie is the grown-up's. */
+export function effectiveCap(parent: number | null, plan: number | null): { cap: number | null; reason: CapReason } {
+  if (parent === null && plan === null) return { cap: null, reason: null };
+  if (plan === null || (parent !== null && parent <= plan)) return { cap: parent, reason: "parent" };
+  return { cap: plan, reason: "plan" };
+}
+
 /** How long is left, in whole minutes. `null` when there is no cap. */
 export const minutesLeft = (spentMinutes: number, cap: number | null): number | null =>
   cap === null ? null : Math.max(0, cap - spentMinutes);
@@ -190,13 +226,18 @@ export const SessionTimeAPI = {
     }
     // The moment the day's minutes first reach the cap is the one a parent is
     // told about. Crossing, not "over": every later tick is the same fact.
-    const cap = ChildSettingsAPI.current().sessionMinutes;
+    // The grown-up is told when *their* limit is reached; the Free plan's own minutes are not theirs to hear about.
+    const limit = effectiveCap(ChildSettingsAPI.current().sessionMinutes, freePlanMinutes());
+    const cap = limit.reason === "parent" ? limit.cap : null;
+    const plan = limit.reason === "plan" ? limit.cap : null;
     const others = othersSeconds(learnerId, tally.day);
     const crossed =
       cap !== null && Math.floor((tally.seconds + others) / 60) < cap && Math.floor((next.seconds + others) / 60) >= cap;
     if (crossed && cap !== null) noteDailyLimitReached(cap, now);
+    const planCrossed =
+      plan !== null && Math.floor((tally.seconds + others) / 60) < plan && Math.floor((next.seconds + others) / 60) >= plan;
     // Sent at once on the crossing, so the other devices close now, not a minute late.
-    sharePlayTime(learnerId, next, crossed);
+    sharePlayTime(learnerId, next, crossed || planCrossed);
     notify();
   },
 
@@ -272,8 +313,10 @@ export function useSessionClock(active: boolean): void {
  * sign-in, sync and the whole nav shell. Here the rule is reachable on its own.
  */
 export interface StudyGate {
-  /** Minutes a day the grown-up allowed, or `null` for no cap. */
+  /** Minutes a day allowed — the grown-up's or the Free plan's, whichever is smaller — or `null` for no cap. */
   cap: number | null;
+  /** Whose limit `cap` is, so the closed screen can say the right thing. */
+  capReason: CapReason;
   /** Minutes played today, on this device. */
   spent: number;
   /** Minutes still available, or `null` when there is no cap. */
@@ -306,12 +349,14 @@ export interface StudyGate {
  * screens read the hook.
  */
 export const studyGateNow = (now: Date = new Date()): StudyGate => {
-  const { sessionMinutes: cap, allowedHours: hours } = ChildSettingsAPI.current();
+  const { sessionMinutes, allowedHours: hours } = ChildSettingsAPI.current();
+  const { cap, reason: capReason } = effectiveCap(sessionMinutes, freePlanMinutes());
   const spent = SessionTimeAPI.spentToday(undefined, now);
   const dayDone = capReached(spent, cap);
   const outsideHours = !withinAllowedHours(hours, now);
   return {
     cap,
+    capReason,
     spent,
     left: minutesLeft(spent, cap),
     dayDone,
@@ -321,11 +366,17 @@ export const studyGateNow = (now: Date = new Date()): StudyGate => {
   };
 };
 
+/* `System` has no version counter: the snapshot object changes identity on every store. */
+const systemVersion = (): unknown => System.snapshot();
+
 export function useStudyGate(): StudyGate {
   // Both stores, because either one moving changes the answer: a parent
   // raising the cap from their phone must reopen the tab a child is sitting on.
   useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
   useSyncExternalStore(SessionTimeAPI.subscribe, SessionTimeAPI.version);
+  // And the plan and the operator's setting: paying must open the tab at once.
+  useSyncExternalStore(Billing.subscribe, Billing.version);
+  useSyncExternalStore(System.subscribe, systemVersion);
 
   /*
    * The third input, and the only one with nobody to subscribe to: the hour.

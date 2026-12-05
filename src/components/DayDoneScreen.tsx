@@ -10,6 +10,10 @@ export interface DayDoneScreenProps {
   cap: number;
   /** Somewhere to go that is not a lesson. */
   onGoHome?: () => void;
+  /** Whose limit it was: the grown-up's (the default) or the Free plan's daily minutes. */
+  reason?: "parent" | "plan";
+  /** For the Free plan: where a grown-up can see the plans. Omitted where this account cannot buy one. */
+  onOpenPlans?: () => void;
 }
 
 /**
@@ -24,8 +28,9 @@ export interface DayDoneScreenProps {
  * child can reach is not a cap, and putting one here would move the argument
  * from the parent's screen to the child's.
  */
-export const DayDoneScreen: React.FC<DayDoneScreenProps> = ({ cap, onGoHome }) => {
+export const DayDoneScreen: React.FC<DayDoneScreenProps> = ({ cap, onGoHome, reason = "parent", onOpenPlans }) => {
   const { t } = useT();
+  const free = reason === "plan";
   return (
   <div className="flex min-h-[60vh] items-center justify-center px-4 py-10">
     <div className={themeSystem.card("default", "w-full max-w-md p-8 text-center")}>
@@ -34,17 +39,31 @@ export const DayDoneScreen: React.FC<DayDoneScreenProps> = ({ cap, onGoHome }) =
       </div>
 
       <h2 className="mt-4 font-mono text-xl font-black tracking-tight text-ink">
-        {t("rest.dayDone.title")}
+        {free ? t("rest.freeDone.title") : t("rest.dayDone.title")}
       </h2>
 
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-        {t("rest.dayDone.body", { minutes: cap })}
+        {free ? t("rest.freeDone.body", { minutes: cap }) : t("rest.dayDone.body", { minutes: cap })}
       </p>
 
       <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl bg-surface-muted p-3">
         <Sparkles className="h-4 w-4 shrink-0 text-violet-500" />
         <p className="text-sm font-bold text-ink">{t("rest.savedToday")}</p>
       </div>
+
+      {/* A word for the grown-up, kept apart from the child's message and never a button that
+          gives "five more minutes": the plan is the grown-up's choice, made on the plans page. */}
+      {free && (
+        <div className="mt-4 rounded-2xl border border-line p-3 text-left" data-testid="free-plan-note">
+          <p className="text-xs font-black uppercase tracking-wide text-muted">{t("rest.freeDone.grownUpsLabel")}</p>
+          <p className="mt-1 text-sm text-ink">{t("rest.freeDone.grownUps", { minutes: cap })}</p>
+          {onOpenPlans && (
+            <UIButton variant="secondary" size="sm" className="mt-2" onClick={onOpenPlans}>
+              {t("rest.freeDone.seePlans")}
+            </UIButton>
+          )}
+        </div>
+      )}
 
       {onGoHome && (
         <UIButton variant="secondary" className="mt-5" onClick={onGoHome}>

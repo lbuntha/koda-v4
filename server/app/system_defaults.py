@@ -514,6 +514,20 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 116,
     },
     {
+        "settingId": "plan.freeMinutes",
+        "group": "Plans",
+        "label": "Free minutes a day",
+        "description": (
+            "On the Free plan, each child can use everything in Koda (every skill, book and course) for this many "
+            "minutes a day, counted across all their devices. A lesson, book or race already open is finished first. "
+            "Paid plans have no Koda limit; a grown-up's own daily limit still applies. Off means no limit on Free."
+        ),
+        "type": "text",
+        "value": "15",
+        "options": ["off", "5", "10", "15", "20", "30", "45", "60"],
+        "order": 90,
+    },
+    {
         "settingId": "group.skills",
         "group": "Play together",
         "label": "Play lessons together",

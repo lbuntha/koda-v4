@@ -6,7 +6,9 @@ import type {
   GoalCadence,
   StartingPoint,
 } from "../../lib/childSettings";
-import { hourLabel } from "../../lib/sessionTime";
+import { freePlanMinutes, hourLabel } from "../../lib/sessionTime";
+import { Billing } from "../../lib/billing";
+import { System } from "../../lib/sync";
 import { getCourseUnits, startingPointForAge } from "../../curriculum";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
@@ -242,6 +244,14 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
   // `language`: the option labels are words.
   const starts = React.useMemo(() => startChoices(childAge), [childAge, language]);
   const start = chosen(starts, value.startingPoint);
+  /*
+   * On the Free plan the daily minutes are Koda's, not the family's to raise:
+   * the row shows them, locked, instead of the choices. A paid plan gets the
+   * choices back at once.
+   */
+  React.useSyncExternalStore(Billing.subscribe, Billing.version);
+  React.useSyncExternalStore(System.subscribe, System.snapshot);
+  const freeMinutes = freePlanMinutes();
 
   return (
     <div className="space-y-3">
@@ -252,6 +262,12 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
         title={t("childSettings.playTime.title")}
         hint={t("childSettings.playTime.hint")}
       >
+        {freeMinutes !== null ? (
+          <div className="rounded-2xl bg-surface-muted p-3" data-testid="free-plan-time">
+            <p className="text-sm font-black text-ink">{t("childSettings.playTime.freeLocked", { count: freeMinutes })}</p>
+            <p className="mt-1 text-xs text-muted">{t("childSettings.playTime.freeHint")}</p>
+          </div>
+        ) : (
         <Choices
           ariaLabel={t("childSettings.playTime.aria")}
           /* A cap that is not one of the presets — set on another device, or
@@ -269,7 +285,8 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
           labelOf={(minutes) => (minutes === null ? t("childSettings.playTime.noLimit") : t("childSettings.playTime.minutes", { count: minutes }))}
           onSelect={(sessionMinutes) => onChange({ sessionMinutes })}
         />
-        {value.sessionMinutes !== null && (
+        )}
+        {freeMinutes === null && value.sessionMinutes !== null && (
           <p className="text-xs text-muted">
             {t("childSettings.playTime.finish")}
           </p>

@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Billing, FREE_ENTITLEMENTS } from "../../lib/billing";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 import { DayDoneScreen } from "../DayDoneScreen";
@@ -380,6 +381,10 @@ describe("a child's report, mounted", () => {
 });
 
 describe("the parent's controls, mounted", () => {
+  // A paid family: the daily-limit choices are theirs. The Free plan's locked row is tested below.
+  beforeEach(() => Billing.adopt({ ...FREE_ENTITLEMENTS, planId: "family", planName: "Family" }));
+  afterEach(() => Billing.clear());
+
   const draw = (
     value: Partial<ChildSettings> = {},
     onChange = vi.fn(),
@@ -672,5 +677,25 @@ describe("a dialog opened from inside the sidebar", () => {
     // control undone.
     expect(screen.queryByText(/forgot/i)).toBeNull();
     expect(screen.getByRole("button", { name: "Unlock" }).hasAttribute("disabled")).toBe(true);
+  });
+});
+
+describe("the daily limit on the Free plan", () => {
+  afterEach(() => Billing.clear());
+
+  it("shows the free minutes, locked, with no choices to pick", () => {
+    Billing.adopt({ ...FREE_ENTITLEMENTS });
+    render(<ChildSettingsFields value={{ ...CHILD_SETTINGS_DEFAULTS }} onChange={vi.fn()} childName="Mia" childAge={6} />);
+    expect(screen.getByTestId("free-plan-time").textContent).toContain("Free plan: 15 minutes a day");
+    expect(screen.queryByRole("radiogroup", { name: "Daily time limit" })).toBeNull();
+    expect(screen.queryByText("No limit")).toBeNull();
+  });
+
+  it("gives the choices back once the family pays", () => {
+    Billing.adopt({ ...FREE_ENTITLEMENTS });
+    render(<ChildSettingsFields value={{ ...CHILD_SETTINGS_DEFAULTS }} onChange={vi.fn()} childName="Mia" childAge={6} />);
+    act(() => Billing.adopt({ ...FREE_ENTITLEMENTS, planId: "family", planName: "Family" }));
+    expect(screen.queryByTestId("free-plan-time")).toBeNull();
+    expect(screen.getByText("No limit")).toBeTruthy();
   });
 });

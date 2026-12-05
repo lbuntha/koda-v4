@@ -25,8 +25,21 @@ vi.mock("./sync", async () => {
     storageKeyFor: kinds.storageKeyFor,
     SyncEngine: { recordDoc: (...args: unknown[]) => recordDoc(...args) },
     SessionAPI: { current: () => ({ learnerId: "l_mia" }) },
+    Permissions: { can: (perm: string) => operator && perm === "system:write" },
+    System: { snapshot: () => system, subscribe: () => () => {} },
   };
 });
+
+/**
+ * The family's plan and the operator's Free minutes. Paid by default, so the
+ * tests about a grown-up's own cap read only that cap.
+ */
+let planId = "family";
+let operator = false;
+let system: Record<string, boolean | string> = {};
+vi.mock("./billing", () => ({
+  Billing: { current: () => ({ planId }), subscribe: () => () => {}, version: () => 0 },
+}));
 
 /** One child on this device, so the clock and the cap key to the same learner. */
 vi.mock("./learnerProgress", () => ({ currentLearnerId: () => "l_mia" }));
@@ -40,6 +53,9 @@ const load = async () => {
 type Loaded = Awaited<ReturnType<typeof load>>;
 
 beforeEach(() => {
+  planId = "family";
+  operator = false;
+  system = {};
   vi.resetModules();
   recordDoc.mockClear();
   localStorage.clear();
@@ -517,5 +533,82 @@ describe("the time-running-low alert", () => {
     render(<Alert hook={mod.useTimeAlert} />);
     act(() => mod.SessionTimeAPI.record(60));
     expect(screen.queryByText(/left/)).toBeNull();
+  });
+});
+
+describe("the Free plan's daily minutes", () => {
+  it("gives a Free child the operator's minutes, and a paid child none", async () => {
+    const { freePlanMinutes } = await load();
+    planId = "free";
+    expect(freePlanMinutes()).toBe(15);
+    system = { "plan.freeMinutes": "10" };
+    expect(freePlanMinutes()).toBe(10);
+    system = { "plan.freeMinutes": "off" };
+    expect(freePlanMinutes()).toBeNull();
+    system = {};
+    planId = "family";
+    expect(freePlanMinutes()).toBeNull();
+  });
+
+  it("never limits an operator, who is testing rather than learning", async () => {
+    const { freePlanMinutes } = await load();
+    planId = "free";
+    operator = true;
+    expect(freePlanMinutes()).toBeNull();
+  });
+
+  it("holds the smaller of the grown-up's cap and the plan's, and says whose", async () => {
+    const { effectiveCap } = await load();
+    expect(effectiveCap(null, null)).toEqual({ cap: null, reason: null });
+    expect(effectiveCap(20, null)).toEqual({ cap: 20, reason: "parent" });
+    expect(effectiveCap(null, 15)).toEqual({ cap: 15, reason: "plan" });
+    expect(effectiveCap(30, 15)).toEqual({ cap: 15, reason: "plan" });
+    expect(effectiveCap(10, 15)).toEqual({ cap: 10, reason: "parent" });
+    expect(effectiveCap(15, 15)).toEqual({ cap: 15, reason: "parent" });
+  });
+
+  it("closes a Free child's day after the free minutes, played across devices", async () => {
+    const { studyGateNow, SessionTimeAPI } = await load();
+    planId = "free";
+    system = { "plan.freeMinutes": "10" };
+    SessionTimeAPI.record(9 * 60);
+    expect(studyGateNow()).toMatchObject({ cap: 10, capReason: "plan", dayDone: false, left: 1 });
+    SessionTimeAPI.record(60);
+    expect(studyGateNow()).toMatchObject({ capReason: "plan", dayDone: true, closed: true });
+    // Paying opens it again at once: the same minutes, no Koda limit.
+    planId = "family";
+    expect(studyGateNow()).toMatchObject({ cap: null, dayDone: false, closed: false });
+  });
+
+  it("does not tell the grown-up the Free minutes were their limit", async () => {
+    const { SessionTimeAPI, ChildSettingsAPI } = await load();
+    const noted = () => Object.keys(localStorage).some((k) => k.startsWith("koda_daily_limit_noted_v1"));
+    planId = "free";
+    system = { "plan.freeMinutes": "5" };
+    SessionTimeAPI.record(6 * 60);
+    expect(noted()).toBe(false);
+    // Their own, smaller limit is still theirs to hear about.
+    system = { "plan.freeMinutes": "10" };
+    ChildSettingsAPI.set("l_mia", { sessionMinutes: 5 });
+    SessionTimeAPI.reset();
+    SessionTimeAPI.record(6 * 60);
+    expect(noted()).toBe(true);
+  });
+
+  it("tells the child it was free time, and shows grown-ups the plans", async () => {
+    const { DayDoneScreen } = await import("../components/DayDoneScreen");
+    const openPlans = vi.fn();
+    render(<DayDoneScreen cap={15} reason="plan" onOpenPlans={openPlans} />);
+    expect(screen.getByText("That's today's free time!")).toBeTruthy();
+    expect(screen.getByTestId("free-plan-note").textContent).toContain("15 minutes a day");
+    act(() => screen.getByText("See plans").click());
+    expect(openPlans).toHaveBeenCalled();
+  });
+
+  it("keeps the grown-up's own screen free of any plan talk", async () => {
+    const { DayDoneScreen } = await import("../components/DayDoneScreen");
+    render(<DayDoneScreen cap={20} />);
+    expect(screen.queryByTestId("free-plan-note")).toBeNull();
+    expect(screen.queryByText("See plans")).toBeNull();
   });
 });

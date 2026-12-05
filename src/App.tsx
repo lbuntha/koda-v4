@@ -486,7 +486,18 @@ export default function App() {
     setLearnCategory("lessons");
   }, [session, raceArrival, setLearnCategory]);
 
-  const { cap: sessionCap, dayDone, hours: studyHours, outsideHours } = useStudyGate();
+  const { cap: sessionCap, capReason, dayDone: capSpent, hours: studyHours, outsideHours } = useStudyGate();
+  /*
+   * A race begun before the minutes ran out is finished, as a lesson round is:
+   * leaving friends mid-race would spoil it for them too. Noted when the race
+   * opens, so the limit still stops a new one.
+   */
+  const raceOpenedInTime = useRef<boolean>(false);
+  const raceKey = race ? `${race.code ?? ""}|${race.skillId ?? ""}|${race.resume ? 1 : 0}` : null;
+  useEffect(() => {
+    raceOpenedInTime.current = raceKey !== null && !studyGateNow().closed;
+  }, [raceKey]);
+  const dayDone = capSpent && !(race !== null && raceOpenedInTime.current && !outsideHours);
   /*
    * Whether Read and Write close too. They used to stay open after the cap, and
    * that is where the time went. A book or a picture already open is finished
@@ -1072,7 +1083,7 @@ export default function App() {
                 /* Stands in for the picker, the shelf and the trace page rather
                    than sitting beside them: a door a child can still tap is a door
                    they will keep tapping. */
-                <DayDoneScreen cap={sessionCap} onGoHome={() => setActiveTab("home")} />
+                <DayDoneScreen cap={sessionCap} reason={capReason ?? "parent"} onOpenPlans={canManageBilling ? () => setActiveTab("family-billing") : undefined} onGoHome={() => setActiveTab("home")} />
               ) : learnCategory === "books" ? (
                 <LibraryPage
                   embedded
@@ -1096,7 +1107,7 @@ export default function App() {
               ) : outsideHours && studyHours !== null ? (
                 <KodaAsleepScreen opensAt={studyHours.from} onGoHome={() => setActiveTab("home")} />
               ) : dayDone && sessionCap !== null ? (
-                <DayDoneScreen cap={sessionCap} onGoHome={() => setActiveTab("home")} />
+                <DayDoneScreen cap={sessionCap} reason={capReason ?? "parent"} onOpenPlans={canManageBilling ? () => setActiveTab("family-billing") : undefined} onGoHome={() => setActiveTab("home")} />
               ) : race && session ? (
                 <RacePage
                   userToken={session.accessToken}
