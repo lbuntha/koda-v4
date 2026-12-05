@@ -73,3 +73,31 @@ describe("playAnswerSound", () => {
     expect(played).toHaveLength(0);
   });
 });
+
+describe("a round that says its own line for every outcome", () => {
+  const roundWith = async (answerSound?: boolean) => {
+    const { renderHook, act } = await import("@testing-library/react");
+    const { useSkillRound } = await import("./useSkillRound");
+    const fake = createFakeKoda();
+    const { result } = renderHook(() =>
+      useSkillRound({
+        koda: fake.sdk,
+        totalQuestions: 2,
+        levelNumber: 1,
+        nextQuestion: (n: number) => ({ id: `q${n}`, taskKind: "test" }),
+        ...(answerSound === undefined ? {} : { answerSound }),
+      }),
+    );
+    act(() => result.current.submit({ correct: true, title: "Yes" }));
+  };
+
+  it("plays the recorded reaction by default", async () => {
+    await roundWith();
+    expect(played).toEqual(["/a/yes.wav"]);
+  });
+
+  it("plays nothing when the skill turns it off", async () => {
+    await roundWith(false);
+    expect(played).toEqual([]);
+  });
+});

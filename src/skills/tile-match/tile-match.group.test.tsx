@@ -15,7 +15,7 @@ describe("Tile Match in a race", () => {
     const params = withRaceSeed(lesson.params as Record<string, unknown>, "room-1") as { question: TileSetup };
     const h = renderActivity(skill.activities.board, { params, settings: { praiseMs: 0 } });
     const q = (n: number) => buildQuestion(params.question, n, "room-1", "INTL");
-    // Clear board 1 along its dealt path: 3 stars, which outside a race would grow board 2.
+    // Clear board 1 cleanly along its dealt path, which outside a race would grow board 2.
     for (const id of q(1).board.path) {
       const el = h.screen.getByRole("group", { name: /tile board/i }).querySelector(`[data-tile="${id}"]`) as HTMLButtonElement;
       await act(async () => el.click());

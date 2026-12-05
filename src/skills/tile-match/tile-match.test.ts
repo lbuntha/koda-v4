@@ -90,6 +90,20 @@ describe("Tile Match registration", () => {
     for (const lesson of skill.lessons) expect(lesson.title.startsWith("Practice:"), lesson.id).toBe(isPracticeLesson(lesson));
   });
 
+  it("declares every fixed line it speaks, word for word, so none falls back to another voice", () => {
+    const spoken = [
+      ...[0, 1, 2, 3].map((i) => en.match[String(i) as "0"]),
+      en.tray.oneLeft,
+      en.tray.fullSpoken,
+      en.boardClear,
+      en.shuffle, en.adapt.up, en.adapt.down,
+      en.howto["1"], en.howto["2"], en.howto["3"],
+      en.hint.look, en.hint.lookPicture, en.hint.lookPair, en.hint.lookProperty, en.hint.trayEmpty,
+      en.hint.trayPicture, en.hint.stuck, en.hint.workedPicture, en.hint.lookPicture4,
+    ];
+    for (const line of spoken) expect(voice.phrases, line).toContain(line);
+  });
+
   it("declares every spoken prompt word for word, and each lesson's prompt is one of them", () => {
     expect(voice.prompts).toEqual(Object.values(en.prompt));
     for (const lesson of skill.lessons) {

@@ -97,7 +97,7 @@
     {
       "id": "group_play",
       "name": "Play together",
-      "description": "Friends race the same lesson with the same boards. Boards don't grow or shrink in a race, so everyone plays the same ones. XP and stars still come from each child's own answers.",
+      "description": "Friends race the same lesson with the same boards. Boards don't grow or shrink in a race, so everyone plays the same ones. XP and stars still come from each child's own answers, as in every skill.",
       "isEnabled": true,
       "tag": "Group"
     },

@@ -96,6 +96,12 @@ export interface UseSkillRoundOptions {
   resumable?: boolean;
   /** Delay the recorded answer reaction so a short activity chime can finish. */
   answerSoundDelayMs?: number | ((correct: boolean) => number);
+  /**
+   * Whether the round plays its recorded right/wrong reaction (the skill's own
+   * or the common pack). Off for a skill that says its own line for every
+   * outcome, so two voices never talk over each other.
+   */
+  answerSound?: boolean;
 }
 
 /**
@@ -163,6 +169,7 @@ export function useSkillRound({
   deferPresent = false,
   resumable = false,
   answerSoundDelayMs = 0,
+  answerSound = true,
 }: UseSkillRoundOptions): RoundController {
   /*
    * Read once, on mount. Reading it on each render would re-enter the round at
@@ -298,6 +305,7 @@ export function useSkillRound({
       // anything a sound does. `answerSound.ts` owns the switches and the
       // choice of clip.
       if (answerSoundTimerRef.current !== null) window.clearTimeout(answerSoundTimerRef.current);
+      if (!answerSound) return;
       const delay = typeof answerSoundDelayMs === "function"
         ? answerSoundDelayMs(outcome.correct)
         : answerSoundDelayMs;
@@ -310,7 +318,7 @@ export function useSkillRound({
         playAnswerSound(koda, outcome.correct);
       }
     },
-    [feedback, question, koda, levelNumber, index, answerSoundDelayMs],
+    [feedback, question, koda, levelNumber, index, answerSoundDelayMs, answerSound],
   );
 
   /* Written after each answered question, so an interrupted run loses at most

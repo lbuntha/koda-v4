@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react";
-import { Shuffle, Sparkle, Star, Undo2 } from "lucide-react";
+import { Shuffle, Sparkle, Undo2 } from "lucide-react";
 import type { ActivityProps } from "../../types";
 import type { ErrorKind } from "../../../lib/learning/events";
 import {
@@ -32,7 +32,7 @@ import {
 } from "../internal/board";
 import { tx } from "../internal/i18n";
 import { buildQuestion, flashText, tileHints, type TileQuestion, type TileSetup } from "../internal/questions";
-import { clockText, dayNumber, nextStep, readBest, saveBest, starsFor, today, type Best } from "../internal/records";
+import { clockText, dayNumber, nextStep, starsFor, today } from "../internal/records";
 import { seededRandom } from "../internal/rng";
 import { FaceView } from "./Faces";
 
@@ -77,7 +77,7 @@ interface Play {
   mistake?: PickMistake;
   flash?: { text: string; n: number };
   clears: number;
-  /** Times the tray filled on this board, and whether the worked hint was opened: what costs stars. */
+  /** Times the tray filled on this board, and whether the worked hint was opened: what makes the next board gentler. */
   fulls: number;
   helped: boolean;
   /** When this board started, for its time. */
@@ -170,16 +170,11 @@ export const TileMatch: React.FC<ActivityProps<TileParams>> = ({ params, koda, o
   // so boards only adapt then when asked to outright.
   const adapts = !practising && !daily && (setup.seed ? setup.adapt === true : setup.adapt !== false);
   const step = useRef(0);
-  /* Each board's stars and seconds this round, for the round's score. */
-  const results = useRef(new Map<number, { stars: number; seconds: number }>());
-  const recordId = daily ? `daily:${day}:${lesson?.id ?? "board"}` : lesson?.id ?? "preview";
-  const [best, setBest] = useState<Best | null>(() => readBest(recordId));
   const nextQuestion = useCallback((index: number) => {
     if (index === 1 && furthest.current > 1) {
       if (!daily) seed.current = freshSeed();
       asked.current = new Map();
       step.current = 0;
-      results.current = new Map();
     }
     furthest.current = Math.max(furthest.current, index);
     const known = asked.current.get(index);
@@ -194,6 +189,9 @@ export const TileMatch: React.FC<ActivityProps<TileParams>> = ({ params, koda, o
 
   const round = useSkillRound({
     koda,
+    // Tile Match says its own line for every outcome ("3 stars!", "Tray full!"),
+    // so the round's common-pack reaction would talk over it.
+    answerSound: false,
     totalQuestions: total,
     levelNumber: lesson?.levelNumber ?? 1,
     intro: practising ? undefined : copy.audioPrompt,
@@ -320,7 +318,8 @@ export const TileMatch: React.FC<ActivityProps<TileParams>> = ({ params, koda, o
         title: tx("tray.fullTitle"),
         message: tx("tray.fullMessage"),
       });
-      say(`${tx("tray.fullTitle")} ${tx("tray.fullMessage")}`);
+      // One message, not the two joined, so Voice Studio lists it and can record it.
+      say(tx("tray.fullSpoken"));
       return;
     }
     if (!clear && live === TRAY_SIZE - 1) {
@@ -336,31 +335,24 @@ export const TileMatch: React.FC<ActivityProps<TileParams>> = ({ params, koda, o
   useEffect(() => {
     if (!cleared || locked || reported.current === q.id) return;
     reported.current = q.id;
-    const stars = starsFor(play.fulls, play.helped);
+    /*
+     * Scored like every other skill: the board is one question, right first
+     * time unless the tray filled, and the round's end card gives the stars and
+     * XP. How cleanly it went is only used, unseen, to size the next board.
+     */
     const seconds = (Date.now() - play.started) / 1000;
-    results.current.set(round.index, { stars, seconds });
-    if (adapts) step.current = nextStep(q.step, stars);
-    // The round's score, once its last board is cleared.
-    let message = tx("stars.message", { n: stars, time: clockText(seconds) });
-    if (round.index >= total) {
-      const all = [...results.current.values()];
-      const score: Best = { stars: all.reduce((a, r) => a + r.stars, 0), of: total * 3, seconds: Math.round(all.reduce((a, r) => a + r.seconds, 0)) };
-      const before = best;
-      if (saveBest(recordId, score)) {
-        setBest(score);
-        if (before) message = `${message} ${tx("stars.newBest")}`;
-      }
-      if (daily) message = `${message} ${tx("daily.tomorrow")}`;
-    }
+    if (adapts) step.current = nextStep(q.step, starsFor(play.fulls, play.helped));
+    let message = tx("clearedIn", { time: clockText(seconds) });
+    if (daily && round.index >= total) message = `${message} ${tx("daily.tomorrow")}`;
     const t = setTimeout(() => {
       round.submit({
         correct: true,
         given: `cleared ${q.board.tiles.length} tiles`,
         expected: q.expected,
-        title: tx(`stars.title${stars}`),
+        title: tx("boardClear"),
         message,
       });
-      say(tx(`stars.title${stars}`));
+      say(tx("boardClear"));
     }, motionOK ? 650 : 80);
     timers.current.push(t);
   });
@@ -413,11 +405,10 @@ export const TileMatch: React.FC<ActivityProps<TileParams>> = ({ params, koda, o
   );
   const glow = new Set(hintIds);
   const pulseKey = !practising && round.hint.open && round.hint.level === ladder.length - 1 ? holding[0]?.key : undefined;
-  /* Opening the worked hint costs a star on this board. */
+  /* Opening the worked hint is noted, to size the next board gently. */
   useEffect(() => {
     if (workedOpen && !playRef.current.helped) set({ ...playRef.current, helped: true });
   });
-  const liveStars = starsFor(play.fulls, play.helped);
 
   /* Say so when a board grows or shrinks to fit. */
   const toldStep = useRef<string | null>(null);
@@ -483,25 +474,11 @@ export const TileMatch: React.FC<ActivityProps<TileParams>> = ({ params, koda, o
                 {tx("game.title")}
               </span>
               <span className="flex items-center gap-1.5">
-                {!practising && (
-                  <span className="flex items-center gap-0.5 rounded-full bg-white/15 px-2 py-1" role="img" aria-label={tx("stars.live", { n: liveStars })} data-testid="tile-stars">
-                    {[1, 2, 3].map((i) => (
-                      <motion.span key={i} animate={{ scale: i <= liveStars ? 1 : 0.8, opacity: i <= liveStars ? 1 : 0.45 }} transition={SPRING.settle}>
-                        <Star className={`h-3.5 w-3.5 ${i <= liveStars ? "fill-sky-300 text-sky-300" : "text-white/60"}`} aria-hidden="true" />
-                      </motion.span>
-                    ))}
-                  </span>
-                )}
                 <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-black text-white">
                   {daily ? tx("daily.badge") : tx("game.board", { n: round.index, total })}
                 </span>
               </span>
             </div>
-            {best && (
-              <p className="-mt-1 mb-1.5 px-1.5 text-xs font-bold text-white/80" data-testid="tile-best">
-                {tx("stars.best", { n: best.stars, of: best.of, time: clockText(best.seconds) })}
-              </p>
-            )}
             {/* The board */}
             <div className="w-full rounded-3xl bg-white/12 p-2 ring-1 ring-white/15">
               <div

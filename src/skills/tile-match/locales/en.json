@@ -42,7 +42,8 @@
     "empty": "Empty space",
     "oneLeft": "Only one space left!",
     "fullTitle": "Tray full!",
-    "fullMessage": "Undo, or try again."
+    "fullMessage": "Undo, or try again.",
+    "fullSpoken": "Tray full! Undo, or try again."
   },
   "button": {
     "undo": "Undo",
@@ -167,15 +168,6 @@
     "title": "Tile Match",
     "board": "Board {n} of {total}"
   },
-  "stars": {
-    "title3": "3 stars!",
-    "title2": "2 stars!",
-    "title1": "Board clear!",
-    "message": "{n} stars in {time}.",
-    "newBest": "New best!",
-    "best": "Best: {n} of {of} stars in {time}",
-    "live": "{n} stars on this board"
-  },
   "daily": {
     "badge": "Today's board",
     "tomorrow": "Come back tomorrow for a new board!"
@@ -196,5 +188,6 @@
   "time": {
     "plus": "{time} + {n} min",
     "minus": "{time} − {n} min"
-  }
+  },
+  "clearedIn": "Cleared in {time}."
 }

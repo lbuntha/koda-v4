@@ -188,20 +188,23 @@ describe("hints and practice", () => {
   });
 });
 
-describe("stars, best score, boards that adapt, today's board", () => {
-  it("gives 3 stars for a clean board and keeps it as the lesson's best", async () => {
-    window.localStorage.clear();
+describe("scoring like every skill, boards that adapt, today's board", () => {
+  it("scores a clean round on the shared end card, with no stars of its own", async () => {
     const { h, q } = open("count-to-ten", { questions: 1 });
-    expect(h.screen.getByTestId("tile-stars").getAttribute("aria-label")).toMatch(/3 stars/);
+    expect(h.screen.queryByTestId("tile-stars")).toBeNull();
+    expect(h.screen.queryByTestId("tile-best")).toBeNull();
     await clearBoard(h, q(1));
+    await h.settle(100);
+    const said = h.koda.only("speech.say").map((c) => String(c.args[0]));
+    expect(said).toContain("Board clear!");
+    expect(said.some((line) => /stars/.test(line))).toBe(false);
+    const done = h.koda.only("learning.completeLesson").at(-1)?.args[0] as { stars: number; xpEarned: number };
+    expect(done.stars).toBe(3);
+    expect(done.xpEarned).toBeGreaterThan(0);
     h.unmount();
-    // The best shows next time the lesson opens.
-    const again = open("count-to-ten", { questions: 1 });
-    expect(again.h.screen.getByTestId("tile-best").textContent).toMatch(/Best: 3 of 3 stars/);
-    again.h.unmount();
   });
 
-  it("a full tray costs a star", async () => {
+  it("a full tray makes the board not right first time, as a wrong answer does in Addition", async () => {
     let found: { h: ActivityHarness; picks: number[] } | null = null;
     for (let s = 0; s < 40 && !found; s += 1) {
       const { h, q } = open("times-three-four-six", { seed: `star-${s}`, questions: 1 });
@@ -210,11 +213,11 @@ describe("stars, best score, boards that adapt, today's board", () => {
     }
     const { h, picks } = found!;
     for (const id of picks) await tap(h, id);
-    expect(h.screen.getByTestId("tile-stars").getAttribute("aria-label")).toMatch(/2 stars/);
+    expect(lastAnswer(h)).toContain("false");
     h.unmount();
   });
 
-  it("grows the next board after a 3-star board, and says so", async () => {
+  it("grows the next board after a clean board, and says so", async () => {
     const { h, q } = open("count-to-ten", { questions: 2, adapt: true });
     await clearBoard(h, q(1));
     await h.settle(100);

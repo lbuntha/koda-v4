@@ -44186,7 +44186,7 @@
       {
         "id": "group_play",
         "name": "Play together",
-        "description": "Friends race the same lesson with the same boards. Boards don't grow or shrink in a race, so everyone plays the same ones. XP and stars still come from each child's own answers.",
+        "description": "Friends race the same lesson with the same boards. Boards don't grow or shrink in a race, so everyone plays the same ones. XP and stars still come from each child's own answers, as in every skill.",
         "isEnabled": true,
         "tag": "Group"
       },
@@ -48582,9 +48582,9 @@
             "stepByStep": [
               "Work out every bright tile.",
               "Match 3 worth the same.",
-              "Clear the board for 3 stars, then beat your time."
+              "Clear the board without filling the tray."
             ],
-            "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+            "kidTip": "Everyone gets the same board today. Can you clear it?",
             "audioPrompt": "Match 3 worth the same!"
           }
         },
@@ -48671,9 +48671,9 @@
             "stepByStep": [
               "Work out every bright tile.",
               "Match 3 worth the same.",
-              "Clear the board for 3 stars, then beat your time."
+              "Clear the board without filling the tray."
             ],
-            "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+            "kidTip": "Everyone gets the same board today. Can you clear it?",
             "audioPrompt": "Match 3 worth the same!"
           }
         },
@@ -48766,9 +48766,9 @@
             "stepByStep": [
               "Work out every bright tile.",
               "Match 3 worth the same.",
-              "Clear the board for 3 stars, then beat your time."
+              "Clear the board without filling the tray."
             ],
-            "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+            "kidTip": "Everyone gets the same board today. Can you clear it?",
             "audioPrompt": "Match 3 worth the same!"
           }
         },
@@ -48847,9 +48847,9 @@
             "stepByStep": [
               "Work out every bright tile.",
               "Match 3 worth the same.",
-              "Clear the board for 3 stars, then beat your time."
+              "Clear the board without filling the tray."
             ],
-            "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+            "kidTip": "Everyone gets the same board today. Can you clear it?",
             "audioPrompt": "Match 3 worth the same!"
           }
         },
@@ -48942,9 +48942,9 @@
             "stepByStep": [
               "Work out every bright tile.",
               "Match 3 worth the same.",
-              "Clear the board for 3 stars, then beat your time."
+              "Clear the board without filling the tray."
             ],
-            "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+            "kidTip": "Everyone gets the same board today. Can you clear it?",
             "audioPrompt": "Match 3 worth the same!"
           }
         },
@@ -49033,9 +49033,9 @@
             "stepByStep": [
               "Work out every bright tile.",
               "Match 3 worth the same.",
-              "Clear the board for 3 stars, then beat your time."
+              "Clear the board without filling the tray."
             ],
-            "kidTip": "Everyone gets the same board today. Can you get 3 stars?",
+            "kidTip": "Everyone gets the same board today. Can you clear it?",
             "audioPrompt": "Match 3 worth the same!"
           }
         },
