@@ -8,8 +8,8 @@ import { getCourseLessons } from "../../curriculum";
 import { useAudienceViewer } from "../../skills/viewer";
 import { UIArtIcon } from "../ui";
 import { ChildPageTitle } from "../learn/ChildLearning";
-import { StudyFeedCard } from "../learn/StudyFeedCard";
-import { LeaderboardPage } from "../LeaderboardPage";
+import { StudyFeedCard, feedPicture } from "../learn/StudyFeedCard";
+import { useSkillCatalog } from "../../lib/useSkillCatalog";
 
 export interface FriendsPageProps {
   lifetimeXp: number;
@@ -18,6 +18,8 @@ export interface FriendsPageProps {
   onStartLesson(levelNumber: number): void;
   onOpenSkill(skillId: string): void;
   onOpenBook(bookId: string): void;
+  /** The weekly board has its own page now; Friends links to it rather than repeating it. */
+  onOpenLeaderboard(): void;
 }
 
 /**
@@ -27,12 +29,17 @@ export interface FriendsPageProps {
  * Nothing here is new social reach. The board and the feed follow the
  * parent's sharing choice exactly as they did on their old pages.
  */
-export const FriendsPage: React.FC<FriendsPageProps> = ({ lifetimeXp, onPlayTogether, onStartLesson, onOpenSkill, onOpenBook }) => {
+/** Friends shows no lesson states, so the catalog needs none. */
+const NO_LEVELS: Record<number, number> = {};
+
+export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpenLeaderboard, onStartLesson, onOpenSkill, onOpenBook }) => {
   const { t } = useT();
   const session = useSession();
   const viewer = useAudienceViewer();
   const learnerId = session?.learnerId ?? null;
   const byRef = new Map(getCourseLessons(viewer).map((lesson) => [`${lesson.skillId}/${lesson.id}`, lesson]));
+  const { skills } = useSkillCatalog(NO_LEVELS);
+  const skillById = new Map(skills.map((skill) => [skill.id, skill]));
 
   return (
     <div className={`w-full animate-fadeIn pb-6 ${themeSystem.spacing.section}`}>
@@ -60,6 +67,8 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ lifetimeXp, onPlayToge
       {learnerId && (
         <StudyFeedCard
           learnerId={learnerId}
+          picture={feedPicture(skillById)}
+          skillName={(skillId) => skillById.get(skillId)?.name ?? null}
           lessonTitle={(skillId, lessonId) => byRef.get(`${skillId}/${lessonId}`)?.title ?? null}
           onTry={(item) => {
             playSound("pop");
@@ -73,9 +82,22 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ lifetimeXp, onPlayToge
         />
       )}
 
-      <section aria-label={t("friends.thisWeek")}>
-        <LeaderboardPage lifetimeXp={lifetimeXp} embedded={{ title: t("friends.thisWeek") }} />
-      </section>
+      {/* The board itself lives on Leaderboard (a tab on tablet and computer); here, one door to it. */}
+      <button
+        type="button"
+        onClick={() => {
+          playSound("pop");
+          onOpenLeaderboard();
+        }}
+        className={`${themeSystem.card("default", "p-4")} flex w-full items-center gap-4 text-left transition hover:-translate-y-0.5 hover:border-violet-300 motion-reduce:transition-none`}
+      >
+        <UIArtIcon id="kit-trophy" className="size-14" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-semibold text-ink">{t("friends.leaderboard")}</span>
+          <span className="block text-sm text-muted">{t("friends.leaderboardNote")}</span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
+      </button>
     </div>
   );
 };

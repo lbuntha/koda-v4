@@ -26,7 +26,7 @@ import { currentLevelSize, levelFromXp, xpToNextLevel } from "../lib/level";
 import { BadgeIcon } from "./account/BadgeVisuals";
 import type { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
-import { UIButton, UILessonCard, UIRewardProgress, UISkillCard, UISkillThumbnail, UISubjectLessonCard, UIArtIcon } from "./ui";
+import { UIButton, UILessonCard, UIRewardProgress, UISkillCard, UISubjectLessonCard, UIArtIcon } from "./ui";
 import { WelcomeBack, welcomeBackLine } from "./WelcomeBack";
 import { useAbsence } from "../lib/absence";
 import { useLocalJournal } from "../lib/learningJournal";
@@ -43,7 +43,7 @@ import { ChildPageTitle, ChildProgressCard, childStrengths, gradeLessons } from 
 import { ChildHomeHero } from "./learn/ChildHomeHero";
 import { useSubjects } from "../lib/subjects";
 import { LearningJournal } from "./journal/LearningJournal";
-import { StudyFeedCard } from "./learn/StudyFeedCard";
+import { StudyFeedCard, feedPicture } from "./learn/StudyFeedCard";
 import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, type PlanStep } from "../lib/todayPlan";
 import { BookStore } from "../library/bookStore";
 import { TraceShelf } from "../trace/data/shelf";
@@ -861,14 +861,8 @@ export const Home: React.FC<HomeProps> = ({
       <StudyFeedCard
         learnerId={feedLearner}
         className={className}
-        picture={(item) => {
-          const skill = item.kind === "lesson" ? byId.get(item.skillId) : undefined;
-          return skill ? (
-            <UISkillThumbnail thumbnail={skill.thumbnail} fallbackIconName={skill.iconName} category={skill.category} fill cover />
-          ) : (
-            <UIArtIcon id="subject-reading" className="size-14" />
-          );
-        }}
+        picture={feedPicture(byId)}
+        skillName={(skillId) => byId.get(skillId)?.name ?? null}
         lessonTitle={(skillId, lessonId) =>
           byRef.get(`${skillId}/${lessonId}`)?.title ?? null
         }

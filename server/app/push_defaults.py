@@ -73,6 +73,8 @@ SENDS: frozenset[str] = frozenset(
         "learn.stuck",
         # A child read a book aloud and sent it, from `routers/voice_notes.py`.
         "learn.voice_note",
+        # Addressed to a child, under their own bell: a friend cheered a share.
+        "friends.cheer",
     }
 )
 
@@ -458,6 +460,20 @@ DEFAULT_KINDS: list[dict[str, Any]] = [
         "settingId": "push.stuck",
         "familyDefault": True,
     },
+    {
+        # To the child, not the parents: a friend cheered something they
+        # finished. In-app only (a child's session holds no push token), from
+        # `routers/study_feed.py`, once per friend per share.
+        "kindId": "friends.cheer",
+        "title": "{friend} cheered for you!",
+        "body": "{what} Keep going!",
+        "placeholders": ["friend", "what"],
+        "class": "courtesy",
+        "label": "A friend cheered (to the child)",
+        "settingId": "push.friendCheer",
+        "familyDefault": True,
+        "audience": "learner",
+    },
 ]
 
 #: `kindId` -> its definition. A send names a kind, and an unknown one is a bug
@@ -486,6 +502,9 @@ SAMPLES = {
     # their copy is broken when it is not.
 
     "name": "Sam",
+    # A friend's cheer, as a child reads it under their own bell.
+    "friend": "StarFox",
+    "what": "For reading The Little Cat.",
     "decision": "approved",
     "message": "Koda is down for maintenance until 6pm.",
     "title": "Koda",

@@ -2521,7 +2521,20 @@
       "nickname": "Nickname and avatar",
       "xp": "Weekly XP and rank",
       "private": "No email, age, real name, or lesson details"
-    }
+    },
+    "note": "See how you did this week — with your buddies, or with everyone on Koda.",
+    "xpValue": "{value} XP",
+    "ofTotal": "of {total}",
+    "firstPlace": "You're in first place. Keep it up!",
+    "toPass": "{xp} XP to pass {name}",
+    "toTop": "{xp} XP to reach the top {n}",
+    "joinToSeePlace": "Join the public board to see your place.",
+    "raceNeedsBuddy": "Add a buddy to race each other this week.",
+    "noBuddiesHint": "Add friends to learn together, see each other's progress and cheer each other on!",
+    "addBuddies": "Add buddies",
+    "showTop": "Show top {n}",
+    "showLess": "Show less",
+    "topThree": "Top three"
   },
   "admin": {
     "contentOwners": {
@@ -7138,6 +7151,8 @@
     "note": "Learn and play with other children.",
     "playTogether": "Play together",
     "playTogetherNote": "Make a room or join one with a code.",
-    "thisWeek": "This week"
+    "thisWeek": "This week",
+    "leaderboard": "Leaderboard",
+    "leaderboardNote": "See your place this week, with buddies or everyone."
   }
 }

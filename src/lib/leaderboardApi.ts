@@ -24,6 +24,8 @@ export interface WeeklyLeaderboard {
   weekEnd: string;
   generatedAt: string;
   rows: LeaderboardRow[];
+  /** Everyone on the board, beyond the rows sent (the top 20 and you). Absent from an older server. */
+  total?: number;
 }
 
 export interface Buddy {

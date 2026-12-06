@@ -994,8 +994,9 @@ html.theme-light,
   background: var(--koda-canvas);
 }
 
-/* Activities is a tablet's fifth tab; a phone keeps four and opens it from Home. */
+/* Leaderboard and Activities are tablet tabs; a phone keeps four and opens them from Friends and Home. */
 @media (width < 40rem) {
+  .child-shell [data-tab-bar] [data-tab-id="leaderboard"],
   .child-shell [data-tab-bar] [data-tab-id="activities"] {
     display: none;
   }
@@ -1132,4 +1133,28 @@ img.child-home-hero-art {
 /* The learner's toolbar names the page (Home, Discovery, …) at every size, so a page title that only repeats it is not drawn. */
 .child-shell .child-title-in-bar {
   display: none;
+}
+
+/* A cheer on a friend's share: the button pops and six hearts fly out. */
+@media (prefers-reduced-motion: no-preference) {
+  .cheer-pop {
+    animation: cheer-pop 420ms cubic-bezier(.34, 1.56, .64, 1) both;
+  }
+
+  .cheer-heart {
+    margin: -0.375rem 0 0 -0.375rem;
+    animation: cheer-fly 800ms ease-out both;
+  }
+}
+
+@keyframes cheer-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cheer-fly {
+  0% { opacity: 1; transform: rotate(var(--cheer-angle)) translateX(0) scale(.6); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--cheer-angle)) translateX(2.25rem) scale(1.1); }
 }

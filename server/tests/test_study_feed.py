@@ -107,6 +107,26 @@ async def test_cheer_once_and_only_on_visible_shares(client, db, signup_body):
     assert response.status_code == 404
 
 
+async def test_a_cheer_reaches_the_friends_own_bell_once(client, db, signup_body):
+    viewer = await family_with_child(client, signup_body, "v@example.com", "Mia")
+    same = await family_with_child(client, signup_body, "s@example.com", "Sam")
+    for family in (viewer, same):
+        await aged(db, family, 9)
+    await opt_in_public(client, viewer, "MiaFox")
+    await opt_in_public(client, same, "SunBear")
+    await completed(db, same, day=today(), correct=5, total=5, skillId="math", lessonId="add-1")
+    shared = (await feed(client, viewer))["items"][0]["id"]
+
+    for _ in range(2):
+        await client.post(f"/study-feed/{viewer[1]['id']}/cheer/{shared}", headers=auth(viewer[0]))
+
+    # The child's own bell, never the parents': one notice, naming the cheerer by nickname only.
+    rows = await db.notifications.find({"kind": "friends.cheer"}).to_list(None)
+    assert [(row["userId"], row["title"]) for row in rows] == [(f"learner:{same[1]['id']}", "MiaFox cheered for you!")]
+    assert rows[0]["body"] == "For a lesson you finished. Keep going!"
+    assert "Mia" not in rows[0]["title"].replace("MiaFox", "")
+
+
 async def test_other_family_cannot_read_a_learners_feed(client, db, signup_body):
     viewer = await family_with_child(client, signup_body, "v@example.com", "Mia")
     stranger = await family_with_child(client, signup_body, "x@example.com", "Xi")

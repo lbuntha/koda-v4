@@ -148,7 +148,8 @@ export const AppNav: React.FC<AppNavProps> = ({
                 addressed to a learner — the endpoint answers them with an empty
                 list rather than a refusal, and drawing one would be a control
                 that never has anything in it. */}
-            {session && !session.learnerId && <NotificationsBell />}
+            {/* A child's bell holds what is addressed to the child (a friend's cheer), never the account's. */}
+            {session && <NotificationsBell />}
             {/* A learner's laptop has the profile card on the rail; this copy is for a phone, which has no rail. */}
             {config.profile && (
               <span className={childLayout ? "child-toolbar-profile" : "contents"}>

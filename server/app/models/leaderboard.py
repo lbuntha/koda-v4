@@ -107,3 +107,5 @@ class LeaderboardOut(Model):
     week_end: date = Field(alias="weekEnd")
     generated_at: datetime = Field(alias="generatedAt")
     rows: list[LeaderboardRow]
+    # Everyone ranked, not only the rows sent (top 20 + the viewer): "#57 of 100".
+    total: int = Field(default=0, ge=0)

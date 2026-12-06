@@ -70,11 +70,12 @@ export const LEARNER_TABS = ["home", "game", "collections", "friends"] as const;
  * operator's menu. An operator's renamed row still names it for adults.
  */
 /**
- * Laptop and tablet have room for one more: the learner's own Activities. A
- * phone's bar keeps the four — CSS drops this tab below `sm` (see index.css),
- * and the phone reaches Activities from its card on Home.
+ * Laptop and tablet have room for more: the weekly Leaderboard and the
+ * learner's own Activities. A phone's bar keeps the four — CSS drops these tabs
+ * below `sm` (see index.css); the phone reaches Activities from its card on
+ * Home and the Leaderboard from Friends.
  */
-export const LEARNER_RAIL = [...LEARNER_TABS, "activities"] as const;
+export const LEARNER_RAIL = [...LEARNER_TABS, "leaderboard", "activities"] as const;
 
 export const learnerItems = (
   items: NavItemConfig[],
@@ -207,5 +208,6 @@ export const useNavItems = (): NavItemConfig[] => {
     .filter((item) => item.id !== "activities" || Boolean(session?.learnerId))
     // Learn also holds Books and Write & Draw now, so it stays even with no lessons.
     .filter(allowed)
-    .filter((item, _index, all) => withoutLeaderboardBesideFriends(all).includes(item));
+    // A learner's rail names its places itself and lists the Leaderboard on purpose.
+    .filter((item, _index, all) => Boolean(session?.learnerId) || withoutLeaderboardBesideFriends(all).includes(item));
 };

@@ -369,6 +369,7 @@ async def public_leaderboard(
         weekEnd=week_end,
         generatedAt=generated_at,
         rows=await _ranked_rows(db, visible, learner_id, week_start, week_end),
+        total=len(visible),
     )
 
 
@@ -445,4 +446,5 @@ async def weekly_leaderboard(
         weekEnd=week_end,
         generatedAt=generated_at,
         rows=await _ranked_rows(db, visible, learner_id, week_start, week_end),
+        total=len(visible),
     )

@@ -752,3 +752,37 @@ async def send_to_account(
     except Exception:  # noqa: BLE001 — same rule as `send`
         log.exception("could not send %s to %s", kind, user_id)
         return 0
+
+
+async def send_to_learner(
+    db: AsyncIOMotorDatabase,
+    *,
+    family_id: str,
+    learner_id: str,
+    kind: str,
+    title: str,
+    body: str,
+    path: str = "/",
+) -> int:
+    """A notice for a child, under the child's own bell.
+
+    Recorded only: a learner session cannot hold a push token, so there is no
+    browser to ring and nothing to log as delivered. The operator's switch for
+    the kind still decides, as for every other kind. Never raises.
+    """
+    try:
+        if not await deployment_allows(db, kind):
+            return 0
+        await notifications.record(
+            db,
+            user_id=notifications.learner_key(learner_id),
+            family_id=family_id,
+            kind=kind,
+            title=title,
+            body=body,
+            path=path,
+        )
+        return 1
+    except Exception:  # noqa: BLE001 — a notice must never break the request that caused it
+        log.exception("could not record %s for a learner", kind)
+        return 0

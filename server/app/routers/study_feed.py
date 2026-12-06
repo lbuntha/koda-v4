@@ -19,7 +19,9 @@ from app.errors import NotFound
 from app.models.auth import Principal
 from app.models.common import now
 from app.models.study_feed import CheerOut, PopularItem, StudyFeedOut, StudyItem
+from app import notify_i18n
 from app.repos import buddies, leaderboard_privacy, learners
+from app.services import push
 
 router = APIRouter(prefix="/study-feed", tags=["study-feed"], dependencies=[AUTHENTICATED])
 
@@ -250,12 +252,38 @@ async def study_feed(
     )
 
 
+async def _tell_author(db: Db, event: dict, from_learner_id: str, from_family_id: str) -> None:
+    """"StarFox cheered for you!" under the author's own bell, in their family's language.
+
+    The cheerer is named only by the nickname they chose to share; without
+    one they are "A friend". Lessons are not named here (the server does not
+    hold lesson titles); books are.
+    """
+    mine = await leaderboard_privacy.get(db, from_family_id, from_learner_id)
+    family_id, author_id = event.get("familyId"), event.get("learnerId")
+    if not family_id or not author_id:
+        return
+    lang = await notify_i18n.language_of_family(db, family_id)
+    km = lang == "km"
+    friend = mine["nickname"] if _shared(mine) else ("មិត្តភក្តិម្នាក់" if km else "A friend")
+    skill, lesson = _lesson_key(event)
+    book = (await _book_titles(db, {lesson})).get(lesson) if skill == LIBRARY_SKILL else None
+    if book:
+        what = f"សម្រាប់ការអាន {book}។" if km else f"For reading {book}."
+    else:
+        what = "សម្រាប់មេរៀនដែលអ្នកបានបញ្ចប់។" if km else "For a lesson you finished."
+    title, body = await push.wording(db, "friends.cheer", {"friend": friend, "what": what}, language=lang)
+    await push.send_to_learner(
+        db, family_id=family_id, learner_id=author_id, kind="friends.cheer", title=title, body=body, path="/friends"
+    )
+
+
 @router.post("/{learner_id}/cheer/{event_id}")
 async def cheer(learner_id: str, event_id: str, db: Db, p: CanReadLearner) -> CheerOut:
     """One cheer per viewer per finished lesson, and only on a share they can see."""
     viewer = await _viewer(db, p, learner_id)
     event = await db.events.find_one(
-        {"eventId": event_id, "type": {"$in": list(FINISHED)}}, {"familyId": 1, "learnerId": 1}
+        {"eventId": event_id, "type": {"$in": list(FINISHED)}}, {"familyId": 1, "learnerId": 1, "skillId": 1, "lessonId": 1}
     )
     if not event:
         raise NotFound("No such share.")
@@ -264,11 +292,14 @@ async def cheer(learner_id: str, event_id: str, db: Db, p: CanReadLearner) -> Ch
     author = authors.get(event["learnerId"])
     if not author or author["familyId"] != event.get("familyId"):
         raise NotFound("No such share.")
-    await db.study_cheers.update_one(
+    result = await db.study_cheers.update_one(
         {"_id": f"{event_id}:{learner_id}"},
         {"$setOnInsert": {"eventId": event_id, "fromLearnerId": learner_id, "familyId": p.family_id, "at": now()}},
         upsert=True,
     )
+    if result.upserted_id is not None:
+        # The first cheer from this friend on this share, and only that: tapping again tells nobody twice.
+        await _tell_author(db, event, learner_id, p.family_id)
     return CheerOut(
         cheers=await db.study_cheers.count_documents({"eventId": event_id}),
         cheeredByMe=True,

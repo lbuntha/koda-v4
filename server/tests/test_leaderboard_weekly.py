@@ -158,6 +158,8 @@ async def test_public_board_is_top_twenty_plus_self(client, db, signup_body):
     assert body["sharingEnabled"] is True
     assert len(body["rows"]) == 21
     assert [row["rank"] for row in body["rows"]] == [*range(1, 21), 22]
+    # 22 on the board, though only 21 rows are sent: "#22 of 22".
+    assert body["total"] == 22
     assert body["rows"][-1]["isYou"] is True
     assert body["rows"][-1]["nickname"] == "ZedSelf"
     assert all(row["nickname"] != "Alpha20" for row in body["rows"])

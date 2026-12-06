@@ -141,7 +141,7 @@ describe("Buddy Leaderboard page", () => {
     ]);
     render(<LeaderboardPage lifetimeXp={2146} />);
 
-    expect(await screen.findByText("840 XP this week")).toBeTruthy();
+    expect(await screen.findByText("840 XP")).toBeTruthy();
     // The weekly board must not read as the child's whole XP.
     expect(screen.getByTestId("lifetime-xp-note").textContent).toContain("2,146");
     expect(screen.getByTestId("lifetime-xp-note").textContent).toContain("Level 7");

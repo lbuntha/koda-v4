@@ -49,20 +49,28 @@ def _out(row: dict) -> NotificationOut:
     )
 
 
+def _key(p) -> str | None:
+    """Whose bell this caller reads: the child's own in a learner session, else the account's."""
+    if p.learner_id:
+        return notifications.learner_key(p.learner_id)
+    return p.subject_id or None
+
+
 @router.get("")
 async def listing(db: Db, p: CurrentPrincipal) -> NotificationsOut:
     """The last few things Koda told this account, newest first.
 
-    A learner session gets an empty list rather than a refusal: nothing is ever
-    addressed to a child, so there is nothing to hide and nothing to explain.
+    A learner session reads the child's own bell (a friend's cheer), never
+    the account's.
     """
-    if p.learner_id or not p.subject_id:
+    key = _key(p)
+    if not key:
         return NotificationsOut(notifications=[], unread=0)
 
-    rows = await notifications.for_user(db, p.subject_id)
+    rows = await notifications.for_user(db, key)
     return NotificationsOut(
         notifications=[_out(row) for row in rows],
-        unread=await notifications.unread_count(db, p.subject_id),
+        unread=await notifications.unread_count(db, key),
     )
 
 
@@ -98,9 +106,10 @@ async def mark_read(db: Db, p: CurrentPrincipal) -> NotificationsOut:
     Everything at once rather than one at a time: a badge that survives being
     looked at is a badge people stop looking at.
     """
-    if p.learner_id or not p.subject_id:
+    key = _key(p)
+    if not key:
         return NotificationsOut(notifications=[], unread=0)
 
-    await notifications.mark_read(db, p.subject_id)
-    rows = await notifications.for_user(db, p.subject_id)
+    await notifications.mark_read(db, key)
+    rows = await notifications.for_user(db, key)
     return NotificationsOut(notifications=[_out(row) for row in rows], unread=0)

@@ -428,6 +428,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 88,
     },
     {
+        "settingId": "push.friendCheer",
+        "group": "Notifications",
+        "label": "A friend cheered",
+        "description": "Tells a child, under their own bell, when a friend cheers something they finished.",
+        "type": "bool",
+        "value": True,
+        "order": 88,
+    },
+    {
         "settingId": "push.mastered",
         "group": "Notifications",
         "label": "Mastered something",

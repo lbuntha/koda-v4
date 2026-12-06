@@ -179,7 +179,8 @@ async def _preferences(db, p: Principal) -> PreferencesOut:
 
     kinds: list[KindOut] = []
     for kind in DEFAULT_KINDS:
-        if kind["class"] != "courtesy" or kind["kindId"] not in SENDS:
+        # A kind addressed to a child is the child's, under their own bell: no parent switch for it.
+        if kind["class"] != "courtesy" or kind["kindId"] not in SENDS or kind.get("audience") == "learner":
             continue
         if not await system_repo.value_of(db, kind["settingId"], True):
             continue

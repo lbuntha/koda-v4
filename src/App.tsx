@@ -1376,6 +1376,7 @@ export default function App() {
             <Deferred label="Loading friends">
               <FriendsPage
                 lifetimeXp={userProgress.xp}
+                onOpenLeaderboard={() => setActiveTab("leaderboard")}
                 onPlayTogether={() => {
                   playFromFriends.current = true;
                   setInRound(false);

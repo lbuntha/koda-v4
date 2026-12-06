@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, Copy, Globe2, Link2, LockKeyhole, Plus, RefreshCw, Search, ShieldCheck, UserRoundPlus, Users } from "lucide-react";
+import { Check, ChevronLeft, Copy, Crown, Globe2, Link2, LockKeyhole, Plus, RefreshCw, Search, ShieldCheck, UserRoundPlus, Users } from "lucide-react";
 
 import { SvgAsset } from "../assets/svg";
 import { artAvatarId, artAvatarSeed } from "../lib/avatar";
@@ -20,7 +20,6 @@ import {
   UIDialog,
   UIFlashMessage,
   UIModal,
-  UIPageHeader,
   UIPageLoader,
   UISpinner,
   UISearchInput,
@@ -29,6 +28,8 @@ import {
 
 import { currentLanguage, translate } from "../lib/i18n";
 import { levelFromXp } from "../lib/level";
+import { themeSystem } from "../lib/themeSystem";
+import type { LeaderboardRow } from "../lib/leaderboardApi";
 interface LearnerChoice {
   id: string;
   displayName: string;
@@ -60,12 +61,70 @@ const friendlyWeek = (start: string, end: string): string => {
   return `${format.format(new Date(`${start}T12:00:00`))} – ${format.format(new Date(`${end}T12:00:00`))}`;
 };
 
-const rankTone = (rank: number): string => {
-  if (rank === 1) return "bg-violet-100 text-violet-800 border-violet-300 dark:bg-violet-950/50 dark:text-violet-200 dark:border-violet-800";
-  if (rank === 2) return "bg-slate-100 text-slate-700 border-slate-300";
-  if (rank === 3) return "bg-orange-100 text-orange-800 border-orange-300";
-  return "bg-indigo-50 text-indigo-700 border-indigo-200";
+/** The podium's three places: violet, indigo, pink — never gold (no yellow in Koda). */
+const PODIUM = {
+  1: { crown: "bg-violet-600 text-white", step: "h-20 bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-200" },
+  2: { crown: "bg-indigo-500 text-white", step: "h-14 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-200" },
+  3: { crown: "bg-pink-500 text-white", step: "h-10 bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-200" },
+} as const;
+
+/** The list shows the top ten, or twenty when opened; your own row is always shown. */
+const SHORT_LIST = 10;
+
+const xpText = (xp: number) => translate("leaderboard.xpValue", { value: xp.toLocaleString() });
+
+/** One line on what the next place takes — the reason to play one more round. */
+const nextStep = (rows: readonly LeaderboardRow[], me: LeaderboardRow): string => {
+  if (me.rank === 1) return translate("leaderboard.firstPlace");
+  const ahead = rows.find((row) => row.rank === me.rank - 1);
+  if (ahead) return translate("leaderboard.toPass", { xp: (ahead.weeklyXp - me.weeklyXp + 1).toLocaleString(), name: ahead.nickname });
+  const last = [...rows].filter((row) => !row.isYou).pop();
+  return last ? translate("leaderboard.toTop", { xp: (last.weeklyXp - me.weeklyXp + 1).toLocaleString(), n: last.rank }) : "";
 };
+
+const Podium: React.FC<{ rows: readonly LeaderboardRow[] }> = ({ rows }) => (
+  <ol aria-label={translate("leaderboard.topThree")} className="mx-auto grid w-full max-w-md grid-cols-3 items-end gap-2 pt-2 sm:gap-4">
+    {[2, 1, 3].map((rank) => {
+      const row = rows.find((r) => r.rank === rank);
+      if (!row) return <li key={rank} aria-hidden="true" />;
+      const tone = PODIUM[rank as 1 | 2 | 3];
+      return (
+        <li key={rank} className="flex min-w-0 flex-col items-center text-center">
+          <div className="relative">
+            <span className={`absolute -top-3 left-1/2 z-10 flex size-6 -translate-x-1/2 items-center justify-center rounded-full ring-2 ring-surface ${tone.crown}`}>
+              <Crown className="size-3.5" aria-hidden="true" />
+            </span>
+            <div className={`rounded-full ${row.isYou ? "ring-4 ring-violet-300 dark:ring-violet-700" : ""}`}>
+              <UIAvatar name={row.nickname} seed={leaderboardAvatarSeed(row.nickname, row.avatarSeed)} size={rank === 1 ? "lg" : "md"} decorative />
+            </div>
+          </div>
+          <p className="mt-2 w-full truncate text-sm font-bold text-ink">{row.isYou ? translate("leaderboard.you") : row.nickname}</p>
+          <p className="text-xs font-semibold tabular-nums text-muted">{xpText(row.weeklyXp)}</p>
+          <div
+            className={`mt-2 flex w-full items-start justify-center rounded-t-2xl pt-1.5 text-xl font-bold tabular-nums ${tone.step}`}
+            aria-label={translate("leaderboard.rankRank", { rank })}
+          >
+            {rank}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+);
+
+const RankRow: React.FC<{ row: LeaderboardRow }> = ({ row }) => (
+  <li className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 ${row.isYou ? "bg-violet-50 ring-1 ring-violet-300 dark:bg-violet-950/40 dark:ring-violet-700" : ""}`}>
+    <span className="w-7 shrink-0 text-center text-sm font-bold tabular-nums text-muted" aria-label={translate("leaderboard.rankRank", { rank: row.rank })}>
+      {row.rank}
+    </span>
+    <UIAvatar name={row.nickname} seed={leaderboardAvatarSeed(row.nickname, row.avatarSeed)} size="sm" decorative />
+    <div className="min-w-0 flex-1">
+      <p className="truncate font-bold text-ink">{row.isYou ? translate("leaderboard.you") : row.nickname}</p>
+      {row.isYou && <p className="truncate text-xs font-semibold text-violet-700 dark:text-violet-300">{row.nickname}</p>}
+    </div>
+    <span className="shrink-0 font-bold tabular-nums text-ink">{xpText(row.weeklyXp)}</span>
+  </li>
+);
 
 export interface LeaderboardPageProps {
   /** The signed-in learner's lifetime XP — shown so a fresh week never reads as lost progress. */
@@ -105,6 +164,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
   const [blocking, setBlocking] = useState<Buddy | null>(null);
   const [buddySearch, setBuddySearch] = useState("");
   const [manageOpen, setManageOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const selectedLearner = useMemo(
     () => learners.find((learner) => learner.id === learnerId),
@@ -285,29 +345,39 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
     ? participating ? translate("leaderboard.includedPublicly") : translate("leaderboard.viewingOnly")
     : translate("leaderboard.sharingWithSharedcountValue", { sharedCount: sharedCount, value: sharedCount === 1 ? translate("leaderboard.buddy") : translate("leaderboard.buddies2") });
 
+  const refresh = (
+    <UIButton
+      variant="ghost"
+      size="icon"
+      icon={<RefreshCw className={refreshing ? "animate-spin" : ""} />}
+      onClick={() => void loadBoard(learnerId, true)}
+      disabled={refreshing}
+      aria-label={translate("leaderboard.refreshLeaderboard")}
+    />
+  );
+
+  const rows = activeBoard?.rows ?? [];
+  const me = rows.find((row) => row.isYou);
+  const total = activeBoard?.total || rows.length;
+  const noBuddies = boardScope === "buddies" && buddies.length === 0;
+  const podium = rows.length >= 3 && !noBuddies;
+  const listRows = podium ? rows.filter((row) => row.rank > 3) : rows;
+  const shown = listRows.filter((row) => row.rank <= (showAll ? 20 : SHORT_LIST));
+  const pinned = me && !shown.includes(me) && !(podium && me.rank <= 3) ? me : null;
+  const canOpenMore = listRows.some((row) => row.rank > SHORT_LIST && row.rank <= 20);
+
   return (
-    <div className={embedded ? undefined : "min-h-full bg-white dark:bg-canvas"}>
-      <div className={embedded ? "space-y-4" : "mx-auto max-w-2xl space-y-4"}>
-        {(() => {
-          const refresh = (
-            <UIButton
-              variant="ghost"
-              size="icon"
-              icon={<RefreshCw className={refreshing ? "animate-spin" : ""} />}
-              onClick={() => void loadBoard(learnerId, true)}
-              disabled={refreshing}
-              aria-label={translate("leaderboard.refreshLeaderboard")}
-            />
-          );
-          return embedded ? (
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold text-ink">{embedded.title}</h2>
-              {refresh}
-            </div>
-          ) : (
-            <UIPageHeader title={translate("leaderboard.leaderboards")} action={refresh} />
-          );
-        })()}
+    /* Laid out like Friends and Discovery: the toolbar names the page, one line says what it is, cards below. */
+    <div className={embedded ? "space-y-4" : `w-full animate-fadeIn pb-6 ${themeSystem.spacing.section}`}>
+      <div className={embedded ? "space-y-4" : "space-y-5"}>
+        {embedded ? (
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold leading-tight text-ink">{embedded.title}</h2>
+            {refresh}
+          </div>
+        ) : (
+          <p className="text-sm text-muted sm:text-base">{translate("leaderboard.note")}</p>
+        )}
 
         {learners.length > 1 && !session?.learnerId && !manageOpen && (
           // One tap to switch whose board this is; the selected child is the filled chip.
@@ -436,22 +506,32 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
             </p>
           </section>
         ) : (
-          <section className="space-y-3" aria-labelledby="weekly-ranking-title">
+          <section className="space-y-4" aria-labelledby="weekly-ranking-title">
             <h2 id="weekly-ranking-title" className="sr-only">{translate("leaderboard.thisWeek")}</h2>
-            <div className="grid grid-cols-2 rounded-2xl bg-surface-muted p-1" role="tablist" aria-label={translate("leaderboard.leaderboardType")}>
-              {(["buddies", "public"] as const).map((scope) => (
-                <button
-                  key={scope}
-                  type="button"
-                  role="tab"
-                  aria-selected={boardScope === scope}
-                  onClick={() => setBoardScope(scope)}
-                  className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-black transition ${boardScope === scope ? "bg-surface text-indigo-700 shadow-sm dark:text-indigo-300" : "text-muted"}`}
-                >
-                  {scope === "buddies" ? <Users className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />}{" "}
-                  {scope === "buddies" ? translate("leaderboard.buddies") : translate("leaderboard.public")}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="grid w-full grid-cols-2 rounded-full bg-surface-muted p-1 sm:w-80" role="tablist" aria-label={translate("leaderboard.leaderboardType")}>
+                {(["buddies", "public"] as const).map((scope) => (
+                  <button
+                    key={scope}
+                    type="button"
+                    role="tab"
+                    aria-selected={boardScope === scope}
+                    onClick={() => {
+                      setBoardScope(scope);
+                      setShowAll(false);
+                    }}
+                    className={`flex min-h-10 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${boardScope === scope ? "bg-violet-600 text-white shadow-sm" : "text-muted hover:text-ink"}`}
+                  >
+                    {scope === "buddies" ? <Users className="h-4 w-4" /> : <Globe2 className="h-4 w-4" />}{" "}
+                    {scope === "buddies" ? translate("leaderboard.buddies") : translate("leaderboard.public")}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1">
+                {/* The week, here rather than in the header: a phone hides the page header. */}
+                {weekLabel && <span className="text-xs font-semibold text-muted">{weekLabel}</span>}
+                {!embedded && refresh}
+              </div>
             </div>
 
             {boardScope === "buddies" && !privacy?.sharingEnabled ? (
@@ -459,7 +539,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
                   <LockKeyhole className="h-7 w-7" />
                 </span>
-                <h3 className="mt-3 text-lg font-black text-ink">{translate("leaderboard.youRePrivateByDefault")}</h3>
+                <h3 className="mt-3 text-lg font-bold text-ink">{translate("leaderboard.youRePrivateByDefault")}</h3>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted">{translate("leaderboard.chooseBuddiesOnlyOrPublicNothing")}</p>
                 <ul className="mx-auto mt-3 max-w-sm space-y-1 text-left">
                   {[translate("leaderboard.shared.nickname"), translate("leaderboard.shared.xp"), translate("leaderboard.shared.private")].map((item) => (
@@ -479,67 +559,114 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
                     {translate("leaderboard.askAParentOrAccountOwner")}
                   </p>
                 )}
+                <div className="mt-4">
+                  <UIButton variant="secondary" icon={<UserRoundPlus />} onClick={() => setManageOpen(true)}>
+                    {translate("leaderboard.manageBuddiesLength", { length: buddies.length })}
+                  </UIButton>
+                </div>
               </UICard>
             ) : (
-              <>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <UIBadge variant={participating ? "success" : "neutral"}>{statusLabel}</UIBadge>
-                  {/* The week, here rather than in the header: a phone hides the page header. */}
-                  {weekLabel && <span className="text-xs font-semibold text-muted">{weekLabel}</span>}
-                  {boardScope === "public" && !participating && canConsent && (
-                    <UIButton size="sm" icon={<Globe2 />} onClick={() => { setConsentVisibility("public"); setConsentOpen(true); }}>{translate("leaderboard.joinPublicLeaderboard")}</UIButton>
+              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+                <div className={themeSystem.card("default", "space-y-4 p-4 sm:p-5")}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-bold leading-tight text-ink">{translate("leaderboard.thisWeek")}</h3>
+                    <UIBadge variant={participating ? "success" : "neutral"}>{statusLabel}</UIBadge>
+                  </div>
+
+                  {noBuddies ? (
+                    <div className="flex flex-col items-center px-4 py-6 text-center">
+                      <UIArtIcon id="menu-friends" className="size-20" />
+                      <h4 className="mt-3 text-lg font-bold text-ink">{translate("leaderboard.noBuddiesYet")}</h4>
+                      <p className="mt-1 max-w-sm text-sm text-muted">{translate("leaderboard.noBuddiesHint")}</p>
+                      {canManage && (
+                        <UIButton className="mt-4" icon={<UserRoundPlus />} onClick={() => setManageOpen(true)}>
+                          {translate("leaderboard.addBuddies")}
+                        </UIButton>
+                      )}
+                    </div>
+                  ) : rows.length ? (
+                    <>
+                      {podium && <Podium rows={rows} />}
+                      {(shown.length > 0 || pinned) && (
+                        <ol className="space-y-1" aria-label={translate("leaderboard.weeklyBoardscopeRankings", { boardScope: boardScope })}>
+                          {shown.map((row) => <RankRow key={`${row.rank}:${row.nickname}`} row={row} />)}
+                          {pinned && (
+                            <>
+                              {/* Far down a board of a hundred: the gap, then your own row — always on screen. */}
+                              <li className="py-1 text-center text-xs font-bold uppercase tracking-widest text-muted" aria-hidden="true">• • •</li>
+                              <RankRow row={pinned} />
+                            </>
+                          )}
+                        </ol>
+                      )}
+                      {canOpenMore && (
+                        <div className="text-center">
+                          <button type="button" className="text-sm font-bold text-violet-700 hover:underline dark:text-violet-300" onClick={() => setShowAll((open) => !open)}>
+                            {showAll ? translate("leaderboard.showLess") : translate("leaderboard.showTop", { n: 20 })}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="px-5 py-8 text-center">
+                      <SvgAsset id="trophy" size={48} className="mx-auto" />
+                      <h4 className="mt-3 font-bold text-ink">{translate("leaderboard.noScoresYetThisWeek")}</h4>
+                      <p className="mt-1 text-sm text-muted">{translate("leaderboard.completeALessonToPlaceOn")}</p>
+                    </div>
                   )}
                 </div>
 
-                {/* The board restarts every Monday; a child's own XP never does. Said
-                    here, beside the weekly numbers, because a board of zeroes on a
-                    Monday morning otherwise reads as lost progress. */}
-                {lifetimeXp > 0 && <p data-testid="lifetime-xp-note" className="rounded-2xl bg-violet-50 px-3 py-2 text-sm font-bold text-violet-900 dark:bg-violet-950/40 dark:text-violet-200">
-                  {translate("leaderboard.lifetimeXpKept", { xp: lifetimeXp.toLocaleString(), level: levelFromXp(lifetimeXp) })}
-                </p>}
-
-                {activeBoard?.rows.length ? (
-                  <ol className="space-y-2" aria-label={translate("leaderboard.weeklyBoardscopeRankings", { boardScope: boardScope })}>
-                    {activeBoard.rows.map((row, index) => (
-                      <React.Fragment key={`${row.rank}:${row.nickname}`}>
-                        {index === 20 && row.isYou && <li className="py-1 text-center text-xs font-black uppercase tracking-widest text-muted">{translate("leaderboard.yourPosition")}</li>}
-                        <li className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 ${row.isYou ? "border-violet-300 bg-violet-50 dark:border-violet-700 dark:bg-violet-950/40" : "border-line"}`}>
-                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-black ${rankTone(row.rank)}`} aria-label={translate("leaderboard.rankRank", { rank: row.rank })}>{row.rank}</span>
-                          <UIAvatar name={row.nickname} seed={leaderboardAvatarSeed(row.nickname, row.avatarSeed)} size="sm" decorative />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate font-black text-ink">{row.isYou ? translate("leaderboard.you") : row.nickname}</p>
-                            {row.isYou && <p className="truncate text-xs font-semibold text-violet-700 dark:text-violet-300">{row.nickname}</p>}
-                          </div>
-                          <span className="shrink-0 font-black tabular-nums text-ink">{translate("leaderboard.valueXpThisWeek", { value: row.weeklyXp.toLocaleString() })}</span>
-                        </li>
-                      </React.Fragment>
-                    ))}
-                  </ol>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-line px-5 py-10 text-center">
-                    <SvgAsset id="trophy" size={48} className="mx-auto" />
-                    <h3 className="mt-3 font-black text-ink">{translate("leaderboard.noScoresYetThisWeek")}</h3>
-                    <p className="mt-1 text-sm text-muted">{translate("leaderboard.completeALessonToPlaceOn")}</p>
+                <aside className="space-y-4">
+                  {/* Your place, whatever the size of the board: "#57 of 100" and what the next place takes. */}
+                  <div className="rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 to-pink-50 p-4 sm:p-5 dark:border-violet-800 dark:from-violet-950/40 dark:to-pink-950/30">
+                    <div className="flex items-start gap-3">
+                      <UIArtIcon id="kit-trophy" className="size-14 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-violet-800 dark:text-violet-200">{translate("leaderboard.yourPosition")}</p>
+                        {me && !noBuddies ? (
+                          <>
+                            <p className="text-3xl font-bold leading-tight tabular-nums text-ink">
+                              #{me.rank} <span className="text-base font-semibold text-muted">{translate("leaderboard.ofTotal", { total: total.toLocaleString() })}</span>
+                            </p>
+                            <p className="mt-0.5 text-sm text-body">{nextStep(rows, me)}</p>
+                          </>
+                        ) : (
+                          <p className="mt-0.5 text-sm text-body">{noBuddies ? translate("leaderboard.raceNeedsBuddy") : translate("leaderboard.joinToSeePlace")}</p>
+                        )}
+                      </div>
+                    </div>
+                    {/* The board restarts every Monday; a child's own XP never does. Said
+                        here, beside the weekly numbers, because a board of zeroes on a
+                        Monday morning otherwise reads as lost progress. */}
+                    {lifetimeXp > 0 && (
+                      <p data-testid="lifetime-xp-note" className="mt-3 border-t border-violet-200/70 pt-3 text-xs font-semibold text-violet-900 dark:border-violet-800 dark:text-violet-200">
+                        {translate("leaderboard.lifetimeXpKept", { xp: lifetimeXp.toLocaleString(), level: levelFromXp(lifetimeXp) })}
+                      </p>
+                    )}
                   </div>
-                )}
 
-                {canConsent && privacy?.sharingEnabled && (
-                  <div className="text-center">
-                    <button
-                      type="button"
-                      className="text-sm font-bold text-indigo-600 hover:underline dark:text-indigo-300"
-                      onClick={() => { setConsentVisibility(privacy.visibility === "public" ? "public" : "buddies"); setConsentOpen(true); }}
-                    >
-                      {translate("leaderboard.changeSharingOption")}
-                    </button>
-                  </div>
-                )}
-              </>
+                  {boardScope === "public" && !participating && canConsent && (
+                    <UIButton fullWidth icon={<Globe2 />} onClick={() => { setConsentVisibility("public"); setConsentOpen(true); }}>{translate("leaderboard.joinPublicLeaderboard")}</UIButton>
+                  )}
+
+                  <UIButton variant="secondary" fullWidth icon={<UserRoundPlus />} onClick={() => setManageOpen(true)}>
+                    {translate("leaderboard.manageBuddiesLength", { length: buddies.length })}
+                  </UIButton>
+
+                  {canConsent && privacy?.sharingEnabled && (
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        className="text-sm font-bold text-indigo-600 hover:underline dark:text-indigo-300"
+                        onClick={() => { setConsentVisibility(privacy.visibility === "public" ? "public" : "buddies"); setConsentOpen(true); }}
+                      >
+                        {translate("leaderboard.changeSharingOption")}
+                      </button>
+                    </div>
+                  )}
+                </aside>
+              </div>
             )}
-
-            <UIButton variant="secondary" fullWidth icon={<UserRoundPlus />} onClick={() => setManageOpen(true)}>
-              {translate("leaderboard.manageBuddiesLength", { length: buddies.length })}
-            </UIButton>
           </section>
         )}
       </div>

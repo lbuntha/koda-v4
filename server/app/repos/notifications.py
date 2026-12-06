@@ -30,6 +30,15 @@ from app.models.common import now
 KEEP_DAYS = 90
 
 
+def learner_key(learner_id: str) -> str:
+    """A child's own records, kept apart from every account id.
+
+    A learner session holds no account, so its bell is addressed by learner.
+    The prefix keeps the two id spaces from ever meeting.
+    """
+    return f"learner:{learner_id}"
+
+
 async def record(
     db: AsyncIOMotorDatabase,
     *,

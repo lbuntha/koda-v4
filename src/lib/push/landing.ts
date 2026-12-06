@@ -32,7 +32,8 @@ export type LandingTab =
   | "devices"
   | "settings"
   | "family-billing"
-  | "notifications";
+  | "notifications"
+  | "friends";
 
 export interface Landing {
   tab: LandingTab;
@@ -63,6 +64,8 @@ const TABS: Record<string, LandingTab> = {
   // has somewhere honest to go: the notification it came from is at the top of
   // it, with everything else Koda has said.
   notifications: "notifications",
+  // A friend's cheer, for a child: where the share and the feed are.
+  friends: "friends",
 };
 
 /**

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { BookOpen, Sparkles, Star, TrendingUp } from "lucide-react";
+import { BookOpen, Heart, Sparkles, TrendingUp } from "lucide-react";
 
 import { useT } from "../../lib/i18n";
 import { cachedFeed, StudyFeedAPI, type PopularItem, type StudyFeed, type StudyItem } from "../../lib/studyFeedApi";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIAvatar, UIButton } from "../ui";
+import { UIArtIcon, UIAvatar, UIButton, UISkillThumbnail } from "../ui";
+import type { SkillCatalogEntry } from "../../lib/skillCatalog";
 
 /**
  * "Learning with others": what students of the same age finished this week.
@@ -24,6 +25,8 @@ export interface StudyFeedCardProps {
   learnerId: string;
   /** The lesson's name from the local catalog, or null when this device does not have it. */
   lessonTitle: (skillId: string, lessonId: string) => string | null;
+  /** The skill a finished lesson belongs to ("Counting"), said under the share. */
+  skillName?: (skillId: string) => string | null;
   onTry: (item: { kind: "lesson" | "book"; skillId: string; lessonId: string }) => void;
   className?: string;
 }
@@ -46,10 +49,48 @@ function useStudyFeed(learnerId: string): [StudyFeed | null, (next: StudyFeed) =
   return [feed, setFeed];
 }
 
-export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonTitle, onTry, picture, className = "" }) => {
-  const { t } = useT();
+/** The spotlight's picture, the same on Home and Friends: the skill's own art, or a book. */
+export const feedPicture =
+  (skillById: ReadonlyMap<string, Pick<SkillCatalogEntry, "thumbnail" | "iconName" | "category">>) =>
+  (item: PopularItem): React.ReactNode => {
+    const skill = item.kind === "lesson" ? skillById.get(item.skillId) : undefined;
+    return skill ? (
+      <UISkillThumbnail thumbnail={skill.thumbnail} fallbackIconName={skill.iconName} category={skill.category} fill cover />
+    ) : (
+      <UIArtIcon id="subject-reading" className="size-14" />
+    );
+  };
+
+/** "2 hours ago", "yesterday" — when a friend finished it, in the language on screen. */
+export function whenAgo(at: string, language: string, nowMs = Date.now()): string {
+  const seconds = Math.round((new Date(at).getTime() - nowMs) / 1000);
+  if (!Number.isFinite(seconds)) return "";
+  const format = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
+  const steps: [Intl.RelativeTimeFormatUnit, number][] = [["day", 86400], ["hour", 3600], ["minute", 60]];
+  for (const [unit, size] of steps) if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+  return format.format(0, "minute");
+}
+
+/** A handful of hearts flying out of the button: the cheer, seen. */
+const CheerBurst: React.FC = () => (
+  <span className="pointer-events-none absolute inset-0" aria-hidden="true">
+    {[0, 1, 2, 3, 4, 5].map((i) => (
+      <Heart key={i} className="cheer-heart absolute left-1/2 top-1/2 size-3 text-pink-500" fill="currentColor" style={{ "--cheer-angle": `${i * 60 - 90}deg` } as React.CSSProperties} />
+    ))}
+  </span>
+);
+
+export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonTitle, skillName, onTry, picture, className = "" }) => {
+  const { t, language } = useT();
   const [feed, setFeed] = useStudyFeed(learnerId);
   const [busy, setBusy] = useState<string | null>(null);
+  /** The share just cheered: its button pops and hearts fly, once. */
+  const [burst, setBurst] = useState<string | null>(null);
+  useEffect(() => {
+    if (!burst) return;
+    const id = window.setTimeout(() => setBurst(null), 900);
+    return () => window.clearTimeout(id);
+  }, [burst]);
   if (!feed) return null;
 
   const titleOf = (item: { kind: string; skillId: string; lessonId: string; title: string | null }) =>
@@ -62,6 +103,7 @@ export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonT
   const cheer = async (item: StudyItem) => {
     if (item.cheeredByMe || busy) return;
     setBusy(item.id);
+    setBurst(item.id);
     const patch = (cheers: number, cheeredByMe: boolean) =>
       setFeed({ ...feed, items: feed.items.map((row) => (row.id === item.id ? { ...row, cheers, cheeredByMe } : row)) });
     patch(item.cheers + 1, true);
@@ -96,19 +138,26 @@ export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonT
                     name: item.nickname,
                     title: titleOf(item) ?? "",
                   })}
-                  {item.cheers > 0 && (
-                    <span className="block text-xs text-muted">{t("home.studyFeed.cheers", { count: item.cheers })}</span>
-                  )}
+                  <span className="block text-xs text-muted">
+                    {[
+                      item.kind === "lesson" ? skillName?.(item.skillId) : null,
+                      whenAgo(item.at, language),
+                      item.cheers > 0 ? t("home.studyFeed.cheers", { count: item.cheers }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
                 </p>
                 <button
                   type="button"
-                  className={`${soft} w-11 px-0 ${item.cheeredByMe ? "!bg-indigo-600 !text-white !border-indigo-600" : ""}`}
+                  className={`${soft} relative w-11 px-0 ${item.cheeredByMe ? "!border-pink-500 !bg-pink-500 !text-white" : ""} ${burst === item.id ? "cheer-pop" : ""}`}
                   aria-label={t("home.studyFeed.cheerFor", { name: item.nickname })}
                   aria-pressed={item.cheeredByMe}
                   disabled={busy === item.id}
                   onClick={() => void cheer(item)}
                 >
-                  <Star className="h-5 w-5" fill={item.cheeredByMe ? "currentColor" : "none"} aria-hidden="true" />
+                  <Heart className="h-5 w-5" fill={item.cheeredByMe ? "currentColor" : "none"} aria-hidden="true" />
+                  {burst === item.id && <CheerBurst />}
                 </button>
               </li>
             ))}

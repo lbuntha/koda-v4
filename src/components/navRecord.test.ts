@@ -123,8 +123,8 @@ describe("a learner's four places", () => {
     expect([...LEARNER_TABS]).toEqual(["home", "game", "collections", "friends"]);
   });
 
-  it("puts exactly those four on a learner's bar", () => {
-    expect(splitTabs(menu, { learner: true }).primary.map((i) => i.id)).toEqual(["home", "game", "collections", "friends"]);
+  it("puts those four on a learner's bar, then the Leaderboard (a phone hides it in CSS)", () => {
+    expect(splitTabs(menu, { learner: true }).primary.map((i) => i.id)).toEqual(["home", "game", "collections", "friends", "leaderboard"]);
   });
 
   it("lists only those four in a learner's rail, in order", () => {
