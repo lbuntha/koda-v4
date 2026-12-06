@@ -6560,6 +6560,12 @@
     "pickThis": "រើស {word}",
     "pickedIn": "នឹងរើសឱ្យអ្នកក្នុង {n}…",
     "findIt": "ហាត់ឱ្យដល់ ១០០",
+    "trace": "សរសេរតាម",
+    "quiz": "តេស្ត",
+    "quizTitle": "តេស្ត៖ {letter}",
+    "quizDone": "តេស្តរួចហើយ!",
+    "quizAgain": "តេស្តម្ដងទៀត",
+    "backToLetter": "ត្រឡប់ទៅអក្សរ",
     "find": {
       "title": "ស្ដាប់ ហើយរក",
       "ask": {

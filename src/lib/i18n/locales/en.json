@@ -6788,6 +6788,12 @@
     "pickThis": "Pick {word}",
     "pickedIn": "Picked for you in {n}…",
     "findIt": "Practise to 100",
+    "trace": "Trace",
+    "quiz": "Quiz",
+    "quizTitle": "Quiz: {letter}",
+    "quizDone": "Quiz done!",
+    "quizAgain": "Quiz again",
+    "backToLetter": "Back to the letter",
     "find": {
       "title": "Hear and find",
       "ask": {

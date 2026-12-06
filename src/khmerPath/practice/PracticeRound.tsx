@@ -38,6 +38,8 @@ interface Props {
   hint?: string;
   onBack(): void;
   onMastered(result: { stars: 1 | 2 | 3; xp: number; mistakes: number }): void;
+  /** A short quiz instead: this many questions, nothing kept or logged, then its first-try score. */
+  quiz?: { length: number; onDone(firstTry: number, total: number): void };
 }
 
 const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300";
@@ -55,11 +57,11 @@ function expectedOf(q: PracticeQuestion): string {
 }
 
 
-export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, hint, onBack, onMastered }) => {
+export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, hint, onBack, onMastered, quiz }) => {
   const { t } = useT();
   const pc = usePathCourse();
   const [start] = useState(() => {
-    const saved = pc.logs ? PracticeScores.get(pc.id, stopId) : 0;
+    const saved = pc.logs && !quiz ? PracticeScores.get(pc.id, stopId) : 0;
     const score = saved >= MASTERED ? 0 : saved;
     const first = nextQuestion(startQueue(questions.normal, questions.challenge, seedOf(stopId)), score);
     return { score, ...first };
@@ -74,7 +76,7 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
   const live = useRef({ queue: start.s as QueueState<PracticeQuestion>, firstTry: 0, answered: 0, mistakes: 0, finished: false });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recorder = useRef<KhmerPathRecorder | null>(null);
-  if (pc.logs) recorder.current ??= new KhmerPathRecorder(log.kind, log.stopId, pc.id);
+  if (pc.logs && !quiz) recorder.current ??= new KhmerPathRecorder(log.kind, log.stopId, pc.id);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   // The question on screen goes in the learning log (once, however often it renders); a hear question says itself.
@@ -97,7 +99,12 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
   const advance = (now: number) => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-    if (now >= MASTERED) return finish();
+    if (quiz && live.current.answered >= quiz.length) {
+      if (live.current.finished) return;
+      live.current.finished = true;
+      return quiz.onDone(live.current.firstTry, live.current.answered);
+    }
+    if (!quiz && now >= MASTERED) return finish();
     const r = nextQuestion(live.current.queue, now);
     live.current.queue = r.s;
     setQ(r.q);
@@ -113,7 +120,7 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
     if (verdict) return;
     recorder.current?.tapped(served, label, right);
     const l = live.current;
-    if (pc.logs && isLetterQ(q)) {
+    if (pc.logs && !quiz && isLetterQ(q)) {
       if (right) Missed.clear(pc.id, q.answer.id);
       else Missed.mark(pc.id, q.answer.id);
     }
@@ -125,7 +132,7 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
       else l.mistakes += 1;
       setScore(now);
       setFloat({ n: now - score, at: served });
-      if (pc.logs) PracticeScores.set(pc.id, stopId, now);
+      if (pc.logs && !quiz) PracticeScores.set(pc.id, stopId, now);
     }
     if (right) {
       setVerdict("right");
@@ -154,7 +161,9 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
     if (next.length === q.word.tiles.length) answer(true, q.word.text);
   };
 
-  const zone = score >= CHALLENGE_AT;
+  const zone = !quiz && score >= CHALLENGE_AT;
+  /** The bar: the meter, or a quiz's questions answered. */
+  const shown = quiz ? Math.round((live.current.answered / quiz.length) * 100) : score;
   const mark = (value: string, right: boolean) =>
     picked === value ? (right ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/50" : "border-rose-300 bg-rose-50 dark:bg-rose-950/40") : verdict === "wrong" && right ? "border-emerald-300" : "border-line bg-surface hover:border-indigo-300";
   const icon = (value: string, right: boolean) =>
@@ -193,18 +202,18 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
           role="progressbar"
           aria-label={t("khmerPath.practice.meter")}
           aria-valuemin={0}
-          aria-valuemax={MASTERED}
-          aria-valuenow={score}
+          aria-valuemax={quiz ? quiz.length : MASTERED}
+          aria-valuenow={quiz ? live.current.answered : score}
           className="relative ml-1 h-3 flex-1 overflow-hidden rounded-full bg-indigo-100 dark:bg-indigo-950/60"
         >
           <div
             className={`h-full rounded-full transition-[width] duration-500 ${zone ? "bg-gradient-to-r from-cyan-500 to-indigo-600" : "bg-indigo-600"}`}
-            style={{ width: `${score}%` }}
+            style={{ width: `${shown}%` }}
           />
         </div>
         <span className="relative w-9 text-right font-mono text-sm font-black tabular-nums text-ink">
-          {score}
-          {float && float.n !== 0 ? (
+          {quiz ? `${live.current.answered}/${quiz.length}` : score}
+          {!quiz && float && float.n !== 0 ? (
             <span
               key={float.at}
               aria-hidden

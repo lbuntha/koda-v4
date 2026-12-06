@@ -9,8 +9,8 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Check, ListChecks, Lock, PenLine, Play, Plus, Star, Volume2 } from "lucide-react";
-import { UIBadge, UIButton, UIProgressBar } from "../components/ui";
+import { Check, ListChecks, Lock, PenLine, Play, Plus, Star } from "lucide-react";
+import { UIArtIcon, UIBadge, UIButton, UIProgressBar } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
 import { useT } from "../lib/i18n";
 import { useTraceShelf } from "../trace/data/shelf";
@@ -35,6 +35,9 @@ import { pictureId } from "./content";
 import { lookalikeGroups, type CourseView } from "./course";
 import { languageName } from "./languages";
 import { DiscoveryBack, DiscoveryPlaceHeader } from "../components/learn/DiscoveryPlaceHeader";
+import { HomeHeroArt } from "../components/learn/ChildHomeHero";
+import { loadProgress } from "../lib/learnerProgress";
+import { levelFromXp } from "../lib/level";
 import { PathCourseProvider, pathCourseOf, sayIn, sayLetter, sayText, usePathCourse } from "./pathCourse";
 
 interface Props {
@@ -68,7 +71,10 @@ const tileSize = (l: PathLetter) => {
 
 const EYEBROW = "text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-300";
 
-type Open = { id: string; step: "meet" | "find" | "trace" | "read" | "done" | "check" | "checkRead"; review?: string[] };
+type Open = { id: string; step: "meet" | "find" | "trace" | "read" | "done" | "check" | "checkRead" | "quiz"; review?: string[]; back?: "meet" };
+
+/** A quiz is short: this many questions, then its score. */
+const QUIZ_LENGTH = 5;
 
 /** The path: a live course (Khmer unless `courseId` says), or a course given whole (`course`). */
 // A course given whole is a preview: everything open. A live course opens as skills do (registered, in order, by age).
@@ -89,7 +95,13 @@ const LivePath: React.FC<Props & { courseId: string; gated: boolean }> = ({ cour
 const PathScreen: React.FC<Props & { course: CourseView; gated?: boolean }> = (props) => {
   const { language } = useT();
   const { course, practiceOnly = false } = props;
-  const pc = useMemo(() => pathCourseOf(course, language, !practiceOnly), [course, language, practiceOnly]);
+  // Keyed on the course's fields, not the object: a live course view is rebuilt on every
+  // store tick, and a new `pc` would replay the letter's voice each time (every few seconds).
+  const helpKey = course.help.join(",");
+  const pc = useMemo(
+    () => pathCourseOf({ id: course.id, language: course.language, help: helpKey ? helpKey.split(",") : [] }, language, !practiceOnly),
+    [course.id, course.language, helpKey, language, practiceOnly],
+  );
   return (
     <PathCourseProvider value={pc}>
       <PathBody {...props} />
@@ -151,6 +163,9 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
   const [open, setOpen] = useState<Open | null>(null);
   /** The last practice's reward, for its stop's Mastered screen (after its writing, if any). */
   const [result, setResult] = useState<{ id: string; stars: 1 | 2 | 3; xp: number; mistakes: number } | null>(null);
+  /** The letter's last quiz score (shown on its card), and which run this is (a new run starts fresh). */
+  const [quizScore, setQuizScore] = useState<{ id: string; right: number; total: number } | null>(null);
+  const [quizRun, setQuizRun] = useState(0);
 
   const playing = open?.step === "trace";
   useEffect(() => {
@@ -227,9 +242,10 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
     return { picture, pieces: inUnit.length, open: inUnit.filter((s) => stopDone(s, rec, needsRead)).length };
   };
   /** A stop's practice: its letters, its words and sentences, and (a check) letters missed before. */
-  const practise = (stop: Stop, title: string, onBack: () => void) => (
+  const practise = (stop: Stop, title: string, onBack: () => void, quiz?: { length: number; onDone(firstTry: number, total: number): void }) => (
     <PracticeRound
-      key={`${stop.id}-practice`}
+      key={`${stop.id}-${quiz ? `quiz-${quizRun}` : "practice"}`}
+      quiz={quiz}
       stopId={stop.id}
       title={title}
       hint={stop.kind === "letter" && showsContent(stop.letter, isAuthor) ? stop.letter.hint : undefined}
@@ -298,6 +314,15 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
   if (open && stop?.kind === "letter") {
     const letter = stop.letter;
     const trace = traces.get(letter.letter);
+    if (open.step === "quiz") {
+      return practise(stop, t("khmerPath.quizTitle", { letter: glyph(letter.letter) }), () => setOpen({ id: letter.id, step: "meet" }), {
+        length: QUIZ_LENGTH,
+        onDone: (right, total) => {
+          setQuizScore({ id: letter.id, right, total });
+          setOpen({ id: letter.id, step: "meet" });
+        },
+      });
+    }
     if (open.step === "find" || (open.step === "read" && hasRead(reads[letter.id]))) {
       return practise(stop, glyph(letter.letter), () => setOpen({ id: letter.id, step: "meet" }));
     }
@@ -312,6 +337,11 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
           onExit={() => {
             // Written when the trace ladder says so ("can write"), not on watching or a few tries.
             const writes = canWrite(TraceProgress.get(trace.item.id));
+            // Opened from the letter's card: back to the card, whatever was written.
+            if (open.back === "meet") {
+              if (writes) store.mark(letter.id, "trace");
+              return setOpen({ id: letter.id, step: "meet" });
+            }
             if (writes) {
               store.mark(letter.id, "trace");
               advance(stop, "trace");
@@ -325,7 +355,14 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
       <MeetLetter
         letter={letter}
         isAuthor={isAuthor}
+        quizScore={quizScore?.id === letter.id ? quizScore : null}
         onBack={() => setOpen(null)}
+        onTrace={trace ? () => setOpen({ id: letter.id, step: "trace", back: "meet" }) : undefined}
+        onQuiz={() => {
+          setQuizScore(null);
+          setQuizRun((n) => n + 1);
+          setOpen({ id: letter.id, step: "quiz" });
+        }}
         onDone={() => {
           store.mark(letter.id, "meet");
           advance(stop, "meet");
@@ -503,13 +540,19 @@ const MEET_PICK_SECONDS = 4;
 const MeetLetter: React.FC<{
   letter: PathLetter;
   isAuthor: boolean;
+  /** The last quiz on this letter, to show its score. */
+  quizScore: { right: number; total: number } | null;
   onBack(): void;
+  /** Write the letter now (only when its tracing is published). */
+  onTrace?(): void;
+  onQuiz(): void;
   onDone(): void;
-}> = ({ letter, isAuthor, onBack, onDone }) => {
+}> = ({ letter, isAuthor, quizScore, onBack, onTrace, onQuiz, onDone }) => {
   const { t } = useT();
   const pc = usePathCourse();
   const content = showsContent(letter, isAuthor);
   const helped = pc.help !== null;
+  const [heroLevel] = useState(() => levelFromXp(loadProgress().xp ?? 0));
   // A letter with several key words: the child picks one the first time (the recommended one after
   // a few seconds), and meets it with that word from then on. One key word: no choice to make.
   const learner = activeLearnerId();
@@ -536,9 +579,12 @@ const MeetLetter: React.FC<{
   }, [picking, left, recommended, choose]);
 
   // Say the letter's name as it appears: hearing it is the point of this step.
+  // Once per letter: not again when the page re-renders.
+  const courseId = pc.id;
+  const courseLanguage = pc.language;
   useEffect(() => {
-    void sayLetter(pc, letter.letter);
-  }, [letter.letter, pc]);
+    void sayLetter({ id: courseId, language: courseLanguage }, letter.letter);
+  }, [letter.letter, courseId, courseLanguage]);
 
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-10">
@@ -548,25 +594,37 @@ const MeetLetter: React.FC<{
         {isAuthor && !letter.checked ? <UIBadge variant="danger">{t("khmerPath.needsCheck")}</UIBadge> : null}
       </div>
 
-      <button
-        type="button"
-        onClick={() => void sayLetter(pc, letter.letter)}
-        aria-label={t("khmerPath.hearLetter", { letter: glyph(letter.letter) })}
-        className={`${themeSystem.card("interactive")} grid w-full place-items-center gap-1 py-8`}
-      >
-        <span lang={pc.language} dir={pc.dir} data-testid="meet-symbol" className="text-[7.5rem] font-bold leading-none text-ink">
-          {glyph(letter.letter)}
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-700 dark:text-indigo-300">
-          <Volume2 className="h-4 w-4" aria-hidden />
-          {content && helped && letter.name ? `“${letter.name}”` : t("khmerPath.tapToHear")}
-        </span>
-      </button>
+      {/* Home's banner (the child's theme by level), so a letter looks like Home; the letter straight on it.
+          The art is light in either theme, so the letter keeps its dark ink in dark mode too. */}
+      <div className="child-home-hero grid min-h-[12.5rem] place-items-center p-4">
+        <HomeHeroArt level={heroLevel} className="child-home-hero-art pointer-events-none" />
+        <button
+          type="button"
+          onClick={() => void sayLetter(pc, letter.letter)}
+          aria-label={t("khmerPath.hearLetter", { letter: glyph(letter.letter) })}
+          className="relative grid place-items-center gap-1 rounded-3xl px-6 pb-3 pt-4 [text-shadow:0_0_14px_rgba(255,255,255,0.9),0_0_3px_rgba(255,255,255,0.9)] focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400"
+        >
+          <span lang={pc.language} dir={pc.dir} data-testid="meet-symbol" className="text-[7rem] font-bold leading-none text-indigo-950">
+            {glyph(letter.letter)}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-700">
+            <UIArtIcon id="kit-sound" className="h-5 w-5" />
+            {content && helped && letter.name ? `“${letter.name}”` : t("khmerPath.tapToHear")}
+          </span>
+        </button>
+      </div>
 
       {content && helped && letter.hint ? (
-        <p data-testid="meet-hint" lang={pc.help ?? undefined} className="text-center text-base font-semibold text-body">
-          {t("khmerPath.soundsLike", { hint: letter.hint })}
-        </p>
+        <button
+          type="button"
+          onClick={() => void sayLetter(pc, letter.letter)}
+          className={`${themeSystem.subject.tile("indigo")} mx-auto flex w-fit max-w-full items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
+        >
+          <UIArtIcon id="kit-sound" className="h-5 w-5" />
+          <span data-testid="meet-hint" lang={pc.help ?? undefined}>
+            {t("khmerPath.soundsLike", { hint: letter.hint })}
+          </span>
+        </button>
       ) : null}
 
       {picking && recommended ? (
@@ -602,33 +660,48 @@ const MeetLetter: React.FC<{
       ) : null}
 
       {content && word && !picking ? (
-        <div className={`${themeSystem.card("default")} space-y-2 p-4`}>
+        <div className={`${themeSystem.card("default")} grid grid-cols-[auto_1fr_auto] items-center gap-x-4 p-3`}>
+          {/* The picture and the speaker say the word too; the word's button is the one a screen reader meets. */}
+          <div aria-hidden onClick={() => void sayText(pc, word.km, word.audio)} className={`${themeSystem.subject.well("emerald")} row-span-2 cursor-pointer overflow-hidden rounded-2xl`}>
+            {word.picture ? <WordPicture id={pictureId(word.picture)} label={word.en || word.km} size={72} /> : <div className="h-[72px] w-[72px]" />}
+          </div>
           <button
             type="button"
             onClick={() => void sayText(pc, word.km, word.audio)}
             aria-label={t("khmerPath.hearWord", { word: word.km })}
-            className="flex w-full items-center gap-4 rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className={`min-w-0 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${helped && word.en ? "self-end" : "row-span-2"}`}
           >
-            {word.picture ? <WordPicture id={pictureId(word.picture)} label={word.en || word.km} size={72} /> : null}
-            <span lang={pc.language} dir={pc.dir} className="min-w-0 flex-1 text-3xl font-bold text-ink">
+            <span lang={pc.language} dir={pc.dir} className="block text-3xl font-bold leading-tight text-ink">
               {word.km}
             </span>
-            <Volume2 className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden />
           </button>
+          <div aria-hidden onClick={() => void sayText(pc, word.km, word.audio)} className="row-span-2 cursor-pointer p-2">
+            <UIArtIcon id="kit-sound" className="h-7 w-7" />
+          </div>
           {helped && word.en ? (
             <button
               type="button"
               onClick={() => void sayIn(pc.help!, word.en, word.meaningAudio)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="justify-self-start self-start rounded-full text-sm text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               <span lang={pc.help!}>{word.en}</span>
-              <Volume2 className="h-3.5 w-3.5" aria-hidden />
             </button>
           ) : null}
         </div>
       ) : null}
 
-      <UIButton fullWidth size="lg" icon={<Play className="h-5 w-5" />} onClick={() => {
+      <div className={`grid gap-3 ${onTrace ? "grid-cols-2" : "grid-cols-1"}`}>
+        {onTrace ? (
+          <UIButton variant="secondary" size="lg" icon={<UIArtIcon id="menu-trace" className="h-6 w-6" />} onClick={onTrace}>
+            {t("khmerPath.trace")}
+          </UIButton>
+        ) : null}
+        <UIButton variant="secondary" size="lg" icon={<UIArtIcon id="kit-target" className="h-6 w-6" />} onClick={onQuiz}>
+          {quizScore ? `${t("khmerPath.quiz")} · ${quizScore.right}/${quizScore.total}` : t("khmerPath.quiz")}
+        </UIButton>
+      </div>
+
+      <UIButton fullWidth size="lg" icon={<UIArtIcon id="kit-repeat" className="h-6 w-6" />} onClick={() => {
           if (picking && recommended) choose(recommended, false);
           onDone();
         }}>

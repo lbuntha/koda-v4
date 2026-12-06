@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Bell } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
+import { UIArtIcon } from "../ui/UIArtIcon";
 import {
   markNotificationsRead,
   notificationHistory,
@@ -145,7 +145,7 @@ export const NotificationsBell: React.FC = () => {
         aria-label={unread ? translate("admin.notificationsBell.notificationsUnreadUnread", { unread: unread }) : translate("admin.notificationsBell.notifications")}
         className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
-        <Bell className="h-4 w-4" />
+        <UIArtIcon id="kit-bell" className="h-5 w-5" />
         {unread > 0 && (
           /* A dot, not a number: the count is in the list, and a badge reading
              "23" on a screen a child may be looking at is a demand rather than

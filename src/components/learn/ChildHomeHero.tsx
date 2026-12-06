@@ -22,26 +22,41 @@ const THEMES = [
   { id: "stargazing", level: 8, image: stargazing },
 ] as const;
 
+/** The theme a level has reached: the last one unlocked. */
+const themeFor = (level: number) => THEMES.filter((theme) => theme.level <= level).at(-1) ?? THEMES[0];
+
+/**
+ * The Home banner's picture for a level, on its own: the owner's art if edited, else the
+ * level's theme. Other child screens (a Learn Khmer letter) wear it so they look like Home.
+ * Null while there is no art to show.
+ */
+export function HomeHeroArt({ level, className = "child-home-hero-art" }: { level: number; className?: string }) {
+  const hasArt = useHasArt(HERO_ID);
+  const sharedArt = SharedArtStore.get(HERO_ID);
+  const customArt = ArtStore.get(HERO_ID) || (sharedArt && sharedArt.markup.trim() !== PLACEHOLDER_MARKUP);
+  if (!hasArt) return null;
+  return customArt ? (
+    <SvgAsset id={HERO_ID} size="100%" cover untitled className={className} />
+  ) : (
+    <img src={themeFor(level).image} className={className} alt="" width={2040} height={680} decoding="async" />
+  );
+}
+
 export function ChildHomeHero({ level, showMascot }: { level: number; showMascot: boolean }) {
   const { t, language } = useT();
   const [collectionOpen, setCollectionOpen] = useState(false);
-  const active = THEMES.filter((theme) => theme.level <= level).at(-1) ?? THEMES[0];
+  const active = themeFor(level);
   const next = THEMES.find((theme) => theme.level > active.level);
   const themeName = (id: (typeof THEMES)[number]["id"]) => t(`childLearning.banner.themes.${id}`);
   const hasArt = useHasArt(HERO_ID);
   const sharedArt = SharedArtStore.get(HERO_ID);
   // Replace the shipped placeholder with the panorama and honor edits made in Art.
   const customArt = ArtStore.get(HERO_ID) || (sharedArt && sharedArt.markup.trim() !== PLACEHOLDER_MARKUP);
-  const artwork = customArt ? (
-    <SvgAsset id={HERO_ID} size="100%" cover untitled className="child-home-hero-art" />
-  ) : (
-    <img src={active.image} className="child-home-hero-art" alt="" width={2040} height={680} decoding="async" />
-  );
 
   return (
     <div className="space-y-2">
       <div aria-hidden="true" className="child-home-hero">
-        {hasArt && artwork}
+        <HomeHeroArt level={level} />
         {showMascot && (
           <KodaVectorFace expression="neutral" color={KODA_BRAND.head} className="child-home-mascot" />
         )}

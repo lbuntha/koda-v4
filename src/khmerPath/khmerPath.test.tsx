@@ -672,3 +672,39 @@ describe("meeting a letter with several key words", () => {
     expect(shown).toHaveLength(1);
   });
 });
+
+describe("the letter's card", () => {
+  const openKa = () => {
+    render(<KhmerPathPage onExit={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
+  };
+
+  it("says the letter once, not again each time the page re-renders", () => {
+    openKa();
+    const said = voices.said.filter((u) => u === "ក").length;
+    expect(said).toBe(1);
+    act(() => KhmerPathProgress.forCourse("km").mark("kha", "meet"));
+    act(() => KhmerPathProgress.forCourse("km").mark("ko", "meet"));
+    expect(voices.said.filter((u) => u === "ក").length).toBe(said);
+  });
+
+  it("opens a short quiz, then shows its score on the card", () => {
+    openKa();
+    fireEvent.click(screen.getByRole("button", { name: "Quiz" }));
+    expect(screen.getByText("Quiz: ក")).toBeTruthy();
+    for (let i = 0; i < 5; i++) answerRight();
+    expect(screen.getByTestId("meet-symbol").textContent).toBe("ក");
+    expect(screen.getByRole("button", { name: /Quiz · 5\/5/ })).toBeTruthy();
+    // A quiz is not practice: the meter is not moved and nothing is marked found.
+    expect(PracticeScores.get("km", "ka")).toBe(0);
+    expect(KhmerPathProgress.all().ka?.find).toBeUndefined();
+  });
+
+  it("writes the letter from Trace, then comes back to the card", () => {
+    openKa();
+    fireEvent.click(screen.getByRole("button", { name: "Trace" }));
+    expect(screen.getByText(/^tracing ក/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "leave tracing" }));
+    expect(screen.getByTestId("meet-symbol").textContent).toBe("ក");
+  });
+});
