@@ -37,10 +37,19 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const pickWho = (look = "fox", nick = "Clever Fox") => {
+/** The steps after the first: a look (which moves on by itself), then a name. */
+const pickWho = async (look = "fox", nick = "Clever Fox") => {
   fireEvent.click(screen.getByRole("button", { name: look }));
-  fireEvent.click(screen.getByRole("button", { name: nick }));
+  if (vi.isFakeTimers()) {
+    await act(async () => void (await vi.advanceTimersByTimeAsync(300)));
+    fireEvent.click(screen.getByRole("button", { name: nick }));
+  } else {
+    fireEvent.click(await screen.findByRole("button", { name: nick }));
+  }
 };
+
+/** The host's first step (the game) is ready by default: Next to the look. */
+const pastTheGame = () => fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
 describe("the invitation code", () => {
   it("is forgiving of how it was typed or pasted", () => {
@@ -76,9 +85,10 @@ describe("joining as a guest", () => {
     api.join.mockResolvedValue(seat(atTheDoor()));
     render(<GroupHome userToken={null} settings={DEFAULT_SETTINGS} initialCode="abc234" onExit={() => {}} />);
     expect(screen.queryByRole("textbox", { name: /name/i })).toBeNull();
-    // Not until the player has picked who to be.
-    expect((screen.getByRole("button", { name: "Join" }) as HTMLButtonElement).disabled).toBe(true);
-    pickWho();
+    // A code from the link is already in: the first question is the look, and Next waits for one.
+    expect(screen.getByRole("heading", { name: "Pick your look" })).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
+    await pickWho();
     fireEvent.click(screen.getByRole("button", { name: "Join" }));
     await screen.findByText("Waiting for the host to let you in…");
     expect(api.join).toHaveBeenCalledWith("ABC234", { name: "Clever Fox", avatar: "fox" }, null);
@@ -90,7 +100,7 @@ describe("joining as a guest", () => {
     api.join.mockResolvedValue(seat(atTheDoor()));
     api.poll.mockResolvedValue(lobbyForFox());
     render(<GroupHome userToken={null} settings={DEFAULT_SETTINGS} initialCode="abc234" onExit={() => {}} />);
-    pickWho();
+    await pickWho();
     fireEvent.click(screen.getByRole("button", { name: "Join" }));
     await screen.findByText("ABC 234", {}, { timeout: 4000 });
     expect(screen.getByText("Waiting for the host to start the game…")).toBeTruthy();
@@ -101,7 +111,7 @@ describe("joining as a guest", () => {
     api.join.mockResolvedValue(seat(atTheDoor()));
     api.poll.mockRejectedValue(new ApiError(403, "not_in_room", "no"));
     render(<GroupHome userToken={null} settings={DEFAULT_SETTINGS} initialCode="abc234" onExit={() => {}} />);
-    pickWho();
+    await pickWho();
     fireEvent.click(screen.getByRole("button", { name: "Join" }));
     await screen.findByText("The host did not let you in.", {}, { timeout: 4000 });
   });
@@ -109,7 +119,7 @@ describe("joining as a guest", () => {
   it("greys out a nickname that someone already took and asks for another", async () => {
     api.join.mockRejectedValue(new ApiError(409, "name_taken", "taken"));
     render(<GroupHome userToken={null} settings={DEFAULT_SETTINGS} initialCode="ABC234" onExit={() => {}} />);
-    pickWho();
+    await pickWho();
     fireEvent.click(screen.getByRole("button", { name: "Join" }));
     await screen.findByText("Someone already picked that nickname. Pick another.");
     expect((screen.getByRole("button", { name: "Clever Fox" }) as HTMLButtonElement).disabled).toBe(true);
@@ -118,7 +128,7 @@ describe("joining as a guest", () => {
   it("says why a room cannot be joined", async () => {
     api.join.mockRejectedValue(new ApiError(404, "room_not_found", "x"));
     render(<GroupHome userToken={null} settings={DEFAULT_SETTINGS} initialCode="ABC234" onExit={() => {}} />);
-    pickWho();
+    await pickWho();
     fireEvent.click(screen.getByRole("button", { name: "Join" }));
     await screen.findByText("That code does not match an open room.");
   });
@@ -132,7 +142,8 @@ describe("the host", () => {
     hosted();
     render(<GroupHome userToken="user-token" settings={DEFAULT_SETTINGS} onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Open a room/ }));
-    pickWho("tiger", "Brave Tiger");
+    pastTheGame();
+    await pickWho("tiger", "Brave Tiger");
     fireEvent.click(screen.getByRole("button", { name: "Open a room" }));
     await screen.findByText("ABC 234");
     expect(api.open).toHaveBeenCalledWith(expect.objectContaining({ category: "countries", name: "Brave Tiger", avatar: "tiger" }), "user-token");
@@ -144,7 +155,8 @@ describe("the host", () => {
   const openAs = async () => {
     render(<GroupHome userToken="user-token" settings={DEFAULT_SETTINGS} onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Open a room/ }));
-    pickWho("tiger", "Brave Tiger");
+    pastTheGame();
+    await pickWho("tiger", "Brave Tiger");
     fireEvent.click(screen.getByRole("button", { name: "Open a room" }));
     await screen.findByText("ABC 234");
   };
@@ -186,7 +198,8 @@ describe("the host", () => {
     hosted();
     render(<GroupHome userToken="user-token" settings={DEFAULT_SETTINGS} onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Open a room/ }));
-    pickWho("tiger", "Brave Tiger");
+    pastTheGame();
+    await pickWho("tiger", "Brave Tiger");
     fireEvent.click(screen.getByRole("button", { name: "Open a room" }));
     await screen.findByText("ABC 234");
     fireEvent.click(screen.getByRole("button", { name: "Leave the room" }));
@@ -204,7 +217,8 @@ describe("staying in the room", () => {
     api.poll.mockRejectedValueOnce(new ApiError(403, "not_in_room", "x"));
     render(<GroupHome userToken="user-token" settings={DEFAULT_SETTINGS} onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Open a room/ }));
-    pickWho("tiger", "Brave Tiger");
+    pastTheGame();
+    await pickWho("tiger", "Brave Tiger");
     fireEvent.click(screen.getByRole("button", { name: "Open a room" }));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
@@ -229,7 +243,7 @@ describe("a dropped connection", () => {
     const lobby = room({ players: [player(), player({ pid: "p2", name: "Clever Fox", avatar: "fox", isHost: false, isKodaUser: false })] }, { pid: "p2", isHost: false, isKodaUser: false });
     api.poll.mockRejectedValue(new ApiError(0, "network", "offline"));
     render(<GroupHome userToken={null} settings={DEFAULT_SETTINGS} initialCode="abc234" onExit={() => {}} />);
-    pickWho();
+    await pickWho();
     fireEvent.click(screen.getByRole("button", { name: "Join" }));
     await act(async () => void (await vi.advanceTimersByTimeAsync(0)));
     // Far longer than the old give-up point: still reconnecting, not "closed", and the seat is still remembered.

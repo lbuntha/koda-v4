@@ -5559,7 +5559,18 @@
         "host_left": "The host left, so this room is closed. Ask them to open a new one.",
         "skill_room": "That code is for a lesson race. Join it from a skill's Play together.",
         "rebus_room": "That code is for Rebus Rush. Join it from Rebus Rush."
-      }
+      },
+      "step": {
+        "code": "Code",
+        "look": "Look",
+        "name": "Name",
+        "game": "Game",
+        "gameTitle": "Set up your game",
+        "next": "Next",
+        "back": "Back",
+        "of": "Step {n} of {total}"
+      },
+      "youAre": "You are"
     },
     "nick": {
       "brave-tiger": "Brave Tiger",

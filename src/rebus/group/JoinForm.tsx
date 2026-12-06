@@ -1,14 +1,14 @@
-/** Join a room: its code, then who to be. */
+/** Join a room in three steps: its code, a look, a name — then Join. */
 
 import React, { useState } from "react";
 import { LogIn } from "lucide-react";
 import { useT } from "../../lib/i18n";
-import { themeSystem } from "../../lib/themeSystem";
-import { UIButton, UIInput } from "../../components/ui";
+import { UIInput } from "../../components/ui";
 import { ApiError } from "../../lib/sync";
 import { roomErrorKey } from "./errors";
 import { GroupAPI } from "./groupApi";
-import { NicknamePicker } from "./NicknamePicker";
+import { LookPicker, NamePicker, PlayerPreview } from "./NicknamePicker";
+import { RoomSteps } from "./RoomSteps";
 import { CODE_PATTERN, cleanCode } from "./roomLink";
 import type { AnyRoomView, Seat as SharedSeat } from "../../group/types";
 import { NO_SUGGESTIONS } from "../noSuggestions";
@@ -36,13 +36,18 @@ const WRONG_GAME = { skill_room: "skill", rebus_room: "rebus" } as const;
 export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJoined, join: joinRoom = GroupAPI.join, onWrongGame }) => {
   const { t } = useT();
   const [code, setCode] = useState(cleanCode(initialCode ?? ""));
+  // A code from an invitation link is already filled: start at the look.
+  const [step, setStep] = useState(CODE_PATTERN.test(cleanCode(initialCode ?? "")) ? 1 : 0);
+  /** Tapping a look is the whole answer: show it lit, then move on to the name. */
+  const pickLook = (look: string, at: number) => {
+    setAvatar(look);
+    window.setTimeout(() => setStep((now) => (now === at ? at + 1 : now)), 280);
+  };
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [taken, setTaken] = useState<string[]>([]);
-
-  const ready = CODE_PATTERN.test(code) && name !== "" && avatar !== "";
 
   const join = async () => {
     setBusy(true);
@@ -60,6 +65,9 @@ export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJo
       if (key === "rebus.group.err.name_taken") {
         setTaken((list) => [...list, name]);
         setName("");
+      } else if (key !== "rebus.group.err.network") {
+        // Most refusals are about the code (no such room, full, started): back to it.
+        setStep(0);
       }
     } finally {
       setBusy(false);
@@ -67,29 +75,58 @@ export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJo
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <label className="flex flex-col gap-1">
-        <span className={themeSystem.typography("h4")}>{t("rebus.group.codeLabel")}</span>
-        <UIInput
-          value={code}
-          onChange={(e) => setCode(cleanCode(e.target.value))}
-          inputMode="text"
-          {...NO_SUGGESTIONS}
-          autoCapitalize="characters"
-          maxLength={11}
-          placeholder="ABC123"
-          className="text-center text-2xl font-black tracking-[0.3em]"
-        />
-      </label>
-      <NicknamePicker name={name} avatar={avatar} onName={setName} onAvatar={setAvatar} taken={taken} />
-      {error && (
-        <p role="alert" className={themeSystem.flash("error")}>
-          {error}
-        </p>
-      )}
-      <UIButton size="lg" fullWidth icon={<LogIn />} isLoading={busy} disabled={!ready || busy} onClick={() => void join()}>
-        {t("rebus.group.joinNow")}
-      </UIButton>
-    </div>
+    <RoomSteps
+      step={step}
+      onStep={(n) => {
+        setError("");
+        setStep(n);
+      }}
+      error={error}
+      finish={{ label: t("rebus.group.joinNow"), icon: <LogIn />, busy, onClick: () => void join() }}
+      steps={[
+        {
+          id: "code",
+          label: t("rebus.group.step.code"),
+          title: t("rebus.group.codeLabel"),
+          ready: CODE_PATTERN.test(code),
+          content: (
+            <UIInput
+              aria-label={t("rebus.group.codeLabel")}
+              value={code}
+              onChange={(e) => setCode(cleanCode(e.target.value))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && CODE_PATTERN.test(code)) setStep(1);
+              }}
+              inputMode="text"
+              {...NO_SUGGESTIONS}
+              autoCapitalize="characters"
+              autoFocus
+              maxLength={11}
+              placeholder="ABC123"
+              className="text-center text-2xl font-black tracking-[0.3em]"
+            />
+          ),
+        },
+        {
+          id: "look",
+          label: t("rebus.group.step.look"),
+          title: t("rebus.group.pickLook"),
+          ready: avatar !== "",
+          content: <LookPicker avatar={avatar} onAvatar={(a) => pickLook(a, 1)} />,
+        },
+        {
+          id: "name",
+          label: t("rebus.group.step.name"),
+          title: t("rebus.group.pickName"),
+          ready: name !== "" && avatar !== "" && CODE_PATTERN.test(code),
+          content: (
+            <div className="space-y-3">
+              <PlayerPreview avatar={avatar} name={name} />
+              <NamePicker name={name} onName={setName} taken={taken} />
+            </div>
+          ),
+        },
+      ]}
+    />
   );
 };
