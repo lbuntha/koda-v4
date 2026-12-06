@@ -50,11 +50,13 @@ export interface RebusPageProps {
   onJoinCodeUsed?(): void;
   /** A code for a lesson race was typed into Rebus's door: the host takes the player there. */
   onLessonRoom?(code: string): void;
+  /** Opened from Play together: straight to opening a room, or to taking turns. Leaving it leaves Rebus. */
+  start?: "group-host" | "turns" | null;
   /** Inside Discovery, under its chips: the shared place header, the page's full width. */
   embedded?: boolean;
 }
 
-export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings: settingsProp, onDeepChange, onAwardXp, onExit, joinCode = null, onJoinCodeUsed, onLessonRoom, embedded = false }) => {
+export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings: settingsProp, onDeepChange, onAwardXp, onExit, joinCode = null, onJoinCodeUsed, onLessonRoom, start: opening = null, embedded = false }) => {
   const { t, language } = useT();
   const ownerSettings = useRebusSettings();
   const settings = settingsProp ?? ownerSettings;
@@ -80,9 +82,9 @@ export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings
   // A grown-up can switch off playing with others for this child ("Play with others").
   useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
   // Playing with friends: its own screens, opened from setup or from an invitation link.
-  const [group, setGroup] = useState(joinCode !== null);
+  const [group, setGroup] = useState(joinCode !== null || opening === "group-host");
   // Taking turns on this device: its own screens, no network.
-  const [turns, setTurns] = useState(false);
+  const [turns, setTurns] = useState(opening === "turns");
 
   useEffect(() => {
     onDeepChange?.(phase !== undefined || group || turns);
@@ -139,17 +141,19 @@ export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings
         settings={settings}
         counts={fullBank.counts}
         initialCode={joinCode}
+        startHost={opening === "group-host"}
         onAwardXp={onAwardXp}
         onLessonRoom={onLessonRoom}
         onExit={() => {
           setGroup(false);
           onJoinCodeUsed?.();
+          if (opening) onExit?.();
         }}
       />
     );
   }
 
-  if (turns) return <TurnsHome puzzles={bank.puzzles} counts={bank.counts} settings={settings} onExit={() => setTurns(false)} />;
+  if (turns) return <TurnsHome puzzles={bank.puzzles} counts={bank.counts} settings={settings} onExit={() => (opening ? onExit?.() : setTurns(false))} />;
 
   if (!round.state && fullBank.puzzles.length === 0) return <RebusEmpty loaded={fullBank.loaded} onBack={onExit} />;
 

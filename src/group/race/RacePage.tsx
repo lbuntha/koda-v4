@@ -24,6 +24,8 @@ export interface RacePageProps {
   /** The skill a race can be opened for. Absent when arriving by an invitation link: joining only. */
   host?: { skillId: string; skillName: string; lessons: readonly RaceLessonChoice[]; suggested?: string };
   initialCode?: string | null;
+  /** Opened from Play together's tile for this skill: straight to opening a room; Back returns there. */
+  startHost?: boolean;
   renderRound: RaceRoomProps["renderRound"];
   onExit(): void;
   /** A Rebus Rush code was typed into the race's door: the host takes the player there. */
@@ -32,11 +34,11 @@ export interface RacePageProps {
 
 type View = "choose" | "host" | "join" | "room";
 
-export const RacePage: React.FC<RacePageProps> = ({ userToken, host, initialCode = null, renderRound, onExit, onRebusRoom }) => {
+export const RacePage: React.FC<RacePageProps> = ({ userToken, host, initialCode = null, startHost = false, renderRound, onExit, onRebusRoom }) => {
   const { t } = useT();
   const stored = initialCode ? null : loadRaceSeat();
   const [seat, setSeat] = useState<{ code: string; token: string; initial: SkillRoomView | null } | null>(stored ? { ...stored, initial: null } : null);
-  const [view, setView] = useState<View>(stored ? "room" : initialCode || !host ? "join" : "choose");
+  const [view, setView] = useState<View>(stored ? "room" : initialCode || !host ? "join" : startHost ? "host" : "choose");
 
   const sit = (s: Seat<SkillRoomView>) => {
     saveRaceSeat({ code: s.room.code, token: s.playerToken });
@@ -48,13 +50,13 @@ export const RacePage: React.FC<RacePageProps> = ({ userToken, host, initialCode
   const leftRoom = () => {
     clearRaceSeat();
     setSeat(null);
-    if (host) setView("choose");
+    if (host && !startHost) setView("choose");
     else onExit();
   };
 
   if (view === "room" && seat) return <RaceRoom code={seat.code} token={seat.token} initial={seat.initial} renderRound={renderRound} onLeft={leftRoom} />;
 
-  const back = view === "choose" || !host ? onExit : () => setView("choose");
+  const back = view === "choose" || !host || startHost ? onExit : () => setView("choose");
   const card = themeSystem.card("interactive", `${themeSystem.spacing.card} flex min-h-11 flex-col items-start gap-2 text-left`);
 
   return (
@@ -65,8 +67,8 @@ export const RacePage: React.FC<RacePageProps> = ({ userToken, host, initialCode
         </UIButton>
       </div>
       <div>
-        <h2 className={themeSystem.typography("h2")}>{host ? t("race.titleFor", { skill: host.skillName }) : t("race.title")}</h2>
-        <p className={themeSystem.typography("subtitle")}>{t("race.subtitle")}</p>
+        <h2 className={themeSystem.typography("h2")}>{host ? t("race.titleFor", { skill: host.skillName }) : t("together.join")}</h2>
+        <p className={themeSystem.typography("subtitle")}>{host ? t("race.subtitle") : t("together.joinNote")}</p>
       </div>
 
       {view === "choose" && (

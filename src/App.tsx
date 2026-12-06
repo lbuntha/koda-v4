@@ -49,7 +49,7 @@ import {
   skillLessonNumber,
   type ResolvedLesson,
 } from "./curriculum";
-import { getSkill } from "./skills/registry";
+import { SKILLS, getSkill } from "./skills/registry";
 import { SkillStoreAPI, skillTitle } from "./lib/skillStore";
 import { useAudienceViewer } from "./skills/viewer";
 import { SignInScreen } from "./components/account/SignInScreen";
@@ -77,7 +77,8 @@ import { pickOf } from "./components/learn/LearnTiles";
 import { LastCourse } from "./khmerPath/lastCourse";
 import { clearRaceFromUrl, raceCodeFromUrl } from "./group/race/raceLink";
 import { RacePage } from "./group/race/RacePage";
-import { skillCanRace } from "./group/raceable";
+import { childMayPlayWithOthers, skillCanRace } from "./group/raceable";
+import { PlayTogetherPage } from "./group/PlayTogetherPage";
 import { ChildSettingsAPI } from "./lib/childSettings";
 import { loadRaceSeat } from "./group/race/raceSeat";
 import type { RaceRoomProps } from "./group/race/RaceRoom";
@@ -164,8 +165,10 @@ export default function App() {
   const [khmerPathOpen, setKhmerPathOpen] = useState<string | null>(null);
   /** A learner's subject tile in Learn: that subject's skills. Null is the tiles themselves. */
   const [learnSubject, setLearnSubject] = useState<string | null>(null);
-  /** Group play was opened from Friends, so leaving it returns there. */
-  const playFromFriends = useRef(false);
+  /** Play together: every game friends can play together, as a place in Discovery. */
+  const [playTogether, setPlayTogether] = useState(false);
+  /** Rebus opened from Play together, straight at a room or one-phone turns; leaving it returns there. */
+  const [rebusStart, setRebusStart] = useState<"group-host" | "turns" | null>(null);
   /* A letter on the Khmer Path is being written: the phone gets its whole screen, as in Trace. */
   const [khmerWriting, setKhmerWriting] = useState(false);
   /** A letter is open in a language course: Discovery steps its title and chips aside. */
@@ -177,7 +180,7 @@ export default function App() {
    * Playing a lesson together: opened from a skill's page (`skillId`, can open
    * a race) or from an invitation link (`code`, joins only). Null is not racing.
    */
-  const [race, setRace] = useState<{ skillId?: string; code?: string; resume?: boolean } | null>(() => {
+  const [race, setRace] = useState<{ skillId?: string; code?: string; resume?: boolean; startHost?: boolean } | null>(() => {
     const code = raceCodeFromUrl();
     // A seat this tab already holds: a refresh mid-race goes straight back to it.
     return code ? { code } : loadRaceSeat() ? { resume: true } : null;
@@ -1076,11 +1079,13 @@ export default function App() {
               childLayout={childLayout}
               value={learnCategory}
               onChange={(next) => startCategorySwitch(() => setLearnCategory(next))}
-              pick={pickOf({ category: learnCategory, subject: learnSubject, course: khmerPathOpen, game: wordGuessOpen ? "word" : rebusOpen ? "rebus" : null })}
+              pick={pickOf({ category: learnCategory, subject: learnSubject, course: khmerPathOpen, game: playTogether ? "together" : wordGuessOpen ? "word" : rebusOpen ? "rebus" : null })}
               onPick={(next) => {
                 setSelectedLearnSkillId(null);
                 setRebusOpen(false);
+                setRebusStart(null);
                 setWordGuessOpen(false);
+                setPlayTogether(next === "game:together");
                 setLearnSubject(next.startsWith("subject:") ? next.slice("subject:".length) : null);
                 if (next === "game:word") setWordGuessOpen(true);
                 if (next === "game:rebus") setRebusOpen(true);
@@ -1097,7 +1102,7 @@ export default function App() {
                 learnCategory === "lessons"
                   ? race !== null && !outsideHours && !dayDone
                     ? true
-                    : (rebusOpen || wordGuessOpen || khmerPathOpen) && !outsideHours && !dayDone
+                    : (rebusOpen || wordGuessOpen || khmerPathOpen || playTogether) && !outsideHours && !dayDone
                     ? /* Like Math: Discovery's title and chips stay over a place's first screen,
                          and step aside only inside a round or a letter. */
                       rebusOpen ? rebusDeep : khmerPathOpen ? khmerDeep : false
@@ -1148,6 +1153,7 @@ export default function App() {
                   userToken={session.accessToken}
                   host={race.skillId ? raceHostFor(race.skillId) : undefined}
                   initialCode={race.code ?? null}
+                  startHost={race.startHost}
                   renderRound={renderRaceRound}
                   onExit={() => {
                     clearRaceFromUrl();
@@ -1180,15 +1186,10 @@ export default function App() {
               ) : rebusOpen ? (
                 <RebusPage
                   joinCode={roomCode}
+                  start={rebusStart}
                   onJoinCodeUsed={() => {
                     clearRoomFromUrl();
                     setRoomCode(null);
-                    // Opened from Friends: Back goes back there, not into the solo game.
-                    if (playFromFriends.current) {
-                      playFromFriends.current = false;
-                      setRebusOpen(false);
-                      setActiveTab("friends");
-                    }
                   }}
                   onDeepChange={setRebusDeep}
                   onLessonRoom={(code) => {
@@ -1198,8 +1199,27 @@ export default function App() {
                     setRace({ code });
                   }}
                   onAwardXp={(earnedXp) => awardXp(earnedXp)}
-                  onExit={() => setRebusOpen(false)}
+                  onExit={() => {
+                    setRebusOpen(false);
+                    setRebusStart(null);
+                  }}
                   embedded
+                />
+              ) : playTogether ? (
+                <PlayTogetherPage
+                  online={Boolean(session) && childMayPlayWithOthers()}
+                  rebus={systemAllows("rebus.enabled")}
+                  skillIds={SKILLS.map((skill) => skill.manifest.id).filter((id) => canRace(id) && getSkillLessons(id, viewer).length > 0)}
+                  onJoin={() => setRace({})}
+                  onHostRebus={() => {
+                    setRebusStart("group-host");
+                    setRebusOpen(true);
+                  }}
+                  onHostSkill={(skillId) => setRace({ skillId, startHost: true })}
+                  onOnePhone={() => {
+                    setRebusStart("turns");
+                    setRebusOpen(true);
+                  }}
                 />
               ) : selectedLearnSkillId ? (
                 <LearnPage
@@ -1378,12 +1398,16 @@ export default function App() {
                 lifetimeXp={userProgress.xp}
                 onOpenLeaderboard={() => setActiveTab("leaderboard")}
                 onPlayTogether={() => {
-                  playFromFriends.current = true;
                   setInRound(false);
                   setLearnCategory("lessons");
                   setKhmerPathOpen(null);
-                  setRoomCode("");
-                  setRebusOpen(true);
+                  setSelectedLearnSkillId(null);
+                  setRebusOpen(false);
+                  setRebusStart(null);
+                  setWordGuessOpen(false);
+                  // A room screen left open is closed: Friends opens the list of games, not a half-typed code.
+                  if (!loadRaceSeat()) setRace(null);
+                  setPlayTogether(true);
                   setActiveTab("game");
                 }}
                 onStartLesson={(levelNumber) => void startLesson(levelNumber)}

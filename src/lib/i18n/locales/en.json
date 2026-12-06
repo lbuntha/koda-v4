@@ -7183,5 +7183,18 @@
     "thisWeek": "This week",
     "leaderboard": "Leaderboard",
     "leaderboardNote": "See your place this week, with buddies or everyone."
+  },
+  "together": {
+    "title": "Play together",
+    "subtitle": "Games you can play with friends.",
+    "join": "Join a room",
+    "joinNote": "Got a code from a friend? Type it in.",
+    "start": "Start a game",
+    "startNote": "Open a room, then share the code with friends.",
+    "rebusNote": "Race to solve picture puzzles",
+    "raceNote": "Race on the same lesson",
+    "onePhone": "Play on one phone",
+    "onePhoneNote": "Take turns side by side. No internet needed.",
+    "offFor": "Playing with others online is turned off. Ask a grown-up."
   }
 }

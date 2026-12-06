@@ -23,7 +23,7 @@ import type { LearnCategory } from "./LearnHub";
  * Where a learner's Learn page can go: a subject's skills, the books, writing
  * and drawing, or a language course. `all` is the page of tiles itself.
  */
-export type LearnPick = "all" | "books" | "trace" | "game:word" | "game:rebus" | `subject:${string}` | `course:${string}`;
+export type LearnPick = "all" | "books" | "trace" | "game:word" | "game:rebus" | "game:together" | `subject:${string}` | `course:${string}`;
 
 export interface LearnTile {
   id: Exclude<LearnPick, "all">;
@@ -78,7 +78,7 @@ export function learnTiles(
 }
 
 /** Which tile is open, from the three things App keeps about Learn. */
-export function pickOf({ category, subject, course, game }: { category: LearnCategory; subject: string | null; course: string | null; game?: "word" | "rebus" | null }): LearnPick {
+export function pickOf({ category, subject, course, game }: { category: LearnCategory; subject: string | null; course: string | null; game?: "word" | "rebus" | "together" | null }): LearnPick {
   if (category === "books" || category === "trace") return category;
   if (game) return `game:${game}`;
   if (course) return `course:${course}`;
@@ -236,6 +236,10 @@ export function useTileSources({ visibleOnly }: { visibleOnly: boolean }): Learn
     },
     ...(!visibleOnly || system.allows("rebus.enabled")
       ? [{ id: "game:rebus", label: t("rebus.entryTitle"), art: "discovery-rebus-rush", tone: "indigo" } satisfies LearnTile]
+      : []),
+    // Every game friends can play together, in one place.
+    ...(!visibleOnly || system.allows("rebus.enabled") || system.allows("group.skills")
+      ? [{ id: "game:together", label: t("together.title"), art: "menu-friends", tone: "emerald" } satisfies LearnTile]
       : []),
   ];
   return learnTiles(subjects, courses, { reading: t("learnHub.reading"), writing: t("learnHub.writing") }, games);
