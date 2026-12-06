@@ -102,7 +102,12 @@ export const AppNav: React.FC<AppNavProps> = ({
         className={childLayout ? "child-toolbar" : undefined}
         /* A learner's bar names the page they are on (Home, Discovery, …), so the
            page itself needs no second big title under it on a phone. */
-        title={<span className={childLayout ? "child-toolbar-brand" : undefined}>{(childLayout ? primary.find((item) => item.id === activeTab)?.label : undefined) ?? active?.label ?? config.brand.title}</span>}
+        /* The page's name in capitals (HOME, FRIENDS …): by CSS, so the translations stay as written and Khmer is untouched. */
+        title={(() => {
+          const page = (childLayout ? primary.find((item) => item.id === activeTab)?.label : undefined) ?? active?.label;
+          const cls = [childLayout ? "child-toolbar-brand" : "", page ? "uppercase tracking-wide" : ""].filter(Boolean).join(" ");
+          return <span className={cls || undefined}>{page ?? config.brand.title}</span>;
+        })()}
         subtitle={brandHeader ? undefined : session ? accountSubtitle(session) : config.brand.subtitle}
         actions={
           <>
