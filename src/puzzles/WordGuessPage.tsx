@@ -28,6 +28,7 @@ import { TileKeyboard, easyTiles } from "./ui/TileKeyboard";
 import { WordPicture } from "./ui/WordPicture";
 import { WordTiles, WordTileStyles } from "./ui/WordTiles";
 import { WordGuessResult } from "./ui/WordGuessResult";
+import { DiscoveryPlaceHeader } from "../components/learn/DiscoveryPlaceHeader";
 import { MAX_GUESSES, keyStates, scoreGuess, solved, tileLabel, tilesOf } from "./wordGuess";
 
 const PREFS = "koda_word_guess_prefs_v1";
@@ -93,9 +94,11 @@ export interface WordGuessPageProps {
   onExit(): void;
   onAwardXp?(xp: number): void;
   onDeepChange?(deep: boolean): void;
+  /** Inside Discovery, under its chips: the shared place header, no Back of its own, the page's own left edge. */
+  embedded?: boolean;
 }
 
-export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onAwardXp, onDeepChange }) => {
+export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onAwardXp, onDeepChange, embedded = false }) => {
   const { t, language } = useT();
   const viewer = useAudienceViewer();
   const snap = useSyncExternalStore(subscribeDaily, dailySnapshot, dailySnapshot);
@@ -154,45 +157,59 @@ export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onAwardXp,
 
   if (!puzzle) {
     return (
-      <div className="mx-auto max-w-lg space-y-4">
-        <UIButton variant="ghost" size="sm" icon={<ArrowLeft />} onClick={onExit}>
-          {t("wordGuess.back")}
-        </UIButton>
+      <div className={`max-w-lg space-y-4 ${embedded ? "" : "mx-auto"}`}>
+        {embedded ? (
+          <DiscoveryPlaceHeader title={t("wordGuess.title")} subtitle={t("wordGuess.tagline")} />
+        ) : (
+          <UIButton variant="ghost" size="sm" icon={<ArrowLeft />} onClick={onExit}>
+            {t("wordGuess.back")}
+          </UIButton>
+        )}
         <p className={themeSystem.card("default", "p-6 text-center text-body")}>{t("wordGuess.noWords")}</p>
       </div>
     );
   }
 
+  /* The streak, the phone's options button and How to play: on the right of either header. */
+  const headerActions = (
+    <>
+      <StreakChip />
+      {/* Phone only: language, length, today or practice and the keys fold away behind one button. */}
+      <button
+        type="button"
+        onClick={() => setOptionsOpen((o) => !o)}
+        aria-expanded={optionsOpen}
+        aria-label={t("wordGuess.options")}
+        className={`inline-flex shrink-0 items-center rounded-full p-2 text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 sm:hidden ${optionsOpen ? "bg-indigo-100 dark:bg-indigo-950" : "hover:bg-indigo-50"}`}
+      >
+        <SlidersHorizontal className="h-5 w-5" aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={() => setHelpOpen((o) => !o)}
+        aria-expanded={helpOpen}
+        aria-label={t("wordGuess.howTitle")}
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-bold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+      >
+        <HelpCircle className="h-5 w-5" aria-hidden /> <span className="hidden sm:inline">{t("wordGuess.howTitle")}</span>
+      </button>
+    </>
+  );
+
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 pb-6 lg:max-w-4xl">
+    <div className={`flex w-full max-w-lg flex-col gap-4 pb-6 lg:max-w-4xl ${embedded ? "" : "mx-auto"}`}>
       <WordTileStyles />
+      {embedded && <DiscoveryPlaceHeader title={t("wordGuess.title")} subtitle={t("wordGuess.tagline")} actions={headerActions} />}
+      {!embedded && (
       <div className="flex items-center gap-2">
         <UIButton variant="ghost" size="sm" icon={<ArrowLeft />} onClick={onExit} aria-label={t("wordGuess.back")}>
           <span className="hidden sm:inline">{t("wordGuess.back")}</span>
         </UIButton>
         <h2 className="min-w-0 flex-1 truncate text-xl font-black text-ink sm:text-2xl">{t("wordGuess.title")}</h2>
-        <StreakChip />
-        {/* Phone only: language, length, today or practice and the keys fold away behind one button. */}
-        <button
-          type="button"
-          onClick={() => setOptionsOpen((o) => !o)}
-          aria-expanded={optionsOpen}
-          aria-label={t("wordGuess.options")}
-          className={`inline-flex shrink-0 items-center rounded-full p-2 text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 sm:hidden ${optionsOpen ? "bg-indigo-100 dark:bg-indigo-950" : "hover:bg-indigo-50"}`}
-        >
-          <SlidersHorizontal className="h-5 w-5" aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={() => setHelpOpen((o) => !o)}
-          aria-expanded={helpOpen}
-          aria-label={t("wordGuess.howTitle")}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-bold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-        >
-          <HelpCircle className="h-5 w-5" aria-hidden /> <span className="hidden sm:inline">{t("wordGuess.howTitle")}</span>
-        </button>
+        {headerActions}
       </div>
-      <p className={`${themeSystem.typography("subtitle")} -mt-3 hidden sm:block`}>{t("wordGuess.tagline")}</p>
+      )}
+      {!embedded && <p className={`${themeSystem.typography("subtitle")} -mt-3 hidden sm:block`}>{t("wordGuess.tagline")}</p>}
 
       <div className={`${optionsOpen ? "flex" : "hidden"} flex-wrap items-center gap-2 sm:flex`}>
         <Segmented

@@ -50,9 +50,11 @@ export interface RebusPageProps {
   onJoinCodeUsed?(): void;
   /** A code for a lesson race was typed into Rebus's door: the host takes the player there. */
   onLessonRoom?(code: string): void;
+  /** Inside Discovery, under its chips: the shared place header, the page's full width. */
+  embedded?: boolean;
 }
 
-export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings: settingsProp, onDeepChange, onAwardXp, onExit, joinCode = null, onJoinCodeUsed, onLessonRoom }) => {
+export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings: settingsProp, onDeepChange, onAwardXp, onExit, joinCode = null, onJoinCodeUsed, onLessonRoom, embedded = false }) => {
   const { t, language } = useT();
   const ownerSettings = useRebusSettings();
   const settings = settingsProp ?? ownerSettings;
@@ -154,8 +156,8 @@ export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings
   if (!round.state) {
     return (
       <>
-        <RebusSetup bank={bank} settings={settings} results={results} onStart={(pick) => start(pick)} onGroup={childMayPlayWithOthers() ? () => setGroup(true) : undefined} onTurns={() => setTurns(true)} onBack={onExit} />
-        {short && <p role="alert" className={themeSystem.flash("info", "mx-auto mt-3 max-w-2xl")}>{t("rebus.noneFit")}</p>}
+        <RebusSetup bank={bank} settings={settings} results={results} onStart={(pick) => start(pick)} onGroup={childMayPlayWithOthers() ? () => setGroup(true) : undefined} onTurns={() => setTurns(true)} onBack={onExit} embedded={embedded} />
+        {short && <p role="alert" className={themeSystem.flash("info", embedded ? "mt-3" : "mx-auto mt-3 max-w-2xl")}>{t("rebus.noneFit")}</p>}
       </>
     );
   }

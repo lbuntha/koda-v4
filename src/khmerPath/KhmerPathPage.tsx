@@ -9,7 +9,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Check, ListChecks, Lock, PenLine, Play, Plus, Star, Volume2 } from "lucide-react";
+import { Check, ListChecks, Lock, PenLine, Play, Plus, Star, Volume2 } from "lucide-react";
 import { UIBadge, UIButton, UIProgressBar } from "../components/ui";
 import { themeSystem } from "../lib/themeSystem";
 import { useT } from "../lib/i18n";
@@ -34,6 +34,7 @@ import { hasRead, ReadContent, useCourseView, usePathUnits } from "./readContent
 import { pictureId } from "./content";
 import { lookalikeGroups, type CourseView } from "./course";
 import { languageName } from "./languages";
+import { DiscoveryBack, DiscoveryPlaceHeader } from "../components/learn/DiscoveryPlaceHeader";
 import { PathCourseProvider, pathCourseOf, sayIn, sayLetter, sayText, usePathCourse } from "./pathCourse";
 
 interface Props {
@@ -43,6 +44,10 @@ interface Props {
   isAuthor?: boolean;
   /** A letter is being written — the host can give the phone its whole screen. */
   onPlayingChange?(playing: boolean): void;
+  /** A letter is open (meeting, practice, writing): Discovery steps its title and chips aside. */
+  onDeepChange?(deep: boolean): void;
+  /** Inside Discovery, under its chips: the shared place header, no Back on the course's first screen. */
+  embedded?: boolean;
   /** A live course to play, by id (Khmer when unsaid). */
   courseId?: string;
   /** A course given whole (the Studio's drafts): played as given, nothing downloaded. */
@@ -92,7 +97,7 @@ const PathScreen: React.FC<Props & { course: CourseView; gated?: boolean }> = (p
   );
 };
 
-const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, course, progress, practiceOnly = false, startAt, gated = false }) => {
+const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, onDeepChange, embedded = false, course, progress, practiceOnly = false, startAt, gated = false }) => {
   const { t, language } = useT();
   const registration = useCourseRegistrations();
   // Authors see the whole course; a learner registers, then it opens in order by their age.
@@ -152,6 +157,11 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
     onPlayingChange?.(playing);
   }, [playing, onPlayingChange]);
   useEffect(() => () => onPlayingChange?.(false), [onPlayingChange]);
+  const deep = open !== null;
+  useEffect(() => {
+    onDeepChange?.(deep);
+  }, [deep, onDeepChange]);
+  useEffect(() => () => onDeepChange?.(false), [onDeepChange]);
 
   const settings: RoundSettings = {
     canHear: (l) => (course.language === "km" ? Boolean(SoundNames.clipFor("km", l.letter)) || canSpeak("km") : Boolean(SoundNames.clipFor(course.id, l.letter)) || canSpeakAny(course.language)),
@@ -358,18 +368,15 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-10">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onExit}
-          aria-label={t("khmerPath.back")}
-          className={themeSystem.button("ghost", "icon")}
-        >
-          <ArrowLeft className="h-5 w-5" aria-hidden />
-        </button>
-        <h1 className="text-xl font-black text-ink">{courseTitle}</h1>
-      </div>
+    <div className={`max-w-3xl space-y-5 pb-10 ${embedded ? "" : "mx-auto"}`}>
+      {embedded ? (
+        <DiscoveryPlaceHeader title={courseTitle} />
+      ) : (
+        <div className="flex items-center gap-2">
+          <DiscoveryBack onClick={onExit} />
+          <h1 className="text-xl font-black text-ink">{courseTitle}</h1>
+        </div>
+      )}
 
       <section className={`${themeSystem.card("default")} ${themeSystem.spacing.card} space-y-4`}>
         <div className="flex items-end justify-between gap-3">
@@ -535,10 +542,8 @@ const MeetLetter: React.FC<{
 
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-10">
+      <DiscoveryBack onClick={onBack} />
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onBack} aria-label={t("khmerPath.back")} className={themeSystem.button("ghost", "icon")}>
-          <ArrowLeft className="h-5 w-5" aria-hidden />
-        </button>
         <p className={EYEBROW}>{t("khmerPath.meetTitle")}</p>
         {isAuthor && !letter.checked ? <UIBadge variant="danger">{t("khmerPath.needsCheck")}</UIBadge> : null}
       </div>

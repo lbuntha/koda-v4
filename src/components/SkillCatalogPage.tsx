@@ -280,7 +280,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
       <div className="space-y-6 pb-24">
         {resume && (
           <section className="space-y-2.5">
-            <h2 className="text-lg font-semibold text-ink">{t("catalog.continueLearning")}</h2>
+            <h2 className="text-lg font-bold leading-tight text-ink">{t("catalog.continueLearning")}</h2>
             <button
               type="button"
               onClick={() => open(resume.id)}
@@ -303,13 +303,13 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
         )}
         {picks.length > 0 && (
           <section className="space-y-2.5">
-            <h2 className="text-lg font-semibold text-ink">{t("learnHub.recommended")}</h2>
+            <h2 className="text-lg font-bold leading-tight text-ink">{t("learnHub.recommended")}</h2>
             <div className={CARD_GRID}>{picks.map(card)}</div>
           </section>
         )}
         {more.length > 0 && (
           <section className="space-y-2.5">
-            <h2 className="text-lg font-semibold text-ink">{t("catalog.moreSkills")}</h2>
+            <h2 className="text-lg font-bold leading-tight text-ink">{t("catalog.moreSkills")}</h2>
             <div className={CARD_GRID}>{more.slice(0, moreShown).map(card)}</div>
             {more.length > moreShown && (
               <div className="flex justify-center pt-1">
@@ -483,7 +483,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
       <section>
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
-            <h2 className="font-black text-lg text-ink">
+            <h2 className="text-lg font-bold leading-tight text-ink">
               {query
                 ? t("catalog.searchResults")
                 : category !== "all"

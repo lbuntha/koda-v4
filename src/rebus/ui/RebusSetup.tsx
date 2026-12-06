@@ -21,6 +21,7 @@ import type { RebusSettings } from "../settings";
 import { useRebusCategories, type RebusBank } from "../bank";
 import type { CategoryId, Difficulty } from "../types";
 import { filterPuzzles } from "../round";
+import { DiscoveryPlaceHeader } from "../../components/learn/DiscoveryPlaceHeader";
 import type { Results, StatusFilter } from "../results";
 
 export interface RebusChoice {
@@ -46,12 +47,14 @@ export interface RebusSetupProps {
   /** Take turns on this device: no internet needed. */
   onTurns?(): void;
   onBack?(): void;
+  /** Inside Discovery: the shared place header under the chips, and the page's full width (as Math). */
+  embedded?: boolean;
 }
 
 const LEVEL_KEYS = ["easy", "medium", "hard"] as const;
 const STATUS_KEYS: readonly StatusFilter[] = ["all", "new", "retry", "clean"];
 
-export const RebusSetup: React.FC<RebusSetupProps> = ({ bank, settings, results = {}, onStart, onGroup, onTurns, onBack }) => {
+export const RebusSetup: React.FC<RebusSetupProps> = ({ bank, settings, results = {}, onStart, onGroup, onTurns, onBack, embedded = false }) => {
   const { t } = useT();
   const cats = useRebusCategories();
   const firstWithPuzzles = cats.find((c) => (bank.counts[c.id] ?? 0) > 0)?.id ?? "mixed";
@@ -93,19 +96,30 @@ export const RebusSetup: React.FC<RebusSetupProps> = ({ bank, settings, results 
   const topicName = category === "mixed" ? t("rebus.mixed") : categoryLabel(category);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-20">
-      {(onBack || step === "options") && (
-        <div>
-          <UIButton variant="ghost" size="sm" icon={<ArrowLeft />} onClick={step === "options" ? () => setStep("topic") : onBack}>
-            {step === "options" ? t("rebus.changeTopic") : t("rebus.back")}
-          </UIButton>
-        </div>
+    <div className={`flex w-full flex-col gap-5 pb-20 ${embedded ? "" : "mx-auto max-w-2xl"}`}>
+      {embedded ? (
+        /* Under Discovery's chips: no Back on the first screen (the chips are the way out), the one Back style below it. */
+        <DiscoveryPlaceHeader
+          title={t("rebus.title")}
+          subtitle={t("rebus.tagline")}
+          onBack={step === "options" ? () => setStep("topic") : undefined}
+          backLabel={t("rebus.changeTopic")}
+        />
+      ) : (
+        <>
+          {(onBack || step === "options") && (
+            <div>
+              <UIButton variant="ghost" size="sm" icon={<ArrowLeft />} onClick={step === "options" ? () => setStep("topic") : onBack}>
+                {step === "options" ? t("rebus.changeTopic") : t("rebus.back")}
+              </UIButton>
+            </div>
+          )}
+          <div>
+            <h2 className={themeSystem.typography("h2")}>{t("rebus.title")}</h2>
+            <p className={themeSystem.typography("subtitle")}>{t("rebus.tagline")}</p>
+          </div>
+        </>
       )}
-
-      <div>
-        <h2 className={themeSystem.typography("h2")}>{t("rebus.title")}</h2>
-        <p className={themeSystem.typography("subtitle")}>{t("rebus.tagline")}</p>
-      </div>
 
       {step === "topic" && (
         <>
@@ -113,7 +127,7 @@ export const RebusSetup: React.FC<RebusSetupProps> = ({ bank, settings, results 
             <h3 id="rebus-topic" className={themeSystem.typography("h4")}>
               {t("rebus.chooseTopic")}
             </h3>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${embedded ? "xl:grid-cols-3" : ""}`}>
               {[
                 ...cats.map((c) => ({
                   id: c.id as CategoryId | "mixed",
@@ -160,16 +174,18 @@ export const RebusSetup: React.FC<RebusSetupProps> = ({ bank, settings, results 
               })}
             </div>
           </section>
-          {onGroup && (
-            <UIButton variant="secondary" size="lg" fullWidth icon={<Users />} onClick={onGroup}>
-              {t("rebus.group.playWithFriends")}
-            </UIButton>
-          )}
-          {onTurns && (
-            <UIButton variant="secondary" size="lg" fullWidth icon={<Hand />} onClick={onTurns}>
-              {t("rebus.turns.openCard")}
-            </UIButton>
-          )}
+          <div className={embedded ? "grid gap-3 sm:grid-cols-2" : "contents"}>
+            {onGroup && (
+              <UIButton variant="secondary" size="lg" fullWidth icon={<Users />} onClick={onGroup}>
+                {t("rebus.group.playWithFriends")}
+              </UIButton>
+            )}
+            {onTurns && (
+              <UIButton variant="secondary" size="lg" fullWidth icon={<Hand />} onClick={onTurns}>
+                {t("rebus.turns.openCard")}
+              </UIButton>
+            )}
+          </div>
         </>
       )}
 

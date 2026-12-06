@@ -168,6 +168,8 @@ export default function App() {
   const playFromFriends = useRef(false);
   /* A letter on the Khmer Path is being written: the phone gets its whole screen, as in Trace. */
   const [khmerWriting, setKhmerWriting] = useState(false);
+  /** A letter is open in a language course: Discovery steps its title and chips aside. */
+  const [khmerDeep, setKhmerDeep] = useState(false);
   const [rebusDeep, setRebusDeep] = useState(false);
   // An invitation link to a Rebus Rush room: a guest sees the join screen before sign-in, a signed-in player is taken to it.
   const [roomCode, setRoomCode] = useState<string | null>(roomCodeFromUrl);
@@ -1074,7 +1076,7 @@ export default function App() {
               childLayout={childLayout}
               value={learnCategory}
               onChange={(next) => startCategorySwitch(() => setLearnCategory(next))}
-              pick={pickOf({ category: learnCategory, subject: learnSubject, course: khmerPathOpen })}
+              pick={pickOf({ category: learnCategory, subject: learnSubject, course: khmerPathOpen, game: wordGuessOpen ? "word" : rebusOpen ? "rebus" : null })}
               onPick={(next) => {
                 setSelectedLearnSkillId(null);
                 setRebusOpen(false);
@@ -1096,7 +1098,9 @@ export default function App() {
                   ? race !== null && !outsideHours && !dayDone
                     ? true
                     : (rebusOpen || wordGuessOpen || khmerPathOpen) && !outsideHours && !dayDone
-                    ? rebusOpen ? rebusDeep : true
+                    ? /* Like Math: Discovery's title and chips stay over a place's first screen,
+                         and step aside only inside a round or a letter. */
+                      rebusOpen ? rebusDeep : khmerPathOpen ? khmerDeep : false
                     : Boolean(selectedLearnSkillId) && !outsideHours && !dayDone
                   : learnCategory === "books"
                     ? libraryBookOpen && !learnClosed
@@ -1163,10 +1167,13 @@ export default function App() {
                   isAuthor={canTrace}
                   onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onPlayingChange={setKhmerWriting}
+                  onDeepChange={setKhmerDeep}
+                  embedded
                   onExit={() => setKhmerPathOpen(null)}
                 />
               ) : wordGuessOpen ? (
                 <WordGuessPage
+                  embedded
                   onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onExit={() => setWordGuessOpen(false)}
                 />
@@ -1192,6 +1199,7 @@ export default function App() {
                   }}
                   onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onExit={() => setRebusOpen(false)}
+                  embedded
                 />
               ) : selectedLearnSkillId ? (
                 <LearnPage
