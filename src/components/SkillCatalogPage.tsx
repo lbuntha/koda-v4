@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { BookOpen, CheckCircle2, RefreshCw, Search } from "lucide-react";
+import { BookOpen, Calculator, CheckCircle2, FlaskConical, LayoutGrid, Play, RefreshCw, Search } from "lucide-react";
 import { filterSkillCatalog, learnOrder } from "../lib/skillCatalog";
 import { useSkillCatalog } from "../lib/useSkillCatalog";
 import { useSkillRegistrations } from "../lib/skillRegistrationApi";
@@ -8,12 +8,14 @@ import { playSound } from "../utils/audio";
 import { offlineMessage, useOfflineDownload } from "../lib/offlineSkill";
 import { themeSystem } from "../lib/themeSystem";
 import { useIsCompact } from "../lib/useBreakpoint";
-import { UIBadge, UIButton, UIPageHeader, UISkillCard, UISearchInput } from "./ui";
+import { UIBadge, UIButton, UINavTile, UIPageHeader, UISkillCard, UISearchInput } from "./ui";
 import { subjectForSkill, useSubjects } from "../lib/subjects";
 import { refreshSystem } from "../lib/sync/system";
-import { useT } from "../lib/i18n";
+import { formatNumber, useT } from "../lib/i18n";
+import { UISkillThumbnail } from "./ui/UISkillThumbnail";
 import { RebusEntry } from "../rebus/ui/RebusEntry";
 import { WordGuessEntry } from "../puzzles/ui/WordGuessEntry";
+import { UNFILED } from "./learn/LearnTiles";
 import { KhmerPathEntry } from "../khmerPath/KhmerPathEntry";
 import { useSystem } from "../lib/sync/useSystem";
 import { StarterPicks } from "./learn/StarterPicks";
@@ -33,9 +35,18 @@ export interface SkillCatalogPageProps {
   onOpenKhmerPath?(course: string): void;
   /** Shown inside Learn, which carries the page's title: keep only the admin badge. */
   embedded?: boolean;
+  childLayout?: boolean;
+  /**
+   * The subject chosen outside the page — a learner's Learn tiles. Given (even
+   * as null, meaning all), it drives the filter and the page draws no chips of
+   * its own, so a learner never sees two rows of the same choice.
+   */
+  subject?: string | null;
 }
 
 const PAGE_SIZE = 12;
+/** A learner's "More skills" grows six at a time: two rows on a laptop, a short scroll on a phone. */
+const LEARNER_PAGE = 6;
 
 /**
  * One shape for both shelves, so a card is the same size wherever it appears.
@@ -54,8 +65,6 @@ const CARD_GRID = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-
  * opens on a tap, and it is always open on a library big enough to need it.
  */
 const SEARCH_FROM = 12;
-/** The chip for skills nobody has filed under a subject yet. */
-const UNFILED = "__unfiled";
 /** A phone gets rows; a poster grid needs width to be a grid at all. */
 const ROW_LIST = "space-y-2.5";
 
@@ -68,6 +77,8 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   onOpenWordGuess,
   onOpenKhmerPath,
   embedded = false,
+  childLayout = false,
+  subject,
 }) => {
   const { skills, viewer } = useSkillCatalog(completedLevels);
   const { t } = useT();
@@ -75,9 +86,12 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   const subjects = useSubjects();
   const { registeredIds, register } = useSkillRegistrations();
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
+  const [ownCategory, setCategory] = useState("all");
+  const outside = subject !== undefined;
+  const category = outside ? subject ?? "all" : ownCategory;
   const [searchOpen, setSearchOpen] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+  const [moreShown, setMoreShown] = useState(LEARNER_PAGE);
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [registrationError, setRegistrationError] = useState<string | null>(null);
   const { progress: offline, prepare } = useOfflineDownload();
@@ -251,6 +265,77 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
     );
   }
 
+  /*
+   * A learner's Discovery on "All", as the owner's mockup lays it out: the
+   * place tiles above (the menu, games included), then where they left off,
+   * three skills picked for them, and the rest as "More skills", six at a
+   * time — the same skill card the rest of the app uses.
+   */
+  if (outside && subject === null) {
+    const others = browse.filter((skill) => skill.id !== resume?.id);
+    const picks = others.slice(0, 3);
+    // Everything else, a few at a time: pictures load as they are asked for, not all at once.
+    const more = others.slice(3);
+    return (
+      <div className="space-y-6 pb-24">
+        {resume && (
+          <section className="space-y-2.5">
+            <h2 className="text-lg font-semibold text-ink">{t("catalog.continueLearning")}</h2>
+            <button
+              type="button"
+              onClick={() => open(resume.id)}
+              className={themeSystem.card("interactive", "flex w-full items-center gap-3 p-3 text-left")}
+            >
+              <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-surface-muted">
+                <UISkillThumbnail thumbnail={resume.thumbnail} fallbackIconName={resume.iconName} category={resume.category} fill cover />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold text-ink">{resume.name}</span>
+                <span className="block truncate text-sm text-muted">
+                  {[resume.subjectName, `${formatNumber(resume.completedLessons)}/${formatNumber(resume.lessonCount)}`].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-violet-600 text-white dark:bg-violet-500">
+                <Play className="size-4 fill-current" />
+              </span>
+            </button>
+          </section>
+        )}
+        {picks.length > 0 && (
+          <section className="space-y-2.5">
+            <h2 className="text-lg font-semibold text-ink">{t("learnHub.recommended")}</h2>
+            <div className={CARD_GRID}>{picks.map(card)}</div>
+          </section>
+        )}
+        {more.length > 0 && (
+          <section className="space-y-2.5">
+            <h2 className="text-lg font-semibold text-ink">{t("catalog.moreSkills")}</h2>
+            <div className={CARD_GRID}>{more.slice(0, moreShown).map(card)}</div>
+            {more.length > moreShown && (
+              <div className="flex justify-center pt-1">
+                <UIButton type="button" variant="secondary" onClick={() => setMoreShown((n) => n + LEARNER_PAGE)}>
+                  {t("catalog.showMore")}
+                </UIButton>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+    );
+  }
+
+  const featured = (
+    <>
+      {firstDay && onStartLesson && (
+        <StarterPicks skills={skills} viewer={viewer} completedLevels={completedLevels} onStartLesson={onStartLesson} />
+      )}
+      {/* Language courses are tiles of their own on a learner's Learn. */}
+      {onOpenKhmerPath && !outside && <KhmerPathEntry onOpen={onOpenKhmerPath} />}
+      {onOpenWordGuess && <WordGuessEntry onOpen={onOpenWordGuess} />}
+      {onOpenRebus && system.allows("rebus.enabled") && <RebusEntry onOpen={onOpenRebus} />}
+    </>
+  );
+
   return (
     /* `pb-24`: the last row of cards scrolls clear of the floating Ask Koda button. */
     <div className={`${themeSystem.spacing.section} pb-24`}>
@@ -276,20 +361,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
       />
       )}
 
-      {/* The first day, before anything is added: three skills that start in
-          one tap lead the page, ahead of a shelf of "Add" buttons. */}
-      {firstDay && onStartLesson && (
-        <StarterPicks
-          skills={skills}
-          viewer={viewer}
-          completedLevels={completedLevels}
-          onStartLesson={onStartLesson}
-        />
-      )}
-
-      {onOpenKhmerPath && <KhmerPathEntry onOpen={onOpenKhmerPath} />}
-      {onOpenWordGuess && <WordGuessEntry onOpen={onOpenWordGuess} />}
-      {onOpenRebus && system.allows("rebus.enabled") && <RebusEntry onOpen={onOpenRebus} />}
+      {!childLayout && !outside && featured}
 
       {showSearch && (
         <UISearchInput
@@ -304,19 +376,27 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
         />
       )}
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1" aria-label={t("catalog.subjects")}>
+      {!outside && <div role="group" className={childLayout ? "grid grid-cols-2 gap-2.5 p-0.5 sm:grid-cols-3 sm:gap-4" : "flex items-center gap-2 overflow-x-auto pb-1"} aria-label={t("catalog.subjects")}>
         {[
           { id: "all", name: t("catalog.forYou") },
           ...categories,
           ...(unfiledCount ? [{ id: UNFILED, name: t("catalog.unfiled") }] : []),
-        ].map(({ id: value, name }) => (
+        ].map(({ id: value, name }) => {
+          const selectSubject = () => {
+            setCategory(value);
+            setVisibleLimit(PAGE_SIZE);
+          };
+          if (childLayout) {
+            const Icon = value === "math" ? Calculator : value === "science" ? FlaskConical : value === "all" ? LayoutGrid : BookOpen;
+            return (
+              <UINavTile key={value} large icon={<Icon />} label={name} isActive={category === value} aria-pressed={category === value} onClick={selectSubject} />
+            );
+          }
+          return (
           <button
             key={value}
             type="button"
-            onClick={() => {
-              setCategory(value);
-              setVisibleLimit(PAGE_SIZE);
-            }}
+            onClick={selectSubject}
             aria-pressed={category === value}
             className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold border-2 transition ${
               category === value
@@ -333,8 +413,16 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
                   : skills.filter((skill) => skill.subjectId === value).length}
             </span>
           </button>
-        ))}
-        {!showSearch && (
+          );
+        })}
+        {!showSearch && (childLayout ? (
+          <UINavTile
+            large
+            icon={<Search />}
+            label={t("catalog.search")}
+            onClick={() => setSearchOpen(true)}
+          />
+        ) : (
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -344,8 +432,11 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </button>
-        )}
-      </div>
+        ))}
+      </div>}
+
+      {/* On a learner's tiles the games stay on "All", under the tiles; a subject shows its skills only. */}
+      {childLayout && (!outside || subject === null) && featured}
 
       {registrationError && <p className={themeSystem.flash("error")}>{registrationError}</p>}
 

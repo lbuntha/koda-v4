@@ -11,7 +11,7 @@ import { navDefaults, splitTabs, useNavItems } from "./navRecord";
 import type { TabId } from "./navTabs";
 import { StatisticsModal } from "./account/StatisticsModal";
 import { AchievementsModal } from "./account/AchievementsModal";
-import { formatNumber, useT } from "../lib/i18n";
+import { formatNumber, hasMessage, useT } from "../lib/i18n";
 
 const config = navDefaults;
 
@@ -24,6 +24,7 @@ const compact = (value: number): string => {
 };
 
 export interface AppNavProps {
+  childLayout?: boolean;
   activeTab: TabId;
   onSelectTab: (tab: TabId) => void;
   userProgress: UserProgress;
@@ -52,6 +53,7 @@ export interface AppNavProps {
  * decided once for both.
  */
 export const AppNav: React.FC<AppNavProps> = ({
+  childLayout = false,
   activeTab,
   onSelectTab,
   userProgress,
@@ -64,9 +66,10 @@ export const AppNav: React.FC<AppNavProps> = ({
   const items = useNavItems();
   const { t } = useT();
 
-  const { primary, overflow } = splitTabs(items);
+  const { primary, overflow } = splitTabs(items, { learner: childLayout, word: (key) => (hasMessage(key) ? t(key) : undefined) });
 
   const active = items.find((item) => item.id === activeTab);
+  const brandHeader = childLayout && primary.some((item) => item.id === activeTab);
   /*
    * A page reached from inside Settings keeps Settings lit.
    *
@@ -96,8 +99,12 @@ export const AppNav: React.FC<AppNavProps> = ({
            40px of the one line that has to say which page this is, to repeat
            what the icon on the home screen already said. The rail carries the
            brand at the widths with room for it. */
-        title={active?.label ?? config.brand.title}
-        subtitle={session ? accountSubtitle(session) : config.brand.subtitle}
+        className={childLayout ? "child-toolbar" : undefined}
+        leading={brandHeader && config.brand.logoUrl ? (
+          <img src={config.brand.logoUrl} alt="" className="child-toolbar-brand size-8 shrink-0 rounded-lg sm:size-9" />
+        ) : undefined}
+        title={<span className={childLayout ? "child-toolbar-brand" : undefined}>{brandHeader ? config.brand.title : active?.label ?? config.brand.title}</span>}
+        subtitle={brandHeader ? undefined : session ? accountSubtitle(session) : config.brand.subtitle}
         actions={
           <>
             {/* Hidden outright when a parent has switched streaks off — a flame
@@ -134,7 +141,7 @@ export const AppNav: React.FC<AppNavProps> = ({
             >
               <UIAppBarChip
                 icon={<Zap className="fill-current" />}
-                value={compact(userProgress.xp)}
+                value={childLayout ? formatNumber(userProgress.xp) : compact(userProgress.xp)}
                 label={t("progress.xp", { xp: userProgress.xp })}
               />
             </button>
@@ -143,14 +150,17 @@ export const AppNav: React.FC<AppNavProps> = ({
                 list rather than a refusal, and drawing one would be a control
                 that never has anything in it. */}
             {session && !session.learnerId && <NotificationsBell />}
+            {/* A learner's laptop has the profile card on the rail; this copy is for a phone, which has no rail. */}
             {config.profile && (
-              <AccountMenu profile={config.profile} onOpenProfile={onOpenProfile ?? (() => onSelectTab("profile"))} />
+              <span className={childLayout ? "child-toolbar-profile" : "contents"}>
+                <AccountMenu profile={config.profile} onOpenProfile={onOpenProfile ?? (() => onSelectTab("profile"))} onOpenSettings={childLayout ? () => onSelectTab("settings") : undefined} />
+              </span>
             )}
           </>
         }
       />
 
-      <UITabBar items={tabs} activeId={activeInOverflow ? "settings" : activeTab} onSelect={go} />
+      <UITabBar items={tabs} activeId={activeInOverflow && !childLayout ? "settings" : activeTab} onSelect={go} />
 
       <StatisticsModal
         isOpen={statsOpen}

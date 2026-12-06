@@ -83,6 +83,7 @@ export const UISidebar: React.FC<UISidebarProps> = ({
   return (
     <UISidebarContext.Provider value={ctx}>
       <aside
+        data-collapsed={isCollapsed || undefined}
         className={`${s.aside} ${
           isCollapsed ? s.widthCollapsed : s.widthExpanded
         } ${className}`}
@@ -108,7 +109,8 @@ export const UISidebar: React.FC<UISidebarProps> = ({
                   setIsCollapsed(true);
                 }}
                 className={s.iconButton}
-                title={t("sidebar.collapse")}
+                data-rail-toggle
+              title={t("sidebar.collapse")}
                 aria-label={t("sidebar.collapse")}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -126,6 +128,7 @@ export const UISidebar: React.FC<UISidebarProps> = ({
                 setIsCollapsed(false);
               }}
               className={`${s.iconButton} mx-auto mt-3`}
+              data-rail-toggle
               title={t("sidebar.expand")}
               aria-label={t("sidebar.expand")}
             >

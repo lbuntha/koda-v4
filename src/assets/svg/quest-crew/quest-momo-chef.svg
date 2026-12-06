@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100">
+  <title>Momo the Chef</title>
+  <defs>
+    <radialGradient id="chef-bg" cx="40%" cy="26%" r="78%">
+      <stop stop-color="#FCF6FF" />
+      <stop offset="1" stop-color="#E0CAFA" />
+    </radialGradient>
+    <radialGradient id="chef-mango" cx="37%" cy="31%" r="79%">
+      <stop stop-color="#FFF095" />
+      <stop offset=".55" stop-color="#FFCA56" />
+      <stop offset="1" stop-color="#EE8A32" />
+    </radialGradient>
+    <linearGradient id="chef-hat" x2=".4" y2="1">
+      <stop stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#E2D6EF" />
+    </linearGradient>
+    <linearGradient id="chef-bowl" x2=".47" y2="1">
+      <stop stop-color="#C594F4" />
+      <stop offset="1" stop-color="#7348BB" />
+    </linearGradient>
+    <linearGradient id="chef-apron" x2=".35" y2="1">
+      <stop stop-color="#FFF9ED" />
+      <stop offset="1" stop-color="#F4C9B3" />
+    </linearGradient>
+  </defs>
+  <circle data-avatar-background="true" cx="50" cy="50" r="47" fill="url(#chef-bg)" />
+  <ellipse cx="51" cy="87" rx="27" ry="4" fill="#7953A1" opacity=".16" />
+  <path d="M36 77 Q28 85 35 88 Q42 91 47 82 M57 77 Q68 84 62 88 Q56 91 51 82" fill="#E3943E" />
+  <path d="M48 25 C62 23 74 32 76 49 C80 69 65 84 51 84 C36 84 23 77 23 61 C23 48 32 27 48 25Z" fill="url(#chef-mango)" stroke="#C9803D" stroke-width="1.5" />
+  <path d="M31 48 Q35 36 44 32" fill="none" stroke="#FFF4A9" stroke-width="2.4" stroke-linecap="round" opacity=".8" />
+  <path d="M32 29 C24 28 22 19 28 16 Q32 12 39 15 Q43 7 51 10 Q58 10 60 15 C69 11 78 17 74 25 Q71 29 67 29 L66 36 Q49 39 33 35Z" fill="url(#chef-hat)" stroke="#796684" stroke-width="1.7" />
+  <path d="M34 29 Q49 33 67 29 M39 19 Q42 20 42 24 M57 18 Q61 20 61 24" fill="none" stroke="#C9B9D9" stroke-linecap="round" stroke-width="1.6" />
+  <path d="M61 29 Q70 20 79 24 Q74 33 63 33Z" fill="#70B96E" stroke="#4D9661" stroke-width="1.1" />
+  <ellipse cx="40" cy="48" rx="4" ry="5.3" fill="#50313E" />
+  <ellipse cx="61" cy="48" rx="4" ry="5.3" fill="#50313E" />
+  <circle cx="38.8" cy="46.4" r="1.5" fill="#FFF8E5" />
+  <circle cx="59.8" cy="46.4" r="1.5" fill="#FFF8E5" />
+  <ellipse cx="33" cy="54.5" rx="4.8" ry="2.6" fill="#F6A482" />
+  <ellipse cx="68" cy="54.5" rx="4.8" ry="2.6" fill="#F6A482" />
+  <path d="M46 54 Q50 60 55 54" fill="none" stroke="#8F5042" stroke-linecap="round" stroke-width="1.9" />
+  <path d="M32 61 Q36 65 39 64 L43 60 Q49 64 56 60 L62 65 Q66 64 69 60 L67 76 Q57 84 43 81 Q34 80 31 75Z" fill="url(#chef-apron)" stroke="#C09084" stroke-width="1.3" />
+  <path d="M42 69 Q48 73 54 69 L54 74 Q48 78 42 74Z" fill="#F6B2A1" stroke="#D49588" stroke-width="1" />
+  <path d="M73 64 L82 49" fill="none" stroke="#996946" stroke-linecap="round" stroke-width="2.7" />
+  <ellipse cx="83" cy="47.2" rx="3.1" ry="4.7" transform="rotate(31 83 47.2)" fill="#E5B782" stroke="#A77854" stroke-width="1" />
+  <path d="M56 65 H87 Q84 81 73 82 Q61 82 56 65Z" fill="url(#chef-bowl)" stroke="#624398" stroke-width="1.5" />
+  <ellipse cx="71.5" cy="65" rx="15.5" ry="4.2" fill="#F5D8AE" stroke="#7750AC" stroke-width="1.6" />
+  <path d="M63 72 Q72 76 81 71" fill="none" stroke="#E1BBFA" stroke-linecap="round" stroke-width="1.7" />
+  <ellipse cx="58" cy="69" rx="4.5" ry="3.7" fill="url(#chef-mango)" />
+</svg>

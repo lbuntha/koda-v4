@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Wave</title>
+  <g transform="rotate(-14 52 58)">
+    <rect x="26" y="26" width="11" height="34" rx="5.5" fill="#F9C79F" />
+    <rect x="38" y="16" width="11" height="42" rx="5.5" fill="#FBCFB0" />
+    <rect x="50" y="14" width="11" height="44" rx="5.5" fill="#FBCFB0" />
+    <rect x="62" y="20" width="11" height="40" rx="5.5" fill="#F9C79F" />
+    <path fill="#FBCFB0" d="M26 52 H73 V66 C73 80 64 90 50 90 C38 90 30 83 27 74 L16 56 A6.5 6.5 0 0 1 27 49 L32 56 Z" />
+    <path fill="#F4AE85" d="M26 52 H40 V90 C33 88 29 82 27 74 L16 56 A6.5 6.5 0 0 1 27 49 L32 56 Z" opacity=".55" />
+  </g>
+  <path fill="none" stroke="#8B5CF6" stroke-width="4.5" stroke-linecap="round" d="M78 18 C84 22 87 28 88 35 M74 8 C84 12 92 22 94 32" />
+  <path fill="none" stroke="#EC4899" stroke-width="4.5" stroke-linecap="round" d="M14 30 C12 38 12 44 15 51" />
+</svg>

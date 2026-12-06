@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Math</title>
+  <defs>
+    <linearGradient id="case" x2="1" y2="1">
+      <stop stop-color="#cb93ff"/>
+      <stop offset=".5" stop-color="#9252f3"/>
+      <stop offset="1" stop-color="#6233c7"/>
+    </linearGradient>
+    <linearGradient id="key" x2="0" y2="1">
+      <stop stop-color="#f1d9ff"/>
+      <stop offset="1" stop-color="#b684ff"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="57" rx="20" ry="3.6" fill="#5530a2" opacity=".16"/>
+  <rect x="11" y="6" width="42" height="51" rx="12" fill="url(#case)" stroke="#7337cd" stroke-width="2"/>
+  <path d="M16 20v-2a7 7 0 0 1 7-7h16" fill="none" stroke="#f3cfff" stroke-width="2.5" stroke-linecap="round" opacity=".72"/>
+  <g fill="url(#key)" stroke="#7337cd" stroke-width="1.4">
+    <rect x="16" y="15" width="15" height="16" rx="4"/>
+    <rect x="33" y="15" width="15" height="16" rx="4"/>
+    <rect x="16" y="33" width="15" height="16" rx="4"/>
+    <rect x="33" y="33" width="15" height="16" rx="4"/>
+  </g>
+  <path d="M20 23h7m-3.5-3.5v7M37 23h7M21 38.5l5 5m0-5-5 5M37 41h7" fill="none" stroke="#57239f" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#57239f"><circle cx="40.5" cy="37.4" r="1"/><circle cx="40.5" cy="44.6" r="1"/></g>
+</svg>

@@ -22,6 +22,12 @@ export type TabId =
   // Where a skill's voice in another language is made, re-recorded and approved. content:write.
   | "voice-studio"
   | "profile"
+  // A learner's badges and collectibles, drawn from the Art library.
+  | "collections"
+  // Play together, the weekly board and the same-age feed, in one place.
+  | "friends"
+  // A learner's own record, day by day (the learning journal). Laptop rail only.
+  | "activities"
   | "leaderboard"
   | "skills"
   | "assets"

@@ -22,15 +22,17 @@
   },
   "nav": {
     "home": "Home",
-    "game": "Learn",
+    "game": "Discovery",
     "library": "Library",
     "trace": "Trace",
     "profile": "Profile",
     "leaderboard": "Leaderboard",
+    "collections": "Collections",
+    "friends": "Friends",
+    "activities": "Activities",
     "notifications": "Notifications",
     "notification-settings": "Notification Settings",
     "skills": "Skills",
-    "subjects": "Subjects",
     "translations": "Translations",
     "assets": "Art",
     "library-studio": "Library Studio",
@@ -60,7 +62,61 @@
     "lessons": "Think",
     "books": "Read",
     "trace": "Write",
-    "loading": "Getting ready…"
+    "all": "All",
+    "reading": "Reading",
+    "writing": "Writing & Drawing",
+    "pick": "What to learn",
+    "loading": "Getting ready…",
+    "subjects": "Subjects",
+    "recommended": "Recommended for you",
+    "morePlaces": "More ({n})",
+    "fewer": "Show less"
+  },
+  "discovery": {
+    "admin": {
+      "tab": "Discovery",
+      "title": "Discovery page",
+      "subtitle": "The tiles every learner sees on Discovery, in order. Move, hide, rename and choose a picture. A new subject, course or game joins at the bottom until you move it.",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "showName": "Show {name}",
+      "hideName": "Hide {name}",
+      "edit": "Edit",
+      "done": "Done",
+      "name": {
+        "en": "English name",
+        "km": "Khmer name"
+      },
+      "namePlaceholder": "Leave blank to keep the usual name",
+      "picture": "Picture",
+      "chooseArt": "Choose from Art",
+      "upload": "Upload image",
+      "uploading": "Uploading…",
+      "uploadFailed": "That image could not be uploaded. Try a PNG, JPG or WebP.",
+      "defaultPicture": "Use the usual picture",
+      "colour": "Colour",
+      "defaultColour": "Usual",
+      "tone": {
+        "cyan": "Sky",
+        "indigo": "Indigo",
+        "purple": "Purple",
+        "pink": "Pink",
+        "emerald": "Green"
+      },
+      "kind": {
+        "subject": "Subject",
+        "books": "Reading",
+        "trace": "Writing and drawing",
+        "course": "Language course",
+        "game": "Game"
+      },
+      "save": "Save",
+      "saved": "Saved. Every family sees the new Discovery page.",
+      "reset": "Reset to default",
+      "resetDone": "Back to the usual order and pictures.",
+      "offline": "Could not load the current Discovery page. Check the connection and try again.",
+      "saveFailed": "Could not save. Try again."
+    }
   },
   "ages": {
     "label": "Who it's for",
@@ -272,9 +328,40 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "childLearning": {
+    "hello": "Hi there!",
+    "helloName": "Hi, {name}!",
+    "morning": "Good morning, {name}!",
+    "afternoon": "Good afternoon, {name}!",
+    "evening": "Good evening, {name}!",
+    "greetingNote": "Keep learning, exploring and growing with Koda.",
+    "banner": {
+      "collection": "Banner collection",
+      "next": "Next up: {theme} at Level {level}",
+      "complete": "All banners unlocked",
+      "unlock": "Unlocks at Level {level}",
+      "unlocked": "Unlocked",
+      "current": "On your Home",
+      "themes": {
+        "storybook": "Storybook Meadow",
+        "fishing": "Fishing Pond",
+        "exploring": "Explorer Trail",
+        "stargazing": "Stargazing Camp"
+      }
+    },
+    "percent": "{percent}%",
+    "lessons": "{done} / {total} lessons",
+    "progressWelcome": "Your first lesson starts the ring. {total} lessons are waiting for you.",
+    "strengths": "Your strengths",
+    "subject": {
+      "math": "Math",
+      "science": "Science"
+    }
+  },
   "home": {
     "today": "Today",
     "yourSubjects": "Your subjects",
+    "keepGoing": "Keep going",
     "moreSubjects": "More subjects",
     "showFewer": "Show fewer",
     "showAll": {
@@ -2467,7 +2554,7 @@
       "wrong": "wrong",
       "showValueMoreRemainingNounLeft": "Show {value} more ({remaining} {noun} left)",
       "nothingLoggedYet": "Nothing logged yet",
-      "playARoundFromLearnTeacher": "Play a round from Learn. Teacher previews are deliberately not recorded.",
+      "playARoundFromLearnTeacher": "Play a round from Discovery. Teacher previews are deliberately not recorded.",
       "answers": "Answers",
       "roundsFinished": "Rounds finished",
       "sessions": "Sessions",
@@ -2541,7 +2628,7 @@
       "notShown": "not shown",
       "byAuthorLengthLessonsActivitylabelAges": "by {author} · {length} lessons · {activityLabel} · ages {value}–{value2} · {category}",
       "storeListing": "Store listing",
-      "whatALearnerSeesOnThe": "What a learner sees on the Learn page. Blank falls back to what the skill shipped.",
+      "whatALearnerSeesOnThe": "What a learner sees on the Discovery page. Blank falls back to what the skill shipped.",
       "reset": "Reset",
       "name": "Name",
       "shownWhereverALearnerSeesThis": "Shown wherever a learner sees this skill. Clearing it goes back to",
@@ -2629,7 +2716,7 @@
       "unassigned": "Unassigned",
       "saving": "Saving...",
       "saveSubject": "Save subject",
-      "chooseWhereThisSkillAppearsOn": "Choose where this skill appears on Learn. Manage subjects from the Subjects page."
+      "chooseWhereThisSkillAppearsOn": "Choose where this skill appears on Discovery. Manage subjects from the Subjects page."
     },
     "svgAssetEditorModal": {
       "editEditingid": "Edit {editingId}",
@@ -3624,13 +3711,13 @@
       "connectToLoadSubjectSettingsBefore": "Connect to load subject settings before editing. Reopen this page to retry.",
       "couldNotSaveSubjects": "Could not save subjects.",
       "subjects": "Subjects",
-      "groupSkillsOnLearnNamesAnd": "Group skills on Learn. Names and assignments apply to every learner.",
+      "groupSkillsOnLearnNamesAnd": "Group skills on Discovery. Names and assignments apply to every learner.",
       "saving": "Saving...",
       "saveSubjects": "Save subjects",
-      "subjectsSavedLearnNowUsesThese": "Subjects saved. Learn now uses these groups.",
+      "subjectsSavedLearnNowUsesThese": "Subjects saved. Discovery now uses these groups.",
       "loadingSubjects": "Loading subjects",
       "subjectList": "Subject list",
-      "moveSubjectsUpOrDownTo": "Move subjects up or down to set their order on Learn.",
+      "moveSubjectsUpOrDownTo": "Move subjects up or down to set their order on Discovery.",
       "subjectValueName": "Subject {value} name",
       "countSkills": "{count} skills",
       "moveNameUp": "Move {name} up",
@@ -6463,9 +6550,14 @@
   "levelUpMoment": {
     "continue": "Keep going"
   },
+  "talent": {
+    "title": "Talent & Insights",
+    "keepPlaying": "Play three different things to see your shape.",
+    "unsure": "Grey numbers need a few more rounds to be sure."
+  },
   "journal": {
-    "title": "My learning",
-    "titleFor": "{name}'s learning",
+    "title": "Activities",
+    "titleFor": "{name}'s activities",
     "subtitle": "What you read and practised, day by day. Write each day into your school reading book.",
     "thisWeek": "Learned on {count} of the last 7 days",
     "stat": {
@@ -6490,7 +6582,7 @@
     "empty": "Nothing here yet. Read a book or finish a lesson and it shows up here.",
     "loading": "Loading…",
     "card": {
-      "title": "My learning",
+      "title": "Activities",
       "body": "See what you read and practised, and copy it into your reading book.",
       "open": "Open"
     },
@@ -7035,5 +7127,17 @@
     "saveFailed": "The recording could not be saved.",
     "removeFailed": "Could not remove it.",
     "micFailed": "The microphone could not be opened."
+  },
+  "collections": {
+    "title": "Collections",
+    "count": "{earned} of {total} collected",
+    "collected": "In your collection!"
+  },
+  "friends": {
+    "title": "Friends",
+    "note": "Learn and play with other children.",
+    "playTogether": "Play together",
+    "playTogetherNote": "Make a room or join one with a code.",
+    "thisWeek": "This week"
   }
 }

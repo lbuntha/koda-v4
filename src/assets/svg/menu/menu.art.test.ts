@@ -29,6 +29,8 @@ const icons = [
   "menu-menu",
   "menu-koda",
   "menu-admin",
+  "menu-collections",
+  "menu-friends",
 ] as const;
 
 const markupOf = (id: string): string => {

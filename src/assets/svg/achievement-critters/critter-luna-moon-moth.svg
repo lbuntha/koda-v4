@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100">
+  <title>Luna the Moon Moth</title>
+  <defs>
+    <radialGradient id="luna-sky" cx="40%" cy="30%" r="78%">
+      <stop stop-color="#FCF5FF" />
+      <stop offset="1" stop-color="#DFD4FA" />
+    </radialGradient>
+    <linearGradient id="luna-upper" x2=".3" y2="1">
+      <stop stop-color="#E2C6FF" />
+      <stop offset=".58" stop-color="#AD86DE" />
+      <stop offset="1" stop-color="#7653AF" />
+    </linearGradient>
+    <linearGradient id="luna-lower" x2=".7" y2="1">
+      <stop stop-color="#CF9AE8" />
+      <stop offset="1" stop-color="#845BC2" />
+    </linearGradient>
+    <radialGradient id="luna-fur" cx="38%" cy="24%" r="80%">
+      <stop stop-color="#FFF1FE" />
+      <stop offset=".62" stop-color="#DCC0EB" />
+      <stop offset="1" stop-color="#A984CC" />
+    </radialGradient>
+  </defs>
+  <circle data-avatar-background="true" cx="50" cy="50" r="47" fill="url(#luna-sky)" />
+  <path d="M47 55 C33 48 13 53 15 68 Q16 78 26 77 Q27 85 36 83 Q39 87 45 81 Q51 72 47 55Z" fill="url(#luna-lower)" />
+  <path d="M53 55 C67 48 87 53 85 68 Q84 78 74 77 Q73 85 64 83 Q61 87 55 81 Q49 72 53 55Z" fill="url(#luna-lower)" />
+  <path d="M48 59 C33 66 14 59 10 48 Q8 41 13 38 Q8 30 16 27 Q14 18 23 20 C35 22 47 38 48 59Z" fill="url(#luna-upper)" />
+  <path d="M52 59 C67 66 86 59 90 48 Q92 41 87 38 Q92 30 84 27 Q86 18 77 20 C65 22 53 38 52 59Z" fill="url(#luna-upper)" />
+  <path d="M22 27 Q34 34 42 50 M78 27 Q66 34 58 50 M26 68 Q33 73 40 68 M74 68 Q67 73 60 68" fill="none" stroke="#F5DCFF" stroke-linecap="round" stroke-width="1.6" opacity=".68" />
+  <path d="M30 39 C24 39 21 43 22 47 C23 53 29 55 34 51 C29 51 26 47 27 43 Q28 40 30 39Z" fill="#FFE49B" />
+  <path d="M70 39 C76 39 79 43 78 47 C77 53 71 55 66 51 C71 51 74 47 73 43 Q72 40 70 39Z" fill="#FFE49B" />
+  <g fill="#FFF0D5">
+    <circle cx="19" cy="45" r="1.6" /><circle cx="33" cy="37" r="1.4" />
+    <circle cx="81" cy="45" r="1.6" /><circle cx="67" cy="37" r="1.4" />
+    <circle cx="31" cy="69" r="2" /><circle cx="69" cy="69" r="2" />
+  </g>
+  <ellipse cx="50" cy="66" rx="10" ry="15" fill="url(#luna-fur)" />
+  <path d="M45 44 Q42 29 36 28 M55 44 Q58 29 64 28" fill="none" stroke="#7B5A9D" stroke-width="2.3" stroke-linecap="round" />
+  <ellipse cx="35" cy="27" rx="4" ry="2.4" fill="#A97ACA" transform="rotate(35 35 27)" />
+  <ellipse cx="65" cy="27" rx="4" ry="2.4" fill="#A97ACA" transform="rotate(-35 65 27)" />
+  <path d="M34 52 Q34 40 45 39 Q48 35 52 35 L52 39 Q65 39 66 52 Q66 64 50 65 Q34 64 34 52Z" fill="url(#luna-fur)" />
+  <ellipse cx="43" cy="50.5" rx="3.1" ry="4.2" fill="#443051" />
+  <ellipse cx="57" cy="50.5" rx="3.1" ry="4.2" fill="#443051" />
+  <circle cx="42" cy="49.2" r="1.25" fill="#FFFFFF" />
+  <circle cx="56" cy="49.2" r="1.25" fill="#FFFFFF" />
+  <ellipse cx="39" cy="55.9" rx="2.9" ry="1.7" fill="#F3A6BE" />
+  <ellipse cx="61" cy="55.9" rx="2.9" ry="1.7" fill="#F3A6BE" />
+  <path d="M47 57 Q50 60 53 57" fill="none" stroke="#694D75" stroke-linecap="round" stroke-width="1.5" />
+</svg>

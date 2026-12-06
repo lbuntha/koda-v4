@@ -25,7 +25,9 @@ import React, { Suspense, lazy, useEffect, useState } from "react";
 import { useT } from "../../lib/i18n";
 import { playSound } from "../../utils/audio";
 import { BookOpen, Lightbulb, PenLine, type LucideIcon } from "lucide-react";
-import { UIPageHeader, UIPageLoader } from "../ui";
+import { UINavTile, UIPageHeader, UIPageLoader } from "../ui";
+import { ChildPageTitle } from "./ChildLearning";
+import { LearnChips, LearnTileGrid, useLearnTiles, type LearnPick } from "./LearnTiles";
 
 export type LearnCategory = "lessons" | "books" | "trace";
 
@@ -103,6 +105,7 @@ const usePreloadWhenIdle = () => {
 export interface LearnSwitcherProps {
   value: LearnCategory;
   onChange(next: LearnCategory): void;
+  childLayout?: boolean;
 }
 
 /**
@@ -111,7 +114,7 @@ export interface LearnSwitcherProps {
  * Equal widths so the control does not shift when the language changes, and
  * the drawn menu artwork so a child who cannot read yet still finds the books.
  */
-export const LearnSwitcher: React.FC<LearnSwitcherProps> = ({ value, onChange }) => {
+export const LearnSwitcher: React.FC<LearnSwitcherProps> = ({ value, onChange, childLayout = false }) => {
   const { t } = useT();
 
   const select = (id: LearnCategory) => {
@@ -135,20 +138,36 @@ export const LearnSwitcher: React.FC<LearnSwitcherProps> = ({ value, onChange })
       role="tablist"
       aria-label={t("learnHub.categories")}
       onKeyDown={onKeyDown}
-      className="grid grid-cols-3 gap-1 rounded-2xl bg-surface-muted p-1"
+      className={childLayout ? "grid grid-cols-3 gap-2.5 sm:gap-4" : "grid grid-cols-3 gap-1 rounded-2xl bg-surface-muted p-1"}
     >
       {LEARN_CATEGORIES.map(({ id, icon: Icon }) => {
         const selected = id === value;
+        const label = t(`learnHub.${id}`);
+        const tabProps = {
+          role: "tab",
+          "aria-selected": selected,
+          tabIndex: selected ? 0 : -1,
+          onClick: () => select(id),
+          onPointerEnter: () => preloadCategory(id),
+          onFocus: () => preloadCategory(id),
+        };
+        if (childLayout) {
+          return (
+            <UINavTile
+              key={id}
+              large
+              icon={<Icon />}
+              label={label}
+              isActive={selected}
+              {...tabProps}
+            />
+          );
+        }
         return (
           <button
             key={id}
             type="button"
-            role="tab"
-            aria-selected={selected}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => select(id)}
-            onPointerEnter={() => preloadCategory(id)}
-            onFocus={() => preloadCategory(id)}
+            {...tabProps}
             className={`flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-2 text-sm font-black transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
               selected
                 ? "bg-surface text-indigo-700 shadow-sm dark:text-indigo-300"
@@ -156,7 +175,7 @@ export const LearnSwitcher: React.FC<LearnSwitcherProps> = ({ value, onChange })
             }`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="max-w-full truncate">{t(`learnHub.${id}`)}</span>
+            <span className="max-w-full truncate">{label}</span>
           </button>
         );
       })}
@@ -167,14 +186,20 @@ export const LearnSwitcher: React.FC<LearnSwitcherProps> = ({ value, onChange })
 export interface LearnHubProps extends LearnSwitcherProps {
   /** Inside a book, a trace item or a skill: the page is the activity, so no switcher. */
   immersed: boolean;
+  /** A learner's place in Learn — the tiles (`all`) or one of them — and how to move. */
+  pick?: LearnPick;
+  onPick?(pick: LearnPick): void;
   /** Dimmed while the next category is still arriving. */
   pending?: boolean;
   children: React.ReactNode;
 }
 
-export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, pending = false, children }) => {
+export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, pending = false, childLayout = false, pick = "all", onPick, children }) => {
   const { t } = useT();
   usePreloadWhenIdle();
+  const tiles = useLearnTiles();
+  // Everyone gets the tiles when the app can move between places; the switcher is the fallback.
+  const learnerTiles = Boolean(onPick);
 
   /*
    * One tree whether or not the child is inside an activity. Returning the
@@ -188,8 +213,23 @@ export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, p
       {/* On a phone the app bar already says "Learn", so this collapses away. */}
       {/* Title only: the switcher right under it already says "think, read and
           write", and the line that repeated it pushed the shelf down a row. */}
-      {!immersed && <UIPageHeader title={t("nav.game")} />}
-      {!immersed && <LearnSwitcher value={value} onChange={onChange} />}
+      {!immersed && (learnerTiles || childLayout ? <ChildPageTitle>{t("nav.game")}</ChildPageTitle> : <UIPageHeader title={t("nav.game")} />)}
+      {!immersed && (learnerTiles && onPick ? (
+        /* A learner's Learn is the owner's mockup: chips across the top, and on
+           "All" one grid of subject tiles above the shelf. Each tile is a place
+           — a subject's skills, the books, writing, a language course. */
+        <>
+          {/* On "All" the tiles are the menu, so chips would say it twice; inside a
+              place the chips are how to hop to the next one, or back to All. */}
+          {pick === "all" ? (
+            <LearnTileGrid tiles={tiles} onPick={onPick} />
+          ) : (
+            <LearnChips tiles={tiles} value={pick} allLabel={t("learnHub.all")} label={t("learnHub.pick")} onPick={onPick} />
+          )}
+        </>
+      ) : (
+        <LearnSwitcher value={value} onChange={onChange} childLayout={childLayout} />
+      ))}
       <div role="tabpanel" aria-busy={pending} className={pending ? "opacity-60 transition-opacity" : undefined}>
         <Suspense fallback={<UIPageLoader label={t("learnHub.loading")} />}>{children}</Suspense>
       </div>

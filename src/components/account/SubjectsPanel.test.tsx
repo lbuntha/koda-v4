@@ -37,7 +37,7 @@ it("saves a subject rename and skill assignment and updates the offline lookup i
   fireEvent.change(name, { target: { value: "Mathematics" } });
   fireEvent.change(screen.getByLabelText("Subject for Observation"), { target: { value: "math" } });
   fireEvent.click(screen.getByRole("button", { name: "Save subjects" }));
-  await screen.findByText("Subjects saved. Learn now uses these groups.");
+  await screen.findByText("Subjects saved. Discovery now uses these groups.");
   const saved = parseSubjects(System.snapshot()[SUBJECT_SETTING]);
   expect(saved.subjects[0].name).toBe("Mathematics");
   expect(saved.assignments.observation).toBe("math");

@@ -22,6 +22,7 @@ from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import AppError, Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import Model
+from app.models.discovery import DiscoveryLayout
 from app.models.rebus import RebusSettings
 from app.models.subjects import SubjectCatalog
 from app.push_defaults import (
@@ -216,9 +217,18 @@ async def update(setting_id: str, body: ValueIn, db: Db, p: CanOperate) -> Setti
         if not isinstance(value, str) or len(value) > 100_000:
             raise AppError(400, "bad_value", "Invalid subject catalog.")
         try:
-            value = SubjectCatalog.model_validate_json(value).model_dump_json()
+            value = SubjectCatalog.model_validate_json(value).model_dump_json(exclude_none=True)
         except ValidationError as exc:
             raise AppError(400, "bad_value", "Use unique subject names and assign skills to existing subjects.") from exc
+    elif setting_id == "learning.discovery":
+        if not isinstance(value, str) or len(value) > 60_000:
+            raise AppError(400, "bad_value", "Invalid Discovery page layout.")
+        try:
+            value = DiscoveryLayout.model_validate_json(value).model_dump_json(exclude_defaults=True)
+        except ValidationError as exc:
+            raise AppError(
+                400, "bad_value", "Each tile once, names up to 40 characters, a picture from Art or an upload, one of the five colours."
+            ) from exc
     elif setting_id == "rebus.settings":
         if not isinstance(value, str) or len(value) > 2_000:
             raise AppError(400, "bad_value", "Invalid Rebus Rush settings.")

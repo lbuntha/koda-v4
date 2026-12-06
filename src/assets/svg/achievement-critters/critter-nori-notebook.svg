@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100">
+  <title>Nori the Notebook</title>
+  <defs>
+    <radialGradient id="nori-sky" cx="36%" cy="25%" r="75%">
+      <stop stop-color="#F6FFFC" />
+      <stop offset="1" stop-color="#CCEDE5" />
+    </radialGradient>
+    <linearGradient id="nori-cover" x2=".7" y2="1">
+      <stop stop-color="#9BF1CF" />
+      <stop offset=".52" stop-color="#54CBA9" />
+      <stop offset="1" stop-color="#278F8D" />
+    </linearGradient>
+    <linearGradient id="nori-paper" x2=".3" y2="1">
+      <stop stop-color="#FFFCEF" />
+      <stop offset="1" stop-color="#E7DCC2" />
+    </linearGradient>
+  </defs>
+  <circle data-avatar-background="true" cx="50" cy="50" r="47" fill="url(#nori-sky)" />
+  <ellipse cx="51" cy="86" rx="28" ry="4" fill="#347F77" opacity=".16" />
+  <path d="M32 74 Q26 81 30 85 Q37 88 43 79 M66 74 Q75 80 70 85 Q63 88 58 79" fill="#248783" />
+  <rect x="24" y="18" width="56" height="62" rx="13" fill="#267E80" />
+  <rect x="29" y="21" width="47" height="55" rx="10" fill="url(#nori-paper)" />
+  <path d="M29 66 H75 M30 71 H76" fill="none" stroke="#CABDA4" stroke-width="1.1" />
+  <path d="M20 27 Q20 16 33 16 H65 Q75 16 75 27 V64 Q75 72 66 72 H31 Q20 72 20 77Z" fill="url(#nori-cover)" />
+  <path d="M29 22 V66" fill="none" stroke="#258C85" stroke-width="2" opacity=".58" />
+  <path d="M35 22 H59" fill="none" stroke="#CBFBE9" stroke-linecap="round" stroke-width="2.6" />
+  <path d="M59 70 H68 V83 L63.5 80 L59 83Z" fill="#F67F85" />
+  <path d="M58 25 L60 29 L64 31 L60 33 L58 37 L56 33 L52 31 L56 29Z" fill="#FFF0B0" />
+  <ellipse cx="32" cy="56" rx="5" ry="3" fill="#FBABAD" />
+  <ellipse cx="66" cy="56" rx="5" ry="3" fill="#FBABAD" />
+  <g fill="#E6FFF7" fill-opacity=".63" stroke="#275260" stroke-width="2.7">
+    <circle cx="38" cy="46" r="9" />
+    <circle cx="60" cy="46" r="9" />
+    <path d="M47 45 Q49 43 51 45" fill="none" />
+  </g>
+  <path d="M35 45 L38 42 M57 45 L60 42" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="1.5" opacity=".85" />
+  <circle cx="39" cy="47" r="2.8" fill="#23404A" />
+  <circle cx="61" cy="47" r="2.8" fill="#23404A" />
+  <path d="M45 58 Q49 62 54 58" fill="none" stroke="#23404A" stroke-linecap="round" stroke-width="2" />
+</svg>

@@ -90,14 +90,16 @@ describe("earning", () => {
 });
 
 describe("the list an owner keeps", () => {
-  it("ships two rungs on each of the three figures", async () => {
+  it("ships a ladder on each of the three figures, collectibles included", async () => {
     const { BadgeAPI } = await mod();
-    const byMetric = BadgeAPI.current().reduce<Record<string, number>>((counts, rule) => {
-      counts[rule.metric] = (counts[rule.metric] ?? 0) + 1;
-      return counts;
+    const byMetric = BadgeAPI.current().reduce<Record<string, number[]>>((ladders, rule) => {
+      (ladders[rule.metric] ??= []).push(rule.threshold);
+      return ladders;
     }, {});
 
-    expect(byMetric).toEqual({ xp: 2, streak: 2, stars: 2 });
+    expect(Object.fromEntries(Object.entries(byMetric).map(([metric, rungs]) => [metric, rungs.length]))).toEqual({ xp: 6, streak: 5, stars: 5 });
+    // No two rungs on one figure at the same height: each is a new goal.
+    for (const rungs of Object.values(byMetric)) expect(new Set(rungs).size).toBe(rungs.length);
     expect(BadgeAPI.isEdited()).toBe(false);
   });
 
@@ -174,6 +176,23 @@ describe("the list an owner keeps", () => {
     expect(rules).toHaveLength(1);
     expect(rules[0].label).toBe("Odd");
     expect(rules[0].metric).toBe("xp");
+  });
+
+  it("adds the collectibles to a stored list that is still the six first defaults", async () => {
+    const { BADGE_DEFAULTS } = await mod();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ rules: BADGE_DEFAULTS.slice(0, 6) }));
+    vi.resetModules();
+    const { BadgeAPI } = await mod();
+    expect(BadgeAPI.current().map((r) => r.id)).toEqual(BADGE_DEFAULTS.map((r) => r.id));
+  });
+
+  it("leaves a family's edited list as it is", async () => {
+    const { BADGE_DEFAULTS } = await mod();
+    const edited = BADGE_DEFAULTS.slice(0, 6).map((rule, index) => (index === 1 ? { ...rule, threshold: 300 } : rule));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ rules: edited }));
+    vi.resetModules();
+    const { BadgeAPI } = await mod();
+    expect(BadgeAPI.current()).toHaveLength(6);
   });
 
   it("keeps a picture drawn by the family, and defaults one that is missing", async () => {

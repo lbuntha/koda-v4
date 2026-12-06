@@ -43,7 +43,7 @@ export const NavShortcuts: React.FC<NavShortcutsProps> = ({
 
   return (
     <>
-      <section className="rail:hidden">
+      <section className="nav-shortcuts rail:hidden">
         <div className={themeSystem.list.groupLabel}>{t("nav.goTo")}</div>
         <div className="grid grid-cols-3 gap-2">
           {overflow.map((item) => {

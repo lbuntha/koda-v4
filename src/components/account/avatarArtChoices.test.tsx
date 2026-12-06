@@ -25,10 +25,14 @@ describe("Art-backed profile avatars", () => {
     render(<AvatarArtChoices selectedSeed="" onSelect={onSelect} />);
 
     const artChoices = screen.getByRole("radiogroup", { name: "Koda Art avatars" });
-    expect(within(artChoices).getAllByRole("radio")).toHaveLength(5);
+    expect(within(artChoices).getAllByRole("radio")).toHaveLength(6);
     expect(screen.getByRole("radiogroup", { name: "Classic avatars" })).toBeTruthy();
-    fireEvent.click(within(artChoices).getByRole("radio", { name: "Choose Fox" }));
-    expect(onSelect).toHaveBeenCalledWith("art:avatar-fox");
+    const bear = within(artChoices).getByRole("radio", { name: "Choose Bear" });
+    const fur = bear.querySelector("radialGradient[id$='bear-fur']");
+    expect(fur?.querySelectorAll("stop")).toHaveLength(3);
+    expect(bear.querySelector(`[fill="url(#${fur?.id})"]`)).toBeTruthy();
+    fireEvent.click(bear);
+    expect(onSelect).toHaveBeenCalledWith("art:avatar-bear");
   });
 
   it("keeps the existing DiceBear collection and can refresh it", () => {

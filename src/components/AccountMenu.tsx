@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, House, LogOut, Moon, ShieldCheck, Smartphone, Smile, Sun, UserRound } from "lucide-react";
+import { Check, House, LogOut, Moon, Settings, ShieldCheck, Smartphone, Smile, Sun, UserRound } from "lucide-react";
 import { playSound } from "../utils/audio";
 import { useTheme } from "../context/ThemeContext";
 import {
@@ -113,7 +113,11 @@ export const accountLines = (account: Session): { name: string; role?: string } 
 export interface AccountMenuProps {
   /** The JSON placeholder, used only before anybody has signed in. */
   profile: NavProfileConfig;
+  /** The rail card's second line instead of the account's role — a learner's grade. */
+  roleLine?: string;
   onOpenProfile: () => void;
+  /** Settings (sound, voice, language…). A learner's menu has no Settings row, so this is their way in. */
+  onOpenSettings?: () => void;
   /**
    * Which shell is asking.
    *
@@ -140,7 +144,9 @@ export interface AccountMenuProps {
 export const AccountMenu: React.FC<AccountMenuProps> = ({
   profile,
   onOpenProfile,
+  onOpenSettings,
   variant = "bar",
+  roleLine,
 }) => {
   const { theme, setTheme } = useTheme();
   const { t } = useT();
@@ -163,6 +169,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   const shown: NavProfileConfig = session
     ? {
         ...accountLines(session),
+        ...(roleLine ? { role: roleLine } : {}),
         initials: initialsFor(session.learnerName ?? session.email),
         avatarSeed: accountAvatarSeed(session),
       }
@@ -300,6 +307,17 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   >
                     {t("menu.viewProfile")}
                   </UIMenuItem>
+                  {onOpenSettings && (
+                    <UIMenuItem
+                      icon={<Settings />}
+                      onSelect={() => {
+                        closeMenu();
+                        choose(onOpenSettings)();
+                      }}
+                    >
+                      {t("nav.settings")}
+                    </UIMenuItem>
+                  )}
                   <UIMenuItem
                     icon={<Smile />}
                     onSelect={() => {
@@ -506,6 +524,16 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                       <span className={l.rowTitle}>{t("menu.viewProfile")}</span>
                     </span>
                   </button>
+                  {onOpenSettings && (
+                    <button className={l.rowTap} onClick={choose(onOpenSettings)}>
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span className={l.rowIcon}>
+                          <Settings />
+                        </span>
+                        <span className={l.rowTitle}>{t("nav.settings")}</span>
+                      </span>
+                    </button>
+                  )}
                   <button className={l.rowTap} onClick={choose(() => setAvatarOpen(true))}>
                     <span className="flex items-center gap-3 min-w-0">
                       <span className={l.rowIcon}>

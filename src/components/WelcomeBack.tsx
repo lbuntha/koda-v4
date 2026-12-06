@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Flame, Hand } from "lucide-react";
 import { useT } from "../lib/i18n";
 
-import { useAbsence } from "../lib/absence";
+import { useAbsence, type AbsenceView } from "../lib/absence";
 import type { UserProgress } from "../types";
 import { UIBanner } from "./ui/UIBanner";
 
@@ -26,6 +26,13 @@ import { UIBanner } from "./ui/UIBanner";
  * is true at all, including the two silences that matter — a family who has
  * switched streaks off, and a learner who has never started.
  */
+/** What the welcome back says, or null on a quiet day. A learner's Home prints it under the greeting. */
+export const welcomeBackLine = (absence: AbsenceView, t: (key: string, values?: Record<string, string | number>) => string): string | null => {
+  if (absence.state === "quiet") return null;
+  if (absence.state === "away") return t("welcomeBack.away", { count: absence.daysAway });
+  return absence.streakDays === 1 ? t("welcomeBack.yesterday") : t("welcomeBack.streakWaiting", { count: absence.streakDays });
+};
+
 export const WelcomeBack: React.FC<{ userProgress: UserProgress }> = ({ userProgress }) => {
   const absence = useAbsence(userProgress);
   const [dismissed, setDismissed] = useState(false);
@@ -42,11 +49,7 @@ export const WelcomeBack: React.FC<{ userProgress: UserProgress }> = ({ userProg
    * carries, because it is the only one that is simply a fact.
    */
   const away = absence.state === "away";
-  const message = away
-    ? t("welcomeBack.away", { count: absence.daysAway })
-    : absence.streakDays === 1
-      ? t("welcomeBack.yesterday")
-      : t("welcomeBack.streakWaiting", { count: absence.streakDays });
+  const message = welcomeBackLine(absence, t);
 
   return (
     <UIBanner

@@ -74,6 +74,12 @@ export const KodaPage = lazy(() =>
 export const LeaderboardPage = lazy(() =>
   import("./components/LeaderboardPage").then((m) => ({ default: m.LeaderboardPage })),
 );
+export const CollectionsPage = lazy(() =>
+  import("./components/collections/CollectionsPage").then((m) => ({ default: m.CollectionsPage })),
+);
+export const FriendsPage = lazy(() =>
+  import("./components/friends/FriendsPage").then((m) => ({ default: m.FriendsPage })),
+);
 
 /**
  * The wait, while one of those chunks arrives.

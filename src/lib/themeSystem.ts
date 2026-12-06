@@ -35,6 +35,9 @@ export type FieldSize = "sm" | "md" | "lg";
  * Manages standard design tokens and styles for buttons, cards, badges, 
  * flash messages, modals, dialogues, data tables, and typography across the app.
  */
+/** The colours a learner subject may wear. */
+export type SubjectTint = "cyan" | "indigo" | "purple" | "pink" | "emerald";
+
 export const themeSystem = {
   /* One spacing scale, 4px-based. Every surface picks its padding and every
      stack picks its gap from here, so rhythm stays consistent as pages grow.
@@ -344,6 +347,31 @@ export const themeSystem = {
      whichever subject or collection happens to be in it. */
   heroGradient:
     "bg-gradient-to-br from-purple-400 via-purple-500 to-violet-700 dark:from-purple-700 dark:via-purple-800 dark:to-violet-950",
+
+  /* A learner subject's own colour — its Learn tile, its strength chip.
+     Five tones only (the lesson icon tones, never amber): a soft tint with a
+     hairline edge, so a wall of tiles reads as friendly rather than loud, and
+     the art on it stays the brightest thing. Whole strings, one per tone, so
+     Tailwind sees every class. */
+  subject: {
+    tile: (tone: SubjectTint = "indigo") =>
+      ({
+        cyan: "bg-cyan-50 border-cyan-100 text-cyan-800 dark:bg-cyan-500/10 dark:border-cyan-500/20 dark:text-cyan-200",
+        indigo: "bg-indigo-50 border-indigo-100 text-indigo-800 dark:bg-indigo-500/10 dark:border-indigo-500/20 dark:text-indigo-200",
+        purple: "bg-purple-50 border-purple-100 text-purple-800 dark:bg-purple-500/10 dark:border-purple-500/20 dark:text-purple-200",
+        pink: "bg-pink-50 border-pink-100 text-pink-800 dark:bg-pink-500/10 dark:border-pink-500/20 dark:text-pink-200",
+        emerald: "bg-emerald-50 border-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-200",
+      })[tone],
+    /* The small square an icon sits in, on a white card. */
+    well: (tone: SubjectTint = "indigo") =>
+      ({
+        cyan: "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300",
+        indigo: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
+        purple: "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300",
+        pink: "bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300",
+        emerald: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+      })[tone],
+  },
 
   banner: {
     card: "relative rounded-2xl border-2 border-line bg-surface p-4 transition-all duration-300 motion-reduce:transition-none",
@@ -722,23 +750,27 @@ export const themeSystem = {
       "hidden rail:flex sticky top-0 z-30 h-screen shrink-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-white dark:bg-slate-900 border-r-2 border-slate-200 dark:border-slate-800/90 text-slate-900 dark:text-slate-100 transition-[width] duration-300 flex-col justify-between p-3.5 sm:p-4",
     widthExpanded: "w-72",
     widthCollapsed: "w-20",
+    /* The toolbar's height, and its rule runs edge to edge (out through the
+       aside's padding), so on a learner's screen it is level with the toolbar's. */
     brandBar:
-      "flex items-center justify-between pb-3 border-b-2 border-slate-200 dark:border-slate-800/90",
+      "-mx-3.5 -mt-3.5 mb-3 h-14 px-3.5 sm:-mx-4 sm:-mt-4 sm:px-4 flex items-center justify-between border-b border-line",
     brandIcon:
       "w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0",
     brandTitle:
       "font-mono font-black text-lg text-slate-900 dark:text-white tracking-tight leading-tight",
     brandSubtitle:
       "text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest font-mono",
+    /* The fold toggle: a quiet glyph, not a boxed button, so it never weighs
+       as much as the logo beside it. */
     iconButton:
-      "p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-700 transition border-2 border-slate-200 dark:border-slate-700",
+      "size-8 shrink-0 flex items-center justify-center rounded-full text-muted hover:text-ink hover:bg-surface-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
     sectionLabel:
       "text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono px-3 mb-2",
-    footer: "pt-3 border-t-2 border-slate-200 dark:border-slate-800/90 space-y-3",
+    footer: "pt-3 border-t border-line space-y-3",
 
     navItem: (isActive: boolean = false, isCollapsed: boolean = false, className: string = "") => {
       const base =
-        "w-full flex items-center gap-3 px-3 py-1.5 rounded-xl cursor-pointer group";
+        "w-full min-h-11 flex items-center gap-3 px-3 py-1.5 rounded-xl cursor-pointer group";
       const collapsed = isCollapsed ? "justify-center px-2" : "";
       /* Selection reads as a soft wash of the brand hue rather than a solid
          fill, so the rail stays quiet and the label keeps its contrast. */
@@ -760,7 +792,7 @@ export const themeSystem = {
     /* Khmer one size up: at 14px the subscripts and vowel signs stacked on
        each consonant blur together, and they are what make the word readable. */
     navLabel: (isActive: boolean = false) =>
-      `text-sm [&:lang(km)]:text-base font-mono tracking-tight ${
+      `text-sm [&:lang(km)]:text-base font-sans uppercase tracking-[0.04em] ${
         isActive
           ? "font-extrabold text-indigo-700 dark:text-indigo-300"
           : "font-bold text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white"
@@ -896,7 +928,7 @@ export const themeSystem = {
           : "text-muted group-hover:text-ink"
       }`,
     tabLabel: (isActive: boolean = false) =>
-      `text-[10.5px] leading-none tracking-tight truncate max-w-full transition-colors ${
+      `text-[10.5px] leading-none uppercase tracking-tight truncate max-w-full transition-colors ${
         isActive ? "font-black text-indigo-600 dark:text-indigo-300" : "font-bold text-muted"
       }`,
     /* A count that has to be seen without being read. */
@@ -935,12 +967,14 @@ export const themeSystem = {
      * asked for its own wider measure — Roles wants `6xl` for its table. A page
      * may still choose something *narrower*, and most do.
      */
+    /* Beside the rail the gutter is 20px, the same as the gap between cards,
+       and the column starts at the rail rather than centring away from it. */
     page: (hasTabBar: boolean = true) =>
-      `flex-1 w-full max-w-6xl mx-auto p-4 rail:p-6 ${
+      `flex-1 w-full max-w-6xl mx-auto rail:mx-0 p-4 rail:p-5 ${
         /* Clearance for the tab bar *and* for Ask Koda floating above it, so
            the last row of a page is never parked under a button that cannot be
            moved. Only owed on a phone; the rail has neither. */
-        hasTabBar ? "pb-[calc(9.5rem+env(safe-area-inset-bottom))] rail:pb-6" : "pb-6"
+        hasTabBar ? "pb-[calc(9.5rem+env(safe-area-inset-bottom))] rail:pb-5" : "pb-6"
       }`,
     /*
      * Full-bleed, and a column.

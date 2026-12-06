@@ -1,4 +1,6 @@
 """Validated deployment subjects and stable skill-to-subject references."""
+from typing import Literal
+
 from pydantic import Field, field_validator, model_validator
 
 from app.models.common import Model
@@ -7,6 +9,9 @@ from app.models.common import Model
 class Subject(Model):
     id: str = Field(pattern=r"^[a-z][a-z0-9-]{0,63}$")
     name: str = Field(min_length=1, max_length=60)
+    # Drawn on the subject's Learn tile and a learner's strength chip.
+    icon: str | None = Field(default=None, pattern=r"^[a-z0-9-]{1,80}$")
+    tone: Literal["cyan", "indigo", "purple", "pink", "emerald"] | None = None
 
     @field_validator("name")
     @classmethod

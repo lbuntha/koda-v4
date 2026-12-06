@@ -23,7 +23,7 @@ describe("LearningJournal", () => {
   it("shows the day's book and lesson, each as one clean row", async () => {
     const { LearningJournal } = await import("./LearningJournal");
     render(<LearningJournal learnerId="l_1" />);
-    expect(screen.getByText("My learning")).toBeTruthy();
+    expect(screen.getByText("Activities")).toBeTruthy();
         const box = within(screen.getByTestId("journal-day"));
     expect(box.getByText("The Little Cat")).toBeTruthy();
     expect(box.getByText("2/4 pages · Finished")).toBeTruthy();
@@ -46,7 +46,7 @@ describe("LearningJournal", () => {
   it("names the child on a parent's view", async () => {
     const { LearningJournal } = await import("./LearningJournal");
     render(<LearningJournal learnerId="l_1" learnerName="Dara" />);
-    expect(screen.getByText("Dara's learning")).toBeTruthy();
+    expect(screen.getByText("Dara's activities")).toBeTruthy();
   });
 
   it("names a Khmer Path round Learn Khmer, as Koda's own activities are named", async () => {

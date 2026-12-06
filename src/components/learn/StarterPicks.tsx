@@ -76,7 +76,7 @@ export const StarterPicks: React.FC<StarterPicksProps> = ({
        open and a laptop with the progress rail both leave ~400px here, where
        three cards would squeeze the titles to "Observa…". */
     <section className={`@container ${className}`} aria-labelledby="starter-picks-title">
-      <h2 id="starter-picks-title" className="text-lg font-black text-ink sm:text-xl">
+      <h2 id="starter-picks-title" className="text-lg font-bold leading-tight text-ink">
         {t("starter.title")}
       </h2>
       <p className="mt-0.5 text-sm text-muted">{t("starter.subtitle")}</p>

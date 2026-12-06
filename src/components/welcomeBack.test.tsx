@@ -92,3 +92,13 @@ describe("the band a returning learner reads", () => {
     expect(container.firstChild).toBeNull();
   });
 });
+
+describe("welcomeBackLine", () => {
+  const t = (key: string, values?: Record<string, string | number>) => `${key}${values ? JSON.stringify(values) : ""}`;
+  it("says nothing on a quiet day, and the same words as the banner otherwise", async () => {
+    const { welcomeBackLine } = await import("./WelcomeBack");
+    expect(welcomeBackLine({ state: "quiet", daysAway: 0, streakDays: 0 } as never, t)).toBeNull();
+    expect(welcomeBackLine({ state: "away", daysAway: 5, streakDays: 0 } as never, t)).toBe('welcomeBack.away{"count":5}');
+    expect(welcomeBackLine({ state: "due", daysAway: 1, streakDays: 1 } as never, t)).toBe("welcomeBack.yesterday");
+  });
+});

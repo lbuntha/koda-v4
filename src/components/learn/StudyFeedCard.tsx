@@ -4,7 +4,7 @@ import { BookOpen, Sparkles, Star, TrendingUp } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { cachedFeed, StudyFeedAPI, type PopularItem, type StudyFeed, type StudyItem } from "../../lib/studyFeedApi";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIAvatar } from "../ui";
+import { UIAvatar, UIButton } from "../ui";
 
 /**
  * "Learning with others": what students of the same age finished this week.
@@ -19,6 +19,8 @@ import { UIAvatar } from "../ui";
  */
 
 export interface StudyFeedCardProps {
+  /** The spotlight's picture: the skill's art or the book's. Falls back to an icon. */
+  picture?(item: PopularItem): React.ReactNode;
   learnerId: string;
   /** The lesson's name from the local catalog, or null when this device does not have it. */
   lessonTitle: (skillId: string, lessonId: string) => string | null;
@@ -44,7 +46,7 @@ function useStudyFeed(learnerId: string): [StudyFeed | null, (next: StudyFeed) =
   return [feed, setFeed];
 }
 
-export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonTitle, onTry, className = "" }) => {
+export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonTitle, onTry, picture, className = "" }) => {
   const { t } = useT();
   const [feed, setFeed] = useStudyFeed(learnerId);
   const [busy, setBusy] = useState<string | null>(null);
@@ -77,13 +79,14 @@ export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonT
   return (
     <section
       aria-label={t("home.studyFeed.title")}
-      className={themeSystem.card("default", `p-4 space-y-3 ${className}`)}
+      className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-3 ${className}`)}
     >
-      {popular && <Popular item={popular} title={titleOf(popular) ?? ""} band={band} onTry={() => onTry(popular)} />}
+      <h2 className="text-lg font-bold leading-tight text-ink">{t("home.studyFeed.title")}</h2>
+      {popular && <Popular item={popular} title={titleOf(popular) ?? ""} band={band} picture={picture?.(popular)} onTry={() => onTry(popular)} />}
 
       {items.length > 0 && (
         <div className={popular ? "border-t border-line pt-3" : ""}>
-          <h3 className="mb-1 text-sm font-black text-ink">{t("home.studyFeed.friends")}</h3>
+          <h3 className="mb-1 text-sm font-bold text-ink">{t("home.studyFeed.friends")}</h3>
           <ul className="space-y-1">
             {items.map((item) => (
               <li key={item.id} className="flex items-center gap-3 py-1">
@@ -116,31 +119,37 @@ export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonT
   );
 };
 
+/**
+ * The spotlight: what students this age are playing this week, big enough to
+ * be the reason to try something new — its own picture, how many finished it,
+ * and one clear button.
+ */
 const Popular: React.FC<{
   item: PopularItem;
   title: string;
   band: [number, number] | null;
+  picture?: React.ReactNode;
   onTry: () => void;
-}> = ({ item, title, band, onTry }) => {
+}> = ({ item, title, band, picture, onTry }) => {
   const { t } = useT();
   const Icon = item.kind === "book" ? BookOpen : Sparkles;
   return (
-    <div>
-      <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-300">
+    <div className="rounded-2xl bg-gradient-to-br from-violet-50 to-pink-50 p-3 sm:p-4 dark:from-violet-950/50 dark:to-pink-950/30">
+      <p className="flex w-fit items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-violet-700 shadow-sm dark:text-violet-300">
         <TrendingUp className="h-4 w-4" aria-hidden="true" />
         {band ? t("home.studyFeed.popularAges", { low: band[0], high: band[1] }) : t("home.studyFeed.popular")}
       </p>
-      <div className="flex items-center gap-3">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-          <Icon className="h-7 w-7" aria-hidden="true" />
+      <div className="mt-3 flex items-center gap-3 sm:gap-4">
+        <span className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-surface text-violet-600 shadow-sm sm:size-24 dark:text-violet-300">
+          {picture ?? <Icon className="h-9 w-9" aria-hidden="true" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-bold text-ink">{title}</p>
-          <p className="text-xs text-muted">{t("home.studyFeed.learners", { count: item.learners })}</p>
+          <p className="line-clamp-2 text-base font-bold leading-snug text-ink sm:text-lg">{title}</p>
+          <p className="mt-0.5 text-xs text-muted sm:text-sm">{t("home.studyFeed.learners", { count: item.learners })}</p>
+          <UIButton size="sm" className="mt-2" onClick={onTry}>
+            {t("home.studyFeed.try")}
+          </UIButton>
         </div>
-        <button type="button" className={soft} onClick={onTry}>
-          {t("home.studyFeed.try")}
-        </button>
       </div>
     </div>
   );

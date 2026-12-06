@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100">
+  <title>Bear avatar</title>
+  <defs>
+    <radialGradient id="bear-canvas" cx="42%" cy="31%" r="71%">
+      <stop stop-color="#FCF8FF" />
+      <stop offset="1" stop-color="#E6D9FA" />
+    </radialGradient>
+    <radialGradient id="bear-fur" cx="40%" cy="28%" r="79%">
+      <stop stop-color="#F7BD7D" />
+      <stop offset=".62" stop-color="#DC8B53" />
+      <stop offset="1" stop-color="#A95538" />
+    </radialGradient>
+    <linearGradient id="bear-ear" x2=".18" y2="1">
+      <stop stop-color="#9A4C35" />
+      <stop offset="1" stop-color="#F4A68B" />
+    </linearGradient>
+    <linearGradient id="bear-muzzle" x2=".16" y2="1">
+      <stop stop-color="#FFF4DA" />
+      <stop offset="1" stop-color="#F7D4A2" />
+    </linearGradient>
+    <radialGradient id="bear-blush">
+      <stop stop-color="#F57977" stop-opacity=".82" />
+      <stop offset="1" stop-color="#F57977" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="bear-nose" x2=".3" y2="1">
+      <stop stop-color="#69413A" />
+      <stop offset="1" stop-color="#2D1B23" />
+    </linearGradient>
+    <linearGradient id="bear-bandana" x2=".3" y2="1">
+      <stop stop-color="#A078F0" />
+      <stop offset="1" stop-color="#5932AA" />
+    </linearGradient>
+  </defs>
+  <circle data-avatar-background="true" cx="50" cy="50" r="47" fill="url(#bear-canvas)" />
+  <ellipse cx="50" cy="88" rx="24" ry="4" fill="#73539C" opacity=".14" />
+  <path d="M26 84 C29 71 39 67 50 67 C61 67 71 71 74 84 Q50 92 26 84Z" fill="url(#bear-fur)" />
+  <circle cx="24" cy="28" r="12" fill="url(#bear-fur)" />
+  <circle cx="76" cy="28" r="12" fill="url(#bear-fur)" />
+  <circle cx="24" cy="28" r="7" fill="url(#bear-ear)" />
+  <circle cx="76" cy="28" r="7" fill="url(#bear-ear)" />
+  <path d="M16 53 C16 35 30 23 47 22 Q49 18 54 17 Q53 20 55 22 C72 24 84 35 84 53 C84 69 71 77 50 77 C29 77 16 69 16 53Z" fill="url(#bear-fur)" />
+  <path d="M24 42 Q30 30 41 28" fill="none" stroke="#FFE1AC" stroke-linecap="round" stroke-width="2.6" opacity=".64" />
+  <ellipse cx="28" cy="58" rx="9" ry="6" fill="url(#bear-blush)" />
+  <ellipse cx="72" cy="58" rx="9" ry="6" fill="url(#bear-blush)" />
+  <ellipse cx="50" cy="61" rx="17" ry="12" fill="url(#bear-muzzle)" />
+  <ellipse cx="36" cy="48" rx="5.7" ry="7" fill="#382229" />
+  <ellipse cx="64" cy="48" rx="5.7" ry="7" fill="#382229" />
+  <g fill="#FFF9EF">
+    <circle cx="34.4" cy="45.7" r="2" />
+    <circle cx="62.4" cy="45.7" r="2" />
+    <circle cx="38" cy="50.2" r=".9" />
+    <circle cx="66" cy="50.2" r=".9" />
+  </g>
+  <path d="M43 55 Q43 52 50 52 Q57 52 57 55 C57 58 53 61 50 61 C47 61 43 58 43 55Z" fill="url(#bear-nose)" />
+  <path d="M46.5 55 Q49 53.8 51.5 54.6" fill="none" stroke="#FAD2BA" stroke-linecap="round" stroke-width="1.2" opacity=".7" />
+  <path d="M50 60 V63 M44 64 Q47 68 50 63 Q53 68 56 64" fill="none" stroke="#663B32" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+  <path d="M67 75 Q76 72 81 78 L75 80 L76 84 Q70 83 67 78Z" fill="url(#bear-bandana)" />
+  <path d="M29 73 Q50 81 71 73 C68 80 61 86 54 90 Q51 92 48 90 C40 86 33 81 29 73Z" fill="url(#bear-bandana)" />
+  <path d="M35 77 Q50 82 65 77" fill="none" stroke="#CABBFA" stroke-linecap="round" stroke-width="1.5" opacity=".8" />
+  <path d="M51 81 L52.4 83.5 L55.2 84.1 L53.2 86.1 L53.6 88.9 L51 87.6 L48.4 88.9 L48.8 86.1 L46.8 84.1 L49.6 83.5Z" fill="#FFE09B" />
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Reading</title>
+  <path fill="#0891B2" d="M8 26 C24 20 38 21 50 28 C62 21 76 20 92 26 V84 C76 78 62 79 50 86 C38 79 24 78 8 84 Z" />
+  <path fill="#ECFEFF" d="M13 28 C26 24 38 25 48 31 V80 C38 75 26 74 13 78 Z" />
+  <path fill="#CFFAFE" d="M87 28 C74 24 62 25 52 31 V80 C62 75 74 74 87 78 Z" />
+  <path fill="none" stroke="#67E8F9" stroke-width="3" stroke-linecap="round" d="M20 38 C28 36 35 37 41 40 M20 48 C28 46 35 47 41 50 M20 58 C28 56 35 57 41 60 M59 40 C65 37 72 36 80 38 M59 50 C65 47 72 46 80 48 M59 60 C65 57 72 56 80 58" />
+  <path fill="#F43F5E" d="M64 22 H74 V44 L69 39 L64 44 Z" />
+</svg>

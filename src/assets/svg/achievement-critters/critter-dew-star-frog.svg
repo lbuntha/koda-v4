@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100">
+  <title>Dew the Star Frog</title>
+  <defs>
+    <radialGradient id="dew-sky" cx="42%" cy="30%" r="75%">
+      <stop stop-color="#F0FAFF" />
+      <stop offset="1" stop-color="#CDDCF7" />
+    </radialGradient>
+    <radialGradient id="dew-skin" cx="41%" cy="25%" r="82%">
+      <stop stop-color="#9DF2D8" />
+      <stop offset=".57" stop-color="#56CCB6" />
+      <stop offset="1" stop-color="#238F8E" />
+    </radialGradient>
+    <linearGradient id="dew-pad" x2=".25" y2="1">
+      <stop stop-color="#91D785" />
+      <stop offset="1" stop-color="#3B916D" />
+    </linearGradient>
+    <linearGradient id="dew-belly" x2=".25" y2="1">
+      <stop stop-color="#F5FFE2" />
+      <stop offset="1" stop-color="#B9E5BC" />
+    </linearGradient>
+  </defs>
+  <circle data-avatar-background="true" cx="50" cy="50" r="47" fill="url(#dew-sky)" />
+  <path d="M81 69 C89 72 92 77 86 83 C76 92 36 94 18 83 C10 78 13 72 24 69 C39 65 64 65 81 69 L68 76Z" fill="url(#dew-pad)" />
+  <path d="M18 79 C35 88 69 88 83 80 M51 80 L40 86 M62 81 L71 85" fill="none" stroke="#C0E4A5" stroke-linecap="round" stroke-width="1.6" opacity=".75" />
+  <ellipse cx="50" cy="65" rx="28" ry="15" fill="url(#dew-skin)" />
+  <ellipse cx="50" cy="65" rx="17" ry="12" fill="url(#dew-belly)" />
+  <path d="M29 72 Q17 75 21 80 Q27 84 38 75 M71 72 Q83 75 79 80 Q73 84 62 75" fill="url(#dew-skin)" />
+  <circle cx="33" cy="38" r="14" fill="url(#dew-skin)" />
+  <circle cx="67" cy="38" r="14" fill="url(#dew-skin)" />
+  <path d="M17 49 C17 36 33 33 50 33 C67 33 83 36 83 49 C83 64 69 69 50 69 C31 69 17 64 17 49Z" fill="url(#dew-skin)" />
+  <ellipse cx="34" cy="42" rx="8.4" ry="10" fill="#F7FFEC" />
+  <ellipse cx="66" cy="42" rx="8.4" ry="10" fill="#F7FFEC" />
+  <ellipse cx="35.5" cy="44" rx="4.6" ry="6" fill="#243741" />
+  <ellipse cx="64.5" cy="44" rx="4.6" ry="6" fill="#243741" />
+  <circle cx="34" cy="41.7" r="1.8" fill="#FFFFFF" />
+  <circle cx="63" cy="41.7" r="1.8" fill="#FFFFFF" />
+  <path d="M42 54 Q50 62 58 54" fill="none" stroke="#2C6B64" stroke-linecap="round" stroke-width="2" />
+  <g fill="#FFDC79">
+    <circle cx="27" cy="55" r="1.8" /><circle cx="32" cy="58" r="1.4" /><circle cx="24" cy="59" r="1.1" />
+    <circle cx="73" cy="55" r="1.8" /><circle cx="68" cy="58" r="1.4" /><circle cx="76" cy="59" r="1.1" />
+    <path d="M51 15 L53 21 L59 23 L53 25 L51 31 L49 25 L43 23 L49 21Z" />
+  </g>
+</svg>

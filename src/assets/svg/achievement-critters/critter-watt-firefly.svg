@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100">
+  <title>Watt the Firefly</title>
+  <defs>
+    <radialGradient id="watt-sky" cx="42%" cy="32%" r="75%">
+      <stop stop-color="#FDF7FF" />
+      <stop offset="1" stop-color="#E7D7F6" />
+    </radialGradient>
+    <radialGradient id="watt-fur" cx="38%" cy="25%" r="80%">
+      <stop stop-color="#C98CE2" />
+      <stop offset=".65" stop-color="#9251B9" />
+      <stop offset="1" stop-color="#57377F" />
+    </radialGradient>
+    <linearGradient id="watt-wing" x2=".35" y2="1">
+      <stop stop-color="#FBF9FF" />
+      <stop offset="1" stop-color="#A9D2F4" />
+    </linearGradient>
+    <radialGradient id="watt-glow">
+      <stop stop-color="#FFF3A2" />
+      <stop offset="1" stop-color="#FFF3A2" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="watt-bulb" cx="40%" cy="30%" r="70%">
+      <stop stop-color="#FFFDE0" />
+      <stop offset=".58" stop-color="#FFEB83" />
+      <stop offset="1" stop-color="#F6A943" />
+    </radialGradient>
+  </defs>
+  <circle data-avatar-background="true" cx="50" cy="50" r="47" fill="url(#watt-sky)" />
+  <path d="M37 58 C20 63 8 53 14 41 C19 30 34 38 43 50 M63 58 C80 63 92 53 86 41 C81 30 66 38 57 50" fill="url(#watt-wing)" />
+  <path d="M38 59 C28 72 15 71 17 61 Q20 54 41 49 M62 59 C72 72 85 71 83 61 Q80 54 59 49" fill="url(#watt-wing)" />
+  <path d="M20 43 Q28 40 36 49 M80 43 Q72 40 64 49" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="2.4" />
+  <circle cx="50" cy="68" r="27" fill="url(#watt-glow)" />
+  <path d="M42 85 H58 Q57 91 50 92 Q43 91 42 85Z" fill="#704591" />
+  <path d="M42 85 C42 81 33 77 33 68 A17 17 0 0 1 67 68 C67 77 58 81 58 85Z" fill="url(#watt-bulb)" />
+  <path d="M46 83 L44 72 Q50 76 56 72 L54 83" fill="none" stroke="#D99342" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M41 28 Q34 14 29 18 M59 28 Q66 14 71 18" fill="none" stroke="#6E3E99" stroke-linecap="round" stroke-width="2.6" />
+  <circle cx="28" cy="18" r="3.5" fill="#FFD877" />
+  <circle cx="72" cy="18" r="3.5" fill="#FFD877" />
+  <ellipse cx="50" cy="44" rx="23" ry="20" fill="url(#watt-fur)" />
+  <path d="M35 36 Q40 29 48 29" fill="none" stroke="#F4CAF5" stroke-width="2.2" stroke-linecap="round" opacity=".7" />
+  <ellipse cx="36" cy="50" rx="4.6" ry="2.7" fill="#E98CBD" />
+  <ellipse cx="64" cy="50" rx="4.6" ry="2.7" fill="#E98CBD" />
+  <ellipse cx="42" cy="43.5" rx="3.8" ry="4.7" fill="#35244F" />
+  <ellipse cx="58" cy="43.5" rx="3.8" ry="4.7" fill="#35244F" />
+  <circle cx="41" cy="42" r="1.5" fill="#FFFFFF" />
+  <circle cx="57" cy="42" r="1.5" fill="#FFFFFF" />
+  <path d="M47 51 Q50 55 54 51" fill="none" stroke="#422C5A" stroke-linecap="round" stroke-width="1.8" />
+  <path d="M77 64 L79 69 L84 71 L79 73 L77 78 L75 73 L70 71 L75 69Z" fill="#F5B34D" />
+</svg>

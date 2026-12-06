@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100">
+  <title>Dew the Detective</title>
+  <defs>
+    <radialGradient id="detective-bg" cx="40%" cy="28%" r="76%">
+      <stop stop-color="#F4FFF7" />
+      <stop offset="1" stop-color="#BBEFD7" />
+    </radialGradient>
+    <radialGradient id="detective-skin" cx="40%" cy="24%" r="82%">
+      <stop stop-color="#A6F3D8" />
+      <stop offset=".58" stop-color="#5CCBB7" />
+      <stop offset="1" stop-color="#288E8E" />
+    </radialGradient>
+    <linearGradient id="detective-cloth" x2=".42" y2="1">
+      <stop stop-color="#E9B883" />
+      <stop offset=".62" stop-color="#B98058" />
+      <stop offset="1" stop-color="#835443" />
+    </linearGradient>
+    <radialGradient id="detective-lens" cx="36%" cy="28%" r="75%">
+      <stop stop-color="#F7FFF5" />
+      <stop offset=".62" stop-color="#D4F6EB" />
+      <stop offset="1" stop-color="#91D5D8" />
+    </radialGradient>
+    <pattern id="detective-plaid" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 2 H9 M2 0 V9" fill="none" stroke="#5D3F36" stroke-width="2.1" opacity=".46" />
+      <path d="M0 6 H9 M6 0 V9" fill="none" stroke="#FFE3AC" stroke-width="1" opacity=".73" />
+    </pattern>
+  </defs>
+  <circle data-avatar-background="true" cx="50" cy="50" r="47" fill="url(#detective-bg)" />
+  <ellipse cx="54" cy="87" rx="27" ry="4" fill="#427D69" opacity=".18" />
+  <path d="M35 76 Q27 85 34 88 Q43 91 49 81 M61 77 Q73 83 67 88 Q60 92 52 81" fill="url(#detective-skin)" />
+  <path d="M31 75 Q34 60 51 57 Q69 57 75 75 L69 83 Q52 89 32 81Z" fill="url(#detective-cloth)" stroke="#69483D" stroke-width="1.5" />
+  <path d="M32 70 Q55 72 69 64 L75 74 Q55 82 31 78Z" fill="url(#detective-plaid)" />
+  <path d="M50 74 L49 84" fill="none" stroke="#734A3D" stroke-width="1.6" />
+  <circle cx="54" cy="77" r="1.6" fill="#FFDA9A" />
+  <circle cx="54" cy="82" r="1.6" fill="#FFDA9A" />
+  <circle cx="36" cy="35" r="13" fill="url(#detective-skin)" />
+  <circle cx="68" cy="35" r="13" fill="url(#detective-skin)" />
+  <path d="M22 49 C22 35 35 32 52 32 C69 32 82 36 82 49 C82 63 69 69 52 69 C35 69 22 63 22 49Z" fill="url(#detective-skin)" stroke="#378A81" stroke-width="1.4" />
+  <path d="M30 43 Q34 38 40 37" fill="none" stroke="#D8F9D8" stroke-linecap="round" stroke-width="2.2" />
+  <ellipse cx="39" cy="46" rx="7.8" ry="9.4" fill="#F9FFE9" />
+  <ellipse cx="65" cy="46" rx="7.8" ry="9.4" fill="#F9FFE9" />
+  <ellipse cx="37.4" cy="47.3" rx="4.3" ry="5.5" fill="#263744" />
+  <ellipse cx="63.4" cy="47.3" rx="4.3" ry="5.5" fill="#263744" />
+  <circle cx="36" cy="45.6" r="1.7" fill="#FFFFFF" />
+  <circle cx="62" cy="45.6" r="1.7" fill="#FFFFFF" />
+  <path d="M46 55 Q51 62 57 55" fill="none" stroke="#296B64" stroke-linecap="round" stroke-width="2" />
+  <g fill="#FFDA80">
+    <circle cx="31" cy="54" r="1.5" /><circle cx="34" cy="58" r="1.2" />
+    <circle cx="73" cy="54" r="1.5" /><circle cx="70" cy="58" r="1.2" />
+  </g>
+  <path d="M34 31 C35 20 41 15 52 15 C63 15 70 22 71 32Z" fill="url(#detective-cloth)" stroke="#69483D" stroke-width="1.7" />
+  <path d="M35 30 C36 21 42 16 52 16 C63 16 69 22 70 31Z" fill="url(#detective-plaid)" />
+  <path d="M32 31 Q53 26 74 32 Q78 36 68 37 Q49 33 33 37 Q27 36 32 31Z" fill="url(#detective-cloth)" stroke="#69483D" stroke-width="1.6" />
+  <path d="M27 69 L38 80" stroke="#654740" stroke-width="6" stroke-linecap="round" />
+  <path d="M27 69 L38 80" stroke="#BD876B" stroke-width="2.6" stroke-linecap="round" />
+  <circle cx="23" cy="64" r="11.5" fill="url(#detective-lens)" stroke="#416763" stroke-width="2.8" />
+  <path d="M16 62 Q17 57 22 56" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="1.8" />
+  <path d="M23 58 L24.8 62.2 L29 64 L24.8 65.8 L23 70 L21.2 65.8 L17 64 L21.2 62.2Z" fill="#F7BE56" />
+  <ellipse cx="34" cy="76" rx="4.1" ry="3.2" fill="url(#detective-skin)" />
+</svg>

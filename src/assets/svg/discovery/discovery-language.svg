@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Language</title>
+  <defs>
+    <linearGradient id="violet" x2="1" y2="1">
+      <stop stop-color="#d2a0ff"/>
+      <stop offset=".56" stop-color="#9256fa"/>
+      <stop offset="1" stop-color="#5e35d3"/>
+    </linearGradient>
+    <linearGradient id="blue" x2="1" y2="1">
+      <stop stop-color="#9ef7ff"/>
+      <stop offset=".56" stop-color="#40c3f6"/>
+      <stop offset="1" stop-color="#3381e5"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="34" cy="56" rx="22" ry="3.4" fill="#4141a7" opacity=".15"/>
+  <path d="M16 9h23a9 9 0 0 1 9 9v13a9 9 0 0 1-9 9H25l-12 9 1-9a9 9 0 0 1-7-9V18a9 9 0 0 1 9-9Z" fill="url(#violet)" stroke="#713fce" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M11 22v-3a6 6 0 0 1 6-6h16" fill="none" stroke="#f6d9ff" stroke-width="2" stroke-linecap="round" opacity=".72"/>
+  <path d="M16 30l7-12 7 12m-11-4h8" fill="none" stroke="#fff4ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M33 24h16a9 9 0 0 1 9 9v10a9 9 0 0 1-6 8l1 7-10-6H33a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9Z" fill="url(#blue)" stroke="#3987db" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M28 34a6 6 0 0 1 6-6h12" fill="none" stroke="#e3feff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+  <path d="M33 37h16m-16 6h10" stroke="#efffff" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

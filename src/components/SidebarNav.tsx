@@ -6,12 +6,15 @@ import {
   resolveSidebarIcon,
 } from "./ui";
 import { AccountMenu } from "./AccountMenu";
-import { navDefaults, useNavItems } from "./navRecord";
+import { learnerItems, navDefaults, useNavItems } from "./navRecord";
 import type { TabId } from "./navTabs";
+import { hasMessage, useT } from "../lib/i18n";
+import { useLearnerGrade } from "./learn/ChildLearning";
 
 const config = navDefaults;
 
 export interface SidebarNavProps {
+  childLayout?: boolean;
   activeTab: TabId;
   onSelectTab: (tab: TabId) => void;
 }
@@ -30,16 +33,22 @@ export interface SidebarNavProps {
  * opened, it is simply not there.
  */
 export const SidebarNav: React.FC<SidebarNavProps> = ({
+  childLayout = false,
   activeTab,
   onSelectTab,
 }) => {
-  const items = useNavItems();
+  const { t } = useT();
+  const grade = useLearnerGrade();
+  const all = useNavItems();
+  // A learner's rail is their four places; Profile and Settings are behind the profile card.
+  const items = childLayout ? learnerItems(all, (key) => (hasMessage(key) ? t(key) : undefined), { rail: true }) : all;
 
   const BrandIcon = resolveSidebarIcon(config.brand.icon);
   const logo = config.brand.logoUrl;
 
   return (
     <UISidebar
+      className={childLayout ? "child-sidebar" : undefined}
       brand={{
         title: config.brand.title,
         subtitle: config.brand.subtitle,
@@ -57,6 +66,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             variant="rail"
             profile={config.profile}
             onOpenProfile={() => onSelectTab("profile")}
+            onOpenSettings={childLayout ? () => onSelectTab("settings") : undefined}
+            roleLine={childLayout && grade !== undefined ? t("ages.grade", { grade }) : undefined}
           />
         ) : null
       }

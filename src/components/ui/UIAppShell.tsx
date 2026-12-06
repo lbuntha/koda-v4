@@ -19,6 +19,7 @@ const s = themeSystem.appShell;
 /* -------------------------------------------------------------------------- */
 
 export interface UIAppBarProps {
+  className?: string;
   /** Usually a logo mark. Kept small — the title is what identifies the page. */
   leading?: React.ReactNode;
   title: React.ReactNode;
@@ -40,7 +41,7 @@ export interface UIAppBarProps {
  * looking like three stacked boxes — and the moment content slides under it,
  * the line explains where the content went.
  */
-export const UIAppBar: React.FC<UIAppBarProps> = ({ leading, title, subtitle, actions }) => {
+export const UIAppBar: React.FC<UIAppBarProps> = ({ leading, title, subtitle, actions, className = "" }) => {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -51,7 +52,7 @@ export const UIAppBar: React.FC<UIAppBarProps> = ({ leading, title, subtitle, ac
   }, []);
 
   return (
-    <header className={s.bar}>
+    <header className={`${s.bar} ${className}`}>
       <div className={s.barEdge(isScrolled)}>
         <div className={s.barInner}>
           {leading}
@@ -137,6 +138,7 @@ export const UITabBar: React.FC<UITabBarProps> = ({ items, activeId, onSelect })
         return (
           <button
             key={item.id}
+            data-tab-id={item.id}
             onClick={() => onSelect(item.id)}
             className={s.tabItem}
             aria-current={isActive ? "page" : undefined}
@@ -158,11 +160,11 @@ export const UITabBar: React.FC<UITabBarProps> = ({ items, activeId, onSelect })
 /* Destination tile                                                            */
 /* -------------------------------------------------------------------------- */
 
-export interface UINavTileProps {
+export interface UINavTileProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   icon: React.ReactNode;
   label: string;
   isActive?: boolean;
-  onClick(): void;
+  large?: boolean;
 }
 
 /**
@@ -177,12 +179,15 @@ export const UINavTile: React.FC<UINavTileProps> = ({
   icon,
   label,
   isActive = false,
-  onClick,
+  large = false,
+  className = "",
+  ...buttonProps
 }) => (
   <button
-    onClick={onClick}
-    className={s.navTile(isActive)}
-    aria-current={isActive ? "page" : undefined}
+    type="button"
+    className={`${s.navTile(isActive)} ${large ? "ui-nav-tile-large" : ""} ${className}`}
+    aria-current={isActive && !buttonProps.role && buttonProps["aria-pressed"] === undefined ? "page" : undefined}
+    {...buttonProps}
   >
     <span className={s.navTileIcon(isActive)} aria-hidden="true">
       {icon}

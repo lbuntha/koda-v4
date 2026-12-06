@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Rebus Rush</title>
+  <defs>
+    <linearGradient id="card" x2="1" y2="1">
+      <stop stop-color="#a696ff"/>
+      <stop offset=".53" stop-color="#7162ee"/>
+      <stop offset="1" stop-color="#4b36c5"/>
+    </linearGradient>
+    <linearGradient id="clue" x2="0" y2="1">
+      <stop stop-color="#fffaff"/>
+      <stop offset="1" stop-color="#dfd5ff"/>
+    </linearGradient>
+    <linearGradient id="heart" x2="1" y2="1">
+      <stop stop-color="#ff9ac9"/>
+      <stop offset="1" stop-color="#ed489a"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="57" rx="23" ry="3.5" fill="#473292" opacity=".17"/>
+  <rect x="6" y="7" width="52" height="49" rx="13" fill="url(#card)" stroke="#5944c8" stroke-width="2"/>
+  <path d="M10 20v-1a8 8 0 0 1 8-8h19" fill="none" stroke="#ddd2ff" stroke-width="2.3" stroke-linecap="round" opacity=".74"/>
+  <rect x="11" y="19" width="18" height="18" rx="5" fill="url(#clue)"/>
+  <rect x="35" y="19" width="18" height="18" rx="5" fill="url(#clue)"/>
+  <path d="M13.5 28s2.5-4.3 6.5-4.3 6.5 4.3 6.5 4.3-2.5 4.3-6.5 4.3-6.5-4.3-6.5-4.3Z" fill="none" stroke="#6549d6" stroke-width="1.6"/>
+  <circle cx="20" cy="28" r="2.2" fill="#6549d6"/>
+  <path d="M44 33s-6.6-3.9-6.6-7a3.3 3.3 0 0 1 6.6-.8 3.3 3.3 0 0 1 6.6.8c0 3.1-6.6 7-6.6 7Z" fill="url(#heart)"/>
+  <path d="M32 25.5v5m-2.5-2.5h5" stroke="#fff0bf" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="24" y="40" width="16" height="10" rx="5" fill="url(#clue)"/>
+  <path d="M30 43.5a2 2 0 0 1 4 0c0 1.2-2 1.4-2 2.3" fill="none" stroke="#6549d6" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="32" cy="47.6" r=".8" fill="#6549d6"/>
+</svg>

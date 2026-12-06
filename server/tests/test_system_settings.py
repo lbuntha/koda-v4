@@ -484,3 +484,43 @@ async def test_a_default_model_is_one_of_its_options(client, admin):
     assert bad.status_code == 400
     ok = await client.patch("/system/settings/ai.pictureProvider", json={"value": "openai"}, headers=admin)
     assert ok.status_code == 200 and ok.json()["value"] == "openai"
+
+
+
+async def test_subject_keeps_its_picture_and_colour(client, admin):
+    catalog = {
+        "subjects": [{"id": "math", "name": "Math", "icon": "subject-math", "tone": "indigo"}, {"id": "art", "name": "Art"}],
+        "assignments": {"counting": "math"},
+    }
+    body = {"value": json.dumps(catalog)}
+    assert (await client.patch("/system/settings/learning.subjects", json=body, headers=admin)).status_code == 200
+    effective = (await client.get("/system", headers=admin)).json()
+    assert json.loads(effective["learning.subjects"]) == catalog
+
+    for bad in ({"id": "math", "name": "Math", "tone": "amber"}, {"id": "math", "name": "Math", "icon": "<svg>"}):
+        body = {"value": json.dumps({"subjects": [bad], "assignments": {}})}
+        assert (await client.patch("/system/settings/learning.subjects", json=body, headers=admin)).status_code == 400
+
+
+async def test_discovery_layout_round_trip_and_rules(client, admin):
+    layout = {
+        "items": [
+            {"id": "subject:math", "labels": {"en": "Numbers", "km": "លេខ"}, "picture": "subject-math", "tone": "indigo"},
+            {"id": "books", "hidden": True},
+            {"id": "game:word", "picture": "photo-abc123.webp"},
+        ]
+    }
+    body = {"value": json.dumps(layout)}
+    assert (await client.patch("/system/settings/learning.discovery", json=body, headers=admin)).status_code == 200
+    effective = (await client.get("/system", headers=admin)).json()
+    assert json.loads(effective["learning.discovery"]) == layout
+
+    for bad in (
+        {"items": [{"id": "books"}, {"id": "books"}]},
+        {"items": [{"id": "anything"}]},
+        {"items": [{"id": "books", "tone": "amber"}]},
+        {"items": [{"id": "books", "picture": "<svg>"}]},
+        {"items": [{"id": "books", "labels": {"en": "x" * 41}}]},
+    ):
+        body = {"value": json.dumps(bad)}
+        assert (await client.patch("/system/settings/learning.discovery", json=body, headers=admin)).status_code == 400

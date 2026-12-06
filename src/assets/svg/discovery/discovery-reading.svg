@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Reading</title>
+  <defs>
+    <linearGradient id="cover" x2="0" y2="1">
+      <stop stop-color="#ffb442"/>
+      <stop offset=".65" stop-color="#ff8c23"/>
+      <stop offset="1" stop-color="#df5817"/>
+    </linearGradient>
+    <linearGradient id="page" x2="0" y2="1">
+      <stop stop-color="#fff8dd"/>
+      <stop offset="1" stop-color="#ffdb87"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="54" rx="25" ry="3.4" fill="#ac5b16" opacity=".16"/>
+  <path d="M7 15c8-4 17-4 25 1 8-5 17-5 25-1a4 4 0 0 1 2 3v30a3 3 0 0 1-4 3c-8-3-16-2-23 2-7-4-15-5-23-2a3 3 0 0 1-4-3V18c0-1 .8-2.4 2-3Z" fill="url(#cover)" stroke="#e66a1f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M10 13c9-4 15-3 22 2 7-5 13-6 22-2v32c-8-3-15-2-22 3-7-5-14-6-22-3Z" fill="url(#page)" stroke="#ffa336" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 16v31" stroke="#e68a27" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M15 18c4-1 9-.5 13 2m-13 5c4-1 9-.5 13 2m-13 5c4-1 9-.5 13 2m8-14c3-2 8-3 13-2m-13 9c3-2 8-3 13-2m-13 9c3-2 8-3 13-2" fill="none" stroke="#eaa23e" stroke-width="1.6" stroke-linecap="round" opacity=".73"/>
+  <path d="M45 11.2c2.4 0 4.7.4 7 1.1v15l-3.5-3-3.5 2.3Z" fill="#ff7752"/>
+</svg>

@@ -1,4 +1,5 @@
 import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
+import { LearningJournal } from "./components/journal/LearningJournal";
 import { XpLedger } from "./lib/xpLedger";
 import { Megaphone } from "lucide-react";
 
@@ -72,6 +73,8 @@ const firstEntry = (): "landing" | "signIn" => {
 import { ResetPasswordScreen, resetTokenFromUrl } from "./components/account/ResetPasswordScreen";
 import { VerifyEmailScreen, verificationTokenFromUrl } from "./components/account/VerifyEmailScreen";
 import { clearRoomFromUrl, roomCodeFromUrl } from "./rebus/group/roomLink";
+import { pickOf } from "./components/learn/LearnTiles";
+import { LastCourse } from "./khmerPath/lastCourse";
 import { clearRaceFromUrl, raceCodeFromUrl } from "./group/race/raceLink";
 import { RacePage } from "./group/race/RacePage";
 import { skillCanRace } from "./group/raceable";
@@ -123,6 +126,8 @@ import {
   KodaPage,
   LegalPage,
   LeaderboardPage,
+  CollectionsPage,
+  FriendsPage,
   LibraryStudio,
   MenuPage,
   NotificationsPage,
@@ -157,6 +162,10 @@ export default function App() {
   const [wordGuessOpen, setWordGuessOpen] = useState(false);
   /** The language course whose path is open ("km" …), or none. */
   const [khmerPathOpen, setKhmerPathOpen] = useState<string | null>(null);
+  /** A learner's subject tile in Learn: that subject's skills. Null is the tiles themselves. */
+  const [learnSubject, setLearnSubject] = useState<string | null>(null);
+  /** Group play was opened from Friends, so leaving it returns there. */
+  const playFromFriends = useRef(false);
   /* A letter on the Khmer Path is being written: the phone gets its whole screen, as in Trace. */
   const [khmerWriting, setKhmerWriting] = useState(false);
   const [rebusDeep, setRebusDeep] = useState(false);
@@ -997,10 +1006,13 @@ export default function App() {
   const inBooks = activeTab === "game" && !inRound && learnCategory === "books";
   const tracePlayingHere = activeTab === "game" && !inRound && learnCategory === "trace" && tracePlaying;
   const khmerWritingHere = activeTab === "game" && !inRound && learnCategory === "lessons" && Boolean(khmerPathOpen) && khmerWriting;
+  // Every learner — a child on a family device or a student with their own sign-in.
+  const childLayout = session.role === "child" || session.role === "student";
 
   return (
     <>
     <MainLayout
+      className={childLayout ? "child-shell" : undefined}
       // Only a running round wants the full width; the picker is a normal page.
       contained={!inLesson}
       hideMobileChrome={inBooks && libraryReaderOpen}
@@ -1013,6 +1025,7 @@ export default function App() {
       sidebar={
         inLesson ? null : (
           <SidebarNav
+            childLayout={childLayout}
             activeTab={activeTab}
             onSelectTab={(tab) => setActiveTab(tab)}
           />
@@ -1021,6 +1034,7 @@ export default function App() {
       nav={
         inLesson ? null : (
           <AppNav
+            childLayout={childLayout}
             activeTab={activeTab}
             onSelectTab={(tab) => setActiveTab(tab)}
             userProgress={userProgress}
@@ -1057,8 +1071,25 @@ export default function App() {
                day's cap and study hours stand in for the lesson picker only —
                reading and tracing stay open, as they were as their own tabs. */
             <LearnHub
+              childLayout={childLayout}
               value={learnCategory}
               onChange={(next) => startCategorySwitch(() => setLearnCategory(next))}
+              pick={pickOf({ category: learnCategory, subject: learnSubject, course: khmerPathOpen })}
+              onPick={(next) => {
+                setSelectedLearnSkillId(null);
+                setRebusOpen(false);
+                setWordGuessOpen(false);
+                setLearnSubject(next.startsWith("subject:") ? next.slice("subject:".length) : null);
+                if (next === "game:word") setWordGuessOpen(true);
+                if (next === "game:rebus") setRebusOpen(true);
+                if (next.startsWith("course:")) {
+                  const course = next.slice("course:".length);
+                  LastCourse.set(course);
+                  setKhmerPathOpen(course);
+                } else setKhmerPathOpen(null);
+                const category = next === "books" || next === "trace" ? next : "lessons";
+                if (category !== learnCategory) startCategorySwitch(() => setLearnCategory(category));
+              }}
               pending={switchingCategory}
               immersed={
                 learnCategory === "lessons"
@@ -1145,6 +1176,12 @@ export default function App() {
                   onJoinCodeUsed={() => {
                     clearRoomFromUrl();
                     setRoomCode(null);
+                    // Opened from Friends: Back goes back there, not into the solo game.
+                    if (playFromFriends.current) {
+                      playFromFriends.current = false;
+                      setRebusOpen(false);
+                      setActiveTab("friends");
+                    }
                   }}
                   onDeepChange={setRebusDeep}
                   onLessonRoom={(code) => {
@@ -1166,6 +1203,8 @@ export default function App() {
                 />
               ) : (
                 <SkillCatalogPage
+                  childLayout={childLayout}
+                  subject={learnSubject}
                   embedded
                   activeLevelNumber={activeLevelNumber}
                   completedLevels={completedGameLevels}
@@ -1182,6 +1221,7 @@ export default function App() {
         {/* TAB 0: CREATIVE LEARNING PATHWAY HOME HUB */}
           {activeTab === "home" && (
             <Home
+              childLayout={childLayout}
               userProgress={userProgress}
               completedLevels={completedGameLevels}
               onStartLesson={startLesson}
@@ -1228,6 +1268,16 @@ export default function App() {
                 setRebusOpen(false);
                 setKhmerPathOpen(null);
                 setWordGuessOpen(true);
+                setActiveTab("game");
+              }}
+              onOpenSubject={(subjectId) => {
+                setInRound(false);
+                setSelectedLearnSkillId(null);
+                setRebusOpen(false);
+                setWordGuessOpen(false);
+                setKhmerPathOpen(null);
+                setLearnSubject(subjectId);
+                setLearnCategory("lessons");
                 setActiveTab("game");
               }}
             />
@@ -1299,6 +1349,48 @@ export default function App() {
           {activeTab === "leaderboard" && (
             <Deferred label="Loading buddy leaderboard">
               <LeaderboardPage lifetimeXp={userProgress.xp} />
+            </Deferred>
+          )}
+
+          {activeTab === "activities" && session?.learnerId && (
+            <Deferred label="Loading activities">
+              <LearningJournal learnerId={session.learnerId} />
+            </Deferred>
+          )}
+
+          {activeTab === "collections" && (
+            <Deferred label="Loading collections">
+              <CollectionsPage />
+            </Deferred>
+          )}
+
+          {activeTab === "friends" && (
+            <Deferred label="Loading friends">
+              <FriendsPage
+                lifetimeXp={userProgress.xp}
+                onPlayTogether={() => {
+                  playFromFriends.current = true;
+                  setInRound(false);
+                  setLearnCategory("lessons");
+                  setKhmerPathOpen(null);
+                  setRoomCode("");
+                  setRebusOpen(true);
+                  setActiveTab("game");
+                }}
+                onStartLesson={(levelNumber) => void startLesson(levelNumber)}
+                onOpenSkill={(skillId) => {
+                  setSelectedLearnSkillId(skillId);
+                  setInRound(false);
+                  setLearnCategory("lessons");
+                  setActiveTab("game");
+                }}
+                onOpenBook={(bookId) => {
+                  setInRound(false);
+                  setLearnCategory("books");
+                  setLearnTarget({ bookId });
+                  setActiveTab("game");
+                }}
+              />
             </Deferred>
           )}
 
@@ -1428,6 +1520,7 @@ export default function App() {
       {/* A Trace item open is a focused activity like a round: its own tools sit where the button would. */}
       {!inLesson && !tracePlayingHere && !khmerWritingHere && !isLiveVoiceOpen && !isKodaAskOpen && (
         <KodaFab
+          childLayout={childLayout}
           onAsk={(mode) => (mode === "voice" ? setIsLiveVoiceOpen(true) : setIsKodaAskOpen(true))}
         />
       )}

@@ -121,6 +121,88 @@ export const BADGE_DEFAULTS: BadgeRule[] = [
     metric: "stars",
     threshold: 50,
   },
+  /* Collectibles: the critter and quest-crew art, earned further along. A
+     family can rename, re-threshold or remove any of them in Admin → Badges. */
+  {
+    id: "bun-trail-bunny",
+    label: "Trail Bunny",
+    description: "Reached 500 XP.",
+    icon: "art:critter-bun-trail-bunny",
+    metric: "xp",
+    threshold: 500,
+  },
+  {
+    id: "dew-star-frog",
+    label: "Star Frog",
+    description: "Collected 25 stars.",
+    icon: "art:critter-dew-star-frog",
+    metric: "stars",
+    threshold: 25,
+  },
+  {
+    id: "tula-trail-turtle",
+    label: "Trail Turtle",
+    description: "Practised fourteen days running.",
+    icon: "art:critter-tula-trail-turtle",
+    metric: "streak",
+    threshold: 14,
+  },
+  {
+    id: "watt-firefly",
+    label: "Bright Firefly",
+    description: "Reached 1,000 XP.",
+    icon: "art:critter-watt-firefly",
+    metric: "xp",
+    threshold: 1000,
+  },
+  {
+    id: "nori-notebook",
+    label: "Busy Notebook",
+    description: "Collected 100 stars.",
+    icon: "art:critter-nori-notebook",
+    metric: "stars",
+    threshold: 100,
+  },
+  {
+    id: "luna-moon-moth",
+    label: "Moon Moth",
+    description: "Practised thirty days running.",
+    icon: "art:critter-luna-moon-moth",
+    metric: "streak",
+    threshold: 30,
+  },
+  {
+    id: "dew-detective",
+    label: "Dew the Detective",
+    description: "Reached 2,500 XP.",
+    icon: "art:quest-dew-detective",
+    metric: "xp",
+    threshold: 2500,
+  },
+  {
+    id: "momo-chef",
+    label: "Momo the Chef",
+    description: "Collected 200 stars.",
+    icon: "art:quest-momo-chef",
+    metric: "stars",
+    threshold: 200,
+  },
+  {
+    id: "nori-scholar",
+    label: "Nori the Scholar",
+    description: "Reached 5,000 XP.",
+    icon: "art:quest-nori-scholar",
+    metric: "xp",
+    threshold: 5000,
+  },
+  {
+    id: "tula-trail-guardian",
+    label: "Tula the Guardian",
+    description: "Practised sixty days running.",
+    icon: "art:quest-tula-trail-guardian",
+    metric: "streak",
+    threshold: 60,
+  },
 ];
 
 const STORAGE_KEY = "koda_badges_v1";
@@ -213,11 +295,30 @@ const adoptDrawnBadges = (stored: BadgeRule[]): BadgeRule[] =>
     return drawn ? { ...rule, icon: drawn.icon } : rule;
   });
 
+/** The six badges Koda shipped before the collectibles, by id. */
+const FIRST_DEFAULTS = ["first-steps", "bright-spark", "three-in-a-row", "week-warrior", "star-collector", "star-champion"];
+
+/**
+ * A stored list that is still exactly the six first defaults — same ids, same
+ * figures, same goals — is Koda's old list rather than a family's choice, so it
+ * gains the collectibles that came after. Any change at all (a rename aside) is
+ * a family's, and this leaves it alone, like `adoptDrawnBadges`.
+ */
+const adoptCollectibles = (stored: BadgeRule[]): BadgeRule[] => {
+  const untouched =
+    stored.length === FIRST_DEFAULTS.length &&
+    stored.every((rule, index) => {
+      const shipped = BADGE_DEFAULTS.find((entry) => entry.id === FIRST_DEFAULTS[index]);
+      return shipped && rule.id === shipped.id && rule.metric === shipped.metric && rule.threshold === shipped.threshold;
+    });
+  return untouched ? [...stored, ...BADGE_DEFAULTS.slice(FIRST_DEFAULTS.length).map((rule) => ({ ...rule }))] : stored;
+};
+
 const load = (): BadgeRule[] => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return BADGE_DEFAULTS.map((rule) => ({ ...rule }));
-    return adoptDrawnBadges(sanitise((JSON.parse(raw) as { rules?: unknown }).rules));
+    return adoptCollectibles(adoptDrawnBadges(sanitise((JSON.parse(raw) as { rules?: unknown }).rules)));
   } catch {
     return BADGE_DEFAULTS.map((rule) => ({ ...rule }));
   }

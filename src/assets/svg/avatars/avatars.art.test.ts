@@ -8,10 +8,10 @@ const files = import.meta.glob("./*.svg", {
   eager: true,
 }) as Record<string, string>;
 
-const avatars = ["avatar-fox", "avatar-mango", "avatar-penguin", "avatar-comet", "avatar-otter"] as const;
+const avatars = ["avatar-bear", "avatar-fox", "avatar-mango", "avatar-penguin", "avatar-comet", "avatar-otter"] as const;
 
 describe("avatar art collection", () => {
-  it("ships the five leaderboard avatar drawings", () => {
+  it("ships the starter avatar drawings", () => {
     expect(Object.keys(files)).toHaveLength(avatars.length);
   });
 

@@ -36,7 +36,7 @@ import { KodaBuddy } from "./KodaBuddy";
  * the same for every child on every device; the character a child was actually
  * given still greets them inside, where the conversation is.
  */
-export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void }> = ({ onAsk }) => {
+export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void; childLayout?: boolean }> = ({ onAsk, childLayout }) => {
   const koda = useKoda();
   const mode = koda.mode;
   /* Appearance, so it is asked of the switchboard rather than of the plan: an
@@ -46,6 +46,7 @@ export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void }> = ({ onAs
   const { allows } = useSystem();
   // The mascot switch hides the character everywhere, AI or not.
   if (!allows("ui.kodaMascot")) return null;
+  const anchor = childLayout ? "child-koda-anchor" : themeSystem.appShell.aboveTabBar;
 
   // Ask Koda is off: the character stays as a friendly face and a tap only
   // says hello. Nothing is asked of the plan, the parent or the network.
@@ -55,7 +56,7 @@ export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void }> = ({ onAs
         storageKey="koda.fab.place.v3"
         backdrop={allows("ui.kodaBackdrop")}
         onPress={() => playSound("pop")}
-        className={["fixed right-4 sm:right-6 z-40", themeSystem.appShell.aboveTabBar].join(" ")}
+        className={["fixed right-4 sm:right-6 z-40", anchor].join(" ")}
       />
     );
   }
@@ -91,7 +92,7 @@ export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void }> = ({ onAs
         // Where it starts, not where it stays. Sits above the tab bar rather
         // than on it, and clears the iOS home indicator with it. One token, so
         // moving the dock moves this too.
-        themeSystem.appShell.aboveTabBar,
+        anchor,
       ].join(" ")}
     />
   );

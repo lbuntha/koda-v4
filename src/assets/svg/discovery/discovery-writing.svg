@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Writing and Drawing</title>
+  <defs>
+    <linearGradient id="barrel" x2="1" y2="1">
+      <stop stop-color="#fff294"/>
+      <stop offset=".55" stop-color="#ffc649"/>
+      <stop offset="1" stop-color="#ff9133"/>
+    </linearGradient>
+    <linearGradient id="eraser" x2="1" y2="1">
+      <stop stop-color="#ffadac"/>
+      <stop offset="1" stop-color="#f54068"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="31" cy="56" rx="22" ry="3.4" fill="#a5376d" opacity=".14"/>
+  <path d="M29 53c7-6 12 4 18-2 4-4 7-3 10-1" fill="none" stroke="#a456ec" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="m8 55 5-16L42 10a7 7 0 0 1 10 0l3 3a7 7 0 0 1 0 10L26 52Z" fill="#ffe3ac" stroke="#ec7850" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m13 39 24-24 13 13-24 24-4-6-5-2Z" fill="url(#barrel)" stroke="#ed7b2b" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="m18 43 24-24" stroke="#fff2a4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="m36 16 6-6a7 7 0 0 1 10 0l3 3a7 7 0 0 1 0 10l-6 6Z" fill="url(#eraser)" stroke="#df4567" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="m37 16 13 13" stroke="#fff1bb" stroke-width="2.5"/>
+  <path d="m44 12 2-1a4 4 0 0 1 4 1" fill="none" stroke="#ffe0ce" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="m8 55 2.2-7 4.8 4.8Z" fill="#893653" stroke="#893653" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

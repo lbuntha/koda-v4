@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Play, Zap } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { useT } from "../../lib/i18n";
 import type { PlanStep, PlanStepKind, TodayPlan } from "../../lib/todayPlan";
-import { UIButton, UIProgressBar } from "../ui";
+import { UIArtIcon, UIButton, UIProgressBar } from "../ui";
+import { UISkillThumbnail, useHasSkillArtwork } from "../ui/UISkillThumbnail";
+import type { SvgAssetId } from "../../assets/svg";
 
 /**
  * Today's plan, as one card with one big button.
@@ -43,14 +45,59 @@ export interface TodayPlanCardProps {
   plan: TodayPlan;
   /** One per step, in order. */
   done: boolean[];
-  /** A lesson step's title and subject, in the language on screen. */
-  lessonLabel(ref: string): { title: string; subject: string } | null;
+  /** A lesson step's title and subject, in the language on screen, and its skill's picture. */
+  lessonLabel(ref: string): PlanLessonLabel | null;
   onStart(step: PlanStep): void;
   /** The run so far, for the cheer line. Weeks are left out: "3 days" must not mean three weeks. */
   streak?: { count: number; cadence: "daily" | "weekly" };
   /** XP earned today. Hidden at 0 so the card never opens on a zero. */
   xpToday?: number;
+  /** The welcome-back alert above is already saying it: the card's line moves on to the next thing. */
+  welcomeShown?: boolean;
 }
+
+export interface PlanLessonLabel {
+  title: string;
+  subject: string;
+  /** The skill's tile, as a skill card takes it: art id, image, icon key. */
+  thumbnail?: string;
+  fallbackIconName?: string;
+  category?: string;
+}
+
+/** The picture for a step that is not a lesson. */
+const KIND_ART: Partial<Record<PlanStepKind, SvgAssetId>> = {
+  read: "subject-reading",
+  write: "subject-writing",
+  color: "kit-palette",
+  puzzle: "kit-words",
+};
+
+/**
+ * A step's picture, where the number used to be: the skill's own art, or one
+ * for books, writing, colouring and the word puzzle. A finished step keeps its
+ * picture and gains a tick on the corner, so the row is still recognisable.
+ */
+const StepPicture: React.FC<{ kind: PlanStepKind; label: PlanLessonLabel; done: boolean }> = ({ kind, label, done }) => {
+  const drawn = useHasSkillArtwork(label.thumbnail);
+  const art = KIND_ART[kind];
+  return (
+    <span aria-hidden className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-muted">
+      {art ? (
+        <UIArtIcon id={art} className="size-9" />
+      ) : drawn ? (
+        <UISkillThumbnail thumbnail={label.thumbnail} fallbackIconName={label.fallbackIconName} category={label.category} fill cover />
+      ) : (
+        <UISkillThumbnail thumbnail={label.thumbnail} fallbackIconName={label.fallbackIconName} category={label.category} size="sm" />
+      )}
+      {done && (
+        <span className="absolute bottom-0.5 right-0.5 grid size-5 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-surface">
+          <Check className="size-3" strokeWidth={3} />
+        </span>
+      )}
+    </span>
+  );
+};
 
 /**
  * The one friendly line at the top of the card.
@@ -64,11 +111,12 @@ export function planMessage(
   plan: TodayPlan,
   done: boolean[],
   streak: TodayPlanCardProps["streak"],
+  welcomeShown = false,
 ): { key: string; values?: Record<string, string> } | null {
   const allDone = done.length > 0 && done.every(Boolean);
   const days = streak?.cadence === "daily" ? streak.count : 0;
   if (allDone) return days >= 2 ? { key: "todayPlan.cheer.doneStreak", values: { n: String(days) } } : null;
-  if (plan.welcomeBack) return { key: "todayPlan.welcomeBack" };
+  if (plan.welcomeBack && !welcomeShown) return { key: "todayPlan.welcomeBack" };
   const fixesLeft = plan.steps.filter((s, i) => s.kind === "fix" && !done[i]).length;
   if (fixesLeft === 1) return { key: "todayPlan.cheer.oneMistake" };
   if (fixesLeft > 1) return { key: "todayPlan.cheer.mistakes", values: { n: String(fixesLeft) } };
@@ -76,19 +124,20 @@ export function planMessage(
   return null;
 }
 
-export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lessonLabel, onStart, streak, xpToday = 0 }) => {
+export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false }) => {
   const { t } = useT();
+  const listId = useId();
   const total = plan.steps.length;
   const finished = done.filter(Boolean).length;
   const next = plan.steps.findIndex((_, i) => !done[i]);
   const allDone = next === -1;
-  const message = planMessage(plan, done, streak);
+  const message = planMessage(plan, done, streak, welcomeShown);
   const [expanded, setExpanded] = useState(false);
-  const folded = shownSteps(total, next);
+  const folded = shownSteps(total, next, PLAN_ROWS_SHOWN);
   const visible = expanded ? plan.steps.map((_, i) => i) : folded;
   const hidden = total - folded.length;
 
-  const labelOf = (step: PlanStep): { title: string; subject: string } => {
+  const labelOf = (step: PlanStep): PlanLessonLabel => {
     if (step.ref) return lessonLabel(step.ref) ?? { title: step.ref, subject: "" };
     if (step.kind === "puzzle") return { title: t("wordGuess.title"), subject: t("todayPlan.puzzleSubject") };
     return { title: step.title ?? "", subject: t(step.kind === "read" ? "learnHub.books" : "learnHub.trace") };
@@ -97,18 +146,18 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
   return (
     <section
       aria-label={t("todayPlan.title")}
-      className={`${themeSystem.card("default")} ${themeSystem.spacing.card} mt-3 space-y-4`}
+      className={`${themeSystem.card("default")} ${themeSystem.spacing.card} space-y-4`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-black text-ink">{t("todayPlan.title")}</h2>
+          <h2 className="text-lg font-bold leading-tight text-ink">{t("todayPlan.title")}</h2>
           <p className="text-sm text-muted">{allDone ? t("todayPlan.allDoneNote") : t("todayPlan.hint")}</p>
           {message ? (
             <p className="mt-1 text-sm font-bold text-violet-700 dark:text-violet-300">{t(message.key, message.values)}</p>
           ) : null}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
-          <span className="font-mono text-sm font-black text-ink tabular-nums">
+          <span className="font-mono text-sm font-black tabular-nums text-ink">
             {t("todayPlan.progress", { done: String(finished), total: String(total) })}
           </span>
           {xpToday > 0 ? (
@@ -140,10 +189,11 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
         </UIButton>
       )}
 
-      <ol id="today-plan-steps" className="space-y-2">
+      <ol id={listId} className="space-y-2">
         {visible.map((i) => {
           const step = plan.steps[i];
-          const { title, subject } = labelOf(step);
+          const label = labelOf(step);
+          const { title, subject } = label;
           const isNext = i === next;
           return (
             <li key={`${step.kind}-${step.ref ?? step.bookId ?? step.collectionId ?? ""}`}>
@@ -151,17 +201,10 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
                 type="button"
                 onClick={() => onStart(step)}
                 className={`flex w-full min-w-0 items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                  isNext ? "border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50" : "border-line bg-surface"
+                  isNext ? "border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50" : "border-line bg-surface hover:border-indigo-300"
                 }`}
               >
-                <span
-                  aria-hidden
-                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-black ${
-                    done[i] ? "bg-emerald-500 text-white" : "border-2 border-line text-muted"
-                  }`}
-                >
-                  {done[i] ? <Check className="h-4 w-4" /> : i + 1}
-                </span>
+                <StepPicture kind={step.kind} label={label} done={done[i]} />
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate font-bold ${done[i] ? "text-muted line-through" : "text-ink"}`}>{title}</span>
                   {subject ? <span className="block truncate text-xs text-muted">{subject}</span> : null}
@@ -180,7 +223,7 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
         <button
           type="button"
           aria-expanded={expanded}
-          aria-controls="today-plan-steps"
+          aria-controls={listId}
           onClick={() => setExpanded((open) => !open)}
           className="flex w-full items-center justify-center gap-1 rounded-2xl py-2 text-sm font-black text-indigo-700 transition hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
         >

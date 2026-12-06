@@ -295,6 +295,19 @@
    the one moving thing on a still page, so the eye lands on where to resume.
    Slow and small on purpose: this sits under a child's gaze for as long as the
    page is open, and anything faster reads as urgency. */
+/* Talent & Insights: the shape grows out of the centre once. */
+@keyframes talent-grow {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.talent-shape {
+  transform-origin: 0 0;
+  animation: talent-grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .talent-shape { animation: none; }
+}
+
 @keyframes koda-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
@@ -975,4 +988,147 @@ html.theme-light,
 /* The reader tries a page at several sizes in one frame (fitPage.ts) and reads how tall each came out; a transition would hand back the size it started from. */
 [data-fitting], [data-fitting] * {
   transition: none !important;
+}
+
+.child-shell > div {
+  background: var(--koda-canvas);
+}
+
+/* Activities is a tablet's fifth tab; a phone keeps four and opens it from Home. */
+@media (width < 40rem) {
+  .child-shell [data-tab-bar] [data-tab-id="activities"] {
+    display: none;
+  }
+}
+
+/* Menu labels are capitals everywhere (themeSystem); a learner's are spaced a touch wider. */
+.child-shell [data-tab-bar] nav span {
+  letter-spacing: 0.04em;
+}
+
+.child-shell .child-toolbar {
+  display: block;
+  background: var(--koda-surface);
+}
+
+.child-home-hero {
+  position: relative;
+  /* Keep the minimum height from expanding the banner past the phone's width. */
+  width: 100%;
+  aspect-ratio: 4;
+  min-height: 7.5rem;
+  max-height: 17.5rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--koda-surface-muted);
+}
+
+/* The picture is the background: it fills the band and is cropped, never squashed. */
+.child-home-hero-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+img.child-home-hero-art {
+  display: block;
+  object-fit: cover;
+  object-position: 42% 44%;
+}
+
+.child-home-hero-art > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ui-nav-tile-large {
+  min-width: 0;
+  min-height: 5.5rem;
+  overflow-wrap: anywhere;
+}
+
+.ui-nav-tile-large > span:last-child {
+  font-size: .875rem;
+}
+
+.child-home-mascot {
+  position: absolute;
+  bottom: -.35rem;
+  right: 6%;
+  width: clamp(5rem, 13%, 9.5rem);
+  height: auto;
+}
+
+.child-koda-anchor {
+  bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  .ui-nav-tile-large {
+    min-height: 7.25rem;
+  }
+
+  .ui-nav-tile-large > span:last-child {
+    font-size: 1rem;
+  }
+}
+
+@media (width < 64rem), (hover: none) and (pointer: coarse) {
+  .child-shell {
+    flex-direction: column;
+  }
+
+  .child-shell .child-sidebar {
+    display: none;
+  }
+
+  .child-shell [data-tab-bar],
+  .child-shell .nav-shortcuts {
+    display: block;
+  }
+
+  .child-shell [data-with-tab-bar] {
+    padding-bottom: calc(9.5rem + env(safe-area-inset-bottom));
+  }
+
+  .child-shell [data-mobile-chrome-hidden] > header,
+  .child-shell [data-mobile-chrome-hidden] [data-tab-bar],
+  .child-shell [data-mobile-tabbar-hidden] [data-tab-bar] {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) and (hover: hover) {
+  .child-shell .child-sidebar:not([data-collapsed="true"]) {
+    width: 14.5rem;
+  }
+
+  .child-shell .child-toolbar > div {
+    border-bottom-color: var(--koda-line);
+  }
+
+  .child-shell .child-toolbar-profile {
+    display: none;
+  }
+
+  .child-shell .child-toolbar-brand {
+    display: none;
+  }
+
+  .child-koda-anchor {
+    bottom: 1.5rem;
+  }
+}
+
+/* A collected badge opening big: a small pop, the moment it is looked at. */
+@media (prefers-reduced-motion: no-preference) {
+  .collection-pop {
+    animation: collection-pop 420ms cubic-bezier(.34, 1.56, .64, 1) both;
+  }
+}
+
+@keyframes collection-pop {
+  from { transform: scale(.6) rotate(-8deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
 }

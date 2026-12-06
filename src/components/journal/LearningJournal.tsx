@@ -9,6 +9,8 @@ import { STARTER_PASSAGES } from "../../library/data/starterPassages";
 import { getCourseLessons } from "../../curriculum";
 import { getSkill } from "../../skills/registry";
 import { SvgAsset } from "../../assets/svg";
+import { TalentInsights } from "../learn/TalentInsights";
+import { useTalentRows } from "../learn/useTalentRows";
 import { UIArtIcon, UIButton, UILessonIcon, UISectionHeader } from "../ui";
 
 /**
@@ -215,6 +217,7 @@ export const LearningJournal: React.FC<{
   const { t, language } = useT();
   const { journal, titles, settled, offline } = useLearningJournal(learnerId);
   const { summary, days } = journal;
+  const talent = useTalentRows(days);
   const title = learnerName ? t("journal.titleFor", { name: learnerName }) : t("journal.title");
   const weekLabels = summary.week.map((_, i) => {
     const d = new Date();
@@ -275,6 +278,7 @@ export const LearningJournal: React.FC<{
         />
         <Stat icon={<UIArtIcon id="kit-clock" className="h-9 w-9" />} value={formatNumber(summary.minutes, language)} label={t("journal.stat.minutes")} />
       </div>
+      <TalentInsights rows={talent} className={themeSystem.card("default", "p-4")} />
       <p className="px-1 text-xs text-muted">{t("journal.window", { count: 30 })}</p>
 
       {offline && <p className={themeSystem.flash("info")}>{t("journal.offline")}</p>}

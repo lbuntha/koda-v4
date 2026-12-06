@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles, X, Zap } from "lucide-react";
 import {
   getCourseLessons,
+  isPracticeLesson,
   isUnlocked,
   lessonsInGrade,
   pathPosition,
@@ -16,7 +17,7 @@ import { useBilling } from "../lib/useBilling";
 import { recommendNow, type TodayPick } from "../lib/learning/recommend";
 import { PracticeProgressAPI } from "../lib/practiceProgress";
 import { useSkillRegistrations } from "../lib/skillRegistrationApi";
-import { usePermissions, useSession } from "../lib/sync";
+import { usePermissions, useSession, useSystem } from "../lib/sync";
 import { useSkillCatalog } from "../lib/useSkillCatalog";
 import { themeSystem } from "../lib/themeSystem";
 import { useStreak } from "../lib/streak";
@@ -25,16 +26,22 @@ import { currentLevelSize, levelFromXp, xpToNextLevel } from "../lib/level";
 import { BadgeIcon } from "./account/BadgeVisuals";
 import type { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
-import { UIButton, UILessonCard, UIRewardProgress, UISkillCard, UISubjectLessonCard, UIArtIcon } from "./ui";
-import { WelcomeBack } from "./WelcomeBack";
+import { UIButton, UILessonCard, UIRewardProgress, UISkillCard, UISkillThumbnail, UISubjectLessonCard, UIArtIcon } from "./ui";
+import { WelcomeBack, welcomeBackLine } from "./WelcomeBack";
+import { useAbsence } from "../lib/absence";
+import { useLocalJournal } from "../lib/learningJournal";
+import { useTalentRows } from "./learn/useTalentRows";
 import { WhatsNew } from "./WhatsNew";
-import { DailyGoalBanner } from "./DailyGoalBanner";
+import { DailyGoalBanner, streakLine } from "./DailyGoalBanner";
 import { ChildrenOverview } from "./account/ChildrenOverview";
 import { SvgAsset } from "../assets/svg";
 import { useT } from "../lib/i18n";
 import { shelfBundles, useTodayPicks } from "./learn/useToday";
 import { StarterPicks } from "./learn/StarterPicks";
 import { TodayPlanCard } from "./learn/TodayPlanCard";
+import { ChildPageTitle, ChildProgressCard, childStrengths, gradeLessons } from "./learn/ChildLearning";
+import { ChildHomeHero } from "./learn/ChildHomeHero";
+import { useSubjects } from "../lib/subjects";
 import { LearningJournal } from "./journal/LearningJournal";
 import { StudyFeedCard } from "./learn/StudyFeedCard";
 import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, type PlanStep } from "../lib/todayPlan";
@@ -48,6 +55,7 @@ import { SidebarIcon } from "./ui";
 import type { PickWhy } from "../lib/today";
 
 interface HomeProps {
+  childLayout?: boolean;
   userProgress: UserProgress;
   completedLevels: Record<number, number>;
   onOpenSkill(skillId: string): void;
@@ -65,6 +73,8 @@ interface HomeProps {
   onOpenRebus?(): void;
   /** Today's plan's last step: the daily Word Guess. */
   onOpenWordGuess?(): void;
+  /** A strength chip: open Learn on that subject. */
+  onOpenSubject?(subjectId: string): void;
 }
 
 /** A Read or Write pick's reason, in the Today band's colours and words. */
@@ -173,7 +183,7 @@ const NextBadge: React.FC<{
       >
         <X className="h-4 w-4" />
       </button>
-      <h2 className="pr-8 font-mono font-black text-xs uppercase tracking-widest text-muted">
+      <h2 className="pr-8 text-lg font-bold leading-tight text-ink">
         {t("home.nextBadge")}
       </h2>
       <div className="mt-3 flex items-center gap-3">
@@ -236,38 +246,17 @@ const GoalDots: React.FC<{ done: number; goal: number; label: string }> = ({ don
     </div>
   );
 
-const HomeRail: React.FC<{
-  userProgress: UserProgress;
-  totalMastered: number;
-  totalLessons: number;
-  starsEarned: number;
-  /** Drawn first in the rail: the "learning with others" card on a wide screen. */
-  top?: React.ReactNode;
-}> = ({ userProgress, totalMastered, totalLessons, starsEarned, top }) => {
-  // Read through the streak rule, not off the record: `dailySolved` belongs to
-  // the day it was counted for, so an app opened the next morning shows today's
-  // empty goal and a streak that has lapsed, without anything having run
-  // overnight to reset them.
+/** Today's goal: the dots, and how many of them are done. */
+const TodayGoal: React.FC<{ userProgress: UserProgress }> = ({ userProgress }) => {
   const streak = useStreak(userProgress);
   const { t } = useT();
   const goal = Math.max(1, userProgress.dailyGoal);
   const done = Math.min(streak.solvedToday, goal);
   const goalMet = streak.solvedToday >= goal;
-  /*
-   * A learner who has not finished anything yet.
-   *
-   * Their rail used to be six zeros — 0 days, 0 XP, 0 / 100, 0 / 284, 0 / 4,
-   * 0 / 50 — which reads as a report card before the first lesson. One welcome
-   * says what the first lesson will start instead, and the figures arrive the
-   * moment there is something in them.
-   */
-  const fresh =
-    userProgress.xp === 0 && streak.days === 0 && streak.solvedToday === 0 && totalMastered === 0;
-
-  const goalBlock = (
+  return (
     <div>
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-black text-ink">
+        <h3 className="text-sm font-bold text-ink">
           {goalMet ? t("home.goalMet") : t("home.todayGoal")}
         </h3>
         <span className="text-xs font-bold text-muted tabular-nums">
@@ -279,6 +268,35 @@ const HomeRail: React.FC<{
       </div>
     </div>
   );
+};
+
+const HomeRail: React.FC<{
+  userProgress: UserProgress;
+  totalMastered: number;
+  totalLessons: number;
+  starsEarned: number;
+  summary?: React.ReactNode;
+  /** Drawn first in the rail: the "learning with others" card on a wide screen. */
+  top?: React.ReactNode;
+}> = ({ userProgress, totalMastered, totalLessons, starsEarned, summary, top }) => {
+  // Read through the streak rule, not off the record: `dailySolved` belongs to
+  // the day it was counted for, so an app opened the next morning shows today's
+  // empty goal and a streak that has lapsed, without anything having run
+  // overnight to reset them.
+  const streak = useStreak(userProgress);
+  const { t } = useT();
+  /*
+   * A learner who has not finished anything yet.
+   *
+   * Their rail used to be six zeros — 0 days, 0 XP, 0 / 100, 0 / 284, 0 / 4,
+   * 0 / 50 — which reads as a report card before the first lesson. One welcome
+   * says what the first lesson will start instead, and the figures arrive the
+   * moment there is something in them.
+   */
+  const fresh =
+    userProgress.xp === 0 && streak.days === 0 && streak.solvedToday === 0 && totalMastered === 0;
+
+  const goalBlock = <TodayGoal userProgress={userProgress} />;
 
   return (
     /*
@@ -299,9 +317,11 @@ const HomeRail: React.FC<{
      * `pb-24` keeps the last card clear of the floating Ask Koda button, which
      * sits over the bottom-right corner of exactly this column.
      */
-    <aside className="hidden lg:flex flex-col gap-4 lg:sticky lg:top-6 lg:pb-24">
+    <aside className={`hidden flex-col gap-5 lg:sticky lg:pb-24 ${summary ? "md:flex lg:top-20" : "lg:flex lg:top-6"}`}>
+      {summary}
       {top}
-      {fresh ? (
+      {/* A learner's goal is a line of the progress card (`summary`). */}
+      {summary ? null : fresh ? (
         <section
           className={`${themeSystem.card("default")} ${themeSystem.spacing.card} bg-gradient-to-br from-violet-50 to-sky-50 dark:from-violet-950/40 dark:to-sky-950/30`}
         >
@@ -391,6 +411,7 @@ const HomeRail: React.FC<{
 };
 
 export const Home: React.FC<HomeProps> = ({
+  childLayout = false,
   userProgress,
   completedLevels,
   onOpenSkill,
@@ -402,9 +423,16 @@ export const Home: React.FC<HomeProps> = ({
   onOpenCollection,
   onOpenRebus,
   onOpenWordGuess,
+  onOpenSubject,
 }) => {
+  const subjectCatalog = useSubjects();
   const session = useSession();
   const { can } = usePermissions();
+  const { allows } = useSystem();
+  /* A learner's Home: the welcome-back alert, and Talent & Insights from this device's own rounds (no request). */
+  const absence = useAbsence(userProgress);
+  const talentJournal = useLocalJournal(childLayout ? session?.learnerId ?? null : null);
+  const talent = useTalentRows(talentJournal.days);
   /*
    * Whether this screen is being read by somebody who manages learners rather
    * than being one. The same test `ChildrenOverview` makes, so the two halves of
@@ -597,6 +625,36 @@ export const Home: React.FC<HomeProps> = ({
     playSound("pop");
     onOpenSkill(skillId);
   };
+
+  /* A subject the learner is in the middle of, drawn as the lesson they are on. */
+  const lessonCard = ({ skill, current }: (typeof subjects)[number]) =>
+    current ? (
+      <UISubjectLessonCard
+        key={skill.id}
+        subject={skill.name}
+        thumbnail={skill.thumbnail}
+        fallbackIconName={skill.iconName}
+        category={skill.category}
+        lessonTitle={current.title}
+        lessonNumber={pathPosition(current, viewer).number}
+        completedLessons={skill.completedLessons}
+        lessonCount={skill.lessonCount}
+        onOpenSubject={() => open(skill.id)}
+        onPlay={() => {
+          /* A lesson the plan does not cover opens its subject,
+             where the padlock explains itself, rather than
+             starting and being refused. */
+          if (premiumLocked({ skillId: current.skillId, levelNumber: current.levelNumber })) {
+            open(skill.id);
+            return;
+          }
+          playSound("pop");
+          onStartLesson(current.levelNumber);
+        }}
+      />
+    ) : null;
+  /* "Keep going" on a learner's Home: two subjects at most — the plan is the main action. */
+  const keepGoing = subjects.filter((entry) => entry.current).slice(0, 2);
 
   /*
    * The same concept, offered twice.
@@ -803,6 +861,14 @@ export const Home: React.FC<HomeProps> = ({
       <StudyFeedCard
         learnerId={feedLearner}
         className={className}
+        picture={(item) => {
+          const skill = item.kind === "lesson" ? byId.get(item.skillId) : undefined;
+          return skill ? (
+            <UISkillThumbnail thumbnail={skill.thumbnail} fallbackIconName={skill.iconName} category={skill.category} fill cover />
+          ) : (
+            <UIArtIcon id="subject-reading" className="size-14" />
+          );
+        }}
         lessonTitle={(skillId, lessonId) =>
           byRef.get(`${skillId}/${lessonId}`)?.title ?? null
         }
@@ -823,9 +889,18 @@ export const Home: React.FC<HomeProps> = ({
         onStart={startStep}
         streak={{ count: planStreak.days, cadence: planStreak.cadence }}
         xpToday={XpToday.get(planLearner)}
+        welcomeShown={childLayout && absence.state === "away"}
         lessonLabel={(ref) => {
           const lesson = byRef.get(ref);
-          return lesson ? { title: lesson.title, subject: byId.get(lesson.skillId)?.name ?? lesson.skillId } : null;
+          if (!lesson) return null;
+          const skill = byId.get(lesson.skillId);
+          return {
+            title: lesson.title,
+            subject: skill?.name ?? lesson.skillId,
+            thumbnail: skill?.thumbnail,
+            fallbackIconName: lesson.iconName ?? skill?.iconName,
+            category: skill?.category,
+          };
         }}
       />
     ) : null;
@@ -848,7 +923,8 @@ export const Home: React.FC<HomeProps> = ({
         playSound("pop");
         setJournalOpen(true);
       }}
-      className={`${themeSystem.card("default", "p-4")} mt-4 flex w-full items-center gap-3 text-left transition hover:border-indigo-300`}
+      /* A phone's way in: laptop and tablet have Activities in the menu. */
+      className={`${themeSystem.card("default", "p-4")} mt-4 flex w-full items-center gap-3 text-left transition hover:border-indigo-300 ${childLayout ? "sm:hidden" : ""}`}
     >
       <UIArtIcon id="kit-report" className="h-11 w-11" />
       <span className="min-w-0 flex-1">
@@ -859,11 +935,59 @@ export const Home: React.FC<HomeProps> = ({
     </button>
   ) : null;
 
+  let childHeader: React.ReactNode;
+  let childProgress: React.ReactNode;
+  if (childLayout) {
+    const teaching = lessons.filter((lesson) => !isPracticeLesson(lesson));
+    /* This grade's lessons, never the whole catalog (which read "1 / 309"). */
+    const { grade, lessons: graded } = gradeLessons(teaching, viewer.age);
+    const done = graded.filter((lesson) => (completedLevels[lesson.levelNumber] ?? 0) > 0);
+    const strengths = childStrengths(
+      teaching.filter((lesson) => (completedLevels[lesson.levelNumber] ?? 0) > 0),
+      subjectCatalog,
+    );
+    childProgress = (
+      <ChildProgressCard
+        completed={done.length}
+        total={graded.length}
+        grade={grade}
+        strengths={strengths}
+        onOpenSubject={onOpenSubject}
+        talent={talent}
+        goal={<TodayGoal userProgress={userProgress} />}
+      />
+    );
+    const goalToday = Math.max(1, userProgress.dailyGoal);
+    const greetingLine =
+      welcomeBackLine(absence, t) ??
+      (planStreak.solvedToday >= goalToday
+        ? `${t("goalBanner.title", { done: planStreak.solvedToday, goal: goalToday })}. ${streakLine(planStreak.days, planStreak.cadence)}`
+        : t("childLearning.greetingNote"));
+    /* Said for the time of day the child opens the app. */
+    const hour = new Date().getHours();
+    const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+    childHeader = (
+      <header className="space-y-4 md:col-span-2">
+        <div>
+          <ChildPageTitle>
+            {learnerName ? t(`childLearning.${partOfDay}`, { name: learnerName }) : t("childLearning.hello")} <UIArtIcon id="kit-wave" className="size-7 sm:size-9" />
+          </ChildPageTitle>
+          {/* One line that changes with the day: back after a break, a streak
+              waiting, today's goal met — or the everyday welcome. It replaces
+              the alert cards a learner's Home used to stack above the plan. */}
+          <p className="mt-1 text-sm text-muted sm:text-base">{greetingLine}</p>
+        </div>
+        <ChildHomeHero level={levelFromXp(userProgress.xp)} showMascot={allows("ui.kodaMascot")} />
+      </header>
+    );
+  }
+
   return (
     /* Column 1 is the app shell's sidebar; this is columns 2 and 3. Neither
        band grows with the lesson count — Today is capped, and the subject list
        grows with the number of skills, which is a small number. */
-    <div className="w-full animate-fadeIn pb-6 grid gap-6 items-start grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className={`w-full animate-fadeIn pb-6 grid items-start grid-cols-[minmax(0,1fr)] ${childLayout ? "gap-5 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.55fr)]" : "gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"}`}>
+      {childHeader}
       {/*
        * `min-w-0`, and a `minmax(0,1fr)` column at every width — not only at
        * `lg`.
@@ -882,6 +1006,22 @@ export const Home: React.FC<HomeProps> = ({
        * and `min-w-0` further down are all waiting to do.
        */}
       <div className={`min-w-0 ${themeSystem.spacing.section}`}>
+        {/*
+          * A learner's Home, most important first: one alert (back after a
+          * break, or today's goal met), today's plan, then — on a phone, where
+          * there is no rail — progress and the next badge, then the subjects
+          * they are in the middle of. A new child has no plan yet, so their
+          * starter picks take its place further down.
+          */}
+        {childLayout && (
+          <>
+            {planCard}
+            <div className={`md:hidden ${themeSystem.spacing.section}`}>
+              {childProgress}
+              <NextBadge userProgress={userProgress} starsEarned={Object.values(completedLevels).reduce((t, stars) => t + stars, 0)} />
+            </div>
+          </>
+        )}
         {/* A parent's first question, above their own path. Draws nothing for
             a child, or for a family with no children. */}
         <ChildrenOverview onOpenChild={onOpenChild} onAddChild={onAddChild} />
@@ -892,15 +1032,16 @@ export const Home: React.FC<HomeProps> = ({
                 under it are the answer to whatever it says. */}
             {/* The two can never both speak: one is about a gap, the other
                 only exists on a day with practice in it. */}
-            <DailyGoalBanner userProgress={userProgress} />
-            <WelcomeBack userProgress={userProgress} />
-            <section>
-              <h1 className="font-mono font-black uppercase tracking-widest text-xs text-indigo-600">
+            {!childLayout && <DailyGoalBanner userProgress={userProgress} />}
+            {!childLayout && <WelcomeBack userProgress={userProgress} />}
+            {(!childLayout || !planCard) && <section>
+              {<h2 className={childLayout ? "text-xl font-semibold text-ink" : "font-mono font-black uppercase tracking-widest text-xs text-indigo-600"}>
                 {t("home.today")}
-              </h1>
+              </h2>}
 
-              {planCard}
-              {studyFeed("mt-4 lg:hidden")}
+              {!childLayout && planCard && <div className="mt-3">{planCard}</div>}
+              {/* A learner's feed lives on Friends now. */}
+              {!childLayout && studyFeed("mt-4 lg:hidden")}
 
               {/*
                 * With a plan, the plan is the one main action: its steps
@@ -939,7 +1080,18 @@ export const Home: React.FC<HomeProps> = ({
                   {t("home.allFinished")}
                 </p>
               )}
-            </section>
+            </section>}
+
+            {childLayout && keepGoing.length > 0 && (
+              <section className="min-w-0">
+                <h2 className="text-lg font-bold leading-tight text-ink">{t("home.keepGoing")}</h2>
+                {/* minmax(0, 1fr): a card's long title must shrink, not widen the phone's page. */}
+                <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[repeat(2,minmax(0,1fr))]">{keepGoing.map(lessonCard)}</div>
+              </section>
+            )}
+
+            {/* Popular with their age and what friends finished: after their own work, never above it. */}
+            {childLayout && studyFeed("")}
 
             {journalCard}
 
@@ -952,12 +1104,14 @@ export const Home: React.FC<HomeProps> = ({
               * lesson in one tap without scrolling, and the badge still sits
               * right where they look next.
               */}
-            <div className="lg:hidden">
-              <NextBadge
-                userProgress={userProgress}
-                starsEarned={Object.values(completedLevels).reduce((t, stars) => t + stars, 0)}
-              />
-            </div>
+            {!childLayout && (
+              <div className="lg:hidden">
+                <NextBadge
+                  userProgress={userProgress}
+                  starsEarned={Object.values(completedLevels).reduce((t, stars) => t + stars, 0)}
+                />
+              </div>
+            )}
 
             {/* What's new, under today's work rather than above it. */}
             <WhatsNew
@@ -970,7 +1124,7 @@ export const Home: React.FC<HomeProps> = ({
               onOpenRebus={onOpenRebus}
             />
 
-            <section>
+            {!childLayout && <section>
               <h2 className="font-mono font-black uppercase tracking-widest text-xs text-muted">
                 {t("home.yourSubjects")}
               </h2>
@@ -979,33 +1133,7 @@ export const Home: React.FC<HomeProps> = ({
                   keep the subject row, since there is no lesson to name yet. */}
               {inProgress.length > 0 && (
                 <div className="mt-3 space-y-4">
-                  {inProgress.map(({ skill, current }) =>
-                    current ? (
-                      <UISubjectLessonCard
-                        key={skill.id}
-                        subject={skill.name}
-                        thumbnail={skill.thumbnail}
-                        fallbackIconName={skill.iconName}
-                        category={skill.category}
-                        lessonTitle={current.title}
-                        lessonNumber={pathPosition(current, viewer).number}
-                        completedLessons={skill.completedLessons}
-                        lessonCount={skill.lessonCount}
-                        onOpenSubject={() => open(skill.id)}
-                        onPlay={() => {
-                          /* A lesson the plan does not cover opens its subject,
-                             where the padlock explains itself, rather than
-                             starting and being refused. */
-                          if (premiumLocked({ skillId: current.skillId, levelNumber: current.levelNumber })) {
-                            open(skill.id);
-                            return;
-                          }
-                          playSound("pop");
-                          onStartLesson(current.levelNumber);
-                        }}
-                      />
-                    ) : null,
-                  )}
+                  {inProgress.map(lessonCard)}
                 </div>
               )}
 
@@ -1047,7 +1175,7 @@ export const Home: React.FC<HomeProps> = ({
                   {showAllSubjects ? t("home.showFewer") : t("home.showAll", { count: subjects.length })}
                 </UIButton>
               )}
-            </section>
+            </section>}
           </>
         ) : isParent ? null : (
           /*
@@ -1069,7 +1197,7 @@ export const Home: React.FC<HomeProps> = ({
            * whole shelf is one quiet button away for anybody who wants it.
            */
           <>
-            <section
+            {!childLayout && <section
               className={`${themeSystem.card("default")} p-5 sm:p-6 bg-gradient-to-br from-violet-50 to-sky-50 dark:from-violet-950/40 dark:to-sky-950/30`}
             >
               <div className="flex items-start gap-4">
@@ -1083,7 +1211,7 @@ export const Home: React.FC<HomeProps> = ({
                   <p className="mt-1 text-sm text-muted sm:text-base">{t("starter.welcomeBody")}</p>
                 </div>
               </div>
-            </section>
+            </section>}
 
             <StarterPicks
               skills={skills}
@@ -1094,7 +1222,7 @@ export const Home: React.FC<HomeProps> = ({
 
             {categoryCards.length > 0 && (
               <section>
-                <h2 className="text-lg font-black text-ink sm:text-xl">{t("starter.orReadWrite")}</h2>
+                <h2 className="text-lg font-bold leading-tight text-ink">{t("starter.orReadWrite")}</h2>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 sm:gap-4">{categoryCards}</div>
               </section>
             )}
@@ -1113,7 +1241,8 @@ export const Home: React.FC<HomeProps> = ({
         starsEarned={Object.values(completedLevels).reduce((total, stars) => total + stars, 0)}
         totalMastered={totalMastered}
         totalLessons={totalLessons}
-        top={studyFeed("")}
+        summary={childProgress}
+        top={childLayout ? null : studyFeed("")}
       />
     </div>
   );

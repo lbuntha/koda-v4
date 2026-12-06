@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Math</title>
+  <rect x="12" y="12" width="76" height="76" rx="16" fill="#6366F1" />
+  <path fill="#818CF8" d="M28 12 H72 A16 16 0 0 1 88 28 V30 H12 V28 A16 16 0 0 1 28 12 Z" opacity=".55" />
+  <rect x="20" y="20" width="27" height="27" rx="7" fill="#A5B4FC" />
+  <rect x="53" y="20" width="27" height="27" rx="7" fill="#C7D2FE" />
+  <rect x="20" y="53" width="27" height="27" rx="7" fill="#C7D2FE" />
+  <rect x="53" y="53" width="27" height="27" rx="7" fill="#A5B4FC" />
+  <path fill="#312E81" d="M31.5 26 h4 v5.5 h5.5 v4 h-5.5 v5.5 h-4 v-5.5 h-5.5 v-4 h5.5 Z" />
+  <rect x="58.5" y="31.5" width="16" height="4" rx="2" fill="#312E81" />
+  <path fill="#312E81" d="M27.6 60.2 l2.8 -2.8 l3.1 3.1 l3.1 -3.1 l2.8 2.8 l-3.1 3.1 l3.1 3.1 l-2.8 2.8 l-3.1 -3.1 l-3.1 3.1 l-2.8 -2.8 l3.1 -3.1 Z" />
+  <rect x="58.5" y="64.5" width="16" height="4" rx="2" fill="#312E81" />
+  <circle cx="66.5" cy="59.5" r="2.4" fill="#312E81" />
+  <circle cx="66.5" cy="73.5" r="2.4" fill="#312E81" />
+</svg>

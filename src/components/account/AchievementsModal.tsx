@@ -11,7 +11,7 @@ import {
   subscribeProfileStats,
   type ProfileStats,
 } from "../../lib/profileStats";
-import { loadProgress } from "../../lib/learnerProgress";
+import { badgeFiguresFrom } from "../../lib/badgeFigures";
 
 export interface AchievementsModalProps {
   isOpen: boolean;
@@ -51,16 +51,7 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
 
   if (!isOpen) return null;
 
-  const local = loadProgress();
-  const xp = stats.totalXp || local.xp || 0;
-  const longestStreak = stats.longestStreak || local.longestStreak || local.streakDays || 0;
-  const starsEarned = stats.starsEarned || 0;
-
-  const shelf = badgeShelf(rules, {
-    xp,
-    longestStreak,
-    starsEarned,
-  });
+  const shelf = badgeShelf(rules, badgeFiguresFrom(stats));
 
   return (
     <UIModal

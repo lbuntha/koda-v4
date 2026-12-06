@@ -33,6 +33,14 @@ describe("Today's plan card", () => {
     expect(onStart).toHaveBeenCalledWith(plan.steps[1]);
   });
 
+  it("draws a picture on every row and keeps it once the step is done", () => {
+    const { container } = render(<TodayPlanCard plan={plan} done={[true, false, false]} lessonLabel={label} onStart={() => {}} />);
+    const rows = container.querySelectorAll("ol > li");
+    expect(rows).toHaveLength(3);
+    rows.forEach((row) => expect(row.querySelector("svg, img")).toBeTruthy());
+    expect(rows[0].textContent).not.toMatch(/^1/);
+  });
+
   it("says Start today before anything is done, and celebrates when all is done", () => {
     const { rerender } = render(<TodayPlanCard plan={plan} done={[false, false, false]} lessonLabel={label} onStart={() => {}} />);
     expect(screen.getByRole("button", { name: /^Start$/ })).toBeTruthy();
@@ -49,6 +57,8 @@ describe("Today's plan card", () => {
   it("picks one cheer line: welcome back, then mistakes waiting, then the streak", () => {
     const daily = { count: 4, cadence: "daily" as const };
     expect(planMessage({ ...plan, welcomeBack: true }, [false, false, false], daily)?.key).toBe("todayPlan.welcomeBack");
+    // The welcome-back alert above the card is already saying it: the line moves on.
+    expect(planMessage({ ...plan, welcomeBack: true }, [false, false, false], daily, true)?.key).toBe("todayPlan.cheer.oneMistake");
     expect(planMessage(plan, [false, false, false], daily)).toEqual({ key: "todayPlan.cheer.oneMistake" });
     expect(planMessage(plan, [false, true, false], daily)).toEqual({ key: "todayPlan.cheer.streak", values: { n: "4" } });
     expect(planMessage(plan, [false, true, false], { count: 4, cadence: "weekly" })).toBeNull();

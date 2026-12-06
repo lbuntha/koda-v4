@@ -14,8 +14,26 @@
     },
     {
      "id": "game",
-     "label": "Learn",
+     "label": "Discovery",
      "icon": "game"
+    },
+    {
+     "id": "collections",
+     "label": "Collections",
+     "icon": "art:menu-collections",
+     "requires": "learner:read"
+    },
+    {
+     "id": "friends",
+     "label": "Friends",
+     "icon": "art:menu-friends",
+     "requires": "learner:read"
+    },
+    {
+     "id": "activities",
+     "label": "Activities",
+     "icon": "art:kit-report",
+     "requires": "learner:read"
     },
     {
      "id": "profile",

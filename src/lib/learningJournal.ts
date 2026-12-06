@@ -42,12 +42,26 @@ export interface JournalState {
   offline: boolean;
 }
 
+/** This device's own events for one learner, kept current as rounds finish. */
+function useLocalEvents(learnerId: string | null): JournalEvent[] {
+  const [localVersion, setLocalVersion] = useState(0);
+  useEffect(() => LearningLog.subscribe(() => setLocalVersion((v) => v + 1)), []);
+  return useMemo(
+    () => (learnerId ? (LearningLog.all() as unknown as JournalEvent[]).filter((e) => (e as { learnerId?: string }).learnerId === learnerId) : []),
+    [learnerId, localVersion],
+  );
+}
+
+/** The journal from this device alone: no request, so Home draws it at once and offline. */
+export function useLocalJournal(learnerId: string | null): Journal {
+  const local = useLocalEvents(learnerId);
+  return useMemo(() => buildJournal(local), [local]);
+}
+
 export function useLearningJournal(learnerId: string | null): JournalState {
   const [server, setServer] = useState<JournalResponse | null>(null);
   const [failed, setFailed] = useState(false);
-  const [localVersion, setLocalVersion] = useState(0);
-
-  useEffect(() => LearningLog.subscribe(() => setLocalVersion((v) => v + 1)), []);
+  const local = useLocalEvents(learnerId);
 
   useEffect(() => {
     if (!learnerId) return;
@@ -61,11 +75,6 @@ export function useLearningJournal(learnerId: string | null): JournalState {
       });
     return () => controller.abort();
   }, [learnerId]);
-
-  const local = useMemo(
-    () => (learnerId ? (LearningLog.all() as unknown as JournalEvent[]).filter((e) => (e as { learnerId?: string }).learnerId === learnerId) : []),
-    [learnerId, localVersion],
-  );
 
   const journal = useMemo(() => buildJournal(mergeJournalEvents(local, server?.events ?? [])), [local, server]);
   return { journal, titles: server?.titles ?? {}, settled: Boolean(server) || failed, offline: failed };

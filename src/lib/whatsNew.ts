@@ -29,8 +29,8 @@ export interface NewItem {
   count?: number;
 }
 
-/** How long a new thing stays on Home. */
-export const SHOW_DAYS = 3;
+/** How long a new thing stays on Home: two weeks, so a child who plays a few times a week still meets it. */
+export const SHOW_DAYS = 14;
 const SHOW_MS = SHOW_DAYS * 24 * 60 * 60 * 1000;
 
 const CACHE_KEY = "koda.whatsNew.items";

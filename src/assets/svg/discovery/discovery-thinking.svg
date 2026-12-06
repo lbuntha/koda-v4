@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Thinking</title>
+  <defs>
+    <linearGradient id="piece" x2="1" y2="1">
+      <stop stop-color="#e7a0ff"/>
+      <stop offset=".53" stop-color="#b268fa"/>
+      <stop offset="1" stop-color="#7739d6"/>
+    </linearGradient>
+    <linearGradient id="star" x2="0" y2="1">
+      <stop stop-color="#fff9e6"/>
+      <stop offset="1" stop-color="#ffdb76"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="56" rx="22" ry="3" fill="#60279f" opacity=".16"/>
+  <path d="M18 14h8a7 7 0 0 1 14 0h9a5 5 0 0 1 5 5v9a7 7 0 1 0 0 14v8a5 5 0 0 1-5 5h-9a7 7 0 1 0-14 0h-8a5 5 0 0 1-5-5v-8a7 7 0 1 1 0-14v-9a5 5 0 0 1 5-5Z" fill="url(#piece)" stroke="#8440d0" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M17 24v-5c0-1 1-1.5 2-1.5h10v-3a4 4 0 0 1 4-4m8 7h7" fill="none" stroke="#f7ceff" stroke-width="2" stroke-linecap="round" opacity=".77"/>
+  <path d="M33 22q2.8 10.2 12 12-9.2 2-12 12-2.8-10-12-12 9.2-1.8 12-12Z" fill="url(#star)" stroke="#8c46d9" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="43.5" cy="25" r="1.5" fill="#fff2fa"/>
+</svg>

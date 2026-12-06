@@ -70,9 +70,14 @@ const rankTone = (rank: number): string => {
 export interface LeaderboardPageProps {
   /** The signed-in learner's lifetime XP — shown so a fresh week never reads as lost progress. */
   lifetimeXp?: number;
+  /**
+   * Inside Friends: the page's own title becomes a section heading and the
+   * board takes the column it is in, rather than a centred page of its own.
+   */
+  embedded?: { title: string };
 }
 
-export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0 }) => {
+export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0, embedded }) => {
   const session = useSession();
   const { can } = usePermissions();
   const canConsent = can("leaderboard:consent");
@@ -281,11 +286,10 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
     : translate("leaderboard.sharingWithSharedcountValue", { sharedCount: sharedCount, value: sharedCount === 1 ? translate("leaderboard.buddy") : translate("leaderboard.buddies2") });
 
   return (
-    <div className="min-h-full bg-white dark:bg-canvas">
-      <div className="mx-auto max-w-2xl space-y-4">
-        <UIPageHeader
-          title={translate("leaderboard.leaderboards")}
-          action={
+    <div className={embedded ? undefined : "min-h-full bg-white dark:bg-canvas"}>
+      <div className={embedded ? "space-y-4" : "mx-auto max-w-2xl space-y-4"}>
+        {(() => {
+          const refresh = (
             <UIButton
               variant="ghost"
               size="icon"
@@ -294,8 +298,16 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
               disabled={refreshing}
               aria-label={translate("leaderboard.refreshLeaderboard")}
             />
-          }
-        />
+          );
+          return embedded ? (
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-semibold text-ink">{embedded.title}</h2>
+              {refresh}
+            </div>
+          ) : (
+            <UIPageHeader title={translate("leaderboard.leaderboards")} action={refresh} />
+          );
+        })()}
 
         {learners.length > 1 && !session?.learnerId && !manageOpen && (
           // One tap to switch whose board this is; the selected child is the filled chip.

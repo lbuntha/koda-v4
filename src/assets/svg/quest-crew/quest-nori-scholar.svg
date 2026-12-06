@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100">
+  <title>Nori the Scholar</title>
+  <defs>
+    <radialGradient id="scholar-bg" cx="40%" cy="28%" r="76%">
+      <stop stop-color="#FFFCE9" />
+      <stop offset="1" stop-color="#FFE49C" />
+    </radialGradient>
+    <linearGradient id="scholar-book" x2=".66" y2="1">
+      <stop stop-color="#AEF5DD" />
+      <stop offset=".54" stop-color="#5ACBAE" />
+      <stop offset="1" stop-color="#288887" />
+    </linearGradient>
+    <linearGradient id="scholar-cap" x2=".2" y2="1">
+      <stop stop-color="#677FB8" />
+      <stop offset="1" stop-color="#32375E" />
+    </linearGradient>
+    <linearGradient id="scholar-gold" x2=".4" y2="1">
+      <stop stop-color="#FFF597" />
+      <stop offset="1" stop-color="#E9A338" />
+    </linearGradient>
+  </defs>
+  <circle data-avatar-background="true" cx="50" cy="50" r="47" fill="url(#scholar-bg)" />
+  <ellipse cx="50" cy="87" rx="29" ry="4" fill="#B8893B" opacity=".2" />
+  <path d="M33 75 Q23 83 30 87 Q37 90 43 80 M65 75 Q76 83 69 87 Q61 91 57 80" fill="#288681" />
+  <rect x="26" y="29" width="51" height="52" rx="11" fill="#267D80" />
+  <rect x="30" y="34" width="44" height="43" rx="8" fill="#FFF2D7" />
+  <path d="M33 70 H73 M33 74 H73" fill="none" stroke="#DBCDA7" stroke-width="1" />
+  <path d="M21 36 Q21 27 32 27 H64 Q73 27 73 36 V65 Q73 72 65 72 H31 Q21 72 21 77Z" fill="url(#scholar-book)" stroke="#377F7A" stroke-width="1.5" />
+  <path d="M29 34 V66 M36 34 H52" fill="none" stroke="#CCF7E9" stroke-linecap="round" stroke-width="2" opacity=".8" />
+  <path d="M60 70 H69 V85 L64.5 81 L60 85Z" fill="url(#scholar-gold)" stroke="#C29043" stroke-width="1" />
+  <path d="M31 21 L51 10 L75 20 L53 32Z" fill="url(#scholar-cap)" stroke="#343756" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M37 25 Q52 18 66 24 V33 Q50 31 37 36Z" fill="url(#scholar-cap)" stroke="#343756" stroke-width="1.5" />
+  <path d="M52 19 L70 23 V39" fill="none" stroke="#F4C459" stroke-linecap="round" stroke-width="1.8" />
+  <circle cx="52" cy="19" r="1.8" fill="#FFD679" />
+  <path d="M70 36 Q67 38 67 43 Q70 45 73 43 Q73 38 70 36Z" fill="url(#scholar-gold)" />
+  <ellipse cx="33" cy="58" rx="5" ry="2.8" fill="#F8A8AD" />
+  <ellipse cx="63" cy="58" rx="5" ry="2.8" fill="#F8A8AD" />
+  <g fill="#E6FFF7" fill-opacity=".66" stroke="#275260" stroke-width="2.5">
+    <circle cx="37" cy="49" r="8" />
+    <circle cx="58" cy="49" r="8" />
+    <path d="M45 48 Q47.5 45 50 48" fill="none" />
+  </g>
+  <circle cx="38" cy="50" r="2.9" fill="#23404A" />
+  <circle cx="59" cy="50" r="2.9" fill="#23404A" />
+  <path d="M34 47 L37 44 M55 47 L58 44" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="1.4" opacity=".82" />
+  <path d="M44 60 Q48 65 53 60" fill="none" stroke="#23404A" stroke-linecap="round" stroke-width="2" />
+  <path d="M80 51 L82 56 L87 58 L82 60 L80 65 L78 60 L73 58 L78 56Z" fill="url(#scholar-gold)" />
+</svg>

@@ -17,10 +17,20 @@ hard-code the wording around it.
 
 DEFAULT_MENU: list[dict] = [
     {"itemId": "home", "label": "Home", "icon": "art:menu-home", "order": 10},
-    {"itemId": "game", "label": "Learn", "icon": "art:menu-learn", "order": 20},
+    {"itemId": "game", "label": "Discovery", "icon": "art:menu-learn", "order": 20},
     # No Library or Trace rows. Books and Write & Draw are categories inside
     # Learn now, beside the lessons — one place for a child to go rather than
     # three. `prune_orphans` removes the old rows on the next boot.
+    # A learner's four places are Home, Learn, Collections and Friends. Friends
+    # holds the weekly board, so the client hides Leaderboard beside it; the
+    # Leaderboard row stays for the deep link and the family's own menu edits.
+    {"itemId": "collections", "label": "Collections", "icon": "art:menu-collections",
+     "requires": "learner:read", "order": 21},
+    {"itemId": "friends", "label": "Friends", "icon": "art:menu-friends",
+     "requires": "learner:read", "order": 22},
+    # A learner's own record, day by day. The app shows it to a learner session only.
+    {"itemId": "activities", "label": "Activities", "icon": "art:kit-report",
+     "requires": "learner:read", "order": 23},
     {"itemId": "profile", "label": "Profile", "icon": "art:menu-profile", "order": 25},
     {"itemId": "leaderboard", "label": "Leaderboard", "icon": "art:menu-leaderboard",
      "requires": "learner:read", "order": 26},

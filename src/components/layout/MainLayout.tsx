@@ -69,6 +69,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         {nav}
 
         <main
+          data-with-tab-bar={contained && nav && !hideMobileChrome && !hideMobileTabBar ? "true" : undefined}
           className={
             // The tab bar is fixed, so the page has to end above it. That
             // clearance lives in `page` rather than being added here, and it is

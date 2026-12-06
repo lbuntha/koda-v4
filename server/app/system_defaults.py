@@ -37,6 +37,15 @@ DEFAULT_SETTINGS: list[dict] = [
         ),
         "order": 1,
     },
+    {
+        "settingId": "learning.discovery",
+        "group": "Learning",
+        "label": "Discovery page",
+        "description": "The order of the Discovery tiles, which are hidden, and their names and pictures.",
+        "type": "text",
+        "value": '{"items":[]}',
+        "order": 2,
+    },
     # ---- Ask Koda. The assistant, and the one credential it needs.
     # ----
     # ---- One master and four capabilities, rather than a single "AI" flag or

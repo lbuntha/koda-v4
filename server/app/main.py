@@ -165,6 +165,10 @@ async def _prepare(db) -> None:
     # The Khmer Path Studio builds a course for any language now.
     if await menu_repo.replace_legacy_label(db, "khmer-path-studio", "Khmer Path Studio", "Language Studio"):
         log.info("renamed the Khmer Path Studio menu item to Language Studio")
+    # Learn is Discovery for everyone (2026-12-06); the capitals are styling now.
+    for legacy in ("Learn", "LEARN"):
+        if await menu_repo.replace_legacy_label(db, "game", legacy, "Discovery"):
+            log.info("renamed the %s menu item to Discovery", legacy)
 
     # Profile and Settings no longer carry a badge. Both said what the row
     # already says — a badge earns its place by adding something the label does

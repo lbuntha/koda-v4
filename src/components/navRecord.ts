@@ -57,6 +57,41 @@ export const withCounts = <T extends string | null | undefined>(
 export const MOBILE_TABS = ["home", "game", "family-billing", "settings"] as const;
 
 /**
+ * A learner's four places — Home, Learn, Collections, Friends — on the phone
+ * bar and the laptop rail alike. Profile and Settings are behind the profile
+ * card, which is where a child expects "me" to be.
+ */
+export const LEARNER_TABS = ["home", "game", "collections", "friends"] as const;
+
+/**
+ * A learner's rail: the four, in their order, whatever order the menu record
+ * keeps — and named in the app's own words (`nav.<id>`, in the language on
+ * screen), since these are the product's fixed places rather than an
+ * operator's menu. An operator's renamed row still names it for adults.
+ */
+/**
+ * Laptop and tablet have room for one more: the learner's own Activities. A
+ * phone's bar keeps the four — CSS drops this tab below `sm` (see index.css),
+ * and the phone reaches Activities from its card on Home.
+ */
+export const LEARNER_RAIL = [...LEARNER_TABS, "activities"] as const;
+
+export const learnerItems = (
+  items: NavItemConfig[],
+  word?: (key: string) => string | undefined,
+  { rail = false }: { rail?: boolean } = {},
+): NavItemConfig[] => {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  return (rail ? LEARNER_RAIL : LEARNER_TABS).map((id) => byId.get(id))
+    .filter((item): item is NavItemConfig => Boolean(item))
+    .map((item) => ({ ...item, label: word?.(`nav.${item.id}`) || item.label }));
+};
+
+/** Friends holds the weekly board, so a menu showing Friends does not list Leaderboard again. */
+export const withoutLeaderboardBesideFriends = (items: NavItemConfig[]): NavItemConfig[] =>
+  items.some((item) => item.id === "friends") ? items.filter((item) => item.id !== "leaderboard") : items;
+
+/**
  * Entries that are now categories inside Learn rather than pages of their own.
  *
  * The server prunes them on boot; this drops them from a menu cached before
@@ -79,16 +114,19 @@ export interface TabSplit {
  * management pages are places an adult goes deliberately, not places a thumb
  * lands on the way past.
  */
-export const splitTabs = (items: NavItemConfig[]): TabSplit => {
+export const splitTabs = (
+  items: NavItemConfig[],
+  { learner = false, word }: { learner?: boolean; word?: (key: string) => string | undefined } = {},
+): TabSplit => {
   const byId = new Map(items.map((item) => [item.id, item]));
 
-  const primary = MOBILE_TABS.map((id) => byId.get(id)).filter(
-    (item): item is NavItemConfig => Boolean(item),
-  );
+  const primary = learner
+    ? learnerItems(items, word, { rail: true })
+    : MOBILE_TABS.map((id) => byId.get(id)).filter((item): item is NavItemConfig => Boolean(item));
 
   return {
     primary,
-    overflow: items.filter((item) => !primary.includes(item)),
+    overflow: items.filter((item) => !primary.some((tab) => tab.id === item.id)),
   };
 };
 
@@ -165,6 +203,9 @@ export const useNavItems = (): NavItemConfig[] => {
     // so it is dropped however the record words it.
     .filter((item) => !FOLDED_INTO_LEARN.has(item.id))
     .filter((item) => item.id !== "family-billing" || (session?.familyId && known && can("family:update")))
+    // Activities is the learner's own record: only a learner session has one to show.
+    .filter((item) => item.id !== "activities" || Boolean(session?.learnerId))
     // Learn also holds Books and Write & Draw now, so it stays even with no lessons.
-    .filter(allowed);
+    .filter(allowed)
+    .filter((item, _index, all) => withoutLeaderboardBesideFriends(all).includes(item));
 };

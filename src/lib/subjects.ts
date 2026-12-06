@@ -2,7 +2,17 @@ import { useMemo, useSyncExternalStore } from "react";
 import { System } from "./sync/system";
 
 export const SUBJECT_SETTING = "learning.subjects";
-export interface Subject { id: string; name: string }
+/** The tones a subject may wear: the lesson icon tones, never amber. */
+export const SUBJECT_TONES = ["cyan", "indigo", "purple", "pink", "emerald"] as const;
+export type SubjectTone = (typeof SUBJECT_TONES)[number];
+export interface Subject {
+  id: string;
+  name: string;
+  /** Art id drawn on the subject's Learn tile and strength chip, e.g. "kit-letters". */
+  icon?: string | null;
+  /** One of the lesson icon tones (cyan, indigo, purple, pink, emerald). */
+  tone?: string | null;
+}
 export interface SubjectCatalog { subjects: Subject[]; assignments: Record<string, string> }
 export const DEFAULT_SUBJECTS: SubjectCatalog = {
   subjects: [{ id: "math", name: "Math" }, { id: "thinking", name: "Thinking" }],
@@ -28,6 +38,8 @@ export function validateSubjects(catalog: SubjectCatalog): string | null {
     if (typeof subject.name !== "string" || !subject.name.trim() || subject.name.trim().length > 60) return "Subject names must be 1–60 characters.";
     const name = subject.name.trim().toLowerCase();
     if (names.has(name)) return "Subject names must be unique.";
+    if (subject.icon != null && (typeof subject.icon !== "string" || !/^[a-z0-9-]{1,80}$/.test(subject.icon))) return "A subject's picture must be an art id.";
+    if (subject.tone != null && !SUBJECT_TONES.includes(subject.tone as SubjectTone)) return "Pick a subject colour from the list.";
     ids.add(subject.id);
     names.add(name);
   }
