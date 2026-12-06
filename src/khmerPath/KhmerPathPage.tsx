@@ -596,7 +596,8 @@ const MeetLetter: React.FC<{
 
       {/* Home's banner (the child's theme by level), so a letter looks like Home; the letter straight on it.
           The art is light in either theme, so the letter keeps its dark ink in dark mode too. */}
-      <div className="child-home-hero grid min-h-[12.5rem] place-items-center p-4">
+      {/* Taller than Home's band (its stylesheet sets min-height, so a utility class loses): room for the letter and its name. */}
+      <div className="child-home-hero grid place-items-center p-4" style={{ minHeight: "13rem" }}>
         <HomeHeroArt level={heroLevel} className="child-home-hero-art pointer-events-none" />
         <button
           type="button"
