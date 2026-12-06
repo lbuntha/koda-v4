@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import Field, field_validator, model_validator
 
 from app.models.common import Model
+from app.services.sharing import CheersFrom, has_digit_run, is_picked
 
 LeaderboardVisibility = Literal["private", "buddies", "public"]
 
@@ -23,6 +24,8 @@ class LeaderboardPrivacyIn(Model):
     nickname: str | None = Field(default=None, min_length=2, max_length=24)
     confirmed: bool = False
     public_confirmed: bool = Field(default=False, alias="publicConfirmed")
+    # Who may cheer this child's shares. Omitted keeps what was chosen before.
+    cheers_from: CheersFrom | None = Field(default=None, alias="cheersFrom")
 
     @field_validator("nickname")
     @classmethod
@@ -36,6 +39,8 @@ class LeaderboardPrivacyIn(Model):
             raise ValueError("A leaderboard nickname cannot contain control characters.")
         if len(nickname) < 2:
             raise ValueError("A leaderboard nickname must contain at least two characters.")
+        if has_digit_run(nickname):
+            raise ValueError("A leaderboard nickname cannot contain a number like a phone number or a year.")
         return nickname
 
     @model_validator(mode="after")
@@ -51,6 +56,9 @@ class LeaderboardPrivacyIn(Model):
             raise ValueError("Choose a leaderboard nickname before sharing.")
         if self.visibility == "public" and not self.public_confirmed:
             raise ValueError("Confirm the public audience before joining the public leaderboard.")
+        if self.visibility == "public" and not is_picked(self.nickname):
+            # Strangers only ever see a picked name ("SunnyOtter"), never one typed.
+            raise ValueError("Pick a nickname from the list to join the public leaderboard.")
         self.sharing_enabled = enabled
         return self
 
@@ -62,6 +70,7 @@ class LeaderboardPrivacyOut(Model):
     nickname: str | None = None
     consented_at: str | None = Field(default=None, alias="consentedAt")
     revoked_at: str | None = Field(default=None, alias="revokedAt")
+    cheers_from: CheersFrom = Field(default="buddies", alias="cheersFrom")
 
 
 class BuddyAcceptIn(Model):

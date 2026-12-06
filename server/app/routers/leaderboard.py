@@ -30,6 +30,7 @@ from app.repos import buddies, leaderboard_privacy, learners
 from app.security.policy import canonical_role
 from app.security.rate_limit import INVITE_PER_IP, JOIN_CODE_PER_VALUE, limiter
 from app.services import leaderboard as leaderboard_service
+from app.services import sharing
 from app.services.codes import hash_buddy_code, new_buddy_code
 
 router = APIRouter(prefix="/leaderboard", tags=["leaderboard"], dependencies=[AUTHENTICATED])
@@ -66,6 +67,7 @@ def _out(learner_id: str, row: dict | None) -> LeaderboardPrivacyOut:
         nickname=row.get("nickname"),
         consentedAt=consented.isoformat() if consented else None,
         revokedAt=revoked.isoformat() if revoked else None,
+        cheersFrom=sharing.cheers_from(row),
     )
 
 
@@ -179,6 +181,7 @@ async def change_privacy(
         nickname=body.nickname,
         actor_id=p.subject_id,
         actor_role=canonical_role(p.role),
+        cheers_from=body.cheers_from,
     )
     return _out(learner_id, row)
 
@@ -327,9 +330,15 @@ async def public_leaderboard(
     p: CanReadLearner,
     tz_offset_minutes: int = Query(default=0, ge=-840, le=840, alias="tzOffsetMinutes"),
 ) -> LeaderboardOut:
-    """Top 20 explicit public opt-ins, plus the viewer when ranked below 20."""
-    await _learner_or_404(db, p, learner_id)
+    """Top 20 explicit public opt-ins of the viewer's age group, plus the viewer when below 20.
+
+    Only the viewer's own age group: a seven-year-old and a seventeen-year-old
+    never meet here. A child with no birth year meets nobody. Everyone else is
+    shown by a picked name only (`sharing.public_name`).
+    """
+    viewer = await _learner_or_404(db, p, learner_id)
     generated_at = now()
+    band = sharing.band_for(viewer.get("birthYear"), generated_at.year)
     week_start, week_end = leaderboard_service.week_bounds(generated_at, tz_offset_minutes)
     public_privacy = await leaderboard_privacy.public_rows(db)
     peers: dict[tuple[str, str], dict] = {}
@@ -342,7 +351,7 @@ async def public_leaderboard(
             ]
         }
         async for peer in db.learners.find(
-            query, {"familyId": 1, "avatarSeed": 1}
+            query, {"familyId": 1, "avatarSeed": 1, "birthYear": 1}
         ):
             peers[(peer["familyId"], peer["_id"])] = peer
     visible: list[dict] = []
@@ -353,11 +362,14 @@ async def public_leaderboard(
         peer = peers.get((privacy_row["familyId"], privacy_row["learnerId"]))
         if not peer:
             continue
+        mine = privacy_row["learnerId"] == learner_id
+        if not mine and (band is None or sharing.band_for(peer.get("birthYear"), generated_at.year) != band):
+            continue
         visible.append(
             {
                 "familyId": privacy_row["familyId"],
                 "learnerId": privacy_row["learnerId"],
-                "nickname": nickname,
+                "nickname": nickname if mine else sharing.public_name(nickname, privacy_row["learnerId"]),
                 "avatarSeed": peer.get("avatarSeed"),
             }
         )

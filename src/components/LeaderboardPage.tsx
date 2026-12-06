@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronLeft, Copy, Crown, Globe2, Link2, LockKeyhole, Plus, RefreshCw, Search, ShieldCheck, UserRoundPlus, Users } from "lucide-react";
+import { Check, ChevronLeft, Copy, Crown, Globe2, Link2, LockKeyhole, Pencil, Plus, RefreshCw, Search, ShieldCheck, Shuffle, UserRoundPlus, Users } from "lucide-react";
 
 import { SvgAsset } from "../assets/svg";
 import { artAvatarId, artAvatarSeed } from "../lib/avatar";
@@ -9,6 +9,7 @@ import {
   LeaderboardAPI,
   LeaderboardPrivacy,
   WeeklyLeaderboard,
+  type CheersFrom,
 } from "../lib/leaderboardApi";
 import { ApiError, accessToken, request, usePermissions, useSession } from "../lib/sync";
 import { playSound } from "../utils/audio";
@@ -29,6 +30,7 @@ import {
 import { currentLanguage, translate } from "../lib/i18n";
 import { levelFromXp } from "../lib/level";
 import { themeSystem } from "../lib/themeSystem";
+import { hasDigitRun, isPicked, nicknameChoices } from "../lib/nicknames";
 import type { LeaderboardRow } from "../lib/leaderboardApi";
 interface LearnerChoice {
   id: string;
@@ -157,6 +159,11 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
   const [nickname, setNickname] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [consentVisibility, setConsentVisibility] = useState<"buddies" | "public">("buddies");
+  const [cheersFrom, setCheersFrom] = useState<CheersFrom>("buddies");
+  /** Six picked names to choose from; shuffled on demand. */
+  const [choices, setChoices] = useState<string[]>(() => nicknameChoices(6));
+  /** Buddies only: the parent may type a name instead (buddies are known people). */
+  const [typing, setTyping] = useState(false);
   const [invite, setInvite] = useState<BuddyInvite | null>(null);
   const [buddyCode, setBuddyCode] = useState("");
   const [copied, setCopied] = useState(false);
@@ -165,6 +172,25 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
   const [buddySearch, setBuddySearch] = useState("");
   const [manageOpen, setManageOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    if (!consentOpen) return;
+    const current = privacy?.nickname ?? "";
+    const fresh = nicknameChoices(6);
+    setChoices(isPicked(current) && !fresh.includes(current) ? [current, ...fresh.slice(0, 5)] : fresh);
+    setTyping(Boolean(current) && !isPicked(current));
+    setNickname(current || fresh[0]);
+    setCheersFrom(privacy?.cheersFrom ?? "buddies");
+    // Opening the sheet is the only moment these reset; switching audience inside it keeps them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [consentOpen]);
+
+  // Strangers only ever see a picked name: Public leaves typing mode.
+  useEffect(() => {
+    if (consentVisibility !== "public") return;
+    setTyping(false);
+    setNickname((name) => (isPicked(name) ? name : choices[0]));
+  }, [consentVisibility, choices]);
 
   const selectedLearner = useMemo(
     () => learners.find((learner) => learner.id === learnerId),
@@ -232,12 +258,16 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
     return () => controller.abort();
   }, [learnerId, loadBoard]);
 
+  const trimmed = nickname.trim();
+  const nicknameOk =
+    trimmed.length >= 2 && !trimmed.includes("@") && !hasDigitRun(trimmed) && (consentVisibility !== "public" || isPicked(trimmed));
+
   const enableSharing = async () => {
-    if (!learnerId || !confirmed || nickname.trim().length < 2) return;
+    if (!learnerId || !confirmed || !nicknameOk) return;
     setBusy("consent");
     setError(null);
     try {
-      await LeaderboardAPI.setPrivacy(learnerId, consentVisibility, nickname.trim());
+      await LeaderboardAPI.setPrivacy(learnerId, consentVisibility, nickname.trim(), consentVisibility === "buddies" && cheersFrom === "everyone" ? "buddies" : cheersFrom);
       setConsentOpen(false);
       setConfirmed(false);
       setNotice(
@@ -673,49 +703,133 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
 
       <UIModal isOpen={consentOpen} onClose={() => !busy && setConsentOpen(false)} title={translate("leaderboard.chooseLeaderboardSharing")} maxWidth="max-w-lg" tone="plain">
         <div className="space-y-5">
-          <div className="grid gap-2 rail:grid-cols-2" role="radiogroup" aria-label={translate("leaderboard.whoCanSeeThisLearner")}>
+          <fieldset className="space-y-2">
+          <legend className="text-sm font-bold text-ink">{translate("leaderboard.whoCanSeeThisLearner")}</legend>
+          <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={translate("leaderboard.whoCanSeeThisLearner")}>
             <button
               type="button"
               role="radio"
               aria-checked={consentVisibility === "buddies"}
               onClick={() => { setConsentVisibility("buddies"); setConfirmed(false); }}
-              className={`rounded-2xl border-2 p-4 text-left ${consentVisibility === "buddies" ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40" : "border-slate-200 dark:border-slate-700"}`}
+              className={`rounded-2xl border-2 p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${consentVisibility === "buddies" ? "border-violet-600 bg-violet-50 dark:bg-violet-950/40" : "border-line bg-surface hover:border-violet-300"}`}
             >
               <UIArtIcon id="menu-users" className="h-6 w-6" />
-              <span className="mt-2 block font-black text-slate-900 dark:text-white">{translate("leaderboard.buddiesOnly")}</span>
-              <span className="mt-1 block text-xs leading-5 text-slate-500">{translate("leaderboard.onlyDirectAcceptedBuddies")}</span>
+              <span className="mt-2 block font-bold text-ink">{translate("leaderboard.buddiesOnly")}</span>
+              <span className="mt-1 block text-xs leading-5 text-muted">{translate("leaderboard.onlyDirectAcceptedBuddies")}</span>
             </button>
             <button
               type="button"
               role="radio"
               aria-checked={consentVisibility === "public"}
               onClick={() => { setConsentVisibility("public"); setConfirmed(false); }}
-              className={`rounded-2xl border-2 p-4 text-left ${consentVisibility === "public" ? "border-violet-500 bg-violet-50 dark:bg-violet-950/40" : "border-slate-200 dark:border-slate-700"}`}
+              className={`rounded-2xl border-2 p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${consentVisibility === "public" ? "border-violet-600 bg-violet-50 dark:bg-violet-950/40" : "border-line bg-surface hover:border-violet-300"}`}
             >
               <UIArtIcon id="kit-globe" className="h-6 w-6" />
-              <span className="mt-2 block font-black text-slate-900 dark:text-white">{translate("leaderboard.public")}</span>
-              <span className="mt-1 block text-xs leading-5 text-slate-500">{translate("leaderboard.anySignedInKodaLearner")}</span>
+              <span className="mt-2 block font-bold text-ink">{translate("leaderboard.public")}</span>
+              <span className="mt-1 block text-xs leading-5 text-muted">{translate("leaderboard.anySignedInKodaLearner")}</span>
             </button>
           </div>
-          <div className={`rounded-2xl border p-4 text-sm leading-6 ${consentVisibility === "public" ? "border-violet-200 bg-violet-50 text-violet-950 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-100" : "border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-100"}`}>
-            {translate("leaderboard.valueOnlyThisNicknameAvatarWeekly", { value: consentVisibility === "public" ? translate("leaderboard.anySignedInKodaLearnerCan") : translate("leaderboard.approvedBuddiesCanSee") })}
-          </div>
-          <label className="block text-sm font-bold text-slate-800 dark:text-slate-100">
-            {translate("leaderboard.leaderboardNickname")}
-            <input
-              value={nickname}
-              onChange={(event) => setNickname(event.target.value)}
-              maxLength={24}
-              placeholder={translate("leaderboard.exampleStarfox")}
-              className="mt-2 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-            />
-          </label>
-          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-slate-200 p-4 dark:border-slate-700">
-            <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1 h-5 w-5 accent-indigo-600" />
-            <span className="text-sm font-semibold leading-6 text-slate-700 dark:text-slate-200">
-              {consentVisibility === "public"
-                ? translate("leaderboard.iUnderstandThisProfileWillBe")
-                : translate("leaderboard.iConfirmThisLearnerMayAppear")}
+          </fieldset>
+
+          {/* A picked name: what other children see, never a real name. */}
+          <fieldset className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <legend className="text-sm font-bold text-ink">{translate("leaderboard.pickName")}</legend>
+              {!typing && (
+                <button type="button" onClick={() => setChoices(nicknameChoices(6))} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-bold text-violet-700 hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-950/40">
+                  <Shuffle className="size-3.5" aria-hidden="true" /> {translate("leaderboard.moreNames")}
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-muted">{translate("leaderboard.pickNameHint")}</p>
+            {typing ? (
+              <div>
+                <input
+                  aria-label={translate("leaderboard.leaderboardNickname")}
+                  aria-describedby="nickname-hint"
+                  value={nickname}
+                  onChange={(event) => setNickname(event.target.value)}
+                  maxLength={24}
+                  placeholder={translate("leaderboard.exampleStarfox")}
+                  aria-invalid={trimmed.length > 0 && !nicknameOk}
+                  className="w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-base text-ink outline-none focus:border-violet-500"
+                />
+                <p id="nickname-hint" className={`mt-1 text-xs ${trimmed && hasDigitRun(trimmed) ? "font-semibold text-rose-600" : "text-muted"}`}>
+                  {trimmed && hasDigitRun(trimmed) ? translate("leaderboard.noNumbers") : translate("leaderboard.typedHint")}
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={translate("leaderboard.pickName")}>
+                {choices.map((choice) => {
+                  const on = nickname === choice;
+                  return (
+                    <button
+                      key={choice}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setNickname(choice)}
+                      className={`flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border-2 px-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${on ? "border-violet-600 bg-violet-600 text-white" : "border-line bg-surface text-ink hover:border-violet-300"}`}
+                    >
+                      {on && <Check className="size-4 shrink-0" aria-hidden="true" />}
+                      <span className="truncate">{choice}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {consentVisibility === "buddies" && (
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 text-xs font-bold text-violet-700 hover:underline dark:text-violet-300"
+                onClick={() => {
+                  setTyping((on) => !on);
+                  if (typing) setNickname(choices[0]);
+                }}
+              >
+                {typing ? <Shuffle className="size-3.5" aria-hidden="true" /> : <Pencil className="size-3.5" aria-hidden="true" />}
+                {typing ? translate("leaderboard.usePicked") : translate("leaderboard.typeOwn")}
+              </button>
+            )}
+          </fieldset>
+
+          {/* Who may cheer: the parent's choice; the server enforces it. */}
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-bold text-ink">{translate("leaderboard.whoCanCheer")}</legend>
+            <div className="grid grid-flow-col auto-cols-fr rounded-full bg-surface-muted p-1" role="radiogroup" aria-label={translate("leaderboard.whoCanCheer")}>
+              {(consentVisibility === "public" ? (["buddies", "everyone", "nobody"] as const) : (["buddies", "nobody"] as const)).map((option) => {
+                const on = (consentVisibility === "buddies" && cheersFrom === "everyone" ? "buddies" : cheersFrom) === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setCheersFrom(option)}
+                    className={`min-h-10 rounded-full px-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${on ? "bg-violet-600 text-white shadow-sm" : "text-muted hover:text-ink"}`}
+                  >
+                    {translate(`leaderboard.cheers.${option}`)}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted">
+              {translate(`leaderboard.cheersHint.${consentVisibility === "buddies" && cheersFrom === "everyone" ? "buddies" : cheersFrom}`)}
+            </p>
+          </fieldset>
+
+          {/* What is shared, said once, right where the parent agrees to it. */}
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-line bg-surface-muted/60 p-4">
+            <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-violet-600" />
+            <span className="space-y-1 text-sm leading-6">
+              <span className="block text-xs text-muted">
+                {translate("leaderboard.valueOnlyThisNicknameAvatarWeekly", { value: consentVisibility === "public" ? translate("leaderboard.anySignedInKodaLearnerCan") : translate("leaderboard.approvedBuddiesCanSee") })}
+              </span>
+              <span className="block font-semibold text-ink">
+                {consentVisibility === "public"
+                  ? translate("leaderboard.iUnderstandThisProfileWillBe")
+                  : translate("leaderboard.iConfirmThisLearnerMayAppear")}
+              </span>
             </span>
           </label>
           <div className="flex flex-col-reverse gap-2 rail:flex-row rail:justify-end">
@@ -730,7 +844,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
               </UIButton>
             )}
             <UIButton variant="secondary" onClick={() => setConsentOpen(false)} disabled={busy === "consent"}>{translate("leaderboard.notNow")}</UIButton>
-            <UIButton icon={consentVisibility === "public" ? <Globe2 /> : <ShieldCheck />} isLoading={busy === "consent"} disabled={!confirmed || nickname.trim().length < 2 || nickname.includes("@")} onClick={() => void enableSharing()}>{consentVisibility === "public" ? translate("leaderboard.confirmPublicSharing") : translate("leaderboard.confirmBuddiesOnly")}</UIButton>
+            <UIButton icon={consentVisibility === "public" ? <Globe2 /> : <ShieldCheck />} isLoading={busy === "consent"} disabled={!confirmed || !nicknameOk} onClick={() => void enableSharing()}>{consentVisibility === "public" ? translate("leaderboard.confirmPublicSharing") : translate("leaderboard.confirmBuddiesOnly")}</UIButton>
           </div>
         </div>
       </UIModal>

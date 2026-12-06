@@ -36,15 +36,15 @@ async def test_public_share_reaches_same_age_only(client, db, signup_body):
     await aged(db, viewer, 9)
     await aged(db, same, 8)
     await aged(db, older, 16)
-    await opt_in_public(client, same, "SunBear")
-    await opt_in_public(client, older, "TallOak")
+    await opt_in_public(client, same, "SunnyBear")
+    await opt_in_public(client, older, "BoldOwl")
     await completed(db, same, day=today(), correct=5, total=5, skillId="math", lessonId="add-1", ts="2026-01-01T01:00:00Z")
     await completed(db, older, day=today(), correct=5, total=5, skillId="math", lessonId="alg-1", ts="2026-01-01T02:00:00Z")
 
     body = await feed(client, viewer)
 
     assert body["band"] == [8, 10]
-    assert [(i["nickname"], i["lessonId"]) for i in body["items"]] == [("SunBear", "add-1")]
+    assert [(i["nickname"], i["lessonId"]) for i in body["items"]] == [("SunnyBear", "add-1")]
     assert "Sam" not in str(body)
 
 
@@ -91,7 +91,7 @@ async def test_cheer_once_and_only_on_visible_shares(client, db, signup_body):
     hidden = await family_with_child(client, signup_body, "h@example.com", "Hal")
     for family in (viewer, same, hidden):
         await aged(db, family, 9)
-    await opt_in_public(client, same, "SunBear")
+    await opt_in_public(client, same, "SunnyBear", cheers_from="everyone")
     await completed(db, same, day=today(), correct=5, total=5, skillId="math", lessonId="add-1")
     await completed(db, hidden, day=today(), correct=5, total=5, skillId="math", lessonId="add-1")
     shared = (await feed(client, viewer))["items"][0]["id"]
@@ -112,8 +112,8 @@ async def test_a_cheer_reaches_the_friends_own_bell_once(client, db, signup_body
     same = await family_with_child(client, signup_body, "s@example.com", "Sam")
     for family in (viewer, same):
         await aged(db, family, 9)
-    await opt_in_public(client, viewer, "MiaFox")
-    await opt_in_public(client, same, "SunBear")
+    await opt_in_public(client, viewer, "BraveFox")
+    await opt_in_public(client, same, "SunnyBear", cheers_from="everyone")
     await completed(db, same, day=today(), correct=5, total=5, skillId="math", lessonId="add-1")
     shared = (await feed(client, viewer))["items"][0]["id"]
 
@@ -122,9 +122,9 @@ async def test_a_cheer_reaches_the_friends_own_bell_once(client, db, signup_body
 
     # The child's own bell, never the parents': one notice, naming the cheerer by nickname only.
     rows = await db.notifications.find({"kind": "friends.cheer"}).to_list(None)
-    assert [(row["userId"], row["title"]) for row in rows] == [(f"learner:{same[1]['id']}", "MiaFox cheered for you!")]
+    assert [(row["userId"], row["title"]) for row in rows] == [(f"learner:{same[1]['id']}", "BraveFox cheered for you!")]
     assert rows[0]["body"] == "For a lesson you finished. Keep going!"
-    assert "Mia" not in rows[0]["title"].replace("MiaFox", "")
+    assert "Mia" not in rows[0]["title"]
 
 
 async def test_other_family_cannot_read_a_learners_feed(client, db, signup_body):

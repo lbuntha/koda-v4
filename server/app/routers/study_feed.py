@@ -10,44 +10,31 @@ point at one child.
 
 from collections import defaultdict
 from datetime import timedelta
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
 from app.deps import AUTHENTICATED, Db, require
-from app.errors import NotFound
+from app.errors import Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import now
 from app.models.study_feed import CheerOut, PopularItem, StudyFeedOut, StudyItem
 from app import notify_i18n
 from app.repos import buddies, leaderboard_privacy, learners
-from app.services import push
+from app.services import push, sharing
+# The age groups a child is shown: a seven-year-old and a seventeen-year-old do not share a feed.
+from app.services.sharing import BANDS, band_for
 
 router = APIRouter(prefix="/study-feed", tags=["study-feed"], dependencies=[AUTHENTICATED])
 
 CanReadLearner = Annotated[Principal, Depends(require("learner:read"))]
 
-# The age groups a child is shown. A seven-year-old and a seventeen-year-old
-# do not share a feed.
-BANDS: tuple[tuple[int, int], ...] = ((4, 7), (8, 10), (11, 14), (15, 18))
 FEED_DAYS = 7
 FEED_SIZE = 12
 POPULAR_SIZE = 3
 MIN_POPULAR = 2
 LIBRARY_SKILL = "koda-library"
 FINISHED = ("lesson_completed", "reading_finished")
-
-
-def band_for(birth_year: Any, year: int) -> tuple[int, int] | None:
-    if isinstance(birth_year, bool) or not isinstance(birth_year, int):
-        return None
-    age = year - birth_year
-    if age < BANDS[0][0]:
-        return BANDS[0]
-    for low, high in BANDS:
-        if low <= age <= high:
-            return (low, high)
-    return BANDS[-1]
 
 
 def _shared(row: dict | None) -> bool:
@@ -96,9 +83,11 @@ async def _authors(db: Db, viewer: dict, band: tuple[int, int] | None, year: int
                     continue
                 out[peer["_id"]] = {
                     "familyId": peer["familyId"],
-                    "nickname": privacy["nickname"],
+                    # A stranger of the same age: a picked name only, never a typed one.
+                    "nickname": sharing.public_name(privacy["nickname"], peer["_id"]),
                     "avatarSeed": peer.get("avatarSeed"),
                     "isBuddy": False,
+                    "canCheer": sharing.may_cheer(privacy, is_buddy=False),
                 }
     for relationship in await buddies.accepted_for(db, viewer["_id"]):
         other = next(x for x in relationship["participants"] if x["learnerId"] != viewer["_id"])
@@ -113,6 +102,7 @@ async def _authors(db: Db, viewer: dict, band: tuple[int, int] | None, year: int
             "nickname": privacy["nickname"],
             "avatarSeed": peer.get("avatarSeed"),
             "isBuddy": True,
+            "canCheer": sharing.may_cheer(privacy, is_buddy=True),
         }
     return out
 
@@ -233,6 +223,7 @@ async def study_feed(
                 isBuddy=author["isBuddy"],
                 cheers=counts[event["eventId"]],
                 cheeredByMe=event["eventId"] in mine,
+                canCheer=author["canCheer"],
             )
         )
     return StudyFeedOut(
@@ -265,7 +256,13 @@ async def _tell_author(db: Db, event: dict, from_learner_id: str, from_family_id
         return
     lang = await notify_i18n.language_of_family(db, family_id)
     km = lang == "km"
-    friend = mine["nickname"] if _shared(mine) else ("មិត្តភក្តិម្នាក់" if km else "A friend")
+    pair = await buddies.relationship(db, from_learner_id, author_id)
+    are_buddies = bool(pair and pair.get("status") == "accepted")
+    if not _shared(mine):
+        friend = "មិត្តភក្តិម្នាក់" if km else "A friend"
+    else:
+        # A buddy is named as their parent typed it; anyone else by a picked name only.
+        friend = mine["nickname"] if are_buddies else sharing.public_name(mine["nickname"], from_learner_id)
     skill, lesson = _lesson_key(event)
     book = (await _book_titles(db, {lesson})).get(lesson) if skill == LIBRARY_SKILL else None
     if book:
@@ -292,6 +289,8 @@ async def cheer(learner_id: str, event_id: str, db: Db, p: CanReadLearner) -> Ch
     author = authors.get(event["learnerId"])
     if not author or author["familyId"] != event.get("familyId"):
         raise NotFound("No such share.")
+    if not author["canCheer"]:
+        raise Forbidden("This friend's family has turned cheers off.")
     result = await db.study_cheers.update_one(
         {"_id": f"{event_id}:{learner_id}"},
         {"$setOnInsert": {"eventId": event_id, "fromLearnerId": learner_id, "familyId": p.family_id, "at": now()}},

@@ -101,7 +101,7 @@ export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonT
   if (!popular && items.length === 0) return null;
 
   const cheer = async (item: StudyItem) => {
-    if (item.cheeredByMe || busy) return;
+    if (item.cheeredByMe || item.canCheer === false || busy) return;
     setBusy(item.id);
     setBurst(item.id);
     const patch = (cheers: number, cheeredByMe: boolean) =>
@@ -148,17 +148,20 @@ export const StudyFeedCard: React.FC<StudyFeedCardProps> = ({ learnerId, lessonT
                       .join(" · ")}
                   </span>
                 </p>
-                <button
-                  type="button"
-                  className={`${soft} relative w-11 px-0 ${item.cheeredByMe ? "!border-pink-500 !bg-pink-500 !text-white" : ""} ${burst === item.id ? "cheer-pop" : ""}`}
-                  aria-label={t("home.studyFeed.cheerFor", { name: item.nickname })}
-                  aria-pressed={item.cheeredByMe}
-                  disabled={busy === item.id}
-                  onClick={() => void cheer(item)}
-                >
-                  <Heart className="h-5 w-5" fill={item.cheeredByMe ? "currentColor" : "none"} aria-hidden="true" />
-                  {burst === item.id && <CheerBurst />}
-                </button>
+                {/* Shown only where the friend's family allows cheers (buddies, everyone or nobody). */}
+                {item.canCheer !== false && (
+                  <button
+                    type="button"
+                    className={`${soft} relative w-11 px-0 ${item.cheeredByMe ? "!border-pink-500 !bg-pink-500 !text-white" : ""} ${burst === item.id ? "cheer-pop" : ""}`}
+                    aria-label={t("home.studyFeed.cheerFor", { name: item.nickname })}
+                    aria-pressed={item.cheeredByMe}
+                    disabled={busy === item.id}
+                    onClick={() => void cheer(item)}
+                  >
+                    <Heart className="h-5 w-5" fill={item.cheeredByMe ? "currentColor" : "none"} aria-hidden="true" />
+                    {burst === item.id && <CheerBurst />}
+                  </button>
+                )}
               </li>
             ))}
           </ul>

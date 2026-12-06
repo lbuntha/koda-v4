@@ -2534,7 +2534,25 @@
     "addBuddies": "Add buddies",
     "showTop": "Show top {n}",
     "showLess": "Show less",
-    "topThree": "Top three"
+    "topThree": "Top three",
+    "pickName": "Pick a nickname",
+    "pickNameHint": "Other children only see this name — never your child's real name.",
+    "moreNames": "More names",
+    "typeOwn": "Type a name instead",
+    "usePicked": "Pick from the list",
+    "typedHint": "Only buddies see a typed name. Avoid real full names.",
+    "noNumbers": "Names can't hold numbers like a phone number or a year.",
+    "whoCanCheer": "Who can send cheers",
+    "cheers": {
+      "buddies": "Buddies",
+      "everyone": "Everyone",
+      "nobody": "Nobody"
+    },
+    "cheersHint": {
+      "buddies": "Only buddies you added can cheer.",
+      "everyone": "Children of the same age on the public board can cheer too.",
+      "nobody": "No one can send cheers."
+    }
   },
   "admin": {
     "contentOwners": {

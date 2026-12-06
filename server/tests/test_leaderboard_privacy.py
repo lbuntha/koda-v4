@@ -40,6 +40,7 @@ async def test_missing_consent_is_private_and_creates_no_public_state(
         "nickname": None,
         "consentedAt": None,
         "revokedAt": None,
+        "cheersFrom": "buddies",
     }
     assert await db.leaderboard_privacy.count_documents({}) == 0
     # Phase 1 exposes no ranking that could accidentally list a private child.

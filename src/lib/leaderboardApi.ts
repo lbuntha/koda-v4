@@ -7,7 +7,11 @@ export interface LeaderboardPrivacy {
   nickname: string | null;
   consentedAt: string | null;
   revokedAt: string | null;
+  /** Who may cheer this child's shares; absent from an older server means buddies. */
+  cheersFrom?: CheersFrom;
 }
+
+export type CheersFrom = "buddies" | "everyone" | "nobody";
 
 export interface LeaderboardRow {
   rank: number;
@@ -53,6 +57,7 @@ export const LeaderboardAPI = {
     learnerId: string,
     visibility: "private" | "buddies" | "public",
     nickname?: string,
+    cheersFrom?: CheersFrom,
   ) =>
     withToken<LeaderboardPrivacy>(`/leaderboard/privacy/${learnerId}`, {
       method: "PATCH",
@@ -63,6 +68,7 @@ export const LeaderboardAPI = {
             nickname,
             confirmed: true,
             publicConfirmed: visibility === "public",
+            ...(cheersFrom ? { cheersFrom } : {}),
           },
     }),
 

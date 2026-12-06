@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { within, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let session: Record<string, unknown> | null = null;
@@ -107,14 +107,31 @@ describe("Buddy Leaderboard page", () => {
 
     const confirm = screen.getByRole("button", { name: "Confirm buddies only" }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText("Leaderboard nickname"), {
-      target: { value: "StarFox" },
-    });
+    // A picked name is chosen from the chips, never typed.
+    const names = screen.getByRole("radiogroup", { name: "Pick a nickname" });
+    const first = within(names).getAllByRole("radio")[1];
+    fireEvent.click(first);
     fireEvent.click(screen.getByRole("checkbox"));
     expect(confirm.disabled).toBe(false);
     fireEvent.click(confirm);
 
-    await waitFor(() => expect(setPrivacy).toHaveBeenCalledWith("l_mia", "buddies", "StarFox"));
+    await waitFor(() => expect(setPrivacy).toHaveBeenCalledWith("l_mia", "buddies", first.textContent, "buddies"));
+  });
+
+  it("only lets a parent type a name for buddies, and never one with a phone number", async () => {
+    render(<LeaderboardPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Buddies only" }));
+    fireEvent.click(screen.getByRole("button", { name: "Type a name instead" }));
+    fireEvent.change(screen.getByLabelText("Leaderboard nickname"), { target: { value: "Mia 012345" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    const confirm = screen.getByRole("button", { name: "Confirm buddies only" }) as HTMLButtonElement;
+    expect(confirm.disabled).toBe(true);
+    expect(screen.getByText("Names can't hold numbers like a phone number or a year.")).toBeTruthy();
+
+    // Public: strangers see picked names only, so typing is not offered; cheers can be opened to everyone.
+    fireEvent.click(screen.getByRole("radio", { name: /Public/ }));
+    expect(screen.queryByRole("button", { name: "Type a name instead" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Everyone" })).toBeTruthy();
   });
 
   it("renders only the safe weekly leaderboard projection", async () => {

@@ -24,6 +24,8 @@ class StudyItem(Model):
     is_buddy: bool = Field(alias="isBuddy")
     cheers: int = 0
     cheered_by_me: bool = Field(default=False, alias="cheeredByMe")
+    # The author's parent chose who may cheer: buddies, everyone, or nobody.
+    can_cheer: bool = Field(default=True, alias="canCheer")
 
 
 class PopularItem(Model):

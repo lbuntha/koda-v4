@@ -14,6 +14,8 @@ export interface StudyItem {
   isBuddy: boolean;
   cheers: number;
   cheeredByMe: boolean;
+  /** The author's parent chose who may cheer; false hides the heart. Absent (older server) means yes. */
+  canCheer?: boolean;
 }
 
 /** Anonymous: how many students of this age finished it this week. */

@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 
 from app.models.common import now
+from app.services.sharing import ANIMALS
 from app.services.leaderboard import sanitise_rules, week_bounds, xp_for_event
 
 
@@ -33,7 +34,7 @@ async def opt_in(client, family, nickname: str):
     assert response.status_code == 200, response.text
 
 
-async def opt_in_public(client, family, nickname: str):
+async def opt_in_public(client, family, nickname: str, cheers_from: str | None = None):
     parent, learner, _ = family
     response = await client.patch(
         f"/leaderboard/privacy/{learner['id']}",
@@ -43,6 +44,7 @@ async def opt_in_public(client, family, nickname: str):
             "nickname": nickname,
             "confirmed": True,
             "publicConfirmed": True,
+            **({"cheersFrom": cheers_from} if cheers_from else {}),
         },
     )
     assert response.status_code == 200, response.text
@@ -108,20 +110,23 @@ async def test_public_requires_separate_confirmation(client, db, signup_body):
 
 async def test_public_board_is_top_twenty_plus_self(client, db, signup_body):
     family = await family_with_child(client, signup_body, "one@example.com", "Mia")
-    await opt_in_public(client, family, "ZedSelf")
+    await opt_in_public(client, family, "SwiftWhale")
+    await db.learners.update_one({"_id": family[1]["id"]}, {"$set": {"birthYear": now().year - 9}})
     start, _ = week_bounds(now(), 0)
     await completed(db, family, day=start.isoformat(), correct=5, total=5)
 
     for index in range(21):
         family_id = f"f_public_{index:02d}"
         learner_id = f"l_public_{index:02d}"
-        nickname = f"Alpha{index:02d}"
+        # Picked names that sort before the viewer's, all the viewer's age.
+        nickname = f"Bouncy{ANIMALS[index]}" if index < 20 else "BraveFox"
         await db.learners.insert_one(
             {
                 "_id": learner_id,
                 "familyId": family_id,
                 "displayName": f"Real {index}",
                 "avatarSeed": f"avatar_{index}",
+                "birthYear": now().year - 9,
                 "createdAt": now(),
                 "updatedAt": now(),
             }
@@ -161,15 +166,17 @@ async def test_public_board_is_top_twenty_plus_self(client, db, signup_body):
     # 22 on the board, though only 21 rows are sent: "#22 of 22".
     assert body["total"] == 22
     assert body["rows"][-1]["isYou"] is True
-    assert body["rows"][-1]["nickname"] == "ZedSelf"
-    assert all(row["nickname"] != "Alpha20" for row in body["rows"])
+    assert body["rows"][-1]["nickname"] == "SwiftWhale"
+    assert all(row["nickname"] != "BraveFox" for row in body["rows"])
 
 
-async def test_buddies_only_opt_in_never_appears_public(client, signup_body):
+async def test_buddies_only_opt_in_never_appears_public(client, db, signup_body):
     first = await family_with_child(client, signup_body, "one@example.com", "Mia")
     second = await family_with_child(client, signup_body, "two@example.com", "Sam")
+    for family in (first, second):
+        await db.learners.update_one({"_id": family[1]["id"]}, {"$set": {"birthYear": now().year - 9}})
     await opt_in(client, first, "BuddyOnly")
-    await opt_in_public(client, second, "PublicSam")
+    await opt_in_public(client, second, "HappyPanda")
 
     body = (
         await client.get(
@@ -177,7 +184,7 @@ async def test_buddies_only_opt_in_never_appears_public(client, signup_body):
         )
     ).json()
     assert body["sharingEnabled"] is False
-    assert [row["nickname"] for row in body["rows"]] == ["PublicSam"]
+    assert [row["nickname"] for row in body["rows"]] == ["HappyPanda"]
 
 
 async def test_public_board_requires_a_signed_in_learner(client):

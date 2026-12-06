@@ -30,6 +30,7 @@ async def set_sharing(
     nickname: str | None,
     actor_id: str,
     actor_role: str,
+    cheers_from: str | None = None,
 ) -> dict[str, Any]:
     """Change consent and keep the evidence in the same atomic document."""
     at = now()
@@ -52,6 +53,9 @@ async def set_sharing(
         "visibility": visibility,
         "updatedAt": at,
     }
+    if cheers_from:
+        values["cheersFrom"] = cheers_from
+        event["cheersFrom"] = cheers_from
     if enabled:
         values.update(
             {
@@ -92,7 +96,7 @@ async def public_rows(db: AsyncIOMotorDatabase) -> list[dict[str, Any]]:
     """Every explicitly public profile; legacy opt-ins are deliberately absent."""
     return await db.leaderboard_privacy.find(
         {"sharingEnabled": True, "visibility": "public"},
-        {"familyId": 1, "learnerId": 1, "nickname": 1},
+        {"familyId": 1, "learnerId": 1, "nickname": 1, "cheersFrom": 1},
     ).to_list(length=None)
 
 
