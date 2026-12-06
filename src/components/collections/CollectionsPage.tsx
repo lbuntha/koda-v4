@@ -27,7 +27,7 @@ export const CollectionsPage: React.FC = () => {
   return (
     <div className="w-full animate-fadeIn pb-6">
       <header>
-        <ChildPageTitle>{t("collections.title")}</ChildPageTitle>
+        <ChildPageTitle inBar>{t("collections.title")}</ChildPageTitle>
         <p className="mt-1 text-sm text-muted sm:text-base">
           {t("collections.count", { earned: formatNumber(earned), total: formatNumber(shelf.length) })}
         </p>

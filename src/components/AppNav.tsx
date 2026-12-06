@@ -100,10 +100,9 @@ export const AppNav: React.FC<AppNavProps> = ({
            what the icon on the home screen already said. The rail carries the
            brand at the widths with room for it. */
         className={childLayout ? "child-toolbar" : undefined}
-        leading={brandHeader && config.brand.logoUrl ? (
-          <img src={config.brand.logoUrl} alt="" className="child-toolbar-brand size-8 shrink-0 rounded-lg sm:size-9" />
-        ) : undefined}
-        title={<span className={childLayout ? "child-toolbar-brand" : undefined}>{brandHeader ? config.brand.title : active?.label ?? config.brand.title}</span>}
+        /* A learner's bar names the page they are on (Home, Discovery, …), so the
+           page itself needs no second big title under it on a phone. */
+        title={<span className={childLayout ? "child-toolbar-brand" : undefined}>{(childLayout ? primary.find((item) => item.id === activeTab)?.label : undefined) ?? active?.label ?? config.brand.title}</span>}
         subtitle={brandHeader ? undefined : session ? accountSubtitle(session) : config.brand.subtitle}
         actions={
           <>

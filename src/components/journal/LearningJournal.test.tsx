@@ -23,7 +23,9 @@ describe("LearningJournal", () => {
   it("shows the day's book and lesson, each as one clean row", async () => {
     const { LearningJournal } = await import("./LearningJournal");
     render(<LearningJournal learnerId="l_1" />);
-    expect(screen.getByText("Activities")).toBeTruthy();
+    // The learner's own tab: the toolbar names it, so only the line about it is drawn.
+    expect(screen.queryByText("Activities")).toBeNull();
+    expect(screen.getByText(/What you read and practised/)).toBeTruthy();
         const box = within(screen.getByTestId("journal-day"));
     expect(box.getByText("The Little Cat")).toBeTruthy();
     expect(box.getByText("2/4 pages · Finished")).toBeTruthy();

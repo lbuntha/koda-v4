@@ -229,18 +229,23 @@ export const LearningJournal: React.FC<{
 
   return (
     <section className={`w-full space-y-4 ${themeSystem.spacing.section}`} aria-label={title}>
-      <UISectionHeader
-        title={title}
-        subtitle={t("journal.subtitle")}
-        icon={<UIArtIcon id="kit-report" className="h-6 w-6" />}
-        action={
-          onBack ? (
-            <UIButton variant="secondary" size="sm" onClick={onBack}>
-              {t("reader.back")}
-            </UIButton>
-          ) : undefined
-        }
-      />
+      {learnerName || onBack ? (
+        <UISectionHeader
+          title={title}
+          subtitle={t("journal.subtitle")}
+          icon={<UIArtIcon id="kit-report" className="h-6 w-6" />}
+          action={
+            onBack ? (
+              <UIButton variant="secondary" size="sm" onClick={onBack}>
+                {t("reader.back")}
+              </UIButton>
+            ) : undefined
+          }
+        />
+      ) : (
+        /* The learner's own Activities tab: the toolbar already says "Activities". */
+        <p className="text-sm text-muted">{t("journal.subtitle")}</p>
+      )}
 
       <div className={themeSystem.card("default", "p-4")}>
         <div className="flex items-center justify-between gap-3">

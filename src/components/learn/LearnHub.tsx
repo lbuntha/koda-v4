@@ -213,7 +213,7 @@ export const LearnHub: React.FC<LearnHubProps> = ({ value, onChange, immersed, p
       {/* On a phone the app bar already says "Learn", so this collapses away. */}
       {/* Title only: the switcher right under it already says "think, read and
           write", and the line that repeated it pushed the shelf down a row. */}
-      {!immersed && (learnerTiles || childLayout ? <ChildPageTitle>{t("nav.game")}</ChildPageTitle> : <UIPageHeader title={t("nav.game")} />)}
+      {!immersed && (learnerTiles || childLayout ? <ChildPageTitle inBar>{t("nav.game")}</ChildPageTitle> : <UIPageHeader title={t("nav.game")} />)}
       {!immersed && (learnerTiles && onPick ? (
         /* A learner's Learn is the owner's mockup: chips across the top, and on
            "All" one grid of subject tiles above the shelf. Each tile is a place

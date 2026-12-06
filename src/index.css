@@ -1112,10 +1112,6 @@ img.child-home-hero-art {
     display: none;
   }
 
-  .child-shell .child-toolbar-brand {
-    display: none;
-  }
-
   .child-koda-anchor {
     bottom: 1.5rem;
   }
@@ -1131,4 +1127,9 @@ img.child-home-hero-art {
 @keyframes collection-pop {
   from { transform: scale(.6) rotate(-8deg); opacity: 0; }
   to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* The learner's toolbar names the page (Home, Discovery, …) at every size, so a page title that only repeats it is not drawn. */
+.child-shell .child-title-in-bar {
+  display: none;
 }

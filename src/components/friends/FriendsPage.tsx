@@ -37,7 +37,7 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ lifetimeXp, onPlayToge
   return (
     <div className={`w-full animate-fadeIn pb-6 ${themeSystem.spacing.section}`}>
       <header>
-        <ChildPageTitle>{t("friends.title")}</ChildPageTitle>
+        <ChildPageTitle inBar>{t("friends.title")}</ChildPageTitle>
         <p className="mt-1 text-sm text-muted sm:text-base">{t("friends.note")}</p>
       </header>
 

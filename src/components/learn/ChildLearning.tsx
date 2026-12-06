@@ -91,8 +91,9 @@ export function useLearnerGrade(): number | undefined {
   return gradeLessons(teaching, viewer.age).grade;
 }
 
-export function ChildPageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="flex items-center gap-2 text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-4xl">{children}</h1>;
+/** `inBar`: the title only repeats the page name, which the phone's top bar already shows — hidden there. */
+export function ChildPageTitle({ children, inBar = false }: { children: ReactNode; inBar?: boolean }) {
+  return <h1 className={`flex items-center gap-2 text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-4xl ${inBar ? "child-title-in-bar" : ""}`}>{children}</h1>;
 }
 
 export function ChildProgressCard({ completed, total, grade, strengths, onOpenSubject, talent, goal }: {
