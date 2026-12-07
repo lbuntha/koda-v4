@@ -288,3 +288,25 @@ export function installFreezeBank(learner: string): () => void {
     setFreezeBank(null);
   };
 }
+
+const subscribeShopAndCoins = (fn: () => void): (() => void) => {
+  const a = ShopAPI.subscribe(fn);
+  const b = CoinLedger.subscribe(fn);
+  return () => {
+    a();
+    b();
+  };
+};
+
+/** The item a child wears in a slot, live across devices and catalogue edits. */
+export function useWornItem(learner: string | null | undefined, slot: "banner" | "frame" | "avatar"): ShopItem | undefined {
+  const id = useSyncExternalStore(subscribeShopAndCoins, () => (learner ? (wornItem(learner, slot)?.id ?? "") : ""), () => "");
+  return id ? ShopAPI.item(id) : undefined;
+}
+
+/** A number that changes whenever the shop or this device's coin records do: repaint on it. */
+export function useShopTick(): number {
+  return useSyncExternalStore(subscribeShopAndCoins, () => ShopAPI.version() * 1_000_003 + coinTick, () => 0);
+}
+let coinTick = 0;
+if (typeof window !== "undefined") CoinLedger.subscribe(() => (coinTick += 1));

@@ -5,6 +5,7 @@ import { useTheme } from "../context/ThemeContext";
 import {
   type NavProfileConfig,
   UIAvatar,
+  UIAvatarFrame,
   UIMenu,
   UIMenuItem,
   UIMenuLabel,
@@ -14,6 +15,7 @@ import {
 } from "./ui";
 import { themeSystem } from "../lib/themeSystem";
 import { ApiError, SessionAPI, type Session, useSession } from "../lib/sync";
+import { useWornItem } from "../lib/shop";
 import { AvatarPickerModal } from "./account/AvatarPickerModal";
 import { PinPrompt } from "./account/PinPrompt";
 import { startInstall, useInstallKind } from "../lib/install";
@@ -151,6 +153,8 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   const { theme, setTheme } = useTheme();
   const { t } = useT();
   const session = useSession();
+  // A frame bought in the coin shop rings the child's own avatar.
+  const wornFrame = useWornItem(session?.learnerId, "frame");
   const accounts = SessionAPI.accounts();
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const [avatarOpen, setAvatarOpen] = React.useState(false);
@@ -408,13 +412,15 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
             aria-label={t("menu.accountLabel", { name: shown.name })}
             title={shown.name}
           >
-            <UIAvatar
-              name={shown.initials ?? shown.name}
-              seed={shown.avatarSeed}
-              src={shown.avatarUrl}
-              size="fill"
-              decorative
-            />
+            <UIAvatarFrame colour={wornFrame?.value} className="h-full w-full">
+              <UIAvatar
+                name={shown.initials ?? shown.name}
+                seed={shown.avatarSeed}
+                src={shown.avatarUrl}
+                size="fill"
+                decorative
+              />
+            </UIAvatarFrame>
           </button>
 
           {/*

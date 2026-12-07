@@ -24,6 +24,8 @@ export type TabId =
   | "profile"
   // A learner's badges and collectibles, drawn from the Art library.
   | "collections"
+  // The coin shop: buy with coins, wear what you own. Opened from the coins sheet.
+  | "shop"
   // Play together, the weekly board and the same-age feed, in one place.
   | "friends"
   // A learner's own record, day by day (the learning journal). Laptop rail only.

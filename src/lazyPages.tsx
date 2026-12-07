@@ -74,6 +74,9 @@ export const KodaPage = lazy(() =>
 export const LeaderboardPage = lazy(() =>
   import("./components/LeaderboardPage").then((m) => ({ default: m.LeaderboardPage })),
 );
+export const ShopPage = lazy(() =>
+  import("./components/shop/ShopPage").then((m) => ({ default: m.ShopPage })),
+);
 export const CollectionsPage = lazy(() =>
   import("./components/collections/CollectionsPage").then((m) => ({ default: m.CollectionsPage })),
 );

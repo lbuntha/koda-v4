@@ -3,6 +3,7 @@ import { useCoinBalance } from "../lib/coinLedger";
 import { useCoins } from "../lib/coins";
 import { activeLearnerId } from "../lib/learning/learningLog";
 import { CoinsModal } from "./account/CoinsModal";
+import { ShopAPI } from "../lib/shop";
 import { UIRewardIcon } from "./ui/UIRewardIcon";
 import { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
@@ -194,7 +195,19 @@ export const AppNav: React.FC<AppNavProps> = ({
 
       <UITabBar items={tabs} activeId={activeInOverflow && !childLayout ? "settings" : activeTab} onSelect={go} />
 
-      <CoinsModal isOpen={coinsOpen} onClose={() => setCoinsOpen(false)} learner={coinLearner} />
+      <CoinsModal
+        isOpen={coinsOpen}
+        onClose={() => setCoinsOpen(false)}
+        learner={coinLearner}
+        onOpenShop={
+          coinLearner && ShopAPI.current().enabled
+            ? () => {
+                setCoinsOpen(false);
+                onSelectTab("shop");
+              }
+            : undefined
+        }
+      />
 
       <StatisticsModal
         isOpen={statsOpen}

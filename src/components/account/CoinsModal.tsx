@@ -1,5 +1,5 @@
 import React, { useCallback, useSyncExternalStore } from "react";
-import { Star } from "lucide-react";
+import { ShoppingBag, Star } from "lucide-react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { UIButton, UIModal, UIRewardIcon } from "../ui";
 import { CoinLedger, useCoinBalance, type CoinEntry } from "../../lib/coinLedger";
@@ -10,12 +10,14 @@ export interface CoinsModalProps {
   isOpen: boolean;
   onClose: () => void;
   learner: string;
+  /** Shown as "Open the shop" when the shop is open to this child. */
+  onOpenShop?: () => void;
 }
 
-const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30"] as const;
+const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30", "shop"] as const;
 
 /** A child's coins: the balance, today's share of the daily cap, and what paid them. */
-export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner }) => {
+export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner, onOpenShop }) => {
   const { t } = useT();
   const balance = useCoinBalance(learner);
   const subscribe = useCallback((fn: () => void) => CoinLedger.subscribe(fn), []);
@@ -36,9 +38,16 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
       maxWidth="max-w-md"
       tone="plain"
       footer={
-        <UIButton variant="secondary" size="sm" onClick={onClose}>
-          {t("common.close")}
-        </UIButton>
+        <div className="flex w-full items-center justify-end gap-2">
+          <UIButton variant="secondary" size="sm" onClick={onClose}>
+            {t("common.close")}
+          </UIButton>
+          {onOpenShop ? (
+            <UIButton size="sm" icon={<ShoppingBag aria-hidden="true" />} onClick={onOpenShop} data-testid="open-shop">
+              {t("shop.open")}
+            </UIButton>
+          ) : null}
+        </div>
       }
     >
       <div className="space-y-4" data-testid="coins-modal">

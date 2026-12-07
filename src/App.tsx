@@ -133,6 +133,7 @@ import {
   LegalPage,
   LeaderboardPage,
   CollectionsPage,
+  ShopPage,
   FriendsPage,
   LibraryStudio,
   MenuPage,
@@ -1429,6 +1430,12 @@ export default function App() {
           {activeTab === "activities" && session?.learnerId && (
             <Deferred label="Loading activities">
               <LearningJournal learnerId={session.learnerId} />
+            </Deferred>
+          )}
+
+          {activeTab === "shop" && session?.learnerId && (
+            <Deferred label="Loading the shop">
+              <ShopPage onBack={() => setActiveTab("home")} />
             </Deferred>
           )}
 

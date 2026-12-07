@@ -7325,7 +7325,58 @@
       "newBadge": "New badge",
       "streak3": "3-day streak",
       "streak7": "7-day streak",
-      "streak30": "30-day streak"
+      "streak30": "30-day streak",
+      "shop": "Shop"
+    }
+  },
+  "shop": {
+    "title": "Shop",
+    "tabShop": "Shop",
+    "tabMine": "My things",
+    "back": "Back",
+    "kinds": {
+      "freeze": "Streak freeze",
+      "frame": "Avatar frames",
+      "banner": "Home banners",
+      "avatar": "Avatars"
+    },
+    "kindNotes": {
+      "freeze": "Keeps your streak safe if you miss a day.",
+      "frame": "A coloured ring round your picture.",
+      "banner": "A new picture at the top of Home.",
+      "avatar": "A new picture for you."
+    },
+    "items": {
+      "streak-freeze": "Streak freeze",
+      "frame-violet": "Violet frame",
+      "frame-sky": "Sky frame",
+      "frame-rose": "Rose frame",
+      "frame-emerald": "Green frame",
+      "frame-rainbow": "Rainbow frame"
+    },
+    "freezeHeld": "You have {count} of {max}",
+    "freezeNote": "If you miss a day, it keeps your streak going.",
+    "yours": "Yours",
+    "full": "You have enough",
+    "needMore": "Need {count} more",
+    "buyFor": "Buy {name} for {price} coins",
+    "buy": "Buy",
+    "notNow": "Not now",
+    "confirm": "Buy it for {price} coins?",
+    "after": "You will have {count} coins left.",
+    "yoursNow": "It's yours!",
+    "wearNow": "Use it now",
+    "wear": "Use",
+    "wearing": "Using",
+    "takeOff": "Stop using",
+    "closed": "The shop is closed for now.",
+    "nothingYet": "Nothing yet. Things you buy will be here.",
+    "open": "Open the shop",
+    "refused": {
+      "short": "You need more coins.",
+      "owned": "You have this already.",
+      "full": "You have enough of these.",
+      "free": "This is not for sale now."
     }
   }
 }
