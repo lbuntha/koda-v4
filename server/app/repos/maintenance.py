@@ -40,7 +40,7 @@ async def reset_learning(db, actor_id: str) -> tuple[dict[str, int], dict[str, i
     row = await _advance(db, "learningVersion", actor_id)
     events = await db.events.delete_many({})
     concepts = await db.concept_totals.delete_many({})
-    documents = await db.docs.delete_many({"kind": {"$in": ["progress", "levels", "xpDevice", "xpBaseline"]}})
+    documents = await db.docs.delete_many({"kind": {"$in": ["progress", "levels", "xpDevice", "xpBaseline", "coinDevice"]}})
     profiles = await db.profile_stats.delete_many({})
     versions = {
         "learningVersion": int(row.get("learningVersion", 0)),

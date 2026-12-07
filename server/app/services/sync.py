@@ -35,7 +35,7 @@ from app.repos import counters, learners, rollups
 from app.repos import docs as docs_repo
 from app.repos import events as events_repo
 from app.security.permissions import principal_can
-from app.services import milestones, progress, xp_ledger
+from app.services import coin_ledger, milestones, progress, xp_ledger
 from app.services.rollup import baseline_increments, increments_for
 
 
@@ -401,7 +401,7 @@ async def _apply_mutation(
 
     if (
         principal.learner_id
-        and mutation.kind == "xpDevice"
+        and mutation.kind in ("xpDevice", "coinDevice")
         and xp_ledger.learner_of(mutation.key) != principal.learner_id
     ):
         raise Forbidden("A learner may only change their own record.")
@@ -423,6 +423,10 @@ async def _apply_mutation(
         # One device's grow-only counter: always the larger of each figure, so a
         # resend, a stale revision or a crossed upload can never lose or double XP.
         body = xp_ledger.merge_counter((existing or {}).get("body") or {}, mutation.body)
+    elif mutation.kind == "coinDevice" and not mutation.deleted:
+        # Same idea for coins, with what one write may claim bounded.
+        cap = await coin_ledger.daily_cap(db)
+        body = coin_ledger.merge_counter((existing or {}).get("body") or {}, mutation.body, cap)
     elif existing and current_rev != mutation.base_rev:
         if mutation.kind == "progress" and not mutation.deleted:
             # Merged rather than refused: both devices are right about the child.

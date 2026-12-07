@@ -3745,7 +3745,6 @@
       "belowThisARoundEarnsOne": "Below this, a round earns one star.",
       "pageTitle": "Scoring: XP, streak & coins",
       "pageIntro": "One set of rules for every skill and every child on this Koda. XP is the learning score and is never spent; the streak is the habit; coins are earned beside XP from the same stars and are what a child spends.",
-      "resetAll": "Reset all",
       "stars": "Stars",
       "starsSub": "XP and coins both use these",
       "twoStarShareHelp": "How much of a full round a two-star round pays, in XP and coins.",
@@ -3787,7 +3786,10 @@
       "groupCorrectHelp": "Each correct answer in a room or race (counts toward the daily cap).",
       "groupFinish": "Group play: finishing",
       "groupFinishHelp": "Everyone who finishes the room.",
-      "coinsNotLiveYet": "Coins are not paid in the app yet. These rules take effect when coins arrive."
+      "resetCoins": "Reset coins",
+      "welcomeGift": "Welcome gift",
+      "welcomeGiftHelp": "Coins every child starts with, given once with their first coins. 0 turns it off.",
+      "coinsLiveNow": "Live now: rounds, books, the welcome gift, the first round of the day and Today's plan pay coins. Badge, streak and group prizes, and spending, come next."
     },
     "subjectsPage": {
       "subjects": "Subjects",
@@ -7297,5 +7299,25 @@
     "onePhone": "Play on one phone",
     "onePhoneNote": "Take turns side by side. No internet needed.",
     "offFor": "Playing with others online is turned off. Ask a grown-up."
+  },
+  "coins": {
+    "title": "My coins",
+    "open": "Open my coins",
+    "chip": "{count} coins",
+    "balanceNote": "Coins you have earned to spend.",
+    "today": "Today from rounds and books",
+    "todayNote": "Bonuses come on top of this.",
+    "history": "Latest",
+    "empty": "Finish a round or a book to earn your first coins.",
+    "stars": "{count} stars",
+    "earned": "+{count} coins",
+    "capReached": "Today's coins are full. Great work!",
+    "why": {
+      "round": "Round",
+      "book": "Book",
+      "welcome": "Welcome gift",
+      "firstRound": "First round today",
+      "planDone": "Today's plan done"
+    }
   }
 }

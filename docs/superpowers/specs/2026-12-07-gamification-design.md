@@ -190,3 +190,29 @@ settings page, simpler**. Admin → Scoring becomes four cards with one Reset:
    group play 1 per correct + 5 for finishing.
 
 Existing XP and streak values are kept as they are.
+
+## Coin wallet (approved 2026-12-07)
+
+**Approaches considered.** (A) a grow-only record per device, like XP; (B) the
+server holds the balance; (C) every coin change synced as its own entry. B needs
+internet for every round, which breaks offline-first; C is heavy to sync and
+easy to double-count. **Picked: A, plus a short history.**
+
+1. **Created automatically.** Every child's wallet exists at 0 with no setup; the
+   device's record is written the first time a coin is earned.
+2. **Welcome gift.** Admin sets it (`welcomeGift`, 0 or more, default 50). It is
+   paid once, with the child's first earning, to new and existing children.
+3. **Balance** = Σ earned − Σ spent over every device's record (sync kind
+   `coinDevice`, key `<learner>:<device>`, body `{earned, spent, days, paid,
+   history}`). Shown never below 0; a short overdraft from two devices spending
+   offline is filled by the next earnings.
+4. **History.** Each device keeps its last 30 entries ("+10 Addition ★★★").
+5. **One earn function** (`lib/coinEarner.ts`) handles every finished round
+   (`lesson_completed`, stars ≥ 1, not a preview) and finished book
+   (`reading_finished`), the daily cap (counted across devices) and once-only
+   bonuses (key in `paid`). Grade fit: the lesson's age band against the
+   child's learning grade (age = grade + 5); no grade set → "at".
+6. **Server checks.** A learner may only write their own record; a day that
+   pays more than the cap allows is clamped.
+7. **Seen by** the child and their parent. Never ranked.
+8. **Spending** (shop, later) works offline against the balance the device knows.

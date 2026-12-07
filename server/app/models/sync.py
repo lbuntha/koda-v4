@@ -57,6 +57,9 @@ DOC_KINDS = {
     "xpDevice",
     # What a learner had before counters existed — written by the server only.
     "xpBaseline",
+    # Coins, one grow-only record per learner per device (key `<learner>:<device>`),
+    # body `{earned, spent, days, paid, history}`. See `app/services/coin_ledger.py`.
+    "coinDevice",
 }
 
 #: Kinds that take more than being signed in to write.

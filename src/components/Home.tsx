@@ -1,3 +1,4 @@
+import { earnPlanDone } from "../lib/coinEarner";
 import { useLearningGrade } from "../lib/learningGrade";
 import React from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles, X, Zap } from "lucide-react";
@@ -901,6 +902,11 @@ export const Home: React.FC<HomeProps> = ({
     if (!doneHereKeys || !planDay) return;
     markStepsDone(planLearner, planDay, doneHereKeys.split("|"));
   }, [doneHereKeys, planDay, planLearner]);
+  const wholePlanDone = planDone.length > 0 && planDone.every(Boolean);
+  React.useEffect(() => {
+    // Once a day: the earner keeps the key, so a repaint or another device pays nothing more.
+    if (wholePlanDone && planDay === localDayOf(new Date())) earnPlanDone(planLearner);
+  }, [wholePlanDone, planDay, planLearner]);
   const startStep = (step: PlanStep) => {
     if (step.ref) return start(step.ref);
     playSound("pop");

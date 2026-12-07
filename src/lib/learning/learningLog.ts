@@ -269,6 +269,8 @@ let profile: LearningProfile = migrateLegacyProfile(
 );
 
 const subscribers = new Set<() => void>();
+/** Told about each event this device records (not ones pulled from elsewhere). */
+const taps = new Set<(event: LearningEvent) => void>();
 const notify = () => subscribers.forEach((s) => s());
 
 /** One session per app load — enough to tell "kept going" from "came back". */
@@ -594,6 +596,13 @@ export const LearningLog = {
     // Mistakes and review dates outlive the ring, so they are folded in as
     // each event lands. Never throws.
     recordForReview(event);
+    for (const tap of taps) {
+      try {
+        tap(event);
+      } catch {
+        /* a reward must never lose the record of the work */
+      }
+    }
     notify();
 
     if (sink) {
@@ -655,5 +664,11 @@ export const LearningLog = {
   subscribe(fn: () => void): () => void {
     subscribers.add(fn);
     return () => subscribers.delete(fn);
+  },
+
+  /** Called with every event recorded on this device, as it lands. */
+  onRecord(fn: (event: LearningEvent) => void): () => void {
+    taps.add(fn);
+    return () => taps.delete(fn);
   },
 };

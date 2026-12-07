@@ -1,0 +1,166 @@
+import { useCallback, useSyncExternalStore } from "react";
+import { learnerId as deviceId, localDayOf } from "./learning/learningLog";
+import { SyncEngine, storageKeyFor } from "./sync";
+import { COIN_HISTORY_KEPT, FOREVER, cleanCounter, trimCounter, type CoinCounter, type CoinEntry } from "./coinCounter";
+
+export { COIN_HISTORY_KEPT, FOREVER, mergeCoinCounters, type CoinCounter, type CoinEntry } from "./coinCounter";
+
+/**
+ * A child's coin wallet: one grow-only record per device, like `xpLedger.ts`.
+ *
+ * Every device keeps its own record for each child and only ever raises its
+ * figures, so two phones playing offline add up instead of cancelling. A
+ * child's balance is
+ *
+ *     Σ every device's `earned` − Σ every device's `spent`
+ *
+ * There is nothing to set up: a child with no record has a wallet at 0, and the
+ * first coin earned writes this device's record (design: docs/superpowers/specs/
+ * 2026-12-07-gamification-design.md, "Coin wallet").
+ *
+ * `days` holds the coins that count against the daily cap (rounds and books),
+ * `paid` the once-only bonuses already given, and `history` the last entries,
+ * so a child and a parent can see why the balance is what it is.
+ */
+
+const COUNTER = "koda_coin_device_v1";
+export interface CoinEarning {
+  coins: number;
+  why: string;
+  ref?: string;
+  stars?: number;
+  /** Counted against the day's cap; the rest of `coins` is not paid. */
+  cap?: number;
+  /** Paid once only, across every device this one has heard from. */
+  once?: string;
+  /** `once` never expires (otherwise it is forgotten after `COIN_DAYS_KEPT`). */
+  forever?: boolean;
+  day?: string;
+  at?: Date;
+}
+
+const listeners = new Set<() => void>();
+
+const readJson = <T,>(key: string): T | null => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+};
+
+const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
+
+const counterKey = (learner: string): string => `${learner}:${deviceId}`;
+
+const counters = (learner: string): CoinCounter[] => {
+  const prefix = `${COUNTER}__${learner}:`;
+  const out: CoinCounter[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(prefix)) out.push(cleanCounter(readJson<CoinCounter>(key)));
+    }
+  } catch {
+    /* unreadable store: no coins */
+  }
+  return out;
+};
+
+const own = (learner: string): CoinCounter => cleanCounter(readJson<CoinCounter>(storageKeyFor("coinDevice", counterKey(learner))!));
+
+const save = (learner: string, c: CoinCounter): void => {
+  const body = trimCounter(c);
+  try {
+    localStorage.setItem(storageKeyFor("coinDevice", counterKey(learner))!, JSON.stringify(body));
+  } catch {
+    /* a full store must not take a round down */
+  }
+  SyncEngine.recordDoc("coinDevice", counterKey(learner), body as unknown as Record<string, unknown>, {
+    learnerId: learner === deviceId ? null : learner,
+  });
+  listeners.forEach((fn) => fn());
+};
+
+export const CoinLedger = {
+  /** What the child can spend: never shown below 0. */
+  balance(learner: string): number {
+    const all = counters(learner);
+    const earned = all.reduce((s, c) => s + c.earned, 0);
+    const spent = all.reduce((s, c) => s + c.spent, 0);
+    return Math.max(0, earned - spent);
+  },
+
+  /** Coins earned on `day` that count against the cap, on every device. */
+  cappedOn(learner: string, day: string = localDayOf(new Date())): number {
+    return counters(learner).reduce((s, c) => s + num(c.days[day]), 0);
+  },
+
+  hasPaid(learner: string, once: string): boolean {
+    return counters(learner).some((c) => once in c.paid);
+  },
+
+  /** Newest first, across every device this one has heard from. */
+  history(learner: string, limit = COIN_HISTORY_KEPT): CoinEntry[] {
+    return counters(learner)
+      .flatMap((c) => c.history)
+      .sort((a, b) => (a.at < b.at ? 1 : -1))
+      .slice(0, limit);
+  },
+
+  /** Pay coins on this device. Returns what was actually paid (0 if nothing). */
+  earn(learner: string, e: CoinEarning): number {
+    const day = e.day ?? localDayOf(e.at ?? new Date());
+    if (e.once && this.hasPaid(learner, e.once)) return 0;
+    let coins = Math.round(num(e.coins));
+    if (e.cap !== undefined) coins = Math.min(coins, Math.max(0, e.cap - this.cappedOn(learner, day)));
+    if (coins <= 0) return 0;
+    const c = own(learner);
+    c.earned += coins;
+    if (e.cap !== undefined) c.days[day] = num(c.days[day]) + coins;
+    if (e.once) c.paid[e.once] = e.forever ? FOREVER : day;
+    c.history.push({
+      at: (e.at ?? new Date()).toISOString(),
+      coins,
+      why: e.why,
+      ...(e.ref ? { ref: e.ref } : {}),
+      ...(e.stars ? { stars: e.stars } : {}),
+    });
+    save(learner, c);
+    return coins;
+  },
+
+  /** Take coins on this device. False, and nothing taken, when the balance is short. */
+  spend(learner: string, coins: number, why: string, ref?: string): boolean {
+    const n = Math.round(num(coins));
+    if (n <= 0 || this.balance(learner) < n) return false;
+    const c = own(learner);
+    c.spent += n;
+    c.history.push({ at: new Date().toISOString(), coins: -n, why, ...(ref ? { ref } : {}) });
+    save(learner, c);
+    return true;
+  },
+
+  /** Told whenever coins change here, in another tab, or arrive from another device. */
+  subscribe(fn: () => void): () => void {
+    listeners.add(fn);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key.startsWith(COUNTER)) fn();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("koda-coin-ledger", fn);
+    return () => {
+      listeners.delete(fn);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("koda-coin-ledger", fn);
+    };
+  },
+};
+
+/** A child's balance, live: repaints when coins are paid here or arrive from another device. */
+export function useCoinBalance(learner: string): number {
+  const subscribe = useCallback((fn: () => void) => CoinLedger.subscribe(fn), []);
+  const read = useCallback(() => CoinLedger.balance(learner), [learner]);
+  return useSyncExternalStore(subscribe, read, () => 0);
+}

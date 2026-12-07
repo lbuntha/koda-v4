@@ -1,5 +1,9 @@
 import React, { useState } from "react";
-import { Flame, Zap } from "lucide-react";
+import { useCoinBalance } from "../lib/coinLedger";
+import { useCoins } from "../lib/coins";
+import { activeLearnerId } from "../lib/learning/learningLog";
+import { CoinsModal } from "./account/CoinsModal";
+import { UIRewardIcon } from "./ui/UIRewardIcon";
 import { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
 import { SidebarIcon, UIAppBar, UIAppBarChip, UITabBar, type UITabBarItem } from "./ui";
@@ -61,6 +65,10 @@ export const AppNav: React.FC<AppNavProps> = ({
 }) => {
   const [statsOpen, setStatsOpen] = useState(false);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const [coinsOpen, setCoinsOpen] = useState(false);
+  const coinLearner = activeLearnerId();
+  const coins = useCoinBalance(coinLearner);
+  const coinsOn = useCoins().enabled;
   const session = useSession();
   const streak = useStreak(userProgress);
   const items = useNavItems();
@@ -128,9 +136,28 @@ export const AppNav: React.FC<AppNavProps> = ({
                   /* The line icon, not the drawn flame from the art library: at
                      16px that is a smudge, and it carries its own colours, which
                      fight the chip it sits in. This one takes `currentColor`. */
-                  icon={<Flame className="fill-current" />}
+                  icon={<UIRewardIcon kind="streak" />}
                   value={streak.days}
                   label={t(streak.cadence === "weekly" ? "streak.weeksChip" : "streak.daysChip", { count: streak.days })}
+                />
+              </button>
+            )}
+            {coinsOn && (
+              <button
+                type="button"
+                onClick={() => {
+                  playSound("pop");
+                  setCoinsOpen(true);
+                }}
+                className="cursor-pointer transition hover:opacity-85 active:scale-95"
+                aria-label={t("coins.open")}
+                data-testid="coins-chip"
+              >
+                <UIAppBarChip
+                  tone="coins"
+                  icon={<UIRewardIcon kind="coins" />}
+                  value={childLayout ? formatNumber(coins) : compact(coins)}
+                  label={t("coins.chip", { count: coins })}
                 />
               </button>
             )}
@@ -144,7 +171,7 @@ export const AppNav: React.FC<AppNavProps> = ({
               aria-label={t("nav.viewAchievements")}
             >
               <UIAppBarChip
-                icon={<Zap className="fill-current" />}
+                icon={<UIRewardIcon kind="xp" />}
                 value={childLayout ? formatNumber(userProgress.xp) : compact(userProgress.xp)}
                 label={t("progress.xp", { xp: userProgress.xp })}
               />
@@ -166,6 +193,8 @@ export const AppNav: React.FC<AppNavProps> = ({
       />
 
       <UITabBar items={tabs} activeId={activeInOverflow && !childLayout ? "settings" : activeTab} onSelect={go} />
+
+      <CoinsModal isOpen={coinsOpen} onClose={() => setCoinsOpen(false)} learner={coinLearner} />
 
       <StatisticsModal
         isOpen={statsOpen}

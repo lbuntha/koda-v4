@@ -51,3 +51,4 @@ export * from "./UIPointsPop";
 export * from "./UIXpReward";
 export * from "./UILevelUp";
 export * from "./UIChoiceGrid";
+export { UIRewardIcon, type RewardKind } from "./UIRewardIcon";

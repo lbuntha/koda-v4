@@ -11,10 +11,11 @@
  * sanitised on every read so a hand-edited store cannot produce a rule that pays
  * a negative amount or a cap below one round.
  *
- * This is the rule only. Nothing earns or spends coins yet; the coin ledger
- * reads `CoinsAPI.current()` when it lands.
+ * This is the rule only. `coinLedger.ts` keeps each child's coins and
+ * `coinEarner.ts` pays them, reading `CoinsAPI.current()` each time.
  */
 
+import { useSyncExternalStore } from "react";
 import { saveDeploymentRule } from "./deploymentRules";
 
 export interface CoinsConfig {
@@ -48,6 +49,8 @@ export interface CoinsConfig {
   streak3: number;
   streak7: number;
   streak30: number;
+  /** Coins every child's wallet starts with, paid once with their first earning. */
+  welcomeGift: number;
   /** Price of one streak freeze. */
   freezePrice: number;
   /** Freezes a child may hold at once (0 turns freezes off). */
@@ -71,6 +74,7 @@ export const COINS_DEFAULTS: CoinsConfig = {
   streak3: 15,
   streak7: 40,
   streak30: 150,
+  welcomeGift: 50,
   freezePrice: 50,
   freezeHold: 2,
 };
@@ -114,6 +118,7 @@ export const sanitiseCoins = (raw: Partial<CoinsConfig>): CoinsConfig => {
     streak3: whole(raw.streak3, d.streak3, 0, 1000),
     streak7: whole(raw.streak7, d.streak7, 0, 2000),
     streak30: whole(raw.streak30, d.streak30, 0, 5000),
+    welcomeGift: whole(raw.welcomeGift, d.welcomeGift, 0, 1000),
     freezePrice: whole(raw.freezePrice, d.freezePrice, 1, 1000),
     freezeHold: whole(raw.freezeHold, d.freezeHold, 0, 5),
   };
@@ -172,6 +177,12 @@ export const CoinsAPI = {
     persist();
   },
 };
+
+/** The coin rule, live. */
+export function useCoins(): CoinsConfig {
+  useSyncExternalStore(CoinsAPI.subscribe, CoinsAPI.version);
+  return CoinsAPI.current();
+}
 
 /** The rule as another device (or the deployment pull) saved it. */
 if (typeof window !== "undefined") {

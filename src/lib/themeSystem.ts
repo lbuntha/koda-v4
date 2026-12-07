@@ -874,10 +874,12 @@ export const themeSystem = {
     /* A live figure — streak, XP. Deliberately not `badge()`: these are read at
        a glance from across a room, so the number carries the weight and the
        tabular numerals stop it jittering as it counts up. */
-    chip: (tone: "streak" | "xp" = "xp") =>
+    chip: (tone: "streak" | "xp" | "coins" = "xp") =>
       `inline-flex items-center gap-1.5 h-8 pl-2 pr-2.5 rounded-full text-[13px] font-black tabular-nums border ${
         tone === "streak"
           ? "bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-300 border-orange-200 dark:border-orange-500/25"
+          : tone === "coins"
+          ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
           : "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/25"
       }`,
     chipIcon: "shrink-0 [&>svg]:w-4 [&>svg]:h-4",

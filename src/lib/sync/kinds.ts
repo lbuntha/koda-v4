@@ -12,6 +12,7 @@
 
 import { mergeTodayPlans } from "../todayPlanMerge";
 import { mergePlayTime } from "../playTimeMerge";
+import { mergeCoinCounters } from "../coinCounter";
 
 export type DocKind =
   | "skill"
@@ -32,7 +33,8 @@ export type DocKind =
   | "todayPlan"
   | "playTime"
   | "xpDevice"
-  | "xpBaseline";
+  | "xpBaseline"
+  | "coinDevice";
 
 export interface KindSpec {
   /**
@@ -333,6 +335,18 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: xpChanged,
+  },
+  /*
+   * Coins, as one grow-only record per learner per device (key
+   * `<learner>:<device>`): `{ earned, spent, days, paid, history }`. A child's
+   * balance is Σ earned − Σ spent over every device (`lib/coinLedger.ts`).
+   */
+  coinDevice: {
+    storageKey: "koda_coin_device_v1",
+    scope: "learner",
+    shape: "whole",
+    merge: (local, pulled) => mergeCoinCounters(local, pulled) as unknown as Record<string, unknown>,
+    notify: () => window.dispatchEvent(new Event("koda-coin-ledger")),
   },
 };
 

@@ -1,0 +1,115 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { CoinLedger, mergeCoinCounters } from "./coinLedger";
+import { earnFor, earnPlanDone, gradeFit } from "./coinEarner";
+import { CoinsAPI } from "./coins";
+import { ScoringAPI } from "./scoring";
+import type { LearningEvent } from "./learning/events";
+import { saveLearningGrade } from "./learningGrade";
+
+/*
+ * The coin wallet and the one function that pays it. Defaults: a 3★ round pays
+ * 10, 2★ 7, 1★ 4; below grade ×0.5, above ×1.5; books 1 per 2 pages (5–20);
+ * 120 a day; welcome gift 50; first round of the day +5; plan done +20.
+ */
+
+const DAY = "2026-12-07";
+const at = new Date(`${DAY}T09:00:00`);
+
+const round = (stars: number, extra: Partial<LearningEvent> = {}): LearningEvent =>
+  ({ type: "lesson_completed", learnerId: "mia", skillId: "addition", lessonId: "l1", stars, ...extra }) as LearningEvent;
+const book = (pageCount: number): LearningEvent =>
+  ({ type: "reading_finished", learnerId: "mia", skillId: "koda-library", readId: "b1", pageCount }) as LearningEvent;
+
+beforeEach(() => {
+  localStorage.clear();
+  CoinsAPI.reset();
+  ScoringAPI.reset();
+});
+
+describe("the coin wallet", () => {
+  it("is 0 for a child who has never earned, with nothing to set up", () => {
+    expect(CoinLedger.balance("mia")).toBe(0);
+    expect(CoinLedger.history("mia")).toEqual([]);
+  });
+
+  it("adds another device's coins instead of keeping the larger", () => {
+    CoinLedger.earn("mia", { coins: 30, why: "round" });
+    localStorage.setItem("koda_coin_device_v1__mia:tablet-1", JSON.stringify({ earned: 20, spent: 5 }));
+    expect(CoinLedger.balance("mia")).toBe(45);
+  });
+
+  it("never shows a balance below 0, and refuses a spend it cannot cover", () => {
+    CoinLedger.earn("mia", { coins: 10, why: "round" });
+    expect(CoinLedger.spend("mia", 11, "freeze")).toBe(false);
+    localStorage.setItem("koda_coin_device_v1__mia:tablet-1", JSON.stringify({ earned: 0, spent: 40 }));
+    expect(CoinLedger.balance("mia")).toBe(0);
+  });
+
+  it("merges two copies of one record by the larger figures and joined bonuses", () => {
+    const m = mergeCoinCounters(
+      { earned: 50, spent: 0, days: { [DAY]: 30 }, paid: { welcome: "*" } },
+      { earned: 40, spent: 10, days: { [DAY]: 40 }, paid: { [`firstRound:${DAY}`]: DAY } },
+    );
+    expect(m).toMatchObject({ earned: 50, spent: 10, days: { [DAY]: 40 }, paid: { welcome: "*", [`firstRound:${DAY}`]: DAY } });
+  });
+});
+
+describe("paying for learning", () => {
+  it("pays the welcome gift once, the round, and the first-round bonus once a day", () => {
+    expect(earnFor(round(3), at)).toMatchObject({ coins: 65, base: 10, welcome: 50, firstRound: 5 });
+    expect(earnFor(round(2), at)).toMatchObject({ coins: 7, welcome: 0, firstRound: 0 });
+    expect(CoinLedger.balance("mia")).toBe(72);
+  });
+
+  it("pays a welcome gift of 0 when Admin sets it so", () => {
+    CoinsAPI.update({ welcomeGift: 0 });
+    expect(earnFor(round(3), at)?.coins).toBe(15);
+  });
+
+  it("pays by grade fit: an easy round half, a stretch half again", () => {
+    saveLearningGrade("mia", 3); // age 9
+    CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
+    expect(earnFor(round(3, { ageBand: [5, 7] }), at)?.base).toBe(5);
+    expect(earnFor(round(3, { ageBand: [8, 10] }), at)?.base).toBe(10);
+    expect(earnFor(round(3, { ageBand: [11, 13] }), at)?.base).toBe(15);
+  });
+
+  it("reads grade fit as 'at' with no grade or no age band", () => {
+    expect(gradeFit([5, 7], null)).toBe("at");
+    expect(gradeFit(undefined, 4)).toBe("at");
+  });
+
+  it("pays a book by pages, inside 5–20", () => {
+    CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
+    expect(earnFor(book(4), at)?.base).toBe(5);
+    expect(earnFor(book(24), at)?.base).toBe(12);
+    expect(earnFor(book(80), at)?.base).toBe(20);
+  });
+
+  it("stops rounds at the daily cap, counted across devices", () => {
+    CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
+    localStorage.setItem("koda_coin_device_v1__mia:tablet-1", JSON.stringify({ earned: 115, days: { [DAY]: 115 } }));
+    expect(earnFor(round(3), at)).toMatchObject({ base: 5, capped: true });
+    expect(earnFor(round(3), at)).toMatchObject({ base: 0, capped: true });
+  });
+
+  it("pays nothing for a 0-star round, a preview, or when coins are off", () => {
+    expect(earnFor(round(0), at)).toBeNull();
+    expect(earnFor(round(3, { entry: "preview" }), at)).toBeNull();
+    CoinsAPI.update({ enabled: false });
+    expect(earnFor(round(3), at)).toBeNull();
+    expect(CoinLedger.balance("mia")).toBe(0);
+  });
+
+  it("pays the plan-done bonus once a day, outside the cap", () => {
+    expect(earnPlanDone("mia", at)).toBe(20);
+    expect(earnPlanDone("mia", at)).toBe(0);
+    expect(earnPlanDone("mia", new Date("2026-12-08T09:00:00"))).toBe(20);
+  });
+
+  it("keeps a history, newest first", () => {
+    earnFor(round(3), at);
+    expect(CoinLedger.history("mia").map((e) => e.why).sort()).toEqual(["firstRound", "round", "welcome"]);
+    expect(CoinLedger.history("mia").find((e) => e.why === "round")).toMatchObject({ coins: 10, ref: "addition/l1", stars: 3 });
+  });
+});

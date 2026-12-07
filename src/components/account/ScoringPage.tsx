@@ -1,5 +1,6 @@
 import React, { useSyncExternalStore } from "react";
-import { Coins, Flame, Gift, RotateCcw, Star } from "lucide-react";
+import { Gift, RotateCcw, Star } from "lucide-react";
+import { UIRewardIcon } from "../ui/UIRewardIcon";
 
 import { usePermissions } from "../../lib/sync";
 import { ScoringAPI, type ScoringConfig } from "../../lib/scoring";
@@ -121,7 +122,8 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
   const setXp = (patch: Partial<ScoringConfig>) => ScoringAPI.update(patch);
   const setStreak = (patch: Partial<StreakConfig>) => StreakAPI.update(patch);
   const setCoins = (patch: Partial<CoinsConfig>) => CoinsAPI.update(patch);
-  const edited = ScoringAPI.isEdited() || StreakAPI.isEdited() || CoinsAPI.isEdited();
+  // Coins only: resetting must never re-price XP or the streak the owner has set.
+  const edited = CoinsAPI.isEdited();
   const coinsOn = coins.enabled;
 
   return (
@@ -135,15 +137,13 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
           <button
             type="button"
             onClick={() => {
-              ScoringAPI.reset();
-              StreakAPI.reset();
               CoinsAPI.reset();
               playSound("pop");
             }}
             className={themeSystem.button("secondary", "sm")}
           >
             <RotateCcw />
-            {k("resetAll")}
+            {k("resetCoins")}
           </button>
         )}
       </div>
@@ -155,7 +155,7 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
         <ScoringSlider label={k("oneStarShare")} description={k("sameForARoundBelowThe")} value={xp.oneStarShare} min={0} max={1} step={0.05} format={pct} onChange={(v) => setXp({ oneStarShare: v })} />
       </Card>
 
-      <Card title={k("roundPays")} subtitle={k("roundPaysSub")} icon={<Coins className="w-5 h-5 text-pink-600 dark:text-pink-400" />}>
+      <Card title={k("roundPays")} subtitle={k("roundPaysSub")} icon={<UIRewardIcon kind="coins" size={20} />}>
         <ScoringSlider label={k("xpPerLevel")} description={k("whatOneFinishedLevelIsWorth")} value={xp.xpPerLevel} min={0} max={200} step={5} format={(v) => `${v} XP`} onChange={(v) => setXp({ xpPerLevel: v })} />
         <ScoringSwitch label={k("countCoins")} description={k("countCoinsHelp")} checked={coinsOn} onChange={() => setCoins({ enabled: !coinsOn })} />
         {coinsOn && (
@@ -171,7 +171,7 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
         )}
       </Card>
 
-      <Card title={k("learningStreak")} subtitle={k("oneDayOfPracticeInAny")} icon={<Flame className="w-5 h-5 text-orange-500" />}>
+      <Card title={k("learningStreak")} subtitle={k("oneDayOfPracticeInAny")} icon={<UIRewardIcon kind="streak" size={20} />}>
         <ScoringSwitch label={k("countStreaks")} description={k("offHidesTheFlameEverywhereAnd")} checked={streak.enabled} onChange={() => setStreak({ enabled: !streak.enabled })} />
         {streak.enabled && (
           <>
@@ -202,6 +202,7 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
 
       {coinsOn && (
         <Card title={k("bonusCoins")} subtitle={k("bonusCoinsSub")} icon={<Gift className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}>
+          <ScoringSlider label={k("welcomeGift")} description={k("welcomeGiftHelp")} value={coins.welcomeGift} min={0} max={1000} step={10} format={num} onChange={(v) => setCoins({ welcomeGift: v })} />
           <ScoringSlider label={k("planDone")} description={k("planDoneHelp")} value={coins.planDone} min={0} max={100} step={5} format={num} onChange={(v) => setCoins({ planDone: v })} />
           <ScoringSlider label={k("firstRound")} description={k("firstRoundHelp")} value={coins.firstRound} min={0} max={50} step={1} format={num} onChange={(v) => setCoins({ firstRound: v })} />
           <ScoringSlider label={k("newBadge")} description={k("newBadgeHelp")} value={coins.newBadge} min={0} max={200} step={5} format={num} onChange={(v) => setCoins({ newBadge: v })} />
@@ -212,7 +213,7 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
 
       <ScoringSimulator />
 
-      {coinsOn && <p className="text-xs text-muted">{k("coinsNotLiveYet")}</p>}
+      {coinsOn && <p className="text-xs text-muted">{k("coinsLiveNow")}</p>}
     </div>
   );
 };

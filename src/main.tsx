@@ -4,6 +4,7 @@ import {MotionConfig} from 'motion/react';
 import App from './App.tsx';
 import { ThemeProvider } from './context/ThemeContext';
 import { PwaStatus } from './components/PwaStatus';
+import { CoinToast } from './components/CoinToast';
 import { InstallGuide, InstallNudge } from './components/InstallGuide';
 import { AppErrorBoundary, installChunkRecovery } from './components/AppErrorBoundary';
 import { blockPinchZoom } from './pwa/blockPinchZoom';
@@ -16,11 +17,14 @@ import './index.css';
 import './library/khmerFont';
 import { syncDocumentLanguage, useT } from './lib/i18n';
 import { applyCachedOverrides, refreshOverrides } from './lib/i18n/overrides';
+import { installCoinEarner } from './lib/coinEarner';
 
 /* Before the first render: a child can pinch the splash screen too. Never torn
    down — it lives as long as the document does. */
 blockPinchZoom();
 installChunkRecovery();
+/* Every finished round and book pays coins through one place (`lib/coinEarner.ts`). */
+installCoinEarner();
 
 /* `<html lang dir>` follows the chosen language from the first paint, so the
    right font and the right screen-reader voice are picked before React runs. */
@@ -44,6 +48,7 @@ function LanguageRoot() {
   return (
     <>
       <App />
+      <CoinToast />
       <PwaStatus />
       <InstallNudge />
       <InstallGuide />
