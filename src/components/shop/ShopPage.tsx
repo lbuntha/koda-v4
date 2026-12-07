@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Snowflake } from "lucide-react";
+import { Check, Ticket } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
 import { useSession, SessionAPI } from "../../lib/sync";
@@ -56,7 +56,7 @@ export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; av
   if (item.kind === "freeze") {
     return (
       <span className="flex aspect-square w-full items-center justify-center rounded-2xl bg-gradient-to-br from-sky-300 to-indigo-600">
-        <Snowflake className="h-1/2 w-1/2 text-white" aria-hidden="true" />
+        <Ticket className="h-1/2 w-1/2 -rotate-12 text-white" aria-hidden="true" />
       </span>
     );
   }
