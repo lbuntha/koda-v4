@@ -106,6 +106,18 @@ describe("applying a pulled document", () => {
     });
   });
 
+  it("syncs a learning grade under the learner’s own profile and can clear it", async () => {
+    const { applyDoc } = await import("./apply");
+    const readGrade = (learner: string) => JSON.parse(localStorage.getItem(`koda_learning_grade_v1__${learner}`) ?? "{}").grade;
+    const grade = doc({ kind: "learningGrade", key: "l_mia", learnerId: "l_mia", body: { grade: 6 } });
+    expect(applyDoc(grade)).toBe(true);
+    expect(readGrade("l_mia")).toBe(6);
+    expect(readGrade("l_sam")).toBeUndefined();
+
+    expect(applyDoc({ ...grade, rev: 3, body: { grade: null } })).toBe(true);
+    expect(readGrade("l_mia")).toBeNull();
+  });
+
   it("takes how to store a body from the kinds table, not from a list of its own", async () => {
     // The guard on the seam: every kind has to declare a shape, so adding one
     // cannot silently fall through to the wrong branch of `applyDoc`.

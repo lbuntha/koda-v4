@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { renderHook } from "@testing-library/react";
 import { prepareCourseForOffline, useCourseRegistrations } from "./courseRegistration";
 import { ReadContent } from "./readContent";
 import { KHMER_COURSE } from "./course";
@@ -35,7 +36,8 @@ beforeEach(() => {
 });
 
 it("starts saving the current and next lesson and their media when a learner registers", async () => {
-  await useCourseRegistrations().register("km");
+  const { result } = renderHook(useCourseRegistrations);
+  await result.current.register("km");
   expect(service.register).toHaveBeenCalledWith("course:km");
   await vi.waitFor(() => expect(service.clips).toHaveBeenCalledWith(["word-audio", "letter-audio"]));
   expect(service.request.mock.calls.map(([path]) => path)).toEqual(["/paths/courses", "/paths/km/units/unit-0", "/paths/km/units/unit-1"]);

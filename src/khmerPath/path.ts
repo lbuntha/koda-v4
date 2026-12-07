@@ -277,14 +277,9 @@ export function withPublished(letters: readonly PathLetter[], contentOf: (id: st
   });
 }
 
-/** A unit more than this many years above the learner is held back, as a skill's lessons are. */
-export const STRETCH_YEARS = 1;
-
-/** Which stops a learner may open, which units they do not see yet, and what the big button opens. */
+/** Which stops a learner may open and what the big button opens. */
 export interface PathPlan {
   open: ReadonlySet<string>;
-  /** Units (by order) held back: their age range starts too far above the learner. */
-  hidden: ReadonlySet<number>;
   next: Stop | null;
 }
 
@@ -294,7 +289,6 @@ const groupOf = (s: Stop) => (s.kind === "check" ? s.group : s.letter.group);
  * The skills' rule for a course, by the learner's age and in order:
  *  - a unit whose age range is entirely below the learner starts open (an older
  *    child skips the easy ones, and may still go back to them);
- *  - a unit starting more than a year above them is held back;
  *  - from the first unit for their age on, a stop opens once the ones before it
  *    are done, so a unit's check opens after its letters;
  *  - a stop already done or started stays open.
@@ -308,16 +302,11 @@ export function planPath(
   record: PathRecord,
   { age, all = false, needsRead = noRead }: { age: number | null; all?: boolean; needsRead?: NeedsRead },
 ): PathPlan {
-  if (all) return { open: new Set(stops.map((s) => s.id)), hidden: new Set(), next: firstNotDone(stops, record, needsRead) };
+  if (all) return { open: new Set(stops.map((s) => s.id)), next: firstNotDone(stops, record, needsRead) };
   const ordered = [...units].sort((a, b) => a.order - b.order);
   const range = (u: (typeof ordered)[number]) => (u.ages && u.ages.length === 2 ? [u.ages[0], u.ages[1]] as const : null);
-  const hidden = new Set<number>();
   const below = new Set<number>();
   if (age !== null) {
-    for (const u of ordered) {
-      const r = range(u);
-      if (r && r[0] > age + STRETCH_YEARS) hidden.add(u.order);
-    }
     // Where they start: the first unit whose range still reaches them. Older than every
     // range: the last unit, so there is always something left to open.
     let start = ordered.findIndex((u) => !range(u) || range(u)![1] >= age);
@@ -325,9 +314,8 @@ export function planPath(
     for (const u of ordered.slice(0, start)) below.add(u.order);
   }
   const open = new Set<string>();
-  const shown = stops.filter((s) => !hidden.has(groupOf(s)));
-  for (const s of shown) if (below.has(groupOf(s)) || record[s.id]) open.add(s.id);
-  const inOrder = shown.filter((s) => !below.has(groupOf(s)));
+  for (const s of stops) if (below.has(groupOf(s)) || record[s.id]) open.add(s.id);
+  const inOrder = stops.filter((s) => !below.has(groupOf(s)));
   let next: Stop | null = null;
   for (const s of inOrder) {
     open.add(s.id);
@@ -336,6 +324,6 @@ export function planPath(
       break;
     }
   }
-  next ??= firstNotDone(shown.filter((s) => below.has(groupOf(s))), record, needsRead);
-  return { open, hidden, next };
+  next ??= firstNotDone(stops.filter((s) => below.has(groupOf(s))), record, needsRead);
+  return { open, next };
 }

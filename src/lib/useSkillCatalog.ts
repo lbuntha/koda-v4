@@ -10,7 +10,7 @@ import { subjectForSkill, useSubjects } from "./subjects";
 /**
  * One compact learner catalog resolver shared by Home and Learn.
  *
- * Visibility comes from the course gate (publication, enabled state and age).
+ * Visibility comes from the course gate (publication and enabled state).
  * Cards receive summary metadata and progress only; activity components are
  * not mounted until a learner starts a lesson.
  */

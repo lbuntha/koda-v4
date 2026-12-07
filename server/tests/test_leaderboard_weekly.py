@@ -3,8 +3,8 @@
 from datetime import UTC, datetime, timedelta
 
 from app.models.common import now
-from app.services.sharing import ANIMALS
 from app.services.leaderboard import sanitise_rules, week_bounds, xp_for_event
+from app.services.sharing import ANIMALS
 
 
 def auth(tokens: dict) -> dict[str, str]:

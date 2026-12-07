@@ -1,5 +1,5 @@
 import { getSkill, visibleTo } from "../skills/registry";
-import { getViewer } from "../skills/viewer";
+import { ageFromBirthYear, getViewer } from "../skills/viewer";
 import { lessonInRegion } from "../skills/region";
 import type { Viewer } from "../skills/viewer";
 import type { Lesson } from "../skills/types";
@@ -46,16 +46,6 @@ const config = courseJson.units as CourseUnitConfig[];
  * not visible, so disabling a skill removes its lessons from the course rather
  * than leaving a broken entry behind.
  */
-/**
- * How far above a learner's age a lesson may still be offered.
- *
- * Zero would wall a child off from anything slightly ahead, which is where
- * learning happens; unlimited is what produced the current problem, where a
- * five-year-old meets Grade 2 place value inside a skill labelled for ages 5-7.
- * One year is the stretch band.
- */
-const STRETCH_YEARS = 1;
-
 function resolve(ref: string, levelNumber: number, viewer: Viewer): ResolvedLesson | undefined {
   const [skillId, lessonId] = ref.split("/");
   const owner = getSkill(skillId);
@@ -63,14 +53,6 @@ function resolve(ref: string, levelNumber: number, viewer: Viewer): ResolvedLess
 
   const lesson = owner.lessons.find((l) => l.id === lessonId);
   if (!lesson) return undefined;
-
-  // A lesson carries the age band of the standard it teaches. Anything more
-  // than a year beyond the learner is held back rather than shown and failed.
-  if (
-    !viewer.showAllSkills &&
-    lesson.ageBand &&
-    lesson.ageBand[0] > viewer.age + STRETCH_YEARS
-  ) return undefined;
 
   // A lesson only some countries teach (inches, Roman-numeral clocks) is held
   // back from everyone else. Admins still see the whole course.
@@ -83,12 +65,8 @@ function resolve(ref: string, levelNumber: number, viewer: Viewer): ResolvedLess
 /**
  * Every course position, ignoring who is looking.
  *
- * `resolve` hides lessons more than `STRETCH_YEARS` above the viewer, which is
- * right for drawing a path and wrong for deciding where a child belongs: a
- * placement computed from an age-filtered course would move depending on whose
- * screen asked. Level numbers are assigned before that filter (`++level` runs
- * for every reference, resolved or not), so positions from this list are the
- * same positions every other reader sees.
+ * Level numbers stay stable because each course reference gets a position
+ * before publication and regional filters are applied.
  */
 const wholeCourse = (): ResolvedLesson[] =>
   getCourseLessons({ age: 99, isDeveloper: false, showAllSkills: true });
@@ -348,10 +326,10 @@ export function gatingKeys(lesson: ResolvedLesson, viewer?: Viewer): string[] {
   if (!lesson.requires?.length) return [];
   /* In a graded skill, its own grade: Grade 2 opens without Grade 1 played.
      The cross-grade `requires` stay in the data for recommendations. */
-  const grade = lessonGrade(lesson);
+  const grade = browsingLessonGrade(lesson);
   const own = new Set(
     getSkillLessons(lesson.skillId, viewer)
-      .filter((l) => lessonGrade(l) === grade)
+      .filter((l) => browsingLessonGrade(l) === grade)
       .map((l) => l.conceptKey)
       .filter((key): key is string => Boolean(key)),
   );
@@ -374,6 +352,28 @@ export function gatingKeys(lesson: ResolvedLesson, viewer?: Viewer): string[] {
 export function lessonGrade(lesson: Pick<Lesson, "curricula">): number | undefined {
   const tag = lesson.curricula?.KH?.match(/^G(\d+)$/);
   return tag ? Number(tag[1]) : undefined;
+}
+
+export const LEARNING_GRADES = [1, 2, 3, 4, 5, 6] as const;
+export type LearningGrade = (typeof LEARNING_GRADES)[number];
+
+export function isLearningGrade(value: unknown): value is LearningGrade {
+  return LEARNING_GRADES.some((grade) => grade === value);
+}
+
+export function learningGradeForAge(age: number): LearningGrade {
+  return LEARNING_GRADES[Math.min(5, Math.max(0, Math.floor(age) - 6))];
+}
+
+export function suggestedLearningGrade(birthYear: number | null | undefined, year = new Date().getFullYear()): LearningGrade | null {
+  return birthYear == null ? null : learningGradeForAge(ageFromBirthYear(birthYear, year));
+}
+
+/** Published lessons without a curriculum tag use the start of their existing age band. */
+export function browsingLessonGrade(lesson: Pick<Lesson, "curricula" | "ageBand">): LearningGrade | undefined {
+  const tagged = lessonGrade(lesson);
+  if (tagged !== undefined) return isLearningGrade(tagged) ? tagged : undefined;
+  return lesson.ageBand ? learningGradeForAge(lesson.ageBand[0]) : undefined;
 }
 
 /** The grades a list of lessons covers, lowest first — empty unless two or more. */
@@ -404,48 +404,23 @@ export function gradeForAge(
   return [...grades].reverse().find((grade) => youngest(grade) <= age) ?? grades[0];
 }
 
-/* The grade a learner last picked on a graded skill, per skill, on this device. */
-const GRADE_KEY = "koda_skill_grade_v1";
-const readGrades = (): Record<string, number> => {
-  try {
-    return JSON.parse(localStorage.getItem(GRADE_KEY) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-};
-
-/** Remember the grade a learner picked, so the skill reopens on it. */
-export function rememberGrade(skillId: string, grade: number): void {
-  try {
-    localStorage.setItem(GRADE_KEY, JSON.stringify({ ...readGrades(), [skillId]: grade }));
-  } catch {
-    /* Private mode: the pick lasts until the page closes. */
-  }
-}
-
-/**
- * The grade a graded skill opens on: the one the learner last picked, else
- * the one their age fits. Undefined for a skill without grades. `lessons` is
- * the skill's lessons as this learner sees them.
- */
+/** The preferred grade when this skill offers it, then the age-based suggestion or first available grade. */
 export function skillGrade(
-  skillId: string,
   lessons: ResolvedLesson[],
-  age: number,
+  age: number | null,
+  preferredGrade: LearningGrade | null = null,
 ): number | undefined {
   const grades = lessonGrades(lessons);
-  if (!grades.length) return undefined;
-  const picked = readGrades()[skillId];
-  return typeof picked === "number" && grades.includes(picked) ? picked : gradeForAge(lessons, age);
+  if (preferredGrade !== null && grades.includes(preferredGrade)) return preferredGrade;
+  return age === null ? grades[0] : gradeForAge(lessons, age);
 }
 
-/** A skill's lessons narrowed to the grade it opens on (all of them when it has none). */
 export function lessonsInGrade(
-  skillId: string,
   lessons: ResolvedLesson[],
-  age: number,
+  age: number | null,
+  preferredGrade?: LearningGrade | null,
 ): ResolvedLesson[] {
-  const grade = skillGrade(skillId, lessons, age);
+  const grade = skillGrade(lessons, age, preferredGrade);
   return grade === undefined ? lessons : lessons.filter((lesson) => lessonGrade(lesson) === grade);
 }
 

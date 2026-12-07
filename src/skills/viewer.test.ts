@@ -25,18 +25,17 @@ describe("learner audience viewer", () => {
     expect(hiddenReason(counting, admin)).toBeNull();
   });
 
-  it("does not give a developer the admin age bypass", () => {
+  it("lets developers preview without administrator access", () => {
     const developer = viewerForSession({ platformRole: "developer" } as never, {
       ...preview,
       age: 99,
     });
     expect(developer.isDeveloper).toBe(true);
     expect(developer.showAllSkills).toBe(false);
-    expect(hiddenReason(counting, { ...developer, age: 4 })).toBe("outside-age-range");
   });
 
-  it("shows a published skill to a learner older than its range", () => {
+  it("shows a published skill to learners above and below its age range", () => {
     expect(hiddenReason(counting, { ...preview, age: 13 })).toBeNull();
-    expect(hiddenReason(counting, { ...preview, age: 4 })).toBe("outside-age-range");
+    expect(hiddenReason(counting, { ...preview, age: 4 })).toBeNull();
   });
 });

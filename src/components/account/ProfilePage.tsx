@@ -1,3 +1,6 @@
+import { suggestedLearningGrade } from "../../curriculum";
+import { saveLearningGrade, useLearningGrade } from "../../lib/learningGrade";
+import { LearningGradeField } from "../learn/LearningGradeField";
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Flame, KeyRound, Pencil, Star, Zap } from "lucide-react";
 
@@ -178,6 +181,7 @@ const ProfileProgress: React.FC<{ stats: ProfileStats }> = ({ stats }) => {
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const session = useSession();
+  const preferredGrade = useLearningGrade(session?.learnerId);
   const { can } = usePermissions();
   const { t, tNodes } = useT();
   const [editOpen, setEditOpen] = useState(false);
@@ -311,6 +315,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         {joined && <p className="text-sm text-muted">{t("profile.joinedOn", { date: joined })}</p>}
 
       </header>
+
+      {isLearner && session.learnerId && (
+        <section className={themeSystem.card("default", themeSystem.spacing.card)}>
+          <LearningGradeField
+            grade={preferredGrade}
+            suggestedGrade={suggestedLearningGrade(session.learnerBirthYear)}
+            onChange={(grade) => saveLearningGrade(session.learnerId!, grade)}
+          />
+        </section>
+      )}
 
       {isLearner && <ProfileProgress stats={figures} />}
 

@@ -6,6 +6,7 @@
  */
 
 import { useSkillRegistrations } from "../lib/skillRegistrationApi";
+import { useSession } from "../lib/sync/useSession";
 import { useAudienceViewer } from "../skills/viewer";
 import { SoundNames } from "../soundNames/store";
 import { TraceShelf } from "../trace/data/shelf";
@@ -35,10 +36,11 @@ export async function prepareCourseForOffline(course: string): Promise<void> {
 
 export function useCourseRegistrations() {
   const viewer = useAudienceViewer();
+  const session = useSession();
   const { registeredIds, register, unregister } = useSkillRegistrations();
   return {
     /** The learner's age (none for an admin, who sees every unit). */
-    age: viewer.showAllSkills ? null : viewer.age,
+    age: viewer.showAllSkills || session?.learnerBirthYear == null ? null : viewer.age,
     showAll: viewer.showAllSkills,
     isRegistered: (course: string) => viewer.showAllSkills || registeredIds.has(courseRegistrationId(course)),
     register: async (course: string) => {

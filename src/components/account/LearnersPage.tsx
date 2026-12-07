@@ -1,3 +1,6 @@
+import { suggestedLearningGrade, type LearningGrade } from "../../curriculum";
+import { readLearningGrade, saveLearningGrade } from "../../lib/learningGrade";
+import { LearningGradeField } from "../learn/LearningGradeField";
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Check, Copy, KeyRound, LineChart, MoreVertical, Pencil, Plus, Trash2, UserRound } from "lucide-react";
 
@@ -95,6 +98,8 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
   const [name, setName] = useState("");
   const [birthYear, setBirthYear] = useState("");
   const [editing, setEditing] = useState<Learner | null>(null);
+  const [gradeDraft, setGradeDraft] = useState<LearningGrade | null>(null);
+  const [gradeEdited, setGradeEdited] = useState(false);
   // Held as a draft rather than saved on each tap: this control sits in a form
   // with a Cancel button, and a goal that had already been written would make
   // that button a lie.
@@ -205,6 +210,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
       // The name is the server's record; the goal and the rules are synced
       // documents of their own, so they are written here rather than in the
       // same request.
+      if (gradeEdited) saveLearningGrade(editing.id, gradeDraft);
       if (goalDraft !== DailyGoalAPI.for(editing.id)) DailyGoalAPI.set(editing.id, goalDraft);
       const saved = ChildSettingsAPI.for(editing.id);
       if (settingsDiffer(settingsDraft, saved)) ChildSettingsAPI.set(editing.id, settingsDraft);
@@ -343,7 +349,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
                         {canUpdate && (
                           <UIMenuItem
                             icon={<Pencil />}
-                            onSelect={() => { close(); setGoalDraft(DailyGoalAPI.for(learner.id)); setSettingsDraft(ChildSettingsAPI.for(learner.id)); setEditing({ ...learner }); }}
+                            onSelect={() => { close(); setGoalDraft(DailyGoalAPI.for(learner.id)); setSettingsDraft(ChildSettingsAPI.for(learner.id)); setGradeDraft(readLearningGrade(learner.id)); setGradeEdited(false); setEditing({ ...learner }); }}
                           >
                             {t("profile.edit")}
                           </UIMenuItem>
@@ -379,6 +385,15 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
 
       <UIModal isOpen={Boolean(editing)} onClose={() => setEditing(null)} title={t("children.edit")} footer={<><UIButton variant="secondary" onClick={() => setEditing(null)}>{t("common.cancel")}</UIButton><UIButton variant="primary" isLoading={Boolean(editing && busy === `edit:${editing.id}`)} onClick={() => void saveLearner()}>{t("children.save")}</UIButton></>}>
         {editing && <div className="space-y-4"><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.name")}</span><input className={field} value={editing.displayName} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} /></label><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.birthYear")} <span className="font-normal text-muted">({t("common.optional").toLocaleLowerCase()})</span></span><input className={field} type="number" value={editing.birthYear ?? ""} onChange={(event) => setEditing({ ...editing, birthYear: event.target.value ? Number(event.target.value) : null })} /></label><DailyGoalField label={t("home.dailyGoal")} hint={t("children.goalHint", { name: editing.displayName || t("children.thisChild") })} value={goalDraft} onChange={setGoalDraft} />
+          <LearningGradeField
+            grade={gradeDraft}
+            labelClassName="koda-admin-label text-ink"
+            suggestedGrade={suggestedLearningGrade(editing.birthYear)}
+            onChange={(grade) => {
+              setGradeDraft(grade);
+              setGradeEdited(true);
+            }}
+          />
           {/*
             * The rules, under a heading of their own. Above this line is who the
             * child is; below it is how Koda treats them — two different kinds of

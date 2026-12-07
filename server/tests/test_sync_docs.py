@@ -449,6 +449,35 @@ async def test_a_parent_reads_the_deployment_rules_but_cannot_set_them(
     assert allowed.json()["accepted"] == 1
 
 
+async def test_learning_grade_sync_is_owned_by_the_learner(db, client, parent):
+    await _room_for_siblings(db, (await client.get("/auth/me", headers=parent)).json()["familyId"])
+    mia = (await client.post("/learners", headers=parent, json={"displayName": "Mia"})).json()
+    sam = (await client.post("/learners", headers=parent, json={"displayName": "Sam"})).json()
+    child = (await client.post(f"/auth/switch/{mia['id']}", headers=parent)).json()
+    as_child = {"Authorization": f"Bearer {child['accessToken']}"}
+
+    async def set_grade(headers, key, grade, op, rev=0):
+        return await client.post(
+            "/sync/push",
+            headers=headers,
+            json={"mutations": [mutation(op, kind="learningGrade", key=key, body={"grade": grade}, baseRev=rev)]},
+        )
+
+    written = await set_grade(as_child, mia["id"], 6, "op_grade_1")
+    assert written.status_code == 200, written.text
+    assert written.json()["accepted"] == 1
+    assert (await set_grade(as_child, sam["id"], 2, "op_grade_2")).status_code == 403
+    assert (await set_grade(as_child, mia["id"], 7, "op_grade_3", 1)).status_code == 400
+
+    pulled = await client.get("/sync/changes?since=0&kinds=learningGrade", headers=parent)
+    grade = pulled.json()["docs"][0]
+    assert grade["learnerId"] == mia["id"]
+    assert grade["body"] == {"grade": 6}
+    cleared = await set_grade(parent, mia["id"], None, "op_grade_4", grade["rev"])
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["accepted"] == 1
+
+
 async def test_a_parent_sets_what_the_child_may_not(client, parent):
     """The rule the `childSettings` kind exists to hold.
 

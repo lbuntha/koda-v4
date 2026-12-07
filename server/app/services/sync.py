@@ -31,7 +31,7 @@ from app.models.sync import (
     Mutation,
     SyncDoc,
 )
-from app.repos import counters, rollups
+from app.repos import counters, learners, rollups
 from app.repos import docs as docs_repo
 from app.repos import events as events_repo
 from app.security.permissions import principal_can
@@ -386,6 +386,14 @@ async def _apply_mutation(
         # `LEARNER_OWNED_KINDS`.
         raise Forbidden("A learner may only change their own record.")
 
+    if mutation.kind == "learningGrade":
+        if not principal.learner_id:
+            if not principal_can(principal, "learner:update") or not await learners.by_id(db, mutation.key, family_id):
+                raise Forbidden("This account cannot change this learner's grade.")
+        grade = mutation.body.get("grade")
+        if grade is not None and (type(grade) is not int or not 1 <= grade <= 6):
+            raise AppError(400, "invalid_learning_grade", "Choose a grade between 1 and 6.")
+
     if mutation.kind == "xpBaseline":
         # The server's own record of what a learner had before counters. A device
         # that could set it could give a child any XP it liked.
@@ -435,7 +443,7 @@ async def _apply_mutation(
         else:
             return Conflict(opId=mutation.op_id, doc=_as_sync_doc(existing))
 
-    owner = mutation.learner_id or principal.learner_id
+    owner = mutation.key if mutation.kind == "learningGrade" else mutation.learner_id or principal.learner_id
     if mutation.kind == "progress" and not mutation.deleted:
         # Once a learner has counters, their XP is the server's sum, not a device's copy.
         body = await xp_ledger.settle_progress_xp(db, family_id, mutation.key, body)

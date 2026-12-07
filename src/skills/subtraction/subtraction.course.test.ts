@@ -100,8 +100,8 @@ describe("disabling the skill empties it out of the course", () => {
     expect(subtractionLessons({ ...learner, isDeveloper: false })).toHaveLength(skill.lessons.length);
   });
 
-  it("is held back from a learner too young for it", () => {
-    // Four is below the 5–9 band, and a lesson may only run a year ahead.
-    expect(subtractionLessons({ ...learner, isDeveloper: false, age: 3 })).toHaveLength(0);
+  it("is not hidden by age alone: the learning grade picks where a child starts", () => {
+    // The age gate is gone (see curriculum/index.ts); a young learner still sees the skill's lessons.
+    expect(subtractionLessons({ ...learner, isDeveloper: false, age: 3 }).length).toBeGreaterThan(0);
   });
 });

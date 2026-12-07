@@ -1,7 +1,11 @@
+import { useLearningGrade } from "../lib/learningGrade";
 import React from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles, X, Zap } from "lucide-react";
 import {
+  browsingLessonGrade,
   getCourseLessons,
+  isLearningGrade,
+  type LearningGrade,
   isPracticeLesson,
   isUnlocked,
   lessonsInGrade,
@@ -36,14 +40,16 @@ import { DailyGoalBanner, streakLine } from "./DailyGoalBanner";
 import { ChildrenOverview } from "./account/ChildrenOverview";
 import { SvgAsset } from "../assets/svg";
 import { useT } from "../lib/i18n";
-import { shelfBundles, useTodayPicks } from "./learn/useToday";
+import { readPickFrom, shelfBundles, useTodayContext, useTodayPicks, writePickFrom } from "./learn/useToday";
+import { readLang } from "../library/lang";
 import { StarterPicks } from "./learn/StarterPicks";
 import { TodayPlanCard } from "./learn/TodayPlanCard";
-import { ChildPageTitle, ChildProgressCard, childStrengths, gradeLessons } from "./learn/ChildLearning";
+import { ChildProgressCard, childStrengths, gradeLessons } from "./learn/ChildLearning";
 import { ChildHomeHero } from "./learn/ChildHomeHero";
 import { useSubjects } from "../lib/subjects";
 import { LearningJournal } from "./journal/LearningJournal";
 import { StudyFeedCard, feedPicture } from "./learn/StudyFeedCard";
+import { TodaySkips } from "../lib/todaySkips";
 import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, type PlanStep } from "../lib/todayPlan";
 import { BookStore } from "../library/bookStore";
 import { TraceShelf } from "../trace/data/shelf";
@@ -60,7 +66,7 @@ interface HomeProps {
   completedLevels: Record<number, number>;
   onOpenSkill(skillId: string): void;
   onStartLesson(levelNumber: number): void;
-  onBrowseSkills(): void;
+  onBrowseSkills(grade?: LearningGrade): void;
   /** A parent opening a child's report from "Your children". */
   onOpenChild?(learnerId: string): void;
   /** A parent with no children yet, going to the page that makes one. */
@@ -270,6 +276,52 @@ const TodayGoal: React.FC<{ userProgress: UserProgress }> = ({ userProgress }) =
   );
 };
 
+/**
+ * A learner's phone Home: today's goal, the streak and the next badge as three small tiles,
+ * one glance in one row, where a goal card, a talent chart and a badge card used to take a
+ * screen. The rail (tablet, computer) keeps the full cards; Activities has the talents.
+ */
+const HomeStatsStrip: React.FC<{ userProgress: UserProgress; starsEarned: number; className?: string }> = ({ userProgress, starsEarned, className = "" }) => {
+  const streak = useStreak(userProgress);
+  const rules = useBadges();
+  const { t } = useT();
+  const goal = Math.max(1, userProgress.dailyGoal);
+  const done = Math.min(streak.solvedToday, goal);
+  const next = nextBadge(rules, { xp: userProgress.xp, longestStreak: userProgress.longestStreak, starsEarned });
+  const tile = `${themeSystem.card("default")} grid min-w-0 place-items-center gap-1 p-3 text-center`;
+  const big = "text-base font-black leading-tight text-ink tabular-nums";
+  const small = "line-clamp-2 text-[11px] font-semibold leading-tight text-muted";
+  return (
+    <div className={`grid grid-cols-3 gap-3 ${className}`}>
+      <div className={tile}>
+        <UIArtIcon id="kit-target" className="h-8 w-8" />
+        <span className={big}>{done}/{goal}</span>
+        <span className={small}>{done >= goal ? t("home.goalMet") : t("home.todayGoal")}</span>
+      </div>
+      <div className={tile}>
+        <UIArtIcon id="kit-flame" className="h-8 w-8" />
+        <span className={big}>{t(streak.cadence === "weekly" ? "streak.weeks" : "streak.days", { count: streak.days })}</span>
+        <span className={small}>{t("home.learningStreak")}</span>
+      </div>
+      <div className={tile}>
+        {next ? (
+          <>
+            <span className="grid h-8 w-8 place-items-center"><BadgeIcon icon={next.rule.icon} size={32} /></span>
+            <span className={big}>{Math.min(next.standing, next.rule.threshold)}/{next.rule.threshold}</span>
+            <span className={small}>{next.rule.label}</span>
+          </>
+        ) : (
+          <>
+            <UIArtIcon id="kit-trophy" className="h-8 w-8" />
+            <span className={big}>✓</span>
+            <span className={small}>{t("home.nextBadge")}</span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const HomeRail: React.FC<{
   userProgress: UserProgress;
   totalMastered: number;
@@ -442,6 +494,8 @@ export const Home: React.FC<HomeProps> = ({
   /** For the first-day greeting; a learner without a name is greeted without one. */
   const learnerName = session?.learnerName ?? session?.displayName ?? null;
   const { skills, viewer } = useSkillCatalog(completedLevels);
+  const learnerAge = session?.learnerBirthYear == null ? null : viewer.age;
+  const preferredGrade = useLearningGrade(session?.learnerId);
   const { registrations } = useSkillRegistrations();
   /* Subscribed so Today re-reads the plan: a family that upgrades should see
      the lessons it just bought appear here without reloading. The value is
@@ -451,6 +505,8 @@ export const Home: React.FC<HomeProps> = ({
      steps when a parent flips the switch, so both are listened to. */
   const [, refreshPlan] = React.useReducer((n: number) => n + 1, 0);
   const planStreak = useStreak(userProgress);
+  /* A book or set swapped out of the plan: the plan heals that step with the next pick. */
+  React.useSyncExternalStore(TodaySkips.subscribe, TodaySkips.version, TodaySkips.version);
   React.useEffect(() => {
     const offLog = LearningLog.subscribe(refreshPlan);
     const offSettings = ChildSettingsAPI.subscribe(refreshPlan);
@@ -468,6 +524,7 @@ export const Home: React.FC<HomeProps> = ({
   const [journalOpen, setJournalOpen] = React.useState(false);
   const { t } = useT();
   const todayPicks = useTodayPicks();
+  const todayContext = useTodayContext();
   /** What a "goes with" pick shares, said plainly: the letter or number itself, or the topic's name. */
   const linkName = (link?: string): string =>
     !link ? "" : link.startsWith("letter:") || link.startsWith("number:") ? link.slice(link.lastIndexOf(":") + 1) : t(`topics.name.${link}`);
@@ -516,6 +573,7 @@ export const Home: React.FC<HomeProps> = ({
          instead of growing every time a round is interrupted. */
       limit: 3,
       completed: completedRefs,
+      learnerAge,
       isSatisfied: (conceptKey) => satisfied.has(conceptKey),
     },
   );
@@ -537,8 +595,7 @@ export const Home: React.FC<HomeProps> = ({
     .map((saved) => ({ saved, lesson: byLevel.get(saved.levelNumber) }))
     .find(
       (entry): entry is { saved: (typeof entry)["saved"]; lesson: NonNullable<(typeof entry)["lesson"]> } =>
-        /* A skill the learner has since un-registered, or one now out of their
-           age band, leaves a saved position with no lesson behind it. */
+        /* The learner may have removed the skill or its lesson may be unavailable. */
         entry.lesson !== undefined && registeredIds.has(entry.lesson.skillId),
     );
 
@@ -577,9 +634,9 @@ export const Home: React.FC<HomeProps> = ({
         skill.completedLessons > 0
           ? resumeLesson(
               lessonsInGrade(
-                skill.id,
                 lessons.filter((lesson) => lesson.skillId === skill.id),
-                viewer.age,
+                learnerAge,
+                preferredGrade,
               ),
               completedLevels,
               viewer,
@@ -654,7 +711,7 @@ export const Home: React.FC<HomeProps> = ({
       />
     ) : null;
   /* "Keep going" on a learner's Home: two subjects at most — the plan is the main action. */
-  const keepGoing = subjects.filter((entry) => entry.current).slice(0, 2);
+  const keepGoing = subjects.filter((entry) => entry.current).slice(0, 4);
 
   /*
    * The same concept, offered twice.
@@ -826,8 +883,9 @@ export const Home: React.FC<HomeProps> = ({
   const plan =
     frozenPlan && shelvesReady
       ? healPlan(frozenPlan, {
-          hasBook: (id) => BookStore.shelf().some((b) => b.id === id),
-          hasCollection: (id) => shelfBundles().some((c) => c.id === id),
+          // Swapped out counts as gone: the step is filled with the next pick (which leaves it out too).
+          hasBook: (id) => BookStore.shelf().some((b) => b.id === id) && !TodaySkips.has(planLearner, id),
+          hasCollection: (id) => shelfBundles().some((c) => c.id === id) && !TodaySkips.has(planLearner, id),
           read: todayPicks.read ? { bookId: todayPicks.read.book.id, title: todayPicks.read.book.title } : null,
           write: todayPicks.write ? { collectionId: todayPicks.write.collection.id, title: todayPicks.write.collection.title } : null,
           color: todayPicks.color ? { collectionId: todayPicks.color.collection.id, title: todayPicks.color.collection.title } : null,
@@ -875,6 +933,22 @@ export const Home: React.FC<HomeProps> = ({
         }}
       />
     ) : null;
+  const planLabel = (ref: string) => {
+    const lesson = byRef.get(ref);
+    if (!lesson) return null;
+    const skill = byId.get(lesson.skillId);
+    return {
+      title: lesson.title,
+      subject: skill?.name ?? lesson.skillId,
+      thumbnail: skill?.thumbnail,
+      fallbackIconName: lesson.iconName ?? skill?.iconName,
+      category: skill?.category,
+    };
+  };
+  /* With the plan done: the recommender's next lesson that is not already in it, as an extra. */
+  const planRefs = new Set(plan?.steps.map((step) => step.ref).filter(Boolean));
+  const extra = plan && planDone.every(Boolean) ? suggestions.find((pick) => !planRefs.has(pick.lesson.ref) && startable(pick.lesson.ref)) : undefined;
+  const extraLabel = extra ? planLabel(extra.lesson.ref) : null;
   const planCard =
     plan && plan.steps.length > 0 ? (
       <TodayPlanCard
@@ -884,18 +958,22 @@ export const Home: React.FC<HomeProps> = ({
         streak={{ count: planStreak.days, cadence: planStreak.cadence }}
         xpToday={XpToday.get(planLearner)}
         welcomeShown={childLayout && absence.state === "away"}
-        lessonLabel={(ref) => {
-          const lesson = byRef.get(ref);
-          if (!lesson) return null;
-          const skill = byId.get(lesson.skillId);
-          return {
-            title: lesson.title,
-            subject: skill?.name ?? lesson.skillId,
-            thumbnail: skill?.thumbnail,
-            fallbackIconName: lesson.iconName ?? skill?.iconName,
-            category: skill?.category,
-          };
+        lessonLabel={planLabel}
+        canSwap={(step) => {
+          /* Only when something else is there: swapping the last book would drop reading for a week. */
+          const id = step.bookId ?? step.collectionId;
+          if (!id) return false;
+          const ctx = { ...todayContext, skipped: (other: string) => other === id || TodaySkips.has(planLearner, other) };
+          if (step.kind === "read") return readPickFrom(BookStore.shelf(), readLang(), ctx) !== null;
+          return writePickFrom(shelfBundles(), ctx, step.kind === "write" ? "trace" : "color") !== null;
         }}
+        onSwap={(step) => {
+          const id = step.bookId ?? step.collectionId;
+          if (!id) return;
+          playSound("pop");
+          TodaySkips.skip(planLearner, id);
+        }}
+        more={extra && extraLabel ? { label: extraLabel, onStart: () => start(extra.lesson.ref) } : null}
       />
     ) : null;
 
@@ -934,12 +1012,15 @@ export const Home: React.FC<HomeProps> = ({
   if (childLayout) {
     const teaching = lessons.filter((lesson) => !isPracticeLesson(lesson));
     /* This grade's lessons, never the whole catalog (which read "1 / 309"). */
-    const { grade, lessons: graded } = gradeLessons(teaching, viewer.age);
+    const { grade, lessons: graded } = gradeLessons(teaching, learnerAge, preferredGrade);
     const done = graded.filter((lesson) => (completedLevels[lesson.levelNumber] ?? 0) > 0);
     const strengths = childStrengths(
       teaching.filter((lesson) => (completedLevels[lesson.levelNumber] ?? 0) > 0),
       subjectCatalog,
     );
+    const nextGrade = grade === undefined ? undefined : grade + 1;
+    const canTryNext = isLearningGrade(nextGrade) && graded.length > 0 && done.length === graded.length
+      && teaching.some((lesson) => browsingLessonGrade(lesson) === nextGrade);
     childProgress = (
       <ChildProgressCard
         completed={done.length}
@@ -948,7 +1029,16 @@ export const Home: React.FC<HomeProps> = ({
         strengths={strengths}
         onOpenSubject={onOpenSubject}
         talent={talent}
-        goal={<TodayGoal userProgress={userProgress} />}
+        goal={
+          <>
+            <TodayGoal userProgress={userProgress} />
+            {canTryNext && (
+              <UIButton variant="secondary" onClick={() => onBrowseSkills(nextGrade)}>
+                {t("catalog.tryGrade", { grade: nextGrade })}
+              </UIButton>
+            )}
+          </>
+        }
       />
     );
     const goalToday = Math.max(1, userProgress.dailyGoal);
@@ -961,17 +1051,21 @@ export const Home: React.FC<HomeProps> = ({
     const hour = new Date().getHours();
     const partOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
     childHeader = (
-      <header className="space-y-4 md:col-span-2">
-        <div>
-          <ChildPageTitle>
-            {learnerName ? t(`childLearning.${partOfDay}`, { name: learnerName }) : t("childLearning.hello")} <UIArtIcon id="kit-wave" className="size-7 sm:size-9" />
-          </ChildPageTitle>
-          {/* One line that changes with the day: back after a break, a streak
-              waiting, today's goal met — or the everyday welcome. It replaces
-              the alert cards a learner's Home used to stack above the plan. */}
-          <p className="mt-1 text-sm text-muted sm:text-base">{greetingLine}</p>
-        </div>
-        <ChildHomeHero level={levelFromXp(userProgress.xp)} showMascot={allows("ui.kodaMascot")} />
+      <header className="md:col-span-2">
+        {/* The greeting on the banner itself, and one line that changes with the day: back after
+            a break, a streak waiting, today's goal met — or the everyday welcome. */}
+        <ChildHomeHero
+          level={levelFromXp(userProgress.xp)}
+          showMascot={allows("ui.kodaMascot")}
+          greeting={{
+            title: (
+              <>
+                {learnerName ? t(`childLearning.${partOfDay}`, { name: learnerName }) : t("childLearning.hello")} <UIArtIcon id="kit-wave" className="size-7 sm:size-9" />
+              </>
+            ),
+            line: greetingLine,
+          }}
+        />
       </header>
     );
   }
@@ -1010,10 +1104,17 @@ export const Home: React.FC<HomeProps> = ({
         {childLayout && (
           <>
             {planCard}
-            <div className={`md:hidden ${themeSystem.spacing.section}`}>
-              {childProgress}
-              <NextBadge userProgress={userProgress} starsEarned={Object.values(completedLevels).reduce((t, stars) => t + stars, 0)} />
-            </div>
+            {/* What was just published, right under today's work: covers in a swipe row. */}
+            <WhatsNew
+              layout="row"
+              who={session?.learnerId ?? session?.userId ?? null}
+              age={viewer.age}
+              allAges={viewer.showAllSkills}
+              skills={byId}
+              onOpenSkill={onOpenSkill}
+              onOpenBook={onOpenBook}
+              onOpenRebus={onOpenRebus}
+            />
           </>
         )}
         {/* A parent's first question, above their own path. Draws nothing for
@@ -1078,10 +1179,28 @@ export const Home: React.FC<HomeProps> = ({
 
             {childLayout && keepGoing.length > 0 && (
               <section className="min-w-0">
-                <h2 className="text-lg font-bold leading-tight text-ink">{t("home.keepGoing")}</h2>
-                {/* minmax(0, 1fr): a card's long title must shrink, not widen the phone's page. */}
-                <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[repeat(2,minmax(0,1fr))]">{keepGoing.map(lessonCard)}</div>
+                <h2 className="flex items-center gap-2 text-lg font-bold leading-tight text-ink">
+                  <UIArtIcon id="kit-repeat" className="h-6 w-6" />
+                  {t("home.keepGoing")}
+                </h2>
+                {/* A swipe row on a phone (the next card peeks in), a grid with room for it. */}
+                <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-[repeat(2,minmax(0,1fr))] sm:gap-4 sm:overflow-visible sm:px-0">
+                  {keepGoing.map((entry) => (
+                    <div key={entry.skill.id} className="w-[17rem] shrink-0 snap-start sm:w-auto">
+                      {lessonCard(entry)}
+                    </div>
+                  ))}
+                </div>
               </section>
+            )}
+
+            {/* A phone has no rail: goal, streak and the next badge as one row of tiles. */}
+            {childLayout && (
+              <HomeStatsStrip
+                className="md:hidden"
+                userProgress={userProgress}
+                starsEarned={Object.values(completedLevels).reduce((total, stars) => total + stars, 0)}
+              />
             )}
 
             {/* Popular with their age and what friends finished: after their own work, never above it. */}
@@ -1107,8 +1226,8 @@ export const Home: React.FC<HomeProps> = ({
               </div>
             )}
 
-            {/* What's new, under today's work rather than above it. */}
-            <WhatsNew
+            {/* What's new, under today's work rather than above it (a learner's is higher, as covers). */}
+            {!childLayout && <WhatsNew
               who={session?.learnerId ?? session?.userId ?? null}
               age={viewer.age}
               allAges={viewer.showAllSkills}
@@ -1116,7 +1235,7 @@ export const Home: React.FC<HomeProps> = ({
               onOpenSkill={onOpenSkill}
               onOpenBook={onOpenBook}
               onOpenRebus={onOpenRebus}
-            />
+            />}
 
             {!childLayout && <section>
               <h2 className="font-mono font-black uppercase tracking-widest text-xs text-muted">
@@ -1210,6 +1329,7 @@ export const Home: React.FC<HomeProps> = ({
             <StarterPicks
               skills={skills}
               viewer={viewer}
+              learnerAge={learnerAge}
               completedLevels={completedLevels}
               onStartLesson={onStartLesson}
             />
@@ -1222,7 +1342,7 @@ export const Home: React.FC<HomeProps> = ({
             )}
 
             <div className="flex justify-center">
-              <UIButton variant="secondary" iconRight={<ArrowRight />} onClick={onBrowseSkills}>
+              <UIButton variant="secondary" iconRight={<ArrowRight />} onClick={() => onBrowseSkills()}>
                 {t("starter.seeAll")}
               </UIButton>
             </div>

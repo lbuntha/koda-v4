@@ -277,7 +277,6 @@ const SettingControl: React.FC<{
 
 const HIDDEN_COPY: Record<Exclude<HiddenReason, null>, string> = {
   draft: "Draft — visible to developers only.",
-  "outside-age-range": "Outside this learner's age range.",
   "disabled-here": "Switched off on this device.",
 };
 

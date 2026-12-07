@@ -14,7 +14,8 @@ import { useSyncExternalStore } from "react";
 import { LearningLog, activeLearnerId } from "../../lib/learning";
 import { tags, type ContentTags, type Topic } from "../../lib/topics";
 import { pickRead, pickWrite, type BookCandidate, type CollectionCandidate, type Pick, type PickWhy, type TodayContext } from "../../lib/today";
-import { useAudienceViewer } from "../../skills/viewer";
+import { useSession } from "../../lib/sync/useSession";
+import { ageFromBirthYear } from "../../skills/viewer";
 import { getSkill } from "../../skills/registry";
 import { skillTags } from "../../skills/tags";
 import { BookStore } from "../../library/bookStore";
@@ -79,10 +80,12 @@ export function recentTags(books: readonly Passage[], bundles: readonly Collecti
   return merge(found);
 }
 
-/** The child's age for picking, or none for an adult looking at everything. */
+/** Use the learner's recorded birth year for activity recommendations. */
 export function useTodayAge(): number | null {
-  const viewer = useAudienceViewer();
-  return viewer.showAllSkills ? null : viewer.age;
+  const session = useSession();
+  const birthYear = session?.learnerBirthYear;
+  if (birthYear == null || session?.platformRole === "admin" || session?.platformRole === "core") return null;
+  return ageFromBirthYear(birthYear);
 }
 
 export function readPickFrom(books: readonly Passage[], lang: Language, ctx: TodayContext): ReadPick | null {

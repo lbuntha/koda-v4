@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useT } from "../../lib/i18n";
 
+import { kodaFamilyAvatars } from "../../assets/avatars/kodaFamily";
 import { useArtCategory } from "../../assets/svg";
 import { artAvatarId, artAvatarSeed, newAvatarSeed } from "../../lib/avatar";
 import { UIAvatar, UIButton } from "../ui";
@@ -33,12 +34,13 @@ interface ChoiceGridProps {
   selectedSeed?: string;
   onSelect: (seed: string) => void;
   label: string;
+  threeColumns?: boolean;
 }
 
-const ChoiceGrid: React.FC<ChoiceGridProps> = ({ choices, selectedSeed, onSelect, label }) => {
+const ChoiceGrid: React.FC<ChoiceGridProps> = ({ choices, selectedSeed, onSelect, label, threeColumns }) => {
   const { t } = useT();
   return (
-  <div className="grid grid-cols-3 gap-3 sm:grid-cols-4" role="radiogroup" aria-label={label}>
+  <div className={`grid grid-cols-3 gap-3 ${threeColumns ? "" : "sm:grid-cols-4"}`} role="radiogroup" aria-label={label}>
     {choices.map((choice) => {
       const selected = selectedSeed === choice.seed;
       return (
@@ -64,7 +66,7 @@ const ChoiceGrid: React.FC<ChoiceGridProps> = ({ choices, selectedSeed, onSelect
   );
 };
 
-/** Art and classic DiceBear avatar choices shared by Profile and the account menu. */
+/** Avatar collections shared by Profile and the account menu. */
 export const AvatarArtChoices: React.FC<AvatarArtChoicesProps> = ({
   currentSeed,
   selectedSeed,
@@ -72,6 +74,10 @@ export const AvatarArtChoices: React.FC<AvatarArtChoicesProps> = ({
 }) => {
   const artIds = useArtCategory("avatars");
   const { t } = useT();
+  const familyChoices = kodaFamilyAvatars.map((avatar) => ({
+    seed: artAvatarSeed(avatar.id),
+    label: t(`avatar.family.${avatar.name}`),
+  }));
   const artChoices = useMemo(
     () => artIds.map((id) => ({ seed: artAvatarSeed(id), label: labelOf(id) })),
     [artIds],
@@ -89,6 +95,16 @@ export const AvatarArtChoices: React.FC<AvatarArtChoicesProps> = ({
 
   return (
     <div className="space-y-5">
+      <section className="space-y-2.5" aria-labelledby="koda-family-avatars">
+        <h3 id="koda-family-avatars" className="koda-admin-label text-ink">{t("avatar.family.title")}</h3>
+        <ChoiceGrid
+          choices={familyChoices}
+          selectedSeed={selectedSeed}
+          onSelect={onSelect}
+          label={t("avatar.family.title")}
+          threeColumns
+        />
+      </section>
       {artChoices.length > 0 && (
         <section className="space-y-2.5" aria-labelledby="koda-art-avatars">
           <h3 id="koda-art-avatars" className="koda-admin-label text-ink">Koda Art</h3>

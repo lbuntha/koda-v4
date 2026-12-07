@@ -19,6 +19,7 @@ DOC_KINDS = {
     "lessonContent",  # per skill/lesson wording overrides
     "progress",  # XP, level, streak — merged, not overwritten
     "levels",  # stars per completed level
+    "learningGrade",  # one learner’s selected starting grade
     "goals",  # one learner's daily goal — set by a parent, or by a student
     "preferences",  # sound, voice, theme, language
     "nav",  # a family's sidebar, overriding the bundled default
@@ -85,7 +86,17 @@ KIND_PERMISSIONS = {
 #: learners in one family — a student and their younger sibling — share a
 #: permission but not a record, and the key is the only thing that distinguishes
 #: them. An adult is unaffected: they have no learner id to be held to.
-LEARNER_OWNED_KINDS = {"goals", "childSettings", "traceProgress", "khmerPath", "rebusPlay", "reviewProgress", "todayPlan", "playTime"}
+LEARNER_OWNED_KINDS = {
+    "learningGrade",
+    "goals",
+    "childSettings",
+    "traceProgress",
+    "khmerPath",
+    "rebusPlay",
+    "reviewProgress",
+    "todayPlan",
+    "playTime",
+}
 
 #: Art bodies are markup rather than settings, so they need a ceiling the other
 #: kinds do not. 64 KB is a generous illustration and a firm "that is a mistake"

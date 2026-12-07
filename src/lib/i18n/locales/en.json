@@ -626,6 +626,15 @@
     "current": "Current avatar",
     "classicN": "Classic {number}",
     "kodaArtGroup": "Koda Art avatars",
+    "family": {
+      "title": "Koda Family",
+      "koda": "Koda",
+      "reader": "Reader",
+      "artist": "Artist",
+      "scientist": "Scientist",
+      "explorer": "Explorer",
+      "chef": "Chef"
+    },
     "classicGroup": "Classic avatars",
     "newChoices": "New choices"
   },
@@ -1657,13 +1666,21 @@
     "empty": {
       "title": "No skills available yet",
       "admin": "Publish a skill with at least one lesson from Skills Manager to make it appear here.",
-      "age": "No skills for age {age} yet. New ones will show up here.",
+      "available": "New skills will show up here when they are available.",
+      "grade": "No published skills are available for this grade yet.",
       "askAdult": "Ask a grown-up for help."
     },
     "refresh": "Refresh skill library",
     "eyebrow": "Skill library",
     "subtitleAdmin": "{count} skills · admin catalog includes every age and release state.",
-    "subtitle": "Skills for age {age}. Tap one to start.",
+    "subtitle": "Browse skills and tap one to start.",
+    "allGrades": "All grades",
+    "suggestedGrade": "Grade {grade} · Suggested",
+    "learningGrade": "Learning grade",
+    "noPreferredGrade": "No preferred grade",
+    "useSuggestedGrade": "Use suggested Grade {grade}",
+    "saveLearningGrade": "Set as my learning grade",
+    "tryGrade": "Try Grade {grade}",
     "adminBadge": "Admin · all skills",
     "searchPlaceholder": "Search skills or subjects",
     "search": "Search skills",
@@ -6227,6 +6244,7 @@
   },
   "whatsNew": {
     "title": "New on Koda",
+    "newTag": "New",
     "dismiss": "Hide what's new",
     "rebus": "{count} new Rebus puzzles",
     "alsoNew": "Also new",
@@ -6255,6 +6273,9 @@
     }
   },
   "todayPlan": {
+    "swap": "Swap {title} for something else",
+    "wantMore": "Want more? Just for fun:",
+    "play": "Play",
     "xpToday": "+{xp} XP today",
     "title": "Today's plan",
     "hint": "About 10 minutes a day.",

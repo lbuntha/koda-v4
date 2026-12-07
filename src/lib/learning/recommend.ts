@@ -317,6 +317,7 @@ export interface TodayPick {
 export interface RecommendNowOptions {
   /** How many picks to return. */
   limit?: number;
+  learnerAge?: number | null;
   /** Cap per skill, so one subject cannot fill the whole band. */
   maxPerSkill?: number;
   /** Lesson refs the learner has already completed. */
@@ -350,6 +351,7 @@ export interface RecommendNowOptions {
 export function recommendNow(catalog: Catalog, options: RecommendNowOptions = {}): TodayPick[] {
   const {
     limit = 3,
+    learnerAge,
     maxPerSkill = 2,
     completed = new Set<string>(),
     isSatisfied: satisfied = isSatisfied,
@@ -435,6 +437,13 @@ export function recommendNow(catalog: Catalog, options: RecommendNowOptions = {}
   const rank = (lesson: CatalogLesson) =>
     kindOf(lesson) === "review" ? 0 : kindOf(lesson) === "practise" ? 1 : 2;
 
+  const started = new Set(catalog.lessons.filter((lesson) => completed.has(lesson.ref)).map((lesson) => lesson.skillId));
+  const ageFit = (lesson: CatalogLesson) => {
+    if (learnerAge == null) return 0;
+    if (!lesson.ageBand) return 1;
+    return lesson.ageBand[0] <= learnerAge && learnerAge <= lesson.ageBand[1] ? 0 : 2;
+  };
+
   const order = (a: CatalogLesson, b: CatalogLesson): number => {
     const byRank = rank(a) - rank(b);
     if (byRank !== 0) return byRank;
@@ -443,6 +452,14 @@ export function recommendNow(catalog: Catalog, options: RecommendNowOptions = {}
     if (rank(a) === 1) {
       const byRecency = (statusOf(b).lastSeenTs ?? "").localeCompare(statusOf(a).lastSeenTs ?? "");
       if (byRecency !== 0) return byRecency;
+    }
+    if (rank(a) === 2) {
+      const byStarted = Number(started.has(b.skillId)) - Number(started.has(a.skillId));
+      if (byStarted !== 0) return byStarted;
+      if (!started.has(a.skillId)) {
+        const byAge = ageFit(a) - ageFit(b);
+        if (byAge !== 0) return byAge;
+      }
     }
     return byLevel(a, b);
   };

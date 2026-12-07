@@ -14,14 +14,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from app import notify_i18n
 from app.deps import AUTHENTICATED, Db, require
 from app.errors import Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import now
 from app.models.study_feed import CheerOut, PopularItem, StudyFeedOut, StudyItem
-from app import notify_i18n
 from app.repos import buddies, leaderboard_privacy, learners
 from app.services import push, sharing
+
 # The age groups a child is shown: a seven-year-old and a seventeen-year-old do not share a feed.
 from app.services.sharing import BANDS, band_for
 

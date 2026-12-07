@@ -27,6 +27,7 @@ import type { Viewer } from "../../skills/viewer";
 export interface StarterPicksProps {
   skills: SkillCatalogEntry[];
   viewer: Viewer;
+  learnerAge?: number | null;
   completedLevels: Record<number, number>;
   /** Opens a lesson by its level number — the same door every Play uses. */
   onStartLesson(levelNumber: number): void;
@@ -36,6 +37,7 @@ export interface StarterPicksProps {
 export const StarterPicks: React.FC<StarterPicksProps> = ({
   skills,
   viewer,
+  learnerAge = viewer.age,
   completedLevels,
   onStartLesson,
   className = "",
@@ -46,7 +48,7 @@ export const StarterPicks: React.FC<StarterPicksProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const picks = starterSkills(skills, {
-    age: viewer.age,
+    age: learnerAge,
     canStart: (skill) =>
       Boolean(skill.nextLesson) &&
       isUnlocked(skill.nextLesson, completedLevels, viewer) &&

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { BookOpen, Calculator, CheckCircle2, FlaskConical, LayoutGrid, Play, RefreshCw, Search } from "lucide-react";
-import { filterSkillCatalog, learnOrder } from "../lib/skillCatalog";
+import { buildSkillCatalog, filterSkillCatalog, learnOrder } from "../lib/skillCatalog";
 import { useSkillCatalog } from "../lib/useSkillCatalog";
 import { useSkillRegistrations } from "../lib/skillRegistrationApi";
 import { refreshSkillRegistry } from "../lib/skillRegistryApi";
@@ -8,7 +8,7 @@ import { playSound } from "../utils/audio";
 import { offlineMessage, useOfflineDownload } from "../lib/offlineSkill";
 import { themeSystem } from "../lib/themeSystem";
 import { useIsCompact } from "../lib/useBreakpoint";
-import { UIBadge, UIButton, UINavTile, UIPageHeader, UISkillCard, UISearchInput } from "./ui";
+import { UIBadge, UIButton, UINavTile, UIPageHeader, UISelect, UISkillCard, UISearchInput } from "./ui";
 import { subjectForSkill, useSubjects } from "../lib/subjects";
 import { refreshSystem } from "../lib/sync/system";
 import { formatNumber, useT } from "../lib/i18n";
@@ -17,13 +17,21 @@ import { RebusEntry } from "../rebus/ui/RebusEntry";
 import { WordGuessEntry } from "../puzzles/ui/WordGuessEntry";
 import { UNFILED } from "./learn/LearnTiles";
 import { KhmerPathEntry } from "../khmerPath/KhmerPathEntry";
+import { useSession } from "../lib/sync/useSession";
 import { useSystem } from "../lib/sync/useSystem";
 import { StarterPicks } from "./learn/StarterPicks";
+
+import { browsingLessonGrade, isLearningGrade, LEARNING_GRADES, type LearningGrade } from "../curriculum";
 
 export interface SkillCatalogPageProps {
   activeLevelNumber: number;
   completedLevels: Record<number, number>;
-  onSelectSkill(skillId: string): void;
+  onSelectSkill(skillId: string, grade: LearningGrade | null): void;
+  grade?: LearningGrade | null;
+  suggestedGrade?: LearningGrade | null;
+  preferredGrade?: LearningGrade | null;
+  onSaveGrade?(grade: LearningGrade): void;
+  onGradeChange?(grade: LearningGrade | null): void;
   /** Starts a lesson directly — what a first-day "Start" pick does. */
   onStartLesson?(levelNumber: number): void;
   /** Opens Rebus Rush, the picture-puzzle game that sits on this shelf. */
@@ -72,6 +80,11 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   activeLevelNumber,
   completedLevels,
   onSelectSkill,
+  grade = null,
+  suggestedGrade = null,
+  preferredGrade = null,
+  onSaveGrade,
+  onGradeChange,
   onStartLesson,
   onOpenRebus,
   onOpenWordGuess,
@@ -81,7 +94,15 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   subject,
 }) => {
   const { skills, viewer } = useSkillCatalog(completedLevels);
+  const session = useSession();
   const { t } = useT();
+  const gradeSkills = useMemo(
+    () => grade === null ? skills : buildSkillCatalog(skills.map((skill) => ({
+      ...skill,
+      lessons: skill.lessons.filter((lesson) => browsingLessonGrade(lesson) === grade),
+    })), completedLevels),
+    [completedLevels, grade, skills],
+  );
   const system = useSystem();
   const subjects = useSubjects();
   const { registeredIds, register } = useSkillRegistrations();
@@ -111,22 +132,22 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   }, [categories, category]);
   const visible = useMemo(
     () =>
-      filterSkillCatalog(skills, query, "all").filter((skill) =>
+      filterSkillCatalog(gradeSkills, query, "all").filter((skill) =>
         category === "all"
           ? true
           : category === UNFILED
             ? !subjectForSkill(subjects, skill.id)
             : subjectForSkill(subjects, skill.id)?.id === category,
       ),
-    [category, query, skills, subjects],
+    [category, gradeSkills, query, subjects],
   );
   const resume =
-    skills.find(
+    gradeSkills.find(
       (skill) =>
         skill.completedLessons > 0 &&
         skill.progressPercent < 100 &&
         skill.lessons.some((lesson) => lesson.levelNumber === activeLevelNumber),
-    ) ?? skills.find((skill) => skill.completedLessons > 0 && skill.progressPercent < 100);
+    ) ?? gradeSkills.find((skill) => skill.completedLessons > 0 && skill.progressPercent < 100);
   const compact = useIsCompact();
   /* Skills with no subject still need a chip, or the chips' counts stop
      adding up to "For you" and those skills can only be found unfiltered. */
@@ -187,7 +208,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
 
   const open = (skillId: string) => {
     playSound("pop");
-    onSelectSkill(skillId);
+    onSelectSkill(skillId, grade);
   };
 
   /*
@@ -232,33 +253,63 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
     }
   };
 
+  const gradePicker = onGradeChange && (
+    <div className="flex flex-wrap items-end gap-2">
+      <label className="block w-full max-w-xs space-y-1.5">
+        <span className="text-sm font-semibold text-ink">{t("learn.chooseGrade")}</span>
+        <UISelect
+          value={grade ?? ""}
+          onChange={(event) => {
+            const next = Number(event.target.value);
+            onGradeChange(isLearningGrade(next) ? next : null);
+            setVisibleLimit(PAGE_SIZE);
+            setMoreShown(LEARNER_PAGE);
+          }}
+        >
+          <option value="">{t("catalog.allGrades")}</option>
+          {LEARNING_GRADES.map((value) => (
+            <option key={value} value={value}>
+              {t(value === suggestedGrade ? "catalog.suggestedGrade" : "ages.grade", { grade: value })}
+            </option>
+          ))}
+        </UISelect>
+      </label>
+      {onSaveGrade && grade !== null && grade !== preferredGrade && (
+        <UIButton variant="secondary" onClick={() => onSaveGrade(grade)}>{t("catalog.saveLearningGrade")}</UIButton>
+      )}
+    </div>
+  );
+
   if (!skills.length) {
     return (
-      <div className="min-h-[55vh] flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-lg text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-            <BookOpen className="h-7 w-7" aria-hidden="true" />
-          </div>
-          <h1 className="mt-4 text-xl sm:text-2xl font-black tracking-tight text-ink">
-            {t("catalog.empty.title")}
-          </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-            {viewer.showAllSkills
-              ? t("catalog.empty.admin")
-              : t("catalog.empty.age", { age: viewer.age })}
-          </p>
+      <div className="space-y-5">
+        {gradePicker}
+        <div className="min-h-[55vh] flex items-center justify-center px-4 py-10">
+          <div className="w-full max-w-lg text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <BookOpen className="h-7 w-7" aria-hidden="true" />
+            </div>
+            <h1 className="mt-4 text-xl sm:text-2xl font-black tracking-tight text-ink">
+              {t("catalog.empty.title")}
+            </h1>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
+              {viewer.showAllSkills
+                ? t("catalog.empty.admin")
+                : t("catalog.empty.available")}
+            </p>
 
-          <div className="mt-5 flex flex-col items-center gap-2">
-            <UIButton
-              variant="secondary"
-              icon={<RefreshCw />}
-              isLoading={refreshing}
-              onClick={() => void refresh()}
-            >
-              {t("catalog.refresh")}
-            </UIButton>
-            {refreshError && <p className={themeSystem.flash("error")}>{refreshError}</p>}
-            {!viewer.showAllSkills && <p className="text-xs text-muted">{t("catalog.empty.askAdult")}</p>}
+            <div className="mt-5 flex flex-col items-center gap-2">
+              <UIButton
+                variant="secondary"
+                icon={<RefreshCw />}
+                isLoading={refreshing}
+                onClick={() => void refresh()}
+              >
+                {t("catalog.refresh")}
+              </UIButton>
+              {refreshError && <p className={themeSystem.flash("error")}>{refreshError}</p>}
+              {!viewer.showAllSkills && <p className="text-xs text-muted">{t("catalog.empty.askAdult")}</p>}
+            </div>
           </div>
         </div>
       </div>
@@ -272,27 +323,40 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
    * time — the same skill card the rest of the app uses.
    */
   if (outside && subject === null) {
-    const others = browse.filter((skill) => skill.id !== resume?.id);
-    const picks = others.slice(0, 3);
+    const continuing = query ? undefined : resume;
+    const others = browse.filter((skill) => skill.id !== continuing?.id);
+    const picks = grade === null && !query ? others.slice(0, 3) : [];
     // Everything else, a few at a time: pictures load as they are asked for, not all at once.
-    const more = others.slice(3);
+    const more = others.slice(picks.length);
     return (
       <div className="space-y-6 pb-24">
-        {resume && (
+        {gradePicker}
+        {!query && grade !== null && visible.length === 0 && <p className="text-sm text-muted">{t("catalog.empty.grade")}</p>}
+        <UISearchInput
+          label={t("catalog.search")}
+          placeholder={t("catalog.searchPlaceholder")}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setMoreShown(LEARNER_PAGE);
+          }}
+        />
+        {query && !visible.length && <p className="text-sm text-muted">{t("catalog.noMatch")}</p>}
+        {continuing && (
           <section className="space-y-2.5">
             <h2 className="text-lg font-bold leading-tight text-ink">{t("catalog.continueLearning")}</h2>
             <button
               type="button"
-              onClick={() => open(resume.id)}
+              onClick={() => open(continuing.id)}
               className={themeSystem.card("interactive", "flex w-full items-center gap-3 p-3 text-left")}
             >
               <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-surface-muted">
-                <UISkillThumbnail thumbnail={resume.thumbnail} fallbackIconName={resume.iconName} category={resume.category} fill cover />
+                <UISkillThumbnail thumbnail={continuing.thumbnail} fallbackIconName={continuing.iconName} category={continuing.category} fill cover />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold text-ink">{resume.name}</span>
+                <span className="block truncate font-semibold text-ink">{continuing.name}</span>
                 <span className="block truncate text-sm text-muted">
-                  {[resume.subjectName, `${formatNumber(resume.completedLessons)}/${formatNumber(resume.lessonCount)}`].filter(Boolean).join(" · ")}
+                  {[continuing.subjectName, `${formatNumber(continuing.completedLessons)}/${formatNumber(continuing.lessonCount)}`].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-violet-600 text-white dark:bg-violet-500">
@@ -327,7 +391,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
   const featured = (
     <>
       {firstDay && onStartLesson && (
-        <StarterPicks skills={skills} viewer={viewer} completedLevels={completedLevels} onStartLesson={onStartLesson} />
+        <StarterPicks skills={skills} viewer={viewer} learnerAge={session?.learnerBirthYear == null ? null : viewer.age} completedLevels={completedLevels} onStartLesson={onStartLesson} />
       )}
       {/* Language courses are tiles of their own on a learner's Learn. */}
       {onOpenKhmerPath && !outside && <KhmerPathEntry onOpen={onOpenKhmerPath} />}
@@ -355,12 +419,13 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
         subtitle={
           viewer.showAllSkills
             ? t("catalog.subtitleAdmin", { count: skills.length })
-            : t("catalog.subtitle", { age: viewer.age })
+            : t("catalog.subtitle")
         }
         action={viewer.showAllSkills ? <UIBadge variant="primary">{t("catalog.adminBadge")}</UIBadge> : undefined}
       />
       )}
 
+      {gradePicker}
       {!childLayout && !outside && featured}
 
       {showSearch && (
@@ -509,7 +574,7 @@ export const SkillCatalogPage: React.FC<SkillCatalogPageProps> = ({
           /* Everything this learner has is already on screen above. Saying "no
              matching skills" under it would read as the library being empty. */
           <p className="text-sm text-muted">
-            {t("catalog.everySkill")}
+            {grade !== null && visible.length === 0 ? t("catalog.empty.grade") : t("catalog.everySkill")}
           </p>
         ) : (
           <div className={`${themeSystem.card("default")} p-8 text-center`}>

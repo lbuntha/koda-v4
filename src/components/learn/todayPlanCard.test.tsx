@@ -104,3 +104,31 @@ describe("Today's plan card", () => {
     expect(screen.queryByRole("button", { name: /^More/ })).toBeNull();
   });
 });
+
+describe("swapping a step, and more after the plan", () => {
+  it("offers Swap on a book not yet read, never on a lesson or a done step", () => {
+    const onSwap = vi.fn();
+    const { rerender } = render(<TodayPlanCard plan={plan} done={[false, false, false]} lessonLabel={label} onStart={() => {}} onSwap={onSwap} />);
+    expect(screen.getAllByRole("button", { name: /^Swap / })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Swap My Cat for something else" }));
+    expect(onSwap).toHaveBeenCalledWith(plan.steps[2]);
+    rerender(<TodayPlanCard plan={plan} done={[false, false, true]} lessonLabel={label} onStart={() => {}} onSwap={onSwap} />);
+    expect(screen.queryByRole("button", { name: /^Swap / })).toBeNull();
+  });
+
+  it("shows no Swap when the host does not offer it", () => {
+    render(<TodayPlanCard plan={plan} done={[false, false, false]} lessonLabel={label} onStart={() => {}} />);
+    expect(screen.queryByRole("button", { name: /^Swap / })).toBeNull();
+  });
+
+  it("offers one extra once everything is done, and only then", () => {
+    const onStart = vi.fn();
+    const more = { label: { title: "Make Ten", subject: "Addition" }, onStart };
+    const { rerender } = render(<TodayPlanCard plan={plan} done={[true, true, false]} lessonLabel={label} onStart={() => {}} more={more} />);
+    expect(screen.queryByTestId("plan-more")).toBeNull();
+    rerender(<TodayPlanCard plan={plan} done={[true, true, true]} lessonLabel={label} onStart={() => {}} more={more} />);
+    expect(screen.getByText("All done. Great work!")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Make Ten/ }));
+    expect(onStart).toHaveBeenCalled();
+  });
+});

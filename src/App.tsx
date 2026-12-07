@@ -1,3 +1,4 @@
+import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
 import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
 import { LearningJournal } from "./components/journal/LearningJournal";
 import { XpLedger } from "./lib/xpLedger";
@@ -42,6 +43,8 @@ import {
   getSkillLessons,
   isPracticeLesson,
   lessonsInGrade,
+  suggestedLearningGrade,
+  type LearningGrade,
   nextSkillLesson,
   pathPosition,
   practiceInvitation,
@@ -165,6 +168,7 @@ export default function App() {
   const [khmerPathOpen, setKhmerPathOpen] = useState<string | null>(null);
   /** A learner's subject tile in Learn: that subject's skills. Null is the tiles themselves. */
   const [learnSubject, setLearnSubject] = useState<string | null>(null);
+  const [gradeView, setGradeView] = useState<{ learnerId: string; grade: LearningGrade | null }>();
   /** Play together: every game friends can play together, as a place in Discovery. */
   const [playTogether, setPlayTogether] = useState(false);
   /** Rebus opened from Play together, straight at a room or one-phone turns; leaving it returns there. */
@@ -193,6 +197,10 @@ export default function App() {
   const [learnTarget, setLearnTarget] = useState<{ bookId?: string; collectionId?: string } | null>(null);
   const [switchingCategory, startCategorySwitch] = useTransition();
   const session = useSession();
+  const gradeViewerId = session?.learnerId ?? session?.userId ?? "";
+  const preferredGrade = useLearningGrade(session?.learnerId);
+  const suggestedGrade = suggestedLearningGrade(session?.learnerBirthYear);
+  const browseGrade = gradeView?.learnerId === gradeViewerId ? gradeView.grade : preferredGrade ?? suggestedGrade;
   useEffect(() => {
     if (!session) return;
     try {
@@ -358,6 +366,9 @@ export default function App() {
   ]);
 
   const [activeTab, setActiveTab] = useState<TabId>(() => isBillingLink() ? "family-billing" : "home");
+  useEffect(() => {
+    if (activeTab !== "game") setGradeView(undefined);
+  }, [activeTab]);
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
   /** Where Settings should scroll to when it opens — set by the notification setup sheet. */
   const [settingsFocus, setSettingsFocus] = useState<"notifications" | null>(null);
@@ -594,6 +605,7 @@ export default function App() {
     setInRound(true);
   };
   const [selectedLearnSkillId, setSelectedLearnSkillId] = useState<string | null>(null);
+  const [selectedLearnSkillGrade, setSelectedLearnSkillGrade] = useState<LearningGrade | null>(null);
   const viewer = useAudienceViewer();
   const [completedGameLevels, setCompletedGameLevels] =
     useState<Record<number, number>>(loadCompletedLevels);
@@ -813,7 +825,7 @@ export default function App() {
       skillId,
       skillName: skillTitle(info?.manifest.name ?? skillId, SkillStoreAPI.getSkill(skillId)),
       lessons: lessons.map((l) => ({ id: l.id, title: l.title })),
-      suggested: resumeLesson(lessonsInGrade(skillId, lessons, viewer.age), completedGameLevels, viewer)?.id,
+      suggested: resumeLesson(lessonsInGrade(lessons, session?.learnerBirthYear == null ? null : viewer.age, preferredGrade), completedGameLevels, viewer)?.id,
     };
   };
 
@@ -1223,7 +1235,11 @@ export default function App() {
                 />
               ) : selectedLearnSkillId ? (
                 <LearnPage
+                  key={selectedLearnSkillId}
                   skillId={selectedLearnSkillId}
+                  initialGrade={selectedLearnSkillGrade}
+                  preferredGrade={preferredGrade}
+                  learnerAge={session.learnerBirthYear == null ? null : viewer.age}
                   completedLevels={completedGameLevels}
                   onBack={() => setSelectedLearnSkillId(null)}
                   onStartLesson={startLesson}
@@ -1236,7 +1252,18 @@ export default function App() {
                   embedded
                   activeLevelNumber={activeLevelNumber}
                   completedLevels={completedGameLevels}
-                  onSelectSkill={setSelectedLearnSkillId}
+                  grade={browseGrade}
+                  suggestedGrade={suggestedGrade}
+                  preferredGrade={preferredGrade}
+                  onSaveGrade={session.learnerId ? (grade) => {
+                    saveLearningGrade(session.learnerId!, grade);
+                    setGradeView(undefined);
+                  } : undefined}
+                  onGradeChange={(grade) => setGradeView({ learnerId: gradeViewerId, grade })}
+                  onSelectSkill={(skillId, grade) => {
+                    setSelectedLearnSkillGrade(grade);
+                    setSelectedLearnSkillId(skillId);
+                  }}
                   onStartLesson={startLesson}
                   onOpenRebus={() => setRebusOpen(true)}
                   onOpenWordGuess={() => setWordGuessOpen(true)}
@@ -1254,12 +1281,17 @@ export default function App() {
               completedLevels={completedGameLevels}
               onStartLesson={startLesson}
               onOpenSkill={(skillId) => {
+                setSelectedLearnSkillGrade(null);
                 setSelectedLearnSkillId(skillId);
                 setInRound(false);
                 setLearnCategory("lessons");
                 setActiveTab("game");
               }}
-              onBrowseSkills={() => {
+              onBrowseSkills={(grade) => {
+                if (grade !== undefined) {
+                  setLearnSubject(null);
+                  setGradeView({ learnerId: gradeViewerId, grade });
+                }
                 setSelectedLearnSkillId(null);
                 setInRound(false);
                 setLearnCategory("lessons");
@@ -1412,6 +1444,7 @@ export default function App() {
                 }}
                 onStartLesson={(levelNumber) => void startLesson(levelNumber)}
                 onOpenSkill={(skillId) => {
+                  setSelectedLearnSkillGrade(null);
                   setSelectedLearnSkillId(skillId);
                   setInRound(false);
                   setLearnCategory("lessons");

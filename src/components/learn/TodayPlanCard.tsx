@@ -1,5 +1,5 @@
 import React, { useId, useState } from "react";
-import { Check, ChevronDown, ChevronUp, Play, Zap } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Play, Shuffle, Zap } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { useT } from "../../lib/i18n";
 import type { PlanStep, PlanStepKind, TodayPlan } from "../../lib/todayPlan";
@@ -54,7 +54,16 @@ export interface TodayPlanCardProps {
   xpToday?: number;
   /** The welcome-back alert above is already saying it: the card's line moves on to the next thing. */
   welcomeShown?: boolean;
+  /** Swap a book, tracing or colouring step the child does not want for the next pick. Steps get no Swap without it. */
+  onSwap?(step: PlanStep): void;
+  /** Whether there is something to swap this step for; Swap is offered only then (all swappable steps when unsaid). */
+  canSwap?(step: PlanStep): boolean;
+  /** With every step done: one extra thing to do, just for fun. */
+  more?: { label: PlanLessonLabel; onStart(): void } | null;
 }
+
+/** Steps a child can swap: the ones that stay until finished, so a book they gave up on does not stick. */
+const SWAPPABLE: ReadonlySet<PlanStepKind> = new Set(["read", "write", "color"]);
 
 export interface PlanLessonLabel {
   title: string;
@@ -124,7 +133,7 @@ export function planMessage(
   return null;
 }
 
-export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false }) => {
+export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more }) => {
   const { t } = useT();
   const listId = useId();
   const total = plan.steps.length;
@@ -175,9 +184,32 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
       <UIProgressBar value={finished} max={total} label={t("todayPlan.title")} />
 
       {allDone ? (
-        <p className="rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-          {t("todayPlan.allDone")}
-        </p>
+        <div className="space-y-3">
+          <p className="rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+            {t("todayPlan.allDone")}
+          </p>
+          {/* A keen child is not left with nothing to tap: one extra, outside the plan. */}
+          {more ? (
+            <div data-testid="plan-more" className="space-y-2">
+              <p className="text-sm font-bold text-ink">{t("todayPlan.wantMore")}</p>
+              <button
+                type="button"
+                onClick={more.onStart}
+                className="flex w-full min-w-0 items-center gap-3 rounded-2xl border-2 border-indigo-400 bg-indigo-50 px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-indigo-950/50"
+              >
+                <StepPicture kind="new" label={more.label} done={false} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold text-ink">{more.label.title}</span>
+                  {more.label.subject ? <span className="block truncate text-xs text-muted">{more.label.subject}</span> : null}
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-600 px-3 py-1 text-xs font-black text-white">
+                  <Play aria-hidden className="h-3.5 w-3.5" />
+                  {t("todayPlan.play")}
+                </span>
+              </button>
+            </div>
+          ) : null}
+        </div>
       ) : (
         <UIButton
           fullWidth
@@ -195,8 +227,9 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
           const label = labelOf(step);
           const { title, subject } = label;
           const isNext = i === next;
+          const swappable = Boolean(onSwap) && SWAPPABLE.has(step.kind) && !done[i] && (canSwap?.(step) ?? true);
           return (
-            <li key={`${step.kind}-${step.ref ?? step.bookId ?? step.collectionId ?? ""}`}>
+            <li key={`${step.kind}-${step.ref ?? step.bookId ?? step.collectionId ?? ""}`} className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onStart(step)}
@@ -214,6 +247,17 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
                 </span>
                 <span className="sr-only">{done[i] ? t("todayPlan.doneLabel") : ""}</span>
               </button>
+              {swappable ? (
+                <button
+                  type="button"
+                  onClick={() => onSwap?.(step)}
+                  aria-label={t("todayPlan.swap", { title })}
+                  title={t("todayPlan.swap", { title })}
+                  className="grid h-11 w-9 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <Shuffle aria-hidden className="h-4 w-4" />
+                </button>
+              ) : null}
             </li>
           );
         })}

@@ -11,13 +11,11 @@ const units = [unit(1, [a, b, "check-1"], [5, 7]), unit(2, [c, d, "check-2"], [7
 const stops = stopsFromUnits(units);
 const ids = (s: ReadonlySet<string>) => [...s].sort();
 
-describe("a course opens in order, by the learner's age, as skills do", () => {
-  it("opens one stop at a time from the start, and holds back units well above the learner", () => {
+describe("a course opens in order with an age-based starting point", () => {
+  it("opens one stop at a time from the start", () => {
     const plan = planPath(stops, units, {}, { age: 6 });
     expect(ids(plan.open)).toEqual([a]);
     expect(plan.next?.id).toBe(a);
-    // Unit 3 is for 10–12: more than a year above a six-year-old.
-    expect([...plan.hidden]).toEqual([3]);
   });
 
   it("opens the next stop once the one before is done, and a unit's check after its letters", () => {
@@ -25,6 +23,13 @@ describe("a course opens in order, by the learner's age, as skills do", () => {
     expect(ids(one.open)).toEqual([a, b].sort());
     const both = planPath(stops, units, { [a]: done, [b]: done }, { age: 6 });
     expect(both.next?.id).toBe("check-1");
+  });
+
+  it("continues into a unit aimed at older learners as soon as they reach it", () => {
+    const earlier = Object.fromEntries([a, b, c, d, "check-1", "check-2"].map((id) => [id, done]));
+    const plan = planPath(stops, units, earlier, { age: 6 });
+    expect(plan.next?.id).toBe(e);
+    expect(plan.open.has(e)).toBe(true);
   });
 
   it("sends a learner back to a letter skipped earlier, keeping what they did open", () => {
@@ -40,7 +45,6 @@ describe("a course opens in order, by the learner's age, as skills do", () => {
     expect(plan.next?.id).toBe(c);
     for (const id of [a, b, "check-1", c]) expect(plan.open.has(id)).toBe(true);
     expect(plan.open.has(d)).toBe(false);
-    expect(plan.hidden.size).toBe(0);
   });
 
   it("gives every age the units with no range, in order", () => {
@@ -53,6 +57,5 @@ describe("a course opens in order, by the learner's age, as skills do", () => {
   it("opens everything for authors and previews", () => {
     const plan = planPath(stops, units, {}, { age: 6, all: true });
     expect(plan.open.size).toBe(stops.length);
-    expect(plan.hidden.size).toBe(0);
   });
 });

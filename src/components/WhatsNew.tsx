@@ -4,7 +4,7 @@ import { useT } from "../lib/i18n";
 import { closeItems, closedKeys, fitsAge, itemKey, showing, useWhatsNew, type NewItem } from "../lib/whatsNew";
 import type { SkillCatalogEntry } from "../lib/skillCatalog";
 import { Picture } from "../library/Picture";
-import { UIButton, UISkillThumbnail } from "./ui";
+import { UIArtIcon, UIButton, UISkillThumbnail } from "./ui";
 
 const ICON = { skill: Lightbulb, book: BookOpen, rebus: Puzzle } as const;
 const DAY = 24 * 60 * 60 * 1000;
@@ -23,6 +23,8 @@ interface WhatsNewProps {
   onOpenSkill(id: string): void;
   onOpenBook?(id: string): void;
   onOpenRebus?(): void;
+  /** A learner's Home: every new thing as a cover in one swipe row, instead of one lead and rows. */
+  layout?: "card" | "row";
 }
 
 /**
@@ -38,7 +40,7 @@ interface WhatsNewProps {
  * thing. The close button hides what is on it for this learner; anything
  * published after that brings the card back.
  */
-export const WhatsNew: React.FC<WhatsNewProps> = ({ who, age, allAges = false, skills, onOpenSkill, onOpenBook, onOpenRebus }) => {
+export const WhatsNew: React.FC<WhatsNewProps> = ({ who, age, allAges = false, skills, onOpenSkill, onOpenBook, onOpenRebus, layout = "card" }) => {
   const { t } = useT();
   const items = useWhatsNew(Boolean(who));
   const [closedAt, setClosedAt] = useState(0);
@@ -84,6 +86,61 @@ export const WhatsNew: React.FC<WhatsNewProps> = ({ who, age, allAges = false, s
     closeItems(who, fresh, items);
     setClosedAt(Date.now());
   };
+
+  if (layout === "row") {
+    /** A cover for anything new: the skill's poster, the book's cover, Rebus Rush's own art. */
+    const cover = (item: NewItem) => {
+      const skill = item.kind === "skill" ? skills.get(item.id) : undefined;
+      if (skill) return <UISkillThumbnail thumbnail={skill.thumbnail} fallbackIconName={skill.iconName} category={skill.category} size="lg" fill cover />;
+      if (item.kind === "book" && item.picture) return <Picture key={item.picture} name={item.picture} whole />;
+      return <UIArtIcon id={item.kind === "rebus" ? "discovery-rebus-rush" : "discovery-reading"} className="h-20 w-28" />;
+    };
+    const tint = { skill: "bg-purple-50 dark:bg-purple-500/10", book: "bg-pink-50 dark:bg-pink-500/10", rebus: "bg-cyan-50 dark:bg-cyan-500/10" } as const;
+    return (
+      <section aria-label={t("whatsNew.title")} className="min-w-0 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-lg font-bold leading-tight text-ink">
+            <UIArtIcon id="kit-sparkle" className="h-6 w-6" />
+            {t("whatsNew.title")}
+          </h2>
+          <button
+            type="button"
+            onClick={close}
+            aria-label={t("whatsNew.dismiss")}
+            className="-mr-1.5 grid h-8 w-8 place-items-center rounded-full text-muted transition hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        {/* A swipe row, edge to edge on a phone: the next cover peeks in, so there is clearly more. */}
+        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+          {fresh.slice(0, 8).map((item) => (
+            <li key={itemKey(item)} className="w-40 shrink-0 snap-start">
+              <button
+                type="button"
+                onClick={() => open(item)}
+                aria-label={t(`whatsNew.open.${item.kind}`, { name: name(item) })}
+                className="block w-full overflow-hidden rounded-2xl border-2 border-line bg-surface text-left transition hover:border-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <span aria-hidden="true" className={`relative grid h-28 place-items-center overflow-hidden ${tint[item.kind]}`}>
+                  {cover(item)}
+                  <span className="absolute left-2 top-2 rounded-full bg-pink-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow">
+                    {t("whatsNew.newTag")}
+                  </span>
+                </span>
+                <span className="block p-2.5">
+                  <span className="block truncate text-sm font-bold text-ink">{name(item)}</span>
+                  <span className="block truncate text-xs text-muted">
+                    {t(`whatsNew.kind.${item.kind}`)} · {when(item)}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
 
   const LeadIcon = ICON[lead.kind];
   const glyph = <LeadIcon className="h-8 w-8 text-indigo-600 dark:text-indigo-300" aria-hidden="true" />;

@@ -169,7 +169,6 @@ export const resolveLesson = (ref: string): Lesson | undefined => {
 /** Why a skill is not reaching the learner. `null` means it is. */
 export type HiddenReason =
   | "draft"
-  | "outside-age-range"
   | "disabled-here"
   | null;
 
@@ -177,24 +176,11 @@ export type HiddenReason =
  * The one gate. The sidebar, dashboard and course all resolve visibility here,
  * so a skill cannot be hidden in one place and showing in another.
  *
- *   draft      → developers only
- *   published  → anyone old enough for it. The audience's top age is who it
- *                is written for, not a ceiling: an older child can always go
- *                back to easier work (catch up, review, an easy win).
- *
- * On top of status, a parent's per-install choice can always switch a skill off.
+ * Drafts are developer previews. Published skills are available at every age.
  */
 export function hiddenReason(p: SkillInfo, viewer: Viewer): HiddenReason {
   if (viewer.showAllSkills) return null;
-  if (releaseStatusOf(p) === "draft") {
-    // A draft is a developer preview, and previewing it ignores the audience
-    // band. It does not ignore the parent's switch: returning early here left a
-    // skill turned off in the Skill Manager still filling the Learn page.
-    if (!viewer.isDeveloper) return "draft";
-  } else {
-    const [minAge] = p.manifest.audience.ages;
-    if (viewer.age < minAge) return "outside-age-range";
-  }
+  if (releaseStatusOf(p) === "draft" && !viewer.isDeveloper) return "draft";
 
   return isEnabledHere(p) ? null : "disabled-here";
 }

@@ -63,13 +63,15 @@ describe("this grade's lessons", () => {
 
   it("counts a lesson toward one grade only, however wide its band", () => {
     const lessons = [lesson([6, 12]), lesson([7, 9])];
-    expect(gradeLessons(lessons, 8).lessons).toEqual(lessons);
+    expect(gradeLessons(lessons, 8).lessons).toEqual([]);
     expect(gradeLessons(lessons, 7).lessons).toEqual([lessons[1]]);
   });
 
-  it("counts every lesson when the grade has none", () => {
+  it("counts all lessons until a grade is chosen", () => {
     const lessons = [lesson(undefined), lesson([6, 7])];
-    expect(gradeLessons(lessons, 10)).toEqual({ grade: 5, lessons });
+    expect(gradeLessons(lessons, 10)).toEqual({ grade: 5, lessons: [] });
+    expect(gradeLessons(lessons, null)).toEqual({ grade: undefined, lessons });
+    expect(gradeLessons(lessons, 10, 1)).toEqual({ grade: 1, lessons: [lessons[1]] });
     expect(gradeLessons([], 7).lessons).toEqual([]);
   });
 

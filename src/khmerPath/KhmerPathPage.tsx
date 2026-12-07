@@ -392,7 +392,6 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
   };
   const sections: { key: string; title: string; stops: Stop[] }[] = [];
   for (const st of stops) {
-    if (plan.hidden.has(st.kind === "check" ? st.group : st.letter.group)) continue;
     const first = st.kind === "letter" ? st.letter : st.letters[0];
     const group = st.kind === "check" ? st.group : first.group;
     const key = `unit-${group}`;

@@ -22,14 +22,20 @@ export function starterSkills(
   options: { age: number | null | undefined; canStart(skill: SkillCatalogEntry): boolean; limit?: number },
 ): SkillCatalogEntry[] {
   const { age, canStart, limit = 3 } = options;
-  const inRange = (skill: SkillCatalogEntry) =>
-    !skill.ages || age == null || (age >= skill.ages[0] && age <= skill.ages[1]);
+  const ageBandOf = (skill: SkillCatalogEntry) => skill.nextLesson?.ageBand ?? skill.ages;
+  const ageFit = (skill: SkillCatalogEntry) => {
+    if (age == null) return 0;
+    const band = ageBandOf(skill);
+    if (!band) return 1;
+    return band[0] <= age && age <= band[1] ? 0 : 2;
+  };
   const ranked = skills
     .filter((skill) => skill.status !== "draft" && skill.completedLessons === 0 && canStart(skill))
     .sort(
       (a, b) =>
-        Number(inRange(b)) - Number(inRange(a)) ||
-        (a.ages?.[1] ?? 99) - (b.ages?.[1] ?? 99) ||
+        ageFit(a) - ageFit(b) ||
+        (age == null ? 0 : (ageBandOf(a)?.[1] ?? 99) - (ageBandOf(b)?.[1] ?? 99)) ||
+        (a.nextLesson?.levelNumber ?? 0) - (b.nextLesson?.levelNumber ?? 0) ||
         a.name.localeCompare(b.name),
     );
 

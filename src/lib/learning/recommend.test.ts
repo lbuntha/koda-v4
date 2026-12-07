@@ -83,6 +83,27 @@ beforeEach(() => {
 });
 
 describe("today's lessons follow the path", () => {
+  it.each([5, 6])("recommends a new lesson banded ages 5–6 to a learner aged %d", (learnerAge) => {
+    const beginner = { ...lesson("beginner", 2, "count-to-ten"), ageBand: [5, 6] as [number, number] };
+    const advanced = { ...lesson("advanced", 1, "place-value"), ageBand: [8, 10] as [number, number] };
+    const available = { skills: [], lessons: [advanced, beginner] };
+
+    expect(refs(recommendNow(available, { limit: 1, learnerAge }))).toEqual([beginner.ref]);
+    expect(refs(recommendNow(available, { limit: 1, learnerAge: null }))).toEqual([advanced.ref]);
+  });
+
+  it("continues a started skill outside the age band before starting an age match", () => {
+    const started = { ...lesson("started", 2, "next"), ageBand: [8, 10] as [number, number] };
+    const done = lesson("started", 1, "first");
+    const fresh = { ...lesson("fresh", 0, "counting"), ageBand: [5, 6] as [number, number] };
+
+    expect(refs(recommendNow({ skills: [], lessons: [fresh, done, started] }, {
+      completed: new Set([done.ref]),
+      learnerAge: 6,
+      limit: 1,
+    }))).toEqual([started.ref]);
+  });
+
   it("offers the next lesson on a mastered concept, not the one after the concept", () => {
     // Lesson 1 went well enough to master `five-benchmark` — which says nothing
     // about lessons 2 and 3, because the child has not seen them.

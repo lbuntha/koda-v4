@@ -6,8 +6,9 @@ import { svgAssetIds, type SvgAssetId } from "../../assets/svg";
 import { UIArtIcon } from "../ui";
 import type { TalentRow } from "../../lib/learning/talent";
 import { TalentInsights } from "./TalentInsights";
-import { getCourseLessons, isPracticeLesson } from "../../curriculum";
-import { useAudienceViewer } from "../../skills/viewer";
+import { browsingLessonGrade, learningGradeForAge, suggestedLearningGrade, type LearningGrade } from "../../curriculum";
+import { useLearningGrade } from "../../lib/learningGrade";
+import { useSession } from "../../lib/sync/useSession";
 import type { Lesson } from "../../skills/types";
 
 /** The art a subject draws when its catalog entry names none, by the subject's own id. */
@@ -64,31 +65,20 @@ export function childStrengths(done: readonly { skillId: string }[], catalog: Su
     .map((entry) => entry.subject);
 }
 
-/** A grade is a group of age bands, by where the band starts: 6 is Grade 1, 7 Grade 2. Younger folds into Grade 1. */
-export const gradeOfAge = (age: number): number => Math.min(12, Math.max(1, age - 5));
-
-/**
- * The lessons "Your progress" counts: this grade's.
- *
- * The learner's grade is their age's group, and a lesson belongs to the group
- * its age band starts in — so a 6–7 and a 6–9 lesson are both Grade 1, and no
- * lesson counts toward two grades. Lessons with no band are left out; with
- * nothing in the grade at all, every lesson, so the ring still means something.
- */
-export function gradeLessons<T extends Pick<Lesson, "ageBand">>(
+/** Count the selected grade, or all teaching lessons before a grade is chosen. */
+export function gradeLessons<T extends Pick<Lesson, "ageBand" | "curricula">>(
   lessons: readonly T[],
-  age: number,
-): { grade: number; lessons: readonly T[] } {
-  const grade = gradeOfAge(age);
-  const mine = lessons.filter((lesson) => lesson.ageBand && gradeOfAge(lesson.ageBand[0]) === grade);
-  return { grade, lessons: mine.length ? mine : lessons };
+  age: number | null,
+  preferredGrade: LearningGrade | null = null,
+): { grade: LearningGrade | undefined; lessons: readonly T[] } {
+  const grade = preferredGrade ?? (age === null ? undefined : learningGradeForAge(age));
+  return { grade, lessons: grade === undefined ? lessons : lessons.filter((lesson) => browsingLessonGrade(lesson) === grade) };
 }
 
-/** The learner's grade, as "Your progress" counts it. */
-export function useLearnerGrade(): number | undefined {
-  const viewer = useAudienceViewer();
-  const teaching = getCourseLessons(viewer).filter((lesson) => !isPracticeLesson(lesson));
-  return gradeLessons(teaching, viewer.age).grade;
+export function useLearnerGrade(): LearningGrade | undefined {
+  const session = useSession();
+  const preferred = useLearningGrade(session?.learnerId);
+  return preferred ?? suggestedLearningGrade(session?.learnerBirthYear) ?? undefined;
 }
 
 /** `inBar`: the title only repeats the page name, which the phone's top bar already shows — hidden there. */
@@ -119,7 +109,11 @@ export function ChildProgressCard({ completed, total, grade, strengths, onOpenSu
           <UIArtIcon id="kit-sparkle" className="size-14" />
           <div className="min-w-0">
             <p className="font-semibold text-ink">{heading}</p>
-            <p className="text-sm text-muted">{t("childLearning.progressWelcome", { total: formatNumber(total) })}</p>
+            <p className="text-sm text-muted">
+              {grade !== undefined && total === 0
+                ? t("catalog.empty.grade")
+                : t("childLearning.progressWelcome", { total: formatNumber(total) })}
+            </p>
           </div>
         </div>
       ) : (

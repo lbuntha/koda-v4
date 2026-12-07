@@ -6,7 +6,9 @@ const book = (id: string, over: Partial<BookCandidate> = {}): BookCandidate => (
 const set = (id: string, over: Partial<CollectionCandidate> = {}): CollectionCandidate => ({
   id, ages: [5, 7], tags: tags(["writing"]), done: 0, total: 5, started: false, lastAt: 0, due: 0, ...over,
 });
-const ctx = (over: Partial<TodayContext> = {}): TodayContext => ({ age: 6, recent: tags([]), ...over });
+/* A fixed "now" just after the fixtures' times, and nothing swapped out, unless a test says otherwise. */
+const ctx = (over: Partial<TodayContext> = {}): TodayContext => ({ age: 6, recent: tags([]), now: 10, skipped: () => false, ...over });
+const DAY = 24 * 60 * 60 * 1000;
 
 describe("Today's Read pick", () => {
   it("carries on with the book read most recently, whatever its age", () => {
@@ -52,5 +54,28 @@ describe("Today's Write pick", () => {
   it("links a set of numbers to a counting lesson the child just did", () => {
     const sets = [set("letters", { tags: tags(["writing", "letters"]) }), set("numbers", { tags: tags(["writing", "numbers"]) })];
     expect(pickWrite(sets, ctx({ recent: tags(["numbers", "counting"]) }))).toEqual({ item: sets[1], why: "linked", link: "numbers" });
+  });
+});
+
+describe("a pick the child left or swapped out", () => {
+  it("offers a new book before one left untouched for days, and the old one when nothing is new", () => {
+    const left = book("left", { stage: "read", updatedAt: 0 });
+    const later = ctx({ now: 4 * DAY });
+    expect(pickRead([left, book("new")], later)).toMatchObject({ item: { id: "new" }, why: "new" });
+    expect(pickRead([left], later)).toMatchObject({ item: { id: "left" }, why: "continue" });
+    expect(pickRead([left, book("new")], ctx({ now: 2 * DAY }))).toMatchObject({ item: { id: "left" }, why: "continue" });
+  });
+
+  it("offers a new set before one left untouched for days", () => {
+    const left = set("left", { started: true, done: 1, lastAt: 0 });
+    expect(pickWrite([left, set("new")], ctx({ now: 4 * DAY }))).toMatchObject({ item: { id: "new" } });
+    expect(pickWrite([left], ctx({ now: 4 * DAY }))).toMatchObject({ item: { id: "left" }, why: "continue" });
+  });
+
+  it("leaves out what was swapped, even a check-up or a book being read", () => {
+    const skipped = (id: string) => id === "a";
+    expect(pickRead([book("a", { stage: "read", updatedAt: 9 }), book("b")], ctx({ skipped }))).toMatchObject({ item: { id: "b" } });
+    expect(pickWrite([set("a", { due: 2, started: true }), set("b")], ctx({ skipped }))).toMatchObject({ item: { id: "b" } });
+    expect(pickRead([book("a")], ctx({ skipped }))).toBeNull();
   });
 });

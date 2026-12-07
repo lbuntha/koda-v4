@@ -52,6 +52,23 @@ describe("Art-backed profile avatars", () => {
     expect(after).not.toEqual(before);
   });
 
+  it("saves a Koda Family choice and renders the saved image through UIAvatar", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ProfileEditModal isOpen currentName="Jutta" onClose={() => undefined} onSave={onSave} />,
+    );
+    const family = screen.getByRole("radiogroup", { name: "Koda Family" });
+    expect(within(family).getAllByRole("radio")).toHaveLength(6);
+
+    fireEvent.click(within(family).getByRole("radio", { name: "Choose Chef" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save profile" }));
+
+    const seed = "art:avatar-koda-family-chef";
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith({ displayName: "Jutta", avatarSeed: seed }));
+    render(<UIAvatar name="Jutta" seed={seed} />);
+    expect(screen.getByRole("img", { name: "Jutta avatar" }).querySelector("img")?.getAttribute("src")).toContain("chef.webp");
+  });
+
   it("saves the selected Art avatar from Edit profile", async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(

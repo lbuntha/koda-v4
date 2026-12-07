@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import { kodaFamilyAvatars } from "../../assets/avatars/kodaFamily";
 import { SvgAsset } from "../../assets/svg";
 import { artAvatarId, diceBearAvatar } from "../../lib/avatar";
 
@@ -7,7 +8,7 @@ type AvatarSize = "xs" | "sm" | "md" | "lg" | "fill";
 
 export interface UIAvatarProps {
   name: string;
-  /** Stored opaque DiceBear seed. Ignored when an explicit src is supplied. */
+  /** Stored avatar seed. Ignored when an explicit src is supplied. */
   seed?: string;
   /** Supports non-DiceBear profile images used by sidebar JSON. */
   src?: string;
@@ -30,7 +31,7 @@ const initialsFor = (name: string): string => {
   return (parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : clean.slice(0, 2)).toUpperCase() || "?";
 };
 
-/** One resilient renderer for remote SVG avatars throughout Koda. */
+/** Shared renderer for profile avatars throughout Koda. */
 export const UIAvatar: React.FC<UIAvatarProps> = ({
   name,
   seed,
@@ -40,7 +41,9 @@ export const UIAvatar: React.FC<UIAvatarProps> = ({
   decorative = false,
 }) => {
   const artId = src ? undefined : artAvatarId(seed);
-  const imageUrl = src ?? (!artId && seed ? diceBearAvatar(seed) : undefined);
+  const familyAvatar = artId ? kodaFamilyAvatars.find((avatar) => avatar.id === artId) : undefined;
+  const svgId = familyAvatar ? undefined : artId;
+  const imageUrl = src ?? familyAvatar?.src ?? (!artId && seed ? diceBearAvatar(seed) : undefined);
   const [loadedUrl, setLoadedUrl] = useState<string | undefined>();
   const [failedUrl, setFailedUrl] = useState<string | undefined>();
   const loaded = Boolean(imageUrl && loadedUrl === imageUrl);
@@ -48,15 +51,17 @@ export const UIAvatar: React.FC<UIAvatarProps> = ({
 
   return (
     <span
-      className={`relative inline-flex shrink-0 overflow-hidden text-indigo-700 ${artId ? "bg-transparent" : "bg-indigo-100"} ${sizes[size]} ${className}`}
+      className={`relative inline-flex shrink-0 overflow-hidden text-indigo-700 ${svgId ? "bg-transparent" : "bg-indigo-100"} ${sizes[size]} ${className}`}
       aria-label={decorative ? undefined : `${name} avatar`}
       role={decorative ? undefined : "img"}
     >
-      <span className="absolute inset-0 flex items-center justify-center font-semibold" aria-hidden="true">
-        {initialsFor(name)}
-      </span>
-      {artId && (
-        <SvgAsset id={artId} size="100%" className="absolute inset-0 z-10" />
+      {!loaded && (
+        <span className="absolute inset-0 flex items-center justify-center font-semibold" aria-hidden="true">
+          {initialsFor(name)}
+        </span>
+      )}
+      {svgId && (
+        <SvgAsset id={svgId} size="100%" className="absolute inset-0 z-10" />
       )}
       {imageUrl && !loaded && !failed && (
         <span className="absolute inset-0 animate-pulse bg-indigo-100/70" aria-hidden="true" />

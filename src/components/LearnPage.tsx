@@ -10,7 +10,8 @@ import {
   blockedFrom,
   lessonGrade,
   lessonGrades,
-  rememberGrade,
+  browsingLessonGrade,
+  type LearningGrade,
   skillGrade,
   isUnlocked,
   unlockedBy,
@@ -45,6 +46,9 @@ import type { SvgAssetId } from "../assets/svg";
 
 export interface LearnPageProps {
   skillId: string;
+  initialGrade?: LearningGrade | null;
+  preferredGrade?: LearningGrade | null;
+  learnerAge?: number | null;
   /** Star counts for the whole course, keyed by level — not just this skill. */
   completedLevels: Record<number, number>;
   onBack(): void;
@@ -103,6 +107,9 @@ const OutcomeGroup: React.FC<{ label: string; children: React.ReactNode }> = ({
 
 export const LearnPage: React.FC<LearnPageProps> = ({
   skillId,
+  initialGrade,
+  preferredGrade,
+  learnerAge = null,
   completedLevels,
   onBack,
   onStartLesson,
@@ -127,26 +134,22 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const { progress: offline, prepare } = useOfflineDownload();
   const skill = getSkill(skillId);
   const allLessons = useMemo(() => getSkillLessons(skillId, viewer), [skillId, viewer]);
-  /*
-   * A graded skill shows one grade at a time. It opens on the grade the child's
-   * age fits, or the one they last picked; every grade is open, so a child can
-   * go back to Grade 1 or ahead to Grade 2 whenever they like.
-   */
-  const grades = useMemo(() => lessonGrades(allLessons), [allLessons]);
-  const [picks, setPicks] = useState(0);
-  const grade = useMemo(
-    () => skillGrade(skillId, allLessons, viewer.age),
-    // `picks` re-reads the remembered grade after a tap.
-    [skillId, allLessons, viewer.age, picks],
+  const gradeOf = initialGrade == null ? lessonGrade : browsingLessonGrade;
+  const grades = useMemo(
+    () => initialGrade == null
+      ? lessonGrades(allLessons)
+      : [...new Set(allLessons.map(browsingLessonGrade).filter((value) => value !== undefined))].sort((a, b) => a - b),
+    [allLessons, initialGrade],
   );
+  const [browsedGrade, setBrowsedGrade] = useState<number | null>(initialGrade ?? null);
+  const grade = browsedGrade ?? skillGrade(allLessons, learnerAge, preferredGrade);
   const lessons = useMemo(
-    () => allLessons.filter((lesson) => grade === undefined || lessonGrade(lesson) === grade),
-    [allLessons, grade],
+    () => allLessons.filter((lesson) => grade === undefined || gradeOf(lesson) === grade),
+    [allLessons, grade, gradeOf],
   );
   const pickGrade = (value: number) => {
-    rememberGrade(skillId, value);
+    setBrowsedGrade(value);
     setUnitToggles({});
-    setPicks((n) => n + 1);
   };
   // The games behind these lessons — which may belong to another skill — so Print can build a sheet.
   useLoadedSkills(lessons.map((lesson) => (lesson.activity ?? "").split("/")[0]).filter(Boolean));
@@ -162,11 +165,11 @@ export const LearnPage: React.FC<LearnPageProps> = ({
           ...unit,
           lessons: unit.lessons.filter(
             (lesson) =>
-              lesson.skillId === skillId && (grade === undefined || lessonGrade(lesson) === grade),
+              lesson.skillId === skillId && (grade === undefined || gradeOf(lesson) === grade),
           ),
         }))
         .filter((unit) => unit.lessons.length > 0),
-    [skillId, viewer, grade],
+    [skillId, viewer, grade, gradeOf],
   );
 
   /*
@@ -455,7 +458,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         )}
       </div>
 
-      {grade !== undefined && (
+      {grade !== undefined && grades.length > 1 && (
         <UITabs
           label={t("learn.chooseGrade")}
           items={grades.map((g) => ({ id: String(g), label: t("ages.grade", { grade: g }) }))}

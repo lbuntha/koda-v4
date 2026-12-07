@@ -436,7 +436,7 @@ function mergeProfile(session: Session, me: MeOut): Session {
     familyName: me.familyName ?? undefined,
     learnerId: me.learnerId ?? session.learnerId,
     learnerName: me.learnerName ?? session.learnerName,
-    learnerBirthYear: me.learnerBirthYear ?? session.learnerBirthYear,
+    learnerBirthYear: me.learnerBirthYear === null ? undefined : me.learnerBirthYear ?? session.learnerBirthYear,
     country: me.country ?? session.country,
     avatarSeed: me.avatarSeed ?? session.avatarSeed,
     role: me.role,

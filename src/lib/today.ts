@@ -15,12 +15,22 @@
  * 4. **Again** (Write only): with everything finished, the collection practised
  *    longest ago, so there is never nothing to do.
  *
+ * Started work left untouched for `STALE_DAYS` drops behind something new, so a
+ * child who gave up on a book is not offered it every day; and anything the
+ * child swapped out of Today's plan (`todaySkips.ts`) is left out for a week.
+ *
  * Rule-based and local on purpose: it runs offline, the same way every time,
  * and a grown-up can be told exactly why something was offered.
  */
 
 import { fitsAge, isAgeRange, type AgeRange } from "./ages";
 import { overlap, type ContentTags } from "./topics";
+import { activeLearnerId } from "./learning/learningLog";
+import { TodaySkips } from "./todaySkips";
+
+/** Started but untouched this long, it is no longer offered ahead of something new. */
+export const STALE_DAYS = 3;
+const STALE_MS = STALE_DAYS * 24 * 60 * 60 * 1000;
 
 export type PickWhy = "checkUp" | "continue" | "linked" | "new" | "again";
 
@@ -29,7 +39,13 @@ export interface TodayContext {
   age: number | null;
   /** What the child did lately, across all three categories. */
   recent: ContentTags;
+  /** Swapped out of Today's plan lately; the active learner's swaps when unsaid. */
+  skipped?(id: string): boolean;
+  /** Milliseconds; now when unsaid. */
+  now?: number;
 }
+
+const skipOf = (ctx: TodayContext) => ctx.skipped ?? ((id: string) => TodaySkips.has(activeLearnerId(), id));
 
 export interface Pick<T> {
   item: T;
@@ -82,19 +98,30 @@ function bestNew<T extends Candidate>(fresh: readonly T[], ctx: TodayContext): P
   return top.shared > 0 ? { item: top.item, why: "linked", link: sharedLink(top.item.tags, ctx.recent) } : { item: top.item, why: "new" };
 }
 
-export function pickRead(books: readonly BookCandidate[], ctx: TodayContext): Pick<BookCandidate> | null {
+export function pickRead(all: readonly BookCandidate[], ctx: TodayContext): Pick<BookCandidate> | null {
+  const skipped = skipOf(ctx);
+  const now = ctx.now ?? Date.now();
+  const books = all.filter((b) => !skipped(b.id));
   const reading = books.filter((b) => b.stage === "read" || b.stage === "quiz").sort((a, b) => b.updatedAt - a.updatedAt);
-  if (reading[0]) return { item: reading[0], why: "continue" };
-  return bestNew(books.filter((b) => b.stage === null), ctx);
+  const fresh = reading.filter((b) => now - b.updatedAt < STALE_MS);
+  if (fresh[0]) return { item: fresh[0], why: "continue" };
+  // A book left for days waits behind a new one; with nothing new, it is offered again.
+  return bestNew(books.filter((b) => b.stage === null), ctx) ?? (reading[0] ? { item: reading[0], why: "continue" } : null);
 }
 
-export function pickWrite(collections: readonly CollectionCandidate[], ctx: TodayContext): Pick<CollectionCandidate> | null {
+export function pickWrite(all: readonly CollectionCandidate[], ctx: TodayContext): Pick<CollectionCandidate> | null {
+  const skipped = skipOf(ctx);
+  const now = ctx.now ?? Date.now();
+  const collections = all.filter((c) => !skipped(c.id));
   const due = collections.filter((c) => c.due > 0).sort((a, b) => b.due - a.due);
   if (due[0]) return { item: due[0], why: "checkUp" };
   const going = collections.filter((c) => c.started && c.done < c.total).sort((a, b) => b.lastAt - a.lastAt);
-  if (going[0]) return { item: going[0], why: "continue" };
+  const lately = going.filter((c) => now - c.lastAt < STALE_MS);
+  if (lately[0]) return { item: lately[0], why: "continue" };
   const fresh = bestNew(collections.filter((c) => !c.started && c.done < c.total), ctx);
   if (fresh) return fresh;
+  // A set left for days waits behind a new one; with nothing new, it is offered again.
+  if (going[0]) return { item: going[0], why: "continue" };
   const finished = collections.filter((c) => c.total > 0 && c.done === c.total).sort((a, b) => a.lastAt - b.lastAt);
   return finished[0] ? { item: finished[0], why: "again" } : null;
 }

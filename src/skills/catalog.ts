@@ -12,7 +12,7 @@ import type { Viewer } from "./viewer";
  * same JSON shape.
  *
  * Lessons come from the course, not straight from the skills, so that the
- * viewer's age gate and any disabled skill are already applied: the app can
+ * viewer's access rules and any disabled skill are already applied: the app can
  * never recommend a lesson the learner cannot open.
  */
 export function buildCatalog(viewer: Viewer): Catalog {
