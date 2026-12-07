@@ -13,6 +13,7 @@ import { ApiKeysPanel } from "./ApiKeysPanel";
 import { BadgesPage } from "./BadgesPage";
 import { BillingPage } from "./BillingPage";
 import { ScoringPage } from "./ScoringPage";
+import { ShopAdminPanel } from "./ShopAdminPanel";
 import { NoAccess } from "./NoAccess";
 import { RebusAdminPanel } from "../../rebus/admin/RebusAdminPanel";
 import { DiscoveryAdminPanel } from "../learn/DiscoveryAdminPanel";
@@ -444,7 +445,7 @@ const SystemPanel: React.FC<{
   );
 };
 
-type AdminTab = "scoring" | "badges" | "billing" | "keys" | "discovery" | "rebus" | "owners" | "system";
+type AdminTab = "scoring" | "shop" | "badges" | "billing" | "keys" | "discovery" | "rebus" | "owners" | "system";
 
 /**
  * What runs Koda, rather than what a family uses it with.
@@ -482,6 +483,7 @@ export const AdminPage: React.FC<{
   const tabs = can("system:write")
     ? [
         { id: "scoring", label: translate("admin.adminPage.scoringXp") },
+        { id: "shop", label: translate("admin.shop.tab") },
         { id: "badges", label: translate("admin.adminPage.badges") },
         { id: "billing", label: translate("admin.adminPage.billing") },
         { id: "keys", label: translate("admin.adminPage.apiKeys") },
@@ -531,6 +533,7 @@ export const AdminPage: React.FC<{
       <div hidden={active !== "scoring"}>
         <ScoringPage embedded />
       </div>
+      {active === "shop" && <ShopAdminPanel />}
       <div hidden={active !== "badges"}>
         <BadgesPage embedded />
       </div>
