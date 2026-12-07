@@ -20,6 +20,7 @@ import { CoinLedger, type BuyRefusal } from "./coinLedger";
 import { CoinsAPI } from "./coins";
 import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank } from "./streak";
+import { artLibrarySnapshot, useArtLibrary } from "../assets/svg/useArt";
 
 export type ShopKind = "freeze" | "banner" | "frame" | "avatar";
 
@@ -62,16 +63,44 @@ export interface ShopItem {
   hidden?: boolean;
   /** Added by the owner (can be deleted); shipped items can only be hidden. */
   custom?: boolean;
+  /** The Art collection this picture is sold from (`ShopCollection.id`). */
+  collection?: string;
+}
+
+/** One picture's own settings inside a collection. */
+export interface PictureSettings {
+  price?: number;
+  hidden?: boolean;
+  names?: { en?: string; km?: string };
+}
+
+/**
+ * An Art category sold as a set: every picture filed under `category` on the
+ * Art page is for sale, as an avatar or a Home banner, at `price` each. A
+ * picture added to that category later is in the shop at once.
+ */
+export interface ShopCollection {
+  id: string;
+  category: string;
+  kind: "avatar" | "banner";
+  price: number;
+  names?: { en?: string; km?: string };
+  ages?: [number, number];
+  hidden?: boolean;
+  /** Art id → that picture's own price, names, or hidden. */
+  pictures?: Record<string, PictureSettings>;
 }
 
 export interface ShopConfig {
   /** The shop at all. Off: no Shop button, nothing to buy; owned things stay worn. */
   enabled: boolean;
   items: ShopItem[];
+  collections: ShopCollection[];
 }
 
 export const SHOP_DEFAULTS: ShopConfig = {
   enabled: true,
+  collections: [],
   items: [
     { id: "streak-freeze", kind: "freeze", price: 50, value: "" },
     { id: "frame-violet", kind: "frame", price: 250, value: "violet" },
@@ -123,6 +152,60 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   };
 };
 
+const names = (raw: unknown): { en?: string; km?: string } | undefined => {
+  const r = (raw ?? {}) as { en?: unknown; km?: unknown };
+  const en = text(r.en);
+  const km = text(r.km);
+  return en || km ? { ...(en ? { en } : {}), ...(km ? { km } : {}) } : undefined;
+};
+
+const agesOf = (raw: unknown): [number, number] | undefined => {
+  if (!Array.isArray(raw)) return undefined;
+  const lo = Math.round(Number(raw[0]));
+  const hi = Math.round(Number(raw[1]));
+  return Number.isFinite(lo) && Number.isFinite(hi) && lo >= 3 && hi <= 99 && lo <= hi ? [lo, hi] : undefined;
+};
+
+const priceOk = (v: unknown): number | undefined => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 1 && n <= 5000 ? n : undefined;
+};
+
+/** One collection, or null when it cannot be sold. */
+export const sanitiseCollection = (raw: unknown): ShopCollection | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<ShopCollection>;
+  if (typeof r.id !== "string" || !ID.test(r.id)) return null;
+  const category = typeof r.category === "string" ? r.category.trim().toLowerCase().slice(0, 60) : "";
+  if (!category || category === "avatars") return null;
+  if (r.kind !== "avatar" && r.kind !== "banner") return null;
+  const price = priceOk(r.price);
+  if (!price) return null;
+  const pictures: Record<string, PictureSettings> = {};
+  for (const [art, p] of Object.entries(r.pictures ?? {}).slice(0, 500)) {
+    if (!p || typeof p !== "object") continue;
+    const own: PictureSettings = {};
+    const pp = priceOk(p.price);
+    if (pp) own.price = pp;
+    if (p.hidden) own.hidden = true;
+    const n = names(p.names);
+    if (n) own.names = n;
+    if (Object.keys(own).length) pictures[art.slice(0, 80)] = own;
+  }
+  const n = names(r.names);
+  const ages = agesOf(r.ages);
+  return {
+    id: r.id,
+    category,
+    kind: r.kind,
+    price,
+    ...(n ? { names: n } : {}),
+    ...(ages ? { ages } : {}),
+    ...(r.hidden ? { hidden: true } : {}),
+    ...(Object.keys(pictures).length ? { pictures } : {}),
+  };
+};
+
 /** Keeps a hand-edited or half-pulled catalogue from showing anything broken. */
 export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopConfig => {
   const seen = new Set<string>();
@@ -134,8 +217,56 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     items.push(item);
     if (items.length >= MAX_ITEMS) break;
   }
-  return { enabled: raw?.enabled !== false, items };
+  const collections: ShopCollection[] = [];
+  const ids = new Set<string>();
+  const categories = new Set<string>();
+  for (const c of Array.isArray(raw?.collections) ? raw.collections : []) {
+    const col = sanitiseCollection(c);
+    if (!col || ids.has(col.id) || categories.has(col.category)) continue;
+    ids.add(col.id);
+    categories.add(col.category);
+    collections.push(col);
+    if (collections.length >= 50) break;
+  }
+  return { enabled: raw?.enabled !== false, items, collections };
 };
+
+/** The shop's id for a picture from an Art collection: by picture, so moving it keeps it bought. */
+export const pictureItemId = (artId: string): string => `art:${artId}`;
+
+/** A readable name from an art id when the owner gave none: "avatar-river-dolphin" → "River Dolphin". */
+export const artName = (artId: string, category = ""): string =>
+  artId
+    .replace(new RegExp(`^${category.replace(/[^a-z0-9-]/g, "")}-`), "")
+    .replace(/^(avatar|banner)-/, "")
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ") || artId;
+
+/** Every picture in a collection as a shop item, in the Art library's order. */
+export const collectionItems = (col: ShopCollection, library: readonly { id: string; category: string }[]): ShopItem[] =>
+  library
+    .filter((a) => a.category === col.category)
+    .map((a) => {
+      const own = col.pictures?.[a.id] ?? {};
+      return {
+        id: pictureItemId(a.id),
+        kind: col.kind,
+        price: own.price ?? col.price,
+        value: a.id,
+        ...(own.names ? { names: own.names } : {}),
+        ...(col.ages ? { ages: col.ages } : {}),
+        ...(col.hidden || own.hidden ? { hidden: true } : {}),
+        collection: col.id,
+      };
+    });
+
+/** Everything the shop sells or has sold: its own items, then every collection's pictures. */
+export const allItems = (config: ShopConfig, library: readonly { id: string; category: string }[]): ShopItem[] => [
+  ...config.items,
+  ...config.collections.flatMap((c) => collectionItems(c, library)),
+];
 
 const listeners = new Set<() => void>();
 let version = 0;
@@ -205,9 +336,36 @@ export const ShopAPI = {
     config = sanitiseShop(SHOP_DEFAULTS);
     persist();
   },
-  /** Any item ever in the catalogue by id, for drawing what a child owns. */
+  /** Any item in the catalogue by id, a collection's pictures included. */
   item(id: string): ShopItem | undefined {
-    return config.items.find((it) => it.id === id);
+    if (!id.startsWith("art:")) return config.items.find((it) => it.id === id);
+    const artId = id.slice(4);
+    const art = artLibrarySnapshot().find((a) => a.id === artId);
+    const col = art && config.collections.find((c) => c.category === art.category);
+    return col ? collectionItems(col, [art]).at(0) : undefined;
+  },
+  /** Sell an Art category as a collection. False when that category is sold already or not valid. */
+  addCollection(col: Omit<ShopCollection, "id"> & { id?: string }): boolean {
+    const id = col.id ?? `col-${col.category}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 40);
+    const clean = sanitiseCollection({ ...col, id });
+    if (!clean || config.collections.some((c) => c.id === clean.id || c.category === clean.category)) return false;
+    this.update({ collections: [...config.collections, clean] });
+    return true;
+  },
+  updateCollection(id: string, patch: Partial<ShopCollection>): void {
+    this.update({ collections: config.collections.map((c) => (c.id === id ? { ...c, ...patch, id, category: c.category } : c)) });
+  },
+  removeCollection(id: string): void {
+    this.update({ collections: config.collections.filter((c) => c.id !== id) });
+  },
+  /** One picture's own price, names or hidden; `{}` clears them. */
+  setPicture(collection: string, artId: string, patch: PictureSettings): void {
+    const col = config.collections.find((c) => c.id === collection);
+    if (!col) return;
+    const current = col.pictures?.[artId] ?? {};
+    const next = { ...current, ...patch };
+    const pictures = { ...(col.pictures ?? {}), [artId]: next };
+    this.updateCollection(collection, { pictures });
   },
 };
 
@@ -224,6 +382,12 @@ if (typeof window !== "undefined") {
 export function useShop(): ShopConfig {
   useSyncExternalStore(ShopAPI.subscribe, ShopAPI.version);
   return ShopAPI.current();
+}
+
+/** Every item, collections' pictures included, live as the catalogue or the Art library changes. */
+export function useShopItems(): ShopItem[] {
+  const config = useShop();
+  return allItems(config, useArtLibrary());
 }
 
 /* ------------------------------------------------------------------ *

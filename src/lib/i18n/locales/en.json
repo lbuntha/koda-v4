@@ -4181,7 +4181,24 @@
       "noBannerArt": "No banner art yet. Add some in Art under 'banners'.",
       "reset": "Back to the shipped shop",
       "resetConfirm": "Put the shop back as it shipped? Your own items are removed.",
-      "freezeHold": "Children can hold up to {hold}."
+      "freezeHold": "Children can hold up to {hold}.",
+      "collectionsTitle": "Collections from Art",
+      "itemsTitle": "Single items",
+      "fromArt": "Art: {category} · {count} pictures",
+      "pricePerPicture": "Price for each picture",
+      "emptyCollection": "No pictures yet. File art under '{category}' on the Art page and they appear here and in the shop.",
+      "pictureOwnPrice": "Own price for {name}",
+      "show": "Show",
+      "hide": "Hide",
+      "removeCollection": "Stop selling this collection",
+      "removeCollectionConfirm": "Stop selling {name}? Children who bought pictures will not see them any more, and their coins are not given back. To pause it, turn it off instead.",
+      "addCollectionTitle": "Sell an Art collection",
+      "addCollectionHelp": "Every picture you file under this Art category is for sale, and new ones appear by themselves. The free 'avatars' stay free.",
+      "artCategory": "Art category",
+      "sellAs": "Sell as",
+      "collectionNameEn": "Collection name (English)",
+      "collectionNameKm": "Collection name (Khmer)",
+      "addCollection": "Sell this collection"
     }
   },
   "app": {
@@ -7405,6 +7422,7 @@
       "owned": "You have this already.",
       "full": "You have enough of these.",
       "free": "This is not for sale now."
-    }
+    },
+    "collected": "{count}/{total} collected"
   }
 }

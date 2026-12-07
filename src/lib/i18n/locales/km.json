@@ -4032,7 +4032,24 @@
       "noBannerArt": "មិនទាន់មានរូបភាពទំព័រដើមទេ។ បន្ថែមនៅ Art ក្រោម 'banners'។",
       "reset": "ត្រឡប់ទៅហាងដើម",
       "resetConfirm": "ដាក់ហាងដូចដើមវិញ? របស់ដែលអ្នកបានបន្ថែមនឹងត្រូវលុប។",
-      "freezeHold": "កុមារអាចកាន់បានដល់ {hold}។"
+      "freezeHold": "កុមារអាចកាន់បានដល់ {hold}។",
+      "collectionsTitle": "ឈុតរូបពី Art",
+      "itemsTitle": "របស់ម្ដងមួយៗ",
+      "fromArt": "Art៖ {category} · រូប {count}",
+      "pricePerPicture": "តម្លៃរូបនីមួយៗ",
+      "emptyCollection": "មិនទាន់មានរូបទេ។ ដាក់រូបក្នុងប្រភេទ '{category}' នៅទំព័រ Art នោះវានឹងបង្ហាញនៅទីនេះ និងក្នុងហាង។",
+      "pictureOwnPrice": "តម្លៃផ្ទាល់សម្រាប់ {name}",
+      "show": "បង្ហាញ",
+      "hide": "លាក់",
+      "removeCollection": "ឈប់លក់ឈុតនេះ",
+      "removeCollectionConfirm": "ឈប់លក់ {name}? កុមារដែលបានទិញរូបនឹងលែងឃើញវា ហើយមិនបានកាក់ត្រឡប់មកវិញទេ។ បើចង់ផ្អាក សូមបិទវាជំនួសវិញ។",
+      "addCollectionTitle": "លក់ឈុតរូបពី Art",
+      "addCollectionHelp": "រូបទាំងអស់ក្នុងប្រភេទ Art នេះនឹងដាក់លក់ ហើយរូបថ្មីៗនឹងបង្ហាញដោយខ្លួនឯង។ រូបតំណាងឥតគិតថ្លៃ ('avatars') នៅតែឥតគិតថ្លៃ។",
+      "artCategory": "ប្រភេទ Art",
+      "sellAs": "លក់ជា",
+      "collectionNameEn": "ឈ្មោះឈុត (អង់គ្លេស)",
+      "collectionNameKm": "ឈ្មោះឈុត (ខ្មែរ)",
+      "addCollection": "លក់ឈុតនេះ"
     }
   },
   "app": {
@@ -7177,6 +7194,7 @@
       "owned": "អ្នកមានរបស់នេះហើយ។",
       "full": "អ្នកមានពេញចំនួនហើយ។",
       "free": "របស់នេះមិនទាន់លក់ទេ។"
-    }
+    },
+    "collected": "ប្រមូលបាន {count}/{total}"
   }
 }

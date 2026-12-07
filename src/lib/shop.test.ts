@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoinLedger } from "./coinLedger";
 import { CoinsAPI } from "./coins";
 import { ShopAPI, buyItem, freezesHeld, offeredTo, sanitiseShop, wearItem, wornItem, SHOP_DEFAULTS } from "./shop";
@@ -98,5 +98,65 @@ describe("wearing", () => {
     expect(wornItem("mia", "frame")?.id).toBe("frame-sky");
     wearItem("mia", "frame", null);
     expect(wornItem("mia", "frame")).toBeUndefined();
+  });
+});
+
+describe("a collection from Art", () => {
+  const library = [
+    { id: "animal-river-dolphin", category: "animals-kh" },
+    { id: "animal-tiger", category: "animals-kh" },
+    { id: "avatar-fox", category: "avatars" },
+  ];
+
+  it("sells every picture filed under the category, named from the art", async () => {
+    const { allItems, collectionItems, artName } = await import("./shop");
+    expect(ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200, names: { en: "Animals", km: "សត្វ" } })).toBe(true);
+    const col = ShopAPI.current().collections[0];
+    const items = collectionItems(col, library);
+    expect(items.map((it) => it.id)).toEqual(["art:animal-river-dolphin", "art:animal-tiger"]);
+    expect(items[0]).toMatchObject({ kind: "avatar", price: 200, value: "animal-river-dolphin", collection: col.id });
+    expect(artName("animal-river-dolphin", "animals-kh")).toBe("Animal River Dolphin");
+    expect(artName("avatar-river-dolphin")).toBe("River Dolphin");
+    expect(allItems(ShopAPI.current(), library).length).toBe(ShopAPI.current().items.length + 2);
+  });
+
+  it("picks up a picture added to the category later", async () => {
+    const { collectionItems } = await import("./shop");
+    ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 });
+    const col = ShopAPI.current().collections[0];
+    expect(collectionItems(col, [...library, { id: "animal-elephant", category: "animals-kh" }]).length).toBe(3);
+  });
+
+  it("never sells the free avatars, and sells a category once", () => {
+    expect(ShopAPI.addCollection({ category: "avatars", kind: "avatar", price: 200 })).toBe(false);
+    expect(ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 })).toBe(true);
+    expect(ShopAPI.addCollection({ category: "animals-kh", kind: "banner", price: 300 })).toBe(false);
+  });
+
+  it("gives one picture its own price, or hides it, and the whole set can be taken off sale", async () => {
+    const { collectionItems } = await import("./shop");
+    ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 });
+    const id = ShopAPI.current().collections[0].id;
+    ShopAPI.setPicture(id, "animal-tiger", { price: 500 });
+    ShopAPI.setPicture(id, "animal-river-dolphin", { hidden: true });
+    let items = collectionItems(ShopAPI.current().collections[0], library);
+    expect(items.find((it) => it.value === "animal-tiger")?.price).toBe(500);
+    expect(items.find((it) => it.value === "animal-river-dolphin")?.hidden).toBe(true);
+    ShopAPI.updateCollection(id, { hidden: true });
+    items = collectionItems(ShopAPI.current().collections[0], library);
+    expect(items.every((it) => it.hidden)).toBe(true);
+  });
+
+  it("buys and wears a picture from a collection, found again by its id", async () => {
+    const svg = await import("../assets/svg/useArt");
+    const spy = vi.spyOn(svg, "artLibrarySnapshot").mockReturnValue(library.map((a) => ({ ...a, markup: "" })));
+    ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 });
+    const tiger = ShopAPI.item("art:animal-tiger")!;
+    expect(tiger).toMatchObject({ kind: "avatar", price: 200 });
+    expect(buyItem("mia", tiger)).toBeNull();
+    expect(wearItem("mia", "avatar", tiger)).toBe(true);
+    expect(wornItem("mia", "avatar")?.value).toBe("animal-tiger");
+    expect(ShopAPI.item("art:avatar-fox")).toBeUndefined();
+    spy.mockRestore();
   });
 });

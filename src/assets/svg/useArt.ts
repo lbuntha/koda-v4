@@ -23,6 +23,14 @@ export const useArtLibrary = (): SvgAssetEntry[] => {
     void SharedArtStore.load();
   }, []);
 
+  return artLibrarySnapshot();
+};
+
+/**
+ * The same library, read once without subscribing: for code outside a screen
+ * (the coin shop buying or wearing a picture from an Art collection).
+ */
+export const artLibrarySnapshot = (): SvgAssetEntry[] => {
   const byId = new Map<string, SvgAssetEntry>();
   // Once a complete shared snapshot has arrived it decides what exists, the
   // same rule `SvgAsset` renders by — otherwise a picker would offer a bundled

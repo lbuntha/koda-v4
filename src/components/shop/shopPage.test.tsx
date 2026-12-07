@@ -66,3 +66,20 @@ describe("the shop page", () => {
     expect(screen.getByText("The shop is closed for now.")).toBeTruthy();
   });
 });
+
+describe("a collection in the shop", () => {
+  it("shows the collection with how many are collected", () => {
+    CoinLedger.earn("mia", { coins: 300, why: "test" });
+    ShopAPI.addCollection({ category: "achievement-critters", kind: "avatar", price: 200, names: { en: "Little critters" } });
+    render(<ShopPage />);
+    const col = ShopAPI.current().collections[0];
+    const section = screen.getByTestId(`shop-collection-${col.id}`);
+    expect(within(section).getByRole("heading", { name: "Little critters" })).toBeTruthy();
+    expect(within(section).getByText(/^0\/\d+ collected$/)).toBeTruthy();
+    const first = within(section).getAllByRole("listitem")[0];
+    fireEvent.click(within(first).getByRole("button"));
+    fireEvent.click(screen.getByTestId("shop-confirm"));
+    expect(CoinLedger.balance("mia")).toBe(100);
+    expect(within(screen.getByTestId(`shop-collection-${col.id}`)).getByText(/^1\/\d+ collected$/)).toBeTruthy();
+  });
+});

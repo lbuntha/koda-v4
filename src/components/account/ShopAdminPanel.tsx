@@ -3,9 +3,9 @@ import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
 import { CoinsAPI, useCoins } from "../../lib/coins";
-import { BANNER_THEMES, FRAME_COLOURS, ShopAPI, priceOf, useShop, type ShopItem, type ShopKind } from "../../lib/shop";
-import { useArtCategory } from "../../assets/svg";
-import { ShopItemPicture, useItemName } from "../shop/ShopPage";
+import { BANNER_THEMES, FRAME_COLOURS, ShopAPI, artName, collectionItems, priceOf, useShop, type ShopCollection, type ShopItem, type ShopKind } from "../../lib/shop";
+import { useArtCategory, useArtLibrary } from "../../assets/svg";
+import { ShopItemPicture, useCollectionName, useItemName } from "../shop/ShopPage";
 import { UIButton, UIInput, UISelect, UIToggle, UIToggleRow } from "../ui";
 
 /**
@@ -191,6 +191,146 @@ function AddItem() {
   );
 }
 
+/** One Art collection on sale: its settings, then each picture with its own price or hidden. */
+function CollectionCard({ col }: { col: ShopCollection }) {
+  const { t } = useT();
+  const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.${key}`, vars);
+  const library = useArtLibrary();
+  const name = useCollectionName();
+  const items = collectionItems(col, library);
+  const setNames = (lang: "en" | "km", v: string) => ShopAPI.updateCollection(col.id, { names: { ...col.names, [lang]: v || undefined } });
+  const setAge = (end: 0 | 1, v: number | undefined) => {
+    const lo = end === 0 ? v : col.ages?.[0];
+    const hi = end === 1 ? v : col.ages?.[1];
+    ShopAPI.updateCollection(col.id, { ages: lo !== undefined && hi !== undefined ? [Math.min(lo, hi), Math.max(lo, hi)] : undefined });
+  };
+  return (
+    <li className={`space-y-3 rounded-2xl border bg-surface p-3 ${col.hidden ? "border-dashed border-line opacity-70" : "border-line"}`} data-testid={`admin-collection-${col.id}`}>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold text-ink">{name(col)}</p>
+          <p className="truncate text-xs text-muted">
+            {k("fromArt", { category: col.category, count: formatNumber(items.length) })} · {t(`shop.kinds.${col.kind}`)}
+          </p>
+        </div>
+        <UIToggle checked={!col.hidden} onChange={() => ShopAPI.updateCollection(col.id, { hidden: !col.hidden })} label={k("forSale", { name: name(col) })} tone="emerald" />
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <NumberField label={k("pricePerPicture")} value={col.price} min={1} max={5000} onCommit={(v) => v && ShopAPI.updateCollection(col.id, { price: v })} />
+        <NumberField label={k("ageFrom")} value={col.ages?.[0]} min={3} max={99} onCommit={(v) => setAge(0, v)} />
+        <NumberField label={k("ageTo")} value={col.ages?.[1]} min={3} max={99} onCommit={(v) => setAge(1, v)} />
+        <TextField label={k("nameEn")} value={col.names?.en} onCommit={(v) => setNames("en", v)} />
+        <TextField label={k("nameKm")} value={col.names?.km} lang="km" onCommit={(v) => setNames("km", v)} />
+      </div>
+      {items.length === 0 ? (
+        <p className="text-xs text-muted">{k("emptyCollection", { category: col.category })}</p>
+      ) : (
+        <ul className={`grid gap-2 ${col.kind === "banner" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-3 sm:grid-cols-5"}`}>
+          {items.map((item) => {
+            const own = col.pictures?.[item.value] ?? {};
+            return (
+              <li key={item.id} className={`space-y-1.5 rounded-xl border border-line p-1.5 ${own.hidden ? "opacity-50" : ""}`} data-testid={`admin-picture-${item.value}`}>
+                <ShopItemPicture item={item} name={artName(item.value, col.category)} />
+                <p className="truncate text-[11px] font-semibold text-ink">{artName(item.value, col.category)}</p>
+                <UIInput
+                  type="number"
+                  min={1}
+                  max={5000}
+                  aria-label={k("pictureOwnPrice", { name: artName(item.value, col.category) })}
+                  placeholder={String(col.price)}
+                  defaultValue={own.price ?? ""}
+                  className="!py-1 text-xs"
+                  onBlur={(e) => {
+                    const n = Math.round(Number(e.currentTarget.value));
+                    ShopAPI.setPicture(col.id, item.value, { price: e.currentTarget.value.trim() && Number.isFinite(n) && n >= 1 ? Math.min(5000, n) : undefined });
+                  }}
+                />
+                <UIButton size="sm" variant="ghost" fullWidth onClick={() => ShopAPI.setPicture(col.id, item.value, { hidden: !own.hidden })}>
+                  {own.hidden ? k("show") : k("hide")}
+                </UIButton>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <UIButton size="sm" variant="ghost" icon={<Trash2 aria-hidden />} onClick={() => window.confirm(k("removeCollectionConfirm", { name: name(col) })) && ShopAPI.removeCollection(col.id)}>
+        {k("removeCollection")}
+      </UIButton>
+    </li>
+  );
+}
+
+/** Sell a whole Art category: every picture in it, now and later. */
+function AddCollection() {
+  const { t } = useT();
+  const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.${key}`, vars);
+  const shop = useShop();
+  const library = useArtLibrary();
+  const counts = new Map<string, number>();
+  for (const a of library) counts.set(a.category, (counts.get(a.category) ?? 0) + 1);
+  const sold = new Set(shop.collections.map((c) => c.category));
+  const categories = [...counts.keys()].filter((c) => c && c !== "avatars" && !sold.has(c)).sort();
+  const [category, setCategory] = useState("");
+  const [kind, setKind] = useState<"avatar" | "banner">("avatar");
+  const [price, setPrice] = useState(200);
+  const [nameEn, setNameEn] = useState("");
+  const [nameKm, setNameKm] = useState("");
+  const [error, setError] = useState("");
+  const chosen = categories.includes(category) ? category : (categories[0] ?? "");
+  const add = () => {
+    if (!ShopAPI.addCollection({ category: chosen, kind, price, names: { en: nameEn || undefined, km: nameKm || undefined } })) {
+      setError(k("addFailed"));
+      return;
+    }
+    setError("");
+    setNameEn("");
+    setNameKm("");
+  };
+  return (
+    <div className="space-y-3 rounded-2xl border border-line bg-surface-muted p-3" data-testid="admin-collection-add">
+      <div>
+        <h4 className="text-sm font-bold text-ink">{k("addCollectionTitle")}</h4>
+        <p className="text-xs text-muted">{k("addCollectionHelp")}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+          {k("artCategory")}
+          <UISelect value={chosen} onChange={(e) => setCategory(e.currentTarget.value)} disabled={!categories.length}>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c} ({formatNumber(counts.get(c) ?? 0)})
+              </option>
+            ))}
+          </UISelect>
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+          {k("sellAs")}
+          <UISelect value={kind} onChange={(e) => setKind(e.currentTarget.value as "avatar" | "banner")}>
+            <option value="avatar">{t("shop.kinds.avatar")}</option>
+            <option value="banner">{t("shop.kinds.banner")}</option>
+          </UISelect>
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+          {k("pricePerPicture")}
+          <UIInput type="number" min={1} max={5000} value={price} onChange={(e) => setPrice(Math.max(1, Math.min(5000, Math.round(Number(e.currentTarget.value)) || 1)))} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+          {k("collectionNameEn")}
+          <UIInput maxLength={40} value={nameEn} onChange={(e) => setNameEn(e.currentTarget.value)} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+          {k("collectionNameKm")}
+          <UIInput lang="km" maxLength={40} value={nameKm} onChange={(e) => setNameKm(e.currentTarget.value)} />
+        </label>
+      </div>
+      {error ? <p className="text-xs font-bold text-rose-600">{error}</p> : null}
+      <UIButton size="sm" icon={<Plus aria-hidden />} onClick={add} disabled={!chosen} data-testid="admin-collection-add-button">
+        {k("addCollection")}
+      </UIButton>
+    </div>
+  );
+}
+
 export function ShopAdminPanel() {
   const { t } = useT();
   const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.${key}`, vars);
@@ -200,6 +340,16 @@ export function ShopAdminPanel() {
   return (
     <div className="space-y-4" data-testid="admin-shop">
       <UIToggleRow title={k("enabled")} description={k("enabledHelp")} checked={shop.enabled} onChange={() => ShopAPI.update({ enabled: !shop.enabled })} />
+      <section className="space-y-2">
+        <h3 className="text-base font-bold text-ink">{k("collectionsTitle")}</h3>
+        <ul className="space-y-2" key={`c${ShopAPI.version()}`}>
+          {shop.collections.map((col) => (
+            <CollectionCard key={col.id} col={col} />
+          ))}
+        </ul>
+        <AddCollection />
+      </section>
+      <h3 className="text-base font-bold text-ink">{k("itemsTitle")}</h3>
       {/* Re-keyed on each save so the inputs show what was kept, not what was typed. */}
       <ul className="space-y-2" key={ShopAPI.version()}>
         {shop.items.map((item, i) => (

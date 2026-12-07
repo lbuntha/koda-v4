@@ -46,3 +46,19 @@ describe("Admin → Shop", () => {
     expect(within(screen.getByTestId("admin-shop-streak-freeze")).queryByLabelText("Price (coins)")).toBeNull();
   });
 });
+
+describe("Admin → Shop collections", () => {
+  it("sells a whole Art category, with each picture listed", () => {
+    render(<ShopAdminPanel />);
+    const add = screen.getByTestId("admin-collection-add");
+    const select = within(add).getByLabelText("Art category") as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).not.toContain("avatars");
+    fireEvent.change(select, { target: { value: "achievement-critters" } });
+    fireEvent.change(within(add).getByLabelText("Collection name (English)"), { target: { value: "Little critters" } });
+    fireEvent.click(screen.getByTestId("admin-collection-add-button"));
+    const col = ShopAPI.current().collections[0];
+    expect(col).toMatchObject({ category: "achievement-critters", kind: "avatar", price: 200, names: { en: "Little critters" } });
+    const card = screen.getByTestId(`admin-collection-${col.id}`);
+    expect(within(card).getAllByRole("button", { name: "Hide" }).length).toBeGreaterThan(0);
+  });
+});

@@ -8,14 +8,18 @@ import { useCoins } from "../../lib/coins";
 import { artAvatarSeed } from "../../lib/avatar";
 import {
   KINDS,
+  ShopAPI,
+  artName,
   buyItem,
   freezesHeld,
   offeredTo,
   priceOf,
   useShop,
+  useShopItems,
   useShopTick,
   wearItem,
   wornItem,
+  type ShopCollection,
   type ShopItem,
   type ShopKind,
 } from "../../lib/shop";
@@ -45,6 +49,10 @@ export function useItemName(): (item: ShopItem) => string {
   return (item) => {
     const own = language === "km" ? item.names?.km || item.names?.en : item.names?.en || item.names?.km;
     if (own) return own;
+    if (item.collection) {
+      const col = ShopAPI.current().collections.find((c) => c.id === item.collection);
+      return artName(item.value, col?.category);
+    }
     // A shipped banner theme goes by the name Home already gives it.
     if (item.kind === "banner" && bannerThemeImage(item.value)) return t(`childLearning.banner.themes.${item.value}`);
     return SHIPPED_NAMES.has(item.id) ? t(`shop.items.${item.id}`) : item.id;
@@ -52,6 +60,13 @@ export function useItemName(): (item: ShopItem) => string {
 }
 
 /** What an item looks like, on its own. */
+/** A collection's name in the child's language, or its Art category made readable. */
+export function useCollectionName(): (col: ShopCollection) => string {
+  const { language } = useT();
+  return (col) =>
+    (language === "km" ? col.names?.km || col.names?.en : col.names?.en || col.names?.km) || artName(col.category);
+}
+
 export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; avatarSeed?: string; name: string }) {
   if (item.kind === "freeze") {
     return (
@@ -95,6 +110,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const session = useSession();
   const learner = session?.learnerId ?? "";
   const shop = useShop();
+  const allItems = useShopItems();
+  const collectionName = useCollectionName();
   const coins = useCoins();
   useShopTick();
   const balance = useCoinBalance(learner);
@@ -108,7 +125,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
   const held = freezesHeld(learner, shop.items);
   const owns = (item: ShopItem) => CoinLedger.bought(learner, item.id) > 0;
-  const forSale = shop.enabled ? shop.items.filter((it) => offeredTo(it, age)) : [];
+  const forSale = shop.enabled ? allItems.filter((it) => offeredTo(it, age)) : [];
   const avatarSeed = session?.avatarSeed;
 
   const confirm = () => {
@@ -157,7 +174,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
           <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
         )}
         <div className={`min-w-0 px-0.5 ${row ? "flex-1" : ""}`}>
-          <p className="truncate text-sm font-bold text-ink">{name(item)}</p>
+          {/* A picture from an Art collection is named only when the owner named it: file names are not words for a child. */}
+          {!item.collection || item.names ? <p className="truncate text-sm font-bold text-ink">{name(item)}</p> : null}
           {item.kind === "freeze" ? (
             <p className="text-xs text-muted">{t("shop.freezeHeld", { count: formatNumber(held), max: formatNumber(coins.freezeHold) })}</p>
           ) : null}
@@ -187,7 +205,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
     );
   };
 
-  const mine = shop.items.filter((it) => KINDS[it.kind].keep && owns(it));
+  const mine = allItems.filter((it) => KINDS[it.kind].keep && owns(it));
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 px-3 pb-24 pt-3 sm:px-6" data-testid="shop-page">
@@ -213,19 +231,44 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
         !shop.enabled || forSale.length === 0 ? (
           <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">{t("shop.closed")}</p>
         ) : (
-          SECTIONS.map((kind) => {
-            const items = forSale.filter((it) => it.kind === kind);
-            if (!items.length) return null;
-            return (
-              <section key={kind} className="space-y-2">
-                <div>
-                  <h2 className="text-base font-bold text-ink">{t(`shop.kinds.${kind}`)}</h2>
-                  <p className="text-xs text-muted">{t(`shop.kindNotes.${kind}`)}</p>
-                </div>
-                <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{items.map(card)}</ul>
-              </section>
-            );
-          })
+          <>
+            {/* Collections from Art first: a set to finish is the reason to save. */}
+            {shop.collections.map((col) => {
+              const items = forSale.filter((it) => it.collection === col.id);
+              if (!items.length) return null;
+              const got = items.filter(owns).length;
+              return (
+                <section key={col.id} className="space-y-2" data-testid={`shop-collection-${col.id}`}>
+                  <div className="flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-bold text-ink">{collectionName(col)}</h2>
+                      <p className="text-xs text-muted">{t(`shop.kindNotes.${col.kind}`)}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold tabular-nums text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
+                      {t("shop.collected", { count: formatNumber(got), total: formatNumber(items.length) })}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
+                    <div className="h-full rounded-full bg-violet-500 transition-all" style={{ width: `${(got / items.length) * 100}%` }} />
+                  </div>
+                  <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{items.map(card)}</ul>
+                </section>
+              );
+            })}
+            {SECTIONS.map((kind) => {
+              const items = forSale.filter((it) => it.kind === kind && !it.collection);
+              if (!items.length) return null;
+              return (
+                <section key={kind} className="space-y-2">
+                  <div>
+                    <h2 className="text-base font-bold text-ink">{t(`shop.kinds.${kind}`)}</h2>
+                    <p className="text-xs text-muted">{t(`shop.kindNotes.${kind}`)}</p>
+                  </div>
+                  <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{items.map(card)}</ul>
+                </section>
+              );
+            })}
+          </>
         )
       ) : (
         <div className="space-y-4">
