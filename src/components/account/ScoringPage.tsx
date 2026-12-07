@@ -1,15 +1,22 @@
 import React, { useSyncExternalStore } from "react";
-import { Flame, RotateCcw, Star } from "lucide-react";
+import { Coins, Flame, Gift, RotateCcw, Star } from "lucide-react";
 
 import { usePermissions } from "../../lib/sync";
 import { ScoringAPI, type ScoringConfig } from "../../lib/scoring";
 import { StreakAPI, type StreakConfig } from "../../lib/streak";
+import { CoinsAPI, type CoinsConfig } from "../../lib/coins";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { UISectionHeader, UIToggle } from "../ui";
 import { NoAccess } from "./NoAccess";
+import { ScoringSimulator } from "./ScoringSimulator";
 
 import { translate } from "../../lib/i18n";
+
+const k = (key: string) => translate(`admin.scoringPage.${key}`);
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+const num = (v: number) => `${v}`;
+
 /** One numeric scoring control: a slider and the value it is set to. */
 const ScoringSlider: React.FC<{
   label: string;
@@ -21,12 +28,12 @@ const ScoringSlider: React.FC<{
   format(value: number): string;
   onChange(value: number): void;
 }> = ({ label, description, value, min, max, step, format, onChange }) => (
-  <div className="bg-surface-muted border border-line rounded-2xl p-4 flex items-center justify-between gap-4">
+  <div className="bg-surface-muted border border-line rounded-2xl p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
     <div className="min-w-0">
       <h4 className="text-sm font-bold text-ink font-mono">{label}</h4>
       <p className="text-xs text-muted">{description}</p>
     </div>
-    <div className="flex items-center gap-3 shrink-0">
+    <div className="flex items-center gap-3 sm:shrink-0">
       <input
         type="range"
         min={min}
@@ -34,7 +41,7 @@ const ScoringSlider: React.FC<{
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
-        className="w-28 sm:w-36 accent-indigo-600"
+        className="min-w-0 flex-1 sm:w-36 sm:flex-none accent-indigo-600"
         aria-label={label}
       />
       <span className="w-14 text-right text-sm font-mono font-black text-indigo-600 dark:text-indigo-400 tabular-nums">
@@ -44,121 +51,58 @@ const ScoringSlider: React.FC<{
   </div>
 );
 
-/**
- * What a day of practice has to be.
- *
- * Beside the XP rates rather than in Settings, and behind the same right, for
- * the same reason: this is not a preference about how the app looks, it is the
- * rule that decides whether a child's flame survives the weekend. Raising the
- * requirement can break a run that is already going, which is an owner's call.
- *
- * Every control here is read by `observeStreak` at render time, so a change
- * lands on the Home screen of every device in the family as soon as it syncs —
- * no recount, no migration of anybody's record.
- */
-const StreakSection: React.FC = () => {
-  useSyncExternalStore(StreakAPI.subscribe, StreakAPI.version);
-  const config = StreakAPI.current();
-  const set = (patch: Partial<StreakConfig>) => StreakAPI.update(patch);
+/** An on/off rule with its explanation, in the same box as the sliders. */
+const ScoringSwitch: React.FC<{ label: string; description: string; checked: boolean; onChange(): void }> = ({
+  label,
+  description,
+  checked,
+  onChange,
+}) => (
+  <div className="bg-surface-muted border border-line rounded-2xl p-4 flex items-center justify-between gap-4">
+    <div className="min-w-0">
+      <h4 className="text-sm font-bold text-ink font-mono">{label}</h4>
+      <p className="text-xs text-muted">{description}</p>
+    </div>
+    <UIToggle
+      checked={checked}
+      onChange={() => {
+        playSound("pop");
+        onChange();
+      }}
+      label={label}
+    />
+  </div>
+);
 
-  return (
-    <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
-      <UISectionHeader
-        title={translate("admin.scoringPage.learningStreak")}
-        subtitle={translate("admin.scoringPage.oneDayOfPracticeInAny")}
-        icon={<Flame className="w-5 h-5 text-orange-500" />}
-        action={
-          StreakAPI.isEdited() ? (
-            <button
-              onClick={() => {
-                StreakAPI.reset();
-                playSound("pop");
-              }}
-              className={themeSystem.button("secondary", "sm")}
-            >
-              <RotateCcw />
-              {translate("admin.scoringPage.reset")}
-            </button>
-          ) : undefined
-        }
-      />
-
-      <div className="space-y-3">
-        <div className="bg-surface-muted border border-line rounded-2xl p-4 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h4 className="text-sm font-bold text-ink font-mono">{translate("admin.scoringPage.countStreaks")}</h4>
-            <p className="text-xs text-muted">
-              {translate("admin.scoringPage.offHidesTheFlameEverywhereAnd")}
-            </p>
-          </div>
-          <UIToggle
-            checked={config.enabled}
-            onChange={() => {
-              playSound("pop");
-              set({ enabled: !config.enabled });
-            }}
-            label={translate("admin.scoringPage.countStreaks")}
-          />
-        </div>
-
-        {config.enabled && (
-          <>
-            <ScoringSlider
-              label={translate("admin.scoringPage.roundsPerDay")}
-              description={translate("admin.scoringPage.howManyFinishedRoundsMakeA")}
-              value={config.roundsPerDay}
-              min={1}
-              max={10}
-              step={1}
-              format={(v) => `${v}`}
-              onChange={(v) => set({ roundsPerDay: v })}
-            />
-            <ScoringSlider
-              label={translate("admin.scoringPage.daysForgiven")}
-              description={translate("admin.scoringPage.missedDaysARunSurvivesZero")}
-              value={config.graceDays}
-              min={0}
-              max={6}
-              step={1}
-              format={(v) => `${v}`}
-              onChange={(v) => set({ graceDays: v })}
-            />
-            <ScoringSlider
-              label={translate("admin.scoringPage.dayStartsAt")}
-              description={translate("admin.scoringPage.whenANewDayBeginsOn")}
-              value={config.dayStartHour}
-              min={0}
-              max={23}
-              step={1}
-              format={(v) => (v === 0 ? "12am" : v < 12 ? `${v}am` : v === 12 ? "12pm" : `${v - 12}pm`)}
-              onChange={(v) => set({ dayStartHour: v })}
-            />
-          </>
-        )}
-      </div>
-    </section>
-  );
-};
+const Card: React.FC<{ title: string; subtitle: string; icon: React.ReactNode; children: React.ReactNode }> = ({
+  title,
+  subtitle,
+  icon,
+  children,
+}) => (
+  <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
+    <UISectionHeader title={title} subtitle={subtitle} icon={icon} />
+    <div className="space-y-3">{children}</div>
+  </section>
+);
 
 /**
- * The reward economy, in one place.
+ * XP, the streak and coins, on one page.
  *
- * Every skill scores its rounds through the same function, and that function
- * reads these values — so tuning them here changes counting, addition and
- * anything installed later, with no skill edit and no rebuild. A skill that set
- * its own rates is the thing this replaces: XP is one number a learner carries
- * across every skill, so it cannot mean two things.
+ * Three stores, one economy: XP is the learning score and is never spent; the
+ * streak is the habit; coins are earned beside XP from the same stars and are
+ * the one thing a child spends (docs/superpowers/specs/2026-12-07-gamification-
+ * design.md). The stars card is shared on purpose — a round pays
+ * `xpPerLevel × share` in XP and `perRound × share` in coins — so there is one
+ * star rule rather than two that drift.
  *
- * Its own page, and its own right, because it is not the same act as the rest
- * of Settings. Changing the theme affects a screen; changing these numbers
- * re-prices every star a child has already earned, retroactively, for the whole
- * family. So it is the owner's by default — `scoring:write` rather than
- * `settings:write` — and a family that wants a second parent tuning it grants
- * that on the Roles page. The server checks the same right on the way in: a
- * hidden page is a hint, not a rule.
+ * Every value is the deployment's: one operator sets it, every family inherits
+ * it (`deploymentRules.ts`), and the server checks `system:write` on the way in.
  */
 export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   useSyncExternalStore(ScoringAPI.subscribe, ScoringAPI.version);
+  useSyncExternalStore(StreakAPI.subscribe, StreakAPI.version);
+  useSyncExternalStore(CoinsAPI.subscribe, CoinsAPI.version);
   const { can } = usePermissions();
 
   if (!can("system:write")) {
@@ -171,94 +115,104 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
     );
   }
 
-  const config = ScoringAPI.current();
-  const set = (patch: Partial<ScoringConfig>) => ScoringAPI.update(patch);
+  const xp = ScoringAPI.current();
+  const streak = StreakAPI.current();
+  const coins = CoinsAPI.current();
+  const setXp = (patch: Partial<ScoringConfig>) => ScoringAPI.update(patch);
+  const setStreak = (patch: Partial<StreakConfig>) => StreakAPI.update(patch);
+  const setCoins = (patch: Partial<CoinsConfig>) => CoinsAPI.update(patch);
+  const edited = ScoringAPI.isEdited() || StreakAPI.isEdited() || CoinsAPI.isEdited();
+  const coinsOn = coins.enabled;
 
   return (
     <div className={embedded ? "space-y-6" : "max-w-3xl mx-auto space-y-6"}>
-      {!embedded && <div>
-        <h2 className={themeSystem.typography("h2")}>{translate("admin.scoringPage.scoringAmpXp")}</h2>
-        <p className={themeSystem.typography("body-sm", "mt-1")}>
-          {translate("admin.scoringPage.whatAFinishedLevelIsWorth")}
-        </p>
-      </div>}
-
-      <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
-        <UISectionHeader
-          title={translate("admin.scoringPage.rewards")}
-          subtitle={translate("admin.scoringPage.appliesToEverySkillInstalledOr")}
-          icon={<Star className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />}
-          action={
-            ScoringAPI.isEdited() ? (
-              <button
-                onClick={() => {
-                  ScoringAPI.reset();
-                  playSound("pop");
-                }}
-                className={themeSystem.button("secondary", "sm")}
-              >
-                <RotateCcw />
-                {translate("admin.scoringPage.reset")}
-              </button>
-            ) : undefined
-          }
-        />
-
-        <div className="space-y-3">
-          <ScoringSlider
-            label={translate("admin.scoringPage.twoStarShare")}
-            description={translate("admin.scoringPage.howMuchOfALevelS")}
-            value={config.twoStarShare}
-            min={0}
-            max={1}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => set({ twoStarShare: v })}
-          />
-          <ScoringSlider
-            label={translate("admin.scoringPage.oneStarShare")}
-            description={translate("admin.scoringPage.sameForARoundBelowThe")}
-            value={config.oneStarShare}
-            min={0}
-            max={1}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => set({ oneStarShare: v })}
-          />
-          <ScoringSlider
-            label={translate("admin.scoringPage.xpPerLevel")}
-            description={translate("admin.scoringPage.whatOneFinishedLevelIsWorth")}
-            value={config.xpPerLevel}
-            min={0}
-            max={200}
-            step={5}
-            format={(v) => `${v} XP`}
-            onChange={(v) => set({ xpPerLevel: v })}
-          />
-          <ScoringSlider
-            label={translate("admin.scoringPage.threeStarsAt")}
-            description={translate("admin.scoringPage.firstTryAccuracyNeededForA")}
-            value={config.threeStarAt}
-            min={0.5}
-            max={1}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => set({ threeStarAt: v })}
-          />
-          <ScoringSlider
-            label={translate("admin.scoringPage.twoStarsAt")}
-            description={translate("admin.scoringPage.belowThisARoundEarnsOne")}
-            value={config.twoStarAt}
-            min={0}
-            max={0.95}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => set({ twoStarAt: v })}
-          />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          {!embedded && <h2 className={themeSystem.typography("h2")}>{k("pageTitle")}</h2>}
+          <p className={themeSystem.typography("body-sm", embedded ? "" : "mt-1")}>{k("pageIntro")}</p>
         </div>
-      </section>
+        {edited && (
+          <button
+            type="button"
+            onClick={() => {
+              ScoringAPI.reset();
+              StreakAPI.reset();
+              CoinsAPI.reset();
+              playSound("pop");
+            }}
+            className={themeSystem.button("secondary", "sm")}
+          >
+            <RotateCcw />
+            {k("resetAll")}
+          </button>
+        )}
+      </div>
 
-      <StreakSection />
+      <Card title={k("stars")} subtitle={k("starsSub")} icon={<Star className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />}>
+        <ScoringSlider label={k("threeStarsAt")} description={k("firstTryAccuracyNeededForA")} value={xp.threeStarAt} min={0.5} max={1} step={0.05} format={pct} onChange={(v) => setXp({ threeStarAt: v })} />
+        <ScoringSlider label={k("twoStarsAt")} description={k("belowThisARoundEarnsOne")} value={xp.twoStarAt} min={0} max={0.95} step={0.05} format={pct} onChange={(v) => setXp({ twoStarAt: v })} />
+        <ScoringSlider label={k("twoStarShare")} description={k("twoStarShareHelp")} value={xp.twoStarShare} min={0} max={1} step={0.05} format={pct} onChange={(v) => setXp({ twoStarShare: v })} />
+        <ScoringSlider label={k("oneStarShare")} description={k("sameForARoundBelowThe")} value={xp.oneStarShare} min={0} max={1} step={0.05} format={pct} onChange={(v) => setXp({ oneStarShare: v })} />
+      </Card>
+
+      <Card title={k("roundPays")} subtitle={k("roundPaysSub")} icon={<Coins className="w-5 h-5 text-pink-600 dark:text-pink-400" />}>
+        <ScoringSlider label={k("xpPerLevel")} description={k("whatOneFinishedLevelIsWorth")} value={xp.xpPerLevel} min={0} max={200} step={5} format={(v) => `${v} XP`} onChange={(v) => setXp({ xpPerLevel: v })} />
+        <ScoringSwitch label={k("countCoins")} description={k("countCoinsHelp")} checked={coinsOn} onChange={() => setCoins({ enabled: !coinsOn })} />
+        {coinsOn && (
+          <>
+            <ScoringSlider label={k("coinsPerRound")} description={k("coinsPerRoundHelp")} value={coins.perRound} min={0} max={50} step={1} format={num} onChange={(v) => setCoins({ perRound: v })} />
+            <ScoringSlider label={k("belowGrade")} description={k("belowGradeHelp")} value={coins.belowGradeShare} min={0} max={1} step={0.05} format={pct} onChange={(v) => setCoins({ belowGradeShare: v })} />
+            <ScoringSlider label={k("aboveGrade")} description={k("aboveGradeHelp")} value={coins.aboveGradeShare} min={1} max={3} step={0.1} format={pct} onChange={(v) => setCoins({ aboveGradeShare: v })} />
+            <ScoringSlider label={k("pagesPerCoin")} description={k("pagesPerCoinHelp")} value={coins.pagesPerCoin} min={1} max={10} step={1} format={num} onChange={(v) => setCoins({ pagesPerCoin: v })} />
+            <ScoringSlider label={k("bookMin")} description={k("bookMinHelp")} value={coins.bookMin} min={0} max={50} step={1} format={num} onChange={(v) => setCoins({ bookMin: v })} />
+            <ScoringSlider label={k("bookMax")} description={k("bookMaxHelp")} value={coins.bookMax} min={0} max={100} step={1} format={num} onChange={(v) => setCoins({ bookMax: v })} />
+            <ScoringSlider label={k("dailyCap")} description={k("dailyCapHelp")} value={coins.dailyCap} min={10} max={500} step={10} format={num} onChange={(v) => setCoins({ dailyCap: v })} />
+          </>
+        )}
+      </Card>
+
+      <Card title={k("learningStreak")} subtitle={k("oneDayOfPracticeInAny")} icon={<Flame className="w-5 h-5 text-orange-500" />}>
+        <ScoringSwitch label={k("countStreaks")} description={k("offHidesTheFlameEverywhereAnd")} checked={streak.enabled} onChange={() => setStreak({ enabled: !streak.enabled })} />
+        {streak.enabled && (
+          <>
+            <ScoringSlider label={k("roundsPerDay")} description={k("howManyFinishedRoundsMakeA")} value={streak.roundsPerDay} min={1} max={10} step={1} format={num} onChange={(v) => setStreak({ roundsPerDay: v })} />
+            <ScoringSlider label={k("daysForgiven")} description={k("missedDaysARunSurvivesZero")} value={streak.graceDays} min={0} max={6} step={1} format={num} onChange={(v) => setStreak({ graceDays: v })} />
+            <ScoringSlider
+              label={k("dayStartsAt")}
+              description={k("whenANewDayBeginsOn")}
+              value={streak.dayStartHour}
+              min={0}
+              max={23}
+              step={1}
+              format={(v) => (v === 0 ? "12am" : v < 12 ? `${v}am` : v === 12 ? "12pm" : `${v - 12}pm`)}
+              onChange={(v) => setStreak({ dayStartHour: v })}
+            />
+            {coinsOn && (
+              <>
+                <ScoringSlider label={k("freezePrice")} description={k("freezePriceHelp")} value={coins.freezePrice} min={5} max={300} step={5} format={num} onChange={(v) => setCoins({ freezePrice: v })} />
+                <ScoringSlider label={k("freezeHold")} description={k("freezeHoldHelp")} value={coins.freezeHold} min={0} max={5} step={1} format={num} onChange={(v) => setCoins({ freezeHold: v })} />
+                <ScoringSlider label={k("streak3")} description={k("streakPrizeHelp")} value={coins.streak3} min={0} max={200} step={5} format={num} onChange={(v) => setCoins({ streak3: v })} />
+                <ScoringSlider label={k("streak7")} description={k("streakPrizeHelp")} value={coins.streak7} min={0} max={500} step={5} format={num} onChange={(v) => setCoins({ streak7: v })} />
+                <ScoringSlider label={k("streak30")} description={k("streakPrizeHelp")} value={coins.streak30} min={0} max={1000} step={10} format={num} onChange={(v) => setCoins({ streak30: v })} />
+              </>
+            )}
+          </>
+        )}
+      </Card>
+
+      {coinsOn && (
+        <Card title={k("bonusCoins")} subtitle={k("bonusCoinsSub")} icon={<Gift className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}>
+          <ScoringSlider label={k("planDone")} description={k("planDoneHelp")} value={coins.planDone} min={0} max={100} step={5} format={num} onChange={(v) => setCoins({ planDone: v })} />
+          <ScoringSlider label={k("firstRound")} description={k("firstRoundHelp")} value={coins.firstRound} min={0} max={50} step={1} format={num} onChange={(v) => setCoins({ firstRound: v })} />
+          <ScoringSlider label={k("newBadge")} description={k("newBadgeHelp")} value={coins.newBadge} min={0} max={200} step={5} format={num} onChange={(v) => setCoins({ newBadge: v })} />
+          <ScoringSlider label={k("groupCorrect")} description={k("groupCorrectHelp")} value={coins.groupCorrect} min={0} max={10} step={1} format={num} onChange={(v) => setCoins({ groupCorrect: v })} />
+          <ScoringSlider label={k("groupFinish")} description={k("groupFinishHelp")} value={coins.groupFinish} min={0} max={50} step={1} format={num} onChange={(v) => setCoins({ groupFinish: v })} />
+        </Card>
+      )}
+
+      <ScoringSimulator />
+
+      {coinsOn && <p className="text-xs text-muted">{k("coinsNotLiveYet")}</p>}
     </div>
   );
 };

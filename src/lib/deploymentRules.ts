@@ -15,11 +15,12 @@
 
 import { ApiError, accessToken, request } from "./sync";
 
-/** The three rules, and the key each store reads on this device. */
+/** The rules, and the key each store reads on this device. */
 export const RULE_KEYS = {
   scoring: "koda_scoring_v1",
   streak: "koda_streak_v1",
   badges: "koda_badges_v1",
+  coins: "koda_coins_v1",
 } as const;
 
 export type RuleKind = keyof typeof RULE_KEYS;

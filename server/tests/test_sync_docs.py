@@ -403,7 +403,7 @@ async def test_the_reward_rules_are_not_family_documents_any_more(client, parent
     failure, it is a kind the store no longer holds. Refused loudly rather than
     stored quietly, because a row nothing reads back is worse than an error.
     """
-    for kind in ("scoring", "streak", "badges"):
+    for kind in ("scoring", "streak", "badges", "coins"):
         r = await client.post(
             "/sync/push",
             json={"mutations": [mutation(f"op_{kind}", kind=kind, key="default", body={"x": 1})]},

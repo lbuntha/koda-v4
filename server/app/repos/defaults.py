@@ -20,7 +20,7 @@ from app.models.common import now
 
 #: The kinds this collection holds. A closed list for the same reason
 #: `DOC_KINDS` is one: a typo in a client should not create a row nothing reads.
-DEFAULT_KINDS = ("scoring", "streak", "badges")
+DEFAULT_KINDS = ("scoring", "streak", "badges", "coins")
 
 
 async def all_defaults(db: AsyncIOMotorDatabase) -> dict[str, Any]:
