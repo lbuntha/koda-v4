@@ -316,3 +316,56 @@ describe("a finished book, trace or Rebus round", () => {
     expect(heard).toBe(1);
   });
 });
+
+describe("a streak freeze", () => {
+  /**
+   * Bought with coins: one freeze carries the run over one missed day (a week,
+   * counted weekly). It is used up when the child comes back, not while they
+   * are away, and only for the days the grace days did not already cover.
+   */
+  const rule = { enabled: true, roundsPerDay: 1, graceDays: 0, dayStartHour: 0 };
+  const ran = (day: string) => learner({ streakDays: 5, longestStreak: 5, lastStreakDay: day, lastPracticeDay: day, dailySolved: 1 });
+
+  it("keeps a run alive over a missed day, and names the day it covers", async () => {
+    const { applyPractice, freezeKeysFor, observeStreak } = await mod();
+    const p = ran("2026-08-20");
+    expect(observeStreak(p, rule, on("2026-08-22"), "daily", 0).days).toBe(0);
+    expect(observeStreak(p, rule, on("2026-08-22"), "daily", 1).days).toBe(5);
+    expect(freezeKeysFor(p, rule, on("2026-08-22"), "daily", 1)).toEqual(["freeze:2026-08-21"]);
+    expect(applyPractice(p, rule, on("2026-08-22"), "daily", 1).streakDays).toBe(6);
+    expect(applyPractice(p, rule, on("2026-08-22"), "daily", 0).streakDays).toBe(1);
+  });
+
+  it("is not used when the run needs none, or when there are too few to save it", async () => {
+    const { freezeKeysFor } = await mod();
+    expect(freezeKeysFor(ran("2026-08-21"), rule, on("2026-08-22"), "daily", 2)).toEqual([]);
+    expect(freezeKeysFor(ran("2026-08-18"), rule, on("2026-08-22"), "daily", 2)).toEqual([]);
+    expect(freezeKeysFor(ran("2026-08-19"), rule, on("2026-08-22"), "daily", 2)).toEqual(["freeze:2026-08-20", "freeze:2026-08-21"]);
+  });
+
+  it("covers only what the grace days do not", async () => {
+    const { freezeKeysFor } = await mod();
+    const graceful = { ...rule, graceDays: 1 };
+    expect(freezeKeysFor(ran("2026-08-20"), graceful, on("2026-08-22"), "daily", 1)).toEqual([]);
+    expect(freezeKeysFor(ran("2026-08-19"), graceful, on("2026-08-22"), "daily", 1)).toEqual(["freeze:2026-08-21"]);
+  });
+
+  it("covers a week when the run is counted weekly", async () => {
+    const { freezeKeysFor, applyPractice } = await mod();
+    const p = learner({ streakDays: 3, longestStreak: 3, lastStreakDay: "2026-08-10", lastPracticeDay: "2026-08-10" });
+    expect(freezeKeysFor(p, rule, on("2026-08-26"), "weekly", 1)).toEqual(["freeze:2026-08-17"]);
+    expect(applyPractice(p, rule, on("2026-08-26"), "weekly", 1).streakDays).toBe(4);
+  });
+
+  it("uses freezes from the bank when a real practice crosses the gap", async () => {
+    const { recordPractice, setFreezeBank } = await mod();
+    const used: string[][] = [];
+    setFreezeBank({ held: () => 1, use: (keys) => used.push([...keys]) });
+    vi.setSystemTime(on("2026-08-22"));
+    const next = recordPractice(ran("2026-08-20"));
+    vi.useRealTimers();
+    expect(next.streakDays).toBe(6);
+    expect(used).toEqual([["freeze:2026-08-21"]]);
+    setFreezeBank(null);
+  });
+});

@@ -21,6 +21,7 @@ export const RULE_KEYS = {
   streak: "koda_streak_v1",
   badges: "koda_badges_v1",
   coins: "koda_coins_v1",
+  shop: "koda_shop_v1",
 } as const;
 
 export type RuleKind = keyof typeof RULE_KEYS;

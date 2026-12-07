@@ -1,0 +1,290 @@
+/**
+ * The coin shop: what a child can spend coins on.
+ *
+ * Two halves, like the coin rule:
+ *
+ *   - **Kinds** (here, in code): what an item *does*. A streak freeze is used
+ *     up; a banner, a frame or an avatar is kept and worn. Adding a kind later
+ *     (album cards) is one entry in `KINDS` and one way to draw it.
+ *   - **The catalogue** (`ShopAPI`, a deployment rule): which items are for
+ *     sale, at what price, under what name, for which ages. The owner edits it
+ *     in Admin → Shop; these defaults ship with the app and work offline.
+ *
+ * What a child owns lives in their coin record (`coinLedger.ts`), so buying
+ * works offline and every device agrees. Design: docs/superpowers/plans/
+ * 2026-12-08-coin-shop.md.
+ */
+
+import { useSyncExternalStore } from "react";
+import { CoinLedger, type BuyRefusal } from "./coinLedger";
+import { CoinsAPI } from "./coins";
+import { saveDeploymentRule } from "./deploymentRules";
+import { setFreezeBank } from "./streak";
+
+export type ShopKind = "freeze" | "banner" | "frame" | "avatar";
+
+export interface KindRule {
+  /** Owned for good (worn from My things) rather than used up. */
+  keep: boolean;
+  /** The slot a kept item is worn in; one item per slot. */
+  slot?: "banner" | "frame" | "avatar";
+}
+
+export const KINDS: Record<ShopKind, KindRule> = {
+  freeze: { keep: false },
+  banner: { keep: true, slot: "banner" },
+  frame: { keep: true, slot: "frame" },
+  avatar: { keep: true, slot: "avatar" },
+};
+
+/** Ring colours a frame may be. No yellow (hard to read); the coin's gold is the coin's alone. */
+export const FRAME_COLOURS = ["violet", "sky", "rose", "emerald", "indigo", "rainbow"] as const;
+export type FrameColour = (typeof FRAME_COLOURS)[number];
+
+/** The Home banner pictures that ship with the app (see `ChildHomeHero`). */
+export const BANNER_THEMES = ["storybook", "fishing", "exploring", "stargazing"] as const;
+
+export interface ShopItem {
+  id: string;
+  kind: ShopKind;
+  /** Coins. A freeze takes its price from the coin rule instead (Admin → Scoring → Streak). */
+  price: number;
+  /**
+   * What it shows: a banner theme id or an art asset id (banner), a frame
+   * colour (frame), an art asset id (avatar). Unused for a freeze.
+   */
+  value: string;
+  /** Owner's own names; a shipped item is named by the app's translations. */
+  names?: { en?: string; km?: string };
+  /** Ages it is offered to, inclusive. Missing: every age. */
+  ages?: [number, number];
+  /** Not for sale now. A child who owns it keeps it and keeps wearing it. */
+  hidden?: boolean;
+  /** Added by the owner (can be deleted); shipped items can only be hidden. */
+  custom?: boolean;
+}
+
+export interface ShopConfig {
+  /** The shop at all. Off: no Shop button, nothing to buy; owned things stay worn. */
+  enabled: boolean;
+  items: ShopItem[];
+}
+
+export const SHOP_DEFAULTS: ShopConfig = {
+  enabled: true,
+  items: [
+    { id: "streak-freeze", kind: "freeze", price: 50, value: "" },
+    { id: "frame-violet", kind: "frame", price: 250, value: "violet" },
+    { id: "frame-sky", kind: "frame", price: 250, value: "sky" },
+    { id: "frame-rose", kind: "frame", price: 250, value: "rose" },
+    { id: "frame-emerald", kind: "frame", price: 250, value: "emerald" },
+    { id: "frame-rainbow", kind: "frame", price: 400, value: "rainbow" },
+    { id: "banner-fishing", kind: "banner", price: 300, value: "fishing" },
+    { id: "banner-exploring", kind: "banner", price: 300, value: "exploring" },
+    { id: "banner-stargazing", kind: "banner", price: 300, value: "stargazing" },
+  ],
+};
+
+const STORAGE_KEY = "koda_shop_v1";
+const ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
+const MAX_ITEMS = 200;
+
+const text = (v: unknown, max = 40): string | undefined => {
+  if (typeof v !== "string") return undefined;
+  const s = v.trim().slice(0, max);
+  return s || undefined;
+};
+
+/** One item, or null when it cannot be sold or drawn. */
+export const sanitiseItem = (raw: unknown): ShopItem | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<ShopItem>;
+  if (typeof r.id !== "string" || !ID.test(r.id)) return null;
+  if (!r.kind || !(r.kind in KINDS)) return null;
+  const price = Math.round(Number(r.price));
+  if (!Number.isFinite(price) || price < 1 || price > 5000) return null;
+  const value = typeof r.value === "string" ? r.value.trim().slice(0, 80) : "";
+  if (r.kind === "frame" && !(FRAME_COLOURS as readonly string[]).includes(value)) return null;
+  if ((r.kind === "banner" || r.kind === "avatar") && !value) return null;
+  const names = { en: text(r.names?.en), km: text(r.names?.km) };
+  const lo = Math.round(Number(r.ages?.[0]));
+  const hi = Math.round(Number(r.ages?.[1]));
+  const ages: [number, number] | undefined =
+    Array.isArray(r.ages) && Number.isFinite(lo) && Number.isFinite(hi) && lo >= 3 && hi <= 99 && lo <= hi ? [lo, hi] : undefined;
+  return {
+    id: r.id,
+    kind: r.kind,
+    price,
+    value,
+    ...(names.en || names.km ? { names: { ...(names.en ? { en: names.en } : {}), ...(names.km ? { km: names.km } : {}) } } : {}),
+    ...(ages ? { ages } : {}),
+    ...(r.hidden ? { hidden: true } : {}),
+    ...(r.custom ? { custom: true } : {}),
+  };
+};
+
+/** Keeps a hand-edited or half-pulled catalogue from showing anything broken. */
+export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopConfig => {
+  const seen = new Set<string>();
+  const items: ShopItem[] = [];
+  for (const it of Array.isArray(raw?.items) ? raw.items : SHOP_DEFAULTS.items) {
+    const item = sanitiseItem(it);
+    if (!item || seen.has(item.id)) continue;
+    seen.add(item.id);
+    items.push(item);
+    if (items.length >= MAX_ITEMS) break;
+  }
+  return { enabled: raw?.enabled !== false, items };
+};
+
+const listeners = new Set<() => void>();
+let version = 0;
+
+const load = (): ShopConfig => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? sanitiseShop(JSON.parse(raw) as Partial<ShopConfig>) : sanitiseShop(SHOP_DEFAULTS);
+  } catch {
+    return sanitiseShop(SHOP_DEFAULTS);
+  }
+};
+
+let config: ShopConfig = load();
+
+const persist = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    void saveDeploymentRule("shop", config);
+  } catch {
+    /* a blocked store costs this device the saved catalogue only */
+  }
+  version += 1;
+  for (const cb of listeners) cb();
+};
+
+export const ShopAPI = {
+  version: () => version,
+  subscribe(cb: () => void): () => void {
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+  },
+  current(): ShopConfig {
+    return config;
+  },
+  update(next: Partial<ShopConfig>): void {
+    config = sanitiseShop({ ...config, ...next });
+    persist();
+  },
+  /** Change one item (by id), keeping its place. */
+  updateItem(id: string, patch: Partial<ShopItem>): void {
+    this.update({ items: config.items.map((it) => (it.id === id ? { ...it, ...patch, id, kind: it.kind } : it)) });
+  },
+  /** Add an owner's item at the end. False when the id is taken or the item is not valid. */
+  addItem(item: ShopItem): boolean {
+    const clean = sanitiseItem({ ...item, custom: true });
+    if (!clean || config.items.some((it) => it.id === clean.id)) return false;
+    this.update({ items: [...config.items, clean] });
+    return true;
+  },
+  /** Only an owner's own item; a shipped one is hidden instead. */
+  removeItem(id: string): void {
+    this.update({ items: config.items.filter((it) => it.id !== id || !it.custom) });
+  },
+  move(id: string, by: -1 | 1): void {
+    const items = [...config.items];
+    const i = items.findIndex((it) => it.id === id);
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= items.length) return;
+    [items[i], items[j]] = [items[j], items[i]];
+    this.update({ items });
+  },
+  isEdited(): boolean {
+    return JSON.stringify(config) !== JSON.stringify(sanitiseShop(SHOP_DEFAULTS));
+  },
+  reset(): void {
+    config = sanitiseShop(SHOP_DEFAULTS);
+    persist();
+  },
+  /** Any item ever in the catalogue by id, for drawing what a child owns. */
+  item(id: string): ShopItem | undefined {
+    return config.items.find((it) => it.id === id);
+  },
+};
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    config = load();
+    version += 1;
+    for (const cb of listeners) cb();
+  });
+}
+
+/** The catalogue, live. */
+export function useShop(): ShopConfig {
+  useSyncExternalStore(ShopAPI.subscribe, ShopAPI.version);
+  return ShopAPI.current();
+}
+
+/* ------------------------------------------------------------------ *
+ * A child and the shop.
+ * ------------------------------------------------------------------ */
+
+/** What an item costs now: a freeze follows the coin rule's freeze price. */
+export const priceOf = (item: ShopItem): number => (item.kind === "freeze" ? CoinsAPI.current().freezePrice : item.price);
+
+/** For sale to a child of this age (unknown age: everything not age-limited, and the rest too). */
+export const offeredTo = (item: ShopItem, age?: number): boolean =>
+  !item.hidden && (!item.ages || age === undefined || (age >= item.ages[0] && age <= item.ages[1]));
+
+/** Streak freezes held now: every freeze bought, less every one used up. */
+export const freezesHeld = (learner: string, items: readonly ShopItem[] = ShopAPI.current().items): number => {
+  const bought = items.filter((it) => it.kind === "freeze").reduce((s, it) => s + CoinLedger.bought(learner, it.id), 0);
+  return Math.max(0, bought - CoinLedger.usedKeys(learner, "freeze:").length);
+};
+
+export const ownsItem = (learner: string, item: ShopItem): boolean =>
+  KINDS[item.kind].keep ? CoinLedger.bought(learner, item.id) > 0 : freezesHeld(learner) > 0;
+
+/** Buy one. `null` when bought; otherwise why not. */
+export function buyItem(learner: string, item: ShopItem): BuyRefusal | null {
+  if (!ShopAPI.current().enabled || item.hidden) return "free";
+  const rule = KINDS[item.kind];
+  if (item.kind === "freeze") {
+    return CoinLedger.buy(learner, { id: item.id, price: priceOf(item), hold: CoinsAPI.current().freezeHold, holding: freezesHeld(learner) });
+  }
+  return CoinLedger.buy(learner, { id: item.id, price: priceOf(item), keep: rule.keep });
+}
+
+/** Wear a kept item the child owns (or `null` to take that slot off). False when not theirs. */
+export function wearItem(learner: string, slot: "banner" | "frame" | "avatar", item: ShopItem | null): boolean {
+  if (item && (KINDS[item.kind].slot !== slot || CoinLedger.bought(learner, item.id) === 0)) return false;
+  CoinLedger.equip(learner, slot, item?.id ?? "");
+  return true;
+}
+
+/** The item worn in a slot, if the child still owns it and it still exists. */
+export function wornItem(learner: string, slot: "banner" | "frame" | "avatar"): ShopItem | undefined {
+  const id = CoinLedger.equipped(learner)[slot]?.id;
+  if (!id) return undefined;
+  const item = ShopAPI.item(id);
+  return item && CoinLedger.bought(learner, id) > 0 ? item : undefined;
+}
+
+/**
+ * Give the streak this child's freezes: held ones keep the flame alive across
+ * a gap, and a practice that crosses one uses them up. Returns the undo.
+ */
+export function installFreezeBank(learner: string): () => void {
+  const bank = {
+    held: () => (ShopAPI.current().enabled ? freezesHeld(learner) : 0),
+    use: (keys: readonly string[]) => CoinLedger.use(learner, keys),
+  };
+  setFreezeBank(bank);
+  // Bought or used on any device: the flame is asked again.
+  const off = CoinLedger.subscribe(() => setFreezeBank(bank));
+  return () => {
+    off();
+    setFreezeBank(null);
+  };
+}

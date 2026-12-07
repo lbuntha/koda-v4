@@ -211,11 +211,65 @@ const stillRunning = (
   now: string,
   config: StreakConfig,
   cadence: GoalCadence = "daily",
+  freezes = 0,
 ): boolean => {
   const gap = daysBetween(since, now);
   // `graceDays + 1` periods: the period before this one is never a miss, so one
-  // forgiven period means a gap of two still continues the run.
-  return gap >= 0 && gap <= periodDays(cadence) * (config.graceDays + 1);
+  // forgiven period means a gap of two still continues the run. Each streak
+  // freeze the child holds forgives one period more.
+  return gap >= 0 && gap <= periodDays(cadence) * (config.graceDays + 1 + Math.max(0, freezes));
+};
+
+/** The period key `n` periods after `from` (a day, or a Monday counted weekly). */
+const periodAfter = (from: string, n: number, cadence: GoalCadence): string => {
+  const d = new Date(`${from}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n * periodDays(cadence));
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * The streak freezes a practice `now` would use up: one per missed period the
+ * grace days do not cover, named by that period (`freeze:2026-08-21`). Empty
+ * when the run needs none, or when `held` is too few to save it — a freeze is
+ * never spent on a run that ends anyway.
+ */
+export const freezeKeysFor = (
+  progress: UserProgress,
+  config: StreakConfig,
+  now: Date = new Date(),
+  cadence: GoalCadence = "daily",
+  held = 0,
+): string[] => {
+  if (!config.enabled || held <= 0 || progress.lastStreakDay === null) return [];
+  const period = periodKey(now, config, cadence);
+  if (progress.lastStreakDay === period) return [];
+  const missed = Math.round(daysBetween(progress.lastStreakDay, period) / periodDays(cadence)) - 1;
+  const needed = missed - config.graceDays;
+  if (needed <= 0 || needed > held) return [];
+  // The grace days forgive the first misses; the freezes cover the latest ones.
+  return Array.from({ length: needed }, (_, i) => `freeze:${periodAfter(progress.lastStreakDay!, missed - needed + 1 + i, cadence)}`);
+};
+
+/**
+ * Where streak freezes come from: the shop installs one for the child playing.
+ * Kept out of this file so the rule stays pure and the streak needs no coins.
+ */
+export interface FreezeBank {
+  held(): number;
+  use(keys: readonly string[]): void;
+}
+let freezeBank: FreezeBank | null = null;
+export const setFreezeBank = (bank: FreezeBank | null): void => {
+  freezeBank = bank;
+  version += 1;
+  for (const cb of listeners) cb();
+};
+const heldFreezes = (): number => {
+  try {
+    return Math.max(0, freezeBank?.held() ?? 0);
+  } catch {
+    return 0;
+  }
 };
 
 /** What a learner's streak reads as right now, without writing anything. */
@@ -245,6 +299,7 @@ export const observeStreak = (
   config: StreakConfig,
   now: Date = new Date(),
   cadence: GoalCadence = "daily",
+  freezes = 0,
 ): StreakView => {
   // The daily count is always daily: how much a child did today is a different
   // question from how the run is counted, and a weekly cadence must not make
@@ -256,7 +311,7 @@ export const observeStreak = (
   const running =
     config.enabled &&
     progress.lastStreakDay !== null &&
-    stillRunning(progress.lastStreakDay, period, config, cadence);
+    stillRunning(progress.lastStreakDay, period, config, cadence, freezes);
 
   return {
     days: running ? progress.streakDays : 0,
@@ -285,6 +340,7 @@ export const applyPractice = (
   config: StreakConfig,
   now: Date = new Date(),
   cadence: GoalCadence = "daily",
+  freezes = 0,
 ): UserProgress => {
   const today = dayKey(now, config.dayStartHour);
   const period = periodKey(now, config, cadence);
@@ -307,7 +363,7 @@ export const applyPractice = (
 
   const continues =
     progress.lastStreakDay !== null &&
-    stillRunning(progress.lastStreakDay, period, config, cadence);
+    stillRunning(progress.lastStreakDay, period, config, cadence, freezes);
   const streakDays = continues ? progress.streakDays + 1 : 1;
 
   return {
@@ -318,9 +374,21 @@ export const applyPractice = (
   };
 };
 
-/** `applyPractice` against the rule the family has saved and the real clock. */
-export const recordPractice = (progress: UserProgress, now: Date = new Date()): UserProgress =>
-  applyPractice(progress, StreakAPI.current(), now, ChildSettingsAPI.current().goalCadence);
+/**
+ * `applyPractice` against the rule the family has saved and the real clock,
+ * using up any streak freezes the run needs to carry over a gap.
+ */
+export const recordPractice = (progress: UserProgress, now: Date = new Date()): UserProgress => {
+  const config = StreakAPI.current();
+  const cadence = ChildSettingsAPI.current().goalCadence;
+  const held = heldFreezes();
+  const next = applyPractice(progress, config, now, cadence, held);
+  const keys = freezeKeysFor(progress, config, now, cadence, held);
+  // Only once the run really continued (a day needing two rounds may not have yet).
+  // Using is once per key, so a repeated call (React's double updater) uses nothing more.
+  if (keys.length && next.lastStreakDay !== progress.lastStreakDay && next.streakDays > 1) freezeBank?.use(keys);
+  return next;
+};
 
 /**
  * The streak as a component should print it.
@@ -335,7 +403,7 @@ export const useStreak = (progress: UserProgress): StreakView & { config: Streak
   useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
   const config = StreakAPI.current();
   const cadence = ChildSettingsAPI.current().goalCadence;
-  return { ...observeStreak(progress, config, new Date(), cadence), config };
+  return { ...observeStreak(progress, config, new Date(), cadence, heldFreezes()), config };
 };
 
 /* ------------------------------------------------------------------ *

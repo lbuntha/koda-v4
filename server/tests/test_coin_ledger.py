@@ -80,3 +80,25 @@ async def test_a_child_cannot_write_another_childs_wallet(client, signup_body):
         headers=auth(child),
     )
     assert r.status_code == 403
+
+
+def test_merge_keeps_what_was_bought_used_and_worn():
+    a = {
+        "earned": 300,
+        "spent": 100,
+        "items": {"streak-freeze": 1, "frame-emerald": 1},
+        "used": {"freeze:2026-12-01": "2026-12-03"},
+        "equipped": {"frame": {"id": "frame-emerald", "at": "2026-12-05T10:00:00.000Z"}},
+    }
+    b = {
+        "earned": 300,
+        "spent": 150,
+        "items": {"streak-freeze": 2, "bad": -1},
+        "used": {"freeze:2026-12-04": "2026-12-06"},
+        "equipped": {"frame": {"id": "frame-rose", "at": "2026-12-06T10:00:00.000Z"}, "x": {"id": 3}},
+    }
+    merged = coin_ledger.merge_counter(a, b, 120)
+    assert merged["items"] == {"streak-freeze": 2, "frame-emerald": 1}
+    assert sorted(merged["used"]) == ["freeze:2026-12-01", "freeze:2026-12-04"]
+    assert merged["equipped"] == {"frame": {"id": "frame-rose", "at": "2026-12-06T10:00:00.000Z"}}
+    assert merged["spent"] == 150

@@ -9,6 +9,8 @@ const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v)
 /** Days of per-day coins kept: today's cap only needs today, a week is plenty. */
 export const COIN_DAYS_KEPT = 35;
 export const COIN_HISTORY_KEPT = 30;
+/** Most use keys kept (freezes used up): years of them, and still small. */
+export const COIN_USES_KEPT = 400;
 /** A `paid` value that never expires (welcome gift, a badge's prize). */
 export const FOREVER = "*";
 
@@ -24,6 +26,13 @@ export interface CoinEntry {
   stars?: number;
 }
 
+/** What a child is wearing for one kind of shop item, and since when. */
+export interface Worn {
+  id: string;
+  /** ISO time; the newest choice wins across devices. */
+  at: string;
+}
+
 export interface CoinCounter {
   earned: number;
   spent: number;
@@ -31,6 +40,12 @@ export interface CoinCounter {
   /** Bonus key → the day it was paid, or `FOREVER`. */
   paid: Record<string, string>;
   history: CoinEntry[];
+  /** Shop item → how many this device bought. Only grows. */
+  items: Record<string, number>;
+  /** Use key (e.g. `freeze:2026-12-04`) → the day it was used. Only grows. */
+  used: Record<string, string>;
+  /** Item kind → the item worn. Not a count: the newest choice wins. */
+  equipped: Record<string, Worn>;
 }
 
 /** Any stored shape, made safe to add up. */
@@ -42,7 +57,24 @@ export const cleanCounter = (raw: Partial<CoinCounter> | null | undefined): Coin
   const history = Array.isArray(raw?.history)
     ? raw.history.filter((e): e is CoinEntry => !!e && typeof e.at === "string" && typeof e.coins === "number")
     : [];
-  return { earned: num(raw?.earned), spent: num(raw?.spent), days, paid, history };
+  const items: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw?.items ?? {})) if (Math.round(num(v)) > 0) items[k] = Math.round(num(v));
+  const used: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw?.used ?? {})) if (typeof v === "string") used[k] = v;
+  const equipped: Record<string, Worn> = {};
+  for (const [k, v] of Object.entries(raw?.equipped ?? {})) {
+    if (v && typeof v === "object" && typeof (v as Worn).id === "string" && typeof (v as Worn).at === "string") {
+      equipped[k] = { id: (v as Worn).id, at: (v as Worn).at };
+    }
+  }
+  return { earned: num(raw?.earned), spent: num(raw?.spent), days, paid, history, items, used, equipped };
+};
+
+/** The newer of two worn choices for each kind. */
+export const newestWorn = (a: Record<string, Worn>, b: Record<string, Worn>): Record<string, Worn> => {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) if (!out[k] || v.at > out[k].at) out[k] = v;
+  return out;
 };
 
 /** Drop old days and expired once-only keys, keep the newest history. */
@@ -54,6 +86,7 @@ export const trimCounter = (c: CoinCounter): CoinCounter => {
     days: Object.fromEntries(keepDays.map((d) => [d, c.days[d]])),
     paid: Object.fromEntries(Object.entries(c.paid).filter(([, d]) => d === FOREVER || d >= oldest)),
     history: [...c.history].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, COIN_HISTORY_KEPT),
+    used: Object.fromEntries(Object.entries(c.used).sort(([, x], [, y]) => (x < y ? 1 : -1)).slice(0, COIN_USES_KEPT)),
   };
 };
 
@@ -68,7 +101,12 @@ export const mergeCoinCounters = (a: Partial<CoinCounter>, b: Partial<CoinCounte
   const days = { ...x.days };
   for (const [d, v] of Object.entries(y.days)) days[d] = Math.max(days[d] ?? 0, v);
   const newer = y.earned + y.spent > x.earned + x.spent ? y : x;
+  const items = { ...x.items };
+  for (const [k, v] of Object.entries(y.items)) items[k] = Math.max(items[k] ?? 0, v);
   return trimCounter({
+    items,
+    used: { ...x.used, ...y.used },
+    equipped: newestWorn(x.equipped, y.equipped),
     earned: Math.max(x.earned, y.earned),
     spent: Math.max(x.spent, y.spent),
     days,
