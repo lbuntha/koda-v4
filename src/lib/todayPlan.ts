@@ -275,6 +275,19 @@ export function markStepsDone(learnerId: string, day: string, keys: readonly str
   savePlan(learnerId, { ...stored, done });
 }
 
+/**
+ * Whether every step of the learner's plan for `day` is done, here or on
+ * another device. False when there is no plan for that day, or it is empty.
+ *
+ * For the coin earner: it asks after each finished activity, wherever the
+ * child is, so the plan prize does not wait for Home to be opened.
+ */
+export function wholePlanDone(learnerId: string, day: string, events: readonly LearningEvent[]): boolean {
+  const plan = readPlan(learnerId);
+  if (!plan || plan.day !== day || !plan.steps.length) return false;
+  return plan.steps.every((step) => stepDoneAnywhere(step, plan, events, learnerId));
+}
+
 /* Repaint when a pulled copy lands (the sync engine nudges with a storage event). */
 let version = 0;
 const listeners = new Set<() => void>();

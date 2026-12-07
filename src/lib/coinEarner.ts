@@ -5,6 +5,7 @@ import type { LearningEvent } from "./learning/events";
 import { LearningLog, localDayOf } from "./learning/learningLog";
 import { readLearningGrade } from "./learningGrade";
 import { ScoringAPI } from "./scoring";
+import { wholePlanDone } from "./todayPlan";
 
 /**
  * The one place learning pays coins.
@@ -140,6 +141,19 @@ export function earnPlanDone(learner: string, now: Date = new Date()): number {
 }
 
 /**
+ * The plan prize, paid the moment the last step is finished, wherever the
+ * child is. Home asks too; the once-a-day key keeps it to one payment.
+ */
+export function earnPlanIfDone(learner: string, events: readonly LearningEvent[], now: Date = new Date()): number {
+  if (!learner || !CoinsAPI.current().enabled) return 0;
+  const day = localDayOf(now);
+  if (CoinLedger.hasPaid(learner, `planDone:${day}`) || !wholePlanDone(learner, day, events)) return 0;
+  const paid = earnPlanDone(learner, now);
+  if (paid > 0) awardListeners.forEach((fn) => fn({ learner, coins: paid, base: 0, capped: false, welcome: 0, firstRound: 0, finish: 0 }));
+  return paid;
+}
+
+/**
  * The prize for each badge the first time it is earned.
  *
  * The first time a child's badges are seen, the ones they already hold are
@@ -194,6 +208,13 @@ let installed: (() => void) | null = null;
 
 /** Start paying for learning. Once per app; calling again is a no-op. */
 export function installCoinEarner(): () => void {
-  if (!installed) installed = LearningLog.onRecord((e) => void earnFor(e));
+  if (!installed)
+    installed = LearningLog.onRecord((e) => {
+      earnFor(e);
+      if (e.type === "lesson_completed" || e.type === "reading_finished") {
+        const day = localDayOf(new Date());
+        earnPlanIfDone(e.learnerId, LearningLog.all({ since: new Date(`${day}T00:00:00`).toISOString() }));
+      }
+    });
   return installed;
 }

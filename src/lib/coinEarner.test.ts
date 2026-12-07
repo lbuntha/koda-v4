@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CoinLedger, mergeCoinCounters } from "./coinLedger";
-import { alreadyMastered, earnBadgePrizes, earnFor, earnPlanDone, earnStreakPrize, gradeFit } from "./coinEarner";
+import { alreadyMastered, earnBadgePrizes, earnFor, earnPlanDone, earnPlanIfDone, earnStreakPrize, gradeFit } from "./coinEarner";
 import { CoinsAPI } from "./coins";
 import { ScoringAPI } from "./scoring";
 import type { LearningEvent } from "./learning/events";
@@ -99,6 +99,29 @@ describe("paying for learning", () => {
     CoinsAPI.update({ enabled: false });
     expect(earnFor(round(3), at)).toBeNull();
     expect(CoinLedger.balance("mia")).toBe(0);
+  });
+
+  it("pays the plan bonus when the last step is finished, without Home being opened", () => {
+    const plan = {
+      day: DAY,
+      createdAt: `${DAY}T08:00:00.000Z`,
+      reviewOn: true,
+      steps: [{ kind: "new", ref: "addition/l1" }, { kind: "new", ref: "addition/l2" }],
+      done: { "lesson:addition/l1": `${DAY}T08:30:00.000Z` },
+    };
+    localStorage.setItem("koda_today_plan_v1__mia", JSON.stringify(plan));
+    const step2 = round(3, { lessonId: "l2", ts: `${DAY}T09:00:00.000Z`, localDay: DAY });
+    expect(earnPlanIfDone("mia", [], at)).toBe(0);
+    expect(earnPlanIfDone("mia", [step2], at)).toBe(20);
+    expect(earnPlanIfDone("mia", [step2], at)).toBe(0);
+  });
+
+  it("pays no plan bonus for yesterday's plan", () => {
+    localStorage.setItem(
+      "koda_today_plan_v1__mia",
+      JSON.stringify({ day: "2026-12-06", createdAt: "2026-12-06T08:00:00.000Z", reviewOn: true, steps: [{ kind: "puzzle" }], done: { puzzle: "2026-12-06T09:00:00.000Z" } }),
+    );
+    expect(earnPlanIfDone("mia", [], at)).toBe(0);
   });
 
   it("pays the plan-done bonus once a day, outside the cap", () => {
