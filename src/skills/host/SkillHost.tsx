@@ -307,15 +307,22 @@ export const SkillHost: React.FC<SkillHostProps> = ({
   if (waitingForVoice) return <UIPageLoader label={translate("round.gettingReady")} />;
 
   if (!activity) {
-    // Visible rather than silent: a bad reference is a config bug worth seeing.
+    /* A lesson the child cannot open (a draft skill, an old link, a resume card
+       for a lesson since taken down) gets a way back, not a riddle. The
+       reference is still shown while developing, where it is a config bug. */
     return (
       <div className="flex-1 flex items-center justify-center p-8 text-center">
-        <div className="max-w-sm">
-          <p className="font-mono font-black text-slate-900 dark:text-white">Activity not found</p>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Nothing is registered for <code className="font-mono">{activityRef}</code>. Check the
-            skill registry.
-          </p>
+        <div className="max-w-sm space-y-4" data-testid="lesson-not-available">
+          <div>
+            <p className="text-ink font-bold">{translate("round.notAvailable")}</p>
+            <p className="text-sm text-muted mt-1">{translate("round.notAvailableNote")}</p>
+          </div>
+          <UIButton onClick={onExit}>{translate("round.backToLessons")}</UIButton>
+          {import.meta.env.DEV ? (
+            <p className="text-xs text-muted">
+              Nothing is registered for <code className="font-mono">{activityRef}</code>.
+            </p>
+          ) : null}
         </div>
       </div>
     );

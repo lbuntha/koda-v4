@@ -1755,6 +1755,8 @@
     "gettingReady": "Getting the game ready…",
     "couldNotLoad": "This game isn't downloaded yet. Connect to the internet once, then try again.",
     "tryAgain": "Try again",
+    "notAvailable": "This lesson isn't open yet.",
+    "notAvailableNote": "Pick another lesson to keep learning.",
     "startOver": "Start over",
     "howToPlay": {
       "title": "How to play",
