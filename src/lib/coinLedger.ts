@@ -131,6 +131,16 @@ export const CoinLedger = {
     return coins;
   },
 
+  /** Note once-only keys as given without paying (badges a child had before coins). */
+  markPaid(learner: string, keys: readonly string[], forever = true): void {
+    const fresh = keys.filter((k) => !this.hasPaid(learner, k));
+    if (!fresh.length) return;
+    const c = own(learner);
+    const day = localDayOf(new Date());
+    for (const k of fresh) c.paid[k] = forever ? FOREVER : day;
+    save(learner, c);
+  },
+
   /** Take coins on this device. False, and nothing taken, when the balance is short. */
   spend(learner: string, coins: number, why: string, ref?: string): boolean {
     const n = Math.round(num(coins));

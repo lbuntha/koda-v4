@@ -12,7 +12,7 @@ export interface CoinsModalProps {
   learner: string;
 }
 
-const WHY = ["round", "book", "welcome", "firstRound", "planDone"] as const;
+const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30"] as const;
 
 /** A child's coins: the balance, today's share of the daily cap, and what paid them. */
 export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner }) => {

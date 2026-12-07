@@ -260,6 +260,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
             standards: lesson.standards,
             ageBand: lesson.ageBand,
             practice: lesson.practice,
+            ...(race ? { group: true } : {}),
           }
         : undefined;
 

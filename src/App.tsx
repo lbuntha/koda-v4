@@ -20,7 +20,8 @@ import {
   saveProgress,
   subscribeLearnerRecord,
 } from "./lib/learnerProgress";
-import { ActivityDone, recordPractice, useStreak } from "./lib/streak";
+import { ActivityDone, periodKey, recordPractice, useStreak } from "./lib/streak";
+import { earnBadgePrizes, earnStreakPrize } from "./lib/coinEarner";
 import { studyGateNow, useSessionClock, useStudyGate } from "./lib/sessionTime";
 import { levelFromXp } from "./lib/level";
 import { publishLearnerFigures } from "./lib/profileStats";
@@ -748,6 +749,16 @@ export default function App() {
     .map((rule) => rule.id)
     .join(",");
   const progressIsTheirs = progressOwner === signedInLearner;
+  // Coin prizes for a new badge and for a streak reaching 3, 7 or 30. Only for
+  // the signed-in child's own record, the same guard as publishing figures.
+  useEffect(() => {
+    if (!isLearnerReading || !progressIsTheirs || !signedInLearner) return;
+    earnBadgePrizes(signedInLearner, badges ? badges.split(",") : []);
+  }, [badges, isLearnerReading, progressIsTheirs, signedInLearner]);
+  useEffect(() => {
+    if (!isLearnerReading || !progressIsTheirs || !signedInLearner) return;
+    earnStreakPrize(signedInLearner, streak.days, streak.countedToday, periodKey(new Date(), streak.config, streak.cadence));
+  }, [isLearnerReading, progressIsTheirs, signedInLearner, streak.days, streak.countedToday, streak.config, streak.cadence]);
   useEffect(() => {
     if (!isLearnerReading || !progressIsTheirs) return;
     void publishLearnerFigures({

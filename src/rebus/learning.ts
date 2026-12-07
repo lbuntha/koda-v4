@@ -46,7 +46,7 @@ export class RebusRecorder {
   private tracker: LessonTracker;
   private open = false;
 
-  constructor(options: { category: CategoryId | "mixed"; ages?: AgeRange | null; replay?: boolean }) {
+  constructor(options: { category: CategoryId | "mixed"; ages?: AgeRange | null; replay?: boolean; group?: boolean }) {
     this.tracker = new LessonTracker({
       skillId: REBUS_SKILL_ID,
       activityId: "rebus",
@@ -54,6 +54,7 @@ export class RebusRecorder {
       conceptKey: REBUS_CONCEPT,
       ageBand: options.ages ? [options.ages[0], options.ages[1]] : undefined,
       practice: options.replay === true,
+      ...(options.group ? { group: true } : {}),
     });
   }
 

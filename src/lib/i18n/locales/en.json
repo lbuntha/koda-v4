@@ -3789,7 +3789,7 @@
       "resetCoins": "Reset coins",
       "welcomeGift": "Welcome gift",
       "welcomeGiftHelp": "Coins every child starts with, given once with their first coins. 0 turns it off.",
-      "coinsLiveNow": "Live now: rounds, books, the welcome gift, the first round of the day and Today's plan pay coins. Badge, streak and group prizes, and spending, come next."
+      "coinsLiveNow": "Coins are paid for rounds, books, group play, the welcome gift, the first round of the day, Today's plan, new badges and streaks. Spending them comes next."
     },
     "subjectsPage": {
       "subjects": "Subjects",
@@ -7305,7 +7305,7 @@
     "open": "Open my coins",
     "chip": "{count} coins",
     "balanceNote": "Coins you have earned to spend.",
-    "today": "Today from rounds and books",
+    "today": "Coins from learning today",
     "todayNote": "Bonuses come on top of this.",
     "history": "Latest",
     "empty": "Finish a round or a book to earn your first coins.",
@@ -7317,7 +7317,13 @@
       "book": "Book",
       "welcome": "Welcome gift",
       "firstRound": "First round today",
-      "planDone": "Today's plan done"
+      "planDone": "Today's plan done",
+      "group": "Played together",
+      "groupFinish": "Finished together",
+      "newBadge": "New badge",
+      "streak3": "3-day streak",
+      "streak7": "7-day streak",
+      "streak30": "30-day streak"
     }
   }
 }

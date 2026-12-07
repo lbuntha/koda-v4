@@ -87,6 +87,7 @@ export const useGroupLearning = (room: RoomView | null, { settings, onAwardXp }:
       category: room.settings.category as CategoryId | "mixed",
       ages: [Math.min(...ages.map((a) => a[0])), Math.max(...ages.map((a) => a[1]))],
       replay,
+      group: true,
     });
     outcomes.forEach((o, i) => {
       recorder.present(o.puzzle, i);

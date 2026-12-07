@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CoinLedger, mergeCoinCounters } from "./coinLedger";
-import { earnFor, earnPlanDone, gradeFit } from "./coinEarner";
+import { alreadyMastered, earnBadgePrizes, earnFor, earnPlanDone, earnStreakPrize, gradeFit } from "./coinEarner";
 import { CoinsAPI } from "./coins";
 import { ScoringAPI } from "./scoring";
 import type { LearningEvent } from "./learning/events";
@@ -111,5 +111,37 @@ describe("paying for learning", () => {
     earnFor(round(3), at);
     expect(CoinLedger.history("mia").map((e) => e.why).sort()).toEqual(["firstRound", "round", "welcome"]);
     expect(CoinLedger.history("mia").find((e) => e.why === "round")).toMatchObject({ coins: 10, ref: "addition/l1", stars: 3 });
+  });
+
+  it("pays a mastered course lesson like an easy one", () => {
+    CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
+    const first = round(3, { id: "e1", levelNumber: 1, ts: "2026-12-07T08:00:00Z" });
+    const again = round(3, { id: "e2", levelNumber: 1, ts: "2026-12-07T09:00:00Z" });
+    expect(alreadyMastered(again, [first, again])).toBe(true);
+    // Not a course lesson (Rebus, Word Guess): every round is new work.
+    expect(alreadyMastered(round(3, { id: "e3" }), [round(3, { id: "e0" })])).toBe(false);
+    // Two stars before is not mastered.
+    expect(alreadyMastered(again, [round(2, { id: "e1", levelNumber: 1, ts: "2026-12-07T08:00:00Z" }), again])).toBe(false);
+  });
+
+  it("pays group play per correct answer plus the finishing bonus", () => {
+    CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
+    const group = round(1, { group: true, correctFirstTry: 6 } as Partial<LearningEvent>);
+    expect(earnFor(group, at)).toMatchObject({ base: 6, finish: 5, coins: 11 });
+  });
+
+  it("pays a new badge once, but not badges held before coins began", () => {
+    expect(earnBadgePrizes("mia", ["first-steps"], at)).toBe(0); // first look: already held
+    expect(earnBadgePrizes("mia", ["first-steps", "week-warrior"], at)).toBe(25);
+    expect(earnBadgePrizes("mia", ["first-steps", "week-warrior"], at)).toBe(0);
+  });
+
+  it("pays the streak prize once on reaching 3, 7 and 30", () => {
+    expect(earnStreakPrize("mia", 3, true, DAY, at)).toBe(15);
+    expect(earnStreakPrize("mia", 3, true, DAY, at)).toBe(0);
+    expect(earnStreakPrize("mia", 4, true, "2026-12-08", at)).toBe(0);
+    expect(earnStreakPrize("mia", 7, true, "2026-12-11", at)).toBe(40);
+    expect(earnStreakPrize("mia", 30, false, "2027-01-03", at)).toBe(0); // not counted today yet
+    expect(earnStreakPrize("mia", 30, true, "2027-01-03", at)).toBe(150);
   });
 });

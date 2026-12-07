@@ -29,12 +29,34 @@ export function gradeFit(ageBand: [number, number] | undefined, grade: LearningG
   return "at";
 }
 
+/**
+ * Whether this learner already finished this course lesson at three stars
+ * before `e`. Only course lessons (they carry a level number) — Rebus, Word
+ * Guess and practice rounds draw new questions each time, so a "replay" there
+ * is new work.
+ */
+export function alreadyMastered(e: LearningEvent, history: readonly LearningEvent[]): boolean {
+  if (e.type !== "lesson_completed" || e.levelNumber === undefined) return false;
+  return history.some(
+    (h) =>
+      h.type === "lesson_completed" &&
+      h.id !== e.id &&
+      h.learnerId === e.learnerId &&
+      h.skillId === e.skillId &&
+      h.lessonId === e.lessonId &&
+      (h.stars ?? 0) >= 3 &&
+      h.ts <= e.ts,
+  );
+}
+
 export interface EventPay {
-  kind: "round" | "book";
+  kind: "round" | "book" | "group";
   coins: number;
   fit?: GradeFit;
   stars?: 1 | 2 | 3;
   ref: string;
+  /** Group play: the finishing bonus, paid outside the cap. */
+  finish?: number;
 }
 
 /** What one event is worth before the cap, or null when it pays nothing. Pure. */
@@ -43,15 +65,22 @@ export function payFor(
   grade: LearningGrade | null,
   c: CoinsConfig,
   s: StarShares,
+  mastered = false,
 ): EventPay | null {
   if (!c.enabled) return null;
   if (e.type === "lesson_completed") {
     if (e.entry === "preview") return null;
+    const ref = `${e.skillId}/${e.lessonId}`;
+    if (e.group) {
+      // Together: every correct answer counts, and finishing the room adds a little.
+      return { kind: "group", coins: Math.max(0, e.correctFirstTry) * c.groupCorrect, ref, finish: c.groupFinish };
+    }
     const stars = Math.round(e.stars ?? 0);
     if (stars < 1) return null;
     const st = Math.min(3, stars) as 1 | 2 | 3;
-    const fit = gradeFit(e.ageBand, grade);
-    return { kind: "round", coins: roundCoins(st, fit, c, s), fit, stars: st, ref: `${e.skillId}/${e.lessonId}` };
+    // A lesson already mastered pays like an easy one.
+    const fit = mastered ? "below" : gradeFit(e.ageBand, grade);
+    return { kind: "round", coins: roundCoins(st, fit, c, s), fit, stars: st, ref };
   }
   if (e.type === "reading_finished") {
     return { kind: "book", coins: bookCoins(e.pageCount, c), ref: e.readId };
@@ -69,6 +98,8 @@ export interface CoinAward {
   capped: boolean;
   welcome: number;
   firstRound: number;
+  /** Group play's finishing bonus. */
+  finish: number;
 }
 
 const awardListeners = new Set<(a: CoinAward) => void>();
@@ -77,7 +108,8 @@ const awardListeners = new Set<(a: CoinAward) => void>();
 export function earnFor(e: LearningEvent, now: Date = new Date()): CoinAward | null {
   const c = CoinsAPI.current();
   const learner = e.learnerId;
-  const pay = payFor(e, readLearningGrade(learner), c, ScoringAPI.current());
+  const mastered = alreadyMastered(e, e.type === "lesson_completed" ? LearningLog.all({ skillId: e.skillId }) : []);
+  const pay = payFor(e, readLearningGrade(learner), c, ScoringAPI.current(), mastered);
   if (!pay || !learner) return null;
   const day = localDayOf(now);
 
@@ -92,8 +124,9 @@ export function earnFor(e: LearningEvent, now: Date = new Date()): CoinAward | n
     at: now,
     day,
   });
+  const finish = pay.finish ? CoinLedger.earn(learner, { coins: pay.finish, why: "groupFinish", ref: pay.ref, at: now, day }) : 0;
   const firstRound = CoinLedger.earn(learner, { coins: c.firstRound, why: "firstRound", once: `firstRound:${day}`, at: now, day });
-  const award: CoinAward = { learner, coins: welcome + base + firstRound, base, capped: base < pay.coins, welcome, firstRound };
+  const award: CoinAward = { learner, coins: welcome + base + finish + firstRound, base, capped: base < pay.coins, welcome, firstRound, finish };
   if (award.coins > 0 || award.capped) awardListeners.forEach((fn) => fn(award));
   return award;
 }
@@ -104,6 +137,51 @@ export function earnPlanDone(learner: string, now: Date = new Date()): number {
   if (!c.enabled || !learner) return 0;
   const day = localDayOf(now);
   return CoinLedger.earn(learner, { coins: c.planDone, why: "planDone", once: `planDone:${day}`, at: now, day });
+}
+
+/**
+ * The prize for each badge the first time it is earned.
+ *
+ * The first time a child's badges are seen, the ones they already hold are
+ * noted as given without paying: they were earned before coins existed, and a
+ * pile of coins on the first day would be a windfall, not a prize.
+ */
+export function earnBadgePrizes(learner: string, badgeIds: readonly string[], now: Date = new Date()): number {
+  const c = CoinsAPI.current();
+  if (!c.enabled || !learner) return 0;
+  if (!CoinLedger.hasPaid(learner, "badges:seen")) {
+    CoinLedger.markPaid(learner, ["badges:seen", ...badgeIds.map((id) => `badge:${id}`)]);
+    return 0;
+  }
+  let paid = 0;
+  for (const id of badgeIds) {
+    paid += CoinLedger.earn(learner, { coins: c.newBadge, why: "newBadge", ref: id, once: `badge:${id}`, forever: true, at: now });
+  }
+  if (paid > 0) awardListeners.forEach((fn) => fn({ learner, coins: paid, base: 0, capped: false, welcome: 0, firstRound: 0, finish: 0 }));
+  return paid;
+}
+
+/** Streak lengths that pay a prize, and the rule field that says how much. */
+const STREAK_PRIZES = [
+  [3, "streak3"],
+  [7, "streak7"],
+  [30, "streak30"],
+] as const;
+
+/**
+ * The streak prize, when today's practice has just made the run 3, 7 or 30
+ * long. `period` is the streak's own day (or week) key, so the prize is paid
+ * once for reaching that length; a new run that reaches it again pays again.
+ */
+export function earnStreakPrize(learner: string, streakDays: number, countedToday: boolean, period: string, now: Date = new Date()): number {
+  const c = CoinsAPI.current();
+  if (!c.enabled || !learner || !countedToday) return 0;
+  const prize = STREAK_PRIZES.find(([n]) => n === streakDays);
+  if (!prize) return 0;
+  const [n, field] = prize;
+  const paid = CoinLedger.earn(learner, { coins: c[field], why: `streak${n}`, once: `streak${n}:${period}`, at: now });
+  if (paid > 0) awardListeners.forEach((fn) => fn({ learner, coins: paid, base: 0, capped: false, welcome: 0, firstRound: 0, finish: 0 }));
+  return paid;
 }
 
 /** Told after each payment, e.g. to show "+12 coins" at the end of a round. */

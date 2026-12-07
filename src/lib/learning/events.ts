@@ -111,6 +111,11 @@ export interface LearningContext {
    * meant to be able to verify.
    */
   practice?: boolean;
+  /**
+   * Played together with others — a skill race or a Rebus group room. Coins
+   * for these are paid per correct answer, not per round (`lib/coinEarner.ts`).
+   */
+  group?: boolean;
 }
 
 export interface LearningEventBase extends LearningContext {
