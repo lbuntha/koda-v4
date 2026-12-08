@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, Ticket } from "lucide-react";
+import { Check, ChevronLeft, Ticket } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
 import { useSession, SessionAPI } from "../../lib/sync";
@@ -218,7 +218,12 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 px-3 pb-24 pt-3 sm:px-6" data-testid="shop-page">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-black text-ink">{t("shop.title")}</h1>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {onBack ? (
+            <UIButton variant="secondary" size="icon" icon={<ChevronLeft />} aria-label={t("shop.back")} onClick={onBack} className="shrink-0" data-testid="shop-back" />
+          ) : null}
+          <h1 className="text-2xl font-black text-ink">{t("shop.title")}</h1>
+        </div>
         <span className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-lg font-black tabular-nums text-ink dark:border-emerald-500/25 dark:bg-emerald-500/10" data-testid="shop-balance">
           <UIRewardIcon kind="coins" size={22} />
           {formatNumber(balance)}
@@ -332,12 +337,6 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
           })}
         </div>
       )}
-
-      {onBack ? (
-        <UIButton variant="ghost" size="sm" onClick={onBack}>
-          {t("shop.back")}
-        </UIButton>
-      ) : null}
 
       <UIModal
         isOpen={Boolean(buying)}
