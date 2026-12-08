@@ -99,8 +99,9 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
   const { t } = useT();
   const balance = useCoinBalance(learner);
   const subscribe = useCallback((fn: () => void) => CoinLedger.subscribe(fn), []);
-  // A string snapshot, so the store stays stable between paints.
-  const historyJson = useSyncExternalStore(subscribe, () => JSON.stringify(CoinLedger.history(learner)), () => "[]");
+  // A string snapshot, so the store stays stable between paints. Not read while
+  // closed: the sheet is always mounted, and every coin earned would scan storage.
+  const historyJson = useSyncExternalStore(subscribe, () => (isOpen ? JSON.stringify(CoinLedger.history(learner)) : "[]"), () => "[]");
   const history = JSON.parse(historyJson) as CoinEntry[];
   const [filter, setFilter] = useState<CoinFilter>("all");
   const [shown, setShown] = useState(FIRST_ROWS);

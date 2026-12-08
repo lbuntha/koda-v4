@@ -26,7 +26,7 @@ import { SvgAsset } from "../../assets/svg";
 import { bannerThemeImage } from "../learn/ChildHomeHero";
 import { useItemName } from "./itemName";
 import { UIAvatar, UIAvatarFrame, UIButton, UIModal, UIRewardIcon, UITabs } from "../ui";
-import { streakOn } from "../../lib/streak";
+import { useStreakOn } from "../../lib/streak";
 
 /**
  * The coin shop, for a child: what coins buy, at fixed prices, every item shown
@@ -36,7 +36,6 @@ import { streakOn } from "../../lib/streak";
  */
 
 const SECTIONS: ShopKind[] = ["freeze", "frame", "banner", "avatar"];
-export { useItemName } from "./itemName";
 
 /** What an item looks like, on its own. */
 /** A collection's name in the child's language, or its Art category made readable. */
@@ -111,6 +110,7 @@ const firstShown = (kind: ShopKind) => (kind === "banner" ? 2 : 4);
 export function ShopPage({ onBack }: { onBack?: () => void }) {
   const { t } = useT();
   const session = useSession();
+  const showStreak = useStreakOn();
   const learner = session?.learnerId ?? "";
   const shop = useShop();
   const allItems = useShopItems();
@@ -150,8 +150,9 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const wear = (item: ShopItem) => {
     const slot = KINDS[item.kind].slot;
     if (!slot) return;
-    wearItem(learner, slot, item);
+    // An avatar is the profile picture itself (it says "Using" from that), not a slot here.
     if (item.kind === "avatar") void SessionAPI.updateAvatar(artAvatarSeed(item.value)).catch(() => {});
+    else wearItem(learner, slot, item);
   };
 
   const buyLabel = (item: ShopItem) => {
@@ -289,7 +290,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
         )
       ) : (
         <div className="space-y-4">
-          {held > 0 && streakOn() ? (
+          {held > 0 && showStreak ? (
             <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
               <span className="w-12 shrink-0">
                 <ShopItemPicture item={{ id: "streak-freeze", kind: "freeze", price: 0, value: "" }} name="" />

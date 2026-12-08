@@ -12,6 +12,7 @@ Two purchases at once cannot both pass: the write only lands if the record
 is still the one the balance was counted from.
 """
 
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -51,10 +52,10 @@ def shop_key(learner: str) -> str:
     return f"{learner}:{SHOP_DEVICE}"
 
 
-async def _rule(db: AsyncIOMotorDatabase, kind: str) -> dict[str, Any]:
-    row = await db.defaults.find_one({"_id": kind})
-    value = (row or {}).get("value")
-    return value if isinstance(value, dict) else {}
+async def _rules(db: AsyncIOMotorDatabase, *kinds: str) -> dict[str, dict[str, Any]]:
+    """The named deployment rules, in one read; a missing or malformed rule is ``{}``."""
+    found = {row["_id"]: row.get("value") async for row in db.defaults.find({"_id": {"$in": list(kinds)}})}
+    return {kind: found[kind] if isinstance(found.get(kind), dict) else {} for kind in kinds}
 
 
 async def _art_category(db: AsyncIOMotorDatabase, art_id: str) -> str | None:
@@ -67,10 +68,10 @@ async def _art_category(db: AsyncIOMotorDatabase, art_id: str) -> str | None:
 
 async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
     """The item as the shop sells it now, with its price; a 404-style refusal if not for sale."""
-    shop = await _rule(db, "shop")
+    rules = await _rules(db, "shop", "coins", "streak")
+    shop, coins = rules["shop"], rules["coins"]
     if shop.get("enabled") is False:
         raise Refused("shop_closed", "The shop is closed.")
-    coins = await _rule(db, "coins")
 
     if item_id.startswith("art:"):
         art_id = item_id[4:]
@@ -89,7 +90,7 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
     if item is None or item.get("hidden"):
         raise Refused("not_for_sale", "That is not in the shop.")
     kind = item.get("kind")
-    if kind == "freeze" and (await _rule(db, "streak")).get("enabled") is False:
+    if kind == "freeze" and rules["streak"].get("enabled") is False:
         # A streak freeze means nothing while streaks are switched off.
         raise Refused("not_for_sale", "That is not in the shop right now.")
     price = (num(coins.get("freezePrice")) or 50) if kind == "freeze" else num(item.get("price"))
@@ -100,9 +101,9 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
 
 
 async def _records(db: AsyncIOMotorDatabase, family_id: str, learner: str) -> list[dict[str, Any]]:
-    prefix = f"{learner}:"
-    rows = db.docs.find({"familyId": family_id, "kind": "coinDevice", "deletedAt": None}, {"key": 1, "body": 1, "rev": 1})
-    return [row async for row in rows if str(row.get("key", "")).startswith(prefix)]
+    # An anchored prefix uses the (familyId, kind, key) index: only this child's records.
+    query = {"familyId": family_id, "kind": "coinDevice", "key": {"$regex": f"^{re.escape(learner)}:"}, "deletedAt": None}
+    return await db.docs.find(query, {"key": 1, "body": 1, "rev": 1}).to_list(length=None)
 
 
 def balance_of(bodies: list[dict[str, Any]]) -> int:

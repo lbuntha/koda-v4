@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { learnerId as deviceId, localDayOf } from "./learning/learningLog";
 import { SyncEngine, storageKeyFor } from "./sync";
-import { COIN_HISTORY_KEPT, FOREVER, mergeCoinCounters, cleanCounter, newestWorn, trimCounter, type CoinCounter, type CoinEntry, type Worn } from "./coinCounter";
+import { COIN_HISTORY_KEPT, FOREVER, cleanCounter, newestWorn, trimCounter, type CoinCounter, type CoinEntry, type Worn } from "./coinCounter";
 
 export { COIN_HISTORY_KEPT, FOREVER, mergeCoinCounters, type CoinCounter, type CoinEntry, type Worn } from "./coinCounter";
 
@@ -165,40 +165,6 @@ export const CoinLedger = {
     const keys = new Set<string>();
     for (const c of counters(learner)) for (const k of Object.keys(c.used)) if (k.startsWith(prefix)) keys.add(k);
     return [...keys];
-  },
-
-  /**
-   * Buy one of a shop item on this device. `keep`: owned for good, so a second
-   * is refused. `hold`/`holding`: a used-up item (a streak freeze) may only be
-   * held up to `hold` at once; the caller says how many are held now.
-   */
-  buy(learner: string, item: { id: string; price: number; keep?: boolean; hold?: number; holding?: number }): BuyRefusal | null {
-    const price = Math.round(num(item.price));
-    if (price <= 0) return "free";
-    if (item.keep && this.bought(learner, item.id) > 0) return "owned";
-    if (item.hold !== undefined && (item.holding ?? 0) >= item.hold) return "full";
-    if (this.balance(learner) < price) return "short";
-    const c = own(learner);
-    c.spent += price;
-    c.items[item.id] = (c.items[item.id] ?? 0) + 1;
-    c.history.push({ at: new Date().toISOString(), coins: -price, why: "shop", ref: item.id });
-    save(learner, c);
-    return null;
-  },
-
-  /**
-   * Keep a record the server wrote (a purchase, key `<learner>:shop`) at once,
-   * instead of waiting for the next pull. Joined, so a newer copy is never lost.
-   */
-  keepServerRecord(key: string, body: Partial<CoinCounter>): void {
-    const storage = storageKeyFor("coinDevice", key)!;
-    try {
-      const merged = mergeCoinCounters(readJson<CoinCounter>(storage) ?? {}, body);
-      localStorage.setItem(storage, JSON.stringify(merged));
-    } catch {
-      /* the next pull brings it */
-    }
-    listeners.forEach((fn) => fn());
   },
 
   /** Note things used up (each key once, across devices). */

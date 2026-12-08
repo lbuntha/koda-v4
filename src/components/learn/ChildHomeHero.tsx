@@ -1,5 +1,5 @@
 import type React from "react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Images, Lock } from "lucide-react";
 import storybook from "../../assets/home/koda-home-hero.webp";
 import fishing from "../../assets/home/koda-home-fishing.webp";
@@ -12,7 +12,7 @@ import { SharedArtStore } from "../../lib/sharedArtStore";
 import { ArtStore } from "../../lib/sync/artStore";
 import { useSession } from "../../lib/sync";
 import { CoinLedger } from "../../lib/coinLedger";
-import { ShopAPI, useShopTick, useWornItem } from "../../lib/shop";
+import { ShopAPI, subscribeShopAndCoins, wornItem } from "../../lib/shop";
 import { KODA_BRAND } from "../KodaFace";
 import { KodaVectorFace } from "../KodaVectorFace";
 import { UIButton, UIModal } from "../ui";
@@ -54,16 +54,25 @@ const themeOpen = (learner: string | undefined, theme: (typeof THEMES)[number], 
  */
 function useWornBanner(level: number): { theme?: (typeof THEMES)[number]; art?: string } {
   const learner = useSession()?.learnerId;
-  useShopTick();
-  const worn = useWornItem(learner, "banner");
-  const picked = learner ? CoinLedger.equipped(learner).banner?.id ?? "" : "";
-  if (picked.startsWith(THEME_PICK)) {
-    const theme = THEMES.find((t) => THEME_PICK + t.id === picked);
+  // One string per paint: the picked theme, or the worn shop item's id. A coin earned
+  // mid-lesson leaves it the same, so the banner does not repaint for it.
+  const worn = useSyncExternalStore(
+    subscribeShopAndCoins,
+    () => {
+      if (!learner) return "";
+      const picked = CoinLedger.equipped(learner).banner?.id ?? "";
+      return picked.startsWith(THEME_PICK) ? picked : (wornItem(learner, "banner")?.id ?? "");
+    },
+    () => "",
+  );
+  if (worn.startsWith(THEME_PICK)) {
+    const theme = THEMES.find((t) => THEME_PICK + t.id === worn);
     return theme && themeOpen(learner, theme, level) ? { theme } : {};
   }
-  if (!worn) return {};
-  const theme = THEMES.find((t) => t.id === worn.value);
-  return theme ? { theme } : { art: worn.value };
+  const item = worn ? ShopAPI.item(worn) : undefined;
+  if (!item) return {};
+  const theme = THEMES.find((t) => t.id === item.value);
+  return theme ? { theme } : { art: item.value };
 }
 
 /**

@@ -7,7 +7,7 @@ import { UIRewardIcon } from "../../../components/ui/UIRewardIcon";
 import { UIRewardProgress } from "../../../components/ui/UIRewardProgress";
 import { formatNumber, useT } from "../../../lib/i18n";
 import { levelFromXp, xpIntoLevel } from "../../../lib/level";
-import { streakOn } from "../../../lib/streak";
+import { useStreakOn } from "../../../lib/streak";
 import { playSound } from "../../../utils/audio";
 import { levelBar, roundPraise } from "../round/roundPraise";
 import "./roundComplete.css";
@@ -117,6 +117,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
   perfect = false,
 }) => {
   const { t } = useT();
+  const showStreak = useStreakOn();
   const titleId = useId();
   const noteId = useId();
   const card = useRef<HTMLDivElement>(null);
@@ -251,7 +252,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
             {coinsEarned > 0 && (
               <ResultStat icon={<UIRewardIcon kind="coins" size={23} />} value={`+${formatNumber(coinsEarned)}`} label={t("round.coinsEarned")} tone={violet} />
             )}
-            {standing && streakOn() && (
+            {standing && showStreak && (
               <ResultStat
                 icon={<UIRewardIcon kind="streak" size={23} className={streak ? "" : "opacity-50 grayscale"} />}
                 value={formatNumber(streak)}

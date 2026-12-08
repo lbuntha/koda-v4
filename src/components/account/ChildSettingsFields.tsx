@@ -16,7 +16,7 @@ import { usePersonaRoster } from "../../lib/usePersona";
 import { PersonaPicker } from "./PersonaPicker";
 import { UIToggle, UIArtIcon } from "../ui";
 import { translate, useT } from "../../lib/i18n";
-import { streakOn } from "../../lib/streak";
+import { useStreakOn } from "../../lib/streak";
 
 /**
  * How Koda behaves for one child, as controls a parent can set in a glance.
@@ -242,6 +242,7 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
   // Only to know whether there is a choice to offer at all; the picker itself
   // resolves the chosen one.
   const roster = usePersonaRoster();
+  const showStreak = useStreakOn();
   // `language`: the option labels are words.
   const starts = React.useMemo(() => startChoices(childAge), [childAge, language]);
   const start = chosen(starts, value.startingPoint);
@@ -501,7 +502,7 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
         />
       </Row>
 
-      {streakOn() && (
+      {showStreak && (
         <Row
           stacked
           icon={<UIArtIcon id="streak" className="h-6 w-6" />}

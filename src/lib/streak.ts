@@ -390,21 +390,18 @@ export const recordPractice = (progress: UserProgress, now: Date = new Date()): 
   return next;
 };
 
+/** Whether this deployment counts streaks at all. Off hides every flame, the freeze and the streak prizes. */
+export const streakOn = (): boolean => StreakAPI.current().enabled;
+
+/** `streakOn` for a component: live, so it repaints when an operator switches streaks on or off. */
+export const useStreakOn = (): boolean => useSyncExternalStore(StreakAPI.subscribe, streakOn);
+
 /**
  * The streak as a component should print it.
  *
  * Subscribes to the rule as well as reading the record, so a parent turning
  * streaks off on the Scoring page is reflected on Home without a reload.
  */
-/** Whether this deployment counts streaks at all. Off hides every flame, the freeze and the streak prizes. */
-export const streakOn = (): boolean => StreakAPI.current().enabled;
-
-/** `streakOn`, live: repaints when an operator switches streaks on or off. */
-export const useStreakOn = (): boolean => {
-  useSyncExternalStore(StreakAPI.subscribe, StreakAPI.version);
-  return StreakAPI.current().enabled;
-};
-
 export const useStreak = (progress: UserProgress): StreakView & { config: StreakConfig } => {
   useSyncExternalStore(StreakAPI.subscribe, StreakAPI.version);
   // Both stores, because the rule is the family's and the cadence is this

@@ -16,9 +16,10 @@
  */
 
 import { useSyncExternalStore } from "react";
-import { CoinLedger, type BuyRefusal, type CoinCounter } from "./coinLedger";
+import { CoinLedger, type BuyRefusal } from "./coinLedger";
 import { SyncEngine } from "./sync";
 import { ApiError, request } from "./sync/api";
+import { applyDoc } from "./sync/apply";
 import { withFreshToken } from "./sync/session";
 import { CoinsAPI } from "./coins";
 import { saveDeploymentRule } from "./deploymentRules";
@@ -463,14 +464,15 @@ export async function buyItem(learner: string, item: ShopItem): Promise<BuyRefus
   try {
     await SyncEngine.flush();
     const done = await withFreshToken((token) =>
-      request<{ key: string; body: Partial<CoinCounter> }>("/shop/buy", {
+      request<{ key: string; rev: number; body: Record<string, unknown> }>("/shop/buy", {
         method: "POST",
         token,
         body: { learnerId: learner, itemId: item.id },
         timeoutMs: 12_000,
       }),
     );
-    CoinLedger.keepServerRecord(done.key, done.body);
+    // Kept at once, as a pull would: merged, its revision remembered, listeners told.
+    applyDoc({ kind: "coinDevice", key: done.key, rev: done.rev, serverSeq: 0, body: done.body });
     return null;
   } catch (e) {
     if (e instanceof ApiError) return e.isOffline ? "offline" : (SERVER_REFUSALS[e.code] ?? "failed");
@@ -511,7 +513,8 @@ export function installFreezeBank(learner: string): () => void {
   };
 }
 
-const subscribeShopAndCoins = (fn: () => void): (() => void) => {
+/** Told when the shop's catalogue or any coin record changes. */
+export const subscribeShopAndCoins = (fn: () => void): (() => void) => {
   const a = ShopAPI.subscribe(fn);
   const b = CoinLedger.subscribe(fn);
   return () => {
