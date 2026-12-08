@@ -88,3 +88,12 @@ async def test_a_collection_picture_uses_its_price(client, signup_body, db):
     assert r.status_code == 200 and r.json()["price"] == 120
     # A saved rule without items still sells the shipped ones.
     assert (await buy(client, auth(child), mia, "frame-emerald")).status_code == 200
+
+
+async def test_no_freeze_for_sale_while_streaks_are_off(client, signup_body, db):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia)
+    await db.defaults.insert_one({"_id": "streak", "value": {"enabled": False}})
+    r = await buy(client, auth(child), mia, "streak-freeze")
+    assert r.json()["error"]["code"] == "not_for_sale"
+    assert (await buy(client, auth(child), mia, "frame-violet")).status_code == 200

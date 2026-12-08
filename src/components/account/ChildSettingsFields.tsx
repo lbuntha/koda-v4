@@ -16,6 +16,7 @@ import { usePersonaRoster } from "../../lib/usePersona";
 import { PersonaPicker } from "./PersonaPicker";
 import { UIToggle, UIArtIcon } from "../ui";
 import { translate, useT } from "../../lib/i18n";
+import { streakOn } from "../../lib/streak";
 
 /**
  * How Koda behaves for one child, as controls a parent can set in a glance.
@@ -500,33 +501,35 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
         />
       </Row>
 
-      <Row
-        stacked
-        icon={<UIArtIcon id="streak" className="h-6 w-6" />}
-        tint="text-orange-500"
-        title={t("praise.streak.tag")}
-        hint={t("childSettings.cadence.hint")}
-      >
-        <Choices
-          ariaLabel={t("childSettings.cadence.aria")}
-          options={CADENCE_CHOICES}
-          value={CADENCE_CHOICES.find((c) => c.id === value.goalCadence) ?? CADENCE_CHOICES[0]}
-          keyOf={(choice) => choice.id}
-          labelOf={(choice) => t(`childSettings.cadence.${choice.id}.label`)}
-          onSelect={(choice) => onChange({ goalCadence: choice.id })}
-        />
-        <p className="text-xs text-muted">
-          {t(`childSettings.cadence.${(CADENCE_CHOICES.find((c) => c.id === value.goalCadence) ?? CADENCE_CHOICES[0]).id}.detail`)}
-        </p>
-        {/*
-          * Said here because the two controls sit together and both involve a
-          * day: changing the flame's unit does not touch the goal, and a parent
-          * who assumes otherwise would set one meaning to get the other.
-          */}
-        <p className="text-xs text-muted">
-          {t("childSettings.cadence.goalNote")}
-        </p>
-      </Row>
+      {streakOn() && (
+        <Row
+          stacked
+          icon={<UIArtIcon id="streak" className="h-6 w-6" />}
+          tint="text-orange-500"
+          title={t("praise.streak.tag")}
+          hint={t("childSettings.cadence.hint")}
+        >
+          <Choices
+            ariaLabel={t("childSettings.cadence.aria")}
+            options={CADENCE_CHOICES}
+            value={CADENCE_CHOICES.find((c) => c.id === value.goalCadence) ?? CADENCE_CHOICES[0]}
+            keyOf={(choice) => choice.id}
+            labelOf={(choice) => t(`childSettings.cadence.${choice.id}.label`)}
+            onSelect={(choice) => onChange({ goalCadence: choice.id })}
+          />
+          <p className="text-xs text-muted">
+            {t(`childSettings.cadence.${(CADENCE_CHOICES.find((c) => c.id === value.goalCadence) ?? CADENCE_CHOICES[0]).id}.detail`)}
+          </p>
+          {/*
+            * Said here because the two controls sit together and both involve a
+            * day: changing the flame's unit does not touch the goal, and a parent
+            * who assumes otherwise would set one meaning to get the other.
+            */}
+          <p className="text-xs text-muted">
+            {t("childSettings.cadence.goalNote")}
+          </p>
+        </Row>
+      )}
     </div>
   );
 };

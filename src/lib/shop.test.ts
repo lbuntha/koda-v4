@@ -102,6 +102,14 @@ describe("buying", () => {
     expect(buyRefusal("mia", item("frame-rose"))).toBeNull();
   });
 
+  it("does not offer a streak freeze while streaks are off", async () => {
+    const { StreakAPI } = await import("./streak");
+    StreakAPI.update({ enabled: false });
+    expect(offeredTo(item("streak-freeze"))).toBe(false);
+    expect(offeredTo(item("frame-rose"))).toBe(true);
+    StreakAPI.update({ enabled: true });
+  });
+
   it("sells nothing while the shop is off or the item is hidden", async () => {
     ShopAPI.update({ enabled: false });
     expect(await buyItem("mia", item("frame-rose"))).toBe("free");

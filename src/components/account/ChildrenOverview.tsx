@@ -11,6 +11,7 @@ import {
   type StoredOverview,
 } from "../../lib/childrenOverview";
 import { translate, useT } from "../../lib/i18n";
+import { useStreakOn } from "../../lib/streak";
 
 /**
  * "Your children" — the first thing a parent sees on Home.
@@ -86,6 +87,7 @@ export const ChildrenOverview: React.FC<{
   const session = useSession();
   const { can } = usePermissions();
   const { t } = useT();
+  const showStreak = useStreakOn();
   const userId = session?.userId ?? null;
   const isParent = Boolean(session && !session.learnerId && can("learner:create"));
   const [data, setData] = useState<StoredOverview | null>(() => (userId ? cachedChildrenOverview(userId) : null));
@@ -191,7 +193,7 @@ export const ChildrenOverview: React.FC<{
                   {t("praise.goal.tag")}
                 </span>
               )}
-              {child.streak >= 2 && (
+              {showStreak && child.streak >= 2 && (
                 <span className="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400">
                   <Flame className="h-4 w-4 fill-current" aria-hidden="true" />
                   {t("overview.streak", { count: child.streak })}

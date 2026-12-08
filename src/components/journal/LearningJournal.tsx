@@ -12,6 +12,7 @@ import { SvgAsset } from "../../assets/svg";
 import { TalentInsights } from "../learn/TalentInsights";
 import { useTalentRows } from "../learn/useTalentRows";
 import { UIArtIcon, UIButton, UILessonIcon, UISectionHeader } from "../ui";
+import { useStreakOn } from "../../lib/streak";
 
 /**
  * "My learning": what a child read and practised, by day.
@@ -215,6 +216,7 @@ export const LearningJournal: React.FC<{
   onBack?: () => void;
 }> = ({ learnerId, learnerName, onBack }) => {
   const { t, language } = useT();
+  const showStreak = useStreakOn();
   const { journal, titles, settled, offline } = useLearningJournal(learnerId);
   const { summary, days } = journal;
   const talent = useTalentRows(days);
@@ -250,7 +252,7 @@ export const LearningJournal: React.FC<{
       <div className={themeSystem.card("default", "p-4")}>
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-black text-ink">{t("journal.thisWeek", { count: thisWeek })}</p>
-          {summary.streak > 1 && (
+          {showStreak && summary.streak > 1 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-pink-100 px-2.5 py-1 text-xs font-black text-pink-700 dark:bg-pink-900/50 dark:text-pink-200">
               <SvgAsset id="streak" size={18} title={t("home.learningStreak")} fallback={<span />} />
               {t("streak.days", { count: summary.streak })}

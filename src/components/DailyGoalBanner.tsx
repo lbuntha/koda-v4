@@ -81,7 +81,7 @@ export const DailyGoalBanner: React.FC<{ userProgress: UserProgress }> = ({ user
         setDismissed(true);
       }}
     >
-      {streakLine(streak.days, streak.cadence)}
+      {streak.config.enabled ? streakLine(streak.days, streak.cadence) : null}
     </UIBanner>
   );
 };

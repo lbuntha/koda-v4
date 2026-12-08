@@ -20,6 +20,7 @@ import { SvgAsset } from "../../../assets/svg";
 import { PreferencesAPI } from "../../../lib/preferences";
 import type { KodaSDK } from "../../types";
 import { useT } from "../../../lib/i18n";
+import { useStreakOn } from "../../../lib/streak";
 
 /**
  * This skill's activity log, opened from inside its round.
@@ -142,6 +143,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
   const { t } = useT();
   const percent = Math.min(100, Math.round((questionIndex / Math.max(1, totalQuestions)) * 100));
 
+  const showStreak = useStreakOn();
   const [standing, setStanding] = useState<{ streakDays: number; xp: number } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showVoice, setShowVoice] = useState(false);
@@ -288,14 +290,18 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
                 * louder than the question.
                 */}
               <div className="hidden lg:flex h-10 items-center gap-2.5 mr-1.5 rounded-full border border-line bg-surface px-3.5">
-                <span
-                  className="flex items-center gap-1.5 text-ink"
-                  aria-label={t("streak.daysChip", { count: standing?.streakDays ?? 0 })}
-                >
-                  <SvgAsset id="streak" size={20} fallback={<Flame className="w-4 h-4 fill-orange-400" />} />
-                  <span className="text-sm font-black tabular-nums">{standing?.streakDays ?? 0}</span>
-                </span>
-                <span className="h-4 w-px bg-line" aria-hidden="true" />
+                {showStreak && (
+                  <>
+                    <span
+                      className="flex items-center gap-1.5 text-ink"
+                      aria-label={t("streak.daysChip", { count: standing?.streakDays ?? 0 })}
+                    >
+                      <SvgAsset id="streak" size={20} fallback={<Flame className="w-4 h-4 fill-orange-400" />} />
+                      <span className="text-sm font-black tabular-nums">{standing?.streakDays ?? 0}</span>
+                    </span>
+                    <span className="h-4 w-px bg-line" aria-hidden="true" />
+                  </>
+                )}
                 <span
                   className="flex items-center gap-1.5 text-ink"
                   aria-label={t("round.xpPoints", { count: standing?.xp ?? 0 })}

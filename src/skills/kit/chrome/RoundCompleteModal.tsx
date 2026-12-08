@@ -4,6 +4,7 @@ import { SvgAsset } from "../../../assets/svg";
 import { playSound } from "../../../utils/audio";
 import { levelBar, roundPraise, type PraiseFacts } from "../round/roundPraise";
 import { levelFromXp, xpIntoLevel } from "../../../lib/level";
+import { streakOn } from "../../../lib/streak";
 import { useT } from "../../../lib/i18n";
 import { UIRewardProgress } from "../../../components/ui/UIRewardProgress";
 
@@ -175,6 +176,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
     return () => window.clearTimeout(id);
   }, [target]);
   const streak = standing?.streakDays ?? 0;
+  const showStreak = streakOn();
   const unit = standing?.cadence === "weekly" ? "week" : "day";
 
   // Play dynamic complete/cheer audio when this modal renders
@@ -288,7 +290,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
           Each is drawn only when there is something true to say.
         */}
         <div className="space-y-2 max-w-xs mx-auto">
-          <div className="bg-surface-muted border border-line rounded-2xl px-3 py-2.5 grid grid-cols-3 items-start divide-x divide-line text-center font-mono">
+          <div className={`bg-surface-muted border border-line rounded-2xl px-3 py-2.5 grid ${showStreak ? "grid-cols-3" : "grid-cols-2"} items-start divide-x divide-line text-center font-mono`}>
             <div className="px-1">
               <div className="flex items-center justify-center gap-1 text-cyan-600 dark:text-cyan-400">
                 <SvgAsset untitled id="kit-bolt" size={18} />
@@ -299,21 +301,23 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
               </span>
             </div>
 
-            <div className="px-1">
-              <div
-                className={`flex items-center justify-center gap-1 ${
-                  streak > 0 ? "text-rose-600 dark:text-rose-400" : "text-muted"
-                }`}
-              >
-                <span className={`inline-flex ${streak > 0 ? "" : "grayscale opacity-40"}`}>
-                  <SvgAsset untitled id="kit-flame" size={18} />
+            {showStreak && (
+              <div className="px-1">
+                <div
+                  className={`flex items-center justify-center gap-1 ${
+                    streak > 0 ? "text-rose-600 dark:text-rose-400" : "text-muted"
+                  }`}
+                >
+                  <span className={`inline-flex ${streak > 0 ? "" : "grayscale opacity-40"}`}>
+                    <SvgAsset untitled id="kit-flame" size={18} />
+                  </span>
+                  <span className="text-base font-black leading-none">{streak}</span>
+                </div>
+                <span className="mt-1 block text-[10px] font-bold uppercase leading-tight tracking-wider text-muted">
+                  {t(unit === "week" ? "round.inARowWeeks" : "round.inARowDays", { count: streak })}
                 </span>
-                <span className="text-base font-black leading-none">{streak}</span>
               </div>
-              <span className="mt-1 block text-[10px] font-bold uppercase leading-tight tracking-wider text-muted">
-                {t(unit === "week" ? "round.inARowWeeks" : "round.inARowDays", { count: streak })}
-              </span>
-            </div>
+            )}
 
             <div className="px-1">
               <div

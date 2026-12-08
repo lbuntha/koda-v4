@@ -22,7 +22,7 @@ import { ApiError, request } from "./sync/api";
 import { withFreshToken } from "./sync/session";
 import { CoinsAPI } from "./coins";
 import { saveDeploymentRule } from "./deploymentRules";
-import { setFreezeBank } from "./streak";
+import { setFreezeBank, streakOn } from "./streak";
 import { artLibrarySnapshot, useArtLibrary } from "../assets/svg/useArt";
 
 export type ShopKind = "freeze" | "banner" | "frame" | "avatar";
@@ -419,7 +419,9 @@ export const priceOf = (item: ShopItem): number => (item.kind === "freeze" ? Coi
 
 /** For sale to a child of this age (unknown age: everything not age-limited, and the rest too). */
 export const offeredTo = (item: ShopItem, age?: number): boolean =>
-  !item.hidden && (!item.ages || age === undefined || (age >= item.ages[0] && age <= item.ages[1]));
+  !item.hidden &&
+  // A streak freeze only means something while streaks are counted.
+  (item.kind !== "freeze" || streakOn()) && (!item.ages || age === undefined || (age >= item.ages[0] && age <= item.ages[1]));
 
 /** Streak freezes held now: every freeze bought, less every one used up. */
 export const freezesHeld = (learner: string, items: readonly ShopItem[] = ShopAPI.current().items): number => {

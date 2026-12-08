@@ -89,6 +89,9 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
     if item is None or item.get("hidden"):
         raise Refused("not_for_sale", "That is not in the shop.")
     kind = item.get("kind")
+    if kind == "freeze" and (await _rule(db, "streak")).get("enabled") is False:
+        # A streak freeze means nothing while streaks are switched off.
+        raise Refused("not_for_sale", "That is not in the shop right now.")
     price = (num(coins.get("freezePrice")) or 50) if kind == "freeze" else num(item.get("price"))
     out = {"id": item_id, "kind": kind, "price": price}
     if kind == "freeze":

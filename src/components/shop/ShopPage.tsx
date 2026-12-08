@@ -26,6 +26,7 @@ import {
 import { SvgAsset } from "../../assets/svg";
 import { bannerThemeImage } from "../learn/ChildHomeHero";
 import { UIAvatar, UIAvatarFrame, UIButton, UIModal, UIRewardIcon, UITabs } from "../ui";
+import { streakOn } from "../../lib/streak";
 
 /**
  * The coin shop, for a child: what coins buy, at fixed prices, every item shown
@@ -305,7 +306,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
         )
       ) : (
         <div className="space-y-4">
-          {held > 0 ? (
+          {held > 0 && streakOn() ? (
             <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
               <span className="w-12 shrink-0">
                 <ShopItemPicture item={{ id: "streak-freeze", kind: "freeze", price: 0, value: "" }} name="" />

@@ -13,6 +13,7 @@ import { getCourseLessons } from "../../curriculum";
 import { loadProgress } from "../../lib/learnerProgress";
 import { levelFromXp } from "../../lib/level";
 import { useAudienceViewer } from "../../skills/viewer";
+import { useStreakOn } from "../../lib/streak";
 
 export interface StatisticsModalProps {
   isOpen: boolean;
@@ -28,6 +29,7 @@ export const StatisticsModal: React.FC<StatisticsModalProps> = ({
   stats: propStats,
 }) => {
   const { t } = useT();
+  const showStreak = useStreakOn();
   const [stats, setStats] = useState<ProfileStats>(propStats ?? EMPTY_STATS);
   // The course is age-gated, so "how many lessons are there" is a question only
   // a viewer can answer — the same one Home and the profile ask.
@@ -151,12 +153,14 @@ export const StatisticsModal: React.FC<StatisticsModalProps> = ({
 
         {/* Key figures grid */}
         <div className="grid grid-cols-2 gap-3">
-          <UIStatTile
-            icon={<UIArtIcon id="streak" className="h-6 w-6" />}
-            value={`${streak}`}
-            label={t("stats.dayStreak")}
-            tone="streak"
-          />
+          {showStreak && (
+            <UIStatTile
+              icon={<UIArtIcon id="streak" className="h-6 w-6" />}
+              value={`${streak}`}
+              label={t("stats.dayStreak")}
+              tone="streak"
+            />
+          )}
           <UIStatTile
             icon={<UIArtIcon id="points" className="h-6 w-6" />}
             value={t("progress.xp", { xp })}
