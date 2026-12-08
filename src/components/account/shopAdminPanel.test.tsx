@@ -54,14 +54,14 @@ describe("Admin → Shop", () => {
 });
 
 describe("Admin → Shop collections", () => {
-  it("opens a page to sell an Art category, previews it, then opens the new collection", () => {
+  it("opens a page to sell a picture category, previews it, then opens the new collection", () => {
     render(<ShopAdminPanel />);
     expect(screen.getByText(/No collections on sale yet/)).toBeTruthy();
     fireEvent.click(screen.getAllByTestId("admin-collection-new-button")[0]);
     const page = screen.getByTestId("admin-collection-new");
     expect(within(page).queryByTestId("admin-category-avatars")).toBeNull();
     expect((screen.getByTestId("admin-collection-create") as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(within(page).getByLabelText("Search Art categories"), { target: { value: "critter" } });
+    fireEvent.change(within(page).getByLabelText("Search picture categories"), { target: { value: "critter" } });
     fireEvent.click(within(page).getByTestId("admin-category-achievement-critters"));
     fireEvent.change(within(page).getByLabelText("Collection name (English)"), { target: { value: "Little critters" } });
     expect(within(screen.getByTestId("admin-collection-preview")).getByText("Little critters")).toBeTruthy();

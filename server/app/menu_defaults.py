@@ -48,7 +48,7 @@ DEFAULT_MENU: list[dict] = [
     # changes what every family on the service reads.
     {"itemId": "translations", "label": "Translations", "icon": "languages",
      "requires": "content:all", "order": 38},
-    {"itemId": "assets", "label": "Art", "icon": "art:menu-art", "badge": "{art} SVG",
+    {"itemId": "assets", "label": "Image Studio", "icon": "art:menu-art", "badge": "{art} SVG",
      "requires": "content:write", "order": 40},
     # Where library books are written, reviewed and published. Same gate as Art.
     {"itemId": "library-studio", "label": "Library Studio", "icon": "art:menu-library-studio",

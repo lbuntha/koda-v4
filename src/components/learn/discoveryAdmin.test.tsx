@@ -45,7 +45,7 @@ describe("Admin → Discovery", () => {
     expect((screen.getByRole("button", { name: "Reset to default" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("previews a gradient SVG for Word Guess and saves a replacement from Art", async () => {
+  it("previews a gradient SVG for Word Guess and saves a replacement from Image Studio", async () => {
     vi.mocked(request).mockResolvedValueOnce({ [DISCOVERY_SETTING]: JSON.stringify({ items: [] }) });
     vi.mocked(request).mockImplementationOnce(async (_path, options) => ({ value: (options?.body as { value: string }).value }));
     render(<DiscoveryAdminPanel />);
@@ -53,8 +53,8 @@ describe("Admin → Discovery", () => {
     const wordGuess = (await screen.findByText("Word Guess")).closest("li")!;
     expect(wordGuess.querySelector("linearGradient")).not.toBeNull();
     fireEvent.click(within(wordGuess).getByRole("button", { name: "Edit" }));
-    fireEvent.click(within(wordGuess).getByRole("button", { name: "Choose from Art" }));
-    const picker = screen.getByRole("dialog", { name: "Choose from Art" });
+    fireEvent.click(within(wordGuess).getByRole("button", { name: "Choose from Image Studio" }));
+    const picker = screen.getByRole("dialog", { name: "Choose from Image Studio" });
     fireEvent.click(within(picker).getByRole("button", { name: "discovery-science" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await screen.findByRole("status");
