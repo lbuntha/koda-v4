@@ -355,6 +355,15 @@ export const ShopAPI = {
   updateCollection(id: string, patch: Partial<ShopCollection>): void {
     this.update({ collections: config.collections.map((c) => (c.id === id ? { ...c, ...patch, id, category: c.category } : c)) });
   },
+  /** Moves a collection one place up or down: the order children see. */
+  moveCollection(id: string, by: -1 | 1): void {
+    const collections = [...config.collections];
+    const i = collections.findIndex((c) => c.id === id);
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= collections.length) return;
+    [collections[i], collections[j]] = [collections[j], collections[i]];
+    this.update({ collections });
+  },
   removeCollection(id: string): void {
     this.update({ collections: config.collections.filter((c) => c.id !== id) });
   },

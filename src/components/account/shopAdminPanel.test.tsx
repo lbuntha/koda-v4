@@ -11,9 +11,12 @@ beforeEach(() => {
   ShopAPI.reset();
 });
 
+const openItems = () => fireEvent.click(screen.getByRole("tab", { name: /Single items/ }));
+
 describe("Admin → Shop", () => {
   it("prices, hides and renames a shipped item", () => {
     render(<ShopAdminPanel />);
+    openItems();
     const row = screen.getByTestId("admin-shop-frame-rose");
     const price = within(row).getByLabelText("Price (coins)");
     fireEvent.change(price, { target: { value: "180" } });
@@ -32,6 +35,8 @@ describe("Admin → Shop", () => {
 
   it("adds a frame of the owner's own, which can be deleted", () => {
     render(<ShopAdminPanel />);
+    openItems();
+    fireEvent.click(screen.getByTestId("admin-shop-new-item"));
     const add = screen.getByTestId("admin-shop-add");
     fireEvent.change(within(add).getByLabelText("Colour"), { target: { value: "indigo" } });
     fireEvent.change(within(add).getByLabelText("Name (English)"), { target: { value: "Night sky" } });
@@ -42,25 +47,49 @@ describe("Admin → Shop", () => {
 
   it("says where the freeze price is set", () => {
     render(<ShopAdminPanel />);
+    openItems();
     expect(within(screen.getByTestId("admin-shop-streak-freeze")).getByText(/Scoring → Streak/)).toBeTruthy();
     expect(within(screen.getByTestId("admin-shop-streak-freeze")).queryByLabelText("Price (coins)")).toBeNull();
   });
 });
 
 describe("Admin → Shop collections", () => {
-  it("sells a whole Art category, with each picture listed", () => {
+  it("opens a page to sell an Art category, previews it, then opens the new collection", () => {
     render(<ShopAdminPanel />);
-    const add = screen.getByTestId("admin-collection-add");
-    const select = within(add).getByLabelText("Art category") as HTMLSelectElement;
-    expect([...select.options].map((o) => o.value)).not.toContain("avatars");
-    fireEvent.change(select, { target: { value: "achievement-critters" } });
-    fireEvent.change(within(add).getByLabelText("Collection name (English)"), { target: { value: "Little critters" } });
-    fireEvent.click(screen.getByTestId("admin-collection-add-button"));
+    expect(screen.getByText(/No collections on sale yet/)).toBeTruthy();
+    fireEvent.click(screen.getAllByTestId("admin-collection-new-button")[0]);
+    const page = screen.getByTestId("admin-collection-new");
+    expect(within(page).queryByTestId("admin-category-avatars")).toBeNull();
+    expect((screen.getByTestId("admin-collection-create") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(within(page).getByLabelText("Search Art categories"), { target: { value: "critter" } });
+    fireEvent.click(within(page).getByTestId("admin-category-achievement-critters"));
+    fireEvent.change(within(page).getByLabelText("Collection name (English)"), { target: { value: "Little critters" } });
+    expect(within(screen.getByTestId("admin-collection-preview")).getByText("Little critters")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("admin-collection-create"));
     const col = ShopAPI.current().collections[0];
     expect(col).toMatchObject({ category: "achievement-critters", kind: "avatar", price: 200, names: { en: "Little critters" } });
-    const card = screen.getByTestId(`admin-collection-${col.id}`);
-    expect(within(card).queryAllByRole("button", { name: "Hide" })).toHaveLength(0);
-    fireEvent.click(within(card).getByRole("button", { name: /^Edit pictures \(\d+\)$/ }));
-    expect(within(card).getAllByRole("button", { name: "Hide" }).length).toBeGreaterThan(0);
+    const detail = screen.getByTestId(`admin-collection-page-${col.id}`);
+    expect(within(detail).getAllByRole("button", { name: "Hide" }).length).toBeGreaterThan(0);
+    fireEvent.click(within(detail).getAllByRole("button", { name: "Hide" })[0]);
+    fireEvent.change(within(screen.getByTestId(`admin-collection-page-${col.id}`)).getByLabelText("Show"), { target: { value: "hidden" } });
+    expect(within(screen.getByTestId(`admin-collection-page-${col.id}`)).getAllByRole("button", { name: "Show" })).toHaveLength(1);
+    fireEvent.click(screen.getByTestId("admin-shop-back"));
+    expect(screen.getByTestId(`admin-collection-${col.id}`)).toBeTruthy();
+  });
+
+  it("searches and sorts collections; arrows only in shop order", () => {
+    ShopAPI.addCollection({ category: "achievement-critters", kind: "avatar", price: 300, names: { en: "Critters" } });
+    ShopAPI.addCollection({ category: "badges", kind: "avatar", price: 100, names: { en: "Badges set" } });
+    render(<ShopAdminPanel />);
+    const names = () => screen.getAllByTestId(/^admin-collection-col-/).map((li) => li.getAttribute("data-testid"));
+    expect(names()).toEqual(["admin-collection-col-achievement-critters", "admin-collection-col-badges"]);
+    expect(screen.getAllByRole("button", { name: /^Move .* down$/ }).length).toBe(2);
+    fireEvent.change(screen.getByLabelText("Sort by"), { target: { value: "priceLow" } });
+    expect(names()).toEqual(["admin-collection-col-badges", "admin-collection-col-achievement-critters"]);
+    expect(screen.queryAllByRole("button", { name: /^Move .* down$/ })).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText("Search collections"), { target: { value: "crit" } });
+    expect(names()).toEqual(["admin-collection-col-achievement-critters"]);
+    fireEvent.change(screen.getByLabelText("Search collections"), { target: { value: "zzz" } });
+    expect(screen.getByText(/Nothing matches/)).toBeTruthy();
   });
 });
