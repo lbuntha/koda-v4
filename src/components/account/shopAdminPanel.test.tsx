@@ -59,6 +59,8 @@ describe("Admin → Shop collections", () => {
     const col = ShopAPI.current().collections[0];
     expect(col).toMatchObject({ category: "achievement-critters", kind: "avatar", price: 200, names: { en: "Little critters" } });
     const card = screen.getByTestId(`admin-collection-${col.id}`);
+    expect(within(card).queryAllByRole("button", { name: "Hide" })).toHaveLength(0);
+    fireEvent.click(within(card).getByRole("button", { name: /^Edit pictures \(\d+\)$/ }));
     expect(within(card).getAllByRole("button", { name: "Hide" }).length).toBeGreaterThan(0);
   });
 });

@@ -31,6 +31,9 @@ describe("the shop page", () => {
     render(<ShopPage />);
     expect(screen.getByTestId("shop-balance").textContent).toContain("300");
     for (const h of ["Streak freeze", "Avatar frames", "Home banners"]) expect(screen.getByRole("heading", { name: h })).toBeTruthy();
+    // Frames show two rows first; the fifth (rainbow) is behind "See more".
+    expect(screen.queryByTestId("shop-item-frame-rainbow")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: "See more (1)" })[0]);
     expect(within(screen.getByTestId("shop-item-frame-rainbow")).getByRole("button").textContent).toContain("Need 100 more");
   });
 

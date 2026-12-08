@@ -30,7 +30,12 @@ export const useArtLibrary = (): SvgAssetEntry[] => {
  * The same library, read once without subscribing: for code outside a screen
  * (the coin shop buying or wearing a picture from an Art collection).
  */
+let cached: { key: string; library: SvgAssetEntry[] } | null = null;
+
 export const artLibrarySnapshot = (): SvgAssetEntry[] => {
+  // Rebuilt only when either store changes: the toolbar asks on every draw.
+  const key = `${ArtStore.version()}|${SharedArtStore.version()}|${SharedArtStore.isAuthoritative()}`;
+  if (cached?.key === key) return cached.library;
   const byId = new Map<string, SvgAssetEntry>();
   // Once a complete shared snapshot has arrived it decides what exists, the
   // same rule `SvgAsset` renders by — otherwise a picker would offer a bundled
@@ -44,7 +49,9 @@ export const artLibrarySnapshot = (): SvgAssetEntry[] => {
   for (const asset of ArtStore.all().values()) {
     byId.set(asset.id, { id: asset.id, category: asset.category, markup: asset.markup });
   }
-  return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+  const library = [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+  cached = { key, library };
+  return library;
 };
 
 /**

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, Ticket } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
@@ -104,6 +104,30 @@ export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; av
 }
 
 type Tab = "shop" | "mine";
+
+/** Steps through a long list: a few first, then `step` more per tap, so a big Art collection never draws all at once. */
+function SteppedGrid<T>({ items, first, step = 24, render, testId }: { items: T[]; first: number; step?: number; render: (item: T) => ReactNode; testId?: string }) {
+  const { t } = useT();
+  const [shown, setShown] = useState(first);
+  const left = items.length - shown;
+  return (
+    <>
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{items.slice(0, shown).map(render)}</ul>
+      {left > 0 ? (
+        <UIButton size="sm" variant="secondary" fullWidth onClick={() => setShown((n) => n + step)} data-testid={testId ? `${testId}-more` : undefined}>
+          {t("shop.seeMore", { count: formatNumber(left) })}
+        </UIButton>
+      ) : shown > first ? (
+        <UIButton size="sm" variant="ghost" fullWidth onClick={() => setShown(first)}>
+          {t("shop.seeLess")}
+        </UIButton>
+      ) : null}
+    </>
+  );
+}
+
+/** How many a section shows before "See more": two rows on a phone. */
+const firstShown = (kind: ShopKind) => (kind === "banner" ? 2 : 4);
 
 export function ShopPage({ onBack }: { onBack?: () => void }) {
   const { t } = useT();
@@ -251,7 +275,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
                     <div className="h-full rounded-full bg-violet-500 transition-all" style={{ width: `${(got / items.length) * 100}%` }} />
                   </div>
-                  <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{items.map(card)}</ul>
+                  <SteppedGrid items={items} first={firstShown(col.kind)} render={card} testId={`shop-collection-${col.id}`} />
                 </section>
               );
             })}
@@ -264,7 +288,11 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
                     <h2 className="text-base font-bold text-ink">{t(`shop.kinds.${kind}`)}</h2>
                     <p className="text-xs text-muted">{t(`shop.kindNotes.${kind}`)}</p>
                   </div>
-                  <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{items.map(card)}</ul>
+                  {kind === "freeze" ? (
+                    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{items.map(card)}</ul>
+                  ) : (
+                    <SteppedGrid items={items} first={firstShown(kind)} render={card} />
+                  )}
                 </section>
               );
             })}
@@ -293,13 +321,15 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
             return (
               <section key={slot} className="space-y-2">
                 <h2 className="text-base font-bold text-ink">{t(`shop.kinds.${slot}`)}</h2>
-                <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {items.map((item) => {
+                <SteppedGrid
+                  items={items}
+                  first={slot === "banner" ? 2 : 4}
+                  render={(item) => {
                     const wearing = worn?.id === item.id;
                     return (
                       <li key={item.id} className={`flex flex-col gap-2 rounded-2xl border bg-surface p-2.5 ${wearing ? "border-violet-500" : "border-line"} ${slot === "banner" ? "col-span-full" : ""}`} data-testid={`mine-item-${item.id}`}>
                         <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
-                        <p className="truncate px-0.5 text-sm font-bold text-ink">{name(item)}</p>
+                        {!item.collection || item.names ? <p className="truncate px-0.5 text-sm font-bold text-ink">{name(item)}</p> : null}
                         {wearing ? (
                           <UIButton size="sm" variant="secondary" fullWidth onClick={() => wearItem(learner, slot, null)}>
                             {slot === "avatar" ? t("shop.wearing") : t("shop.takeOff")}
@@ -311,8 +341,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
                         )}
                       </li>
                     );
-                  })}
-                </ul>
+                  }}
+                />
               </section>
             );
           })}

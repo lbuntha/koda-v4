@@ -4198,7 +4198,8 @@
       "sellAs": "Sell as",
       "collectionNameEn": "Collection name (English)",
       "collectionNameKm": "Collection name (Khmer)",
-      "addCollection": "Sell this collection"
+      "addCollection": "Sell this collection",
+      "editPictures": "Edit pictures ({count})"
     }
   },
   "app": {
@@ -7423,6 +7424,8 @@
       "full": "You have enough of these.",
       "free": "This is not for sale now."
     },
-    "collected": "{count}/{total} collected"
+    "collected": "{count}/{total} collected",
+    "seeMore": "See more ({count})",
+    "seeLess": "See less"
   }
 }

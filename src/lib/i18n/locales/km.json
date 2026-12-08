@@ -4049,7 +4049,8 @@
       "sellAs": "លក់ជា",
       "collectionNameEn": "ឈ្មោះឈុត (អង់គ្លេស)",
       "collectionNameKm": "ឈ្មោះឈុត (ខ្មែរ)",
-      "addCollection": "លក់ឈុតនេះ"
+      "addCollection": "លក់ឈុតនេះ",
+      "editPictures": "កែរូបភាព ({count})"
     }
   },
   "app": {
@@ -7195,6 +7196,8 @@
       "full": "អ្នកមានពេញចំនួនហើយ។",
       "free": "របស់នេះមិនទាន់លក់ទេ។"
     },
-    "collected": "ប្រមូលបាន {count}/{total}"
+    "collected": "ប្រមូលបាន {count}/{total}",
+    "seeMore": "មើលបន្ថែម ({count})",
+    "seeLess": "មើលតិចវិញ"
   }
 }

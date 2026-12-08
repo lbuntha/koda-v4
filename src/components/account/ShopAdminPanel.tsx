@@ -198,6 +198,9 @@ function CollectionCard({ col }: { col: ShopCollection }) {
   const library = useArtLibrary();
   const name = useCollectionName();
   const items = collectionItems(col, library);
+  // A collection may hold hundreds of pictures: folded until asked for, then 30 at a time.
+  const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(30);
   const setNames = (lang: "en" | "km", v: string) => ShopAPI.updateCollection(col.id, { names: { ...col.names, [lang]: v || undefined } });
   const setAge = (end: 0 | 1, v: number | undefined) => {
     const lo = end === 0 ? v : col.ages?.[0];
@@ -224,9 +227,14 @@ function CollectionCard({ col }: { col: ShopCollection }) {
       </div>
       {items.length === 0 ? (
         <p className="text-xs text-muted">{k("emptyCollection", { category: col.category })}</p>
+      ) : !open ? (
+        <UIButton size="sm" variant="secondary" onClick={() => setOpen(true)} data-testid={`admin-collection-${col.id}-pictures`}>
+          {k("editPictures", { count: formatNumber(items.length) })}
+        </UIButton>
       ) : (
+        <>
         <ul className={`grid gap-2 ${col.kind === "banner" ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-3 sm:grid-cols-5"}`}>
-          {items.map((item) => {
+          {items.slice(0, shown).map((item) => {
             const own = col.pictures?.[item.value] ?? {};
             return (
               <li key={item.id} className={`space-y-1.5 rounded-xl border border-line p-1.5 ${own.hidden ? "opacity-50" : ""}`} data-testid={`admin-picture-${item.value}`}>
@@ -252,6 +260,12 @@ function CollectionCard({ col }: { col: ShopCollection }) {
             );
           })}
         </ul>
+        {items.length > shown ? (
+          <UIButton size="sm" variant="secondary" onClick={() => setShown((n) => n + 30)}>
+            {t("shop.seeMore", { count: formatNumber(items.length - shown) })}
+          </UIButton>
+        ) : null}
+        </>
       )}
       <UIButton size="sm" variant="ghost" icon={<Trash2 aria-hidden />} onClick={() => window.confirm(k("removeCollectionConfirm", { name: name(col) })) && ShopAPI.removeCollection(col.id)}>
         {k("removeCollection")}
