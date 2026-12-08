@@ -7419,14 +7419,14 @@
     "balanceNote": "Coins you have earned to spend.",
     "today": "Coins from learning today",
     "todayNote": "Bonuses come on top of this.",
-    "history": "Latest",
+    "history": "My coin history",
     "empty": "Finish a round or a book to earn your first coins.",
     "stars": "{count} stars",
     "earned": "+{count} coins",
     "capReached": "Today's coins are full. Great work!",
     "why": {
       "round": "Round",
-      "book": "Book",
+      "book": "Finished a book",
       "welcome": "Welcome gift",
       "firstRound": "First round today",
       "planDone": "Today's plan done",
@@ -7437,6 +7437,19 @@
       "streak7": "7-day streak",
       "streak30": "30-day streak",
       "shop": "Shop"
+    },
+    "bought": "Bought: {name}",
+    "seeMore": "See more ({count})",
+    "noneEarned": "No coins earned here yet.",
+    "noneSpent": "You haven't spent any coins yet.",
+    "day": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "filter": {
+      "all": "All",
+      "earned": "Earned",
+      "spent": "Spent"
     }
   },
   "shop": {

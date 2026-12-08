@@ -8,7 +8,6 @@ import { useCoins } from "../../lib/coins";
 import { artAvatarSeed } from "../../lib/avatar";
 import {
   KINDS,
-  ShopAPI,
   artName,
   buyItem,
   freezesHeld,
@@ -25,6 +24,7 @@ import {
 } from "../../lib/shop";
 import { SvgAsset } from "../../assets/svg";
 import { bannerThemeImage } from "../learn/ChildHomeHero";
+import { useItemName } from "./itemName";
 import { UIAvatar, UIAvatarFrame, UIButton, UIModal, UIRewardIcon, UITabs } from "../ui";
 import { streakOn } from "../../lib/streak";
 
@@ -36,29 +36,7 @@ import { streakOn } from "../../lib/streak";
  */
 
 const SECTIONS: ShopKind[] = ["freeze", "frame", "banner", "avatar"];
-const SHIPPED_NAMES = new Set([
-  "streak-freeze",
-  "frame-violet",
-  "frame-sky",
-  "frame-rose",
-  "frame-emerald",
-  "frame-rainbow",
-]);
-
-export function useItemName(): (item: ShopItem) => string {
-  const { t, language } = useT();
-  return (item) => {
-    const own = language === "km" ? item.names?.km || item.names?.en : item.names?.en || item.names?.km;
-    if (own) return own;
-    if (item.collection) {
-      const col = ShopAPI.current().collections.find((c) => c.id === item.collection);
-      return artName(item.value, col?.category);
-    }
-    // A shipped banner theme goes by the name Home already gives it.
-    if (item.kind === "banner" && bannerThemeImage(item.value)) return t(`childLearning.banner.themes.${item.value}`);
-    return SHIPPED_NAMES.has(item.id) ? t(`shop.items.${item.id}`) : item.id;
-  };
-}
+export { useItemName } from "./itemName";
 
 /** What an item looks like, on its own. */
 /** A collection's name in the child's language, or its Art category made readable. */
