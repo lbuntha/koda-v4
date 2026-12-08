@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Family view</title>
+  <defs>
+    <linearGradient id="kitAccountHome" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0" stop-color="#22D3EE" />
+      <stop offset="1" stop-color="#0E7490" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="44" fill="url(#kitAccountHome)" />
+  <path d="M26 31a30 30 0 0 1 27-12" fill="none" stroke="#CFFAFE" stroke-width="4" stroke-linecap="round" opacity=".7" />
+  <path fill="#FFFFFF" d="M50 24 75 45a3 3 0 0 1-2 5h-3v20a5 5 0 0 1-5 5H35a5 5 0 0 1-5-5V50h-3a3 3 0 0 1-2-5Z" />
+  <rect x="44" y="57" width="12" height="18" rx="3" fill="#0E7490" />
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Change avatar</title>
+  <defs>
+    <linearGradient id="kitAccountAvatar" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0" stop-color="#F472B6" />
+      <stop offset="1" stop-color="#BE185D" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="44" fill="url(#kitAccountAvatar)" />
+  <path d="M26 31a30 30 0 0 1 27-12" fill="none" stroke="#FCE7F3" stroke-width="4" stroke-linecap="round" opacity=".7" />
+  <circle cx="50" cy="50" r="22" fill="#FFFFFF" />
+  <circle cx="42" cy="46" r="3.2" fill="#BE185D" />
+  <circle cx="58" cy="46" r="3.2" fill="#BE185D" />
+  <path fill="none" stroke="#BE185D" stroke-width="3.6" stroke-linecap="round" d="M41 56q9 8 18 0" />
+</svg>

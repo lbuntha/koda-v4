@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Sign out</title>
+  <defs>
+    <linearGradient id="kitAccountSignOut" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0" stop-color="#FB7185" />
+      <stop offset="1" stop-color="#BE123C" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="44" fill="url(#kitAccountSignOut)" />
+  <path d="M26 31a30 30 0 0 1 27-12" fill="none" stroke="#FFE4E6" stroke-width="4" stroke-linecap="round" opacity=".7" />
+  <path fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M44 28H34a5 5 0 0 0-5 5v34a5 5 0 0 0 5 5h10" />
+  <path fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M47 50h25m-9-10 10 10-10 10" />
+</svg>

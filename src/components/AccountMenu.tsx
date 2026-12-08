@@ -1,9 +1,10 @@
 import React from "react";
-import { Check, House, LogOut, Moon, Settings, ShieldCheck, Smartphone, Smile, Sun, UserRound } from "lucide-react";
+import { Check } from "lucide-react";
 import { playSound } from "../utils/audio";
 import { useTheme } from "../context/ThemeContext";
 import {
   type NavProfileConfig,
+  UIArtIcon,
   UIAvatar,
   UIAvatarFrame,
   UIMenu,
@@ -204,7 +205,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   const showInstall = installKind !== "installed" && installKind !== "unsupported";
   const install = () => void startInstall();
   const viewLabel = otherView === "admin" ? t("menu.switchToAdmin") : t("menu.backToFamily");
-  const ViewIcon = otherView === "admin" ? ShieldCheck : House;
+  const viewIcon = otherView === "admin" ? "kit-account-admin" : "kit-account-home";
 
   const switchTo = (deviceId: string, name: string) => {
     playSound("pop");
@@ -303,7 +304,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
               {session && (
                 <>
                   <UIMenuItem
-                    icon={<UserRound />}
+                    icon={<UIArtIcon id="kit-account-profile" className="size-6" />}
                     onSelect={() => {
                       closeMenu();
                       choose(onOpenProfile)();
@@ -313,7 +314,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   </UIMenuItem>
                   {onOpenSettings && (
                     <UIMenuItem
-                      icon={<Settings />}
+                      icon={<UIArtIcon id="kit-account-settings" className="size-6" />}
                       onSelect={() => {
                         closeMenu();
                         choose(onOpenSettings)();
@@ -323,7 +324,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                     </UIMenuItem>
                   )}
                   <UIMenuItem
-                    icon={<Smile />}
+                    icon={<UIArtIcon id="kit-account-avatar" className="size-6" />}
                     onSelect={() => {
                       closeMenu();
                       choose(() => setAvatarOpen(true))();
@@ -333,7 +334,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   </UIMenuItem>
                   {showInstall && (
                     <UIMenuItem
-                      icon={<Smartphone />}
+                      icon={<UIArtIcon id="kit-account-install" className="size-6" />}
                       onSelect={() => {
                         closeMenu();
                         choose(install)();
@@ -344,7 +345,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   )}
                   {otherView && (
                     <UIMenuItem
-                      icon={<ViewIcon />}
+                      icon={<UIArtIcon id={viewIcon} className="size-6" />}
                       onSelect={() => {
                         closeMenu();
                         choose(switchView)();
@@ -358,7 +359,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
 
               <UIMenuLabel>{t("settings.appearance.group")}</UIMenuLabel>
               <UIMenuItem
-                icon={<Sun />}
+                icon={<UIArtIcon id="kit-reader-light-mode" className="size-6" />}
                 isActive={theme === "light"}
                 onSelect={() => {
                   closeMenu();
@@ -368,7 +369,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 {t("menu.light")}
               </UIMenuItem>
               <UIMenuItem
-                icon={<Moon />}
+                icon={<UIArtIcon id="kit-reader-dark-mode" className="size-6" />}
                 isActive={theme === "dark"}
                 onSelect={() => {
                   closeMenu();
@@ -387,7 +388,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 {session ? t("menu.signedInAs", { name: accountName(session) }) : t("menu.signedIn")}
               </UIMenuLabel>
               <UIMenuItem
-                icon={<LogOut />}
+                icon={<UIArtIcon id="kit-account-sign-out" className="size-6" />}
                 tone="danger"
                 onSelect={() => {
                   closeMenu();
@@ -502,7 +503,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                       }}
                       aria-pressed={theme === "light"}
                     >
-                      <Sun />
+                      <UIArtIcon id="kit-reader-light-mode" className="size-6" />
                       {t("menu.light")}
                     </button>
                     <button
@@ -513,7 +514,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                       }}
                       aria-pressed={theme === "dark"}
                     >
-                      <Moon />
+                      <UIArtIcon id="kit-reader-dark-mode" className="size-6" />
                       {t("menu.dark")}
                     </button>
                   </div>
@@ -524,36 +525,28 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                 <div className={l.group}>
                   <button className={l.rowTap} onClick={choose(onOpenProfile)}>
                     <span className="flex items-center gap-3 min-w-0">
-                      <span className={l.rowIcon}>
-                        <UserRound />
-                      </span>
+                      <UIArtIcon id="kit-account-profile" className="size-9" />
                       <span className={l.rowTitle}>{t("menu.viewProfile")}</span>
                     </span>
                   </button>
                   {onOpenSettings && (
                     <button className={l.rowTap} onClick={choose(onOpenSettings)}>
                       <span className="flex items-center gap-3 min-w-0">
-                        <span className={l.rowIcon}>
-                          <Settings />
-                        </span>
+                        <UIArtIcon id="kit-account-settings" className="size-9" />
                         <span className={l.rowTitle}>{t("nav.settings")}</span>
                       </span>
                     </button>
                   )}
                   <button className={l.rowTap} onClick={choose(() => setAvatarOpen(true))}>
                     <span className="flex items-center gap-3 min-w-0">
-                      <span className={l.rowIcon}>
-                        <Smile />
-                      </span>
+                      <UIArtIcon id="kit-account-avatar" className="size-9" />
                       <span className={l.rowTitle}>{t("menu.changeAvatar")}</span>
                     </span>
                   </button>
                   {showInstall && (
                     <button className={l.rowTap} onClick={choose(install)}>
                       <span className="flex items-center gap-3 min-w-0">
-                        <span className={l.rowIcon}>
-                          <Smartphone />
-                        </span>
+                        <UIArtIcon id="kit-account-install" className="size-9" />
                         <span className={l.rowTitle}>{t("install.button")}</span>
                       </span>
                     </button>
@@ -561,9 +554,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   {otherView && (
                     <button className={l.rowTap} onClick={choose(switchView)}>
                       <span className="flex items-center gap-3 min-w-0">
-                        <span className={l.rowIcon}>
-                          <ViewIcon />
-                        </span>
+                        <UIArtIcon id={viewIcon} className="size-9" />
                         <span className={l.rowTitle}>{viewLabel}</span>
                       </span>
                     </button>
@@ -573,9 +564,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                     onClick={choose(() => void SessionAPI.signOut())}
                   >
                     <span className="flex items-center gap-3 min-w-0">
-                      <span className={l.rowIcon}>
-                        <LogOut />
-                      </span>
+                      <UIArtIcon id="kit-account-sign-out" className="size-9" />
                       <span className={l.rowDanger}>{t("menu.signOut")}</span>
                     </span>
                   </button>
