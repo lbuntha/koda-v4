@@ -194,6 +194,10 @@ INDEXES: dict[str, list[IndexModel]] = {
             name="menu_item_unique",
         ),
     ],
+    "art_images": [
+        IndexModel([("id", ASCENDING)], unique=True, name="art_images_id_unique"),
+        IndexModel([("category", ASCENDING), ("id", ASCENDING)], name="art_images_by_category"),
+    ],
     "art_assets": [
         IndexModel([("id", ASCENDING)], unique=True, name="art_id_unique"),
         IndexModel([("category", ASCENDING), ("id", ASCENDING)], name="art_by_category"),
