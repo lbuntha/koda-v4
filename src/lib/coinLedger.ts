@@ -1,12 +1,12 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { learnerId as deviceId, localDayOf } from "./learning/learningLog";
 import { SyncEngine, storageKeyFor } from "./sync";
-import { COIN_HISTORY_KEPT, FOREVER, cleanCounter, newestWorn, trimCounter, type CoinCounter, type CoinEntry, type Worn } from "./coinCounter";
+import { COIN_HISTORY_KEPT, FOREVER, mergeCoinCounters, cleanCounter, newestWorn, trimCounter, type CoinCounter, type CoinEntry, type Worn } from "./coinCounter";
 
 export { COIN_HISTORY_KEPT, FOREVER, mergeCoinCounters, type CoinCounter, type CoinEntry, type Worn } from "./coinCounter";
 
 /** Why a purchase was refused; `null` when it went through. */
-export type BuyRefusal = "short" | "owned" | "full" | "free";
+export type BuyRefusal = "short" | "owned" | "full" | "free" | "offline" | "failed";
 
 /**
  * A child's coin wallet: one grow-only record per device, like `xpLedger.ts`.
@@ -184,6 +184,21 @@ export const CoinLedger = {
     c.history.push({ at: new Date().toISOString(), coins: -price, why: "shop", ref: item.id });
     save(learner, c);
     return null;
+  },
+
+  /**
+   * Keep a record the server wrote (a purchase, key `<learner>:shop`) at once,
+   * instead of waiting for the next pull. Joined, so a newer copy is never lost.
+   */
+  keepServerRecord(key: string, body: Partial<CoinCounter>): void {
+    const storage = storageKeyFor("coinDevice", key)!;
+    try {
+      const merged = mergeCoinCounters(readJson<CoinCounter>(storage) ?? {}, body);
+      localStorage.setItem(storage, JSON.stringify(merged));
+    } catch {
+      /* the next pull brings it */
+    }
+    listeners.forEach((fn) => fn());
   },
 
   /** Note things used up (each key once, across devices). */

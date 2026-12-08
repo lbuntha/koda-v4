@@ -7486,11 +7486,14 @@
       "short": "You need more coins.",
       "owned": "You have this already.",
       "full": "You have enough of these.",
-      "free": "This is not for sale now."
+      "free": "This is not for sale now.",
+      "offline": "You're offline. Buying needs the internet, so your coins stay safe.",
+      "failed": "Something went wrong. Try again."
     },
     "collected": "{count}/{total} collected",
     "seeMore": "See more ({count})",
-    "seeLess": "See less"
+    "seeLess": "See less",
+    "paying": "Buying…"
   },
   "imageStudio": {
     "upload": {

@@ -1,0 +1,90 @@
+"""Buying is the server's: it counts every device's coins and records the spend itself."""
+
+import asyncio
+
+from tests.test_coin_ledger import DAY, auth, doc, family_with_child, push, wallet
+
+
+async def rich(client, child, mia, earned=600, device="phone"):
+    await push(client, auth(child), wallet("e", mia, device, {"earned": earned, "spent": 0, "days": {DAY: 100}}))
+
+
+async def buy(client, headers, learner, item):
+    return await client.post("/shop/buy", json={"learnerId": learner, "itemId": item}, headers=headers)
+
+
+async def test_a_purchase_spends_on_the_servers_record(client, signup_body):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia)
+    r = await buy(client, auth(child), mia, "frame-violet")
+    assert r.status_code == 200, r.text
+    assert r.json()["price"] == 250 and r.json()["body"]["spent"] == 250
+    record = await doc(client, auth(child), f"{mia}:shop")
+    assert record["body"]["items"] == {"frame-violet": 1}
+    assert record["body"]["history"][-1]["ref"] == "frame-violet"
+
+
+async def test_refusals_short_owned_full_and_not_for_sale(client, signup_body):
+    _, mia, child = await family_with_child(client, signup_body)
+    r = await buy(client, auth(child), mia, "frame-rainbow")
+    assert (r.status_code, r.json()["error"]["code"]) == (409, "short")
+    await rich(client, child, mia, earned=2000)
+    assert (await buy(client, auth(child), mia, "frame-sky")).status_code == 200
+    assert (await buy(client, auth(child), mia, "frame-sky")).json()["error"]["code"] == "owned"
+    assert (await buy(client, auth(child), mia, "streak-freeze")).status_code == 200
+    assert (await buy(client, auth(child), mia, "streak-freeze")).status_code == 200
+    assert (await buy(client, auth(child), mia, "streak-freeze")).json()["error"]["code"] == "full"
+    assert (await buy(client, auth(child), mia, "art:nothing")).json()["error"]["code"] == "not_for_sale"
+
+
+async def test_coins_spent_on_another_phone_count(client, signup_body):
+    _, mia, child = await family_with_child(client, signup_body)
+    await push(client, auth(child), wallet("e", mia, "phone", {"earned": 300, "spent": 0, "days": {DAY: 100}}))
+    await push(client, auth(child), wallet("t", mia, "tablet", {"earned": 0, "spent": 200}))
+    assert (await buy(client, auth(child), mia, "frame-rose")).json()["error"]["code"] == "short"
+
+
+async def test_two_buys_at_once_cannot_spend_the_same_coins(client, signup_body):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia, earned=300)
+    a, b = await asyncio.gather(buy(client, auth(child), mia, "frame-violet"), buy(client, auth(child), mia, "frame-sky"))
+    assert sorted([a.status_code, b.status_code]) == [200, 409]
+
+
+async def test_no_device_writes_the_shop_record_and_no_child_buys_for_another(client, signup_body):
+    parent, mia, child = await family_with_child(client, signup_body)
+    r = await client.post(
+        "/sync/push",
+        json={"mutations": [wallet("x", mia, "shop", {"earned": 9999, "spent": 0})]},
+        headers=auth(child),
+    )
+    assert r.status_code == 403
+    _, stranger, _ = await family_with_child(client, signup_body, email="other@example.com")
+    assert (await buy(client, auth(child), stranger, "frame-violet")).status_code == 404
+    assert (await buy(client, auth(parent), stranger, "frame-violet")).status_code == 404
+
+
+async def test_a_collection_picture_uses_its_price(client, signup_body, db):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia)
+    await db.art_images.insert_one({"id": "lab-robot", "category": "shop-wonder-lab-friends"})
+    await db.defaults.insert_one(
+        {
+            "_id": "shop",
+            "value": {
+                "collections": [
+                    {
+                        "id": "c",
+                        "category": "shop-wonder-lab-friends",
+                        "kind": "avatar",
+                        "price": 150,
+                        "pictures": {"lab-robot": {"price": 120}},
+                    },
+                ]
+            },
+        }
+    )
+    r = await buy(client, auth(child), mia, "art:lab-robot")
+    assert r.status_code == 200 and r.json()["price"] == 120
+    # A saved rule without items still sells the shipped ones.
+    assert (await buy(client, auth(child), mia, "frame-emerald")).status_code == 200

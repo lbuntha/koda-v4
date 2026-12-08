@@ -16,7 +16,10 @@
  */
 
 import { useSyncExternalStore } from "react";
-import { CoinLedger, type BuyRefusal } from "./coinLedger";
+import { CoinLedger, type BuyRefusal, type CoinCounter } from "./coinLedger";
+import { SyncEngine } from "./sync";
+import { ApiError, request } from "./sync/api";
+import { accessToken } from "./sync/session";
 import { CoinsAPI } from "./coins";
 import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank } from "./streak";
@@ -427,14 +430,48 @@ export const freezesHeld = (learner: string, items: readonly ShopItem[] = ShopAP
 export const ownsItem = (learner: string, item: ShopItem): boolean =>
   KINDS[item.kind].keep ? CoinLedger.bought(learner, item.id) > 0 : freezesHeld(learner) > 0;
 
-/** Buy one. `null` when bought; otherwise why not. */
-export function buyItem(learner: string, item: ShopItem): BuyRefusal | null {
+/** Why a buy would be refused on what this device knows, before asking the server. */
+export function buyRefusal(learner: string, item: ShopItem): BuyRefusal | null {
   if (!ShopAPI.current().enabled || item.hidden) return "free";
-  const rule = KINDS[item.kind];
-  if (item.kind === "freeze") {
-    return CoinLedger.buy(learner, { id: item.id, price: priceOf(item), hold: CoinsAPI.current().freezeHold, holding: freezesHeld(learner) });
+  if (KINDS[item.kind].keep && CoinLedger.bought(learner, item.id) > 0) return "owned";
+  if (item.kind === "freeze" && freezesHeld(learner) >= CoinsAPI.current().freezeHold) return "full";
+  if (CoinLedger.balance(learner) < priceOf(item)) return "short";
+  return null;
+}
+
+const SERVER_REFUSALS: Record<string, BuyRefusal> = {
+  short: "short",
+  owned: "owned",
+  full: "full",
+  free: "free",
+  not_for_sale: "free",
+  shop_closed: "free",
+};
+
+/**
+ * Buy one, online only: coins are managed by the server, so it decides (it
+ * adds up every device's coins and records the spend). Unsent coins go up
+ * first so they count; "short" here is only this phone's view, so the server
+ * is still asked. `null` when bought; otherwise why not.
+ */
+export async function buyItem(learner: string, item: ShopItem): Promise<BuyRefusal | null> {
+  const local = buyRefusal(learner, item);
+  if (local && local !== "short") return local;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
+  try {
+    await SyncEngine.flush();
+    const done = await request<{ key: string; body: Partial<CoinCounter> }>("/shop/buy", {
+      method: "POST",
+      token: (await accessToken()) ?? undefined,
+      body: { learnerId: learner, itemId: item.id },
+      timeoutMs: 12_000,
+    });
+    CoinLedger.keepServerRecord(done.key, done.body);
+    return null;
+  } catch (e) {
+    if (e instanceof ApiError) return e.isOffline ? "offline" : (SERVER_REFUSALS[e.code] ?? "failed");
+    return "offline";
   }
-  return CoinLedger.buy(learner, { id: item.id, price: priceOf(item), keep: rule.keep });
 }
 
 /** Wear a kept item the child owns (or `null` to take that slot off). False when not theirs. */

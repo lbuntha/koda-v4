@@ -1,0 +1,171 @@
+"""Buying in the coin shop: online, and decided here.
+
+Coins are per-device grow-only records (``coin_ledger``): fine for earning
+offline, but two offline phones could both spend the same coins. So a
+purchase is the server's: it adds the child's coins up over every record,
+checks the price and the rules from the deployment's shop rule, and writes
+the spend into the learner's own server record ``<learner>:shop`` (kind
+``coinDevice``), which no device may write. Phones pull it like any other
+device's record, so the balance, "My things" and history agree everywhere.
+
+Two purchases at once cannot both pass: the write only lands if the record
+is still the one the balance was counted from.
+"""
+
+from datetime import UTC, datetime
+from typing import Any
+
+from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo.errors import DuplicateKeyError
+
+from app.errors import AppError
+from app.models.common import now
+from app.repos import counters
+from app.services.coin_ledger import HISTORY_KEPT, num
+
+SHOP_DEVICE = "shop"
+KEPT_KINDS = {"frame", "banner", "avatar"}
+
+#: The shop a deployment starts with: the same list as the app's `SHOP_DEFAULTS`.
+SHIPPED_ITEMS: list[dict[str, Any]] = [
+    {"id": "streak-freeze", "kind": "freeze", "price": 50, "value": ""},
+    {"id": "frame-violet", "kind": "frame", "price": 250, "value": "violet"},
+    {"id": "frame-sky", "kind": "frame", "price": 250, "value": "sky"},
+    {"id": "frame-rose", "kind": "frame", "price": 250, "value": "rose"},
+    {"id": "frame-emerald", "kind": "frame", "price": 250, "value": "emerald"},
+    {"id": "frame-rainbow", "kind": "frame", "price": 400, "value": "rainbow"},
+    {"id": "banner-fishing", "kind": "banner", "price": 300, "value": "fishing"},
+    {"id": "banner-exploring", "kind": "banner", "price": 300, "value": "exploring"},
+    {"id": "banner-stargazing", "kind": "banner", "price": 300, "value": "stargazing"},
+]
+
+
+class Refused(AppError):
+    """A purchase the rules do not allow; `code` is what the app shows."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(409, code, message)
+
+
+def shop_key(learner: str) -> str:
+    return f"{learner}:{SHOP_DEVICE}"
+
+
+async def _rule(db: AsyncIOMotorDatabase, kind: str) -> dict[str, Any]:
+    row = await db.defaults.find_one({"_id": kind})
+    value = (row or {}).get("value")
+    return value if isinstance(value, dict) else {}
+
+
+async def _art_category(db: AsyncIOMotorDatabase, art_id: str) -> str | None:
+    """The Image Studio category of a picture: a WebP first (it replaces an SVG of the same id)."""
+    row = await db.art_images.find_one({"id": art_id}, {"category": 1})
+    if row is None:
+        row = await db.art_assets.find_one({"id": art_id, "deletedAt": None}, {"category": 1})
+    return (row or {}).get("category")
+
+
+async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
+    """The item as the shop sells it now, with its price; a 404-style refusal if not for sale."""
+    shop = await _rule(db, "shop")
+    if shop.get("enabled") is False:
+        raise Refused("shop_closed", "The shop is closed.")
+    coins = await _rule(db, "coins")
+
+    if item_id.startswith("art:"):
+        art_id = item_id[4:]
+        category = await _art_category(db, art_id)
+        col = next((c for c in shop.get("collections") or [] if isinstance(c, dict) and c.get("category") == category), None)
+        if not category or col is None or col.get("kind") not in ("avatar", "banner"):
+            raise Refused("not_for_sale", "That is not in the shop.")
+        own = ((col.get("pictures") or {}).get(art_id)) or {}
+        if col.get("hidden") or own.get("hidden"):
+            raise Refused("not_for_sale", "That is not in the shop right now.")
+        price = num(own.get("price")) or num(col.get("price"))
+        return {"id": item_id, "kind": col["kind"], "price": price}
+
+    items = shop.get("items") if isinstance(shop.get("items"), list) else SHIPPED_ITEMS
+    item = next((it for it in items if isinstance(it, dict) and it.get("id") == item_id), None)
+    if item is None or item.get("hidden"):
+        raise Refused("not_for_sale", "That is not in the shop.")
+    kind = item.get("kind")
+    price = (num(coins.get("freezePrice")) or 50) if kind == "freeze" else num(item.get("price"))
+    out = {"id": item_id, "kind": kind, "price": price}
+    if kind == "freeze":
+        out["hold"] = num(coins.get("freezeHold")) or 2
+    return out
+
+
+async def _records(db: AsyncIOMotorDatabase, family_id: str, learner: str) -> list[dict[str, Any]]:
+    prefix = f"{learner}:"
+    rows = db.docs.find({"familyId": family_id, "kind": "coinDevice", "deletedAt": None}, {"key": 1, "body": 1, "rev": 1})
+    return [row async for row in rows if str(row.get("key", "")).startswith(prefix)]
+
+
+def balance_of(bodies: list[dict[str, Any]]) -> int:
+    return max(0, sum(num(b.get("earned")) for b in bodies) - sum(num(b.get("spent")) for b in bodies))
+
+
+def bought_of(bodies: list[dict[str, Any]], item_id: str) -> int:
+    return sum(num((b.get("items") or {}).get(item_id)) for b in bodies)
+
+
+def used_freezes(bodies: list[dict[str, Any]]) -> int:
+    keys: set[str] = set()
+    for b in bodies:
+        keys.update(k for k in (b.get("used") or {}) if k.startswith("freeze:"))
+    return len(keys)
+
+
+async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: str) -> dict[str, Any]:
+    """Spend for one item, or raise ``Refused``. Returns the learner's server record (key, rev, body)."""
+    item = await find_item(db, item_id)
+    if item["price"] <= 0:
+        raise Refused("free", "That is not for sale.")
+    for _ in range(4):
+        rows = await _records(db, family_id, learner)
+        bodies = [r.get("body") or {} for r in rows]
+        mine = next((r for r in rows if r.get("key") == shop_key(learner)), None)
+        if item["kind"] in KEPT_KINDS and bought_of(bodies, item_id) > 0:
+            raise Refused("owned", "Already yours.")
+        if item["kind"] == "freeze" and bought_of(bodies, item_id) - used_freezes(bodies) >= item["hold"]:
+            raise Refused("full", "You already hold as many as you can.")
+        if balance_of(bodies) < item["price"]:
+            raise Refused("short", "Not enough coins yet.")
+
+        body = dict((mine or {}).get("body") or {})
+        body["earned"] = num(body.get("earned"))
+        body["spent"] = num(body.get("spent")) + item["price"]
+        items = dict(body.get("items") or {})
+        items[item_id] = num(items.get(item_id)) + 1
+        body["items"] = items
+        at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+        entry = {"at": at, "coins": -item["price"], "why": "shop", "ref": item_id}
+        body["history"] = [*(body.get("history") or []), entry][-HISTORY_KEPT:]
+        for field in ("days", "paid", "used", "equipped"):
+            body.setdefault(field, {})
+
+        rev = (mine or {}).get("rev", 0)
+        fields = {
+            "familyId": family_id,
+            "kind": "coinDevice",
+            "key": shop_key(learner),
+            "learnerId": learner,
+            "body": body,
+            "rev": rev + 1,
+            "serverSeq": await counters.next_seq(db, family_id),
+            "updatedAt": now(),
+            "updatedBy": "server",
+            "deletedAt": None,
+        }
+        if mine is None:
+            try:
+                await db.docs.insert_one(fields)
+            except DuplicateKeyError:  # another purchase created it first: count again
+                continue
+        else:
+            done = await db.docs.update_one({"_id": mine["_id"], "rev": rev}, {"$set": fields})
+            if done.modified_count == 0:
+                continue
+        return {"key": shop_key(learner), "rev": rev + 1, "body": body, "item": item}
+    raise AppError(503, "busy", "The shop is busy. Try again.")

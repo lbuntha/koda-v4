@@ -1,11 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 
 const session = { learnerId: "mia", learnerBirthYear: new Date().getFullYear() - 8, avatarSeed: "s" };
 const updateAvatar = vi.fn(async (_seed: string) => {});
 vi.mock("../../lib/sync", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../lib/sync")>();
   return { ...actual, useSession: () => session, SessionAPI: { ...actual.SessionAPI, updateAvatar: (s: string) => updateAvatar(s) } };
+});
+
+vi.mock("../../lib/sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
+vi.mock("../../lib/sync/api", async (orig) => {
+  const real = await orig<typeof import("../../lib/sync/api")>();
+  const { fakeShopRequest } = await import("../../lib/shopTestServer");
+  return { ...real, request: fakeShopRequest(real) };
 });
 
 import { ShopPage } from "./ShopPage";
@@ -20,9 +27,16 @@ beforeEach(() => {
   updateAvatar.mockClear();
 });
 
-const buy = (id: string) => {
+/** Let the (fake) server answer a confirm. */
+const settle = () =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+
+const buy = async (id: string) => {
   fireEvent.click(within(screen.getByTestId(`shop-item-${id}`)).getByRole("button"));
   fireEvent.click(screen.getByTestId("shop-confirm"));
+  await settle();
 };
 
 describe("the shop page", () => {
@@ -37,10 +51,10 @@ describe("the shop page", () => {
     expect(within(screen.getByTestId("shop-item-frame-rainbow")).getByRole("button").textContent).toContain("Need 100 more");
   });
 
-  it("buys a frame after a confirm, then wears it from My things", () => {
+  it("buys a frame after a confirm, then wears it from My things", async () => {
     CoinLedger.earn("mia", { coins: 300, why: "test" });
     render(<ShopPage />);
-    buy("frame-rose");
+    await buy("frame-rose");
     expect(screen.getByTestId("shop-bought")).toBeTruthy();
     expect(CoinLedger.balance("mia")).toBe(50);
     fireEvent.click(screen.getByRole("button", { name: "Use it now" }));
@@ -52,12 +66,12 @@ describe("the shop page", () => {
     expect(wornItem("mia", "frame")).toBeUndefined();
   });
 
-  it("sells streak freezes up to the hold", () => {
+  it("sells streak freezes up to the hold", async () => {
     CoinLedger.earn("mia", { coins: 300, why: "test" });
     render(<ShopPage />);
-    buy("streak-freeze");
+    await buy("streak-freeze");
     fireEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
-    buy("streak-freeze");
+    await buy("streak-freeze");
     fireEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
     expect(freezesHeld("mia")).toBe(2);
     expect(within(screen.getByTestId("shop-item-streak-freeze")).getByRole("button").textContent).toContain("You have enough");
@@ -71,7 +85,7 @@ describe("the shop page", () => {
 });
 
 describe("a collection in the shop", () => {
-  it("shows the collection with how many are collected", () => {
+  it("shows the collection with how many are collected", async () => {
     CoinLedger.earn("mia", { coins: 300, why: "test" });
     ShopAPI.addCollection({ category: "achievement-critters", kind: "avatar", price: 200, names: { en: "Little critters" } });
     render(<ShopPage />);
@@ -82,6 +96,7 @@ describe("a collection in the shop", () => {
     const first = within(section).getAllByRole("listitem")[0];
     fireEvent.click(within(first).getByRole("button"));
     fireEvent.click(screen.getByTestId("shop-confirm"));
+    await settle();
     expect(CoinLedger.balance("mia")).toBe(100);
     expect(within(screen.getByTestId(`shop-collection-${col.id}`)).getByText(/^1\/\d+ collected$/)).toBeTruthy();
   });

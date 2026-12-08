@@ -144,6 +144,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const [buying, setBuying] = useState<ShopItem | null>(null);
   const [bought, setBought] = useState<ShopItem | null>(null);
   const [refused, setRefused] = useState<BuyRefusal | null>(null);
+  const [paying, setPaying] = useState(false);
 
   if (!learner) return null;
   const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
@@ -152,14 +153,18 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const forSale = shop.enabled ? allItems.filter((it) => offeredTo(it, age)) : [];
   const avatarSeed = session?.avatarSeed;
 
-  const confirm = () => {
-    if (!buying) return;
-    const why = buyItem(learner, buying);
+  const confirm = async () => {
+    if (!buying || paying) return;
+    setPaying(true);
+    setRefused(null);
+    const item = buying;
+    const why = await buyItem(learner, item);
+    setPaying(false);
     if (why) {
       setRefused(why);
       return;
     }
-    setBought(buying);
+    setBought(item);
     setBuying(null);
   };
 
@@ -366,8 +371,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
             <UIButton variant="secondary" fullWidth onClick={() => setBuying(null)}>
               {t("shop.notNow")}
             </UIButton>
-            <UIButton fullWidth onClick={confirm} data-testid="shop-confirm">
-              {t("shop.buy")}
+            <UIButton fullWidth onClick={() => void confirm()} disabled={paying} data-testid="shop-confirm">
+              {paying ? t("shop.paying") : t("shop.buy")}
             </UIButton>
           </div>
         }

@@ -36,6 +36,7 @@ from app.repos import docs as docs_repo
 from app.repos import events as events_repo
 from app.security.permissions import principal_can
 from app.services import coin_ledger, milestones, progress, xp_ledger
+from app.services import shop as shop_service
 from app.services.rollup import baseline_increments, increments_for
 
 
@@ -398,6 +399,11 @@ async def _apply_mutation(
         # The server's own record of what a learner had before counters. A device
         # that could set it could give a child any XP it liked.
         raise Forbidden("XP baselines are kept by the server.")
+
+    if mutation.kind == "coinDevice" and mutation.key.endswith(f":{shop_service.SHOP_DEVICE}"):
+        # Purchases are the server's (`services/shop.py`): a device that could
+        # write this record could buy without coins.
+        raise Forbidden("Purchases are kept by the server.")
 
     if (
         principal.learner_id

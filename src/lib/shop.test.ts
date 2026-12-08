@@ -1,11 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoinLedger } from "./coinLedger";
 import { CoinsAPI } from "./coins";
-import { ShopAPI, buyItem, freezesHeld, offeredTo, sanitiseShop, wearItem, wornItem, SHOP_DEFAULTS } from "./shop";
+import { shopServer as server } from "./shopTestServer";
+import { ShopAPI, buyItem, buyRefusal, freezesHeld, offeredTo, sanitiseShop, wearItem, wornItem, SHOP_DEFAULTS } from "./shop";
 
 const item = (id: string) => ShopAPI.item(id)!;
 
+vi.mock("./sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
+vi.mock("./sync/api", async (orig) => {
+  const real = await orig<typeof import("./sync/api")>();
+  const { fakeShopRequest } = await import("./shopTestServer");
+  return { ...real, request: fakeShopRequest(real) };
+});
+
 beforeEach(() => {
+  server.offline = false;
+  server.calls = 0;
   localStorage.clear();
   CoinsAPI.reset();
   ShopAPI.reset();
@@ -55,43 +65,56 @@ describe("the shop catalogue", () => {
 });
 
 describe("buying", () => {
-  it("takes the price, and a kept item only once", () => {
-    expect(buyItem("mia", item("frame-rose"))).toBeNull();
+  it("takes the price, and a kept item only once", async () => {
+    expect(await buyItem("mia", item("frame-rose"))).toBeNull();
     expect(CoinLedger.balance("mia")).toBe(750);
-    expect(buyItem("mia", item("frame-rose"))).toBe("owned");
+    expect(await buyItem("mia", item("frame-rose"))).toBe("owned");
     expect(CoinLedger.balance("mia")).toBe(750);
   });
 
-  it("refuses when the child is short, and takes nothing", () => {
-    expect(buyItem("leo", item("frame-rose"))).toBe("short");
+  it("refuses when the child is short, and takes nothing", async () => {
+    expect(await buyItem("leo", item("frame-rose"))).toBe("short");
     expect(CoinLedger.balance("leo")).toBe(0);
   });
 
-  it("sells freezes at the coin rule's price, up to the hold", () => {
+  it("sells freezes at the coin rule's price, up to the hold", async () => {
     CoinsAPI.update({ freezePrice: 40, freezeHold: 2 });
-    expect(buyItem("mia", item("streak-freeze"))).toBeNull();
-    expect(buyItem("mia", item("streak-freeze"))).toBeNull();
-    expect(buyItem("mia", item("streak-freeze"))).toBe("full");
+    expect(await buyItem("mia", item("streak-freeze"))).toBeNull();
+    expect(await buyItem("mia", item("streak-freeze"))).toBeNull();
+    expect(await buyItem("mia", item("streak-freeze"))).toBe("full");
     expect(freezesHeld("mia")).toBe(2);
     expect(CoinLedger.balance("mia")).toBe(920);
     CoinLedger.use("mia", ["freeze:2026-12-04"]);
     expect(freezesHeld("mia")).toBe(1);
-    expect(buyItem("mia", item("streak-freeze"))).toBeNull();
+    expect(await buyItem("mia", item("streak-freeze"))).toBeNull();
   });
 
-  it("sells nothing while the shop is off or the item is hidden", () => {
+  it("needs the internet: offline, nothing is spent", async () => {
+    server.offline = true;
+    expect(await buyItem("mia", item("frame-rose"))).toBe("offline");
+    expect(CoinLedger.balance("mia")).toBe(1000);
+    expect(CoinLedger.bought("mia", "frame-rose")).toBe(0);
+  });
+
+  it("asks the server even when this phone thinks coins are short (another phone may have sent more)", async () => {
+    expect(await buyItem("leo", item("frame-rose"))).toBe("short");
+    expect(server.calls).toBe(1);
+    expect(buyRefusal("mia", item("frame-rose"))).toBeNull();
+  });
+
+  it("sells nothing while the shop is off or the item is hidden", async () => {
     ShopAPI.update({ enabled: false });
-    expect(buyItem("mia", item("frame-rose"))).toBe("free");
+    expect(await buyItem("mia", item("frame-rose"))).toBe("free");
     ShopAPI.update({ enabled: true });
     ShopAPI.updateItem("frame-rose", { hidden: true });
-    expect(buyItem("mia", item("frame-rose"))).toBe("free");
+    expect(await buyItem("mia", item("frame-rose"))).toBe("free");
   });
 });
 
 describe("wearing", () => {
-  it("wears only what the child owns, in its own slot, and keeps it when the item is hidden", () => {
+  it("wears only what the child owns, in its own slot, and keeps it when the item is hidden", async () => {
     expect(wearItem("mia", "frame", item("frame-sky"))).toBe(false);
-    buyItem("mia", item("frame-sky"));
+    await buyItem("mia", item("frame-sky"));
     expect(wearItem("mia", "banner", item("frame-sky"))).toBe(false);
     expect(wearItem("mia", "frame", item("frame-sky"))).toBe(true);
     ShopAPI.updateItem("frame-sky", { hidden: true });
@@ -153,7 +176,7 @@ describe("a collection from Art", () => {
     ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 });
     const tiger = ShopAPI.item("art:animal-tiger")!;
     expect(tiger).toMatchObject({ kind: "avatar", price: 200 });
-    expect(buyItem("mia", tiger)).toBeNull();
+    expect(await buyItem("mia", tiger)).toBeNull();
     expect(wearItem("mia", "avatar", tiger)).toBe(true);
     expect(wornItem("mia", "avatar")?.value).toBe("animal-tiger");
     expect(ShopAPI.item("art:avatar-fox")).toBeUndefined();
