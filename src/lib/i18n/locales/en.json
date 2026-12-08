@@ -342,6 +342,7 @@
       "complete": "All banners unlocked",
       "unlock": "Unlocks at Level {level}",
       "unlocked": "Unlocked",
+      "use": "Tap to use",
       "current": "On your Home",
       "themes": {
         "storybook": "Storybook Meadow",

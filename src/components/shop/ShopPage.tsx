@@ -314,13 +314,15 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
                   items={items}
                   first={slot === "banner" ? 2 : 4}
                   render={(item) => {
-                    const wearing = worn?.id === item.id;
+                    // An avatar is "in use" only while it is the child's profile picture:
+                    // picking another picture outside the shop frees it again.
+                    const wearing = slot === "avatar" ? avatarSeed === artAvatarSeed(item.value) : worn?.id === item.id;
                     return (
                       <li key={item.id} className={`flex flex-col gap-2 rounded-2xl border bg-surface p-2.5 ${wearing ? "border-violet-500" : "border-line"} ${slot === "banner" ? "col-span-full" : ""}`} data-testid={`mine-item-${item.id}`}>
                         <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
                         {!item.collection || item.names ? <p className="truncate px-0.5 text-sm font-bold text-ink">{name(item)}</p> : null}
                         {wearing ? (
-                          <UIButton size="sm" variant="secondary" fullWidth onClick={() => wearItem(learner, slot, null)}>
+                          <UIButton size="sm" variant="secondary" fullWidth disabled={slot === "avatar"} onClick={() => wearItem(learner, slot, null)}>
                             {slot === "avatar" ? t("shop.wearing") : t("shop.takeOff")}
                           </UIButton>
                         ) : (

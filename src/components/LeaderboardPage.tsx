@@ -648,7 +648,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
 
                 <aside className="space-y-4">
                   {/* Your place, whatever the size of the board: "#57 of 100" and what the next place takes. */}
-                  <div className="rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 to-pink-50 p-4 sm:p-5 dark:border-violet-800 dark:from-violet-950/40 dark:to-pink-950/30">
+                  <div className="rounded-2xl border-2 border-slate-200 bg-gradient-to-br from-violet-50 to-pink-50 p-4 sm:p-5 dark:border-slate-800 dark:from-violet-950/40 dark:to-pink-950/30">
                     <div className="flex items-start gap-3">
                       <UIArtIcon id="kit-trophy" className="size-14 shrink-0" />
                       <div className="min-w-0">

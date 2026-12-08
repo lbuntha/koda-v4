@@ -19,6 +19,7 @@ import { ShopPage } from "./ShopPage";
 import { CoinLedger } from "../../lib/coinLedger";
 import { CoinsAPI } from "../../lib/coins";
 import { ShopAPI, freezesHeld, wornItem } from "../../lib/shop";
+import { artAvatarSeed } from "../../lib/avatar";
 
 beforeEach(() => {
   localStorage.clear();
@@ -99,5 +100,34 @@ describe("a collection in the shop", () => {
     await settle();
     expect(CoinLedger.balance("mia")).toBe(100);
     expect(within(screen.getByTestId(`shop-collection-${col.id}`)).getByText(/^1\/\d+ collected$/)).toBeTruthy();
+  });
+});
+
+describe("an avatar in My things", () => {
+  it("says Using only while it is the profile picture", async () => {
+    CoinLedger.earn("mia", { coins: 300, why: "test" });
+    ShopAPI.addCollection({ category: "achievement-critters", kind: "avatar", price: 200, names: { en: "Little critters" } });
+    const view = render(<ShopPage />);
+    const col = ShopAPI.current().collections[0];
+    const first = within(screen.getByTestId(`shop-collection-${col.id}`)).getAllByRole("listitem")[0];
+    fireEvent.click(within(first).getByRole("button"));
+    fireEvent.click(screen.getByTestId("shop-confirm"));
+    await settle();
+    fireEvent.click(screen.getByRole("tab", { name: /My things/ }));
+    const card = () => document.querySelector<HTMLElement>('[data-testid^="mine-item-art:"]')!;
+    const artId = card().dataset.testid!.replace("mine-item-art:", "");
+
+    // Wearing it in the shop makes it the profile picture.
+    fireEvent.click(within(card()).getByRole("button", { name: "Use" }));
+    expect(updateAvatar).toHaveBeenCalledWith(artAvatarSeed(artId));
+    session.avatarSeed = artAvatarSeed(artId);
+    view.rerender(<ShopPage />);
+    expect(within(card()).getByRole("button", { name: "Using" })).toBeTruthy();
+
+    // The child picks another picture outside the shop: this one is free to use again.
+    session.avatarSeed = "fox-7";
+    view.rerender(<ShopPage />);
+    expect(within(card()).getByRole("button", { name: "Use" })).toBeTruthy();
+    session.avatarSeed = "s";
   });
 });
