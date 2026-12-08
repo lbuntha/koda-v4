@@ -134,6 +134,7 @@ import {
   LeaderboardPage,
   CollectionsPage,
   ShopPage,
+  ShopStudioPage,
   FriendsPage,
   LibraryStudio,
   MenuPage,
@@ -438,6 +439,7 @@ export default function App() {
     if (activeTab === "voice-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "skills" && !canManageSkills) setActiveTab("home");
     if (activeTab === "koda" && !canOperate) setActiveTab("home");
+    if (activeTab === "shop-studio" && !canOperate) setActiveTab("home");
     if (activeTab === "cleanup" && !canClean) setActiveTab("home");
   }, [
     permissionsKnown,
@@ -1439,6 +1441,13 @@ export default function App() {
             </Deferred>
           )}
 
+          {/* TAB: SHOP STUDIO — the owner's coin shop: collections, items, pictures (system:write) */}
+          {activeTab === "shop-studio" && canOperate && (
+            <Deferred label="Loading Shop Studio">
+              <ShopStudioPage />
+            </Deferred>
+          )}
+
           {activeTab === "collections" && (
             <Deferred label="Loading collections">
               <CollectionsPage />
@@ -1538,6 +1547,7 @@ export default function App() {
             activeTab === "system") && (
             <Deferred label="Loading Admin">
               <AdminPage
+                onOpenTab={setActiveTab}
                 initialTab={
                   activeTab === "admin"
                     ? undefined

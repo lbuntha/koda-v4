@@ -54,7 +54,8 @@
     "viewAchievements": "View achievements",
     "cleanup": "Data Cleanup",
     "puzzle-studio": "Puzzle Studio",
-    "khmer-path-studio": "Language Studio"
+    "khmer-path-studio": "Language Studio",
+    "shop-studio": "Shop Studio"
   },
   "learnHub": {
     "categories": "What to do",
@@ -7517,5 +7518,18 @@
         "failed": "Could not save. Check the connection and try again."
       }
     }
+  },
+  "shopStudio": {
+    "title": "Shop Studio",
+    "subtitle": "What children can buy with coins: collections of your pictures, and single items.",
+    "shop": "Shop",
+    "open": "Open",
+    "closed": "Closed",
+    "collectionsOnSale": "Collections on sale",
+    "picturesOnSale": "Pictures on sale",
+    "itemsOnSale": "Single items on sale",
+    "movedTitle": "The shop has its own studio now",
+    "movedText": "Collections, pictures and single items are managed in Shop Studio, with search, sorting and many-at-once changes.",
+    "openStudio": "Open Shop Studio"
   }
 }

@@ -463,7 +463,9 @@ type AdminTab = "scoring" | "shop" | "badges" | "billing" | "keys" | "discovery"
  */
 export const AdminPage: React.FC<{
   initialTab?: AdminTab;
-}> = ({ initialTab = "scoring" }) => {
+  /** Opens another page of the app: the Shop tab sends the owner to Shop Studio. */
+  onOpenTab?: (tab: "shop-studio") => void;
+}> = ({ initialTab = "scoring", onOpenTab }) => {
   const { can } = usePermissions();
 
   /*
@@ -533,7 +535,18 @@ export const AdminPage: React.FC<{
       <div hidden={active !== "scoring"}>
         <ScoringPage embedded />
       </div>
-      {active === "shop" && <ShopAdminPanel />}
+      {active === "shop" &&
+        (onOpenTab ? (
+          <div className="space-y-3 rounded-2xl border border-line bg-surface p-4" data-testid="admin-shop-moved">
+            <p className="text-sm font-bold text-ink">{translate("shopStudio.movedTitle")}</p>
+            <p className="text-xs text-muted">{translate("shopStudio.movedText")}</p>
+            <UIButton size="sm" onClick={() => onOpenTab("shop-studio")}>
+              {translate("shopStudio.openStudio")}
+            </UIButton>
+          </div>
+        ) : (
+          <ShopAdminPanel />
+        ))}
       <div hidden={active !== "badges"}>
         <BadgesPage embedded />
       </div>

@@ -103,6 +103,11 @@ DEFAULT_MENU: list[dict] = [
     # Same right as Admin — it is a ceiling over every family, not a setting.
     {"itemId": "koda", "label": "Ask Koda", "icon": "art:menu-koda", "badge": "Assistant",
      "requires": "system:write", "order": 57},
+    # The coin shop's own studio: collections of the owner's pictures, single
+    # items, and later parent rewards. Same right as Admin: it sets what every
+    # family's children can buy.
+    {"itemId": "shop-studio", "label": "Shop Studio", "icon": "shop", "badge": "Shop",
+     "requires": "system:write", "order": 56},
     {"itemId": "admin", "label": "Admin", "icon": "art:menu-admin", "badge": "Manage",
      "requires": "system:write", "order": 58},
     # Permanent deletes of accounts, XP and studio content. The page and its
@@ -137,4 +142,5 @@ LEGACY_ICONS: dict[str, str] = {
     "menu": "list",
     "koda": "sparkles",
     "admin": "sliders",
+    "shop-studio": "shop",
 }

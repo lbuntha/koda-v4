@@ -26,6 +26,8 @@ export type TabId =
   | "collections"
   // The coin shop: buy with coins, wear what you own. Opened from the coins sheet.
   | "shop"
+  // The owner's page for the shop: collections, single items, pictures. system:write, like Admin.
+  | "shop-studio"
   // Play together, the weekly board and the same-age feed, in one place.
   | "friends"
   // A learner's own record, day by day (the learning journal). Laptop rail only.
