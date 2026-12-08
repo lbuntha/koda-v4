@@ -7,7 +7,7 @@
  * so a picture downloads once, when it is first on screen.
  */
 import { API_BASE, request } from "./sync/api";
-import { accessToken } from "./sync/session";
+import { accessToken, withFreshToken } from "./sync/session";
 
 export interface ArtImage {
   id: string;
@@ -62,9 +62,8 @@ export const ArtImageStore = {
     if (loading) return loading;
     loading = (async () => {
       try {
-        const token = await accessToken();
-        if (!token) return;
-        const body = await request<{ images: ArtImage[] }>("/art-images", { token, timeoutMs: 15_000 });
+        if (!(await accessToken())) return;
+        const body = await withFreshToken((token) => request<{ images: ArtImage[] }>("/art-images", { token, timeoutMs: 15_000 }));
         keep((body.images ?? []).filter(valid));
       } catch {
         loading = null; // try again next time something asks

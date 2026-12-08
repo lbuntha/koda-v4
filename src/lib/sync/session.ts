@@ -410,6 +410,23 @@ async function refresh(): Promise<Session | null> {
   return refreshInFlight;
 }
 
+/**
+ * Calls `send` with the token, and once more with a renewed one if the server
+ * says it has expired. Our clock check can pass while the server's does not
+ * (a phone that slept, a clock a little off); a refused request did nothing,
+ * so sending it again is safe.
+ */
+export async function withFreshToken<T>(send: (token: string | undefined) => Promise<T>): Promise<T> {
+  try {
+    return await send((await accessToken()) ?? undefined);
+  } catch (error) {
+    if (!(error instanceof ApiError) || (error.code !== "token_expired" && error.code !== "token_invalid")) throw error;
+    const next = await refresh();
+    if (!next) throw error;
+    return send(next.accessToken);
+  }
+}
+
 /** The token to send, refreshed first if it is about to expire. */
 export async function accessToken(): Promise<string | null> {
   adoptSavedRefresh();

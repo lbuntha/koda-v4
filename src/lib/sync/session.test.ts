@@ -625,3 +625,40 @@ describe("switching to a remembered account", () => {
     expect(SessionAPI.current()?.learnerName).toBe("Thana");
   });
 });
+
+describe("withFreshToken", () => {
+  it("renews a token the server calls expired and sends once more", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(storedSession()));
+    const fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ ...storedSession({ accessToken: "fresh-token" }), expiresIn: 900 }),
+    });
+    vi.stubGlobal("fetch", fetch);
+    const { withFreshToken } = await import("./session");
+    const { ApiError } = await import("./api");
+    const seen: (string | undefined)[] = [];
+    const result = await withFreshToken(async (token) => {
+      seen.push(token);
+      if (seen.length === 1) throw new ApiError(401, "token_expired", "expired");
+      return "bought";
+    });
+    expect(result).toBe("bought");
+    expect(seen).toEqual(["access-token", "fresh-token"]);
+    expect(fetch.mock.calls[0][0]).toContain("/auth/refresh");
+  });
+
+  it("does not retry anything but an expired token", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(storedSession()));
+    const { withFreshToken } = await import("./session");
+    const { ApiError } = await import("./api");
+    let calls = 0;
+    await expect(
+      withFreshToken(async () => {
+        calls += 1;
+        throw new ApiError(409, "short", "short");
+      }),
+    ).rejects.toMatchObject({ code: "short" });
+    expect(calls).toBe(1);
+  });
+});

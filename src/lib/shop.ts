@@ -19,7 +19,7 @@ import { useSyncExternalStore } from "react";
 import { CoinLedger, type BuyRefusal, type CoinCounter } from "./coinLedger";
 import { SyncEngine } from "./sync";
 import { ApiError, request } from "./sync/api";
-import { accessToken } from "./sync/session";
+import { withFreshToken } from "./sync/session";
 import { CoinsAPI } from "./coins";
 import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank } from "./streak";
@@ -460,12 +460,14 @@ export async function buyItem(learner: string, item: ShopItem): Promise<BuyRefus
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   try {
     await SyncEngine.flush();
-    const done = await request<{ key: string; body: Partial<CoinCounter> }>("/shop/buy", {
-      method: "POST",
-      token: (await accessToken()) ?? undefined,
-      body: { learnerId: learner, itemId: item.id },
-      timeoutMs: 12_000,
-    });
+    const done = await withFreshToken((token) =>
+      request<{ key: string; body: Partial<CoinCounter> }>("/shop/buy", {
+        method: "POST",
+        token,
+        body: { learnerId: learner, itemId: item.id },
+        timeoutMs: 12_000,
+      }),
+    );
     CoinLedger.keepServerRecord(done.key, done.body);
     return null;
   } catch (e) {
