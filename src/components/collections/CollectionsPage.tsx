@@ -5,7 +5,7 @@ import { useBadgeFigures } from "../../lib/badgeFigures";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { UIButton, UIModal, UIRewardProgress } from "../ui";
-import { BadgeIcon } from "../account/BadgeVisuals";
+import { BadgeCategoryTabs, BadgeCharacterLabel, BadgeIcon, type BadgeCategory } from "../account/BadgeVisuals";
 import { ChildPageTitle } from "../learn/ChildLearning";
 
 /**
@@ -20,19 +20,23 @@ export const CollectionsPage: React.FC = () => {
   const { t } = useT();
   const rules = useBadges();
   const figures = useBadgeFigures();
-  const shelf = badgeShelf(rules, figures);
+  const [category, setCategory] = useState<BadgeCategory>("all");
+  const shelf = badgeShelf(category === "all" ? rules : rules.filter((rule) => rule.metric === category), figures);
   const earned = shelf.filter((entry) => entry.earned).length;
   const [open, setOpen] = useState<BadgeRule | null>(null);
+  const definition = (rule: BadgeRule) => rule.description || t(`stats.amount.${rule.metric}`, { count: rule.threshold });
 
   return (
     <div className="w-full animate-fadeIn pb-6">
-      <header>
+      <header className="space-y-2">
         <ChildPageTitle inBar>{t("collections.title")}</ChildPageTitle>
-        <p className="mt-1 text-sm text-muted sm:text-base">
+        <BadgeCategoryTabs value={category} onChange={setCategory} />
+        <p className="text-sm text-muted sm:text-base">
           {t("collections.count", { earned: formatNumber(earned), total: formatNumber(shelf.length) })}
         </p>
       </header>
 
+      {shelf.length === 0 && <p className="mt-4 text-sm text-muted">{t("collections.emptyCategory")}</p>}
       <ul className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
         {shelf.map(({ rule, earned: have, standing }) => {
           const art = (
@@ -43,7 +47,8 @@ export const CollectionsPage: React.FC = () => {
           const words = (
             <>
               <span className={`mt-2 block text-center font-semibold leading-tight ${have ? "text-ink" : "text-muted"}`}>{rule.label}</span>
-              <span className="mt-1 block text-center text-xs leading-snug text-muted">{rule.description}</span>
+              <BadgeCharacterLabel icon={rule.icon} className="mt-1 block text-center text-xs font-medium text-ink" />
+              <span className="mt-1 block text-center text-xs leading-snug text-muted">{definition(rule)}</span>
             </>
           );
           return (
@@ -90,7 +95,8 @@ export const CollectionsPage: React.FC = () => {
               <BadgeIcon icon={open.icon} size={160} className="size-24 text-violet-500" />
             </span>
             <p className="mt-3 text-sm font-semibold text-violet-700 dark:text-violet-300">{t("collections.collected")}</p>
-            <p className="mt-1 text-body">{open.description}</p>
+            <BadgeCharacterLabel icon={open.icon} className="mt-1 text-sm font-medium text-ink" />
+            <p className="mt-1 text-body">{definition(open)}</p>
           </div>
         )}
       </UIModal>

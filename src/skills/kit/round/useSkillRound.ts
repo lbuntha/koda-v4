@@ -143,7 +143,7 @@ export interface RoundController {
   firstTryCount: number;
   feedback: RoundFeedback | null;
   /** Set once the round is over. */
-  score: RoundScore | null;
+  score: (RoundScore & { coinsEarned: number }) | null;
   /** Report an answer. Wrong answers keep the same question. */
   submit(outcome: AnswerOutcome): void;
   /** Move on from the feedback: next question, or finish the round. */
@@ -187,7 +187,7 @@ export function useSkillRound({
   const [attempt, setAttempt] = useState(1);
   const [firstTryCount, setFirstTryCount] = useState(resumed?.correctFirstTry ?? 0);
   const [feedback, setFeedback] = useState<RoundFeedback | null>(null);
-  const [score, setScore] = useState<RoundScore | null>(null);
+  const [score, setScore] = useState<RoundController["score"]>(null);
   /** Which hint rung is showing on the open question. 0 is closed. */
   const [hintRung, setHintRung] = useState(0);
 
@@ -347,7 +347,7 @@ export function useSkillRound({
       if (resumable) PracticeProgressAPI.clear(levelNumber);
       // Close the log first: the host may unmount the activity the moment it
       // hears the result, and the round's own event would go with it.
-      koda.learning.completeLesson({ stars: result.stars, xpEarned: result.xp });
+      const receipt = koda.learning.completeLesson({ stars: result.stars, xpEarned: result.xp });
       koda.log(
         "EARN_XP",
         `Round finished: ${result.stars} stars, +${result.xp} XP`,
@@ -356,7 +356,7 @@ export function useSkillRound({
       );
       // XP reaches the learner only through the SDK. `onComplete` records it.
       void koda.progress.awardXp(result.xp);
-      setScore(result);
+      setScore({ ...result, coinsEarned: receipt?.coinsEarned ?? 0 });
       fns.current.onComplete?.({
         levelNumber,
         stars: result.stars,

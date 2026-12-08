@@ -1623,6 +1623,15 @@
   },
   "round": {
     "xpWonLabel": "XP ទទួលបាន",
+    "coinsEarned": "កាក់ទទួលបាន",
+    "greatWork": "ធ្វើបានល្អណាស់!",
+    "wellDone": "ល្អណាស់!",
+    "starsOutOfThree": "ផ្កាយ {count} ក្នុងចំណោម 3",
+    "moreStars": {
+      "other": "យកផ្កាយ {count} ទៀត!"
+    },
+    "replayForStars": "ហាត់ម្ដងទៀត ដើម្បីទទួលបានផ្កាយ 3។",
+    "todayGoal": "គោលដៅថ្ងៃនេះ",
     "inARowDays": {
       "other": "ថ្ងៃជាប់ៗគ្នា"
     },
@@ -1717,11 +1726,11 @@
     },
     "stars3": {
       "headline": "ពូកែណាស់!",
-      "note": "ស្ទើរតែទាំងអស់ត្រូវតាំងពីលើកដំបូង។"
+      "note": "អ្នកទទួលបានផ្កាយទាំងបី។"
     },
     "stars2": {
-      "headline": "ល្អណាស់!",
-      "note": "ខ្លះពិបាកបន្តិច តែអ្នកធ្វើបាន។"
+      "headline": "អ្នករីកចម្រើនហើយ!",
+      "note": "បន្តព្យាយាម ដើម្បីទទួលបានផ្កាយមួយទៀត។"
     },
     "stars1": {
       "headline": "អ្នកបានបញ្ចប់វា!",
@@ -2682,6 +2691,11 @@
     },
     "svgAssetsPage": {
       "artLibrary": "ស្ទូឌីយោរូបភាព",
+      "replaceBadgeImage": "ជ្រើសរូបភាពជំនួស",
+      "badgeImageFormat": "ជ្រើសរើស PNG, WebP ឬ JPEG។ Koda រក្សាទុកជារូប WebP ទំហំ 384 × 384។",
+      "badgeImageInvalid": "មិនអាចរៀបចំរូបភាពនេះបានទេ។ សាកល្បង PNG, WebP ឬ JPEG ផ្សេងទៀត។",
+      "saveBadgeImage": "រក្សាទុករូបភាព",
+      "removeBadgeImage": "ដករូបភាពជំនួសចេញ",
       "lengthSharedAssetsStoredInMongodb": "គំនូររួម {length} · រក្សាទុកក្នុង MongoDB",
       "addArtwork": "បន្ថែមគំនូរ",
       "totalArtwork": "គំនូរសរុប",
@@ -2824,9 +2838,7 @@
       "earnedOn": "ទទួលបានតាម",
       "reaching": "សម្រេចដល់",
       "picture": "រូបភាព",
-      "yourBadgeArtwork": "គំនូរផ្លាកសញ្ញារបស់អ្នក",
-      "nothingHereYetAddSvgsTo": "មិនទាន់មានអ្វីនៅទីនេះទេ។ បន្ថែម SVG ទៅបណ្ដុំ",
-      "collectionOnTheArtPageAnd": "នៅទំព័រគំនូរ ហើយវានឹងបង្ហាញក្នុងបញ្ជីនេះ។"
+      "badgeArtwork": "គំនូរផ្លាកសញ្ញា"
     },
     "billingPage": {
       "billing": "ការទូទាត់",
@@ -7160,7 +7172,16 @@
   "collections": {
     "title": "ការប្រមូល",
     "count": "បានប្រមូល {earned} ក្នុងចំណោម {total}",
-    "collected": "មាននៅក្នុងការប្រមូលរបស់អ្នក!"
+    "collected": "មាននៅក្នុងការប្រមូលរបស់អ្នក!",
+    "categoriesLabel": "ប្រភេទសមិទ្ធផល",
+    "category": {
+      "all": "ទាំងអស់",
+      "xp": "XP",
+      "streak": "ថ្ងៃជាប់គ្នា",
+      "stars": "ផ្កាយ"
+    },
+    "character": "តួអង្គ {name}",
+    "emptyCategory": "មិនទាន់មានផ្លាកសញ្ញាក្នុងប្រភេទនេះទេ។"
   },
   "friends": {
     "title": "មិត្តភក្តិ",

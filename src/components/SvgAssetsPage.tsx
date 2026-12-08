@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { SvgMarkup, svgAssets } from "../assets/svg";
+import { achievementBadges } from "../assets/achievementBadges";
+import { achievementBadgeImage } from "../lib/achievementBadgeImage";
 import { themeSystem } from "../lib/themeSystem";
 import { playSound } from "../utils/audio";
 import { copyText } from "../utils/clipboard";
@@ -29,11 +31,15 @@ import {
 } from "../lib/svgAssetsApi";
 import { SvgAssetEditorModal } from "./SvgAssetEditorModal";
 import { SvgAssetPreviewModal } from "./SvgAssetPreviewModal";
+import { BadgeArtworkModal } from "./BadgeArtworkModal";
 import { usePermissions, useSession } from "../lib/sync";
 import { UISectionHeader, UIStatGrid, UIStatTile, UISearchInput } from "./ui";
 
 import { translate } from "../lib/i18n";
-const usageSnippet = (id: string) => `<SvgAsset id="${id}" size={48} />`;
+const hasBadgeArtwork = (asset: SvgAssetRecord) => achievementBadges.has(asset.id) || Boolean(asset.badgeImage);
+const usageSnippet = (id: string) => achievementBadges.has(id)
+  ? `<BadgeIcon icon="art:${id}" size={48} />`
+  : `<SvgAsset id="${id}" size={48} />`;
 
 /** Uncategorised sorts last; it is a holding pen, not a category. */
 const byCategoryName = (a: string, b: string) =>
@@ -76,13 +82,21 @@ export const SvgAssetsPage: React.FC = () => {
   // person may change it (a Content creator changes only their own).
   const canEdit = Boolean(session) && can("content:write");
   const mayChange = (asset: SvgAssetRecord) => canEdit && (asset.editable ?? can("content:all"));
-  const [assets, setAssets] = useState<SvgAssetRecord[]>(() =>
+  const [libraryAssets, setAssets] = useState<SvgAssetRecord[]>(() =>
     svgAssets.map((asset) => ({
       id: asset.id,
       category: asset.category,
       markup: asset.markup,
     })),
   );
+  const assets = useMemo(() => {
+    const entries = libraryAssets.map((asset) => achievementBadges.has(asset.id) ? { ...asset, category: "badges" } : asset);
+    const present = new Set(entries.map(({ id }) => id));
+    for (const id of achievementBadges.keys()) {
+      if (!present.has(id)) entries.push({ id, category: "badges", markup: "", editable: false });
+    }
+    return entries;
+  }, [libraryAssets]);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [copied, setCopied] = useState<{ id: string; ok: boolean } | null>(null);
@@ -192,7 +206,7 @@ export const SvgAssetsPage: React.FC = () => {
     } catch (error) {
       // Whatever succeeded before the failure is already in Mongo, so the list
       // is refreshed either way and the message says what stopped.
-      setAssets(await listSvgAssets().catch(() => assets));
+      setAssets(await listSvgAssets().catch(() => libraryAssets));
       setBulk({ running: false, error: (error as Error).message });
     }
   };
@@ -239,7 +253,7 @@ export const SvgAssetsPage: React.FC = () => {
         <UIStatTile icon={<Shapes />} value={assets.length} label={translate("admin.svgAssetsPage.totalArtwork")} />
         <UIStatTile icon={<FolderInput />} value={categories.length} label={translate("admin.svgAssetsPage.categories")} tone="success" />
         <UIStatTile icon={<Database />} value="MongoDB" label={translate("admin.svgAssetsPage.storage")} tone="primary" />
-        <UIStatTile icon={<Copy />} value="SVG" label={translate("admin.svgAssetsPage.format")} tone="streak" />
+        <UIStatTile icon={<Copy />} value="SVG / WebP" label={translate("admin.svgAssetsPage.format")} tone="streak" />
       </UIStatGrid>
 
       <section className={themeSystem.card("default", "overflow-hidden")}>
@@ -365,98 +379,99 @@ export const SvgAssetsPage: React.FC = () => {
                   )}
 
                   <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5">
-                    {group.items.map((asset) => (
-                      <div
-                        key={asset.id}
-                        className={themeSystem.card(
-                          "interactive",
-                          `p-3 group relative ${
-                            selected.has(asset.id)
-                              ? "border-indigo-400 dark:border-indigo-500/60 ring-2 ring-indigo-500/20"
-                              : ""
-                          }`,
-                        )}
-                      >
-                        {mayChange(asset) && (
-                          <label
-                            className={`absolute top-2 left-2 z-10 transition-opacity ${
+                    {group.items.map((asset) => {
+                      const isBadge = hasBadgeArtwork(asset);
+                      const image = isBadge ? achievementBadgeImage(asset.id, asset) : undefined;
+                      return (
+                        <div
+                          key={asset.id}
+                          className={themeSystem.card(
+                            "interactive",
+                            `p-3 group relative ${
                               selected.has(asset.id)
-                                ? "opacity-100"
-                                : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={selected.has(asset.id)}
-                              onChange={() => toggleSelected(asset.id)}
-                              aria-label={translate("admin.svgAssetsPage.selectId", { id: asset.id })}
-                              className="w-4 h-4 accent-indigo-600 cursor-pointer"
-                            />
-                          </label>
-                        )}
-                        {/* Actions stay out of the way until the tile is under the cursor. */}
-                        <div className="absolute top-2 right-2 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                          <button
-                            onClick={() => copySnippet(asset.id)}
-                            title={`Copy <SvgAsset id="${asset.id}" />`}
-                            aria-label={translate("admin.svgAssetsPage.copyUsageForId", { id: asset.id })}
-                            className="p-1 rounded-md bg-surface border border-line text-muted hover:text-ink cursor-pointer"
-                          >
-                            {copied?.id === asset.id ? (
-                              copied.ok ? (
-                                <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                              ) : (
-                                <X className="w-3 h-3 text-rose-600 dark:text-rose-400" />
-                              )
-                            ) : (
-                              <Copy className="w-3 h-3" />
-                            )}
-                          </button>
-                          {mayChange(asset) && (
+                                ? "border-indigo-400 dark:border-indigo-500/60 ring-2 ring-indigo-500/20"
+                                : ""
+                            }`,
+                          )}
+                        >
+                          {mayChange(asset) && !isBadge && (
+                            <label
+                              className={`absolute top-2 left-2 z-10 transition-opacity ${
+                                selected.has(asset.id)
+                                  ? "opacity-100"
+                                  : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={selected.has(asset.id)}
+                                onChange={() => toggleSelected(asset.id)}
+                                aria-label={translate("admin.svgAssetsPage.selectId", { id: asset.id })}
+                                className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                              />
+                            </label>
+                          )}
+                          {/* Actions stay out of the way until the tile is under the cursor. */}
+                          <div className="absolute top-2 right-2 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                             <button
-                              onClick={() => {
-                                playSound("pop");
-                                setEditor({
-                                  id: asset.id,
-                                  markup: asset.markup,
-                                  category: asset.category,
-                                });
-                              }}
-                              title={translate("admin.svgAssetsPage.editId", { id: asset.id })}
-                              aria-label={translate("admin.svgAssetsPage.editId", { id: asset.id })}
+                              onClick={() => copySnippet(asset.id)}
+                              title={usageSnippet(asset.id)}
+                              aria-label={translate("admin.svgAssetsPage.copyUsageForId", { id: asset.id })}
                               className="p-1 rounded-md bg-surface border border-line text-muted hover:text-ink cursor-pointer"
                             >
-                              <Pencil className="w-3 h-3" />
+                              {copied?.id === asset.id ? (
+                                copied.ok ? (
+                                  <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                ) : (
+                                  <X className="w-3 h-3 text-rose-600 dark:text-rose-400" />
+                                )
+                              ) : (
+                                <Copy className="w-3 h-3" />
+                              )}
                             </button>
-                          )}
-                        </div>
+                            {mayChange(asset) && (
+                              <button
+                                onClick={() => {
+                                  playSound("pop");
+                                  if (isBadge) setPreviewId(asset.id);
+                                  else setEditor({ id: asset.id, markup: asset.markup, category: asset.category });
+                                }}
+                                title={translate("admin.svgAssetsPage.editId", { id: asset.id })}
+                                aria-label={translate("admin.svgAssetsPage.editId", { id: asset.id })}
+                                className="p-1 rounded-md bg-surface border border-line text-muted hover:text-ink cursor-pointer"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
 
-                        <button
-                          onClick={() => {
-                            playSound("pop");
-                            setPreviewId(asset.id);
-                          }}
-                          title={translate("admin.svgAssetsPage.previewId", { id: asset.id })}
-                          className="w-full cursor-pointer"
-                        >
-                          <div className="w-full h-[156px] rounded-xl bg-checkerboard flex items-center justify-center overflow-hidden">
-                            <SvgMarkup
-                              markup={asset.markup}
-                              size={120}
-                              title={asset.id}
-                              fallback={
-                                <span className="text-sm font-mono font-semibold text-rose-600 dark:text-rose-400 px-2 text-center">
-                                  {translate("admin.svgAssetsPage.didNotRender")}
-                                </span>
-                              }
-                            />
-                          </div>
-                          <div className="px-0.5 pt-3 text-sm font-mono font-semibold text-ink truncate text-left">
-                            {asset.id}
-                          </div>
-                        </button>
-                      </div>
-                    ))}
+                          <button
+                            onClick={() => {
+                              playSound("pop");
+                              setPreviewId(asset.id);
+                            }}
+                            title={translate("admin.svgAssetsPage.previewId", { id: asset.id })}
+                            className="w-full cursor-pointer"
+                          >
+                            <div className="w-full h-[156px] rounded-xl bg-checkerboard flex items-center justify-center overflow-hidden">
+                              {image ? <img src={image} alt={asset.id} width={120} height={120} loading="lazy" /> : <SvgMarkup
+                                markup={asset.markup}
+                                size={120}
+                                title={asset.id}
+                                fallback={
+                                  <span className="text-sm font-mono font-semibold text-rose-600 dark:text-rose-400 px-2 text-center">
+                                    {translate("admin.svgAssetsPage.didNotRender")}
+                                  </span>
+                                }
+                              />}
+                            </div>
+                            <div className="px-0.5 pt-3 text-sm font-mono font-semibold text-ink truncate text-left">
+                              {asset.id}
+                            </div>
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </section>
               ))
@@ -628,7 +643,20 @@ export const SvgAssetsPage: React.FC = () => {
         </div>
       )}
 
-      {previewAsset && (
+      {previewAsset && hasBadgeArtwork(previewAsset) && (
+        <BadgeArtworkModal
+          key={previewAsset.id}
+          asset={previewAsset}
+          canEdit={mayChange(previewAsset)}
+          onSaved={(saved) => {
+            setAssets((current) => [...current.filter((asset) => asset.id !== saved.id), saved]);
+            void listSvgAssets().then(setAssets).catch(() => undefined);
+          }}
+          onClose={() => setPreviewId(null)}
+        />
+      )}
+
+      {previewAsset && !hasBadgeArtwork(previewAsset) && (
         <SvgAssetPreviewModal
           asset={previewAsset}
           canEdit={mayChange(previewAsset)}

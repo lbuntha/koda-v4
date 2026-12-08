@@ -31,6 +31,7 @@
  */
 
 import { LessonTracker, type SupportKind } from "../lib/learning";
+import { coinsForCompletedLesson } from "../lib/learning/lessonCoins";
 import type { AgeRange } from "../lib/ages";
 import { activityOf, modeOf, type StepId, type TraceItem } from "./geometry/types";
 import type { LadderEvent } from "./progress/ladder";
@@ -128,9 +129,10 @@ export class TraceRecorder {
   /** The item ended on a milestone. A child who carries on afterwards starts a new lesson. */
   complete(milestone: TraceMilestone, stars: number, xpEarned: number) {
     if (!this.open) return;
-    this.tracker.completeLesson({ stars, xpEarned, milestone });
+    const event = this.tracker.completeLesson({ stars, xpEarned, milestone });
     this.open = false;
     this.question = null;
+    return coinsForCompletedLesson(event);
   }
 
   /** Left before a milestone. A no-op when nothing was attempted. */

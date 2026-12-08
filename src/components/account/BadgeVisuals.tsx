@@ -1,9 +1,15 @@
-import React from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
 import { Award } from "lucide-react";
 
-import { SvgAsset, useArtCategory } from "../../assets/svg";
-import { BADGE_METRICS, type BadgeRule } from "../../lib/badges";
+import { achievementBadges } from "../../assets/achievementBadges";
+import { SvgAsset, SvgMarkup, useArtCategory } from "../../assets/svg";
+import { achievementBadgeImage } from "../../lib/achievementBadgeImage";
+import { BADGE_METRICS, type BadgeMetric, type BadgeRule } from "../../lib/badges";
+import { useT } from "../../lib/i18n";
+import { SharedArtStore } from "../../lib/sharedArtStore";
+import { ArtStore } from "../../lib/sync/artStore";
 import { sidebarIcons } from "../ui/sidebarIcons";
+import { UITabs } from "../ui/UITabs";
 
 /**
  * How a badge looks, shared by the page that defines one and the pages that
@@ -39,13 +45,51 @@ export const ART_PREFIX = "art:";
 export const artIdOf = (icon: string): string | null =>
   icon.startsWith(ART_PREFIX) ? icon.slice(ART_PREFIX.length) : null;
 
+export function badgeCharacter(icon: string): string | undefined {
+  const id = artIdOf(icon);
+  return id ? achievementBadges.get(id)?.character : undefined;
+}
+
+export function BadgeCharacterLabel({ icon, className }: { icon: string; className?: string }) {
+  const { t } = useT();
+  const name = badgeCharacter(icon);
+  return name ? <span className={className}>{t("collections.character", { name })}</span> : null;
+}
+
+export type BadgeCategory = "all" | BadgeMetric;
+
+export function BadgeCategoryTabs({ value, onChange }: {
+  value: BadgeCategory;
+  onChange: (category: BadgeCategory) => void;
+}) {
+  const { t } = useT();
+  const categories: BadgeCategory[] = ["all", "xp", "streak", "stars"];
+  return <UITabs
+    label={t("collections.categoriesLabel")}
+    items={categories.map((id) => ({ id, label: t(`collections.category.${id}`) }))}
+    value={value}
+    onChange={onChange}
+  />;
+}
+
+function AchievementBadgeArt({ id, src, size }: { id: string; src: string; size: number }) {
+  useSyncExternalStore(ArtStore.subscribe, ArtStore.version, ArtStore.version);
+  useSyncExternalStore(SharedArtStore.subscribe, SharedArtStore.version, SharedArtStore.version);
+  useEffect(() => {
+    void ArtStore.load();
+    void SharedArtStore.load();
+  }, []);
+
+  const family = ArtStore.get(id)?.markup;
+  const shared = SharedArtStore.get(id);
+  const image = achievementBadgeImage(id, shared);
+  const fallback = <img src={image ?? src} width={size} height={size} alt="" className="shrink-0 object-contain" />;
+  const custom = family ?? (image ? undefined : shared?.markup);
+  return custom ? <SvgMarkup markup={custom} size={size} raw fallback={fallback} /> : fallback;
+}
+
 /**
- * A badge's picture: the family's own artwork, or one of the built-in six.
- *
- * `SvgAsset` already resolves an id against the family's library, then the
- * deployment's shared one, then the bundle — so artwork drawn for a badge and
- * artwork shipped with Koda are drawn by the same path, and a family replacing
- * a picture needs no release.
+ * Shared renderer for the illustrated achievements, custom artwork and icons.
  */
 export const BadgeIcon: React.FC<{ icon: string; size?: number; className?: string }> = ({
   icon,
@@ -54,6 +98,8 @@ export const BadgeIcon: React.FC<{ icon: string; size?: number; className?: stri
 }) => {
   const art = artIdOf(icon);
   if (art) {
+    const achievement = achievementBadges.get(art);
+    if (achievement) return <AchievementBadgeArt key={art} id={art} src={achievement.src} size={size} />;
     return (
       <SvgAsset
         id={art}
@@ -76,12 +122,8 @@ export const badgeRequirement = (rule: BadgeRule): string => {
   return `${rule.threshold} ${metric?.unit ?? ""}`.trim();
 };
 
-/**
- * Every piece of artwork a family has filed under `badges`, ready to pick.
- *
- * All three libraries, in the order `SvgAsset` resolves them, deduped by id so
- * a family asset overriding a shared one is offered once. Empty is a normal
- * state — it means nobody has drawn any yet, and the picker says so rather than
- * pretending the feature is missing.
- */
-export const useBadgeArt = (): string[] => useArtCategory(BADGE_ART_CATEGORY);
+/** Artwork choices for the badge editor, deduplicated by saved art ID. */
+export function useBadgeArt(): string[] {
+  const art = useArtCategory(BADGE_ART_CATEGORY);
+  return [...new Set([...achievementBadges.keys(), ...art])];
+}

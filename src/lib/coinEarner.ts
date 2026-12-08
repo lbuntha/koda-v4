@@ -2,6 +2,7 @@ import type { LearningGrade } from "../curriculum";
 import { CoinLedger } from "./coinLedger";
 import { CoinsAPI, bookCoins, roundCoins, type CoinsConfig, type GradeFit, type StarShares } from "./coins";
 import type { LearningEvent } from "./learning/events";
+import { recordLessonCoins } from "./learning/lessonCoins";
 import { LearningLog, localDayOf } from "./learning/learningLog";
 import { readLearningGrade } from "./learningGrade";
 import { ScoringAPI } from "./scoring";
@@ -210,10 +211,11 @@ let installed: (() => void) | null = null;
 export function installCoinEarner(): () => void {
   if (!installed)
     installed = LearningLog.onRecord((e) => {
-      earnFor(e);
+      const award = earnFor(e);
       if (e.type === "lesson_completed" || e.type === "reading_finished") {
         const day = localDayOf(new Date());
-        earnPlanIfDone(e.learnerId, LearningLog.all({ since: new Date(`${day}T00:00:00`).toISOString() }));
+        const plan = earnPlanIfDone(e.learnerId, LearningLog.all({ since: new Date(`${day}T00:00:00`).toISOString() }));
+        if (e.type === "lesson_completed") recordLessonCoins(e, (award?.coins ?? 0) + plan);
       }
     });
   return installed;

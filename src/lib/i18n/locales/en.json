@@ -1705,7 +1705,17 @@
     "yourSkills": "Your skills"
   },
   "round": {
-    "xpWonLabel": "XP won",
+    "xpWonLabel": "XP earned",
+    "coinsEarned": "Coins earned",
+    "greatWork": "Great work!",
+    "wellDone": "Well done!",
+    "starsOutOfThree": "{count} of 3 stars",
+    "moreStars": {
+      "one": "Get {count} more star!",
+      "other": "Get {count} more stars!"
+    },
+    "replayForStars": "Practice again to reach 3 stars.",
+    "todayGoal": "Today's goal",
     "inARowDays": {
       "one": "day in a row",
       "other": "days in a row"
@@ -1811,11 +1821,11 @@
     },
     "stars3": {
       "headline": "Brilliantly done!",
-      "note": "Nearly all of them right first time."
+      "note": "You earned all three stars."
     },
     "stars2": {
-      "headline": "Nicely done!",
-      "note": "Some were tricky, but you got there."
+      "headline": "You made progress!",
+      "note": "Keep going and aim for another star."
     },
     "stars1": {
       "headline": "You finished it!",
@@ -2831,6 +2841,11 @@
     },
     "svgAssetsPage": {
       "artLibrary": "Image Studio",
+      "replaceBadgeImage": "Choose a replacement image",
+      "badgeImageFormat": "Choose a PNG, WebP, or JPEG. Koda saves it as a 384 × 384 WebP.",
+      "badgeImageInvalid": "Could not prepare that image. Try a different PNG, WebP, or JPEG.",
+      "saveBadgeImage": "Save image",
+      "removeBadgeImage": "Remove image override",
       "lengthSharedAssetsStoredInMongodb": "{length} shared assets · stored in MongoDB",
       "addArtwork": "Add artwork",
       "totalArtwork": "Total artwork",
@@ -2973,9 +2988,7 @@
       "earnedOn": "Earned on",
       "reaching": "Reaching",
       "picture": "Picture",
-      "yourBadgeArtwork": "Your badge artwork",
-      "nothingHereYetAddSvgsTo": "Nothing here yet. Add SVGs to a",
-      "collectionOnTheArtPageAnd": "collection on the Art page and they will show up in this list."
+      "badgeArtwork": "Badge artwork"
     },
     "billingPage": {
       "billing": "Billing",
@@ -7388,7 +7401,16 @@
   "collections": {
     "title": "Collections",
     "count": "{earned} of {total} collected",
-    "collected": "In your collection!"
+    "collected": "In your collection!",
+    "categoriesLabel": "Achievement categories",
+    "category": {
+      "all": "All",
+      "xp": "XP",
+      "streak": "Streaks",
+      "stars": "Stars"
+    },
+    "character": "Featuring {name}",
+    "emptyCategory": "There are no badges in this category yet."
   },
   "friends": {
     "title": "Friends",

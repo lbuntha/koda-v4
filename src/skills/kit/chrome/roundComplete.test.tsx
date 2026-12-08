@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import React from "react";
 
 import { PracticeRoundCompleteModal } from "./RoundCompleteModal";
@@ -36,7 +36,7 @@ describe("what the round was worth", () => {
     draw();
 
     expect(screen.getByText("+40")).toBeTruthy();
-    expect(screen.getByText("XP won")).toBeTruthy();
+    expect(screen.getByText("XP earned")).toBeTruthy();
     expect(screen.getByText("4")).toBeTruthy();
     expect(screen.getByText("days in a row")).toBeTruthy();
     expect(screen.getByText("2/5")).toBeTruthy();
@@ -51,6 +51,7 @@ describe("what the round was worth", () => {
   });
 
   it("draws the level bar where the learner actually stands", async () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false } as MediaQueryList);
     draw({ standing: { xpAfter: 340, streakDays: 4, dailySolved: 2, dailyGoal: 5 } });
 
     // 340 XP is Level 3 (300–599), forty into it, 260 short of Level 4. Named "XP
@@ -72,6 +73,7 @@ describe("what the round was worth", () => {
   });
 
   it("starts part-filled when the round stayed inside one level", async () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false } as MediaQueryList);
     draw({ xpWon: 20, standing: { xpAfter: 370, streakDays: 1, dailySolved: 1, dailyGoal: 5 } });
 
     const bar = screen.getByRole("progressbar", { name: /Level 3 progress/ });
@@ -89,6 +91,41 @@ describe("what the round was worth", () => {
     expect(screen.getByText("+40")).toBeTruthy();
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.getByText(/Count the Row/)).toBeTruthy();
+  });
+
+  it("shows the final XP immediately with reduced motion", () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+    draw();
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("40");
+  });
+});
+
+describe("stars and coins", () => {
+  it("shows the actual reward and lets a two-star learner replay or move on", () => {
+    const replay = vi.fn();
+    const advance = vi.fn();
+    const { container } = draw({ coinsEarned: 20, onPracticeAgain: replay, onNextLevel: advance });
+
+    expect(screen.getByRole("dialog", { name: "You made progress!" })).toBeTruthy();
+    expect(screen.getByText("2 of 3 stars")).toBeTruthy();
+    expect(container.querySelectorAll('[data-earned="true"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-earned="false"]')).toHaveLength(1);
+    expect(screen.getByText("+20")).toBeTruthy();
+    expect(screen.getByText("Coins earned")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Get 1 more star/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Next lesson (8)" }));
+    expect(replay).toHaveBeenCalledOnce();
+    expect(advance).toHaveBeenCalledOnce();
+  });
+
+  it("adapts the replay prompt for one star and hides it after all three", () => {
+    const first = draw({ stars: 1, coinsEarned: 0 });
+    expect(screen.getByRole("button", { name: /Get 2 more stars/ })).toBeTruthy();
+    expect(screen.queryByText("Coins earned")).toBeNull();
+    first.unmount();
+
+    draw({ stars: 3 });
+    expect(screen.queryByRole("button", { name: /more stars?/ })).toBeNull();
   });
 });
 
@@ -113,7 +150,7 @@ describe("the headline names what happened", () => {
     draw({ perfect: true, totalLessons: 15 });
 
     expect(screen.getByText("Lesson 7 of 15 · Count the Row")).toBeTruthy();
-    expect(screen.getByText(/NEXT LESSON/)).toBeTruthy();
+    expect(screen.getByText(/Next lesson/)).toBeTruthy();
   });
 
   it("still names the lesson when the course length is unknown", () => {
@@ -125,8 +162,8 @@ describe("the headline names what happened", () => {
   it("returns to the lesson list when the skill path is complete", () => {
     draw({ nextLevelNumber: undefined });
 
-    expect(screen.getByText("BACK TO LESSONS")).toBeTruthy();
-    expect(screen.queryByText(/NEXT LESSON/)).toBeNull();
+    expect(screen.getByText("Back to lessons")).toBeTruthy();
+    expect(screen.queryByText(/Next lesson/)).toBeNull();
   });
 });
 
@@ -158,8 +195,8 @@ describe("the last lesson of a path", () => {
     const open = vi.fn();
     draw({ pathComplete: true, nextLevelNumber: 1, nextIsPractice: true, onNextLevel: open });
 
-    expect(screen.getByText("TRY A PRACTICE ROUND")).toBeTruthy();
-    expect(screen.queryByText(/NEXT LESSON/)).toBeNull();
+    expect(screen.getByText("Try a practice round")).toBeTruthy();
+    expect(screen.queryByText(/Next lesson/)).toBeNull();
   });
 
   it("keeps a way out when both buttons stay in the round", () => {
@@ -185,7 +222,7 @@ describe("the last lesson of a path", () => {
     draw({ pathComplete: true, practiceRound: true, nextLevelNumber: undefined });
 
     expect(screen.getByText("Every practice round done!")).toBeTruthy();
-    expect(screen.getByText("BACK TO LESSONS")).toBeTruthy();
+    expect(screen.getByText("Back to lessons")).toBeTruthy();
   });
 });
 
@@ -205,7 +242,7 @@ describe("leaving at the end of a round", () => {
     draw({ nextLevelNumber: 8, onBackToLessons: exit, onGoHome: home });
 
     // The two that carry on are still the loud ones.
-    expect(screen.getByText("NEXT LESSON (8)")).toBeTruthy();
+    expect(screen.getByText("Next lesson (8)")).toBeTruthy();
     expect(screen.getByText("Practice again")).toBeTruthy();
 
     screen.getByText("Back to lessons").click();
@@ -218,8 +255,8 @@ describe("leaving at the end of a round", () => {
   it("does not offer the lesson list twice when that is already the main button", () => {
     draw({ nextLevelNumber: undefined, onBackToLessons: vi.fn(), onGoHome: vi.fn() });
 
-    expect(screen.getByText("BACK TO LESSONS")).toBeTruthy();
-    expect(screen.queryByText("Back to lessons")).toBeNull();
+    expect(screen.getByText("Back to lessons")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Back to lessons" })).toHaveLength(1);
     // Home is never what the main button does, so it stays.
     expect(screen.getByText("Home")).toBeTruthy();
   });
@@ -241,7 +278,7 @@ describe("what the card does not repeat", () => {
   it("stays quiet when the advice is the button underneath it", () => {
     draw({ recommendation: { kind: "advance", kidMessage: "Nice work! Ready for the next one?" } });
 
-    expect(screen.getByText("NEXT LESSON (8)")).toBeTruthy();
+    expect(screen.getByText("Next lesson (8)")).toBeTruthy();
     expect(screen.queryByText("Nice work! Ready for the next one?")).toBeNull();
   });
 
@@ -251,6 +288,6 @@ describe("what the card does not repeat", () => {
     draw({ recommendation: { kind: "practise", kidMessage: "One more round to make it stick!" } });
 
     expect(screen.getAllByText("One more round to make it stick!").length).toBeGreaterThan(0);
-    expect(screen.getByText("ONE MORE ROUND")).toBeTruthy();
+    expect(screen.getByText("One more round")).toBeTruthy();
   });
 });

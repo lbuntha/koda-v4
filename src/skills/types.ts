@@ -174,7 +174,7 @@ export interface KodaSDK {
     /** Call when a hint, replay or reveal is taken. */
     supportUsed(support: SupportKind, hintLevel?: number): void;
     /** Call when the round finishes. Rollups are computed here. */
-    completeLesson(extras?: { stars?: number; xpEarned?: number }): void;
+    completeLesson(extras?: { stars?: number; xpEarned?: number }): { coinsEarned: number } | void;
     /** Call when the learner leaves mid-round. */
     abandonLesson(): void;
   };

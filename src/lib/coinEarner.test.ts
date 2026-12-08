@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CoinLedger, mergeCoinCounters } from "./coinLedger";
-import { alreadyMastered, earnBadgePrizes, earnFor, earnPlanDone, earnPlanIfDone, earnStreakPrize, gradeFit } from "./coinEarner";
+import { alreadyMastered, earnBadgePrizes, earnFor, earnPlanDone, earnPlanIfDone, earnStreakPrize, gradeFit, installCoinEarner } from "./coinEarner";
 import { CoinsAPI } from "./coins";
 import { ScoringAPI } from "./scoring";
 import type { LearningEvent } from "./learning/events";
+import { coinsForCompletedLesson } from "./learning/lessonCoins";
+import { setActiveLearner } from "./learning/learningLog";
+import { LessonTracker } from "./learning/tracker";
 import { saveLearningGrade } from "./learningGrade";
 
 /*
@@ -91,6 +94,31 @@ describe("paying for learning", () => {
     localStorage.setItem("koda_coin_device_v1__mia:tablet-1", JSON.stringify({ earned: 115, days: { [DAY]: 115 } }));
     expect(earnFor(round(3), at)).toMatchObject({ base: 5, capped: true });
     expect(earnFor(round(3), at)).toMatchObject({ base: 0, capped: true });
+  });
+
+  it("reports the capped payment for the completed round without paying on a second read", () => {
+    const learner = "finish-screen";
+    const stop = installCoinEarner();
+    setActiveLearner({ id: learner });
+    try {
+      CoinsAPI.update({ dailyCap: 10, welcomeGift: 0, firstRound: 0 });
+      CoinLedger.earn(learner, { coins: 7, why: "round", cap: 10 });
+      const tracker = new LessonTracker({
+        skillId: "addition",
+        activityId: "count",
+        lessonId: "result-payment",
+        conceptKey: "counting",
+      });
+      tracker.startLesson("path");
+      const event = tracker.completeLesson({ stars: 2, xpEarned: 40 });
+      expect(coinsForCompletedLesson(event)).toBe(3);
+      expect(coinsForCompletedLesson(event)).toBe(3);
+      expect(coinsForCompletedLesson(tracker.completeLesson({ stars: 2 }))).toBe(0);
+      expect(CoinLedger.balance(learner)).toBe(10);
+    } finally {
+      stop();
+      setActiveLearner(null);
+    }
   });
 
   it("pays nothing for a 0-star round, a preview, or when coins are off", () => {

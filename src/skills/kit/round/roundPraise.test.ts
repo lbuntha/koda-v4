@@ -68,7 +68,7 @@ describe("the biggest news wins the headline", () => {
   it("falls back to the stars when nothing else happened", () => {
     expect(roundPraise(round({ stars: 3 })).kind).toBe("stars");
     expect(roundPraise(round({ stars: 3 })).headline).toBe("Brilliantly done!");
-    expect(roundPraise(round({ stars: 2 })).headline).toBe("Nicely done!");
+    expect(roundPraise(round({ stars: 2 })).headline).toBe("You made progress!");
     expect(roundPraise(round({ stars: 1 })).headline).toBe("You finished it!");
   });
 });

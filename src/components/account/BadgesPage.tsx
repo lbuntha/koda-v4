@@ -15,7 +15,10 @@ import { playSound } from "../../utils/audio";
 import { UIButton, UIModal, UISectionHeader, UIArtIcon } from "../ui";
 import {
   ART_PREFIX,
-  BADGE_ART_CATEGORY,
+  badgeCharacter,
+  BadgeCharacterLabel,
+  BadgeCategoryTabs,
+  type BadgeCategory,
   BADGE_ICONS,
   BadgeIcon,
   badgeRequirement,
@@ -46,7 +49,7 @@ const IconChoice: React.FC<{
         : "border-line bg-surface-muted text-muted"
     }`}
   >
-    <BadgeIcon icon={icon} size={22} />
+    <BadgeIcon icon={icon} size={28} />
   </button>
 );
 
@@ -77,6 +80,7 @@ export const BadgesPage: React.FC<{ embedded?: boolean }> = ({ embedded = false 
   useSyncExternalStore(BadgeAPI.subscribe, BadgeAPI.version);
   const { can } = usePermissions();
   const art = useBadgeArt();
+  const [category, setCategory] = useState<BadgeCategory>("all");
   const [draft, setDraft] = useState<BadgeRule | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -91,6 +95,7 @@ export const BadgesPage: React.FC<{ embedded?: boolean }> = ({ embedded = false 
   }
 
   const rules = BadgeAPI.current();
+  const listed = category === "all" ? rules : rules.filter((rule) => rule.metric === category).sort((a, b) => a.threshold - b.threshold);
 
   const save = () => {
     if (!draft || !draft.label.trim()) return;
@@ -149,6 +154,8 @@ export const BadgesPage: React.FC<{ embedded?: boolean }> = ({ embedded = false 
           }
         />
 
+        {rules.length > 0 && <BadgeCategoryTabs value={category} onChange={setCategory} />}
+
         {rules.length === 0 ? (
           <div className="rounded-2xl border-2 border-dashed border-line bg-surface-muted p-6 text-center">
             <UIArtIcon id="kit-badge" className="mx-auto block h-12 w-12" />
@@ -157,9 +164,11 @@ export const BadgesPage: React.FC<{ embedded?: boolean }> = ({ embedded = false 
               {translate("admin.badgesPage.addOneAndEveryLearnerWho")}
             </p>
           </div>
+        ) : listed.length === 0 ? (
+          <p className="text-sm text-muted">{translate("collections.emptyCategory")}</p>
         ) : (
           <div className="space-y-3">
-            {rules.map((rule) => (
+            {listed.map((rule) => (
               <div
                 key={rule.id}
                 className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface-muted p-4"
@@ -175,6 +184,7 @@ export const BadgesPage: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                   </span>
                   <div className="min-w-0">
                     <h4 className="truncate font-mono text-sm font-bold text-ink">{rule.label}</h4>
+                    <BadgeCharacterLabel icon={rule.icon} className="block truncate text-xs font-medium text-ink" />
                     <p className="truncate text-xs text-muted">
                       {rule.description || translate("admin.badgesPage.noDescription")}
                     </p>
@@ -335,31 +345,21 @@ export const BadgesPage: React.FC<{ embedded?: boolean }> = ({ embedded = false 
                 ))}
               </div>
 
-              {/*
-                * A family's own artwork, filed under `badges` on the Art page.
-                * Offered second because the built-ins are always there — but
-                * these are the ones a family drew for their own children, and
-                * they are drawn at the size they will actually appear.
-                */}
-              <p className="pt-2 text-xs font-bold text-muted">{translate("admin.badgesPage.yourBadgeArtwork")}</p>
-              {art.length === 0 ? (
-                <p className="text-xs text-muted">
-                  {translate("admin.badgesPage.nothingHereYetAddSvgsTo")}{" "}
-                  <span className="font-mono text-ink">{BADGE_ART_CATEGORY}</span>{" "}{translate("admin.badgesPage.collectionOnTheArtPageAnd")}
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {art.map((id) => (
+              <p className="koda-admin-label pt-2 text-ink">{translate("admin.badgesPage.badgeArtwork")}</p>
+              <div className="flex flex-wrap gap-2">
+                {art.map((id) => {
+                  const icon = `${ART_PREFIX}${id}`;
+                  return (
                     <IconChoice
                       key={id}
-                      icon={`${ART_PREFIX}${id}`}
-                      label={id}
-                      selected={draft.icon === `${ART_PREFIX}${id}`}
-                      onSelect={() => setDraft({ ...draft, icon: `${ART_PREFIX}${id}` })}
+                      icon={icon}
+                      label={badgeCharacter(icon) ?? id}
+                      selected={draft.icon === icon}
+                      onSelect={() => setDraft({ ...draft, icon })}
                     />
-                  ))}
-                </div>
-              )}
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}

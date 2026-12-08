@@ -7,6 +7,7 @@ export interface SvgAssetRecord {
   /** Library grouping. */
   category: string;
   markup: string;
+  badgeImage?: string | null;
   /** Last Mongo update, as epoch milliseconds. */
   modified?: number;
   /** Whether the signed-in person may change it (absent offline: fall back to their role). */
@@ -69,6 +70,14 @@ export async function saveSvgAsset(
     method: "PUT",
     token: await token(),
     body: { markup, category },
+  });
+}
+
+export async function saveBadgeImage(id: string, data: string | null): Promise<SvgAssetRecord> {
+  return request(`/art/${encodeURIComponent(id)}/badge-image`, {
+    method: "PUT",
+    token: await token(),
+    body: { data },
   });
 }
 

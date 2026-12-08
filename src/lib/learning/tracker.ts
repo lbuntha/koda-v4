@@ -150,7 +150,7 @@ export class LessonTracker {
 
   private emit(event: LearningEventBody) {
     const now = new Date();
-    LearningLog.record({
+    const recorded = {
       ...this.context,
       id: newEventId(),
       ts: now.toISOString(),
@@ -163,7 +163,9 @@ export class LessonTracker {
       tzOffsetMinutes: -now.getTimezoneOffset(),
       localDay: localDayOf(now),
       ...event,
-    } as LearningEvent);
+    } as LearningEvent;
+    LearningLog.record(recorded);
+    return recorded;
   }
 
   startLesson(entry: LessonEntry = "path") {
@@ -243,7 +245,7 @@ export class LessonTracker {
     const answered = this.firstAttempts.length;
     const correctFirstTry = this.firstAttempts.filter((a) => a.correct && a.unaided).length;
 
-    this.emit({
+    const event = this.emit({
       type: "lesson_completed",
       questionsAnswered: answered,
       correctFirstTry,
@@ -255,6 +257,7 @@ export class LessonTracker {
     });
     this.isOpen = false;
     this.open = null;
+    return event;
   }
 
   abandonLesson() {

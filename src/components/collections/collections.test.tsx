@@ -28,9 +28,16 @@ describe("Collections", () => {
   it("shows a collected one with its story and a locked one with how far along", () => {
     const earned = screen.getByRole("button", { name: /First Steps/ });
     expect(within(earned).getByText("Earned your first 50 XP.")).toBeTruthy();
+    expect(within(earned).getByText("Featuring Pip")).toBeTruthy();
     const frog = screen.getByRole("listitem", { name: /Star Frog/ });
     expect(within(frog).getAllByText("20 / 25").length).toBeGreaterThan(0);
     expect(within(frog).getByText("Collected 25 stars.")).toBeTruthy();
+  });
+
+  it("browses the badges by what earns them", () => {
+    fireEvent.click(screen.getByRole("tab", { name: "Stars" }));
+    expect(screen.getByText("0 of 1 collected")).toBeTruthy();
+    expect(screen.getAllByRole("listitem").map((item) => item.getAttribute("aria-label"))).toEqual(["Star Frog"]);
   });
 
   it("puts collected first, then the nearest locked one", () => {

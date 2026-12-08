@@ -1,5 +1,7 @@
 """Mongo-backed management API for the deploy-wide SVG library."""
 
+import base64
+import binascii
 import re
 from datetime import datetime
 from typing import Annotated
@@ -40,6 +42,7 @@ CanWrite = Annotated[Principal, Depends(_may_author)]
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MAX_NAME_LENGTH = 64
 MAX_ART_BYTES = 512 * 1024
+MAX_BADGE_IMAGE_BYTES = 192 * 1024
 UNCATEGORISED = "uncategorised"
 
 # This mirrors the browser's fast refusal. Rendering still runs the full DOM
@@ -59,6 +62,7 @@ class ArtAsset(Model):
     editable: bool = False
     rev: int = 1
     modified: int
+    badge_image: str | None = Field(default=None, alias="badgeImage")
 
 
 class ArtList(Model):
@@ -73,6 +77,10 @@ class ArtWrite(Model):
 class ArtMove(Model):
     to_id: str | None = Field(default=None, alias="toId")
     category: str | None = None
+
+
+class BadgeImageWrite(Model):
+    data: str | None = Field(max_length=MAX_BADGE_IMAGE_BYTES * 4 // 3)
 
 
 class ArtSaved(ArtAsset):
@@ -117,6 +125,7 @@ def _out(row: dict) -> ArtAsset:
         markup=row.get("markup", ""),
         rev=row.get("rev", 1),
         modified=modified,
+        badgeImage=row.get("badgeImage"),
     )
 
 
@@ -145,6 +154,28 @@ async def save_art(asset_id: str, body: ArtWrite, db: Db, p: CanWrite) -> ArtSav
         db, asset_id, _category(body.category), _markup(body.markup), p.subject_id, owner_id=p.subject_id
     )
     return ArtSaved(**_out(row).model_dump(), created=created, moved=moved)
+
+
+@router.put("/{asset_id}/badge-image")
+async def save_badge_image(asset_id: str, body: BadgeImageWrite, db: Db, p: CanWrite) -> ArtAsset:
+    asset_id = _name(asset_id, "id")
+    existing = await art_repo.get(db, asset_id)
+    if existing is None or existing.get("category") not in {"badges", "achievement-critters", "quest-crew"}:
+        raise NotFound(f'No badge artwork "{asset_id}".', "art_not_found")
+    _yours(p, existing)
+    image = None
+    if body.data is not None:
+        try:
+            decoded = base64.b64decode(body.data, validate=True)
+        except (ValueError, binascii.Error) as error:
+            raise AppError(400, "invalid_badge_image", "Choose a valid WebP image.") from error
+        if len(decoded) < 20 or decoded[:4] != b"RIFF" or decoded[8:12] != b"WEBP" or len(decoded) > MAX_BADGE_IMAGE_BYTES:
+            raise AppError(400, "invalid_badge_image", "Choose a valid WebP image.")
+        image = f"data:image/webp;base64,{body.data}"
+    row = await art_repo.set_badge_image(db, asset_id, image)
+    if row is None:
+        raise NotFound(f'No badge artwork "{asset_id}".', "art_not_found")
+    return _out(row).model_copy(update={"editable": True})
 
 
 @router.patch("/{asset_id}")

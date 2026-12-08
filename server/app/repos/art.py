@@ -4,6 +4,7 @@ import hashlib
 from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo import ReturnDocument
 
 from app.models.common import now
 
@@ -20,6 +21,14 @@ async def get(db: AsyncIOMotorDatabase, asset_id: str) -> dict[str, Any] | None:
 async def get_any(db: AsyncIOMotorDatabase, asset_id: str) -> dict[str, Any] | None:
     """The row for an id even once deleted: an id stays its owner's."""
     return await db.art_assets.find_one({"id": asset_id})
+
+
+async def set_badge_image(db: AsyncIOMotorDatabase, asset_id: str, image: str | None) -> dict[str, Any] | None:
+    return await db.art_assets.find_one_and_update(
+        {"id": asset_id, "deletedAt": None},
+        {"$set": {"badgeImage": image, "updatedAt": now()}, "$inc": {"rev": 1}},
+        return_document=ReturnDocument.AFTER,
+    )
 
 
 async def put(
@@ -87,6 +96,7 @@ async def move(
             "$set": {
                 "category": category,
                 "markup": existing["markup"],
+                "badgeImage": existing.get("badgeImage"),
                 "updatedAt": timestamp,
                 "updatedBy": updated_by,
                 "deletedAt": None,

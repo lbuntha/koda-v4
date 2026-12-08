@@ -138,7 +138,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   const [message, setMessage] = useState<{ text: string; tone: "good" | "fix" | "info" } | null>(null);
   const [sheet, setSheet] = useState(false);
   /** The item is finished — it can be written, or a check-up passed — so the end screen is up. */
-  const [finished, setFinished] = useState<{ stars: number; xp: number } | null>(null);
+  const [finished, setFinished] = useState<{ stars: number; xp: number; coins: number } | null>(null);
   /** The publisher's colour step: drawn now, so colour it in to finish. "ask" shows the hand-over card. */
   const [colorStep, setColorStep] = useState<"ask" | "on" | null>(null);
   const [outcome, setOutcome] = useState<{
@@ -422,12 +422,14 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
       xp = stepXp(event, result.stars, xpPerStep, ScoringAPI.current());
       if (xp > 0) onAwardXp?.(xp);
     }
-    const ends = !sandbox && result !== null && (event === "canDo" || event === "learned" || event === "rechecked");
+    const milestone = event === "canDo" || event === "learned" || event === "rechecked" ? event : null;
+    const ends = !sandbox && result !== null && milestone !== null;
+    let coins = 0;
     // Counted here, once, even when a colour step follows: the item is learned now.
     // The learning log too — the colour step does not record it again.
     if (ends) {
       ActivityDone.announce();
-      recorder?.complete(event as "canDo" | "learned" | "rechecked", result.stars, xp);
+      coins = recorder?.complete(milestone, result.stars, xp) ?? 0;
     }
     // The end screen brings its own fanfare.
     if (ends && needsColoring(item, TraceProgress.get(item.id))) {
@@ -435,7 +437,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
       playSound("levelup");
       setColorStep("ask");
     } else if (ends) {
-      setFinished({ stars: result.stars, xp });
+      setFinished({ stars: result.stars, xp, coins });
     }
     else soundFor(result, event);
     setOutcome({ result, event, counted, passes, xp });
@@ -1018,7 +1020,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
           levelTitle={item.title}
           stars={Math.max(1, finished.stars)}
           xpWon={finished.xp}
-          perfect={finished.stars === 3}
+          coinsEarned={finished.coins}
           nextLevelNumber={place?.next?.n}
           pathComplete={!place?.next || place.next.newCollection}
           onNextLevel={() => (place?.next ? place.next.open() : onExit())}

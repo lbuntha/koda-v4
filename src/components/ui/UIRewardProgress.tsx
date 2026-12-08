@@ -1,6 +1,6 @@
 import React from "react";
 
-export type RewardProgressTone = "primary" | "emerald" | "sky" | "rose";
+export type RewardProgressTone = "primary" | "violet" | "emerald" | "sky" | "rose";
 
 export interface UIRewardProgressProps {
   value: number;
@@ -21,6 +21,7 @@ export interface UIRewardProgressProps {
  */
 const FILL: Record<RewardProgressTone, string> = {
   primary: "bg-indigo-600",
+  violet: "bg-[#7340b9]",
   emerald: "bg-emerald-500",
   sky: "bg-sky-500",
   rose: "bg-rose-500",
@@ -99,14 +100,14 @@ export const UIRewardProgress: React.FC<UIRewardProgressProps> = ({
           {count}
         </span>
         <span
-          className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out ${FILL[tone]}`}
+          className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${FILL[tone]}`}
           style={{ width: fill }}
         />
         {/* The white copy is clipped to exactly the fill's width, so the two
             numbers line up and the colour change follows the fill's edge. */}
         <span
           aria-hidden="true"
-          className="absolute inset-0 grid place-items-center text-xs font-black tabular-nums text-white transition-[clip-path] duration-500 ease-out"
+          className="absolute inset-0 grid place-items-center text-xs font-black tabular-nums text-white transition-[clip-path] duration-500 ease-out motion-reduce:transition-none"
           style={{ clipPath: `inset(0 calc(100% - ${fill}) 0 0)` }}
         >
           {count}

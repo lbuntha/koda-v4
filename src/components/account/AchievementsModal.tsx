@@ -4,7 +4,7 @@ import { useT } from "../../lib/i18n";
 
 import { UIModal, UIButton, UIRewardProgress } from "../ui";
 import { BADGE_METRICS, badgeShelf, useBadges } from "../../lib/badges";
-import { BadgeIcon } from "./BadgeVisuals";
+import { BadgeCharacterLabel, BadgeIcon } from "./BadgeVisuals";
 import {
   EMPTY_STATS,
   fetchProfileStats,
@@ -101,7 +101,7 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
                       : "border-line bg-surface text-muted opacity-60"
                   }`}
                 >
-                  <BadgeIcon icon={rule.icon} />
+                  <BadgeIcon icon={rule.icon} size={34} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
@@ -118,11 +118,11 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
                       </span>
                     )}
                   </div>
-                  {earned ? (
-                    <p className="truncate text-xs text-muted">
-                      {rule.description || (metric ? t(`stats.amount.${metric}`, { count: rule.threshold }) : rule.threshold)}
-                    </p>
-                  ) : (
+                  <BadgeCharacterLabel icon={rule.icon} className="block text-xs font-medium text-ink" />
+                  <p className="text-xs text-muted">
+                    {rule.description || (metric ? t(`stats.amount.${metric}`, { count: rule.threshold }) : rule.threshold)}
+                  </p>
+                  {!earned && (
                     <>
                       <UIRewardProgress
                         className="mt-1.5"

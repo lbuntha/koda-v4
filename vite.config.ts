@@ -124,7 +124,10 @@ export default defineConfig(() => {
         injectManifest: {
           // Everything the app needs to run, so a cold start with no network
           // still reaches a playable lesson.
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2}'],
+          globPatterns: [
+            '**/*.{js,css,html,svg,png,ico,woff,woff2}',
+            'assets/koda-{celebrate,encourage}-*.webp',
+          ],
           // …except the messaging SDK. A child playing a counting game offline
           // never needs it, and a parent turning notifications on is online by
           // definition — registering a token is a round trip. Precaching it

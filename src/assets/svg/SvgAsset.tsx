@@ -191,6 +191,10 @@ export const SvgAsset: React.FC<SvgAssetProps> = ({ id, ...rest }) => {
     const backup = shared ? <SvgMarkup markup={shared.markup} raw {...rest} /> : (rest.fallback ?? null);
     return <ArtImage image={image} size={rest.size} className={rest.className} title={rest.title} cover={rest.cover} onFail={backup} />;
   }
+  if (shared?.badgeImage) {
+    const { className, size = 48, title } = rest;
+    return <img src={shared.badgeImage} alt={title ?? ""} className={`inline-block shrink-0 object-contain ${className ?? ""}`} style={{ width: size, height: size }} />;
+  }
   if (shared) return <SvgMarkup markup={shared.markup} raw {...rest} />;
 
   const fromSkill = getSkillArt(id);

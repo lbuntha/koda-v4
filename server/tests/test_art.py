@@ -21,6 +21,32 @@ async def _operator(client, db, role: str = "developer") -> dict[str, str]:
     return {"Authorization": f"Bearer {tokens['accessToken']}"}
 
 
+async def test_badge_webp_replacement_and_reset(client, db, signup_body):
+    badge = next(item for item in load_defaults() if item["id"] == "badge-first-steps")
+    await art_repo.seed_default(db, badge)
+    admin = await _operator(client, db, role="core")
+    owner = (await client.post("/auth/signup", json=signup_body())).json()
+    parent = {"Authorization": f"Bearer {owner['accessToken']}"}
+    endpoint = "/art/badge-first-steps/badge-image"
+    webp = "UklGRkAAAABXRUJQVlA4WAoAAAAQAAAAAAAAAAAAQUxQSAIAAAAAAFZQOCAYAAAAMAEAnQEqAQABAAFAJiWkAANwAP79NmgA"
+
+    assert (await client.put(endpoint, headers=parent, json={"data": webp})).status_code == 403
+    assert (await client.put(endpoint, headers=admin, json={"data": "bm90LWEtcGhvdG8="})).status_code == 400
+    saved = await client.put(endpoint, headers=admin, json={"data": webp})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["badgeImage"] == f"data:image/webp;base64,{webp}"
+    assert saved.json()["markup"] == badge["markup"]
+
+    listed = await client.get("/art", headers=parent)
+    assets = listed.json()["assets"]
+    assert next(asset for asset in assets if asset["id"] == badge["id"])["badgeImage"] == saved.json()["badgeImage"]
+
+    reset = await client.put(endpoint, headers=admin, json={"data": None})
+    assert reset.status_code == 200, reset.text
+    assert reset.json()["badgeImage"] is None
+    assert reset.json()["markup"] == badge["markup"]
+
+
 async def test_bundled_art_seeds_and_survives_edits(db):
     defaults = load_defaults()
     # Not a fixed count. Dropping a new .svg into src/assets/svg is a normal

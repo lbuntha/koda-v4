@@ -23,6 +23,7 @@ import type {
   SoundType,
 } from "../types";
 import { LessonTracker } from "../../lib/learning/tracker";
+import { coinsForCompletedLesson } from "../../lib/learning/lessonCoins";
 import type { LearningContext, LessonEntry, SupportKind } from "../../lib/learning/events";
 import type { Recommendation } from "../../lib/learning/recommend";
 import type { AnswerReport } from "../../lib/learning/tracker";
@@ -400,8 +401,9 @@ export function createKodaSDK(
         tracker?.supportUsed(support, hintLevel);
       },
       completeLesson(extras) {
-        tracker?.completeLesson(extras);
+        const event = tracker?.completeLesson(extras);
         host.roundObserver?.completed();
+        return { coinsEarned: coinsForCompletedLesson(event) };
       },
       abandonLesson() {
         tracker?.abandonLesson();

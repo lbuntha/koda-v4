@@ -401,6 +401,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           totalLessons={lesson?.totalLessons}
           stars={round.score.stars}
           xpWon={round.score.xp}
+          coinsEarned={round.score.coinsEarned}
           perfect={round.score.perfect}
           standing={standing}
           nextLevelNumber={nextLesson?.lessonNumber}
