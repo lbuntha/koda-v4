@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { SharedArtStore } from "../../lib/sharedArtStore";
 import { ArtStore } from "../../lib/sync/artStore";
+import { ArtImageStore } from "../../lib/artImageStore";
 import { hasSvgAsset, svgAssets, type SvgAssetEntry } from "./registry";
 
 /**
@@ -17,10 +18,12 @@ import { hasSvgAsset, svgAssets, type SvgAssetEntry } from "./registry";
 export const useArtLibrary = (): SvgAssetEntry[] => {
   useSyncExternalStore(ArtStore.subscribe, ArtStore.version, ArtStore.version);
   useSyncExternalStore(SharedArtStore.subscribe, SharedArtStore.version, SharedArtStore.version);
+  useSyncExternalStore(ArtImageStore.subscribe, ArtImageStore.version, ArtImageStore.version);
 
   useEffect(() => {
     void ArtStore.load();
     void SharedArtStore.load();
+    void ArtImageStore.load();
   }, []);
 
   return artLibrarySnapshot();
@@ -34,7 +37,7 @@ let cached: { key: string; library: SvgAssetEntry[] } | null = null;
 
 export const artLibrarySnapshot = (): SvgAssetEntry[] => {
   // Rebuilt only when either store changes: the toolbar asks on every draw.
-  const key = `${ArtStore.version()}|${SharedArtStore.version()}|${SharedArtStore.isAuthoritative()}`;
+  const key = `${ArtStore.version()}|${SharedArtStore.version()}|${SharedArtStore.isAuthoritative()}|${ArtImageStore.version()}`;
   if (cached?.key === key) return cached.library;
   const byId = new Map<string, SvgAssetEntry>();
   // Once a complete shared snapshot has arrived it decides what exists, the
@@ -45,6 +48,10 @@ export const artLibrarySnapshot = (): SvgAssetEntry[] => {
   }
   for (const asset of SharedArtStore.all()) {
     byId.set(asset.id, { id: asset.id, category: asset.category, markup: asset.markup });
+  }
+  // Image Studio WebP pictures: no markup (drawn by URL), and they replace a shared SVG of the same id.
+  for (const image of ArtImageStore.all()) {
+    byId.set(image.id, { id: image.id, category: image.category, markup: "", image: true });
   }
   for (const asset of ArtStore.all().values()) {
     byId.set(asset.id, { id: asset.id, category: asset.category, markup: asset.markup });
@@ -78,13 +85,15 @@ export const useArtCategory = (category: string): string[] =>
 export const useHasArt = (id: string): boolean => {
   useSyncExternalStore(ArtStore.subscribe, ArtStore.version, ArtStore.version);
   useSyncExternalStore(SharedArtStore.subscribe, SharedArtStore.version, SharedArtStore.version);
+  useSyncExternalStore(ArtImageStore.subscribe, ArtImageStore.version, ArtImageStore.version);
 
   useEffect(() => {
     void ArtStore.load();
     void SharedArtStore.load();
+    void ArtImageStore.load();
   }, []);
 
-  if (ArtStore.get(id) || SharedArtStore.get(id)) return true;
+  if (ArtStore.get(id) || SharedArtStore.get(id) || ArtImageStore.get(id)) return true;
   // A complete shared snapshot decides; before it lands the bundle answers.
   return SharedArtStore.isAuthoritative() ? false : hasSvgAsset(id);
 };

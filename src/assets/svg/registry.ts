@@ -21,7 +21,10 @@ export const THUMBNAIL_ART_CATEGORY = "thumbnail";
 export interface SvgAssetEntry {
   id: string;
   category: string;
+  /** Empty for an Image Studio WebP picture, which is drawn from its URL. */
   markup: string;
+  /** An Image Studio WebP picture rather than SVG markup. */
+  image?: boolean;
 }
 
 /**

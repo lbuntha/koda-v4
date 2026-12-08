@@ -2,6 +2,8 @@ import React, { useEffect, useId, useMemo, useSyncExternalStore } from "react";
 import { preprocessSvgMarkup, sanitizeSvgMarkup, scopeSvgIds } from "../../utils/svg";
 import { ArtStore } from "../../lib/sync/artStore";
 import { SharedArtStore } from "../../lib/sharedArtStore";
+import { ArtImageStore } from "../../lib/artImageStore";
+import { ArtImage } from "./ArtImage";
 import { getSvgAsset } from "./registry";
 import { getSkillArt } from "./skillArt";
 import type { SvgAssetId } from "./ids";
@@ -169,10 +171,12 @@ export function svgMarkupFor(id: string): string | undefined {
 export const SvgAsset: React.FC<SvgAssetProps> = ({ id, ...rest }) => {
   useSyncExternalStore(ArtStore.subscribe, ArtStore.version, ArtStore.version);
   useSyncExternalStore(SharedArtStore.subscribe, SharedArtStore.version, SharedArtStore.version);
+  useSyncExternalStore(ArtImageStore.subscribe, ArtImageStore.version, ArtImageStore.version);
 
   useEffect(() => {
     void ArtStore.load();
     void SharedArtStore.load();
+    void ArtImageStore.load();
   }, []);
 
   const bundled = getSvgAsset(id as SvgAssetId);
@@ -180,6 +184,13 @@ export const SvgAsset: React.FC<SvgAssetProps> = ({ id, ...rest }) => {
   const shared = SharedArtStore.get(id);
 
   if (family) return <SvgMarkup markup={family.markup} raw {...rest} />;
+  // An Image Studio WebP: replaces a shared SVG of the same id, which is how a
+  // picture is swapped while keeping its id; that SVG draws if the WebP cannot load.
+  const image = ArtImageStore.get(id);
+  if (image) {
+    const backup = shared ? <SvgMarkup markup={shared.markup} raw {...rest} /> : (rest.fallback ?? null);
+    return <ArtImage image={image} size={rest.size} className={rest.className} title={rest.title} cover={rest.cover} onFail={backup} />;
+  }
   if (shared) return <SvgMarkup markup={shared.markup} raw {...rest} />;
 
   const fromSkill = getSkillArt(id);
