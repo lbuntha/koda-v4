@@ -367,6 +367,14 @@ export const ShopAPI = {
   removeCollection(id: string): void {
     this.update({ collections: config.collections.filter((c) => c.id !== id) });
   },
+  /** Many pictures' own price or hidden in one save: for acting on a selection of hundreds. */
+  setPictures(collection: string, artIds: readonly string[], patch: PictureSettings): void {
+    const col = config.collections.find((c) => c.id === collection);
+    if (!col || !artIds.length) return;
+    const pictures = { ...(col.pictures ?? {}) };
+    for (const id of artIds) pictures[id] = { ...(pictures[id] ?? {}), ...patch };
+    this.updateCollection(collection, { pictures });
+  },
   /** One picture's own price, names or hidden; `{}` clears them. */
   setPicture(collection: string, artId: string, patch: PictureSettings): void {
     const col = config.collections.find((c) => c.id === collection);

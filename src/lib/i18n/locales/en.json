@@ -4242,7 +4242,25 @@
       "searchItems": "Search items",
       "noCollections": "No collections on sale yet. Sell a set of pictures from Image Studio.",
       "orderHelp": "Children see collections in this order. Use the arrows to move one.",
-      "priceEach": "{price} coins each"
+      "priceEach": "{price} coins each",
+      "addPictures": "Add pictures",
+      "doneAdding": "Done adding",
+      "bulk": {
+        "selectAll": "Select all shown ({count})",
+        "selected": "{count} selected",
+        "clear": "Clear selection",
+        "select": "Select {name}",
+        "price": "Price for the selected pictures",
+        "setPrice": "Set price",
+        "usePrice": "Use collection price",
+        "moveTo": "move to category…",
+        "move": "Move",
+        "delete": "Delete",
+        "deleteConfirm": "Delete {count} WebP pictures? Children who bought them will no longer see them. This cannot be undone.",
+        "svgNote": "SVG pictures are deleted one by one in Image Studio; Move works for both.",
+        "moving": "Moving…",
+        "deleting": "Deleting…"
+      }
     }
   },
   "app": {
@@ -7470,5 +7488,34 @@
     "collected": "{count}/{total} collected",
     "seeMore": "See more ({count})",
     "seeLess": "See less"
+  },
+  "imageStudio": {
+    "upload": {
+      "dropHere": "Drop pictures here",
+      "formats": "SVG, WebP, PNG or JPEG. PNG and JPEG become WebP; big pictures shrink to 1024 px.",
+      "choose": "Choose files",
+      "into": "Saved into: {category}",
+      "nameFor": "Name for {file}",
+      "replaces": "replaces the picture with this name",
+      "badName": "Use lowercase letters, numbers and single hyphens.",
+      "sameName": "Two pictures have this name. Change one.",
+      "remove": "Remove {file}",
+      "uploading": "Uploading…",
+      "uploadCount": "Upload ({count})",
+      "doneCount": "{count} saved",
+      "clear": "Clear list",
+      "status": {
+        "ready": "Ready",
+        "working": "Saving…",
+        "done": "Saved",
+        "failed": "Not saved"
+      },
+      "error": {
+        "not_webp_capable": "This browser cannot make WebP. Use Chrome, or upload a WebP.",
+        "too_big": "Too detailed to fit 256 KB. Make it simpler or smaller.",
+        "unreadable": "This file could not be read as a picture.",
+        "failed": "Could not save. Check the connection and try again."
+      }
+    }
   }
 }

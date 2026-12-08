@@ -1,12 +1,16 @@
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { FolderInput, ImagePlus, Trash2, X } from "lucide-react";
 
 import { formatNumber, useT } from "../../../lib/i18n";
 import { ShopAPI, artName, collectionItems, useShop } from "../../../lib/shop";
 import { PICTURE_FILTERS, PICTURE_SORTS, findPictures, type PictureFilter, type PictureSort } from "../../../lib/shopAdmin";
 import { useArtLibrary } from "../../../assets/svg";
 import { ShopItemPicture, useCollectionName } from "../../shop/ShopPage";
-import { UIButton, UIInput, UIToggle } from "../../ui";
+import { UIButton, UIInput, UIRadio, UIToggle } from "../../ui";
+import { PictureUploader } from "../../imageStudio/PictureUploader";
+import { bulkArtImages } from "../../../lib/artImagesApi";
+import { listSvgAssets, moveSvgAsset } from "../../../lib/svgAssetsApi";
+import { runLimited } from "../../../lib/pictureUpload";
 import { NumberField, ShopEmpty, ShopPageTop, ShopToolbar, TextField } from "./fields";
 
 const STEP = 30;
@@ -26,6 +30,11 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
   const [filter, setFilter] = useState<PictureFilter>("all");
   const [sort, setSort] = useState<PictureSort>("name");
   const [shown, setShown] = useState(STEP);
+  const [adding, setAdding] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkPrice, setBulkPrice] = useState("");
+  const [moveTo, setMoveTo] = useState("");
+  const [working, setWorking] = useState("");
 
   const col = shop.collections.find((c) => c.id === id);
   if (!col) {
@@ -47,6 +56,46 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
   const search = (fn: () => void) => {
     fn();
     setShown(STEP);
+  };
+  const isImage = (artId: string) => Boolean(library.find((a) => a.id === artId)?.image);
+  const chosen = [...picked].filter((id) => items.some((it) => it.value === id));
+  const toggle = (artId: string) =>
+    setPicked((p) => {
+      const next = new Set(p);
+      if (next.has(artId)) next.delete(artId);
+      else next.add(artId);
+      return next;
+    });
+  const allShownPicked = found.length > 0 && found.every((it) => picked.has(it.value));
+  const pickAll = () => setPicked(allShownPicked ? new Set() : new Set(found.map((it) => it.value)));
+  const moveChosen = async () => {
+    const target = moveTo.trim().toLowerCase();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(target) || target === col.category) return;
+    setWorking(k("bulk.moving"));
+    const images = chosen.filter(isImage);
+    const svgs = chosen.filter((id) => !isImage(id));
+    try {
+      if (images.length) await bulkArtImages(images, "move", target);
+      await runLimited(svgs, 3, async (id) => {
+        await moveSvgAsset(id, { category: target });
+      });
+      if (svgs.length) await listSvgAssets();
+      setPicked(new Set());
+      setMoveTo("");
+    } finally {
+      setWorking("");
+    }
+  };
+  const deleteChosen = async () => {
+    const images = chosen.filter(isImage);
+    if (!images.length || !window.confirm(k("bulk.deleteConfirm", { count: formatNumber(images.length) }))) return;
+    setWorking(k("bulk.deleting"));
+    try {
+      await bulkArtImages(images, "delete");
+      setPicked(new Set());
+    } finally {
+      setWorking("");
+    }
   };
 
   return (
@@ -70,9 +119,15 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
       </section>
 
       <section className="space-y-3">
-        <h4 className="text-sm font-bold text-ink">{k("picturesTitle", { count: formatNumber(items.length) })}</h4>
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-sm font-bold text-ink">{k("picturesTitle", { count: formatNumber(items.length) })}</h4>
+          <UIButton size="sm" icon={<ImagePlus aria-hidden />} variant={adding ? "secondary" : "primary"} onClick={() => setAdding((a) => !a)} data-testid="collection-add-pictures">
+            {adding ? k("doneAdding") : k("addPictures")}
+          </UIButton>
+        </div>
+        {adding ? <PictureUploader category={col.category} existingIds={new Set(library.map((a) => a.id))} /> : null}
         {items.length === 0 ? (
-          <ShopEmpty text={k("emptyCollection", { category: col.category })} />
+          adding ? null : <ShopEmpty text={k("emptyCollection", { category: col.category })} />
         ) : (
           <>
             <ShopToolbar
@@ -88,6 +143,54 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
               onFilter={(v) => search(() => setFilter(v))}
               filterLabel={(v) => k(`filter.${v}`)}
             />
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <label className="flex items-center gap-2 font-semibold text-ink">
+                <UIRadio type="checkbox" checked={allShownPicked} onChange={pickAll} aria-label={k("bulk.selectAll", { count: formatNumber(found.length) })} />
+                {k("bulk.selectAll", { count: formatNumber(found.length) })}
+              </label>
+            </div>
+            {chosen.length ? (
+              <div className="sticky top-2 z-20 space-y-2 rounded-2xl border border-violet-300 bg-surface p-3 shadow-lg" data-testid="picture-bulk-bar">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-ink">{k("bulk.selected", { count: formatNumber(chosen.length) })}</p>
+                  <UIButton size="sm" variant="ghost" icon={<X aria-hidden />} onClick={() => setPicked(new Set())} aria-label={k("bulk.clear")} />
+                </div>
+                {working ? <p className="text-xs font-semibold text-violet-700 dark:text-violet-300">{working}</p> : null}
+                <div className="flex flex-wrap gap-2">
+                  <UIButton size="sm" variant="secondary" disabled={Boolean(working)} onClick={() => ShopAPI.setPictures(col.id, chosen, { hidden: true })}>
+                    {k("hide")}
+                  </UIButton>
+                  <UIButton size="sm" variant="secondary" disabled={Boolean(working)} onClick={() => ShopAPI.setPictures(col.id, chosen, { hidden: undefined })}>
+                    {k("show")}
+                  </UIButton>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <UIInput type="number" min={1} max={5000} value={bulkPrice} placeholder={String(col.price)} onChange={(e) => setBulkPrice(e.currentTarget.value)} aria-label={k("bulk.price")} className="!w-28 !py-1.5 text-xs" />
+                  <UIButton
+                    size="sm"
+                    variant="secondary"
+                    disabled={Boolean(working)}
+                    onClick={() => {
+                      const n = Math.round(Number(bulkPrice));
+                      ShopAPI.setPictures(col.id, chosen, { price: bulkPrice.trim() && n >= 1 ? Math.min(5000, n) : undefined });
+                      setBulkPrice("");
+                    }}
+                  >
+                    {bulkPrice.trim() ? k("bulk.setPrice") : k("bulk.usePrice")}
+                  </UIButton>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <UIInput value={moveTo} placeholder={k("bulk.moveTo")} aria-label={k("bulk.moveTo")} onChange={(e) => setMoveTo(e.currentTarget.value)} className="!w-44 !py-1.5 font-mono text-xs" />
+                  <UIButton size="sm" variant="secondary" icon={<FolderInput aria-hidden />} disabled={Boolean(working) || !moveTo.trim()} onClick={() => void moveChosen()}>
+                    {k("bulk.move")}
+                  </UIButton>
+                  <UIButton size="sm" variant="ghost" icon={<Trash2 aria-hidden />} disabled={Boolean(working) || !chosen.some(isImage)} onClick={() => void deleteChosen()}>
+                    {k("bulk.delete")}
+                  </UIButton>
+                </div>
+                {chosen.some((id) => !isImage(id)) ? <p className="text-[11px] text-muted">{k("bulk.svgNote")}</p> : null}
+              </div>
+            ) : null}
             {found.length === 0 ? (
               <ShopEmpty text={k("noMatch")} />
             ) : (
@@ -96,10 +199,16 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
                   const own = col.pictures?.[item.value] ?? {};
                   const label = artName(item.value, col.category);
                   return (
-                    <li key={item.id} className={`space-y-1.5 rounded-xl border p-1.5 ${own.hidden ? "border-dashed border-line opacity-50" : own.price ? "border-violet-300" : "border-line"}`} data-testid={`admin-picture-${item.value}`}>
-                      <ShopItemPicture item={item} name={label} />
+                    <li key={item.id} className={`relative space-y-1.5 rounded-xl border p-1.5 ${picked.has(item.value) ? "border-violet-500 ring-2 ring-violet-200 dark:ring-violet-500/30" : own.hidden ? "border-dashed border-line" : own.price ? "border-violet-300" : "border-line"}`} data-testid={`admin-picture-${item.value}`}>
+                      <label className="absolute left-2 top-2 z-10 flex rounded-md bg-surface/90 p-1">
+                        <UIRadio type="checkbox" checked={picked.has(item.value)} onChange={() => toggle(item.value)} aria-label={k("bulk.select", { name: label })} />
+                      </label>
+                      <div className={own.hidden ? "opacity-40" : ""}>
+                        <ShopItemPicture item={item} name={label} />
+                      </div>
                       <p className="truncate text-[11px] font-semibold text-ink" title={item.value}>
                         {label}
+                        {isImage(item.value) ? <span className="ml-1 font-normal text-muted">WebP</span> : null}
                       </p>
                       <UIInput
                         type="number"
