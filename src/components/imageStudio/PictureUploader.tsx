@@ -29,7 +29,7 @@ const kb = (n: number) => `${formatNumber(Math.max(1, Math.round(n / 1024)))} KB
  * Many pictures into one Image Studio category at once.
  *
  * Drop or choose SVG, WebP, PNG or JPEG files; each file's name becomes its
- * id (editable before upload). Raster files become WebP within 1024 px and
+ * id (editable before upload). Raster files become WebP within 1536 px and
  * 256 KB in the browser. A name that already exists is marked: uploading it
  * replaces that picture and keeps its id, so whoever bought it sees the new one.
  */

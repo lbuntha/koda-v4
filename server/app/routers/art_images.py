@@ -32,7 +32,7 @@ files = APIRouter(prefix="/art-images", tags=["art-images"])
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MAX_NAME = 64
 MAX_BYTES = 256 * 1024
-MAX_SIDE = 1024
+MAX_SIDE = 1536
 MAX_BULK = 500
 
 CanRead = Annotated[Principal, Depends(require("settings:read"))]
@@ -158,7 +158,7 @@ async def save_image(image_id: str, body: ImageWrite, db: Db, p: CanWrite) -> Im
         raise AppError(413, "image_too_large", "A picture may be at most 256 KB.")
     w, h = webp_size(data)
     if max(w, h) > MAX_SIDE:
-        raise AppError(400, "image_too_big", "A picture may be at most 1024 pixels on its longest side.")
+        raise AppError(400, "image_too_big", "A picture may be at most 1536 pixels on its longest side.")
     row, created = await repo.put(db, image_id, category, data, w, h, p.subject_id)
     return ImageSaved(**_out(row, True).model_dump(), created=created)
 

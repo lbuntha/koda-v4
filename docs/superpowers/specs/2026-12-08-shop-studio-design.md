@@ -29,11 +29,11 @@ usual picture format and SVG still welcome.
    SVGs; 300 WebP avatars inline (~40 KB each) would add ~12 MB to every
    app start. So, like Library photos (`library_images`), each WebP is
    stored on its own (`art_images`) and served at
-   `/v1/art/{id}/image?v={rev}` with a year-long immutable cache; the list
-   carries only `{kind: "webp", w, h, bytes, rev}`. `SvgAsset` draws an
+   `/v1/art-images/{id}.webp?v={rev}` with a year-long immutable cache; the
+   list (`/v1/art-images`) carries only `{id, category, w, h, bytes, rev}`. `SvgAsset` draws an
    `<img loading="lazy">` for those, so pictures load only when on screen,
    and the browser cache keeps them for offline use after first sight.
-5. **Limits:** WebP at most 256 KB and 1024 px on the long side (the
+5. **Limits:** WebP at most 256 KB and 1536 px on the long side (the
    browser shrinks larger ones before upload); the server checks the WebP
    header and size, as the badge work already does.
 6. **Replacing a picture keeps its id**, so children who bought it keep it
@@ -54,7 +54,7 @@ does not touch `server/app/routers/art.py`, `repos/art.py`,
    cached image route, list metadata; tests.
 2. App draws them: `SvgAsset` renders WebP by URL; avatar, shop and Home
    work with WebP art; offline fallback to a plain tile.
-3. Upload in Art: drag-and-drop many files, PNG→WebP, shrink, names → ids,
+3. Upload in Art: drag-and-drop many files, PNG→WebP, shrink to 1536 px, names → ids,
    category; replace a picture keeping its id.
 4. Shop Studio page: everything from Admin → Shop moved there, plus "Add
    pictures" on a collection (phase 3's uploader, category preset).

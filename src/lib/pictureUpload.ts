@@ -1,12 +1,12 @@
 /**
  * Getting a picture file ready for Image Studio.
  *
- * SVG goes up as markup. WebP, PNG and JPEG become one WebP of at most 1024 px
+ * SVG goes up as markup. WebP, PNG and JPEG become one WebP of at most 1536 px
  * on its longest side and 256 KB, made in the browser so the server keeps one
  * raster format. The pure parts (names, sizes, the quality ladder) are tested
  * without a canvas.
  */
-export const MAX_SIDE = 1024;
+export const MAX_SIDE = 1536;
 export const MAX_BYTES = 256 * 1024;
 export const ACCEPT = ".svg,.webp,.png,.jpg,.jpeg,image/svg+xml,image/webp,image/png,image/jpeg";
 

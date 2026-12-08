@@ -1,0 +1,257 @@
+{
+  "_about": "Starter Shop Studio collections. Seeded by `python -m app.shop_starter`: adds a collection only if its id or category is not already sold, and a picture's names only if it has none, so the owner's edits always win. Pictures arrive later as WebP uploads named by the picture ids below.",
+  "collections": [
+    {
+      "id": "col-shop-koda-explorers",
+      "category": "shop-koda-explorers",
+      "kind": "avatar",
+      "price": 200,
+      "names": {
+        "en": "Koda Explorers",
+        "km": "អ្នករុករក Koda"
+      },
+      "pictures": {
+        "explorer-reader": {
+          "names": {
+            "en": "Koda the Reader",
+            "km": "Koda អ្នកអាន"
+          }
+        },
+        "explorer-scientist": {
+          "names": {
+            "en": "Koda the Scientist",
+            "km": "Koda អ្នកវិទ្យាសាស្ត្រ"
+          }
+        },
+        "explorer-market-seller": {
+          "names": {
+            "en": "Koda the Market Seller",
+            "km": "Koda អ្នកលក់ដូរ"
+          }
+        },
+        "explorer-puzzle-solver": {
+          "names": {
+            "en": "Koda the Puzzle Solver",
+            "km": "Koda អ្នកដោះស្រាយល្បែង"
+          }
+        },
+        "explorer-writer": {
+          "names": {
+            "en": "Koda the Writer",
+            "km": "Koda អ្នកសរសេរ"
+          }
+        },
+        "explorer-measurer": {
+          "names": {
+            "en": "Koda the Measurer",
+            "km": "Koda អ្នកវាស់វែង"
+          }
+        },
+        "explorer-stargazer": {
+          "names": {
+            "en": "Koda the Stargazer",
+            "km": "Koda អ្នកមើលផ្កាយ"
+          }
+        },
+        "explorer-chef": {
+          "names": {
+            "en": "Koda the Chef",
+            "km": "Koda ចុងភៅ"
+          }
+        }
+      },
+      "_prompts": {
+        "explorer-reader": "reading an open picture book, a small stack of books beside, a bookmark ribbon",
+        "explorer-scientist": "wearing small round goggles and a lab coat, holding a bubbling flask",
+        "explorer-market-seller": "behind a little market stall with mangoes and bananas, a krama scarf, holding a few riel notes",
+        "explorer-puzzle-solver": "holding a big jigsaw piece, a thought bubble with a number grid",
+        "explorer-writer": "holding a pencil, writing letters on a small notebook, a few letters floating",
+        "explorer-measurer": "holding a tape measure and a ruler, measuring a little plant pot",
+        "explorer-stargazer": "looking through a small telescope, a crescent moon and stars behind",
+        "explorer-chef": "wearing a chef's hat and apron, stirring a pot, a wooden spoon"
+      }
+    },
+    {
+      "id": "col-shop-animals-of-cambodia",
+      "category": "shop-animals-of-cambodia",
+      "kind": "avatar",
+      "price": 250,
+      "names": {
+        "en": "Animals of Cambodia",
+        "km": "សត្វនៅកម្ពុជា"
+      },
+      "pictures": {
+        "animal-irrawaddy-dolphin": {
+          "names": {
+            "en": "Irrawaddy Dolphin",
+            "km": "ផ្សោត"
+          }
+        },
+        "animal-giant-ibis": {
+          "names": {
+            "en": "Giant Ibis",
+            "km": "ត្រយ៉ងយក្ស"
+          }
+        },
+        "animal-sun-bear": {
+          "names": {
+            "en": "Sun Bear",
+            "km": "ខ្លាឃ្មុំ"
+          }
+        },
+        "animal-asian-elephant": {
+          "names": {
+            "en": "Asian Elephant",
+            "km": "ដំរី"
+          }
+        },
+        "animal-kouprey": {
+          "names": {
+            "en": "Kouprey",
+            "km": "គោព្រៃ"
+          }
+        },
+        "animal-water-buffalo": {
+          "names": {
+            "en": "Water Buffalo",
+            "km": "ក្របី"
+          }
+        },
+        "animal-silvered-langur": {
+          "names": {
+            "en": "Silvered Langur",
+            "km": "ស្វា"
+          }
+        },
+        "animal-siamese-crocodile": {
+          "names": {
+            "en": "Siamese Crocodile",
+            "km": "ក្រពើ"
+          }
+        }
+      },
+      "_prompts": {
+        "animal-irrawaddy-dolphin": "a smiling Irrawaddy dolphin (round head, no beak) jumping out of a river",
+        "animal-giant-ibis": "a giant ibis, Cambodia's national bird, standing in shallow water",
+        "animal-sun-bear": "a sun bear cub with the pale chest patch, licking honey",
+        "animal-asian-elephant": "a young Asian elephant with small ears, spraying water from its trunk",
+        "animal-kouprey": "a friendly kouprey (wild ox) calf with small curved horns in tall grass",
+        "animal-water-buffalo": "a water buffalo calf in a rice field, a tiny bird on its back",
+        "animal-silvered-langur": "a silvered langur monkey with a fluffy grey coat sitting on a branch",
+        "animal-siamese-crocodile": "a cute, friendly Siamese crocodile smiling (no sharp teeth showing) by a riverbank"
+      }
+    },
+    {
+      "id": "col-shop-wonder-lab-friends",
+      "category": "shop-wonder-lab-friends",
+      "kind": "avatar",
+      "price": 150,
+      "names": {
+        "en": "Wonder Lab Friends",
+        "km": "មិត្តមន្ទីរពិសោធន៍"
+      },
+      "pictures": {
+        "lab-rocket": {
+          "names": {
+            "en": "Rocket",
+            "km": "រ៉ុក្កែត"
+          }
+        },
+        "lab-robot": {
+          "names": {
+            "en": "Robot",
+            "km": "រ៉ូបូត"
+          }
+        },
+        "lab-planet": {
+          "names": {
+            "en": "Little Planet",
+            "km": "ភពតូច"
+          }
+        },
+        "lab-magnet": {
+          "names": {
+            "en": "Magnet",
+            "km": "មេដែក"
+          }
+        },
+        "lab-microscope": {
+          "names": {
+            "en": "Microscope",
+            "km": "មីក្រូទស្សន៍"
+          }
+        },
+        "lab-seedling": {
+          "names": {
+            "en": "Seedling",
+            "km": "កូនរុក្ខជាតិ"
+          }
+        }
+      },
+      "_prompts": {
+        "lab-rocket": "a rocket with big friendly eyes and a smile, taking off with soft clouds",
+        "lab-robot": "a small round robot with a screen face showing a smile, waving",
+        "lab-planet": "a small ringed planet with a happy face, tiny stars around",
+        "lab-magnet": "a horseshoe magnet with a face, pulling little paper clips",
+        "lab-microscope": "a microscope with a friendly face, a glass slide with a leaf",
+        "lab-seedling": "a sprouting seedling in a pot with a happy face, two leaves like arms"
+      }
+    },
+    {
+      "id": "col-shop-places-in-cambodia",
+      "category": "shop-places-in-cambodia",
+      "kind": "banner",
+      "price": 400,
+      "names": {
+        "en": "Places in Cambodia",
+        "km": "ទីកន្លែងនៅកម្ពុជា"
+      },
+      "pictures": {
+        "place-angkor-sunrise": {
+          "names": {
+            "en": "Angkor Sunrise",
+            "km": "ថ្ងៃរះនៅអង្គរវត្ត"
+          }
+        },
+        "place-mekong-river": {
+          "names": {
+            "en": "Mekong River",
+            "km": "ទន្លេមេគង្គ"
+          }
+        },
+        "place-rice-fields": {
+          "names": {
+            "en": "Rice Fields",
+            "km": "វាលស្រែ"
+          }
+        },
+        "place-night-market": {
+          "names": {
+            "en": "Night Market",
+            "km": "ផ្សាររាត្រី"
+          }
+        },
+        "place-library-tower": {
+          "names": {
+            "en": "Library Tower",
+            "km": "ប៉មបណ្ណាល័យ"
+          }
+        },
+        "place-science-lab": {
+          "names": {
+            "en": "Koda's Science Lab",
+            "km": "មន្ទីរពិសោធន៍របស់ Koda"
+          }
+        }
+      },
+      "_prompts": {
+        "place-angkor-sunrise": "Angkor Wat's towers at sunrise reflected in the pond, soft pink and violet sky",
+        "place-mekong-river": "the wide Mekong river with a small wooden boat, palm trees and a calm evening sky",
+        "place-rice-fields": "green terraced rice fields with sugar palm trees and a small stilt house",
+        "place-night-market": "a cheerful night market with lanterns, fruit stalls and stars (Market Day)",
+        "place-library-tower": "a tall storybook library tower with round windows, books flying like birds",
+        "place-science-lab": "a bright, tidy children's science lab with plants, a telescope and colourful flasks"
+      }
+    }
+  ]
+}

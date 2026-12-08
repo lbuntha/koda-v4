@@ -4261,7 +4261,9 @@
         "svgNote": "SVG pictures are deleted one by one in Image Studio; Move works for both.",
         "moving": "Moving…",
         "deleting": "Deleting…"
-      }
+      },
+      "waitingFor": "Waiting for {count} pictures",
+      "waitingHelp": "Upload WebP files with these names (Add pictures). Each one appears in the shop as soon as it is saved."
     }
   },
   "app": {
@@ -7493,7 +7495,7 @@
   "imageStudio": {
     "upload": {
       "dropHere": "Drop pictures here",
-      "formats": "SVG, WebP, PNG or JPEG. PNG and JPEG become WebP; big pictures shrink to 1024 px.",
+      "formats": "SVG, WebP, PNG or JPEG. PNG and JPEG become WebP; big pictures shrink to 1536 px.",
       "choose": "Choose files",
       "into": "Saved into: {category}",
       "nameFor": "Name for {file}",

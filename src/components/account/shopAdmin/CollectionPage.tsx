@@ -45,6 +45,9 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
     );
   }
   const items = collectionItems(col, library);
+  // Pictures named in the collection (a starter set, or names typed ahead) whose file is not uploaded yet.
+  const have = new Set(items.map((it) => it.value));
+  const waitingFor = Object.keys(col.pictures ?? {}).filter((id) => !have.has(id) && !library.some((a) => a.id === id));
   const found = findPictures(items, col, query, filter, sort);
   const hidden = items.filter((it) => col.pictures?.[it.value]?.hidden).length;
   const setNames = (lang: "en" | "km", v: string) => ShopAPI.updateCollection(col.id, { names: { ...col.names, [lang]: v || undefined } });
@@ -125,6 +128,19 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
             {adding ? k("doneAdding") : k("addPictures")}
           </UIButton>
         </div>
+        {waitingFor.length ? (
+          <div className="space-y-1.5 rounded-2xl border border-dashed border-violet-300 bg-surface p-3" data-testid="collection-waiting">
+            <p className="text-xs font-bold text-ink">{k("waitingFor", { count: formatNumber(waitingFor.length) })}</p>
+            <p className="text-[11px] text-muted">{k("waitingHelp")}</p>
+            <ul className="flex flex-wrap gap-1.5">
+              {waitingFor.map((id) => (
+                <li key={id} className="rounded-md bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-ink">
+                  {id}.webp
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {adding ? <PictureUploader category={col.category} existingIds={new Set(library.map((a) => a.id))} /> : null}
         {items.length === 0 ? (
           adding ? null : <ShopEmpty text={k("emptyCollection", { category: col.category })} />

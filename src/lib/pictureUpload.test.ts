@@ -17,8 +17,8 @@ describe("getting pictures ready for Image Studio", () => {
     expect(kindOf({ name: "a.gif", type: "image/gif" })).toBeNull();
   });
 
-  it("shrinks to 1024 on the longest side and never enlarges", () => {
-    expect(fitWithin(4000, 2000)).toEqual({ w: 1024, h: 512 });
+  it("shrinks to 1536 on the longest side and never enlarges", () => {
+    expect(fitWithin(4000, 2000)).toEqual({ w: 1536, h: 768 });
     expect(fitWithin(300, 600)).toEqual({ w: 300, h: 600 });
   });
 
