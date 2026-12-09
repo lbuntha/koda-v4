@@ -146,6 +146,8 @@ async def _share_for(db: AsyncIOMotorDatabase, share_id: str, learner: str, item
     """The open share this buy uses, or a refusal: used, cancelled, expired, or no longer buddies."""
     from app.services import shop_shares  # shop_shares builds on this module
 
+    if ((await rules(db, "shop"))["shop"].get("share") or {}).get("enabled") is False:
+        raise Refused("sharing_off", "Sharing with buddies is turned off.")
     row = await db.shop_shares.find_one(shop_shares.open_query(_id=share_id, toLearner=learner, itemId=item_id))
     if row is None:
         raise Refused("offer_gone", "That offer is no longer there.")
@@ -161,11 +163,11 @@ async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: s
     is a gift: recorded as owned, 0 coins, and not "paid for" (it cannot be shared on).
     """
     item = await find_item(db, item_id)
+    if item["price"] <= 0:
+        raise Refused("free", "That is not for sale.")
     share = await _share_for(db, share_id, learner, item_id) if share_id else None
     price = share_price(item["price"], share["discount"]) if share else item["price"]
     why = "gift" if share and price == 0 else "shop"
-    if price <= 0 and why != "gift":
-        raise Refused("free", "That is not for sale.")
     item = {**item, "price": price}
     found_shop = (await rules(db, "shop"))["shop"]
     pictures = await gift_pictures(db, found_shop)

@@ -189,3 +189,41 @@ async def test_blocked_buddies_cannot_use_an_old_share(client, signup_body, db):
     parent, learner, _ = mia
     await client.post(f"/leaderboard/buddies/{learner['id']}/{rel}/block", headers=auth(parent))
     assert code(await buy(client, sam, "art:lab-robot", share=shared["id"])) == "not_buddies"
+
+
+async def test_cannot_share_what_the_buddy_already_has(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:lab-robot")
+    shared = (await share(client, mia, rel)).json()
+    assert (await buy(client, sam, "art:lab-robot", share=shared["id"])).status_code == 200
+    # Sending again would revive a used share that can never be used and only takes a slot.
+    assert code(await share(client, mia, rel)) == "they_have_it"
+    assert (await shares(client, mia))["mine"] == []
+
+
+async def test_sharing_off_stops_old_offers(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:lab-robot")
+    shared = (await share(client, mia, rel)).json()
+    await db.defaults.update_one({"_id": "shop"}, {"$set": {"value.share": {"enabled": False}}})
+    assert (await shares(client, sam))["offers"] == []
+    assert code(await buy(client, sam, "art:lab-robot", share=shared["id"])) == "sharing_off"
+
+
+async def test_a_share_does_not_unlock_a_free_picture(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:lab-robot")
+    shared = (await share(client, mia, rel)).json()
+    free = {"value.collections.0.pictures": {"lab-robot": {"price": 0}}, "value.collections.0.price": 0}
+    await db.defaults.update_one({"_id": "shop"}, {"$set": free})
+    r = await buy(client, sam, "art:lab-robot", share=shared["id"])
+    assert r.status_code == 409 and code(r) == "free"

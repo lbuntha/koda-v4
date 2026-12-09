@@ -11,6 +11,8 @@ export const shopServer = {
   sent: [] as unknown[],
   /** What `GET /shop/shares/…` answers as offers. */
   offers: [] as unknown[],
+  /** What `GET /shop/shares/…` answers as the child's own shares. */
+  mine: [] as { id: string }[],
   /** Gifts the next buy or claim pays. */
   gifts: [] as unknown[],
   lastBuy: null as Record<string, unknown> | null,
@@ -31,7 +33,12 @@ export function fakeShopRequest(real: { ApiError: typeof ApiErrorType; request: 
       return { id: "s-new" };
     }
     if (path.startsWith("/shop/shares/")) {
-      return opts.method === "DELETE" ? null : { offers: shopServer.offers, mine: [] };
+      if (opts.method === "DELETE") {
+        const id = path.split("/").pop();
+        shopServer.mine = shopServer.mine.filter((m) => m.id !== id);
+        return null;
+      }
+      return { offers: shopServer.offers, mine: shopServer.mine };
     }
     if (path === "/shop/gifts/claim") {
       const { learnerId } = opts.body as { learnerId: string };

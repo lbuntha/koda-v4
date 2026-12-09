@@ -7582,7 +7582,8 @@
         "not_yours": "You can share only pictures you bought.",
         "not_shareable": "This cannot be shared.",
         "too_many": "You are sharing 10 already. Wait for one to be used.",
-        "sharing_off": "Sharing is turned off."
+        "sharing_off": "Sharing is turned off.",
+        "they_have_it": "Your buddy has this already."
       }
     }
   },

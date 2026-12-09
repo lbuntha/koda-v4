@@ -160,6 +160,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
     setPaying(false);
     if (why) {
       setRefused(why);
+      // A used, cancelled or broken-off offer: load the offers again so Buy shows the real price.
+      if (why === "offer_gone" || why === "not_buddies") refreshShares();
       return;
     }
     setBought(item);

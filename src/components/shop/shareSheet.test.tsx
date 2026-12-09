@@ -48,6 +48,7 @@ beforeEach(() => {
   server.offers = [];
   server.gifts = [];
   server.lastBuy = null;
+  server.mine = [];
   buddies.mockReset();
   buddies.mockResolvedValue([
     { relationshipId: "r1", nickname: "Sam", avatarSeed: null, sharingEnabled: true, connectedAt: "" },
@@ -84,6 +85,21 @@ describe("sharing from My things", () => {
     await settle();
     expect(server.sent).toEqual([{ learnerId: "mia", relationshipId: "r1", itemId: "banner-fishing", discount: 50 }]);
     expect(screen.queryByTestId("share-sheet")).toBeNull();
+  });
+
+  it("lists who it is shared with, and stops a share", async () => {
+    server.mine = [{ id: "m1", itemId: "banner-fishing", discount: 50, relationshipId: "r1" } as never];
+    own({ "banner-fishing": 1 });
+    await openMine();
+    fireEvent.click(within(screen.getByTestId("mine-item-banner-fishing")).getByRole("button", { name: "Share" }));
+    await settle();
+    const row = within(screen.getByTestId("share-sheet")).getByTestId("shared-m1");
+    expect(row.textContent).toContain("Sam");
+    expect(row.textContent).toContain("50%");
+    fireEvent.click(within(row).getByRole("button", { name: "Stop sharing" }));
+    await settle();
+    expect(server.mine).toEqual([]);
+    expect(screen.queryByTestId("shared-m1")).toBeNull();
   });
 
   it("says when there are no buddies yet", async () => {
@@ -130,6 +146,18 @@ describe("offers in the shop", () => {
     render(<ShopPage />);
     await settle();
     expect(within(screen.getByTestId("shop-offers")).getByText("From a buddy · 25% off")).toBeTruthy();
+  });
+
+  it("drops an offer that has gone, so Buy is the full price again", async () => {
+    server.offers = [offer(50)];
+    render(<ShopPage />);
+    await settle();
+    server.offers = [];
+    fireEvent.click(within(within(screen.getByTestId("shop-offers")).getByTestId("shop-item-banner-fishing")).getByRole("button", { name: /150/ }));
+    fireEvent.click(screen.getByTestId("shop-confirm"));
+    await settle();
+    await settle();
+    expect(screen.queryByTestId("shop-offers")).toBeNull();
   });
 
   it("keeps the offer and the coins when offline", async () => {

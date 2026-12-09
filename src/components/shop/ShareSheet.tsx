@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useT } from "../../lib/i18n";
 import { LeaderboardAPI, type Buddy } from "../../lib/leaderboardApi";
-import { DISCOUNTS, ShopShares, type Discount, type ShareRefusal } from "../../lib/shopShares";
+import { DISCOUNTS, ShopShares, type Discount, type MyShare, type ShareRefusal } from "../../lib/shopShares";
 import type { ShopItem } from "../../lib/shop";
 import { UIAvatar, UIButton, UIModal } from "../ui";
 
@@ -16,6 +16,7 @@ export function ShareSheet({ learner, item, itemName, onClose }: { learner: stri
   const [discount, setDiscount] = useState<Discount>(50);
   const [sending, setSending] = useState(false);
   const [refused, setRefused] = useState<ShareRefusal | null>(null);
+  const [mine, setMine] = useState<MyShare[]>([]);
 
   useEffect(() => {
     if (!item) return;
@@ -23,10 +24,14 @@ export function ShareSheet({ learner, item, itemName, onClose }: { learner: stri
     setBuddies(null);
     setTo(null);
     setRefused(null);
+    setMine([]);
     LeaderboardAPI.buddies(learner).then(
       (got) => live && setBuddies(got),
       () => live && setBuddies("offline"),
     );
+    void ShopShares.load(learner).then((got) => {
+      if (live && got !== "offline") setMine(got.mine.filter((m) => m.itemId === item.id));
+    });
     return () => {
       live = false;
     };
@@ -42,6 +47,10 @@ export function ShareSheet({ learner, item, itemName, onClose }: { learner: stri
   };
 
   const list = Array.isArray(buddies) ? buddies : [];
+  const buddyName = (rel: string) => list.find((b) => b.relationshipId === rel)?.nickname ?? t("shop.share.aBuddy");
+  const stop = async (id: string) => {
+    if (await ShopShares.cancel(learner, id)) setMine((m) => m.filter((s) => s.id !== id));
+  };
   return (
     <UIModal
       isOpen={Boolean(item)}
@@ -96,6 +105,23 @@ export function ShareSheet({ learner, item, itemName, onClose }: { learner: stri
             <p className="text-center text-xs text-muted">{t("shop.share.note")}</p>
           </>
         )}
+        {mine.length ? (
+          <section className="space-y-2 border-t border-line pt-3">
+            <h3 className="text-sm font-bold text-ink">{t("shop.share.sharedWith")}</h3>
+            <ul className="space-y-2">
+              {mine.map((m) => (
+                <li key={m.id} className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-2 pl-3" data-testid={`shared-${m.id}`}>
+                  <span className="min-w-0 truncate text-sm font-semibold text-ink">
+                    {buddyName(m.relationshipId)} · {m.discount === 100 ? t("shop.share.gift") : `${m.discount}%`}
+                  </span>
+                  <UIButton size="sm" variant="secondary" onClick={() => void stop(m.id)}>
+                    {t("shop.share.cancel")}
+                  </UIButton>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {refused ? <p className="text-center text-sm font-bold text-rose-600">{t(`shop.share.refused.${refused}`)}</p> : null}
       </div>
     </UIModal>

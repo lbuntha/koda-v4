@@ -57,6 +57,9 @@ async def create(
     if not shop.paid_for(bodies, item_id):
         raise shop.Refused("not_yours", "You can share only pictures you bought.")
 
+    theirs = [r.get("body") or {} for r in await shop.records(db, other["familyId"], other["learnerId"])]
+    if shop.bought_of(theirs, item_id) > 0:
+        raise shop.Refused("they_have_it", "Your buddy has this already.")
     sid = share_id(learner, other["learnerId"], item_id)
     others_open = await db.shop_shares.count_documents(open_query(fromLearner=learner, _id={"$ne": sid}))
     if others_open >= MAX_OPEN:
@@ -91,6 +94,8 @@ async def _sharer(db: AsyncIOMotorDatabase, row: dict[str, Any]) -> dict[str, st
 
 
 async def offers_for(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, Any]]:
+    if ((await shop.rules(db, "shop"))["shop"].get("share") or {}).get("enabled") is False:
+        return []
     out = []
     async for row in db.shop_shares.find(open_query(toLearner=learner)).sort("createdAt", -1):
         if await relationship(db, row["relationshipId"], learner) is None:

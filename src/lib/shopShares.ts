@@ -33,14 +33,14 @@ export interface MyShare {
   relationshipId: string;
 }
 
-export type ShareRefusal = "offline" | "failed" | "not_buddies" | "not_yours" | "not_shareable" | "too_many" | "sharing_off";
+export type ShareRefusal = "offline" | "failed" | "not_buddies" | "not_yours" | "not_shareable" | "too_many" | "sharing_off" | "they_have_it";
 
 /** What a buddy pays: the discount off today's price, rounded down. */
 export const sharePrice = (price: number, discount: number): number => Math.max(0, Math.floor((price * (100 - discount)) / 100));
 
 const offline = (): boolean => typeof navigator !== "undefined" && navigator.onLine === false;
 
-const KNOWN: readonly ShareRefusal[] = ["not_buddies", "not_yours", "not_shareable", "too_many", "sharing_off"];
+const KNOWN: readonly ShareRefusal[] = ["not_buddies", "not_yours", "not_shareable", "too_many", "sharing_off", "they_have_it"];
 
 const call = <T,>(path: string, method: "GET" | "POST" | "DELETE", body?: unknown): Promise<T> =>
   withFreshToken((token) => request<T>(path, { method, token, body, timeoutMs: 12_000 }));
