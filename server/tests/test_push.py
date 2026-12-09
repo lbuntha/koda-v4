@@ -408,6 +408,8 @@ async def test_only_kinds_with_a_sender_are_offered(client, parent, seeded):
         "learn.stuck",
         # Sent the moment a child sends a recording of themselves reading.
         "learn.voice_note",
+        # Sent when a child asks for a parent reward (services/rewards.py).
+        "family.reward_ask",
     }
 
 

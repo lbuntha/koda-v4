@@ -455,6 +455,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 89,
     },
     {
+        "settingId": "push.rewardAsk",
+        "group": "Notifications",
+        "label": "Reward requests",
+        "description": "Tells a parent when a child asks for a reward with their coins.",
+        "type": "bool",
+        "value": True,
+        "order": 89,
+    },
+    {
         "settingId": "push.stuck",
         "group": "Notifications",
         "label": "Stuck on something",

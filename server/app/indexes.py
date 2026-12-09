@@ -357,6 +357,19 @@ INDEXES: dict[str, list[IndexModel]] = {
         ),
         IndexModel([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="ttl"),
     ],
+    "reward_asks": [
+        IndexModel([("learnerId", ASCENDING), ("askedAt", DESCENDING)], name="by_learner"),
+        IndexModel([("status", ASCENDING), ("askedAt", ASCENDING)], name="by_status"),
+        IndexModel(
+            [("learnerId", ASCENDING), ("rewardId", ASCENDING)],
+            unique=True,
+            partialFilterExpression={"status": "waiting"},
+            name="one_waiting",
+        ),
+    ],
+    "reward_settings": [
+        IndexModel([("familyId", ASCENDING), ("learnerId", ASCENDING)], unique=True, name="by_child"),
+    ],
     "shop_shares": [
         IndexModel([("toLearner", ASCENDING), ("createdAt", DESCENDING)], name="by_buddy"),
         IndexModel([("fromLearner", ASCENDING), ("createdAt", DESCENDING)], name="by_sharer"),

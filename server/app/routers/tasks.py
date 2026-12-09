@@ -23,6 +23,7 @@ from app.deps import Db
 from app.errors import Forbidden
 from app.repos import notify_jobs
 from app.security.tasks import scheduler_only
+from app.services import rewards
 from app.services import tasks as task_service
 from app.settings import settings
 
@@ -106,6 +107,8 @@ async def daily_reminders(
             sub = await task_service.run_to_end(run, db, at=at)
             await notify_jobs.note_run(db, job, sub)
             report[job] = sub
+        # Parent rewards: remind after a day, return the coins after a week.
+        report["reward-asks"] = await rewards.sweep(db, at=at)
     return report
 
 

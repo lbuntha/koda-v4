@@ -73,6 +73,8 @@ SENDS: frozenset[str] = frozenset(
         "learn.stuck",
         # A child read a book aloud and sent it, from `routers/voice_notes.py`.
         "learn.voice_note",
+        # A child asked for a parent reward, from `services/rewards.py`.
+        "family.reward_ask",
         # Addressed to a child, under their own bell: a friend cheered a share.
         "friends.cheer",
     }
@@ -439,6 +441,18 @@ DEFAULT_KINDS: list[dict[str, Any]] = [
         "familyDefault": True,
     },
     {
+        # A child asked for a reward with their coins; the coins wait until a
+        # parent answers. Sent at once and once more after a day.
+        "kindId": "family.reward_ask",
+        "title": "{learner} asks for {reward}",
+        "body": "{coins} coins are waiting. Give it or say not now.",
+        "placeholders": ["learner", "reward", "coins"],
+        "class": "courtesy",
+        "label": "A child asks for a reward",
+        "settingId": "push.rewardAsk",
+        "familyDefault": True,
+    },
+    {
         # Going wrong more often than right, on more than one day. Once per lesson
         # per week, so a hard fortnight is two messages rather than a nag a day.
         "kindId": "learn.stuck",
@@ -519,6 +533,8 @@ SAMPLES = {
     "lessons": "Count On",
     "lesson": "Take Away",
     "book": "The Rainy Day",
+    "reward": "30 min cartoon",
+    "coins": "200",
     "minutes": "30 minutes",
     "summary": "• Mia: 4 days · 12 rounds · 38 minutes\n• Leo: 2 days · 5 rounds · 14 minutes",
 }
