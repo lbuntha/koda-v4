@@ -1,0 +1,111 @@
+"""Buddy shares: a child offers a picture they bought to a buddy at a discount.
+
+The sharer keeps their picture and gets no coins; the buddy buys their own copy
+through ``shop.buy(..., share_id=...)`` at the discount. Only a picture the
+sharer paid coins for can be shared, so a gift cannot be passed on down a
+chain. One row per (sharer, buddy, item): sending again replaces the discount.
+"""
+
+import hashlib
+from datetime import timedelta
+from typing import Any
+
+from motor.motor_asyncio import AsyncIOMotorDatabase
+
+from app.models.common import now
+from app.repos import leaderboard_privacy, learners
+from app.services import shop
+
+DISCOUNTS = (25, 50, 100)
+SHAREABLE = ("avatar", "banner")
+MAX_OPEN = 10
+LIFETIME = timedelta(days=30)
+
+
+def share_id(from_learner: str, to_learner: str, item_id: str) -> str:
+    key = f"{from_learner}|{to_learner}|{item_id}"
+    return "shr_" + hashlib.sha256(key.encode()).hexdigest()[:20]
+
+
+def _open(**match: Any) -> dict[str, Any]:
+    return {**match, "usedAt": None, "cancelledAt": None, "createdAt": {"$gt": now() - LIFETIME}}
+
+
+async def relationship(db: AsyncIOMotorDatabase, relationship_id: str, learner: str) -> dict[str, Any] | None:
+    """The accepted, unblocked buddy relationship ``learner`` is part of, if it still is."""
+    return await db.buddy_relationships.find_one(
+        {"_id": relationship_id, "participants.learnerId": learner, "status": "accepted", "blockedBy": []}
+    )
+
+
+async def create(
+    db: AsyncIOMotorDatabase, family_id: str, learner: str, relationship_id: str, item_id: str, discount: int
+) -> dict[str, Any]:
+    if discount not in DISCOUNTS:
+        raise shop.Refused("bad_discount", "Share at 25, 50 or 100 percent off.")
+    rules = await shop.rules(db, "shop")
+    if (rules["shop"].get("share") or {}).get("enabled") is False:
+        raise shop.Refused("sharing_off", "Sharing with buddies is turned off.")
+    rel = await relationship(db, relationship_id, learner)
+    if rel is None:
+        raise shop.Refused("not_buddies", "You can only share with a buddy.")
+    other = next(p for p in rel["participants"] if p["learnerId"] != learner)
+    item = await shop.find_item(db, item_id)
+    if item["kind"] not in SHAREABLE:
+        raise shop.Refused("not_shareable", "Only pictures can be shared.")
+    bodies = [r.get("body") or {} for r in await shop.records(db, family_id, learner)]
+    if not shop.paid_for(bodies, item_id):
+        raise shop.Refused("not_yours", "You can share only pictures you bought.")
+
+    sid = share_id(learner, other["learnerId"], item_id)
+    others_open = await db.shop_shares.count_documents(_open(fromLearner=learner, _id={"$ne": sid}))
+    if others_open >= MAX_OPEN:
+        raise shop.Refused("too_many", "You are sharing as many as you can. Cancel one first.")
+    await db.shop_shares.update_one(
+        {"_id": sid},
+        {
+            "$set": {
+                "fromLearner": learner,
+                "fromFamily": family_id,
+                "toLearner": other["learnerId"],
+                "relationshipId": relationship_id,
+                "itemId": item_id,
+                "discount": discount,
+                "createdAt": now(),
+                "usedAt": None,
+                "cancelledAt": None,
+            }
+        },
+        upsert=True,
+    )
+    return {"id": sid, "itemId": item_id, "discount": discount}
+
+
+async def _sharer(db: AsyncIOMotorDatabase, row: dict[str, Any]) -> dict[str, str | None]:
+    """The sharer as their buddy may see them: only what they share on the leaderboard."""
+    privacy = await leaderboard_privacy.get(db, row["fromFamily"], row["fromLearner"])
+    if not (privacy and privacy.get("sharingEnabled") is True):
+        return {"nickname": None, "avatarSeed": None}
+    peer = await learners.by_id(db, row["fromLearner"], row["fromFamily"])
+    return {"nickname": privacy.get("nickname"), "avatarSeed": (peer or {}).get("avatarSeed")}
+
+
+async def offers_for(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, Any]]:
+    out = []
+    async for row in db.shop_shares.find(_open(toLearner=learner)).sort("createdAt", -1):
+        if await relationship(db, row["relationshipId"], learner) is None:
+            continue
+        out.append({"id": row["_id"], "itemId": row["itemId"], "discount": row["discount"], "from": await _sharer(db, row)})
+    return out
+
+
+async def mine(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, Any]]:
+    rows = db.shop_shares.find(_open(fromLearner=learner)).sort("createdAt", -1)
+    return [{"id": r["_id"], "itemId": r["itemId"], "discount": r["discount"], "relationshipId": r["relationshipId"]} async for r in rows]
+
+
+async def cancel(db: AsyncIOMotorDatabase, learner: str, sid: str) -> bool:
+    done = await db.shop_shares.update_one(
+        {"_id": sid, "fromLearner": learner, "usedAt": None, "cancelledAt": None}, {"$set": {"cancelledAt": now()}}
+    )
+    return done.modified_count > 0

@@ -357,6 +357,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         ),
         IndexModel([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="ttl"),
     ],
+    "shop_shares": [
+        IndexModel([("toLearner", ASCENDING), ("createdAt", DESCENDING)], name="by_buddy"),
+        IndexModel([("fromLearner", ASCENDING), ("createdAt", DESCENDING)], name="by_sharer"),
+    ],
     "buddy_relationships": [
         IndexModel(
             [("participants.learnerId", ASCENDING), ("status", ASCENDING)],

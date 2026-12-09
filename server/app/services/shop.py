@@ -52,7 +52,7 @@ def shop_key(learner: str) -> str:
     return f"{learner}:{SHOP_DEVICE}"
 
 
-async def _rules(db: AsyncIOMotorDatabase, *kinds: str) -> dict[str, dict[str, Any]]:
+async def rules(db: AsyncIOMotorDatabase, *kinds: str) -> dict[str, dict[str, Any]]:
     """The named deployment rules, in one read; a missing or malformed rule is ``{}``."""
     found = {row["_id"]: row.get("value") async for row in db.defaults.find({"_id": {"$in": list(kinds)}})}
     return {kind: found[kind] if isinstance(found.get(kind), dict) else {} for kind in kinds}
@@ -68,8 +68,8 @@ async def _art_category(db: AsyncIOMotorDatabase, art_id: str) -> str | None:
 
 async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
     """The item as the shop sells it now, with its price; a 404-style refusal if not for sale."""
-    rules = await _rules(db, "shop", "coins", "streak")
-    shop, coins = rules["shop"], rules["coins"]
+    found = await rules(db, "shop", "coins", "streak")
+    shop, coins = found["shop"], found["coins"]
     if shop.get("enabled") is False:
         raise Refused("shop_closed", "The shop is closed.")
 
@@ -90,7 +90,7 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
     if item is None or item.get("hidden"):
         raise Refused("not_for_sale", "That is not in the shop.")
     kind = item.get("kind")
-    if kind == "freeze" and rules["streak"].get("enabled") is False:
+    if kind == "freeze" and found["streak"].get("enabled") is False:
         # A streak freeze means nothing while streaks are switched off.
         raise Refused("not_for_sale", "That is not in the shop right now.")
     price = (num(coins.get("freezePrice")) or 50) if kind == "freeze" else num(item.get("price"))
@@ -100,7 +100,7 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
     return out
 
 
-async def _records(db: AsyncIOMotorDatabase, family_id: str, learner: str) -> list[dict[str, Any]]:
+async def records(db: AsyncIOMotorDatabase, family_id: str, learner: str) -> list[dict[str, Any]]:
     # An anchored prefix uses the (familyId, kind, key) index: only this child's records.
     query = {"familyId": family_id, "kind": "coinDevice", "key": {"$regex": f"^{re.escape(learner)}:"}, "deletedAt": None}
     return await db.docs.find(query, {"key": 1, "body": 1, "rev": 1}).to_list(length=None)
@@ -112,6 +112,22 @@ def balance_of(bodies: list[dict[str, Any]]) -> int:
 
 def bought_of(bodies: list[dict[str, Any]], item_id: str) -> int:
     return sum(num((b.get("items") or {}).get(item_id)) for b in bodies)
+
+
+def paid_for(bodies: list[dict[str, Any]], item_id: str) -> bool:
+    """Whether the child spent coins on this item (a gift from a buddy is not paid for).
+
+    ``bought`` (item -> paid buys, on the server's record) is the lasting answer:
+    history is trimmed. Purchases from before it existed are found in history.
+    """
+    for b in bodies:
+        if num((b.get("bought") or {}).get(item_id)) > 0:
+            return True
+        for e in b.get("history") or []:
+            coins = e.get("coins") if isinstance(e, dict) else None
+            if e.get("why") == "shop" and e.get("ref") == item_id and isinstance(coins, (int, float)) and coins < 0:
+                return True
+    return False
 
 
 def used_freezes(bodies: list[dict[str, Any]]) -> int:
@@ -127,7 +143,7 @@ async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: s
     if item["price"] <= 0:
         raise Refused("free", "That is not for sale.")
     for _ in range(4):
-        rows = await _records(db, family_id, learner)
+        rows = await records(db, family_id, learner)
         bodies = [r.get("body") or {} for r in rows]
         mine = next((r for r in rows if r.get("key") == shop_key(learner)), None)
         if item["kind"] in KEPT_KINDS and bought_of(bodies, item_id) > 0:
@@ -143,6 +159,9 @@ async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: s
         items = dict(body.get("items") or {})
         items[item_id] = num(items.get(item_id)) + 1
         body["items"] = items
+        bought = dict(body.get("bought") or {})
+        bought[item_id] = num(bought.get(item_id)) + 1
+        body["bought"] = bought
         at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
         entry = {"at": at, "coins": -item["price"], "why": "shop", "ref": item_id}
         body["history"] = [*(body.get("history") or []), entry][-HISTORY_KEPT:]
