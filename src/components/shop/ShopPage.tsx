@@ -14,6 +14,7 @@ import {
   offeredTo,
   paidFor,
   priceOf,
+  ShopAPI,
   useShop,
   useShopItems,
   useShopTick,
@@ -27,7 +28,10 @@ import { SvgAsset } from "../../assets/svg";
 import { bannerThemeImage } from "../learn/ChildHomeHero";
 import { useItemName } from "./itemName";
 import { ShareSheet } from "./ShareSheet";
-import { GiftInbox, refreshShares, sharePrice, useShareOffers, type ShareOffer } from "../../lib/shopShares";
+import { GiftInbox, refreshShares, sharePrice, useShareActivity, useShareOffers, type ShareOffer } from "../../lib/shopShares";
+import { useRewards } from "../../lib/rewards";
+import { RewardsTab } from "./RewardsTab";
+import { SharingTab, sharingMark } from "./SharingTab";
 import { UIAvatar, UIAvatarFrame, UIButton, UIModal, UIRewardIcon, UITabs } from "../ui";
 import { useStreakOn } from "../../lib/streak";
 
@@ -84,7 +88,7 @@ export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; av
   );
 }
 
-type Tab = "shop" | "mine";
+type Tab = "shop" | "rewards" | "sharing" | "mine";
 
 /** Steps through a long list: a few first, then `step` more per tap, so a big Art collection never draws all at once. */
 function SteppedGrid<T>({ items, first, step = 24, render, testId }: { items: T[]; first: number; step?: number; render: (item: T) => ReactNode; testId?: string }) {
@@ -129,6 +133,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const [paying, setPaying] = useState(false);
   const [sharing, setSharing] = useState<ShopItem | null>(null);
   const offers = useShareOffers(learner || null);
+  const rewardsView = useRewards(learner || null);
+  const activity = useShareActivity(shop.share.enabled ? learner || null : null);
   // A set finished before its gift existed (or on another phone) is paid here.
   useEffect(() => {
     if (learner) void GiftInbox.claim(learner);
@@ -273,6 +279,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
       <UITabs
         items={[
           { id: "shop", label: t("shop.tabShop") },
+          ...(rewardsView && rewardsView !== "offline" && rewardsView.enabled ? [{ id: "rewards" as const, label: t("shop.tabRewards") }] : []),
+          ...(shop.share.enabled ? [{ id: "sharing" as const, label: t("shop.tabSharing") }] : []),
           { id: "mine", label: t("shop.tabMine"), count: mine.length + (held ? 1 : 0) || undefined },
         ]}
         value={tab}
@@ -333,6 +341,26 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
             })}
           </>
         )
+      ) : tab === "rewards" ? (
+        <RewardsTab learner={learner} balance={balance} view={rewardsView} />
+      ) : tab === "sharing" ? (
+        <SharingTab
+          activity={activity}
+          picture={(id) => {
+            const it = ShopAPI.item(id);
+            return it ? <ShopItemPicture item={it} avatarSeed={avatarSeed} name={name(it)} /> : null;
+          }}
+          name={(id) => {
+            const it = ShopAPI.item(id);
+            return it ? name(it) : "";
+          }}
+          onTake={(id) => {
+            const it = ShopAPI.item(id);
+            if (!it) return;
+            setRefused(null);
+            setBuying(it);
+          }}
+        />
       ) : (
         <div className="space-y-4">
           {held > 0 && showStreak ? (
@@ -365,7 +393,14 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
                     const wearing = slot === "avatar" ? avatarSeed === artAvatarSeed(item.value) : worn?.id === item.id;
                     return (
                       <li key={item.id} className={`flex flex-col gap-2 rounded-2xl border bg-surface p-2.5 ${wearing ? "border-violet-500" : "border-line"} ${slot === "banner" ? "col-span-full" : ""}`} data-testid={`mine-item-${item.id}`}>
-                        <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
+                        <span className="relative block">
+                          <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
+                          {sharingMark(activity, item.id, t) ? (
+                            <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-full bg-surface px-2 py-0.5 text-[11px] font-bold text-violet-700 shadow-sm dark:text-violet-300" data-testid={`mark-${item.id}`}>
+                              {sharingMark(activity, item.id, t)}
+                            </span>
+                          ) : null}
+                        </span>
                         {!item.collection || item.names ? <p className="truncate px-0.5 text-sm font-bold text-ink">{name(item)}</p> : null}
                         {item.kind !== "frame" && shop.share.enabled && paidFor(learner, item.id) ? (
                           <UIButton size="sm" variant="secondary" fullWidth icon={<Gift aria-hidden="true" />} onClick={() => setSharing(item)}>

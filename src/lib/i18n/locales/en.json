@@ -7600,7 +7600,27 @@
         "sharing_off": "Sharing is turned off.",
         "they_have_it": "Your buddy has this already."
       }
-    }
+    },
+    "sharing": {
+      "loading": "Loading…",
+      "offline": "Sharing needs the internet. Try again when you're online.",
+      "forYou": "For you",
+      "youShared": "You shared",
+      "from": "From {name}",
+      "to": "To {name}",
+      "gift": "gift",
+      "off": "{n}% off",
+      "take": "Take it",
+      "youTook": "You took it",
+      "waiting": "Waiting",
+      "took": "{name} took it",
+      "stopped": "Stopped",
+      "nothing": "Nothing shared yet. Share a picture you bought from My things.",
+      "markGift": "Gift · {name}",
+      "markShared": "Shared · {n}"
+    },
+    "tabRewards": "Rewards",
+    "tabSharing": "Sharing"
   },
   "imageStudio": {
     "upload": {
@@ -7643,5 +7663,54 @@
     "movedTitle": "The shop has its own studio now",
     "movedText": "Collections, pictures and single items are managed in Shop Studio, with search, sorting and many-at-once changes.",
     "openStudio": "Open Shop Studio"
+  },
+  "rewards": {
+    "loading": "Loading rewards…",
+    "offline": "Rewards need the internet. Try again when you're online.",
+    "none": "No rewards yet. Ask your parent to set some up.",
+    "saidYes": "Your parent said yes!",
+    "coinsBack": "Your coins are back",
+    "answerLine": "{name} · {coins} coins",
+    "ok": "OK",
+    "waitingLine": "Waiting for your parent · {coins} held",
+    "cancel": "Cancel",
+    "ask": "Ask",
+    "toGo": "{coins} to go",
+    "how": "When you ask, your coins wait with your parent. If they say not now, the coins come back to you.",
+    "refused": {
+      "offline": "You need the internet to ask.",
+      "failed": "That didn't work. Try again.",
+      "rewards_off": "Rewards are turned off right now.",
+      "child_off": "Your parent turned rewards off.",
+      "no_parent": "Rewards need a parent account.",
+      "no_reward": "That reward isn't there any more.",
+      "waiting": "You already asked for this.",
+      "short": "You need more coins first.",
+      "answered": "Your parent already answered."
+    }
+  },
+  "parentRewards": {
+    "title": "Rewards",
+    "subtitle": "{name} saves coins from learning and asks you for these.",
+    "week": "This week: {earned} coins earned · {given} rewards given",
+    "asking": "Asking now",
+    "held": "{coins} coins held",
+    "give": "Give",
+    "notNow": "Not now",
+    "canAsk": "{name} can ask for",
+    "nOn": "{n} of {total} on",
+    "price": "Price of {name}",
+    "kodaSays": "Your price · Koda says {coins}",
+    "note": "Koda's rewards are on to start. Turn any off, change a price, or add your own.",
+    "addOwn": "Add your own reward",
+    "ownName": "Reward",
+    "ownPrice": "Coins",
+    "add": "Add",
+    "remove": "Remove {name}",
+    "childSwitch": "Coins and rewards for {name}",
+    "childSwitchHelp": "Off hides rewards and gives back any coins waiting.",
+    "offline": "Rewards need the internet. Try again when you're online.",
+    "failed": "That didn't save. Try again.",
+    "planOff": "Rewards are turned off for your plan."
   }
 }

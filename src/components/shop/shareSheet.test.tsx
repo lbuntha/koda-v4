@@ -49,6 +49,7 @@ beforeEach(() => {
   server.gifts = [];
   server.lastBuy = null;
   server.mine = [];
+  server.activity = [];
   buddies.mockReset();
   buddies.mockResolvedValue([
     { relationshipId: "r1", nickname: "Sam", avatarSeed: null, sharingEnabled: true, connectedAt: "" },
@@ -224,5 +225,43 @@ describe("the coins window", () => {
     expect(screen.getByText("Finished a set")).toBeTruthy();
     // A buddy's gift moved no coins, so the coin history leaves it out.
     expect(screen.queryByText(/Gift from a buddy/)).toBeNull();
+  });
+});
+
+describe("sharing activity", () => {
+  const act1 = (over: Record<string, unknown>) => ({ id: "x", itemId: "banner-fishing", discount: 50, direction: "out", who: "Sam", state: "waiting", at: "", ...over });
+
+  it("lists what came in and what went out, with what happened", async () => {
+    server.activity = [
+      act1({ id: "i1", itemId: "banner-exploring", direction: "in", who: null, discount: 100, state: "waiting" }),
+      act1({ id: "o1", state: "taken" }),
+      act1({ id: "o2", itemId: "banner-stargazing", state: "stopped" }),
+    ];
+    own({ "banner-fishing": 1 });
+    render(<ShopPage />);
+    await settle();
+    fireEvent.click(screen.getByRole("tab", { name: "Sharing" }));
+    await settle();
+    const incoming = screen.getByTestId("sharing-i1");
+    expect(incoming.textContent).toContain("From a buddy · gift");
+    expect(within(incoming).getByRole("button", { name: "Take it" })).toBeTruthy();
+    expect(screen.getByTestId("sharing-o1").textContent).toContain("Sam took it");
+    expect(screen.getByTestId("sharing-o2").textContent).toContain("Stopped");
+  });
+
+  it("marks a picture in My things that a buddy took", async () => {
+    server.activity = [act1({ id: "o1", state: "taken" })];
+    own({ "banner-fishing": 1 });
+    await openMine();
+    await settle();
+    expect(screen.getByTestId("mark-banner-fishing").textContent).toBe("Shared · 1");
+  });
+
+  it("says when nothing was shared yet", async () => {
+    render(<ShopPage />);
+    await settle();
+    fireEvent.click(screen.getByRole("tab", { name: "Sharing" }));
+    await settle();
+    expect(screen.getByTestId("sharing-empty")).toBeTruthy();
   });
 });
