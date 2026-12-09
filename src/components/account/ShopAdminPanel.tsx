@@ -259,6 +259,12 @@ export function ShopAdminPanel() {
   return (
     <div className="space-y-4" data-testid="admin-shop">
       <UIToggleRow title={k("enabled")} description={k("enabledHelp")} checked={shop.enabled} onChange={() => ShopAPI.update({ enabled: !shop.enabled })} />
+      <UIToggleRow
+        title={k("sharing")}
+        description={k("sharingHelp")}
+        checked={shop.share.enabled}
+        onChange={() => ShopAPI.update({ share: { enabled: !shop.share.enabled } })}
+      />
       <UITabs
         items={[
           { id: "collections", label: k("collectionsTitle"), count: shop.collections.length || undefined },

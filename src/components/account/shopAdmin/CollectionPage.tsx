@@ -119,6 +119,25 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
           <TextField label={k("collectionNameEn")} value={col.names?.en} onCommit={(v) => setNames("en", v)} />
           <TextField label={k("collectionNameKm")} value={col.names?.km} lang="km" onCommit={(v) => setNames("km", v)} />
         </div>
+        <div className="flex flex-wrap items-end gap-3 border-t border-line pt-3">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-ink">{k("gift")}</p>
+              <p className="text-xs text-muted">{k("giftHelp")}</p>
+            </div>
+            <UIToggle
+              checked={!!col.gift}
+              onChange={() => ShopAPI.updateCollection(col.id, { gift: col.gift ? undefined : { coins: 50 } })}
+              label={k("gift")}
+              tone="emerald"
+            />
+          </div>
+          {col.gift ? (
+            <div className="w-40">
+              <NumberField label={k("giftCoins")} value={col.gift.coins} min={1} max={1000} onCommit={(v) => v && ShopAPI.updateCollection(col.id, { gift: { coins: v } })} />
+            </div>
+          ) : null}
+        </div>
       </section>
 
       <section className="space-y-3">
