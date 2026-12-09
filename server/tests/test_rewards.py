@@ -249,3 +249,13 @@ async def test_a_goal_pays_koda_coins_to_the_child_once(client, signup_body, db)
     await send(client, child, [event(f"c{n}", learner, "lesson_completed", day(n)) for n in range(5)])
     body = (await doc(client, auth(child), f"{learner}:shop"))["body"]
     assert body["earned"] == 95
+
+
+async def test_plan_counts_a_book_the_device_swapped_in(client, signup_body):
+    """A phone may swap the plan's book; the server's copy keeps the first one. Any book read counts."""
+    _, learner, child = await family_with_child(client, signup_body)
+    steps = [{"kind": "read", "bookId": "rainy-day"}, {"kind": "puzzle"}]
+    body = plan(learner, steps, 0)
+    body["body"]["done"] = {"puzzle": f"{day()}T02:00:00.000Z", "read:bridge-that-bent": f"{day()}T03:00:00.000Z"}
+    await push(client, auth(child), body)
+    assert await wins(client, child, learner) == [("plan", day(), "waiting")]

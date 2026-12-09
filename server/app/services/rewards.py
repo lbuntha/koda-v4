@@ -171,7 +171,17 @@ async def progress(
     body = (plan_doc or {}).get("body") or {}
     steps = body.get("steps") if body.get("day") == day and isinstance(body.get("steps"), list) else []
     done_map = body.get("done") if isinstance(body.get("done"), dict) else {}
-    done = len({_plan_key(s) for s in steps if isinstance(s, dict)} & set(done_map))
+    # A phone may swap a plan's book for another and tick that one; the server's
+    # copy keeps the first book. So a reading step counts any book read.
+    read_done = sum(1 for k in done_map if isinstance(k, str) and k.startswith("read:"))
+    done = 0
+    for st in (x for x in steps if isinstance(x, dict)):
+        if st.get("kind") == "read":
+            if read_done:
+                read_done -= 1
+                done += 1
+        elif _plan_key(st) in done_map:
+            done += 1
     total = len(steps)
     out["plan"] = {
         "met": total > 0 and done * 100 >= goals["plan"]["percent"] * total,

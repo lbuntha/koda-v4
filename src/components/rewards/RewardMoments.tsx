@@ -4,12 +4,15 @@ import { Gift } from "lucide-react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { Rewards, rewardName, type ChildReward, type GoalStand, type RewardWin } from "../../lib/rewards";
 import { request } from "../../lib/sync/api";
+import { SyncEngine } from "../../lib/sync/engine";
 import { withFreshToken } from "../../lib/sync/session";
 import { goalText } from "../shop/RewardsTab";
 import { UIBurst, UIButton, UIRewardIcon } from "../ui";
 
 /** How often an open app looks again for news (a goal reached on another device, a parent's answer). */
 export const LOOK_EVERY_MS = 5 * 60_000;
+/** After this device sends its work, the server judges the goals in the background: look again after this long. */
+export const SYNC_SETTLE_MS = 3_000;
 const SEEN_KEY = (who: string) => `koda_reward_moments_${who}`;
 
 const readSeen = (who: string): Set<string> => {
@@ -44,10 +47,22 @@ function useLooking(look: () => void) {
     document.addEventListener("visibilitychange", again);
     const timer = window.setInterval(again, LOOK_EVERY_MS);
     const off = Rewards.subscribe(look);
+    // A round or a plan tick just reached the server: a goal may be met now.
+    let sentAt = SyncEngine.status().lastSentAt;
+    let settle: number | undefined;
+    const offSync = SyncEngine.subscribe(() => {
+      const at = SyncEngine.status().lastSentAt;
+      if (at === sentAt) return;
+      sentAt = at;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(look, SYNC_SETTLE_MS);
+    });
     return () => {
       document.removeEventListener("visibilitychange", again);
       window.clearInterval(timer);
+      window.clearTimeout(settle);
       off();
+      offSync();
     };
   }, [look]);
 }

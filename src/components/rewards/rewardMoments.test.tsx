@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Rewards, type RewardWin, type RewardsView } from "../../lib/rewards";
 import * as api from "../../lib/sync/api";
 import * as session from "../../lib/sync/session";
-import { RewardMoments } from "./RewardMoments";
+import { SyncEngine, type SyncStatus } from "../../lib/sync/engine";
+import { RewardMoments, SYNC_SETTLE_MS } from "./RewardMoments";
 
 const win = (over: Partial<RewardWin> = {}): RewardWin => ({ id: "w1", goal: "plan", day: "2026-12-09", status: "waiting", reward: null, coins: 20, at: "", answeredAt: null, ...over });
 const view = (wins: RewardWin[]): RewardsView => ({
@@ -40,6 +41,28 @@ describe("reward moments for a child", () => {
     render(<RewardMoments learnerId="mia" />);
     await settle();
     expect(screen.getByTestId("reward-moment-given").textContent).toContain("Bedtime story!");
+  });
+
+  it("looks again a moment after the device sends its work", async () => {
+    let tellSync = () => {};
+    let sentAt = 1;
+    vi.spyOn(SyncEngine, "subscribe").mockImplementation((fn) => {
+      tellSync = fn;
+      return () => {};
+    });
+    vi.spyOn(SyncEngine, "status").mockImplementation(() => ({ state: "idle", pending: 0, lastSentAt: sentAt, lastError: null, reason: null }) as SyncStatus);
+    const load = vi.spyOn(Rewards, "load").mockResolvedValue(view([]));
+    render(<RewardMoments learnerId="mia" />);
+    await settle();
+    expect(screen.queryByTestId("reward-moment-won")).toBeNull();
+    load.mockResolvedValue(view([win()]));
+    vi.useFakeTimers();
+    sentAt = 2;
+    tellSync();
+    await act(async () => vi.advanceTimersByTime(SYNC_SETTLE_MS));
+    vi.useRealTimers();
+    await settle();
+    expect(screen.getByTestId("reward-moment-won")).toBeTruthy();
   });
 
   it("waits while a lesson is open", async () => {
