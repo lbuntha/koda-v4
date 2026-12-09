@@ -38,6 +38,7 @@ import { AppNav } from "./components/AppNav";
 import { SidebarNav } from "./components/SidebarNav";
 import { MainLayout } from "./components/layout/MainLayout";
 import { UILevelUp, UIModal } from "./components/ui";
+import { RewardMoments } from "./components/rewards/RewardMoments";
 import { GiftHost } from "./components/shop/GiftHost";
 import { SkillHost } from "./skills/host/SkillHost";
 import {
@@ -1660,6 +1661,7 @@ export default function App() {
 
       {/* One level-up moment, whichever activity filled the level. */}
       <UILevelUp level={levelReached} onClose={closeLevelUp} />
+      {session && session.learnerId ? <RewardMoments learnerId={session.learnerId} hold={inRound} /> : session && canManageChildren ? <RewardMoments parent /> : null}
       <GiftHost />
 
       {/* Global Gemini Live Voice Coach Modal */}

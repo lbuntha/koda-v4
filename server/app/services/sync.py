@@ -35,7 +35,7 @@ from app.repos import counters, learners, rollups
 from app.repos import docs as docs_repo
 from app.repos import events as events_repo
 from app.security.permissions import principal_can
-from app.services import coin_ledger, milestones, progress, xp_ledger
+from app.services import coin_ledger, milestones, progress, rewards, xp_ledger
 from app.services import shop as shop_service
 from app.services.rollup import baseline_increments, increments_for
 
@@ -344,12 +344,25 @@ async def push(
             tasks.add_task(milestones.goals_reached, db, family_id, inserted)
             tasks.add_task(progress.after_sync, db, family_id, inserted, before)
 
+    # Parent rewards: the days a child's new rounds, plan ticks and play time fell on.
+    touched_days: set[tuple[str, str]] = set()
+    if body.events and inserted:
+        touched_days |= {
+            (event.learner_id, event.local_day)
+            for event in body.events
+            if event.id in inserted_ids and event.learner_id and event.local_day
+        }
     for mutation in body.mutations:
         outcome = await _apply_mutation(db, principal, mutation)
         if outcome is None:
             accepted += 1
+            day = mutation.body.get("day") if not mutation.deleted else None
+            if mutation.kind in ("todayPlan", "playTime") and isinstance(day, str):
+                touched_days.add((mutation.key, day))
         else:
             conflicts.append(outcome)
+    if tasks is not None and touched_days:
+        tasks.add_task(rewards.after_sync, db, family_id, touched_days)
 
     return PushOut(
         accepted=accepted,

@@ -457,8 +457,8 @@ DEFAULT_SETTINGS: list[dict] = [
     {
         "settingId": "push.rewardAsk",
         "group": "Notifications",
-        "label": "Reward requests",
-        "description": "Tells a parent when a child asks for a reward with their coins.",
+        "label": "Reward goals",
+        "description": "Tells a parent when a child reaches a reward goal, so they can give a reward.",
         "type": "bool",
         "value": True,
         "order": 89,

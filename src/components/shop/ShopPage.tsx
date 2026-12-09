@@ -342,7 +342,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
           </>
         )
       ) : tab === "rewards" ? (
-        <RewardsTab learner={learner} balance={balance} view={rewardsView} />
+        <RewardsTab view={rewardsView} />
       ) : tab === "sharing" ? (
         <SharingTab
           activity={activity}

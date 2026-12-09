@@ -4304,16 +4304,28 @@
       "waitingHelp": "Upload WebP files with these names (Add pictures). Each one appears in the shop as soon as it is saved.",
       "rewards": {
         "title": "Parent rewards",
-        "help": "Koda's rewards are on for every family on the plans below. A child asks with coins, the coins are held, and a parent gives it or says not now. Parents can turn any off, change a price or add their own. Needs internet.",
+        "help": "When a child reaches one of these goals, Koda tells the parent, who can give a reward. On for every family on the plans below; parents can switch a goal off or add their own rewards. Needs internet.",
         "free": "Parent rewards on the Free plan",
         "paid": "Parent rewards on paid plans",
+        "goalsTitle": "Goals",
+        "goal": {
+          "plan": "Today's plan",
+          "time": "Learn until time is up",
+          "careful": "Few mistakes all day",
+          "days": "Days in a row"
+        },
+        "planPercent": "Percent of the plan",
+        "carefulMistakes": "Fewer than (mistakes)",
+        "carefulAnswers": "At least (answers)",
+        "daysDays": "Days",
+        "rewardsTitle": "Rewards",
         "english": "English",
         "khmer": "Khmer",
-        "coins": "Coins",
-        "coinsFor": "Coins for {name}",
         "remove": "Remove {name}",
         "add": "Add reward",
-        "newName": "New reward"
+        "newName": "New reward",
+        "coins": "Coins",
+        "coinsFor": "Coins for {name}"
       }
     }
   },
@@ -7500,7 +7512,8 @@
       "streak30": "30-day streak",
       "shop": "Shop",
       "rewardAsk": "Asked for a reward",
-      "rewardBack": "Reward coins came back"
+      "rewardBack": "Reward coins came back",
+      "goal": "Reward goal reached"
     },
     "bought": "Bought: {name}",
     "seeMore": "See more ({count})",
@@ -7669,50 +7682,74 @@
   "rewards": {
     "loading": "Loading rewards…",
     "offline": "Rewards need the internet. Try again when you're online.",
-    "none": "No rewards yet. Ask your parent to set some up.",
-    "saidYes": "Your parent said yes!",
-    "coinsBack": "Your coins are back",
-    "answerLine": "{name} · {coins} coins",
-    "ok": "OK",
-    "waitingLine": "Waiting for your parent · {coins} held",
-    "cancel": "Cancel",
-    "ask": "Ask",
-    "toGo": "{coins} to go",
-    "how": "When you ask, your coins wait with your parent. If they say not now, the coins come back to you.",
-    "refused": {
-      "offline": "You need the internet to ask.",
-      "failed": "That didn't work. Try again.",
-      "rewards_off": "Rewards are turned off right now.",
-      "child_off": "Your parent turned rewards off.",
-      "no_parent": "Rewards need a parent account.",
-      "no_reward": "That reward isn't there any more.",
-      "waiting": "You already asked for this.",
-      "short": "You need more coins first.",
-      "answered": "Your parent already answered."
-    }
+    "title": "Today's goals",
+    "intro": "Reach a goal and your parent hears about it. They might give you a reward!",
+    "goal": {
+      "plan": "Finish {percent}% of today's plan",
+      "time": "Learn until today's time is up",
+      "careful": "Fewer than {mistakes} mistakes in a day",
+      "days": "Learn {days} days in a row"
+    },
+    "progress": {
+      "plan": "{done} of {total} steps",
+      "noPlan": "Open Home to get today's plan",
+      "time": "{minutes} of {cap} minutes",
+      "careful": "Mistakes: {mistakes} · answers: {answers} of {min}",
+      "carefulLater": "Checked when the day is over",
+      "days": "{run} of {need} days"
+    },
+    "met": "Done! Your parent knows.",
+    "gifts": "From your parent",
+    "gave": "Your parent gave you {reward}!",
+    "notNow": "Your parent said not this time",
+    "forGoal": "For: {goal}",
+    "noGoals": "No goals right now. Ask your parent.",
+    "ok": "OK"
   },
   "parentRewards": {
     "title": "Rewards",
-    "subtitle": "{name} saves coins from learning and asks you for these.",
-    "week": "This week: {earned} coins earned · rewards given: {given}",
-    "asking": "Asking now",
-    "held": "{coins} coins held",
-    "give": "Give",
+    "subtitle": "When {name} reaches a goal, you can give a reward.",
+    "week": "This week: goals reached {won} · rewards given {given}",
+    "reached": "{name} reached",
+    "give": "Give a reward",
+    "choose": "Choose a reward",
     "notNow": "Not now",
-    "canAsk": "{name} can ask for",
+    "cancel": "Cancel",
+    "goalsTitle": "Goals",
+    "goal": {
+      "plan": "Finishes {percent}% of today's plan",
+      "time": "Learns until the day's time is up",
+      "careful": "Fewer than {mistakes} mistakes in a day (at least {answers} answers)",
+      "days": "Learns {days} days in a row"
+    },
+    "rewardsTitle": "Rewards you can give",
     "nOn": "{n} of {total} on",
-    "price": "Price of {name}",
-    "kodaSays": "Your price · Koda says {coins}",
-    "note": "Koda's rewards are on to start. Turn any off, change a price, or add your own.",
+    "note": "Koda's rewards are on to start. Turn any off or add your own.",
     "addOwn": "Add your own reward",
     "ownName": "Reward",
-    "ownPrice": "Coins",
     "add": "Add",
     "remove": "Remove {name}",
-    "childSwitch": "Coins and rewards for {name}",
-    "childSwitchHelp": "Off hides rewards and gives back any coins waiting.",
+    "childSwitch": "Rewards for {name}",
+    "childSwitchHelp": "Off stops goals and rewards for {name}.",
     "offline": "Rewards need the internet. Try again when you're online.",
     "failed": "That didn't save. Try again.",
-    "planOff": "Rewards are turned off for your plan."
+    "planOff": "Rewards are turned off for your plan.",
+    "koda": "Koda gave {coins} coins"
+  },
+  "rewardMoments": {
+    "goalTag": "Goal reached!",
+    "coinsEarned": "+{coins} coins",
+    "toldParent": "We told your parent.",
+    "great": "Great!",
+    "giftTag": "A reward from your parent",
+    "gift": "{reward}!",
+    "forGoal": "For: {goal}",
+    "thanks": "Thank you!",
+    "parentTag": "{name} reached a goal",
+    "parentCoins": "{name} got {coins} coins from Koda. Give a reward too?",
+    "choose": "Choose a reward",
+    "notNow": "Not this time",
+    "later": "Later",
+    "sent": "Sent! {name} will see it."
   }
 }

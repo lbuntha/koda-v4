@@ -30,16 +30,18 @@ describe("Shop Studio", () => {
     expect(ShopAPI.current().share.enabled).toBe(true);
   });
 
-  it("parent rewards: on per plan, edit, add and remove Koda's rewards", () => {
+  it("parent rewards: on per plan, goals' numbers, add and remove Koda's rewards", () => {
     render(<ShopStudioPage />);
     const card = screen.getByTestId("admin-rewards");
     fireEvent.click(within(card).getByRole("switch", { name: "Parent rewards on the Free plan" }));
     expect(ShopAPI.current().rewards.free).toBe(false);
     expect(ShopAPI.current().rewards.paid).toBe(true);
-    const price = within(card).getByRole("spinbutton", { name: "Coins for 30 min cartoon" });
-    fireEvent.change(price, { target: { value: "250" } });
-    fireEvent.blur(price);
-    expect(ShopAPI.current().rewards.list[0].price).toBe(250);
+    const percent = within(screen.getByTestId("admin-goal-plan")).getByRole("spinbutton", { name: "Percent of the plan" });
+    fireEvent.change(percent, { target: { value: "80" } });
+    fireEvent.blur(percent);
+    expect(ShopAPI.current().rewards.goals.plan.percent).toBe(80);
+    fireEvent.click(within(screen.getByTestId("admin-goal-days")).getByRole("switch", { name: "Days in a row" }));
+    expect(ShopAPI.current().rewards.goals.days.on).toBe(false);
     fireEvent.click(within(card).getByRole("button", { name: "Remove Ice cream" }));
     expect(ShopAPI.current().rewards.list.map((r) => r.id)).toEqual(["cartoon", "story", "movie"]);
     fireEvent.click(within(card).getByRole("button", { name: "Add reward" }));

@@ -1,21 +1,32 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { Rewards, type RewardSettingsView, type RewardsView } from "../../lib/rewards";
+import { GOALS_DEFAULTS, Rewards, type RewardSettingsView, type RewardsView } from "../../lib/rewards";
 import { ChildRewardsCard } from "./ChildRewardsCard";
 
 const settings = (over: Partial<RewardSettingsView> = {}): RewardSettingsView => ({
   off: false,
   hidden: [],
-  prices: {},
   own: [],
+  goalsOff: [],
   koda: [
-    { id: "cartoon", name: { en: "30 min cartoon", km: "" }, price: 200 },
-    { id: "icecream", name: { en: "Ice cream", km: "" }, price: 500 },
+    { id: "cartoon", name: { en: "30 min cartoon", km: "" } },
+    { id: "icecream", name: { en: "Ice cream", km: "" } },
   ],
-  week: { earned: 120, given: 1 },
+  goals: GOALS_DEFAULTS,
+  week: { won: 3, given: 1 },
   ...over,
 });
-const view = (over: Partial<RewardsView> = {}): RewardsView => ({ enabled: true, rewards: [], asks: [], ...over });
+const view = (over: Partial<RewardsView> = {}): RewardsView => ({
+  enabled: true,
+  day: "2026-12-09",
+  goals: [],
+  rewards: [
+    { id: "cartoon", name: { en: "30 min cartoon", km: "" }, own: false },
+    { id: "own-swim", name: "Swim", own: true },
+  ],
+  wins: [],
+  ...over,
+});
 const settle = () => act(async () => new Promise((r) => setTimeout(r, 0)));
 
 let saved: unknown[] = [];
@@ -36,49 +47,61 @@ const open = async () => {
 };
 
 describe("a parent's rewards card", () => {
-  it("shows the week and every Koda reward switched on", async () => {
+  it("shows the week, the four goals and every Koda reward switched on", async () => {
     await open();
     const card = screen.getByTestId("child-rewards");
-    expect(card.textContent).toContain("This week: 120 coins earned · rewards given: 1");
+    expect(card.textContent).toContain("This week: goals reached 3 · rewards given 1");
+    expect(screen.getByTestId("parent-goal-plan").textContent).toContain("Finishes 70% of today's plan");
+    expect(screen.getByTestId("parent-goal-careful").textContent).toContain("Fewer than 5 mistakes in a day (at least 20 answers)");
     expect(within(card).getByRole("switch", { name: "30 min cartoon" }).getAttribute("aria-checked")).toBe("true");
   });
 
-  it("gives or says not now to a waiting ask", async () => {
-    const asks = [{ id: "a1", rewardId: "cartoon", name: { en: "30 min cartoon", km: "" }, price: 200, status: "waiting" as const, askedAt: "", answeredAt: null }];
-    vi.spyOn(Rewards, "load").mockResolvedValue(view({ asks }));
+  it("gives a chosen reward for a goal reached, or says not now", async () => {
+    const wins = [{ id: "w1", goal: "days" as const, day: "2026-12-09", status: "waiting" as const, reward: null, coins: 20, at: "", answeredAt: null }];
+    vi.spyOn(Rewards, "load").mockResolvedValue(view({ wins }));
     const answer = vi.spyOn(Rewards, "answer").mockResolvedValue(null);
     await open();
-    const ask = screen.getByTestId("child-ask-a1");
-    expect(ask.textContent).toContain("200 coins held");
-    fireEvent.click(within(ask).getByRole("button", { name: "Give" }));
+    const win = screen.getByTestId("child-win-w1");
+    expect(win.textContent).toContain("Mia reached");
+    expect(win.textContent).toContain("Learns 5 days in a row");
+    fireEvent.click(within(win).getByRole("button", { name: "Give a reward" }));
+    fireEvent.click(within(win).getByRole("button", { name: "Swim" }));
     await settle();
-    expect(answer).toHaveBeenCalledWith("mia", "a1", "give");
+    expect(answer).toHaveBeenCalledWith("mia", "w1", "own-swim");
+    vi.spyOn(Rewards, "load").mockResolvedValue(view({ wins }));
+    await open();
+    fireEvent.click(within(screen.getAllByTestId("child-win-w1").at(-1)!).getByRole("button", { name: "Not now" }));
+    await settle();
+    expect(answer).toHaveBeenLastCalledWith("mia", "w1", null);
   });
 
-  it("turns a reward off and changes a price", async () => {
+  it("switches a goal off and a reward off", async () => {
     await open();
+    fireEvent.click(screen.getByRole("switch", { name: "Learns until the day's time is up" }));
+    await settle();
+    expect(saved.at(-1)).toMatchObject({ goalsOff: ["time"] });
     fireEvent.click(screen.getByRole("switch", { name: "Ice cream" }));
     await settle();
     expect(saved.at(-1)).toMatchObject({ hidden: ["icecream"] });
-    const price = screen.getByRole("spinbutton", { name: "Price of 30 min cartoon" });
-    fireEvent.change(price, { target: { value: "300" } });
-    fireEvent.blur(price);
-    await settle();
-    expect(saved.at(-1)).toMatchObject({ prices: { cartoon: 300 } });
+  });
+
+  it("hides a goal Koda's admin turned off", async () => {
+    vi.spyOn(Rewards, "settings").mockResolvedValue(settings({ goals: { ...GOALS_DEFAULTS, careful: { ...GOALS_DEFAULTS.careful, on: false } } }));
+    await open();
+    expect(screen.queryByTestId("parent-goal-careful")).toBeNull();
   });
 
   it("adds the parent's own reward, up to five", async () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: "Add your own reward" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Reward" }), { target: { value: "Swim" } });
-    fireEvent.change(screen.getByRole("spinbutton", { name: "Coins" }), { target: { value: "250" } });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     await settle();
-    expect((saved.at(-1) as { own: { name: string; price: number }[] }).own).toEqual([expect.objectContaining({ name: "Swim", price: 250 })]);
+    expect((saved.at(-1) as { own: { name: string }[] }).own).toEqual([expect.objectContaining({ name: "Swim" })]);
   });
 
   it("no add button once five are added", async () => {
-    const own = Array.from({ length: 5 }, (_, i) => ({ id: `o${i}`, name: `Own ${i}`, price: 100 }));
+    const own = Array.from({ length: 5 }, (_, i) => ({ id: `o${i}`, name: `Own ${i}` }));
     vi.spyOn(Rewards, "settings").mockResolvedValue(settings({ own }));
     await open();
     expect(screen.queryByRole("button", { name: "Add your own reward" })).toBeNull();
@@ -86,7 +109,7 @@ describe("a parent's rewards card", () => {
 
   it("switches the child off", async () => {
     await open();
-    fireEvent.click(screen.getByRole("switch", { name: "Coins and rewards for Mia" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Rewards for Mia" }));
     await settle();
     expect(saved.at(-1)).toMatchObject({ off: true });
   });

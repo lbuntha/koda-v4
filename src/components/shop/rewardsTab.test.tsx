@@ -1,56 +1,57 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { Rewards, type RewardsView } from "../../lib/rewards";
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import type { RewardsView } from "../../lib/rewards";
 import { RewardsTab } from "./RewardsTab";
 
 const view = (over: Partial<RewardsView> = {}): RewardsView => ({
   enabled: true,
-  rewards: [
-    { id: "cartoon", name: { en: "30 min cartoon", km: "មើលតុក្កតា ៣០ នាទី" }, price: 200, own: false, koda: 200 },
-    { id: "icecream", name: { en: "Ice cream", km: "ការ៉េម" }, price: 500, own: false, koda: 500 },
+  day: "2026-12-09",
+  goals: [
+    { id: "plan", met: false, done: 2, total: 4, percent: 70 },
+    { id: "time", met: false, minutes: 9, cap: 15 },
+    { id: "careful", met: false, answers: 12, mistakes: 1, minAnswers: 20, maxMistakes: 5, dayOver: false },
+    { id: "days", met: false, run: 3, need: 5 },
   ],
-  asks: [],
+  rewards: [],
+  wins: [],
   ...over,
 });
-const settle = () => act(async () => new Promise((r) => setTimeout(r, 0)));
 
-afterEach(() => vi.restoreAllMocks());
-
-describe("the child's rewards", () => {
-  it("asks when there are enough coins, and shows how many to go when not", async () => {
-    const ask = vi.spyOn(Rewards, "ask").mockResolvedValue(null);
-    render(<RewardsTab learner="mia" balance={340} view={view()} />);
-    expect(within(screen.getByTestId("reward-icecream")).getByText("160 to go")).toBeTruthy();
-    expect(within(screen.getByTestId("reward-icecream")).queryByRole("button")).toBeNull();
-    fireEvent.click(within(screen.getByTestId("reward-cartoon")).getByRole("button", { name: "Ask" }));
-    await settle();
-    expect(ask).toHaveBeenCalledWith("mia", "cartoon");
+describe("the child's goals", () => {
+  it("shows each goal with how far along the child is", () => {
+    render(<RewardsTab view={view()} />);
+    expect(screen.getByTestId("goal-plan").textContent).toContain("Finish 70% of today's plan");
+    expect(screen.getByTestId("goal-plan").textContent).toContain("2 of 4 steps");
+    expect(screen.getByTestId("goal-time").textContent).toContain("9 of 15 minutes");
+    expect(screen.getByTestId("goal-careful").textContent).toContain("Mistakes: 1 · answers: 12 of 20 · Checked when the day is over");
+    expect(screen.getByTestId("goal-days").textContent).toContain("3 of 5 days");
   });
 
-  it("a waiting ask can be cancelled", async () => {
-    const cancel = vi.spyOn(Rewards, "cancel").mockResolvedValue(null);
-    const asks = [{ id: "a1", rewardId: "cartoon", name: { en: "30 min cartoon", km: "" }, price: 200, status: "waiting" as const, askedAt: "", answeredAt: null }];
-    render(<RewardsTab learner="mia" balance={140} view={view({ asks })} />);
-    const row = screen.getByTestId("reward-cartoon");
-    expect(row.textContent).toContain("Waiting for your parent");
-    fireEvent.click(within(row).getByRole("button", { name: "Cancel" }));
-    await settle();
-    expect(cancel).toHaveBeenCalledWith("mia", "a1");
+  it("a goal met today says the parent knows", () => {
+    const wins = [{ id: "w1", goal: "plan" as const, day: "2026-12-09", status: "waiting" as const, reward: null, coins: 20, at: "", answeredAt: null }];
+    render(<RewardsTab view={view({ wins })} />);
+    expect(screen.getByTestId("goal-plan").textContent).toContain("Done! Your parent knows.");
+    expect(screen.getByTestId("goal-time").textContent).not.toContain("Done!");
   });
 
-  it("shows a parent's yes once, until closed", () => {
-    const asks = [{ id: "a2", rewardId: "icecream", name: { en: "Ice cream", km: "" }, price: 500, status: "given" as const, askedAt: "", answeredAt: "" }];
-    render(<RewardsTab learner="mia" balance={0} view={view({ asks })} />);
-    expect(screen.getByText("Your parent said yes!")).toBeTruthy();
-    fireEvent.click(within(screen.getByTestId("reward-answer-a2")).getByRole("button", { name: "OK" }));
-    expect(screen.queryByText("Your parent said yes!")).toBeNull();
+  it("shows what the parent gave, until the child closes it", () => {
+    const wins = [
+      { id: "w1", goal: "days" as const, day: "2026-12-08", status: "given" as const, reward: { id: "story", name: { en: "Bedtime story", km: "និទានរឿងមុនគេង" } }, coins: 50, at: "", answeredAt: "" },
+      { id: "w2", goal: "time" as const, day: "2026-12-07", status: "notNow" as const, reward: null, coins: 20, at: "", answeredAt: "" },
+    ];
+    render(<RewardsTab view={view({ wins })} />);
+    const gift = screen.getByTestId("reward-answer-w1");
+    expect(gift.textContent).toContain("Your parent gave you Bedtime story!");
+    expect(gift.textContent).toContain("For: Learn 5 days in a row");
+    expect(screen.getByTestId("reward-answer-w2").textContent).toContain("Your parent said not this time");
+    fireEvent.click(within(gift).getByRole("button", { name: "OK" }));
+    expect(screen.queryByTestId("reward-answer-w1")).toBeNull();
   });
 
-  it("says why an ask did not go", async () => {
-    vi.spyOn(Rewards, "ask").mockResolvedValue("offline");
-    render(<RewardsTab learner="mia" balance={900} view={view()} />);
-    fireEvent.click(within(screen.getByTestId("reward-cartoon")).getByRole("button", { name: "Ask" }));
-    await settle();
-    expect(screen.getByRole("alert").textContent).toContain("internet");
+  it("says when there is no plan yet, and when offline", () => {
+    const { rerender } = render(<RewardsTab view={view({ goals: [{ id: "plan", met: false, done: 0, total: 0, percent: 70 }] })} />);
+    expect(screen.getByTestId("goal-plan").textContent).toContain("Open Home to get today's plan");
+    rerender(<RewardsTab view="offline" />);
+    expect(screen.getByText("Rewards need the internet. Try again when you're online.")).toBeTruthy();
   });
 });

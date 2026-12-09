@@ -107,8 +107,8 @@ async def daily_reminders(
             sub = await task_service.run_to_end(run, db, at=at)
             await notify_jobs.note_run(db, job, sub)
             report[job] = sub
-        # Parent rewards: remind after a day, return the coins after a week.
-        report["reward-asks"] = await rewards.sweep(db, at=at)
+        # Parent rewards: a careful day is only known once it is over.
+        report["reward-goals"] = await rewards.sweep(db, at=at)
     return report
 
 
