@@ -1,0 +1,88 @@
+"""Finishing a collection pays the owner's gift once, in the buy that finishes it or by a claim."""
+
+import asyncio
+
+from tests.test_shop_shares import buddies, buy, coins, record, share
+
+
+async def gift_set(db, pictures=("a", "b"), gift=50, hidden=()):
+    for art in pictures:
+        await db.art_images.insert_one({"id": art, "category": "shop-lab"})
+    col = {"id": "c", "category": "shop-lab", "kind": "avatar", "price": 10, "pictures": {p: {"hidden": True} for p in hidden}}
+    if gift is not None:
+        col["gift"] = {"coins": gift}
+    await db.defaults.insert_one({"_id": "shop", "value": {"collections": [col]}})
+
+
+async def claim(client, who):
+    _, learner, child = who
+    from tests.test_coin_ledger import auth
+
+    r = await client.post("/shop/gifts/claim", json={"learnerId": learner["id"]}, headers=auth(child))
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def test_finishing_a_set_pays_its_gift_once(client, signup_body, db):
+    mia, _, _ = await buddies(client, signup_body)
+    await gift_set(db)
+    await coins(client, mia, earned=100)
+    first = await buy(client, mia, "art:a")
+    assert first.json()["gifts"] == []
+    second = await buy(client, mia, "art:b")
+    assert second.json()["gifts"] == [{"collection": "c", "coins": 50}]
+    body = await record(client, mia)
+    assert body["earned"] == 50 and body["gifts"]["c"]
+    assert [e["why"] for e in body["history"]].count("collectionGift") == 1
+    assert (await claim(client, mia))["gifts"] == []
+
+
+async def test_gifted_pictures_do_not_finish_a_set(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await gift_set(db)
+    await coins(client, mia, earned=100)
+    await coins(client, sam, earned=100)
+    await buy(client, mia, "art:a")
+    shared = (await share(client, mia, rel, item="art:a", discount=100)).json()
+    await buy(client, sam, "art:a", share=shared["id"])
+    assert (await buy(client, sam, "art:b")).json()["gifts"] == []
+
+
+async def test_a_discounted_share_still_counts(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await gift_set(db)
+    await coins(client, mia, earned=100)
+    await coins(client, sam, earned=100)
+    await buy(client, mia, "art:a")
+    shared = (await share(client, mia, rel, item="art:a", discount=50)).json()
+    await buy(client, sam, "art:a", share=shared["id"])
+    assert (await buy(client, sam, "art:b")).json()["gifts"] == [{"collection": "c", "coins": 50}]
+
+
+async def test_claim_pays_a_set_finished_before_the_gift(client, signup_body, db):
+    mia, _, _ = await buddies(client, signup_body)
+    await gift_set(db, gift=None)
+    await coins(client, mia, earned=100)
+    await buy(client, mia, "art:a")
+    assert (await buy(client, mia, "art:b")).json()["gifts"] == []
+    await db.defaults.update_one({"_id": "shop"}, {"$set": {"value.collections.0.gift": {"coins": 70}}})
+    assert (await claim(client, mia))["gifts"] == [{"collection": "c", "coins": 70}]
+    assert (await claim(client, mia))["gifts"] == []
+    assert (await record(client, mia))["earned"] == 70
+
+
+async def test_two_buys_finishing_at_once_pay_once(client, signup_body, db):
+    mia, _, _ = await buddies(client, signup_body)
+    await gift_set(db)
+    await coins(client, mia, earned=100)
+    a, b = await asyncio.gather(buy(client, mia, "art:a"), buy(client, mia, "art:b"))
+    assert a.status_code == 200 and b.status_code == 200
+    body = await record(client, mia)
+    assert [e["why"] for e in body["history"]].count("collectionGift") == 1 and body["earned"] == 50
+
+
+async def test_an_empty_or_hidden_set_never_pays(client, signup_body, db):
+    mia, _, _ = await buddies(client, signup_body)
+    await gift_set(db, pictures=("a", "b"), hidden=("a", "b"))
+    await coins(client, mia, earned=100)
+    assert (await claim(client, mia))["gifts"] == []

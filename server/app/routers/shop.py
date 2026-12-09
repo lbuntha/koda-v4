@@ -29,6 +29,12 @@ class BuyOut(Model):
     rev: int
     body: dict[str, Any]
     price: int
+    #: Collections this buy finished, with the coins their gift paid.
+    gifts: list[dict[str, Any]] = []
+
+
+class ClaimIn(Model):
+    learner_id: str = Field(alias="learnerId", min_length=1, max_length=80)
 
 
 async def _child(db: Db, p: Principal, learner_id: str) -> str:
@@ -45,7 +51,14 @@ async def buy(body: BuyIn, db: Db, p: CanRead) -> BuyOut:
     """Buy one item for a child of this family (a child signed in may only buy for themselves)."""
     await _child(db, p, body.learner_id)
     done = await shop_service.buy(db, p.family_id, body.learner_id, body.item_id, body.share_id)
-    return BuyOut(key=done["key"], rev=done["rev"], body=done["body"], price=done["item"]["price"])
+    return BuyOut(key=done["key"], rev=done["rev"], body=done["body"], price=done["item"]["price"], gifts=done["gifts"])
+
+
+@router.post("/gifts/claim")
+async def claim_gifts(body: ClaimIn, db: Db, p: CanRead) -> dict[str, Any]:
+    """Pay gifts for collections this child already finished (called when the Shop opens)."""
+    family = await _child(db, p, body.learner_id)
+    return await shop_service.claim_gifts(db, family, body.learner_id)
 
 
 class ShareIn(Model):

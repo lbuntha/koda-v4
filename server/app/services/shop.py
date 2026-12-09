@@ -167,6 +167,8 @@ async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: s
     if price <= 0 and why != "gift":
         raise Refused("free", "That is not for sale.")
     item = {**item, "price": price}
+    found_shop = (await rules(db, "shop"))["shop"]
+    pictures = await gift_pictures(db, found_shop)
     for _ in range(4):
         rows = await records(db, family_id, learner)
         bodies = [r.get("body") or {} for r in rows]
@@ -188,35 +190,122 @@ async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: s
             bought = dict(body.get("bought") or {})
             bought[item_id] = num(bought.get(item_id)) + 1
             body["bought"] = bought
-        at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
-        entry = {"at": at, "coins": -item["price"], "why": why, "ref": item_id}
-        body["history"] = [*(body.get("history") or []), entry][-HISTORY_KEPT:]
-        for field in ("days", "paid", "used", "equipped"):
-            body.setdefault(field, {})
+        at = _stamp()
+        entries = [{"at": at, "coins": -item["price"], "why": why, "ref": item_id}]
+        gifts = gifts_due(found_shop, pictures, [*others(rows, learner), body])
+        entries += _pay_gifts(body, gifts, at)
+        body["history"] = [*(body.get("history") or []), *entries][-HISTORY_KEPT:]
 
-        rev = (mine or {}).get("rev", 0)
-        fields = {
-            "familyId": family_id,
-            "kind": "coinDevice",
-            "key": shop_key(learner),
-            "learnerId": learner,
-            "body": body,
-            "rev": rev + 1,
-            "serverSeq": await counters.next_seq(db, family_id),
-            "updatedAt": now(),
-            "updatedBy": "server",
-            "deletedAt": None,
-        }
-        if mine is None:
-            try:
-                await db.docs.insert_one(fields)
-            except DuplicateKeyError:  # another purchase created it first: count again
-                continue
-        else:
-            done = await db.docs.update_one({"_id": mine["_id"], "rev": rev}, {"$set": fields})
-            if done.modified_count == 0:
-                continue
+        rev = await _save(db, family_id, learner, mine, body)
+        if rev is None:
+            continue
         if share:
             await db.shop_shares.update_one({"_id": share["_id"], "usedAt": None}, {"$set": {"usedAt": now()}})
-        return {"key": shop_key(learner), "rev": rev + 1, "body": body, "item": item}
+        return {"key": shop_key(learner), "rev": rev, "body": body, "item": item, "gifts": gifts}
+    raise AppError(503, "busy", "The shop is busy. Try again.")
+
+
+def _stamp() -> str:
+    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
+
+
+def others(rows: list[dict[str, Any]], learner: str) -> list[dict[str, Any]]:
+    """Bodies of the child's records other than the server's own ``:shop`` one."""
+    return [r.get("body") or {} for r in rows if r.get("key") != shop_key(learner)]
+
+
+def _pay_gifts(body: dict[str, Any], gifts: list[dict[str, Any]], at: str) -> list[dict[str, Any]]:
+    """Add each gift's coins to the server record; returns their history entries."""
+    if not gifts:
+        return []
+    paid = dict(body.get("gifts") or {})
+    for g in gifts:
+        paid[g["collection"]] = at
+        body["earned"] = num(body.get("earned")) + g["coins"]
+    body["gifts"] = paid
+    return [{"at": at, "coins": g["coins"], "why": "collectionGift", "ref": g["collection"]} for g in gifts]
+
+
+async def _save(db: AsyncIOMotorDatabase, family_id: str, learner: str, mine: dict[str, Any] | None, body: dict[str, Any]) -> int | None:
+    """Write the server record if it is still the one we counted from: the new rev, or None to count again."""
+    for field in ("days", "paid", "used", "equipped"):
+        body.setdefault(field, {})
+    rev = (mine or {}).get("rev", 0)
+    fields = {
+        "familyId": family_id,
+        "kind": "coinDevice",
+        "key": shop_key(learner),
+        "learnerId": learner,
+        "body": body,
+        "rev": rev + 1,
+        "serverSeq": await counters.next_seq(db, family_id),
+        "updatedAt": now(),
+        "updatedBy": "server",
+        "deletedAt": None,
+    }
+    if mine is None:
+        try:
+            await db.docs.insert_one(fields)
+        except DuplicateKeyError:  # another purchase created it first: count again
+            return None
+    else:
+        done = await db.docs.update_one({"_id": mine["_id"], "rev": rev}, {"$set": fields})
+        if done.modified_count == 0:
+            return None
+    return rev + 1
+
+
+async def collection_pictures(db: AsyncIOMotorDatabase, col: dict[str, Any]) -> list[str]:
+    """The art ids a collection sells now: its Image Studio category, minus hidden pictures."""
+    category = col.get("category")
+    if not category:
+        return []
+    ids = {r["id"] async for r in db.art_images.find({"category": category}, {"id": 1})}
+    ids |= {r["id"] async for r in db.art_assets.find({"category": category, "deletedAt": None}, {"id": 1})}
+    own = col.get("pictures") or {}
+    return sorted(i for i in ids if not ((own.get(i) or {}).get("hidden")))
+
+
+async def gift_pictures(db: AsyncIOMotorDatabase, shop_rule: dict[str, Any]) -> dict[str, list[str]]:
+    """Pictures of every collection that has a gift, by collection id."""
+    out = {}
+    for col in shop_rule.get("collections") or []:
+        if isinstance(col, dict) and num((col.get("gift") or {}).get("coins")) > 0 and not col.get("hidden"):
+            out[str(col.get("id"))] = await collection_pictures(db, col)
+    return out
+
+
+def gifts_due(shop_rule: dict[str, Any], pictures: dict[str, list[str]], bodies: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collections whose every picture the child paid coins for, and whose gift is not yet paid."""
+    paid = {k for b in bodies for k in (b.get("gifts") or {})}
+    due = []
+    for col in shop_rule.get("collections") or []:
+        if not isinstance(col, dict) or col.get("hidden"):
+            continue
+        cid = str(col.get("id"))
+        coins = min(1000, num((col.get("gift") or {}).get("coins")))
+        pics = pictures.get(cid) or []
+        if coins > 0 and pics and cid not in paid and all(paid_for(bodies, f"art:{p}") for p in pics):
+            due.append({"collection": cid, "coins": coins})
+    return due
+
+
+async def claim_gifts(db: AsyncIOMotorDatabase, family_id: str, learner: str) -> dict[str, Any]:
+    """Pay gifts for sets finished without a buy finishing them (e.g. the owner added the gift later)."""
+    shop_rule = (await rules(db, "shop"))["shop"]
+    pictures = await gift_pictures(db, shop_rule)
+    for _ in range(4):
+        rows = await records(db, family_id, learner)
+        mine = next((r for r in rows if r.get("key") == shop_key(learner)), None)
+        body = dict((mine or {}).get("body") or {})
+        gifts = gifts_due(shop_rule, pictures, [*others(rows, learner), body])
+        if not gifts:
+            return {"key": shop_key(learner), "rev": (mine or {}).get("rev", 0), "body": body, "gifts": []}
+        body["earned"] = num(body.get("earned"))
+        body["spent"] = num(body.get("spent"))
+        entries = _pay_gifts(body, gifts, _stamp())
+        body["history"] = [*(body.get("history") or []), *entries][-HISTORY_KEPT:]
+        rev = await _save(db, family_id, learner, mine, body)
+        if rev is not None:
+            return {"key": shop_key(learner), "rev": rev, "body": body, "gifts": gifts}
     raise AppError(503, "busy", "The shop is busy. Try again.")
