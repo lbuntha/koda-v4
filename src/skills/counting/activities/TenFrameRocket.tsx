@@ -1,3 +1,4 @@
+import { countingExample } from "../internal/countingExamples";
 import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Rocket } from "lucide-react";
@@ -344,17 +345,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
     round.submit(practising ? { ...outcome, message: undefined } : outcome);
   const filled = frame.filter(Boolean).length;
 
-  /*
-   * Two different questions, so two different conditions.
-   *
-   * `guided` is whether Koda steps in *by itself* — the clock and the stumbles
-   * — and that is what the parent's switch turns off. Whether the help *looks
-   * like* the coach is not a setting at all: the Hint button shows the same
-   * bubble, the same rungs and the same "Got it" either way. It used to fall
-   * back to the old hint card when the switch was off, so turning off the
-   * interruptions also changed what help looked like, and a child had two
-   * panels to learn for one ladder.
-   */
+  // This preference controls automatic coaching. The worked example is available on request.
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -363,6 +354,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
 
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
@@ -501,6 +493,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
+      guideExample={countingExample(question.mode)}
       onStartOver={
         !round.feedback && (frame.some(Boolean)) ? restart : undefined
       }

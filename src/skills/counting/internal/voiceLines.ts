@@ -1,5 +1,7 @@
 import { translate, type TranslateVars } from "../../../lib/i18n";
 import type { VoiceLine } from "../../types";
+import { workedExampleNarration } from "../../kit/chrome/workedExample";
+import { countingExample, countingExampleKinds, countingExampleStepSizes } from "./countingExamples";
 import { PREDEFINED_ASSETS } from "./data/countingAssets";
 import { numberWord } from "./guide/countGuide";
 
@@ -27,5 +29,15 @@ export function countingVoiceLines(lang: string): VoiceLine[] {
     lines.push(pair("orbit.promptRow", thing), pair("orbit.promptScatter", thing));
   }
   lines.push(pair("orbit.promptCompareSame"), pair("orbit.promptCompareMore"), pair("greatCounting", undefined, "correct"));
+  for (const kind of countingExampleKinds) {
+    for (const step of kind === "hop" ? countingExampleStepSizes : [2]) {
+      const example = countingExample(kind, step, lang);
+      const base = countingExample(kind, step, "en");
+      lines.push(
+        { text: example.question, base: base.question },
+        { text: workedExampleNarration(example), base: workedExampleNarration(base) },
+      );
+    }
+  }
   return lines;
 }

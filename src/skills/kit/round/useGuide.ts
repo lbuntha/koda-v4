@@ -234,6 +234,9 @@ export interface GuideController {
   walking: boolean;
   /** Whether a cue is showing — what the Hint button's label reads from. */
   open: boolean;
+  /** Open requested hints in a dialog. Automatic cues still use the inline guide. */
+  hintPopup?: boolean;
+  exampleOpen?: boolean;
   /** How many rungs there are, for "Hint 2 of 3". */
   rungs: number;
   /**
@@ -257,6 +260,7 @@ export interface GuideController {
 
 export interface UseGuideOptions {
   koda: KodaSDK;
+  hintPopup?: boolean;
   /** The lesson asked for a coach, the mode suits one, and this is not practice. */
   enabled: boolean;
   setup: GuideSetup;
@@ -286,6 +290,7 @@ export interface UseGuideOptions {
 
 export function useGuide({
   koda,
+  hintPopup = false,
   enabled,
   setup,
   questionId,
@@ -307,6 +312,7 @@ export function useGuide({
    */
   const [level, setLevel] = useState(0);
   const [reason, setReason] = useState<GuideReason>("stalled");
+  const popupOpen = hintPopup && level > 0 && reason === "asked";
 
   /** Cues raised on the open question. Drives the rung and the patience. */
   const shownRef = useRef(0);
@@ -320,6 +326,7 @@ export function useGuide({
   const deepestRef = useRef(0);
   /** Cues raised on the open question without being asked for. */
   const unaskedRef = useRef(0);
+  const exampleUsedRef = useRef(false);
 
   /* Put away with "Got it" in this skill: no more help unless asked for. */
   const [quiet, setQuiet] = useState(() => isGuideQuiet(koda.skillId));
@@ -375,6 +382,7 @@ export function useGuide({
     spokenRef.current = 0;
     deepestRef.current = 0;
     unaskedRef.current = 0;
+    exampleUsedRef.current = false;
     dismissedRef.current = false;
     setLevel(0);
   }, [questionId]);
@@ -397,6 +405,8 @@ export function useGuide({
       setLevel(0);
       return;
     }
+    // The learner cannot act on the question while reading the dialog.
+    if (popupOpen) return;
     /*
      * A cue on screen does not stop the clock — it only stops it at the top.
      *
@@ -431,7 +441,7 @@ export function useGuide({
     const timer = window.setTimeout(() => raise("stalled"), wait);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, paused, done, level, rungs.length, progress, questionId, raise, scale, mode, idleMs, quiet]);
+  }, [enabled, paused, done, level, rungs.length, progress, questionId, raise, scale, mode, idleMs, quiet, popupOpen]);
 
   /*
    * Said once per rung, not once per render.
@@ -441,7 +451,7 @@ export function useGuide({
    * which has just said a number out loud. The rung is what marks new help.
    */
   useEffect(() => {
-    if (level === 0) {
+    if (level === 0 || popupOpen) {
       spokenRef.current = 0;
       return;
     }
@@ -480,9 +490,19 @@ export function useGuide({
     void sdk.speech
       .say(line, { rate: sdk.config.get("speechRate", 1.0) })
       .catch(() => {});
-  }, [level, reason]);
+  }, [level, reason, popupOpen]);
 
   const ask = useCallback(() => {
+    if (hintPopup && !popupOpen) {
+      if (live.current.paused || live.current.rungs.length === 0) return;
+      setReason("asked");
+      setLevel(1);
+      if (!exampleUsedRef.current) {
+        exampleUsedRef.current = true;
+        live.current.useSupport("hint", 1);
+      }
+      return;
+    }
     if (level > 0) {
       setLevel(0);
       return;
@@ -494,7 +514,7 @@ export function useGuide({
     /* In `once` mode nothing climbs on its own, so asking again is how a child
        gets the stronger rung. */
     raise("asked", mode === "once" ? deepestRef.current + 1 : Math.max(1, deepestRef.current));
-  }, [level, raise, mode]);
+  }, [level, raise, mode, hintPopup, popupOpen]);
 
   const dismiss = useCallback(() => {
     dismissedRef.current = true;
@@ -520,7 +540,7 @@ export function useGuide({
 
   const text = level > 0 ? rungs[level - 1] : undefined;
   const cue: GuideCue | null =
-    level > 0 && text
+    !popupOpen && level > 0 && text
       ? { reason, level: level as GuideLevel, text, target: level >= 2 ? target : -1 }
       : null;
 
@@ -529,6 +549,8 @@ export function useGuide({
     target: cue?.target ?? -1,
     walking: level === 3,
     open: level > 0,
+    hintPopup,
+    exampleOpen: popupOpen,
     rungs: rungs.length,
     ask,
     dismiss,

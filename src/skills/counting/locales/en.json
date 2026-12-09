@@ -1,4 +1,97 @@
 {
+  "examples": {
+    "row": {
+      "question": "How many stars are in this row?",
+      "solution": "The last number is three. There are three stars.",
+      "step1": "Point to the first star. Say one.",
+      "step2": "Point to the next star. Say two.",
+      "step3": "Point to the last star. Say three."
+    },
+    "scatter": {
+      "question": "How many dots are scattered here?",
+      "solution": "There are four dots.",
+      "step1": "Start with the two dots at the top. Say one, two.",
+      "step2": "Move down to the middle dot. Say three.",
+      "step3": "Count the bottom dot last. Say four."
+    },
+    "compare": {
+      "question": "Which group has more dots: the group of two or the group of four?",
+      "solution": "The group of four has more dots.",
+      "step1": "Count the dots on the left. There are two.",
+      "step2": "Count the dots on the right. There are four.",
+      "step3": "Match two dots from each group. The right group still has two dots left."
+    },
+    "dots": {
+      "question": "How many dots do you see?",
+      "solution": "There are four dots.",
+      "step1": "Look at the top row. See two dots together.",
+      "step2": "Look at the bottom row. See two more dots together.",
+      "step3": "Put the two pairs together. Two plus two makes four."
+    },
+    "groups": {
+      "question": "There are two purple dots and three green dots. How many dots are there altogether?",
+      "solution": "There are five dots altogether.",
+      "step1": "Look at the purple group. It has two dots.",
+      "step2": "Look at the green group. It has three dots.",
+      "step3": "Count on from two. Say three, four, five for the green dots."
+    },
+    "fill": {
+      "question": "Show seven in a ten-frame.",
+      "solution": "Five and two make seven.",
+      "step1": "Put one dot in each box on the top row. Now you have five.",
+      "step2": "Start the bottom row. Add two more dots.",
+      "step3": "Count on from five. Say six, seven."
+    },
+    "complement": {
+      "question": "Six spaces are filled. How many more make ten?",
+      "solution": "Add four more to make ten.",
+      "step1": "Look for the boxes without dots. They are on the bottom row.",
+      "step2": "Point to each empty box. Count one, two, three, four.",
+      "step3": "Fill those four boxes. Now every box has a dot."
+    },
+    "teen": {
+      "question": "How can you show fourteen using a ten and some ones?",
+      "solution": "One ten and four ones make fourteen.",
+      "step1": "Start with one full ten-frame. That is one group of ten.",
+      "step2": "In a new frame, put one dot in each of four boxes.",
+      "step3": "Count on from ten. Say eleven, twelve, thirteen, fourteen."
+    },
+    "hop": {
+      "question": "Start at {first} and jump by {first}. Where do the next two jumps land?",
+      "solution": "The next two stops are {second} and {third}.",
+      "step1": "Put your finger on {first}.",
+      "step2": "Jump forward {first}. You land on {second}.",
+      "step3": "Jump forward {first} again. You land on {third}."
+    },
+    "missing": {
+      "question": "What number is missing between five and fifteen when you count by fives?",
+      "solution": "The missing number is ten.",
+      "step1": "Start at five. The rule says to add five each time.",
+      "step2": "Add five to five. You land on ten.",
+      "step3": "Add five to ten. You land on fifteen, so the pattern fits."
+    },
+    "bundleTen": {
+      "question": "What can you make from ten ones?",
+      "solution": "Ten ones make one ten.",
+      "step1": "Count ten single blocks.",
+      "step2": "Trade all ten blocks for one ten-rod.",
+      "step3": "The rod holds the same amount as the ten single blocks."
+    },
+    "bundleHundred": {
+      "question": "What can you make from ten tens?",
+      "solution": "Ten tens make one hundred.",
+      "step1": "Count ten rods. Each rod is worth ten.",
+      "step2": "Trade all ten rods for one hundred square.",
+      "step3": "The square holds the same amount as the ten rods."
+    },
+    "places": {
+      "question": "What number has one hundred, two tens, and three ones?",
+      "solution": "One hundred, twenty, and three make one hundred twenty-three.",
+      "step1": "One hundred square is worth one hundred.",
+      "step2": "Two ten-rods are worth twenty.",
+      "step3": "Three single blocks are worth three. Add the three amounts together."
+    }
+  },
   "greatCounting": "Great counting!",
   "listAnd": "{a} and {b}",
   "things": {

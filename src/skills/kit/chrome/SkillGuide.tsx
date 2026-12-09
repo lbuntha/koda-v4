@@ -1,26 +1,15 @@
-import React from "react";
-import { UIGuideBubble } from "../../../components/ui";
+import React, { useId, useLayoutEffect, useRef } from "react";
+import { ArrowLeft, Volume2 } from "lucide-react";
+import { UIButton, UIGuideBubble } from "../../../components/ui";
+import { useT } from "../../../lib/i18n";
+import { workedExampleNarration, type WorkedExample } from "./workedExample";
+
+export type { WorkedExample } from "./workedExample";
 
 /**
- * Help a skill offers, rather than help a child asked for.
- *
- * `SkillHint` is the Hint button's panel: pulled, one rung at a time, by a
- * child who knew they were stuck. This is the other half — pushed, by a skill
- * that noticed. The two look different on purpose and a child learns both: the
- * grey lightbulb is *what I asked for*, the bubble with the tail is *Koda
- * saying something*.
- *
- * Thin on purpose. Everything about how it looks belongs to `UIGuideBubble`, so
- * that offered help looks the same in every skill; what lives here is the one
- * convention skills share — the live instruction first, the lesson's own method
- * behind Back and Next — and the import boundary, so an activity reaches the UI
- * kit through `../../kit` like everything else it draws with.
- *
- * It does not speak. `SkillHint` does, because a hint rung changes only when a
- * child presses something; an offered cue is re-rendered every time they tap,
- * as it follows them across the screen, and a panel that re-read itself on each
- * of those would talk over the activity's own counting. Saying it once, at the
- * moment it is raised, belongs to whatever decided to raise it.
+ * Shows the current cue first and the lesson's method behind Back and Next.
+ * Automatic cues appear beside the activity. A skill can open requested hints
+ * in a dialog. The guide controller handles speech when it raises a cue.
  */
 
 export interface SkillGuideCue {
@@ -49,17 +38,103 @@ export interface SkillGuideProps {
   method?: string[];
   /** The child put it away. */
   onDismiss(): void;
+  /** Return to the round from the worked example. */
+  onClosePopup?(): void;
+  example?: WorkedExample;
+  onReadExample?(text: string): void;
   id?: string;
 }
 
-export const SkillGuide: React.FC<SkillGuideProps> = ({ cue, method, onDismiss, id }) => {
-  if (!cue) return null;
+export const SkillGuide: React.FC<SkillGuideProps> = ({ cue, method, onDismiss, onClosePopup, example, onReadExample, id }) => {
+  const { t } = useT();
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const popupOpen = Boolean(example && onClosePopup);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!popupOpen || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [popupOpen]);
+
+  if (!example || !onClosePopup) {
+    return cue && (
+      <UIGuideBubble
+        id={id}
+        message={[cue.text, ...(method ?? [])]}
+        resetKey={cue.level ?? 0}
+        onAction={onDismiss}
+      />
+    );
+  }
+
   return (
-    <UIGuideBubble
+    <dialog
+      ref={dialogRef}
       id={id}
-      message={[cue.text, ...(method ?? [])]}
-      resetKey={cue.level ?? 0}
-      onAction={onDismiss}
-    />
+      aria-labelledby={titleId}
+      aria-modal="true"
+      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(calc(100vw-1.5rem),48rem)] max-w-none overflow-hidden rounded-3xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-slate-950/40"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClosePopup();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClosePopup();
+      }}
+    >
+      <div className="flex max-h-[calc(100dvh-1.5rem-2px)] flex-col">
+        <h2 id={titleId} className="shrink-0 px-4 pb-2 pt-4 text-xl font-extrabold text-ink sm:px-6 sm:pt-6 sm:text-2xl">
+          {t("round.example.title")}
+        </h2>
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-2 sm:px-6">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {([
+              ["question", example.question, example.questionVisual, "border-violet-200 bg-violet-50 dark:border-violet-800 dark:bg-violet-950/40"],
+              ["solution", example.solution, example.solutionVisual, "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40"],
+            ] as const).map(([part, text, visual, colors]) => (
+              <section key={part} className={`min-w-0 space-y-3 rounded-2xl border p-3 sm:p-4 ${colors}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-ink">{t(`round.example.${part}`)}</h3>
+                  {onReadExample && (
+                    <UIButton
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      icon={<Volume2 aria-hidden />}
+                      aria-label={t(part === "question" ? "round.readAloud" : "round.example.readSolution")}
+                      onClick={() => onReadExample(part === "solution" ? workedExampleNarration(example) : text)}
+                    />
+                  )}
+                </div>
+                {part === "solution" && Boolean(example.steps?.length) && (
+                  <ol className="space-y-2.5">
+                    {example.steps?.map((step, index) => (
+                      <li key={index} className="flex items-start gap-2.5">
+                        <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-violet-100 text-sm font-bold text-violet-800 dark:bg-violet-950 dark:text-violet-200">{index + 1}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-base leading-relaxed">{step.text}</p>
+                          {step.visual && <p aria-hidden="true" dir="ltr" className="mt-1 whitespace-pre-wrap break-words rounded-lg bg-surface px-2.5 py-1.5 text-lg font-bold leading-relaxed text-violet-800 dark:text-violet-200">{step.visual}</p>}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <p className={`break-words text-base font-semibold leading-relaxed ${part === "solution" && example.steps?.length ? "border-t border-line pt-2" : ""}`}>{text}</p>
+                {visual && (
+                  <p aria-hidden="true" dir="ltr" className="whitespace-pre-wrap break-words rounded-xl border border-line bg-surface px-3 py-2.5 text-center text-xl font-bold leading-relaxed text-violet-800 dark:text-violet-200">
+                    {visual}
+                  </p>
+                )}
+              </section>
+            ))}
+          </div>
+        </div>
+        <div className="flex shrink-0 justify-end border-t border-line px-4 py-3 sm:px-6">
+          <UIButton type="button" icon={<ArrowLeft aria-hidden />} onClick={onClosePopup}>{t("round.example.back")}</UIButton>
+        </div>
+      </div>
+    </dialog>
   );
 };

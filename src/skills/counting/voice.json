@@ -9,6 +9,16 @@
     "fixed or templated lines an activity says. Anything missing is not broken, only",
     "slower: an unrecorded phrase falls back to server TTS and then to the browser."
   ],
+  "workedExamples": {
+    "languages": ["en", "km"],
+    "variants": {
+      "hop": [
+        { "first": 2, "second": 4, "third": 6 },
+        { "first": 5, "second": 10, "third": 15 },
+        { "first": 10, "second": 20, "third": 30 }
+      ]
+    }
+  },
   "_numberRangeComment": "FroggySkip speaks every pad it lands on. `count-by-10s-up-to-100` hops by 10 up to six times, so it says 60 — the range was 0-50 and that last hop fell through to the browser's voice. Derived from the numberline lessons' steps and hop ranges; widen this if either grows.",
   "_templateComment": [
     "A template is expanded into one recorded line per value.",

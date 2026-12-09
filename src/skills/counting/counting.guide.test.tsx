@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderActivity, type ActivityHarness } from "../kit/testing";
 import { skill } from ".";
@@ -9,6 +9,12 @@ import {
   skippedTopRow,
 } from "./internal/guide/countGuide";
 import { GUIDE_DEFAULTS, forgetGuideQuiet, levelFor, waitMs } from "../kit";
+import { PreferencesAPI } from "../../lib/preferences";
+import { countingVoiceLines } from "./internal/voiceLines";
+
+// jsdom does not implement opening a native dialog.
+HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+HTMLDialogElement.prototype.close ??= function () { this.open = false; };
 
 /**
  * The coach, across every technique counting teaches.
@@ -56,6 +62,8 @@ const wait = (ms: number) =>
   act(() => {
     vi.advanceTimersByTime(ms);
   });
+
+const exampleTitle = "Learn with an example";
 
 const coaching = (): string | null =>
   screen.queryByText(/Koda is helping/)?.closest("[role=status]")?.textContent ?? null;
@@ -231,8 +239,8 @@ describe("the coach on screen", () => {
     expect(cues(h), "Got it means no more help on its own").toEqual([1]);
     expect(coaching()).toBeNull();
 
-    press(/Hint/i);
-    expect(coaching(), "the Hint button still brings it back").not.toBeNull();
+    press(exampleTitle);
+    expect(screen.getByRole("dialog", { name: exampleTitle })).toBeTruthy();
     h.unmount();
 
     const again = renderActivity(orbit, {
@@ -272,39 +280,20 @@ describe("the coach on screen", () => {
     h.unmount();
   });
 
-  it("is one help however it arrived, on or off the parent's switch", () => {
-    /*
-     * The switch answers "does Koda step in by itself", and nothing else.
-     *
-     * It used to answer "what does help look like" as well: with the coach off,
-     * the Hint button fell back to the old hint card — same three rungs, a
-     * different panel, different buttons. So a family who turned off the
-     * interruptions also changed the thing their child had learned to read, and
-     * one ladder had two faces.
-     */
-    const look = (features: Record<string, boolean>) => {
+  it("opens the same example whether or not automatic coaching is enabled", () => {
+    const exampleText = (features: Record<string, boolean>) => {
       const h = renderActivity(orbit, {
         params: lessonParams("count-in-a-row", { countRange: [4, 4], settleMs: 0 }),
         level: 1,
         features,
       });
-      press(/^Hint$/);
-      const shown = coaching();
-      const controls = h
-        .buttons()
-        .filter((b) => /Got it|More help|Back|Next|Hide hint/.test(b))
-        .sort();
+      press(exampleTitle);
+      const shown = screen.getByRole("dialog", { name: exampleTitle }).textContent;
       h.unmount();
-      return { shown, controls };
+      return shown;
     };
 
-    const on = look({});
-    const off = look({ guide_coach: false });
-
-    expect(on.shown, "the Hint button did not open the coach").not.toBeNull();
-    expect(off.shown, "with the coach off, Hint opened something else").not.toBeNull();
-    expect(off.controls, "the same help offered different controls").toEqual(on.controls);
-    expect(off.controls).not.toContain("More help");
+    expect(exampleText({})).toBe(exampleText({ guide_coach: false }));
   });
 
   it("stays out when a parent has switched it off", () => {
@@ -402,13 +391,15 @@ describe("the coach set to speak up once", () => {
     h.unmount();
   });
 
-  it("goes one rung further each time the child asks", () => {
+  it("reopens the same worked example when the child asks again", () => {
     const h = once();
 
-    press(/^Hint$/);
-    press(/Got it/i);
-    press(/^Hint$/);
-    expect(cues(h, "hint")).toEqual([1, 2]);
+    press(exampleTitle);
+    const first = screen.getByRole("dialog", { name: exampleTitle }).textContent;
+    press("Back to practice");
+    press(exampleTitle);
+    expect(screen.getByRole("dialog", { name: exampleTitle }).textContent).toBe(first);
+    expect(cues(h, "hint")).toEqual([1]);
     h.unmount();
   });
 
@@ -450,22 +441,79 @@ describe("every technique is coached the same way", () => {
 
       wait(2000);
       expect(coaching(), `${name} never stepped in`).not.toBeNull();
+      expect(screen.queryByRole("dialog", { name: exampleTitle })).toBeNull();
       expect(cues(h), `${name} did not file the help it gave`).toEqual([1]);
       h.unmount();
     });
 
-    it(`${name}: the Hint button opens that same panel, not a second one`, () => {
+    it(`${name}: opens a complete worked example`, () => {
       const h = renderActivity(activity, { params: lessonParams(lessonId), level: 1 });
 
-      press(/^Hint$/);
-      expect(coaching(), `${name} answered the Hint button with something else`).not.toBeNull();
-      // Asked for, not offered — the log has to be able to tell them apart.
+      press(exampleTitle);
+      const popup = within(screen.getByRole("dialog", { name: exampleTitle }));
+      expect(popup.getByRole("heading", { name: "Question" })).toBeTruthy();
+      expect(popup.getByRole("heading", { name: "Solution" })).toBeTruthy();
       expect(cues(h, "hint")).toEqual([1]);
       expect(cues(h, "walkthrough")).toEqual([]);
 
-      press(/^Hide hint$/);
-      expect(coaching(), `${name} could not put its help away`).toBeNull();
+      press("Back to practice");
+      expect(screen.queryByRole("dialog", { name: exampleTitle })).toBeNull();
       h.unmount();
     });
   }
+
+  it("opens the example from an automatic cue and reads the solution on request", () => {
+    const h = renderActivity(orbit, { params: lessonParams("count-in-a-row"), level: 1 });
+
+    wait(GUIDE_DEFAULTS.startMs);
+    expect(coaching()).not.toBeNull();
+    press(exampleTitle);
+    const dialog = screen.getByRole("dialog", { name: exampleTitle });
+    const popup = within(dialog);
+    expect(popup.getByText("How many stars are in this row?")).toBeTruthy();
+    expect(popup.getAllByRole("listitem")).toHaveLength(3);
+    expect(popup.getByText("Point to the next star. Say two.")).toBeTruthy();
+    press("Read solution aloud");
+    expect(h.koda.only("speech.say").at(-1)?.args[0]).toBe(
+      "Point to the first star. Say one. Point to the next star. Say two. Point to the last star. Say three. The last number is three. There are three stars.",
+    );
+
+    wait(GUIDE_DEFAULTS.startMs * 3);
+    expect(coaching()).toBeNull();
+    expect(popup.getByRole("heading", { name: "Solution" })).toBeTruthy();
+
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog", { name: exampleTitle })).toBeNull();
+    expect(screen.getByRole("button", { name: exampleTitle }).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("returns to answer choices when an example opens during a held dot display", () => {
+    const h = renderActivity(subitize, { params: lessonParams("quick-dot-groups"), level: 1 });
+    wait(GUIDE_DEFAULTS.startMs);
+    wait(GUIDE_DEFAULTS.startMs);
+    wait(GUIDE_DEFAULTS.startMs);
+    expect(cues(h)).toEqual([1, 2, 3]);
+    const choice = screen.getAllByRole<HTMLButtonElement>("button", { name: /^\d+$/ })[0];
+    expect(choice.disabled).toBe(true);
+
+    press(exampleTitle);
+    press("Back to practice");
+    expect(choice.disabled).toBe(false);
+  });
+
+  it("shows Khmer steps and requests the matching Voice Studio narration", () => {
+    PreferencesAPI.update({ language: "km" });
+    try {
+      const h = renderActivity(orbit, { params: lessonParams("count-in-a-row"), level: 1 });
+      press("រៀនជាមួយឧទាហរណ៍");
+      const popup = within(screen.getByRole("dialog", { name: "រៀនជាមួយឧទាហរណ៍" }));
+      expect(popup.getByText("ចង្អុលផ្កាយបន្ទាប់។ និយាយថា ពីរ។")).toBeTruthy();
+      press("អានចម្លើយឮៗ");
+      const speech = h.koda.only("speech.say").at(-1)?.args[0];
+      expect(countingVoiceLines("km").find((line) => line.text === speech)?.base).toContain("Say one.");
+      h.unmount();
+    } finally {
+      PreferencesAPI.update({ language: null });
+    }
+  });
 });

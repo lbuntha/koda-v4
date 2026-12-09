@@ -67,6 +67,7 @@ export {
   SkillGuide,
   type SkillGuideProps,
   type SkillGuideCue,
+  type WorkedExample,
 } from "./chrome/SkillGuide";
 /** Hold a round open until the last spoken number has been heard, so the
  *  praise clip cannot cut the answer off mid-word. */

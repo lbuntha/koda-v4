@@ -1,3 +1,4 @@
+import { countingExample } from "../internal/countingExamples";
 import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
@@ -342,17 +343,7 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
 
   const question = round.question as LineQuestion;
 
-  /*
-   * Two different questions, so two different conditions.
-   *
-   * `guided` is whether Koda steps in *by itself* — the clock and the stumbles
-   * — and that is what the parent's switch turns off. Whether the help *looks
-   * like* the coach is not a setting at all: the Hint button shows the same
-   * bubble, the same rungs and the same "Got it" either way. It used to fall
-   * back to the old hint card when the switch was off, so turning off the
-   * interruptions also changed what help looked like, and a child had two
-   * panels to learn for one ladder.
-   */
+  // This preference controls automatic coaching. The worked example is available on request.
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -361,6 +352,7 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
 
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
@@ -492,6 +484,7 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
+      guideExample={countingExample(question.mode, Math.abs(question.step) || 2)}
       onStartOver={
         !round.feedback && (hop > 0 || guess !== null) ? restart : undefined
       }

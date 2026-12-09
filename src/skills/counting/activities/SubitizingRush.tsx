@@ -1,3 +1,4 @@
+import { countingExample } from "../internal/countingExamples";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps } from "../../types";
@@ -283,17 +284,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
     [koda, flashMs],
   );
 
-  /*
-   * Two different questions, so two different conditions.
-   *
-   * `guided` is whether Koda steps in *by itself* — the clock and the stumbles
-   * — and that is what the parent's switch turns off. Whether the help *looks
-   * like* the coach is not a setting at all: the Hint button shows the same
-   * bubble, the same rungs and the same "Got it" either way. It used to fall
-   * back to the old hint card when the switch was off, so turning off the
-   * interruptions also changed what help looked like, and a child had two
-   * panels to learn for one ladder.
-   */
+  // This preference controls automatic coaching. The worked example is available on request.
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -304,6 +295,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
 
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
@@ -333,7 +325,10 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
   useEffect(() => {
     const level = guide.cue?.level ?? 0;
     if (level < 2 || actedOn.current >= level) {
-      if (level === 0) actedOn.current = 0;
+      if (level === 0) {
+        if (actedOn.current >= 3) setPhase((current) => current === "flashing" ? "answering" : current);
+        actedOn.current = 0;
+      }
       return;
     }
     actedOn.current = level;
@@ -379,6 +374,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
+      guideExample={countingExample(question.parts ? "groups" : "dots")}
       onExit={koda.ui.exit}
       onReadAloud={
         practising

@@ -277,6 +277,28 @@ async function phrasesFor(skillId) {
   for (const phrase of declared.prompts ?? []) file(phrase, "prompts");
   for (const phrase of declared.phrases ?? []) file(phrase, "phrases");
 
+  // Read the same locale copy the example shows, in the order the learner sees it.
+  if (declared.workedExamples) {
+    const { languages, variants } = declared.workedExamples;
+    for (const language of languages) {
+      const { examples } = await readJson(path.join(dir, "locales", `${language}.json`));
+      for (const [kind, example] of Object.entries(examples)) {
+        const steps = Object.keys(example)
+          .filter((key) => /^step\d+$/.test(key))
+          .sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)))
+          .map((key) => example[key]);
+        for (const values of variants?.[kind] ?? [{}]) {
+          const phrase = (text) => text.replace(/\{(\w+)\}/g, (_, key) => {
+            if (!(key in values)) throw new Error(`Missing ${key} for ${skillId} ${language} example ${kind}`);
+            return String(values[key]);
+          });
+          file(phrase(example.question), `examples-${language}`);
+          file(phrase([...steps, example.solution].join(" ")), `examples-${language}`);
+        }
+      }
+    }
+  }
+
   /*
    * Templates, expanded over their own values.
    *

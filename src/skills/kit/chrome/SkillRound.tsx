@@ -5,7 +5,7 @@ import type { ActivityLesson, KodaSDK } from "../../types";
 import { UIAnswerFlash, UIKidMessage } from "../../../components/ui";
 import { PracticeStepHeader, type StepTagLabels } from "./PracticeStepHeader";
 import { SkillHint } from "./SkillHint";
-import { SkillGuide } from "./SkillGuide";
+import { SkillGuide, type WorkedExample } from "./SkillGuide";
 import { PracticeRoundCompleteModal } from "./RoundCompleteModal";
 import { SkillRoundTopBar, type SkillVoiceContext } from "./SkillRoundTopBar";
 import { withoutPracticeLabel } from "../practice";
@@ -60,6 +60,7 @@ export interface SkillRoundProps {
   guide?: GuideController;
   /** Pages behind the cue — the lesson's `stepByStep`. With `guide` only. */
   guideMethod?: string[];
+  guideExample?: WorkedExample;
   /** What the child is answering. The only part a skill draws itself. */
   children: React.ReactNode;
   iconName?: string;
@@ -119,6 +120,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   hints = [],
   guide,
   guideMethod,
+  guideExample,
   children,
   iconName,
   iconTone,
@@ -311,10 +313,11 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
                and hides *it*, so a child never meets two kinds of help with
                two sets of words; without one, this is the hint panel exactly
                as every other skill has it. */
-            showTip={guide ? guide.open : round.hint.open}
+            showTip={guide?.hintPopup ? Boolean(guide.exampleOpen) : guide ? guide.open : round.hint.open}
             onToggleTip={guide ? guide.ask : round.hint.toggle}
             hintCount={guide ? guide.rungs : hints.length}
             hintPanelId={HINT_PANEL_ID}
+            hintPopup={guide?.hintPopup}
             onReadAloud={onReadAloud}
             levelNumber={lessonNumber}
             contextTag={showsStepTag ? contextTag : null}
@@ -329,6 +332,14 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
               cue={guide.cue}
               method={guideMethod}
               onDismiss={guide.dismiss}
+              example={guideExample}
+              onClosePopup={guide.exampleOpen ? () => {
+                koda.speech.stop();
+                guide.ask();
+              } : undefined}
+              onReadExample={koda.config.isEnabled("audio_speech", true) ? (text) => {
+                void koda.speech.say(text, { rate: koda.config.get("speechRate", 1.0) }).catch(() => {});
+              } : undefined}
               id={HINT_PANEL_ID}
             />
           ) : (

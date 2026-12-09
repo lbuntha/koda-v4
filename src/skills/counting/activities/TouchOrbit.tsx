@@ -1,3 +1,4 @@
+import { countingExample } from "../internal/countingExamples";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
@@ -479,17 +480,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
    * line it says is about a left-to-right route through a row, and the scatter
    * has no such thing.
    */
-  /*
-   * Two different questions, so two different conditions.
-   *
-   * `guided` is whether Koda steps in *by itself* — the clock and the stumbles
-   * — and that is what the parent's switch turns off. Whether the help *looks
-   * like* the coach is not a setting at all: the Hint button shows the same
-   * bubble, the same rungs and the same "Got it" either way. It used to fall
-   * back to the old hint card when the switch was off, so turning off the
-   * interruptions also changed what help looked like, and a child had two
-   * panels to learn for one ladder.
-   */
+  // This preference controls automatic coaching. The worked example is available on request.
   const guideCfg = guideSetup(params);
   const guided =
     !practising &&
@@ -530,6 +521,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
 
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
@@ -725,6 +717,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
+      guideExample={countingExample(question.mode)}
       onStartOver={
         !round.feedback && (tapped.length > 0 || tappedA.length > 0 || tappedB.length > 0) ? restart : undefined
       }

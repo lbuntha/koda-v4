@@ -1,6 +1,6 @@
 import React from "react";
 import { themeSystem } from "../../../lib/themeSystem";
-import { Volume2, Lightbulb } from "lucide-react";
+import { BookOpen, Volume2, Lightbulb } from "lucide-react";
 import { translate, useT } from "../../../lib/i18n";
 
 /**
@@ -47,6 +47,7 @@ interface PracticeStepHeaderProps {
   hintCount: number;
   /** The panel the button opens, named so a screen reader can follow it. */
   hintPanelId?: string;
+  hintPopup?: boolean;
   /**
    * Read the question aloud. Omitted hides the button.
    *
@@ -79,6 +80,7 @@ export const PracticeStepHeader: React.FC<PracticeStepHeaderProps> = ({
   onToggleTip,
   hintCount,
   hintPanelId,
+  hintPopup,
   onReadAloud,
   contextTag,
   tagLabels,
@@ -155,9 +157,10 @@ export const PracticeStepHeader: React.FC<PracticeStepHeaderProps> = ({
             className={themeSystem.button(showTip ? "primary" : "secondary", "md", "min-h-[44px]")}
             aria-expanded={showTip}
             aria-controls={hintPanelId}
+            aria-haspopup={hintPopup ? "dialog" : undefined}
           >
-            <Lightbulb />
-            <span>{showTip ? tr("round.hideHint") : tr("library.hint.title")}</span>
+            {hintPopup ? <BookOpen aria-hidden /> : <Lightbulb aria-hidden />}
+            <span>{hintPopup ? tr("round.example.title") : showTip ? tr("round.hideHint") : tr("library.hint.title")}</span>
           </button>
         )}
       </div>
