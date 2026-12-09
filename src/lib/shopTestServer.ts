@@ -46,11 +46,19 @@ export function fakeShopRequest(real: { ApiError: typeof ApiErrorType; request: 
     if (why) throw new real.ApiError(409, why, why);
     const key = `${learnerId}:shop`;
     const mine = JSON.parse(localStorage.getItem(`koda_coin_device_v1__${key}`) ?? "{}");
+    const offer = shareId ? (shopServer.offers as { id: string; discount: number }[]).find((o) => o.id === shareId) : undefined;
+    if (shareId && !offer) throw new real.ApiError(409, "offer_gone", "offer gone");
+    const price = offer ? Math.floor((shop.priceOf(it) * (100 - offer.discount)) / 100) : shop.priceOf(it);
+    const balance = (await import("./coinLedger")).CoinLedger.balance(learnerId);
+    if (balance < price) throw new real.ApiError(409, "short", "short");
+    const paid = price > 0;
     const body = {
       ...mine,
-      spent: (mine.spent ?? 0) + shop.priceOf(it),
+      spent: (mine.spent ?? 0) + price,
       items: { ...mine.items, [itemId]: (mine.items?.[itemId] ?? 0) + 1 },
+      ...(paid ? { bought: { ...mine.bought, [itemId]: (mine.bought?.[itemId] ?? 0) + 1 } } : {}),
     };
+    if (offer) shopServer.offers = shopServer.offers.filter((o) => o !== offer);
     return { key, body, gifts: takeGifts() };
   };
 }

@@ -7453,6 +7453,8 @@
     "earned": "+{count} coins",
     "capReached": "Today's coins are full. Great work!",
     "why": {
+      "gift": "Gift from a buddy",
+      "collectionGift": "Finished a set",
       "round": "Round",
       "book": "Finished a book",
       "welcome": "Welcome gift",
@@ -7529,12 +7531,40 @@
       "full": "You have enough of these.",
       "free": "This is not for sale now.",
       "offline": "You're offline. Buying needs the internet, so your coins stay safe.",
-      "failed": "Something went wrong. Try again."
+      "failed": "Something went wrong. Try again.",
+      "not_buddies": "You and this buddy are not connected any more.",
+      "offer_gone": "This offer has gone. It may be used or cancelled."
     },
     "collected": "{count}/{total} collected",
     "seeMore": "See more ({count})",
     "seeLess": "See less",
-    "paying": "Buying…"
+    "paying": "Buying…",
+    "share": {
+      "button": "Share",
+      "title": "Share {name} with…",
+      "loading": "Finding your buddies…",
+      "noBuddies": "No buddies yet",
+      "aBuddy": "a buddy",
+      "howMuch": "How much off",
+      "gift": "Gift",
+      "send": "Send",
+      "note": "You keep yours. Your buddy buys their own at this price.",
+      "offerFrom": "From {name} · {percent}% off",
+      "giftFrom": "Gift from {name}",
+      "take": "Take it",
+      "offers": "Offers from buddies",
+      "sharedWith": "Shared",
+      "cancel": "Stop sharing",
+      "refused": {
+        "offline": "You're offline. Sharing needs the internet.",
+        "failed": "Something went wrong. Try again.",
+        "not_buddies": "You can only share with a buddy.",
+        "not_yours": "You can share only pictures you bought.",
+        "not_shareable": "This cannot be shared.",
+        "too_many": "You are sharing 10 already. Wait for one to be used.",
+        "sharing_off": "Sharing is turned off."
+      }
+    }
   },
   "imageStudio": {
     "upload": {

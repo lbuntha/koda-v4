@@ -79,8 +79,9 @@ describe("sharing", () => {
   });
 
   it("buys through a share by sending its id", async () => {
-    ShopAPI.update({ items: [...ShopAPI.current().items] });
+    server.offers = [{ id: "s1", itemId: "frame-violet", discount: 50, from: { nickname: null, avatarSeed: null } }];
     expect(await buyItem("mia", ShopAPI.item("frame-violet")!, "s1")).toBeNull();
+    expect(CoinLedger.balance("mia")).toBe(875);
     expect(server.lastBuy).toMatchObject({ itemId: "frame-violet", shareId: "s1" });
   });
 });

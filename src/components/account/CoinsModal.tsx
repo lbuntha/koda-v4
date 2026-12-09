@@ -9,6 +9,7 @@ import { localDayOf } from "../../lib/learning/learningLog";
 import { ShopAPI } from "../../lib/shop";
 import { lessonNameOf } from "../journal/LearningJournal";
 import { useItemName } from "../shop/itemName";
+import { useShareOffers } from "../../lib/shopShares";
 
 export interface CoinsModalProps {
   isOpen: boolean;
@@ -18,7 +19,7 @@ export interface CoinsModalProps {
   onOpenShop?: () => void;
 }
 
-const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30", "shop"] as const;
+const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30", "shop", "gift", "collectionGift"] as const;
 
 /** Rows shown at first, and how many more each "See more" adds. */
 const FIRST_ROWS = 8;
@@ -60,9 +61,12 @@ const CoinRow: React.FC<{ entry: CoinEntry; whyLabel: (why: string) => string }>
         <BookOpen className="h-5 w-5" aria-hidden="true" />
       </span>
     );
-  } else if (e.why === "shop") {
+  } else if (e.why === "shop" || e.why === "gift") {
     const item = e.ref ? ShopAPI.item(e.ref) : undefined;
-    title = item ? t("coins.bought", { name: itemName(item) }) : whyLabel("shop");
+    if (e.why === "gift") {
+      title = whyLabel("gift");
+      detail = item ? itemName(item) : null;
+    } else title = item ? t("coins.bought", { name: itemName(item) }) : whyLabel("shop");
     icon = (
       <span className={`${tile} bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300`}>
         <ShoppingBag className="h-5 w-5" aria-hidden="true" />
@@ -118,6 +122,7 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
   const cap = CoinsAPI.current().dailyCap;
   const today = CoinLedger.cappedOn(learner, localDayOf(new Date()));
   const whyLabel = (why: string) => ((WHY as readonly string[]).includes(why) ? t(`coins.why.${why}`) : why);
+  const offers = useShareOffers(isOpen && onOpenShop ? learner : null);
 
   return (
     <UIModal
@@ -132,9 +137,19 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
             {t("common.close")}
           </UIButton>
           {onOpenShop ? (
-            <UIButton size="sm" icon={<ShoppingBag aria-hidden="true" />} onClick={onOpenShop} data-testid="open-shop">
-              {t("shop.open")}
-            </UIButton>
+            <span className="relative inline-flex">
+              <UIButton size="sm" icon={<ShoppingBag aria-hidden="true" />} onClick={onOpenShop} data-testid="open-shop">
+                {t("shop.open")}
+              </UIButton>
+              {offers.size ? (
+                <span
+                  className="pointer-events-none absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full border-2 border-surface bg-pink-500"
+                  role="img"
+                  aria-label={t("shop.share.offers")}
+                  data-testid="open-shop-dot"
+                />
+              ) : null}
+            </span>
           ) : null}
         </div>
       }

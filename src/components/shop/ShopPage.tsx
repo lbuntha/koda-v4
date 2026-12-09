@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, ChevronLeft, Ticket } from "lucide-react";
+import { Check, ChevronLeft, Gift, Ticket } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
 import { useSession, SessionAPI } from "../../lib/sync";
@@ -12,6 +12,7 @@ import {
   buyItem,
   freezesHeld,
   offeredTo,
+  paidFor,
   priceOf,
   useShop,
   useShopItems,
@@ -25,6 +26,8 @@ import {
 import { SvgAsset } from "../../assets/svg";
 import { bannerThemeImage } from "../learn/ChildHomeHero";
 import { useItemName } from "./itemName";
+import { ShareSheet } from "./ShareSheet";
+import { refreshShares, sharePrice, useShareOffers, type ShareOffer } from "../../lib/shopShares";
 import { UIAvatar, UIAvatarFrame, UIButton, UIModal, UIRewardIcon, UITabs } from "../ui";
 import { useStreakOn } from "../../lib/streak";
 
@@ -124,6 +127,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const [bought, setBought] = useState<ShopItem | null>(null);
   const [refused, setRefused] = useState<BuyRefusal | null>(null);
   const [paying, setPaying] = useState(false);
+  const [sharing, setSharing] = useState<ShopItem | null>(null);
+  const offers = useShareOffers(learner || null);
 
   if (!learner) return null;
   const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
@@ -131,13 +136,23 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const owns = (item: ShopItem) => CoinLedger.bought(learner, item.id) > 0;
   const forSale = shop.enabled ? allItems.filter((it) => offeredTo(it, age)) : [];
   const avatarSeed = session?.avatarSeed;
+  /** A buddy's best offer on this item, while the child does not have it yet. */
+  const offerOn = (item: ShopItem): ShareOffer | undefined => (owns(item) ? undefined : offers.get(item.id));
+  /** What this child pays: a buddy's discount when there is one. */
+  const costOf = (item: ShopItem): number => {
+    const offer = offerOn(item);
+    return offer ? sharePrice(priceOf(item), offer.discount) : priceOf(item);
+  };
+  const offered = forSale.filter((it) => offerOn(it));
+  const fromName = (offer: ShareOffer) => offer.from.nickname ?? t("shop.share.aBuddy");
 
   const confirm = async () => {
     if (!buying || paying) return;
     setPaying(true);
     setRefused(null);
     const item = buying;
-    const why = await buyItem(learner, item);
+    const offer = offerOn(item);
+    const why = await buyItem(learner, item, offer?.id);
     setPaying(false);
     if (why) {
       setRefused(why);
@@ -145,6 +160,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
     }
     setBought(item);
     setBuying(null);
+    if (offer) refreshShares();
   };
 
   const wear = (item: ShopItem) => {
@@ -156,7 +172,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   };
 
   const buyLabel = (item: ShopItem) => {
-    const price = priceOf(item);
+    const price = costOf(item);
     if (KINDS[item.kind].keep && owns(item)) return null;
     if (item.kind === "freeze" && held >= coins.freezeHold) return t("shop.full");
     if (balance < price) return t("shop.needMore", { count: formatNumber(price - balance) });
@@ -164,7 +180,8 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   };
 
   const card = (item: ShopItem) => {
-    const price = priceOf(item);
+    const price = costOf(item);
+    const offer = offerOn(item);
     const owned = KINDS[item.kind].keep && owns(item);
     const blocked = buyLabel(item);
     const wide = item.kind === "banner" || item.kind === "freeze";
@@ -188,6 +205,13 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
           {item.kind === "freeze" ? (
             <p className="text-xs text-muted">{t("shop.freezeHeld", { count: formatNumber(held), max: formatNumber(coins.freezeHold) })}</p>
           ) : null}
+          {offer ? (
+            <p className="truncate text-xs font-bold text-pink-600 dark:text-pink-300">
+              {offer.discount === 100
+                ? t("shop.share.giftFrom", { name: fromName(offer) })
+                : t("shop.share.offerFrom", { name: fromName(offer), percent: formatNumber(offer.discount) })}
+            </p>
+          ) : null}
         </div>
         {owned ? (
           <span className="mt-auto flex items-center justify-center gap-1 rounded-xl bg-emerald-50 py-2 text-sm font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
@@ -201,13 +225,22 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
             className={row ? "shrink-0" : "mt-auto"}
             disabled={Boolean(blocked)}
             icon={<UIRewardIcon kind="coins" size={16} />}
-            aria-label={t("shop.buyFor", { name: name(item), price: formatNumber(price) })}
+            aria-label={offer?.discount === 100 ? t("shop.share.take") : t("shop.buyFor", { name: name(item), price: formatNumber(price) })}
             onClick={() => {
               setRefused(null);
               setBuying(item);
             }}
           >
-            {blocked ?? formatNumber(price)}
+            {blocked ??
+              (offer?.discount === 100 ? (
+                t("shop.share.take")
+              ) : offer ? (
+                <>
+                  <s className="font-semibold opacity-70">{formatNumber(priceOf(item))}</s> {formatNumber(price)}
+                </>
+              ) : (
+                formatNumber(price)
+              ))}
           </UIButton>
         )}
       </li>
@@ -246,6 +279,12 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
           <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">{t("shop.closed")}</p>
         ) : (
           <>
+            {offered.length ? (
+              <section className="space-y-2 rounded-2xl border-2 border-pink-200 bg-pink-50/50 p-3 dark:border-pink-500/25 dark:bg-pink-500/5" data-testid="shop-offers">
+                <h2 className="text-base font-bold text-ink">{t("shop.share.offers")}</h2>
+                <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">{offered.map(card)}</ul>
+              </section>
+            ) : null}
             {/* Collections from Art first: a set to finish is the reason to save. */}
             {shop.collections.map((col) => {
               const items = forSale.filter((it) => it.collection === col.id);
@@ -322,6 +361,11 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
                       <li key={item.id} className={`flex flex-col gap-2 rounded-2xl border bg-surface p-2.5 ${wearing ? "border-violet-500" : "border-line"} ${slot === "banner" ? "col-span-full" : ""}`} data-testid={`mine-item-${item.id}`}>
                         <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
                         {!item.collection || item.names ? <p className="truncate px-0.5 text-sm font-bold text-ink">{name(item)}</p> : null}
+                        {item.kind !== "frame" && shop.share.enabled && paidFor(learner, item.id) ? (
+                          <UIButton size="sm" variant="secondary" fullWidth icon={<Gift aria-hidden="true" />} onClick={() => setSharing(item)}>
+                            {t("shop.share.button")}
+                          </UIButton>
+                        ) : null}
                         {wearing ? (
                           <UIButton size="sm" variant="secondary" fullWidth disabled={slot === "avatar"} onClick={() => wearItem(learner, slot, null)}>
                             {slot === "avatar" ? t("shop.wearing") : t("shop.takeOff")}
@@ -364,13 +408,15 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
               <ShopItemPicture item={buying} avatarSeed={avatarSeed} name={name(buying)} />
             </div>
             <p className="text-center text-base font-bold text-ink">
-              {t("shop.confirm", { price: formatNumber(priceOf(buying)) })}
+              {t("shop.confirm", { price: formatNumber(costOf(buying)) })}
             </p>
-            <p className="text-center text-sm text-muted">{t("shop.after", { count: formatNumber(Math.max(0, balance - priceOf(buying))) })}</p>
+            <p className="text-center text-sm text-muted">{t("shop.after", { count: formatNumber(Math.max(0, balance - costOf(buying))) })}</p>
             {refused ? <p className="text-center text-sm font-bold text-rose-600">{t(`shop.refused.${refused}`)}</p> : null}
           </div>
         ) : null}
       </UIModal>
+
+      <ShareSheet learner={learner} item={sharing} itemName={sharing ? name(sharing) : ""} onClose={() => setSharing(null)} />
 
       <UIModal
         isOpen={Boolean(bought)}
