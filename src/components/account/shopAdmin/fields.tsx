@@ -5,13 +5,14 @@ import { useT } from "../../../lib/i18n";
 import { UIButton, UIInput, UISearchInput, UISelect } from "../../ui";
 
 /** A number saved when the box loses focus; blank clears it. */
-export function NumberField({ label, value, min, max, onCommit, disabled }: { label: string; value?: number; min: number; max: number; onCommit: (v: number | undefined) => void; disabled?: boolean }) {
+export function NumberField({ label, value, min, max, onCommit, disabled, ariaLabel }: { label: string; value?: number; min: number; max: number; onCommit: (v: number | undefined) => void; disabled?: boolean; ariaLabel?: string }) {
   return (
     <label className="flex min-w-0 flex-col gap-1 text-xs font-semibold text-muted">
       {label}
       <UIInput
         type="number"
         inputMode="numeric"
+        aria-label={ariaLabel}
         min={min}
         max={max}
         disabled={disabled}

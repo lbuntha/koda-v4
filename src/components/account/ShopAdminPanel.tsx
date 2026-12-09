@@ -11,6 +11,7 @@ import { UIButton, UIInput, UISelect, UITabs, UIToggle, UIToggleRow } from "../u
 import { COLLECTION_SORTS, ITEM_SORTS, findCollections, findItems, type CollectionSort, type ItemSort } from "../../lib/shopAdmin";
 import { CollectionPage } from "./shopAdmin/CollectionPage";
 import { NewCollectionPage } from "./shopAdmin/NewCollectionPage";
+import { RewardsCard } from "./shopAdmin/RewardsCard";
 import { NumberField, ShopEmpty, ShopPageTop, ShopToolbar, TextField } from "./shopAdmin/fields";
 
 /**
@@ -265,6 +266,7 @@ export function ShopAdminPanel() {
         checked={shop.share.enabled}
         onChange={() => ShopAPI.update({ share: { enabled: !shop.share.enabled } })}
       />
+      <RewardsCard />
       <UITabs
         items={[
           { id: "collections", label: k("collectionsTitle"), count: shop.collections.length || undefined },

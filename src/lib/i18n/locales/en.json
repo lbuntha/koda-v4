@@ -4301,7 +4301,20 @@
         "deleting": "Deleting…"
       },
       "waitingFor": "Waiting for {count} pictures",
-      "waitingHelp": "Upload WebP files with these names (Add pictures). Each one appears in the shop as soon as it is saved."
+      "waitingHelp": "Upload WebP files with these names (Add pictures). Each one appears in the shop as soon as it is saved.",
+      "rewards": {
+        "title": "Parent rewards",
+        "help": "Koda's rewards are on for every family on the plans below. A child asks with coins, the coins are held, and a parent gives it or says not now. Parents can turn any off, change a price or add their own. Needs internet.",
+        "free": "Parent rewards on the Free plan",
+        "paid": "Parent rewards on paid plans",
+        "english": "English",
+        "khmer": "Khmer",
+        "coins": "Coins",
+        "coinsFor": "Coins for {name}",
+        "remove": "Remove {name}",
+        "add": "Add reward",
+        "newName": "New reward"
+      }
     }
   },
   "app": {

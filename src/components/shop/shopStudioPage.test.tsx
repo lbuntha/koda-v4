@@ -30,6 +30,23 @@ describe("Shop Studio", () => {
     expect(ShopAPI.current().share.enabled).toBe(true);
   });
 
+  it("parent rewards: on per plan, edit, add and remove Koda's rewards", () => {
+    render(<ShopStudioPage />);
+    const card = screen.getByTestId("admin-rewards");
+    fireEvent.click(within(card).getByRole("switch", { name: "Parent rewards on the Free plan" }));
+    expect(ShopAPI.current().rewards.free).toBe(false);
+    expect(ShopAPI.current().rewards.paid).toBe(true);
+    const price = within(card).getByRole("spinbutton", { name: "Coins for 30 min cartoon" });
+    fireEvent.change(price, { target: { value: "250" } });
+    fireEvent.blur(price);
+    expect(ShopAPI.current().rewards.list[0].price).toBe(250);
+    fireEvent.click(within(card).getByRole("button", { name: "Remove Ice cream" }));
+    expect(ShopAPI.current().rewards.list.map((r) => r.id)).toEqual(["cartoon", "story", "movie"]);
+    fireEvent.click(within(card).getByRole("button", { name: "Add reward" }));
+    expect(ShopAPI.current().rewards.list).toHaveLength(4);
+    expect(ShopAPI.current().rewards.list[3].name.en).toBe("New reward");
+  });
+
   it("gives a collection a surprise gift of 50 coins, changes it, and takes it off", () => {
     ShopAPI.addCollection({ category: "achievement-critters", kind: "avatar", price: 150, names: { en: "Critters" } });
     render(<ShopStudioPage />);
