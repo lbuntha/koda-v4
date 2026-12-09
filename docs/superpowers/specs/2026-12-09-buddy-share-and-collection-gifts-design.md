@@ -92,10 +92,10 @@ Rules:
   30 days unused.
 
 Endpoints *(my call)*:
-- `POST /v1/shop/shares {fromLearner, toLearner, itemId, discount}`
+- `POST /v1/shop/shares {learnerId, relationshipId, itemId, discount}` (the app only knows the buddy relationship id, never the buddy's learner id)
 - `GET /v1/shop/shares/{learner}` → offers to me (with sharer nickname/avatar as
   the leaderboard already exposes it to buddies) and my open shares
-- `DELETE /v1/shop/shares/{id}` (sharer only)
+- `DELETE /v1/shop/shares/{learnerId}/{shareId}` (sharer only)
 - `POST /v1/shop/buy` gains optional `shareId`; the server prices from it.
 
 Screens:
