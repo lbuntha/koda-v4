@@ -132,7 +132,7 @@ Screens:
   (`share: {enabled}`) *(my call)*.
 
 Reveal animation: owner picked **"Tap the box"** (prototype board 1,
-https://claude.ai/artifact/HXs67mVb5M6hQcATHuWRfr). A violet gift box with a pink
+https://claude.ai/artifact/HXs67mVb5M6hQcATHuWRfr), on a plain light background (owner: no heavy colour behind it). A violet gift box with a pink
 bow floats; each of three taps shakes it harder with a line of encouragement; the
 third tap sends the lid flying, light rays and sparkles burst, the coins count up,
 and the collection's real pictures fan out with "8 of 8 collected", then a
