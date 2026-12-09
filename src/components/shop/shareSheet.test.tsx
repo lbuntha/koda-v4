@@ -150,6 +150,15 @@ describe("the coins window", () => {
     expect(screen.getByTestId("open-shop-dot")).toBeTruthy();
   });
 
+  it("opens after being closed without breaking", async () => {
+    const { CoinsModal } = await import("../account/CoinsModal");
+    server.offers = [offer(50)];
+    const { rerender } = render(<CoinsModal isOpen={false} learner="mia" onClose={() => {}} onOpenShop={() => {}} />);
+    rerender(<CoinsModal isOpen learner="mia" onClose={() => {}} onOpenShop={() => {}} />);
+    await settle();
+    expect(screen.getByTestId("open-shop-dot")).toBeTruthy();
+  });
+
   it("names a finished set in the history, and leaves a 0-coin gift out", async () => {
     const { CoinsModal } = await import("../account/CoinsModal");
     localStorage.setItem(

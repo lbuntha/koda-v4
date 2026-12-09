@@ -109,6 +109,7 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
   const history = JSON.parse(historyJson) as CoinEntry[];
   const [filter, setFilter] = useState<CoinFilter>("all");
   const [shown, setShown] = useState(FIRST_ROWS);
+  const offers = useShareOffers(isOpen && onOpenShop ? learner : null);
   if (!isOpen) return null;
 
   const days = coinDays(history, filter);
@@ -122,7 +123,6 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
   const cap = CoinsAPI.current().dailyCap;
   const today = CoinLedger.cappedOn(learner, localDayOf(new Date()));
   const whyLabel = (why: string) => ((WHY as readonly string[]).includes(why) ? t(`coins.why.${why}`) : why);
-  const offers = useShareOffers(isOpen && onOpenShop ? learner : null);
 
   return (
     <UIModal
