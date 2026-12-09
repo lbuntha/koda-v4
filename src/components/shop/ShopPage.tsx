@@ -428,7 +428,13 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
         ) : null}
       </UIModal>
 
-      <ShareSheet learner={learner} item={sharing} itemName={sharing ? name(sharing) : ""} onClose={() => setSharing(null)} />
+      <ShareSheet
+        learner={learner}
+        item={sharing}
+        itemName={sharing ? name(sharing) : ""}
+        picture={sharing ? <ShopItemPicture item={sharing} avatarSeed={avatarSeed} name={name(sharing)} /> : null}
+        onClose={() => setSharing(null)}
+      />
 
       <UIModal
         isOpen={Boolean(bought)}

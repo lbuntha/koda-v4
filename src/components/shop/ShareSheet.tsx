@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "../../lib/i18n";
 import { LeaderboardAPI, type Buddy } from "../../lib/leaderboardApi";
 import { DISCOUNTS, ShopShares, type Discount, type MyShare, type ShareRefusal } from "../../lib/shopShares";
@@ -9,7 +9,20 @@ import { UIAvatar, UIButton, UIModal } from "../ui";
  * Share a picture the child bought with one buddy: pick the buddy, pick 25 %,
  * 50 % or a gift, send. The buddy then buys their own copy at that price.
  */
-export function ShareSheet({ learner, item, itemName, onClose }: { learner: string; item: ShopItem | null; itemName: string; onClose: () => void }) {
+export function ShareSheet({
+  learner,
+  item,
+  itemName,
+  picture,
+  onClose,
+}: {
+  learner: string;
+  item: ShopItem | null;
+  itemName: string;
+  /** The picture being shared, drawn by the Shop so it looks the same as there. */
+  picture?: ReactNode;
+  onClose: () => void;
+}) {
   const { t } = useT();
   const [buddies, setBuddies] = useState<Buddy[] | "offline" | null>(null);
   const [to, setTo] = useState<string | null>(null);
@@ -67,6 +80,11 @@ export function ShareSheet({ learner, item, itemName, onClose }: { learner: stri
       }
     >
       <div className="space-y-4" data-testid="share-sheet">
+        {item && picture ? (
+          <div key={item.id} className={`mx-auto ${item.kind === "banner" ? "w-full" : "w-32"}`} data-testid="share-picture" data-item={item.id}>
+            {picture}
+          </div>
+        ) : null}
         {buddies === null ? (
           <p className="text-center text-sm text-muted">{t("shop.share.loading")}</p>
         ) : buddies === "offline" ? (

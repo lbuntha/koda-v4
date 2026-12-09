@@ -72,6 +72,19 @@ describe("sharing from My things", () => {
     expect(within(screen.getByTestId("mine-item-frame-rose")).queryByRole("button", { name: "Share" })).toBeNull();
   });
 
+  it("shows the picture being shared, a different one each time", async () => {
+    own({ "banner-fishing": 1, "banner-exploring": 1 });
+    await openMine();
+    fireEvent.click(within(screen.getByTestId("mine-item-banner-exploring")).getByRole("button", { name: "Share" }));
+    await settle();
+    expect(screen.getByTestId("share-picture").getAttribute("data-item")).toBe("banner-exploring");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await settle();
+    fireEvent.click(within(screen.getByTestId("mine-item-banner-fishing")).getByRole("button", { name: "Share" }));
+    await settle();
+    expect(screen.getByTestId("share-picture").getAttribute("data-item")).toBe("banner-fishing");
+  });
+
   it("sends it to a chosen buddy at half price", async () => {
     own({ "banner-fishing": 1 });
     await openMine();
