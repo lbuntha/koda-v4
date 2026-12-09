@@ -32,6 +32,7 @@ import { themeSystem } from "../../lib/themeSystem";
 import { UIAvatar, UIBadge, UIButton, UISectionHeader, UIStatGrid, UIStatTile, UIArtIcon } from "../ui";
 import { NoAccess } from "./NoAccess";
 import { VoiceNotesCard } from "./VoiceNotesCard";
+import { ChildRewardsCard } from "./ChildRewardsCard";
 import { ReportGlance, type GlanceAction } from "./ReportGlance";
 import { ShareWeekButton } from "./ShareWeekCard";
 import { LessonBars, PracticeTrend } from "./ReportCharts";
@@ -560,6 +561,9 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
 
         {/* What the child read aloud and sent. Absent until there is one. */}
         <VoiceNotesCard learnerId={learnerId} learnerName={learnerName} />
+
+        {/* Rewards the child saves coins for: answer an ask, or change the list. */}
+        <ChildRewardsCard learnerId={learnerId} learnerName={learnerName} />
 
         {loading && (
           <div className="rounded-2xl border border-line bg-white p-8 text-center text-sm text-muted dark:bg-surface">
