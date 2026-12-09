@@ -1,6 +1,6 @@
 import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
 import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
-import { LearningJournal } from "./components/journal/LearningJournal";
+import { LearningJournal, type JournalTarget } from "./components/journal/LearningJournal";
 import { XpLedger } from "./lib/xpLedger";
 import { Megaphone } from "lucide-react";
 
@@ -82,6 +82,7 @@ import { VerifyEmailScreen, verificationTokenFromUrl } from "./components/accoun
 import { clearRoomFromUrl, roomCodeFromUrl } from "./rebus/group/roomLink";
 import { pickOf } from "./components/learn/LearnTiles";
 import { LastCourse } from "./khmerPath/lastCourse";
+import { isPathSkill, KHMER_PATH_SKILL_ID, LANGUAGE_PATH_PREFIX } from "./khmerPath/learning";
 import { clearRaceFromUrl, raceCodeFromUrl } from "./group/race/raceLink";
 import { RacePage } from "./group/race/RacePage";
 import { childMayPlayWithOthers, skillCanRace } from "./group/raceable";
@@ -737,6 +738,41 @@ export default function App() {
    * children and permissions, and must not be overwritten with the progress of
    * whichever child last used the tablet.
    */
+  /** A row on the child's Activities page, opened again: the book, the lesson, or Koda's own game it came from. */
+  const openFromJournal = (target: JournalTarget) => {
+    setInRound(false);
+    setRebusOpen(false);
+    setWordGuessOpen(false);
+    setKhmerPathOpen(null);
+    setLearnSubject(null);
+    if (target.kind === "book") {
+      setLearnCategory("books");
+      setLearnTarget({ bookId: target.bookId });
+      setActiveTab("game");
+      return;
+    }
+    const { skillId, lessonId } = target;
+    setLearnCategory("lessons");
+    if (skillId === "koda-word-guess") setWordGuessOpen(true);
+    else if (skillId === "koda-rebus") setRebusOpen(true);
+    else if (skillId === "koda-trace") setLearnCategory("trace");
+    else if (isPathSkill(skillId)) {
+      const course = skillId === KHMER_PATH_SKILL_ID ? "km" : skillId.slice(LANGUAGE_PATH_PREFIX.length);
+      LastCourse.set(course);
+      setKhmerPathOpen(course);
+    } else {
+      const lesson = getCourseLessons(viewer).find((l) => l.skillId === skillId && l.id === lessonId);
+      if (lesson) {
+        void startLesson(lesson.levelNumber);
+        return;
+      }
+      // Not in this child's course (another grade, or a skill's own page): the skill's lessons.
+      setSelectedLearnSkillGrade(null);
+      setSelectedLearnSkillId(skillId);
+    }
+    setActiveTab("game");
+  };
+
   const isLearnerReading = Boolean(
     session && (session.learnerId || session.role === "child" || session.role === "student"),
   );
@@ -1433,7 +1469,7 @@ export default function App() {
 
           {activeTab === "activities" && session?.learnerId && (
             <Deferred label="Loading activities">
-              <LearningJournal learnerId={session.learnerId} />
+              <LearningJournal learnerId={session.learnerId} onOpen={openFromJournal} />
             </Deferred>
           )}
 

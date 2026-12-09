@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { buildJournal, type JournalEvent } from "../../lib/learning/journal";
 import { localDayOf } from "../../lib/learning/learningLog";
 
@@ -54,5 +54,21 @@ describe("LearningJournal", () => {
   it("names a Khmer Path round Learn Khmer, as Koda's own activities are named", async () => {
     const { lessonNameOf } = await import("./LearningJournal");
     expect(lessonNameOf({ skillId: "koda-khmer-path", lessonId: "khmer-path:ka" })).toMatchObject({ skill: "Learn Khmer", lesson: null });
+  });
+
+  it("opens a book or a lesson when the child taps its row", async () => {
+    const { LearningJournal } = await import("./LearningJournal");
+    const onOpen = vi.fn();
+    render(<LearningJournal learnerId="l_1" onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole("button", { name: /The Little Cat/ }));
+    expect(onOpen).toHaveBeenLastCalledWith({ kind: "book", bookId: "cat" });
+    fireEvent.click(screen.getByRole("button", { name: /Read the Ruler/ }));
+    expect(onOpen).toHaveBeenLastCalledWith({ kind: "lesson", skillId: "measurement", lessonId: "read-the-ruler" });
+  });
+
+  it("a parent's view has nothing to tap", async () => {
+    const { LearningJournal } = await import("./LearningJournal");
+    render(<LearningJournal learnerId="l_1" learnerName="Dara" />);
+    expect(screen.queryByRole("button", { name: /The Little Cat/ })).toBeNull();
   });
 });

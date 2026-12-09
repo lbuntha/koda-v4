@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Copy, Printer } from "lucide-react";
+import { Check, ChevronRight, Copy, Printer } from "lucide-react";
 import { formatDate, formatNumber, translate, useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { useLearningJournal } from "../../lib/learningJournal";
@@ -71,10 +71,14 @@ export function lessonNameOf(lesson: Pick<JournalLesson, "skillId" | "lessonId">
  * One day as a child writes it in their school reading book: the date, then a
  * short row per book or lesson — what it was, and how it went.
  */
+/** What a row opens again when the child taps it. */
+export type JournalTarget = { kind: "book"; bookId: string } | { kind: "lesson"; skillId: string; lessonId: string };
+
 export interface HandbookRow {
   kind: "read" | "practised";
   title: string;
   detail: string;
+  target: JournalTarget;
 }
 export interface HandbookEntry {
   date: string;
@@ -87,11 +91,16 @@ export function handbookEntry(day: JournalDay, titles: Record<string, string>, t
     const bits = [t("journal.pagesShort", { read: b.pages, total: b.pageCount })];
     if (b.finished) bits.push(t("journal.finished"));
     if (b.quiz?.answered) bits.push(t("journal.quiz", { right: b.quiz.correctFirstTry, total: b.quiz.answered }));
-    rows.push({ kind: "read", title: bookTitleOf(b, titles) ?? t("journal.untitledBook"), detail: bits.join(" · ") });
+    rows.push({ kind: "read", title: bookTitleOf(b, titles) ?? t("journal.untitledBook"), detail: bits.join(" · "), target: { kind: "book", bookId: b.bookId } });
   }
   for (const l of day.lessons) {
     const name = lessonNameOf(l);
-    rows.push({ kind: "practised", title: name.lesson ?? name.skill, detail: t("journal.right", { right: l.correctFirstTry, total: l.answered }) });
+    rows.push({
+      kind: "practised",
+      title: name.lesson ?? name.skill,
+      detail: t("journal.right", { right: l.correctFirstTry, total: l.answered }),
+      target: { kind: "lesson", skillId: l.skillId, lessonId: l.lessonId },
+    });
   }
   return { date: dayDate(day.day, language, "short"), rows };
 }
@@ -161,7 +170,7 @@ const CopyDay: React.FC<{ entry: HandbookEntry }> = ({ entry }) => {
 };
 
 /** One day: the date, then a clean row per book or lesson — what it was, and how it went. */
-const DayCard: React.FC<{ day: JournalDay; titles: Record<string, string> }> = ({ day, titles }) => {
+const DayCard: React.FC<{ day: JournalDay; titles: Record<string, string>; onOpen?: (target: JournalTarget) => void }> = ({ day, titles, onOpen }) => {
   const { t, language } = useT();
   const entry = handbookEntry(day, titles, t, language);
   const books = day.books.filter((b) => b.pages > 0 || b.finished || b.quiz);
@@ -186,8 +195,9 @@ const DayCard: React.FC<{ day: JournalDay; titles: Record<string, string> }> = (
         <CopyDay entry={entry} />
       </div>
       <ul className="mt-2 divide-y divide-line">
-        {entry.rows.map((row, i) => (
-          <li key={i} className="flex items-center gap-3 py-2.5">
+        {entry.rows.map((row, i) => {
+          const inner = (
+            <>
             <span className="shrink-0">{icons[i]}</span>
             <span className="min-w-0 flex-1">
               <span className="block break-words font-bold text-ink">{row.title}</span>
@@ -202,8 +212,25 @@ const DayCard: React.FC<{ day: JournalDay; titles: Record<string, string> }> = (
             >
               {t(`journal.line.${row.kind}`)}
             </span>
-          </li>
-        ))}
+            {onOpen ? <ChevronRight className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" /> : null}
+            </>
+          );
+          return (
+            <li key={i}>
+              {onOpen ? (
+                <button
+                  type="button"
+                  onClick={() => onOpen(row.target)}
+                  className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                >
+                  {inner}
+                </button>
+              ) : (
+                <div className="flex items-center gap-3 py-2.5">{inner}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </li>
   );
@@ -214,7 +241,9 @@ export const LearningJournal: React.FC<{
   /** Shown to a parent: "Sok's learning". A child's own page says "My learning". */
   learnerName?: string;
   onBack?: () => void;
-}> = ({ learnerId, learnerName, onBack }) => {
+  /** The child's own page: tapping a book or lesson opens it again. A parent's view leaves it out. */
+  onOpen?: (target: JournalTarget) => void;
+}> = ({ learnerId, learnerName, onBack, onOpen }) => {
   const { t, language } = useT();
   const showStreak = useStreakOn();
   const { journal, titles, settled, offline } = useLearningJournal(learnerId);
@@ -301,7 +330,7 @@ export const LearningJournal: React.FC<{
           </div>
           <ol className="space-y-3">
             {days.map((day) => (
-              <DayCard key={day.day} day={day} titles={titles} />
+              <DayCard key={day.day} day={day} titles={titles} onOpen={onOpen} />
             ))}
           </ol>
         </>
