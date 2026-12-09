@@ -7617,7 +7617,8 @@
       "stopped": "Stopped",
       "nothing": "Nothing shared yet. Share a picture you bought from My things.",
       "markGift": "Gift · {name}",
-      "markShared": "Shared · {n}"
+      "markShared": "Shared · {n}",
+      "youHave": "You have it"
     },
     "tabRewards": "Rewards",
     "tabSharing": "Sharing"

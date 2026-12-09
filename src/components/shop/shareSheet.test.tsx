@@ -249,6 +249,18 @@ describe("sharing activity", () => {
     expect(screen.getByTestId("sharing-o2").textContent).toContain("Stopped");
   });
 
+  it("an offer for a picture the child already has says so instead of Take it", async () => {
+    server.activity = [act1({ id: "i2", direction: "in", state: "waiting" })];
+    own({ "banner-fishing": 1 });
+    render(<ShopPage />);
+    await settle();
+    fireEvent.click(screen.getByRole("tab", { name: "Sharing" }));
+    await settle();
+    const row = screen.getByTestId("sharing-i2");
+    expect(within(row).queryByRole("button", { name: "Take it" })).toBeNull();
+    expect(row.textContent).toContain("You have it");
+  });
+
   it("marks a picture in My things that a buddy took", async () => {
     server.activity = [act1({ id: "o1", state: "taken" })];
     own({ "banner-fishing": 1 });

@@ -354,6 +354,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
             const it = ShopAPI.item(id);
             return it ? name(it) : "";
           }}
+          has={(id) => CoinLedger.bought(learner, id) > 0}
           onTake={(id) => {
             const it = ShopAPI.item(id);
             if (!it) return;

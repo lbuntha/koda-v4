@@ -11,12 +11,15 @@ export function SharingTab({
   activity,
   picture,
   name,
+  has,
   onTake,
 }: {
   activity: ShareActivity[] | "offline" | null;
   /** The item's picture, drawn as the Shop draws it; null when it is not for sale any more. */
   picture: (itemId: string) => ReactNode;
   name: (itemId: string) => string;
+  /** Whether the child owns this item already (then an offer cannot be taken). */
+  has: (itemId: string) => boolean;
   onTake: (itemId: string) => void;
 }) {
   const { t } = useT();
@@ -65,6 +68,8 @@ export function SharingTab({
                 a,
                 a.state === "taken" ? (
                   chip(t("shop.sharing.youTook"), "emerald")
+                ) : has(a.itemId) ? (
+                  chip(t("shop.sharing.youHave"), "muted")
                 ) : (
                   <UIButton size="sm" onClick={() => onTake(a.itemId)}>
                     {t("shop.sharing.take")}
