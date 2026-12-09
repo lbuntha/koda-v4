@@ -227,3 +227,47 @@ async def test_a_share_does_not_unlock_a_free_picture(client, signup_body, db):
     await db.defaults.update_one({"_id": "shop"}, {"$set": free})
     r = await buy(client, sam, "art:lab-robot", share=shared["id"])
     assert r.status_code == 409 and code(r) == "free"
+
+
+async def activity(client, who):
+    _, learner, child = who
+    r = await client.get(f"/shop/shares/{learner['id']}/activity", headers=auth(child))
+    assert r.status_code == 200, r.text
+    return r.json()["activity"]
+
+
+async def test_activity_shows_both_sides_and_what_happened(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db, "lab-robot", "lab-owl")
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:lab-robot")
+    await buy(client, mia, "art:lab-owl")
+    taken = (await share(client, mia, rel, "art:lab-robot", 100)).json()
+    stopped = (await share(client, mia, rel, "art:lab-owl", 50)).json()
+    _, mia_learner, mia_child = mia
+    await client.delete(f"/shop/shares/{mia_learner['id']}/{stopped['id']}", headers=auth(mia_child))
+    assert (await buy(client, sam, "art:lab-robot", taken["id"])).status_code == 200
+
+    out = {a["itemId"]: a for a in await activity(client, mia)}
+    assert out["art:lab-robot"] == {**out["art:lab-robot"], "direction": "out", "state": "taken", "discount": 100, "who": None}
+    assert out["art:lab-owl"]["state"] == "stopped"
+    got = await activity(client, sam)
+    assert [(a["itemId"], a["direction"], a["state"]) for a in got] == [("art:lab-robot", "in", "taken")]
+
+
+async def test_activity_names_a_buddy_only_when_they_share_their_name(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await buy(client, mia, "art:lab-robot")
+    await share(client, mia, rel)
+    _, sam_learner, _ = sam
+    found = await db.buddy_relationships.find_one({"_id": rel})
+    sam_family = next(x["familyId"] for x in found["participants"] if x["learnerId"] == sam_learner["id"])
+    await db.leaderboard_privacy.insert_one({"_id": sam_learner["id"], "familyId": sam_family, "sharingEnabled": True, "nickname": "Sunny"})
+    out = await activity(client, mia)
+    assert out[0]["who"] == "Sunny" and out[0]["state"] == "waiting"
+    old = await db.shop_shares.find_one({})
+    await db.shop_shares.update_one({"_id": old["_id"]}, {"$set": {"createdAt": old["createdAt"].replace(year=old["createdAt"].year - 1)}})
+    assert await activity(client, mia) == []

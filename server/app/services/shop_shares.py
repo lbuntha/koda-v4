@@ -71,6 +71,7 @@ async def create(
                 "fromLearner": learner,
                 "fromFamily": family_id,
                 "toLearner": other["learnerId"],
+                "toFamily": other["familyId"],
                 "relationshipId": relationship_id,
                 "itemId": item_id,
                 "discount": discount,
@@ -82,6 +83,48 @@ async def create(
         upsert=True,
     )
     return {"id": sid, "itemId": item_id, "discount": discount}
+
+
+async def _nickname(db: AsyncIOMotorDatabase, family_id: str | None, learner: str) -> str | None:
+    """A child's leaderboard nickname, only when they share it; else None ("a buddy")."""
+    privacy = await leaderboard_privacy.get(db, family_id, learner) if family_id else None
+    return privacy.get("nickname") if privacy and privacy.get("sharingEnabled") is True else None
+
+
+ACTIVITY_SHOWN = 50
+
+
+async def activity(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, Any]]:
+    """Shares to and from this child in the last 30 days, newest first, with what happened."""
+    since = now() - LIFETIME
+    query = {"$or": [{"fromLearner": learner}, {"toLearner": learner}], "createdAt": {"$gt": since}}
+    rows = await db.shop_shares.find(query).sort("createdAt", -1).to_list(length=ACTIVITY_SHOWN)
+    out = []
+    for row in rows:
+        outgoing = row["fromLearner"] == learner
+        if not outgoing and row.get("cancelledAt"):
+            continue  # a stopped offer simply went away for the buddy
+        if outgoing:
+            family = row.get("toFamily")
+            if family is None:
+                rel = await db.buddy_relationships.find_one({"_id": row["relationshipId"]}) or {}
+                family = next((p["familyId"] for p in rel.get("participants") or [] if p["learnerId"] == row["toLearner"]), None)
+            who = await _nickname(db, family, row["toLearner"])
+        else:
+            who = await _nickname(db, row.get("fromFamily"), row["fromLearner"])
+        state = "taken" if row.get("usedAt") else "stopped" if row.get("cancelledAt") else "waiting"
+        out.append(
+            {
+                "id": row["_id"],
+                "itemId": row["itemId"],
+                "discount": row["discount"],
+                "direction": "out" if outgoing else "in",
+                "who": who,
+                "state": state,
+                "at": (row.get("usedAt") or row.get("cancelledAt") or row["createdAt"]).isoformat(),
+            }
+        )
+    return out
 
 
 async def _sharer(db: AsyncIOMotorDatabase, row: dict[str, Any]) -> dict[str, str | None]:

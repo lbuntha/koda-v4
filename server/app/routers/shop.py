@@ -82,6 +82,13 @@ async def shares(learner_id: str, db: Db, p: CanRead) -> dict[str, Any]:
     return {"offers": await shop_shares.offers_for(db, learner_id), "mine": await shop_shares.mine(db, learner_id)}
 
 
+@router.get("/shares/{learner_id}/activity")
+async def share_activity(learner_id: str, db: Db, p: CanRead) -> dict[str, Any]:
+    """What this child shared and was offered in the last 30 days, and what happened."""
+    await _child(db, p, learner_id)
+    return {"activity": await shop_shares.activity(db, learner_id)}
+
+
 @router.delete("/shares/{learner_id}/{share_id}", status_code=204)
 async def cancel_share(learner_id: str, share_id: str, db: Db, p: CanRead) -> Response:
     await _child(db, p, learner_id)
