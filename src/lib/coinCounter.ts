@@ -46,6 +46,10 @@ export interface CoinCounter {
   used: Record<string, string>;
   /** Item kind → the item worn. Not a count: the newest choice wins. */
   equipped: Record<string, Worn>;
+  /** Server record only: shop item → buys paid in coins (a buddy's gift is not). */
+  bought?: Record<string, number>;
+  /** Server record only: collection → when its finishing gift was paid. */
+  gifts?: Record<string, string>;
 }
 
 /** Any stored shape, made safe to add up. */
@@ -67,7 +71,22 @@ export const cleanCounter = (raw: Partial<CoinCounter> | null | undefined): Coin
       equipped[k] = { id: (v as Worn).id, at: (v as Worn).at };
     }
   }
-  return { earned: num(raw?.earned), spent: num(raw?.spent), days, paid, history, items, used, equipped };
+  const bought: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw?.bought ?? {})) if (Math.round(num(v)) > 0) bought[k] = Math.round(num(v));
+  const gifts: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw?.gifts ?? {})) if (typeof v === "string") gifts[k] = v;
+  return {
+    earned: num(raw?.earned),
+    spent: num(raw?.spent),
+    days,
+    paid,
+    history,
+    items,
+    used,
+    equipped,
+    ...(Object.keys(bought).length ? { bought } : {}),
+    ...(Object.keys(gifts).length ? { gifts } : {}),
+  };
 };
 
 /** The newer of two worn choices for each kind. */
@@ -103,7 +122,12 @@ export const mergeCoinCounters = (a: Partial<CoinCounter>, b: Partial<CoinCounte
   const newer = y.earned + y.spent > x.earned + x.spent ? y : x;
   const items = { ...x.items };
   for (const [k, v] of Object.entries(y.items)) items[k] = Math.max(items[k] ?? 0, v);
+  const bought = { ...x.bought };
+  for (const [k, v] of Object.entries(y.bought ?? {})) bought[k] = Math.max(bought[k] ?? 0, v);
+  const gifts = { ...x.gifts, ...y.gifts };
   return trimCounter({
+    ...(Object.keys(bought).length ? { bought } : {}),
+    ...(Object.keys(gifts).length ? { gifts } : {}),
     items,
     used: { ...x.used, ...y.used },
     equipped: newestWorn(x.equipped, y.equipped),

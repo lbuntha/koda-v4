@@ -93,6 +93,8 @@ export interface ShopCollection {
   hidden?: boolean;
   /** Art id → that picture's own price, names, or hidden. */
   pictures?: Record<string, PictureSettings>;
+  /** Coins the owner gives once for buying every picture in the set (1–1000). */
+  gift?: { coins: number };
 }
 
 export interface ShopConfig {
@@ -100,10 +102,13 @@ export interface ShopConfig {
   enabled: boolean;
   items: ShopItem[];
   collections: ShopCollection[];
+  /** Children may share pictures they bought with buddies at a discount. */
+  share: { enabled: boolean };
 }
 
 export const SHOP_DEFAULTS: ShopConfig = {
   enabled: true,
+  share: { enabled: true },
   collections: [],
   items: [
     { id: "streak-freeze", kind: "freeze", price: 50, value: "" },
@@ -198,6 +203,7 @@ export const sanitiseCollection = (raw: unknown): ShopCollection | null => {
   }
   const n = names(r.names);
   const ages = agesOf(r.ages);
+  const giftCoins = Math.min(1000, Math.round(Number(r.gift?.coins) || 0));
   return {
     id: r.id,
     category,
@@ -207,6 +213,7 @@ export const sanitiseCollection = (raw: unknown): ShopCollection | null => {
     ...(ages ? { ages } : {}),
     ...(r.hidden ? { hidden: true } : {}),
     ...(Object.keys(pictures).length ? { pictures } : {}),
+    ...(giftCoins > 0 ? { gift: { coins: giftCoins } } : {}),
   };
 };
 
@@ -232,7 +239,7 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     collections.push(col);
     if (collections.length >= 50) break;
   }
-  return { enabled: raw?.enabled !== false, items, collections };
+  return { enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false } };
 };
 
 /** The shop's id for a picture from an Art collection: by picture, so moving it keeps it bought. */
@@ -430,15 +437,19 @@ export const freezesHeld = (learner: string, items: readonly ShopItem[] = ShopAP
   return Math.max(0, bought - CoinLedger.usedKeys(learner, "freeze:").length);
 };
 
+/** Whether the child paid coins for it: only those can be shared, and only those finish a set. */
+export const paidFor = (learner: string, itemId: string): boolean => CoinLedger.paidFor(learner, itemId);
+
 export const ownsItem = (learner: string, item: ShopItem): boolean =>
   KINDS[item.kind].keep ? CoinLedger.bought(learner, item.id) > 0 : freezesHeld(learner) > 0;
 
 /** Why a buy would be refused on what this device knows, before asking the server. */
-export function buyRefusal(learner: string, item: ShopItem): BuyRefusal | null {
+export function buyRefusal(learner: string, item: ShopItem, shareId?: string): BuyRefusal | null {
   if (!ShopAPI.current().enabled || item.hidden) return "free";
   if (KINDS[item.kind].keep && CoinLedger.bought(learner, item.id) > 0) return "owned";
   if (item.kind === "freeze" && freezesHeld(learner) >= CoinsAPI.current().freezeHold) return "full";
-  if (CoinLedger.balance(learner) < priceOf(item)) return "short";
+  // Through a share the server knows the discount; the price check is its.
+  if (!shareId && CoinLedger.balance(learner) < priceOf(item)) return "short";
   return null;
 }
 
@@ -449,7 +460,19 @@ const SERVER_REFUSALS: Record<string, BuyRefusal> = {
   free: "free",
   not_for_sale: "free",
   shop_closed: "free",
+  not_buddies: "not_buddies",
+  offer_gone: "offer_gone",
 };
+
+/** Where a buy's finished-collection gifts go; set by `shopShares.ts` (kept apart to avoid an import cycle). */
+let onGifts: (learner: string, gifts: readonly ShopGift[]) => void = () => {};
+export const setGiftSink = (fn: typeof onGifts): void => {
+  onGifts = fn;
+};
+export interface ShopGift {
+  collection: string;
+  coins: number;
+}
 
 /**
  * Buy one, online only: coins are managed by the server, so it decides (it
@@ -457,22 +480,23 @@ const SERVER_REFUSALS: Record<string, BuyRefusal> = {
  * first so they count; "short" here is only this phone's view, so the server
  * is still asked. `null` when bought; otherwise why not.
  */
-export async function buyItem(learner: string, item: ShopItem): Promise<BuyRefusal | null> {
-  const local = buyRefusal(learner, item);
+export async function buyItem(learner: string, item: ShopItem, shareId?: string): Promise<BuyRefusal | null> {
+  const local = buyRefusal(learner, item, shareId);
   if (local && local !== "short") return local;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   try {
     await SyncEngine.flush();
     const done = await withFreshToken((token) =>
-      request<{ key: string; rev: number; body: Record<string, unknown> }>("/shop/buy", {
+      request<{ key: string; rev: number; body: Record<string, unknown>; gifts?: ShopGift[] }>("/shop/buy", {
         method: "POST",
         token,
-        body: { learnerId: learner, itemId: item.id },
+        body: { learnerId: learner, itemId: item.id, ...(shareId ? { shareId } : {}) },
         timeoutMs: 12_000,
       }),
     );
     // Kept at once, as a pull would: merged, its revision remembered, listeners told.
     applyDoc({ kind: "coinDevice", key: done.key, rev: done.rev, serverSeq: 0, body: done.body });
+    if (done.gifts?.length) onGifts(learner, done.gifts);
     return null;
   } catch (e) {
     if (e instanceof ApiError) return e.isOffline ? "offline" : (SERVER_REFUSALS[e.code] ?? "failed");

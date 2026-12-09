@@ -1,24 +1,48 @@
 /**
- * Tests only: a stand-in for the server's `/shop/buy` with the same rules,
+ * Tests only: a stand-in for the server's shop routes with the same rules,
  * recording on `<learner>:shop`. Use from a `vi.mock("…/sync/api")` factory.
  */
 import type { ApiError as ApiErrorType } from "./sync/api";
 
-export const shopServer = { offline: false, calls: 0 };
+export const shopServer = {
+  offline: false,
+  calls: 0,
+  /** Shares sent with `/shop/shares`. */
+  sent: [] as unknown[],
+  /** What `GET /shop/shares/…` answers as offers. */
+  offers: [] as unknown[],
+  /** Gifts the next buy or claim pays. */
+  gifts: [] as unknown[],
+  lastBuy: null as Record<string, unknown> | null,
+};
 
 export function fakeShopRequest(real: { ApiError: typeof ApiErrorType; request: (...a: never[]) => unknown }) {
-  return async (path: string, opts: { body?: unknown } = {}) => {
-    if (path !== "/shop/buy") return (real.request as (...a: unknown[]) => unknown)(path, opts);
+  return async (path: string, opts: { body?: unknown; method?: string } = {}) => {
+    if (!path.startsWith("/shop/")) return (real.request as (...a: unknown[]) => unknown)(path, opts);
     shopServer.calls += 1;
     if (shopServer.offline) throw new real.ApiError(0, "api_unreachable", "offline");
-    const shop = await import("./shop");
-    const { learnerId, itemId } = opts.body as {
-      learnerId: string;
-      itemId: string;
+    const takeGifts = () => {
+      const g = shopServer.gifts;
+      shopServer.gifts = [];
+      return g;
     };
+    if (path === "/shop/shares") {
+      shopServer.sent.push(opts.body);
+      return { id: "s-new" };
+    }
+    if (path.startsWith("/shop/shares/")) {
+      return opts.method === "DELETE" ? null : { offers: shopServer.offers, mine: [] };
+    }
+    if (path === "/shop/gifts/claim") {
+      const { learnerId } = opts.body as { learnerId: string };
+      return { key: `${learnerId}:shop`, rev: 1, body: {}, gifts: takeGifts() };
+    }
+    const shop = await import("./shop");
+    const { learnerId, itemId, shareId } = opts.body as { learnerId: string; itemId: string; shareId?: string };
+    shopServer.lastBuy = opts.body as Record<string, unknown>;
     const it = shop.ShopAPI.item(itemId);
     if (!it) throw new real.ApiError(409, "not_for_sale", "not for sale");
-    const why = shop.buyRefusal(learnerId, it);
+    const why = shop.buyRefusal(learnerId, it, shareId);
     if (why) throw new real.ApiError(409, why, why);
     const key = `${learnerId}:shop`;
     const mine = JSON.parse(localStorage.getItem(`koda_coin_device_v1__${key}`) ?? "{}");
@@ -27,6 +51,6 @@ export function fakeShopRequest(real: { ApiError: typeof ApiErrorType; request: 
       spent: (mine.spent ?? 0) + shop.priceOf(it),
       items: { ...mine.items, [itemId]: (mine.items?.[itemId] ?? 0) + 1 },
     };
-    return { key, body };
+    return { key, body, gifts: takeGifts() };
   };
 }

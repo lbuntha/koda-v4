@@ -6,7 +6,7 @@ import { COIN_HISTORY_KEPT, FOREVER, cleanCounter, newestWorn, trimCounter, type
 export { COIN_HISTORY_KEPT, FOREVER, mergeCoinCounters, type CoinCounter, type CoinEntry, type Worn } from "./coinCounter";
 
 /** Why a purchase was refused; `null` when it went through. */
-export type BuyRefusal = "short" | "owned" | "full" | "free" | "offline" | "failed";
+export type BuyRefusal = "short" | "owned" | "full" | "free" | "offline" | "failed" | "not_buddies" | "offer_gone";
 
 /**
  * A child's coin wallet: one grow-only record per device, like `xpLedger.ts`.
@@ -155,6 +155,12 @@ export const CoinLedger = {
     return true;
   },
 
+  /** Whether the child paid coins for this item (a buddy's gift is owned, not paid for). */
+  paidFor(learner: string, item: string): boolean {
+    return counters(learner).some(
+      (c) => (c.bought?.[item] ?? 0) > 0 || c.history.some((e) => e.why === "shop" && e.ref === item && e.coins < 0),
+    );
+  },
   /** How many of a shop item the child has bought, on every device. */
   bought(learner: string, item: string): number {
     return counters(learner).reduce((s, c) => s + (c.items[item] ?? 0), 0);
