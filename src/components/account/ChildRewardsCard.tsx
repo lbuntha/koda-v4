@@ -115,15 +115,15 @@ export function ChildRewardsCard({ learnerId, learnerName }: { learnerId: string
               return (
                 <li key={r.id} className="flex items-center gap-3 px-3 py-2">
                   <div className="min-w-0 flex-1">
-                    <p className={`truncate font-semibold ${hidden ? "text-muted" : "text-ink"}`}>{name}</p>
+                    <p className={`line-clamp-2 break-words font-semibold ${hidden ? "text-muted" : "text-ink"}`}>{name}</p>
                     {own && own !== r.price ? <p className="text-xs text-violet-700 dark:text-violet-300">{k("kodaSays", { coins: formatNumber(r.price) })}</p> : null}
                   </div>
+                  <span className="w-24 shrink-0">
                   <UIInput
                     key={`${r.id}-${own ?? r.price}`}
                     type="number"
                     inputMode="numeric"
                     aria-label={k("price", { name })}
-                    className="w-24"
                     min={MIN_PRICE}
                     max={MAX_PRICE}
                     disabled={hidden}
@@ -138,6 +138,7 @@ export function ChildRewardsCard({ learnerId, learnerName }: { learnerId: string
                       void save({ ...base, prices });
                     }}
                   />
+                  </span>
                   <UIToggle
                     label={name}
                     checked={!hidden}

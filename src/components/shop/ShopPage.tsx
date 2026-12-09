@@ -394,14 +394,12 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
                     const wearing = slot === "avatar" ? avatarSeed === artAvatarSeed(item.value) : worn?.id === item.id;
                     return (
                       <li key={item.id} className={`flex flex-col gap-2 rounded-2xl border bg-surface p-2.5 ${wearing ? "border-violet-500" : "border-line"} ${slot === "banner" ? "col-span-full" : ""}`} data-testid={`mine-item-${item.id}`}>
-                        <span className="relative block">
-                          <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
-                          {sharingMark(activity, item.id, t) ? (
-                            <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-full bg-surface px-2 py-0.5 text-[11px] font-bold text-violet-700 shadow-sm dark:text-violet-300" data-testid={`mark-${item.id}`}>
-                              {sharingMark(activity, item.id, t)}
-                            </span>
-                          ) : null}
-                        </span>
+                        <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
+                        {sharingMark(activity, item.id, t) ? (
+                          <span className="self-start truncate rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" data-testid={`mark-${item.id}`}>
+                            {sharingMark(activity, item.id, t)}
+                          </span>
+                        ) : null}
                         {!item.collection || item.names ? <p className="truncate px-0.5 text-sm font-bold text-ink">{name(item)}</p> : null}
                         {item.kind !== "frame" && shop.share.enabled && paidFor(learner, item.id) ? (
                           <UIButton size="sm" variant="secondary" fullWidth icon={<Gift aria-hidden="true" />} onClick={() => setSharing(item)}>

@@ -94,6 +94,18 @@ async def _nickname(db: AsyncIOMotorDatabase, family_id: str | None, learner: st
 ACTIVITY_SHOWN = 50
 
 
+async def _owns(db: AsyncIOMotorDatabase, row: dict[str, Any], to_family: str | None) -> bool:
+    """Whether the share's buddy owns the item already."""
+    family = to_family or row.get("toFamily")
+    if family is None:
+        rel = await db.buddy_relationships.find_one({"_id": row["relationshipId"]}) or {}
+        family = next((p["familyId"] for p in rel.get("participants") or [] if p["learnerId"] == row["toLearner"]), None)
+    if family is None:
+        return False
+    bodies = [r.get("body") or {} for r in await shop.records(db, family, row["toLearner"])]
+    return shop.bought_of(bodies, row["itemId"]) > 0
+
+
 async def activity(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, Any]]:
     """Shares to and from this child in the last 30 days, newest first, with what happened."""
     since = now() - LIFETIME
@@ -113,6 +125,8 @@ async def activity(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, Any
         else:
             who = await _nickname(db, row.get("fromFamily"), row["fromLearner"])
         state = "taken" if row.get("usedAt") else "stopped" if row.get("cancelledAt") else "waiting"
+        if state == "waiting" and await _owns(db, row, family if outgoing else None):
+            state = "theyHave"  # the buddy got it another way: this share can never be taken
         out.append(
             {
                 "id": row["_id"],

@@ -236,6 +236,7 @@ describe("sharing activity", () => {
       act1({ id: "i1", itemId: "banner-exploring", direction: "in", who: null, discount: 100, state: "waiting" }),
       act1({ id: "o1", state: "taken" }),
       act1({ id: "o2", itemId: "banner-stargazing", state: "stopped" }),
+      act1({ id: "o3", itemId: "banner-exploring", state: "theyHave" }),
     ];
     own({ "banner-fishing": 1 });
     render(<ShopPage />);
@@ -247,6 +248,7 @@ describe("sharing activity", () => {
     expect(within(incoming).getByRole("button", { name: "Take it" })).toBeTruthy();
     expect(screen.getByTestId("sharing-o1").textContent).toContain("Sam took it");
     expect(screen.getByTestId("sharing-o2").textContent).toContain("Stopped");
+    expect(screen.getByTestId("sharing-o3").textContent).toContain("Sam has it");
   });
 
   it("an offer for a picture the child already has says so instead of Take it", async () => {

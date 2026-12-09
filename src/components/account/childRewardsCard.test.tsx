@@ -39,7 +39,7 @@ describe("a parent's rewards card", () => {
   it("shows the week and every Koda reward switched on", async () => {
     await open();
     const card = screen.getByTestId("child-rewards");
-    expect(card.textContent).toContain("This week: 120 coins earned · 1 rewards given");
+    expect(card.textContent).toContain("This week: 120 coins earned · rewards given: 1");
     expect(within(card).getByRole("switch", { name: "30 min cartoon" }).getAttribute("aria-checked")).toBe("true");
   });
 

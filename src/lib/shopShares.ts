@@ -40,7 +40,8 @@ export interface ShareActivity {
   direction: "in" | "out";
   /** The buddy's leaderboard nickname, only when they share it. */
   who: string | null;
-  state: "waiting" | "taken" | "stopped";
+  /** `theyHave`: the buddy got it another way, so it can never be taken. */
+  state: "waiting" | "taken" | "stopped" | "theyHave";
   at: string;
 }
 

@@ -271,3 +271,15 @@ async def test_activity_names_a_buddy_only_when_they_share_their_name(client, si
     old = await db.shop_shares.find_one({})
     await db.shop_shares.update_one({"_id": old["_id"]}, {"$set": {"createdAt": old["createdAt"].replace(year=old["createdAt"].year - 1)}})
     assert await activity(client, mia) == []
+
+
+async def test_activity_says_when_the_buddy_got_it_another_way(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:lab-robot")
+    await share(client, mia, rel)
+    assert (await buy(client, sam, "art:lab-robot")).status_code == 200  # bought at full price, not through the share
+    assert [a["state"] for a in await activity(client, mia)] == ["theyHave"]
+    assert [a["state"] for a in await activity(client, sam)] == ["theyHave"]

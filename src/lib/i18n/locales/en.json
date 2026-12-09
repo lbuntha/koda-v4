@@ -7618,7 +7618,8 @@
       "nothing": "Nothing shared yet. Share a picture you bought from My things.",
       "markGift": "Gift · {name}",
       "markShared": "Shared · {n}",
-      "youHave": "You have it"
+      "youHave": "You have it",
+      "hasIt": "{name} has it"
     },
     "tabRewards": "Rewards",
     "tabSharing": "Sharing"
@@ -7693,7 +7694,7 @@
   "parentRewards": {
     "title": "Rewards",
     "subtitle": "{name} saves coins from learning and asks you for these.",
-    "week": "This week: {earned} coins earned · {given} rewards given",
+    "week": "This week: {earned} coins earned · rewards given: {given}",
     "asking": "Asking now",
     "held": "{coins} coins held",
     "give": "Give",

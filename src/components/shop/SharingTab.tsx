@@ -68,7 +68,7 @@ export function SharingTab({
                 a,
                 a.state === "taken" ? (
                   chip(t("shop.sharing.youTook"), "emerald")
-                ) : has(a.itemId) ? (
+                ) : a.state === "theyHave" || has(a.itemId) ? (
                   chip(t("shop.sharing.youHave"), "muted")
                 ) : (
                   <UIButton size="sm" onClick={() => onTake(a.itemId)}>
@@ -91,6 +91,8 @@ export function SharingTab({
                   ? chip(t("shop.sharing.took", { name: who(a) }), "emerald")
                   : a.state === "stopped"
                     ? chip(t("shop.sharing.stopped"), "muted")
+                    : a.state === "theyHave"
+                      ? chip(t("shop.sharing.hasIt", { name: who(a) }), "muted")
                     : chip(t("shop.sharing.waiting"), "violet"),
               ),
             )}
