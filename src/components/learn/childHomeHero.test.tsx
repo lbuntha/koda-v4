@@ -31,7 +31,9 @@ describe("Child Home banner", () => {
     expect(heroSrc()).toContain("koda-home-hero.webp");
     expect(container.querySelectorAll("img")).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Banner collection" }));
+    const bannerPicker = screen.getByRole("button", { name: "Banner collection" });
+    expect(bannerPicker.textContent).toBe("");
+    fireEvent.click(bannerPicker);
     const gallery = within(screen.getByRole("dialog", { name: "Banner collection" }));
     expect(gallery.getByText("Storybook Meadow").closest("li")?.getAttribute("aria-current")).toBe("true");
     expect(gallery.getByText("Fishing Pond").closest("li")?.textContent).toContain("Unlocks at Level 3");

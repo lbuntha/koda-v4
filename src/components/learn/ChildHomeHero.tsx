@@ -149,9 +149,15 @@ export function ChildHomeHero({ level, showMascot, greeting }: {
             }) : t("childLearning.banner.complete")}
           </p>
         </div>
-        <UIButton type="button" size="sm" variant="secondary" icon={<Images aria-hidden />} aria-haspopup="dialog" onClick={() => setCollectionOpen(true)}>
-          {t("childLearning.banner.collection")}
-        </UIButton>
+        <UIButton
+          type="button"
+          size="icon"
+          variant="secondary"
+          icon={<Images aria-hidden />}
+          aria-label={t("childLearning.banner.collection")}
+          aria-haspopup="dialog"
+          onClick={() => setCollectionOpen(true)}
+        />
       </div>
       <UIModal isOpen={collectionOpen} onClose={() => setCollectionOpen(false)} title={t("childLearning.banner.collection")}>
         <ul className="grid grid-cols-2 gap-2 sm:gap-3">
