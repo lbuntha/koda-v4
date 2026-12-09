@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CalendarCheck, Check, Gift, ListChecks, Target, Timer, type LucideIcon } from "lucide-react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { rewardName, type GoalId, type GoalStand, type RewardWin, type RewardsView } from "../../lib/rewards";
+import { RewardIllustration } from "../rewards/RewardIllustration";
 import { UIButton, UIRewardIcon } from "../ui";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
@@ -69,9 +70,13 @@ export function RewardsTab({ view }: { view: RewardsView | "offline" | null }) {
                 className={`flex items-center gap-3 rounded-2xl p-3 ${gift ? "bg-emerald-50 dark:bg-emerald-500/10" : "bg-surface-muted"}`}
                 data-testid={`reward-answer-${w.id}`}
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white ${gift ? "bg-emerald-500" : "bg-indigo-500"}`}>
-                  <Gift className="h-5 w-5" aria-hidden="true" />
-                </span>
+                {gift ? (
+                  <RewardIllustration rewardId={gift.id} className="size-11" />
+                ) : (
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-500 text-white">
+                    <Gift className="size-5" aria-hidden="true" />
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-ink">{gift ? t("rewards.gave", { reward: rewardName(gift.name, language) }) : t("rewards.notNow")}</p>
                   <p className="line-clamp-2 text-sm text-muted">{t("rewards.forGoal", { goal: goalText(t, "rewards", standFor(w)) })}</p>

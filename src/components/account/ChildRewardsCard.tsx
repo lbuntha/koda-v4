@@ -14,6 +14,7 @@ import {
   type RewardWin,
 } from "../../lib/rewards";
 import { themeSystem } from "../../lib/themeSystem";
+import { RewardIllustration } from "../rewards/RewardIllustration";
 import { goalText } from "../shop/RewardsTab";
 import { UIButton, UIInput, UISectionHeader, UIToggle } from "../ui";
 
@@ -120,6 +121,7 @@ export function ChildRewardsCard({ learnerId, learnerName }: { learnerId: string
                   <div className="flex flex-wrap gap-2">
                     {canGive.map((r) => (
                       <UIButton key={r.id} size="sm" variant="secondary" disabled={busy !== null} onClick={() => void answer(w.id, r.id)}>
+                        <RewardIllustration rewardId={r.id} className="size-8" />
                         {rewardName(r.name, language)}
                       </UIButton>
                     ))}
@@ -172,6 +174,7 @@ export function ChildRewardsCard({ learnerId, learnerName }: { learnerId: string
                 const hidden = s.hidden.includes(r.id);
                 return (
                   <li key={r.id} className="flex items-center gap-3 px-3 py-2">
+                    <RewardIllustration rewardId={r.id} className="size-10" />
                     <p className={`min-w-0 flex-1 break-words font-semibold ${hidden ? "text-muted" : "text-ink"}`}>{name}</p>
                     <UIToggle
                       label={name}
@@ -183,6 +186,7 @@ export function ChildRewardsCard({ learnerId, learnerName }: { learnerId: string
               })}
               {s.own.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 px-3 py-2">
+                  <RewardIllustration rewardId={r.id} className="size-10" />
                   <p className="min-w-0 flex-1 break-words font-semibold text-ink">{r.name}</p>
                   <UIButton
                     size="sm"

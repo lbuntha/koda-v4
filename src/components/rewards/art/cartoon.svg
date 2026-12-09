@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x2="1" y2="1">
+      <stop stop-color="#ebe6ff"/>
+      <stop offset="1" stop-color="#bbb0ff"/>
+    </linearGradient>
+    <linearGradient id="tv" x2="1" y2="1">
+      <stop stop-color="#9b79f5"/>
+      <stop offset="1" stop-color="#5437a9"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="1" y2="1">
+      <stop stop-color="#fff3af"/>
+      <stop offset="1" stop-color="#ffc767"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#tile)"/>
+  <path d="M24 24v12m-6-6h12m73 57v10m-5-5h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="101" cy="30" r="3" fill="#fff" opacity=".8"/>
+  <ellipse cx="64" cy="103" rx="36" ry="5" fill="#5941ae" opacity=".16"/>
+  <path d="m54 32 10 11 12-15M43 90l-3 8m45-8 3 8" fill="none" stroke="#523698" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="27" y="42" width="74" height="52" rx="15" fill="url(#tv)"/>
+  <rect x="34" y="49" width="60" height="38" rx="10" fill="url(#screen)"/>
+  <path d="m64 53 4 8 9 1-6 7 1 9-8-4-8 4 1-9-6-7 9-1z" fill="#fff8ed"/>
+  <circle cx="60" cy="66" r="1.4" fill="#765088"/>
+  <circle cx="68" cy="66" r="1.4" fill="#765088"/>
+  <path d="M62 70q2 2 4 0" fill="none" stroke="#765088" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M43 62v8m-4-4h8m38 2v8m-4-4h8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+</svg>

@@ -5,6 +5,8 @@ import * as api from "../../lib/sync/api";
 import * as session from "../../lib/sync/session";
 import { SyncEngine, type SyncStatus } from "../../lib/sync/engine";
 import { RewardMoments, SYNC_SETTLE_MS } from "./RewardMoments";
+import storyArt from "./art/bedtime-story.svg";
+import giftArt from "./art/gift.svg";
 
 const win = (over: Partial<RewardWin> = {}): RewardWin => ({ id: "w1", goal: "plan", day: "2026-12-09", status: "waiting", reward: null, coins: 20, at: "", answeredAt: null, ...over });
 const view = (wins: RewardWin[]): RewardsView => ({
@@ -40,7 +42,18 @@ describe("reward moments for a child", () => {
     vi.spyOn(Rewards, "load").mockResolvedValue(view([win({ status: "given", reward: { id: "story", name: { en: "Bedtime story", km: "" } } })]));
     render(<RewardMoments learnerId="mia" />);
     await settle();
-    expect(screen.getByTestId("reward-moment-given").textContent).toContain("Bedtime story!");
+    const card = screen.getByTestId("reward-moment-given");
+    expect(card.textContent).toContain("Bedtime story!");
+    expect(card.querySelector("img")?.getAttribute("src")).toBe(storyArt);
+  });
+
+  it("uses the gift illustration for custom rewards", async () => {
+    vi.spyOn(Rewards, "load").mockResolvedValue(view([win({ status: "given", reward: { id: "own-park", name: "Go to the park" } })]));
+    render(<RewardMoments learnerId="mia" />);
+    await settle();
+    const card = screen.getByTestId("reward-moment-given");
+    expect(card.textContent).toContain("Go to the park!");
+    expect(card.querySelector("img")?.getAttribute("src")).toBe(giftArt);
   });
 
   it("looks again a moment after the device sends its work", async () => {
@@ -86,10 +99,16 @@ describe("reward moments for a parent", () => {
     const card = screen.getByTestId("reward-moment-ask");
     expect(card.textContent).toContain("Mia reached a goal");
     expect(card.textContent).toContain("Mia got 20 coins from Koda. Give a reward too?");
-    fireEvent.click(screen.getByRole("button", { name: "Bedtime story" }));
+    const choice = screen.getByRole("button", { name: "Bedtime story" });
+    expect(choice.querySelector("img")?.getAttribute("src")).toBe(storyArt);
+    fireEvent.click(choice);
     await settle();
     expect(give).toHaveBeenCalledWith("mia", "w1", "story");
     expect(screen.getByRole("status").textContent).toContain("Sent! Mia will see it.");
+    expect(card.querySelector("img")?.getAttribute("src")).toBe(storyArt);
+    expect(card.textContent).toContain("Bedtime story");
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    expect(screen.queryByTestId("reward-moment-ask")).toBeNull();
   });
 
   it("Later closes it without answering", async () => {

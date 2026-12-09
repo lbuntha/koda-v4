@@ -3,6 +3,7 @@ import { useT } from "../../../lib/i18n";
 import { ShopAPI, useShop } from "../../../lib/shop";
 import { GOAL_IDS, MAX_KODA_REWARDS, type GoalsRule, type KodaReward } from "../../../lib/rewards";
 import { themeSystem } from "../../../lib/themeSystem";
+import { RewardIllustration } from "../../rewards/RewardIllustration";
 import { UIButton, UIToggleRow } from "../../ui";
 import { NumberField, TextField } from "./fields";
 
@@ -54,13 +55,19 @@ export function RewardsCard() {
         ))}
       </ul>
 
-      <h3 className={heading}>{k("rewardsTitle")}</h3>
+      <h3 className="koda-admin-label uppercase">{k("rewardsTitle")}</h3>
       <ul className="space-y-2">
         {rewards.list.map((r) => (
-          <li key={r.id} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 rounded-2xl border border-line p-2" data-testid={`admin-reward-${r.id}`}>
+          <li
+            key={r.id}
+            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-2 rounded-2xl border border-line p-2 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto]"
+            data-testid={`admin-reward-${r.id}`}
+          >
+            <RewardIllustration rewardId={r.id} className="row-span-2 size-11 self-center sm:row-span-1 sm:size-12" />
             <TextField label={k("english")} value={r.name.en} onCommit={(en) => en && change(r.id, { name: { ...r.name, en } })} />
             <TextField label={k("khmer")} lang="km" value={r.name.km} onCommit={(km) => change(r.id, { name: { ...r.name, km } })} />
             <UIButton
+              className="col-start-3 row-start-1 row-span-2 self-center sm:col-start-4 sm:row-span-1"
               size="sm"
               variant="ghost"
               aria-label={k("remove", { name: r.name.en })}

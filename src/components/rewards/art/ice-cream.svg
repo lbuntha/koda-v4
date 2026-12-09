@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x2="1" y2="1">
+      <stop stop-color="#e2fff1"/>
+      <stop offset="1" stop-color="#92e5c4"/>
+    </linearGradient>
+    <linearGradient id="cone" x2="1" y2="1">
+      <stop stop-color="#ffe0a3"/>
+      <stop offset="1" stop-color="#df9851"/>
+    </linearGradient>
+    <linearGradient id="scoop" x2="1" y2="1">
+      <stop stop-color="#ffe2f3"/>
+      <stop offset="1" stop-color="#f389b2"/>
+    </linearGradient>
+    <clipPath id="waffle">
+      <path d="M43 62h42l-17 40q-4 8-8 0z"/>
+    </clipPath>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#tile)"/>
+  <path d="M30 32v14m-7-7h14m61 19v12m-6-6h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="95" cy="34" r="3" fill="#fff" opacity=".85"/>
+  <ellipse cx="64" cy="110" rx="23" ry="4" fill="#298866" opacity=".15"/>
+  <path d="M43 62h42l-17 40q-4 8-8 0z" fill="url(#cone)"/>
+  <path d="m39 66 39 34M48 60l39 34m-50-4 36-29m-28 41 39-32M53 110l34-30" clip-path="url(#waffle)" stroke="#aa663d" stroke-width="2" opacity=".3"/>
+  <path d="M41 54a23 23 0 0 1 46 0 8 8 0 0 1-5 14H46a8 8 0 0 1-5-14Z" fill="url(#scoop)"/>
+  <path d="M48 49a14 14 0 0 1 10-11" fill="none" stroke="#fff4fa" stroke-width="3" stroke-linecap="round"/>
+  <path d="m63 44 3 3m9 2 3-3m-22 9-4 2m22 2 4 2m-15 0 2-3" fill="none" stroke="#aa577d" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

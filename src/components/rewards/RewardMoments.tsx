@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Gift } from "lucide-react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { Rewards, rewardName, type ChildReward, type GoalStand, type RewardWin } from "../../lib/rewards";
 import { request } from "../../lib/sync/api";
@@ -8,6 +7,7 @@ import { SyncEngine } from "../../lib/sync/engine";
 import { withFreshToken } from "../../lib/sync/session";
 import { goalText } from "../shop/RewardsTab";
 import { UIBurst, UIButton, UIRewardIcon } from "../ui";
+import { RewardIllustration } from "./RewardIllustration";
 
 /** How often an open app looks again for news (a goal reached on another device, a parent's answer). */
 export const LOOK_EVERY_MS = 5 * 60_000;
@@ -78,7 +78,7 @@ export function RewardMoments({ learnerId, parent = false, hold = false }: { lea
   const { t, language } = useT();
   const [queue, setQueue] = useState<Moment[]>([]);
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sentReward, setSentReward] = useState<ChildReward | null>(null);
   const who = learnerId ? `child_${learnerId}` : "parent";
   const kids = useRef<{ id: string; name: string }[] | null>(null);
 
@@ -124,29 +124,27 @@ export function RewardMoments({ learnerId, parent = false, hold = false }: { lea
   const close = useCallback(() => {
     if (!now) return;
     markSeen(who, now.key);
-    setSent(false);
+    setSentReward(null);
     setQueue((q) => q.slice(1));
   }, [now, who]);
 
   useEffect(() => {
-    if (!now) return;
+    if (!now || hold || busy) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [now, close]);
+  }, [now, close, hold, busy]);
 
   // Never over a lesson: the moment waits for the round to end.
   if (!now || hold || typeof document === "undefined") return null;
 
-  const answer = async (rewardId: string | null) => {
+  const answer = async (reward: ChildReward | null) => {
     if (now.kind !== "ask") return;
     setBusy(true);
-    const why = await Rewards.answer(now.learner, now.win.id, rewardId);
+    const why = await Rewards.answer(now.learner, now.win.id, reward?.id ?? null);
     setBusy(false);
-    if (rewardId && !why) {
-      setSent(true);
-      window.setTimeout(close, 1400);
-    } else close();
+    if (reward && !why) setSentReward(reward);
+    else close();
   };
 
   const tag = "font-mono text-[11px] font-black uppercase tracking-widest";
@@ -173,9 +171,7 @@ export function RewardMoments({ learnerId, parent = false, hold = false }: { lea
     body = (
       <>
         <UIBurst className="left-1/2 top-16" />
-        <div className="ui-pop-in mx-auto grid h-24 w-24 place-items-center rounded-full border-2 border-pink-200 bg-pink-50 text-pink-600 dark:border-pink-500/40 dark:bg-pink-950/60 dark:text-pink-300">
-          <Gift className="h-12 w-12" aria-hidden="true" />
-        </div>
+        <RewardIllustration rewardId={now.win.reward?.id} className="ui-pop-in mx-auto size-28" />
         <p className={`mt-4 ${tag} text-pink-600 dark:text-pink-400`}>{t("rewardMoments.giftTag")}</p>
         <h2 id="reward-moment-title" className="mt-1 text-2xl font-black text-ink">
           {t("rewardMoments.gift", { reward: now.win.reward ? rewardName(now.win.reward.name, language) : "" })}
@@ -189,28 +185,37 @@ export function RewardMoments({ learnerId, parent = false, hold = false }: { lea
   } else {
     body = (
       <>
-        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full border-2 border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300">
-          <Gift className="h-10 w-10" aria-hidden="true" />
-        </div>
+        <RewardIllustration rewardId={sentReward?.id} className={`mx-auto ${sentReward ? "ui-pop-in size-28" : "size-16"}`} />
         <p className={`mt-4 ${tag} text-emerald-600 dark:text-emerald-400`}>{t("rewardMoments.parentTag", { name: now.name })}</p>
         <h2 id="reward-moment-title" className="mt-1 text-xl font-black text-ink">
           {goalText(t, "parentRewards", now.numbers)}
         </h2>
-        {sent ? (
-          <p role="status" className="mt-4 font-bold text-emerald-700 dark:text-emerald-300">
-            {t("rewardMoments.sent", { name: now.name })}
-          </p>
+        {sentReward ? (
+          <>
+            <p className="mt-3 break-words text-lg font-bold text-ink">{rewardName(sentReward.name, language)}</p>
+            <p role="status" className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+              {t("rewardMoments.sent", { name: now.name })}
+            </p>
+            <UIButton className="mt-5" fullWidth onClick={close}>
+              {t("rewards.ok")}
+            </UIButton>
+          </>
         ) : (
           <>
             <p className="mt-2 text-sm text-muted">{t("rewardMoments.parentCoins", { name: now.name, coins: formatNumber(now.win.coins) })}</p>
-            <p className="mt-4 text-sm font-semibold text-muted">{t("rewardMoments.choose")}</p>
-            <div className="mt-2 flex flex-wrap justify-center gap-2">
-              {now.rewards.map((r) => (
-                <UIButton key={r.id} size="sm" variant="secondary" disabled={busy} onClick={() => void answer(r.id)}>
-                  {rewardName(r.name, language)}
-                </UIButton>
-              ))}
-            </div>
+            {now.rewards.length > 0 && (
+              <>
+                <p className="mt-4 text-sm font-semibold text-muted">{t("rewardMoments.choose")}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {now.rewards.map((r) => (
+                    <UIButton key={r.id} size="sm" variant="secondary" className="min-w-0 flex-col py-2" disabled={busy} onClick={() => void answer(r)}>
+                      <RewardIllustration rewardId={r.id} className="size-11" />
+                      <span className="max-w-full wrap-anywhere text-center leading-snug">{rewardName(r.name, language)}</span>
+                    </UIButton>
+                  ))}
+                </div>
+              </>
+            )}
             <div className="mt-5 grid grid-cols-2 gap-2">
               <UIButton variant="ghost" disabled={busy} onClick={() => void answer(null)}>
                 {t("rewardMoments.notNow")}
@@ -232,7 +237,7 @@ export function RewardMoments({ learnerId, parent = false, hold = false }: { lea
         aria-modal="true"
         aria-labelledby="reward-moment-title"
         data-testid={`reward-moment-${now.kind}`}
-        className="koda-celebrate relative w-full max-w-sm rounded-[32px] border-2 border-violet-200 bg-surface p-6 text-center shadow-2xl dark:border-violet-500/30"
+        className="koda-celebrate relative max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-[32px] border-2 border-violet-200 bg-surface p-5 text-center shadow-2xl sm:p-6 dark:border-violet-500/30"
       >
         {body}
       </div>

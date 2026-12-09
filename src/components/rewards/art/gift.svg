@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="tile" x2="1" y2="1">
+      <stop stop-color="#fff2d9"/>
+      <stop offset="1" stop-color="#ffc885"/>
+    </linearGradient>
+    <linearGradient id="box" x2="1" y2="1">
+      <stop stop-color="#ca8efa"/>
+      <stop offset="1" stop-color="#8550c8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#tile)"/>
+  <path d="M28 28v12m-6-6h12m68 6v12m-6-6h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="97" cy="29" r="3" fill="#fff" opacity=".85"/>
+  <ellipse cx="64" cy="103" rx="34" ry="5" fill="#9e5622" opacity=".15"/>
+  <path d="M64 50c-6-19-23-25-23-13 0 8 13 12 23 13Zm0 0c6-19 23-25 23-13 0 8-13 12-23 13Z" fill="none" stroke="#9852cb" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="35" y="59" width="58" height="38" rx="8" fill="url(#box)"/>
+  <rect x="30" y="48" width="68" height="17" rx="6" fill="#bb82ef"/>
+  <path d="M59 48h10v49H59z" fill="#fff2c2"/>
+  <path d="M39 65h17m16 0h17" stroke="#68359e" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+</svg>
