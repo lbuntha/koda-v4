@@ -1,4 +1,16 @@
 {
+  "gift": {
+    "tag": "Collection complete",
+    "open": "Open the gift",
+    "hint0": "A surprise is waiting for you!",
+    "hint1": "Ooh, something is inside…",
+    "hint2": "Almost! One more tap!",
+    "hint3": "You did it!",
+    "coinsNote": "coins for finishing the set",
+    "collected": "{done} of {total} collected",
+    "great": "Great!",
+    "howTo": "Tap the box three times to open it."
+  },
   "$meta": {
     "name": "English",
     "englishName": "English",

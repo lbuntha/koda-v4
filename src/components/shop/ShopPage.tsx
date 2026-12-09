@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Check, ChevronLeft, Gift, Ticket } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
@@ -27,7 +27,7 @@ import { SvgAsset } from "../../assets/svg";
 import { bannerThemeImage } from "../learn/ChildHomeHero";
 import { useItemName } from "./itemName";
 import { ShareSheet } from "./ShareSheet";
-import { refreshShares, sharePrice, useShareOffers, type ShareOffer } from "../../lib/shopShares";
+import { GiftInbox, refreshShares, sharePrice, useShareOffers, type ShareOffer } from "../../lib/shopShares";
 import { UIAvatar, UIAvatarFrame, UIButton, UIModal, UIRewardIcon, UITabs } from "../ui";
 import { useStreakOn } from "../../lib/streak";
 
@@ -129,6 +129,10 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const [paying, setPaying] = useState(false);
   const [sharing, setSharing] = useState<ShopItem | null>(null);
   const offers = useShareOffers(learner || null);
+  // A set finished before its gift existed (or on another phone) is paid here.
+  useEffect(() => {
+    if (learner) void GiftInbox.claim(learner);
+  }, [learner]);
 
   if (!learner) return null;
   const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
