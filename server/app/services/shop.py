@@ -137,11 +137,36 @@ def used_freezes(bodies: list[dict[str, Any]]) -> int:
     return len(keys)
 
 
-async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: str) -> dict[str, Any]:
-    """Spend for one item, or raise ``Refused``. Returns the learner's server record (key, rev, body)."""
+def share_price(price: int, discount: int) -> int:
+    """What a buddy pays for a shared picture: rounded down, never below 0."""
+    return max(0, price * (100 - discount) // 100)
+
+
+async def _share_for(db: AsyncIOMotorDatabase, share_id: str, learner: str, item_id: str) -> dict[str, Any]:
+    """The open share this buy uses, or a refusal: used, cancelled, expired, or no longer buddies."""
+    from app.services import shop_shares  # shop_shares builds on this module
+
+    row = await db.shop_shares.find_one(shop_shares.open_query(_id=share_id, toLearner=learner, itemId=item_id))
+    if row is None:
+        raise Refused("offer_gone", "That offer is no longer there.")
+    if await shop_shares.relationship(db, row["relationshipId"], learner) is None:
+        raise Refused("not_buddies", "You are not buddies any more.")
+    return row
+
+
+async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: str, share_id: str | None = None) -> dict[str, Any]:
+    """Spend for one item, or raise ``Refused``. Returns the learner's server record (key, rev, body).
+
+    With ``share_id`` the price is a buddy's discount off today's price; at 100 % it
+    is a gift: recorded as owned, 0 coins, and not "paid for" (it cannot be shared on).
+    """
     item = await find_item(db, item_id)
-    if item["price"] <= 0:
+    share = await _share_for(db, share_id, learner, item_id) if share_id else None
+    price = share_price(item["price"], share["discount"]) if share else item["price"]
+    why = "gift" if share and price == 0 else "shop"
+    if price <= 0 and why != "gift":
         raise Refused("free", "That is not for sale.")
+    item = {**item, "price": price}
     for _ in range(4):
         rows = await records(db, family_id, learner)
         bodies = [r.get("body") or {} for r in rows]
@@ -159,11 +184,12 @@ async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: s
         items = dict(body.get("items") or {})
         items[item_id] = num(items.get(item_id)) + 1
         body["items"] = items
-        bought = dict(body.get("bought") or {})
-        bought[item_id] = num(bought.get(item_id)) + 1
-        body["bought"] = bought
+        if why == "shop":
+            bought = dict(body.get("bought") or {})
+            bought[item_id] = num(bought.get(item_id)) + 1
+            body["bought"] = bought
         at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
-        entry = {"at": at, "coins": -item["price"], "why": "shop", "ref": item_id}
+        entry = {"at": at, "coins": -item["price"], "why": why, "ref": item_id}
         body["history"] = [*(body.get("history") or []), entry][-HISTORY_KEPT:]
         for field in ("days", "paid", "used", "equipped"):
             body.setdefault(field, {})
@@ -190,5 +216,7 @@ async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: s
             done = await db.docs.update_one({"_id": mine["_id"], "rev": rev}, {"$set": fields})
             if done.modified_count == 0:
                 continue
+        if share:
+            await db.shop_shares.update_one({"_id": share["_id"], "usedAt": None}, {"$set": {"usedAt": now()}})
         return {"key": shop_key(learner), "rev": rev + 1, "body": body, "item": item}
     raise AppError(503, "busy", "The shop is busy. Try again.")

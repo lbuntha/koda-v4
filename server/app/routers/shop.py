@@ -21,6 +21,7 @@ CanRead = Annotated[Principal, Depends(require("learner:read"))]
 class BuyIn(Model):
     learner_id: str = Field(alias="learnerId", min_length=1, max_length=80)
     item_id: str = Field(alias="itemId", min_length=1, max_length=120)
+    share_id: str | None = Field(default=None, alias="shareId", max_length=40)
 
 
 class BuyOut(Model):
@@ -43,7 +44,7 @@ async def _child(db: Db, p: Principal, learner_id: str) -> str:
 async def buy(body: BuyIn, db: Db, p: CanRead) -> BuyOut:
     """Buy one item for a child of this family (a child signed in may only buy for themselves)."""
     await _child(db, p, body.learner_id)
-    done = await shop_service.buy(db, p.family_id, body.learner_id, body.item_id)
+    done = await shop_service.buy(db, p.family_id, body.learner_id, body.item_id, body.share_id)
     return BuyOut(key=done["key"], rev=done["rev"], body=done["body"], price=done["item"]["price"])
 
 

@@ -27,7 +27,7 @@ def share_id(from_learner: str, to_learner: str, item_id: str) -> str:
     return "shr_" + hashlib.sha256(key.encode()).hexdigest()[:20]
 
 
-def _open(**match: Any) -> dict[str, Any]:
+def open_query(**match: Any) -> dict[str, Any]:
     return {**match, "usedAt": None, "cancelledAt": None, "createdAt": {"$gt": now() - LIFETIME}}
 
 
@@ -58,7 +58,7 @@ async def create(
         raise shop.Refused("not_yours", "You can share only pictures you bought.")
 
     sid = share_id(learner, other["learnerId"], item_id)
-    others_open = await db.shop_shares.count_documents(_open(fromLearner=learner, _id={"$ne": sid}))
+    others_open = await db.shop_shares.count_documents(open_query(fromLearner=learner, _id={"$ne": sid}))
     if others_open >= MAX_OPEN:
         raise shop.Refused("too_many", "You are sharing as many as you can. Cancel one first.")
     await db.shop_shares.update_one(
@@ -92,7 +92,7 @@ async def _sharer(db: AsyncIOMotorDatabase, row: dict[str, Any]) -> dict[str, st
 
 async def offers_for(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, Any]]:
     out = []
-    async for row in db.shop_shares.find(_open(toLearner=learner)).sort("createdAt", -1):
+    async for row in db.shop_shares.find(open_query(toLearner=learner)).sort("createdAt", -1):
         if await relationship(db, row["relationshipId"], learner) is None:
             continue
         out.append({"id": row["_id"], "itemId": row["itemId"], "discount": row["discount"], "from": await _sharer(db, row)})
@@ -100,7 +100,7 @@ async def offers_for(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, A
 
 
 async def mine(db: AsyncIOMotorDatabase, learner: str) -> list[dict[str, Any]]:
-    rows = db.shop_shares.find(_open(fromLearner=learner)).sort("createdAt", -1)
+    rows = db.shop_shares.find(open_query(fromLearner=learner)).sort("createdAt", -1)
     return [{"id": r["_id"], "itemId": r["itemId"], "discount": r["discount"], "relationshipId": r["relationshipId"]} async for r in rows]
 
 

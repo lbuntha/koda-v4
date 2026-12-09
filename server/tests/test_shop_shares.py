@@ -121,3 +121,71 @@ async def test_sharer_cancels(client, signup_body, db):
     r = await client.delete(f"/shop/shares/{mia_learner['id']}/{shared['id']}", headers=auth(mia_child))
     assert r.status_code == 204
     assert (await shares(client, sam))["offers"] == []
+
+
+async def record(client, who):
+    _, learner, child = who
+    docs = (await client.get("/sync/changes?since=0&limit=500", headers=auth(child))).json()["docs"]
+    return next(d for d in docs if d["kind"] == "coinDevice" and d["key"] == f"{learner['id']}:shop")["body"]
+
+
+async def test_buying_through_a_share_pays_the_discount(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:lab-robot")
+    shared = (await share(client, mia, rel)).json()
+    r = await buy(client, sam, "art:lab-robot", share=shared["id"])
+    assert r.status_code == 200, r.text
+    assert r.json()["price"] == 125 and (await record(client, sam))["spent"] == 125
+    assert (await db.shop_shares.find_one({"_id": shared["id"]}))["usedAt"] is not None
+    assert (await shares(client, sam))["offers"] == []
+
+
+async def test_a_used_share_is_gone(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db, "a", "b")
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:a")
+    shared = (await share(client, mia, rel, item="art:a")).json()
+    assert (await buy(client, sam, "art:a", share=shared["id"])).status_code == 200
+    assert code(await buy(client, sam, "art:b", share=shared["id"])) == "offer_gone"
+
+
+async def test_a_gift_costs_nothing_and_cannot_be_passed_on(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await buy(client, mia, "art:lab-robot")
+    shared = (await share(client, mia, rel, discount=100)).json()
+    r = await buy(client, sam, "art:lab-robot", share=shared["id"])
+    assert r.status_code == 200, r.text
+    body = await record(client, sam)
+    assert r.json()["price"] == 0 and body["spent"] == 0 and body["items"] == {"art:lab-robot": 1}
+    assert body["history"][-1]["why"] == "gift" and body["history"][-1]["coins"] == 0
+    assert code(await share(client, sam, rel)) == "not_yours"
+
+
+async def test_price_changed_after_sharing(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:lab-robot")
+    shared = (await share(client, mia, rel)).json()
+    await db.defaults.update_one({"_id": "shop"}, {"$set": {"value.collections.0.price": 300}})
+    assert (await buy(client, sam, "art:lab-robot", share=shared["id"])).json()["price"] == 150
+
+
+async def test_blocked_buddies_cannot_use_an_old_share(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await coins(client, sam)
+    await buy(client, mia, "art:lab-robot")
+    shared = (await share(client, mia, rel)).json()
+    parent, learner, _ = mia
+    await client.post(f"/leaderboard/buddies/{learner['id']}/{rel}/block", headers=auth(parent))
+    assert code(await buy(client, sam, "art:lab-robot", share=shared["id"])) == "not_buddies"
