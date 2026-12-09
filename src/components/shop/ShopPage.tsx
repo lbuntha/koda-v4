@@ -228,7 +228,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
             fullWidth={!row}
             className={row ? "shrink-0" : "mt-auto"}
             disabled={Boolean(blocked)}
-            icon={<UIRewardIcon kind="coins" size={16} />}
+            icon={offer?.discount === 100 ? <Gift aria-hidden="true" /> : <UIRewardIcon kind="coins" size={16} />}
             aria-label={offer?.discount === 100 ? t("shop.share.take") : t("shop.buyFor", { name: name(item), price: formatNumber(price) })}
             onClick={() => {
               setRefused(null);
@@ -401,7 +401,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
               {t("shop.notNow")}
             </UIButton>
             <UIButton fullWidth onClick={() => void confirm()} disabled={paying} data-testid="shop-confirm">
-              {paying ? t("shop.paying") : t("shop.buy")}
+              {paying ? t("shop.paying") : buying && offerOn(buying)?.discount === 100 ? t("shop.share.take") : t("shop.buy")}
             </UIButton>
           </div>
         }
@@ -411,10 +411,16 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
             <div className={buying.kind === "banner" ? "" : "mx-auto w-32"}>
               <ShopItemPicture item={buying} avatarSeed={avatarSeed} name={name(buying)} />
             </div>
-            <p className="text-center text-base font-bold text-ink">
-              {t("shop.confirm", { price: formatNumber(costOf(buying)) })}
-            </p>
-            <p className="text-center text-sm text-muted">{t("shop.after", { count: formatNumber(Math.max(0, balance - costOf(buying))) })}</p>
+            {offerOn(buying)?.discount === 100 ? (
+              <p className="text-center text-base font-bold text-ink">{t("shop.share.giftNote", { name: fromName(offerOn(buying)!) })}</p>
+            ) : (
+              <>
+                <p className="text-center text-base font-bold text-ink">
+                  {t("shop.confirm", { price: formatNumber(costOf(buying)) })}
+                </p>
+                <p className="text-center text-sm text-muted">{t("shop.after", { count: formatNumber(Math.max(0, balance - costOf(buying))) })}</p>
+              </>
+            )}
             {refused ? <p className="text-center text-sm font-bold text-rose-600">{t(`shop.refused.${refused}`)}</p> : null}
           </div>
         ) : null}

@@ -116,7 +116,13 @@ describe("offers in the shop", () => {
     await settle();
     const card = within(screen.getByTestId("shop-offers")).getByTestId("shop-item-banner-fishing");
     expect(within(card).getByText("Gift from Sam")).toBeTruthy();
-    expect(within(card).getByRole("button", { name: /Take it/ })).toBeTruthy();
+    fireEvent.click(within(card).getByRole("button", { name: /Take it/ }));
+    expect(screen.getByText("Sam gives you this as a gift.")).toBeTruthy();
+    expect(screen.queryByText(/Buy it for/)).toBeNull();
+    fireEvent.click(screen.getByTestId("shop-confirm"));
+    await settle();
+    expect(server.lastBuy).toMatchObject({ shareId: "s1" });
+    expect(CoinLedger.balance("mia")).toBe(1000);
   });
 
   it("names a buddy who shares nothing as 'a buddy'", async () => {

@@ -1753,6 +1753,13 @@
     "hintOf": "Hint {level} of {total}",
     "moreHelp": "More help",
     "readAloud": "Read question aloud",
+    "example": {
+      "title": "Learn with an example",
+      "question": "Question",
+      "solution": "Solution",
+      "readSolution": "Read solution aloud",
+      "back": "Back to practice"
+    },
     "hideHint": "Hide hint",
     "step": {
       "warmup": "Warm-up 🌱",
@@ -7563,6 +7570,7 @@
       "note": "You keep yours. Your buddy buys their own at this price.",
       "offerFrom": "From {name} · {percent}% off",
       "giftFrom": "Gift from {name}",
+      "giftNote": "{name} gives you this as a gift.",
       "take": "Take it",
       "offers": "Offers from buddies",
       "sharedWith": "Shared",
