@@ -16,6 +16,8 @@ export const shopServer = {
   /** Gifts the next buy or claim pays. */
   gifts: [] as unknown[],
   lastBuy: null as Record<string, unknown> | null,
+  /** What `GET /shop/shares/…/activity` answers. */
+  activity: [] as unknown[],
 };
 
 export function fakeShopRequest(real: { ApiError: typeof ApiErrorType; request: (...a: never[]) => unknown }) {
@@ -32,6 +34,7 @@ export function fakeShopRequest(real: { ApiError: typeof ApiErrorType; request: 
       shopServer.sent.push(opts.body);
       return { id: "s-new" };
     }
+    if (path.startsWith("/shop/shares/") && path.endsWith("/activity")) return { activity: shopServer.activity };
     if (path.startsWith("/shop/shares/")) {
       if (opts.method === "DELETE") {
         const id = path.split("/").pop();

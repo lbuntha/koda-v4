@@ -33,6 +33,17 @@ export interface MyShare {
   relationshipId: string;
 }
 
+export interface ShareActivity {
+  id: string;
+  itemId: string;
+  discount: Discount;
+  direction: "in" | "out";
+  /** The buddy's leaderboard nickname, only when they share it. */
+  who: string | null;
+  state: "waiting" | "taken" | "stopped";
+  at: string;
+}
+
 export type ShareRefusal = "offline" | "failed" | "not_buddies" | "not_yours" | "not_shareable" | "too_many" | "sharing_off" | "they_have_it";
 
 /** What a buddy pays: the discount off today's price, rounded down. */
@@ -72,6 +83,15 @@ export const ShopShares = {
       return "offline";
     }
   },
+  /** Shares to and from this child in the last 30 days, newest first. */
+  async activity(learner: string): Promise<ShareActivity[] | "offline"> {
+    if (offline()) return "offline";
+    try {
+      return (await call<{ activity: ShareActivity[] }>(`/shop/shares/${encodeURIComponent(learner)}/activity`, "GET")).activity;
+    } catch {
+      return "offline";
+    }
+  },
   async cancel(learner: string, id: string): Promise<boolean> {
     if (offline()) return false;
     try {
@@ -103,6 +123,22 @@ export function useShareOffers(learner: string | null | undefined): Map<string, 
     };
   }, [learner, tick]);
   return offers;
+}
+
+/** This child's sharing activity, loaded when online and again after a share changes. `null` while loading. */
+export function useShareActivity(learner: string | null | undefined): ShareActivity[] | "offline" | null {
+  const [list, setList] = useState<ShareActivity[] | "offline" | null>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => ShopShares.subscribe(() => setTick((t) => t + 1)), []);
+  useEffect(() => {
+    if (!learner) return;
+    let live = true;
+    void ShopShares.activity(learner).then((got) => live && setList(got));
+    return () => {
+      live = false;
+    };
+  }, [learner, tick]);
+  return list;
 }
 
 /** Ask the share lists again (after a buy used an offer). */

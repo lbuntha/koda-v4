@@ -19,7 +19,7 @@ export interface CoinsModalProps {
   onOpenShop?: () => void;
 }
 
-const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30", "shop", "gift", "collectionGift"] as const;
+const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30", "shop", "gift", "collectionGift", "rewardAsk", "rewardBack"] as const;
 
 /** Rows shown at first, and how many more each "See more" adds. */
 const FIRST_ROWS = 8;

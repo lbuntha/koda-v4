@@ -7485,7 +7485,9 @@
       "streak3": "3-day streak",
       "streak7": "7-day streak",
       "streak30": "30-day streak",
-      "shop": "Shop"
+      "shop": "Shop",
+      "rewardAsk": "Asked for a reward",
+      "rewardBack": "Reward coins came back"
     },
     "bought": "Bought: {name}",
     "seeMore": "See more ({count})",

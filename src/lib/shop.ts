@@ -15,6 +15,7 @@
  * 2026-12-08-coin-shop.md.
  */
 
+import { REWARDS_DEFAULTS, sanitiseRewards, type RewardsRule } from "./rewards";
 import { useSyncExternalStore } from "react";
 import { CoinLedger, type BuyRefusal } from "./coinLedger";
 import { SyncEngine } from "./sync";
@@ -104,11 +105,14 @@ export interface ShopConfig {
   collections: ShopCollection[];
   /** Children may share pictures they bought with buddies at a discount. */
   share: { enabled: boolean };
+  /** Parent rewards: Koda's list, on for Free and/or paid plans. */
+  rewards: RewardsRule;
 }
 
 export const SHOP_DEFAULTS: ShopConfig = {
   enabled: true,
   share: { enabled: true },
+  rewards: REWARDS_DEFAULTS,
   collections: [],
   items: [
     { id: "streak-freeze", kind: "freeze", price: 50, value: "" },
@@ -239,7 +243,7 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     collections.push(col);
     if (collections.length >= 50) break;
   }
-  return { enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false } };
+  return { enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false }, rewards: sanitiseRewards(raw?.rewards) };
 };
 
 /** The shop's id for a picture from an Art collection: by picture, so moving it keeps it bought. */
