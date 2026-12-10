@@ -91,9 +91,12 @@ export class KodaConversation {
       learnerId: currentLearnerId(),
       mode: this.start.mode,
       personaId: this.start.personaId,
-      lessonId: this.start.lessonId,
-      conceptKey: this.start.conceptKey,
-      skillId: this.start.skillId,
+      // Empty, never missing, when Koda was opened outside a lesson: readers of
+      // the log treat these as text, as they are on every other event.
+      lessonId: this.start.lessonId ?? "",
+      conceptKey: this.start.conceptKey ?? "",
+      skillId: this.start.skillId ?? "",
+      activityId: "",
       levelNumber: this.start.levelNumber,
       turns: this.turns,
       durationMs: Date.now() - this.startedAt,

@@ -115,6 +115,12 @@ describe("ticking steps off", () => {
     expect(stepDone(read, plan, [ev({ type: "lesson_completed", skillId: "koda-library", lessonId: "book-10@1" })], "kid")).toBe(false);
     expect(stepDone(read, plan, [ev({ type: "lesson_completed", skillId: "counting", lessonId: "book-1@1" })], "kid")).toBe(false);
   });
+
+  it("does not crash on a Koda conversation saved with no lesson, from before it was given one", () => {
+    const read = plan.steps.find((s) => s.kind === "read")!;
+    const talk = { ...ev({ type: "koda_conversation" }), lessonId: undefined } as unknown as LearningEvent;
+    expect(stepDone(read, plan, [talk], "kid")).toBe(false);
+  });
 });
 
 describe("one plan per day", () => {

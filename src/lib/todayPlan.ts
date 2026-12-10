@@ -145,7 +145,8 @@ export function stepDone(step: PlanStep, plan: TodayPlan, events: readonly Learn
            only the completed lesson. */
         return (
           Boolean(step.bookId) &&
-          e.lessonId.startsWith(`${step.bookId}@`) &&
+          // Optional chaining: Koda conversations logged before 2026-12-10 had no lessonId.
+          Boolean(e.lessonId?.startsWith(`${step.bookId}@`)) &&
           (e.type === "reading_finished" || (e.type === "lesson_completed" && e.skillId === LIBRARY))
         );
       case "puzzle":

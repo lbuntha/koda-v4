@@ -44,6 +44,14 @@ describe("what is recorded", () => {
     expect(JSON.stringify(recorded[0])).not.toMatch(/reply|answer|kodaSaid/i);
   });
 
+  it("fills the lesson fields with empty text when Koda was opened outside a lesson", async () => {
+    const { KodaConversation } = await load();
+    const talk = new KodaConversation({ mode: "voice" });
+    talk.said("what is a noun");
+    talk.end();
+    expect(recorded[0]).toMatchObject({ lessonId: "", skillId: "", activityId: "", conceptKey: "" });
+  });
+
   it("names the character who answered, not just 'Koda'", async () => {
     // Two children asking the same thing of Aoede and of Puck are not having
     // the same conversation, and a recommendation that averages them is worse

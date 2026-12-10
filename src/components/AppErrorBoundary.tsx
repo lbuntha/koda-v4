@@ -85,6 +85,11 @@ export class AppErrorBoundary extends React.Component<Props, State> {
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-surface-muted text-3xl">🧩</div>
           <h2 className="text-xl font-extrabold text-ink">{translate("round.crash.title")}</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">{translate("round.crash.body")}</p>
+          {import.meta.env.DEV && (
+            <pre className="mt-4 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-muted p-3 text-left font-mono text-[11px] text-muted">
+              {`${this.state.error.name}: ${this.state.error.message}\n${(this.state.error.stack ?? "").split("\n").slice(0, 8).join("\n")}`}
+            </pre>
+          )}
           <div className="mt-5">
             <button onClick={this.retry} className={themeSystem.button("primary", "lg", "w-full")}>
               <RotateCcw />

@@ -67,7 +67,7 @@ export function recentTags(books: readonly Passage[], bundles: readonly Collecti
   const found: ContentTags[] = [];
   for (const e of done) {
     if (e.skillId === LIBRARY_SKILL_ID) {
-      const book = books.find((b) => `${b.id}@${b.rev}` === e.lessonId || b.id === e.lessonId.split("@")[0]);
+      const book = books.find((b) => `${b.id}@${b.rev}` === e.lessonId || b.id === (e.lessonId ?? "").split("@")[0]);
       if (book) found.push(bookTags(book));
     } else if (e.skillId === TRACE_SKILL_ID) {
       const item = bundles.flatMap((b) => b.items).find((x) => x.item.id === e.lessonId)?.item;
