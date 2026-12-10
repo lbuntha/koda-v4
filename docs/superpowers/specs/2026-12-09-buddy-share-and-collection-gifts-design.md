@@ -115,9 +115,10 @@ Screens:
 - Shop Studio → collection page: a **Surprise gift** switch and a **coins** field
   (default 50 *(my call)*, 0–1000). Stored on the collection in the `shop` rule:
   `gift: {coins: number}`.
-- Completing = having **paid coins** for every picture the collection sells right
-  now (owner 2026-12-09): a discounted share counts (coins were spent), a 100 %
-  gift does not, so gifting a set to a buddy cannot farm the gift. Hidden pictures
+- Completing = **owning** every picture the collection sells right now. Owner
+  2026-12-10: a buddy's 100 % gift counts too (it was "paid coins only", but a
+  gifted picture cannot be bought, so it blocked the set's gift for good). A
+  sharer can share only what they paid for, so a gift is never passed on. Hidden pictures
   don't count *(my call)*.
 - Paid by the server inside the buy that completes the set: same server record,
   history `why: "collectionGift"`, `ref` = collection id, once per collection per

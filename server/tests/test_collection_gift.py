@@ -37,7 +37,8 @@ async def test_finishing_a_set_pays_its_gift_once(client, signup_body, db):
     assert (await claim(client, mia))["gifts"] == []
 
 
-async def test_gifted_pictures_do_not_finish_a_set(client, signup_body, db):
+async def test_a_buddys_free_gift_counts_towards_the_set(client, signup_body, db):
+    # A gifted picture cannot be bought, so if it did not count the set could never be finished.
     mia, sam, rel = await buddies(client, signup_body)
     await gift_set(db)
     await coins(client, mia, earned=100)
@@ -45,7 +46,18 @@ async def test_gifted_pictures_do_not_finish_a_set(client, signup_body, db):
     await buy(client, mia, "art:a")
     shared = (await share(client, mia, rel, item="art:a", discount=100)).json()
     await buy(client, sam, "art:a", share=shared["id"])
-    assert (await buy(client, sam, "art:b")).json()["gifts"] == []
+    assert (await buy(client, sam, "art:b")).json()["gifts"] == [{"collection": "c", "coins": 50}]
+
+
+async def test_a_free_gift_that_finishes_the_set_pays_in_that_take(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await gift_set(db)
+    await coins(client, mia, earned=100)
+    await coins(client, sam, earned=100)
+    await buy(client, mia, "art:a")
+    await buy(client, sam, "art:b")
+    shared = (await share(client, mia, rel, item="art:a", discount=100)).json()
+    assert (await buy(client, sam, "art:a", share=shared["id"])).json()["gifts"] == [{"collection": "c", "coins": 50}]
 
 
 async def test_a_discounted_share_still_counts(client, signup_body, db):

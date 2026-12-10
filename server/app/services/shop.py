@@ -114,6 +114,11 @@ def bought_of(bodies: list[dict[str, Any]], item_id: str) -> int:
     return sum(num((b.get("items") or {}).get(item_id)) for b in bodies)
 
 
+def owns(bodies: list[dict[str, Any]], item_id: str) -> bool:
+    """Whether the child has the item at all: bought, taken through a share, or a buddy's gift."""
+    return bought_of(bodies, item_id) > 0 or paid_for(bodies, item_id)
+
+
 def paid_for(bodies: list[dict[str, Any]], item_id: str) -> bool:
     """Whether the child spent coins on this item (a gift from a buddy is not paid for).
 
@@ -278,7 +283,12 @@ async def gift_pictures(db: AsyncIOMotorDatabase, shop_rule: dict[str, Any]) -> 
 
 
 def gifts_due(shop_rule: dict[str, Any], pictures: dict[str, list[str]], bodies: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Collections whose every picture the child paid coins for, and whose gift is not yet paid."""
+    """Collections whose every picture the child owns, and whose gift is not yet paid.
+
+    Owned counts a buddy's free gift too (owner, 2026-12-10): a gifted picture
+    cannot be bought, so otherwise it would block the set's gift for good. A
+    sharer can only share what they paid for, so a gift is never passed on.
+    """
     paid = {k for b in bodies for k in (b.get("gifts") or {})}
     due = []
     for col in shop_rule.get("collections") or []:
@@ -287,7 +297,7 @@ def gifts_due(shop_rule: dict[str, Any], pictures: dict[str, list[str]], bodies:
         cid = str(col.get("id"))
         coins = min(1000, num((col.get("gift") or {}).get("coins")))
         pics = pictures.get(cid) or []
-        if coins > 0 and pics and cid not in paid and all(paid_for(bodies, f"art:{p}") for p in pics):
+        if coins > 0 and pics and cid not in paid and all(owns(bodies, f"art:{p}") for p in pics):
             due.append({"collection": cid, "coins": coins})
     return due
 
