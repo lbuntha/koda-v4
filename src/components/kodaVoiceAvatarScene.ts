@@ -113,8 +113,9 @@ export async function mountKodaVoiceAvatar(
 
     const animate = (now: number) => {
       frame = 0;
-      const time = (now - started) / 1000;
-      const dt = Math.min(0.05, (now - previous) / 1000);
+      const time = Math.max(0, (now - started) / 1000);
+      // The first animation-frame timestamp can predate the synchronous render.
+      const dt = MathUtils.clamp((now - previous) / 1000, 0, 0.05);
       previous = now;
 
       const { state, energy } = signals.current;

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Mic, Send, X } from "lucide-react";
 
 import { KodaFace } from "./KodaFace";
+import { KodaAvatarCollectionButton } from "./KodaAvatarCollection";
 import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 import { askKodaInWriting, type KodaContext, type KodaTurn } from "../lib/tutorApi";
 import { KodaConversation } from "../lib/koda/conversationLog";
@@ -164,11 +165,12 @@ export const KodaAskModal: React.FC<{
                  sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[380px] sm:max-h-[min(560px,78dvh)]"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <h3 className="flex items-center gap-2 font-mono text-sm font-black text-ink">
+        <h3 className="flex min-w-0 items-center gap-2 font-mono text-sm font-black text-ink">
           <KodaVoiceAvatar avatar={avatar} size={38} state={thinking ? "thinking" : "idle"} />
-          {translate("app.kodaAskModal.ask")}{" "}{character.name}
+          <span className="truncate">{translate("app.kodaAskModal.askName", { name: character.name })}</span>
         </h3>
-        <div className="flex items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-0.5">
+          <KodaAvatarCollectionButton avatar={avatar} />
           {/*
             * The way back to talking, as an icon.
             *

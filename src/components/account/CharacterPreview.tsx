@@ -4,8 +4,10 @@ import { Eye, Pause, Play, Volume2 } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound, speakWebSpeech } from "../../utils/audio";
 import { UIBadge, UIButton, UISectionHeader } from "../ui";
+import { KodaAvatarChoices, KODA_AVATAR_TINTS } from "../KodaAvatarChoices";
 import { KodaVoiceAvatar } from "../KodaVoiceAvatar";
 import type { MascotState } from "../../lib/kodaFace";
+import type { KodaAvatarId } from "../../lib/kodaAvatarIds";
 import type { Character } from "./KodaCharacters";
 
 import { translate } from "../../lib/i18n";
@@ -35,6 +37,7 @@ const SAMPLE: Record<MascotState, string> = {
 
 export const CharacterPreview: React.FC<{ roster: Character[] }> = ({ roster }) => {
   const [activeId, setActiveId] = useState<string>(roster[0]?.personaId ?? "koda");
+  const [avatar, setAvatar] = useState<KodaAvatarId>("bear");
   const [state, setState] = useState<MascotState>("idle");
   const [playing, setPlaying] = useState(false);
   const [hearingSample, setHearingSample] = useState(false);
@@ -131,13 +134,15 @@ export const CharacterPreview: React.FC<{ roster: Character[] }> = ({ roster }) 
 
       {/* The stage. Fixed height so switching state does not resize the card and
           shove the controls under the pointer that is using them. */}
-      <div className="relative flex h-64 items-center justify-center overflow-hidden rounded-2xl border border-line bg-surface-muted">
-        <KodaVoiceAvatar state={pose} size={200} />
+      <div className={`relative flex h-64 items-center justify-center overflow-hidden rounded-2xl border border-line ${KODA_AVATAR_TINTS[avatar]}`}>
+        <KodaVoiceAvatar avatar={avatar} state={pose} size={200} />
 
         <p className="absolute bottom-3 left-0 right-0 text-center koda-admin-label" aria-live="polite">
           <strong className="text-ink">{character.name}</strong> {current.caption}
         </p>
       </div>
+
+      <KodaAvatarChoices value={avatar} onChange={setAvatar} />
 
       {/* The states, as buttons. Pressing one stops the sequence, because a
           control that fights an animation is a control nobody trusts. */}
