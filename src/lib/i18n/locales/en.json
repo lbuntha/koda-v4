@@ -9,7 +9,9 @@
     "coinsNote": "coins for finishing the set",
     "collected": "{done} of {total} collected",
     "great": "Great!",
-    "howTo": "Tap the box three times to open it."
+    "howTo": "Tap the box three times to open it.",
+    "tagPart": "Collection gift",
+    "coinsNotePart": "coins for collecting so many"
   },
   "$meta": {
     "name": "English",
@@ -4196,7 +4198,7 @@
       "sharing": "Buddy sharing",
       "sharingHelp": "Children can share pictures they bought with a buddy at 25%, 50% off, or as a gift. The sharer gets no coins.",
       "gift": "Surprise gift",
-      "giftHelp": "Coins given once to a child who buys every picture in this set.",
+      "giftHelp": "Coins given once to a child who collects enough pictures in this set.",
       "giftCoins": "Coins for finishing the set",
       "freezeFromStreak": "Price {price}: set in Scoring → Streak.",
       "yours": "added by you",
@@ -4326,7 +4328,9 @@
         "newName": "New reward",
         "coins": "Coins",
         "coinsFor": "Coins for {name}"
-      }
+      },
+      "giftPercent": "Give it at (% collected)",
+      "giftAt": "The gift opens at picture {need} of {total}."
     }
   },
   "app": {

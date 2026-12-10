@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoinLedger } from "./coinLedger";
 import { CoinsAPI } from "./coins";
 import { shopServer as server } from "./shopTestServer";
-import { ShopAPI, buyItem, paidFor, sanitiseCollection, sanitiseShop } from "./shop";
+import { ShopAPI, buyItem, giftNeeds, paidFor, sanitiseCollection, sanitiseShop } from "./shop";
 import { GiftInbox, ShopShares, sharePrice } from "./shopShares";
 
 vi.mock("./sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
@@ -40,6 +40,20 @@ describe("shop rule fields", () => {
     expect(sanitiseCollection({ ...col, gift: { coins: 50 } })?.gift).toEqual({ coins: 50 });
     expect(sanitiseCollection({ ...col, gift: { coins: 0 } })?.gift).toBeUndefined();
     expect(sanitiseCollection({ ...col, gift: { coins: 5000 } })?.gift).toEqual({ coins: 1000 });
+  });
+
+  it("keeps the gift's share of the set between 50 and 100 %, and drops 100 (the default)", () => {
+    expect(sanitiseCollection({ ...col, gift: { coins: 50, percent: 70 } })?.gift).toEqual({ coins: 50, percent: 70 });
+    expect(sanitiseCollection({ ...col, gift: { coins: 50, percent: 20 } })?.gift).toEqual({ coins: 50, percent: 50 });
+    expect(sanitiseCollection({ ...col, gift: { coins: 50, percent: 100 } })?.gift).toEqual({ coins: 50 });
+  });
+
+  it("rounds the gift up to whole pictures, as the server does", () => {
+    const at = (percent?: number) => sanitiseCollection({ ...col, gift: { coins: 50, ...(percent ? { percent } : {}) } })!;
+    expect(giftNeeds(at(), 8)).toBe(8);
+    expect(giftNeeds(at(70), 8)).toBe(6);
+    expect(giftNeeds(at(60), 9)).toBe(6);
+    expect(giftNeeds(at(50), 1)).toBe(1);
   });
 
   it("has sharing on unless the owner turns it off", () => {

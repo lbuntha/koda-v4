@@ -95,7 +95,8 @@ export interface ShopCollection {
   /** Art id → that picture's own price, names, or hidden. */
   pictures?: Record<string, PictureSettings>;
   /** Coins the owner gives once for buying every picture in the set (1–1000). */
-  gift?: { coins: number };
+  /** Coins paid once when a child owns `percent` of the set (50–100; unset = all of it). */
+  gift?: { coins: number; percent?: number };
 }
 
 export interface ShopConfig {
@@ -208,6 +209,7 @@ export const sanitiseCollection = (raw: unknown): ShopCollection | null => {
   const n = names(r.names);
   const ages = agesOf(r.ages);
   const giftCoins = Math.min(1000, Math.round(Number(r.gift?.coins) || 0));
+  const giftPercent = Math.round(Number(r.gift?.percent) || 0);
   return {
     id: r.id,
     category,
@@ -217,7 +219,9 @@ export const sanitiseCollection = (raw: unknown): ShopCollection | null => {
     ...(ages ? { ages } : {}),
     ...(r.hidden ? { hidden: true } : {}),
     ...(Object.keys(pictures).length ? { pictures } : {}),
-    ...(giftCoins > 0 ? { gift: { coins: giftCoins } } : {}),
+    ...(giftCoins > 0
+      ? { gift: { coins: giftCoins, ...(giftPercent > 0 && giftPercent < 100 ? { percent: Math.max(50, giftPercent) } : {}) } }
+      : {}),
   };
 };
 
@@ -425,6 +429,13 @@ export function useShopItems(): ShopItem[] {
 /* ------------------------------------------------------------------ *
  * A child and the shop.
  * ------------------------------------------------------------------ */
+
+/** Pictures a child must own for a set's gift: its percent of the set, rounded up (70 % of 8 is 6). Same rule as the server. */
+export const giftNeeds = (col: ShopCollection, size: number): number => {
+  const raw = col.gift?.percent ?? 100;
+  const percent = raw > 0 ? Math.max(50, Math.min(100, Math.round(raw))) : 100;
+  return Math.max(1, Math.ceil((size * percent) / 100));
+};
 
 /** What an item costs now: a freeze follows the coin rule's freeze price. */
 export const priceOf = (item: ShopItem): number => (item.kind === "freeze" ? CoinsAPI.current().freezePrice : item.price);

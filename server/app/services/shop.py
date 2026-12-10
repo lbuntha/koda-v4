@@ -12,6 +12,7 @@ Two purchases at once cannot both pass: the write only lands if the record
 is still the one the balance was counted from.
 """
 
+import math
 import re
 from datetime import UTC, datetime
 from typing import Any
@@ -282,8 +283,23 @@ async def gift_pictures(db: AsyncIOMotorDatabase, shop_rule: dict[str, Any]) -> 
     return out
 
 
+def gift_percent(col: dict[str, Any]) -> int:
+    """The share of a set a child must own for its gift: 50-100, 100 when unset."""
+    raw = num((col.get("gift") or {}).get("percent"))
+    return 100 if raw <= 0 else max(50, min(100, int(raw)))
+
+
+def gift_needs(col: dict[str, Any], size: int) -> int:
+    """Pictures needed for the gift, rounded up so 70 % of 8 is 6; never fewer than one."""
+    return max(1, math.ceil(size * gift_percent(col) / 100))
+
+
 def gifts_due(shop_rule: dict[str, Any], pictures: dict[str, list[str]], bodies: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Collections whose every picture the child owns, and whose gift is not yet paid.
+    """Collections where the child owns enough pictures, and whose gift is not yet paid.
+
+    Enough = the owner's ``gift.percent`` of the set (50-100, default 100),
+    rounded up to whole pictures: 70 % of 8 is 6 (owner, 2026-12-10). One gift
+    per set, paid when the child first reaches it.
 
     Owned counts a buddy's free gift too (owner, 2026-12-10): a gifted picture
     cannot be bought, so otherwise it would block the set's gift for good. A
@@ -297,7 +313,10 @@ def gifts_due(shop_rule: dict[str, Any], pictures: dict[str, list[str]], bodies:
         cid = str(col.get("id"))
         coins = min(1000, num((col.get("gift") or {}).get("coins")))
         pics = pictures.get(cid) or []
-        if coins > 0 and pics and cid not in paid and all(owns(bodies, f"art:{p}") for p in pics):
+        if coins <= 0 or not pics or cid in paid:
+            continue
+        have = sum(1 for p in pics if owns(bodies, f"art:{p}"))
+        if have >= gift_needs(col, len(pics)):
             due.append({"collection": cid, "coins": coins})
     return due
 

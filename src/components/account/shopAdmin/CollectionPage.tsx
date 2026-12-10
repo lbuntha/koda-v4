@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FolderInput, ImagePlus, Trash2, X } from "lucide-react";
 
 import { formatNumber, useT } from "../../../lib/i18n";
-import { ShopAPI, artName, collectionItems, useShop } from "../../../lib/shop";
+import { ShopAPI, artName, collectionItems, giftNeeds, useShop } from "../../../lib/shop";
 import { PICTURE_FILTERS, PICTURE_SORTS, findPictures, type PictureFilter, type PictureSort } from "../../../lib/shopAdmin";
 import { useArtLibrary } from "../../../assets/svg";
 import { ShopItemPicture, useCollectionName } from "../../shop/ShopPage";
@@ -133,9 +133,28 @@ export function CollectionPage({ id, onBack }: { id: string; onBack: () => void 
             />
           </div>
           {col.gift ? (
-            <div className="w-40">
-              <NumberField label={k("giftCoins")} value={col.gift.coins} min={1} max={1000} onCommit={(v) => v && ShopAPI.updateCollection(col.id, { gift: { coins: v } })} />
-            </div>
+            <>
+              <div className="w-40">
+                <NumberField label={k("giftCoins")} value={col.gift.coins} min={1} max={1000} onCommit={(v) => v && ShopAPI.updateCollection(col.id, { gift: { ...col.gift!, coins: v } })} />
+              </div>
+              <div className="w-40">
+                <NumberField
+                  label={k("giftPercent")}
+                  value={col.gift.percent ?? 100}
+                  min={50}
+                  max={100}
+                  onCommit={(v) => {
+                    if (!v) return;
+                    const percent = Math.max(50, Math.min(100, Math.round(v)));
+                    const { percent: _old, ...rest } = col.gift!;
+                    ShopAPI.updateCollection(col.id, { gift: percent < 100 ? { ...rest, percent } : rest });
+                  }}
+                />
+              </div>
+              <p className="w-full text-xs text-muted" data-testid="collection-gift-at">
+                {k("giftAt", { need: formatNumber(giftNeeds(col, items.length - hidden)), total: formatNumber(items.length - hidden) })}
+              </p>
+            </>
           ) : null}
         </div>
       </section>

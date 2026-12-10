@@ -15,6 +15,8 @@ export interface UIGiftRevealProps {
   pictures: React.ReactNode[];
   /** Pictures in the set, when more than are drawn. */
   total?: number;
+  /** Pictures the child has, when the gift came before the whole set (e.g. 6 of 8). */
+  done?: number;
   onDone(): void;
 }
 
@@ -28,7 +30,9 @@ const SPARK_COLOURS = ["#EC4899", "#805AD5", "#0EA5E9", "#10B981", "#F9A8D4", "#
  * count up and the set's pictures fan out. Light page, Koda violet box, pink
  * ribbon. With reduced motion it is a still card with the same words.
  */
-export const UIGiftReveal: React.FC<UIGiftRevealProps> = ({ isOpen, coins, title, pictures, total, onDone }) => {
+export const UIGiftReveal: React.FC<UIGiftRevealProps> = ({ isOpen, coins, title, pictures, total, done, onDone }) => {
+  /** The gift came before the whole set (the owner's percent): don't say it is complete. */
+  const part = done !== undefined && total !== undefined && done < total;
   const reduce = useReducedMotion() ?? false;
   const [taps, setTaps] = useState(0);
   const [shaking, setShaking] = useState(false);
@@ -77,7 +81,7 @@ export const UIGiftReveal: React.FC<UIGiftRevealProps> = ({ isOpen, coins, title
     <div className="fixed inset-0 z-[70] overflow-y-auto bg-canvas" role="dialog" aria-modal="true" aria-labelledby="gift-title" data-testid="gift-reveal">
       <style>{GIFT_CSS}</style>
       <div className="mx-auto flex min-h-full max-w-sm flex-col items-center gap-3 px-6 pb-8 pt-12 text-center">
-        <p className="text-[13px] font-extrabold uppercase tracking-[0.14em] text-violet-600 dark:text-violet-300">{translate("gift.tag")}</p>
+        <p className="text-[13px] font-extrabold uppercase tracking-[0.14em] text-violet-600 dark:text-violet-300">{translate(part ? "gift.tagPart" : "gift.tag")}</p>
         <h1 id="gift-title" className="text-[28px] font-black leading-tight tracking-tight text-ink">
           {title}
         </h1>
@@ -137,7 +141,7 @@ export const UIGiftReveal: React.FC<UIGiftRevealProps> = ({ isOpen, coins, title
             <div className="gift-pop absolute inset-x-0 top-[70px] flex flex-col items-center gap-1.5" style={{ animationDelay: reduce ? undefined : ".45s" }}>
               <UIRewardIcon kind="coins" size={96} />
               <p className="text-[56px] font-black leading-none tabular-nums text-ink">+{formatNumber(shown)}</p>
-              <p className="text-base font-bold text-body">{translate("gift.coinsNote")}</p>
+              <p className="text-base font-bold text-body">{translate(part ? "gift.coinsNotePart" : "gift.coinsNote")}</p>
             </div>
           ) : null}
         </div>
@@ -152,7 +156,7 @@ export const UIGiftReveal: React.FC<UIGiftRevealProps> = ({ isOpen, coins, title
               ))}
             </div>
             <p className="text-sm font-bold text-violet-600 dark:text-violet-300">
-              {translate("gift.collected", { done: formatNumber(total ?? pictures.length), total: formatNumber(total ?? pictures.length) })}
+              {translate("gift.collected", { done: formatNumber(done ?? total ?? pictures.length), total: formatNumber(total ?? pictures.length) })}
             </p>
             <div className="flex-1" />
             <UIButton fullWidth size="lg" onClick={onDone}>

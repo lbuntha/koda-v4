@@ -5,12 +5,12 @@ import asyncio
 from tests.test_shop_shares import buddies, buy, coins, record, share
 
 
-async def gift_set(db, pictures=("a", "b"), gift=50, hidden=()):
+async def gift_set(db, pictures=("a", "b"), gift=50, hidden=(), percent=None):
     for art in pictures:
         await db.art_images.insert_one({"id": art, "category": "shop-lab"})
     col = {"id": "c", "category": "shop-lab", "kind": "avatar", "price": 10, "pictures": {p: {"hidden": True} for p in hidden}}
     if gift is not None:
-        col["gift"] = {"coins": gift}
+        col["gift"] = {"coins": gift, **({"percent": percent} if percent is not None else {})}
     await db.defaults.insert_one({"_id": "shop", "value": {"collections": [col]}})
 
 
@@ -98,3 +98,36 @@ async def test_an_empty_or_hidden_set_never_pays(client, signup_body, db):
     await gift_set(db, pictures=("a", "b"), hidden=("a", "b"))
     await coins(client, mia, earned=100)
     assert (await claim(client, mia))["gifts"] == []
+
+
+async def test_the_gift_comes_at_the_owners_share_of_the_set(client, signup_body, db):
+    # 70 % of 8 rounds up to 6: the 6th picture opens the box, and only once.
+    mia, _, _ = await buddies(client, signup_body)
+    pics = tuple("abcdefgh")
+    await gift_set(db, pictures=pics, percent=70)
+    await coins(client, mia, earned=100)
+    gifts = [(await buy(client, mia, f"art:{p}")).json()["gifts"] for p in pics]
+    assert gifts[:5] == [[]] * 5
+    assert gifts[5] == [{"collection": "c", "coins": 50}]
+    assert gifts[6:] == [[], []]
+
+
+async def test_a_lowered_share_pays_by_claim_when_the_child_already_has_enough(client, signup_body, db):
+    mia, _, _ = await buddies(client, signup_body)
+    await gift_set(db, pictures=("a", "b", "c", "d"))
+    await coins(client, mia, earned=100)
+    for p in "abc":
+        assert (await buy(client, mia, f"art:{p}")).json()["gifts"] == []
+    await db.defaults.update_one({"_id": "shop"}, {"$set": {"value.collections.0.gift.percent": 60}})
+    assert (await claim(client, mia))["gifts"] == [{"collection": "c", "coins": 50}]
+
+
+def test_the_share_is_kept_between_half_and_all():
+    from app.services.shop import gift_needs
+
+    assert gift_needs({"gift": {"coins": 5}}, 8) == 8
+    assert gift_needs({"gift": {"coins": 5, "percent": 70}}, 8) == 6
+    assert gift_needs({"gift": {"coins": 5, "percent": 60}}, 9) == 6
+    assert gift_needs({"gift": {"coins": 5, "percent": 10}}, 8) == 4
+    assert gift_needs({"gift": {"coins": 5, "percent": 500}}, 8) == 8
+    assert gift_needs({"gift": {"coins": 5, "percent": 50}}, 1) == 1
