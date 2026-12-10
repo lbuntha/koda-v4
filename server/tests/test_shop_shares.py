@@ -283,3 +283,32 @@ async def test_activity_says_when_the_buddy_got_it_another_way(client, signup_bo
     assert (await buy(client, sam, "art:lab-robot")).status_code == 200  # bought at full price, not through the share
     assert [a["state"] for a in await activity(client, mia)] == ["theyHave"]
     assert [a["state"] for a in await activity(client, sam)] == ["theyHave"]
+
+
+async def test_the_buddy_is_told_once_under_their_own_bell(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await buy(client, mia, "art:lab-robot")
+    assert (await share(client, mia, rel, discount=100)).status_code == 201
+    # Sending again only changes the discount: no second notice.
+    assert (await share(client, mia, rel, discount=50)).status_code == 201
+
+    rows = await db.notifications.find({"kind": "shop.share"}).to_list(None)
+    assert [(row["userId"], row["path"]) for row in rows] == [(f"learner:{sam[1]['id']}", "/shop/sharing")]
+    # Named only by a nickname she shares: none here, so "A buddy", never "Mia".
+    assert rows[0]["title"] == "A buddy shared a picture with you!"
+    assert rows[0]["body"] == "It's a free gift. Open the Shop to take it."
+
+
+async def test_a_share_sent_again_after_cancelling_tells_the_buddy_again(client, signup_body, db):
+    mia, sam, rel = await buddies(client, signup_body)
+    await sell_robots(db)
+    await coins(client, mia)
+    await buy(client, mia, "art:lab-robot")
+    sid = (await share(client, mia, rel)).json()["id"]
+    _, learner, child = mia
+    assert (await client.delete(f"/shop/shares/{learner['id']}/{sid}", headers=auth(child))).status_code in (200, 204)
+    assert (await share(client, mia, rel, discount=25)).status_code == 201
+    rows = await db.notifications.find({"kind": "shop.share"}, sort=[("createdAt", 1)]).to_list(None)
+    assert [row["body"] for row in rows] == ["It's 50% off. Open the Shop to take it.", "It's 25% off. Open the Shop to take it."]

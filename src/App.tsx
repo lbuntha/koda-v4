@@ -391,6 +391,8 @@ export default function App() {
    * rather than dropping the reader on a list to find them again.
    */
   const [childReport, setChildReport] = useState<string | null>(null);
+  /** A notice asked for one part of the Shop (a buddy's share opens Sharing); a new object each tap. */
+  const [shopStart, setShopStart] = useState<{ tab: "sharing" } | null>(null);
   useEffect(() => {
     // Leaving the Children page closes the record behind you: coming back to a
     // tab you left should show the page, not the last thing you drilled into.
@@ -411,10 +413,11 @@ export default function App() {
    */
   useEffect(
     () =>
-      onNotificationClick(({ tab, learnerId }) => {
+      onNotificationClick(({ tab, learnerId, shopTab }) => {
         setActiveTab(tab);
         // Set after the tab, because leaving the Children page clears it.
         if (learnerId) setChildReport(learnerId);
+        if (shopTab) setShopStart({ tab: shopTab });
       }),
     [],
   );
@@ -1475,7 +1478,7 @@ export default function App() {
 
           {activeTab === "shop" && session?.learnerId && (
             <Deferred label="Loading the shop">
-              <ShopPage onBack={() => setActiveTab("home")} />
+              <ShopPage onBack={() => setActiveTab("home")} startTab={shopStart?.tab} startKey={shopStart} />
             </Deferred>
           )}
 

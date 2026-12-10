@@ -10,6 +10,8 @@ import { ShopAPI } from "../../lib/shop";
 import { lessonNameOf } from "../journal/LearningJournal";
 import { useItemName } from "../shop/itemName";
 import { useShareOffers } from "../../lib/shopShares";
+import { useShopNews } from "../../lib/shopNews";
+import { useSession } from "../../lib/sync";
 
 export interface CoinsModalProps {
   isOpen: boolean;
@@ -110,6 +112,8 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
   const [filter, setFilter] = useState<CoinFilter>("all");
   const [shown, setShown] = useState(FIRST_ROWS);
   const offers = useShareOffers(isOpen && onOpenShop ? learner : null);
+  const session = useSession();
+  const canBuy = useShopNews(isOpen && onOpenShop ? learner : null, session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined).count;
   if (!isOpen) return null;
 
   const days = coinDays(history, filter);
@@ -162,6 +166,17 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
             <div className="text-sm text-muted">{t("coins.balanceNote")}</div>
           </div>
         </div>
+        {canBuy > 0 && onOpenShop ? (
+          <button
+            type="button"
+            onClick={onOpenShop}
+            className="flex w-full items-center gap-3 rounded-2xl border-2 border-pink-200 bg-pink-50 p-3 text-left font-bold text-ink transition hover:bg-pink-100 active:scale-[0.99] dark:border-pink-500/25 dark:bg-pink-500/10"
+            data-testid="coins-can-buy"
+          >
+            <ShoppingBag className="h-6 w-6 shrink-0 text-pink-600 dark:text-pink-300" aria-hidden="true" />
+            <span className="min-w-0 flex-1">{t("coins.canBuy", { count: canBuy })}</span>
+          </button>
+        ) : null}
 
         <div className="rounded-2xl border border-line bg-surface-muted p-4">
           <div className="flex items-center justify-between gap-3 text-sm font-bold text-ink">

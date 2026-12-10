@@ -12,14 +12,17 @@ from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
+from app import notify_i18n
 from app.models.common import now
 from app.repos import leaderboard_privacy, learners
-from app.services import shop
+from app.services import push, shop
 
 DISCOUNTS = (25, 50, 100)
 SHAREABLE = ("avatar", "banner")
 MAX_OPEN = 10
 LIFETIME = timedelta(days=30)
+#: The buddy's notice when a picture is shared with them.
+SHARE_KIND = "shop.share"
 
 
 def share_id(from_learner: str, to_learner: str, item_id: str) -> str:
@@ -64,6 +67,8 @@ async def create(
     others_open = await db.shop_shares.count_documents(open_query(fromLearner=learner, _id={"$ne": sid}))
     if others_open >= MAX_OPEN:
         raise shop.Refused("too_many", "You are sharing as many as you can. Cancel one first.")
+    # Re-sending an open share only changes its discount: the buddy was told already.
+    was_open = await db.shop_shares.find_one(open_query(_id=sid), {"_id": 1}) is not None
     await db.shop_shares.update_one(
         {"_id": sid},
         {
@@ -82,7 +87,30 @@ async def create(
         },
         upsert=True,
     )
+    if not was_open:
+        await _tell_buddy(db, family_id, learner, other["familyId"], other["learnerId"], discount)
     return {"id": sid, "itemId": item_id, "discount": discount}
+
+
+async def _tell_buddy(
+    db: AsyncIOMotorDatabase, from_family: str, from_learner: str, to_family: str, to_learner: str, discount: int
+) -> None:
+    """A notice under the buddy's own bell, so a share does not wait unseen in the Shop.
+
+    The sharer is named only by the leaderboard nickname they share, as in the
+    Sharing tab; otherwise "A buddy". Never raises (``send_to_learner`` doesn't).
+    """
+    lang = await notify_i18n.language_of_family(db, to_family)
+    km = lang == "km"
+    friend = await _nickname(db, from_family, from_learner) or ("មិត្តម្នាក់" if km else "A buddy")
+    if discount == 100:
+        deal = "ជាកាដូ ឥតគិតថ្លៃ។" if km else "It's a free gift."
+    else:
+        deal = f"បញ្ចុះតម្លៃ {discount}%។" if km else f"It's {discount}% off."
+    title, body = await push.wording(db, SHARE_KIND, {"friend": friend, "deal": deal}, language=lang)
+    await push.send_to_learner(
+        db, family_id=to_family, learner_id=to_learner, kind=SHARE_KIND, title=title, body=body, path="/shop/sharing"
+    )
 
 
 async def _nickname(db: AsyncIOMotorDatabase, family_id: str | None, learner: str) -> str | None:

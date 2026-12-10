@@ -33,12 +33,15 @@ export type LandingTab =
   | "settings"
   | "family-billing"
   | "notifications"
-  | "friends";
+  | "friends"
+  | "shop";
 
 export interface Landing {
   tab: LandingTab;
   /** The child whose record to open, for a path that named one. */
   learnerId?: string;
+  /** Which part of the Shop to open: `/shop/sharing` is a buddy's share. */
+  shopTab?: "sharing";
 }
 
 /** Where an unrecognised path goes, and the only path most kinds send today. */
@@ -66,6 +69,8 @@ const TABS: Record<string, LandingTab> = {
   notifications: "notifications",
   // A friend's cheer, for a child: where the share and the feed are.
   friends: "friends",
+  // A buddy shared a picture, for a child: Shop → Sharing, where it is taken.
+  shop: "shop",
 };
 
 /**
@@ -92,6 +97,7 @@ export const landingFor = (path: string | undefined, kind?: string): Landing => 
   if (tab === "children" && second && LEARNER_ID.test(second)) {
     return { tab, learnerId: second };
   }
+  if (tab === "shop" && second === "sharing") return { tab, shopTab: "sharing" };
   return { tab };
 };
 

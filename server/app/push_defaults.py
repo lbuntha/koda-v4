@@ -77,6 +77,8 @@ SENDS: frozenset[str] = frozenset(
         "family.reward_ask",
         # Addressed to a child, under their own bell: a friend cheered a share.
         "friends.cheer",
+        # To a child: a buddy shared a Shop picture with them, from `services/shop_shares.py`.
+        "shop.share",
     }
 )
 
@@ -488,6 +490,19 @@ DEFAULT_KINDS: list[dict[str, Any]] = [
         "familyDefault": True,
         "audience": "learner",
     },
+    {
+        # To the child: a buddy shared a Shop picture with them (a gift or a
+        # discount). In-app only, once per share; tapping it opens Shop → Sharing.
+        "kindId": "shop.share",
+        "title": "{friend} shared a picture with you!",
+        "body": "{deal} Open the Shop to take it.",
+        "placeholders": ["friend", "deal"],
+        "class": "courtesy",
+        "label": "A buddy shared a picture (to the child)",
+        "settingId": "push.shopShare",
+        "familyDefault": True,
+        "audience": "learner",
+    },
 ]
 
 #: `kindId` -> its definition. A send names a kind, and an unknown one is a bug
@@ -519,6 +534,8 @@ SAMPLES = {
     # A friend's cheer, as a child reads it under their own bell.
     "friend": "StarFox",
     "what": "For reading The Little Cat.",
+    # A buddy's share, as a child reads it under their own bell.
+    "deal": "It's a free gift.",
     "decision": "approved",
     "message": "Koda is down for maintenance until 6pm.",
     "title": "Koda",

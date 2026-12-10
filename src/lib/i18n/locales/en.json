@@ -7527,7 +7527,12 @@
       "all": "All",
       "earned": "Earned",
       "spent": "Spent"
-    }
+    },
+    "canBuy": {
+      "one": "You have enough coins for {count} thing in the Shop!",
+      "other": "You have enough coins for {count} things in the Shop!"
+    },
+    "newInShop": "New things you can buy"
   },
   "shop": {
     "title": "Shop",

@@ -437,6 +437,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 88,
     },
     {
+        "settingId": "push.shopShare",
+        "group": "Notifications",
+        "label": "A buddy shared a picture",
+        "description": "Tells a child, under their own bell, when a buddy shares a Shop picture with them.",
+        "type": "bool",
+        "value": True,
+        "order": 88,
+    },
+    {
         "settingId": "push.mastered",
         "group": "Notifications",
         "label": "Mastered something",

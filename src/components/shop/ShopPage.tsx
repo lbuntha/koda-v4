@@ -28,6 +28,7 @@ import { SvgAsset } from "../../assets/svg";
 import { bannerThemeImage } from "../learn/ChildHomeHero";
 import { useItemName } from "./itemName";
 import { ShareSheet } from "./ShareSheet";
+import { ShopNews, affordable } from "../../lib/shopNews";
 import { GiftInbox, refreshShares, sharePrice, useShareActivity, useShareOffers, type ShareOffer } from "../../lib/shopShares";
 import { useRewards } from "../../lib/rewards";
 import { RewardsTab } from "./RewardsTab";
@@ -114,7 +115,16 @@ function SteppedGrid<T>({ items, first, step = 24, render, testId }: { items: T[
 /** How many a section shows before "See more": two rows on a phone. */
 const firstShown = (kind: ShopKind) => (kind === "banner" ? 2 : 4);
 
-export function ShopPage({ onBack }: { onBack?: () => void }) {
+export function ShopPage({
+  onBack,
+  startTab,
+  startKey,
+}: {
+  onBack?: () => void;
+  /** Open on this tab (a tapped notice); `startKey` changes on each tap so a second tap opens it again. */
+  startTab?: Tab;
+  startKey?: unknown;
+}) {
   const { t } = useT();
   const session = useSession();
   const showStreak = useStreakOn();
@@ -123,10 +133,13 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const allItems = useShopItems();
   const collectionName = useCollectionName();
   const coins = useCoins();
-  useShopTick();
+  const shopTick = useShopTick();
   const balance = useCoinBalance(learner);
   const name = useItemName();
-  const [tab, setTab] = useState<Tab>("shop");
+  const [tab, setTab] = useState<Tab>(startTab ?? "shop");
+  useEffect(() => {
+    if (startTab) setTab(startTab);
+  }, [startTab, startKey]);
   const [buying, setBuying] = useState<ShopItem | null>(null);
   const [bought, setBought] = useState<ShopItem | null>(null);
   const [refused, setRefused] = useState<BuyRefusal | null>(null);
@@ -135,10 +148,20 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
   const offers = useShareOffers(learner || null);
   const rewardsView = useRewards(learner || null);
   const activity = useShareActivity(shop.share.enabled ? learner || null : null);
+  /** Shares waiting for this child to take: the count on the Sharing tab. */
+  const forMe = Array.isArray(activity)
+    ? activity.filter((a) => a.direction === "in" && a.state === "waiting" && CoinLedger.bought(learner, a.itemId) <= 0).length
+    : 0;
   // A set finished before its gift existed (or on another phone) is paid here.
   useEffect(() => {
     if (learner) void GiftInbox.claim(learner);
   }, [learner]);
+  // Opening the Shop is seeing what is in reach: the coin chip's dot goes until something new is.
+  useEffect(() => {
+    if (!learner) return;
+    const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
+    ShopNews.seen(learner, affordable(learner, age, allItems).map((it) => it.id));
+  }, [learner, session?.learnerBirthYear, shopTick, allItems]);
 
   if (!learner) return null;
   const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
@@ -280,7 +303,7 @@ export function ShopPage({ onBack }: { onBack?: () => void }) {
         items={[
           { id: "shop", label: t("shop.tabShop") },
           ...(rewardsView && rewardsView !== "offline" && rewardsView.enabled ? [{ id: "rewards" as const, label: t("shop.tabRewards") }] : []),
-          ...(shop.share.enabled ? [{ id: "sharing" as const, label: t("shop.tabSharing") }] : []),
+          ...(shop.share.enabled ? [{ id: "sharing" as const, label: t("shop.tabSharing"), count: forMe || undefined }] : []),
           { id: "mine", label: t("shop.tabMine"), count: mine.length + (held ? 1 : 0) || undefined },
         ]}
         value={tab}

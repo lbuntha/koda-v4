@@ -3,7 +3,9 @@ import { useCoinBalance } from "../lib/coinLedger";
 import { useCoins } from "../lib/coins";
 import { activeLearnerId } from "../lib/learning/learningLog";
 import { CoinsModal } from "./account/CoinsModal";
-import { ShopAPI } from "../lib/shop";
+import { ShopAPI, useShop } from "../lib/shop";
+import { useShopNews } from "../lib/shopNews";
+import { useShareOffers } from "../lib/shopShares";
 import { UIRewardIcon } from "./ui/UIRewardIcon";
 import { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
@@ -71,6 +73,13 @@ export const AppNav: React.FC<AppNavProps> = ({
   const coins = useCoinBalance(coinLearner);
   const coinsOn = useCoins().enabled;
   const session = useSession();
+  // Only a child's own session has a Shop; an adult's chip stays a plain number.
+  const shopOpen = useShop().enabled;
+  const shopLearner = session?.learnerId && coinsOn && shopOpen ? session.learnerId : null;
+  const shopNews = useShopNews(shopLearner, session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined);
+  const shareOffers = useShareOffers(shopLearner);
+  /** Something new in reach, or a buddy's share waiting: the chip gets a dot until the Shop is opened. */
+  const shopDot = Boolean(shopLearner) && (shopNews.fresh || shareOffers.size > 0);
   const streak = useStreak(userProgress);
   const items = useNavItems();
   const { t } = useT();
@@ -150,8 +159,8 @@ export const AppNav: React.FC<AppNavProps> = ({
                   playSound("pop");
                   setCoinsOpen(true);
                 }}
-                className="cursor-pointer transition hover:opacity-85 active:scale-95"
-                aria-label={t("coins.open")}
+                className="relative cursor-pointer transition hover:opacity-85 active:scale-95"
+                aria-label={shopDot ? `${t("coins.open")}. ${t("coins.newInShop")}` : t("coins.open")}
                 data-testid="coins-chip"
               >
                 <UIAppBarChip
@@ -160,6 +169,13 @@ export const AppNav: React.FC<AppNavProps> = ({
                   value={childLayout ? formatNumber(coins) : compact(coins)}
                   label={t("coins.chip", { count: coins })}
                 />
+                {shopDot ? (
+                  <span
+                    className="pointer-events-none absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-surface bg-pink-500"
+                    aria-hidden="true"
+                    data-testid="coins-chip-dot"
+                  />
+                ) : null}
               </button>
             )}
             <button

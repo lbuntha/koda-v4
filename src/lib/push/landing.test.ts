@@ -23,6 +23,12 @@ describe("where a tapped notification lands", () => {
     expect(landingFor("/settings", "plan.request_decided")).toEqual({ tab: "family-billing" });
   });
 
+  it("opens Shop → Sharing for a buddy's share", () => {
+    expect(landingFor("/shop/sharing", "shop.share")).toEqual({ tab: "shop", shopTab: "sharing" });
+    expect(landingFor("/shop")).toEqual({ tab: "shop" });
+    expect(landingFor("/shop/anything")).toEqual({ tab: "shop" });
+  });
+
   it("sends anything it does not recognise home", () => {
     // Not an error and not a blank screen: a tap it cannot read is a tap that
     // opens Koda, which is what it did before this map existed.

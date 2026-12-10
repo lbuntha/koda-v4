@@ -241,7 +241,8 @@ describe("sharing activity", () => {
     own({ "banner-fishing": 1 });
     render(<ShopPage />);
     await settle();
-    fireEvent.click(screen.getByRole("tab", { name: "Sharing" }));
+    // One share waits to be taken: the tab says so before it is opened.
+    fireEvent.click(screen.getByRole("tab", { name: /^Sharing\s*1$/ }));
     await settle();
     const incoming = screen.getByTestId("sharing-i1");
     expect(incoming.textContent).toContain("From a buddy · gift");
@@ -277,5 +278,14 @@ describe("sharing activity", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Sharing" }));
     await settle();
     expect(screen.getByTestId("sharing-empty")).toBeTruthy();
+  });
+});
+
+describe("opened from a buddy's notice", () => {
+  it("starts on the Sharing tab", async () => {
+    server.activity = [];
+    render(<ShopPage startTab="sharing" startKey={{}} />);
+    await settle();
+    expect(screen.getByRole("tab", { name: "Sharing", selected: true })).toBeTruthy();
   });
 });
