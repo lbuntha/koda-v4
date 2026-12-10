@@ -10,7 +10,16 @@ import {
   type Object3D,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import modelUrl from "../assets/models/koda.glb?url";
+import bearUrl from "../assets/models/koda.glb?url";
+import bunnyUrl from "../assets/models/koda-bunny.glb?url";
+import foxUrl from "../assets/models/koda-fox.glb?url";
+import penguinUrl from "../assets/models/koda-penguin.glb?url";
+import owlUrl from "../assets/models/koda-owl.glb?url";
+import type { KodaAvatarId } from "../lib/kodaAvatarIds";
+
+const MODEL_URLS: Record<KodaAvatarId, string> = {
+  bear: bearUrl, bunny: bunnyUrl, fox: foxUrl, penguin: penguinUrl, owl: owlUrl,
+};
 import type { MascotState } from "../lib/kodaFace";
 
 function releaseModel(model: Object3D) {
@@ -29,9 +38,10 @@ export async function mountKodaVoiceAvatar(
   signals: { current: { state: MascotState; energy?: number } },
   signal: AbortSignal,
   onReady: () => void,
+  avatar: KodaAvatarId = "bear",
 ) {
   if (signal.aborted) return;
-  const { scene: model } = await new GLTFLoader().loadAsync(modelUrl);
+  const { scene: model } = await new GLTFLoader().loadAsync(MODEL_URLS[avatar]);
   if (signal.aborted) {
     releaseModel(model);
     return;
@@ -84,8 +94,9 @@ export async function mountKodaVoiceAvatar(
     scene.add(key, fill, rim);
 
     const camera = new PerspectiveCamera(30, 1, 0.1, 30);
-    camera.position.set(0, 0.10, 4.7);
-    camera.lookAt(0, -0.08, 0);
+    const bunny = avatar === "bunny";
+    camera.position.set(0, 0.10, bunny ? 5.45 : 4.85);
+    camera.lookAt(0, bunny ? 0.13 : -0.08, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 

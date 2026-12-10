@@ -1963,6 +1963,15 @@
         }
       }
     },
+    "assistantAvatar": {
+      "title": "Ask Koda avatar",
+      "hint": "Choose how the assistant looks. This choice is saved for this learner.",
+      "bear": "Bear",
+      "bunny": "Bunny",
+      "fox": "Fox",
+      "penguin": "Penguin",
+      "owl": "Owl"
+    },
     "teacher": {
       "title": "Teacher",
       "hint": {

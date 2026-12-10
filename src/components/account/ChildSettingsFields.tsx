@@ -14,6 +14,8 @@ import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { usePersonaRoster } from "../../lib/usePersona";
 import { PersonaPicker } from "./PersonaPicker";
+import { KODA_AVATAR_IDS } from "../../lib/kodaAvatarIds";
+import { KodaFace } from "../KodaFace";
 import { UIToggle, UIArtIcon } from "../ui";
 import { translate, useT } from "../../lib/i18n";
 import { useStreakOn } from "../../lib/streak";
@@ -238,6 +240,7 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
   const { t, language } = useT();
   const self = voice === "self";
   const v = self ? "self" : "parent";
+  const avatarGroup = React.useId();
   const who = self ? t("childSettings.you") : childName?.trim() || t("children.thisChild");
   // Only to know whether there is a choice to offer at all; the picker itself
   // resolves the chosen one.
@@ -435,6 +438,33 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
           />
         </Row>
       )}
+
+      <Row
+        stacked
+        icon={<UIArtIcon id="menu-koda" className="h-6 w-6" />}
+        tint="text-violet-500"
+        title={t("childSettings.assistantAvatar.title")}
+        hint={t("childSettings.assistantAvatar.hint")}
+      >
+        <fieldset className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <legend className="sr-only">{t("childSettings.assistantAvatar.title")}</legend>
+          {KODA_AVATAR_IDS.map((avatar) => (
+            <label key={avatar} className="relative cursor-pointer">
+              <input
+                type="radio"
+                name={avatarGroup}
+                className="peer sr-only"
+                checked={value.kodaAvatar === avatar}
+                onChange={() => onChange({ kodaAvatar: avatar })}
+              />
+              <span className="flex h-full min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-1 py-2 text-center text-ink transition-colors hover:border-indigo-300 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 dark:peer-checked:bg-indigo-500/15">
+                <KodaFace avatar={avatar} size={52} />
+                <span className="koda-admin-chip">{t(`childSettings.assistantAvatar.${avatar}`)}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      </Row>
 
       <Row
         icon={<UIArtIcon id="menu-koda" className="h-6 w-6" />}

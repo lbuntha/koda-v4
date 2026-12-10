@@ -8,6 +8,7 @@ import { KodaConversation } from "../lib/koda/conversationLog";
 import { currentPersonaId } from "../lib/personas";
 import { themeSystem } from "../lib/themeSystem";
 import { useKoda } from "../lib/useKoda";
+import { useKodaAvatar } from "../lib/useKodaAvatar";
 import { usePersona } from "../lib/usePersona";
 import { playSound } from "../utils/audio";
 import { UIButton } from "./ui";
@@ -38,6 +39,7 @@ export const KodaAskModal: React.FC<{
   // The teacher this child was given. Named on the panel because a character
   // nobody can see the name of is not a character.
   const character = usePersona();
+  const avatar = useKodaAvatar();
   const canWrite = koda.access("chat").offered;
   const canTalk = koda.access("voice").offered;
 
@@ -163,7 +165,7 @@ export const KodaAskModal: React.FC<{
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
         <h3 className="flex items-center gap-2 font-mono text-sm font-black text-ink">
-          <KodaVoiceAvatar size={38} state={thinking ? "thinking" : "idle"} />
+          <KodaVoiceAvatar avatar={avatar} size={38} state={thinking ? "thinking" : "idle"} />
           {translate("app.kodaAskModal.ask")}{" "}{character.name}
         </h3>
         <div className="flex items-center gap-0.5">
@@ -215,7 +217,7 @@ export const KodaAskModal: React.FC<{
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm text-muted">
                     {/* Koda introducing itself, so it is the same face its answers carry. */}
-                    <KodaFace size={28} />
+                    <KodaFace avatar={avatar} size={28} />
                     <p>
                       {translate("app.kodaAskModal.iMNameAskMeAnything", { name: character.name })}
                     </p>
@@ -258,7 +260,7 @@ export const KodaAskModal: React.FC<{
                       {turns[index + 1]?.sender === "koda" ? (
                         <span className="block h-7 w-7" />
                       ) : (
-                        <KodaFace size={28} />
+                        <KodaFace avatar={avatar} size={28} />
                       )}
                     </span>
                   )}
@@ -300,7 +302,7 @@ export const KodaAskModal: React.FC<{
               {thinking && (
                 <div className="flex items-end justify-start gap-2">
                   <span className="mb-0.5 shrink-0" aria-hidden="true">
-                    <KodaFace size={28} />
+                    <KodaFace avatar={avatar} size={28} />
                   </span>
                   <span
                     className="flex items-center gap-1 rounded-2xl border border-line bg-surface px-3.5 py-3"
@@ -357,7 +359,7 @@ export const KodaAskModal: React.FC<{
             {/* Koda's own face here too, for the same reason: every place this
                 panel points at Koda should point at the same character. */}
             <span className="mx-auto block w-fit">
-              <KodaFace size={56} />
+              <KodaFace avatar={avatar} size={56} />
             </span>
             <p className="text-sm text-muted">
               {translate("app.kodaAskModal.nameListensAndAnswersOutLoud", { name: character.name })}

@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useSpring, useTransform } from "motion/react"
 
 import { useDraggable } from "../lib/useDraggable";
 import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
+import { useKodaAvatar } from "../lib/useKodaAvatar";
 import type { MascotState } from "../lib/kodaFace";
 
 export interface KodaBuddyProps {
@@ -14,14 +15,6 @@ export interface KodaBuddyProps {
   storageKey?: string;
   size?: number;
   state?: MascotState;
-  /**
-   * Draw the character on a soft rounded tile.
-   *
-   * A prop rather than a setting read in here, because this component has no
-   * business knowing what a deployment allows — `KodaFab` asks the switchboard
-   * and passes the answer, the same way it decides whether to render at all.
-   */
-  backdrop?: boolean;
   /** Placement. Where it *starts*; the drag takes it from there. */
   className?: string;
 }
@@ -61,9 +54,9 @@ export const KodaBuddy: React.FC<KodaBuddyProps> = ({
   storageKey,
   size = 64,
   state = "idle",
-  backdrop = false,
   className = "",
 }) => {
+  const avatar = useKodaAvatar();
   const { centreX, centreY, wasDragged, dragProps } = useDraggable<HTMLButtonElement>({
     storageKey,
   });
@@ -119,46 +112,12 @@ export const KodaBuddy: React.FC<KodaBuddyProps> = ({
         className,
       ].join(" ")}
     >
-      {/*
-        * The tile, when a deployment asks for one.
-        *
-        * `overflow-hidden` with the character drawn larger than the tile, so
-        * the head is cropped by the panel rather than floating in the middle of
-        * it with a ring of empty space — which is what makes it read as a
-        * portrait rather than as a sticker on a square. The turn is applied
-        * *inside* the tile, so mirroring flips the character and never the
-        * panel around it.
-        */}
-      {backdrop ? (
-        <span
-          className="grid overflow-hidden rounded-[30%] bg-indigo-100 dark:bg-indigo-500/25"
-          style={{ width: size, height: size }}
-        >
-          {/* Sat on the floor of the tile at ~82%, not centred at 100%. Centred
-              and full-size, the head covers the panel and leaves a sliver of
-              colour that reads as a rendering artefact; dropped to the bottom
-              edge it is a character standing *in* something, with room above it
-              to be a character in. */}
-          {/* Mirrored inside the tile, but never tilted in it. The lean is a
-              head turning to look up or down; inside a square frame it is just
-              a picture hanging crooked, and the frame is the thing the eye
-              levels against. The tile keeps the turn — which is the part that
-              actually reads — and drops the lean. */}
-          <motion.div
-            className="pointer-events-none self-end justify-self-center"
-            style={still ? { scaleX: facing } : { scaleX: facingSmooth }}
-          >
-            <KodaVoiceAvatar state={state} size={Math.round(size * 0.82)} />
-          </motion.div>
-        </span>
-      ) : (
-        <motion.div
-          className="pointer-events-none"
-          style={still ? { scaleX: facing, rotate: tilt } : { scaleX: facingSmooth, rotate: tiltSmooth }}
-        >
-          <KodaVoiceAvatar state={state} size={size} />
-        </motion.div>
-      )}
+      <motion.div
+        className="pointer-events-none"
+        style={still ? { scaleX: facing, rotate: tilt } : { scaleX: facingSmooth, rotate: tiltSmooth }}
+      >
+        <KodaVoiceAvatar avatar={avatar} state={state} size={size} />
+      </motion.div>
     </motion.button>
   );
 };

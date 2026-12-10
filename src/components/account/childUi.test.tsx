@@ -404,7 +404,7 @@ describe("the parent's controls, mounted", () => {
   const startSelect = () =>
     screen.getByLabelText("Where this child starts") as HTMLSelectElement;
 
-  it("draws all five controls", () => {
+  it("draws the learning controls", () => {
     draw();
 
     for (const title of [
@@ -412,10 +412,20 @@ describe("the parent's controls, mounted", () => {
       "Play hours",
       "Starting lesson",
       "Koda's help",
+      "Ask Koda avatar",
       "Streak",
     ]) {
-      expect(screen.getByText(title), `${title} is missing`).toBeTruthy();
+      expect(screen.getByRole("heading", { name: title }), `${title} is missing`).toBeTruthy();
     }
+  });
+
+  it("offers five avatars and patches only the selected appearance", () => {
+    const onChange = draw({ personaId: "vega" });
+    const picker = screen.getByRole("group", { name: "Ask Koda avatar" });
+    expect(within(picker).getAllByRole("radio")).toHaveLength(5);
+    expect((within(picker).getByRole("radio", { name: "Bear" }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(within(picker).getByRole("radio", { name: "Penguin" }));
+    expect(onChange).toHaveBeenCalledWith({ kodaAvatar: "penguin" });
   });
 
   it("keeps the time hint short", () => {

@@ -13,6 +13,7 @@ import { ArtStore } from "../../lib/sync/artStore";
 import { useSession } from "../../lib/sync";
 import { CoinLedger } from "../../lib/coinLedger";
 import { ShopAPI, subscribeShopAndCoins, wornItem } from "../../lib/shop";
+import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { KodaFace } from "../KodaFace";
 import { UIButton, UIModal } from "../ui";
 
@@ -101,6 +102,7 @@ export function ChildHomeHero({ level, showMascot, greeting }: {
   /** Said on the picture (a learner's Home): the page's heading and one line about the day. */
   greeting?: { title: React.ReactNode; line: string };
 }) {
+  const avatar = useKodaAvatar();
   const { t, language } = useT();
   const [collectionOpen, setCollectionOpen] = useState(false);
   const learner = useSession()?.learnerId;
@@ -135,7 +137,7 @@ export function ChildHomeHero({ level, showMascot, greeting }: {
         ) : null}
         {/* After the fade, so Koda stays bright on top of it. */}
         {showMascot && (
-          <KodaFace size={144} className="child-home-mascot" />
+          <KodaFace avatar={avatar} size={144} className="child-home-mascot" />
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">

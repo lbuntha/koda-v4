@@ -22,6 +22,7 @@ const settings = {
   goalCadence: "daily",
   startingPoint: "age",
   personaId: null,
+  kodaAvatar: "bear",
 };
 
 vi.mock("../../lib/childSettings", () => ({

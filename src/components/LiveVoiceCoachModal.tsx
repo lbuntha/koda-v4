@@ -18,6 +18,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { GeminiLiveVoiceSession, LiveVoiceConfig } from "../utils/geminiLiveAudio";
+import { useKodaAvatar } from "../lib/useKodaAvatar";
 import { usePersona } from "../lib/usePersona";
 import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 import { liveCaption, mascotStateFor } from "../lib/kodaLive";
@@ -73,6 +74,7 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
    * a hard-coded "Aoede", so a family that chose Ms Vega hears Ms Vega.
    */
   const character = usePersona();
+  const avatar = useKodaAvatar();
   const [selectedVoice, setSelectedVoice] = useState<
     "Aoede" | "Puck" | "Kore" | "Fenrir" | "Zephyr"
   >(character.voice as "Aoede");
@@ -593,7 +595,7 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
                     aria-label={isLiveActive ? translate("app.liveVoiceCoachModal.endTheVoiceSession") : translate("app.liveVoiceCoachModal.startTheVoiceSession")}
                     className="relative z-10 cursor-pointer rounded-2xl transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
                   >
-                    <KodaVoiceAvatar state={liveState} energy={modelEnergy} size={144} />
+                    <KodaVoiceAvatar avatar={avatar} state={liveState} energy={modelEnergy} size={144} />
                   </button>
                 </div>
 
@@ -799,7 +801,7 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
                 onClick={handleToggleLiveSession}
                 title={isLiveActive ? translate("app.liveVoiceCoachModal.voiceIsActiveClickToPause") : translate("app.liveVoiceCoachModal.voiceIsOfflineClickToConnect")}
               >
-                <KodaVoiceAvatar state={liveState} energy={modelEnergy} size={78} />
+                <KodaVoiceAvatar avatar={avatar} state={liveState} energy={modelEnergy} size={78} />
 
                 <Sparkles className="absolute top-1.5 right-1.5 w-2 h-2 text-violet-500 opacity-80" />
               </div>

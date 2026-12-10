@@ -1,5 +1,6 @@
 import { SyncEngine, storageKeyFor } from "./sync";
 import { currentLearnerId } from "./learnerProgress";
+import { kodaAvatarId, type KodaAvatarId } from "./kodaAvatarIds";
 
 /**
  * What a parent decides about how Koda behaves for one child.
@@ -151,6 +152,8 @@ export type ChildSettings = {
    * so an operator may retire a character without stranding anybody.
    */
   personaId: string | null;
+  /** The child’s choice of assistant appearance. */
+  kodaAvatar: KodaAvatarId;
   /**
    * Whether Today's plan brings back mistakes and topics due for review.
    *
@@ -178,6 +181,7 @@ export const CHILD_SETTINGS_DEFAULTS: ChildSettings = {
   goalCadence: "daily",
   startingPoint: "age",
   personaId: null,
+  kodaAvatar: "bear",
   reviewEnabled: true,
   groupPlayEnabled: true,
 };
@@ -256,6 +260,7 @@ const sanitise = (raw: Partial<ChildSettings> | null): ChildSettings => ({
   // the roster has loaded, and an id nobody recognises already falls back to
   // the default teacher when it is looked up.
   personaId: typeof raw?.personaId === "string" && raw.personaId ? raw.personaId : null,
+  kodaAvatar: kodaAvatarId(raw?.kodaAvatar),
   // On unless a grown-up said no, like `aiHelpEnabled`.
   reviewEnabled: raw?.reviewEnabled !== false,
   groupPlayEnabled: raw?.groupPlayEnabled !== false,

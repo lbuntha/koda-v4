@@ -31,18 +31,11 @@ import { KodaBuddy } from "./KodaBuddy";
  *
  * It is the character rather than a microphone glyph because it is a character
  * everywhere else in the app — the voice modal, the roster, the profile — and a
- * mic meant a child had to be told the icon was Koda. It wears the brand colour
- * rather than a teacher's, because this is the way *in* to Koda and should look
- * the same for every child on every device; the character a child was actually
- * given still greets them inside, where the conversation is.
+ * mic meant a child had to be told the icon was Koda.
  */
 export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void; childLayout?: boolean }> = ({ onAsk, childLayout }) => {
   const koda = useKoda();
   const mode = koda.mode;
-  /* Appearance, so it is asked of the switchboard rather than of the plan: an
-     operator turning the tile off is a look, not an entitlement. Unknown ids
-     read as allowed, so a deployment that has never heard of this setting gets
-     the tile — which is the intended default. */
   const { allows } = useSystem();
   // The mascot switch hides the character everywhere, AI or not.
   if (!allows("ui.kodaMascot")) return null;
@@ -54,7 +47,6 @@ export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void; childLayout
     return (
       <KodaBuddy
         storageKey="koda.fab.place.v3"
-        backdrop={allows("ui.kodaBackdrop")}
         onPress={() => playSound("pop")}
         className={["fixed right-4 sm:right-6 z-40", anchor].join(" ")}
       />
@@ -72,7 +64,6 @@ export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void; childLayout
        * against an edge. Dropping the old offsets is the honest reading.
        */
       storageKey="koda.fab.place.v3"
-      backdrop={allows("ui.kodaBackdrop")}
       onPress={() => {
         playSound("pop");
         // One line, and the plan, the wording and the dialog are handled. Asked

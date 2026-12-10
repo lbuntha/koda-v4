@@ -47,6 +47,7 @@ describe("a child nobody has configured", () => {
       // No teacher chosen. Resolved to the deployment's default when it is
       // looked up, so a family that never opens this screen still gets one.
       personaId: null,
+      kodaAvatar: "bear",
       reviewEnabled: true,
       groupPlayEnabled: true,
     });
@@ -71,6 +72,7 @@ describe("setting one thing", () => {
       goalCadence: "daily",
       startingPoint: "age",
       personaId: null,
+      kodaAvatar: "bear",
       reviewEnabled: true,
       groupPlayEnabled: true,
     });
@@ -90,11 +92,26 @@ describe("setting one thing", () => {
         goalCadence: "weekly",
         startingPoint: "age",
         personaId: null,
+        kodaAvatar: "bear",
         reviewEnabled: true,
         groupPlayEnabled: true,
       },
       { learnerId: "l_mia" },
     );
+  });
+
+  it("syncs the avatar independently of the teacher and defaults unknown avatars", async () => {
+    const api = await store();
+    api.set("l_mia", { personaId: "vega" });
+    api.set("l_mia", { kodaAvatar: "fox" });
+
+    expect(api.for("l_mia")).toMatchObject({ kodaAvatar: "fox", personaId: "vega" });
+    expect(api.for("l_sam").kodaAvatar).toBe("bear");
+    expect(recordDoc).toHaveBeenLastCalledWith(
+      "childSettings", "l_mia", expect.objectContaining({ kodaAvatar: "fox" }), { learnerId: "l_mia" },
+    );
+    localStorage.setItem(KEY, JSON.stringify({ kodaAvatar: "octopus", personaId: "vega" }));
+    expect(api.for("l_mia")).toMatchObject({ kodaAvatar: "bear", personaId: "vega" });
   });
 
   it("keeps two children apart", async () => {
@@ -167,6 +184,7 @@ describe("a document that arrived damaged", () => {
       goalCadence: "daily",
       startingPoint: "age",
       personaId: null,
+      kodaAvatar: "bear",
       reviewEnabled: true,
       groupPlayEnabled: true,
     });

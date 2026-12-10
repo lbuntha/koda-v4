@@ -11,6 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import { UILessonIcon, UIMenu, UIMenuItem, UIProgressBar, UISpinner } from "../../../components/ui";
+import { useKodaAvatar } from "../../../lib/useKodaAvatar";
 import { KodaFace } from "../../../components/KodaFace";
 import { KodaAskModal } from "../../../components/KodaAskModal";
 import { LiveVoiceCoachModal } from "../../../components/LiveVoiceCoachModal";
@@ -178,6 +179,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
   const mode = help.mode;
   const writes = help.access("chat").offered;
   const talks = help.access("voice").offered;
+  const avatar = useKodaAvatar();
   const askKoda = () =>
     mode && help.ask(mode, () => (mode === "voice" ? setShowVoice(true) : setShowAsk(true)));
 
@@ -325,7 +327,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
                   title={t("round.askKoda")}
                   aria-label={t("round.askKoda")}
                 >
-                  <KodaFace size={28} />
+                  <KodaFace avatar={avatar} size={28} />
                 </button>
               )}
 

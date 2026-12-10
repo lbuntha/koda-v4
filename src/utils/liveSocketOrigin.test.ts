@@ -102,3 +102,21 @@ describe("the live socket URL", () => {
     expect(source).toContain('JSON.stringify({ type: "auth", token })');
   });
 });
+
+describe("voice connection errors", () => {
+  it.each([
+    ["Voice service unavailable", "Voice service unavailable"],
+    [{ message: "Voice service unavailable" }, "Voice service unavailable"],
+    [{ message: { detail: "unavailable" } }, "Live voice session encountered an issue."],
+  ])("passes only displayable text to the coach for %j", async (error, expected) => {
+    const { GeminiLiveVoiceSession } = await import("./geminiLiveAudio");
+    const onError = vi.fn();
+    const onStatusChange = vi.fn();
+    const session = new GeminiLiveVoiceSession({}, { onError, onStatusChange });
+
+    session["handleServerMessage"]({ type: "error", error });
+
+    expect(onError).toHaveBeenCalledWith(expected);
+    expect(onStatusChange).toHaveBeenCalledWith("error");
+  });
+});

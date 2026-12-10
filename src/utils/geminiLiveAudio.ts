@@ -35,6 +35,13 @@ export interface LiveVoiceCallbacks {
   onInterrupted?: () => void;
 }
 
+function voiceErrorText(error: unknown, fallback: string): string {
+  const message = error !== null && typeof error === "object" && "message" in error
+    ? error.message
+    : error;
+  return typeof message === "string" && message.trim() ? message : fallback;
+}
+
 // Convert Float32Array PCM samples to 16-bit Signed Little-Endian Integer Base64
 export function pcm16ToBase64(float32Array: Float32Array): string {
   const int16Array = new Int16Array(float32Array.length);
@@ -287,9 +294,9 @@ export class GeminiLiveVoiceSession {
         this.callbacks.onStatusChange("disconnected");
         this.stopAllAudio();
       };
-    } catch (err: any) {
+    } catch (err) {
       console.error("Failed to start Live Voice session:", err);
-      this.callbacks.onError?.(err?.message || "Failed to access microphone or connect.");
+      this.callbacks.onError?.(voiceErrorText(err, "Failed to access microphone or connect."));
       this.callbacks.onStatusChange("error");
       this.stop();
     }
@@ -372,7 +379,7 @@ export class GeminiLiveVoiceSession {
       // queued. `isSpeaking()` reports the end, once, when it actually happens;
       // this used to push a second "listening" half a second later regardless.
     } else if (msg.type === "error") {
-      this.callbacks.onError?.(msg.error);
+      this.callbacks.onError?.(voiceErrorText(msg.error, "Live voice session encountered an issue."));
       this.callbacks.onStatusChange("error");
     }
   }
