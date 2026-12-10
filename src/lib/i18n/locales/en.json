@@ -3075,11 +3075,11 @@
       "waiting": "Waiting",
       "isHereWaitingForYou": "is here, waiting for you",
       "listening": "Listening",
-      "isListeningTheMicrophoneIsOpen": "is listening — the microphone is open",
+      "isListening": "is listening",
       "thinking": "Thinking",
       "isWorkingOutHowToHelp": "is working out how to help",
       "speaking": "Speaking",
-      "isAnsweringOutLoud": "is answering out loud",
+      "isAnswering": "is answering",
       "celebrating": "Celebrating",
       "sawYouGetIt": "saw you get it",
       "seeThemInAction": "See them in action",
@@ -3089,9 +3089,8 @@
       "stop": "Stop",
       "playAll": "Play all",
       "hearIt": "Hear it",
-      "theMovementIsWhatAChild": "The movement is what a child sees.",
-      "usesThisDeviceSOwnVoice": "uses this device's own voice, not",
-      "kodaSRealVoicesOnlyExist": "— Koda's real voices only exist inside a live session, so this previews the timing rather than the sound. Nothing on this panel calls the model, so none of it costs anything or needs a key."
+      "stopSample": "Stop sample",
+      "sampleVoiceNote": "Hear it uses your device’s voice. The live coach uses {voice}."
     },
     "devicesPage": {
       "thisDeviceWillNotBeNotified": "This device will not be notified any more.",
@@ -4402,6 +4401,7 @@
       "connectSession": "Connect",
       "unmuteMic": "Mic on",
       "muteMic": "Mic off",
+      "expandKodaCoach": "Expand voice coach",
       "closeKodaCoach": "Close Koda"
     },
     "progressShortcuts": {

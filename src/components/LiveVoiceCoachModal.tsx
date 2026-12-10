@@ -9,6 +9,7 @@ import {
   MessageSquare,
   HelpCircle,
   Bot,
+  Maximize2,
   Minimize2,
   Keyboard,
   Lightbulb,
@@ -18,8 +19,7 @@ import {
 } from "lucide-react";
 import { GeminiLiveVoiceSession, LiveVoiceConfig } from "../utils/geminiLiveAudio";
 import { usePersona } from "../lib/usePersona";
-import { KodaMascot } from "./KodaMascot";
-import { KODA_BRAND } from "./KodaFace";
+import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 import { liveCaption, mascotStateFor } from "../lib/kodaLive";
 import { KodaConversation } from "../lib/koda/conversationLog";
 
@@ -453,8 +453,6 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
 
   if (!isOpen) return null;
 
-  const isKodaSpeaking = sessionStatus === "speaking" || isWebSpeechSpeaking;
-
   /*
    * What the session is doing, as one answer.
    *
@@ -474,43 +472,8 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
   const isLiveActive =
     sessionStatus === "connected" || sessionStatus === "speaking" || sessionStatus === "listening" || isWebSpeechSpeaking;
 
-  // Orb dynamic scale and glow based on energy
-  const orbScale = isLiveActive
-    ? isKodaSpeaking
-      ? 1 + modelEnergy * 0.35
-      : 1 + userEnergy * 0.25
-    : 1;
-
   return (
     <>
-      {/* Dynamic Keyframe Styles injected directly */}
-      <style>{`
-        @keyframes kodaFloat {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-8px);
-          }
-        }
-        @keyframes ringPulse {
-          0% {
-            transform: scale(0.95);
-            opacity: 0.6;
-          }
-          100% {
-            transform: scale(1.4);
-            opacity: 0;
-          }
-        }
-        .animate-kodaFloat {
-          animation: kodaFloat 4s ease-in-out infinite;
-        }
-        .animate-ringPulse {
-          animation: ringPulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-        }
-      `}</style>
-
       {isExpanded ? (
         /* ============================================================ */
         /* EXPANDED FULL COACHING DASHBOARD                            */
@@ -623,43 +586,14 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
 
               {/* Central Koda Avatar Stage */}
               <div className="relative py-4 px-4 bg-gradient-to-b from-surface via-surface to-canvas flex flex-col items-center justify-center border-b border-line/80 shrink-0">
-                {/*
-                  * No disc behind the character.
-                  *
-                  * There were two, scaling with the audio — a coloured circle
-                  * pulsing under a face that is already breathing, blinking and
-                  * moving its mouth. Two things animating the same signal read
-                  * as decoration fighting the character, and the circle won
-                  * because it was bigger. The mascot carries the state on its
-                  * own; the pill underneath names it in words.
-                  */}
                 <div className="relative flex items-center justify-center">
-
-                  {/*
-                    * The character the family chose, driven by the session.
-                    *
-                    * This was a hand-built orb — glowing eyes, a bar for a
-                    * mouth — which meant Koda had a third face nobody had
-                    * picked, in the one place a child is actually talking to
-                    * them. The mascot follows `mascotStateFor`, and its mouth
-                    * follows Koda's own volume, so what is on screen is what
-                    * the session is doing rather than a decoration beside it.
-                    */}
                   <button
                     type="button"
                     onClick={handleToggleLiveSession}
                     aria-label={isLiveActive ? translate("app.liveVoiceCoachModal.endTheVoiceSession") : translate("app.liveVoiceCoachModal.startTheVoiceSession")}
                     className="relative z-10 cursor-pointer rounded-2xl transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-                    style={{ transform: `scale(${orbScale})`, transition: "transform 0.08s ease-out" }}
                   >
-                    <KodaMascot
-                      state={liveState}
-                      personaId={character.personaId}
-                      avatarSeed={character.avatarSeed}
-                      palette={KODA_BRAND}
-                      energy={liveState === "speaking" ? modelEnergy : undefined}
-                      size={96}
-                    />
+                    <KodaVoiceAvatar state={liveState} energy={modelEnergy} size={144} />
                   </button>
                 </div>
 
@@ -844,7 +778,7 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
               transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
               transition: isDragging ? "none" : "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
-            className="pointer-events-auto relative flex flex-col items-center justify-center animate-kodaFloat"
+            className="pointer-events-auto relative flex flex-col items-center justify-center"
           >
             {/*
               * No speech bubble. Koda is talking — the words are already in the
@@ -860,46 +794,12 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
               className="relative group flex items-center justify-center w-28 h-28 cursor-grab active:cursor-grabbing select-none"
               title={translate("app.liveVoiceCoachModal.clickAndDragToMoveKoda")}
             >
-              {/*
-                * The character, with nothing drawn around it.
-                *
-                * This was a bordered, gradient-filled disc that changed colour
-                * with the session — a second, cruder status indicator wrapped
-                * around a face that already shows the same thing by talking,
-                * listening or waiting. Cutting it out leaves the character
-                * sitting on the page rather than in a badge, which is also what
-                * the mascot's transparent background was designed for.
-                */}
               <div
-                style={{
-                  transform: `scale(${orbScale})`,
-                  transition: "transform 0.08s ease-out",
-                }}
-                className="relative z-10 flex flex-col items-center justify-center w-20 h-20 rounded-full transition-transform duration-300"
+                className="relative z-10 flex size-20 flex-col items-center justify-center rounded-full"
                 onClick={handleToggleLiveSession}
                 title={isLiveActive ? translate("app.liveVoiceCoachModal.voiceIsActiveClickToPause") : translate("app.liveVoiceCoachModal.voiceIsOfflineClickToConnect")}
               >
-                {/*
-                  * The character, not a drawing of one.
-                  *
-                  * This used to be a face built here out of divs — two dots, a
-                  * bar for a mouth, a pair of antennas — with its own idea of
-                  * which colour meant talking. So the floating coach and the
-                  * panel showed two different Kodas, and the small one was the
-                  * one a child looks at most.
-                  *
-                  * `KodaMascot` is the same character the panel draws, on the
-                  * same `mascotStateFor` reading, so talking, listening,
-                  * thinking and waiting look identical in both places.
-                  */}
-                <KodaMascot
-                  state={liveState}
-                  personaId={character.personaId}
-                  avatarSeed={character.avatarSeed}
-                  palette={KODA_BRAND}
-                  energy={isKodaSpeaking ? modelEnergy : undefined}
-                  size={68}
-                />
+                <KodaVoiceAvatar state={liveState} energy={modelEnergy} size={78} />
 
                 <Sparkles className="absolute top-1.5 right-1.5 w-2 h-2 text-violet-500 opacity-80" />
               </div>
@@ -952,6 +852,16 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
                   <Keyboard className="w-3.5 h-3.5" />
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => setIsExpanded(true)}
+                className="p-1.5 text-muted hover:text-ink rounded-full transition active:scale-90 cursor-pointer"
+                title={translate("app.liveVoiceCoachModal.expandKodaCoach")}
+                aria-label={translate("app.liveVoiceCoachModal.expandKodaCoach")}
+              >
+                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
 
               {/* Close Button */}
               <button

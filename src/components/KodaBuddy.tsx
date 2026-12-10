@@ -2,8 +2,8 @@ import React from "react";
 import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 
 import { useDraggable } from "../lib/useDraggable";
-import { KodaFace, KODA_BRAND } from "./KodaFace";
-import { type MascotPalette, type MascotState } from "./KodaMascot";
+import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
+import type { MascotState } from "../lib/kodaFace";
 
 export interface KodaBuddyProps {
   /** What a tap does. Never fired at the end of a drag. */
@@ -13,7 +13,6 @@ export interface KodaBuddyProps {
   /** Remember where it was left, under this `localStorage` key. */
   storageKey?: string;
   size?: number;
-  palette?: MascotPalette;
   state?: MascotState;
   /**
    * Draw the character on a soft rounded tile.
@@ -61,7 +60,6 @@ export const KodaBuddy: React.FC<KodaBuddyProps> = ({
   label = "Ask Koda",
   storageKey,
   size = 64,
-  palette = KODA_BRAND,
   state = "idle",
   backdrop = false,
   className = "",
@@ -150,23 +148,15 @@ export const KodaBuddy: React.FC<KodaBuddyProps> = ({
             className="pointer-events-none self-end justify-self-center"
             style={still ? { scaleX: facing } : { scaleX: facingSmooth }}
           >
-            <KodaFace state={state} palette={palette} size={Math.round(size * 0.82)} />
+            <KodaVoiceAvatar state={state} size={Math.round(size * 0.82)} />
           </motion.div>
         </span>
       ) : (
-        /* `pointer-events-none` so every press lands on the button: the mascot
-           is an <img> inside it, and an image that swallows pointerdown is an
-           image the drag never starts from.
-
-           The turn lives on this wrapper rather than on the mascot, because
-           `KodaMascot` is already running two layers of transform of its own —
-           the voice spring and the ambient loop — and a third writing to the
-           same element would simply overwrite one of them. */
         <motion.div
           className="pointer-events-none"
           style={still ? { scaleX: facing, rotate: tilt } : { scaleX: facingSmooth, rotate: tiltSmooth }}
         >
-          <KodaFace state={state} palette={palette} size={size} />
+          <KodaVoiceAvatar state={state} size={size} />
         </motion.div>
       )}
     </motion.button>

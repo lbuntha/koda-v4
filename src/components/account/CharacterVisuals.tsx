@@ -1,24 +1,7 @@
 import React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
-import { KodaMascot } from "../KodaMascot";
-
-/**
- * How a character looks, everywhere one is drawn.
- *
- * A roster of teachers is not a table of rows, and the difference is almost
- * entirely visual: a parent choosing between three teachers is choosing between
- * three *people*, and people are told apart by face and colour before they are
- * told apart by name. So a character gets a consistent tint and a consistent
- * avatar on the operator's roster, in the parent's picker, and anywhere a child
- * is told who is teaching them — and the same character is the same colour in
- * all three.
- *
- * The tint is derived from the id rather than stored, for two reasons: an
- * operator adding a teacher should not have to pick a colour before they can
- * save, and a colour nobody chose cannot clash with the one next to it — the
- * palette below is fixed, tested in both themes, and only six wide.
- */
+import { KodaFace } from "../KodaFace";
 
 /**
  * Six tints, and no more.
@@ -60,54 +43,34 @@ const SIZES = {
   lg: "h-20 w-20",
 } as const;
 
-/** The same three in pixels, for the SVG, which cannot read a class. */
 const PIXELS: Record<keyof typeof SIZES, number> = { sm: 40, md: 56, lg: 80 };
 
-/**
- * A character's face.
- *
- * The emoji in its tint, ringed rather than bordered so the shape reads as a
- * portrait rather than as a button. `animated` adds the small lean on hover
- * that makes a roster feel alive — left off wherever the avatar is inside
- * something already moving, because two animations on one element read as a
- * glitch rather than as polish.
- */
+/** The shared Koda portrait against each teacher’s existing roster tint. */
 export const CharacterAvatar: React.FC<{
   personaId: string;
-  /** Kept for the tiny label beside a name; the face itself is the mascot. */
-  emoji?: string;
-  avatarSeed?: string;
   size?: keyof typeof SIZES;
-  /** Retired characters are drawn present but plainly out of service. */
   muted?: boolean;
   animated?: boolean;
   className?: string;
 }> = ({ personaId, size = "md", muted = false, animated = false, className = "" }) => {
-  const body = (
-    <span
+  const reduceMotion = useReducedMotion();
+  const tint = personaId === "koda" ? TINTS[5] : tintFor(personaId);
+
+  return (
+    <motion.span
+      aria-hidden="true"
       className={[
-        "block shrink-0 overflow-hidden rounded-2xl",
+        "inline-grid shrink-0 place-items-center rounded-full ring-1 ring-inset",
         SIZES[size],
+        tint.bg,
+        tint.ring,
         muted ? "opacity-50 grayscale" : "",
         className,
       ].join(" ")}
-      aria-hidden
+      whileHover={animated && !reduceMotion ? { y: -2, scale: 1.06, rotate: -3 } : undefined}
+      transition={{ type: "spring", stiffness: 250, damping: 21, mass: 0.75 }}
     >
-      {/* The same mascot a child meets, at whatever size this is. Not a second
-          drawing of the character: one component, so a teacher cannot look like
-          two different people on two screens. */}
-      <KodaMascot personaId={personaId} size={PIXELS[size]} />
-    </span>
-  );
-
-  if (!animated) return body;
-  return (
-    <motion.span
-      className="inline-flex"
-      whileHover={{ scale: 1.06, rotate: -3 }}
-      transition={{ type: "spring", stiffness: 400, damping: 18 }}
-    >
-      {body}
+      <KodaFace size={Math.round(PIXELS[size] * 0.88)} />
     </motion.span>
   );
 };

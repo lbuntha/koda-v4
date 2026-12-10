@@ -13,8 +13,7 @@ import { ArtStore } from "../../lib/sync/artStore";
 import { useSession } from "../../lib/sync";
 import { CoinLedger } from "../../lib/coinLedger";
 import { ShopAPI, subscribeShopAndCoins, wornItem } from "../../lib/shop";
-import { KODA_BRAND } from "../KodaFace";
-import { KodaVectorFace } from "../KodaVectorFace";
+import { KodaFace } from "../KodaFace";
 import { UIButton, UIModal } from "../ui";
 
 const HERO_ID = "home-hero";
@@ -136,7 +135,7 @@ export function ChildHomeHero({ level, showMascot, greeting }: {
         ) : null}
         {/* After the fade, so Koda stays bright on top of it. */}
         {showMascot && (
-          <KodaVectorFace expression="neutral" color={KODA_BRAND.head} className="child-home-mascot" />
+          <KodaFace size={144} className="child-home-mascot" />
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">

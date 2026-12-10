@@ -9,7 +9,7 @@ import { playSound } from "../../utils/audio";
 import { UIBadge, UIButton, UIDialog, UIModal, UISectionHeader, UIToggle } from "../ui";
 import { CharacterAvatar, tintFor } from "./CharacterVisuals";
 import { CharacterPreview } from "./CharacterPreview";
-import { KodaMascot } from "../KodaMascot";
+import { KodaVoiceAvatar } from "../KodaVoiceAvatar";
 
 import { translate } from "../../lib/i18n";
 /**
@@ -310,7 +310,6 @@ const CharacterCard: React.FC<{
       <div className="flex items-start justify-between gap-3">
         <CharacterAvatar
           personaId={character.personaId}
-          avatarSeed={character.avatarSeed}
           size="md"
           muted={retired}
           animated
@@ -330,16 +329,16 @@ const CharacterCard: React.FC<{
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h4 className="font-mono text-sm font-black text-ink">{character.name}</h4>
+          <h4 className="koda-admin-card-title">{character.name}</h4>
           {isDefault && <UIBadge variant="primary">{translate("admin.kodaCharacters.default")}</UIBadge>}
           {retired && <UIBadge variant="neutral">{translate("admin.kodaCharacters.retired")}</UIBadge>}
         </div>
-        <p className="mt-1 line-clamp-2 text-xs leading-snug text-muted">
+        <p className="mt-1 line-clamp-2 koda-admin-label">
           {character.blurb || translate("admin.kodaCharacters.noDescriptionYet")}
         </p>
       </div>
 
-      <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-muted">
+      <div className="flex flex-wrap items-center gap-2 koda-admin-chip text-muted">
         <span className={`rounded-full px-2 py-0.5 ${tint.bg} ${tint.text}`}>
           {translate("admin.kodaCharacters.agesMinageMaxage", { minAge: character.minAge, maxAge: character.maxAge })}
         </span>
@@ -429,12 +428,7 @@ const CharacterEditor: React.FC<{
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
           >
-            <KodaMascot
-              state="speaking"
-              personaId={value.personaId || "new"}
-              avatarSeed={value.avatarSeed || value.personaId || "new"}
-              size={88}
-            />
+            <KodaVoiceAvatar state="speaking" size={88} />
           </motion.div>
           <div className="min-w-0 flex-1 space-y-2">
             <label className="block space-y-1">

@@ -2925,11 +2925,11 @@
       "waiting": "កំពុងរង់ចាំ",
       "isHereWaitingForYou": "នៅទីនេះ កំពុងរង់ចាំអ្នក",
       "listening": "កំពុងស្ដាប់",
-      "isListeningTheMicrophoneIsOpen": "កំពុងស្ដាប់ — មីក្រូហ្វូនកំពុងបើក",
+      "isListening": "កំពុងស្ដាប់",
       "thinking": "កំពុងគិត",
       "isWorkingOutHowToHelp": "កំពុងគិតរកវិធីជួយ",
       "speaking": "កំពុងនិយាយ",
-      "isAnsweringOutLoud": "កំពុងឆ្លើយឱ្យឮៗ",
+      "isAnswering": "កំពុងឆ្លើយ",
       "celebrating": "កំពុងអបអរ",
       "sawYouGetIt": "បានឃើញអ្នកធ្វើបាន",
       "seeThemInAction": "មើលពួកគេពេលដំណើរការ",
@@ -2939,9 +2939,8 @@
       "stop": "ឈប់",
       "playAll": "ចាក់ទាំងអស់",
       "hearIt": "ស្ដាប់",
-      "theMovementIsWhatAChild": "ចលនាគឺជាអ្វីដែលកុមារឃើញ។",
-      "usesThisDeviceSOwnVoice": "ប្រើសំឡេងផ្ទាល់របស់ឧបករណ៍នេះ មិនមែន",
-      "kodaSRealVoicesOnlyExist": "— សំឡេងពិតរបស់ Koda មានតែក្នុងវគ្គផ្ទាល់ប៉ុណ្ណោះ ដូច្នេះនេះមើលជាមុនតែពេលវេលា មិនមែនសំឡេងទេ។ គ្មានអ្វីនៅលើផ្ទាំងនេះហៅម៉ូដែលទេ ដូច្នេះមិនអស់ថ្លៃ ឬត្រូវការសោទេ។"
+      "stopSample": "បញ្ឈប់សំឡេងគំរូ",
+      "sampleVoiceNote": "ការស្តាប់សំឡេងគំរូប្រើសំឡេងពីឧបករណ៍របស់អ្នក។ ការសន្ទនាផ្ទាល់ប្រើសំឡេង {voice}។"
     },
     "devicesPage": {
       "thisDeviceWillNotBeNotified": "ឧបករណ៍នេះនឹងលែងទទួលការជូនដំណឹងទៀតហើយ។",
@@ -4252,6 +4251,7 @@
       "connectSession": "ភ្ជាប់",
       "unmuteMic": "បើកមីក្រូ",
       "muteMic": "បិទមីក្រូ",
+      "expandKodaCoach": "ពង្រីកផ្ទាំងសន្ទនាជាមួយ Koda",
       "closeKodaCoach": "បិទ Koda"
     },
     "progressShortcuts": {
