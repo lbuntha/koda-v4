@@ -1,0 +1,8 @@
+import bear from "./koda.glb?url";
+import bunny from "./koda-bunny.glb?url";
+import fox from "./koda-fox.glb?url";
+import penguin from "./koda-penguin.glb?url";
+import owl from "./koda-owl.glb?url";
+import type { KodaAvatarId } from "../../lib/kodaAvatarIds";
+
+export const KODA_MODEL_URLS: Record<KodaAvatarId, string> = { bear, bunny, fox, penguin, owl };

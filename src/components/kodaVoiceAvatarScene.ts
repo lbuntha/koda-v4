@@ -10,16 +10,8 @@ import {
   type Object3D,
 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import bearUrl from "../assets/models/koda.glb?url";
-import bunnyUrl from "../assets/models/koda-bunny.glb?url";
-import foxUrl from "../assets/models/koda-fox.glb?url";
-import penguinUrl from "../assets/models/koda-penguin.glb?url";
-import owlUrl from "../assets/models/koda-owl.glb?url";
+import { KODA_MODEL_URLS } from "../assets/models/kodaModelUrls";
 import type { KodaAvatarId } from "../lib/kodaAvatarIds";
-
-const MODEL_URLS: Record<KodaAvatarId, string> = {
-  bear: bearUrl, bunny: bunnyUrl, fox: foxUrl, penguin: penguinUrl, owl: owlUrl,
-};
 import type { MascotState } from "../lib/kodaFace";
 
 function releaseModel(model: Object3D) {
@@ -41,7 +33,7 @@ export async function mountKodaVoiceAvatar(
   avatar: KodaAvatarId = "bear",
 ) {
   if (signal.aborted) return;
-  const { scene: model } = await new GLTFLoader().loadAsync(MODEL_URLS[avatar]);
+  const { scene: model } = await new GLTFLoader().loadAsync(KODA_MODEL_URLS[avatar]);
   if (signal.aborted) {
     releaseModel(model);
     return;

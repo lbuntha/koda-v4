@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Circle, CircleDot, Printer, Repeat } from "lucide-react";
+import React, { lazy, Suspense, useMemo, useState } from "react";
+import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Circle, CircleDot, Compass, Printer, Repeat } from "lucide-react";
 import { outcomeSummary } from "../lib/learnOutcomes";
 import {
   type CourseUnit,
@@ -33,6 +33,7 @@ import { offlineMessage, useOfflineDownload } from "../lib/offlineSkill";
 import {
   UIBadge,
   UIButton,
+  UIPageLoader,
   UISkillCard,
   UISkillPath,
   UITabs,
@@ -43,6 +44,8 @@ import {
 } from "./ui";
 import { useT } from "../lib/i18n";
 import type { SvgAssetId } from "../assets/svg";
+
+const CountingAdventure = lazy(() => import("../skills/counting/internal/universe/CountingAdventure"));
 
 export interface LearnPageProps {
   skillId: string;
@@ -126,6 +129,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const { registeredIds, register } = useSkillRegistrations();
   const [registering, setRegistering] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [adventureOpen, setAdventureOpen] = useState(false);
   const [registrationError, setRegistrationError] = useState<string | null>(null);
   /* Only the units a learner has opened or closed themselves. Everything else
      follows the page's default, so finishing a lesson moves the open unit along
@@ -436,8 +440,19 @@ export const LearnPage: React.FC<LearnPageProps> = ({
     await prepare(skillId);
   };
 
+  const printButton = lessons.some(canPrint) && (
+    <UIButton variant="secondary" size="sm" icon={<Printer />} onClick={() => setPrinting(true)}>
+      {t("learn.printWorksheet")}
+    </UIButton>
+  );
+
   return (
     <div className={themeSystem.spacing.section}>
+      {skillId === "counting" && adventureOpen && (
+        <Suspense fallback={<UIPageLoader label={t("round.gettingReady")} />}>
+          <CountingAdventure onExit={() => setAdventureOpen(false)} />
+        </Suspense>
+      )}
       {/* The shared button, not a hand-rolled text link. It used to be an
           `inline-flex` with no padding at all: about 20px high, which is fine
           under a mouse and not a target a thumb can hit. `ghost` keeps the
@@ -451,11 +466,14 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         {/* Only where there is something to print. An engine whose question is
             a picture has nothing to put on paper, and a button that opens a
             dialog to say so is worse than no button. */}
-        {lessons.some(canPrint) && (
-          <UIButton variant="secondary" size="sm" icon={<Printer />} onClick={() => setPrinting(true)}>
-            {t("learn.printWorksheet")}
-          </UIButton>
-        )}
+        {skillId === "counting" ? (
+          <div className="flex flex-wrap justify-end gap-2">
+            <UIButton variant="primary" size="sm" icon={<Compass />} onClick={() => setAdventureOpen(true)}>
+              {t("skills.counting.adventure.open")}
+            </UIButton>
+            {printButton}
+          </div>
+        ) : printButton}
       </div>
 
       {grade !== undefined && grades.length > 1 && (
