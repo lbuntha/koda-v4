@@ -810,3 +810,37 @@ async def test_granting_a_different_plan_leaves_the_ask_standing(db, client, sig
 
     still = (await client.get("/billing/upgrade", headers=auth)).json()["request"]
     assert still["planId"] == "school"
+
+
+@pytest.mark.asyncio
+async def test_operator_edits_koda_limits(db, client):
+    await _seed_plans(db)
+    auth = await _operator(db, client)
+
+    edit = await client.patch(
+        "/billing/plans/family",
+        headers=auth,
+        json={"kodaTalkMinutesPerDay": None, "kodaWritingPerDay": 30},
+    )
+    assert edit.status_code == 200
+    plan = next(
+        p for p in (await client.get("/billing/plans", headers=auth)).json()["plans"]
+        if p["planId"] == "family"
+    )
+    assert (plan["kodaTalkMinutesPerDay"], plan["kodaWritingPerDay"]) == (None, 30)
+
+    negative = await client.patch(
+        "/billing/plans/family", headers=auth, json={"kodaWritingPerDay": -1}
+    )
+    assert negative.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_me_reports_koda_limits(db, client, signup_body):
+    await _seed_plans(db)
+    family_auth, _ = await _family(client, signup_body)
+    mine = (await client.get("/billing/me", headers=family_auth)).json()
+    assert (mine["kodaTalkMinutesPerDay"], mine["kodaWritingPerDay"]) == (0, 10)
+
+    staff = (await client.get("/billing/me", headers=await _operator(db, client))).json()
+    assert (staff["kodaTalkMinutesPerDay"], staff["kodaWritingPerDay"]) == (None, None)

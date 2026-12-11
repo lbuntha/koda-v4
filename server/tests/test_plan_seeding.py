@@ -51,3 +51,40 @@ async def test_seeding_twice_changes_nothing(db):
     await plans_repo.seed_default(db, FAMILY)
 
     assert (await db.plans.find_one({"_id": "family"})) == before
+
+
+FREE = next(plan for plan in DEFAULT_PLANS if plan["planId"] == "free")
+
+
+async def test_free_plan_starts_with_no_talk(db):
+    await plans_repo.seed_default(db, FREE)
+
+    row = await db.plans.find_one({"_id": "free"})
+    assert row["kodaTalkMinutesPerDay"] == 0
+    assert row["kodaWritingPerDay"] == 10
+
+
+async def test_seed_fills_missing_koda_limits_without_overwriting(db):
+    """A row sold before the limits existed gets them once; an edit then stays."""
+    await db.plans.insert_one(
+        {"_id": "family", "name": "Family", "priceCents": 500, "features": ["ai.koda"]}
+    )
+
+    await plans_repo.seed_default(db, FAMILY)
+    row = await db.plans.find_one({"_id": "family"})
+    assert (row["kodaTalkMinutesPerDay"], row["kodaWritingPerDay"]) == (5, 50)
+
+    await db.plans.update_one({"_id": "family"}, {"$set": {"kodaTalkMinutesPerDay": 20}})
+    await plans_repo.seed_default(db, FAMILY)
+    row = await db.plans.find_one({"_id": "family"})
+    assert row["kodaTalkMinutesPerDay"] == 20, "an operator's number is never put back"
+
+
+async def test_seed_keeps_an_operators_no_limit(db):
+    """`None` is a choice (no limit), not a missing field."""
+    await plans_repo.seed_default(db, FAMILY)
+    await db.plans.update_one({"_id": "family"}, {"$set": {"kodaWritingPerDay": None}})
+
+    await plans_repo.seed_default(db, FAMILY)
+
+    assert (await db.plans.find_one({"_id": "family"}))["kodaWritingPerDay"] is None

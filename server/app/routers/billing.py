@@ -64,6 +64,8 @@ class PlanOut(Model):
     learner_limit: int = Field(alias="learnerLimit")
     features: list[str]
     order: int
+    koda_talk_minutes_per_day: int | None = Field(default=None, alias="kodaTalkMinutesPerDay")
+    koda_writing_per_day: int | None = Field(default=None, alias="kodaWritingPerDay")
 
 
 class PlanIn(Model):
@@ -75,6 +77,11 @@ class PlanIn(Model):
     learner_limit: int | None = Field(default=None, ge=1, le=100, alias="learnerLimit")
     features: list[str] | None = Field(default=None, max_length=50)
     order: int | None = Field(default=None, ge=0, le=1000)
+    # Explicit `null` is "no limit"; an absent field is left as it is.
+    koda_talk_minutes_per_day: int | None = Field(
+        default=None, ge=0, le=24 * 60, alias="kodaTalkMinutesPerDay"
+    )
+    koda_writing_per_day: int | None = Field(default=None, ge=0, le=10_000, alias="kodaWritingPerDay")
 
 
 class PlanCreate(PlanIn):
@@ -90,6 +97,8 @@ class EntitlementsOut(Model):
     features: list[str]
     learner_limit: int = Field(alias="learnerLimit")
     learners_used: int = Field(alias="learnersUsed")
+    koda_talk_minutes_per_day: int | None = Field(default=None, alias="kodaTalkMinutesPerDay")
+    koda_writing_per_day: int | None = Field(default=None, alias="kodaWritingPerDay")
     can_add_learner: bool = Field(alias="canAddLearner")
     status: str
     renews_at: str | None = Field(default=None, alias="renewsAt")
@@ -173,6 +182,8 @@ def _plan_out(row: dict[str, Any]) -> PlanOut:
         learnerLimit=int(row.get("learnerLimit", 1)),
         features=list(row.get("features", [])),
         order=int(row.get("order", 100)),
+        kodaTalkMinutesPerDay=row.get("kodaTalkMinutesPerDay"),
+        kodaWritingPerDay=row.get("kodaWritingPerDay"),
     )
 
 
@@ -356,6 +367,14 @@ async def add_plan(body: PlanCreate, db: Db, p: CanOperate) -> PlanOut:
             "learnerLimit": body.learner_limit or 1,
             "features": features,
             "order": body.order if body.order is not None else 100,
+            # Unset means "not in this plan", never "no limit": a new plan must
+            # not start paying for unlimited talking by omission.
+            "kodaTalkMinutesPerDay": body.koda_talk_minutes_per_day
+            if "koda_talk_minutes_per_day" in body.model_fields_set
+            else 0,
+            "kodaWritingPerDay": body.koda_writing_per_day
+            if "koda_writing_per_day" in body.model_fields_set
+            else 0,
         },
     )
     row = await plans_repo.by_id(db, body.plan_id)

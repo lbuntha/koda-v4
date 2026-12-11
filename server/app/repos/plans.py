@@ -10,7 +10,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
 from app.models.common import now
-from app.plan_defaults import EDITABLE_PLAN_FIELDS
+from app.plan_defaults import EDITABLE_PLAN_FIELDS, KODA_LIMIT_DEFAULTS
 
 
 async def seed_default(db: AsyncIOMotorDatabase, plan: dict[str, Any]) -> bool:
@@ -35,6 +35,7 @@ async def seed_default(db: AsyncIOMotorDatabase, plan: dict[str, Any]) -> bool:
         {"$setOnInsert": {**seeded, "createdAt": now(), "updatedAt": now()}},
         upsert=True,
     )
+    await _fill_koda_limits(db, plan["planId"])
     if result.upserted_id is not None:
         return True
 
@@ -50,6 +51,19 @@ async def seed_default(db: AsyncIOMotorDatabase, plan: dict[str, Any]) -> bool:
             },
         )
     return False
+
+
+async def _fill_koda_limits(db: AsyncIOMotorDatabase, plan_id: str) -> None:
+    """Write each daily Koda limit a row has never had; leave every other alone.
+
+    Keyed on the field existing, not on its value: `None` is an operator saying
+    "no limit", and putting a number back over it would quietly start charging
+    a family's children for time they were promised.
+    """
+    for field, value in KODA_LIMIT_DEFAULTS.get(plan_id, {}).items():
+        await db.plans.update_one(
+            {"_id": plan_id, field: {"$exists": False}}, {"$set": {field: value}}
+        )
 
 
 async def listing(db: AsyncIOMotorDatabase) -> list[dict[str, Any]]:

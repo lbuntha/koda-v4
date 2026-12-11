@@ -105,8 +105,26 @@ DEFAULT_PLANS: list[dict] = [
 #: every family on it. Not the free plan's existence: it is the floor every
 #: lapsed subscription falls back to.
 EDITABLE_PLAN_FIELDS = frozenset(
-    {"name", "description", "priceCents", "learnerLimit", "features", "order"}
+    {
+        "name",
+        "description",
+        "priceCents",
+        "learnerLimit",
+        "features",
+        "order",
+        "kodaTalkMinutesPerDay",
+        "kodaWritingPerDay",
+    }
 )
+
+#: How much Koda each child may use a day, per plan. `None` is no limit and `0`
+#: is "not in this plan". Starting values only: seeding writes one where a row
+#: has never had it and never puts back a number an operator changed.
+KODA_LIMIT_FIELDS = ("kodaTalkMinutesPerDay", "kodaWritingPerDay")
+KODA_LIMIT_DEFAULTS: dict[str, dict[str, int | None]] = {
+    FREE_PLAN: {"kodaTalkMinutesPerDay": 0, "kodaWritingPerDay": 10},
+    "family": {"kodaTalkMinutesPerDay": 5, "kodaWritingPerDay": 50},
+}
 
 #: A subscription with one of these is being honoured, if its period still runs.
 LIVE_STATUSES = frozenset({"active", "trialing"})

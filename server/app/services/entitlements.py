@@ -169,6 +169,10 @@ async def entitlements(
         else list(plan.get("features", [])),
         "learnerLimit": limit,
         "learnersUsed": used,
+        # Staff are never limited; a family gets its plan's numbers (`None` is
+        # no limit, `0` is not in the plan).
+        "kodaTalkMinutesPerDay": None if staff else plan.get("kodaTalkMinutesPerDay"),
+        "kodaWritingPerDay": None if staff else plan.get("kodaWritingPerDay"),
         # The question every "Add child" button is really asking.
         "canAddLearner": used < limit,
         # What the row *says*, which is not always what is being honoured — an
