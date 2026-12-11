@@ -28,7 +28,8 @@ describe("the hidden-object game", () => {
     expect(h.koda.only("sound.play").map((call) => call.args[0])).toEqual(["pop", "success"]);
     expect(h.koda.count("speech.stop")).toBe(2);
     expect(h.koda.count("learning.answered")).toBe(1);
-    expect(h.text()).toMatch(/Perfect round/i);
+    // The shared round-complete card: a perfect round says so in its own words.
+    expect(h.text()).toMatch(/Every single one/i);
     expect(h.results).toHaveLength(1);
     h.unmount();
   });
