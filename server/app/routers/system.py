@@ -241,6 +241,16 @@ async def update(setting_id: str, body: ValueIn, db: Db, p: CanOperate) -> Setti
                 "Use a hint delay of 3 to 60 seconds, a time limit of 30 to 120, 1 to 3 hints, "
                 "2 to 6 players and rounds of 5 to 10 puzzles.",
             ) from exc
+    elif setting_id.startswith("ai.cost."):
+        # A token price in US dollars per million, kept as text like every
+        # other number setting; stored normalised so "3.00" reads back "3".
+        try:
+            price = float(str(value).strip())
+        except ValueError as exc:
+            raise AppError(400, "bad_value", "A price in US dollars per million tokens, like 0.5.") from exc
+        if not 0 <= price <= 1_000:
+            raise AppError(400, "bad_value", "A price in US dollars per million tokens, like 0.5.")
+        value = f"{price:g}"
     elif definition["type"] == "bool":
         if not isinstance(value, bool):
             raise AppError(400, "bad_value", f"'{setting_id}' is a switch: send true or false.")

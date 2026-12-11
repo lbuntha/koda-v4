@@ -7,6 +7,7 @@ import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { UIBadge, UIButton, UIModal, UISectionHeader, UISearchInput, UITabs } from "../ui";
 import { NoAccess } from "./NoAccess";
+import { KodaUsagePanel } from "./KodaUsagePanel";
 import { PayWayCredentialsPanel } from "./PayWayCredentialsPanel";
 
 import { translate, useT } from "../../lib/i18n";
@@ -25,6 +26,9 @@ interface Plan {
   learnerLimit: number;
   features: string[];
   order: number;
+  /** `null` = no limit, `0` = not in this plan. */
+  kodaTalkMinutesPerDay?: number | null;
+  kodaWritingPerDay?: number | null;
 }
 
 interface Subscription {
@@ -185,6 +189,8 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
               priceCents: plan.priceCents,
               learnerLimit: plan.learnerLimit,
               features: plan.features,
+              kodaTalkMinutesPerDay: plan.kodaTalkMinutesPerDay ?? null,
+              kodaWritingPerDay: plan.kodaWritingPerDay ?? null,
             },
       });
       await loadCatalogue();
@@ -268,6 +274,8 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
                   learnerLimit: 5,
                   features: [],
                   order: 100,
+                  kodaTalkMinutesPerDay: 0,
+                  kodaWritingPerDay: 0,
                 });
               }}
             >
@@ -291,6 +299,20 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <UIBadge variant="info">
                   {plan.learnerLimit} {plan.learnerLimit === 1 ? translate("admin.billingPage.child") : translate("admin.billingPage.children")}
+                </UIBadge>
+                <UIBadge variant={plan.kodaTalkMinutesPerDay === 0 ? "neutral" : "primary"}>
+                  {plan.kodaTalkMinutesPerDay === 0
+                    ? translate("admin.billingPage.noTalking")
+                    : plan.kodaTalkMinutesPerDay == null
+                      ? translate("admin.billingPage.unlimitedTalk")
+                      : translate("admin.billingPage.minTalk", { n: plan.kodaTalkMinutesPerDay })}
+                </UIBadge>
+                <UIBadge variant={plan.kodaWritingPerDay === 0 ? "neutral" : "primary"}>
+                  {plan.kodaWritingPerDay === 0
+                    ? translate("admin.billingPage.noQuestions")
+                    : plan.kodaWritingPerDay == null
+                      ? translate("admin.billingPage.unlimitedQuestions")
+                      : translate("admin.billingPage.questionsADay", { n: plan.kodaWritingPerDay })}
                 </UIBadge>
                 {plan.features.length === 0 ? (
                   <UIBadge variant="neutral">{translate("admin.billingPage.noPaidFeatures")}</UIBadge>
@@ -317,6 +339,10 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
             </div>
           ))}
         </div>
+      </section>
+
+      <section className={themeSystem.card("default", `${themeSystem.spacing.card}`)}>
+        <KodaUsagePanel planNames={Object.fromEntries(plans.map((plan) => [plan.planId, plan.name]))} />
       </section>
 
       {/* ---- WHO IS ON WHAT ---- */}
@@ -548,6 +574,39 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
                   }
                 />
               </label>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {(
+                  [
+                    ["kodaTalkMinutesPerDay", "admin.billingPage.kodaTalkMinutes", 1440],
+                    ["kodaWritingPerDay", "admin.billingPage.kodaWritingPerDay", 10000],
+                  ] as const
+                ).map(([key, label, max]) => (
+                  <label key={key} className="block space-y-1.5">
+                    <span className="koda-admin-label text-ink">{translate(label)}</span>
+                    <input
+                      className={field}
+                      type="number"
+                      min={0}
+                      max={max}
+                      value={editing[key] ?? ""}
+                      onChange={(e) =>
+                        setEditing({
+                          ...editing,
+                          // Empty is "no limit"; a number is clamped to what the server takes.
+                          [key]:
+                            e.target.value === ""
+                              ? null
+                              : Math.min(max, Math.max(0, Math.floor(Number(e.target.value) || 0))),
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+              <span className="text-xs text-muted">{translate("admin.billingPage.kodaLimitHint")}</span>
             </div>
 
             <div className="space-y-2">

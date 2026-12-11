@@ -3078,7 +3078,16 @@
       "months": "Months",
       "noEndDateRunsUntilSomebody": "No end date — runs until somebody changes it.",
       "runsForGrantmonthsMonthValueThen": "Runs for {grantMonths} month{value}, then falls back to Free on its own.",
-      "puttingAFamilyOnFreeTakes": "Putting a family on Free takes Ask Koda away immediately. No child is ever deleted — a family over the new limit simply cannot add another."
+      "puttingAFamilyOnFreeTakes": "Putting a family on Free takes Ask Koda away immediately. No child is ever deleted — a family over the new limit simply cannot add another.",
+      "kodaTalkMinutes": "Koda talk — minutes a day",
+      "kodaWritingPerDay": "Koda writing — questions a day",
+      "kodaLimitHint": "Empty = no limit · 0 = not in this plan",
+      "noTalking": "No talking",
+      "minTalk": "{n} min talk",
+      "unlimitedTalk": "Unlimited talk",
+      "noQuestions": "No questions",
+      "questionsADay": "{n} questions a day",
+      "unlimitedQuestions": "Unlimited questions"
     },
     "characterPreview": {
       "waiting": "Waiting",
@@ -4339,6 +4348,18 @@
       },
       "giftPercent": "Give it at (% collected)",
       "giftAt": "The gift opens at picture {need} of {total}."
+    },
+    "kodaUsage": {
+      "title": "Koda talk and writing — last 30 days",
+      "subtitle": "What each plan's children used, to help you set the daily limits.",
+      "plan": "Plan",
+      "children": "Children",
+      "talkMinutes": "Talk (min)",
+      "questions": "Questions",
+      "tokens": "Tokens",
+      "cost": "Cost (est.)",
+      "none": "No Koda talk or writing yet.",
+      "noPrices": "Add Gemini token prices in Settings → Ask Koda to see a cost estimate."
     }
   },
   "app": {

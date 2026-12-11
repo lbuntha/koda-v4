@@ -524,3 +524,14 @@ async def test_discovery_layout_round_trip_and_rules(client, admin):
     ):
         body = {"value": json.dumps(bad)}
         assert (await client.patch("/system/settings/learning.discovery", json=body, headers=admin)).status_code == 400
+
+
+async def test_koda_token_prices_start_unset_and_take_only_numbers(client, admin, owner):
+    effective = (await client.get("/system", headers=owner)).json()
+    for setting_id in ("ai.cost.talkInPerM", "ai.cost.talkOutPerM", "ai.cost.writingInPerM", "ai.cost.writingOutPerM"):
+        assert effective[setting_id] == "0"
+    bad = await client.patch("/system/settings/ai.cost.talkInPerM", json={"value": "lots"}, headers=admin)
+    assert bad.status_code == 400
+    ok = await client.patch("/system/settings/ai.cost.talkInPerM", json={"value": "3.00"}, headers=admin)
+    assert ok.status_code == 200
+    assert (await client.get("/system", headers=owner)).json()["ai.cost.talkInPerM"] == "3"

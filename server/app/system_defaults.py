@@ -172,6 +172,43 @@ DEFAULT_SETTINGS: list[dict] = [
         "options": ["gemini-3.1-flash-lite-image", "gemini-3.1-flash-image", "gemini-3-pro-image"],
         "order": 48,
     },
+    # ---- Token prices, only for the Billing page's cost estimate. 0 = not set.
+    {
+        "settingId": "ai.cost.talkInPerM",
+        "group": "Ask Koda",
+        "label": "Koda talk — input price",
+        "description": "What Gemini charges for 1 million input tokens of Koda talk (voice), in US dollars. Only used to estimate cost on the Billing page; 0 means not set.",
+        "type": "text",
+        "value": "0",
+        "order": 49.1,
+    },
+    {
+        "settingId": "ai.cost.talkOutPerM",
+        "group": "Ask Koda",
+        "label": "Koda talk — output price",
+        "description": "What Gemini charges for 1 million output tokens of Koda talk (voice), in US dollars. Only used to estimate cost on the Billing page; 0 means not set.",
+        "type": "text",
+        "value": "0",
+        "order": 49.2,
+    },
+    {
+        "settingId": "ai.cost.writingInPerM",
+        "group": "Ask Koda",
+        "label": "Koda writing — input price",
+        "description": "What Gemini charges for 1 million input tokens of written questions, in US dollars. Only used to estimate cost on the Billing page; 0 means not set.",
+        "type": "text",
+        "value": "0",
+        "order": 49.3,
+    },
+    {
+        "settingId": "ai.cost.writingOutPerM",
+        "group": "Ask Koda",
+        "label": "Koda writing — output price",
+        "description": "What Gemini charges for 1 million output tokens of written answers, in US dollars. Only used to estimate cost on the Billing page; 0 means not set.",
+        "type": "text",
+        "value": "0",
+        "order": 49.4,
+    },
     # ---- AI providers. Every credential a model is called with, one per
     # ---- company, whatever feature spends it — the key behind Ask Koda is the
     # ---- same key that drafts a book's questions. Blank falls back to the
