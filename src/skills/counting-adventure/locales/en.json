@@ -1,0 +1,30 @@
+{
+  "title": "Counting Adventure",
+  "pond": {
+    "name": "Duck Pond",
+    "scene": "A pond with {count} ducklings swimming",
+    "counted": "{count} ducks!",
+    "finished": "You gave each duck one number. The last number, {count}, tells how many.",
+    "already": "You already counted that duck.",
+    "hint": {
+      "find": "You have counted {count}. Find a duck with no number.",
+      "show": "Ducks with a number are counted. Tap the ducks with no number."
+    },
+    "example": {
+      "question": "How many ducks are on the pond?",
+      "step1": "Koda taps one duck and says one.",
+      "step2": "Each new duck gets the next number: two, three.",
+      "step3": "Every duck has a number. The ducks line up in a row.",
+      "solution": "The last number was three. There are three ducks."
+    },
+    "demo": {
+      "tap": "Tap a duck.",
+      "number": "It gets a number. Tap the next duck.",
+      "row": "Count them all. They line up, and the last number tells how many."
+    }
+  },
+  "duck": {
+    "label": "Duck {n}",
+    "counted": "Duck, counted {n}"
+  }
+}

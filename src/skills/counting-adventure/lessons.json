@@ -1,0 +1,61 @@
+{
+  "lessons": [
+    {
+      "id": "count-in-a-row",
+      "title": "Duck Pond",
+      "concept": "One-to-One Correspondence & Total Amount",
+      "conceptKey": "corresponder",
+      "requires": [],
+      "activity": "counting-adventure/count",
+      "params": {
+        "level": 1,
+        "question": {
+          "countRange": [
+            3,
+            6
+          ],
+          "questionsPerRound": 5,
+          "mode": "row"
+        },
+        "guide": {
+          "enabled": true,
+          "startMs": 7000,
+          "betweenMs": 5000
+        },
+        "play": {
+          "mode": "duck_pond",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "1-to-1 Counting",
+          "shortDesc": "Tap each duckling once to count the ducks on the pond",
+          "targetObjective": "Touch each duck once. The last number tells how many.",
+          "stepByStep": [
+            "Tap each duck once.",
+            "Say one number for each duck: 1, 2, 3...",
+            "The last number tells how many ducks there are."
+          ],
+          "kidTip": "Give each duck one number.",
+          "audioPrompt": "Count the ducks! Tap each duck once.",
+          "prompts": {
+            "default": "Tap each duck. Count as you go!"
+          }
+        },
+        "place": "duckPond"
+      },
+      "difficulty": "Easy",
+      "iconName": "star",
+      "iconTone": "cyan",
+      "pedagogyTip": "The last number named represents the whole group (cardinality). Keep your finger taps in sync with the numbers!",
+      "standards": [
+        "CCSS.K.CC.B.4a",
+        "CCSS.K.CC.B.4b",
+        "CCSS.K.CC.B.5"
+      ],
+      "trajectoryLevel": "corresponder",
+      "ageBand": [
+        4,
+        6
+      ]
+    }
+  ]
+}

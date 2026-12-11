@@ -8,6 +8,7 @@ describe("skills load in two halves", () => {
       "fractions", "observation", "bottle-sort", "color-sweeper", "cross-math",
       "dot-connect", "sudoku", "number-merge", "box-split", "measurement",
       "science", "reverse-math", "market-day", "tile-match", "tangram",
+      "counting-adventure",
     ]);
     for (const skill of SKILLS) expect(skill.lessons.length, skill.manifest.id).toBeGreaterThan(0);
   });

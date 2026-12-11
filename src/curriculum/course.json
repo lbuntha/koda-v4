@@ -2854,6 +2854,16 @@
       "lessons": [
         "tangram/practice-final-mix"
       ]
+    },
+    {
+      "id": "u216",
+      "unitNumber": 216,
+      "title": "Unit 216: Counting Adventure — Duck Pond",
+      "description": "Count in 3D: tap each duck",
+      "icon": "kit-target",
+      "lessons": [
+        "counting-adventure/count-in-a-row"
+      ]
     }
   ]
 }
