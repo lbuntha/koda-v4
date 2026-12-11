@@ -8,6 +8,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import dotenv from "dotenv";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { kodaSystemPrompt, resolveCharacter } from "./tutor/persona";
+import { createKodaUsage } from "./tutor/kodaUsage";
 import { generate as generateRebus } from "./src/rebus/generate/pipeline";
 import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
 import { soundVoicePrompt } from "./src/soundNames/voicePrompt";
@@ -60,6 +61,8 @@ app.use(express.json({ limit: "10mb" }));
  * that never configured one.
  */
 const TUTOR_SERVICE_TOKEN = process.env.TUTOR_SERVICE_TOKEN;
+/** The daily Koda limits: claims before a Gemini call, see `tutor/kodaUsage.ts`. */
+const kodaUsage = createKodaUsage(API_URL, TUTOR_SERVICE_TOKEN);
 
 /**
  * What the deployment currently allows.
@@ -378,18 +381,18 @@ app.get("/api/config", (_req, res) => {
 
 app.post("/api/tutor/respond", async (req, res) => {
   try {
-    const { problem, state, userMessage, history, topic, personaId } = req.body;
+    const { problem, state, userMessage, history, topic, personaId, learnerId, tzOffsetMinutes } = req.body;
+    // Whose day this question counts against.
+    const day = {
+      learnerId: typeof learnerId === "string" && learnerId ? learnerId : undefined,
+      tzOffsetMinutes: Number.isFinite(Number(tzOffsetMinutes)) ? Number(tzOffsetMinutes) : 0,
+    };
     if (!(await systemAllows("ai.chat", req.headers.authorization))) {
       // A refusal the client already knows how to survive: it falls back to the
       // local socratic engine rather than showing a child an error.
       return res.status(503).json({
         error: { code: "feature_disabled", message: "Socratic chat is switched off." },
       });
-    }
-    // Same refusal, different reason — and the app should offer an upgrade
-    // rather than a shrug, so it is a 402 and not a 503.
-    if (!(await planAllows("ai.koda", req.headers.authorization))) {
-      return planRequired(res);
     }
     const lookup = await systemApiKey(req.headers.authorization);
     const ai = getGeminiClient(lookup);
@@ -411,6 +414,15 @@ app.post("/api/tutor/respond", async (req, res) => {
         xpEarned: 10,
         audioSpeechText: "Let's work through this together! What happens when you test your next move?",
       });
+    }
+
+    // The plan's daily questions, claimed only once a real answer is coming: a
+    // canned stand-in above costs nothing and counts for nothing. 429, not
+    // 402, because "used up today" and "not in your plan" are both limits the
+    // app explains in its own words.
+    const claim = await kodaUsage.claimWriting(req.headers.authorization, day);
+    if (!claim.allowed) {
+      return res.status(429).json({ code: "koda_limit", kind: "writing", reason: claim.reason });
     }
 
     // One seam for every character, in every mode — see `tutor/persona.ts`.
@@ -469,6 +481,11 @@ Reply as ${character.name}, in JSON matching the schema.`;
       },
     });
 
+    void kodaUsage.reportWritingTokens(req.headers.authorization, {
+      ...day,
+      tokensIn: response.usageMetadata?.promptTokenCount ?? 0,
+      tokensOut: response.usageMetadata?.candidatesTokenCount ?? 0,
+    });
     const data = JSON.parse(response.text || "{}");
     res.json(data);
   } catch (error: any) {
