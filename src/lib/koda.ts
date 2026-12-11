@@ -140,6 +140,8 @@ export function preferredKodaMode(): KodaAskMode | null {
   // A plan with no talk time but some writing opens writing first, whatever
   // the deployment prefers: the voice door would only say "not in your plan".
   if (voice && chat && !planAllows("voice") && planAllows("chat")) return "chat";
+  // And the other way round: talk time but no written questions opens voice.
+  if (voice && chat && !planAllows("chat") && planAllows("voice")) return "voice";
   if (voice && chat) return System.allows(VOICE_FIRST) ? "voice" : "chat";
   if (voice) return "voice";
   if (chat) return "chat";

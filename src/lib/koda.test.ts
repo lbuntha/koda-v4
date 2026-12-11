@@ -274,3 +274,13 @@ describe("a tap on Ask Koda under the plan's limits", () => {
     expect(open).not.toHaveBeenCalled();
   });
 });
+
+describe("a plan with talk time but no written questions", () => {
+  it("opens the voice panel first, even where writing is the deployment's first choice", async () => {
+    allows.mockImplementation((id: string) => id !== "ai.voiceFirst");
+    kodaLimit.mockImplementation((kind: string) => (kind === "talk" ? 5 : 0));
+    const { preferredKodaMode } = await mod();
+
+    expect(preferredKodaMode()).toBe("voice");
+  });
+});
