@@ -2,56 +2,45 @@ import React from "react";
 
 import { askKoda, type KodaAskMode } from "../lib/koda";
 import { useKoda } from "../lib/useKoda";
-import { useSystem } from "../lib/sync";
+import { useKodaAvatar } from "../lib/useKodaAvatar";
+import { useT } from "../lib/i18n";
 import { playSound } from "../utils/audio";
 import { themeSystem } from "../lib/themeSystem";
 import { KodaBuddy } from "./KodaBuddy";
+import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 
-/**
- * Ask Koda, floating where a child can always find it — and draggable to
- * wherever that turns out to be.
- *
- * This file is the *gate* and nothing else: who may see the button, what a tap
- * opens, and where it starts. The character, the dragging and the way it turns
- * to face the screen are `KodaBuddy`, so a second floating helper does not have
- * to reimplement any of it.
- *
- * Shown to everybody, including families whose plan does not cover it — the
- * check happens on the tap, not on the render. That is a deliberate reversal of
- * how the sidebar tools work: a feature nobody can see is a feature nobody asks
- * for, and a parent who never learns Koda can talk has no reason to want it.
- * What a family without it gets is one plain sentence, from `UpgradePrompt`.
- *
- * Hidden entirely when the *deployment* offers neither talking nor writing:
- * that is not an upgrade away, it simply does not run here, and offering it
- * would be a promise no plan could keep. One mode off is not that case — the
- * button stays and opens whichever half is on. Which one that is comes from
- * `preferredKodaMode`, not from here, so every Koda button in the app opens the
- * same thing.
- *
- * It is the character rather than a microphone glyph because it is a character
- * everywhere else in the app — the voice modal, the roster, the profile — and a
- * mic meant a child had to be told the icon was Koda.
- */
-export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void; childLayout?: boolean }> = ({ onAsk, childLayout }) => {
-  const koda = useKoda();
-  const mode = koda.mode;
-  const { allows } = useSystem();
-  // The mascot switch hides the character everywhere, AI or not.
-  if (!allows("ui.kodaMascot")) return null;
+function BannerKoda({ onPress, canAsk }: { onPress: () => void; canAsk: boolean }) {
+  const avatar = useKodaAvatar();
+  const { t } = useT();
+  const label = t(canAsk ? "app.upgradePrompt.askKoda" : "app.kodaAvatar.koda");
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      aria-label={label}
+      title={label}
+      className="pointer-events-auto block size-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+    >
+      <KodaVoiceAvatar avatar={avatar} state="idle" size="100%" />
+    </button>
+  );
+}
+
+/** The same Ask Koda action, in the learner's banner or on the draggable buddy. */
+export const KodaFab: React.FC<{
+  onAsk: (mode: KodaAskMode) => void;
+  childLayout?: boolean;
+  inHomeBanner?: boolean;
+}> = ({ onAsk, childLayout, inHomeBanner }) => {
+  const { mode } = useKoda();
   const anchor = childLayout ? "child-koda-anchor" : themeSystem.appShell.aboveTabBar;
 
-  // Ask Koda is off: the character stays as a friendly face and a tap only
-  // says hello. Nothing is asked of the plan, the parent or the network.
-  if (!mode) {
-    return (
-      <KodaBuddy
-        storageKey="koda.fab.place.v3"
-        onPress={() => playSound("pop")}
-        className={["fixed right-4 sm:right-6 z-40", anchor].join(" ")}
-      />
-    );
-  }
+  const onPress = () => {
+    playSound("pop");
+    if (mode) askKoda(mode, () => onAsk(mode));
+  };
+
+  if (inHomeBanner) return <BannerKoda onPress={onPress} canAsk={Boolean(mode)} />;
 
   return (
     <KodaBuddy
@@ -64,13 +53,7 @@ export const KodaFab: React.FC<{ onAsk: (mode: KodaAskMode) => void; childLayout
        * against an edge. Dropping the old offsets is the honest reading.
        */
       storageKey="koda.fab.place.v3"
-      onPress={() => {
-        playSound("pop");
-        // One line, and the plan, the wording and the dialog are handled. Asked
-        // of the mode this tap is actually going to open, so a voice-only Koda
-        // explains an unpaid plan rather than refusing on a switch nobody set.
-        askKoda(mode, () => onAsk(mode));
-      }}
+      onPress={onPress}
       className={[
         // Above the page, below every modal — a dialog must never have to argue
         // with a button for the top of the screen.

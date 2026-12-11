@@ -24,7 +24,7 @@ const heroSrc = (c: HTMLElement) => c.querySelector(".child-home-hero img")?.get
 
 describe("picking a Home banner", () => {
   it("lets a child switch to any banner they unlocked, but not a locked one", () => {
-    const { container } = render(<ChildHomeHero level={5} showMascot={false} />);
+    const { container } = render(<ChildHomeHero level={5} />);
     expect(heroSrc(container)).toContain("koda-home-exploring.webp");
 
     const gallery = open();
@@ -39,7 +39,7 @@ describe("picking a Home banner", () => {
 
   it("forgets a pick the child's level no longer reaches", () => {
     act(() => CoinLedger.equip("mia", "banner", "theme:stargazing"));
-    const { container } = render(<ChildHomeHero level={3} showMascot={false} />);
+    const { container } = render(<ChildHomeHero level={3} />);
     expect(heroSrc(container)).toContain("koda-home-fishing.webp");
   });
 });

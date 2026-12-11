@@ -190,13 +190,15 @@ export const KodaAskModal: React.FC<{
     <div
       role="dialog"
       aria-label={translate("app.kodaAskModal.askName", { name: character.name })}
-      className="fixed z-[90] flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl
+      className="koda-ask-glass fixed z-[90] flex flex-col overflow-hidden rounded-3xl border
                  inset-x-3 bottom-3 max-h-[80dvh]
                  sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[380px] sm:max-h-[min(560px,78dvh)]"
     >
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <h3 className="flex min-w-0 items-center gap-2 font-mono text-sm font-black text-ink">
-          <KodaVoiceAvatar avatar={avatar} size={38} state={thinking ? "thinking" : "idle"} />
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-violet-900/10 px-3 py-2.5 dark:border-white/10 sm:px-4">
+        <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-white/70 bg-violet-200/45 dark:border-white/15 dark:bg-violet-300/15">
+            <KodaVoiceAvatar avatar={avatar} size={38} state={thinking ? "thinking" : "idle"} />
+          </span>
           <span className="truncate">{translate("app.kodaAskModal.askName", { name: character.name })}</span>
         </h3>
         <div className="flex shrink-0 items-center gap-0.5">
@@ -219,7 +221,7 @@ export const KodaAskModal: React.FC<{
               }}
               title={translate("app.kodaAskModal.talkToNameOutLoud", { name: character.name })}
               aria-label={translate("app.kodaAskModal.talkToNameOutLoudInstead", { name: character.name })}
-              className="rounded-xl p-1.5 text-muted transition-colors hover:bg-surface-muted hover:text-indigo-500"
+              className="grid size-9 place-items-center rounded-full text-ink/75 transition-colors hover:bg-violet-400/15 focus-visible:ring-2 focus-visible:ring-violet-500"
             >
               <Mic className="h-4 w-4" />
             </button>
@@ -227,14 +229,14 @@ export const KodaAskModal: React.FC<{
           <button
             onClick={onClose}
             aria-label={translate("app.kodaAskModal.close")}
-            className="rounded-xl p-1.5 text-muted transition-colors hover:bg-surface-muted hover:text-ink"
+            className="grid size-9 place-items-center rounded-full text-ink/75 transition-colors hover:bg-violet-400/15 focus-visible:ring-2 focus-visible:ring-violet-500"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+      <div className="flex min-h-0 flex-1 flex-col">
         {canWrite ? (
           <>
             <div
@@ -242,15 +244,15 @@ export const KodaAskModal: React.FC<{
                  a viewport fraction — a `45vh` cap inside a panel that is
                  already capped fights it, and on a phone produced a transcript
                  taller than the sheet holding it. */
-              className="min-h-[8rem] flex-1 space-y-3 overflow-y-auto rounded-2xl border border-line bg-surface-muted p-4"
+              className="min-h-[8rem] flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 sm:p-4"
               aria-live="polite"
             >
               {turns.length === 0 && !thinking && (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-sm text-muted">
+                  <div className="flex items-center gap-2 text-sm text-ink">
                     {/* Koda introducing itself, so it is the same face its answers carry. */}
                     <KodaFace avatar={avatar} size={28} />
-                    <p>
+                    <p className="koda-ask-frost rounded-2xl rounded-bl-md border px-3.5 py-2.5">
                       {translate("app.kodaAskModal.iMNameAskMeAnything", { name: character.name })}
                     </p>
                   </div>
@@ -261,7 +263,7 @@ export const KodaAskModal: React.FC<{
                       <button
                         key={starter}
                         onClick={() => void send(starter)}
-                        className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink transition-colors hover:border-indigo-400"
+                        className="koda-ask-frost min-h-8 rounded-full border px-3 py-1.5 text-left text-xs text-ink transition-colors hover:border-violet-500 focus-visible:ring-2 focus-visible:ring-violet-500"
                       >
                         {starter}
                       </button>
@@ -302,12 +304,12 @@ export const KodaAskModal: React.FC<{
                   <div className="max-w-[85%] space-y-1">
                     <p
                       className={[
-                        "whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm",
+                        "whitespace-pre-wrap break-words rounded-2xl border px-3.5 py-2.5 text-sm leading-relaxed",
                         turn.sender === "student"
-                          ? "bg-indigo-600 text-white"
+                          ? "rounded-br-md border-white/20 bg-linear-to-br from-violet-700 to-indigo-700 text-white shadow-sm"
                           : turn.standIn
-                            ? "border border-dashed border-rose-300 bg-rose-50 text-ink dark:bg-rose-950/30"
-                            : "border border-line bg-surface text-ink",
+                            ? "rounded-bl-md border-dashed border-rose-400/70 bg-rose-50/90 text-ink dark:bg-rose-950/75"
+                            : "koda-ask-frost rounded-bl-md text-ink",
                       ].join(" ")}
                     >
                       {turn.text}
@@ -340,14 +342,14 @@ export const KodaAskModal: React.FC<{
                     <KodaFace avatar={avatar} size={28} />
                   </span>
                   <span
-                    className="flex items-center gap-1 rounded-2xl border border-line bg-surface px-3.5 py-3"
+                    className="koda-ask-frost flex items-center gap-1 rounded-2xl rounded-bl-md border px-3.5 py-3"
                     role="status"
                     aria-label={translate("app.kodaAskModal.nameIsThinking", { name: character.name })}
                   >
                     {[0, 1, 2].map((dot) => (
                       <span
                         key={dot}
-                        className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-500"
+                        className="h-1.5 w-1.5 rounded-full bg-violet-500 motion-safe:animate-bounce"
                         style={{ animationDelay: `${dot * 140}ms` }}
                       />
                     ))}
@@ -357,7 +359,7 @@ export const KodaAskModal: React.FC<{
               <div ref={endRef} />
             </div>
 
-            {failure && <p className={themeSystem.flash("warning")}>{failure}</p>}
+            {failure && <p className={`${themeSystem.flash("warning")} mx-3 mb-2 sm:mx-4`}>{failure}</p>}
 
             {usedUp ? (
               <div className="mx-3 mb-3 shrink-0 sm:mx-4 sm:mb-4">
@@ -380,7 +382,7 @@ export const KodaAskModal: React.FC<{
                 event.preventDefault();
                 void send(draft);
               }}
-              className="flex items-center gap-2"
+              className="koda-ask-frost mx-3 mb-3 flex shrink-0 items-center gap-2 rounded-2xl border p-1.5 focus-within:ring-2 focus-within:ring-violet-500 sm:mx-4 sm:mb-4"
             >
               <input
                 ref={inputRef}
@@ -389,13 +391,13 @@ export const KodaAskModal: React.FC<{
                 placeholder={translate("app.kodaAskModal.typeYourQuestion")}
                 aria-label={translate("app.kodaAskModal.yourQuestionForKoda")}
                 maxLength={500}
-                className="min-w-0 flex-1 rounded-full border border-line bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="min-w-0 flex-1 bg-transparent px-2.5 py-2 text-base text-ink placeholder:text-ink/65 focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={!draft.trim() || thinking}
                 aria-label={translate("app.kodaAskModal.send")}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+                className="grid size-10 shrink-0 place-items-center rounded-xl bg-linear-to-br from-violet-700 to-indigo-700 text-white shadow-sm transition-colors hover:from-violet-800 hover:to-indigo-800 focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -408,7 +410,7 @@ export const KodaAskModal: React.FC<{
              the voice coach directly in that case, so this is a safety net
              rather than a route. It says what Koda can still do here instead of
              showing an input the server would refuse. */
-          <div className="space-y-4 py-2 text-center">
+          <div className="space-y-4 overflow-y-auto p-4 text-center">
             {/* Koda's own face here too, for the same reason: every place this
                 panel points at Koda should point at the same character. */}
             <span className="mx-auto block w-fit">

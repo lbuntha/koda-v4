@@ -127,6 +127,7 @@ export default defineConfig(() => {
           globPatterns: [
             '**/*.{js,css,html,svg,png,ico,woff,woff2}',
             'assets/koda-{celebrate,encourage}-*.webp',
+            'assets/koda*-portrait-*.webp',
           ],
           // …except the messaging SDK. A child playing a counting game offline
           // never needs it, and a parent turning notifications on is online by

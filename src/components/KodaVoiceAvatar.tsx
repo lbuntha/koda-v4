@@ -8,7 +8,7 @@ interface KodaVoiceAvatarProps {
   avatar?: KodaAvatarId;
   state: MascotState;
   energy?: number;
-  size: number;
+  size: number | string;
 }
 
 export function KodaVoiceAvatar({ avatar = "bear", state, energy, size }: KodaVoiceAvatarProps) {

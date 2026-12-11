@@ -13,8 +13,6 @@ import { ArtStore } from "../../lib/sync/artStore";
 import { useSession } from "../../lib/sync";
 import { CoinLedger } from "../../lib/coinLedger";
 import { ShopAPI, subscribeShopAndCoins, wornItem } from "../../lib/shop";
-import { useKodaAvatar } from "../../lib/useKodaAvatar";
-import { KodaFace } from "../KodaFace";
 import { UIButton, UIModal } from "../ui";
 
 const HERO_ID = "home-hero";
@@ -96,13 +94,13 @@ export function HomeHeroArt({ level, className = "child-home-hero-art" }: { leve
   );
 }
 
-export function ChildHomeHero({ level, showMascot, greeting }: {
+export function ChildHomeHero({ level, mascot, mascotRef, greeting }: {
   level: number;
-  showMascot: boolean;
+  mascot?: React.ReactNode;
+  mascotRef?: React.Ref<HTMLDivElement>;
   /** Said on the picture (a learner's Home): the page's heading and one line about the day. */
   greeting?: { title: React.ReactNode; line: string };
 }) {
-  const avatar = useKodaAvatar();
   const { t, language } = useT();
   const [collectionOpen, setCollectionOpen] = useState(false);
   const learner = useSession()?.learnerId;
@@ -119,26 +117,28 @@ export function ChildHomeHero({ level, showMascot, greeting }: {
   return (
     <div className="space-y-2">
       {/* Taller with a greeting on it, so the words sit on the meadow and not over the sky's middle. */}
-      <div className="child-home-hero" style={greeting ? { minHeight: "9.5rem" } : undefined}>
-        <span aria-hidden="true">
-          <HomeHeroArt level={level} />
-        </span>
-        {greeting ? (
-          // A dark fade under the words: the art is light, and white on it alone does not read.
-          <div
-            className={`absolute inset-x-0 bottom-0 px-4 pb-3 pt-12 sm:px-6 sm:pb-4 ${showMascot ? "pr-24 sm:pr-40" : ""}`}
-            style={{ background: "linear-gradient(to top, rgba(30,27,75,.82), rgba(30,27,75,.45) 60%, transparent)" }}
-          >
-            <h1 className="flex items-center gap-2 text-2xl font-bold leading-tight text-white sm:text-3xl" style={{ color: "#fff" }}>
-              {greeting.title}
-            </h1>
-            <p className="mt-0.5 line-clamp-2 text-sm font-semibold text-white/90 sm:text-base">{greeting.line}</p>
-          </div>
-        ) : null}
-        {/* After the fade, so Koda stays bright on top of it. */}
-        {showMascot && (
-          <KodaFace avatar={avatar} size={144} className="child-home-mascot" />
-        )}
+      <div className="relative">
+        <div className="child-home-hero" style={greeting ? { minHeight: "9.5rem" } : undefined}>
+          <span aria-hidden="true">
+            <HomeHeroArt level={level} />
+          </span>
+          {greeting ? (
+            // A dark fade under the words: the art is light, and white on it alone does not read.
+            <div
+              className={`absolute inset-x-0 bottom-0 px-4 pb-3 pt-12 sm:px-6 sm:pb-4 ${mascot ? "pr-24 sm:pr-40" : ""}`}
+              style={{ background: "linear-gradient(to top, rgba(30,27,75,.82), rgba(30,27,75,.45) 60%, transparent)" }}
+            >
+              <h1 className="flex items-center gap-2 text-2xl font-bold leading-tight text-white sm:text-3xl" style={{ color: "#fff" }}>
+                {greeting.title}
+              </h1>
+              <p className="mt-0.5 line-clamp-2 text-sm font-semibold text-white/90 sm:text-base">{greeting.line}</p>
+            </div>
+          ) : null}
+        </div>
+        {/* The stationary wrapper is the return point for the moving character. */}
+        <div ref={mascotRef} className="child-home-mascot">
+          <div className="child-home-mascot-motion size-full">{mascot}</div>
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="space-y-0.5">

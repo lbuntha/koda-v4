@@ -1083,6 +1083,16 @@ export default function App() {
   const khmerWritingHere = activeTab === "game" && !inRound && learnCategory === "lessons" && Boolean(khmerPathOpen) && khmerWriting;
   // Every learner — a child on a family device or a student with their own sign-in.
   const childLayout = session.role === "child" || session.role === "student";
+  const kodaOnHome = childLayout && activeTab === "home";
+  const showKoda = systemAllows("ui.kodaMascot") && !inLesson && !tracePlayingHere
+    && !khmerWritingHere && !isLiveVoiceOpen && !isKodaAskOpen;
+  const kodaLauncher = showKoda ? (
+    <KodaFab
+      childLayout={childLayout}
+      inHomeBanner={kodaOnHome}
+      onAsk={(mode) => (mode === "voice" ? setIsLiveVoiceOpen(true) : setIsKodaAskOpen(true))}
+    />
+  ) : null;
 
   return (
     <>
@@ -1335,6 +1345,7 @@ export default function App() {
           {activeTab === "home" && (
             <Home
               childLayout={childLayout}
+              mascot={kodaOnHome ? kodaLauncher : null}
               userProgress={userProgress}
               completedLevels={completedGameLevels}
               onStartLesson={startLesson}
@@ -1640,28 +1651,8 @@ export default function App() {
         />
       </UIModal>
 
-      {/*
-        * Ask Koda, floating bottom-right on every screen except a running round
-        * — the round's top bar carries its own Ask Koda button, opening the same
-        * panel on the question being answered, and a floating one over the
-        * activity would sit on top of what the child is working on.
-        */}
-      {/*
-        * And not while Koda is already on screen talking.
-        *
-        * The button *is* Koda — so with the voice coach open there were two of
-        * them in the same corner, one listening and one waiting to be asked. A
-        * child tapping the wrong one is the least of it: two copies of the same
-        * character, in two different states, is the app disagreeing with itself
-        * about where Koda is.
-        */}
-      {/* A Trace item open is a focused activity like a round: its own tools sit where the button would. */}
-      {!inLesson && !tracePlayingHere && !khmerWritingHere && !isLiveVoiceOpen && !isKodaAskOpen && (
-        <KodaFab
-          childLayout={childLayout}
-          onAsk={(mode) => (mode === "voice" ? setIsLiveVoiceOpen(true) : setIsKodaAskOpen(true))}
-        />
-      )}
+      {/* Learner Home places this launcher in the greeting banner. */}
+      {!kodaOnHome && kodaLauncher}
 
       <KodaAskModal
         isOpen={isKodaAskOpen}

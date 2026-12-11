@@ -22,7 +22,7 @@ import { useBilling } from "../lib/useBilling";
 import { recommendNow, type TodayPick } from "../lib/learning/recommend";
 import { PracticeProgressAPI } from "../lib/practiceProgress";
 import { useSkillRegistrations } from "../lib/skillRegistrationApi";
-import { usePermissions, useSession, useSystem } from "../lib/sync";
+import { usePermissions, useSession } from "../lib/sync";
 import { useSkillCatalog } from "../lib/useSkillCatalog";
 import { themeSystem } from "../lib/themeSystem";
 import { useStreak } from "../lib/streak";
@@ -63,6 +63,7 @@ import type { PickWhy } from "../lib/today";
 
 interface HomeProps {
   childLayout?: boolean;
+  mascot?: React.ReactNode;
   userProgress: UserProgress;
   completedLevels: Record<number, number>;
   onOpenSkill(skillId: string): void;
@@ -465,6 +466,7 @@ const HomeRail: React.FC<{
 
 export const Home: React.FC<HomeProps> = ({
   childLayout = false,
+  mascot,
   userProgress,
   completedLevels,
   onOpenSkill,
@@ -481,7 +483,10 @@ export const Home: React.FC<HomeProps> = ({
   const subjectCatalog = useSubjects();
   const session = useSession();
   const { can } = usePermissions();
-  const { allows } = useSystem();
+  // Keep the entrance timing when opening the coach temporarily hides the mascot.
+  const [kodaWalksIn] = React.useState(() => childLayout && Boolean(mascot));
+  const bannerMascotRef = React.useRef<HTMLDivElement>(null);
+  const planPositionRef = React.useRef<HTMLDivElement>(null);
   /* A learner's Home: the welcome-back alert, and Talent & Insights from this device's own rounds (no request). */
   const absence = useAbsence(userProgress);
   const talentJournal = useLocalJournal(childLayout ? session?.learnerId ?? null : null);
@@ -983,6 +988,27 @@ export const Home: React.FC<HomeProps> = ({
       />
     ) : null;
 
+  const hasPlanCard = Boolean(planCard);
+  React.useLayoutEffect(() => {
+    const mascotPosition = bannerMascotRef.current;
+    const planPosition = planPositionRef.current;
+    if (!kodaWalksIn || !mascotPosition || !planPosition) return;
+
+    const measure = () => {
+      const banner = mascotPosition.getBoundingClientRect();
+      const card = planPosition.getBoundingClientRect();
+      mascotPosition.style.setProperty("--koda-plan-x", `${card.right - banner.right - 12}px`);
+      mascotPosition.style.setProperty("--koda-plan-y", `${card.top - banner.bottom + 8}px`);
+    };
+    measure();
+    mascotPosition.dataset.planVisit = "";
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      delete mascotPosition.dataset.planVisit;
+    };
+  }, [hasPlanCard, journalOpen, kodaWalksIn]);
+
   /*
    * "My learning" opens in place of Home, for a learner session only: it is the
    * child's own record. A parent reaches the same page from the child's report.
@@ -1062,7 +1088,8 @@ export const Home: React.FC<HomeProps> = ({
             a break, a streak waiting, today's goal met — or the everyday welcome. */}
         <ChildHomeHero
           level={levelFromXp(userProgress.xp)}
-          showMascot={allows("ui.kodaMascot")}
+          mascot={mascot}
+          mascotRef={bannerMascotRef}
           greeting={{
             title: (
               <>
@@ -1080,7 +1107,7 @@ export const Home: React.FC<HomeProps> = ({
     /* Column 1 is the app shell's sidebar; this is columns 2 and 3. Neither
        band grows with the lesson count — Today is capped, and the subject list
        grows with the number of skills, which is a small number. */
-    <div className={`w-full animate-fadeIn pb-6 grid items-start grid-cols-[minmax(0,1fr)] ${childLayout ? "gap-5 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.55fr)]" : "gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"}`}>
+    <div className={`w-full animate-fadeIn pb-6 grid items-start grid-cols-[minmax(0,1fr)] ${childLayout ? "gap-5 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.55fr)]" : "gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"} ${kodaWalksIn ? "child-home-koda-entrance" : ""}`}>
       {childHeader}
       {/*
        * `min-w-0`, and a `minmax(0,1fr)` column at every width — not only at
@@ -1109,7 +1136,11 @@ export const Home: React.FC<HomeProps> = ({
           */}
         {childLayout && (
           <>
-            {planCard}
+            {planCard && (
+              <div ref={planPositionRef}>
+                <div className="child-home-plan-entrance">{planCard}</div>
+              </div>
+            )}
             {/* What was just published, right under today's work: covers in a swipe row. */}
             <WhatsNew
               layout="row"
