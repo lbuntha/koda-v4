@@ -368,6 +368,9 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("toLearner", ASCENDING), ("createdAt", DESCENDING)], name="by_buddy"),
         IndexModel([("fromLearner", ASCENDING), ("createdAt", DESCENDING)], name="by_sharer"),
     ],
+    "koda_usage": [
+        IndexModel([("planId", ASCENDING), ("localDay", ASCENDING)], name="koda_usage_by_plan_day"),
+    ],
     "buddy_relationships": [
         IndexModel(
             [("participants.learnerId", ASCENDING), ("status", ASCENDING)],

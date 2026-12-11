@@ -11,7 +11,6 @@ it can stop offering the thing, and the routes that spend money or take writes
 check it again — because a hidden button is a hint, not a rule.
 """
 
-import secrets as stdlib_secrets
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header
@@ -19,7 +18,7 @@ from pydantic import Field, ValidationError
 
 from app import notify_i18n
 from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
-from app.errors import AppError, Forbidden, NotFound
+from app.errors import AppError, NotFound
 from app.models.auth import Principal
 from app.models.common import Model
 from app.models.discovery import DiscoveryLayout
@@ -48,6 +47,7 @@ from app.repos import notify_jobs, notify_prefs, notify_schedule, push_log, push
 from app.repos import system as system_repo
 from app.repos import users as users_repo
 from app.security.rate_limit import PUSH_TEST_PER_ACCOUNT, limiter
+from app.security.service_token import require_service_token
 from app.services import email_html, email_notify
 from app.services import push as push_service
 from app.services import tasks as task_service
@@ -289,13 +289,7 @@ async def resolve(
     if not definition or definition["type"] != "secret":
         raise NotFound(f"There is no secret called '{setting_id}'.")
 
-    expected = settings().tutor_service_token
-    if not expected or not x_service_token:
-        raise Forbidden("This deployment has no tutor server configured.")
-    # Constant-time: a token that can be guessed a character at a time is not a
-    # token.
-    if not stdlib_secrets.compare_digest(x_service_token, expected):
-        raise Forbidden("Not the tutor server.")
+    require_service_token(x_service_token)
 
     value = await system_repo.value_of(db, setting_id, "")
     if not value:

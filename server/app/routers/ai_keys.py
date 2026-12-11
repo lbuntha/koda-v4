@@ -14,7 +14,6 @@ What leaves this router:
   guards Koda's own keys. No admin route reads anyone's key.
 """
 
-import secrets as stdlib_secrets
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header
@@ -25,8 +24,8 @@ from app.errors import AppError, Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import Model, now
 from app.security.permissions import principal_can
+from app.security.service_token import require_service_token
 from app.services import key_box
-from app.settings import settings
 
 router = APIRouter(prefix="/me/ai-keys", tags=["my ai keys"], dependencies=[AUTHENTICATED])
 
@@ -98,11 +97,7 @@ async def resolve_key(
     x_service_token: Annotated[str | None, Header()] = None,
 ) -> dict[str, str]:
     """The caller's own key, for the app's server and nothing else (see the module notes)."""
-    expected = settings().tutor_service_token
-    if not expected or not x_service_token:
-        raise Forbidden("This deployment has no tutor server configured.")
-    if not stdlib_secrets.compare_digest(x_service_token, expected):
-        raise Forbidden("Not the tutor server.")
+    require_service_token(x_service_token)
     # Only a content maker's Studio work spends their key; anyone else has none to use.
     row = await db.user_ai_keys.find_one({"_id": _id(p.subject_id, provider)}) if principal_can(p, "content:write") else None
     value = key_box.unseal(row["sealed"]) if row else None
