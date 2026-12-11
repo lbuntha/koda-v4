@@ -13,6 +13,7 @@
  * has always used.
  */
 
+import { kodaDay } from "./kodaDay";
 import { currentPersonaId } from "./personas";
 import { accessToken } from "./sync";
 
@@ -61,11 +62,13 @@ export interface KodaTurn {
 }
 
 /** Why a written answer did not arrive, when one did not. */
-export type KodaReplyError = "plan" | "off" | "network";
+export type KodaReplyError = "plan" | "off" | "network" | "limit";
 
 export interface KodaReply {
   text: string | null;
   error: KodaReplyError | null;
+  /** With `error: "limit"`: today's questions are used up, or writing is not in the plan. */
+  limit?: "used_up" | "not_in_plan";
   /**
    * True when the text is the server's stand-in rather than Koda's answer.
    *
@@ -118,9 +121,16 @@ export async function askKodaInWriting(input: {
         },
         state: {},
         history: (input.history ?? []).slice(-6),
+        // Whose day this question counts against.
+        ...kodaDay(),
       }),
     });
     if (res.status === 402) return { text: null, error: "plan", degraded: false };
+    if (res.status === 429) {
+      const body = (await res.json().catch(() => ({}))) as { reason?: string };
+      const limit = body.reason === "not_in_plan" ? "not_in_plan" : "used_up";
+      return { text: null, error: "limit", limit, degraded: false };
+    }
     if (res.status === 503) return { text: null, error: "off", degraded: false };
     if (!res.ok) return { text: null, error: "network", degraded: false };
     const data = (await res.json()) as { replyText?: string; degraded?: string };

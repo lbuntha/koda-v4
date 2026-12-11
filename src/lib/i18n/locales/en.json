@@ -4494,7 +4494,7 @@
     },
     "upgradePrompt": {
       "askKoda": "Ask Koda",
-      "kodaCanTalkYouThroughA": "Koda can talk you through a problem and answer out loud. That comes with a paid plan.",
+      "kodaCanTalkYouThroughA": "Koda helps you think through a problem. Koda comes with a paid plan.",
       "moreLessonsAhead": "More lessons ahead",
       "youVeFinishedTheFreeLessons": "You've finished the free lessons in this skill. The rest come with a paid plan.",
       "switchedOff": "Switched off",
@@ -4505,7 +4505,11 @@
       "thisPartOfKodaComesWith": "This part of Koda comes with a paid plan.",
       "notNow": "Not now",
       "seePlans": "See plans",
-      "gotIt": "Got it"
+      "gotIt": "Got it",
+      "keptLessons": "Your lessons, stars and badges all stay yours.",
+      "askGrownUpKoda": "Ask your grown-up about turning Koda on.",
+      "askGrownUpLessons": "Ask your grown-up about the rest.",
+      "askGrownUpAboutIt": "Ask your grown-up about it."
     },
     "worksheetDialog": {
       "howItWorks": "How it works",
@@ -4524,6 +4528,26 @@
       "it": "it",
       "allOfThem": "all of them",
       "thisLessonHasLengthValueTo": "This lesson has {length} {value} to give. The sheet has {value2}."
+    },
+    "kodaLimits": {
+      "talkLeft": "{n} min of talking left today",
+      "talkLeftUnderMinute": "Less than a minute of talking left",
+      "writingLeft": "{n} questions left today",
+      "talkUsedUpTitle": "That's all the talking for today.",
+      "talkUsedUpBody": "Koda can talk again tomorrow.",
+      "typeInsteadBody": "You can still type to Koda.",
+      "typeInstead": "Type to Koda",
+      "allUsedUpTitle": "That's all for Koda today.",
+      "allUsedUpBody": "Come back tomorrow — your lessons are all still here.",
+      "writingUsedUpTitle": "You've asked Koda {n} questions today.",
+      "writingUsedUpBody": "Ask more tomorrow!",
+      "talkNotInPlanTitle": "Talking with Koda comes with a paid plan.",
+      "kodaNotInPlanTitle": "Koda comes with a paid plan.",
+      "kodaNotInPlanBody": "Ask your grown-up about it. Your lessons are all still yours.",
+      "talkUnavailableTitle": "Koda can't talk right now.",
+      "talkUnavailableBody": "Try again soon, or type to Koda.",
+      "okay": "Okay",
+      "seePlans": "See plans"
     }
   },
   "trace": {

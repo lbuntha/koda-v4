@@ -101,3 +101,24 @@ export function requireKodaHelp(action: () => void): boolean {
   });
   return ran;
 }
+
+/**
+ * Run `action` if the parent's switch allows Koda for this child; the plan was
+ * already asked by the caller (talk and writing are daily limits, not the
+ * `ai.koda` feature).
+ */
+export function requireKodaParent(action: () => void): boolean {
+  if (!ChildSettingsAPI.current().aiHelpEnabled) {
+    withheld = AI_FEATURE;
+    notify();
+    return false;
+  }
+  action();
+  return true;
+}
+
+/** Show the one "this comes with a paid plan" explanation for `feature`. */
+export function explainPlan(feature: string): void {
+  pending = feature;
+  notify();
+}

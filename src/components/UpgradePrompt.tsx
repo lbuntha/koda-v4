@@ -41,14 +41,14 @@ const FEATURE_COPY: Record<
   "ai.koda": {
     get title() { return translate("app.upgradePrompt.askKoda"); },
     get blurb() { return translate("app.upgradePrompt.kodaCanTalkYouThroughA"); },
-    kept: "Your lessons, stars, streak and badges all stay yours.",
-    ask: "Ask your grown-up about turning Koda on.",
+    get kept() { return translate("app.upgradePrompt.keptLessons"); },
+    get ask() { return translate("app.upgradePrompt.askGrownUpKoda"); },
   },
   "course.premium": {
     get title() { return translate("app.upgradePrompt.moreLessonsAhead"); },
     get blurb() { return translate("app.upgradePrompt.youVeFinishedTheFreeLessons"); },
-    kept: "Your lessons, stars, streak and badges all stay yours.",
-    ask: "Ask your grown-up about the rest.",
+    get kept() { return translate("app.upgradePrompt.keptLessons"); },
+    get ask() { return translate("app.upgradePrompt.askGrownUpLessons"); },
   },
 };
 
@@ -107,8 +107,8 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({ onOpenPlan }) => {
   const copy = FEATURE_COPY[feature] ?? {
     title: translate("app.upgradePrompt.onAPaidPlan"),
     blurb: translate("app.upgradePrompt.thisPartOfKodaComesWith"),
-    kept: "Your lessons, stars, streak and badges all stay yours.",
-    ask: "Ask your grown-up about it.",
+    kept: translate("app.upgradePrompt.keptLessons"),
+    ask: translate("app.upgradePrompt.askGrownUpAboutIt"),
   };
 
   return (

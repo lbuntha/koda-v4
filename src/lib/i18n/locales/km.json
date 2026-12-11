@@ -4344,7 +4344,7 @@
     },
     "upgradePrompt": {
       "askKoda": "សួរ Koda",
-      "kodaCanTalkYouThroughA": "Koda អាចពន្យល់អ្នកពីលំហាត់មួយ និងឆ្លើយឱ្យឮៗ។ វាមកជាមួយគម្រោងបង់ប្រាក់។",
+      "kodaCanTalkYouThroughA": "Koda ជួយប្អូនគិតដោះស្រាយលំហាត់។ Koda មានតែក្នុងកញ្ចប់បង់ប្រាក់។",
       "moreLessonsAhead": "មានមេរៀនបន្ថែមទៀតនៅខាងមុខ",
       "youVeFinishedTheFreeLessons": "អ្នកបានបញ្ចប់មេរៀនឥតគិតថ្លៃក្នុងជំនាញនេះហើយ។ មេរៀនដែលនៅសល់មកជាមួយគម្រោងបង់ប្រាក់។",
       "switchedOff": "បានបិទ",
@@ -4355,7 +4355,11 @@
       "thisPartOfKodaComesWith": "ផ្នែកនេះរបស់ Koda មកជាមួយគម្រោងបង់ប្រាក់។",
       "notNow": "មិនមែនឥឡូវ",
       "seePlans": "មើលគម្រោង",
-      "gotIt": "យល់ហើយ"
+      "gotIt": "យល់ហើយ",
+      "keptLessons": "មេរៀន ផ្កាយ និងស្លាកសញ្ញារបស់ប្អូននៅជារបស់ប្អូនដដែល។",
+      "askGrownUpKoda": "សួរឪពុកម្ដាយប្អូនឱ្យបើក Koda។",
+      "askGrownUpLessons": "សួរឪពុកម្ដាយប្អូនអំពីមេរៀនដែលនៅសល់។",
+      "askGrownUpAboutIt": "សួរឪពុកម្ដាយប្អូនមើល។"
     },
     "worksheetDialog": {
       "howItWorks": "របៀបដែលវាដំណើរការ",
@@ -4374,6 +4378,26 @@
       "it": "វា",
       "allOfThem": "ទាំងអស់",
       "thisLessonHasLengthValueTo": "មេរៀននេះមាន{value} {length} ដែលអាចផ្ដល់ឱ្យ។ សន្លឹកលំហាត់មាន {value2}។"
+    },
+    "kodaLimits": {
+      "talkLeft": "ថ្ងៃនេះនៅសល់ពេលនិយាយ {n} នាទីទៀត",
+      "talkLeftUnderMinute": "នៅសល់ពេលនិយាយតិចជាងមួយនាទី",
+      "writingLeft": "ថ្ងៃនេះសួរបាន {n} សំណួរទៀត",
+      "talkUsedUpTitle": "ថ្ងៃនេះអស់ពេលនិយាយហើយ។",
+      "talkUsedUpBody": "ស្អែក Koda អាចនិយាយជាមួយប្អូនទៀតបាន។",
+      "typeInsteadBody": "ប្អូននៅតែអាចសរសេរសួរ Koda បាន។",
+      "typeInstead": "សរសេរសួរ Koda",
+      "allUsedUpTitle": "ថ្ងៃនេះ Koda ជួយបានត្រឹមនេះហើយ។",
+      "allUsedUpBody": "ស្អែកមកម្ដងទៀតណា — មេរៀនរបស់ប្អូននៅទីនេះទាំងអស់។",
+      "writingUsedUpTitle": "ថ្ងៃនេះប្អូនសួរ Koda បាន {n} សំណួរហើយ។",
+      "writingUsedUpBody": "ស្អែកសួរបន្ថែមទៀតណា!",
+      "talkNotInPlanTitle": "ការនិយាយជាមួយ Koda មានតែក្នុងកញ្ចប់បង់ប្រាក់។",
+      "kodaNotInPlanTitle": "Koda មានតែក្នុងកញ្ចប់បង់ប្រាក់។",
+      "kodaNotInPlanBody": "សួរឪពុកម្ដាយប្អូនមើល។ មេរៀនទាំងអស់នៅតែជារបស់ប្អូន។",
+      "talkUnavailableTitle": "ពេលនេះ Koda មិនអាចនិយាយបានទេ។",
+      "talkUnavailableBody": "សាកម្ដងទៀតបន្តិចទៀត ឬសរសេរសួរ Koda។",
+      "okay": "យល់ហើយ",
+      "seePlans": "មើលកញ្ចប់"
     }
   },
   "trace": {

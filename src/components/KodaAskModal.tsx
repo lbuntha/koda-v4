@@ -2,10 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Mic, Send, X } from "lucide-react";
 
 import { KodaFace } from "./KodaFace";
+import { KodaLeftChip, KodaLimitCard, type KodaLimitMoment } from "./KodaLimitCard";
 import { KodaAvatarCollectionButton } from "./KodaAvatarCollection";
 import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 import { askKodaInWriting, type KodaContext, type KodaTurn } from "../lib/tutorApi";
 import { KodaConversation } from "../lib/koda/conversationLog";
+import { Billing } from "../lib/billing";
+import { useKodaUsage } from "../lib/kodaUsage";
 import { currentPersonaId } from "../lib/personas";
 import { themeSystem } from "../lib/themeSystem";
 import { useKoda } from "../lib/useKoda";
@@ -49,6 +52,9 @@ export const KodaAskModal: React.FC<{
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  // Today's questions: a note while some are left, the limit card once none are.
+  const usage = useKodaUsage(isOpen);
+  const [limit, setLimit] = useState<KodaLimitMoment | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   /**
    * What this conversation is recording.
@@ -76,6 +82,7 @@ export const KodaAskModal: React.FC<{
     if (!isOpen) {
       conversationRef.current?.end();
       conversationRef.current = null;
+      setLimit(null);
     }
   }, [isOpen]);
 
@@ -93,6 +100,13 @@ export const KodaAskModal: React.FC<{
   }, [turns, thinking]);
 
   if (!isOpen) return null;
+
+  // Known from the server's answer to a question, or from today's count when
+  // the panel opened with nothing left.
+  const today = usage.today;
+  const usedUp: KodaLimitMoment | null =
+    limit ??
+    (today && today.writingLeft === 0 ? (today.writingInPlan ? "writing_used_up" : "koda_not_in_plan") : null);
 
   const send = async (question: string) => {
     if (!question.trim() || thinking) return;
@@ -119,6 +133,11 @@ export const KodaAskModal: React.FC<{
 
     if (reply.text) {
       setTurns([...asked, { sender: "koda", text: reply.text, standIn: reply.degraded }]);
+      usage.refresh();
+      return;
+    }
+    if (reply.error === "limit") {
+      setLimit(reply.limit === "not_in_plan" ? "koda_not_in_plan" : "writing_used_up");
       return;
     }
     // Said plainly rather than as a bubble from Koda: a child should never be
@@ -326,6 +345,17 @@ export const KodaAskModal: React.FC<{
 
             {failure && <p className={themeSystem.flash("warning")}>{failure}</p>}
 
+            {usedUp ? (
+              <div className="mx-3 mb-3 shrink-0 sm:mx-4 sm:mb-4">
+                <KodaLimitCard moment={usedUp} asked={Billing.kodaLimit("writing") ?? 0} onClose={onClose} />
+              </div>
+            ) : (
+              <>
+            {today && (
+              <div className="mx-3 mb-1.5 shrink-0 sm:mx-4">
+                <KodaLeftChip writingLeft={today.writingLeft} />
+              </div>
+            )}
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -351,6 +381,8 @@ export const KodaAskModal: React.FC<{
                 <Send className="h-4 w-4" />
               </button>
             </form>
+              </>
+            )}
           </>
         ) : (
           /* Written help switched off while this panel was open — a tap opens

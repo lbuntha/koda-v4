@@ -24,7 +24,7 @@
 
 import { Billing, AI_FEATURE } from "./billing";
 import { ChildSettingsAPI } from "./childSettings";
-import { requireKodaHelp } from "./featureGate";
+import { explainPlan, requireKodaHelp, requireKodaParent } from "./featureGate";
 import { System } from "./sync";
 
 /**
@@ -78,11 +78,22 @@ const deploymentAllows = (capability: KodaCapability): boolean =>
  * Cheap and synchronous — three cached reads — so a component may call it in
  * render as freely as it calls `useState`.
  */
+/**
+ * Talking and writing are each the plan's daily limit (`0` = not in the plan);
+ * the rest of Koda is the plan's `ai.koda` feature. A device still holding an
+ * answer from before limits existed falls back to the feature.
+ */
+function planAllows(capability: KodaCapability): boolean {
+  const kind = capability === "voice" ? "talk" : capability === "chat" ? "writing" : null;
+  const limit = kind ? Billing.kodaLimit(kind) : undefined;
+  return limit === undefined ? Billing.has(AI_FEATURE) : limit !== 0;
+}
+
 export function kodaAccess(capability: KodaCapability): KodaAccess {
   if (!deploymentAllows(capability)) {
     return { allowed: false, blockedBy: "deployment", offered: false };
   }
-  if (!Billing.has(AI_FEATURE)) {
+  if (!planAllows(capability)) {
     return { allowed: false, blockedBy: "plan", offered: true };
   }
   if (!ChildSettingsAPI.current().aiHelpEnabled) {
@@ -126,6 +137,9 @@ export function preferredKodaMode(): KodaAskMode | null {
   // The preference only chooses between two doors that are both open. With one
   // capability switched off there is nothing to choose, and honouring a stale
   // preference would offer a panel this deployment does not run.
+  // A plan with no talk time but some writing opens writing first, whatever
+  // the deployment prefers: the voice door would only say "not in your plan".
+  if (voice && chat && !planAllows("voice") && planAllows("chat")) return "chat";
   if (voice && chat) return System.allows(VOICE_FIRST) ? "voice" : "chat";
   if (voice) return "voice";
   if (chat) return "chat";
@@ -145,5 +159,11 @@ export function preferredKodaMode(): KodaAskMode | null {
  */
 export function askKoda(capability: KodaCapability, action: () => void): boolean {
   if (!deploymentAllows(capability)) return false;
-  return requireKodaHelp(action);
+  if (capability !== "chat" && capability !== "voice") return requireKodaHelp(action);
+  if (planAllows(capability)) return requireKodaParent(action);
+  // Talking is not in the plan but writing is: open the voice panel anyway, so
+  // it can say so and offer typing instead of a dead end.
+  if (capability === "voice" && deploymentAllows("chat") && planAllows("chat")) return requireKodaParent(action);
+  explainPlan(AI_FEATURE);
+  return false;
 }

@@ -14,9 +14,10 @@ const allows = vi.fn();
 vi.mock("./sync", () => ({ System: { allows: (id: string) => allows(id) } }));
 
 const has = vi.fn();
+const kodaLimit = vi.fn();
 vi.mock("./billing", () => ({
   AI_FEATURE: "ai.koda",
-  Billing: { has: (f: string) => has(f) },
+  Billing: { has: (f: string) => has(f), kodaLimit: (kind: string) => kodaLimit(kind) },
 }));
 
 const aiHelpEnabled = vi.fn();
@@ -37,6 +38,7 @@ beforeEach(() => {
   vi.resetModules();
   allows.mockReset();
   has.mockReset();
+  kodaLimit.mockReset();
   aiHelpEnabled.mockReset();
   everythingOn();
 });
@@ -181,5 +183,94 @@ describe("asking Koda to do something", () => {
     expect(askKoda("voice", action)).toBe(false);
     expect(action).not.toHaveBeenCalled();
     expect(FeatureGate.pending()).toBe("ai.koda");
+  });
+});
+
+
+describe("the plan's daily limits", () => {
+  it("blocks only talking when the plan has no talk time", async () => {
+    has.mockReturnValue(false);
+    kodaLimit.mockImplementation((kind: string) => (kind === "talk" ? 0 : 10));
+    const { kodaAccess } = await mod();
+
+    expect(kodaAccess("voice")).toEqual({ allowed: false, blockedBy: "plan", offered: true });
+    expect(kodaAccess("chat").allowed).toBe(true);
+  });
+
+  it("blocks only writing when the plan has no questions", async () => {
+    kodaLimit.mockImplementation((kind: string) => (kind === "writing" ? 0 : 5));
+    const { kodaAccess } = await mod();
+
+    expect(kodaAccess("chat").blockedBy).toBe("plan");
+    expect(kodaAccess("voice").allowed).toBe(true);
+  });
+
+  it("allows both when the plan sets no limit", async () => {
+    has.mockReturnValue(false);
+    kodaLimit.mockReturnValue(null);
+    const { kodaAccess } = await mod();
+
+    expect(kodaAccess("voice").allowed).toBe(true);
+    expect(kodaAccess("chat").allowed).toBe(true);
+  });
+
+  it("still asks the plan's features for spoken replies", async () => {
+    has.mockReturnValue(false);
+    kodaLimit.mockReturnValue(null);
+    const { kodaAccess } = await mod();
+
+    expect(kodaAccess("speech").blockedBy).toBe("plan");
+  });
+});
+
+describe("a tap on Ask Koda under the plan's limits", () => {
+  it("opens the written panel first when talking is not in the plan but writing is", async () => {
+    allows.mockReturnValue(true); // both run, and voice is the deployment's first choice
+    kodaLimit.mockImplementation((kind: string) => (kind === "talk" ? 0 : 10));
+    const { preferredKodaMode } = await mod();
+
+    expect(preferredKodaMode()).toBe("chat");
+  });
+
+  it("opens writing on a plan with no Koda feature but daily questions", async () => {
+    has.mockReturnValue(false);
+    kodaLimit.mockImplementation((kind: string) => (kind === "talk" ? 0 : 10));
+    const { askKoda } = await mod();
+    const open = vi.fn();
+
+    expect(askKoda("chat", open)).toBe(true);
+    expect(open).toHaveBeenCalled();
+  });
+
+  it("still opens the voice panel when talking is not in the plan but writing is, so it can offer typing", async () => {
+    has.mockReturnValue(false);
+    kodaLimit.mockImplementation((kind: string) => (kind === "talk" ? 0 : 10));
+    const { askKoda } = await mod();
+    const open = vi.fn();
+
+    askKoda("voice", open);
+    expect(open).toHaveBeenCalled();
+  });
+
+  it("explains the plan instead when neither talking nor writing is in it", async () => {
+    has.mockReturnValue(false);
+    kodaLimit.mockReturnValue(0);
+    const { askKoda } = await mod();
+    const { FeatureGate } = await import("./featureGate");
+    const open = vi.fn();
+
+    expect(askKoda("chat", open)).toBe(false);
+    expect(open).not.toHaveBeenCalled();
+    expect(FeatureGate.pending()).toBe("ai.koda");
+  });
+
+  it("still lets a parent's switch stop it", async () => {
+    kodaLimit.mockReturnValue(null);
+    aiHelpEnabled.mockReturnValue(false);
+    const { askKoda } = await mod();
+    const open = vi.fn();
+
+    expect(askKoda("chat", open)).toBe(false);
+    expect(open).not.toHaveBeenCalled();
   });
 });

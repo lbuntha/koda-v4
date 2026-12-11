@@ -21,6 +21,9 @@ import { GeminiLiveVoiceSession, LiveVoiceConfig } from "../utils/geminiLiveAudi
 import { useKodaAvatar } from "../lib/useKodaAvatar";
 import { usePersona } from "../lib/usePersona";
 import { KodaAvatarCollectionButton } from "./KodaAvatarCollection";
+import { KodaLeftChip, KodaLimitCard, type KodaLimitMoment } from "./KodaLimitCard";
+import { Billing } from "../lib/billing";
+import { useKodaUsage } from "../lib/kodaUsage";
 import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 import { liveCaption, mascotStateFor } from "../lib/kodaLive";
 import { KodaConversation } from "../lib/koda/conversationLog";
@@ -87,6 +90,12 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
   }, [character.personaId]);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Today's talk time: a note while some is left, and the limit card (never the
+  // red error line) when it is used up or not in the plan.
+  const usage = useKodaUsage(isOpen);
+  const [talkLimit, setTalkLimit] = useState<KodaLimitMoment | null>(null);
+  const canType = Boolean(onSwitchToText) && Billing.kodaLimit("writing") !== 0;
+  const typeInstead = canType && onSwitchToText ? onSwitchToText : undefined;
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -248,8 +257,14 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
       conversationRef.current = null;
       setSessionStatus("disconnected");
     } else {
+      // No line at all when the plan has no talk time: the call is the cost.
+      if (Billing.kodaLimit("talk") === 0) {
+        setTalkLimit("talk_not_in_plan");
+        return;
+      }
       // Connect
       setErrorMessage(null);
+      setTalkLimit(null);
       const config: LiveVoiceConfig = {
         voice: selectedVoice,
         topic: currentTopic,
@@ -337,6 +352,12 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
         onError: (err) => {
           setErrorMessage(err);
         },
+        onLimitReached: (reason) => {
+          setTalkLimit(
+            reason === "not_in_plan" ? "talk_not_in_plan" : reason === "unavailable" ? "talk_unavailable" : "talk_used_up",
+          );
+        },
+        onTalkLeft: (seconds) => usage.setTalkLeft(seconds),
         onInterrupted: () => {
           // Visual feedback for speech interruption
         },
@@ -365,6 +386,7 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
 
   // Stop when the modal closes.
   useEffect(() => {
+    if (!isOpen) setTalkLimit(null);
     if (!isOpen && sessionRef.current) {
       sessionRef.current.stop();
       sessionRef.current = null;
@@ -637,7 +659,18 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
                       </span>
                     </div>
                   )}
-                  {errorMessage && (
+                  {talkLimit ? (
+                    <div className="mt-2 w-full max-w-xs mx-auto text-left">
+                      <KodaLimitCard moment={talkLimit} onTypeInstead={typeInstead} onClose={onClose} />
+                    </div>
+                  ) : (
+                    usage.today && (
+                      <div className="mt-1.5 flex justify-center">
+                        <KodaLeftChip talkSecondsLeft={usage.today.talkSecondsLeft} />
+                      </div>
+                    )
+                  )}
+                  {errorMessage && !talkLimit && (
                     <p className="mt-1.5 text-[11px] text-rose-400 bg-rose-950/40 border border-rose-800/60 rounded-xl px-2.5 py-1 max-w-xs mx-auto">
                       {errorMessage}
                     </p>
@@ -786,6 +819,11 @@ export const LiveVoiceCoachModal: React.FC<LiveVoiceCoachModalProps> = ({
             }}
             className="pointer-events-auto relative flex flex-col items-center justify-center"
           >
+            {talkLimit && (
+              <div className="mb-3 w-72 max-w-[calc(100vw-2rem)] text-left">
+                <KodaLimitCard moment={talkLimit} onTypeInstead={typeInstead} onClose={onClose} />
+              </div>
+            )}
             {/*
               * No speech bubble. Koda is talking — the words are already in the
               * room, and a caption of them was a 290px panel of low-contrast

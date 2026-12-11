@@ -30,6 +30,10 @@ export interface Entitlements {
   status: string;
   renewsAt: string | null;
   source: string | null;
+  /** Koda talk minutes per child per day: `null` no limit, `0` not in plan. Absent on an old cached answer. */
+  kodaTalkMinutesPerDay?: number | null;
+  /** Koda written questions per child per day, same meaning. */
+  kodaWritingPerDay?: number | null;
 }
 
 /** Koda's AI help. The one feature that is sold today. */
@@ -45,6 +49,8 @@ export interface Plan {
   learnerLimit: number;
   features: string[];
   order: number;
+  kodaTalkMinutesPerDay?: number | null;
+  kodaWritingPerDay?: number | null;
 }
 
 /**
@@ -216,6 +222,15 @@ export const Billing = {
   /** Whether the plan includes a feature. The question every gate asks. */
   has(feature: string): boolean {
     return Billing.current().features.includes(feature);
+  },
+
+  /**
+   * The plan's daily Koda limit: `null` no limit, `0` not in the plan, and
+   * `undefined` when this device's copy predates limits (ask `has` instead).
+   */
+  kodaLimit(kind: "talk" | "writing"): number | null | undefined {
+    const row = Billing.current();
+    return kind === "talk" ? row.kodaTalkMinutesPerDay : row.kodaWritingPerDay;
   },
 
   /** Re-read from the server. Never throws — offline keeps the last answer. */
