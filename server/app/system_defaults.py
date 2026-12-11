@@ -177,7 +177,10 @@ DEFAULT_SETTINGS: list[dict] = [
         "settingId": "ai.cost.talkInPerM",
         "group": "Ask Koda",
         "label": "Koda talk — input price",
-        "description": "What Gemini charges for 1 million input tokens of Koda talk (voice), in US dollars. Only used to estimate cost on the Billing page; 0 means not set.",
+        "description": (
+            "What Gemini charges for 1 million input tokens of Koda talk (voice), in US dollars. "
+            "Only used to estimate cost on the Billing page; 0 means not set."
+        ),
         "type": "text",
         "value": "0",
         "order": 49.1,
@@ -186,7 +189,10 @@ DEFAULT_SETTINGS: list[dict] = [
         "settingId": "ai.cost.talkOutPerM",
         "group": "Ask Koda",
         "label": "Koda talk — output price",
-        "description": "What Gemini charges for 1 million output tokens of Koda talk (voice), in US dollars. Only used to estimate cost on the Billing page; 0 means not set.",
+        "description": (
+            "What Gemini charges for 1 million output tokens of Koda talk (voice), in US dollars. "
+            "Only used to estimate cost on the Billing page; 0 means not set."
+        ),
         "type": "text",
         "value": "0",
         "order": 49.2,
@@ -195,7 +201,10 @@ DEFAULT_SETTINGS: list[dict] = [
         "settingId": "ai.cost.writingInPerM",
         "group": "Ask Koda",
         "label": "Koda writing — input price",
-        "description": "What Gemini charges for 1 million input tokens of written questions, in US dollars. Only used to estimate cost on the Billing page; 0 means not set.",
+        "description": (
+            "What Gemini charges for 1 million input tokens of written questions, in US dollars. "
+            "Only used to estimate cost on the Billing page; 0 means not set."
+        ),
         "type": "text",
         "value": "0",
         "order": 49.3,
@@ -204,7 +213,10 @@ DEFAULT_SETTINGS: list[dict] = [
         "settingId": "ai.cost.writingOutPerM",
         "group": "Ask Koda",
         "label": "Koda writing — output price",
-        "description": "What Gemini charges for 1 million output tokens of written answers, in US dollars. Only used to estimate cost on the Billing page; 0 means not set.",
+        "description": (
+            "What Gemini charges for 1 million output tokens of written answers, in US dollars. "
+            "Only used to estimate cost on the Billing page; 0 means not set."
+        ),
         "type": "text",
         "value": "0",
         "order": 49.4,
