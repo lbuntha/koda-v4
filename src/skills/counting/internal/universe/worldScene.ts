@@ -8,17 +8,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KODA_MODEL_URLS } from "../../../../assets/models/kodaModelUrls";
 import type { KodaAvatarId } from "../../../../lib/kodaAvatarIds";
 import { directions, stepIn, things, type Direction, type Habitat, type Maze, type Square, type Thing } from "./adventure";
-import { bindMazeAvatar, discoveryPose } from "./mazeAvatar";
+import { bindAvatarRig as bindMazeAvatar, reactionPose as discoveryPose } from "../../../kit/world3d/avatar/rig";
+import { AVATAR_CLOTHES as avatarClothes } from "../../../kit/world3d/avatar/clothes";
 import { buildMazeCity } from "./mazeCity";
 
 type SceneStop = { id: string; habitat: Habitat; theme: string; thing: Thing };
-const avatarClothes = {
-  bear: { suit: "#8d55d4", shoe: "#6836a7", sole: "#d7b2fb" },
-  fox: { suit: "#d76e31", shoe: "#72362a", sole: "#f6c57f" },
-  bunny: { suit: "#e490b5", shoe: "#c05b8a", sole: "#f8d4e4" },
-  penguin: { suit: "#647bb1", shoe: "#e09746", sole: "#ffd497" },
-  owl: { suit: "#aa7b52", shoe: "#755340", sole: "#e3b680" },
-} satisfies Record<KodaAvatarId, { suit: string; shoe: string; sole: string }>;
 const scenery = {
   market: { sky: "#dff2e8", ground: "#c8b396" },
   garden: { sky: "#d5ecd4", ground: "#9cb97a" },

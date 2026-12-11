@@ -1,6 +1,7 @@
+import { GRAVITY } from "../physics";
 import { CapsuleGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, SphereGeometry } from "three";
 
-interface AvatarPose {
+export interface AvatarPose {
   stride: number;
   blink: number;
   delight: number;
@@ -30,7 +31,7 @@ function addPaw(arm: Object3D, side: number, suit: string, pad: string) {
   }
 }
 
-export function bindMazeAvatar(model: Group, sleeveColor: string, padColor: string) {
+export function bindAvatarRig(model: Group, sleeveColor: string, padColor: string) {
   const head = model.getObjectByName("Head");
   const eyes = ["EyeL", "EyeR"].flatMap((name) => {
     const eye = model.getObjectByName(name);
@@ -70,11 +71,10 @@ export function bindMazeAvatar(model: Group, sleeveColor: string, padColor: stri
   };
 }
 
-const GRAVITY = 8.8;
 const launchSpeed = 1.68;
 const airTime = 2 * launchSpeed / GRAVITY;
 
-export function discoveryPose(elapsed: number, still: boolean) {
+export function reactionPose(elapsed: number, still: boolean) {
   const happy = elapsed >= 0 && elapsed < 0.91;
   const delight = !happy ? 0 : still ? 1 :
     MathUtils.smoothstep(elapsed, 0, 0.135) * (1 - MathUtils.smoothstep(elapsed, 0.58, 0.91));

@@ -1,0 +1,10 @@
+import type { KodaAvatarId } from "../../../../lib/kodaAvatarIds";
+
+/** Suit, shoe and sole colours for the legs and paws added to each Koda model. */
+export const AVATAR_CLOTHES: Record<KodaAvatarId, { suit: string; shoe: string; sole: string }> = {
+  bear: { suit: "#8d55d4", shoe: "#6836a7", sole: "#d7b2fb" },
+  fox: { suit: "#d76e31", shoe: "#72362a", sole: "#f6c57f" },
+  bunny: { suit: "#e490b5", shoe: "#c05b8a", sole: "#f8d4e4" },
+  penguin: { suit: "#647bb1", shoe: "#e09746", sole: "#ffd497" },
+  owl: { suit: "#aa7b52", shoe: "#755340", sole: "#e3b680" },
+};
