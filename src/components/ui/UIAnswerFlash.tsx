@@ -1,6 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { themeSystem, type AnswerFlashTone } from "../../lib/themeSystem";
+import { useKodaAvatar } from "../../lib/useKodaAvatar";
+import { useSystem } from "../../lib/sync";
+import { KodaFace } from "../KodaFace";
 import { UIBurst } from "./UIBurst";
 
 export interface UIAnswerFlashProps {
@@ -11,9 +14,20 @@ export interface UIAnswerFlashProps {
   message?: string;
   /** Shown as a reward chip, e.g. 20 for "+20 XP". */
   xpEarned?: number;
-  /** The single next action. */
+  /** The primary action. */
   actionLabel: string;
   onAction: () => void;
+  /** Open the activity's worked example, when one is available. */
+  exampleAction?: { label: string; onClick: () => void };
+}
+
+function AnswerMascot() {
+  const avatar = useKodaAvatar();
+  return (
+    <span aria-hidden="true" className="ui-pop-in mx-auto grid size-24 place-items-center rounded-full border border-white/55 bg-violet-200/55 dark:border-white/15 dark:bg-violet-400/20">
+      <KodaFace avatar={avatar} size={88} />
+    </span>
+  );
 }
 
 /**
@@ -32,9 +46,9 @@ export interface UIAnswerFlashProps {
  *  - Once per answer the child has finished: right, or not yet. Not for a step
  *    inside an answer (a pair joined in a match, a letter traced): the board
  *    already shows that, and a pop-up on every step nags.
- *  - Never for hints, tips or "hold on" nudges — those are `UIKidMessage` or
- *    `UIGuideBubble`, said beside the work without stopping it.
- *  - Short words: a 2–4 word title and at most one short sentence. One button.
+ *  - A wrong-answer verdict can carry one instruction supplied by the activity.
+ *    Hints requested while working are shown beside the question instead.
+ *  - Short words: a 2–4 word title and a short instruction.
  *  - Right moves on by itself (keep "Next" for a child who wants to go now);
  *    "Try again" only closes the card, so the child is back on the question.
  */
@@ -45,10 +59,13 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
   xpEarned,
   actionLabel,
   onAction,
+  exampleAction,
 }) => {
   const s = themeSystem.answerFlash;
   const button = useRef<HTMLButtonElement>(null);
   const Icon = tone === "correct" ? Check : RotateCcw;
+  const { allows } = useSystem();
+  const showMascot = tone === "tryAgain" && allows("ui.kodaMascot");
 
   useEffect(() => {
     button.current?.focus({ preventScroll: true });
@@ -57,19 +74,39 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
   return (
     <div className={s.layer}>
       <div className={s.scrim} aria-hidden="true" />
-      <div className={s.card(tone)} role="status" aria-live="polite">
+      <div
+        className={`${s.card(tone)}${showMascot ? " koda-ask-glass max-h-[calc(100dvh-2rem-env(safe-area-inset-bottom))] overflow-y-auto" : ""}`}
+        role="status"
+        aria-live="polite"
+      >
         {tone === "correct" && <UIBurst className="left-1/2 top-16" />}
-        <span className={s.medallion(tone)}>
-          <Icon aria-hidden="true" strokeWidth={3} />
-        </span>
+        {showMascot ? <AnswerMascot /> : (
+          <span className={s.medallion(tone)}>
+            <Icon aria-hidden="true" strokeWidth={3} />
+          </span>
+        )}
         <p className={s.title}>{title}</p>
-        {message && <p className={s.message}>{message}</p>}
+        {message && (
+          <p className={showMascot ? "koda-ask-frost mt-3 rounded-2xl border px-4 py-3 text-base leading-relaxed text-ink" : s.message}>
+            {message}
+          </p>
+        )}
         {tone === "correct" && typeof xpEarned === "number" && xpEarned > 0 && (
           <span className={s.xp}>+{xpEarned} XP</span>
         )}
         <button ref={button} type="button" onClick={onAction} className={s.action(tone)}>
           {actionLabel}
         </button>
+        {exampleAction && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={exampleAction.onClick}
+            className="mt-2 min-h-11 w-full rounded-xl px-3 text-sm font-semibold text-violet-800 underline decoration-violet-400/60 underline-offset-4 hover:bg-violet-400/15 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-violet-200"
+          >
+            {exampleAction.label}
+          </button>
+        )}
       </div>
     </div>
   );

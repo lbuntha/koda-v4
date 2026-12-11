@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { expectStandardRound, renderActivity, type ActivityHarness } from "../kit/testing";
 import { skill } from ".";
+import * as avatarPreference from "../../lib/useKodaAvatar";
+import { KODA_PORTRAITS } from "../../assets/models/kodaAvatars";
 
 /**
  * Counting's behaviour tests — the pattern a new skill copies.
@@ -95,6 +97,29 @@ describe("counting activities play a standard round", () => {
       },
       { params: { mode: "fill", targetRange: [6, 6] }, level: 7 },
     );
+  });
+
+  it("tenframe: the chosen mascot shows the current retry instruction without a request", async () => {
+    const avatar = vi.spyOn(avatarPreference, "useKodaAvatar").mockReturnValue("fox");
+    const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Offline"));
+    const h = renderActivity(tenframe, { params: { mode: "fill", targetRange: [6, 6] }, level: 7 });
+    try {
+      await h.press(/^Check$/i);
+      const flash = h.screen.getByText("Currently filled: 0. We need exactly 6 filled spots.").closest("[role=status]");
+      expect(flash?.classList.contains("koda-ask-glass")).toBe(true);
+      expect(flash?.querySelector("img")?.getAttribute("src")).toBe(KODA_PORTRAITS.fox);
+
+      await h.press(/^Try again$/i);
+      expect(flash?.isConnected).toBe(false);
+      await h.press(/^Space 1\b/i);
+      await h.press(/^Check$/i);
+      expect(h.screen.getByText("Currently filled: 1. We need exactly 6 filled spots.")).toBeTruthy();
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      h.unmount();
+      avatar.mockRestore();
+      fetch.mockRestore();
+    }
   });
 
   it("numberline: hopping to the target", async () => {

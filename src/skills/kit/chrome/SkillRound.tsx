@@ -213,7 +213,22 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
    */
   const advanceRef = useRef(round.advance);
   advanceRef.current = round.advance;
-  const correctFeedback = round.feedback?.status === "correct";
+  const feedback = round.feedback;
+  const correctFeedback = feedback?.status === "correct";
+  const feedbackMessage = feedback?.status === "incorrect"
+    ? feedback.message?.trim() || (!lesson?.practice ? hints.find((hint) => hint.trim()) : undefined)
+    : feedback?.message;
+  const exampleAfterRetry = useRef<string | null>(null);
+  const offersRetryExample = feedback?.status === "incorrect" && !lesson?.practice
+    && guide?.hintPopup && guide.rungs > 0 && guideExample;
+
+  useEffect(() => {
+    if (feedback || exampleAfterRetry.current === null) return;
+    const questionId = exampleAfterRetry.current;
+    exampleAfterRetry.current = null;
+    // The guide is paused until the wrong-answer flash has closed.
+    if (round.question.id === questionId && !guide?.exampleOpen) guide?.ask();
+  }, [feedback, guide, round.question.id]);
 
   useEffect(() => {
     if (!correctFeedback) return;
@@ -394,14 +409,21 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           is already looking. A right answer still moves on by itself and
           still offers the button: a child who wants to go *now* has
           something to tap, and one who waits is not stalled. */}
-      {round.feedback && (
+      {feedback && (
         <UIAnswerFlash
-          key={`${round.feedback.status}-${round.feedback.title}`}
-          tone={round.feedback.status === "correct" ? "correct" : "tryAgain"}
-          title={round.feedback.title}
-          message={round.feedback.message}
-          actionLabel={round.feedback.status === "correct" ? t("studio.next") : t("studio.tryAgain")}
+          key={`${feedback.status}-${feedback.title}`}
+          tone={correctFeedback ? "correct" : "tryAgain"}
+          title={feedback.title}
+          message={feedbackMessage}
+          actionLabel={correctFeedback ? t("studio.next") : t("studio.tryAgain")}
           onAction={round.advance}
+          exampleAction={offersRetryExample ? {
+            label: t("round.example.title"),
+            onClick: () => {
+              exampleAfterRetry.current = round.question.id;
+              round.advance();
+            },
+          } : undefined}
         />
       )}
 

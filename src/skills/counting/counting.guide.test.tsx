@@ -462,6 +462,25 @@ describe("every technique is coached the same way", () => {
     });
   }
 
+  it("opens the authored example from a wrong answer and returns to the same question", () => {
+    const h = renderActivity(tenframe, {
+      params: lessonParams("ten-frame-5-and-more", { mode: "fill", targetRange: [6, 6] }),
+      level: 1,
+    });
+
+    press(/^Check$/i);
+    const flash = screen.getByText("Currently filled: 0. We need exactly 6 filled spots.").closest("[role=status]") as HTMLElement;
+    fireEvent.click(within(flash).getByRole("button", { name: exampleTitle }));
+    expect(flash.isConnected).toBe(false);
+    expect(within(screen.getByRole("dialog", { name: exampleTitle })).getByRole("heading", { name: "Solution" })).toBeTruthy();
+    expect(cues(h, "hint")).toEqual([1]);
+
+    press("Back to practice");
+    expect(screen.queryByRole("dialog", { name: exampleTitle })).toBeNull();
+    expect(h.koda.only("learning.present")).toHaveLength(1);
+    h.unmount();
+  });
+
   it("opens the example from an automatic cue and reads the solution on request", () => {
     const h = renderActivity(orbit, { params: lessonParams("count-in-a-row"), level: 1 });
 
