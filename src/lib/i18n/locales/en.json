@@ -4568,7 +4568,10 @@
       "talkUnavailableTitle": "Koda can't talk right now.",
       "talkUnavailableBody": "Try again soon, or type to Koda.",
       "okay": "Okay",
-      "seePlans": "See plans"
+      "seePlans": "See plans",
+      "writingNotInPlanTitle": "Writing to Koda isn't part of your plan.",
+      "talkInsteadBody": "You can talk to Koda instead.",
+      "talkInstead": "Talk to Koda"
     }
   },
   "trace": {

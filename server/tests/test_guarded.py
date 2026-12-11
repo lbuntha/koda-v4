@@ -41,6 +41,7 @@ PUBLIC = {
     # IP and takes only a nickname and avatar from fixed lists. Opening a room
     # (`POST /v1/rebus/rooms`) is NOT here: it still needs a signed-in user.
     ("GET", "/v1/rebus/images/{image_id}"),  # a photo a puzzle shows; its address is its hash
+    ("GET", "/v1/art-images/{image_id}.webp"),  # an Image Studio picture an <img> loads; no sign-in rides on it
     ("GET", "/v1/rebus/rooms/choices"),  # the fixed nickname and avatar lists
     ("POST", "/v1/rebus/rooms/{code}/join"),
     ("GET", "/v1/rebus/rooms/{code}"),

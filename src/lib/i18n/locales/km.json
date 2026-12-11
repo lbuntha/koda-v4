@@ -4418,7 +4418,10 @@
       "talkUnavailableTitle": "ពេលនេះ Koda មិនអាចនិយាយបានទេ។",
       "talkUnavailableBody": "សាកម្ដងទៀតបន្តិចទៀត ឬសរសេរសួរ Koda។",
       "okay": "យល់ហើយ",
-      "seePlans": "មើលកញ្ចប់"
+      "seePlans": "មើលកញ្ចប់",
+      "writingNotInPlanTitle": "ការសរសេរសួរ Koda មិនមានក្នុងកញ្ចប់របស់ប្អូនទេ។",
+      "talkInsteadBody": "ប្អូនអាចនិយាយជាមួយ Koda ជំនួសវិញបាន។",
+      "talkInstead": "និយាយជាមួយ Koda"
     }
   },
   "trace": {

@@ -51,3 +51,28 @@ describe("what is left today", () => {
     expect(await answer).toBeNull();
   });
 });
+
+describe("the note while a panel is open", () => {
+  it("tries once more when the first read fails, so a slow server still gets its note", async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    vi.stubGlobal("fetch", async () => {
+      calls += 1;
+      if (calls === 1) throw new Error("offline");
+      return new Response(
+        JSON.stringify({ talkSecondsLeft: 60, writingLeft: 4, talkInPlan: true, writingInPlan: true, writingUsed: 6 }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+    const { renderHook, act } = await import("@testing-library/react");
+    const { useKodaUsage } = await mod();
+
+    const { result } = renderHook(() => useKodaUsage(true));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3_500);
+    });
+
+    expect(calls).toBe(2);
+    expect(result.current.today?.writingLeft).toBe(4);
+  });
+});

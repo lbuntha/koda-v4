@@ -79,6 +79,8 @@ class TodayOut(Model):
     writing_left: int | None = Field(alias="writingLeft")
     talk_in_plan: bool = Field(alias="talkInPlan")
     writing_in_plan: bool = Field(alias="writingInPlan")
+    # Questions asked today, for "You've asked Koda 10 questions today".
+    writing_used: int = Field(alias="writingUsed")
 
 
 class Context:
@@ -207,6 +209,7 @@ async def today(
         writingLeft=_writing_left(ctx, int(row.get("writingCount", 0))),
         talkInPlan=ctx.talk_minutes != 0,
         writingInPlan=ctx.writing != 0,
+        writingUsed=int(row.get("writingCount", 0)),
     )
 
 

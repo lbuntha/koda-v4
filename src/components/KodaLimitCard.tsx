@@ -16,6 +16,7 @@ export type KodaLimitMoment =
   | "talk_not_in_plan"
   | "talk_unavailable"
   | "writing_used_up"
+  | "writing_not_in_plan"
   | "all_used_up"
   | "koda_not_in_plan";
 
@@ -25,6 +26,8 @@ export interface KodaLimitCardProps {
   asked?: number;
   /** Given only when writing is still allowed today. */
   onTypeInstead?: () => void;
+  /** Given only when talking is in the plan (the written panel's way out). */
+  onTalkInstead?: () => void;
   /** Given only to a grown-up who may change the plan. */
   onSeePlans?: () => void;
   onClose?: () => void;
@@ -41,6 +44,8 @@ function words(moment: KodaLimitMoment, asked: number, canType: boolean): { titl
       return { title: t("talkNotInPlanTitle"), message: canType ? t("typeInsteadBody") : t("kodaNotInPlanBody") };
     case "talk_unavailable":
       return { title: t("talkUnavailableTitle"), message: t("talkUnavailableBody") };
+    case "writing_not_in_plan":
+      return { title: t("writingNotInPlanTitle"), message: t("talkInsteadBody") };
     case "writing_used_up":
       return { title: t("writingUsedUpTitle", { n: asked }), message: t("writingUsedUpBody") };
     case "all_used_up":
@@ -50,11 +55,20 @@ function words(moment: KodaLimitMoment, asked: number, canType: boolean): { titl
   }
 }
 
-export const KodaLimitCard: React.FC<KodaLimitCardProps> = ({ moment, asked = 0, onTypeInstead, onSeePlans, onClose }) => {
+export const KodaLimitCard: React.FC<KodaLimitCardProps> = ({
+  moment,
+  asked = 0,
+  onTypeInstead,
+  onTalkInstead,
+  onSeePlans,
+  onClose,
+}) => {
   const { title, message } = words(moment, asked, Boolean(onTypeInstead));
   const action = onTypeInstead
     ? { label: t("typeInstead"), run: onTypeInstead }
-    : onClose
+    : onTalkInstead
+      ? { label: t("talkInstead"), run: onTalkInstead }
+      : onClose
       ? { label: t("okay"), run: onClose }
       : null;
   return (

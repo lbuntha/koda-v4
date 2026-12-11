@@ -211,6 +211,7 @@ async def test_today_reports_left_for_active_child(db, client, signup_body):
         "writingLeft": 9,
         "talkInPlan": False,
         "writingInPlan": True,
+        "writingUsed": 1,
     }
 
 

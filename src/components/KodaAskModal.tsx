@@ -55,6 +55,10 @@ export const KodaAskModal: React.FC<{
   // Today's questions: a note while some are left, the limit card once none are.
   const usage = useKodaUsage(isOpen);
   const [limit, setLimit] = useState<KodaLimitMoment | null>(null);
+  // Writing not in the plan: offer talking where the plan has it, rather than
+  // "Koda comes with a paid plan" to a child whose plan includes Koda.
+  const talkInPlan = usage.today ? usage.today.talkInPlan : Billing.kodaLimit("talk") !== 0;
+  const notInPlan: KodaLimitMoment = canTalk && talkInPlan ? "writing_not_in_plan" : "koda_not_in_plan";
   const endRef = useRef<HTMLDivElement>(null);
   /**
    * What this conversation is recording.
@@ -105,8 +109,13 @@ export const KodaAskModal: React.FC<{
   // the panel opened with nothing left.
   const today = usage.today;
   const usedUp: KodaLimitMoment | null =
-    limit ??
-    (today && today.writingLeft === 0 ? (today.writingInPlan ? "writing_used_up" : "koda_not_in_plan") : null);
+    limit ?? (today && today.writingLeft === 0 ? (today.writingInPlan ? "writing_used_up" : notInPlan) : null);
+  const asked = today?.writingUsed ?? Billing.kodaLimit("writing") ?? 0;
+  const talkInstead = () => {
+    playSound("pop");
+    onClose();
+    onStartVoice();
+  };
 
   const send = async (question: string) => {
     if (!question.trim() || thinking) return;
@@ -137,7 +146,9 @@ export const KodaAskModal: React.FC<{
       return;
     }
     if (reply.error === "limit") {
-      setLimit(reply.limit === "not_in_plan" ? "koda_not_in_plan" : "writing_used_up");
+      setLimit(reply.limit === "not_in_plan" ? notInPlan : "writing_used_up");
+      // The count on the card is today's real one, not the plan's limit.
+      usage.refresh();
       return;
     }
     // Said plainly rather than as a bubble from Koda: a child should never be
@@ -243,6 +254,8 @@ export const KodaAskModal: React.FC<{
                       {translate("app.kodaAskModal.iMNameAskMeAnything", { name: character.name })}
                     </p>
                   </div>
+                  {/* Used up: the card is the only thing left to tap. */}
+                  {!usedUp && (
                   <div className="flex flex-wrap gap-2">
                     {starters.map((starter) => (
                       <button
@@ -254,6 +267,7 @@ export const KodaAskModal: React.FC<{
                       </button>
                     ))}
                   </div>
+                  )}
                 </div>
               )}
 
@@ -347,7 +361,12 @@ export const KodaAskModal: React.FC<{
 
             {usedUp ? (
               <div className="mx-3 mb-3 shrink-0 sm:mx-4 sm:mb-4">
-                <KodaLimitCard moment={usedUp} asked={Billing.kodaLimit("writing") ?? 0} onClose={onClose} />
+                <KodaLimitCard
+                  moment={usedUp}
+                  asked={asked}
+                  onTalkInstead={usedUp === "writing_not_in_plan" ? talkInstead : undefined}
+                  onClose={onClose}
+                />
               </div>
             ) : (
               <>

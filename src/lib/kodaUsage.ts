@@ -17,9 +17,12 @@ export interface KodaToday {
   writingLeft: number | null;
   talkInPlan: boolean;
   writingInPlan: boolean;
+  /** Questions asked today. Missing from an older server. */
+  writingUsed?: number;
 }
 
 const DEADLINE_MS = 4_000;
+const RETRY_MS = 3_000;
 
 export async function fetchKodaToday(): Promise<KodaToday | null> {
   try {
@@ -43,7 +46,20 @@ export function useKodaUsage(open: boolean) {
     });
   }, []);
   useEffect(() => {
-    if (open) refresh();
+    if (!open) return;
+    let live = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    // One more try when the first read fails: a server busy after a restart
+    // answers late, and the note is worth a second ask, not a third.
+    void fetchKodaToday().then((answer) => {
+      if (!live) return;
+      if (answer) setToday(answer);
+      else retry = setTimeout(refresh, RETRY_MS);
+    });
+    return () => {
+      live = false;
+      if (retry) clearTimeout(retry);
+    };
   }, [open, refresh]);
   /** The voice line reports seconds left as it goes; no extra request needed. */
   const setTalkLeft = useCallback((seconds: number | null) => {
