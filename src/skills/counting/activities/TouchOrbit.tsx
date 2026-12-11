@@ -19,6 +19,7 @@ import {
   isPractice,
   modeAt,
   playChrome,
+  countInRange,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { PREDEFINED_ASSETS, type PredefinedAsset } from "../internal/data/countingAssets";
@@ -213,7 +214,7 @@ export const buildQuestion = (setup: OrbitSetup, index: number): OrbitQuestion =
     };
   }
 
-  const count = rangeOr(setup.countRange, mode === "scatter" ? 5 : 3, mode === "scatter" ? 8 : 7);
+  const count = countInRange(setup.countRange, mode === "scatter" ? [5, 8] : [3, 7]);
   return {
     ...base,
     mode,

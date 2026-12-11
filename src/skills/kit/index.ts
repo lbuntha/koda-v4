@@ -91,3 +91,4 @@ export {
   type DemoPhase,
   type HowToPlayProps,
 } from "./chrome/HowToPlay";
+export { countInRange } from "./number/counts";
