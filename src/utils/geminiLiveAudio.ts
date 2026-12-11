@@ -9,6 +9,7 @@
 
 import { currentPersonaId } from "../lib/personas";
 import { tutorSocketToken } from "../lib/tutorApi";
+import { kodaDay } from "../lib/kodaDay";
 
 export interface LiveVoiceConfig {
   /**
@@ -33,6 +34,10 @@ export interface LiveVoiceCallbacks {
   onAudioEnergy?: (userEnergy: number, modelEnergy: number) => void;
   onError?: (errorMessage: string) => void;
   onInterrupted?: () => void;
+  /** Today's talk time is gone, or talking is not in the plan. Not an error. */
+  onLimitReached?: (reason: "used_up" | "not_in_plan" | "unavailable") => void;
+  /** Seconds of talking left today; `null` is no limit. */
+  onTalkLeft?: (seconds: number | null) => void;
 }
 
 function voiceErrorText(error: unknown, fallback: string): string {
@@ -248,6 +253,9 @@ export class GeminiLiveVoiceSession {
       const context = encodeURIComponent(this.config.context || "");
       const question = encodeURIComponent(this.config.question || "");
       const persona = encodeURIComponent(currentPersonaId());
+      // Whose talk time this is, and what "today" means for them.
+      const day = kodaDay();
+      const who = `${day.learnerId ? `&learnerId=${encodeURIComponent(day.learnerId)}` : ""}&tz=${day.tzOffsetMinutes}`;
 
       /*
        * The token is NOT in this URL, deliberately.
@@ -260,7 +268,7 @@ export class GeminiLiveVoiceSession {
        */
       const token = await tutorSocketToken();
       const base = origin || `${protocol}//${host}`;
-      const wsUrl = `${base}/api/live?voice=${voice}&topic=${topic}&level=${level}&context=${context}&question=${question}&persona=${persona}`;
+      const wsUrl = `${base}/api/live?voice=${voice}&topic=${topic}&level=${level}&context=${context}&question=${question}&persona=${persona}${who}`;
       this.ws = new WebSocket(wsUrl);
 
       this.ws.onopen = () => {
@@ -378,6 +386,10 @@ export class GeminiLiveVoiceSession {
       // having stopped *speaking* — there is usually seconds of audio still
       // queued. `isSpeaking()` reports the end, once, when it actually happens;
       // this used to push a second "listening" half a second later regardless.
+    } else if (msg.type === "limit_reached") {
+      this.callbacks.onLimitReached?.(msg.reason ?? "used_up");
+    } else if (msg.type === "talk_left") {
+      this.callbacks.onTalkLeft?.(typeof msg.seconds === "number" ? msg.seconds : null);
     } else if (msg.type === "error") {
       this.callbacks.onError?.(voiceErrorText(msg.error, "Live voice session encountered an issue."));
       this.callbacks.onStatusChange("error");

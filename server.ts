@@ -8,7 +8,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import dotenv from "dotenv";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { kodaSystemPrompt, resolveCharacter } from "./tutor/persona";
-import { createKodaUsage } from "./tutor/kodaUsage";
+import { createKodaUsage, wrapUpDelaySeconds } from "./tutor/kodaUsage";
 import { generate as generateRebus } from "./src/rebus/generate/pipeline";
 import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
 import { soundVoicePrompt } from "./src/soundNames/voicePrompt";
@@ -2605,17 +2605,20 @@ async function startServer() {
       clientWs.close();
       return;
     }
-    if (!(await planAllows("ai.koda", authorization))) {
-      clientWs.send(
-        JSON.stringify({
-          type: "error",
-          code: "plan_required",
-          error: "Ask Koda is part of a paid plan. Upgrade to turn it back on.",
-        }),
-      );
+    // The plan's talk time for today. Refused before a Gemini session exists,
+    // so a child with none left costs nothing; "unavailable" (the counter could
+    // not be asked) refuses too, because talking is the expensive call.
+    const talkDay = {
+      learnerId: urlObj.searchParams.get("learnerId") || undefined,
+      tzOffsetMinutes: Number(urlObj.searchParams.get("tz")) || 0,
+    };
+    const talk = await kodaUsage.startTalk(authorization, talkDay);
+    if (!talk.allowed) {
+      clientWs.send(JSON.stringify({ type: "limit_reached", kind: "talk", reason: talk.reason ?? "used_up" }));
       clientWs.close();
       return;
     }
+    clientWs.send(JSON.stringify({ type: "talk_left", seconds: talk.secondsLeft }));
 
     const lookup = await systemApiKey(authorization);
     const ai = getGeminiClient(lookup);
@@ -2633,6 +2636,63 @@ async function startServer() {
     }
 
     let session: any = null;
+
+    // Talk time: counted every 15 s and at the end, so a crash loses at most
+    // 15 s; Koda is asked to say goodbye 15 s before the day's time runs out.
+    let lastTick = Date.now();
+    let tokensIn = 0;
+    let tokensOut = 0;
+    let secondsLeft = talk.secondsLeft;
+    let wrapTimer: ReturnType<typeof setTimeout> | undefined;
+    let endTimer: ReturnType<typeof setTimeout> | undefined;
+    let tickTimer: ReturnType<typeof setInterval> | undefined;
+    const tick = async (): Promise<void> => {
+      const now = Date.now();
+      const seconds = Math.min(120, Math.round((now - lastTick) / 1000));
+      lastTick = now;
+      const body = { ...talkDay, sessionDay: talk.sessionDay, seconds, tokensIn, tokensOut };
+      tokensIn = 0;
+      tokensOut = 0;
+      const left = await kodaUsage.tickTalk(authorization, body, secondsLeft === null ? null : Math.max(0, secondsLeft - seconds));
+      // Another device talking at the same time shortens this call too.
+      if (left !== null && (secondsLeft === null || left < secondsLeft - seconds)) schedule(left);
+      secondsLeft = left;
+      if (clientWs.readyState === WebSocket.OPEN) {
+        clientWs.send(JSON.stringify({ type: "talk_left", seconds: left }));
+      }
+    };
+    const schedule = (left: number): void => {
+      clearTimeout(wrapTimer);
+      clearTimeout(endTimer);
+      wrapTimer = setTimeout(() => {
+        try {
+          session?.sendClientContent({
+            turns: [
+              {
+                role: "user",
+                parts: [{ text: "[System note: Our time is up for today. Say a warm goodbye in one short sentence and remind the child they can talk again tomorrow.]" }],
+              },
+            ],
+            turnComplete: true,
+          });
+        } catch {
+          // The goodbye is a courtesy; the line still closes on time.
+        }
+      }, wrapUpDelaySeconds(left) * 1000);
+      // A few seconds' grace so the goodbye is heard, not cut off.
+      endTimer = setTimeout(() => {
+        if (clientWs.readyState === WebSocket.OPEN) {
+          clientWs.send(JSON.stringify({ type: "limit_reached", kind: "talk", reason: "used_up" }));
+          clientWs.close();
+        }
+      }, (left + 4) * 1000);
+    };
+    const stopCounting = (): void => {
+      clearTimeout(wrapTimer);
+      clearTimeout(endTimer);
+      clearInterval(tickTimer);
+      tickTimer = undefined;
+    };
 
     try {
       // Parse query params for topic/level/voice
@@ -2672,6 +2732,9 @@ async function startServer() {
         },
         callbacks: {
           onmessage: (message: LiveServerMessage) => {
+            // Gemini reports what each turn used; the next tick carries it.
+            tokensIn += message.usageMetadata?.promptTokenCount ?? 0;
+            tokensOut += message.usageMetadata?.responseTokenCount ?? 0;
             // Check for audio chunk from model
             const audioData = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
             if (audioData && clientWs.readyState === WebSocket.OPEN) {
@@ -2740,6 +2803,11 @@ async function startServer() {
           },
           onclose: () => {
             console.log("Gemini Live Session closed");
+            // No more talking on this line: stop the clock and count the rest.
+            if (tickTimer) {
+              stopCounting();
+              void tick();
+            }
             if (clientWs.readyState === WebSocket.OPEN) {
               clientWs.send(JSON.stringify({ type: "closed" }));
             }
@@ -2751,6 +2819,9 @@ async function startServer() {
       if (clientWs.readyState === WebSocket.OPEN) {
         clientWs.send(JSON.stringify({ type: "ready", voice: voiceName }));
       }
+      lastTick = Date.now();
+      tickTimer = setInterval(() => void tick(), 15_000);
+      if (secondsLeft !== null) schedule(secondsLeft);
 
       // Handle client audio / text messages
       clientWs.on("message", (raw) => {
@@ -2792,6 +2863,10 @@ async function startServer() {
 
       clientWs.on("close", () => {
         console.log("Client disconnected from /api/live");
+        if (tickTimer) {
+          stopCounting();
+          void tick();
+        }
         if (session) {
           try {
             session.close();
