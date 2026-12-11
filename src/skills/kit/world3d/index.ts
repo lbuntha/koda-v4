@@ -1,0 +1,10 @@
+/**
+ * The Math Visual Kit's 3D layer. Import it as `kit/world3d`, not through `kit`:
+ * nothing here may pull three.js into a bundle, it loads only inside World3D.
+ */
+export { World3D, prefersMotion, type PlaceBuilder, type PlaceContext, type PlaceHandle, type World3DProps } from "./World3D";
+export { supportsWebGL } from "./supportsWebGL";
+export { GRAVITY, airTime, arcHeight, hopPath, springStep, squash, type Vec3 } from "./physics";
+export { rowSlots } from "./pictures/row";
+export type { KodaAvatarHandle, AvatarPoseInput } from "./avatar/loadAvatar";
+export type { AvatarPose } from "./avatar/rig";

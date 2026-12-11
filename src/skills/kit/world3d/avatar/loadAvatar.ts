@@ -3,7 +3,7 @@ import { KODA_MODEL_URLS } from "../../../../assets/models/kodaModelUrls";
 import type { KodaAvatarId } from "../../../../lib/kodaAvatarIds";
 import { squash as squashAt } from "../physics";
 import { AVATAR_CLOTHES } from "./clothes";
-import { bindAvatarRig, type AvatarPose } from "./rig";
+import type { AvatarPose } from "./rig";
 
 export interface AvatarPoseInput extends Partial<AvatarPose> {
   /** Height above the ground, in scene units. */
@@ -61,7 +61,10 @@ export async function loadKodaAvatar(
   let rig: ((pose: AvatarPose) => void) | undefined;
   let head: Object3D | undefined;
   try {
-    const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+    const [{ GLTFLoader }, { bindAvatarRig }] = await Promise.all([
+      import("three/addons/loaders/GLTFLoader.js"),
+      import("./rig"),
+    ]);
     const { scene: model } = await new GLTFLoader().loadAsync(KODA_MODEL_URLS[avatar]);
     if (!signal.aborted) {
       const bounds = new Box3().setFromObject(model);
