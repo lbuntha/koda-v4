@@ -45,6 +45,8 @@ export interface SkillHostProps {
   /** Whether the lesson being played is the last of its own path. */
   pathComplete?: boolean;
   onStartLesson?(levelNumber: number): void;
+  /** The course level of this lesson's 3D twin, when it has one: draws "Play in 3D". */
+  threeD?: { levelNumber: number };
   /**
    * Which lesson is being run, for the learning log.
    *
@@ -118,6 +120,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
   onGoHome,
   timeUp,
   nextLesson,
+  threeD,
   pathComplete = false,
   onStartLesson,
   lesson,
@@ -187,6 +190,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
          publishes `goHome` as null when it does not and the chrome draws the
          door from that. A closure that always exists would always draw it. */
       ...(onGoHome ? { goHome: () => hostRef.current.onGoHome?.() } : {}),
+      ...(threeD ? { playIn3D: () => hostRef.current.onStartLesson?.(threeD.levelNumber) } : {}),
       nextLesson: nextLesson
         ? {
             lessonNumber: nextLesson.lessonNumber,
@@ -287,6 +291,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
     nextLesson?.levelNumber,
     nextLesson?.lessonNumber,
     nextLesson?.practice,
+    threeD?.levelNumber,
     pathComplete,
     Boolean(onGoHome),
     race?.seed,

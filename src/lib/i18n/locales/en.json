@@ -1798,7 +1798,8 @@
       "play": "Let's play!",
       "ready": "Now you try!",
       "step": "Step {n} of {total}"
-    }
+    },
+    "playIn3D": "Play in 3D"
   },
   "praise": {
     "practiceComplete": {

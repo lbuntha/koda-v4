@@ -215,6 +215,11 @@ export interface KodaSDK {
      */
     readonly goHome: (() => void) | null;
     /**
+     * Open this same lesson in its 3D twin skill (the Math Visual Kit version),
+     * or null when the lesson has no 3D version yet. The chrome shows the door.
+     */
+    readonly playIn3D: (() => void) | null;
+    /**
      * Whether a grown-up's limit has closed play for now. The round asks this
      * between questions, never mid-question, and leaves when it says yes.
      */

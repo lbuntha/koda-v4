@@ -53,6 +53,8 @@ export interface KodaHost {
   exit(): void;
   /** Leave for the home screen. Absent where the host has no home. */
   goHome?(): void;
+  /** Open this lesson's 3D twin. Absent where there is none. */
+  playIn3D?(): void;
   /**
    * Whether a grown-up's limit (daily minutes or study hours) has closed play.
    * Absent where no limit applies — a teacher preview, a race.
@@ -421,6 +423,7 @@ export function createKodaSDK(
       nextLesson: host.nextLesson ?? null,
       pathComplete: host.pathComplete ?? false,
       goHome: host.goHome ?? null,
+      playIn3D: host.playIn3D ?? null,
       timeUp: () => host.timeUp?.() ?? false,
     },
   };

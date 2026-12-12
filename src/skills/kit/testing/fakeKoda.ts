@@ -53,6 +53,8 @@ export interface FakeKodaOptions {
   snapshot?: Partial<LearnerSnapshot>;
   /** Give the fake host a home screen, so `ui.goHome` is offered. */
   goHome?: boolean;
+  /** Give the fake host a 3D twin of this lesson, so `ui.playIn3D` is offered. */
+  playIn3D?: boolean;
   /** What `ui.timeUp` answers: a grown-up's limit has closed play. */
   timeUp?: boolean | (() => boolean);
   theme?: "light" | "dark";
@@ -180,6 +182,7 @@ export function createFakeKoda(options: FakeKodaOptions = {}): FakeKoda {
       /* Null by default, like a host with no home screen: a test that wants the
          home door has to ask for it, so no test gets it by accident. */
       goHome: options.goHome ? () => record("ui.goHome") : null,
+      playIn3D: options.playIn3D ? () => record("ui.playIn3D") : null,
       timeUp: () => (typeof options.timeUp === "function" ? options.timeUp() : options.timeUp ?? false),
     },
   };

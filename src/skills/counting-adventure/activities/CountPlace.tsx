@@ -359,7 +359,7 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
           {!started && (
             <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink-900/45 via-transparent to-transparent p-3 sm:items-center">
               <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl" role="dialog" aria-label={lesson?.title ?? ta("pond.name")}>
-                <p className="text-xs font-bold uppercase tracking-wider text-violet-600">{ta("pond.name")}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-violet-600">{ta("pond.name")} · {ta("pond.from")}</p>
                 <h2 className="mt-1 text-2xl font-extrabold text-ink-900">{copy.targetObjective ?? prompt}</h2>
                 {bubble && <p className="mt-2 rounded-2xl bg-violet-50 px-3 py-2 text-base font-semibold text-violet-800">{bubble}</p>}
                 <ol className="mt-3 space-y-2">

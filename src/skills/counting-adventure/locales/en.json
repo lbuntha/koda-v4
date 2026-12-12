@@ -22,7 +22,8 @@
       "tap": "Tap a duck.",
       "number": "It gets a number. Tap the next duck.",
       "row": "Count them all. They line up, and the last number tells how many."
-    }
+    },
+    "from": "Counting · Lesson 1"
   },
   "duck": {
     "label": "Duck {n}",

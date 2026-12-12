@@ -1712,7 +1712,8 @@
       "play": "តោះលេង!",
       "ready": "ឥឡូវដល់វេនអ្នកហើយ!",
       "step": "ជំហាន {n} នៃ {total}"
-    }
+    },
+    "playIn3D": "លេងជា 3D"
   },
   "praise": {
     "practiceComplete": {

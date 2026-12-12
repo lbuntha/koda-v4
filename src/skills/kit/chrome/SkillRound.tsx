@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { motion } from "motion/react";
+import { Box } from "lucide-react";
 import { SPRING } from "../motion";
 import type { ActivityLesson, KodaSDK } from "../../types";
 import { UIAnswerFlash, UIKidMessage } from "../../../components/ui";
@@ -359,6 +360,18 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
             />
           ) : (
             <SkillHint koda={koda} hints={hints} hint={round.hint} id={HINT_PANEL_ID} />
+          )}
+          {koda.ui.playIn3D && !round.feedback && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={koda.ui.playIn3D}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-violet-600 px-4 text-sm font-bold text-white shadow-md active:scale-[0.98]"
+              >
+                <Box className="h-4 w-4" aria-hidden />
+                {t("round.playIn3D")}
+              </button>
+            </div>
           )}
           {children}
           {/* Under the work, because it is about the work. Quiet on purpose —

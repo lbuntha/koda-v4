@@ -1,3 +1,4 @@
+import { visualTwin } from "./curriculum/visualTwin";
 import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
 import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
 import { LearningJournal, type JournalTarget } from "./components/journal/LearningJournal";
@@ -844,6 +845,8 @@ export default function App() {
   // every other skill's lessons into the counting game the moment a second one
   // registered — the course already knows the answer, so ask it.
   const activeLesson = getLessonByLevel(activeLevelNumber, viewer);
+  /* The same lesson in 3D (Counting → Counting Adventure), when it is built and visible. */
+  const activeTwin = activeLesson ? visualTwin(activeLesson, getCourseLessons(viewer)) : undefined;
   /*
    * Where the round sits, and what follows it — both read off the lesson's own
    * path rather than off the skill as a whole.
@@ -967,6 +970,7 @@ export default function App() {
       }
       pathComplete={!followingLesson}
       onStartLesson={(levelNumber) => void startLesson(levelNumber)}
+      threeD={activeTwin ? { levelNumber: activeTwin.levelNumber } : undefined}
       onAwardXp={(earnedXp) =>
         awardXp(earnedXp)
       }
