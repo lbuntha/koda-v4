@@ -1,13 +1,37 @@
 import { GRAVITY, type Vec3 } from "../physics";
 
-/** Size and height of the verdict board in camera space, `distance` in front of the camera. */
-export function boardFit(fovDeg: number, aspect: number, distance: number): { width: number; height: number; y: number } {
+/** A band of the view (screen heights, -1 bottom to 1 top) that the board must not cover. */
+export interface ClearBand {
+  top: number;
+  bottom: number;
+}
+
+/**
+ * Size and height of the verdict board in camera space, `distance` in front of
+ * the camera. It sits at the top, unless `clear` names a band to leave in view
+ * (the child's proof, e.g. the counted row): then it takes the roomier side,
+ * staying above the bottom `reserve` (share of the view kept for the button).
+ */
+export function boardFit(fovDeg: number, aspect: number, distance: number, clear?: ClearBand | null, reserve = 0): { width: number; height: number; y: number } {
   const visibleH = 2 * distance * Math.tan(((fovDeg / 2) * Math.PI) / 180);
   const visibleW = visibleH * aspect;
   // Big enough to read, small enough to leave the scene (and Koda) in view.
   const width = Math.min(1.75, visibleW * 0.8, visibleH * 0.95);
   const height = width / 2;
   const margin = visibleH * 0.04;
+  if (clear) {
+    const half = visibleH / 2;
+    const floor = (-1 + reserve * 2) * half;
+    const above = { from: clear.top * half, to: half };
+    const below = { from: floor, to: clear.bottom * half };
+    const side = below.to - below.from > above.to - above.from ? below : above;
+    const room = side.to - side.from;
+    // Under a fifth of the view the words would be too small to read: use the top.
+    if (room >= visibleH * 0.2) {
+      const h = Math.min(height, room * 0.94);
+      return { width: h * 2, height: h, y: (side.from + side.to) / 2 };
+    }
+  }
   return { width, height, y: visibleH / 2 - height / 2 - margin };
 }
 

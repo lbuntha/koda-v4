@@ -1,6 +1,6 @@
 import type { Mesh, MeshBasicMaterial, PerspectiveCamera, Scene } from "three";
 import { springStep, type Vec3 } from "../physics";
-import { boardFit, burstConfetti, CONFETTI_COLORS, stepConfetti, type ConfettiBit } from "./verdictMath";
+import { boardFit, burstConfetti, CONFETTI_COLORS, stepConfetti, type ClearBand, type ConfettiBit } from "./verdictMath";
 
 /** What the verdict layer shows: right (with a star and confetti) or try again. */
 export interface Verdict3D {
@@ -12,9 +12,11 @@ export interface Verdict3D {
 }
 
 export interface VerdictLayer {
-  show(verdict: Verdict3D, focus: Vec3): void;
+  /** `keepClear`: spots the board must not cover (the child's proof). */
+  show(verdict: Verdict3D, focus: Vec3, keepClear?: readonly Vec3[]): void;
   hide(): void;
-  update(dt: number): void;
+  /** `viewPx`: the stage's height in CSS pixels, to leave room for the button. */
+  update(dt: number, viewPx: number): void;
   dispose(): void;
 }
 
@@ -24,6 +26,8 @@ const TONE = {
 } as const;
 const DISTANCE = 3;
 const CONFETTI = 44;
+/** Height of the Next button and its padding, in CSS pixels. */
+const BUTTON_PX = 92;
 
 /** Words on the board's face, drawn big and high-contrast so a child reads them at a glance. */
 function drawFace(canvas: HTMLCanvasElement, verdict: Verdict3D): void {
@@ -167,6 +171,7 @@ export function createVerdictLayer(three: typeof import("three"), scene: Scene, 
   board.renderOrder = 20;
   for (const m of [slabMaterial, slabEdge, faceMaterial]) {
     m.depthTest = false;
+    m.transparent = true; // drawn after see-through things (water), so none shows over the board
     m.toneMapped = false;
   }
   slab.renderOrder = 20;
@@ -208,15 +213,30 @@ export function createVerdictLayer(three: typeof import("three"), scene: Scene, 
   let starFrom: Vec3 = { x: 0, y: 0, z: 0 };
   let starScale = { x: 0, v: 0 };
 
-  const place = () => {
-    const fit = boardFit(camera.fov, camera.aspect, DISTANCE);
+  let clearSpots: readonly Vec3[] = [];
+  const spot = new three.Vector3();
+  const clearBand = (): ClearBand | null => {
+    if (!clearSpots.length) return null;
+    let top = -Infinity;
+    let bottom = Infinity;
+    for (const p of clearSpots) {
+      const { y } = spot.set(p.x, p.y, p.z).project(camera);
+      top = Math.max(top, y);
+      bottom = Math.min(bottom, y);
+    }
+    return { top, bottom };
+  };
+
+  const place = (viewPx: number) => {
+    const fit = boardFit(camera.fov, camera.aspect, DISTANCE, clearBand(), Math.min(0.35, BUTTON_PX / Math.max(1, viewPx)));
     board.position.set(0, fit.y, -DISTANCE);
     const s = fit.width * Math.max(0, pop.x);
     board.scale.set(s, s, s);
   };
 
   return {
-    show(verdict, focus) {
+    show(verdict, focus, keepClear = []) {
+      clearSpots = keepClear;
       drawFace(canvas, verdict);
       texture.needsUpdate = true;
       const tone = TONE[verdict.tone];
@@ -246,7 +266,7 @@ export function createVerdictLayer(three: typeof import("three"), scene: Scene, 
       target = 0;
       if (!motion) board.visible = false;
     },
-    update(dt) {
+    update(dt, viewPx) {
       clock += dt;
       pop = motion ? springStep(pop, target, dt, 230, 13) : { x: target, v: 0 };
       tilt = motion ? springStep(tilt, 0, dt, 90, 7) : { x: 0, v: 0 };
@@ -254,7 +274,7 @@ export function createVerdictLayer(three: typeof import("three"), scene: Scene, 
       board.rotation.x = tilt.x;
       board.rotation.z = shake >= 0 && shake < 0.6 ? Math.sin(shake * 28) * 0.06 * (1 - shake / 0.6) : 0;
       if (shake >= 0) shake += dt;
-      place();
+      place(viewPx);
       if (target === 1 && motion) board.position.y += Math.sin(clock * 2.2) * 0.015;
 
       if (starAt >= 0) {

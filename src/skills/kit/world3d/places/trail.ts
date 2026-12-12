@@ -109,7 +109,7 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
     let z: number = TRAIL.start;
     let arrived = false;
     let down = false;
-    const CUE_AHEAD = 2.3; // ~0.9 s of running: time for a small child to tap
+    const CUE_AHEAD = 2.8; // a log can be cleared by a tap up to ~0.85 s after the cue: small children need that long
     const HIT_AT = 0.3; // the front edge of a log or puddle
 
     /* The camera runs ahead of Koda looking back: Koda runs toward the

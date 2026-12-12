@@ -59,6 +59,8 @@ export interface PlaceHandle {
   dispose(): void;
   /** Where the verdict's star and confetti fly from (usually Koda). Defaults to the orbit target. */
   focus?(): Vec3;
+  /** Spots the right/wrong board must not cover: the child's proof (the counted row). */
+  keepClear?(): readonly Vec3[];
 }
 
 export type PlaceBuilder<H extends PlaceHandle> = (ctx: PlaceContext) => H;
@@ -100,20 +102,22 @@ export function prefersMotion(): boolean {
 export function World3D<H extends PlaceHandle>({ build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null }: World3DProps<H>) {
   const speechLayer = useRef<SpeechLayer | null>(null);
   const latestSpeech = useRef<Speech3D | null>(speech);
-  latestSpeech.current = speech;
+  // The verdict board speaks for Koda: no bubble beside it saying the same words.
+  const spoken = verdict ? null : speech;
+  latestSpeech.current = spoken;
   useEffect(() => {
     if (!speechLayer.current) return;
-    if (speech) speechLayer.current.show(speech);
+    if (spoken) speechLayer.current.show(spoken);
     else speechLayer.current.hide();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [speech?.key]);
-  const verdictLayer = useRef<{ layer: VerdictLayer; focus: () => Vec3 } | null>(null);
+  }, [spoken?.key]);
+  const verdictLayer = useRef<{ layer: VerdictLayer; focus: () => Vec3; keepClear: () => readonly Vec3[] } | null>(null);
   const latestVerdict = useRef<Verdict3D | null>(verdict);
   latestVerdict.current = verdict;
   const showVerdict = (v: Verdict3D | null) => {
     const v3 = verdictLayer.current;
     if (!v3) return;
-    if (v) v3.layer.show(v, v3.focus());
+    if (v) v3.layer.show(v, v3.focus(), v3.keepClear());
     else v3.layer.hide();
   };
   useEffect(() => {
@@ -183,6 +187,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       speechLayer.current = bubble;
       verdictLayer.current = {
         layer,
+        keepClear: () => handle.keepClear?.() ?? [],
         focus: () => {
           if (handle.focus) return handle.focus();
           if (avatar.root.parent) {
@@ -363,7 +368,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         motions.update(dt);
         reactions.update(dt);
         handle.update(dt, now);
-        layer.update(dt);
+        layer.update(dt, canvas.clientHeight);
         const head = verdictLayer.current?.focus() ?? { x: 0, y: 0, z: 0 };
         bubble.update(dt, { x: head.x, y: head.y + 1.55, z: head.z }, canvas.clientWidth);
         renderer.render(scene, camera);

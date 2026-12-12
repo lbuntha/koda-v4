@@ -264,6 +264,13 @@ export function buildDuckPond(layout: { swim: Vec3[]; bank: Vec3[] }): PlaceBuil
       talk(on) {
         koda.talk(on);
       },
+      keepClear() {
+        // The row on the bank, from its feet to the numbers over it: the child's proof.
+        return layout.bank.flatMap((p) => [
+          { x: p.x, y: p.y - 0.1, z: p.z + 0.4 },
+          { x: p.x, y: p.y + 1.4, z: p.z },
+        ]);
+      },
       focus() {
         const p = koda.pose();
         return { x: p.x, y: p.y + 0.02, z: p.z };

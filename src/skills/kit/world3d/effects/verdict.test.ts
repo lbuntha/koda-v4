@@ -17,6 +17,30 @@ describe("boardFit", () => {
   });
 });
 
+describe("boardFit with something to keep clear", () => {
+  const visibleH = 2 * 3 * Math.tan((22 * Math.PI) / 180);
+  const edges = (fit: { y: number; height: number }) => ({ top: (fit.y + fit.height / 2) / (visibleH / 2), bottom: (fit.y - fit.height / 2) / (visibleH / 2) });
+
+  it("goes below a row that sits high in the view, above the button", () => {
+    for (const aspect of [0.46, 0.8, 1.7]) {
+      const e = edges(boardFit(44, aspect, 3, { top: 0.4, bottom: 0.1 }, 0.2));
+      expect(e.top).toBeLessThanOrEqual(0.1);
+      expect(e.bottom).toBeGreaterThanOrEqual(-1 + 0.4 - 1e-9);
+    }
+  });
+
+  it("stays above a row that sits low in the view", () => {
+    const e = edges(boardFit(44, 1.7, 3, { top: -0.1, bottom: -0.5 }, 0.2));
+    expect(e.bottom).toBeGreaterThanOrEqual(-0.1);
+    expect(e.top).toBeLessThanOrEqual(1);
+  });
+
+  it("falls back to the top when there is no room either side: the words must be readable", () => {
+    const free = boardFit(44, 1.7, 3);
+    expect(boardFit(44, 1.7, 3, { top: 0.95, bottom: -0.7 }, 0.2)).toEqual(free);
+  });
+});
+
 describe("confetti", () => {
   const seeded = () => {
     let s = 7;

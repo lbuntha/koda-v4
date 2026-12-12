@@ -343,7 +343,7 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
               ? "fixed inset-0 z-[200] h-[100dvh] w-screen bg-sky-200"
               : full
               ? "relative h-full w-full bg-sky-200"
-              : "relative w-full overflow-hidden rounded-3xl aspect-[4/5] max-h-[calc(100dvh-180px)] sm:aspect-auto sm:h-[calc(100dvh-210px)] sm:min-h-[340px] sm:max-h-[860px]"
+              : "relative isolate w-full overflow-hidden rounded-3xl aspect-[4/5] max-h-[calc(100dvh-180px)] sm:aspect-auto sm:h-[calc(100dvh-210px)] sm:min-h-[340px] sm:max-h-[860px]"
           }
         >
           {!arrived && (
