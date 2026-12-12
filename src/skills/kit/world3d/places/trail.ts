@@ -7,8 +7,8 @@ import { disposeTree } from "../avatar/loadAvatar";
 import { TRAIL, clears, type Obstacle } from "./trailCourse";
 
 export interface TrailHandle extends PlaceHandle {
-  /** The child's tap: Koda jumps (ignored while already in the air). */
-  jump(): void;
+  /** The child's tap: Koda jumps. False when it did nothing (in the air, down, arrived). */
+  jump(): boolean;
   /** After a fall: Koda gets up back at the start and runs the trail again. */
   restart(): void;
 }
@@ -127,7 +127,7 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
     return {
       pickables: () => new Map(),
       jump() {
-        if (!arrived && !down) koda.jump();
+        return !arrived && !down && koda.jump();
       },
       restart() {
         for (const o of obstacles) o.passed = o.cued = false;

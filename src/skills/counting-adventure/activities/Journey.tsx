@@ -187,6 +187,7 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
             void say(ta("journey.nice"));
           },
           onFall: () => {
+            playChrome(koda, "thud");
             koda.haptics.tap();
             setFell(true);
             void say(ta("journey.fell"));
@@ -203,8 +204,8 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
     [],
   );
   const jump = () => {
-    if (fell) return;
-    trail.current?.jump();
+    if (fell || there) return;
+    if (trail.current?.jump()) playChrome(koda, "hop");
     koda.haptics.tap();
   };
   const again = () => {

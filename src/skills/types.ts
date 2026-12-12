@@ -5,7 +5,7 @@ import type { AnswerReport } from "../lib/learning/tracker";
 import type { Recommendation } from "../lib/learning/recommend";
 import type { HapticType } from "../utils/haptics";
 
-export type SoundType = "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour";
+export type SoundType = "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour" | "thud" | "hop";
 
 /**
  * One switchable behaviour a skill declares and checks at runtime.

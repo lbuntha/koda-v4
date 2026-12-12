@@ -36,7 +36,7 @@ function getAudioContext(): AudioContext {
   return audioCtx;
 }
 
-export function playSound(type: "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour" | "page") {
+export function playSound(type: "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour" | "page" | "thud" | "hop") {
   if (!isSoundEnabled()) return;
   try {
     const ctx = getAudioContext();
@@ -198,6 +198,69 @@ export function playSound(type: "pop" | "clink" | "success" | "hint" | "levelup"
       sheet.connect(ctx.destination);
       noise.start(now);
       noise.stop(now + seconds);
+    } else if (type === "thud") {
+      /*
+       * A cartoon fall: a quick whistle sliding down (tripping over), then a
+       * soft thump of a round body landing on grass — funny, never harsh.
+       */
+      const slide = ctx.createOscillator();
+      const slideGain = ctx.createGain();
+      slide.type = "sine";
+      slide.frequency.setValueAtTime(620, now);
+      slide.frequency.exponentialRampToValueAtTime(140, now + 0.32);
+      slideGain.gain.setValueAtTime(0.0001, now);
+      slideGain.gain.exponentialRampToValueAtTime(0.09, now + 0.03);
+      slideGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      slide.connect(slideGain);
+      slideGain.connect(ctx.destination);
+      slide.start(now);
+      slide.stop(now + 0.35);
+
+      const hit = now + 0.33;
+      const body = ctx.createOscillator();
+      const bodyGain = ctx.createGain();
+      body.type = "sine";
+      body.frequency.setValueAtTime(140, hit);
+      body.frequency.exponentialRampToValueAtTime(48, hit + 0.22);
+      bodyGain.gain.setValueAtTime(0.0001, hit);
+      bodyGain.gain.exponentialRampToValueAtTime(0.32, hit + 0.01);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, hit + 0.26);
+      body.connect(bodyGain);
+      bodyGain.connect(ctx.destination);
+      body.start(hit);
+      body.stop(hit + 0.27);
+
+      const frames = Math.floor(ctx.sampleRate * 0.12);
+      const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < frames; i += 1) data[i] = Math.random() * 2 - 1;
+      const grass = ctx.createBufferSource();
+      grass.buffer = buffer;
+      const muffle = ctx.createBiquadFilter();
+      muffle.type = "lowpass";
+      muffle.frequency.value = 700;
+      const grassGain = ctx.createGain();
+      grassGain.gain.setValueAtTime(0.12, hit);
+      grassGain.gain.exponentialRampToValueAtTime(0.0001, hit + 0.12);
+      grass.connect(muffle);
+      muffle.connect(grassGain);
+      grassGain.connect(ctx.destination);
+      grass.start(hit);
+      grass.stop(hit + 0.12);
+    } else if (type === "hop") {
+      /* A light springy boing as feet leave the ground. */
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(720, now + 0.13);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
     } else if (type === "error") {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
