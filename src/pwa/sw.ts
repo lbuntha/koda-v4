@@ -72,6 +72,21 @@ registerRoute(
 );
 
 /*
+ * Koda's 3D models (~0.6MB each): cached the first time a 3D lesson loads the
+ * child's own Koda, then offline. Not precached: five models would put 3MB into
+ * every install for a child who has chosen one. File names are content-hashed,
+ * so a cached model is never stale. Offline before the first load, the lesson
+ * still plays with the drawn stand-in Koda.
+ */
+registerRoute(
+  ({ url }) => url.pathname.endsWith(".glb"),
+  new CacheFirst({
+    cacheName: "koda-models",
+    plugins: [new ExpirationPlugin({ maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 })],
+  }),
+);
+
+/*
  * Recorded speech: cached the first time it plays, then offline.
  *
  * The precache list above deliberately does not include audio. A skill's clips

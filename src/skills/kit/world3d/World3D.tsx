@@ -48,6 +48,8 @@ const TAP_SLOP_PX = 22;
 /** A tap this close to a thing on screen picks it, so small things are easy to hit. */
 const PICK_RADIUS_PX = 44;
 const MAX_DPR = 1.5;
+/** The screen shape every place is framed for. */
+const FRAME_ASPECT = 4 / 3;
 
 export function prefersMotion(): boolean {
   return !(typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -105,11 +107,19 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       const handle = callbacks.current.build({ three, scene, camera, motion: prefersMotion(), avatar, signal });
       element.appendChild(canvas);
 
+      const baseFov = camera.fov;
       const resize = () => {
         const { width, height } = element.getBoundingClientRect();
         if (width < 1 || height < 1) return;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
+        /* A place is framed for a 4:3 screen. On a taller screen (a phone held
+           upright) widen the view so the same width stays in frame: nothing to
+           count may fall off the sides. */
+        camera.fov =
+          camera.aspect >= FRAME_ASPECT
+            ? baseFov
+            : (2 * Math.atan(Math.tan(((baseFov * Math.PI) / 180) / 2) * (FRAME_ASPECT / camera.aspect)) * 180) / Math.PI;
         camera.updateProjectionMatrix();
       };
       const observer = new ResizeObserver(resize);
