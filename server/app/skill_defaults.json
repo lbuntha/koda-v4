@@ -11265,6 +11265,13 @@
         "description": "Pop and success chimes during a round.",
         "isEnabled": true,
         "tag": "Audio"
+      },
+      {
+        "id": "adventure_trail",
+        "name": "Journey trail and gate puzzle",
+        "description": "Before each lesson: the journey map, a short trail (tap to jump) and a warm-up puzzle at the gate. Off goes straight to the lesson.",
+        "isEnabled": true,
+        "tag": "Journey"
       }
     ],
     "settings": {
