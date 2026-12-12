@@ -77,7 +77,7 @@ const demoSteps = (): DemoStep[] => [
 
 /** The demo's pond: three ducks, numbered as the hand reaches them. */
 const DemoPond: React.FC<{ step: number; phase: DemoPhase }> = ({ step, phase }) => {
-  const done = step + (phase === "result" ? 1 : 0);
+  const done = step + (phase === "done" ? 1 : 0);
   return (
     <div aria-hidden className="relative h-full w-full rounded-3xl bg-sky-200">
       {DEMO_DUCKS.map(([x, y], i) => (
