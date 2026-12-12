@@ -56,6 +56,107 @@
         4,
         6
       ]
+    },
+    {
+      "id": "count-scattered-objects",
+      "title": "Orchard",
+      "concept": "Keeping Track of Scattered Objects",
+      "conceptKey": "counter",
+      "requires": [
+        "corresponder"
+      ],
+      "activity": "counting-adventure/count",
+      "params": {
+        "level": 2,
+        "question": {
+          "countRange": [
+            5,
+            8
+          ],
+          "questionsPerRound": 5,
+          "mode": "scatter",
+          "steps": [
+            {
+              "count": [
+                5,
+                5
+              ],
+              "trees": 1,
+              "numbers": true
+            },
+            {
+              "count": [
+                5,
+                6
+              ],
+              "trees": 2,
+              "numbers": true
+            },
+            {
+              "count": [
+                6,
+                7
+              ],
+              "trees": 2,
+              "hidden": 2,
+              "numbers": true
+            },
+            {
+              "count": [
+                6,
+                8
+              ],
+              "trees": 3,
+              "hidden": 1
+            },
+            {
+              "count": [
+                7,
+                8
+              ],
+              "trees": 3,
+              "hidden": 2,
+              "silent": true
+            }
+          ]
+        },
+        "guide": {
+          "enabled": true,
+          "startMs": 8000,
+          "betweenMs": 6000
+        },
+        "play": {
+          "mode": "orchard",
+          "tier": "beginner",
+          "difficultyColor": "emerald",
+          "category": "Scattered Counting",
+          "shortDesc": "Pick every mango from the trees, then say how many",
+          "targetObjective": "Pick every mango once. Don't miss one!",
+          "stepByStep": [
+            "Tap a mango. Koda catches it in the basket.",
+            "Finish one tree, then go to the next.",
+            "No mangoes left? Say how many you picked."
+          ],
+          "kidTip": "A mango still on a tree is not counted yet.",
+          "audioPrompt": "Help Koda pick the mangoes! Don't miss one.",
+          "prompts": {
+            "default": "Pick all the mangoes. Don't miss one!"
+          }
+        },
+        "place": "orchard"
+      },
+      "difficulty": "Easy",
+      "iconName": "star",
+      "iconTone": "emerald",
+      "pedagogyTip": "Moving each thing as it is counted (here, into the basket) keeps counted and not-yet-counted apart. At home: count spoons by moving them from one pile to another.",
+      "standards": [
+        "CCSS.K.CC.B.5"
+      ],
+      "trajectoryLevel": "counter",
+      "ageBand": [
+        4,
+        6
+      ]
     }
   ]
 }

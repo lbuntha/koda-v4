@@ -14,8 +14,12 @@ export interface Speech3D {
 export interface SpeechLayer {
   show(speech: Speech3D): void;
   hide(): void;
-  /** `anchor` is the top of Koda's head, in the world; `viewPx` the stage's width in CSS pixels. */
-  update(dt: number, anchor: Vec3, viewPx: number): void;
+  /**
+   * `anchor` is where the tail points (the top of Koda's head), in the world;
+   * `viewPx` the stage's width in CSS pixels. `below` hangs the bubble under
+   * the anchor instead, when what the child must see is overhead.
+   */
+  update(dt: number, anchor: Vec3, viewPx: number, below?: boolean): void;
   dispose(): void;
 }
 
@@ -45,7 +49,7 @@ export function wrapLines(measure: (s: string) => number, text: string, maxW: nu
  * its tail on the anchor (given in screen coordinates, -1..1), but always
  * wholly on screen. Wide enough to read on a phone, never most of the view.
  */
-export function bubbleBox(fovDeg: number, viewAspect: number, bubbleAspect: number, anchor: { x: number; y: number }, fill = 1) {
+export function bubbleBox(fovDeg: number, viewAspect: number, bubbleAspect: number, anchor: { x: number; y: number }, fill = 1, below = false) {
   const visibleH = 2 * Math.tan(((fovDeg / 2) * Math.PI) / 180);
   const visibleW = visibleH * viewAspect;
   // Phones (portrait): nearly the full width. Wide screens: a comfortable share.
@@ -57,7 +61,9 @@ export function bubbleBox(fovDeg: number, viewAspect: number, bubbleAspect: numb
   const tall = (2 * h) / visibleH;
   const margin = 0.03;
   const sx = Math.max(-1 + halfW + margin, Math.min(1 - halfW - margin, anchor.x));
-  const sy = Math.max(-1 + margin, Math.min(1 - tall - margin, anchor.y));
+  const sy = below
+    ? Math.min(1 - margin, Math.max(-1 + tall + margin, anchor.y))
+    : Math.max(-1 + margin, Math.min(1 - tall - margin, anchor.y));
   return { x: (sx * visibleW) / 2, y: (sy * visibleH) / 2, w, h, share: maxW / visibleW };
 }
 
@@ -87,6 +93,7 @@ export function createSpeechLayer(three: typeof import("three"), scene: Scene, c
   let drawnAt = 0; // the bubble's width on screen (CSS px) the text was drawn for
   let pop = { x: 0, v: 0 };
   let target = 0;
+  let under = false;
 
   /**
    * Draw for a bubble `px` CSS pixels wide, so the words come out at a real
@@ -130,6 +137,12 @@ export function createSpeechLayer(three: typeof import("three"), scene: Scene, c
     const T = 10;
     const B = boxH;
     const tw = Math.max(36, body * 0.8);
+    ctx.save();
+    if (under) {
+      // The same outline upside down: the tail points up.
+      ctx.translate(0, H);
+      ctx.scale(1, -1);
+    }
     ctx.beginPath();
     ctx.moveTo(L + r, T);
     ctx.lineTo(R - r, T);
@@ -146,9 +159,10 @@ export function createSpeechLayer(three: typeof import("three"), scene: Scene, c
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    let y = T + pad * 0.8;
+    let y = (under ? H - boxH : T) + pad * 0.8;
     if (speech.title) {
       ctx.fillStyle = tone.title;
       ctx.font = `800 ${titleSize}px ${FONT}`;
@@ -179,17 +193,22 @@ export function createSpeechLayer(three: typeof import("three"), scene: Scene, c
     hide() {
       target = 0;
     },
-    update(dt, anchor, viewPx) {
+    update(dt, anchor, viewPx, below = false) {
+      if (below !== under) {
+        under = below;
+        sprite.center.set(0.5, below ? 1 : 0);
+        drawnAt = 0;
+      }
       pop = motion ? springStep(pop, target, dt, 260, 15) : { x: target, v: 0 };
       sprite.visible = pop.x > 0.02;
       if (!sprite.visible) return;
       // Sized to the screen, not the world: readable however far the camera is.
-      let box = bubbleBox(camera.fov, camera.aspect, aspect, ndc.set(anchor.x, anchor.y, anchor.z).project(camera), fill);
+      let box = bubbleBox(camera.fov, camera.aspect, aspect, ndc.set(anchor.x, anchor.y, anchor.z).project(camera), fill, under);
       // Redraw when the screen size changes enough (rotate, fullscreen, resize).
       const px = box.share * viewPx;
       if (current && (!drawnAt || Math.abs(px - drawnAt) / drawnAt > 0.08)) {
         draw(current, px);
-        box = bubbleBox(camera.fov, camera.aspect, aspect, ndc, fill);
+        box = bubbleBox(camera.fov, camera.aspect, aspect, ndc, fill, under);
       }
       const s = Math.max(0.001, pop.x);
       sprite.scale.set(box.w * s, box.h * s, 1);

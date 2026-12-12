@@ -44,4 +44,13 @@ describe("bubbleBox fit", () => {
     expect(one.h).toBeCloseTo(one.w / 1.2);
     expect(one.share).toBeCloseTo(full.share);
   });
+
+  it("hung below its spot, the whole bubble stays on screen under it", () => {
+    for (const aspect of [0.6, 0.8, 1.6, 2]) {
+      const box = bubbleBox(48, aspect, 3, { x: 0.2, y: -0.4 }, 1, true);
+      const halfH = Math.tan((24 * Math.PI) / 180);
+      expect(box.y).toBeLessThanOrEqual(halfH);
+      expect(box.y - box.h).toBeGreaterThanOrEqual(-halfH);
+    }
+  });
 });

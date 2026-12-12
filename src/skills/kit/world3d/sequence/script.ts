@@ -18,9 +18,10 @@ type Placed = { to?: Target; offset?: Partial<Vec3> };
 
 /** Reactions whose `to` may be a name as well as coordinates. */
 export type ScriptReaction =
-  | Exclude<Reaction, { move: "hopTo" } | { move: "roll" } | { move: "followPath" }>
+  | Exclude<Reaction, { move: "hopTo" } | { move: "roll" } | { move: "dropInto" } | { move: "followPath" }>
   | (Omit<Extract<Reaction, { move: "hopTo" }>, "to"> & { to: Target; offset?: Partial<Vec3> })
   | (Omit<Extract<Reaction, { move: "roll" }>, "to"> & { to: Target; offset?: Partial<Vec3> })
+  | (Extract<Reaction, { move: "dropInto" }> & { into: string })
   | (Omit<Extract<Reaction, { move: "followPath" }>, "points"> & { points: Target[] });
 
 export type Step =
@@ -190,6 +191,12 @@ export function createScriptPlayer(env: ScriptEnv): ScriptPlayer {
       const points = d.points.map((p) => resolve(p));
       if (points.some((p) => !p)) return;
       reaction = { ...d, points: points as Vec3[] };
+    } else if (d.move === "dropInto") {
+      const into = thing(d.into);
+      if (!into) return;
+      touched.add(node);
+      await env.reactions.react(node, { move: "dropInto", seconds: d.seconds }, { into });
+      return;
     } else reaction = d;
     touched.add(node);
     await env.reactions.react(node, reaction);

@@ -15,5 +15,11 @@ export { createActor, ACTOR_MOVES, type Actor, type ActorMove, type ActorPose } 
 export { driveAvatar } from "./avatar/drive";
 export { createDust } from "./effects/dust";
 export * from "./motion";
+export { createLeaves, type Leaves } from "./effects/leaves";
+export { buildFruitTree, buildLeafClump, crownFront, type TreeSpec } from "./props/fruitTree";
+export { buildMango } from "./props/mango";
+export { buildBasket, type Basket } from "./props/basket";
+export { PlaceRound } from "./round/PlaceRound";
+export { usePlaceRound, type PlaceRoundState, type TalkingPlace } from "./round/usePlaceRound";
 export { createWater, type Water } from "./effects/water";
 export { createScriptPlayer, type ScriptEnv, type ScriptPlayer, type ScriptReaction, type ScriptResult, type Step, type Target } from "./sequence/script";

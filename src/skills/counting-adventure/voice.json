@@ -3,7 +3,7 @@
     "What Counting Adventure says out loud, declared so it can be recorded ahead of time",
     "(Voice Studio: 'Make all missing'). Lesson prompts come from lessons.json.",
     "Numbers are the shared number pack. Khmer clips are made per skill in Voice Studio.",
-    "Templates must track lessons.json: Duck Pond counts 3–6."
+    "Templates must track lessons.json: Duck Pond counts 3–6, Orchard 5–8."
   ],
   "subjects": [],
   "templates": [
@@ -51,10 +51,20 @@
         5,
         6
       ]
+    },
+    {
+      "text": "{value} mangoes!",
+      "values": [
+        5,
+        6,
+        7,
+        8
+      ]
     }
   ],
   "prompts": [
-    "How many ducks? Tap each duck once."
+    "How many ducks? Tap each duck once.",
+    "Pick all the mangoes. Don't miss one!"
   ],
   "phrases": [
     "You already counted that duck.",
@@ -77,7 +87,24 @@
     "Count the planks on each bridge. Which bridge has more?",
     "Nice jump!",
     "Oops! Koda fell over. Let's try again!",
-    "Jump!"
+    "Jump!",
+    "How many mangoes?",
+    "Look again. Is one still on a tree?",
+    "Let's count them together.",
+    "Some mangoes hide behind leaves. Tap a tree to shake it!",
+    "Your turn! Count out loud while you pick.",
+    "Finish one tree first. Then look at the next tree.",
+    "Tap a tree to shake it. Is a mango hiding?",
+    "Think of the last number you said.",
+    "Pick a number. If it is not right, we count together.",
+    "How many mangoes are on the trees?",
+    "Koda picks every mango on the first tree: one, two.",
+    "Then the next tree: three. Now no mango is left.",
+    "The last number Koda said was three.",
+    "There are three mangoes.",
+    "Tap a mango. Koda catches it.",
+    "No mangoes left on the trees? Tap All picked!",
+    "Now say how many. It is the last number you counted."
   ],
   "groups": {},
   "numberWords": [

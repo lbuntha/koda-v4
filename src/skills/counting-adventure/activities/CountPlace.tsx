@@ -1,10 +1,12 @@
 import React from "react";
 import { DuckPondRound } from "./DuckPondRound";
+import { OrchardRound } from "./OrchardRound";
 import type { CountActivityProps } from "./setup";
 
 /** The places a lesson can be played in, by its `place` param. */
 const PLACES: Record<string, React.FC<CountActivityProps>> = {
   duckPond: DuckPondRound,
+  orchard: OrchardRound,
 };
 
 /** Count in 3D, in the place the lesson names. */

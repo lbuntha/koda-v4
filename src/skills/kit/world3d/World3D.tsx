@@ -38,6 +38,8 @@ export interface ViewState {
 /** A built place: what can be tapped, how it moves each frame, how it cleans up. */
 export interface PlaceHandle {
   pickables(): ReadonlyMap<string, Object3D>;
+  /** Big things behind the small ones (a tree behind its fruit): a tap that is close to a small thing picks that instead. */
+  backdrops?(): ReadonlySet<string>;
   /**
    * Lets the child drag to walk the camera around this point. Yaw is limited
    * to ±`yawLimit` radians from the starting view and pitch to the given range,
@@ -59,6 +61,8 @@ export interface PlaceHandle {
   dispose(): void;
   /** Where the verdict's star and confetti fly from (usually Koda). Defaults to the orbit target. */
   focus?(): Vec3;
+  /** Hang Koda's bubble under this spot instead of over the head: for a place where what matters is overhead. */
+  speakBelow?(): Vec3;
   /** Spots the right/wrong board must not cover: the child's proof (the counted row). */
   keepClear?(): readonly Vec3[];
 }
@@ -86,6 +90,8 @@ export interface World3DProps<H extends PlaceHandle> {
 const TAP_SLOP_PX = 22;
 /** A tap this close to a thing on screen picks it, so small things are easy to hit. */
 const PICK_RADIUS_PX = 44;
+/** Closer than that when the tap is on a backdrop: the rest of the tree stays free to be tapped itself. */
+const PICK_OVER_BACKDROP_PX = 24;
 const MAX_DPR = 1.5;
 /** The screen shape every place is framed for. */
 const FRAME_ASPECT = 4 / 3;
@@ -345,7 +351,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         const start = down;
         down = undefined;
         if (!start || start.dragging || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
-        const id = pick(three, camera, ray, canvas.getBoundingClientRect(), event.clientX, event.clientY, handle.pickables());
+        const id = pick(three, camera, ray, canvas.getBoundingClientRect(), event.clientX, event.clientY, handle.pickables(), handle.backdrops?.());
         if (id) callbacks.current.onPick?.(id);
       };
       canvas.addEventListener("pointerdown", onDown);
@@ -370,7 +376,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         handle.update(dt, now);
         layer.update(dt, canvas.clientHeight);
         const head = verdictLayer.current?.focus() ?? { x: 0, y: 0, z: 0 };
-        bubble.update(dt, { x: head.x, y: head.y + 1.55, z: head.z }, canvas.clientWidth);
+        const under = handle.speakBelow?.();
+        bubble.update(dt, under ?? { x: head.x, y: head.y + 1.55, z: head.z }, canvas.clientWidth, Boolean(under));
         renderer.render(scene, camera);
         frame = requestAnimationFrame(loop);
       };
@@ -427,16 +434,21 @@ function pick(
   clientX: number,
   clientY: number,
   pickables: ReadonlyMap<string, Object3D>,
+  backdrops?: ReadonlySet<string>,
 ): string | undefined {
   const ndc = new three.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const objects = [...pickables.values()];
   const hit = ray.intersectObjects(objects, true)[0];
+  let behind: string | undefined;
   if (hit) {
     for (const [id, object] of pickables) {
       let node: Object3D | null = hit.object;
       while (node) {
-        if (node === object) return id;
+        if (node === object) {
+          if (!backdrops?.has(id)) return id;
+          behind = id;
+        }
         node = node.parent;
       }
     }
@@ -444,11 +456,12 @@ function pick(
   let best: { id: string; distance: number } | undefined;
   const point = new three.Vector3();
   for (const [id, object] of pickables) {
+    if (backdrops?.has(id)) continue;
     object.getWorldPosition(point).project(camera);
     const x = rect.left + ((point.x + 1) / 2) * rect.width;
     const y = rect.top + ((1 - point.y) / 2) * rect.height;
     const distance = Math.hypot(x - clientX, y - clientY);
-    if (distance <= PICK_RADIUS_PX && (!best || distance < best.distance)) best = { id, distance };
+    if (distance <= (behind ? PICK_OVER_BACKDROP_PX : PICK_RADIUS_PX) && (!best || distance < best.distance)) best = { id, distance };
   }
-  return best?.id;
+  return best?.id ?? behind;
 }

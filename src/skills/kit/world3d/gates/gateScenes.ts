@@ -137,7 +137,7 @@ export function buildStonesGate(stones: readonly Vec3[]): PlaceBuilder<GateHandl
 export function buildLanternsGate(lanterns: readonly Vec3[], accent: string): PlaceBuilder<GateHandle> {
   return (ctx) => {
     const { three, camera } = ctx;
-    const rig = gateRig(ctx, { x: -4.2, y: 0, z: 2.2 });
+    const rig = gateRig(ctx, { x: -3.35, y: 0, z: 0.2 });
     const { add, root } = { add: rig.world.add, root: rig.world.root };
     const nodes = new Map<string, Object3D>();
     const lights: import("three").MeshStandardMaterial[] = [];
@@ -172,8 +172,8 @@ export function buildLanternsGate(lanterns: readonly Vec3[], accent: string): Pl
         const node = nodes.get(id);
         if (!node) return;
         const i = Number(id.split("-")[1]);
-        lights[i].color.set("#fff1d6");
-        lights[i].emissive.set("#ff9f5a");
+        lights[i].color.set("#ffd2bd");
+        lights[i].emissive.set("#ff7f50");
         lights[i].emissiveIntensity = 1.2;
         // A lit lantern flickers like a real flame (its own copy of the glass, so only it does).
         ctx.motions.add(lamps[i], { motion: "flicker", amount: 0.22, speed: 7 });

@@ -62,7 +62,7 @@ World3D runs `motions` and `reactions` every frame before `update`.
 
 ### Reactions
 
-`hop` `hopTo` `pop` `squash` `wiggle` `shake` `glow` `sink` `rise` `drop` `roll` `flip`
+`hop` `hopTo` `pop` `squash` `wiggle` `shake` `glow` `sink` `rise` `drop` `dropInto` `roll` `flip`
 `grow` `followPath` `balance` `paintFill` `drawOn`. All options are in `Reaction`.
 
 - Each returns a Promise that settles when done; one reaction per object at a time
@@ -110,6 +110,25 @@ args), `say`, `sound`, `wait`, `camera`, `together` (at once), `sequence` (one a
 | Koda's speech bubble, "Not yet" nudge | `effects/speech.ts` + `useNudge` |
 
 All pool their pieces (no allocation while playing) and draw nothing under reduced motion.
+
+## Ready-made things to build with (`props/`)
+
+- `buildFruitTree` + `crownFront`: a leafy tree and the spots on its front where things hang.
+- `buildLeafClump`: leaves that half hide something. `buildMango`. `effects/leaves`: leaves that flutter down.
+- `buildBasket`: a basket with packing `slots` and a `cover` cloth for "how many are inside?".
+
+## The screen around a place (`round/`)
+
+`usePlaceRound` + `<PlaceRound>` give every place the journey in, the start card, Koda's voice
+and bubble, full screen, "not yet", the verdict board and How to play. A place adds its scene
+(`build`), its flat version (`flat`), the same moves as buttons (`controls`) and its own game
+logic. See `counting-adventure/activities/DuckPondRound.tsx` and `OrchardRound.tsx`.
+
+A scene can also tell the stage about its space:
+
+- `keepClear()`: spots the right/wrong board must not cover (the counted row).
+- `speakBelow()`: hang Koda's bubble under a spot, when what matters is overhead.
+- `backdrops()`: big things behind small ones (a tree behind its fruit), so a near tap picks the fruit.
 
 ## Rules
 

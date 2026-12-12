@@ -31,6 +31,8 @@ export type Reaction =
   | { move: "rise"; height?: number }
   /** Falls with gravity onto `floor` (moving over to `to`), bouncing to rest. */
   | { move: "drop"; floor?: number; to?: { x: number; z: number }; bounce?: number }
+  /** Falls into something that may be moving (a basket Koda runs with): give it as react's `into`. */
+  | { move: "dropInto"; seconds?: number }
   /** Tumbles over the ground to `to` and settles with rotation `end` (dice). */
   | { move: "roll"; to: Vec3; turns?: number; end?: Vec3 }
   /** Turns over like a card. Swap its face in `onHalf` (see react's options). */
@@ -59,6 +61,7 @@ export const REACTION_MOVES: readonly ReactionMove[] = [
   "sink",
   "rise",
   "drop",
+  "dropInto",
   "roll",
   "flip",
   "grow",
@@ -71,6 +74,8 @@ export const REACTION_MOVES: readonly ReactionMove[] = [
 export interface ReactOptions {
   /** flip: called once, halfway, when the back is turned to the child. */
   onHalf?: () => void;
+  /** dropInto: what to land in. It is followed every frame, so it may move. */
+  into?: Object3D;
 }
 
 export interface Reactions {
@@ -282,6 +287,28 @@ function tween(o: Object3D, r: Reaction, three: typeof import("three"), options:
         end() {
           o.position.set(to.x, floor, to.z);
           o.scale.copy(s0);
+        },
+      };
+    }
+    case "dropInto": {
+      const seconds = r.seconds ?? 0.7;
+      const at = p0.clone();
+      const follow = () => {
+        if (!options.into) return at.copy(p0);
+        options.into.getWorldPosition(at);
+        return o.parent ? o.parent.worldToLocal(at) : at;
+      };
+      return {
+        step(dt) {
+          t += dt;
+          const k = clamp01(t / seconds);
+          const to = follow();
+          // Across at an even pace, down faster and faster: a fall that always lands in it.
+          o.position.set(p0.x + (to.x - p0.x) * k, p0.y + (to.y - p0.y) * k * k, p0.z + (to.z - p0.z) * k);
+          return k >= 1;
+        },
+        end() {
+          o.position.copy(follow());
         },
       };
     }

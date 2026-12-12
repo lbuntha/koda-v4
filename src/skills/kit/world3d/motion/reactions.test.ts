@@ -28,6 +28,7 @@ const samples: Reaction[] = [
   { move: "sink" },
   { move: "rise" },
   { move: "drop", floor: 0 },
+  { move: "dropInto" },
   { move: "roll", to: { x: 1, y: 0, z: 0 } },
   { move: "flip" },
   { move: "grow" },
@@ -93,6 +94,21 @@ describe("reactions", () => {
     }
     expect(bounced).toBe(true);
     expect(o.position.y).toBe(0.5);
+  });
+
+  it("dropInto lands in a basket that is still moving", () => {
+    const { reactions, run } = setup();
+    const o = box();
+    o.position.set(0, 3, 0);
+    const basket = new THREE.Group();
+    basket.position.set(1, 0.5, 1);
+    void reactions.react(o, { move: "dropInto", seconds: 0.6 }, { into: basket });
+    for (let i = 0; i < 60; i++) {
+      basket.position.x += 0.03;
+      run(0.016);
+      if (!reactions.busy(o)) break;
+    }
+    expect(o.position.distanceTo(basket.position)).toBeLessThan(0.05);
   });
 
   it("roll ends on the face it was told", () => {
