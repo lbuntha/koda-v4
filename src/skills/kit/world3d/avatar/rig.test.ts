@@ -41,4 +41,30 @@ describe("the Koda avatar rig", () => {
     expect(eye.scale.y).toBe(1);
     expect(mouth.morphTargetInfluences[0]).toBe(0);
   });
+
+  it("talks with the mouth only, and points with one paw", () => {
+    const model = new Group();
+    const node = (name: string) => {
+      const n = new Object3D();
+      n.name = name;
+      model.add(n);
+      return n;
+    };
+    const left = node("ArmL");
+    const right = node("ArmR");
+    const mouth = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+    mouth.name = "Mouth";
+    mouth.morphTargetInfluences = [0];
+    model.add(mouth);
+    const pose = bindAvatarRig(model, "#8d55d4", "#d7b2fb");
+    const rest = { stride: 0, blink: 0, delight: 0, wave: 0, landing: 0 };
+    pose(rest);
+    const armsAtRest = [left.rotation.z, right.rotation.z, left.rotation.x];
+    pose({ ...rest, talk: 1 });
+    expect(mouth.morphTargetInfluences[0]).toBeGreaterThan(0.6);
+    expect([left.rotation.z, right.rotation.z, left.rotation.x]).toEqual(armsAtRest);
+    pose({ ...rest, point: 1 });
+    expect(right.rotation.x).toBeLessThan(-1);
+    expect(left.rotation.x).toBe(armsAtRest[2]);
+  });
 });

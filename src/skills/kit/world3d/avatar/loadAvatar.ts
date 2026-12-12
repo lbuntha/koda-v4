@@ -90,7 +90,7 @@ export async function loadKodaAvatar(
     root,
     setPose(pose) {
       const stride = pose.stride ?? 0;
-      rig?.({ stride, blink: pose.blink ?? 0, delight: pose.delight ?? 0, wave: pose.wave ?? 0, landing: pose.landing ?? 0 });
+      rig?.({ stride, blink: pose.blink ?? 0, delight: pose.delight ?? 0, wave: pose.wave ?? 0, landing: pose.landing ?? 0, talk: pose.talk ?? 0, point: pose.point ?? 0 });
       for (const { hip, side } of legs) hip.rotation.x = stride * side * 0.81;
       root.position.y = pose.jump ?? 0;
       const s = pose.squash === undefined ? { xz: 1, y: 1 } : squashAt(pose.squash);

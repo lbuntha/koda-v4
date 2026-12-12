@@ -180,6 +180,8 @@ export function buildDuckPond(layout: { swim: Vec3[]; bank: Vec3[] }): PlaceBuil
     let cheerUntil = -1;
     let thinkUntil = 0;
     let talking = false;
+    let pointUntil = -1;
+    const smooth = { delight: 0, point: 0, talk: 0 };
     /** After looking at a counted duck, Koda turns back to the child. */
     let faceChildAt = -1;
     let kodaFacing = { x: avatar.root.rotation.y, v: 0 };
@@ -347,7 +349,8 @@ export function buildDuckPond(layout: { swim: Vec3[]; bank: Vec3[] }): PlaceBuil
         } else if (lookAt) {
           faceToward(lookAt);
           lookAt = null;
-          faceChildAt = clock + 0.9;
+          faceChildAt = clock + 1.1;
+          pointUntil = clock + 0.9;
           if (hopOnArrival) {
             hopOnArrival = false;
             kodaHopAt = clock;
@@ -365,15 +368,31 @@ export function buildDuckPond(layout: { swim: Vec3[]; bank: Vec3[] }): PlaceBuil
         const landed = kodaHopAt >= 0 && hopSince > airTime(kodaHopLaunch);
         const squash = motion && landed && hopSince < airTime(kodaHopLaunch) + 0.3 ? (hopSince - airTime(kodaHopLaunch)) / 0.3 : undefined;
         const cheering = clock < cheerUntil;
+        /*
+         * Each channel eases toward its target, so Koda moves like a character,
+         * not a switch. Arms go up only to cheer; talking is the mouth and one
+         * slow explaining paw; a counted duck gets a point.
+         */
+        const pointing = clock < pointUntil;
+        const targets = {
+          delight: cheering ? 1 : kodaHopAt >= 0 && hopSince < 0.5 ? 0.35 : 0,
+          point: pointing ? 1 : talking && motion ? 0.28 + 0.14 * Math.sin(clock * 2.1) : 0,
+          talk: talking ? 0.3 + 0.5 * Math.abs(Math.sin(clock * 9)) : 0,
+        };
+        const ease = motion ? Math.min(1, dt * 9) : 1;
+        smooth.delight += (targets.delight - smooth.delight) * ease;
+        smooth.point += (targets.point - smooth.point) * ease;
+        smooth.talk += (targets.talk - smooth.talk) * Math.min(1, dt * 20);
         avatar.setPose({
           jump,
           squash,
-          /* Talking opens and closes the mouth in syllable-sized beats. */
-          delight: cheering || (kodaHopAt >= 0 && hopSince < 0.6) ? 1 : talking ? 0.2 + 0.6 * Math.abs(Math.sin(clock * 13)) : 0,
-          wave: cheering && motion ? Math.sin(clock * 12) * 0.5 + 0.5 : 0,
+          delight: smooth.delight,
+          wave: cheering && motion ? Math.sin(clock * 6.5) : 0,
+          talk: smooth.talk,
+          point: smooth.point,
           stride,
           blink: Math.sin(clock * 1.3) > 0.985 ? 1 : 0,
-          tilt: clock < thinkUntil ? 0.25 : talking && motion ? Math.sin(clock * 5) * 0.08 : motion ? Math.sin(clock * 1.1) * 0.04 : 0,
+          tilt: clock < thinkUntil ? 0.25 : motion ? Math.sin(clock * 0.9) * 0.035 : 0,
         });
         if (cheering && motion && jump === 0 && hopSince > airTime(kodaHopLaunch) + 0.35) {
           kodaHopAt = clock;

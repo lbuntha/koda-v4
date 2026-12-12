@@ -7,6 +7,10 @@ export interface AvatarPose {
   delight: number;
   wave: number;
   landing: number;
+  /** 0..1 mouth opening while speaking. Moves the mouth and nods the head; never the arms. */
+  talk?: number;
+  /** 0..1 the right paw reaches forward, to point or to explain. */
+  point?: number;
 }
 
 const mesh = (geometry: CapsuleGeometry | SphereGeometry, color: string) =>
@@ -53,19 +57,19 @@ export function bindAvatarRig(model: Group, sleeveColor: string, padColor: strin
     return [{ arm, side }];
   });
 
-  return ({ stride, blink, delight, wave, landing }: AvatarPose) => {
+  return ({ stride, blink, delight, wave, landing, talk = 0, point = 0 }: AvatarPose) => {
     for (const { eye, height } of eyes) eye.scale.y = height * (1 - blink * 0.93) * (1 - delight * 0.25);
     for (const { brow, height } of brows) {
       brow.visible = delight > 0.08;
       brow.position.y = height + delight * 0.058;
     }
-    for (const influences of lips) influences[0] = delight * 0.78;
+    for (const influences of lips) influences[0] = Math.max(delight * 0.78, talk * 0.8);
     for (const { arm, side } of arms) {
-      arm.rotation.x = -stride * side * 0.43 - delight * 0.26;
+      arm.rotation.x = -stride * side * 0.43 - delight * 0.26 - (side > 0 ? point * 1.25 : 0);
       arm.rotation.z = side * (0.12 + delight * (1.57 + wave * 0.24));
     }
     if (head) {
-      head.rotation.x = -delight * 0.18 + landing * 0.11;
+      head.rotation.x = -delight * 0.18 + landing * 0.11 - talk * 0.06;
       head.rotation.z = delight * 0.09;
     }
   };
