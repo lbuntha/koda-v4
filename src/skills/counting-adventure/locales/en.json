@@ -40,7 +40,10 @@
     "jump": "Tap to jump!",
     "map": "Your counting journey",
     "arrived": "We're here!",
-    "bump": "Oops! Keep going!"
+    "nice": "Nice jump!",
+    "fell": "Oops! Koda fell over. Let's try again!",
+    "again": "Start over",
+    "cue": "Jump!"
   },
   "stops": {
     "1": "Duck Pond",

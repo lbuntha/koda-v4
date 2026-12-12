@@ -50,11 +50,13 @@ interface Rig {
 }
 
 /** Shared Koda + world for gate scenes: Koda uses the kit's standard moves. */
-function gateRig(ctx: Parameters<PlaceBuilder<PlaceHandle>>[0], start: Vec3): Rig {
+function gateRig(ctx: Parameters<PlaceBuilder<PlaceHandle>>[0], start: Vec3, restYaw = 0.35): Rig {
   const { three, scene, motion, avatar } = ctx;
   const world = buildOutdoor(three, scene, motion);
   world.root.add(avatar.root);
-  const koda = createActor(start, Math.PI);
+  // Koda waits facing the camera (the +z side) so the child always sees their face.
+  const koda = createActor(start, restYaw);
+  koda.restFacing(restYaw);
   let clock = 0;
   return {
     world,
@@ -94,13 +96,15 @@ const frame = (camera: import("three").PerspectiveCamera, x: number, y: number, 
   camera.updateProjectionMatrix();
 };
 
-/** Stepping stones: tap each stone once; Koda hops stone to stone and over to the far bank. */
+/** Stepping stones: tap each stone once; Koda hops stone to stone, toward the camera, to the near bank. */
 export function buildStonesGate(stones: readonly Vec3[]): PlaceBuilder<GateHandle> {
   return (ctx) => {
     const { three, camera } = ctx;
-    const near = { x: 0, y: 0, z: 2.9 };
-    const far = { x: 0, y: 0, z: -2.9 };
-    const rig = gateRig(ctx, near);
+    /* Koda starts on the far bank and hops toward the camera, face to the child. */
+    const start = { x: 0, y: 0, z: -2.9 };
+    const end = { x: 0.3, y: 0, z: 2.7 };
+    const path = [...stones].sort((a, b) => a.z - b.z);
+    const rig = gateRig(ctx, start);
     const { add, root } = { add: rig.world.add, root: rig.world.root };
     const water = add(root, new three.BoxGeometry(12, 0.06, 4.2), "#4fb0de", 0, 0.01, 0);
     water.castShadow = false;
@@ -121,13 +125,13 @@ export function buildStonesGate(stones: readonly Vec3[]): PlaceBuilder<GateHandl
         const b = badge(three, n);
         b.position.set(0, 0.7, 0);
         stone.add(b);
-        const next = stones[hops++];
+        const next = path[hops++];
         if (next) void rig.moveTo({ x: next.x, y: 0.18, z: next.z }, true);
       },
       think: rig.think,
       talk: rig.talk,
       async finish() {
-        await rig.moveTo(far, true);
+        await rig.moveTo(end, true);
         rig.cheer();
       },
       update: rig.tick,
@@ -206,7 +210,7 @@ export function buildLanternsGate(lanterns: readonly Vec3[], accent: string): Pl
 export function buildBridgesGate(planks: { left: number; right: number }): PlaceBuilder<GateHandle> {
   return (ctx) => {
     const { three, camera } = ctx;
-    const rig = gateRig(ctx, { x: 0, y: 0, z: 3 });
+    const rig = gateRig(ctx, { x: 0, y: 0, z: -3.1 });
     const { add, root } = { add: rig.world.add, root: rig.world.root };
     const water = add(root, new three.BoxGeometry(12, 0.06, 3.6), "#4fb0de", 0, 0.01, 0);
     water.castShadow = false;
@@ -238,9 +242,9 @@ export function buildBridgesGate(planks: { left: number; right: number }): Place
       talk: rig.talk,
       async finish(side = "left") {
         const x = bridgeX[side];
-        await rig.moveTo({ x, y: 0.3, z: 2.2 }, false);
         await rig.moveTo({ x, y: 0.3, z: -2.2 }, false);
-        await rig.moveTo({ x, y: 0, z: -3.2 }, true);
+        await rig.moveTo({ x, y: 0.3, z: 2.2 }, false);
+        await rig.moveTo({ x, y: 0, z: 3.1 }, true);
         rig.cheer();
       },
       update: rig.tick,

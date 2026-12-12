@@ -167,25 +167,49 @@ const MapPhase: React.FC<{ koda: KodaSDK; index: number; lessonStars?: Readonly<
 
 const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): Promise<void>; onArrive(): void }> = ({ koda, accent, say, onArrive }) => {
   const trail = useRef<TrailHandle | null>(null);
+  const [cue, setCue] = useState(0);
+  const [cueOn, setCueOn] = useState(false);
+  const [fell, setFell] = useState(false);
+  const [there, setThere] = useState(false);
   const build = useMemo(
     () =>
-      buildTrail(trailCourse(), {
-        onClear: () => playChrome(koda, "pop"),
-        onBump: () => {
-          koda.haptics.tap();
-          void say(ta("journey.bump"));
+      buildTrail(
+        trailCourse(),
+        {
+          onCue: () => {
+            setCue((n) => n + 1);
+            setCueOn(true);
+            window.setTimeout(() => setCueOn(false), 700);
+            playChrome(koda, "hint");
+          },
+          onClear: () => {
+            playChrome(koda, "pop");
+            void say(ta("journey.nice"));
+          },
+          onFall: () => {
+            koda.haptics.tap();
+            setFell(true);
+            void say(ta("journey.fell"));
+          },
+          onArrive: () => {
+            setThere(true);
+            playChrome(koda, "success");
+            void spoken(say(ta("journey.arrived")), 2500).then(onArrive);
+          },
         },
-        onArrive: () => {
-          playChrome(koda, "success");
-          void spoken(say(ta("journey.arrived")), 2500).then(onArrive);
-        },
-      }, accent),
+        accent,
+      ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
   const jump = () => {
+    if (fell) return;
     trail.current?.jump();
     koda.haptics.tap();
+  };
+  const again = () => {
+    setFell(false);
+    trail.current?.restart();
   };
   return (
     <div className="absolute inset-0">
@@ -200,8 +224,37 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
         onLost={onArrive}
       />
       {/* The whole scene is the jump button: any tap, or Space/Enter. */}
-      <button type="button" onPointerDown={jump} onKeyDown={(e) => (e.key === " " || e.key === "Enter") && jump()} aria-label={ta("journey.jump")} className="absolute inset-0 z-10 cursor-pointer bg-transparent" />
-      <p className="pointer-events-none absolute inset-x-0 bottom-4 z-10 text-center text-xl font-extrabold text-white drop-shadow-[0_2px_6px_rgba(40,20,90,0.6)]">{ta("journey.jump")}</p>
+      {!fell && (
+        <button
+          type="button"
+          onPointerDown={jump}
+          onKeyDown={(e) => (e.key === " " || e.key === "Enter") && jump()}
+          aria-label={ta("journey.jump")}
+          className="absolute inset-0 z-10 cursor-pointer bg-transparent"
+        />
+      )}
+      {cueOn && !fell && (
+        <p
+          key={cue}
+          className="pointer-events-none absolute inset-x-0 top-[38%] z-10 animate-[ping_0.7s_ease-out_1] text-center text-5xl font-black text-white drop-shadow-[0_3px_8px_rgba(60,30,140,0.7)]"
+          aria-hidden
+        >
+          {ta("journey.cue")}
+        </p>
+      )}
+      {!fell && !there && (
+        <p className="pointer-events-none absolute inset-x-0 bottom-4 z-10 text-center text-xl font-extrabold text-white drop-shadow-[0_2px_6px_rgba(40,20,90,0.6)]">{ta("journey.jump")}</p>
+      )}
+      {fell && (
+        <div className="absolute inset-0 z-20 flex items-end justify-center bg-gradient-to-t from-ink-900/40 via-transparent to-transparent p-4">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-5 text-center shadow-2xl" role="dialog" aria-label={ta("journey.fell")}>
+            <p className="text-lg font-extrabold text-ink-900">{ta("journey.fell")}</p>
+            <button type="button" onClick={again} className="mt-3 h-12 w-full rounded-2xl bg-violet-600 text-lg font-extrabold text-white shadow-md">
+              {ta("journey.again")}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

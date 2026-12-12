@@ -25,14 +25,18 @@ export const ACTOR_MOVES = [
   "jump",
   "hopTo",
   "stumble",
+  "fall",
+  "getUp",
   "face",
   "lookAt",
+  "restFacing",
   "talk",
   "point",
   "think",
   "nod",
   "oops",
   "cheer",
+  "yay",
   "waveHello",
   "spin",
   "dance",
@@ -46,6 +50,8 @@ export interface ActorPose {
   z: number;
   /** Turn about the vertical axis; 0 faces +z (the camera side). */
   yaw: number;
+  /** Ground speed in units a second. */
+  speed: number;
   /** Small up-down of each step, for drawing only. */
   bob: number;
   /** Leg and arm swing, −0.6..0.6. */
@@ -91,10 +97,20 @@ export interface Actor {
   hopTo(at: Vec3, height?: number): Promise<void>;
   /** Trip forward and recover; slows a run for a moment. */
   stumble(): void;
+  /** Trip and fall flat on the tummy; stays down (no running) until getUp or place. */
+  fall(): void;
+  /** Push up from a fall back onto the feet. */
+  getUp(): Promise<void>;
+  readonly fallen: boolean;
   /** Turn to a heading (radians). */
   face(yaw: number): Promise<void>;
   /** Turn toward a spot. */
   lookAt(at: Vec3): Promise<void>;
+  /**
+   * The heading Koda turns back to whenever they stand waiting (usually
+   * toward the camera, so the child sees Koda's face). null = keep heading.
+   */
+  restFacing(yaw: number | null): void;
   talk(on: boolean): void;
   point(on: boolean): void;
   think(seconds?: number): void;
@@ -102,6 +118,8 @@ export interface Actor {
   nod(): Promise<void>;
   /** "Not quite": a small droop and a breath, never sad for long. */
   oops(): Promise<void>;
+  /** A quick cheer on the move (arms up, big smile) that never stops a run. */
+  yay(): Promise<void>;
   /** A happy hop with both arms up and a wave. */
   cheer(seconds?: number): Promise<void>;
   waveHello(seconds?: number): Promise<void>;
@@ -130,6 +148,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   let grounded = true;
   let yaw = startYaw;
   let targetYaw: number | null = null;
+  let restYaw: number | null = null;
+  let waited = 0;
   let faceDone: Done | undefined;
 
   /* Horizontal motion: free running, a walk target, or a hop in flight. */
@@ -144,6 +164,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   let lean = { x: 0, v: 0 };
   let nod = { x: 0, v: 0 };
   let stumbleLeft = 0;
+  let fallen = false;
+  let rising: { t: number; done: Done } | undefined;
 
   let clock = 0;
   let talking = false;
@@ -156,7 +178,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   let wave = 0;
 
   /* Timed shows (cheer, wave, dance…): one at a time, each ends on its own. */
-  let show: { kind: "cheer" | "wave" | "dance" | "spin" | "oops" | "nod"; t: number; length: number; done: Done; spinFrom?: number; hops?: number } | undefined;
+  let show: { kind: "cheer" | "yay" | "wave" | "dance" | "spin" | "oops" | "nod"; t: number; length: number; done: Done; spinFrom?: number; hops?: number } | undefined;
   const endShow = () => {
     const s = show;
     show = undefined;
@@ -191,6 +213,25 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
     get grounded() {
       return grounded;
     },
+    get fallen() {
+      return fallen;
+    },
+    fall() {
+      if (fallen) return;
+      fallen = true;
+      runSpeed = 0;
+      goal?.done();
+      goal = undefined;
+      lean.v += 6; // tripped forward
+      nod.v += 3;
+      endShow();
+    },
+    getUp() {
+      if (!fallen) return Promise.resolve();
+      return new Promise<void>((done) => {
+        rising = { t: 0, done };
+      });
+    },
     place(at, newYaw = yaw) {
       x = at.x;
       z = at.z;
@@ -199,6 +240,11 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       grounded = true;
       yaw = newYaw;
       speed = runSpeed = 0;
+      fallen = false;
+      rising?.done();
+      rising = undefined;
+      lean = { x: 0, v: 0 };
+      stretch = { x: 1, v: 0 };
       goal?.done();
       goal = undefined;
       flight?.done();
@@ -210,7 +256,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       goal = undefined;
     },
     run(newSpeed) {
-      runSpeed = Math.max(0, newSpeed);
+      runSpeed = fallen ? 0 : Math.max(0, newSpeed);
       goal?.done();
       goal = undefined;
     },
@@ -259,6 +305,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
     lookAt(at) {
       return actor.face(Math.atan2(at.x - x, at.z - z));
     },
+    restFacing(yaw) {
+      restYaw = yaw;
+    },
     talk(on) {
       talking = on;
     },
@@ -273,6 +322,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
     },
     oops() {
       return startShow("oops", 1.1);
+    },
+    yay() {
+      return startShow("yay", 0.55);
     },
     cheer(seconds = 1.4) {
       return startShow("cheer", seconds);
@@ -335,8 +387,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         }
       } else {
         stumbleLeft = Math.max(0, stumbleLeft - dt);
-        const want = runSpeed * (stumbleLeft > 0 ? 0.45 : 1);
-        speed = approach(speed, want, runSpeed > 0 ? 4 : 2.6, dt);
+        const want = fallen ? 0 : runSpeed * (stumbleLeft > 0 ? 0.45 : 1);
+        speed = approach(speed, want, fallen ? 5 : runSpeed > 0 ? 4 : 2.6, dt);
         if (runSpeed === 0 && speed < 0.03) speed = 0;
         x += Math.sin(yaw) * speed * dt;
         z += Math.cos(yaw) * speed * dt;
@@ -344,6 +396,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       if (!goal) stumbleLeft = Math.max(0, stumbleLeft - (flight ? dt : 0));
 
       /* ---------- turning ---------- */
+      const standing = !fallen && !goal && !flight && runSpeed === 0 && speed === 0 && grounded && targetYaw === null && !show;
+      waited = standing ? waited + dt : 0;
+      if (restYaw !== null && waited > 0.45 && Math.abs(wrap(restYaw - yaw)) > 0.01) targetYaw = restYaw;
       if (targetYaw !== null) {
         const diff = wrap(targetYaw - yaw);
         const turn = Math.sign(diff) * Math.min(Math.abs(diff), Math.max(Math.abs(diff) * 10, 1.5) * dt, TURN_RATE * dt);
@@ -372,6 +427,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
             if (show.t === dt && grounded) launch(CHEER_LAUNCH);
             delightTarget = 1;
             waveNow = Math.sin(show.t * 7) * fade;
+            break;
+          case "yay":
+            delightTarget = 1;
             break;
           case "wave":
             delightTarget = 0.6;
@@ -430,7 +488,20 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         ? 1 - 0.025 * Math.abs(Math.cos(phase)) * Math.min(1, speed / 2) + breathe + showStretch
         : 1 + Math.max(-0.06, Math.min(0.1, vy * 0.03));
       stretch = springStep(stretch, stretchTarget, dt, 260, 10);
-      lean = springStep(lean, speed * 0.045 + showLean, dt, 120, 16);
+      if (rising) {
+        rising.t += dt;
+        if (rising.t > 0.25 && fallen) {
+          fallen = false; // push up: the lean spring swings Koda back upright
+          stretch.v += 1.5;
+        }
+        if (rising.t > 0.9) {
+          const done = rising.done;
+          rising = undefined;
+          done();
+        }
+      }
+      // Down on the tummy (π/2 would be flat; a round body rests a bit short of it).
+      lean = springStep(lean, fallen ? 1.35 : speed * 0.045 + showLean, dt, fallen ? 60 : 120, fallen ? 9 : 16);
       nod = springStep(nod, 0, dt, 140, 12);
 
       /* ---------- face and arms ---------- */
@@ -448,6 +519,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         y,
         z: z - swayX * Math.sin(yaw),
         yaw,
+        speed,
         bob: grounded ? Math.abs(Math.sin(phase)) * 0.05 * Math.min(1, speed / 2) : 0,
         stride,
         lean: lean.x,

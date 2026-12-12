@@ -9,11 +9,15 @@ import { TRAIL, clears, type Obstacle } from "./trailCourse";
 export interface TrailHandle extends PlaceHandle {
   /** The child's tap: Koda jumps (ignored while already in the air). */
   jump(): void;
+  /** After a fall: Koda gets up back at the start and runs the trail again. */
+  restart(): void;
 }
 
 export interface TrailEvents {
-  /** Koda bumped an obstacle: wobble, keep going. Never a fail. */
-  onBump?(): void;
+  /** An obstacle is coming up: time to jump. */
+  onCue?(): void;
+  /** Koda missed a jump and fell: the run stops until `restart`. */
+  onFall?(): void;
   /** Koda jumped clear of an obstacle. */
   onClear?(): void;
   /** Koda reached the gate at the end. */
@@ -23,8 +27,9 @@ export interface TrailEvents {
 
 /**
  * The trail to a place: Koda runs on their own along a forest path; the child
- * taps to jump logs and puddles. Bumping one only wobbles Koda and slows them a
- * moment, so a four-year-old can never lose. The camera follows from behind.
+ * taps to jump logs and puddles. A "Jump!" cue comes just before each one; a
+ * missed jump trips Koda flat and the trail starts over. The camera watches
+ * from the side and ahead, so the child sees Koda's face.
  */
 export function buildTrail(course: readonly Obstacle[], events: TrailEvents, accent = "#7c5cf0"): PlaceBuilder<TrailHandle> {
   return ({ three, scene, camera, avatar }) => {
@@ -76,14 +81,14 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
     }
 
     /* Obstacles: a log across the path, or a puddle. */
-    const obstacles = course.map((o) => {
+    const obstacles: (Obstacle & { passed: boolean; cued: boolean })[] = course.map((o) => {
       if (o.kind === "log") {
         const log = add(root, new CylinderGeometry(0.17, 0.17, TRAIL.width * 0.9, 10), "#8a5a35", 0, 0.17, o.z);
         log.rotation.z = Math.PI / 2;
       } else {
         add(root, new CylinderGeometry(0.75, 0.75, 0.03, 20), "#5bb4dc", 0, 0.03, o.z).scale.set(1.2, 1, 0.55);
       }
-      return { ...o, passed: false };
+      return { ...o, passed: false, cued: false };
     });
 
     /* The gate at the end, in the place's colour. */
@@ -103,12 +108,17 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
     koda.run(TRAIL.speed);
     let z: number = TRAIL.start;
     let arrived = false;
+    let down = false;
+    const CUE_AHEAD = 2.3; // ~0.9 s of running: time for a small child to tap
+    const HIT_AT = 0.3; // the front edge of a log or puddle
 
-    /* A three-quarter view from the side and a little ahead: the child sees
-       Koda's face while running, and the logs coming up on the path. */
+    /* The camera runs ahead of Koda looking back: Koda runs toward the
+       screen, face to the child, and each log comes into view at the bottom
+       and slides toward Koda. Koda runs through the arch and stops just past
+       it, so the arch frames Koda for the cheer. */
     const placeCamera = () => {
-      camera.position.set(3.3, 2.3, z - 4.2);
-      camera.lookAt(-0.1, 0.55, z - 2.1);
+      camera.position.set(0.7, 2.7, z - 5);
+      camera.lookAt(0, 0.65, z - 0.8);
     };
     camera.fov = 58;
     camera.updateProjectionMatrix();
@@ -117,25 +127,42 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
     return {
       pickables: () => new Map(),
       jump() {
-        if (!arrived) koda.jump();
+        if (!arrived && !down) koda.jump();
+      },
+      restart() {
+        for (const o of obstacles) o.passed = o.cued = false;
+        down = false;
+        arrived = false;
+        koda.place({ x: 0, y: 0, z: TRAIL.start }, Math.PI);
+        koda.run(TRAIL.speed);
       },
       update(dt) {
         const pose = koda.step(dt);
         z = pose.z;
-        if (!arrived) {
+        if (!arrived && !down) {
           for (const o of obstacles) {
-            if (o.passed || z > o.z) continue;
-            o.passed = true;
-            if (clears(o.kind, pose.y)) events.onClear?.();
-            else {
-              koda.stumble();
-              events.onBump?.();
+            if (!o.cued && z <= o.z + CUE_AHEAD) {
+              o.cued = true;
+              events.onCue?.();
+            }
+            if (o.passed || z > o.z + HIT_AT) continue;
+            if (clears(o.kind, pose.y)) {
+              o.passed = true;
+              void koda.yay(); // arms up mid-air, and keep running
+              events.onClear?.();
+            } else {
+              // Missed: Koda trips over it and falls flat. The trail starts over.
+              down = true;
+              koda.fall();
+              dust.puff(pose.x, 0, pose.z - 0.3, 1);
+              events.onFall?.();
+              break;
             }
           }
-          if (z <= TRAIL.end + 2.2) {
+          if (z <= TRAIL.end - 1.2) {
             arrived = true;
             koda.run(0);
-            void koda.face(0).then(() => koda.cheer());
+            void koda.cheer();
             events.onArrive();
           }
         }
@@ -144,7 +171,7 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
         if (pose.landed) dust.puff(pose.x, 0, pose.z, pose.landed);
         dust.update(dt);
         // The sun follows Koda so the shadow under them is always crisp.
-        sun.position.set(4, 9, pose.z + 3);
+        sun.position.set(3, 9, pose.z - 4);
         sun.target.position.set(0, 0, pose.z);
         placeCamera();
       },

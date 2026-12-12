@@ -69,13 +69,15 @@
     "Go!",
     "Tap to jump!",
     "We're here!",
-    "Oops! Keep going!",
     "Tap each stone once to cross the stream!",
     "You already counted that stone.",
     "Light every lantern. Don't miss one!",
     "That lantern is already lit.",
     "Count the planks. Cross the bridge with more!",
-    "Count the planks on each bridge. Which bridge has more?"
+    "Count the planks on each bridge. Which bridge has more?",
+    "Nice jump!",
+    "Oops! Koda fell over. Let's try again!",
+    "Jump!"
   ],
   "groups": {},
   "numberWords": [

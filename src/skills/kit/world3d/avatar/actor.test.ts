@@ -187,3 +187,71 @@ describe("body life", () => {
     expect(landings[0].landed).toBeGreaterThan(0.5);
   });
 });
+
+describe("rest facing", () => {
+  it("after a move, Koda turns back to face the child while waiting", async () => {
+    const actor = createActor({ x: 0, y: 0, z: 0 }, Math.PI);
+    actor.restFacing(0);
+    const waiting = play(actor, 1.5);
+    expect(waiting.at(-1)!.yaw).toBeCloseTo(0, 2);
+    void actor.walkTo({ x: 0, y: 0, z: -2 });
+    const walking = play(actor, 0.4);
+    expect(Math.abs(walking.at(-1)!.yaw)).toBeGreaterThan(2.5); // faces where it walks
+    const after = play(actor, 3);
+    expect(after.at(-1)!.yaw).toBeCloseTo(0, 2);
+  });
+
+  it("without restFacing Koda keeps the way they were going", () => {
+    const actor = createActor({ x: 0, y: 0, z: 0 }, Math.PI);
+    expect(play(actor, 2).at(-1)!.yaw).toBeCloseTo(Math.PI, 5);
+  });
+});
+
+describe("fall and getUp", () => {
+  it("a fall pitches Koda flat on the ground and stops the run until getUp", async () => {
+    const actor = createActor({ x: 0, y: 0, z: 0 }, Math.PI);
+    actor.run(2.6);
+    play(actor, 0.6);
+    actor.fall();
+    const down = play(actor, 1.2);
+    const end = down.at(-1)!;
+    expect(end.lean).toBeGreaterThan(1.2);
+    expect(end.speed).toBe(0);
+    expect(actor.fallen).toBe(true);
+    actor.run(2.6); // cannot run while down
+    expect(play(actor, 0.5).at(-1)!.speed).toBe(0);
+    let up = false;
+    void actor.getUp().then(() => (up = true));
+    const rising = play(actor, 1.5);
+    await Promise.resolve();
+    expect(up).toBe(true);
+    expect(actor.fallen).toBe(false);
+    expect(Math.abs(rising.at(-1)!.lean)).toBeLessThan(0.05);
+  });
+
+  it("place() puts a fallen Koda back on their feet", () => {
+    const actor = createActor();
+    actor.fall();
+    play(actor, 1);
+    actor.place({ x: 0, y: 0, z: 4 }, Math.PI);
+    expect(actor.fallen).toBe(false);
+    expect(Math.abs(play(actor, 1).at(-1)!.lean)).toBeLessThan(0.05);
+  });
+});
+
+describe("yay", () => {
+  it("a quick cheer on the move: arms up, still running, no stop and no extra hop", async () => {
+    const actor = createActor({ x: 0, y: 0, z: 0 }, Math.PI);
+    actor.run(2.6);
+    play(actor, 1);
+    let done = false;
+    void actor.yay().then(() => (done = true));
+    const frames = play(actor, 1);
+    await Promise.resolve();
+    expect(done).toBe(true);
+    expect(Math.max(...frames.map((f) => f.delight))).toBeGreaterThan(0.8);
+    expect(Math.min(...frames.map((f) => f.speed))).toBeGreaterThan(2.4);
+    expect(Math.max(...frames.map((f) => f.y))).toBe(0);
+    expect(frames.at(-1)!.delight).toBeLessThan(0.3);
+  });
+});

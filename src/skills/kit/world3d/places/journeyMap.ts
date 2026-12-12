@@ -83,9 +83,15 @@ export function buildJourneyMap(stops: readonly MapStop[]): PlaceBuilder<Journey
         (glow.material as import("three").MeshStandardMaterial).transparent = true;
       }
       if (locked) add(g, new BoxGeometry(0.22, 0.2, 0.12), "#8a8f9c", 0, 0.38);
-      const label = sign(`${i + 1}. ${stop.label}`, stop.state === "done" ? Math.max(1, Math.min(3, stop.stars)) : 0, !locked);
-      label.position.set(0, 1.25, 0);
-      g.add(label);
+      // Koda stands on the current stop, and its name is shown under the map:
+      // no sign there, so nothing covers Koda's face. Other signs sit beside
+      // their stop, on the outside of the bend.
+      if (stop.state !== "current") {
+        const label = sign(`${i + 1}. ${stop.label}`, stop.state === "done" ? Math.max(1, Math.min(3, stop.stars)) : 0, !locked);
+        const side = p.x >= 0 ? 1 : -1;
+        label.position.set(side * 1.25, 0.75, 0);
+        g.add(label);
+      }
       root.add(g);
     });
     /* A soft halo that breathes under the current stop. */
