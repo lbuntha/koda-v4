@@ -26,6 +26,31 @@
         4,
         5
       ]
+    },
+    {
+      "text": "{value} stones! Let's cross.",
+      "values": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "text": "All {value} lanterns are bright! The gate opens.",
+      "values": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "text": "{value} planks is more. Let's cross!",
+      "values": [
+        3,
+        4,
+        5,
+        6
+      ]
     }
   ],
   "prompts": [
@@ -40,7 +65,17 @@
     "The last number was three. There are three ducks.",
     "Tap a duck.",
     "It gets a number. Tap the next duck.",
-    "Count them all. They line up, and the last number tells how many."
+    "Count them all. They line up, and the last number tells how many.",
+    "Go!",
+    "Tap to jump!",
+    "We're here!",
+    "Oops! Keep going!",
+    "Tap each stone once to cross the stream!",
+    "You already counted that stone.",
+    "Light every lantern. Don't miss one!",
+    "That lantern is already lit.",
+    "Count the planks. Cross the bridge with more!",
+    "Count the planks on each bridge. Which bridge has more?"
   ],
   "groups": {},
   "numberWords": [

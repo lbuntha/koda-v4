@@ -23,6 +23,7 @@ import type { Vec3 } from "../../kit/world3d/physics";
 import { Maximize2, Minimize2, Volume2 } from "lucide-react";
 import { useT } from "../../../lib/i18n";
 import { ta } from "../internal/i18n";
+import { JourneyIntro } from "./Journey";
 import { duckPondLayout } from "../internal/places/duckPondLayout";
 import { buildDuckPond, type DuckPondHandle } from "../internal/places/duckPond";
 
@@ -193,9 +194,17 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
   /* The start screen: what this lesson is and how to play, said by Koda, then Start. */
   const [started, setStarted] = useState(false);
   const introduce = () => void say(copy.audioPrompt ?? prompt);
+  /* The way in (map, trail, gate puzzle) comes first; the place loads after it. */
+  const [arrived, setArrived] = useState(false);
+  const [lessonStars, setLessonStars] = useState<Readonly<Record<string, number>>>();
+  useEffect(() => {
+    void koda.progress.snapshot().then((snap) => setLessonStars(snap.lessonStars)).catch(() => {});
+  }, [koda]);
   // Said once as the start screen opens.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => introduce(), []);
+  useEffect(() => {
+    if (arrived) introduce();
+  }, [arrived]);
 
   const finish = async (order: string[]) => {
     const handle = pond.current;
@@ -329,7 +338,17 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
               : "relative w-full overflow-hidden rounded-3xl aspect-[4/5] max-h-[calc(100dvh-180px)] sm:aspect-auto sm:h-[calc(100dvh-210px)] sm:min-h-[340px] sm:max-h-[860px]"
           }
         >
-          <World3D
+          {!arrived && (
+            <JourneyIntro
+              koda={koda}
+              lessonId={lesson?.id ?? "count-in-a-row"}
+              practice={practising}
+              say={say}
+              lessonStars={lessonStars}
+              onArrive={() => setArrived(true)}
+            />
+          )}
+          {arrived && <World3D
             key={question.id}
             build={build}
             label={ta("pond.scene", { count: question.count })}
@@ -349,14 +368,14 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
               pond.current = null;
               setIs3d(false);
             }}
-          />
+          />}
           {is3d && <div className="sr-only">{duckButtons(false)}</div>}
           {bubble && is3d && started && (
             <p className="pointer-events-none absolute left-3 top-3 max-w-[70%] rounded-2xl rounded-bl-sm bg-white px-4 py-2 text-lg font-bold text-ink-900 shadow-lg" aria-hidden>
               {bubble}
             </p>
           )}
-          {!started && (
+          {arrived && !started && (
             <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-ink-900/45 via-transparent to-transparent p-3 sm:items-center">
               <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl" role="dialog" aria-label={lesson?.title ?? ta("pond.name")}>
                 <p className="text-xs font-bold uppercase tracking-wider text-violet-600">{ta("pond.name")} · {ta("pond.from")}</p>

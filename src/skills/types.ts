@@ -42,6 +42,8 @@ export interface LearnerSnapshot {
   problemsSolved: number;
   dailyGoal: number;
   dailySolved: number;
+  /** Best stars per finished lesson, keyed "skillId/lessonId". For skills that draw a journey map. */
+  lessonStars?: Readonly<Record<string, number>>;
 }
 
 export interface SkillResult {

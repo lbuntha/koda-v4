@@ -19,3 +19,16 @@ export function visualTwin<L extends CourseLessonRef>(lesson: CourseLessonRef, c
   if (!twinSkill) return undefined;
   return course.find((l) => l.skillId === twinSkill && l.id === lesson.id);
 }
+
+/** Best stars per finished lesson, named "skill/lesson", for skills that draw a journey. */
+export function lessonStarsByRef(
+  completed: Readonly<Record<number, number>>,
+  course: readonly (CourseLessonRef & { ref: string })[],
+): Record<string, number> {
+  const stars: Record<string, number> = {};
+  for (const lesson of course) {
+    const got = completed[lesson.levelNumber];
+    if (got && got > 0) stars[lesson.ref] = got;
+  }
+  return stars;
+}

@@ -19,3 +19,11 @@ describe("visualTwin", () => {
     expect(visualTwin(course[2], course)).toBeUndefined();
   });
 });
+
+describe("lessonStarsByRef", () => {
+  it("names each finished lesson's stars by skill/lesson", async () => {
+    const { lessonStarsByRef } = await import("./visualTwin");
+    const course = [lesson("counting", "count-in-a-row", 1), lesson("counting-adventure", "count-in-a-row", 900)];
+    expect(lessonStarsByRef({ 900: 3, 7: 2 }, course)).toEqual({ "counting-adventure/count-in-a-row": 3 });
+  });
+});

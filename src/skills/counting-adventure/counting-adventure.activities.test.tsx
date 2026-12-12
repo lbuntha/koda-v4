@@ -9,7 +9,8 @@ import { skill } from ".";
  */
 
 async function open(features?: Record<string, boolean>) {
-  const h = renderActivity(skill.activities.count, { settings: { praiseMs: 0 }, features });
+  // The way in (gate puzzle) has its own tests below; these start at the place.
+  const h = renderActivity(skill.activities.count, { settings: { praiseMs: 0 }, features: { adventure_trail: false, ...features } });
   await h.press("Let's start!");
   return h;
 }
@@ -84,7 +85,7 @@ describe("Duck Pond", () => {
 
 describe("the start screen", () => {
   it("shows how to play, says the instruction, and holds the ducks until Start", async () => {
-    const h = renderActivity(skill.activities.count, { settings: { praiseMs: 0 } });
+    const h = renderActivity(skill.activities.count, { settings: { praiseMs: 0 }, features: { adventure_trail: false } });
     expect(h.screen.getByRole("dialog")).toBeTruthy();
     expect(h.text()).toContain("Tap each duck once.");
     expect(h.koda.count("speech.say")).toBeGreaterThan(0);
@@ -129,6 +130,32 @@ describe("Duck Pond switches", () => {
     await tapDuck(uncounted(h)[0]);
     expect(h.koda.only("sound.play").filter((c) => c.args[0] === "pop")).toHaveLength(0);
     expect(h.koda.count("haptics.tap")).toBe(0);
+    h.unmount();
+  });
+});
+
+describe("the gate puzzle before Duck Pond", () => {
+  it("stepping stones: tap each stone once, a repeat is refused, then the place opens", async () => {
+    const h = renderActivity(skill.activities.count, { settings: { praiseMs: 0 } });
+    expect(h.text()).toContain("Tap each stone once to cross the stream!");
+    expect(h.screen.queryByRole("dialog")).toBeNull();
+    const stones = h.screen.getAllByRole("button", { name: /^Stone \d+$/ });
+    expect(stones.length).toBeGreaterThanOrEqual(3);
+    await tapDuck(stones[0]);
+    await tapDuck(h.screen.getByRole("button", { name: "Stone, counted 1" }));
+    expect(h.text()).toContain("You already counted that stone.");
+    for (const stone of h.screen.getAllByRole("button", { name: /^Stone \d+$/ })) await tapDuck(stone);
+    await h.settle(500);
+    expect(h.koda.only("speech.say").map((c) => String(c.args[0]))).toContain(`${stones.length} stones! Let's cross.`);
+    expect(h.screen.getByRole("dialog")).toBeTruthy();
+    expect(h.koda.count("learning.answered")).toBe(0);
+    h.unmount();
+  });
+
+  it("the parent switch adventure_trail off goes straight to the instruction card", () => {
+    const h = renderActivity(skill.activities.count, { features: { adventure_trail: false } });
+    expect(h.screen.queryAllByRole("button", { name: /^Stone \d+$/ })).toHaveLength(0);
+    expect(h.screen.getByRole("dialog")).toBeTruthy();
     h.unmount();
   });
 });

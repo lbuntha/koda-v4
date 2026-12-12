@@ -1,4 +1,4 @@
-import { visualTwin } from "./curriculum/visualTwin";
+import { lessonStarsByRef, visualTwin } from "./curriculum/visualTwin";
 import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
 import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
 import { LearningJournal, type JournalTarget } from "./components/journal/LearningJournal";
@@ -915,6 +915,7 @@ export default function App() {
     streakDays: streak.days,
     streakCadence: streak.cadence,
     dailySolved: streak.solvedToday,
+    lessonStars: lessonStarsByRef(completedGameLevels, getCourseLessons(viewer)),
   };
   const recordRound = (result: { levelNumber: number; stars: number }) => {
     setUserProgress((prev) => ({

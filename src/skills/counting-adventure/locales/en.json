@@ -33,5 +33,56 @@
     "go": "Let's start!",
     "listen": "Hear Koda again",
     "how": "How to play"
+  },
+  "journey": {
+    "go": "Go!",
+    "skip": "Skip",
+    "jump": "Tap to jump!",
+    "map": "Your counting journey",
+    "arrived": "We're here!",
+    "bump": "Oops! Keep going!"
+  },
+  "stops": {
+    "1": "Duck Pond",
+    "2": "Orchard",
+    "3": "Seesaw Park",
+    "4": "Dice Hill",
+    "5": "Firework Night",
+    "6": "Fish Pond",
+    "7": "Hen House",
+    "8": "Bus Stop",
+    "9": "Train Station",
+    "10": "Frog River",
+    "11": "Rocket Tower",
+    "12": "Broken Bridge",
+    "13": "Mango Factory",
+    "14": "Rice Warehouse",
+    "15": "Building Site"
+  },
+  "gate": {
+    "stones": {
+      "prompt": "Tap each stone once to cross the stream!",
+      "done": "{count} stones! Let's cross.",
+      "label": "Stone {n}",
+      "counted": "Stone, counted {n}",
+      "already": "You already counted that stone."
+    },
+    "lanterns": {
+      "prompt": "Light every lantern. Don't miss one!",
+      "done": "All {count} lanterns are bright! The gate opens.",
+      "label": "Lantern {n}",
+      "counted": "Lantern, lit {n}",
+      "already": "That lantern is already lit."
+    },
+    "bridges": {
+      "prompt": "Count the planks. Cross the bridge with more!",
+      "left": "Cross the left bridge",
+      "right": "Cross the right bridge",
+      "hint": "Count the planks on each bridge. Which bridge has more?",
+      "done": "{count} planks is more. Let's cross!",
+      "plankLeft": "Left bridge plank {n}",
+      "plankRight": "Right bridge plank {n}",
+      "counted": "Plank, counted {n}"
+    }
   }
 }
