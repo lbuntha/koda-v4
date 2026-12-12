@@ -29,7 +29,7 @@ export interface JourneyMapHandle extends PlaceHandle {
  */
 export function buildJourneyMap(stops: readonly MapStop[]): PlaceBuilder<JourneyMapHandle> {
   return ({ three, scene, camera, motion, avatar }) => {
-    const { Group, CylinderGeometry, SphereGeometry, BoxGeometry } = three;
+    const { Group, CylinderGeometry, BoxGeometry } = three;
     const world = buildOutdoor(three, scene, motion);
     const { root, add } = world;
     const at = mapStops(stops.length);
