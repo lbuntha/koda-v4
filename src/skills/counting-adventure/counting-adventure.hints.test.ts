@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildQuestion, countHints } from "./activities/CountPlace";
+import { buildQuestion, countHints } from "./activities/DuckPondRound";
 
 describe("Duck Pond hints", () => {
   it("rung two names the live count and no rung gives the answer", () => {

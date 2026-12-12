@@ -1,0 +1,204 @@
+import React, { useEffect, useRef } from "react";
+import { Maximize2, Minimize2, Volume2 } from "lucide-react";
+import { useT } from "../../../../lib/i18n";
+import { HowToPlay, type DemoPhase, type DemoStep } from "../../chrome/HowToPlay";
+import { SkillRound } from "../../chrome/SkillRound";
+import type { WorkedExample } from "../../chrome/SkillGuide";
+import type { GuideController } from "../../round/useGuide";
+import type { RoundQuestion } from "../../round/useSkillRound";
+import { JourneyIntro, type JourneyStop } from "../journey/JourneyIntro";
+import { useStageFullscreen } from "../useStageFullscreen";
+import { VerdictControls } from "../VerdictControls";
+import { World3D, type PlaceBuilder } from "../World3D";
+import type { PlaceRoundState, TalkingPlace } from "./usePlaceRound";
+
+interface PlaceRoundProps<Q extends RoundQuestion, H extends TalkingPlace> {
+  place: PlaceRoundState<Q, H>;
+  /** The skill's words: needs the journey's keys and `start.go`, `start.listen`, `start.how`. */
+  t(key: string, vars?: Record<string, string | number>): string;
+  name: string;
+  /** Small line over the start screen's title, e.g. "Counting · Lesson 1". */
+  from: string;
+  /** What the child is asked now. */
+  prompt: string;
+  sceneLabel: string;
+  build: PlaceBuilder<H>;
+  /** The whole game without 3D, for a device that cannot draw it. */
+  flat: React.ReactNode;
+  /** The same moves as buttons, for a screen reader over the 3D scene. */
+  controls: React.ReactNode;
+  onPick(id: string): void;
+  hints: string[];
+  guide: GuideController;
+  example: WorkedExample;
+  onStartOver?(): void;
+  demoSteps: DemoStep[];
+  demoScene(step: number, phase: DemoPhase): React.ReactNode;
+  stops: JourneyStop[];
+  /** Which stop this is when the host gave no lesson. */
+  lessonId: string;
+  /** Buttons and words over the scene (answer choices, "All picked!"). Hidden until the child starts. */
+  children?: React.ReactNode;
+}
+
+/**
+ * The screen around a 3D place: the journey in, the start card, the scene with
+ * full screen, Koda's bubble, the verdict board and How to play. Every place
+ * lesson looks and behaves the same; a place passes its scene and its words.
+ */
+export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(props: PlaceRoundProps<Q, H>) {
+  const { place, t: words, name, prompt, sceneLabel, demoSteps } = props;
+  const { koda, lesson, round, copy, practising, speaks, nudger, is3d, verdict, bubble, say, arrived, started, demo } = place;
+  const { t } = useT();
+  const stage = useRef<HTMLDivElement>(null);
+  /* Real fullscreen where the phone allows it; on iPhone the stage fills the screen itself. */
+  const { full, filling, toggle: toggleFull } = useStageFullscreen(stage);
+
+  /* The start screen: what this lesson is and how to play, said by Koda, then Start. */
+  const introduce = () => void say(copy.audioPrompt ?? prompt);
+  // Said once as the start screen opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (arrived) introduce();
+  }, [arrived]);
+
+  return (
+    <SkillRound
+      feedbackView={is3d ? (view) => <VerdictControls view={view} stage={stage.current} onVerdict={place.setVerdict} /> : undefined}
+      koda={koda}
+      lesson={lesson}
+      fallbackTitle={name}
+      round={round}
+      totalQuestions={place.totalQuestions}
+      prompt={arrived ? prompt : words("journey.map")}
+      iconName="star"
+      iconTone="cyan"
+      hints={props.hints}
+      nudge={is3d ? null : nudger.text}
+      guide={practising ? undefined : props.guide}
+      guideMethod={copy.stepByStep}
+      guideExample={props.example}
+      onStartOver={props.onStartOver}
+      onExit={koda.ui.exit}
+      onReadAloud={
+        practising
+          ? undefined
+          : () => {
+              round.useSupport("audio_replay");
+              void say(prompt);
+            }
+      }
+    >
+      <div className="flex w-full flex-col gap-3">
+        <div
+          ref={stage}
+          className={
+            filling
+              ? "fixed inset-0 z-[200] h-[100dvh] w-screen bg-sky-200"
+              : full
+              ? "relative h-full w-full bg-sky-200"
+              : "relative isolate w-full overflow-hidden rounded-3xl aspect-[4/5] max-h-[calc(100dvh-180px)] sm:aspect-auto sm:h-[calc(100dvh-210px)] sm:min-h-[340px] sm:max-h-[860px]"
+          }
+        >
+          {!arrived && (
+            <JourneyIntro
+              koda={koda}
+              stops={props.stops}
+              t={words}
+              lessonId={lesson?.id ?? props.lessonId}
+              practice={practising}
+              say={say}
+              lessonStars={place.lessonStars}
+              onArrive={() => place.setArrived(true)}
+            />
+          )}
+          {arrived && (
+            <World3D
+              key={round.question.id}
+              verdict={verdict}
+              speech={nudger.speech ?? (bubble && started ? { key: place.lineKey, tone: "say", text: bubble } : null)}
+              build={props.build}
+              label={sceneLabel}
+              fallback={props.flat}
+              loading={
+                <div className="flex h-full w-full items-center justify-center rounded-3xl bg-gradient-to-b from-sky-200 to-emerald-200">
+                  <span className="h-10 w-10 animate-spin rounded-full border-4 border-white border-t-violet-600" aria-label={name} />
+                </div>
+              }
+              onReady={(handle) => {
+                place.scene.current = handle;
+                handle.talk(place.talking.current);
+                place.setIs3d(true);
+              }}
+              onPick={props.onPick}
+              onLost={() => {
+                place.scene.current = null;
+                place.setIs3d(false);
+              }}
+            />
+          )}
+          {is3d && <div className="sr-only">{props.controls}</div>}
+          {is3d && nudger.text && (
+            <p className="sr-only" role="status">
+              {nudger.title}. {nudger.text}
+            </p>
+          )}
+          {arrived && !started && (
+            <div className="absolute inset-0 z-20 flex items-end justify-center bg-gradient-to-t from-ink-900/45 via-transparent to-transparent p-3 sm:items-center">
+              <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl" role="dialog" aria-label={lesson?.title ?? name}>
+                <p className="text-xs font-bold uppercase tracking-wider text-violet-600">
+                  {name} · {props.from}
+                </p>
+                <h2 className="mt-1 text-2xl font-extrabold text-ink-900">{copy.targetObjective ?? prompt}</h2>
+                {bubble && <p className="mt-2 rounded-2xl bg-violet-50 px-3 py-2 text-base font-semibold text-violet-800">{bubble}</p>}
+                <ol className="mt-3 space-y-2">
+                  {(copy.stepByStep ?? []).map((line, i) => (
+                    <li key={i} className="flex items-start gap-3 text-base text-ink-800">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm font-bold text-white">{i + 1}</span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ol>
+                {!practising && (
+                  <button type="button" onClick={demo.show} className="mt-3 text-sm font-bold text-violet-700 underline underline-offset-4">
+                    {words("start.how")}
+                  </button>
+                )}
+                <div className="mt-4 flex gap-2">
+                  {speaks && (
+                    <button type="button" onClick={introduce} aria-label={words("start.listen")} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+                      <Volume2 className="h-6 w-6" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      place.setStarted(true);
+                      void say(prompt);
+                    }}
+                    className="h-12 flex-1 rounded-2xl bg-violet-600 text-lg font-extrabold text-white shadow-md active:scale-[0.98]"
+                  >
+                    {words("start.go")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {arrived && started && props.children}
+          <button
+            type="button"
+            onClick={toggleFull}
+            aria-label={full ? t("round.exitFullscreen") : t("round.fullscreen")}
+            className="absolute left-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-ink-900 shadow-md"
+            style={filling ? { top: "calc(0.75rem + env(safe-area-inset-top))" } : undefined}
+          >
+            {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+      {!practising && (
+        <HowToPlay open={demo.open} steps={demoSteps} scene={props.demoScene} onClose={demo.close} speak={(line) => void say(line)} />
+      )}
+    </SkillRound>
+  );
+}
