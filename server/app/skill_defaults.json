@@ -11198,6 +11198,221 @@
     ]
   },
   {
+    "id": "counting-adventure",
+    "name": "Counting Adventure",
+    "version": "0.1.0",
+    "description": "Count real things in 3D, see the math picture, say the number.",
+    "category": "core",
+    "author": "Koda Math Lab",
+    "iconName": "Sparkles",
+    "tagline": "Count in 3D: real things, math pictures, numbers.",
+    "thumbnail": "counting-quest",
+    "status": "draft",
+    "audience": {
+      "ages": [
+        4,
+        8
+      ],
+      "category": "number-sense"
+    },
+    "topics": [
+      "numbers",
+      "counting"
+    ],
+    "teaches": [
+      "corresponder"
+    ],
+    "requires": [],
+    "features": [
+      {
+        "id": "haptic_feedback",
+        "name": "Haptic vibration",
+        "description": "Vibration pulse synchronised with the tap animation.",
+        "isEnabled": true,
+        "tag": "Haptic"
+      },
+      {
+        "id": "audio_speech",
+        "name": "Spoken voice",
+        "description": "Reads the question aloud when it opens, counts along as a child taps, and speaks every hint. Turn off for a silent lesson.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "counting_badges",
+        "name": "1-to-1 badges",
+        "description": "Numbers each touched item so a child cannot double-count.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked — the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "guide_voice",
+        "name": "Smart guide voice",
+        "description": "Reads each step of the Smart guide aloud as it appears. Off, a child reads it without hearing it — the guide itself stays either way.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "sound_chimes",
+        "name": "Sound chimes",
+        "description": "Pop and success chimes during a round.",
+        "isEnabled": true,
+        "tag": "Audio"
+      }
+    ],
+    "settings": {
+      "speechRate": 1,
+      "hapticIntensity": "crisp",
+      "coachPatience": "normal",
+      "coachMode": "once",
+      "coachIdleSeconds": 15
+    },
+    "settingsSchema": [
+      {
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast the counter is spoken.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.1,
+        "unit": "x"
+      },
+      {
+        "key": "coachPatience",
+        "label": "Smart guide patience",
+        "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by “Once, after idle”.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "relaxed",
+            "label": "Relaxed"
+          },
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "quick",
+            "label": "Quick"
+          }
+        ]
+      },
+      {
+        "key": "coachMode",
+        "label": "Smart guide hints",
+        "help": "Once, after idle: one hint per question, only after the child has done nothing for the idle time below; more help only when they press Hint. Keep helping: the guide keeps stepping in and gets more specific while the child is stuck.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "once",
+            "label": "Once, after idle"
+          },
+          {
+            "value": "ladder",
+            "label": "Keep helping"
+          }
+        ]
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by “Once, after idle”.",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      }
+    ],
+    "lessons": [
+      {
+        "id": "count-in-a-row",
+        "title": "Duck Pond",
+        "concept": "One-to-One Correspondence & Total Amount",
+        "conceptKey": "corresponder",
+        "requires": [],
+        "activity": "counting-adventure/count",
+        "params": {
+          "level": 1,
+          "question": {
+            "countRange": [
+              3,
+              6
+            ],
+            "questionsPerRound": 5,
+            "mode": "row"
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 7000,
+            "betweenMs": 5000
+          },
+          "play": {
+            "mode": "duck_pond",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "1-to-1 Counting",
+            "shortDesc": "Tap each duckling once to count the ducks on the pond",
+            "targetObjective": "Touch each duck once. The last number tells how many.",
+            "stepByStep": [
+              "Tap each duck once.",
+              "Say one number for each duck: 1, 2, 3...",
+              "The last number tells how many ducks there are."
+            ],
+            "kidTip": "Give each duck one number.",
+            "audioPrompt": "Count the ducks! Tap each duck once.",
+            "prompts": {
+              "default": "Tap each duck. Count as you go!"
+            }
+          },
+          "place": "duckPond"
+        },
+        "difficulty": "Easy",
+        "iconName": "star",
+        "iconTone": "cyan",
+        "pedagogyTip": "The last number named represents the whole group (cardinality). Keep your finger taps in sync with the numbers!",
+        "standards": [
+          "CCSS.K.CC.B.4a",
+          "CCSS.K.CC.B.4b",
+          "CCSS.K.CC.B.5"
+        ],
+        "trajectoryLevel": "corresponder",
+        "ageBand": [
+          4,
+          6
+        ]
+      }
+    ]
+  },
+  {
     "id": "cross-math",
     "name": "Cross Math",
     "version": "0.1.0",

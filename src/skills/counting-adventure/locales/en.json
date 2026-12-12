@@ -27,5 +27,10 @@
   "duck": {
     "label": "Duck {n}",
     "counted": "Duck, counted {n}"
+  },
+  "start": {
+    "go": "Let's start!",
+    "listen": "Hear Koda again",
+    "how": "How to play"
   }
 }

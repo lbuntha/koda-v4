@@ -18,6 +18,12 @@ export interface PlaceContext {
 /** A built place: what can be tapped, how it moves each frame, how it cleans up. */
 export interface PlaceHandle {
   pickables(): ReadonlyMap<string, Object3D>;
+  /**
+   * Lets the child drag to walk the camera around this point. Yaw is limited
+   * to ±`yawLimit` radians from the starting view and pitch to the given range,
+   * so the things to count never leave the screen.
+   */
+  orbit?: { target: { x: number; y: number; z: number }; yawLimit: number; minPitch: number; maxPitch: number };
   update(dt: number, now: number): void;
   dispose(): void;
 }
@@ -28,8 +34,10 @@ export interface World3DProps<H extends PlaceHandle> {
   build: PlaceBuilder<H>;
   /** Accessible name of the scene. */
   label: string;
-  /** Shown while loading, and for good when WebGL is missing or lost. Must be fully playable. */
+  /** Shown for good when WebGL is missing or lost. Must be fully playable. */
   fallback: React.ReactNode;
+  /** Shown while three.js and the scene load. Defaults to the fallback. */
+  loading?: React.ReactNode;
   onReady?(handle: H): void;
   onPick?(id: string): void;
   onLost?(): void;
@@ -50,7 +58,7 @@ export function prefersMotion(): boolean {
  * here, on demand; until it is ready, and forever when it cannot run, the
  * `fallback` is the game.
  */
-export function World3D<H extends PlaceHandle>({ build, label, fallback, onReady, onPick, onLost }: World3DProps<H>) {
+export function World3D<H extends PlaceHandle>({ build, label, fallback, loading, onReady, onPick, onLost }: World3DProps<H>) {
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"loading" | "3d" | "flat">(() => (supportsWebGL() ? "loading" : "flat"));
   const avatarId = useKodaAvatar();
@@ -84,6 +92,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, onReady
       const renderer = new three.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_DPR));
       renderer.outputColorSpace = three.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = three.PCFSoftShadowMap;
       const scene = new three.Scene();
       const camera = new three.PerspectiveCamera(40, 1, 0.1, 100);
       const avatar = await loadKodaAvatar(three, avatarId, signal);
@@ -106,17 +116,54 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, onReady
       observer.observe(element);
       resize();
 
-      let down: { x: number; y: number } | undefined;
+      /* Orbit: the starting view, as yaw/pitch/distance around the place's target. */
+      const orbit = handle.orbit;
+      const view = orbit
+        ? (() => {
+            const offset = camera.position.clone().sub(new three.Vector3(orbit.target.x, orbit.target.y, orbit.target.z));
+            const distance = offset.length();
+            return { yaw0: Math.atan2(offset.x, offset.z), yaw: Math.atan2(offset.x, offset.z), pitch: Math.asin(offset.y / distance), distance };
+          })()
+        : undefined;
+      const placeCamera = () => {
+        if (!orbit || !view) return;
+        const { yaw, pitch, distance } = view;
+        camera.position.set(
+          orbit.target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
+          orbit.target.y + Math.sin(pitch) * distance,
+          orbit.target.z + Math.cos(yaw) * Math.cos(pitch) * distance,
+        );
+        camera.lookAt(orbit.target.x, orbit.target.y, orbit.target.z);
+      };
+
+      let down: { x: number; y: number; lastX: number; lastY: number; dragging: boolean } | undefined;
       const ray = new three.Raycaster();
-      const onDown = (event: PointerEvent) => (down = { x: event.clientX, y: event.clientY });
+      const onDown = (event: PointerEvent) => {
+        down = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragging: false };
+        canvas.setPointerCapture?.(event.pointerId);
+      };
+      const onMove = (event: PointerEvent) => {
+        if (!down || !orbit || !view) return;
+        if (!down.dragging && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_SLOP_PX) down.dragging = true;
+        if (!down.dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        view.yaw -= ((event.clientX - down.lastX) / rect.width) * Math.PI;
+        view.pitch += ((event.clientY - down.lastY) / rect.height) * (Math.PI / 2);
+        view.yaw = Math.min(view.yaw0 + orbit.yawLimit, Math.max(view.yaw0 - orbit.yawLimit, view.yaw));
+        view.pitch = Math.min(orbit.maxPitch, Math.max(orbit.minPitch, view.pitch));
+        down.lastX = event.clientX;
+        down.lastY = event.clientY;
+        placeCamera();
+      };
       const onUp = (event: PointerEvent) => {
         const start = down;
         down = undefined;
-        if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
+        if (!start || start.dragging || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
         const id = pick(three, camera, ray, canvas.getBoundingClientRect(), event.clientX, event.clientY, handle.pickables());
         if (id) callbacks.current.onPick?.(id);
       };
       canvas.addEventListener("pointerdown", onDown);
+      canvas.addEventListener("pointermove", onMove);
       canvas.addEventListener("pointerup", onUp);
       canvas.addEventListener("webglcontextlost", lose);
 
@@ -133,6 +180,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, onReady
         cancelAnimationFrame(frame);
         observer.disconnect();
         canvas.removeEventListener("pointerdown", onDown);
+        canvas.removeEventListener("pointermove", onMove);
         canvas.removeEventListener("pointerup", onUp);
         canvas.removeEventListener("webglcontextlost", lose);
         handle.dispose();
@@ -156,7 +204,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, onReady
   return (
     <div className="world3d" style={{ position: "relative", width: "100%", height: "100%" }}>
       <div ref={host} style={{ position: "absolute", inset: 0, display: mode === "3d" ? "block" : "none" }} />
-      {mode !== "3d" && fallback}
+      {mode === "flat" && fallback}
+      {mode === "loading" && (loading ?? fallback)}
     </div>
   );
 }
