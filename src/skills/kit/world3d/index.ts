@@ -16,3 +16,4 @@ export { driveAvatar } from "./avatar/drive";
 export { createDust } from "./effects/dust";
 export * from "./motion";
 export { createWater, type Water } from "./effects/water";
+export { createScriptPlayer, type ScriptEnv, type ScriptPlayer, type ScriptReaction, type ScriptResult, type Step, type Target } from "./sequence/script";
