@@ -14,3 +14,5 @@ export { useStageFullscreen } from "./useStageFullscreen";
 export { createActor, ACTOR_MOVES, type Actor, type ActorMove, type ActorPose } from "./avatar/actor";
 export { driveAvatar } from "./avatar/drive";
 export { createDust } from "./effects/dust";
+export * from "./motion";
+export { createWater, type Water } from "./effects/water";

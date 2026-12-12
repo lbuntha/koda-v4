@@ -4,6 +4,8 @@ import { useKodaAvatar } from "../../../lib/useKodaAvatar";
 import { loadKodaAvatar, type KodaAvatarHandle } from "./avatar/loadAvatar";
 import { supportsWebGL } from "./supportsWebGL";
 import { createVerdictLayer, type Verdict3D, type VerdictLayer } from "./effects/verdict";
+import { createMotions, type Motions } from "./motion/motions";
+import { createReactions, type Reactions } from "./motion/reactions";
 import { createSpeechLayer, type Speech3D, type SpeechLayer } from "./effects/speech";
 import type { Vec3 } from "./physics";
 
@@ -21,6 +23,10 @@ export interface PlaceContext {
   signal: AbortSignal;
   /** Move the child's view: fly the camera to look at `target`, `zoom` times closer than the start. Needs `orbit`. */
   view: { flyTo(target: Vec3, zoom: number): void };
+  /** Always-on motions (sway, bob, paddle…): add them; World3D runs them every frame. */
+  motions: Motions;
+  /** One-off reactions (hop, pop, drop, flip…): `await ctx.reactions.react(obj, { move: "hop" })`. */
+  reactions: Reactions;
 }
 
 /** Where the child is looking: how far zoomed in (1 = the starting view) and at what. */
@@ -158,6 +164,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         return;
       }
       const viewApi = { flyTo: (_target: Vec3, _zoom: number) => {} };
+      const motions = createMotions(prefersMotion());
+      const reactions = createReactions(three, motions, prefersMotion());
       const handle = callbacks.current.build({
         three,
         scene,
@@ -166,6 +174,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         avatar,
         signal,
         view: { flyTo: (target, zoom) => viewApi.flyTo(target, zoom) },
+        motions,
+        reactions,
       });
       element.appendChild(canvas);
       const layer = createVerdictLayer(three, scene, camera, prefersMotion());
@@ -350,6 +360,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         flyStep(dt);
+        motions.update(dt);
+        reactions.update(dt);
         handle.update(dt, now);
         layer.update(dt);
         const head = verdictLayer.current?.focus() ?? { x: 0, y: 0, z: 0 };
@@ -371,7 +383,9 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         speechLayer.current = null;
         bubble.dispose();
         layer.dispose();
+        reactions.dispose();
         handle.dispose();
+        motions.dispose();
         avatar.dispose();
         renderer.dispose();
         canvas.remove();
