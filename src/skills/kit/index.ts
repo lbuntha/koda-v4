@@ -11,7 +11,7 @@ export {
   type SkillVoiceContext,
 } from "./chrome/SkillRoundTopBar";
 
-export { SkillRound, type SkillRoundProps } from "./chrome/SkillRound";
+export { SkillRound, type SkillRoundProps, type RoundFeedbackView } from "./chrome/SkillRound";
 /** Catches a throw inside an activity so it costs the round, not the app. */
 export { ActivityErrorBoundary } from "./chrome/ActivityErrorBoundary";
 export { PracticeStepHeader, DEFAULT_STEP_TAGS, type StepTagLabels } from "./chrome/PracticeStepHeader";

@@ -1,10 +1,10 @@
 import type { Object3D, Sprite } from "three";
-import type { PlaceBuilder, PlaceHandle } from "../../../kit/world3d/World3D";
-import type { Vec3 } from "../../../kit/world3d/physics";
-import { createActor } from "../../../kit/world3d/avatar/actor";
-import { driveAvatar } from "../../../kit/world3d/avatar/drive";
-import { disposeTree } from "../../../kit/world3d/avatar/loadAvatar";
-import { buildOutdoor, type Outdoor } from "../../../kit/world3d/scenery";
+import type { PlaceBuilder, PlaceHandle } from "../World3D";
+import type { Vec3 } from "../physics";
+import { createActor } from "../avatar/actor";
+import { driveAvatar } from "../avatar/drive";
+import { disposeTree } from "../avatar/loadAvatar";
+import { buildOutdoor, type Outdoor } from "../scenery";
 
 /** Every gate: tap things to number them; Koda reacts; `finish` plays the way through. */
 export interface GateHandle extends PlaceHandle {

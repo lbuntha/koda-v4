@@ -43,7 +43,11 @@
     "nice": "Nice jump!",
     "fell": "Oops! Koda fell over. Let's try again!",
     "again": "Start over",
-    "cue": "Jump!"
+    "cue": "Jump!",
+    "here": "You are here",
+    "opensAfter": "Opens after lesson {n}",
+    "doneNote": "Done!",
+    "zoom": "Pinch or scroll to look closer. Tap a stop to see its lesson."
   },
   "stops": {
     "1": "Duck Pond",
@@ -87,5 +91,22 @@
       "plankRight": "Right bridge plank {n}",
       "counted": "Plank, counted {n}"
     }
+  },
+  "stopsAbout": {
+    "1": "Count ducks in a row. Touch each one once.",
+    "2": "Count mangoes all over the trees. Don't miss one!",
+    "3": "Count two groups. Which side has more?",
+    "4": "See dice dots and know how many, fast.",
+    "5": "Spot groups of fireworks in a flash.",
+    "6": "Count fish of two colours together.",
+    "7": "Fill ten nests: 5 and some more.",
+    "8": "Make 10 on the bus.",
+    "9": "Count train cars past ten.",
+    "10": "Jump by 2s and 5s with the frogs.",
+    "11": "Count up the tower by 10s.",
+    "12": "Find the missing number to fix the bridge.",
+    "13": "Pack mangoes into tens.",
+    "14": "Stack rice sacks into hundreds.",
+    "15": "Build numbers from hundreds, tens and ones."
   }
 }

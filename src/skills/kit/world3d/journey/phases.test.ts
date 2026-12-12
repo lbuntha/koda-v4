@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { journeyPhases, mapStops } from "./journey";
+import { journeyPhases, mapStops } from "./phases";
 
 const base = { practice: false, motion: true, flat: false, trailOn: true, seenBefore: false };
 

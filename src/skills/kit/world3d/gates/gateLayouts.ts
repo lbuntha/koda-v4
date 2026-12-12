@@ -1,4 +1,4 @@
-import type { Vec3 } from "../../../kit/world3d/physics";
+import type { Vec3 } from "../physics";
 
 /** Stepping stones across the stream, from the near bank to the far one. */
 export function stonesLayout(count: number): Vec3[] {

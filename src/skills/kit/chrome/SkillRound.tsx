@@ -64,6 +64,12 @@ export interface SkillRoundProps {
   guideExample?: WorkedExample;
   /** What the child is answering. The only part a skill draws itself. */
   children: React.ReactNode;
+  /**
+   * Draw the right / try-again moment yourself (a 3D place shows it in its
+   * scene). Gets exactly what the standard flash would show, buttons
+   * included; return null to fall back to the standard flash.
+   */
+  feedbackView?: (view: RoundFeedbackView) => React.ReactNode | null;
   iconName?: string;
   iconTone?: string;
   voice?: SkillVoiceContext;
@@ -109,6 +115,17 @@ export interface SkillRoundProps {
  * each skill wired all four itself, which is how one ended up with a bespoke
  * top bar and a non-standard feedback message.
  */
+/** The answer moment, as SkillRound would show it: words, tone and what the buttons do. */
+export interface RoundFeedbackView {
+  key: string;
+  tone: "correct" | "tryAgain";
+  title: string;
+  message?: string;
+  actionLabel: string;
+  onAction(): void;
+  example?: { label: string; onClick(): void };
+}
+
 export const SkillRound: React.FC<SkillRoundProps> = ({
   koda,
   lesson,
@@ -129,6 +146,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   tagLabels,
   contextTag,
   extras,
+  feedbackView,
   onStartOver,
   nudge,
   recommendation,
@@ -422,23 +440,36 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           is already looking. A right answer still moves on by itself and
           still offers the button: a child who wants to go *now* has
           something to tap, and one who waits is not stalled. */}
-      {feedback && (
-        <UIAnswerFlash
-          key={`${feedback.status}-${feedback.title}`}
-          tone={correctFeedback ? "correct" : "tryAgain"}
-          title={feedback.title}
-          message={feedbackMessage}
-          actionLabel={correctFeedback ? t("studio.next") : t("studio.tryAgain")}
-          onAction={round.advance}
-          exampleAction={offersRetryExample ? {
+      {feedback && (() => {
+        const view: RoundFeedbackView = {
+          key: `${round.question.id}-${feedback.status}-${feedback.title}`,
+          tone: correctFeedback ? "correct" : "tryAgain",
+          title: feedback.title,
+          message: feedbackMessage,
+          actionLabel: correctFeedback ? t("studio.next") : t("studio.tryAgain"),
+          onAction: round.advance,
+          example: offersRetryExample ? {
             label: t("round.example.title"),
             onClick: () => {
               exampleAfterRetry.current = round.question.id;
               round.advance();
             },
-          } : undefined}
-        />
-      )}
+          } : undefined,
+        };
+        const own = feedbackView?.(view);
+        if (own) return own;
+        return (
+          <UIAnswerFlash
+            key={`${feedback.status}-${feedback.title}`}
+            tone={view.tone}
+            title={view.title}
+            message={view.message}
+            actionLabel={view.actionLabel}
+            onAction={view.onAction}
+            exampleAction={view.example}
+          />
+        );
+      })()}
 
       {round.score && (
         <PracticeRoundCompleteModal

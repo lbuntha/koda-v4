@@ -23,7 +23,12 @@ import type { Vec3 } from "../../kit/world3d/physics";
 import { Maximize2, Minimize2, Volume2 } from "lucide-react";
 import { useT } from "../../../lib/i18n";
 import { ta } from "../internal/i18n";
-import { JourneyIntro } from "./Journey";
+import { JourneyIntro } from "../../kit/world3d/journey/JourneyIntro";
+import { countingJourney } from "../internal/journeyStops";
+import { useNudge } from "../../kit/world3d/useNudge";
+import { useStageFullscreen } from "../../kit/world3d/useStageFullscreen";
+import { VerdictControls } from "../../kit/world3d/VerdictControls";
+import type { Verdict3D } from "../../kit/world3d/effects/verdict";
 import { duckPondLayout } from "../internal/places/duckPondLayout";
 import { buildDuckPond, type DuckPondHandle } from "../internal/places/duckPond";
 
@@ -111,21 +116,16 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
   const badges = koda.config.isEnabled("counting_badges", true);
 
   const [tapped, setTapped] = useState<string[]>([]);
-  const [nudge, setNudge] = useState<string | null>(null);
+  const nudger = useNudge();
+  const nudge = nudger.text;
   const [lined, setLined] = useState(false);
   const [is3d, setIs3d] = useState(false);
+  /* Right / try again is shown in the scene (3D board, star, confetti). */
+  const [verdict, setVerdict] = useState<Verdict3D | null>(null);
   const pond = useRef<DuckPondHandle | null>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const [full, setFull] = useState(false);
-  useEffect(() => {
-    const sync = () => setFull(document.fullscreenElement === stage.current && stage.current !== null);
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
-  const toggleFull = () => {
-    if (document.fullscreenElement) void document.exitFullscreen?.();
-    else void stage.current?.requestFullscreen?.().catch(() => {});
-  };
+  /* Real fullscreen where the phone allows it; on iPhone the stage fills the screen itself. */
+  const { full, filling, toggle: toggleFull } = useStageFullscreen(stage);
   const finishing = useSpokenFinish({ floorMs: setup.settleMs });
   const demo = useHowToPlay(`${koda.skillId}/duck-pond`, false);
 
@@ -145,7 +145,7 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
   const reset = useCallback(() => {
     finishing.cancel();
     setTapped([]);
-    setNudge(null);
+    nudger.clear();
     setLined(false);
     pond.current?.clearCounts();
   }, [finishing]);
@@ -172,12 +172,16 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
    * speech bubble shows the words, so a child sees who is talking.
    */
   const [bubble, setBubble] = useState<string | null>(null);
+  // A new question starts with a clean slate: no words left over from the last one.
+  useEffect(() => setBubble(null), [question.id]);
   const lineSeq = useRef(0);
   const talking = useRef(false);
   const say = (line: string): Promise<void> => {
     if (!speaks) return Promise.resolve();
     const mine = ++lineSeq.current;
     setBubble(line);
+    // Even if the voice never reports its end, the bubble goes after a while.
+    window.setTimeout(() => lineSeq.current === mine && setBubble(null), 2200 + line.length * 60);
     talking.current = true;
     pond.current?.talk(true);
     return koda.speech
@@ -196,6 +200,7 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
   const introduce = () => void say(copy.audioPrompt ?? prompt);
   /* The way in (map, trail, gate puzzle) comes first; the place loads after it. */
   const [arrived, setArrived] = useState(false);
+  const journeyStops = useMemo(countingJourney, []);
   const [lessonStars, setLessonStars] = useState<Readonly<Record<string, number>>>();
   useEffect(() => {
     void koda.progress.snapshot().then((snap) => setLessonStars(snap.lessonStars)).catch(() => {});
@@ -229,14 +234,14 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
   const tap = (id: string) => {
     if (!started || round.feedback || tapped.length >= question.count) return;
     if (tapped.includes(id)) {
-      setNudge(ta("pond.already"));
+      nudger.nudge(ta("pond.already"));
       pond.current?.think();
       guide.stumbled();
       return;
     }
     const next = [...tapped, id];
     setTapped(next);
-    setNudge(null);
+    nudger.clear();
     guide.moved();
     koda.haptics.tap();
     playChrome(koda, "pop");
@@ -301,6 +306,7 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
 
   return (
     <SkillRound
+      feedbackView={is3d ? (view) => <VerdictControls view={view} stage={stage.current} onVerdict={setVerdict} /> : undefined}
       koda={koda}
       lesson={lesson}
       fallbackTitle={ta("pond.name")}
@@ -310,7 +316,7 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
       iconName="star"
       iconTone="cyan"
       hints={hints}
-      nudge={nudge}
+      nudge={is3d ? null : nudge}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
       guideExample={{
@@ -333,7 +339,9 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
         <div
           ref={stage}
           className={
-            full
+            filling
+              ? "fixed inset-0 z-[200] h-[100dvh] w-screen bg-sky-200"
+              : full
               ? "relative h-full w-full bg-sky-200"
               : "relative w-full overflow-hidden rounded-3xl aspect-[4/5] max-h-[calc(100dvh-180px)] sm:aspect-auto sm:h-[calc(100dvh-210px)] sm:min-h-[340px] sm:max-h-[860px]"
           }
@@ -341,6 +349,8 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
           {!arrived && (
             <JourneyIntro
               koda={koda}
+              stops={journeyStops}
+              t={ta}
               lessonId={lesson?.id ?? "count-in-a-row"}
               practice={practising}
               say={say}
@@ -350,6 +360,13 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
           )}
           {arrived && <World3D
             key={question.id}
+            verdict={verdict}
+            speech={
+              nudger.speech ??
+              (bubble && started
+                  ? { key: `say-${lineSeq.current}`, tone: "say", text: bubble }
+                  : null)
+            }
             build={build}
             label={ta("pond.scene", { count: question.count })}
             fallback={flatPond}
@@ -370,9 +387,9 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
             }}
           />}
           {is3d && <div className="sr-only">{duckButtons(false)}</div>}
-          {bubble && is3d && started && (
-            <p className="pointer-events-none absolute left-3 top-3 max-w-[70%] rounded-2xl rounded-bl-sm bg-white px-4 py-2 text-lg font-bold text-ink-900 shadow-lg" aria-hidden>
-              {bubble}
+          {is3d && nudge && (
+            <p className="sr-only" role="status">
+              {nudger.title}. {nudge}
             </p>
           )}
           {arrived && !started && (
@@ -414,21 +431,20 @@ export const CountPlace: React.FC<ActivityProps<CountParams>> = ({ params, koda,
               </div>
             </div>
           )}
-          {lined && is3d && (
+          {lined && is3d && !verdict && (
             <p className="pointer-events-none absolute inset-x-0 top-4 text-center text-4xl font-extrabold text-white drop-shadow-[0_2px_6px_rgba(40,20,90,0.6)]" role="status">
               {ta("pond.counted", { count: question.count })}
             </p>
           )}
-          {is3d && (
-            <button
-              type="button"
-              onClick={toggleFull}
-              aria-label={full ? t("round.exitFullscreen") : t("round.fullscreen")}
-              className="absolute right-3 bottom-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-ink-900 shadow-md"
-            >
-              {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={toggleFull}
+            aria-label={full ? t("round.exitFullscreen") : t("round.fullscreen")}
+            className="absolute left-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-ink-900 shadow-md"
+            style={filling ? { top: "calc(0.75rem + env(safe-area-inset-top))" } : undefined}
+          >
+            {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+          </button>
         </div>
       </div>
       {!practising && (

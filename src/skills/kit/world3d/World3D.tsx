@@ -3,6 +3,12 @@ import type { Object3D, PerspectiveCamera, Scene } from "three";
 import { useKodaAvatar } from "../../../lib/useKodaAvatar";
 import { loadKodaAvatar, type KodaAvatarHandle } from "./avatar/loadAvatar";
 import { supportsWebGL } from "./supportsWebGL";
+import { createVerdictLayer, type Verdict3D, type VerdictLayer } from "./effects/verdict";
+import { createSpeechLayer, type Speech3D, type SpeechLayer } from "./effects/speech";
+import type { Vec3 } from "./physics";
+
+export type { Verdict3D } from "./effects/verdict";
+export type { Speech3D } from "./effects/speech";
 
 /** What a place gets to build its scene with. */
 export interface PlaceContext {
@@ -13,6 +19,14 @@ export interface PlaceContext {
   motion: boolean;
   avatar: KodaAvatarHandle;
   signal: AbortSignal;
+  /** Move the child's view: fly the camera to look at `target`, `zoom` times closer than the start. Needs `orbit`. */
+  view: { flyTo(target: Vec3, zoom: number): void };
+}
+
+/** Where the child is looking: how far zoomed in (1 = the starting view) and at what. */
+export interface ViewState {
+  zoom: number;
+  target: Vec3;
 }
 
 /** A built place: what can be tapped, how it moves each frame, how it cleans up. */
@@ -23,9 +37,22 @@ export interface PlaceHandle {
    * to ±`yawLimit` radians from the starting view and pitch to the given range,
    * so the things to count never leave the screen.
    */
-  orbit?: { target: { x: number; y: number; z: number }; yawLimit: number; minPitch: number; maxPitch: number };
+  orbit?: {
+    target: { x: number; y: number; z: number };
+    yawLimit: number;
+    minPitch: number;
+    maxPitch: number;
+    /** Pinch / wheel zoom, as multiples of the starting view (e.g. 0.8 out to 3 in). Absent = no zoom. */
+    zoom?: { min: number; max: number };
+    /** Where a zoomed-in view may wander (the look-at point stays inside). */
+    bounds?: { minX: number; maxX: number; minZ: number; maxZ: number };
+  };
+  /** Called whenever the child zooms, turns or flies the view. */
+  onView?(view: ViewState): void;
   update(dt: number, now: number): void;
   dispose(): void;
+  /** Where the verdict's star and confetti fly from (usually Koda). Defaults to the orbit target. */
+  focus?(): Vec3;
 }
 
 export type PlaceBuilder<H extends PlaceHandle> = (ctx: PlaceContext) => H;
@@ -41,6 +68,10 @@ export interface World3DProps<H extends PlaceHandle> {
   onReady?(handle: H): void;
   onPick?(id: string): void;
   onLost?(): void;
+  /** Right / try again, shown in 3D in the scene (board, star, confetti). null hides it. */
+  verdict?: Verdict3D | null;
+  /** What Koda says, in a 3D bubble over their head (lines and "not yet" nudges). null hides it. */
+  speech?: Speech3D | null;
 }
 
 /** A tap moves less than this; more is a drag. */
@@ -60,7 +91,29 @@ export function prefersMotion(): boolean {
  * here, on demand; until it is ready, and forever when it cannot run, the
  * `fallback` is the game.
  */
-export function World3D<H extends PlaceHandle>({ build, label, fallback, loading, onReady, onPick, onLost }: World3DProps<H>) {
+export function World3D<H extends PlaceHandle>({ build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null }: World3DProps<H>) {
+  const speechLayer = useRef<SpeechLayer | null>(null);
+  const latestSpeech = useRef<Speech3D | null>(speech);
+  latestSpeech.current = speech;
+  useEffect(() => {
+    if (!speechLayer.current) return;
+    if (speech) speechLayer.current.show(speech);
+    else speechLayer.current.hide();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech?.key]);
+  const verdictLayer = useRef<{ layer: VerdictLayer; focus: () => Vec3 } | null>(null);
+  const latestVerdict = useRef<Verdict3D | null>(verdict);
+  latestVerdict.current = verdict;
+  const showVerdict = (v: Verdict3D | null) => {
+    const v3 = verdictLayer.current;
+    if (!v3) return;
+    if (v) v3.layer.show(v, v3.focus());
+    else v3.layer.hide();
+  };
+  useEffect(() => {
+    showVerdict(verdict);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verdict?.key]);
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"loading" | "3d" | "flat">(() => (supportsWebGL() ? "loading" : "flat"));
   const avatarId = useKodaAvatar();
@@ -104,8 +157,31 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         renderer.dispose();
         return;
       }
-      const handle = callbacks.current.build({ three, scene, camera, motion: prefersMotion(), avatar, signal });
+      const viewApi = { flyTo: (_target: Vec3, _zoom: number) => {} };
+      const handle = callbacks.current.build({
+        three,
+        scene,
+        camera,
+        motion: prefersMotion(),
+        avatar,
+        signal,
+        view: { flyTo: (target, zoom) => viewApi.flyTo(target, zoom) },
+      });
       element.appendChild(canvas);
+      const layer = createVerdictLayer(three, scene, camera, prefersMotion());
+      const bubble = createSpeechLayer(three, scene, camera, prefersMotion());
+      speechLayer.current = bubble;
+      verdictLayer.current = {
+        layer,
+        focus: () => {
+          if (handle.focus) return handle.focus();
+          if (avatar.root.parent) {
+            const p = avatar.root.getWorldPosition(new three.Vector3());
+            return { x: p.x, y: p.y, z: p.z };
+          }
+          return handle.orbit?.target ?? { x: 0, y: 0, z: 0 };
+        },
+      };
 
       const baseFov = camera.fov;
       const resize = () => {
@@ -132,27 +208,106 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         ? (() => {
             const offset = camera.position.clone().sub(new three.Vector3(orbit.target.x, orbit.target.y, orbit.target.z));
             const distance = offset.length();
-            return { yaw0: Math.atan2(offset.x, offset.z), yaw: Math.atan2(offset.x, offset.z), pitch: Math.asin(offset.y / distance), distance };
+            return {
+              yaw0: Math.atan2(offset.x, offset.z),
+              yaw: Math.atan2(offset.x, offset.z),
+              pitch: Math.asin(offset.y / distance),
+              distance,
+              distance0: distance,
+              target: { ...orbit.target },
+            };
           })()
         : undefined;
+      const clampView = () => {
+        if (!orbit || !view) return;
+        const z = orbit.zoom;
+        if (z) view.distance = Math.min(view.distance0 / z.min, Math.max(view.distance0 / z.max, view.distance));
+        const b = orbit.bounds;
+        if (b) {
+          view.target.x = Math.min(b.maxX, Math.max(b.minX, view.target.x));
+          view.target.z = Math.min(b.maxZ, Math.max(b.minZ, view.target.z));
+        }
+      };
       const placeCamera = () => {
         if (!orbit || !view) return;
-        const { yaw, pitch, distance } = view;
+        clampView();
+        const { yaw, pitch, distance, target } = view;
         camera.position.set(
-          orbit.target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
-          orbit.target.y + Math.sin(pitch) * distance,
-          orbit.target.z + Math.cos(yaw) * Math.cos(pitch) * distance,
+          target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
+          target.y + Math.sin(pitch) * distance,
+          target.z + Math.cos(yaw) * Math.cos(pitch) * distance,
         );
-        camera.lookAt(orbit.target.x, orbit.target.y, orbit.target.z);
+        camera.lookAt(target.x, target.y, target.z);
+        handle.onView?.({ zoom: view.distance0 / view.distance, target: { ...target } });
+      };
+
+      const ray = new three.Raycaster();
+      /* Zoom toward a point on screen: the spot under the fingers stays under them. */
+      const groundAt = (clientX: number, clientY: number) => {
+        if (!view) return undefined;
+        const rect = canvas.getBoundingClientRect();
+        ray.setFromCamera(new three.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1), camera);
+        const hit = new three.Vector3();
+        return ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), -view.target.y), hit) ? hit : undefined;
+      };
+      const zoomBy = (factor: number, clientX: number, clientY: number) => {
+        if (!orbit?.zoom || !view) return;
+        fly = undefined;
+        const before = view.distance;
+        view.distance /= factor;
+        clampView();
+        const k = 1 - view.distance / before;
+        const p = groundAt(clientX, clientY);
+        if (p && orbit.bounds) {
+          view.target.x += (p.x - view.target.x) * k;
+          view.target.z += (p.z - view.target.z) * k;
+        }
+        placeCamera();
+      };
+
+      /* Fly: a smooth move of the look-at point and zoom, asked for by the place. */
+      let fly: { from: { x: number; y: number; z: number; d: number }; to: { x: number; y: number; z: number; d: number }; t: number } | undefined;
+      viewApi.flyTo = (target, zoom) => {
+        if (!orbit || !view) return;
+        const d = view.distance0 / Math.max(orbit.zoom?.min ?? 1, Math.min(orbit.zoom?.max ?? 1, zoom));
+        fly = { from: { ...view.target, d: view.distance }, to: { x: target.x, y: target.y, z: target.z, d }, t: 0 };
+      };
+      const flyStep = (dt: number) => {
+        if (!fly || !view) return;
+        fly.t = Math.min(1, fly.t + dt / 0.7);
+        const e = fly.t * fly.t * (3 - 2 * fly.t);
+        view.target.x = fly.from.x + (fly.to.x - fly.from.x) * e;
+        view.target.y = fly.from.y + (fly.to.y - fly.from.y) * e;
+        view.target.z = fly.from.z + (fly.to.z - fly.from.z) * e;
+        view.distance = fly.from.d + (fly.to.d - fly.from.d) * e;
+        if (fly.t >= 1) fly = undefined;
+        placeCamera();
       };
 
       let down: { x: number; y: number; lastX: number; lastY: number; dragging: boolean } | undefined;
-      const ray = new three.Raycaster();
+      /* Two fingers on the screen = pinch to zoom (never a tap, never a turn). */
+      const fingers = new Map<number, { x: number; y: number }>();
+      let pinch: number | undefined;
       const onDown = (event: PointerEvent) => {
+        fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (fingers.size === 2) {
+          const [a, b] = [...fingers.values()];
+          pinch = Math.hypot(a.x - b.x, a.y - b.y);
+          down = undefined;
+          return;
+        }
         down = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragging: false };
         canvas.setPointerCapture?.(event.pointerId);
       };
       const onMove = (event: PointerEvent) => {
+        if (fingers.has(event.pointerId)) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (pinch !== undefined && fingers.size === 2) {
+          const [a, b] = [...fingers.values()];
+          const now = Math.hypot(a.x - b.x, a.y - b.y);
+          if (now > 0 && pinch > 0) zoomBy(now / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
+          pinch = now;
+          return;
+        }
         if (!down || !orbit || !view) return;
         if (!down.dragging && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_SLOP_PX) down.dragging = true;
         if (!down.dragging) return;
@@ -166,6 +321,12 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         placeCamera();
       };
       const onUp = (event: PointerEvent) => {
+        fingers.delete(event.pointerId);
+        if (pinch !== undefined) {
+          if (fingers.size < 2) pinch = undefined;
+          down = undefined;
+          return;
+        }
         const start = down;
         down = undefined;
         if (!start || start.dragging || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
@@ -175,13 +336,24 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       canvas.addEventListener("pointerdown", onDown);
       canvas.addEventListener("pointermove", onMove);
       canvas.addEventListener("pointerup", onUp);
+      canvas.addEventListener("pointercancel", onUp);
+      const onWheel = (event: WheelEvent) => {
+        if (!orbit?.zoom) return;
+        event.preventDefault();
+        zoomBy(Math.exp(-event.deltaY * 0.0015), event.clientX, event.clientY);
+      };
+      canvas.addEventListener("wheel", onWheel, { passive: false });
       canvas.addEventListener("webglcontextlost", lose);
 
       let last = performance.now();
       const loop = (now: number) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
+        flyStep(dt);
         handle.update(dt, now);
+        layer.update(dt);
+        const head = verdictLayer.current?.focus() ?? { x: 0, y: 0, z: 0 };
+        bubble.update(dt, { x: head.x, y: head.y + 1.55, z: head.z }, canvas.clientWidth);
         renderer.render(scene, camera);
         frame = requestAnimationFrame(loop);
       };
@@ -192,7 +364,13 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         canvas.removeEventListener("pointerdown", onDown);
         canvas.removeEventListener("pointermove", onMove);
         canvas.removeEventListener("pointerup", onUp);
+        canvas.removeEventListener("pointercancel", onUp);
+        canvas.removeEventListener("wheel", onWheel);
         canvas.removeEventListener("webglcontextlost", lose);
+        verdictLayer.current = null;
+        speechLayer.current = null;
+        bubble.dispose();
+        layer.dispose();
         handle.dispose();
         avatar.dispose();
         renderer.dispose();
@@ -200,6 +378,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       };
       setMode("3d");
       callbacks.current.onReady?.(handle);
+      showVerdict(latestVerdict.current);
+      if (latestSpeech.current) bubble.show(latestSpeech.current);
     })().catch(lose);
 
     return () => {

@@ -1,38 +1,50 @@
-import React, { useMemo, useRef, useState } from "react";
-import type { KodaSDK } from "../../types";
-import { playChrome } from "../../kit";
-import { numberWord } from "../../kit/number/words";
-import { World3D, prefersMotion } from "../../kit/world3d/World3D";
-import { supportsWebGL } from "../../kit/world3d/supportsWebGL";
-import { journeyPhases, markJourneySeen, seenJourney, type JourneyPhase } from "../../kit/world3d/journey";
-import { buildJourneyMap, type MapStop } from "../../kit/world3d/places/journeyMap";
-import { buildTrail, type TrailHandle } from "../../kit/world3d/places/trail";
-import { trailCourse } from "../../kit/world3d/places/trailCourse";
-import type { Vec3 } from "../../kit/world3d/physics";
-import { ta } from "../internal/i18n";
-import { buildBridgesGate, buildLanternsGate, buildStonesGate, type GateHandle } from "../internal/gates/gateScenes";
-import { bridgesPuzzle, lanternsLayout, stonesLayout } from "../internal/gates/gateLayouts";
-
-/** The 15 stops of the counting journey, in lesson order, each with its colour (never yellow). */
-export const JOURNEY: readonly { lessonId: string; color: string; gate?: GateKind }[] = [
-  { lessonId: "count-in-a-row", color: "#4fb0de", gate: "stones" },
-  { lessonId: "count-scattered-objects", color: "#5aa646", gate: "lanterns" },
-  { lessonId: "comparing-two-groups", color: "#ef7aa8", gate: "bridges" },
-  { lessonId: "quick-dice-patterns", color: "#8b5cf6" },
-  { lessonId: "quick-dot-groups", color: "#6d4fd8" },
-  { lessonId: "two-color-groups", color: "#38a3c9" },
-  { lessonId: "ten-frame-5-and-more", color: "#e0736b" },
-  { lessonId: "making-10", color: "#7c5cf0" },
-  { lessonId: "teen-numbers", color: "#3f8a9a" },
-  { lessonId: "skip-counting-by-2s-and-5s", color: "#4fae6a" },
-  { lessonId: "count-by-10s-up-to-100", color: "#c45ad6" },
-  { lessonId: "find-the-missing-number", color: "#b07a4f" },
-  { lessonId: "make-a-ten", color: "#e48a3c" },
-  { lessonId: "make-a-hundred", color: "#9a7b5c" },
-  { lessonId: "build-numbers-with-hundreds-tens-ones", color: "#5b7bd6" },
-];
+import React, { createContext, useContext, useMemo, useRef, useState } from "react";
+import type { KodaSDK } from "../../../types";
+import { playChrome } from "../../round/answerSound";
+import { numberWord } from "../../number/words";
+import { World3D, prefersMotion } from "../World3D";
+import { supportsWebGL } from "../supportsWebGL";
+import { useNudge } from "../useNudge";
+import { journeyPhases, markJourneySeen, seenJourney, type JourneyPhase } from "./phases";
+import { buildJourneyMap, type JourneyMapHandle, type MapStop } from "../places/journeyMap";
+import type { Landmark } from "../places/landmarks";
+import { buildTrail, type TrailHandle } from "../places/trail";
+import { trailCourse } from "../places/trailCourse";
+import type { Vec3 } from "../physics";
+import { buildBridgesGate, buildLanternsGate, buildStonesGate, type GateHandle } from "../gates/gateScenes";
+import { bridgesPuzzle, lanternsLayout, stonesLayout } from "../gates/gateLayouts";
 
 export type GateKind = "stones" | "lanterns" | "bridges";
+
+/** One stop of a journey, as the skill describes it (plain data a studio could write). */
+export interface JourneyStop {
+  lessonId: string;
+  /** The stop's colour (never yellow). */
+  color: string;
+  landmark?: Landmark;
+  /** The warm-up puzzle at this stop's gate; none = no trail or gate. */
+  gate?: GateKind;
+  /** Short name ("Duck Pond"), already in the child's language. */
+  label: string;
+  /** One line on what the lesson teaches. */
+  about?: string;
+}
+
+/** The skill's translate function. The journey asks only for the keys in JOURNEY_WORD_KEYS. */
+export type JourneyTranslate = (key: string, vars?: Record<string, string | number>) => string;
+
+/** Every word key the journey uses; a skill's locales must have each (`{n}`/`{count}` where shown). */
+export const JOURNEY_WORD_KEYS = [
+  "journey.map", "journey.go", "journey.skip", "journey.jump", "journey.cue", "journey.nice", "journey.fell",
+  "journey.again", "journey.arrived", "journey.zoom", "journey.here", "journey.opensAfter", "journey.doneNote",
+  "gate.stones.prompt", "gate.stones.done", "gate.stones.label", "gate.stones.counted", "gate.stones.already",
+  "gate.lanterns.prompt", "gate.lanterns.done", "gate.lanterns.label", "gate.lanterns.counted", "gate.lanterns.already",
+  "gate.bridges.prompt", "gate.bridges.left", "gate.bridges.right", "gate.bridges.hint", "gate.bridges.done",
+  "gate.bridges.plankLeft", "gate.bridges.plankRight", "gate.bridges.counted",
+] as const;
+
+const Words = createContext<JourneyTranslate>((key) => key);
+const useWords = () => useContext(Words);
 
 /**
  * Wait for Koda's line, but never longer than `ms`: a voice that is cut off
@@ -42,20 +54,34 @@ export const spoken = (line: Promise<void>, ms = 3500): Promise<void> =>
   Promise.race([line, new Promise<void>((done) => window.setTimeout(done, ms))]);
 
 /** Map stops for this learner: done stops carry stars, this one glows, later ones wait. */
-export function journeyStops(skillId: string, current: number, lessonStars: Readonly<Record<string, number>> = {}): MapStop[] {
-  return JOURNEY.map((stop, i) => {
+export function journeyStops(
+  stops: readonly JourneyStop[],
+  skillId: string,
+  current: number,
+  t: JourneyTranslate,
+  lessonStars: Readonly<Record<string, number>> = {},
+): MapStop[] {
+  return stops.map((stop, i) => {
     const stars = lessonStars[`${skillId}/${stop.lessonId}`] ?? 0;
+    const state: MapStop["state"] = i === current ? "current" : stars > 0 || i < current ? "done" : "locked";
     return {
-      label: ta(`stops.${i + 1}`),
+      about: stop.about,
+      note: state === "current" ? t("journey.here") : state === "locked" ? t("journey.opensAfter", { n: i }) : t("journey.doneNote"),
+      label: stop.label,
       color: stop.color,
+      landmark: stop.landmark,
       stars,
-      state: i === current ? "current" : stars > 0 ? "done" : i < current ? "done" : "locked",
+      state,
     };
   });
 }
 
 interface JourneyIntroProps {
   koda: KodaSDK;
+  /** The whole journey, in lesson order. */
+  stops: readonly JourneyStop[];
+  /** The skill's words (see JOURNEY_WORD_KEYS). */
+  t: JourneyTranslate;
   lessonId: string;
   practice: boolean;
   say(line: string): Promise<void>;
@@ -69,9 +95,16 @@ interface JourneyIntroProps {
  * `onArrive` when the child is through (or skipped, after the first time).
  * Renders nothing when the lesson has no way in (practice, trails off).
  */
-export const JourneyIntro: React.FC<JourneyIntroProps> = ({ koda, lessonId, practice, say, lessonStars, onArrive }) => {
-  const index = Math.max(0, JOURNEY.findIndex((s) => s.lessonId === lessonId));
-  const stop = JOURNEY[index];
+export const JourneyIntro: React.FC<JourneyIntroProps> = ({ t, ...props }) => (
+  <Words.Provider value={t}>
+    <JourneyFlow {...props} />
+  </Words.Provider>
+);
+
+const JourneyFlow: React.FC<Omit<JourneyIntroProps, "t">> = ({ koda, stops, lessonId, practice, say, lessonStars, onArrive }) => {
+  const t = useWords();
+  const index = Math.max(0, stops.findIndex((s) => s.lessonId === lessonId));
+  const stop = stops[index];
   const seenKey = `${koda.skillId}/${lessonId}`;
   const [seen] = useState(() => seenJourney(seenKey));
   const phases = useMemo(
@@ -108,7 +141,7 @@ export const JourneyIntro: React.FC<JourneyIntroProps> = ({ koda, lessonId, prac
   const phase = phases[step];
   return (
     <div className="absolute inset-0">
-      {phase === "map" && <MapPhase koda={koda} index={index} lessonStars={lessonStars} say={say} onGo={next} />}
+      {phase === "map" && <MapPhase koda={koda} stops={stops} index={index} lessonStars={lessonStars} say={say} onGo={next} />}
       {phase === "trail" && <TrailPhase koda={koda} accent={stop.color} say={say} onArrive={next} />}
       {phase === "gate" && stop.gate && <GatePhase kind={stop.gate} koda={koda} accent={stop.color} say={say} onSolved={finish} />}
       {seen && (
@@ -117,40 +150,48 @@ export const JourneyIntro: React.FC<JourneyIntroProps> = ({ koda, lessonId, prac
           onClick={finish}
           className="absolute right-3 top-3 z-20 min-h-11 rounded-full bg-white/90 px-4 text-sm font-bold text-ink-900 shadow-md"
         >
-          {ta("journey.skip")}
+          {t("journey.skip")}
         </button>
       )}
     </div>
   );
 };
 
-const MapPhase: React.FC<{ koda: KodaSDK; index: number; lessonStars?: Readonly<Record<string, number>>; say(line: string): Promise<void>; onGo(): void }> = ({
+const MapPhase: React.FC<{ koda: KodaSDK; stops: readonly JourneyStop[]; index: number; lessonStars?: Readonly<Record<string, number>>; say(line: string): Promise<void>; onGo(): void }> = ({
   koda,
+  stops: journey,
   index,
   lessonStars,
   say,
   onGo,
 }) => {
-  const stops = useMemo(() => journeyStops(koda.skillId, index, lessonStars), [koda.skillId, index, lessonStars]);
+  const t = useWords();
+  const stops = useMemo(() => journeyStops(journey, koda.skillId, index, t, lessonStars), [journey, koda.skillId, index, t, lessonStars]);
   const build = useMemo(() => buildJourneyMap(stops), [stops]);
   const [ready, setReady] = useState(false);
+  const map = useRef<JourneyMapHandle | null>(null);
   return (
     <div className="absolute inset-0">
       <World3D
         build={build}
-        label={ta("journey.map")}
+        label={t("journey.map")}
         fallback={null}
+        onPick={(id) => map.current?.focusStop(Number(id.replace("stop-", "")))}
         onReady={(handle) => {
+          map.current = handle;
           void handle.arrive().then(() => {
             setReady(true);
-            void say(ta(`stops.${index + 1}`));
+            void say(journey[index].label);
           });
         }}
         onLost={onGo}
       />
+      <p className="pointer-events-none absolute inset-x-16 top-3 mx-auto max-w-xs rounded-full bg-white/85 px-3 py-1 text-center text-xs font-bold text-ink-900 shadow">
+        {t("journey.zoom")}
+      </p>
       <div className="pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2">
         <p className="rounded-full bg-white/90 px-4 py-1 text-base font-extrabold text-violet-800 shadow">
-          {index + 1}. {ta(`stops.${index + 1}`)}
+          {index + 1}. {journey[index].label}
         </p>
         <button
           type="button"
@@ -158,7 +199,7 @@ const MapPhase: React.FC<{ koda: KodaSDK; index: number; lessonStars?: Readonly<
           disabled={!ready}
           className="pointer-events-auto h-12 min-w-40 rounded-2xl bg-violet-600 px-6 text-lg font-extrabold text-white shadow-lg disabled:opacity-60"
         >
-          {ta("journey.go")}
+          {t("journey.go")}
         </button>
       </div>
     </div>
@@ -166,6 +207,7 @@ const MapPhase: React.FC<{ koda: KodaSDK; index: number; lessonStars?: Readonly<
 };
 
 const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): Promise<void>; onArrive(): void }> = ({ koda, accent, say, onArrive }) => {
+  const t = useWords();
   const trail = useRef<TrailHandle | null>(null);
   const [cue, setCue] = useState(0);
   const [cueOn, setCueOn] = useState(false);
@@ -184,18 +226,18 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
           },
           onClear: () => {
             playChrome(koda, "pop");
-            void say(ta("journey.nice"));
+            void say(t("journey.nice"));
           },
           onFall: () => {
             playChrome(koda, "thud");
             koda.haptics.tap();
             setFell(true);
-            void say(ta("journey.fell"));
+            void say(t("journey.fell"));
           },
           onArrive: () => {
             setThere(true);
             playChrome(koda, "success");
-            void spoken(say(ta("journey.arrived")), 2500).then(onArrive);
+            void spoken(say(t("journey.arrived")), 2500).then(onArrive);
           },
         },
         accent,
@@ -216,11 +258,11 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
     <div className="absolute inset-0">
       <World3D
         build={build}
-        label={ta("journey.jump")}
+        label={t("journey.jump")}
         fallback={null}
         onReady={(handle) => {
           trail.current = handle;
-          void say(ta("journey.jump"));
+          void say(t("journey.jump"));
         }}
         onLost={onArrive}
       />
@@ -230,7 +272,7 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
           type="button"
           onPointerDown={jump}
           onKeyDown={(e) => (e.key === " " || e.key === "Enter") && jump()}
-          aria-label={ta("journey.jump")}
+          aria-label={t("journey.jump")}
           className="absolute inset-0 z-10 cursor-pointer bg-transparent"
         />
       )}
@@ -240,18 +282,18 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
           className="pointer-events-none absolute inset-x-0 top-[38%] z-10 animate-[ping_0.7s_ease-out_1] text-center text-5xl font-black text-white drop-shadow-[0_3px_8px_rgba(60,30,140,0.7)]"
           aria-hidden
         >
-          {ta("journey.cue")}
+          {t("journey.cue")}
         </p>
       )}
       {!fell && !there && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-4 z-10 text-center text-xl font-extrabold text-white drop-shadow-[0_2px_6px_rgba(40,20,90,0.6)]">{ta("journey.jump")}</p>
+        <p className="pointer-events-none absolute inset-x-0 bottom-4 z-10 text-center text-xl font-extrabold text-white drop-shadow-[0_2px_6px_rgba(40,20,90,0.6)]">{t("journey.jump")}</p>
       )}
       {fell && (
         <div className="absolute inset-0 z-20 flex items-end justify-center bg-gradient-to-t from-ink-900/40 via-transparent to-transparent p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-5 text-center shadow-2xl" role="dialog" aria-label={ta("journey.fell")}>
-            <p className="text-lg font-extrabold text-ink-900">{ta("journey.fell")}</p>
+          <div className="w-full max-w-sm rounded-3xl bg-white p-5 text-center shadow-2xl" role="dialog" aria-label={t("journey.fell")}>
+            <p className="text-lg font-extrabold text-ink-900">{t("journey.fell")}</p>
             <button type="button" onClick={again} className="mt-3 h-12 w-full rounded-2xl bg-violet-600 text-lg font-extrabold text-white shadow-md">
-              {ta("journey.again")}
+              {t("journey.again")}
             </button>
           </div>
         </div>
@@ -273,11 +315,12 @@ export const GatePhase: React.FC<GatePhaseProps> = (props) =>
 
 /** Stones or lanterns: tap each one once. The child counts; the gate only opens when none is missed. */
 const TapGate: React.FC<GatePhaseProps & { kind: "stones" | "lanterns" }> = ({ kind, koda, accent, say, onSolved }) => {
+  const t = useWords();
   const spots: Vec3[] = useMemo(() => (kind === "stones" ? stonesLayout(3 + Math.floor(Math.random() * 3)) : lanternsLayout(5 + Math.floor(Math.random() * 3))), [kind]);
   const prefix = kind === "stones" ? "stone" : "lantern";
   const ids = spots.map((_, i) => `${prefix}-${i}`);
   const [tapped, setTapped] = useState<string[]>([]);
-  const [nudge, setNudge] = useState<string | null>(null);
+  const nudger = useNudge();
   const scene = useRef<GateHandle | null>(null);
   const [is3d, setIs3d] = useState(false);
   const build = useMemo(() => (kind === "stones" ? buildStonesGate(spots) : buildLanternsGate(spots, accent)), [kind, spots, accent]);
@@ -286,13 +329,13 @@ const TapGate: React.FC<GatePhaseProps & { kind: "stones" | "lanterns" }> = ({ k
   const tap = (id: string) => {
     if (done.current) return;
     if (tapped.includes(id)) {
-      setNudge(ta(`gate.${kind}.already`));
+      nudger.nudge(t(`gate.${kind}.already`));
       scene.current?.think();
       return;
     }
     const next = [...tapped, id];
     setTapped(next);
-    setNudge(null);
+    nudger.clear();
     koda.haptics.tap();
     playChrome(koda, "pop");
     scene.current?.mark(id, next.length);
@@ -300,7 +343,7 @@ const TapGate: React.FC<GatePhaseProps & { kind: "stones" | "lanterns" }> = ({ k
     if (next.length === spots.length) {
       done.current = true;
       void number
-        .then(() => spoken(say(ta(`gate.${kind}.done`, { count: spots.length }))))
+        .then(() => spoken(say(t(`gate.${kind}.done`, { count: spots.length }))))
         .then(() => scene.current?.finish() ?? Promise.resolve())
         .then(onSolved);
     }
@@ -315,7 +358,7 @@ const TapGate: React.FC<GatePhaseProps & { kind: "stones" | "lanterns" }> = ({ k
           key={id}
           type="button"
           onClick={() => tap(id)}
-          aria-label={n ? ta(`gate.${kind}.counted`, { n }) : ta(`gate.${kind}.label`, { n: i + 1 })}
+          aria-label={n ? t(`gate.${kind}.counted`, { n }) : t(`gate.${kind}.label`, { n: i + 1 })}
           className={flat ? "absolute flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-xl font-extrabold text-violet-700 shadow-md" : "sr-only"}
           style={flat ? { left: `${((p.x + 4) / 8) * 100}%`, top: `${((p.z + 3) / 6) * 100}%` } : undefined}
         >
@@ -325,10 +368,12 @@ const TapGate: React.FC<GatePhaseProps & { kind: "stones" | "lanterns" }> = ({ k
     });
 
   return (
-    <GateFrame prompt={ta(`gate.${kind}.prompt`)} nudge={nudge} say={say}>
+    <GateFrame prompt={t(`gate.${kind}.prompt`)} nudge={is3d ? null : nudger.text}
+      status={is3d ? nudger.text : null} say={say}>
       <World3D
         build={build}
-        label={ta(`gate.${kind}.prompt`)}
+        label={t(`gate.${kind}.prompt`)}
+        speech={nudger.speech}
         fallback={<div className="relative h-full w-full rounded-3xl bg-gradient-to-b from-sky-200 to-emerald-200">{buttons(true)}</div>}
         onReady={(handle) => {
           scene.current = handle;
@@ -347,9 +392,10 @@ const TapGate: React.FC<GatePhaseProps & { kind: "stones" | "lanterns" }> = ({ k
 
 /** Two bridges: tap planks to number them, then cross the bridge with more. */
 const BridgesGate: React.FC<GatePhaseProps> = ({ koda, say, onSolved }) => {
+  const t = useWords();
   const planks = useMemo(() => bridgesPuzzle(), []);
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [nudge, setNudge] = useState<string | null>(null);
+  const nudger = useNudge();
   const scene = useRef<GateHandle | null>(null);
   const [is3d, setIs3d] = useState(false);
   const build = useMemo(() => buildBridgesGate(planks), [planks]);
@@ -371,15 +417,15 @@ const BridgesGate: React.FC<GatePhaseProps> = ({ koda, say, onSolved }) => {
     if (done.current) return;
     const more = planks.left > planks.right ? "left" : "right";
     if (side !== more) {
-      setNudge(ta("gate.bridges.hint"));
+      nudger.nudge(t("gate.bridges.hint"));
       scene.current?.think();
-      void say(ta("gate.bridges.hint"));
+      void say(t("gate.bridges.hint"));
       return;
     }
     done.current = true;
-    setNudge(null);
+    nudger.clear();
     playChrome(koda, "success");
-    void spoken(say(ta("gate.bridges.done", { count: planks[side] })))
+    void spoken(say(t("gate.bridges.done", { count: planks[side] })))
       .then(() => scene.current?.finish(side) ?? Promise.resolve())
       .then(onSolved);
   };
@@ -395,7 +441,7 @@ const BridgesGate: React.FC<GatePhaseProps> = ({ koda, say, onSolved }) => {
               key={id}
               type="button"
               onClick={() => tapPlank(id)}
-              aria-label={n ? ta("gate.bridges.counted", { n }) : ta(side === "left" ? "gate.bridges.plankLeft" : "gate.bridges.plankRight", { n: i + 1 })}
+              aria-label={n ? t("gate.bridges.counted", { n }) : t(side === "left" ? "gate.bridges.plankLeft" : "gate.bridges.plankRight", { n: i + 1 })}
               className={flat ? "h-9 w-24 rounded-md bg-[#a0703f] text-sm font-bold text-white" : "sr-only"}
             >
               {flat ? n ?? "" : null}
@@ -407,23 +453,25 @@ const BridgesGate: React.FC<GatePhaseProps> = ({ koda, say, onSolved }) => {
 
   return (
     <GateFrame
-      prompt={ta("gate.bridges.prompt")}
-      nudge={nudge}
+      prompt={t("gate.bridges.prompt")}
+      nudge={is3d ? null : nudger.text}
+      status={is3d ? nudger.text : null}
       say={say}
       actions={
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => cross("left")} className="min-h-12 rounded-2xl bg-violet-600 px-3 text-base font-extrabold text-white shadow-md">
-            {ta("gate.bridges.left")}
+            {t("gate.bridges.left")}
           </button>
           <button type="button" onClick={() => cross("right")} className="min-h-12 rounded-2xl bg-violet-600 px-3 text-base font-extrabold text-white shadow-md">
-            {ta("gate.bridges.right")}
+            {t("gate.bridges.right")}
           </button>
         </div>
       }
     >
       <World3D
         build={build}
-        label={ta("gate.bridges.prompt")}
+        label={t("gate.bridges.prompt")}
+        speech={nudger.speech}
         fallback={<div className="flex h-full w-full items-center justify-around rounded-3xl bg-sky-200">{plankButtons(true)}</div>}
         onReady={(handle) => {
           scene.current = handle;
@@ -441,9 +489,10 @@ const BridgesGate: React.FC<GatePhaseProps> = ({ koda, say, onSolved }) => {
 };
 
 /** A gate's frame: the puzzle's instruction (said once), the scene, a nudge, and its buttons. */
-const GateFrame: React.FC<{ prompt: string; nudge: string | null; say(line: string): Promise<void>; actions?: React.ReactNode; children: React.ReactNode }> = ({
+const GateFrame: React.FC<{ prompt: string; nudge: string | null; status?: string | null; say(line: string): Promise<void>; actions?: React.ReactNode; children: React.ReactNode }> = ({
   prompt,
   nudge,
+  status,
   say,
   actions,
   children,
@@ -459,6 +508,11 @@ const GateFrame: React.FC<{ prompt: string; nudge: string | null; say(line: stri
         <p className="text-center text-base font-extrabold text-ink-900" role="status">
           {nudge ?? prompt}
         </p>
+        {status && (
+          <p className="sr-only" role="status">
+            {status}
+          </p>
+        )}
         {actions}
       </div>
     </div>

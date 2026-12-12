@@ -1,4 +1,4 @@
-import type { Vec3 } from "./physics";
+import type { Vec3 } from "../physics";
 
 export type JourneyPhase = "map" | "trail" | "gate" | "intro" | "play";
 

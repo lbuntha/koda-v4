@@ -8,3 +8,9 @@ export { GRAVITY, airTime, arcHeight, hopPath, springStep, squash, type Vec3 } f
 export { rowSlots } from "./pictures/row";
 export type { KodaAvatarHandle, AvatarPoseInput } from "./avatar/loadAvatar";
 export type { AvatarPose } from "./avatar/rig";
+export type { Verdict3D } from "./effects/verdict";
+export { VerdictControls } from "./VerdictControls";
+export { useStageFullscreen } from "./useStageFullscreen";
+export { createActor, ACTOR_MOVES, type Actor, type ActorMove, type ActorPose } from "./avatar/actor";
+export { driveAvatar } from "./avatar/drive";
+export { createDust } from "./effects/dust";
