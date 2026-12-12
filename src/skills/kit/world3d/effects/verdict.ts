@@ -1,6 +1,8 @@
-import type { Mesh, MeshBasicMaterial, PerspectiveCamera, Scene } from "three";
+import type { PerspectiveCamera, Scene } from "three";
 import { springStep, type Vec3 } from "../physics";
-import { boardFit, burstConfetti, CONFETTI_COLORS, stepConfetti, type ClearBand, type ConfettiBit } from "./verdictMath";
+import { buildStar } from "../props/star";
+import { createConfetti } from "./confetti";
+import { boardFit, type ClearBand } from "./verdictMath";
 
 /** What the verdict layer shows: right (with a star and confetti) or try again. */
 export interface Verdict3D {
@@ -178,31 +180,11 @@ export function createVerdictLayer(three: typeof import("three"), scene: Scene, 
   face.renderOrder = 21;
 
   /* ---------- the star (in the world, over Koda) ---------- */
-  const starShape = new three.Shape();
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? 0.17 : 0.4;
-    const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
-    if (i === 0) starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    else starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  starShape.closePath();
-  const star = new three.Mesh(
-    new three.ExtrudeGeometry(starShape, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2 }),
-    new three.MeshStandardMaterial({ color: "#8b5cf6", emissive: "#4c1d95", emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.25, transparent: true }),
-  );
+  const star = buildStar(three);
   star.visible = false;
   scene.add(star);
 
-  /* ---------- confetti (a fixed pool) ---------- */
-  const paper = new three.PlaneGeometry(0.07, 0.11);
-  const pieces: { mesh: Mesh; material: MeshBasicMaterial }[] = Array.from({ length: CONFETTI }, (_, i) => {
-    const material = new three.MeshBasicMaterial({ color: CONFETTI_COLORS[i % CONFETTI_COLORS.length], side: three.DoubleSide, transparent: true });
-    const mesh = new three.Mesh(paper, material);
-    mesh.visible = false;
-    scene.add(mesh);
-    return { mesh, material };
-  });
-  let bits: ConfettiBit[] = [];
+  const confetti = createConfetti(three, scene, CONFETTI);
 
   let pop = { x: 0, v: 0 };
   let tilt = { x: 0, v: 0 };
@@ -255,11 +237,7 @@ export function createVerdictLayer(three: typeof import("three"), scene: Scene, 
         starAt = 0;
         starScale = { x: 0, v: 10 };
         star.visible = true;
-        bits = burstConfetti({ x: focus.x, y: focus.y + 1.2, z: focus.z }, CONFETTI);
-        bits.forEach((b, i) => {
-          pieces[i].mesh.visible = true;
-          pieces[i].material.color.set(CONFETTI_COLORS[b.color]);
-        });
+        confetti.burst({ x: focus.x, y: focus.y + 1.2, z: focus.z });
       }
     },
     hide() {
@@ -289,36 +267,20 @@ export function createVerdictLayer(three: typeof import("three"), scene: Scene, 
         }
       }
 
-      if (bits.length) {
-        stepConfetti(bits, dt);
-        let alive = false;
-        bits.forEach((b, i) => {
-          const { mesh, material } = pieces[i];
-          mesh.position.set(b.x, b.y, b.z);
-          mesh.rotation.set(b.angle, b.angle * 0.7, b.angle * 0.3);
-          material.opacity = b.opacity;
-          mesh.visible = b.opacity > 0;
-          alive ||= b.opacity > 0;
-        });
-        if (!alive) bits = [];
-      }
+      confetti.update(dt);
     },
     dispose() {
       camera.remove(board);
       scene.remove(star);
       star.geometry.dispose();
-      (star.material as import("three").Material).dispose();
+      star.material.dispose();
       slab.geometry.dispose();
       face.geometry.dispose();
       slabMaterial.dispose();
       slabEdge.dispose();
       faceMaterial.dispose();
       texture.dispose();
-      for (const p of pieces) {
-        scene.remove(p.mesh);
-        p.material.dispose();
-      }
-      paper.dispose();
+      confetti.dispose();
     },
   };
 }

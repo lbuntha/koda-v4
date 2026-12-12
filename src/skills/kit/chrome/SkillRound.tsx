@@ -7,7 +7,7 @@ import { UIAnswerFlash, UIKidMessage } from "../../../components/ui";
 import { PracticeStepHeader, type StepTagLabels } from "./PracticeStepHeader";
 import { SkillHint } from "./SkillHint";
 import { SkillGuide, type WorkedExample } from "./SkillGuide";
-import { PracticeRoundCompleteModal } from "./RoundCompleteModal";
+import { PracticeRoundCompleteModal, type RoundResultsView } from "./RoundCompleteModal";
 import { SkillRoundTopBar, type SkillVoiceContext } from "./SkillRoundTopBar";
 import { withoutPracticeLabel } from "../practice";
 import type { RoundController } from "../round/useSkillRound";
@@ -70,6 +70,12 @@ export interface SkillRoundProps {
    * included; return null to fall back to the standard flash.
    */
   feedbackView?: (view: RoundFeedbackView) => React.ReactNode | null;
+  /**
+   * Draw the top of the results card (Koda and the stars) yourself, e.g. in 3D.
+   * The card keeps its words, numbers and buttons. `flat` is the standard
+   * picture, for a device that cannot draw yours.
+   */
+  resultsScene?: (view: RoundResultsView) => React.ReactNode;
   iconName?: string;
   iconTone?: string;
   voice?: SkillVoiceContext;
@@ -147,6 +153,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   contextTag,
   extras,
   feedbackView,
+  resultsScene,
   onStartOver,
   nudge,
   recommendation,
@@ -473,6 +480,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
 
       {round.score && (
         <PracticeRoundCompleteModal
+          scene={resultsScene}
           levelNumber={lessonNumber}
           levelTitle={title}
           totalLessons={lesson?.totalLessons}

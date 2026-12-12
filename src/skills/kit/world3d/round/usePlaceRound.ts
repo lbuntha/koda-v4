@@ -78,6 +78,8 @@ export function usePlaceRound<Q extends RoundQuestion, H extends TalkingPlace>({
         window.setTimeout(() => lineSeq.current === mine && setBubble(null), 500);
       });
   };
+  // Leaving the lesson ends the line with it: nothing talks over the next screen.
+  useEffect(() => () => koda.speech.stop(), [koda]);
   // A new question starts with a clean slate: no words left over from the last one.
   useEffect(() => setBubble(null), [round.question.id]);
 

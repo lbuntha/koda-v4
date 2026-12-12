@@ -13,6 +13,7 @@ import {
 } from "../../kit";
 import { numberWord } from "../../kit/number/words";
 import type { Vec3 } from "../../kit/world3d/physics";
+import { spoken } from "../../kit/world3d/journey/JourneyIntro";
 import { PlaceRound } from "../../kit/world3d/round/PlaceRound";
 import { usePlaceRound } from "../../kit/world3d/round/usePlaceRound";
 import { ta } from "../internal/i18n";
@@ -124,13 +125,14 @@ export const DuckPondRound: React.FC<CountActivityProps> = (activity) => {
 
   const finish = async (order: string[]) => {
     const handle = scene.current;
+    // After the last number has been said, so the chime is not over the word.
+    playChrome(koda, "success");
     await handle?.lineUp(order);
     setLined(true);
     handle?.cheer();
     /* Let the child see the row and hear the total before the popup covers it. */
     if (handle) {
-      void say(ta("pond.counted", { count: question.count }));
-      await new Promise((resolve) => window.setTimeout(resolve, ROW_PAUSE_MS));
+      await Promise.all([spoken(say(ta("pond.counted", { count: question.count }))), new Promise((resolve) => window.setTimeout(resolve, ROW_PAUSE_MS))]);
       if (scene.current !== handle) return;
     }
     round.submit({
@@ -157,11 +159,10 @@ export const DuckPondRound: React.FC<CountActivityProps> = (activity) => {
     koda.haptics.tap();
     playChrome(koda, "pop");
     scene.current?.markCounted(id, next.length, badges);
-    const spoken = say(numberWord(next.length));
+    const lastWord = say(numberWord(next.length));
     if (next.length === question.count) {
-      playChrome(koda, "success");
       koda.haptics.success();
-      finishing.after(spoken, () => void finish(next));
+      finishing.after(lastWord, () => void finish(next));
     }
   };
 

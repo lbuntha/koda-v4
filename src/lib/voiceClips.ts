@@ -65,6 +65,8 @@ interface VoiceRegistry {
   groups: Map<string, string[]>;
   /** Last variant played per group, so the next pick can avoid repeating it. */
   lastPlayed: Map<string, string>;
+  /** Cuts off the line that is speaking without a recording (see `claimVoice`). */
+  cut?: (() => void) | null;
 }
 
 const REGISTRY = Symbol.for("koda.voiceClips");
@@ -374,7 +376,7 @@ const play = (url: string, rate: number, onEnd?: () => void): boolean => {
   try {
     // Ends the previous line before this one takes the slot, so whoever was
     // waiting on it is told rather than left waiting on a clip that stopped.
-    stopClip();
+    stopVoice();
     const audio = new Audio(url);
     audio.playbackRate = Math.max(0.5, Math.min(2, rate));
     playing = audio;
@@ -411,6 +413,46 @@ export const stopClip = (): void => {
   settle();
 };
 
+/** A line that speaks without a recording: from the server, or the device's own voice. */
+export interface VoiceTurn {
+  /** False once something else has taken the speaker: do not start playing. */
+  live(): boolean;
+  /** How to silence this line; called when the next one starts. */
+  onCut(stop: () => void): void;
+  /** Settles when the line is cut off, so nobody is left waiting for its end. */
+  cut: Promise<void>;
+}
+
+/** Silence whatever is speaking, wherever its sound comes from. */
+export const stopVoice = (): void => {
+  stopClip();
+  const cut = registry.cut;
+  registry.cut = null;
+  cut?.();
+};
+
+/**
+ * Take the speaker for a line that has no recording.
+ *
+ * Recordings have always cut each other off, but a line from the server or the
+ * device's voice was outside that, and it starts late: it would play over the
+ * praise or the next line. Such a line claims the speaker first, checks
+ * `live()` once its sound has arrived, and says how to be silenced.
+ */
+export const claimVoice = (): VoiceTurn => {
+  stopVoice();
+  let live = true;
+  let silence: (() => void) | undefined;
+  let settled!: () => void;
+  const cut = new Promise<void>((resolve) => (settled = resolve));
+  registry.cut = () => {
+    live = false;
+    silence?.();
+    settled();
+  };
+  return { live: () => live, onCut: (stop) => (silence = stop), cut };
+};
+
 /**
  * Take the speaker, and silence whatever a skill was saying.
  *
@@ -429,7 +471,7 @@ export const holdVoiceFloor = (owner: string): (() => void) => {
   // Mid-word is exactly when this happens — a child taps Koda while a count is
   // still being spoken — so the line in flight stops rather than finishing over
   // the top of the greeting.
-  stopClip();
+  stopVoice();
   return () => {
     if (registry.floor === owner) registry.floor = null;
   };

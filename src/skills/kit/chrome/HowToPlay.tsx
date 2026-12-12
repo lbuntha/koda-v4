@@ -43,8 +43,12 @@ export interface HowToPlayProps {
   /** The skill's board at this step and phase. `moveMs` is the move's length, so a drawn line can keep pace with the hand. */
   scene(step: number, phase: DemoPhase, moveMs: number): React.ReactNode;
   onClose(): void;
-  /** Says a caption. The skill gates it on its own voice switch. */
-  speak?(line: string): void;
+  /**
+   * Says a caption. The skill gates it on its own voice switch. Return the
+   * promise of the line's end and the next step waits for it, so a caption is
+   * never cut off by the one after.
+   */
+  speak?(line: string): Promise<void> | void;
   title?: string;
 }
 
@@ -53,6 +57,8 @@ const MOVE_MS = 1200;
 const HOLD_MS = 1400;
 /** Without motion there is no hand to watch, so each result stays long enough to read. */
 const STILL_MS = 2600;
+/** The longest a step waits for its caption: a silent voice must not hold the demo. */
+const VOICE_CAP_MS = 7000;
 
 export const HowToPlay: React.FC<HowToPlayProps> = ({ open, steps, scene, onClose, speak, title }) => {
   const motionOK = useMotionOK();
@@ -74,11 +80,19 @@ export const HowToPlay: React.FC<HowToPlayProps> = ({ open, steps, scene, onClos
   // The clock: start → move → done → next step. A step with nothing to watch
   // move (no hand, or reduced motion) shows its result at once, on one timer.
   const still = !motionOK || !current?.hand?.length;
+  /** The caption being said now; null once it has ended. */
+  const voice = useRef<Promise<void> | null>(null);
   useEffect(() => {
     if (!open || finished || !current) return undefined;
-    const next = () => {
+    let here = true;
+    const forward = () => {
+      if (!here) return;
       setStep((s) => s + 1);
       setPhase("start");
+    };
+    const next = () => {
+      if (voice.current) void voice.current.then(forward);
+      else forward();
     };
     const hold = current.holdMs ?? HOLD_MS;
     const id = still
@@ -88,7 +102,10 @@ export const HowToPlay: React.FC<HowToPlayProps> = ({ open, steps, scene, onClos
         else if (phase === "move") setPhase("done");
         else next();
       }, phase === "start" ? ARRIVE_MS : phase === "move" ? moveMs : hold);
-    return () => window.clearTimeout(id);
+    return () => {
+      here = false;
+      window.clearTimeout(id);
+    };
   }, [open, finished, current, phase, moveMs, still]);
 
   // Each caption is said once, as its step begins.
@@ -96,11 +113,19 @@ export const HowToPlay: React.FC<HowToPlayProps> = ({ open, steps, scene, onClos
   useEffect(() => {
     if (!open) {
       said.current = -1;
+      voice.current = null;
       return;
     }
     if (!finished && phase === "start" && said.current !== step) {
       said.current = step;
-      speak?.(current.caption);
+      const line = speak?.(current.caption);
+      voice.current = null;
+      if (line) {
+        const mine = Promise.race([line.catch(() => {}), new Promise<void>((done) => window.setTimeout(done, VOICE_CAP_MS))]).then(() => {
+          if (voice.current === mine) voice.current = null;
+        });
+        voice.current = mine;
+      }
     }
   }, [open, finished, phase, step, current, speak]);
 

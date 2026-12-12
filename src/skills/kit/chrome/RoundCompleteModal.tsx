@@ -12,7 +12,19 @@ import { playSound } from "../../../utils/audio";
 import { levelBar, roundPraise } from "../round/roundPraise";
 import "./roundComplete.css";
 
+/** What the top of the results card shows, for a skill that draws it itself. */
+export interface RoundResultsView {
+  stars: 1 | 2 | 3;
+  /** A big win: three stars, a level up or the end of the path. */
+  celebrating: boolean;
+  /** The short praise, e.g. "Well done!". */
+  banner: string;
+  /** The standard picture and stars. */
+  flat: React.ReactNode;
+}
+
 interface PracticeRoundCompleteModalProps {
+  scene?: (view: RoundResultsView) => React.ReactNode;
   levelNumber: number;
   levelTitle: string;
   totalLessons?: number;
@@ -98,6 +110,7 @@ function RoundLevelProgress({ xpAfter, xpWon }: { xpAfter: number; xpWon: number
 }
 
 export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProps> = ({
+  scene,
   levelNumber,
   levelTitle,
   totalLessons,
@@ -183,6 +196,41 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
     }
   }
 
+  const picture = (
+    <div className={`round-results-hero ${celebrating ? "round-results-celebrate" : "round-results-encourage"}`}>
+      <div className="round-results-confetti" aria-hidden="true">
+        <Star className="round-results-sprinkle left-[8%] top-[59%] h-5 w-5 fill-amber-300 text-amber-400" />
+        <Star className="round-results-sprinkle right-[8%] top-[52%] h-6 w-6 fill-amber-300 text-amber-400" />
+        <span className="round-results-sprinkle left-[19%] top-[22%] h-2 w-4 rotate-[28deg] rounded-full bg-fuchsia-400" />
+        <span className="round-results-sprinkle right-[19%] top-[25%] h-2 w-4 -rotate-[35deg] rounded-full bg-sky-400" />
+        <span className="round-results-sprinkle left-[20%] top-[80%] h-2 w-3 -rotate-[38deg] rounded-full bg-sky-400" />
+        <span className="round-results-sprinkle right-[20%] top-[79%] h-2 w-3 rotate-[37deg] rounded-full bg-violet-400" />
+      </div>
+      <img
+        src={celebrating ? celebrate : encourage}
+        alt=""
+        width={celebrating ? 336 : 319}
+        height={300}
+        className="round-results-mascot"
+      />
+      <span className="round-results-banner">{banner}</span>
+    </div>
+  );
+  const starRow = (
+    <div className="flex items-center justify-center gap-2 sm:gap-3" aria-hidden="true">
+      {([1, 2, 3] as const).map((n) => (
+        <span key={n} data-earned={n <= stars} className="round-results-star inline-grid h-11 w-11 place-items-center sm:h-[3.3rem] sm:w-[3.3rem]">
+          <Star
+            className={`h-[91%] w-[91%] ${n <= stars
+              ? "fill-amber-300 text-amber-500 drop-shadow-sm"
+              : "fill-violet-100 text-violet-300 dark:fill-violet-950 dark:text-violet-600"}`}
+            strokeWidth={1.5}
+          />
+        </span>
+      ))}
+    </div>
+  );
+
   return (
     <div
       id="practice-round-complete-backdrop"
@@ -200,24 +248,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
         className="round-results-card relative max-h-[calc(100dvh-1rem)] w-full max-w-[36rem] overflow-y-auto overscroll-contain rounded-[1.75rem] border border-violet-100 bg-surface px-4 pb-3 pt-3 text-center shadow-2xl outline-none dark:border-violet-800/60 sm:max-h-[calc(100dvh-2rem)] sm:rounded-[2.25rem] sm:px-8 sm:pb-4"
       >
         <header className="space-y-1">
-          <div className={`round-results-hero ${celebrating ? "round-results-celebrate" : "round-results-encourage"}`}>
-            <div className="round-results-confetti" aria-hidden="true">
-              <Star className="round-results-sprinkle left-[8%] top-[59%] h-5 w-5 fill-amber-300 text-amber-400" />
-              <Star className="round-results-sprinkle right-[8%] top-[52%] h-6 w-6 fill-amber-300 text-amber-400" />
-              <span className="round-results-sprinkle left-[19%] top-[22%] h-2 w-4 rotate-[28deg] rounded-full bg-fuchsia-400" />
-              <span className="round-results-sprinkle right-[19%] top-[25%] h-2 w-4 -rotate-[35deg] rounded-full bg-sky-400" />
-              <span className="round-results-sprinkle left-[20%] top-[80%] h-2 w-3 -rotate-[38deg] rounded-full bg-sky-400" />
-              <span className="round-results-sprinkle right-[20%] top-[79%] h-2 w-3 rotate-[37deg] rounded-full bg-violet-400" />
-            </div>
-            <img
-              src={celebrating ? celebrate : encourage}
-              alt=""
-              width={celebrating ? 336 : 319}
-              height={300}
-              className="round-results-mascot"
-            />
-            <span className="round-results-banner">{banner}</span>
-          </div>
+          {scene ? scene({ stars, celebrating, banner, flat: <>{picture}{starRow}</> }) : picture}
           <h2 id={titleId} className="text-[1.55rem] font-bold leading-tight tracking-tight text-ink sm:text-3xl">{praise.headline}</h2>
           <p id={noteId} className="text-sm leading-snug text-body sm:text-base">{praise.note}</p>
           <p className="mx-auto inline-block max-w-full rounded-full bg-violet-100/70 px-3 py-1 text-xs font-medium text-violet-950 dark:bg-violet-950/70 dark:text-violet-200 sm:text-sm">
@@ -229,18 +260,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
         </header>
 
         <div className="round-results-ratings mb-3 mt-2">
-          <div className="flex items-center justify-center gap-2 sm:gap-3" aria-hidden="true">
-            {([1, 2, 3] as const).map((n) => (
-              <span key={n} data-earned={n <= stars} className="round-results-star inline-grid h-11 w-11 place-items-center sm:h-[3.3rem] sm:w-[3.3rem]">
-                <Star
-                  className={`h-[91%] w-[91%] ${n <= stars
-                    ? "fill-amber-300 text-amber-500 drop-shadow-sm"
-                    : "fill-violet-100 text-violet-300 dark:fill-violet-950 dark:text-violet-600"}`}
-                  strokeWidth={1.5}
-                />
-              </span>
-            ))}
-          </div>
+          {!scene && starRow}
           <p className={remaining ? `mt-0.5 text-sm font-bold ${violet}` : "sr-only"}>
             {t("round.starsOutOfThree", { count: stars })}
           </p>

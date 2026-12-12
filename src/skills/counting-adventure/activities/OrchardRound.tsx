@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { composeHints, guideSetup, isPractice, playChrome, useGuide, type DemoPhase, type DemoStep, type RoundQuestion } from "../../kit";
 import { numberWord } from "../../kit/number/words";
+import { spoken } from "../../kit/world3d/journey/JourneyIntro";
 import { PlaceRound } from "../../kit/world3d/round/PlaceRound";
 import { usePlaceRound } from "../../kit/world3d/round/usePlaceRound";
 import { ta } from "../internal/i18n";
@@ -213,8 +214,7 @@ export const OrchardRound: React.FC<CountActivityProps> = (activity) => {
     handle?.cheer();
     if (handle) {
       /* Let the child see the row and hear the total before the board shows. */
-      void say(ta("orchard.counted", { count: question.count }), { quiet: true });
-      await new Promise((resolve) => window.setTimeout(resolve, ROW_PAUSE_MS));
+      await Promise.all([spoken(say(ta("orchard.counted", { count: question.count }), { quiet: true })), new Promise((resolve) => window.setTimeout(resolve, ROW_PAUSE_MS))]);
       if (mine !== turn.current) return;
     }
     round.submit({

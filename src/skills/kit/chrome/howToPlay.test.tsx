@@ -45,6 +45,22 @@ describe("How to play", () => {
     expect(speak.mock.calls.map((c) => c[0])).toEqual(["First, look.", "Then tap.", "Then drag."]);
   });
 
+  it("waits for a caption to finish being said before the next step cuts it off", async () => {
+    let finish!: () => void;
+    const speak = vi.fn(() => new Promise<void>((done) => (finish = done)));
+    render(<HowToPlay open steps={steps} scene={scene} onClose={() => {}} speak={speak} />);
+    advance(2500);
+    expect(screen.getByTestId("how-to-play-caption").textContent).toBe("First, look.");
+    await act(async () => finish());
+    expect(screen.getByTestId("how-to-play-caption").textContent).toBe("Then tap.");
+  });
+
+  it("a voice that never reports its end does not hold the demo for ever", async () => {
+    render(<HowToPlay open steps={steps} scene={scene} onClose={() => {}} speak={() => new Promise<void>(() => {})} />);
+    for (let i = 0; i < 12; i++) await act(async () => void vi.advanceTimersByTime(1000));
+    expect(screen.getByTestId("how-to-play-caption").textContent).not.toBe("First, look.");
+  });
+
   it("draws the hand only for steps that have one", () => {
     render(<HowToPlay open steps={steps} scene={scene} onClose={() => {}} />);
     expect(screen.queryByTestId("how-to-play-hand")).toBeNull();

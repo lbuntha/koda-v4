@@ -84,6 +84,8 @@ export interface World3DProps<H extends PlaceHandle> {
   verdict?: Verdict3D | null;
   /** What Koda says, in a 3D bubble over their head (lines and "not yet" nudges). null hides it. */
   speech?: Speech3D | null;
+  /** Stop drawing while something covers the scene (the results card), to spare the phone. */
+  paused?: boolean;
 }
 
 /** A tap moves less than this; more is a drag. */
@@ -105,7 +107,9 @@ export function prefersMotion(): boolean {
  * here, on demand; until it is ready, and forever when it cannot run, the
  * `fallback` is the game.
  */
-export function World3D<H extends PlaceHandle>({ build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null }: World3DProps<H>) {
+export function World3D<H extends PlaceHandle>({ build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false }: World3DProps<H>) {
+  const resting = useRef(paused);
+  resting.current = paused;
   const speechLayer = useRef<SpeechLayer | null>(null);
   const latestSpeech = useRef<Speech3D | null>(speech);
   // The verdict board speaks for Koda: no bubble beside it saying the same words.
@@ -370,6 +374,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       const loop = (now: number) => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
+        frame = requestAnimationFrame(loop);
+        if (resting.current) return;
         flyStep(dt);
         motions.update(dt);
         reactions.update(dt);
@@ -379,7 +385,6 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         const under = handle.speakBelow?.();
         bubble.update(dt, under ?? { x: head.x, y: head.y + 1.55, z: head.z }, canvas.clientWidth, Boolean(under));
         renderer.render(scene, camera);
-        frame = requestAnimationFrame(loop);
       };
       frame = requestAnimationFrame(loop);
       cleanup = () => {

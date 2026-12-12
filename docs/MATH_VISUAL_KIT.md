@@ -108,6 +108,7 @@ args), `say`, `sound`, `wait`, `camera`, `together` (at once), `sequence` (one a
 | Number badge over a counted thing | `effects/badge.ts` |
 | Right / try-again board, star, confetti | `effects/verdict.ts` + `VerdictControls` |
 | Koda's speech bubble, "Not yet" nudge | `effects/speech.ts` + `useNudge` |
+| Confetti bursts | `effects/confetti.ts` |
 
 All pool their pieces (no allocation while playing) and draw nothing under reduced motion.
 
@@ -116,6 +117,7 @@ All pool their pieces (no allocation while playing) and draw nothing under reduc
 - `buildFruitTree` + `crownFront`: a leafy tree and the spots on its front where things hang.
 - `buildLeafClump`: leaves that half hide something. `buildMango`. `effects/leaves`: leaves that flutter down.
 - `buildBasket`: a basket with packing `slots` and a `cover` cloth for "how many are inside?".
+- `buildStar`: a fat, shiny star.
 
 ## The screen around a place (`round/`)
 
@@ -129,6 +131,18 @@ A scene can also tell the stage about its space:
 - `keepClear()`: spots the right/wrong board must not cover (the counted row).
 - `speakBelow()`: hang Koda's bubble under a spot, when what matters is overhead.
 - `backdrops()`: big things behind small ones (a tree behind its fruit), so a near tap picks the fruit.
+
+**The end of a lesson** is 3D too: `<ResultsStage>` puts Koda on a podium and pops in the earned
+stars. It is the top of the standard results card, so any `SkillRound` can use it, 3D place or not:
+`resultsScene={(results) => <ResultsStage results={results} />}`.
+
+**Full screen:** use `useStageFullscreen` with `FULL_STAGE`. The whole page goes full screen and the
+stage fills it at layer 45, under every popup (50 and up). Never put the stage element itself in
+browser full screen: the browser then hides every popup outside it.
+
+**Voice:** there is one speaker. A new line always stops the one before it, recorded or live, so
+two voices never overlap. When a line must be heard to its end, wait for it:
+`await spoken(say(line))` (it gives up after 4.5 s, so silence never holds a child).
 
 ## Rules
 

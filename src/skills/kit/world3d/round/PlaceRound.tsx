@@ -6,8 +6,9 @@ import { SkillRound } from "../../chrome/SkillRound";
 import type { WorkedExample } from "../../chrome/SkillGuide";
 import type { GuideController } from "../../round/useGuide";
 import type { RoundQuestion } from "../../round/useSkillRound";
+import { ResultsStage } from "../results/ResultsStage";
 import { JourneyIntro, type JourneyStop } from "../journey/JourneyIntro";
-import { useStageFullscreen } from "../useStageFullscreen";
+import { FULL_STAGE, useStageFullscreen } from "../useStageFullscreen";
 import { VerdictControls } from "../VerdictControls";
 import { World3D, type PlaceBuilder } from "../World3D";
 import type { PlaceRoundState, TalkingPlace } from "./usePlaceRound";
@@ -51,8 +52,7 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
   const { koda, lesson, round, copy, practising, speaks, nudger, is3d, verdict, bubble, say, arrived, started, demo } = place;
   const { t } = useT();
   const stage = useRef<HTMLDivElement>(null);
-  /* Real fullscreen where the phone allows it; on iPhone the stage fills the screen itself. */
-  const { full, filling, toggle: toggleFull } = useStageFullscreen(stage);
+  const { full, toggle: toggleFull } = useStageFullscreen();
 
   /* The start screen: what this lesson is and how to play, said by Koda, then Start. */
   const introduce = () => void say(copy.audioPrompt ?? prompt);
@@ -62,8 +62,14 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
     if (arrived) introduce();
   }, [arrived]);
 
+  const closeDemo = () => {
+    koda.speech.stop();
+    demo.close();
+  };
+
   return (
     <SkillRound
+      resultsScene={(results) => <ResultsStage results={results} />}
       feedbackView={is3d ? (view) => <VerdictControls view={view} stage={stage.current} onVerdict={place.setVerdict} /> : undefined}
       koda={koda}
       lesson={lesson}
@@ -93,10 +99,8 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
         <div
           ref={stage}
           className={
-            filling
-              ? "fixed inset-0 z-[200] h-[100dvh] w-screen bg-sky-200"
-              : full
-              ? "relative h-full w-full bg-sky-200"
+            full
+              ? `${FULL_STAGE} bg-sky-200`
               : "relative isolate w-full overflow-hidden rounded-3xl aspect-[4/5] max-h-[calc(100dvh-180px)] sm:aspect-auto sm:h-[calc(100dvh-210px)] sm:min-h-[340px] sm:max-h-[860px]"
           }
         >
@@ -116,6 +120,7 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
             <World3D
               key={round.question.id}
               verdict={verdict}
+              paused={Boolean(round.score)}
               speech={nudger.speech ?? (bubble && started ? { key: place.lineKey, tone: "say", text: bubble } : null)}
               build={props.build}
               label={sceneLabel}
@@ -190,14 +195,14 @@ export function PlaceRound<Q extends RoundQuestion, H extends TalkingPlace>(prop
             onClick={toggleFull}
             aria-label={full ? t("round.exitFullscreen") : t("round.fullscreen")}
             className="absolute left-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-ink-900 shadow-md"
-            style={filling ? { top: "calc(0.75rem + env(safe-area-inset-top))" } : undefined}
+            style={full ? { top: "calc(0.75rem + env(safe-area-inset-top))" } : undefined}
           >
             {full ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
           </button>
         </div>
       </div>
       {!practising && (
-        <HowToPlay open={demo.open} steps={demoSteps} scene={props.demoScene} onClose={demo.close} speak={(line) => void say(line)} />
+        <HowToPlay open={demo.open} steps={demoSteps} scene={props.demoScene} onClose={closeDemo} speak={(line) => say(line)} />
       )}
     </SkillRound>
   );

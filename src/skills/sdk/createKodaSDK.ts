@@ -10,7 +10,7 @@ import {
   speakKhmer,
   speakWebSpeech,
 } from "../../utils/audio";
-import { playClip, stopClip, voiceFloorHeld } from "../../lib/voiceClips";
+import { claimVoice, playClip, stopVoice, voiceFloorHeld } from "../../lib/voiceClips";
 import { noteHeardLine } from "../../lib/heardLines";
 import { BASE_LANGUAGE, currentLanguage } from "../../lib/i18n";
 import { triggerHaptic, triggerTapPopHaptic, type HapticType } from "../../utils/haptics";
@@ -298,31 +298,39 @@ export function createKodaSDK(
         const lang = currentLanguage();
         if (lang !== BASE_LANGUAGE) noteHeardLine(skillId, lang, text);
 
+        /*
+         * One voice at a time, however the line is made. A line from the server
+         * starts late, so it takes the speaker now (stopping the one before it)
+         * and gives up if something newer has spoken by the time it arrives.
+         */
+        const turn = claimVoice();
+
         // Khmer has no server voice: a Khmer device voice, or silence.
         if (isKhmerText(text)) {
-          await new Promise<void>((resolve) => {
-            speakKhmer(text, opts?.rate ?? 1, resolve);
-          });
+          turn.onCut(() => window.speechSynthesis?.cancel());
+          await Promise.race([turn.cut, new Promise<void>((resolve) => void speakKhmer(text, opts?.rate ?? 1, resolve))]);
           return;
         }
 
-        const data = await postJson<{ audio?: string }>(
-          "/api/tutor/speech",
-          { text, voice: "Kore" },
-          SPEECH_TIMEOUT_MS,
-        );
+        const data = await Promise.race([
+          turn.cut.then(() => null),
+          postJson<{ audio?: string }>("/api/tutor/speech", { text, voice: "Kore" }, SPEECH_TIMEOUT_MS),
+        ]);
+        // The coach may have taken the floor, or a newer line the speaker.
+        if (!turn.live() || voiceFloorHeld()) return;
         if (data?.audio) {
           const source = playBase64Pcm(data.audio);
-          if (source) await new Promise<void>((resolve) => (source.onended = () => resolve()));
+          if (!source) return;
+          turn.onCut(() => source.stop());
+          await Promise.race([turn.cut, new Promise<void>((resolve) => (source.onended = () => resolve()))]);
           return;
         }
         // Server unavailable or no key configured — the browser still speaks.
-        await new Promise<void>((resolve) => {
-          speakWebSpeech(text, opts?.rate, resolve);
-        });
+        turn.onCut(() => window.speechSynthesis?.cancel());
+        await Promise.race([turn.cut, new Promise<void>((resolve) => void speakWebSpeech(text, opts?.rate, resolve))]);
       },
       stop() {
-        stopClip();
+        stopVoice();
         window.speechSynthesis?.cancel();
       },
       isEnabled() {

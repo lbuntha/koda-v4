@@ -291,3 +291,20 @@ describe("what the card does not repeat", () => {
     expect(screen.getByText("One more round")).toBeTruthy();
   });
 });
+
+describe("a skill that draws Koda and the stars itself", () => {
+  it("gets the stars and the praise, and the card keeps its words and buttons", () => {
+    draw({ scene: (view) => <p data-testid="scene">{`${view.stars} ${view.celebrating} ${view.banner}`}</p> });
+    expect(screen.getByTestId("scene").textContent).toBe("2 false Well done!");
+    expect(document.querySelector(".round-results-mascot")).toBeNull();
+    expect(document.querySelectorAll(".round-results-star")).toHaveLength(0);
+    expect(screen.getByText("+40")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^practice again$/i })).toBeTruthy();
+  });
+
+  it("can fall back to the standard picture, stars included", () => {
+    draw({ scene: (view) => view.flat });
+    expect(document.querySelector(".round-results-mascot")).toBeTruthy();
+    expect(document.querySelectorAll(".round-results-star")).toHaveLength(3);
+  });
+});

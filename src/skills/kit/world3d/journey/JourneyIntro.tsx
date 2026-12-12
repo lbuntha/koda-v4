@@ -50,7 +50,7 @@ const useWords = () => useContext(Words);
  * Wait for Koda's line, but never longer than `ms`: a voice that is cut off
  * (or never reports its end) must not leave the child stuck at the gate.
  */
-export const spoken = (line: Promise<void>, ms = 3500): Promise<void> =>
+export const spoken = (line: Promise<void>, ms = 4500): Promise<void> =>
   Promise.race([line, new Promise<void>((done) => window.setTimeout(done, ms))]);
 
 /** Map stops for this learner: done stops carry stars, this one glows, later ones wait. */
@@ -237,7 +237,7 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
           onArrive: () => {
             setThere(true);
             playChrome(koda, "success");
-            void spoken(say(t("journey.arrived")), 2500).then(onArrive);
+            void spoken(say(t("journey.arrived"))).then(onArrive);
           },
         },
         accent,
