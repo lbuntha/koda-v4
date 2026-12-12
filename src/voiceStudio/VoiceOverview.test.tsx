@@ -44,7 +44,7 @@ describe('VoiceOverview', () => {
     render(<VoiceOverview onOpen={onOpen} />);
 
     const counting = within(
-      await screen.findByRole('row', { name: /Counting/ }, { timeout: 20_000 }),
+      await screen.findByRole('row', { name: /^Counting(?! Adventure)/ }, { timeout: 20_000 }),
     );
     expect(counting.getByText('Running 2/10')).toBeTruthy();
     expect(counting.getByText(/^1 of \d+$/)).toBeTruthy();
