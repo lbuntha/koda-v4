@@ -38,9 +38,9 @@ export interface JourneyMapHandle extends PlaceHandle {
  * along the path from the last stop to this one.
  */
 export function buildJourneyMap(stops: readonly MapStop[]): PlaceBuilder<JourneyMapHandle> {
-  return ({ three, scene, camera, motion, avatar, view }) => {
+  return ({ three, scene, camera, motion, avatar, view, motions }) => {
     const { Group, CylinderGeometry, BoxGeometry } = three;
-    const world = buildOutdoor(three, scene, motion);
+    const world = buildOutdoor(three, scene, motions);
     const { root, add } = world;
     const at = mapStops(stops.length);
     const currentIndex = Math.max(0, stops.findIndex((s) => s.state === "current"));
@@ -195,7 +195,11 @@ export function buildJourneyMap(stops: readonly MapStop[]): PlaceBuilder<Journey
       root.add(g);
     });
     /* A soft halo that breathes under the current stop. */
-    const halo = glow;
+    if (glow) {
+      (glow.material as import("three").MeshStandardMaterial).opacity = 0.55;
+      motions.add(glow, { motion: "pulse", amount: 0.08, speed: 3 }, { phase: 0 });
+      motions.add(glow, { motion: "twinkle", amount: 0.73, speed: 3 });
+    }
 
     /* ---------- the lesson card (zoomed in) ---------- */
     const card = (() => {
@@ -364,11 +368,6 @@ export function buildJourneyMap(stops: readonly MapStop[]): PlaceBuilder<Journey
       update(dt) {
         clock += dt;
         world.update(dt, clock);
-        if (halo && motion) {
-          const s = 1 + Math.sin(clock * 3) * 0.08;
-          halo.scale.set(s, 1, s);
-          (halo.material as import("three").MeshStandardMaterial).opacity = 0.55 + Math.sin(clock * 3) * 0.2;
-        }
         driveAvatar(avatar, koda.step(dt));
         card.update(dt);
         for (const b of boards) b.board.rotation.y = Math.atan2(camera.position.x - b.world.x, camera.position.z - b.world.z);

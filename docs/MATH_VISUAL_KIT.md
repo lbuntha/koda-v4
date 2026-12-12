@@ -1,0 +1,120 @@
+# Math Visual Kit: 3D scenes (`src/skills/kit/world3d/`)
+
+The shared parts every 3D activity is built from: maths first (Counting Adventure),
+then science, language and art. A future Activity Studio builds scenes from the same
+parts, so **everything that moves is described as data**, never as frame code in a place.
+
+## A place in one screen
+
+A place is a `PlaceBuilder`: it gets a `PlaceContext`, builds its things, and returns a
+`PlaceHandle` (what can be tapped, `update(dt)`, `dispose()`).
+
+```ts
+export const buildOrchard = (layout): PlaceBuilder<OrchardHandle> =>
+  ({ three, scene, camera, motion, avatar, motions, reactions }) => {
+    const world = buildOutdoor(three, scene, motions); // sky, meadow, trees, drifting clouds
+    const koda = createActor({ x: -3, y: 0, z: -2.5 });
+    koda.restFacing(0);                                 // waits facing the child
+    for (const leaf of leaves) motions.add(leaf, { motion: "sway" });
+    const script = createScriptPlayer({ names, actors: new Map([["koda", koda]]), motions, reactions, motion });
+    return {
+      pickables: () => mangoes,
+      async markCounted(id) {
+        await script.play([
+          { act: "walkTo", to: id, offset: { x: -0.6 } },
+          { react: id, do: { move: "drop", floor: 0.3, to: { x: 1, z: 2 } } },
+          { effect: "dust", at: id },
+        ]);
+      },
+      update(dt) {
+        script.update(dt);
+        driveAvatar(avatar, koda.step(dt));
+      },
+      dispose() { script.cancel(); /* … */ },
+    };
+  };
+```
+
+World3D runs `motions` and `reactions` every frame before `update`.
+
+## The four kinds of movement
+
+| Kind | Where | Use it for |
+|---|---|---|
+| **Koda's standard moves** | `avatar/actor.ts` (`createActor`, `ACTOR_MOVES`) | everything Koda does: walk, run, jump, hop, fall, cheer, think, talk, point… Physics, springs, face toward the child. Draw with `driveAvatar`. |
+| **Motions** (always on) | `motion/recipes.ts`, `ctx.motions` | ambient life: `motions.add(obj, { motion: "bob" })` |
+| **Reactions** (one-off) | `motion/reactions.ts`, `ctx.reactions` | answering a tap or event: `await reactions.react(obj, { move: "hop" })` |
+| **Scene scripts** (in order) | `sequence/script.ts` | moments: a list of steps naming things |
+
+### Motions
+
+`sway` `bob` `paddle` `drift` `spin` `pulse` `breathe` `flutter` `orbit` `swing` `wave`
+`wander` `hover` `twinkle` `flicker`. All options are in `MotionRecipe`.
+
+- Each object gets its own rhythm (`phase`), so a field of reeds never moves in step.
+- Several motions on one object add up (a duck paddles *and* bobs).
+- `swing` is a real pendulum (period 2π√(L/g)); `wave` passes along a row by `index`
+  (counting order, reading direction); `wander` roams, stops and faces where it goes.
+- `twinkle`/`flicker` give the object its own material copy, so only it glows.
+- Under reduced motion nothing moves; never put meaning in a motion.
+- `motions.remove(obj, keepPose)`: stop. With `keepPose` it stays where it is (a duck
+  leaving the water).
+
+### Reactions
+
+`hop` `hopTo` `pop` `squash` `wiggle` `shake` `glow` `sink` `rise` `drop` `roll` `flip`
+`grow` `followPath` `balance` `paintFill` `drawOn`. All options are in `Reaction`.
+
+- Each returns a Promise that settles when done; one reaction per object at a time
+  (a new one lands the old one first).
+- While an object reacts, its motions pause; afterwards they carry on from its new spot
+  **without a jump**.
+- `flip` takes `{ onHalf }` to swap a card's face; `balance` stays tilted (a seesaw
+  comparing two groups); `drawOn` draws a line or tube (letters, art).
+- Under reduced motion every reaction lands at its end at once.
+
+### Scene scripts
+
+```ts
+await player.play([
+  { act: "walkTo", to: "duck-2", offset: { x: -0.6 } },
+  { together: [
+      { act: "point", on: true },
+      { sequence: [{ wait: 0.3 }, { react: "duck-2", do: { move: "hopTo", to: "bank-2" } }] },
+  ]},
+  { effect: "splash", at: "bank-2" },
+  { say: "two" },
+]);
+```
+
+Steps: `act` (any standard move, `who` defaults to `koda`), `react`, `motion` (add/stop),
+`show` (`pop`)/`hide`, `effect` (what the place offers), `run` (a place action with plain
+args), `say`, `sound`, `wait`, `camera`, `together` (at once), `sequence` (one after another).
+
+- Steps name things (`names` map) or give coordinates; `offset` nudges a spot.
+- `cancel()` stops every script now and lands its reactions: call it on a new question,
+  Skip, and in `dispose`.
+- Reduced motion: moves land at once, waits are skipped, speech still plays.
+- An unknown name skips that step and reports it (`onProblem`): a studio-written script
+  never crashes a lesson.
+- Scripts are plain JSON: this is the format an Activity Studio writes.
+
+## Effects
+
+| Effect | File |
+|---|---|
+| Dust puffs (footsteps, landings) | `effects/dust.ts` |
+| Water rings, splashes, idle rings | `effects/water.ts` |
+| Number badge over a counted thing | `effects/badge.ts` |
+| Right / try-again board, star, confetti | `effects/verdict.ts` + `VerdictControls` |
+| Koda's speech bubble, "Not yet" nudge | `effects/speech.ts` + `useNudge` |
+
+All pool their pieces (no allocation while playing) and draw nothing under reduced motion.
+
+## Rules
+
+- Koda faces the child whenever waiting (`restFacing`); the camera sits in front.
+- Messages to the child inside 3D are 3D (speech bubble, verdict board), sized to the
+  screen and fitting their words.
+- No yellow; the badge and accents use violet, sky, rose, emerald, indigo.
+- Every part is general: words come from the skill, stops and layouts are data.

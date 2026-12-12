@@ -1,4 +1,5 @@
 import type { BufferGeometry, Group, Mesh, MeshStandardMaterial, Object3D } from "three";
+import type { Motions } from "./motion/motions";
 
 /**
  * The shared outdoor world every Math Visual Kit place stands in: sky, sun with
@@ -13,7 +14,8 @@ export interface Outdoor {
   update(dt: number, clock: number): void;
 }
 
-export function buildOutdoor(three: typeof import("three"), scene: import("three").Scene, motion: boolean): Outdoor {
+/** `motions`: the place's motions (ctx.motions); the clouds drift and float with them. */
+export function buildOutdoor(three: typeof import("three"), scene: import("three").Scene, motions: Motions): Outdoor {
   const { Group: GroupCtor, Mesh: MeshCtor, MeshStandardMaterial: Standard, SphereGeometry, CylinderGeometry, ConeGeometry, Color } = three;
   const root = new GroupCtor();
   scene.add(root);
@@ -92,16 +94,15 @@ export function buildOutdoor(three: typeof import("three"), scene: import("three
     root.add(cloud);
     clouds.push(cloud);
   }
+  clouds.forEach((cloud, i) => {
+    motions.add(cloud, { motion: "drift", along: "x", speed: 0.18 + i * 0.06, wrap: [-16, 16] });
+    motions.add(cloud, { motion: "bob", amount: 0.25, speed: 0.3 });
+  });
 
   return {
     root,
     add,
-    update(dt, clock) {
-      if (!motion) return;
-      for (const [i, cloud] of clouds.entries()) {
-        cloud.position.x = ((cloud.position.x + dt * (0.18 + i * 0.06) + 16) % 32) - 16;
-        cloud.position.y += Math.sin(clock * 0.3 + i) * 0.0015;
-      }
-    },
+    // Everything here moves with the kit's motions now; kept so places need not change.
+    update() {},
   };
 }

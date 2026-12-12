@@ -6,6 +6,7 @@ import { driveAvatar } from "../avatar/drive";
 import { disposeTree } from "../avatar/loadAvatar";
 import { buildOutdoor, type Outdoor } from "../scenery";
 import { numberBadge } from "../effects/badge";
+import { createWater } from "../effects/water";
 
 /** Every gate: tap things to number them; Koda reacts; `finish` plays the way through. */
 export interface GateHandle extends PlaceHandle {
@@ -32,7 +33,7 @@ interface Rig {
 /** Shared Koda + world for gate scenes: Koda uses the kit's standard moves. */
 function gateRig(ctx: Parameters<PlaceBuilder<PlaceHandle>>[0], start: Vec3, restYaw = 0.35): Rig {
   const { three, scene, motion, avatar } = ctx;
-  const world = buildOutdoor(three, scene, motion);
+  const world = buildOutdoor(three, scene, ctx.motions);
   world.root.add(avatar.root);
   // Koda waits facing the camera (the +z side) so the child always sees their face.
   const koda = createActor(start, restYaw);
@@ -88,6 +89,8 @@ export function buildStonesGate(stones: readonly Vec3[]): PlaceBuilder<GateHandl
     const { add, root } = { add: rig.world.add, root: rig.world.root };
     const water = add(root, new three.BoxGeometry(12, 0.06, 4.2), "#4fb0de", 0, 0.01, 0);
     water.castShadow = false;
+    const ripples = createWater(three, root, 0.05, ctx.motion);
+    ripples.idle({ minX: -5, maxX: 5, minZ: -1.8, maxZ: 1.8 }, 1.6);
     const nodes = new Map<string, Object3D>();
     stones.forEach((p, i) => {
       const stone = add(root, new three.CylinderGeometry(0.42, 0.5, 0.18, 9), "#a9ad9f", p.x, 0.09, p.z);
@@ -105,8 +108,12 @@ export function buildStonesGate(stones: readonly Vec3[]): PlaceBuilder<GateHandl
         const b = badge(three, n);
         b.position.set(0, 0.7, 0);
         stone.add(b);
+        void ctx.reactions.react(stone, { move: "squash" });
+        void ctx.reactions.react(b, { move: "pop" });
+        ripples.ripple(stone.position.x, stone.position.z, 0.8, 0.9);
         const next = path[hops++];
-        if (next) void rig.moveTo({ x: next.x, y: 0.18, z: next.z }, true);
+        // Koda lands on the next stone: the water rings round it.
+        if (next) void rig.moveTo({ x: next.x, y: 0.18, z: next.z }, true).then(() => ripples.ripple(next.x, next.z, 0.7, 0.8));
       },
       think: rig.think,
       talk: rig.talk,
@@ -114,8 +121,14 @@ export function buildStonesGate(stones: readonly Vec3[]): PlaceBuilder<GateHandl
         await rig.moveTo(end, true);
         rig.cheer();
       },
-      update: rig.tick,
-      dispose: rig.dispose,
+      update(dt) {
+        rig.tick(dt);
+        ripples.update(dt);
+      },
+      dispose() {
+        ripples.dispose();
+        rig.dispose();
+      },
     };
   };
 }
@@ -128,6 +141,7 @@ export function buildLanternsGate(lanterns: readonly Vec3[], accent: string): Pl
     const { add, root } = { add: rig.world.add, root: rig.world.root };
     const nodes = new Map<string, Object3D>();
     const lights: import("three").MeshStandardMaterial[] = [];
+    const lamps: Object3D[] = [];
     lanterns.forEach((p, i) => {
       const g = new three.Group();
       g.position.set(p.x, 0, p.z);
@@ -137,6 +151,7 @@ export function buildLanternsGate(lanterns: readonly Vec3[], accent: string): Pl
       lamp.position.y = 1.15;
       g.add(lamp);
       lights.push(glass);
+      lamps.push(lamp);
       root.add(g);
       nodes.set(`lantern-${i}`, g);
     });
@@ -160,9 +175,12 @@ export function buildLanternsGate(lanterns: readonly Vec3[], accent: string): Pl
         lights[i].color.set("#fff1d6");
         lights[i].emissive.set("#ff9f5a");
         lights[i].emissiveIntensity = 1.2;
+        // A lit lantern flickers like a real flame (its own copy of the glass, so only it does).
+        ctx.motions.add(lamps[i], { motion: "flicker", amount: 0.22, speed: 7 });
         const b = badge(three, n);
         b.position.set(0, 1.75, 0);
         node.add(b);
+        void ctx.reactions.react(b, { move: "pop" });
         void rig.moveTo({ x: node.position.x - 0.7, y: 0, z: node.position.z + 0.5 }, false);
       },
       think: rig.think,
@@ -217,6 +235,8 @@ export function buildBridgesGate(planks: { left: number; right: number }): Place
         b.position.set(0, 0.55, 0);
         b.scale.setScalar(0.4);
         plank.add(b);
+        void ctx.reactions.react(plank, { move: "squash" });
+        void ctx.reactions.react(b, { move: "pop" });
       },
       think: rig.think,
       talk: rig.talk,

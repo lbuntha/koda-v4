@@ -1,6 +1,7 @@
 # 3D scene motion: reusable motions, reactions and scene scripts
 
-Status: plan, waiting for the owner's OK (2026-12-12). Builds on 28fbcc89.
+Status: built 2026-12-12 (b4acafe3 motions+reactions, d044f0cc scripts, afa0059d Duck Pond, then scenery/map/gates + docs/MATH_VISUAL_KIT.md). Builds on 28fbcc89.
+Not done: the trail had nothing hand-animated besides Koda (already standard moves), so it is unchanged; the gates' new touches are covered by tests and type check, not yet watched in the app.
 
 ## Why
 

@@ -63,7 +63,7 @@ interface Duck {
 export function buildDuckPond(layout: { swim: Vec3[]; bank: Vec3[] }): PlaceBuilder<DuckPondHandle> {
   return ({ three, scene, camera, motion, avatar, motions, reactions }) => {
     const { Mesh: MeshCtor, SphereGeometry, ConeGeometry, CylinderGeometry, BoxGeometry, Group, TorusGeometry, DodecahedronGeometry } = three;
-    const world = buildOutdoor(three, scene, motion);
+    const world = buildOutdoor(three, scene, motions);
     const root = world.root;
     const add = world.add;
 
