@@ -1,6 +1,8 @@
 import type { Object3D } from "three";
 import type { PlaceBuilder, PlaceHandle } from "../World3D";
-import { airTime, arcHeight } from "../physics";
+import { createActor } from "../avatar/actor";
+import { driveAvatar } from "../avatar/drive";
+import { createDust } from "../effects/dust";
 import { disposeTree } from "../avatar/loadAvatar";
 import { TRAIL, clears, type Obstacle } from "./trailCourse";
 
@@ -18,8 +20,6 @@ export interface TrailEvents {
   onArrive(): void;
 }
 
-const JUMP = 4.0;
-const WOBBLE_SECONDS = 0.6;
 
 /**
  * The trail to a place: Koda runs on their own along a forest path; the child
@@ -36,7 +36,11 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
     root.add(new three.HemisphereLight("#eaf7ff", "#6a8f4e", 1.3));
     const sun = new three.DirectionalLight("#fff3df", 2);
     sun.position.set(4, 9, 3);
-    root.add(sun);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 24 });
+    sun.shadow.bias = -0.0008;
+    root.add(sun, sun.target);
 
     const materials = new Map<string, InstanceType<typeof MeshStandardMaterial>>();
     const add = (parent: Object3D, geometry: import("three").BufferGeometry, color: string, x = 0, y = 0, z = 0) => {
@@ -50,13 +54,14 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
 
     const length = TRAIL.start - TRAIL.end + 20;
     const mid = (TRAIL.start + TRAIL.end) / 2;
-    add(root, new BoxGeometry(40, 0.2, length), "#8cc765", 0, -0.1, mid);
-    add(root, new BoxGeometry(TRAIL.width, 0.04, length), "#d8b98a", 0, 0.01, mid);
+    add(root, new BoxGeometry(40, 0.2, length), "#8cc765", 0, -0.1, mid).receiveShadow = true;
+    add(root, new BoxGeometry(TRAIL.width, 0.04, length), "#d8b98a", 0, 0.01, mid).receiveShadow = true;
 
     /* Trees, bushes and flowers on both sides, all the way along. */
     for (let z = TRAIL.start + 4, i = 0; z > TRAIL.end - 8; z -= 2.6, i++) {
       for (const side of [-1, 1]) {
-        const x = side * (2.6 + ((i * 7 + (side > 0 ? 3 : 0)) % 5) * 0.55);
+        // The camera watches from the +x side: trees there stand well back so they never block Koda.
+        const x = side < 0 ? -(2.6 + ((i * 7) % 5) * 0.55) : 7 + ((i * 7 + 3) % 5) * 0.8;
         const t = new Group();
         t.position.set(x, 0, z + side * 0.7);
         add(t, new CylinderGeometry(0.13, 0.18, 1.1, 7), "#8a5d3b", 0, 0.55);
@@ -90,66 +95,61 @@ export function buildTrail(course: readonly Obstacle[], events: TrailEvents, acc
     arch.rotation.z = 0;
     root.add(gate);
 
-    avatar.root.position.set(0, 0, TRAIL.start);
-    avatar.root.rotation.y = Math.PI;
     root.add(avatar.root);
-
+    avatar.root.traverse((o) => (o.castShadow = true));
+    const dust = createDust(three, root);
+    /* Koda's standard moves: run, jump, stumble, stop, face the child, cheer. */
+    const koda = createActor({ x: 0, y: 0, z: TRAIL.start }, Math.PI);
+    koda.run(TRAIL.speed);
     let z: number = TRAIL.start;
-    let jumpAt = -1;
-    let wobbleAt = -1;
-    let clock = 0;
     let arrived = false;
 
+    /* A three-quarter view from the side and a little ahead: the child sees
+       Koda's face while running, and the logs coming up on the path. */
     const placeCamera = () => {
-      camera.position.set(0, 2.6, z + 4.6);
-      camera.lookAt(0, 0.9, z - 3);
+      camera.position.set(3.3, 2.3, z - 4.2);
+      camera.lookAt(-0.1, 0.55, z - 2.1);
     };
-    camera.fov = 55;
+    camera.fov = 58;
     camera.updateProjectionMatrix();
     placeCamera();
 
     return {
       pickables: () => new Map(),
       jump() {
-        if (arrived) return;
-        if (jumpAt < 0 || clock - jumpAt > airTime(JUMP)) jumpAt = clock;
+        if (!arrived) koda.jump();
       },
       update(dt) {
-        clock += dt;
-        const inAir = jumpAt >= 0 && clock - jumpAt <= airTime(JUMP);
-        const height = inAir ? arcHeight(clock - jumpAt, JUMP) : 0;
-        const wobbling = wobbleAt >= 0 && clock - wobbleAt < WOBBLE_SECONDS;
+        const pose = koda.step(dt);
+        z = pose.z;
         if (!arrived) {
-          z -= TRAIL.speed * (wobbling ? 0.35 : 1) * dt;
           for (const o of obstacles) {
             if (o.passed || z > o.z) continue;
             o.passed = true;
-            if (clears(o.kind, height)) events.onClear?.();
+            if (clears(o.kind, pose.y)) events.onClear?.();
             else {
-              wobbleAt = clock;
+              koda.stumble();
               events.onBump?.();
             }
           }
-          if (z <= TRAIL.end + 1.4) {
-            z = TRAIL.end + 1.4;
+          if (z <= TRAIL.end + 2.2) {
             arrived = true;
+            koda.run(0);
+            void koda.face(0).then(() => koda.cheer());
             events.onArrive();
           }
         }
-        avatar.root.position.z = z;
-        const sinceWobble = clock - wobbleAt;
-        avatar.root.rotation.z = wobbling ? Math.sin(sinceWobble * 24) * 0.25 * (1 - sinceWobble / WOBBLE_SECONDS) : 0;
-        avatar.setPose({
-          jump: height,
-          stride: arrived ? 0 : inAir ? 0.6 : Math.sin(clock * 12),
-          delight: arrived ? 1 : inAir ? 0.4 : 0,
-          wave: arrived ? Math.sin(clock * 6.5) : 0,
-          blink: Math.sin(clock * 1.3) > 0.985 ? 1 : 0,
-          tilt: wobbling ? 0.3 : 0,
-        });
+        driveAvatar(avatar, pose);
+        if (pose.footfall) dust.puff(pose.x, 0, pose.z + 0.1, pose.footfall * 0.5);
+        if (pose.landed) dust.puff(pose.x, 0, pose.z, pose.landed);
+        dust.update(dt);
+        // The sun follows Koda so the shadow under them is always crisp.
+        sun.position.set(4, 9, pose.z + 3);
+        sun.target.position.set(0, 0, pose.z);
         placeCamera();
       },
       dispose() {
+        dust.dispose();
         root.remove(avatar.root);
         scene.remove(root);
         scene.fog = null;

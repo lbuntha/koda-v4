@@ -1,6 +1,7 @@
 import type { Mesh, Object3D } from "three";
 import type { PlaceBuilder, PlaceHandle } from "../World3D";
-import { hopPath } from "../physics";
+import { createActor } from "../avatar/actor";
+import { driveAvatar } from "../avatar/drive";
 import { disposeTree } from "../avatar/loadAvatar";
 import { buildOutdoor } from "../scenery";
 import { mapStops } from "../journey";
@@ -20,7 +21,6 @@ export interface JourneyMapHandle extends PlaceHandle {
   arrive(): Promise<void>;
 }
 
-const HOP_SECONDS = 0.45;
 
 /**
  * The journey: every stop of the skill on one winding path. Done stops carry
@@ -93,31 +93,32 @@ export function buildJourneyMap(stops: readonly MapStop[]): PlaceBuilder<Journey
 
     const from = at[Math.max(0, currentIndex - 1)];
     const to = at[currentIndex];
-    avatar.root.position.set(from.x, 0.28, from.z);
+    const STAND = 0.28;
     root.add(avatar.root);
+    /* Koda's standard moves: three hops along the path, then face the child and wave. */
+    const koda = createActor({ x: from.x, y: STAND, z: from.z }, 0);
 
     camera.position.set(to.x + 1.2, 5.4, to.z + 6.4);
     camera.lookAt(to.x, 0, to.z - 2.4);
     camera.fov = 46;
     camera.updateProjectionMatrix();
 
-    let hopStart = -1;
-    let hopDone: (() => void) | undefined;
     let clock = 0;
-    let arrived = currentIndex === 0;
-    if (arrived) avatar.root.position.set(to.x, 0.28, to.z);
+    let arrived = currentIndex === 0 || !motion;
+    if (arrived) koda.place({ x: to.x, y: STAND, z: to.z }, 0);
 
     const handle: JourneyMapHandle = {
       pickables: () => new Map<string, Object3D>(),
       orbit: { target: { x: to.x, y: 0, z: to.z - 2.4 }, yawLimit: 0.7, minPitch: 0.35, maxPitch: 1.1 },
-      arrive() {
-        if (arrived || !motion) {
+      async arrive() {
+        if (!arrived) {
+          for (let step = 1; step <= 3; step++) {
+            await koda.hopTo({ x: from.x + ((to.x - from.x) * step) / 3, y: STAND, z: from.z + ((to.z - from.z) * step) / 3 }, 0.45);
+          }
           arrived = true;
-          avatar.root.position.set(to.x, 0.28, to.z);
-          return Promise.resolve();
         }
-        hopStart = clock;
-        return new Promise<void>((resolve) => (hopDone = resolve));
+        await koda.face(0);
+        if (motion) void koda.waveHello();
       },
       update(dt) {
         clock += dt;
@@ -127,39 +128,9 @@ export function buildJourneyMap(stops: readonly MapStop[]): PlaceBuilder<Journey
           halo.scale.set(s, 1, s);
           (halo.material as import("three").MeshStandardMaterial).opacity = 0.55 + Math.sin(clock * 3) * 0.2;
         }
-        let stride = 0;
-        let height = 0.28;
-        if (hopStart >= 0) {
-          /* Three little hops from the last stop to this one. */
-          const t = (clock - hopStart) / (HOP_SECONDS * 3);
-          const step = Math.min(2, Math.floor(t * 3));
-          const local = Math.min(1, t * 3 - step);
-          const a = { x: from.x + ((to.x - from.x) * step) / 3, y: 0.28, z: from.z + ((to.z - from.z) * step) / 3 };
-          const b = { x: from.x + ((to.x - from.x) * (step + 1)) / 3, y: 0.28, z: from.z + ((to.z - from.z) * (step + 1)) / 3 };
-          const p = hopPath(a, b, local, 0.5);
-          avatar.root.position.set(p.x, p.y, p.z);
-          height = p.y;
-          avatar.root.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
-          stride = Math.sin(local * Math.PI) * 0.6;
-          if (t >= 1) {
-            hopStart = -1;
-            arrived = true;
-            hopDone?.();
-            hopDone = undefined;
-          }
-        } else if (arrived) {
-          avatar.root.rotation.y += (0 - avatar.root.rotation.y) * Math.min(1, dt * 6);
-        }
-        avatar.setPose({
-          jump: height,
-          stride,
-          delight: arrived ? 0.5 : 0,
-          wave: arrived && motion ? Math.sin(clock * 6.5) * 0.5 : 0,
-          blink: Math.sin(clock * 1.3) > 0.985 ? 1 : 0,
-        });
+        driveAvatar(avatar, koda.step(dt));
       },
       dispose() {
-        hopDone?.();
         root.remove(avatar.root);
         scene.remove(root);
         scene.fog = null;

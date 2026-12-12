@@ -1,6 +1,8 @@
 import type { Object3D, Sprite } from "three";
 import type { PlaceBuilder, PlaceHandle } from "../../../kit/world3d/World3D";
-import { hopPath, type Vec3 } from "../../../kit/world3d/physics";
+import type { Vec3 } from "../../../kit/world3d/physics";
+import { createActor } from "../../../kit/world3d/avatar/actor";
+import { driveAvatar } from "../../../kit/world3d/avatar/drive";
 import { disposeTree } from "../../../kit/world3d/avatar/loadAvatar";
 import { buildOutdoor, type Outdoor } from "../../../kit/world3d/scenery";
 
@@ -47,75 +49,36 @@ interface Rig {
   dispose(): void;
 }
 
-/** Shared Koda + world behaviour for gate scenes. */
+/** Shared Koda + world for gate scenes: Koda uses the kit's standard moves. */
 function gateRig(ctx: Parameters<PlaceBuilder<PlaceHandle>>[0], start: Vec3): Rig {
   const { three, scene, motion, avatar } = ctx;
   const world = buildOutdoor(three, scene, motion);
-  avatar.root.position.set(start.x, start.y, start.z);
   world.root.add(avatar.root);
-  let move: { from: Vec3; to: Vec3; start: number; dur: number; hop: boolean; done(): void } | undefined;
+  const koda = createActor(start, Math.PI);
   let clock = 0;
-  let thinkUntil = 0;
-  let cheerUntil = -1;
-  let talking = false;
-  let talk = 0;
   return {
     world,
     moveTo(p, hop) {
       if (!motion) {
-        avatar.root.position.set(p.x, p.y, p.z);
+        koda.place(p);
         return Promise.resolve();
       }
-      const from = { x: avatar.root.position.x, y: avatar.root.position.y, z: avatar.root.position.z };
-      const dist = Math.hypot(p.x - from.x, p.z - from.z);
-      return new Promise<void>((done) => {
-        move?.done();
-        move = { from, to: p, start: clock, dur: hop ? 0.5 : Math.max(0.4, dist / 2.2), hop, done };
-      });
+      return hop ? koda.hopTo(p, 0.45) : koda.walkTo(p);
     },
     tick(dt) {
       clock += dt;
       world.update(dt, clock);
-      let stride = 0;
-      let jump = avatar.root.position.y;
-      if (move) {
-        const t = Math.min(1, (clock - move.start) / move.dur);
-        const p = move.hop ? hopPath(move.from, move.to, t, 0.6) : { x: move.from.x + (move.to.x - move.from.x) * t, y: move.to.y, z: move.from.z + (move.to.z - move.from.z) * t };
-        avatar.root.position.set(p.x, p.y, p.z);
-        jump = p.y;
-        avatar.root.rotation.y = Math.atan2(move.to.x - move.from.x, move.to.z - move.from.z);
-        stride = move.hop ? 0.5 : Math.sin(clock * 11);
-        if (t >= 1) {
-          const done = move.done;
-          move = undefined;
-          done();
-        }
-      } else {
-        avatar.root.rotation.y += (0 - avatar.root.rotation.y) * Math.min(1, dt * 5);
-      }
-      talk += ((talking ? 0.3 + 0.5 * Math.abs(Math.sin(clock * 9)) : 0) - talk) * Math.min(1, dt * 20);
-      const cheering = clock < cheerUntil;
-      avatar.setPose({
-        jump,
-        stride,
-        talk,
-        delight: cheering ? 1 : 0,
-        wave: cheering && motion ? Math.sin(clock * 6.5) : 0,
-        blink: Math.sin(clock * 1.3) > 0.985 ? 1 : 0,
-        tilt: clock < thinkUntil ? 0.25 : 0,
-      });
+      driveAvatar(avatar, koda.step(dt));
     },
-    think() {
-      thinkUntil = clock + 1.2;
+    think: () => {
+      koda.think();
+      void koda.oops();
     },
-    talk(on) {
-      talking = on;
-    },
-    cheer() {
-      cheerUntil = clock + 1.4;
+    talk: (on) => koda.talk(on),
+    cheer: () => {
+      void koda.face(0).then(() => koda.cheer());
     },
     dispose() {
-      move?.done();
       world.root.remove(avatar.root);
       scene.remove(world.root);
       scene.fog = null;

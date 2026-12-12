@@ -1,0 +1,189 @@
+import { describe, expect, it } from "vitest";
+import { createActor, type Actor, type ActorPose } from "./actor";
+
+const STEP = 1 / 60;
+const play = (actor: Actor, seconds: number): ActorPose[] => {
+  const frames: ActorPose[] = [];
+  for (let t = 0; t < seconds; t += STEP) frames.push(actor.step(STEP));
+  return frames;
+};
+const turns = (xs: number[]) => xs.filter((x, i) => i > 1 && Math.sign(x - xs[i - 1]) * Math.sign(xs[i - 1] - xs[i - 2]) < 0).length;
+
+describe("Koda's standard moves", () => {
+  it("stands still and calm: no swing, no lean, blinks now and then", () => {
+    const frames = play(createActor(), 6);
+    for (const f of frames) {
+      expect(Math.abs(f.stride)).toBeLessThan(0.01);
+      expect(Math.abs(f.lean)).toBeLessThan(0.01);
+      expect(f.wave).toBe(0);
+    }
+    expect(frames.some((f) => f.blink === 1)).toBe(true);
+  });
+
+  it("run: small quick steps, a gentle bob, leaning into it, heading the way it faces", () => {
+    const actor = createActor({ x: 0, y: 0, z: 0 }, Math.PI);
+    actor.run(2.6);
+    const frames = play(actor, 2).slice(60);
+    const strides = frames.map((f) => f.stride);
+    expect(Math.max(...strides)).toBeGreaterThan(0.4);
+    expect(Math.max(...strides.map(Math.abs))).toBeLessThanOrEqual(0.6);
+    expect(strides.filter((s, i) => i && Math.sign(s) !== Math.sign(strides[i - 1])).length).toBeGreaterThanOrEqual(4);
+    for (const f of frames) {
+      expect(f.bob).toBeGreaterThanOrEqual(0);
+      expect(f.bob).toBeLessThan(0.08);
+      expect(f.lean).toBeGreaterThan(0.05);
+      expect(f.lean).toBeLessThan(0.3);
+    }
+    expect(frames.at(-1)!.z).toBeLessThan(-1.5); // yaw π faces −z
+    expect(Math.abs(frames.at(-1)!.x)).toBeLessThan(1e-6);
+  });
+
+  it("jump: thrown up against gravity, one jump at a time, stretch up and squash on landing", () => {
+    const actor = createActor();
+    expect(actor.jump()).toBe(true);
+    const up = play(actor, 0.1);
+    expect(up.at(-1)!.stretch).toBeGreaterThan(1.02);
+    expect(actor.jump()).toBe(false);
+    const rest = play(actor, 1.5);
+    const heights = [...up, ...rest].map((f) => f.y);
+    const top = Math.max(...heights);
+    expect(top).toBeGreaterThan(0.5);
+    expect(top).toBeLessThan(1);
+    expect(turns(heights.slice(0, heights.findIndex((h, i) => i > 3 && h === 0)))).toBe(1);
+    expect(Math.min(...rest.map((f) => f.stretch))).toBeLessThan(0.93);
+    for (const f of rest.slice(-20)) expect(Math.abs(f.stretch - 1)).toBeLessThan(0.05);
+  });
+
+  it("legs tuck together in the air", () => {
+    const actor = createActor();
+    actor.run(2.6);
+    play(actor, 0.6);
+    actor.jump();
+    expect(Math.abs(play(actor, 0.3).at(-1)!.stride)).toBeLessThan(0.15);
+  });
+
+  it("hopTo lands exactly on the target, at its height, then resolves", async () => {
+    const actor = createActor();
+    let done = false;
+    void actor.hopTo({ x: 1, y: 0.2, z: -1 }, 0.5).then(() => (done = true));
+    const frames = play(actor, 1.2);
+    await Promise.resolve();
+    expect(done).toBe(true);
+    const end = frames.at(-1)!;
+    expect(end.x).toBeCloseTo(1, 5);
+    expect(end.y).toBeCloseTo(0.2, 5);
+    expect(end.z).toBeCloseTo(-1, 5);
+    expect(Math.max(...frames.map((f) => f.y))).toBeGreaterThan(0.6);
+  });
+
+  it("walkTo turns toward the spot, walks there, eases to a stop", async () => {
+    const actor = createActor();
+    let done = false;
+    void actor.walkTo({ x: 2, y: 0, z: 0 }).then(() => (done = true));
+    const frames = play(actor, 3);
+    await Promise.resolve();
+    expect(done).toBe(true);
+    expect(frames[30].yaw).toBeCloseTo(Math.PI / 2, 1);
+    expect(frames.at(-1)!.x).toBeCloseTo(2, 2);
+    expect(Math.abs(frames.at(-1)!.stride)).toBeLessThan(0.05);
+  });
+
+  it("stumble: one trip forward that settles, never a side-to-side shake", () => {
+    const actor = createActor({ x: 0, y: 0, z: 0 }, Math.PI);
+    actor.run(2.6);
+    play(actor, 0.6);
+    actor.stumble();
+    const leans = play(actor, 0.9).map((f) => f.lean);
+    expect(Math.max(...leans)).toBeGreaterThan(0.3);
+    expect(turns(leans)).toBeLessThanOrEqual(3);
+    expect(leans.at(-1)!).toBeLessThan(0.3);
+  });
+
+  it("stop, face the child, cheer: one happy hop and a wave that ends", async () => {
+    const actor = createActor({ x: 0, y: 0, z: 0 }, Math.PI);
+    actor.run(2.6);
+    play(actor, 0.5);
+    actor.run(0);
+    actor.face(0);
+    let cheered = false;
+    void actor.cheer().then(() => (cheered = true));
+    const frames = play(actor, 3);
+    await Promise.resolve();
+    expect(cheered).toBe(true);
+    const end = frames.at(-1)!;
+    expect(end.yaw).toBeCloseTo(0, 2);
+    expect(Math.max(...frames.map((f) => f.y))).toBeGreaterThan(0.2);
+    expect(Math.max(...frames.map((f) => Math.abs(f.wave)))).toBeGreaterThan(0.3);
+    expect(end.y).toBe(0);
+    expect(end.wave).toBe(0);
+    expect(end.delight).toBeLessThan(0.5);
+  });
+
+  it("talk moves the mouth only; point and think ease in and out", () => {
+    const actor = createActor();
+    actor.talk(true);
+    actor.point(true);
+    actor.think(0.5);
+    const on = play(actor, 0.4);
+    expect(Math.max(...on.map((f) => f.talk))).toBeGreaterThan(0.5);
+    expect(on.at(-1)!.point).toBeGreaterThan(0.9);
+    expect(on.at(-1)!.tilt).toBeGreaterThan(0.2);
+    expect(on.every((f) => f.delight === 0 && f.wave === 0)).toBe(true);
+    actor.talk(false);
+    actor.point(false);
+    const off = play(actor, 1);
+    expect(off.at(-1)!.talk).toBeLessThan(0.02);
+    expect(off.at(-1)!.point).toBeLessThan(0.02);
+    expect(off.at(-1)!.tilt).toBeLessThan(0.02);
+  });
+});
+
+describe("every show ends calm, back on the ground, facing where it started", () => {
+  for (const move of ["nod", "oops", "waveHello", "spin", "dance", "cheer"] as const) {
+    it(move, async () => {
+      const actor = createActor({ x: 1, y: 0.2, z: 1 }, 0.5);
+      let done = false;
+      void actor[move]().then(() => (done = true));
+      const frames = play(actor, 4);
+      await Promise.resolve();
+      expect(done).toBe(true);
+      const end = frames.at(-1)!;
+      expect(end.y).toBeCloseTo(0.2, 5);
+      expect(end.x).toBeCloseTo(1, 5);
+      expect(end.yaw).toBeCloseTo(0.5, 5);
+      expect(end.wave).toBe(0);
+      expect(Math.abs(end.lean)).toBeLessThan(0.02);
+      expect(Math.abs(end.stretch - 1)).toBeLessThan(0.03);
+    });
+  }
+
+  it("ACTOR_MOVES names a method for every move", async () => {
+    const { ACTOR_MOVES } = await import("./actor");
+    const actor = createActor() as unknown as Record<string, unknown>;
+    for (const move of ACTOR_MOVES) expect(typeof actor[move]).toBe("function");
+  });
+});
+
+describe("body life", () => {
+  it("running twists and shifts weight with each step and reports footfalls; standing does not", () => {
+    const actor = createActor({ x: 0, y: 0, z: 0 }, Math.PI);
+    actor.run(2.6);
+    const frames = play(actor, 2).slice(60);
+    expect(Math.max(...frames.map((f) => Math.abs(f.twist)))).toBeGreaterThan(0.04);
+    expect(Math.max(...frames.map((f) => Math.abs(f.roll)))).toBeGreaterThan(0.02);
+    const falls = frames.filter((f) => f.footfall > 0).length;
+    expect(falls).toBeGreaterThanOrEqual(4); // ~5 a second
+    expect(falls).toBeLessThanOrEqual(7);
+    const still = play(createActor(), 2);
+    expect(still.every((f) => f.footfall === 0 && f.twist === 0)).toBe(true);
+  });
+
+  it("a landing reports how hard it was, once", () => {
+    const actor = createActor();
+    actor.jump();
+    const frames = play(actor, 1.2);
+    const landings = frames.filter((f) => f.landed > 0);
+    expect(landings).toHaveLength(1);
+    expect(landings[0].landed).toBeGreaterThan(0.5);
+  });
+});

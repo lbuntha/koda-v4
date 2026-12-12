@@ -1,0 +1,472 @@
+import { GRAVITY, springStep, type Vec3 } from "../physics";
+
+/**
+ * Koda's standard moves, shared by every 3D place. A place never animates Koda
+ * by hand: it asks for a move (`hopTo(stone)`, `cheer()`), and this actor
+ * plays it with one small physics model:
+ *
+ * - jumps and hops are thrown up against gravity and land where they aim;
+ * - the body is a spring that stretches on the way up, squashes on landing
+ *   and bounces back; lean and head lag on springs and settle by themselves;
+ * - legs step at a rate set by real ground speed, and tuck in the air;
+ * - face channels (talk, point, think, delight, wave) ease in and out.
+ *
+ * Pure and deterministic: feed it time with `step(dt)` and draw the pose it
+ * returns with `driveAvatar`. Moves that take time return a promise that
+ * resolves when the move is done, so a place can chain them.
+ */
+
+/** Everything a place can ask Koda to do. New places pick from this list. */
+export const ACTOR_MOVES = [
+  "idle",
+  "walkTo",
+  "runTo",
+  "run",
+  "jump",
+  "hopTo",
+  "stumble",
+  "face",
+  "lookAt",
+  "talk",
+  "point",
+  "think",
+  "nod",
+  "oops",
+  "cheer",
+  "waveHello",
+  "spin",
+  "dance",
+] as const;
+export type ActorMove = (typeof ACTOR_MOVES)[number];
+
+export interface ActorPose {
+  x: number;
+  /** Feet height (ground level included). */
+  y: number;
+  z: number;
+  /** Turn about the vertical axis; 0 faces +z (the camera side). */
+  yaw: number;
+  /** Small up-down of each step, for drawing only. */
+  bob: number;
+  /** Leg and arm swing, −0.6..0.6. */
+  stride: number;
+  /** Body pitch at the feet, positive = leaning forward. */
+  lean: number;
+  /** Body height scale with volume kept: >1 stretched, <1 squashed. */
+  stretch: number;
+  /** Head nod (positive = chin down), lagging behind the body. */
+  nod: number;
+  /** Head tilt sideways: thinking. */
+  tilt: number;
+  talk: number;
+  point: number;
+  delight: number;
+  wave: number;
+  blink: number;
+  /** Upper-body twist with each step (radians), arms and shoulders counter the legs. */
+  twist: number;
+  /** Weight shift from foot to foot (radians, sideways). */
+  roll: number;
+  /** A foot hit the ground this frame, 0..1 how hard (for dust). */
+  footfall: number;
+  /** Koda landed this frame, 0..1 how hard (for a bigger puff). */
+  landed: number;
+}
+
+export interface Actor {
+  step(dt: number): ActorPose;
+  pose(): ActorPose;
+  readonly grounded: boolean;
+  /** Put Koda somewhere at once (no animation). */
+  place(at: Vec3, yaw?: number): void;
+  /** Breathe and blink in place; stops running and walking. */
+  idle(): void;
+  /** Keep running the way Koda faces at `speed` units a second (0 = ease to a stop). */
+  run(speed: number): void;
+  walkTo(at: Vec3, speed?: number): Promise<void>;
+  runTo(at: Vec3): Promise<void>;
+  /** Jump straight up from the ground. False when already in the air. */
+  jump(launch?: number): boolean;
+  /** A ballistic hop that lands exactly on `at`, peaking `height` above the higher end. */
+  hopTo(at: Vec3, height?: number): Promise<void>;
+  /** Trip forward and recover; slows a run for a moment. */
+  stumble(): void;
+  /** Turn to a heading (radians). */
+  face(yaw: number): Promise<void>;
+  /** Turn toward a spot. */
+  lookAt(at: Vec3): Promise<void>;
+  talk(on: boolean): void;
+  point(on: boolean): void;
+  think(seconds?: number): void;
+  /** "Yes": two little nods. */
+  nod(): Promise<void>;
+  /** "Not quite": a small droop and a breath, never sad for long. */
+  oops(): Promise<void>;
+  /** A happy hop with both arms up and a wave. */
+  cheer(seconds?: number): Promise<void>;
+  waveHello(seconds?: number): Promise<void>;
+  /** A full turn on the spot with a little hop: a big win. */
+  spin(): Promise<void>;
+  /** Side-to-side bounces: end of a round. */
+  dance(seconds?: number): Promise<void>;
+}
+
+const JUMP_LAUNCH = 3.7; // ~0.78 high, ~0.84 s in the air
+const CHEER_LAUNCH = 2.6;
+const STEPS_PER_UNIT = 1.0; // 2.6 units/s → 2.6 steps a second
+const TURN_RATE = 9; // radians/s at most
+const ARRIVE = 0.04;
+
+type Done = () => void;
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const approach = (now: number, target: number, rate: number, dt: number) => now + (target - now) * Math.min(1, dt * rate);
+
+export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): Actor {
+  let x = start.x;
+  let z = start.z;
+  let ground = start.y;
+  let y = start.y;
+  let vy = 0;
+  let grounded = true;
+  let yaw = startYaw;
+  let targetYaw: number | null = null;
+  let faceDone: Done | undefined;
+
+  /* Horizontal motion: free running, a walk target, or a hop in flight. */
+  let runSpeed = 0;
+  let speed = 0;
+  let goal: { at: Vec3; speed: number; fromY: number; total: number; done: Done } | undefined;
+  let flight: { from: Vec3; to: Vec3; t: number; total: number; done: Done } | undefined;
+
+  let phase = 0;
+  let airBlend = 1; // 1 on the ground, 0 tucked in the air
+  let stretch = { x: 1, v: 0 };
+  let lean = { x: 0, v: 0 };
+  let nod = { x: 0, v: 0 };
+  let stumbleLeft = 0;
+
+  let clock = 0;
+  let talking = false;
+  let talk = 0;
+  let pointing = false;
+  let point = 0;
+  let thinkLeft = 0;
+  let tilt = 0;
+  let delight = 0;
+  let wave = 0;
+
+  /* Timed shows (cheer, wave, dance…): one at a time, each ends on its own. */
+  let show: { kind: "cheer" | "wave" | "dance" | "spin" | "oops" | "nod"; t: number; length: number; done: Done; spinFrom?: number; hops?: number } | undefined;
+  const endShow = () => {
+    const s = show;
+    show = undefined;
+    s?.done();
+  };
+  const startShow = (kind: NonNullable<typeof show>["kind"], length: number, extra: Partial<NonNullable<typeof show>> = {}) =>
+    new Promise<void>((done) => {
+      endShow();
+      show = { kind, t: 0, length, done, ...extra };
+    });
+
+  const launch = (up: number) => {
+    vy = up;
+    grounded = false;
+    stretch.v += up * 0.8; // push off: the body stretches up
+  };
+
+  let landedNow = 0;
+  const land = () => {
+    const impact = Math.max(0, -vy);
+    landedNow = Math.min(1, impact / 4);
+    y = ground;
+    vy = 0;
+    grounded = true;
+    stretch.v -= impact * 1.4; // squash, then the spring bounces back
+    nod.v += impact * 1.1;
+  };
+
+  let current: ActorPose;
+
+  const actor: Actor = {
+    get grounded() {
+      return grounded;
+    },
+    place(at, newYaw = yaw) {
+      x = at.x;
+      z = at.z;
+      ground = y = at.y;
+      vy = 0;
+      grounded = true;
+      yaw = newYaw;
+      speed = runSpeed = 0;
+      goal?.done();
+      goal = undefined;
+      flight?.done();
+      flight = undefined;
+    },
+    idle() {
+      runSpeed = 0;
+      goal?.done();
+      goal = undefined;
+    },
+    run(newSpeed) {
+      runSpeed = Math.max(0, newSpeed);
+      goal?.done();
+      goal = undefined;
+    },
+    walkTo(at, walkSpeed = 2.2) {
+      runSpeed = 0;
+      goal?.done();
+      return new Promise<void>((done) => {
+        goal = { at, speed: walkSpeed, fromY: ground, total: Math.max(1e-6, Math.hypot(at.x - x, at.z - z)), done };
+      });
+    },
+    runTo(at) {
+      return actor.walkTo(at, 3.4);
+    },
+    jump(up = JUMP_LAUNCH) {
+      if (!grounded || flight) return false;
+      launch(up);
+      return true;
+    },
+    hopTo(at, height = 0.5) {
+      goal?.done();
+      goal = undefined;
+      runSpeed = 0;
+      flight?.done();
+      const apex = Math.max(y, at.y) + height;
+      const up = Math.sqrt(2 * GRAVITY * (apex - y));
+      const total = up / GRAVITY + Math.sqrt((2 * (apex - at.y)) / GRAVITY);
+      const dx = at.x - x;
+      const dz = at.z - z;
+      if (Math.hypot(dx, dz) > 0.01) targetYaw = Math.atan2(dx, dz);
+      launch(up);
+      return new Promise<void>((done) => {
+        flight = { from: { x, y, z }, to: at, t: 0, total, done };
+      });
+    },
+    stumble() {
+      stumbleLeft = 0.55;
+      lean.v += 7; // pitched forward
+      nod.v += 4;
+      stretch.v -= 1.5;
+    },
+    face(newYaw) {
+      faceDone?.();
+      targetYaw = newYaw;
+      return new Promise<void>((done) => (faceDone = done));
+    },
+    lookAt(at) {
+      return actor.face(Math.atan2(at.x - x, at.z - z));
+    },
+    talk(on) {
+      talking = on;
+    },
+    point(on) {
+      pointing = on;
+    },
+    think(seconds = 1.2) {
+      thinkLeft = seconds;
+    },
+    nod() {
+      return startShow("nod", 0.8);
+    },
+    oops() {
+      return startShow("oops", 1.1);
+    },
+    cheer(seconds = 1.4) {
+      return startShow("cheer", seconds);
+    },
+    waveHello(seconds = 1.6) {
+      return startShow("wave", seconds);
+    },
+    spin() {
+      return startShow("spin", 0.9, { spinFrom: yaw });
+    },
+    dance(seconds = 2.4) {
+      return startShow("dance", seconds, { hops: 0 });
+    },
+    pose() {
+      return current;
+    },
+    step(dt) {
+      clock += dt;
+      landedNow = 0;
+
+      /* ---------- where Koda goes ---------- */
+      if (flight) {
+        flight.t += dt;
+        const k = Math.min(1, flight.t / flight.total);
+        x = flight.from.x + (flight.to.x - flight.from.x) * k;
+        z = flight.from.z + (flight.to.z - flight.from.z) * k;
+        speed = 0;
+        if (k >= 1) {
+          x = flight.to.x;
+          z = flight.to.z;
+          ground = flight.to.y;
+          const done = flight.done;
+          flight = undefined;
+          vy = Math.min(vy, -0.1);
+          land();
+          done();
+        }
+      } else if (goal) {
+        const dx = goal.at.x - x;
+        const dz = goal.at.z - z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > ARRIVE) targetYaw = Math.atan2(dx, dz);
+        // Ease in, and ease out over the last stretch, so steps never snap.
+        const want = Math.min(goal.speed, dist * 3.2);
+        speed = approach(speed, want, 6, dt);
+        const move = Math.min(dist, speed * dt);
+        if (dist > 1e-9) {
+          x += (dx / dist) * move;
+          z += (dz / dist) * move;
+        }
+        // Walk up or down a slope (onto a bridge, off a step): feet follow the way.
+        ground = goal.fromY + (goal.at.y - goal.fromY) * Math.min(1, 1 - (dist - move) / goal.total);
+        if (dist - move <= ARRIVE) {
+          x = goal.at.x;
+          z = goal.at.z;
+          speed = 0;
+          const done = goal.done;
+          goal = undefined;
+          done();
+        }
+      } else {
+        stumbleLeft = Math.max(0, stumbleLeft - dt);
+        const want = runSpeed * (stumbleLeft > 0 ? 0.45 : 1);
+        speed = approach(speed, want, runSpeed > 0 ? 4 : 2.6, dt);
+        if (runSpeed === 0 && speed < 0.03) speed = 0;
+        x += Math.sin(yaw) * speed * dt;
+        z += Math.cos(yaw) * speed * dt;
+      }
+      if (!goal) stumbleLeft = Math.max(0, stumbleLeft - (flight ? dt : 0));
+
+      /* ---------- turning ---------- */
+      if (targetYaw !== null) {
+        const diff = wrap(targetYaw - yaw);
+        const turn = Math.sign(diff) * Math.min(Math.abs(diff), Math.max(Math.abs(diff) * 10, 1.5) * dt, TURN_RATE * dt);
+        yaw += turn;
+        if (Math.abs(wrap(targetYaw - yaw)) < 0.002) {
+          yaw = targetYaw;
+          targetYaw = null;
+          const done = faceDone;
+          faceDone = undefined;
+          done?.();
+        }
+      }
+
+      /* ---------- shows ---------- */
+      let waveNow = 0;
+      let delightTarget = 0;
+      let showLean = 0;
+      let showStretch = 0;
+      let swayX = 0;
+      if (show) {
+        show.t += dt;
+        const k = show.t / show.length;
+        const fade = Math.max(0, 1 - k);
+        switch (show.kind) {
+          case "cheer":
+            if (show.t === dt && grounded) launch(CHEER_LAUNCH);
+            delightTarget = 1;
+            waveNow = Math.sin(show.t * 7) * fade;
+            break;
+          case "wave":
+            delightTarget = 0.6;
+            waveNow = Math.sin(show.t * 8) * fade;
+            break;
+          case "spin":
+            if (show.t === dt && grounded) launch(CHEER_LAUNCH);
+            yaw = (show.spinFrom ?? 0) + Math.PI * 2 * (1 - (1 - Math.min(1, k)) ** 2);
+            delightTarget = 1;
+            break;
+          case "dance": {
+            const beat = Math.floor(show.t / 0.4);
+            if (beat > (show.hops ?? 0) && grounded && k < 1) {
+              show.hops = beat;
+              launch(1.9);
+            }
+            swayX = Math.sin(show.t * Math.PI * 2.5) * 0.12 * fade;
+            delightTarget = 1;
+            waveNow = Math.sin(show.t * 6) * 0.5 * fade;
+            break;
+          }
+          case "oops":
+            showLean = -0.12 * Math.sin(Math.min(1, k) * Math.PI);
+            showStretch = -0.05 * Math.sin(Math.min(1, k) * Math.PI);
+            break;
+          case "nod":
+            if (Math.abs(Math.sin(show.t * Math.PI * 2.5)) > 0.98) nod.v += 0.6;
+            break;
+        }
+        if (k >= 1) {
+          if (show.kind === "spin") yaw = wrap(show.spinFrom ?? yaw);
+          endShow();
+          waveNow = 0;
+        }
+      }
+
+      /* ---------- gravity ---------- */
+      if (!grounded) {
+        vy -= GRAVITY * dt;
+        y += vy * dt;
+        if (!flight && y <= ground) land();
+      } else {
+        y = ground;
+      }
+
+      /* ---------- legs and springs ---------- */
+      const before = phase;
+      if (grounded) phase += dt * Math.PI * 2 * STEPS_PER_UNIT * speed;
+      // A foot lands every half cycle (each time the swing passes its end).
+      const footfall = Math.floor((before + Math.PI / 2) / Math.PI) !== Math.floor((phase + Math.PI / 2) / Math.PI) ? Math.min(1, speed / 3) : 0;
+      airBlend = approach(airBlend, grounded ? 1 : 0, 16, dt);
+      const amplitude = Math.min(0.52, 0.2 * speed);
+      const stride = Math.sin(phase) * amplitude * airBlend;
+      const breathe = speed < 0.05 && grounded ? Math.sin(clock * 2.1) * 0.012 : 0;
+      const stretchTarget = grounded
+        ? 1 - 0.025 * Math.abs(Math.cos(phase)) * Math.min(1, speed / 2) + breathe + showStretch
+        : 1 + Math.max(-0.06, Math.min(0.1, vy * 0.03));
+      stretch = springStep(stretch, stretchTarget, dt, 260, 10);
+      lean = springStep(lean, speed * 0.045 + showLean, dt, 120, 16);
+      nod = springStep(nod, 0, dt, 140, 12);
+
+      /* ---------- face and arms ---------- */
+      if (!grounded && !show) delightTarget = 0.3;
+      delight = approach(delight, delightTarget, 6, dt);
+      if (delight < 0.002 && delightTarget === 0) delight = 0;
+      wave = waveNow;
+      talk = approach(talk, talking ? 0.3 + 0.5 * Math.abs(Math.sin(clock * 9)) : 0, 20, dt);
+      point = approach(point, pointing ? 1 : 0, 10, dt);
+      thinkLeft = Math.max(0, thinkLeft - dt);
+      tilt = approach(tilt, thinkLeft > 0 ? 0.25 : 0, 8, dt);
+
+      current = {
+        x: x + swayX * Math.cos(yaw),
+        y,
+        z: z - swayX * Math.sin(yaw),
+        yaw,
+        bob: grounded ? Math.abs(Math.sin(phase)) * 0.05 * Math.min(1, speed / 2) : 0,
+        stride,
+        lean: lean.x,
+        stretch: stretch.x,
+        nod: nod.x,
+        tilt,
+        talk,
+        point,
+        delight,
+        wave,
+        blink: clock % 3.7 < 0.12 ? 1 : 0,
+        twist: Math.sin(phase) * 0.07 * Math.min(1, speed / 2) * airBlend,
+        roll: Math.cos(phase) * 0.04 * Math.min(1, speed / 2) * airBlend,
+        footfall,
+        landed: landedNow,
+      };
+      return current;
+    },
+  };
+  current = actor.step(0);
+  return actor;
+}
