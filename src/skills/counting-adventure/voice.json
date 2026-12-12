@@ -5,13 +5,32 @@
     "Numbers are the shared number pack. Khmer clips are made per skill in Voice Studio.",
     "Templates must track lessons.json: Duck Pond counts 3–6."
   ],
-  "numberRange": [1, 12],
   "subjects": [],
   "templates": [
-    { "text": "{value} ducks!", "values": [3, 4, 5, 6] },
-    { "text": "You have counted {value}. Find a duck with no number.", "values": [0, 1, 2, 3, 4, 5] }
+    {
+      "text": "{value} ducks!",
+      "values": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "text": "You have counted {value}. Find a duck with no number.",
+      "values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
   ],
-  "prompts": [],
+  "prompts": [
+    "How many ducks? Tap each duck once."
+  ],
   "phrases": [
     "You already counted that duck.",
     "Ducks with a number are counted. Tap the ducks with no number.",
@@ -23,5 +42,17 @@
     "It gets a number. Tap the next duck.",
     "Count them all. They line up, and the last number tells how many."
   ],
-  "groups": {}
+  "groups": {},
+  "numberWords": [
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten"
+  ]
 }

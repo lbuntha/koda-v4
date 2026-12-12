@@ -1,6 +1,7 @@
 {
   "title": "Counting Adventure",
   "pond": {
+    "prompt": "How many ducks? Tap each duck once.",
     "name": "Duck Pond",
     "scene": "A pond with {count} ducklings swimming",
     "counted": "{count} ducks!",
