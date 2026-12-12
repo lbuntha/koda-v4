@@ -76,6 +76,23 @@ describe("scene scripts", () => {
     expect(s.log).toEqual(["sound pop"]);
   });
 
+  it("plays a sequence one after another inside a together group", async () => {
+    const s = stage();
+    const p = s.player.play([
+      {
+        together: [
+          { sequence: [{ wait: 0.5 }, { sound: "late" }] },
+          { sequence: [{ wait: 0.1 }, { sound: "early" }] },
+        ],
+      },
+    ]);
+    await s.tick(0.3);
+    expect(s.log).toEqual(["sound early"]);
+    await s.tick(0.4);
+    await p;
+    expect(s.log).toEqual(["sound early", "sound late"]);
+  });
+
   it("waits the time asked for, on the frame clock", async () => {
     const s = stage();
     const p = s.player.play([{ wait: 1 }, { sound: "hop" }]);

@@ -32,8 +32,8 @@ interface Entry {
 export interface Motions {
   /** Start a motion on `object` around where it stands now. Several motions on one object add up. */
   add(object: Object3D, recipe: MotionRecipe, options?: { phase?: number }): void;
-  /** Stop all motions on `object` and put it back home. */
-  remove(object: Object3D): void;
+  /** Stop all motions on `object` and put it back home (or, with `keepPose`, leave it where it is). */
+  remove(object: Object3D, keepPose?: boolean): void;
   /**
    * Pause `object`'s motions while something else (a reaction, a script)
    * moves it. Holds count: each hold needs its release. On the last release
@@ -147,10 +147,10 @@ export function createMotions(motion: boolean): Motions {
       e.recipes.push(recipe);
       if (GLOWS.has(recipe.motion) && !e.glow) e.glow = ownGlow(object);
     },
-    remove(object) {
+    remove(object, keepPose = false) {
       const e = entries.get(object);
       if (!e) return;
-      putHome(object, e.home);
+      if (!keepPose) putHome(object, e.home);
       for (const g of e.glow ?? []) {
         if (g.channel === "emissive") g.material.emissiveIntensity = g.base;
         else g.material.opacity = g.base;

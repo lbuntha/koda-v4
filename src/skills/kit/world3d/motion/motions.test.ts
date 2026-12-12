@@ -20,6 +20,17 @@ describe("createMotions", () => {
     expect(m.size).toBe(0);
   });
 
+  it("can stop a motion and leave the object where it is", () => {
+    const m = createMotions(true);
+    const duck = new THREE.Object3D();
+    m.add(duck, { motion: "bob", amount: 0.1 }, { phase: 0 });
+    run(m, 0.4);
+    const y = duck.position.y;
+    m.remove(duck, true);
+    run(m, 0.4);
+    expect(duck.position.y).toBe(y);
+  });
+
   it("stands still under reduced motion", () => {
     const m = createMotions(false);
     const duck = new THREE.Object3D();

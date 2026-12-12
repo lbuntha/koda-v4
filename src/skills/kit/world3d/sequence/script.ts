@@ -5,7 +5,7 @@
  * screen cancels a script cleanly: running reactions jump to their end.
  */
 import type { Object3D } from "three";
-import type { Vec3 } from "../physics";
+import { GRAVITY, type Vec3 } from "../physics";
 import type { Actor, ActorMove } from "../avatar/actor";
 import type { MotionRecipe } from "../motion/recipes";
 import type { Motions } from "../motion/motions";
@@ -43,7 +43,9 @@ export type Step =
   /** Fly the child's view to a spot. */
   | { camera: Target; zoom?: number }
   /** Steps that play at the same time; the group ends when all have. */
-  | { together: Step[] };
+  | { together: Step[] }
+  /** Steps one after another (inside a `together`, e.g. "wait 0.3, then hop"). */
+  | { sequence: Step[] };
 
 export interface ScriptEnv {
   /** Named things (ducks, banks, stones…). */
@@ -157,7 +159,8 @@ export function createScriptPlayer(env: ScriptEnv): ScriptPlayer {
       case "run":
         return actor.run(step.speed ?? 2.6);
       case "jump":
-        actor.jump();
+        // `height` (scene units) sets a small hop; none = the standard jump.
+        actor.jump(step.height ? Math.sqrt(2 * GRAVITY * step.height) : undefined);
         return;
       case "cheer":
         return actor.cheer(step.seconds);
@@ -196,6 +199,13 @@ export function createScriptPlayer(env: ScriptEnv): ScriptPlayer {
     if (gen !== generation) return;
     if ("together" in step) {
       await Promise.all(step.together.map((s) => run(s, gen)));
+      return;
+    }
+    if ("sequence" in step) {
+      for (const s of step.sequence) {
+        if (gen !== generation) return;
+        await run(s, gen);
+      }
       return;
     }
     if ("act" in step) return act(step);

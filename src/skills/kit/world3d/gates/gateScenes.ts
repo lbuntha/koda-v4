@@ -5,6 +5,7 @@ import { createActor } from "../avatar/actor";
 import { driveAvatar } from "../avatar/drive";
 import { disposeTree } from "../avatar/loadAvatar";
 import { buildOutdoor, type Outdoor } from "../scenery";
+import { numberBadge } from "../effects/badge";
 
 /** Every gate: tap things to number them; Koda reacts; `finish` plays the way through. */
 export interface GateHandle extends PlaceHandle {
@@ -15,28 +16,7 @@ export interface GateHandle extends PlaceHandle {
   finish(side?: "left" | "right"): Promise<void>;
 }
 
-const badge = (three: typeof import("three"), n: number): Sprite => {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.arc(64, 64, 60, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#6d4fd8";
-  ctx.beginPath();
-  ctx.arc(64, 64, 52, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 70px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(String(n), 64, 68);
-  const sprite = new three.Sprite(new three.SpriteMaterial({ map: new three.CanvasTexture(canvas), depthTest: false }));
-  sprite.scale.setScalar(0.5);
-  sprite.renderOrder = 10;
-  return sprite;
-};
+const badge = (three: typeof import("three"), n: number): Sprite => numberBadge(three, n);
 
 interface Rig {
   world: Outdoor;
