@@ -34,6 +34,13 @@ export const JOURNEY: readonly { lessonId: string; color: string; gate?: GateKin
 
 export type GateKind = "stones" | "lanterns" | "bridges";
 
+/**
+ * Wait for Koda's line, but never longer than `ms`: a voice that is cut off
+ * (or never reports its end) must not leave the child stuck at the gate.
+ */
+export const spoken = (line: Promise<void>, ms = 3500): Promise<void> =>
+  Promise.race([line, new Promise<void>((done) => window.setTimeout(done, ms))]);
+
 /** Map stops for this learner: done stops carry stars, this one glows, later ones wait. */
 export function journeyStops(skillId: string, current: number, lessonStars: Readonly<Record<string, number>> = {}): MapStop[] {
   return JOURNEY.map((stop, i) => {
@@ -170,7 +177,7 @@ const TrailPhase: React.FC<{ koda: KodaSDK; accent: string; say(line: string): P
         },
         onArrive: () => {
           playChrome(koda, "success");
-          void say(ta("journey.arrived")).then(onArrive);
+          void spoken(say(ta("journey.arrived")), 2500).then(onArrive);
         },
       }, accent),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -235,11 +242,11 @@ const TapGate: React.FC<GatePhaseProps & { kind: "stones" | "lanterns" }> = ({ k
     koda.haptics.tap();
     playChrome(koda, "pop");
     scene.current?.mark(id, next.length);
-    const spoken = say(numberWord(next.length));
+    const number = spoken(say(numberWord(next.length)), 1500);
     if (next.length === spots.length) {
       done.current = true;
-      void spoken
-        .then(() => say(ta(`gate.${kind}.done`, { count: spots.length })))
+      void number
+        .then(() => spoken(say(ta(`gate.${kind}.done`, { count: spots.length }))))
         .then(() => scene.current?.finish() ?? Promise.resolve())
         .then(onSolved);
     }
@@ -318,7 +325,7 @@ const BridgesGate: React.FC<GatePhaseProps> = ({ koda, say, onSolved }) => {
     done.current = true;
     setNudge(null);
     playChrome(koda, "success");
-    void say(ta("gate.bridges.done", { count: planks[side] }))
+    void spoken(say(ta("gate.bridges.done", { count: planks[side] })))
       .then(() => scene.current?.finish(side) ?? Promise.resolve())
       .then(onSolved);
   };
