@@ -1,5 +1,5 @@
 import {
-  AmbientLight, Box3, BoxGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, Color, ConeGeometry,
+  AmbientLight, BoxGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, Color, ConeGeometry,
   CylinderGeometry, DirectionalLight, Fog, Group, IcosahedronGeometry, InstancedMesh, MathUtils, Mesh, MeshStandardMaterial, Object3D,
   PerspectiveCamera, Plane, Quaternion, Raycaster, RingGeometry, Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
   WebGLRenderer, type BufferGeometry, type Material,
@@ -9,6 +9,9 @@ import { KODA_MODEL_URLS } from "../../../../assets/models/kodaModelUrls";
 import type { KodaAvatarId } from "../../../../lib/kodaAvatarIds";
 import { directions, stepIn, things, type Direction, type Habitat, type Maze, type Square, type Thing } from "./adventure";
 import { bindAvatarRig as bindMazeAvatar, reactionPose as discoveryPose } from "../../../kit/world3d/avatar/rig";
+import { buildLowerBody, fitUpperBody } from "../../../kit/world3d/avatar/body";
+import { dressModel } from "../../../kit/world3d/avatar/accessories";
+import { currentOutfit } from "../../../kit/world3d/avatar/outfit";
 import { AVATAR_CLOTHES as avatarClothes } from "../../../kit/world3d/avatar/clothes";
 import { buildMazeCity } from "./mazeCity";
 
@@ -426,18 +429,8 @@ export function mountWorldScene(
   const avatarBody = new Group();
   avatarRoot.add(avatarBody);
   const clothes = avatarClothes[avatar];
-  const legs = [-1, 1].map((side) => {
-    const hip = new Group();
-    hip.position.set(side * 0.21, 0.45, 0.02);
-    shape(hip, new CapsuleGeometry(0.133, 0.264, 6, 12), clothes.suit, 0, -0.15, 0);
-    const foot = new Group();
-    foot.position.set(0, -0.35, 0);
-    shape(foot, new SphereGeometry(0.17, 18, 12), clothes.shoe, 0, 0, 0.095).scale.set(1, 0.53, 1.46);
-    shape(foot, new SphereGeometry(0.174, 18, 12), clothes.sole, 0, -0.049, 0.095).scale.set(1, 0.24, 1.46);
-    hip.add(foot);
-    avatarBody.add(hip);
-    return { hip, foot, side };
-  });
+  const outfit = currentOutfit();
+  const poseLegs = buildLowerBody(avatarBody, { ...clothes, ...outfit });
   const placeholder = new Group();
   shape(placeholder, new SphereGeometry(0.37, 18, 12), clothes.suit, 0, 1.28);
   shape(placeholder, new SphereGeometry(0.34, 18, 12), clothes.suit, 0, 0.72);
@@ -540,11 +533,7 @@ export function mountWorldScene(
       stride = t < 1 ? Math.sin(t * Math.PI * 2) : 0;
       avatarRoot.position.lerpVectors(from, to, t);
       avatarRoot.position.y = stride ** 2 * 0.066;
-      for (const { hip, foot, side } of legs) {
-        hip.rotation.x = stride * side * 0.81;
-        hip.position.y = 0.45 + Math.max(0, stride * side) * 0.075;
-        foot.rotation.x = -hip.rotation.x * 0.56;
-      }
+      poseLegs(stride);
       shadow.position.copy(avatarRoot.position).setY(0.007);
       if (foundItem) {
         const seconds = t * 0.40;
@@ -619,17 +608,10 @@ export function mountWorldScene(
       dispose(model);
       return;
     }
-    const bounds = new Box3().setFromObject(model);
-    const center = bounds.getCenter(new Vector3());
-    const scale = 1.55 / bounds.getSize(new Vector3()).y;
-    model.scale.setScalar(scale);
-    model.position.set(-center.x * scale, 0.37 - bounds.min.y * scale, -center.z * scale);
-    for (const name of ["FootL", "FootR"]) {
-      const foot = model.getObjectByName(name);
-      if (foot) foot.visible = false;
-    }
+    fitUpperBody(model, outfit);
     avatarBody.remove(placeholder);
     dispose(placeholder);
+    dressModel(model, outfit);
     avatarBody.add(model);
     poseAvatar = bindMazeAvatar(model, clothes.suit, clothes.sole);
     render();

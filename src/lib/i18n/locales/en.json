@@ -4392,6 +4392,21 @@
       "useCharacter": "Use this character",
       "activities": {
         "title": "Activities",
+        "copy": "Copy Koda",
+        "watch": "Watch the moves in order.",
+        "start": "Show me",
+        "replay": "Watch again",
+        "copyQuestion": "Your turn! Repeat the moves.",
+        "moveRetry": "Try that step again.",
+        "walk": "Walk",
+        "jump": "Jump",
+        "wave": "Wave",
+        "tapCount": "Tap each object to count it.",
+        "countHint": "Count each object once. Tap it to mark it.",
+        "patternHint": "Look at the highlighted group. Which part repeats next?",
+        "circleHint": "Look for a round shape with no corners.",
+        "squareHint": "Look for four equal sides and four corners.",
+        "triangleHint": "Count the corners. You need three.",
         "count": "Count with me",
         "pattern": "Finish the pattern",
         "shapes": "Find the shape",
@@ -4407,7 +4422,14 @@
         "next": "Next round",
         "finish": "Finish",
         "complete": "You finished all three rounds!",
-        "playAgain": "Play again"
+        "playAgain": "Play again",
+        "item": {
+          "apple": "Apple",
+          "orange": "Orange",
+          "mango": "Mango",
+          "grape": "Grapes",
+          "kit-star": "Star"
+        }
       },
       "koda": "Koda",
       "aiMathCoach": "Study helper",
@@ -7624,17 +7646,47 @@
     "tabShop": "Shop",
     "tabMine": "My things",
     "back": "Back",
+    "wardrobe": {
+      "previous": "Previous",
+      "next": "Next",
+      "title": "Koda wardrobe",
+      "help": "Pick a character, drag to rotate and select the pieces to include. Save a draft before releasing it to the shop.",
+      "name": "Set name",
+      "price": "Coins per piece",
+      "draft": "Save draft",
+      "saved": "Draft saved",
+      "error": "Save unconfirmed. Reload and check the catalog.",
+      "full": "Catalog full",
+      "search": "Search outfits",
+      "hidden": "Hidden",
+      "live": "Published",
+      "preview": "Try on",
+      "back": "Back",
+      "hide": "Withdraw",
+      "release": "Release",
+      "walk": "Walk"
+    },
     "kinds": {
+      "pants": "Pants",
+      "shoes": "Shoes",
       "freeze": "Streak freeze",
       "frame": "Avatar frames",
       "banner": "Home banners",
-      "avatar": "Avatars"
+      "avatar": "Avatars",
+      "hat": "Hats",
+      "glasses": "Glasses",
+      "top": "Tops"
     },
     "kindNotes": {
+      "pants": "Wear these on Koda’s 3D adventures.",
+      "shoes": "Choose shoes for your 3D character.",
       "freeze": "Keeps your streak safe if you miss a day.",
       "frame": "A coloured ring round your picture.",
       "banner": "A new picture at the top of Home.",
-      "avatar": "A new picture for you."
+      "avatar": "A new picture for you.",
+      "hat": "Pick a cap for your next adventure.",
+      "glasses": "Try a pair of round frames.",
+      "top": "Choose a jacket for Koda."
     },
     "items": {
       "streak-freeze": "Streak freeze",
@@ -7841,5 +7893,85 @@
     "notNow": "Not this time",
     "later": "Later",
     "sent": "Sent! {name} will see it."
+  },
+  "world": {
+    "home": {
+      "title": "Koda's Home",
+      "back": "Back",
+      "close": "Close",
+      "walking": "Koda is on the way",
+      "spot": {
+        "wardrobe": "Wardrobe",
+        "characters": "Mirror",
+        "shelf": "Shelf",
+        "focus": "Desk",
+        "play": "Play mat",
+        "bed": "Bed"
+      },
+      "panel": {
+        "wardrobe": "Dress Koda",
+        "characters": "Choose your character",
+        "shelf": "My collection",
+        "focus": "Focus with Koda",
+        "play": "Play with Koda",
+        "bed": "Bedtime"
+      },
+      "wardrobe": {
+        "empty": "Koda has no clothes yet. You can buy some at the Market with your coins."
+      },
+      "goShop": "Go to the Market",
+      "shelf": {
+        "empty": "Your shelf fills up as you collect things."
+      },
+      "focus": {
+        "pick": "How long do you want to focus? Koda will study with you.",
+        "minutes": "{n} min",
+        "studying": "Koda is studying with you. If you leave the app, the timer waits.",
+        "stop": "Stop",
+        "done": "You focused for {n} minutes. Well done!"
+      },
+      "outside": "Go outside",
+      "menu": "My room",
+      "plan": "Today's plan",
+      "planNotYet": "Today's plan is made on Home. Have a look there first.",
+      "openPlan": "Open Home",
+      "bed": {
+        "note": "Koda can have a rest. Tap to put Koda to bed.",
+        "sleeping": "Shh… Koda is sleeping.",
+        "sleep": "Go to sleep",
+        "wake": "Wake up"
+      }
+    },
+    "city": {
+      "title": "Koda City",
+      "back": "Back",
+      "walking": "Koda is walking there",
+      "soon": "Opening soon",
+      "places": "Places",
+      "place": {
+        "home": "My Home",
+        "school": "Koda School",
+        "science": "Science Lab",
+        "library": "Library",
+        "art": "Art Studio",
+        "shop": "Shop",
+        "community": "Friends",
+        "cityhall": "City Hall",
+        "funpark": "Fun Park",
+        "adventure": "Adventure Zone",
+        "cafe": "Cafe",
+        "sports": "Sports Center",
+        "ai": "AI & Robotics"
+      },
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "goIn": "Go in",
+      "notNow": "Not now",
+      "whereTo": "Where do you want to go?",
+      "justWalk": "Just walk around",
+      "goInto": "Go into {place}?",
+      "soonHere": "{place} opens soon!",
+      "ok": "OK"
+    }
   }
 }

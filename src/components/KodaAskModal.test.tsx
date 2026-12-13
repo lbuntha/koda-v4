@@ -21,7 +21,7 @@ vi.mock("../lib/useKoda", () => ({
   }),
 }));
 vi.mock("./KodaVoiceAvatar", () => ({ KodaVoiceAvatar: () => null }));
-vi.mock("./KodaAvatarCollection", () => ({ KodaAvatarCollectionButton: () => null }));
+vi.mock("../world/home/KodaHomeButton", () => ({ KodaHomeButton: () => null }));
 
 const { KodaAskModal } = await import("./KodaAskModal");
 

@@ -15,6 +15,7 @@
  * 2026-12-08-coin-shop.md.
  */
 
+import { isWearable, type Wearable } from "./wardrobe";
 import { REWARDS_DEFAULTS, sanitiseRewards, type RewardsRule } from "./rewards";
 import { useSyncExternalStore } from "react";
 import { CoinLedger, type BuyRefusal } from "./coinLedger";
@@ -27,16 +28,23 @@ import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank, streakOn } from "./streak";
 import { artLibrarySnapshot, useArtLibrary } from "../assets/svg/useArt";
 
-export type ShopKind = "freeze" | "banner" | "frame" | "avatar";
+export type ShopKind = "freeze" | "banner" | "frame" | "avatar" | Wearable;
+
+type WearSlot = Exclude<ShopKind, "freeze">;
 
 export interface KindRule {
   /** Owned for good (worn from My things) rather than used up. */
   keep: boolean;
   /** The slot a kept item is worn in; one item per slot. */
-  slot?: "banner" | "frame" | "avatar";
+  slot?: WearSlot;
 }
 
 export const KINDS: Record<ShopKind, KindRule> = {
+  hat: { keep: true, slot: "hat" },
+  glasses: { keep: true, slot: "glasses" },
+  top: { keep: true, slot: "top" },
+  pants: { keep: true, slot: "pants" },
+  shoes: { keep: true, slot: "shoes" },
   freeze: { keep: false },
   banner: { keep: true, slot: "banner" },
   frame: { keep: true, slot: "frame" },
@@ -130,7 +138,7 @@ export const SHOP_DEFAULTS: ShopConfig = {
 
 const STORAGE_KEY = "koda_shop_v1";
 const ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
-const MAX_ITEMS = 200;
+export const MAX_ITEMS = 2000;
 
 const text = (v: unknown, max = 40): string | undefined => {
   if (typeof v !== "string") return undefined;
@@ -147,6 +155,7 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   const price = Math.round(Number(r.price));
   if (!Number.isFinite(price) || price < 1 || price > 5000) return null;
   const value = typeof r.value === "string" ? r.value.trim().slice(0, 80) : "";
+  if (isWearable(r.kind) && !/^#[0-9a-f]{6}$/i.test(value)) return null;
   if (r.kind === "frame" && !(FRAME_COLOURS as readonly string[]).includes(value)) return null;
   if ((r.kind === "banner" || r.kind === "avatar") && !value) return null;
   const names = { en: text(r.names?.en), km: text(r.names?.km) };
@@ -301,10 +310,10 @@ const load = (): ShopConfig => {
 
 let config: ShopConfig = load();
 
-const persist = () => {
+const persist = (push = true) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    void saveDeploymentRule("shop", config);
+    if (push) void saveDeploymentRule("shop", config);
   } catch {
     /* a blocked store costs this device the saved catalogue only */
   }
@@ -325,6 +334,18 @@ export const ShopAPI = {
     config = sanitiseShop({ ...config, ...next });
     persist();
   },
+  /** Only report a wardrobe release after the deployment accepted the catalogue. */
+  async saveWardrobe(items: ShopItem[]): Promise<void> {
+    const before = config;
+    const next = sanitiseShop({ ...before, items });
+    if (next.items.length !== items.length) throw new Error("Invalid wardrobe");
+    await withFreshToken(async (token) => {
+      await request("/defaults/shop", { method: "PUT", token, body: { value: next } });
+    });
+    if (config !== before) throw new Error("Catalogue changed during save");
+    config = next;
+    persist(false);
+  },
   /** Change one item (by id), keeping its place. */
   updateItem(id: string, patch: Partial<ShopItem>): void {
     this.update({ items: config.items.map((it) => (it.id === id ? { ...it, ...patch, id, kind: it.kind } : it)) });
@@ -332,7 +353,7 @@ export const ShopAPI = {
   /** Add an owner's item at the end. False when the id is taken or the item is not valid. */
   addItem(item: ShopItem): boolean {
     const clean = sanitiseItem({ ...item, custom: true });
-    if (!clean || config.items.some((it) => it.id === clean.id)) return false;
+    if (!clean || config.items.length >= MAX_ITEMS || config.items.some((it) => it.id === clean.id)) return false;
     this.update({ items: [...config.items, clean] });
     return true;
   },
@@ -520,18 +541,18 @@ export async function buyItem(learner: string, item: ShopItem, shareId?: string)
 }
 
 /** Wear a kept item the child owns (or `null` to take that slot off). False when not theirs. */
-export function wearItem(learner: string, slot: "banner" | "frame" | "avatar", item: ShopItem | null): boolean {
+export function wearItem(learner: string, slot: WearSlot, item: ShopItem | null): boolean {
   if (item && (KINDS[item.kind].slot !== slot || CoinLedger.bought(learner, item.id) === 0)) return false;
   CoinLedger.equip(learner, slot, item?.id ?? "");
   return true;
 }
 
 /** The item worn in a slot, if the child still owns it and it still exists. */
-export function wornItem(learner: string, slot: "banner" | "frame" | "avatar"): ShopItem | undefined {
+export function wornItem(learner: string, slot: WearSlot): ShopItem | undefined {
   const id = CoinLedger.equipped(learner)[slot]?.id;
   if (!id) return undefined;
   const item = ShopAPI.item(id);
-  return item && CoinLedger.bought(learner, id) > 0 ? item : undefined;
+  return item && KINDS[item.kind].slot === slot && CoinLedger.bought(learner, id) > 0 ? item : undefined;
 }
 
 /**
@@ -563,7 +584,7 @@ export const subscribeShopAndCoins = (fn: () => void): (() => void) => {
 };
 
 /** The item a child wears in a slot, live across devices and catalogue edits. */
-export function useWornItem(learner: string | null | undefined, slot: "banner" | "frame" | "avatar"): ShopItem | undefined {
+export function useWornItem(learner: string | null | undefined, slot: WearSlot): ShopItem | undefined {
   const id = useSyncExternalStore(subscribeShopAndCoins, () => (learner ? (wornItem(learner, slot)?.id ?? "") : ""), () => "");
   return id ? ShopAPI.item(id) : undefined;
 }

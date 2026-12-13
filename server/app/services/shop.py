@@ -26,7 +26,7 @@ from app.repos import counters
 from app.services.coin_ledger import HISTORY_KEPT, num
 
 SHOP_DEVICE = "shop"
-KEPT_KINDS = {"frame", "banner", "avatar"}
+KEPT_KINDS = {"hat", "glasses", "top", "pants", "shoes", "frame", "banner", "avatar"}
 
 #: The shop a deployment starts with: the same list as the app's `SHOP_DEFAULTS`.
 SHIPPED_ITEMS: list[dict[str, Any]] = [

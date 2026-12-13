@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import en from "../../lib/i18n/locales/en.json";
+import km from "../../lib/i18n/locales/km.json";
+import { CITY_PLACES, PLAZA, doorFront, facingOf, placeById } from "./places";
+
+const has = (tree: unknown, key: string) => key.split(".").reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], tree) !== undefined;
+
+describe("Koda City places", () => {
+  it("has each place once, named in English and Khmer", () => {
+    const ids = CITY_PLACES.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of CITY_PLACES) {
+      expect(has(en, p.label), p.label).toBe(true);
+      expect(has(km, p.label), p.label).toBe(true);
+    }
+  });
+
+  it("connects the city to what children already do, and keeps AI & Robotics optional", () => {
+    expect(placeById("home").opens).toEqual({ kind: "home" });
+    expect(placeById("shop").opens).toEqual({ kind: "shop" });
+    expect(placeById("school").opens).toEqual({ kind: "learn" });
+    expect(placeById("library").opens).toEqual({ kind: "books" });
+    expect(placeById("community").opens).toEqual({ kind: "friends" });
+    expect(placeById("ai").optional).toBe(true);
+    expect(placeById("ai").opens.kind).toBe("soon");
+  });
+
+  it("turns every building to face the plaza, its door on the plaza side, clear of the fountain", () => {
+    for (const p of CITY_PLACES) {
+      const front = doorFront(p);
+      expect(Math.hypot(front.x - PLAZA.x, front.z - PLAZA.z)).toBeLessThan(Math.hypot(p.at.x, p.at.z));
+      expect(Math.hypot(front.x, front.z)).toBeGreaterThan(PLAZA.r);
+      expect(Number.isFinite(facingOf(p))).toBe(true);
+    }
+  });
+
+  it("keeps buildings apart", () => {
+    for (const a of CITY_PLACES)
+      for (const b of CITY_PLACES) {
+        if (a === b) continue;
+        const gap = Math.hypot(a.at.x - b.at.x, a.at.z - b.at.z);
+        expect(gap, `${a.id}–${b.id}`).toBeGreaterThan((Math.max(a.size.w, a.size.d) + Math.max(b.size.w, b.size.d)) / 2);
+      }
+  });
+});

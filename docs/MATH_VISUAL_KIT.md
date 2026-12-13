@@ -118,13 +118,23 @@ All pool their pieces (no allocation while playing) and draw nothing under reduc
 - `buildLeafClump`: leaves that half hide something. `buildMango`. `effects/leaves`: leaves that flutter down.
 - `buildBasket`: a basket with packing `slots` and a `cover` cloth for "how many are inside?".
 - `buildStar`: a fat, shiny star.
+- `buildCritter`: a small animal friend (long, round or pointed ears; fur and scarf colours). All the
+  same size, so only *how many* differs between groups. Put always-on motions on its `body`.
+- `buildSeesaw` + `tipAngle`: a seesaw or balance scale. Each side rides in one box, so only how much
+  there is tips it. Tip it only for an answer that is already right: it proves, it never gives away.
+
+## Math pictures (`pictures/`)
+
+- `rowSlots`: counted things in a row, in counting order.
+- `pairSlots`: two groups in two lines, one to one, with who is left over: more, less, the same.
 
 ## The screen around a place (`round/`)
 
 `usePlaceRound` + `<PlaceRound>` give every place the journey in, the start card, Koda's voice
 and bubble, full screen, "not yet", the verdict board and How to play. A place adds its scene
 (`build`), its flat version (`flat`), the same moves as buttons (`controls`) and its own game
-logic. See `counting-adventure/activities/DuckPondRound.tsx` and `OrchardRound.tsx`.
+logic. See `counting-adventure/activities/DuckPondRound.tsx`, `OrchardRound.tsx`
+and `SeesawRound.tsx`.
 
 A scene can also tell the stage about its space:
 
@@ -150,4 +160,6 @@ two voices never overlap. When a line must be heard to its end, wait for it:
 - Messages to the child inside 3D are 3D (speech bubble, verdict board), sized to the
   screen and fitting their words.
 - No yellow; the badge and accents use violet, sky, rose, emerald, indigo.
+- A number badge goes on the thing's chest, not at its feet, where it covers the one in front.
+- Nothing to count may touch the edge at phone width (390 px): check the outermost one.
 - Every part is general: words come from the skill, stops and layouts are data.

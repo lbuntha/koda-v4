@@ -1,7 +1,7 @@
 {
   "id": "counting-adventure",
   "name": "Counting Adventure",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Count real things in 3D, see the math picture, say the number.",
   "category": "core",
   "author": "Koda Math Lab",
@@ -22,7 +22,8 @@
   ],
   "teaches": [
     "corresponder",
-    "counter"
+    "counter",
+    "comparer"
   ],
   "requires": [],
   "features": [

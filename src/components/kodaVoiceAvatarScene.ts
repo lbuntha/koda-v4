@@ -1,41 +1,25 @@
-import {
-  AmbientLight,
-  DirectionalLight,
-  MathUtils,
-  Mesh,
-  PerspectiveCamera,
-  Scene,
-  WebGLRenderer,
-  type Material,
-  type Object3D,
-} from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { KODA_MODEL_URLS } from "../assets/models/kodaModelUrls";
+import * as three from "three";
+import { AmbientLight, DirectionalLight, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { loadKodaAvatar } from "../skills/kit/world3d/avatar/loadAvatar";
+import type { Outfit } from "../lib/wardrobe";
 import type { KodaAvatarId } from "../lib/kodaAvatarIds";
 import type { MascotState } from "../lib/kodaFace";
-
-function releaseModel(model: Object3D) {
-  const materials = new Set<Material>();
-  model.traverse((part) => {
-    if (!(part instanceof Mesh)) return;
-    part.geometry.dispose();
-    if (Array.isArray(part.material)) part.material.forEach((material) => materials.add(material));
-    else materials.add(part.material);
-  });
-  materials.forEach((material) => material.dispose());
-}
 
 export async function mountKodaVoiceAvatar(
   canvas: HTMLCanvasElement,
   signals: { current: { state: MascotState; energy?: number } },
   signal: AbortSignal,
   onReady: () => void,
-  avatar: KodaAvatarId = "bear",
+  avatar: KodaAvatarId,
+  outfit: Outfit,
+  reducedMotion: boolean,
 ) {
   if (signal.aborted) return;
-  const { scene: model } = await new GLTFLoader().loadAsync(KODA_MODEL_URLS[avatar]);
+  // The voice scene drives the same rig as the wardrobe, including its feet.
+  const actor = await loadKodaAvatar(three, avatar, signal, outfit);
+  const model = actor.root;
   if (signal.aborted) {
-    releaseModel(model);
+    actor.dispose();
     return;
   }
 
@@ -52,7 +36,7 @@ export async function mountKodaVoiceAvatar(
   if (!head || !torso || !leftEye || !rightEye || !leftBrow || !rightBrow || !leftArm || !rightArm ||
       !(mouth instanceof Mesh) || !mouth.morphTargetInfluences ||
       !(tongue instanceof Mesh) || !tongue.morphTargetInfluences) {
-    releaseModel(model);
+    actor.dispose();
     throw new Error("The Koda avatar is missing animation controls.");
   }
   const mouthShapes = mouth.morphTargetInfluences;
@@ -62,14 +46,14 @@ export async function mountKodaVoiceAvatar(
   try {
     renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   } catch (error) {
-    releaseModel(model);
+    actor.dispose();
     throw error;
   }
 
   let frame = 0;
   const stop = () => {
     cancelAnimationFrame(frame);
-    releaseModel(model);
+    actor.dispose();
     renderer.dispose();
   };
   signal.addEventListener("abort", stop, { once: true });
@@ -86,9 +70,9 @@ export async function mountKodaVoiceAvatar(
     scene.add(key, fill, rim);
 
     const camera = new PerspectiveCamera(30, 1, 0.1, 30);
-    const bunny = avatar === "bunny";
-    camera.position.set(0, 0.10, bunny ? 5.45 : 4.85);
-    camera.lookAt(0, bunny ? 0.13 : -0.08, 0);
+    // Leave room for the cap above Penguin's hood and for a celebration hop.
+    camera.position.set(0, 1.20, 4.52);
+    camera.lookAt(0, 1.07, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 
@@ -160,7 +144,7 @@ export async function mountKodaVoiceAvatar(
       rightBrow.position.y = MathUtils.damp(rightBrow.position.y, browRest + (listening ? 0.035 : 0.025 * openness), 9, dt);
 
       renderer.render(scene, camera);
-      if (!signal.aborted) frame = requestAnimationFrame(animate);
+      if (!signal.aborted && !reducedMotion) frame = requestAnimationFrame(animate);
     };
 
     animate(started);

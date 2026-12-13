@@ -1,0 +1,158 @@
+import * as three from "three";
+import { describe, expect, it, vi } from "vitest";
+import { createMotions } from "../../skills/kit/world3d/motion/motions";
+import { createReactions } from "../../skills/kit/world3d/motion/reactions";
+import type { PlaceContext } from "../../skills/kit/world3d/World3D";
+import { buildCity, type CityOptions } from "./cityScene";
+import { CITY_PLACES } from "./places";
+
+function city(motion = true, options: CityOptions = {}) {
+  const avatar = { root: new three.Group(), setPose: vi.fn(), dispose: vi.fn() };
+  const motions = createMotions(motion);
+  const ctx = {
+    three,
+    scene: new three.Scene(),
+    camera: new three.PerspectiveCamera(48, 0.6, 0.1, 200),
+    motion,
+    avatar,
+    signal: new AbortController().signal,
+    view: { flyTo: vi.fn() },
+    motions,
+    reactions: createReactions(three, motions, motion),
+  } as unknown as PlaceContext;
+  return { city: buildCity(options)(ctx), avatar, ctx };
+}
+
+async function play(handle: ReturnType<typeof city>["city"], done: Promise<unknown>) {
+  let settled = false;
+  void done.then(() => (settled = true));
+  for (let i = 0; i < 3000 && !settled; i++) {
+    handle.update(1 / 60, i / 60);
+    await Promise.resolve();
+  }
+  return settled;
+}
+
+describe("Koda City scene", () => {
+  it("lets the child tap every place, and nothing else", () => {
+    const { city: c } = city();
+    expect([...c.pickables().keys()].sort()).toEqual(CITY_PLACES.map((p) => `place:${p.id}`).sort());
+  });
+
+  it("walks Koda to the Shop, stops in front, and goes in only when asked", async () => {
+    const { city: c, avatar } = city();
+    let result = "";
+    expect(await play(c, c.walkTo("shop").then((r) => (result = r)))).toBe(true);
+    expect(result).toBe("there");
+    expect(avatar.root.visible).toBe(true);
+    expect(await play(c, c.goIn("shop"))).toBe(true);
+    expect(avatar.root.visible).toBe(false);
+  });
+
+  it("goes into Adventure Zone through its portal", async () => {
+    const { city: c, avatar } = city();
+    expect(await play(c, c.walkTo("adventure"))).toBe(true);
+    expect(await play(c, c.goIn("adventure"))).toBe(true);
+    expect(avatar.root.visible).toBe(false);
+  });
+
+  it("walks out of home and on to the place chosen at home", async () => {
+    const { city: c, avatar } = city(true, { from: "home", to: "shop" });
+    expect(await play(c, c.arrived)).toBe(true);
+    expect(await play(c, c.walkTo("shop"))).toBe(true);
+    expect(avatar.root.visible).toBe(true);
+  });
+
+  it("brings Koda out of the door Koda went in by", () => {
+    const { city: c, avatar } = city(true, { from: "home" });
+    c.update(1 / 60, 0);
+    expect(avatar.root.position.x).toBeLessThan(-3);
+  });
+
+  it("fills the city with other Kodas, and real friends show their nickname", () => {
+    const { ctx } = city(true, { visitors: [{ id: "a", tone: "#38bdf8", name: "Dara" }, { id: "b", tone: "#f472b6" }] });
+    const sprites: unknown[] = [];
+    ctx.scene.traverse((o) => o instanceof three.Sprite && sprites.push(o));
+    expect(sprites.length).toBe(CITY_PLACES.length + 1);
+  });
+
+  it("keeps Koda on the paths all the way to the School: never across the grass", async () => {
+    const { city: c, avatar } = city();
+    const off: string[] = [];
+    const onRoad = (x: number, z: number) =>
+      c.roads.links.some(([i, j]) => {
+        const a = c.roads.points[i];
+        const b = c.roads.points[j];
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t)) < 1.3;
+      });
+    let settled = false;
+    void c.walkTo("school").then(() => (settled = true));
+    for (let i = 0; i < 4000 && !settled; i++) {
+      c.update(1 / 60, i / 60);
+      const { x, z } = avatar.root.position;
+      if (avatar.root.visible && z > -28 && !onRoad(x, z)) off.push(`${x.toFixed(1)},${z.toFixed(1)}`);
+      await Promise.resolve();
+    }
+    expect(settled).toBe(true);
+    expect(off).toEqual([]);
+  });
+
+  it("never walks Koda through another Koda or a car", async () => {
+    const { city: c, avatar } = city();
+    let closest = Infinity;
+    for (const place of ["cityhall", "library"] as const) {
+      let settled = false;
+      void c.walkTo(place).then(() => (settled = true));
+      for (let i = 0; i < 4000 && !settled; i++) {
+        c.update(1 / 60, i / 60);
+        const { x, z } = avatar.root.position;
+        if (avatar.root.visible) for (const o of c.others()) closest = Math.min(closest, Math.hypot(o.x - x, o.z - z) - o.radius - 0.4);
+        await Promise.resolve();
+      }
+      avatar.root.visible = true;
+    }
+    expect(closest).toBeGreaterThan(-0.15);
+  });
+
+  it("changes course when the child taps somewhere else on the way", async () => {
+    const { city: c, avatar } = city();
+    let first = "";
+    void c.walkTo("shop").then((r) => (first = r));
+    for (let i = 0; i < 90; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(c.tapGround({ x: 10, y: 0, z: 20 })).toBe(true);
+    for (let i = 0; i < 2400; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(first).toBe("changed");
+    expect(avatar.root.visible).toBe(true);
+    expect(Math.hypot(avatar.root.position.x - 10, avatar.root.position.z - 20)).toBeLessThan(0.3);
+  });
+
+  it("says when Koda is standing by a door, and when Koda walks away", async () => {
+    const seen: (string | null)[] = [];
+    const { city: c } = city(true, { onNear: (id) => seen.push(id) });
+    expect(await play(c, c.walkTo("library"))).toBe(true);
+    for (let i = 0; i < 30; i++) c.update(1 / 60, i / 60);
+    expect(seen.at(-1)).toBe("library");
+    c.tapGround({ x: 0, y: 0, z: 20 });
+    for (let i = 0; i < 2400; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(seen.at(-1)).toBeNull();
+  });
+
+  it("frees everything on dispose", () => {
+    const { city: c, avatar, ctx } = city();
+    c.dispose();
+    expect(avatar.root.parent).toBeNull();
+    expect(ctx.scene.children).toHaveLength(0);
+  });
+});

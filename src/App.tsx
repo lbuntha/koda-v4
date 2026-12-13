@@ -102,6 +102,10 @@ import { useKoda } from "./lib/useKoda";
 import { SettingsPage } from "./components/SettingsPage";
 import { FamilyBillingPage } from "./components/account/FamilyBillingPage";
 import type { TabId } from "./components/navTabs";
+import { exitWorldFullscreen } from "./world/worldFullscreen";
+import type { CityPlaceId } from "./world/city/places";
+import { onOpenKodaHome } from "./world/home/openKodaHome";
+import type { SpotId } from "./world/home/spots";
 import {
   SessionAPI,
   installLearningSink,
@@ -138,6 +142,8 @@ import {
   LeaderboardPage,
   CollectionsPage,
   ShopPage,
+  KodaHomePage,
+  KodaCityPage,
   ShopStudioPage,
   FriendsPage,
   LibraryStudio,
@@ -394,6 +400,24 @@ export default function App() {
   const [childReport, setChildReport] = useState<string | null>(null);
   /** A notice asked for one part of the Shop (a buddy's share opens Sharing); a new object each tap. */
   const [shopStart, setShopStart] = useState<{ tab: "sharing" } | null>(null);
+  /** Where Koda's Home opens (a paw button can ask for the play mat); a new object on each tap. */
+  const [homeStart, setHomeStart] = useState<{ spot?: SpotId; fromOutside?: boolean } | null>(null);
+  /** The building Koda last came out of in Koda City. */
+  const [cityFrom, setCityFrom] = useState<CityPlaceId | undefined>(undefined);
+  /** Where the child chose to go when leaving home (Koda walks there first). */
+  const [cityTo, setCityTo] = useState<CityPlaceId | undefined>(undefined);
+  /* Koda World's full screen ends when the child leaves Koda World (Market, a lesson, Home). */
+  useEffect(() => {
+    if (activeTab !== "koda-home" && activeTab !== "koda-city") exitWorldFullscreen();
+  }, [activeTab]);
+  useEffect(
+    () =>
+      onOpenKodaHome((spot) => {
+        setHomeStart({ spot });
+        setActiveTab("koda-home");
+      }),
+    [],
+  );
   useEffect(() => {
     // Leaving the Children page closes the record behind you: coming back to a
     // tab you left should show the page, not the last thing you drilled into.
@@ -1495,6 +1519,85 @@ export default function App() {
           {activeTab === "shop" && session?.learnerId && (
             <Deferred label="Loading the shop">
               <ShopPage onBack={() => setActiveTab("home")} startTab={shopStart?.tab} startKey={shopStart} />
+            </Deferred>
+          )}
+
+          {activeTab === "koda-home" && session?.learnerId && (
+            <Deferred label="Loading Koda's Home">
+              <KodaHomePage
+                key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
+                learner={session.learnerId}
+                startSpot={homeStart?.spot}
+                fromOutside={homeStart?.fromOutside}
+                onBack={() => setActiveTab("home")}
+                onShop={() => setActiveTab("shop")}
+                onPlanStep={(step) => {
+                  /* The same doors as Home's Today's plan. */
+                  setInRound(false);
+                  if (step.ref) {
+                    const lesson = getCourseLessons(viewer).find((l) => `${l.skillId}/${l.id}` === step.ref);
+                    if (lesson) void startLesson(lesson.levelNumber);
+                  } else if (step.kind === "puzzle") {
+                    setLearnCategory("lessons");
+                    setRebusOpen(false);
+                    setKhmerPathOpen(null);
+                    setWordGuessOpen(true);
+                    setActiveTab("game");
+                  } else if (step.bookId) {
+                    setLearnCategory("books");
+                    setLearnTarget({ bookId: step.bookId });
+                    setActiveTab("game");
+                  } else if (step.collectionId) {
+                    setLearnCategory("trace");
+                    setLearnTarget({ collectionId: step.collectionId });
+                    setActiveTab("game");
+                  }
+                }}
+                onOpenPlan={() => setActiveTab("home")}
+                onOutside={(to) => {
+                  setCityFrom("home");
+                  setCityTo(to);
+                  setActiveTab("koda-city");
+                }}
+              />
+            </Deferred>
+          )}
+
+          {activeTab === "koda-city" && session?.learnerId && (
+            <Deferred label="Loading Koda City">
+              <KodaCityPage
+                key={`${session.learnerId}-${cityFrom ?? ""}-${cityTo ?? ""}`}
+                learner={session.learnerId}
+                from={cityFrom}
+                to={cityTo}
+                onBack={() => setActiveTab("home")}
+                onOpen={(opens) => {
+                  setInRound(false);
+                  setCityTo(undefined);
+                  if (opens.kind === "home") {
+                    setHomeStart({ fromOutside: true });
+                    setActiveTab("koda-home");
+                    return;
+                  }
+                  if (opens.kind === "shop") return setActiveTab("shop");
+                  if (opens.kind === "friends") return setActiveTab("friends");
+                  /* City Hall: missions are Today's plan, on Home. */
+                  if (opens.kind === "missions" || opens.kind === "soon") return setActiveTab("home");
+                  /* Everything else opens in Learn, the same way Home's tiles do: skills stay as they are. */
+                  setSelectedLearnSkillId(null);
+                  setRebusOpen(false);
+                  setWordGuessOpen(false);
+                  setKhmerPathOpen(null);
+                  setPlayTogether(opens.kind === "games");
+                  setLearnSubject(opens.kind === "subject" ? opens.subject : null);
+                  if (opens.kind === "skill") {
+                    setSelectedLearnSkillGrade(null);
+                    setSelectedLearnSkillId(opens.skill);
+                  }
+                  setLearnCategory(opens.kind === "books" ? "books" : opens.kind === "trace" ? "trace" : "lessons");
+                  setActiveTab("game");
+                }}
+              />
             </Deferred>
           )}
 

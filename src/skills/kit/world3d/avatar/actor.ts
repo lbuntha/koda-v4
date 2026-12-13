@@ -40,6 +40,9 @@ export const ACTOR_MOVES = [
   "waveHello",
   "spin",
   "dance",
+  "sitDown",
+  "standUp",
+  "lieDown",
 ] as const;
 export type ActorMove = (typeof ACTOR_MOVES)[number];
 
@@ -77,10 +80,30 @@ export interface ActorPose {
   footfall: number;
   /** Koda landed this frame, 0..1 how hard (for a bigger puff). */
   landed: number;
+  /** 0 standing … 1 sitting (hips on a seat, legs out in front). */
+  sit: number;
+  /** 0 standing … 1 lying on its back (on a bed). */
+  lie: number;
+  /** Fast asleep (lying, eyes shut, slow breaths). */
+  asleep: boolean;
 }
+
+/**
+ * How a walker gets round others on its way: a sideways step (metres a
+ * second, in the world) and how much of its speed to keep (1 = all, 0 = wait).
+ */
+export interface Steer {
+  sideX: number;
+  sideZ: number;
+  keep: number;
+}
+/** Asked every frame while walking to a goal: where am I, which way am I heading. */
+export type Steering = (at: { x: number; z: number }, heading: { x: number; z: number }) => Steer | null;
 
 export interface Actor {
   step(dt: number): ActorPose;
+  /** Let something (a crowd) steer this walker round others; null = walk straight. */
+  steer(by: Steering | null): void;
   pose(): ActorPose;
   readonly grounded: boolean;
   /** Put Koda somewhere at once (no animation). */
@@ -90,6 +113,27 @@ export interface Actor {
   /** Keep running the way Koda faces at `speed` units a second (0 = ease to a stop). */
   run(speed: number): void;
   walkTo(at: Vec3, speed?: number): Promise<void>;
+  /**
+   * Walk through every point in turn without stopping at the corners (they are
+   * rounded off a little), easing to a stop only at the last one.
+   */
+  walkPath(points: readonly Vec3[], speed?: number): Promise<void>;
+  /**
+   * Sit on a seat whose top is at `at` (its `y` is the seat's height): Koda
+   * shuffles back onto it without turning round, then sits with the legs out.
+   * Stand in front of the seat, facing away from it, first.
+   */
+  sitDown(at: Vec3): Promise<void>;
+  /** Get up off the seat. Any walk or hop from a seat gets up first by itself. */
+  standUp(): Promise<void>;
+  /**
+   * Lie down on a bed whose top is at `at` (its `y` is the mattress height):
+   * Koda stands at the foot of the bed with its back to it, and flops back.
+   */
+  lieDown(at: Vec3): Promise<void>;
+  /** Close the eyes and sleep (only while lying), or wake. */
+  sleep(on: boolean): void;
+
   runTo(at: Vec3): Promise<void>;
   /** Jump straight up from the ground. False when already in the air. */
   jump(launch?: number): boolean;
@@ -99,7 +143,7 @@ export interface Actor {
   stumble(): void;
   /** Trip and fall flat on the tummy; stays down (no running) until getUp or place. */
   fall(): void;
-  /** Push up from a fall back onto the feet. */
+  /** Push up from a fall back onto the feet; or get up off the bed. */
   getUp(): Promise<void>;
   readonly fallen: boolean;
   /** Turn to a heading (radians). */
@@ -134,6 +178,13 @@ const CHEER_LAUNCH = 2.6;
 const STEPS_PER_UNIT = 1.0; // 2.6 units/s → 2.6 steps a second
 const TURN_RATE = 9; // radians/s at most
 const ARRIVE = 0.04;
+/** Hip height above the feet: how far a seated Koda sits below the seat's top. */
+const SIT_HIP = 0.44;
+const SIT_TIME = 0.6;
+/** Lying: how far the back sits below the feet's pivot once tipped over (the body's half-depth). */
+const LIE_BACK = 0.28;
+/** How early a path turns toward its next point: corners are rounded off by this much. */
+const CORNER = 0.22;
 
 type Done = () => void;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -155,7 +206,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   /* Horizontal motion: free running, a walk target, or a hop in flight. */
   let runSpeed = 0;
   let speed = 0;
-  let goal: { at: Vec3; speed: number; fromY: number; total: number; done: Done } | undefined;
+  let goal: { at: Vec3; speed: number; fromY: number; total: number; done: Done; rest: Vec3[] } | undefined;
+  let steering: Steering | null = null;
   let flight: { from: Vec3; to: Vec3; t: number; total: number; done: Done } | undefined;
 
   let phase = 0;
@@ -168,6 +220,24 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   let rising: { t: number; done: Done } | undefined;
 
   let clock = 0;
+  /* Sitting: getting onto a seat, on it, or getting up. */
+  let sitAmount = 0;
+  let seat: { from: { x: number; z: number }; to: Vec3; t: number; done: Done } | undefined;
+  let seated: Vec3 | undefined;
+  let seatY = 0;
+  /** What the seat is for: sitting on it, or lying on it (a bed). */
+  let posture: "sit" | "lie" = "sit";
+  let asleep = false;
+  let rise: Done | undefined;
+  const leaveSeat = () => {
+    if (seat) {
+      const done = seat.done;
+      seat = undefined;
+      done();
+    }
+    seated = undefined;
+    asleep = false;
+  };
   let talking = false;
   let talk = 0;
   let pointing = false;
@@ -227,7 +297,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       endShow();
     },
     getUp() {
-      if (!fallen) return Promise.resolve();
+      /* Off the bed (or a seat): sit up and step off. */
+      if (!fallen) return seat || seated || sitAmount > 0 ? actor.standUp() : Promise.resolve();
       return new Promise<void>((done) => {
         rising = { t: 0, done };
       });
@@ -261,10 +332,21 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       goal = undefined;
     },
     walkTo(at, walkSpeed = 2.2) {
+      leaveSeat();
       runSpeed = 0;
       goal?.done();
       return new Promise<void>((done) => {
-        goal = { at, speed: walkSpeed, fromY: ground, total: Math.max(1e-6, Math.hypot(at.x - x, at.z - z)), done };
+        goal = { at, speed: walkSpeed, fromY: ground, total: Math.max(1e-6, Math.hypot(at.x - x, at.z - z)), done, rest: [] };
+      });
+    },
+    walkPath(points, walkSpeed = 2.2) {
+      if (points.length === 0) return Promise.resolve();
+      leaveSeat();
+      runSpeed = 0;
+      goal?.done();
+      const [first, ...rest] = points;
+      return new Promise<void>((done) => {
+        goal = { at: first, speed: walkSpeed, fromY: ground, total: Math.max(1e-6, Math.hypot(first.x - x, first.z - z)), done, rest };
       });
     },
     runTo(at) {
@@ -275,7 +357,41 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       launch(up);
       return true;
     },
+    sitDown(at) {
+      leaveSeat();
+      goal?.done();
+      goal = undefined;
+      runSpeed = 0;
+      posture = "sit";
+      seatY = at.y;
+      return new Promise<void>((done) => {
+        seat = { from: { x, z }, to: at, t: 0, done };
+      });
+    },
+    lieDown(at) {
+      leaveSeat();
+      goal?.done();
+      goal = undefined;
+      runSpeed = 0;
+      posture = "lie";
+      seatY = at.y;
+      return new Promise<void>((done) => {
+        seat = { from: { x, z }, to: at, t: 0, done };
+      });
+    },
+    sleep(on) {
+      asleep = on && posture === "lie" && Boolean(seated);
+    },
+    standUp() {
+      if (!seat && !seated && sitAmount === 0) return Promise.resolve();
+      leaveSeat();
+      return new Promise<void>((done) => {
+        rise?.();
+        rise = done;
+      });
+    },
     hopTo(at, height = 0.5) {
+      leaveSeat();
       goal?.done();
       goal = undefined;
       runSpeed = 0;
@@ -341,12 +457,42 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
     pose() {
       return current;
     },
+    steer(by) {
+      steering = by;
+    },
     step(dt) {
       clock += dt;
       landedNow = 0;
 
+      /* ---------- sitting ---------- */
+      if (seat) {
+        seat.t += dt;
+        const k = Math.min(1, seat.t / SIT_TIME);
+        const eased = k * k * (3 - 2 * k);
+        x = seat.from.x + (seat.to.x - seat.from.x) * eased;
+        z = seat.from.z + (seat.to.z - seat.from.z) * eased;
+        sitAmount = eased;
+        speed = 0;
+        if (k >= 1) {
+          seated = seat.to;
+          const done = seat.done;
+          seat = undefined;
+          done();
+        }
+      } else if (seated) sitAmount = 1;
+      else if (sitAmount > 0) {
+        sitAmount = Math.max(0, sitAmount - dt / (SIT_TIME * 0.75));
+      }
+      if (sitAmount === 0 && rise) {
+        const done = rise;
+        rise = undefined;
+        done();
+      }
+
       /* ---------- where Koda goes ---------- */
-      if (flight) {
+      if (seat || seated) {
+        // On the seat: nothing moves Koda but the seat.
+      } else if (flight) {
         flight.t += dt;
         const k = Math.min(1, flight.t / flight.total);
         x = flight.from.x + (flight.to.x - flight.from.x) * k;
@@ -362,22 +508,38 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
           land();
           done();
         }
+      } else if (goal && sitAmount > 0.05) {
+        // Getting up off a seat first, then the walk starts.
       } else if (goal) {
         const dx = goal.at.x - x;
         const dz = goal.at.z - z;
         const dist = Math.hypot(dx, dz);
         if (dist > ARRIVE) targetYaw = Math.atan2(dx, dz);
-        // Ease in, and ease out over the last stretch, so steps never snap.
-        const want = Math.min(goal.speed, dist * 3.2);
+        // Ease in, and ease out over the last stretch, so steps never snap. A path eases out only before its end.
+        let left = dist;
+        for (let i = 0, from = goal.at; i < goal.rest.length; from = goal.rest[i], i++) left += Math.hypot(goal.rest[i].x - from.x, goal.rest[i].z - from.z);
+        /* Others in the way: step aside, slow down, or wait a moment. */
+        const around = dist > 1e-9 && steering ? steering({ x, z }, { x: dx / dist, z: dz / dist }) : null;
+        const want = Math.min(goal.speed, left * 3.2) * (around ? Math.max(0, Math.min(1, around.keep)) : 1);
         speed = approach(speed, want, 6, dt);
         const move = Math.min(dist, speed * dt);
         if (dist > 1e-9) {
           x += (dx / dist) * move;
           z += (dz / dist) * move;
         }
+        if (around) {
+          x += around.sideX * dt;
+          z += around.sideZ * dt;
+          const side = Math.hypot(around.sideX, around.sideZ);
+          if (side > 0.05 && speed < 0.4) speed = Math.max(speed, 0.4); // a sidestep is still walking: legs move
+        }
         // Walk up or down a slope (onto a bridge, off a step): feet follow the way.
         ground = goal.fromY + (goal.at.y - goal.fromY) * Math.min(1, 1 - (dist - move) / goal.total);
-        if (dist - move <= ARRIVE) {
+        if (goal.rest.length > 0 && dist - move <= CORNER) {
+          // Round the corner: head for the next point at once, keeping the speed.
+          const next = goal.rest.shift()!;
+          goal = { ...goal, at: next, fromY: ground, total: Math.max(1e-6, Math.hypot(next.x - x, next.z - z)) };
+        } else if (dist - move <= ARRIVE) {
           x = goal.at.x;
           z = goal.at.z;
           speed = 0;
@@ -501,7 +663,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         }
       }
       // Down on the tummy (π/2 would be flat; a round body rests a bit short of it).
-      lean = springStep(lean, fallen ? 1.35 : speed * 0.045 + showLean, dt, fallen ? 60 : 120, fallen ? 9 : 16);
+      lean = springStep(lean, fallen ? 1.35 : speed * 0.045 + showLean - sitAmount * 0.12, dt, fallen ? 60 : 120, fallen ? 9 : 16);
       nod = springStep(nod, 0, dt, 140, 12);
 
       /* ---------- face and arms ---------- */
@@ -516,12 +678,12 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
 
       current = {
         x: x + swayX * Math.cos(yaw),
-        y,
+        y: y + (posture === "sit" ? sitAmount * (seatY - SIT_HIP) : sitAmount * (seatY + LIE_BACK)),
         z: z - swayX * Math.sin(yaw),
         yaw,
         speed,
         bob: grounded ? Math.abs(Math.sin(phase)) * 0.05 * Math.min(1, speed / 2) : 0,
-        stride,
+        stride: stride * (1 - sitAmount),
         lean: lean.x,
         stretch: stretch.x,
         nod: nod.x,
@@ -530,12 +692,17 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         point,
         delight,
         wave,
-        blink: clock % 3.7 < 0.12 ? 1 : 0,
+        blink: asleep ? 1 : clock % 3.7 < 0.12 ? 1 : 0,
         twist: Math.sin(phase) * 0.07 * Math.min(1, speed / 2) * airBlend,
         roll: Math.cos(phase) * 0.04 * Math.min(1, speed / 2) * airBlend,
         footfall,
         landed: landedNow,
+        sit: posture === "sit" ? sitAmount : 0,
+        lie: posture === "lie" ? sitAmount : 0,
+        asleep,
       };
+      /* Asleep: slow, deep breaths. */
+      if (asleep) current.stretch = 1 + Math.sin(clock * 1.6) * 0.025;
       return current;
     },
   };

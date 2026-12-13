@@ -11200,7 +11200,7 @@
   {
     "id": "counting-adventure",
     "name": "Counting Adventure",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Count real things in 3D, see the math picture, say the number.",
     "category": "core",
     "author": "Koda Math Lab",
@@ -11221,7 +11221,8 @@
     ],
     "teaches": [
       "corresponder",
-      "counter"
+      "counter",
+      "comparer"
     ],
     "requires": [],
     "features": [
@@ -11516,6 +11517,119 @@
         "trajectoryLevel": "counter",
         "ageBand": [
           4,
+          6
+        ]
+      },
+      {
+        "id": "comparing-two-groups",
+        "title": "Seesaw Park",
+        "concept": "Comparing Two Groups: More or the Same",
+        "conceptKey": "comparer",
+        "requires": [
+          "counter"
+        ],
+        "activity": "counting-adventure/count",
+        "params": {
+          "level": 3,
+          "question": {
+            "countRange": [
+              3,
+              8
+            ],
+            "questionsPerRound": 5,
+            "compare": [
+              {
+                "size": [
+                  3,
+                  7
+                ],
+                "apart": [
+                  3,
+                  3
+                ],
+                "numbers": true
+              },
+              {
+                "size": [
+                  4,
+                  7
+                ],
+                "apart": [
+                  1,
+                  2
+                ],
+                "numbers": true
+              },
+              {
+                "size": [
+                  5,
+                  7
+                ],
+                "apart": [
+                  1,
+                  2
+                ],
+                "spread": true,
+                "numbers": true
+              },
+              {
+                "size": [
+                  4,
+                  8
+                ],
+                "apart": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "size": [
+                  5,
+                  8
+                ],
+                "apart": [
+                  1,
+                  1
+                ],
+                "silent": true
+              }
+            ]
+          },
+          "guide": {
+            "enabled": true,
+            "startMs": 9000,
+            "betweenMs": 7000
+          },
+          "play": {
+            "mode": "seesaw_park",
+            "tier": "beginner",
+            "difficultyColor": "emerald",
+            "category": "Comparing Groups",
+            "shortDesc": "Count two groups of bunnies, then say which side has more",
+            "targetObjective": "Count both sides. Which side has more?",
+            "stepByStep": [
+              "Tap the bunnies on one side to count them.",
+              "Count the other side too.",
+              "Which side has more? Or are they the same?"
+            ],
+            "kidTip": "Count each side by itself. Then compare the two numbers.",
+            "audioPrompt": "The bunnies want to play on the seesaw! Which side has more?",
+            "prompts": {
+              "default": "Which side has more bunnies?"
+            }
+          },
+          "place": "seesaw"
+        },
+        "difficulty": "Easy",
+        "iconName": "scale",
+        "iconTone": "pink",
+        "pedagogyTip": "A group that takes more space can look like more. Counting both, or giving each one a partner, shows the truth. At home: give each cup a spoon. Is anything left over?",
+        "standards": [
+          "CCSS.K.CC.C.6"
+        ],
+        "trajectoryLevel": "comparer",
+        "ageBand": [
+          5,
           6
         ]
       }

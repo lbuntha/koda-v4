@@ -6,6 +6,7 @@ export { World3D, prefersMotion, type PlaceBuilder, type PlaceContext, type Plac
 export { supportsWebGL } from "./supportsWebGL";
 export { GRAVITY, airTime, arcHeight, hopPath, springStep, squash, type Vec3 } from "./physics";
 export { rowSlots } from "./pictures/row";
+export { pairSlots, type PairSlots } from "./pictures/pairs";
 export type { KodaAvatarHandle, AvatarPoseInput } from "./avatar/loadAvatar";
 export type { AvatarPose } from "./avatar/rig";
 export type { Verdict3D } from "./effects/verdict";
@@ -19,6 +20,8 @@ export { createLeaves, type Leaves } from "./effects/leaves";
 export { buildFruitTree, buildLeafClump, crownFront, type TreeSpec } from "./props/fruitTree";
 export { buildMango } from "./props/mango";
 export { buildBasket, type Basket } from "./props/basket";
+export { buildCritter, CRITTER_HEIGHT, type Critter, type CritterSpec } from "./props/critter";
+export { buildSeesaw, tipAngle, TIP, type Seesaw, type SeesawSpec } from "./props/seesaw";
 export { PlaceRound } from "./round/PlaceRound";
 export { usePlaceRound, type PlaceRoundState, type TalkingPlace } from "./round/usePlaceRound";
 export { createWater, type Water } from "./effects/water";
@@ -27,3 +30,16 @@ export { buildStar } from "./props/star";
 export { createConfetti, type Confetti } from "./effects/confetti";
 export { buildResultsPlace, type ResultsPlaceSpec } from "./results/resultsPlace";
 export { ResultsStage } from "./results/ResultsStage";
+export { createRoads, roadRoute, type RoadPoint, type Roads } from "./activities/roads";
+export { buildDoor, type Door, type DoorSpec, doorSizeFor } from "./props/door";
+export { buildPortal, type Portal, type PortalSpec } from "./props/portal";
+export { planRoute, type Obstacle } from "./activities/route";
+export { activityActions, comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv, type Seat, lieOn, type Bed } from "./activities/activities";
+
+/* Koda World tools: frosted-glass bubbles, menus and zoom over a 3D scene, a crowd that walks round each other, roads, and "standing by a door". */
+export { GlassBubble, type BubbleAction } from "./ui/GlassBubble";
+export { ChoiceBubble, type BubbleChoice } from "./ui/ChoiceBubble";
+export { FloatingButton, GlassMenu, ZoomButtons } from "./ui/GlassMenu";
+export { usePresence } from "./ui/usePresence";
+export { createCrowd, type Crowd, type CrowdMember } from "./activities/crowd";
+export { createNearby, type NearbySpot } from "./activities/nearby";

@@ -3,7 +3,7 @@
     "What Counting Adventure says out loud, declared so it can be recorded ahead of time",
     "(Voice Studio: 'Make all missing'). Lesson prompts come from lessons.json.",
     "Numbers are the shared number pack. Khmer clips are made per skill in Voice Studio.",
-    "Templates must track lessons.json: Duck Pond counts 3–6, Orchard 5–8."
+    "Templates must track lessons.json: Duck Pond counts 3–6, Orchard 5–8, Seesaw Park compares 3–8."
   ],
   "subjects": [],
   "templates": [
@@ -60,11 +60,22 @@
         7,
         8
       ]
+    },
+    {
+      "text": "{value} and {value}. They are the same!",
+      "values": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
     }
   ],
   "prompts": [
     "How many ducks? Tap each duck once.",
-    "Pick all the mangoes. Don't miss one!"
+    "Pick all the mangoes. Don't miss one!",
+    "Which side has more bunnies?"
   ],
   "phrases": [
     "You already counted that duck.",
@@ -104,7 +115,32 @@
     "There are three mangoes.",
     "Tap a mango. Koda catches it.",
     "No mangoes left on the trees? Tap All picked!",
-    "Now say how many. It is the last number you counted."
+    "Now say how many. It is the last number you counted.",
+    "5 is more than 4.",
+    "6 is more than 3.",
+    "6 is more than 4.",
+    "6 is more than 5.",
+    "7 is more than 4.",
+    "7 is more than 5.",
+    "7 is more than 6.",
+    "8 is more than 6.",
+    "8 is more than 7.",
+    "You already counted that one.",
+    "Let's give each bunny a partner.",
+    "Taking more space does not mean more bunnies. Let's give each one a partner.",
+    "Your turn! Count both sides, then tell me which has more.",
+    "Count the bunnies on the left side first.",
+    "Now count the bunnies on the right side.",
+    "Think of the two numbers. Which one comes later when you count?",
+    "Choose a side. If it is not right, we find partners together.",
+    "Look at the pairs. Does every bunny have a partner?",
+    "Koda counts the left side: one, two, three.",
+    "Then the right side: one, two.",
+    "Two bunnies on each side make pairs. One on the left has no partner.",
+    "The left side has more. Three is more than two.",
+    "Tap the bunnies to count each side.",
+    "Choose the side with more. If they are equal, choose The same.",
+    "The seesaw goes down on the side with more!"
   ],
   "groups": {},
   "numberWords": [

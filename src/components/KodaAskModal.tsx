@@ -3,7 +3,7 @@ import { AlertTriangle, Mic, Send, X } from "lucide-react";
 
 import { KodaFace } from "./KodaFace";
 import { KodaLeftChip, KodaLimitCard, type KodaLimitMoment } from "./KodaLimitCard";
-import { KodaAvatarCollectionButton } from "./KodaAvatarCollection";
+import { KodaHomeButton } from "../world/home/KodaHomeButton";
 import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 import { askKodaInWriting, type KodaContext, type KodaTurn } from "../lib/tutorApi";
 import { KodaConversation } from "../lib/koda/conversationLog";
@@ -196,13 +196,13 @@ export const KodaAskModal: React.FC<{
     >
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-violet-900/10 px-3 py-2.5 dark:border-white/10 sm:px-4">
         <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-ink">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-white/70 bg-violet-200/45 dark:border-white/15 dark:bg-violet-300/15">
-            <KodaVoiceAvatar avatar={avatar} size={38} state={thinking ? "thinking" : "idle"} />
+          <span className="grid size-16 shrink-0 place-items-center rounded-2xl border border-white/70 bg-violet-200/45 dark:border-white/15 dark:bg-violet-300/15">
+            <KodaVoiceAvatar avatar={avatar} size={64} state={thinking ? "thinking" : "idle"} />
           </span>
           <span className="truncate">{translate("app.kodaAskModal.askName", { name: character.name })}</span>
         </h3>
         <div className="flex shrink-0 items-center gap-0.5">
-          <KodaAvatarCollectionButton avatar={avatar} />
+          <KodaHomeButton onLeave={onClose} />
           {/*
             * The way back to talking, as an icon.
             *

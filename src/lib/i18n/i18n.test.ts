@@ -75,7 +75,9 @@ describe("the source", () => {
     return [...keys];
   };
 
-  it("never asks for a key English does not have", () => {
+  it("never asks for a key English does not have", async () => {
+    // Skills bring their own catalogs (`skills.<id>.*`); the app registers them too.
+    await import("../../skills/kit/i18n");
     const base = catalogMessages(BASE_LANGUAGE);
     expect(usedKeys().filter((key) => !base.has(key))).toEqual([]);
   });

@@ -64,6 +64,51 @@
       "answer": "Now say how many. It is the last number you counted."
     }
   },
+  "seesaw": {
+    "name": "Seesaw Park",
+    "from": "Counting · Lesson 3",
+    "scene": "Two groups of bunnies and a seesaw, with Koda",
+    "prompt": "Which side has more bunnies?",
+    "left": "Left side",
+    "right": "Right side",
+    "same": "The same",
+    "already": "You already counted that one.",
+    "more": "{more} is more than {less}.",
+    "even": "{count} and {count}. They are the same!",
+    "leftOver": "The bunnies with no partner show which side has more.",
+    "allPaired": "Every bunny has a partner. No one is left over.",
+    "notQuite": "Not quite",
+    "together": "Let's give each bunny a partner.",
+    "space": "Taking more space does not mean more bunnies. Let's give each one a partner.",
+    "yourTurn": "Your turn! Count both sides, then tell me which has more.",
+    "bunny": {
+      "left": "Left side, bunny {n}",
+      "right": "Right side, bunny {n}"
+    },
+    "counted": {
+      "left": "Left side, counted {n}",
+      "right": "Right side, counted {n}"
+    },
+    "hint": {
+      "left": "Count the bunnies on the left side first.",
+      "right": "Now count the bunnies on the right side.",
+      "compare": "Think of the two numbers. Which one comes later when you count?",
+      "again": "Choose a side. If it is not right, we find partners together.",
+      "partner": "Look at the pairs. Does every bunny have a partner?"
+    },
+    "example": {
+      "question": "Which side has more bunnies?",
+      "step1": "Koda counts the left side: one, two, three.",
+      "step2": "Then the right side: one, two.",
+      "step3": "Two bunnies on each side make pairs. One on the left has no partner.",
+      "solution": "The left side has more. Three is more than two."
+    },
+    "demo": {
+      "count": "Tap the bunnies to count each side.",
+      "answer": "Choose the side with more. If they are equal, choose The same.",
+      "tip": "The seesaw goes down on the side with more!"
+    }
+  },
   "start": {
     "go": "Let's start!",
     "listen": "Hear Koda again",

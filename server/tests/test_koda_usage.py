@@ -203,7 +203,8 @@ async def test_missing_service_token_refused_403(db, client, signup_body, path, 
 async def test_today_reports_left_for_active_child(db, client, signup_body):
     await _seed(db)
     _, child, _ = await _child(client, db, signup_body)
-    await _write(client, child)
+    # Same offset both ways: from 17:00 UTC, Cambodia is already on the next day.
+    await _write(client, child, tzOffsetMinutes=420)
 
     today = (await client.get("/koda/usage/today?tzOffsetMinutes=420", headers=child)).json()
     assert today == {

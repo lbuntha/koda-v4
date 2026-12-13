@@ -1,3 +1,4 @@
+import type { Outfit } from "../../../../lib/wardrobe";
 import type { Group, Material, Mesh, Object3D } from "three";
 import { KODA_MODEL_URLS } from "../../../../assets/models/kodaModelUrls";
 import type { KodaAvatarId } from "../../../../lib/kodaAvatarIds";
@@ -8,6 +9,8 @@ import type { AvatarPose } from "./rig";
 export interface AvatarPoseInput extends Partial<AvatarPose> {
   /** Height above the ground, in scene units. */
   jump?: number;
+  /** Signed foot lift for a planted walking cycle, from -1 to 1. */
+  swing?: number;
   /** Landing squash progress 0..1 (1 = round again); undefined = no squash. */
   squash?: number;
   /** Head tilt in radians: the "thinking" pose. */
@@ -20,6 +23,10 @@ export interface AvatarPoseInput extends Partial<AvatarPose> {
   roll?: number;
   /** Body twist about the vertical axis in radians. */
   twist?: number;
+  /** 0 standing … 1 sitting: legs swing out in front at the hips. */
+  sit?: number;
+  /** 0 standing … 1 lying on its back: the body tips back about the feet (the place turns it). */
+  lie?: number;
 }
 
 export interface KodaAvatarHandle {
@@ -36,9 +43,10 @@ export async function loadKodaAvatar(
   three: typeof import("three"),
   avatar: KodaAvatarId,
   signal: AbortSignal,
+  outfit?: Outfit,
 ): Promise<KodaAvatarHandle> {
-  const { CapsuleGeometry, Group: GroupCtor, Mesh: MeshCtor, MeshStandardMaterial, SphereGeometry, Box3, Vector3 } = three;
-  const clothes = AVATAR_CLOTHES[avatar];
+  const { Group: GroupCtor, Mesh: MeshCtor, MeshStandardMaterial, SphereGeometry } = three;
+  const clothes = { ...AVATAR_CLOTHES[avatar], ...outfit };
   const shape = (parent: Object3D, geometry: import("three").BufferGeometry, color: string, x = 0, y = 0, z = 0) => {
     const mesh = new MeshCtor(geometry, new MeshStandardMaterial({ color, roughness: 0.74 }));
     mesh.position.set(x, y, z);
@@ -48,18 +56,8 @@ export async function loadKodaAvatar(
   const root = new GroupCtor();
   const body = new GroupCtor();
   root.add(body);
-  const legs = [-1, 1].map((side) => {
-    const hip = new GroupCtor();
-    hip.position.set(side * 0.21, 0.45, 0.02);
-    shape(hip, new CapsuleGeometry(0.133, 0.264, 6, 12), clothes.suit, 0, -0.15, 0);
-    const foot = new GroupCtor();
-    foot.position.set(0, -0.35, 0);
-    shape(foot, new SphereGeometry(0.17, 18, 12), clothes.shoe, 0, 0, 0.095).scale.set(1, 0.53, 1.46);
-    shape(foot, new SphereGeometry(0.174, 18, 12), clothes.sole, 0, -0.049, 0.095).scale.set(1, 0.24, 1.46);
-    hip.add(foot);
-    body.add(hip);
-    return { hip, side };
-  });
+  const { buildLowerBody, fitUpperBody } = await import("./body");
+  const walk = buildLowerBody(body, clothes);
   const standIn = new GroupCtor();
   shape(standIn, new SphereGeometry(0.37, 18, 12), clothes.suit, 0, 1.28);
   shape(standIn, new SphereGeometry(0.34, 18, 12), clothes.suit, 0, 0.72);
@@ -69,23 +67,17 @@ export async function loadKodaAvatar(
   let rig: ((pose: AvatarPose) => void) | undefined;
   let head: Object3D | undefined;
   try {
-    const [{ GLTFLoader }, { bindAvatarRig }] = await Promise.all([
+    const [{ GLTFLoader }, { bindAvatarRig }, { dressModel }] = await Promise.all([
       import("three/addons/loaders/GLTFLoader.js"),
       import("./rig"),
+      import("./accessories"),
     ]);
     const { scene: model } = await new GLTFLoader().loadAsync(KODA_MODEL_URLS[avatar]);
     if (!signal.aborted) {
-      const bounds = new Box3().setFromObject(model);
-      const center = bounds.getCenter(new Vector3());
-      const scale = 1.55 / bounds.getSize(new Vector3()).y;
-      model.scale.setScalar(scale);
-      model.position.set(-center.x * scale, 0.37 - bounds.min.y * scale, -center.z * scale);
-      for (const name of ["FootL", "FootR"]) {
-        const foot = model.getObjectByName(name);
-        if (foot) foot.visible = false;
-      }
+      fitUpperBody(model, outfit ?? {});
       body.remove(standIn);
       disposeTree(standIn);
+      dressModel(model, outfit ?? {});
       body.add(model as Group);
       rig = bindAvatarRig(model as Group, clothes.suit, clothes.sole);
       head = model.getObjectByName("Head") ?? undefined;
@@ -99,8 +91,10 @@ export async function loadKodaAvatar(
     setPose(pose) {
       const stride = pose.stride ?? 0;
       rig?.({ stride, blink: pose.blink ?? 0, delight: pose.delight ?? 0, wave: pose.wave ?? 0, landing: pose.landing ?? 0, talk: pose.talk ?? 0, point: pose.point ?? 0 });
-      for (const { hip, side } of legs) hip.rotation.x = stride * side * 0.81;
-      root.position.y = pose.jump ?? 0;
+      root.position.y = (pose.jump ?? 0) + walk(stride, pose.swing, pose.sit ?? 0);
+      /* Tip back about the feet; YXZ so a place's own turn (yaw) on this root still comes first. */
+      root.rotation.order = "YXZ";
+      root.rotation.x = -(pose.lie ?? 0) * Math.PI * 0.5;
       const s = pose.stretch !== undefined ? { xz: 1 / Math.sqrt(pose.stretch), y: pose.stretch } : pose.squash === undefined ? { xz: 1, y: 1 } : squashAt(pose.squash);
       body.scale.set(s.xz, s.y, s.xz);
       body.rotation.set(pose.lean ?? 0, pose.twist ?? 0, pose.roll ?? 0);

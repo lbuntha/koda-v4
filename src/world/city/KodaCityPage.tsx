@@ -1,0 +1,164 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MapPin } from "lucide-react";
+import { useT } from "../../lib/i18n";
+import { useKodaAvatar } from "../../lib/useKodaAvatar";
+import { World3D } from "../../skills/kit/world3d/World3D";
+import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
+import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
+import { FloatingButton, ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
+import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
+import { KodaFullBody } from "../../components/KodaFullBody";
+import { useOutfit } from "../useOutfit";
+import { WorldScreen } from "../WorldScreen";
+import { buildCity, type CityHandle } from "./cityScene";
+import { CITY_PLACES, placeById, type CityPlaceId, type PlaceOpens } from "./places";
+import { placeChoices } from "./placeChoices";
+
+/**
+ * Koda City: walk Koda through the city. Tap a building, a spot on the
+ * ground, or think where to go (the round button): Koda walks there along the
+ * paths, round everyone on the way. Standing by a door or gate, Koda asks
+ * "Go in?"; the child decides. Without WebGL, picking a place asks at once.
+ * Built from the 3D kit's tools (bubbles, menu, zoom, nearby): the page only
+ * brings the city's places and words.
+ */
+export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
+  learner?: string;
+  /** The place Koda just came out of (back from it). */
+  from?: CityPlaceId;
+  /** Where the child chose to go before coming out: Koda walks there first. */
+  to?: CityPlaceId;
+  onBack(): void;
+  onOpen(opens: PlaceOpens): void;
+}) {
+  const { t } = useT();
+  const avatar = useKodaAvatar();
+  const outfit = useOutfit(learner, avatar);
+  const city = useRef<CityHandle | null>(null);
+  /** Each walk or choice is a trip; an older trip's answer is ignored. */
+  const trip = useRef(0);
+  /** The screen's fade out, then go on: set by WorldScreen. */
+  const fade = useRef<(then: () => void) => void>((then) => then());
+
+  const [going, setGoing] = useState<CityPlaceId | null>(null);
+  /** The door Koda is standing by, asking "Go in?". */
+  const [at, setAt] = useState<CityPlaceId | null>(null);
+  const [entering, setEntering] = useState(false);
+  /** Koda has stopped to think where to go. */
+  const [wondering, setWondering] = useState(false);
+  const thinking = usePresence(wondering);
+  const asking = usePresence(entering ? null : at);
+
+  /* Standing by a door: ask. Walked away: the bubble goes. "Not now" holds until Koda leaves. */
+  const dismissed = useRef<CityPlaceId | null>(null);
+  const onNear = useRef<(id: CityPlaceId | null) => void>(() => {});
+  onNear.current = (id) => {
+    if (!id) {
+      dismissed.current = null;
+      setAt(null);
+    } else if (id !== dismissed.current && !wondering) setAt(id);
+  };
+  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id) }), [from, to]);
+
+  const stop = () => {
+    trip.current += 1;
+    setGoing(null);
+    setAt(null);
+    setEntering(false);
+  };
+
+  /* Walk up to a place and stop by its door. */
+  const go = useCallback(async (id: CityPlaceId) => {
+    const mine = ++trip.current;
+    setWondering(false);
+    setGoing(id);
+    setAt(null);
+    setEntering(false);
+    dismissed.current = null;
+    const result = city.current ? await city.current.walkTo(id) : "there";
+    if (mine !== trip.current || result === "changed") return;
+    setGoing(null);
+    setAt(id);
+  }, []);
+
+  /* The child decided: in Koda goes, then the place's page opens. */
+  const goIn = useCallback(async (id: CityPlaceId) => {
+    const place = placeById(id);
+    if (place.opens.kind === "soon") return;
+    const mine = ++trip.current;
+    setEntering(true);
+    const result = city.current ? await city.current.goIn(id) : "in";
+    if (mine !== trip.current || result === "changed") return setEntering(false);
+    fade.current(() => onOpen(place.opens));
+  }, [onOpen]);
+
+  const wonder = () => {
+    stop();
+    setWondering(true);
+    city.current?.wonder();
+  };
+
+  /* Chose a place before coming out: once Koda is outside, off Koda goes. */
+  const started = useRef(false);
+  const ready = useCallback((handle: CityHandle) => {
+    city.current = handle;
+    if (started.current || !to) return;
+    started.current = true;
+    void handle.arrived.then(() => {
+      if (trip.current === 0) void go(to);
+    });
+  }, [go, to]);
+  useEffect(() => {
+    /* No 3D (old phone): the chosen place asks at once. */
+    if (to && !city.current) setAt((now) => now ?? to);
+  }, [to]);
+
+  const still = <div className="grid h-full place-items-center"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>;
+  const here = asking.mounted ? placeById(asking.mounted) : null;
+  const soon = here?.opens.kind === "soon";
+
+  return (
+    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={onBack} tint="#e0f2fe" testId="koda-city">
+      {(leave) => {
+        fade.current = leave;
+        return (
+          <div className="relative min-h-0 flex-1">
+            <World3D
+              build={build}
+              label={t("world.city.title")}
+              outfit={outfit}
+              fallback={still}
+              onReady={ready}
+              onPick={(id) => {
+                setWondering(false);
+                /* Tapped somewhere else: the trip changes, nothing opens. */
+                if (id === "ground") return stop();
+                const place = CITY_PLACES.find((p) => `place:${p.id}` === id);
+                if (place) void go(place.id);
+              }}
+            />
+            <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
+            <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")} />
+            <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+              <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
+            </div>
+            {thinking.mounted && (
+              <ChoiceBubble leaving={thinking.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t)} current={going}
+                onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
+            )}
+            {here && (
+              <GlassBubble leaving={asking.leaving}
+                title={soon ? t("world.city.soonHere", { place: t(here.label) }) : t("world.city.goInto", { place: t(here.label) })}
+                actions={soon
+                  ? [{ label: t("world.city.ok"), onClick: () => { dismissed.current = here.id; setAt(null); } }]
+                  : [
+                      { label: t("world.city.goIn"), primary: true, disabled: entering, onClick: () => void goIn(here.id) },
+                      { label: t("world.city.notNow"), onClick: () => { dismissed.current = here.id; setAt(null); } },
+                    ]} />
+            )}
+          </div>
+        );
+      }}
+    </WorldScreen>
+  );
+}

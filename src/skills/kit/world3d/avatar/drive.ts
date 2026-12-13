@@ -17,8 +17,13 @@ export function driveAvatar(avatar: KodaAvatarHandle, pose: ActorPose): void {
     delight: pose.delight,
     wave: pose.wave,
     blink: pose.blink,
+    sit: pose.sit,
+    lie: pose.lie,
   });
   avatar.root.position.x = pose.x;
   avatar.root.position.z = pose.z;
-  avatar.root.rotation.set(0, pose.yaw, 0);
+  /* Only the turn: lying's tip is the body's own (setPose), so its lift stays upright. */
+  avatar.root.rotation.order = "YXZ";
+  avatar.root.rotation.y = pose.yaw;
+  avatar.root.rotation.z = 0;
 }

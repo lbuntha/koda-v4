@@ -191,3 +191,27 @@ describe("a collection from Art", () => {
     spy.mockRestore();
   });
 });
+
+it("releases a wardrobe item, charges once and preserves it after withdrawal", async () => {
+  const pants = { id: "park-pants", kind: "pants", price: 30, value: "#534ab7", hidden: true } as const;
+  expect(ShopAPI.addItem({ ...pants, value: "invalid" })).toBe(false);
+  ShopAPI.addItem(pants);
+  expect(buyRefusal("mia", pants)).toBe("free");
+  ShopAPI.updateItem(pants.id, { hidden: false });
+  const released = item(pants.id);
+  expect(await buyItem("mia", released)).toBeNull();
+  expect(await buyItem("mia", released)).toBe("owned");
+  expect(CoinLedger.balance("mia")).toBe(970);
+  expect(wearItem("mia", "shoes", released)).toBe(false);
+  expect(wearItem("mia", "pants", released)).toBe(true);
+  ShopAPI.updateItem(pants.id, { hidden: true });
+  expect(wornItem("mia", "pants")?.value).toBe(pants.value);
+  expect(wornItem("leo", "pants")).toBeUndefined();
+});
+
+it("keeps a large city wardrobe intact beyond the original 200 item limit", () => {
+  const items = Array.from({ length: 1000 }, (_, index) => ({
+    id: "district-" + index, kind: "shoes" as const, value: "#534ab7", price: 30,
+  }));
+  expect(sanitiseShop({ items }).items).toEqual(items);
+});

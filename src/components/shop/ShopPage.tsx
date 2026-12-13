@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { WEARABLES, isWearable } from "../../lib/wardrobe";
+import { OutfitPreview, WearableIcon } from "./OutfitPreview";
 import { Check, ChevronLeft, Gift, Ticket } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
@@ -43,7 +45,7 @@ import { useStreakOn } from "../../lib/streak";
  * Phone first: one column of sections, the balance always at the top.
  */
 
-const SECTIONS: ShopKind[] = ["freeze", "frame", "banner", "avatar"];
+const SECTIONS: ShopKind[] = ["freeze", "frame", "banner", "avatar", ...WEARABLES];
 
 /** What an item looks like, on its own. */
 /** A collection's name in the child's language, or its Art category made readable. */
@@ -54,6 +56,7 @@ export function useCollectionName(): (col: ShopCollection) => string {
 }
 
 export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; avatarSeed?: string; name: string }) {
+  if (isWearable(item.kind)) return <WearableIcon kind={item.kind} color={item.value} />;
   if (item.kind === "freeze") {
     return (
       <span className="flex aspect-square w-full items-center justify-center rounded-2xl bg-gradient-to-br from-sky-300 to-indigo-600">
@@ -166,7 +169,8 @@ export function ShopPage({
   if (!learner) return null;
   const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
   const held = freezesHeld(learner, shop.items);
-  const owns = (item: ShopItem) => CoinLedger.bought(learner, item.id) > 0;
+  const ownedIds = CoinLedger.ownedIds(learner);
+  const owns = (item: ShopItem) => ownedIds.has(item.id);
   const forSale = shop.enabled ? allItems.filter((it) => offeredTo(it, age)) : [];
   const avatarSeed = session?.avatarSeed;
   /** A buddy's best offer on this item, while the child does not have it yet. */
@@ -398,10 +402,11 @@ export function ShopPage({
               </div>
             </div>
           ) : null}
+          {mine.some((item) => isWearable(item.kind)) && <OutfitPreview label={t("shop.wardrobe.title")} />}
           {mine.length === 0 && held === 0 ? (
             <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">{t("shop.nothingYet")}</p>
           ) : null}
-          {(["frame", "banner", "avatar"] as const).map((slot) => {
+          {(["frame", "banner", "avatar", ...WEARABLES] as const).map((slot) => {
             const items = mine.filter((it) => KINDS[it.kind].slot === slot);
             if (!items.length) return null;
             const worn = wornItem(learner, slot);
@@ -424,7 +429,7 @@ export function ShopPage({
                           </span>
                         ) : null}
                         {!item.collection || item.names ? <p className="truncate px-0.5 text-sm font-bold text-ink">{name(item)}</p> : null}
-                        {item.kind !== "frame" && shop.share.enabled && paidFor(learner, item.id) ? (
+                        {(item.kind === "avatar" || item.kind === "banner") && shop.share.enabled && paidFor(learner, item.id) ? (
                           <UIButton size="sm" variant="secondary" fullWidth icon={<Gift aria-hidden="true" />} onClick={() => setSharing(item)}>
                             {t("shop.share.button")}
                           </UIButton>
@@ -467,9 +472,11 @@ export function ShopPage({
       >
         {buying ? (
           <div className="space-y-3">
-            <div className={buying.kind === "banner" ? "" : "mx-auto w-32"}>
+            {isWearable(buying.kind) ? (
+              <OutfitPreview label={name(buying)} outfit={{ [buying.kind]: buying.value }} />
+            ) : <div className={buying.kind === "banner" ? "" : "mx-auto w-32"}>
               <ShopItemPicture item={buying} avatarSeed={avatarSeed} name={name(buying)} />
-            </div>
+            </div>}
             {offerOn(buying)?.discount === 100 ? (
               <p className="text-center text-base font-bold text-ink">{t("shop.share.giftNote", { name: fromName(offerOn(buying)!) })}</p>
             ) : (

@@ -1,5 +1,6 @@
 import type React from "react";
 import { useState, useSyncExternalStore } from "react";
+import { KodaHomeButton } from "../../world/home/KodaHomeButton";
 import { Images, Lock } from "lucide-react";
 import storybook from "../../assets/home/koda-home-hero.webp";
 import fishing from "../../assets/home/koda-home-fishing.webp";
@@ -125,7 +126,7 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting }: {
           {greeting ? (
             // A dark fade under the words: the art is light, and white on it alone does not read.
             <div
-              className={`absolute inset-x-0 bottom-0 px-4 pb-3 pt-12 sm:px-6 sm:pb-4 ${mascot ? "pr-24 sm:pr-40" : ""}`}
+              className={`absolute inset-x-0 bottom-0 px-4 pb-3 pt-12 sm:px-6 sm:pb-4 ${mascot ? "pr-32 sm:pr-48" : ""}`}
               style={{ background: "linear-gradient(to top, rgba(30,27,75,.82), rgba(30,27,75,.45) 60%, transparent)" }}
             >
               <h1 className="flex items-center gap-2 text-2xl font-bold leading-tight text-white sm:text-3xl" style={{ color: "#fff" }}>
@@ -150,15 +151,18 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting }: {
             }) : t("childLearning.banner.complete")}
           </p>
         </div>
-        <UIButton
-          type="button"
-          size="icon"
-          variant="secondary"
-          icon={<Images aria-hidden />}
-          aria-label={t("childLearning.banner.collection")}
-          aria-haspopup="dialog"
-          onClick={() => setCollectionOpen(true)}
-        />
+        <div className="ml-auto flex items-center gap-1">
+          {mascot && <KodaHomeButton />}
+          <UIButton
+            type="button"
+            size="icon"
+            variant="secondary"
+            icon={<Images aria-hidden />}
+            aria-label={t("childLearning.banner.collection")}
+            aria-haspopup="dialog"
+            onClick={() => setCollectionOpen(true)}
+          />
+        </div>
       </div>
       <UIModal isOpen={collectionOpen} onClose={() => setCollectionOpen(false)} title={t("childLearning.banner.collection")}>
         <ul className="grid grid-cols-2 gap-2 sm:gap-3">

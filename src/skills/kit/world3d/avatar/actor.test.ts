@@ -254,4 +254,91 @@ describe("yay", () => {
     expect(Math.max(...frames.map((f) => f.y))).toBe(0);
     expect(frames.at(-1)!.delight).toBeLessThan(0.3);
   });
+
+  it("walkPath goes round the corners without stopping, and eases to a stop only at the end", async () => {
+    const koda = createActor({ x: 0, y: 0, z: 0 });
+    let done = false;
+    void koda.walkPath([{ x: 1.5, y: 0, z: 0 }, { x: 1.5, y: 0, z: -1.5 }, { x: 0, y: 0, z: -1.5 }]).then(() => (done = true));
+    const frames: ActorPose[] = [];
+    for (let i = 0; i < 600 && !done; i++) {
+      frames.push(koda.step(STEP));
+      await Promise.resolve();
+    }
+    expect(done).toBe(true);
+    const end = koda.pose();
+    expect(end.x).toBeCloseTo(0, 2);
+    expect(end.z).toBeCloseTo(-1.5, 2);
+    // Never comes to a halt at a corner: once walking, speed stays up until the last stretch.
+    const walking = frames.slice(frames.findIndex((f) => f.speed > 1.5));
+    const corner = walking.slice(0, Math.floor(walking.length * 0.7));
+    expect(Math.min(...corner.map((f) => f.speed))).toBeGreaterThan(0.8);
+  });
+
+  it("sitDown backs onto the seat facing the same way, sits with the legs out, and standUp gets up again", async () => {
+    const koda = createActor({ x: 0, y: 0, z: 0.4 }, 0);
+    let sat = false;
+    void koda.sitDown({ x: 0, y: 0.45, z: 0 }).then(() => (sat = true));
+    for (let i = 0; i < 120 && !sat; i++) {
+      koda.step(STEP);
+      await Promise.resolve();
+    }
+    expect(sat).toBe(true);
+    const seated = koda.step(STEP);
+    expect(seated.sit).toBeCloseTo(1, 1);
+    expect(seated.z).toBeCloseTo(0, 2);
+    expect(Math.abs(seated.yaw)).toBeLessThan(0.05); // never turned round to face the seat
+    expect(seated.y).toBeGreaterThan(-0.1);
+    let up = false;
+    void koda.standUp().then(() => (up = true));
+    for (let i = 0; i < 120 && !up; i++) {
+      koda.step(STEP);
+      await Promise.resolve();
+    }
+    expect(up).toBe(true);
+    expect(koda.step(STEP).sit).toBeLessThan(0.05);
+  });
+
+  it("lieDown tips Koda onto the bed, sleep shuts the eyes, and getUp gets off again", async () => {
+    const koda = createActor({ x: 0.4, y: 0, z: 0 }, Math.PI / 2);
+    let lying = false;
+    void koda.lieDown({ x: 0, y: 0.5, z: 0 }).then(() => (lying = true));
+    for (let i = 0; i < 120 && !lying; i++) {
+      koda.step(STEP);
+      await Promise.resolve();
+    }
+    expect(lying).toBe(true);
+    koda.sleep(true);
+    const asleep = koda.step(STEP);
+    expect(asleep.lie).toBeCloseTo(1, 1);
+    expect(asleep.sit).toBe(0);
+    expect(asleep.asleep).toBe(true);
+    expect(asleep.blink).toBe(1);
+    expect(asleep.y).toBeGreaterThan(0.5);
+    let up = false;
+    void koda.getUp().then(() => (up = true));
+    for (let i = 0; i < 120 && !up; i++) {
+      koda.step(STEP);
+      await Promise.resolve();
+    }
+    expect(up).toBe(true);
+    const stood = koda.step(STEP);
+    expect(stood.lie).toBeLessThan(0.05);
+    expect(stood.asleep).toBe(false);
+  });
+
+  it("sleep does nothing unless Koda is lying down", () => {
+    const koda = createActor();
+    koda.sleep(true);
+    expect(koda.step(STEP).asleep).toBe(false);
+  });
+
+  it("a walk from a seat stands up first", () => {
+    const koda = createActor({ x: 0, y: 0, z: 0 }, 0);
+    void koda.sitDown({ x: 0, y: 0.45, z: 0 });
+    play(koda, 1);
+    void koda.walkTo({ x: 1, y: 0, z: 0 });
+    const frames = play(koda, 2);
+    expect(frames.at(-1)!.sit).toBe(0);
+    expect(frames.at(-1)!.x).toBeCloseTo(1, 1);
+  });
 });

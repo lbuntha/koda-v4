@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { KODA_PORTRAITS } from "../assets/models/kodaAvatars";
+import { useSession } from "../lib/sync";
+import { useShopTick } from "../lib/shop";
+import { currentOutfit } from "../skills/kit/world3d/avatar/outfit";
+import { KodaFullBody } from "./KodaFullBody";
 import type { KodaAvatarId } from "../lib/kodaAvatarIds";
 import type { MascotState } from "../lib/kodaFace";
 
@@ -14,9 +17,13 @@ interface KodaVoiceAvatarProps {
 export function KodaVoiceAvatar({ avatar = "bear", state, energy, size }: KodaVoiceAvatarProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const signals = useRef({ state, energy });
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = !!useReducedMotion();
+  const learner = useSession()?.learnerId;
+  const tick = useShopTick();
+  // A balance change should not restart lip sync. Only rebuild on a visual change.
+  const { hat, glasses, top, pants, shoes } = useMemo(() => currentOutfit(learner), [learner, tick]);
   const [readyAvatar, setReadyAvatar] = useState<KodaAvatarId | null>(null);
-  const ready = readyAvatar === avatar && !reducedMotion;
+  const ready = readyAvatar === avatar;
 
   useEffect(() => {
     signals.current = { state, energy };
@@ -24,40 +31,35 @@ export function KodaVoiceAvatar({ avatar = "bear", state, energy, size }: KodaVo
 
   useEffect(() => {
     const target = canvas.current;
-    if (reducedMotion || !target) return;
+    if (!target) return;
 
     setReadyAvatar(null);
     const controller = new AbortController();
-    const showPortrait = (event: Event) => {
+    const showStill = (event: Event) => {
       event.preventDefault();
       controller.abort();
       setReadyAvatar(null);
     };
-    target.addEventListener("webglcontextlost", showPortrait);
+    target.addEventListener("webglcontextlost", showStill);
 
     void import("./kodaVoiceAvatarScene")
       .then(({ mountKodaVoiceAvatar }) =>
-        mountKodaVoiceAvatar(target, signals, controller.signal, () => setReadyAvatar(avatar), avatar),
+        mountKodaVoiceAvatar(target, signals, controller.signal, () => setReadyAvatar(avatar), avatar,
+          { hat, glasses, top, pants, shoes }, reducedMotion),
       )
       .catch(() => {
         if (!controller.signal.aborted) setReadyAvatar(null);
       });
 
     return () => {
-      target.removeEventListener("webglcontextlost", showPortrait);
+      target.removeEventListener("webglcontextlost", showStill);
       controller.abort();
     };
-  }, [avatar, reducedMotion]);
+  }, [avatar, reducedMotion, hat, glasses, top, pants, shoes]);
 
   return (
     <span aria-hidden="true" className="relative block shrink-0" style={{ width: size, height: size }}>
-      <img
-        src={KODA_PORTRAITS[avatar]}
-        alt=""
-        draggable={false}
-        className="absolute inset-0 size-full object-contain"
-        hidden={ready}
-      />
+      {!ready && <KodaFullBody avatar={avatar} outfit={{ hat, glasses, top, pants, shoes }} />}
       <canvas
         key={avatar}
         ref={canvas}

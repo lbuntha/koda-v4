@@ -80,7 +80,7 @@ export interface ScriptPlayer {
 }
 
 /** Moves that resolve when the move is over (the others are instant or switches). */
-const ASYNC = new Set<ActorMove>(["walkTo", "runTo", "hopTo", "getUp", "face", "lookAt", "nod", "oops", "yay", "cheer", "waveHello", "spin", "dance"]);
+const ASYNC = new Set<ActorMove>(["walkTo", "runTo", "hopTo", "sitDown", "lieDown", "standUp", "getUp", "face", "lookAt", "nod", "oops", "yay", "cheer", "waveHello", "spin", "dance"]);
 
 export function createScriptPlayer(env: ScriptEnv): ScriptPlayer {
   let generation = 0;
@@ -125,11 +125,14 @@ export function createScriptPlayer(env: ScriptEnv): ScriptPlayer {
     const who = step.who ?? "koda";
     const actor = env.actors.get(who);
     if (!actor) return problem(`unknown actor "${who}"`);
-    const needsSpot = step.act === "walkTo" || step.act === "runTo" || step.act === "hopTo" || step.act === "lookAt";
+    const needsSpot = step.act === "walkTo" || step.act === "runTo" || step.act === "hopTo" || step.act === "lookAt" || step.act === "sitDown" || step.act === "lieDown";
     const spot = needsSpot ? (step.to === undefined ? null : resolve(step.to, step.offset)) : null;
     if (needsSpot && !spot) return step.to === undefined ? problem(`${step.act} needs "to"`) : undefined;
     if (!env.motion) {
       // Reduced motion: be there at once, keep switches, skip shows.
+      if (step.act === "sitDown") return void actor.sitDown(spot!);
+      if (step.act === "lieDown") return void actor.lieDown(spot!);
+      if (step.act === "standUp") return void actor.standUp();
       if (spot && step.act !== "lookAt") actor.place(spot);
       else if (spot) void actor.lookAt(spot);
       if (step.act === "talk") actor.talk(step.on ?? true);
@@ -145,6 +148,10 @@ export function createScriptPlayer(env: ScriptEnv): ScriptPlayer {
         return actor.runTo(spot!);
       case "hopTo":
         return actor.hopTo(spot!, step.height);
+      case "sitDown":
+        return actor.sitDown(spot!);
+      case "lieDown":
+        return actor.lieDown(spot!);
       case "lookAt":
         return actor.lookAt(spot!);
       case "face":

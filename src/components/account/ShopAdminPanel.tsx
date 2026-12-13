@@ -1,3 +1,4 @@
+import { WardrobeStudio } from "./shopAdmin/WardrobeStudio";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react";
 
@@ -171,7 +172,7 @@ function NewItemPage({ onBack }: { onBack: () => void }) {
 }
 
 type View = { page: "list" } | { page: "newCollection" } | { page: "collection"; id: string } | { page: "newItem" };
-type ListTab = "collections" | "items";
+type ListTab = "collections" | "items" | "wardrobe";
 
 /** One collection as a short row: three pictures, name, count and price, on/off, and the way into its page. */
 function CollectionRow({ col, first, last, movable, onOpen }: { col: ShopCollection; first: boolean; last: boolean; movable: boolean; onOpen: () => void }) {
@@ -270,6 +271,7 @@ export function ShopAdminPanel() {
       <UITabs
         items={[
           { id: "collections", label: k("collectionsTitle"), count: shop.collections.length || undefined },
+          { id: "wardrobe", label: t("shop.wardrobe.title") },
           { id: "items", label: k("itemsTitle"), count: shop.items.length || undefined },
         ]}
         value={tab}
@@ -277,7 +279,7 @@ export function ShopAdminPanel() {
         label={k("tab")}
       />
 
-      {tab === "collections" ? (
+      {tab === "wardrobe" ? <WardrobeStudio /> : tab === "collections" ? (
         <section className="space-y-3">
           <ShopToolbar
             search={colQuery}

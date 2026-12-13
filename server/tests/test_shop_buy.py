@@ -97,3 +97,17 @@ async def test_no_freeze_for_sale_while_streaks_are_off(client, signup_body, db)
     r = await buy(client, auth(child), mia, "streak-freeze")
     assert r.json()["error"]["code"] == "not_for_sale"
     assert (await buy(client, auth(child), mia, "frame-violet")).status_code == 200
+
+
+async def test_wardrobe_release_and_permanent_ownership(client, signup_body, db):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia)
+    items = [{"id": f"park-{kind}", "kind": kind, "price": 30, "hidden": True} for kind in ("hat", "glasses", "top", "pants", "shoes")]
+    await db.defaults.update_one({"_id": "shop"}, {"$set": {"value.items": items}}, upsert=True)
+    assert (await buy(client, auth(child), mia, "park-pants")).json()["error"]["code"] == "not_for_sale"
+    for item in items:
+        item["hidden"] = False
+    await db.defaults.update_one({"_id": "shop"}, {"$set": {"value.items": items}})
+    for item in items:
+        assert (await buy(client, auth(child), mia, item["id"])).status_code == 200
+        assert (await buy(client, auth(child), mia, item["id"])).json()["error"]["code"] == "owned"

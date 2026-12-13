@@ -1,0 +1,93 @@
+import type { Steer, Steering } from "../avatar/actor";
+
+/**
+ * A crowd: everyone moving about one place (the child's Koda, other Kodas,
+ * cars). Each walker asks the crowd how to get round the others ahead: step
+ * to the side that is clearer, slow down as they get close, wait if someone
+ * is right in front, and never stand inside someone else. Pure and
+ * deterministic, like the actor.
+ */
+export interface CrowdMember {
+  id: string;
+  /** Where it is now (and which way, for cars and walkers). */
+  at(): { x: number; z: number };
+  /** How much room it takes (metres from its middle). */
+  radius: number;
+}
+
+export interface Crowd {
+  add(member: CrowdMember): void;
+  remove(id: string): void;
+  /** The steering for one member, to give its actor (`actor.steer(...)`). */
+  steerFor(id: string): Steering;
+  /** Anyone within `room` metres ahead of a spot, heading this way? (cars stop for people). */
+  blocked(id: string, at: { x: number; z: number }, heading: { x: number; z: number }, room: number): boolean;
+}
+
+/** How far ahead a walker looks, in metres. */
+const LOOK = 2.4;
+/** Space kept between two walkers' edges. */
+const SPACE = 0.25;
+/** Fastest sideways step, metres a second. */
+const SIDE = 1.3;
+
+export function createCrowd(): Crowd {
+  const members = new Map<string, CrowdMember>();
+  const others = (id: string) => [...members.values()].filter((m) => m.id !== id);
+
+  return {
+    add(member) {
+      members.set(member.id, member);
+    },
+    remove(id) {
+      members.delete(id);
+    },
+    blocked(id, at, heading, room) {
+      for (const o of others(id)) {
+        const p = o.at();
+        const ox = p.x - at.x;
+        const oz = p.z - at.z;
+        const ahead = ox * heading.x + oz * heading.z;
+        const side = Math.abs(ox * heading.z - oz * heading.x);
+        if (ahead > 0 && ahead < room && side < o.radius + 0.6) return true;
+      }
+      return false;
+    },
+    steerFor(id) {
+      return (at, heading) => {
+        const me = members.get(id);
+        if (!me) return null;
+        let sideX = 0;
+        let sideZ = 0;
+        let keep = 1;
+        for (const o of others(id)) {
+          const p = o.at();
+          const ox = p.x - at.x;
+          const oz = p.z - at.z;
+          const gap = Math.hypot(ox, oz);
+          const room = me.radius + o.radius + SPACE;
+          if (gap < 1e-6) continue;
+          /* Too close (someone stepped into me): ease apart. */
+          if (gap < room) {
+            const push = (room - gap) * 3;
+            sideX -= (ox / gap) * push;
+            sideZ -= (oz / gap) * push;
+          }
+          const ahead = ox * heading.x + oz * heading.z;
+          if (ahead <= 0 || ahead > LOOK) continue;
+          /* Left (+) or right (−) of my way, and how near my line. */
+          const across = ox * heading.z - oz * heading.x;
+          if (Math.abs(across) >= room) continue;
+          const near = 1 - ahead / LOOK;
+          /* Step to the side away from them (if dead ahead, everyone keeps right, so two never dance). */
+          const away = across === 0 ? 1 : across > 0 ? -1 : 1;
+          const strength = SIDE * near * (1 - Math.abs(across) / room);
+          sideX += heading.z * away * strength;
+          sideZ += -heading.x * away * strength;
+          keep = Math.min(keep, Math.max(0.15, (ahead - room * 0.6) / LOOK + 0.35));
+        }
+        return sideX === 0 && sideZ === 0 && keep === 1 ? null : ({ sideX, sideZ, keep } satisfies Steer);
+      };
+    },
+  };
+}

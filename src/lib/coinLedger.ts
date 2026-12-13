@@ -161,6 +161,15 @@ export const CoinLedger = {
       (c) => (c.bought?.[item] ?? 0) > 0 || c.history.some((e) => e.why === "shop" && e.ref === item && e.coins < 0),
     );
   },
+  /** A single ledger scan for a whole catalogue, including gifts from other devices. */
+  ownedIds(learner: string): ReadonlySet<string> {
+    const ids = new Set<string>();
+    for (const counter of counters(learner)) {
+      for (const [id, count] of Object.entries(counter.items)) if (count > 0) ids.add(id);
+    }
+    return ids;
+  },
+
   /** How many of a shop item the child has bought, on every device. */
   bought(learner: string, item: string): number {
     return counters(learner).reduce((s, c) => s + (c.items[item] ?? 0), 0);

@@ -9,6 +9,21 @@ export interface CountSetup {
   settleMs?: number;
   /** Orchard: what each question asks for, in order; the last one repeats. */
   steps?: OrchardStep[];
+  /** Seesaw Park: the two groups of each question, in order; the last one repeats. */
+  compare?: SeesawStep[];
+}
+
+export interface SeesawStep {
+  /** Smallest and largest group. */
+  size: [number, number];
+  /** How many more one side has when they are not the same, least and most. */
+  apart: [number, number];
+  /** One group stands far apart and looks like more, but never is. */
+  spread?: boolean;
+  /** Number each bunny the child counts. */
+  numbers?: boolean;
+  /** Koda listens: the child counts alone. */
+  silent?: boolean;
 }
 
 export interface OrchardStep {

@@ -12,7 +12,7 @@ describe("what the coin chip says about the Shop", () => {
     vi.restoreAllMocks();
     vi.spyOn(ShopAPI, "current").mockReturnValue({ ...ShopAPI.current(), enabled: true });
     vi.spyOn(CoinLedger, "balance").mockReturnValue(100);
-    vi.spyOn(CoinLedger, "bought").mockImplementation((_l, id) => (id === "owned" ? 1 : 0));
+    vi.spyOn(CoinLedger, "ownedIds").mockReturnValue(new Set(["owned"]));
   });
 
   it("counts pictures in reach that the child does not own", () => {

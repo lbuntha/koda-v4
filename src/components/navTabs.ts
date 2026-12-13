@@ -26,6 +26,10 @@ export type TabId =
   | "collections"
   // The coin shop: buy with coins, wear what you own. Opened from the coins sheet.
   | "shop"
+  // Koda's Home: the 3D room (wardrobe, characters, play, focus, shelf). Learners only.
+  | "koda-home"
+  /** Koda City: the city outside Koda's house (Koda World). */
+  | "koda-city"
   // The owner's page for the shop: collections, single items, pictures. system:write, like Admin.
   | "shop-studio"
   // Play together, the weekly board and the same-age feed, in one place.

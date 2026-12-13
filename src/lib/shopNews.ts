@@ -33,9 +33,10 @@ export function affordable(learner: string, age: number | undefined, items: read
   const shop = ShopAPI.current();
   if (!shop.enabled) return [];
   const balance = CoinLedger.balance(learner);
+  const owned = CoinLedger.ownedIds(learner);
   // Streak freezes are left out: a top-up, not something new to collect.
   return items.filter(
-    (it) => KINDS[it.kind].keep && offeredTo(it, age) && CoinLedger.bought(learner, it.id) <= 0 && priceOf(it) <= balance,
+    (it) => KINDS[it.kind].keep && offeredTo(it, age) && !owned.has(it.id) && priceOf(it) <= balance,
   );
 }
 

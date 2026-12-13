@@ -1,5 +1,5 @@
 import { GRAVITY } from "../physics";
-import { CapsuleGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, SphereGeometry } from "three";
+import { Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, SphereGeometry } from "three";
 
 export interface AvatarPose {
   stride: number;
@@ -13,24 +13,21 @@ export interface AvatarPose {
   point?: number;
 }
 
-const mesh = (geometry: CapsuleGeometry | SphereGeometry, color: string) =>
+const mesh = (geometry: SphereGeometry, color: string) =>
   new Mesh(geometry, new MeshStandardMaterial({ color, roughness: 0.74 }));
 
 function addPaw(arm: Object3D, side: number, suit: string, pad: string) {
-  const sleeve = mesh(new CapsuleGeometry(0.111, 0.23, 5, 12), suit);
-  sleeve.position.set(side * 0.095, -0.266, 0.035);
-  sleeve.rotation.z = side * 0.19;
-  const paw = mesh(new SphereGeometry(0.158, 18, 12), suit);
+  const paw = mesh(new SphereGeometry(0.189, 18, 12), suit);
   paw.scale.set(0.89, 1.05, 0.8);
-  paw.position.set(side * 0.127, -0.452, 0.05);
+  paw.position.set(side * 0.148, -0.707, 0.047);
   const palm = mesh(new SphereGeometry(0.082, 14, 10), pad);
   palm.scale.set(0.91, 1.05, 0.38);
-  palm.position.set(side * 0.129, -0.457, 0.165);
-  arm.add(sleeve, paw, palm);
+  palm.position.set(side * 0.148, -0.71, 0.188);
+  arm.add(paw, palm);
   for (const toe of [-1, 0, 1]) {
     const tip = mesh(new SphereGeometry(0.028, 10, 8), pad);
     tip.scale.z = 0.6;
-    tip.position.set(side * 0.129 + toe * 0.051, -0.53 + Math.abs(toe) * 0.013, 0.145);
+    tip.position.set(side * 0.148 + toe * 0.051, -0.787 + Math.abs(toe) * 0.013, 0.16);
     arm.add(tip);
   }
 }

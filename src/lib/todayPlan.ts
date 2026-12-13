@@ -289,6 +289,16 @@ export function wholePlanDone(learnerId: string, day: string, events: readonly L
   return plan.steps.every((step) => stepDoneAnywhere(step, plan, events, learnerId));
 }
 
+/**
+ * The learner's plan for `day` as Home made it (here or on another device),
+ * or null when Home has not made one yet today. Read-only: for places that
+ * show the same plan elsewhere (Koda's room), so there is only ever one plan.
+ */
+export function storedPlanFor(learnerId: string, day: string): TodayPlan | null {
+  const plan = readPlan(learnerId);
+  return plan && plan.day === day ? plan : null;
+}
+
 /* Repaint when a pulled copy lands (the sync engine nudges with a storage event). */
 let version = 0;
 const listeners = new Set<() => void>();

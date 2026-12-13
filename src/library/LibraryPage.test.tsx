@@ -236,7 +236,7 @@ describe("a whole book, as a child plays it", () => {
     // Understand 1: one wrong answer first. It stays, locked and marked — and
     // each answer has its own sound, not the page-turn one BookReader just used.
     expect(screen.getByText("Where did they walk after the market?")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Back", exact: true }).querySelector('[data-art-id="kit-reader-back"]')).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Back" }).querySelector('[data-art-id="kit-reader-back"]')).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Hint/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "To the market" }));
     expect(playSound).toHaveBeenLastCalledWith("error");

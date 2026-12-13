@@ -36,7 +36,7 @@ vi.mock("../lib/kodaUsage", () => ({
   useKodaUsage: () => ({ today: null, refresh: () => {}, setTalkLeft: () => {} }),
 }));
 vi.mock("./KodaVoiceAvatar", () => ({ KodaVoiceAvatar: () => null }));
-vi.mock("./KodaAvatarCollection", () => ({ KodaAvatarCollectionButton: () => null }));
+vi.mock("../world/home/KodaHomeButton", () => ({ KodaHomeButton: () => null }));
 
 const { LiveVoiceCoachModal } = await import("./LiveVoiceCoachModal");
 

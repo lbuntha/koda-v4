@@ -1,3 +1,6 @@
+import type { KodaAvatarId } from "../../../lib/kodaAvatarIds";
+import type { Outfit } from "../../../lib/wardrobe";
+import { currentOutfit } from "./avatar/outfit";
 import React, { useEffect, useRef, useState } from "react";
 import type { Object3D, PerspectiveCamera, Scene } from "three";
 import { useKodaAvatar } from "../../../lib/useKodaAvatar";
@@ -22,7 +25,12 @@ export interface PlaceContext {
   avatar: KodaAvatarHandle;
   signal: AbortSignal;
   /** Move the child's view: fly the camera to look at `target`, `zoom` times closer than the start. Needs `orbit`. */
-  view: { flyTo(target: Vec3, zoom: number): void };
+  view: {
+    /** `yaw` (optional) also swings the view round to look from that side (0 = from +z); the child's drag then turns from there. */
+    flyTo(target: Vec3, zoom: number, yaw?: number): void;
+    /** Zoom the view by a factor (above 1 = closer), toward the middle of the screen: for + / − buttons. */
+    zoomBy(factor: number): void;
+  };
   /** Always-on motions (sway, bob, paddle…): add them; World3D runs them every frame. */
   motions: Motions;
   /** One-off reactions (hop, pop, drop, flip…): `await ctx.reactions.react(obj, { move: "hop" })`. */
@@ -38,6 +46,14 @@ export interface ViewState {
 /** A built place: what can be tapped, how it moves each frame, how it cleans up. */
 export interface PlaceHandle {
   pickables(): ReadonlyMap<string, Object3D>;
+  /**
+   * A tap on open ground (nothing pickable there), at this spot on the floor:
+   * e.g. walk Koda there. Return true if the place used it; World3D then calls
+   * onPick("ground").
+   */
+  tapGround?(at: Vec3): boolean;
+  /** Koda's body was just swapped (new character or outfit): e.g. resize a door. Optional. */
+  onBodyChanged?(): void;
   /** Big things behind the small ones (a tree behind its fruit): a tap that is close to a small thing picks that instead. */
   backdrops?(): ReadonlySet<string>;
   /**
@@ -52,15 +68,29 @@ export interface PlaceHandle {
     maxPitch: number;
     /** Pinch / wheel zoom, as multiples of the starting view (e.g. 0.8 out to 3 in). Absent = no zoom. */
     zoom?: { min: number; max: number };
+    /** Zooming out also tilts the view up by this much (radians at zoom 0): far out reads like a map. */
+    lift?: number;
     /** Where a zoomed-in view may wander (the look-at point stays inside). */
     bounds?: { minX: number; maxX: number; minZ: number; maxZ: number };
   };
   /** Called whenever the child zooms, turns or flies the view. */
   onView?(view: ViewState): void;
+  /**
+   * The screen shape (width / height) the place is framed for; default 4:3.
+   * A taller frame (a room seen on a phone held upright) lets the place fill
+   * the height instead of sitting in a strip, at the cost of its sides.
+   */
+  frame?: number;
   update(dt: number, now: number): void;
   dispose(): void;
   /** Where the verdict's star and confetti fly from (usually Koda). Defaults to the orbit target. */
   focus?(): Vec3;
+  /**
+   * A point the view keeps gliding after (Koda walking through a city), or null
+   * to stay put. Needs `orbit`. A drag or pinch still works; the view drifts
+   * back after it once the point moves again.
+   */
+  follow?(): Vec3 | null;
   /** Hang Koda's bubble under this spot instead of over the head: for a place where what matters is overhead. */
   speakBelow?(): Vec3;
   /** Spots the right/wrong board must not cover: the child's proof (the counted row). */
@@ -70,6 +100,8 @@ export interface PlaceHandle {
 export type PlaceBuilder<H extends PlaceHandle> = (ctx: PlaceContext) => H;
 
 export interface World3DProps<H extends PlaceHandle> {
+  outfit?: Outfit;
+  previewAvatar?: KodaAvatarId;
   build: PlaceBuilder<H>;
   /** Accessible name of the scene. */
   label: string;
@@ -107,7 +139,7 @@ export function prefersMotion(): boolean {
  * here, on demand; until it is ready, and forever when it cannot run, the
  * `fallback` is the game.
  */
-export function World3D<H extends PlaceHandle>({ build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false }: World3DProps<H>) {
+export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false }: World3DProps<H>) {
   const resting = useRef(paused);
   resting.current = paused;
   const speechLayer = useRef<SpeechLayer | null>(null);
@@ -136,7 +168,14 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
   }, [verdict?.key]);
   const host = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"loading" | "3d" | "flat">(() => (supportsWebGL() ? "loading" : "flat"));
-  const avatarId = useKodaAvatar();
+  const selectedAvatar = useKodaAvatar();
+  const avatarId = previewAvatar ?? selectedAvatar;
+  const outfitKey = [outfit?.hat, outfit?.glasses, outfit?.top, outfit?.pants, outfit?.shoes].join("|");
+  /** Swaps Koda's body in the live scene; set while the scene is up. */
+  const swapBody = useRef<((id: typeof avatarId, clothes?: Outfit) => Promise<void>) | undefined>(undefined);
+  /** The character and clothes asked for now (a change during loading is caught up once the scene is up). */
+  const wanted = useRef({ avatarId, outfit, key: `${avatarId}|${outfitKey}` });
+  wanted.current = { avatarId, outfit, key: `${avatarId}|${outfitKey}` };
   const callbacks = useRef({ build, onReady, onPick, onLost });
   callbacks.current = { build, onReady, onPick, onLost };
 
@@ -171,13 +210,52 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       renderer.shadowMap.type = three.PCFSoftShadowMap;
       const scene = new three.Scene();
       const camera = new three.PerspectiveCamera(40, 1, 0.1, 100);
-      const avatar = await loadKodaAvatar(three, avatarId, signal);
+      const builtKey = wanted.current.key;
+      const first = await loadKodaAvatar(three, wanted.current.avatarId, signal, wanted.current.outfit ?? currentOutfit());
       if (signal.aborted) {
-        avatar.dispose();
+        first.dispose();
         renderer.dispose();
         return;
       }
-      const viewApi = { flyTo: (_target: Vec3, _zoom: number) => {} };
+      /*
+       * Koda's body sits in a holder the place never loses: a new character or
+       * outfit swaps only the body inside (no rebuilt scene, no white flash).
+       * The place moves the holder; the body keeps its own pose channels.
+       */
+      const holder = new three.Group();
+      /* Inside the holder, a wrapper that only the swap "pop" scales (places never touch it). */
+      const popper = new three.Group();
+      holder.add(popper);
+      popper.add(first.root);
+      /** 0..1 through the pop after a swap; 1 = still. */
+      let pop = 1;
+      let body = first;
+      let lastPose: Parameters<typeof first.setPose>[0] | undefined;
+      const avatar = {
+        root: holder,
+        setPose(pose: Parameters<typeof first.setPose>[0]) {
+          lastPose = pose;
+          body.setPose(pose);
+        },
+        dispose() {
+          body.dispose();
+        },
+      };
+      let swapping = 0;
+      swapBody.current = async (id, clothes) => {
+        const mine = ++swapping;
+        const next = await loadKodaAvatar(three, id, signal, clothes ?? currentOutfit());
+        if (signal.aborted || mine !== swapping) return next.dispose();
+        popper.remove(body.root);
+        body.dispose();
+        body = next;
+        popper.add(next.root);
+        if (lastPose) next.setPose(lastPose);
+        /* The new look arrives with a soft squash-and-pop, not a snap. */
+        if (prefersMotion()) pop = 0;
+        handle.onBodyChanged?.();
+      };
+      const viewApi = { flyTo: (_target: Vec3, _zoom: number, _yaw?: number) => {}, zoomBy: (_factor: number) => {} };
       const motions = createMotions(prefersMotion());
       const reactions = createReactions(three, motions, prefersMotion());
       const handle = callbacks.current.build({
@@ -187,7 +265,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         motion: prefersMotion(),
         avatar,
         signal,
-        view: { flyTo: (target, zoom) => viewApi.flyTo(target, zoom) },
+        view: { flyTo: (target, zoom, yaw) => viewApi.flyTo(target, zoom, yaw), zoomBy: (factor) => viewApi.zoomBy(factor) },
         motions,
         reactions,
       });
@@ -209,6 +287,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       };
 
       const baseFov = camera.fov;
+      const framedFor = handle.frame ?? FRAME_ASPECT;
       const resize = () => {
         const { width, height } = element.getBoundingClientRect();
         if (width < 1 || height < 1) return;
@@ -218,9 +297,9 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
            upright) widen the view so the same width stays in frame: nothing to
            count may fall off the sides. */
         camera.fov =
-          camera.aspect >= FRAME_ASPECT
+          camera.aspect >= framedFor
             ? baseFov
-            : (2 * Math.atan(Math.tan(((baseFov * Math.PI) / 180) / 2) * (FRAME_ASPECT / camera.aspect)) * 180) / Math.PI;
+            : (2 * Math.atan(Math.tan(((baseFov * Math.PI) / 180) / 2) * (framedFor / camera.aspect)) * 180) / Math.PI;
         camera.updateProjectionMatrix();
       };
       const observer = new ResizeObserver(resize);
@@ -256,7 +335,8 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       const placeCamera = () => {
         if (!orbit || !view) return;
         clampView();
-        const { yaw, pitch, distance, target } = view;
+        const { yaw, distance, target } = view;
+        const pitch = Math.min(1.35, view.pitch + (orbit.lift ?? 0) * Math.max(0, 1 - view.distance0 / distance));
         camera.position.set(
           target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
           target.y + Math.sin(pitch) * distance,
@@ -290,12 +370,20 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         placeCamera();
       };
 
+      viewApi.zoomBy = (factor) => {
+        const rect = canvas.getBoundingClientRect();
+        zoomBy(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      };
+
       /* Fly: a smooth move of the look-at point and zoom, asked for by the place. */
-      let fly: { from: { x: number; y: number; z: number; d: number }; to: { x: number; y: number; z: number; d: number }; t: number } | undefined;
-      viewApi.flyTo = (target, zoom) => {
+      let fly: { from: { x: number; y: number; z: number; d: number; yaw: number }; to: { x: number; y: number; z: number; d: number; yaw: number }; t: number } | undefined;
+      viewApi.flyTo = (target, zoom, yaw) => {
         if (!orbit || !view) return;
         const d = view.distance0 / Math.max(orbit.zoom?.min ?? 1, Math.min(orbit.zoom?.max ?? 1, zoom));
-        fly = { from: { ...view.target, d: view.distance }, to: { x: target.x, y: target.y, z: target.z, d }, t: 0 };
+        /* Swing the short way round. */
+        const toYaw = yaw === undefined ? view.yaw : view.yaw + Math.atan2(Math.sin(yaw - view.yaw), Math.cos(yaw - view.yaw));
+        if (yaw !== undefined) view.yaw0 = toYaw;
+        fly = { from: { ...view.target, d: view.distance, yaw: view.yaw }, to: { x: target.x, y: target.y, z: target.z, d, yaw: toYaw }, t: 0 };
       };
       const flyStep = (dt: number) => {
         if (!fly || !view) return;
@@ -305,6 +393,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         view.target.y = fly.from.y + (fly.to.y - fly.from.y) * e;
         view.target.z = fly.from.z + (fly.to.z - fly.from.z) * e;
         view.distance = fly.from.d + (fly.to.d - fly.from.d) * e;
+        view.yaw = fly.from.yaw + (fly.to.yaw - fly.from.yaw) * e;
         if (fly.t >= 1) fly = undefined;
         placeCamera();
       };
@@ -357,6 +446,12 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         if (!start || start.dragging || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
         const id = pick(three, camera, ray, canvas.getBoundingClientRect(), event.clientX, event.clientY, handle.pickables(), handle.backdrops?.());
         if (id) callbacks.current.onPick?.(id);
+        else if (handle.tapGround) {
+          const rect = canvas.getBoundingClientRect();
+          ray.setFromCamera(new three.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1), camera);
+          const spot = ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), 0), new three.Vector3());
+          if (spot && handle.tapGround({ x: spot.x, y: 0, z: spot.z })) callbacks.current.onPick?.("ground");
+        }
       };
       canvas.addEventListener("pointerdown", onDown);
       canvas.addEventListener("pointermove", onMove);
@@ -377,9 +472,25 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
         frame = requestAnimationFrame(loop);
         if (resting.current) return;
         flyStep(dt);
+        const chase = handle.follow?.();
+        if (chase && view && !fly && !down?.dragging) {
+          const k = Math.min(1, dt * 2.4);
+          view.target.x += (chase.x - view.target.x) * k;
+          view.target.y += (chase.y - view.target.y) * k;
+          view.target.z += (chase.z - view.target.z) * k;
+          placeCamera();
+        }
         motions.update(dt);
         reactions.update(dt);
         handle.update(dt, now);
+        if (pop < 1) {
+          pop = Math.min(1, pop + dt / 0.45);
+          // Shrinks a touch, springs past full size, settles: a small elastic pop.
+          const wobble = Math.sin(pop * Math.PI * 2.2) * (1 - pop) * 0.16;
+          const grow = 0.86 + 0.14 * Math.min(1, pop * 3);
+          popper.scale.set(grow + wobble, grow - wobble * 0.6, grow + wobble);
+          if (pop === 1) popper.scale.set(1, 1, 1);
+        }
         layer.update(dt, canvas.clientHeight);
         const head = verdictLayer.current?.focus() ?? { x: 0, y: 0, z: 0 };
         const under = handle.speakBelow?.();
@@ -388,6 +499,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       };
       frame = requestAnimationFrame(loop);
       cleanup = () => {
+        swapBody.current = undefined;
         cancelAnimationFrame(frame);
         observer.disconnect();
         canvas.removeEventListener("pointerdown", onDown);
@@ -409,6 +521,7 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
       };
       setMode("3d");
       callbacks.current.onReady?.(handle);
+      if (wanted.current.key !== builtKey) void swapBody.current?.(wanted.current.avatarId, wanted.current.outfit);
       showVerdict(latestVerdict.current);
       if (latestSpeech.current) bubble.show(latestSpeech.current);
     })().catch(lose);
@@ -420,7 +533,17 @@ export function World3D<H extends PlaceHandle>({ build, label, fallback, loading
     };
     // The scene is built once per mount; callbacks are read through a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [avatarId, label, mode === "flat"]);
+  }, [label, mode === "flat"]);
+
+  /* A new character or outfit: swap Koda's body in place (the first build already used the current one). */
+  const built = useRef(`${avatarId}|${outfitKey}`);
+  useEffect(() => {
+    const key = `${avatarId}|${outfitKey}`;
+    if (key === built.current) return;
+    built.current = key;
+    void swapBody.current?.(avatarId, outfit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [avatarId, outfitKey]);
 
   return (
     <div className="world3d" style={{ position: "relative", width: "100%", height: "100%" }}>
