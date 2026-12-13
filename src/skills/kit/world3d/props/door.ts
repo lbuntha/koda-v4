@@ -32,6 +32,15 @@ export interface Door {
   beyond(distance: number, space?: Object3D): Vec3;
   /** Which way Koda faces to walk through it (yaw in the door's parent space). */
   readonly inward: number;
+  /**
+   * Take a turn through the doorway, first come first served: resolves when it
+   * is `who`'s turn (at once if nobody is ahead). Give the turn back with release.
+   */
+  claim(who: string): Promise<void>;
+  /** Done with the doorway (or gave up): the next in line goes. */
+  release(who: string): void;
+  /** How many are ahead of `who` in the line (0: its turn; -1: not in line). */
+  ahead(who: string): number;
   update(dt: number): void;
 }
 
@@ -89,12 +98,16 @@ export function buildDoor(three: typeof import("three"), spec: DoorSpec = {}, mo
     for (const w of due) w.done();
   };
   const move = (to: number, until: (x: number) => boolean) => {
+    /* A newer move settles the older ones: nobody waits for a swing that was turned round. */
+    if (to !== target) waiting.splice(0).forEach((w) => w.done());
     target = to;
     if (!motion) {
       swing = { x: to, v: 0 };
       settle();
       return Promise.resolve();
     }
+    /* Already there (open, or shut): nothing to wait for. */
+    if (until(swing.x) && Math.abs(swing.x - to) < 0.25) return Promise.resolve();
     return new Promise<void>((done) => waiting.push({ until, done }));
   };
   const spot = (z: number, space?: Object3D): Vec3 => {
@@ -109,10 +122,14 @@ export function buildDoor(three: typeof import("three"), spec: DoorSpec = {}, mo
     return { x: v.x, y: 0, z: v.z };
   };
 
+  /** Who is using the doorway, and who waits, in the order they came. */
+  const line: { who: string; turn: Promise<void>; go: () => void }[] = [];
+
   return {
     root,
     open: () => move(1, (x) => x > 0.8),
-    close: () => move(0, (x) => x < 0.04),
+    /* Not in someone's face: while anyone is in line for the doorway, it stays open. */
+    close: () => (line.length ? Promise.resolve() : move(0, (x) => x < 0.04)),
     get openness() {
       return swing.x;
     },
@@ -120,6 +137,24 @@ export function buildDoor(three: typeof import("three"), spec: DoorSpec = {}, mo
     beyond: (distance, space) => spot(-distance, space),
     get inward() {
       return root.rotation.y + Math.PI;
+    },
+    claim(who) {
+      const mine = line.find((l) => l.who === who);
+      if (mine) return mine.turn;
+      let go = () => {};
+      const turn = new Promise<void>((done) => (go = done));
+      line.push({ who, turn, go });
+      if (line.length === 1) go();
+      return turn;
+    },
+    release(who) {
+      const i = line.findIndex((l) => l.who === who);
+      if (i < 0) return;
+      line.splice(i, 1);
+      if (i === 0) line[0]?.go();
+    },
+    ahead(who) {
+      return line.findIndex((l) => l.who === who);
     },
     update(dt) {
       if (!motion || (Math.abs(swing.x - target) < 1e-4 && Math.abs(swing.v) < 1e-4)) return;

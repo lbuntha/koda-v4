@@ -4,7 +4,7 @@ import { createMotions } from "../../skills/kit/world3d/motion/motions";
 import { createReactions } from "../../skills/kit/world3d/motion/reactions";
 import type { PlaceContext } from "../../skills/kit/world3d/World3D";
 import { buildCity, type CityOptions } from "./cityScene";
-import { CITY_PLACES } from "./places";
+import { CITY_PLACES, doorFront } from "./places";
 
 function city(motion = true, options: CityOptions = {}) {
   const avatar = { root: new three.Group(), setPose: vi.fn(), dispose: vi.fn() };
@@ -98,6 +98,28 @@ describe("Koda City scene", () => {
     }
     expect(settled).toBe(true);
     expect(off).toEqual([]);
+  });
+
+  it("never lets a neighbour walk through a building or the fountain", async () => {
+    const { city: c } = city();
+    let worst = Infinity;
+    for (let i = 0; i < 3600; i++) {
+      c.update(1 / 60, i / 60);
+      if (i % 6) continue;
+      for (const o of c.others().filter((o) => o.radius < 0.5)) {
+        worst = Math.min(worst, Math.hypot(o.x, o.z) - 1.85 * 1.6);
+        for (const p of CITY_PLACES) {
+          if (p.style === "park" || p.style === "castle") continue;
+          // Stepping through its doorway is allowed: the door is the way in.
+          const door = doorFront(p, 0);
+          if (Math.hypot(o.x - door.x, o.z - door.z) < 1.2) continue;
+          // Deeper than half the building's narrow side = inside its walls.
+          worst = Math.min(worst, Math.hypot(o.x - p.at.x, o.z - p.at.z) - Math.min(p.size.w, p.size.d) / 2);
+        }
+      }
+      if (i % 30 === 0) await Promise.resolve();
+    }
+    expect(worst).toBeGreaterThan(0);
   });
 
   it("never walks Koda through another Koda or a car", async () => {

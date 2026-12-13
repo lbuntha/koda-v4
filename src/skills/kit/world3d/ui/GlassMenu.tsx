@@ -8,7 +8,7 @@ const corner = { bottom: "calc(0.75rem + env(safe-area-inset-bottom))" };
 export function FloatingButton({ label, icon, open, onClick }: { label: string; icon: ReactNode; open: boolean; onClick(): void }) {
   return (
     <button type="button" aria-expanded={open} aria-label={label} onClick={onClick}
-      className="grid size-14 place-items-center rounded-full bg-violet-700 text-white shadow-lg ring-4 ring-white/60 transition active:scale-95">
+      className="grid size-14 place-items-center rounded-full bg-violet-700 text-white shadow-lg ring-4 ring-white/60 koda-press">
       {open ? <X className="size-6" aria-hidden /> : icon}
     </button>
   );
@@ -35,7 +35,7 @@ export function GlassMenu<I extends string>({ label, icon, items, onPick }: { la
           {items.map((item, i) => (
             <li key={item.id} role="none" className="koda-item-in" style={{ "--i": i } as React.CSSProperties}>
               <button type="button" role="menuitem" onClick={() => { setOpen(false); onPick(item.id); }}
-                className="flex min-h-11 w-full items-center rounded-2xl px-3 text-left text-sm font-bold text-slate-900 hover:bg-white/60 active:bg-white/80">
+                className="koda-press flex min-h-11 w-full items-center rounded-2xl px-3 text-left text-sm font-bold text-slate-900 hover:bg-white/60 active:bg-white/80">
                 {item.label}
               </button>
             </li>
@@ -51,8 +51,8 @@ export function GlassMenu<I extends string>({ label, icon, items, onPick }: { la
 export function ZoomButtons({ onZoom, inLabel, outLabel }: { onZoom(factor: number): void; inLabel: string; outLabel: string }) {
   return (
     <div className="absolute left-3 z-20 flex flex-col gap-2" style={corner}>
-      <button type="button" aria-label={inLabel} onClick={() => onZoom(1.4)} className="koda-glass grid size-11 place-items-center rounded-full text-xl font-black text-violet-800 active:scale-95">+</button>
-      <button type="button" aria-label={outLabel} onClick={() => onZoom(1 / 1.4)} className="koda-glass grid size-11 place-items-center rounded-full text-xl font-black text-violet-800 active:scale-95">−</button>
+      <button type="button" aria-label={inLabel} onClick={() => onZoom(1.4)} className="koda-glass grid size-11 place-items-center rounded-full text-xl font-black text-violet-800 koda-press">+</button>
+      <button type="button" aria-label={outLabel} onClick={() => onZoom(1 / 1.4)} className="koda-glass grid size-11 place-items-center rounded-full text-xl font-black text-violet-800 koda-press">−</button>
     </div>
   );
 }

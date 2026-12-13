@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import type { Object3D, PerspectiveCamera, Scene } from "three";
 import { useKodaAvatar } from "../../../lib/useKodaAvatar";
 import { loadKodaAvatar, type KodaAvatarHandle } from "./avatar/loadAvatar";
+import { createTouchRipple } from "./effects/touch";
 import { supportsWebGL } from "./supportsWebGL";
 import { createVerdictLayer, type Verdict3D, type VerdictLayer } from "./effects/verdict";
 import { createMotions, type Motions } from "./motion/motions";
@@ -52,6 +53,16 @@ export interface PlaceHandle {
    * onPick("ground").
    */
   tapGround?(at: Vec3): boolean;
+  /**
+   * The child tapped Koda: a happy answer (a hop, a wave). Without it, Koda
+   * gets a squash-and-bounce from World3D.
+   */
+  tapKoda?(): void;
+  /**
+   * The child is dragging on Koda: turn Koda by `by` radians (a drag elsewhere
+   * still turns the camera). Without it, a drag on Koda turns the camera too.
+   */
+  turnKoda?(by: number): void;
   /** Koda's body was just swapped (new character or outfit): e.g. resize a door. Optional. */
   onBodyChanged?(): void;
   /** Big things behind the small ones (a tree behind its fruit): a tap that is close to a small thing picks that instead. */
@@ -258,6 +269,8 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
       const viewApi = { flyTo: (_target: Vec3, _zoom: number, _yaw?: number) => {}, zoomBy: (_factor: number) => {} };
       const motions = createMotions(prefersMotion());
       const reactions = createReactions(three, motions, prefersMotion());
+      /* Touch feedback: a ring where a finger lands (none for reduced motion: the squash alone answers). */
+      const touch = prefersMotion() ? createTouchRipple(three, scene) : { ripple() {}, update() {}, dispose() {} };
       const handle = callbacks.current.build({
         three,
         scene,
@@ -398,7 +411,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         placeCamera();
       };
 
-      let down: { x: number; y: number; lastX: number; lastY: number; dragging: boolean } | undefined;
+      let down: { x: number; y: number; lastX: number; lastY: number; dragging: boolean; onKoda: boolean } | undefined;
       /* Two fingers on the screen = pinch to zoom (never a tap, never a turn). */
       const fingers = new Map<number, { x: number; y: number }>();
       let pinch: number | undefined;
@@ -410,7 +423,14 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
           down = undefined;
           return;
         }
-        down = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragging: false };
+        /* A drag that starts on Koda turns Koda, when the place allows it. */
+        let onKoda = false;
+        if (handle.turnKoda && holder.visible) {
+          const rect = canvas.getBoundingClientRect();
+          ray.setFromCamera(new three.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1), camera);
+          onKoda = ray.intersectObject(holder, true).length > 0;
+        }
+        down = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragging: false, onKoda };
         canvas.setPointerCapture?.(event.pointerId);
       };
       const onMove = (event: PointerEvent) => {
@@ -422,10 +442,18 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
           pinch = now;
           return;
         }
-        if (!down || !orbit || !view) return;
+        if (!down) return;
         if (!down.dragging && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_SLOP_PX) down.dragging = true;
         if (!down.dragging) return;
         const rect = canvas.getBoundingClientRect();
+        if (down.onKoda && handle.turnKoda) {
+          /* Across the whole screen = one full turn. */
+          handle.turnKoda(((event.clientX - down.lastX) / rect.width) * Math.PI * 2);
+          down.lastX = event.clientX;
+          down.lastY = event.clientY;
+          return;
+        }
+        if (!orbit || !view) return;
         view.yaw -= ((event.clientX - down.lastX) / rect.width) * Math.PI;
         view.pitch += ((event.clientY - down.lastY) / rect.height) * (Math.PI / 2);
         view.yaw = Math.min(view.yaw0 + orbit.yawLimit, Math.max(view.yaw0 - orbit.yawLimit, view.yaw));
@@ -444,14 +472,31 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         const start = down;
         down = undefined;
         if (!start || start.dragging || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
-        const id = pick(three, camera, ray, canvas.getBoundingClientRect(), event.clientX, event.clientY, handle.pickables(), handle.backdrops?.());
-        if (id) callbacks.current.onPick?.(id);
-        else if (handle.tapGround) {
-          const rect = canvas.getBoundingClientRect();
-          ray.setFromCamera(new three.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1), camera);
-          const spot = ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), 0), new three.Vector3());
-          if (spot && handle.tapGround({ x: spot.x, y: 0, z: spot.z })) callbacks.current.onPick?.("ground");
+        const rect = canvas.getBoundingClientRect();
+        /* Koda first: a tap on Koda is a hello, not a tap on what stands behind. */
+        ray.setFromCamera(new three.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1), camera);
+        if (holder.visible && ray.intersectObject(holder, true).length) {
+          if (handle.tapKoda) handle.tapKoda();
+          else if (!reactions.busy(popper)) void reactions.react(popper, { move: "squash" });
+          return;
         }
+        const id = pick(three, camera, ray, rect, event.clientX, event.clientY, handle.pickables(), handle.backdrops?.());
+        const floor = ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), 0), new three.Vector3());
+        if (id) {
+          /* The tapped thing answers: a squash and bounce, and a ring at its foot. */
+          const thing = handle.pickables().get(id);
+          if (thing && !reactions.busy(thing)) void reactions.react(thing, { move: "squash" });
+          if (thing) {
+            const foot = thing.getWorldPosition(new three.Vector3());
+            touch.ripple({ x: foot.x, y: 0, z: foot.z });
+          }
+          callbacks.current.onPick?.(id);
+        } else if (handle.tapGround) {
+          const spot = floor;
+          const went = Boolean(spot && handle.tapGround({ x: spot.x, y: 0, z: spot.z }));
+          if (spot) touch.ripple({ x: spot.x, y: 0, z: spot.z }, went);
+          if (went) callbacks.current.onPick?.("ground");
+        } else if (floor) touch.ripple({ x: floor.x, y: 0, z: floor.z }, false);
       };
       canvas.addEventListener("pointerdown", onDown);
       canvas.addEventListener("pointermove", onMove);
@@ -482,6 +527,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         }
         motions.update(dt);
         reactions.update(dt);
+        touch.update(dt);
         handle.update(dt, now);
         if (pop < 1) {
           pop = Math.min(1, pop + dt / 0.45);
@@ -513,6 +559,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         bubble.dispose();
         layer.dispose();
         reactions.dispose();
+        touch.dispose();
         handle.dispose();
         motions.dispose();
         avatar.dispose();

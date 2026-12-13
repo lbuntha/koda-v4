@@ -1,3 +1,5 @@
+import { reachable } from "../../skills/kit/world3d/activities/route";
+import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Group, Object3D, Mesh, BufferGeometry, MeshStandardMaterial } from "three";
 import { createActor, type Actor } from "../../skills/kit/world3d/avatar/actor";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
@@ -221,6 +223,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const portals = new Map<CityPlaceId, Portal>();
     const pickables = new Map<string, Object3D>();
     const obstacles: Obstacle[] = [{ x: 0, z: 0, r: 3.4 }];
+    /** What Koda cannot walk through: the fountain's basin, every building, trees and lamp posts. */
+    const solids: Solid[] = [{ x: 0, z: 0, r: 1.85 * 1.6 }];
     /* Doors fit the child's own Koda (ears and hat included), with room to spare. */
     const fit = doorSizeFor(three, avatar.root, { width: 1.1, height: 2 });
     const DOOR = { w: fit.width, h: fit.height };
@@ -231,6 +235,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       g.name = `place:${place.id}`;
       pickables.set(g.name, g);
       const { w, h, d } = place.size;
+      if (place.style === "castle") {
+        /* The castle stands back from its gate (the portal stays open in front). */
+        solids.push({ x: place.at.x - 1.4 * Math.sin(g.rotation.y), z: place.at.z - 1.4 * Math.cos(g.rotation.y), w, d, yaw: g.rotation.y });
+      } else if (place.style !== "park") solids.push({ x: place.at.x, z: place.at.z, w: w + 0.12, d: d + 0.12, yaw: g.rotation.y });
       obstacles.push({ x: place.at.x, z: place.at.z, r: Math.hypot(w, d) / 2 * 0.92 });
       const withDoor = place.style !== "park" && place.style !== "castle";
       if (place.style === "park") {
@@ -368,7 +376,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         mesh.receiveShadow = true;
         root.add(mesh);
       }
-      for (const t of spots) obstacles.push({ x: t.x, z: t.z, r: 0.55 * t.s });
+      for (const t of spots) {
+        obstacles.push({ x: t.x, z: t.z, r: 0.55 * t.s });
+        solids.push({ x: t.x, z: t.z, r: 0.25 * t.s });
+      }
     }
 
     /* Lamps along the avenue and every path, and round the plaza. */
@@ -395,6 +406,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const bulb = add(lamp, new SphereGeometry(0.2, 10, 8), "#f9a8d4", 0, 2.5, 0, { glow: true });
         if (motion) motions.add(bulb, { motion: "twinkle", amount: 0.3, speed: 0.8 }, { phase: x + z });
         obstacles.push({ x, z, r: 0.3 });
+        solids.push({ x, z, r: 0.1 });
       }
     }
 
@@ -423,7 +435,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     for (const y of [-0.5, 0.5]) add(airship, new BoxGeometry(0.6, 0.06, 0.5), "#8b5cf6", -2.3, y, 0, { shadow: false });
 
     /* Other Koda users: little Kodas strolling from place to place. */
-    const people: { g: Group; actor: Actor; rest: number; next: () => Vec3 }[] = [];
+    const people: { id: string; g: Group; actor: Actor; rest: number; next: () => Vec3; visiting?: boolean; away?: { left: number; done: () => void } }[] = [];
     /* Spots to stroll to: beside each door (never on the path in), and round the plaza. */
     const beside = (p: (typeof CITY_PLACES)[number], i: number) => {
       const f = doorFront(p, 2.6);
@@ -450,7 +462,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       const actor = createActor({ x: start.x, y: 0, z: start.z }, wander() * 6);
       crowd.add({ id: visitor.id, at: () => actor.pose(), radius: 0.35 });
       actor.steer(crowd.steerFor(visitor.id));
-      people.push({ g, actor, rest: wander() * 3, next: () => {
+      /* Neighbours keep out of buildings, the fountain, trees and lamps too. */
+      actor.solids(solids, { radius: 0.3 });
+      people.push({ id: visitor.id, g, actor, rest: wander() * 3, next: () => {
         const s = spots[Math.floor(wander() * spots.length)];
         return { x: s.x + (wander() - 0.5) * 0.6, y: 0, z: s.z + (wander() - 0.5) * 0.6 };
       } });
@@ -477,15 +491,48 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       return r;
     })();
 
+    /**
+     * A neighbour's visit: along the road to the door, open it, walk in (gone
+     * from sight and from the crowd), a while inside, then out the same door.
+     */
+    /** Set on dispose: visits in progress stop where they are. */
+    let disposed = false;
+    const visit = async (person: (typeof people)[number], door: Door) => {
+      person.visiting = true;
+      const theirs: ActivityEnv = { actor: person.actor, motion, space: root, obstacles, roads, live: () => !disposed, who: person.id };
+      await goThroughDoor(theirs, door, {
+        hide: () => {
+          person.g.visible = false;
+          crowd.remove(person.id);
+        },
+      });
+      if (disposed) return;
+      await new Promise<void>((done) => {
+        person.away = { left: 4 + wander() * 8, done };
+      });
+      if (disposed) return;
+      await comeOutOfDoor(theirs, door, {
+        show: () => {
+          person.g.visible = true;
+          crowd.add({ id: person.id, at: () => person.actor.pose(), radius: 0.35 });
+        },
+      });
+      person.visiting = false;
+      person.rest = 1 + wander() * 3;
+    };
+
     /* The child's Koda. */
     root.add(avatar.root);
     const koda = createActor({ x: ENTRANCE.x, y: 0, z: ENTRANCE.z }, Math.PI);
     koda.restFacing(Math.PI);
     crowd.add({ id: "koda", at: () => koda.pose(), radius: 0.4 });
     koda.steer(crowd.steerFor("koda"));
+    koda.solids(solids, { radius: 0.3 });
     const dust = createDust(three, root, "#e7dccb");
     /* A walk across a big city is a jog; a few steps stay a walk. */
-    const env: ActivityEnv = { actor: koda, motion, space: root, obstacles, roads, pace: (distance) => (distance > 16 ? 4.4 : distance > 7 ? 3.2 : 2.2) };
+    /** Where a drag on Koda has turned Koda to (null once Koda walks). */
+  let cityTurned: number | null = null;
+  const env: ActivityEnv = { actor: koda, motion, space: root, obstacles, roads, pace: (distance) => (distance > 16 ? 4.4 : distance > 7 ? 3.2 : 2.2) };
     const AVENUE = { x: 0, z: PLAZA.r + 18 };
     const show = (on: boolean) => void (avatar.root.visible = on);
     let trip = 0;
@@ -542,7 +589,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       zoom: (factor) => view.zoomBy(factor),
       roads,
       others: () => [
-        ...people.map((p) => ({ ...p.actor.pose(), radius: 0.35 })),
+        ...people.filter((p) => p.g.visible).map((p) => ({ ...p.actor.pose(), radius: 0.35 })),
         ...cars.map((c) => ({ x: c.g.position.x, z: c.g.position.z, radius: 0.6 })),
       ],
       pickables: () => pickables,
@@ -587,12 +634,33 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         else if (door) await goThroughDoor(go, door, { hide: () => show(false) });
         return mine === trip ? "in" : "changed";
       },
-      tapGround(spot) {
+      turnKoda(by) {
+      if (koda.pose().speed > 0.2) return;
+      koda.restFacing(null);
+      cityTurned = (cityTurned ?? koda.pose().yaw) - by;
+      void koda.face(cityTurned);
+    },
+    tapKoda() {
+      if (!motion) return;
+      /* Standing still, Koda waves hello; walking, a happy hop on the way. */
+      if (koda.pose().speed < 0.2) void koda.waveHello(1.1);
+      else {
+        koda.jump();
+        void koda.yay();
+      }
+    },
+    tapGround(spot) {
         /* Tap anywhere: Koda changes course and walks there, along the paths. */
         if (Math.abs(spot.x) > 70 || spot.z < -70 || spot.z > 50) return false;
         const mine = ++trip;
         koda.restFacing(null);
-        void walkAround({ ...env, live: () => mine === trip }, spot);
+        cityTurned = null;
+        /* Not into a building, a tree or the fountain: beside it, then look at it. */
+        const { at, hit } = reachable(spot, koda.pose(), obstacles);
+        void (async () => {
+          await walkAround({ ...env, live: () => mine === trip }, { x: at.x, y: 0, z: at.z });
+          if (hit && mine === trip) await koda.lookAt({ x: hit.x, y: 0, z: hit.z });
+        })();
         return true;
       },
       update(dt) {
@@ -615,12 +683,25 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           if (airship.position.x > 80) airship.position.x = -80;
         }
         for (const person of people) {
-          if (motion && !person.actor.pose().speed && person.rest <= 0) {
-            const here = person.actor.pose();
-            void person.actor.walkPath(roadRoute(roads, here, person.next()).map((p) => ({ x: p.x, y: 0, z: p.z })), 1.3);
-            person.rest = 2 + wander() * 5;
+          if (motion && !person.visiting && !person.actor.pose().speed && person.rest <= 0) {
+            /* Now and then a neighbour visits a place, in through its door; otherwise a stroll. */
+            const open = CITY_PLACES.filter((p) => p.opens.kind !== "soon" && doors.has(p.id));
+            if (open.length && wander() < 0.35) void visit(person, doors.get(open[Math.floor(wander() * open.length)].id)!);
+            else {
+              const here = person.actor.pose();
+              void person.actor.walkPath(roadRoute(roads, here, person.next()).map((p) => ({ x: p.x, y: 0, z: p.z })), 1.3);
+              person.rest = 2 + wander() * 5;
+            }
           }
           if (!person.actor.pose().speed) person.rest -= dt;
+          if (person.away) {
+            person.away.left -= dt;
+            if (person.away.left <= 0) {
+              const { done } = person.away;
+              person.away = undefined;
+              done();
+            }
+          }
           const pose = person.actor.step(dt);
           person.g.position.set(pose.x, pose.y + pose.bob, pose.z);
           person.g.rotation.y = pose.yaw;
@@ -640,6 +721,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         driveAvatar(avatar, pose);
       },
       dispose() {
+        disposed = true;
         trip += 1;
         show(true);
         dust.dispose();

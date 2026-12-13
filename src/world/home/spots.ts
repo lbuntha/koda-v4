@@ -25,7 +25,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: "shelf", at: { x: 0.95, z: -0.86 }, stand: { x: 0.75, z: 0.3 }, label: "world.home.spot.shelf", title: "world.home.panel.shelf" },
   { id: "focus", at: { x: 2.05, z: 0.35 }, stand: { x: 1.5, z: 1.0 }, label: "world.home.spot.focus", title: "world.home.panel.focus" },
   { id: "play", at: { x: 0, z: 1.55 }, stand: { x: 0, z: 1.7 }, label: "world.home.spot.play", title: "world.home.panel.play" },
-  { id: "bed", at: { x: -1.85, z: 1.95 }, stand: { x: -0.75, z: 2.0 }, label: "world.home.spot.bed", title: "world.home.panel.bed" },
+  { id: "bed", at: { x: -2.1, z: 2.25 }, stand: { x: -1.05, z: 3.75 }, label: "world.home.spot.bed", title: "world.home.panel.bed" },
 ];
 
 export function spotById(id: SpotId): HomeSpot {

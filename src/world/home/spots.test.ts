@@ -27,7 +27,7 @@ describe("Koda's Home spots", () => {
     for (const a of HOME_SPOTS) {
       expect(Math.abs(a.stand.x)).toBeLessThanOrEqual(2.4);
       expect(a.stand.z).toBeGreaterThanOrEqual(0);
-      expect(a.stand.z).toBeLessThanOrEqual(2.4);
+      expect(a.stand.z).toBeLessThanOrEqual(4); // the floor ends at 4.6; the camera stands at 6.4
       for (const b of HOME_SPOTS) {
         if (a === b) continue;
         expect(Math.hypot(a.stand.x - b.stand.x, a.stand.z - b.stand.z)).toBeGreaterThanOrEqual(0.6);

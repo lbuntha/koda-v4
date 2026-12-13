@@ -39,7 +39,7 @@ export function ChoiceBubble<I extends string>({ title, choices, current, onPick
       <section role="dialog" aria-label={title} className={`${pop} koda-glass pointer-events-auto relative w-full max-w-md rounded-[1.75rem] p-2.5`}>
         <div className="mb-2 flex items-center justify-between gap-2 pl-1">
           <h2 className="text-base font-black text-ink">{title}</h2>
-          <button type="button" aria-label={closeLabel} onClick={onClose} className="grid size-9 place-items-center rounded-full text-slate-700 hover:bg-white/60">
+          <button type="button" aria-label={closeLabel} onClick={onClose} className="koda-press grid size-9 place-items-center rounded-full text-slate-700 hover:bg-white/60">
             <X className="size-5" aria-hidden />
           </button>
         </div>
@@ -47,7 +47,7 @@ export function ChoiceBubble<I extends string>({ title, choices, current, onPick
           {choices.map((choice, i) => (
             <li key={choice.id} role="none" className="koda-item-in" style={{ "--i": i } as React.CSSProperties}>
               <button type="button" role="menuitem" onClick={() => onPick(choice.id)}
-                className={`flex min-h-11 w-full items-center gap-1.5 rounded-2xl px-2 py-1 text-left text-[13px] font-bold leading-tight ${current === choice.id ? "bg-violet-700 text-white" : choice.muted ? "koda-glass-chip text-slate-500" : "koda-glass-chip text-slate-900 active:bg-white/80"}`}>
+                className={`koda-press flex min-h-11 w-full items-center gap-1.5 rounded-2xl px-2 py-1 text-left text-[13px] font-bold leading-tight ${current === choice.id ? "bg-violet-700 text-white" : choice.muted ? "koda-glass-chip text-slate-500" : "koda-glass-chip text-slate-900 active:bg-white/80"}`}>
                 {choice.color && <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: choice.muted ? "#cbd5e1" : choice.color }} />}
                 <span className="min-w-0">
                   {choice.label}

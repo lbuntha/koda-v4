@@ -323,7 +323,31 @@ describe("yay", () => {
     expect(up).toBe(true);
     const stood = koda.step(STEP);
     expect(stood.lie).toBeLessThan(0.05);
+    expect(stood.x).toBeCloseTo(0.4, 1); // back out where Koda stood, not standing in the bed
     expect(stood.asleep).toBe(false);
+  });
+
+  it("never walks through a solid: it slides round it, and stops when pushing straight into it", async () => {
+    const koda = createActor({ x: 0, y: 0, z: 0 }, 0);
+    koda.solids([{ x: 0, z: 2, w: 3, d: 0.4 }], { radius: 0.25 }); // a wall across the way
+    let done = false;
+    void koda.walkTo({ x: 0, y: 0, z: 4 }).then(() => (done = true));
+    for (let i = 0; i < 400 && !done; i++) {
+      const p = koda.step(STEP);
+      expect(p.z).toBeLessThan(2 - 0.2 - 0.25 + 0.01); // never into the wall
+      await Promise.resolve();
+    }
+    expect(done).toBe(true); // blocked: the walk ended against the wall
+    expect(koda.step(STEP).z).toBeCloseTo(1.55, 1);
+  });
+
+  it("ghost lets Koda through for a doorway", () => {
+    const koda = createActor({ x: 0, y: 0, z: 0 }, 0);
+    koda.solids([{ x: 0, z: 1, r: 0.3 }]);
+    koda.ghost(true);
+    void koda.walkTo({ x: 0, y: 0, z: 2 });
+    for (let i = 0; i < 300; i++) koda.step(STEP);
+    expect(koda.step(STEP).z).toBeCloseTo(2, 1);
   });
 
   it("sleep does nothing unless Koda is lying down", () => {

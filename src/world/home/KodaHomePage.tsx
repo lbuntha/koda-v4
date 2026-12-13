@@ -5,6 +5,7 @@ import { GlassMenu } from "../../skills/kit/world3d/ui/GlassMenu";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { placeChoices } from "../city/placeChoices";
 import { PlanPanel } from "./panels/PlanPanel";
+import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import { BedPanel } from "./panels/BedPanel";
 import type { PlanStep } from "../../lib/todayPlan";
 import type { CityPlaceId } from "../city/places";
@@ -149,10 +150,15 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
                 }}
                 onPick={(id) => {
                   if (id === "door") return askWhere();
+                  /* Koda is off to where the child tapped: whatever was open closes. */
+                  if (id === "ground") return setOpen(null);
                   const spot = HOME_SPOTS.find((s) => `spot:${s.id}` === id);
                   if (spot) go(spot.id);
                 }}
               />
+              {!choosing && !open && (
+                <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")} />
+              )}
               {!choosing && !open && (
                 <GlassMenu label={t("world.home.menu")} icon={<LayoutGrid className="size-6" aria-hidden />} items={[
                   ...(onPlanStep ? [{ id: "plan" as const, label: t("world.home.plan") }] : []),

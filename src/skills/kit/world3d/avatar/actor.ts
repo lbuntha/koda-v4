@@ -1,4 +1,5 @@
 import { GRAVITY, springStep, type Vec3 } from "../physics";
+import { pushOut, type Area, type Solid } from "./solids";
 
 /**
  * Koda's standard moves, shared by every 3D place. A place never animates Koda
@@ -104,6 +105,14 @@ export interface Actor {
   step(dt: number): ActorPose;
   /** Let something (a crowd) steer this walker round others; null = walk straight. */
   steer(by: Steering | null): void;
+  /**
+   * What Koda cannot walk through (furniture, buildings, walls as `area`):
+   * every walking step keeps Koda's body (`radius`) out of them, sliding along
+   * them, and a walk pushing straight into one stops there. Null: no solids.
+   */
+  solids(list: readonly Solid[] | null, options?: { radius?: number; area?: Area }): void;
+  /** Pass through solids for a moment (through a doorway); off again with false. */
+  ghost(on: boolean): void;
   pose(): ActorPose;
   readonly grounded: boolean;
   /** Put Koda somewhere at once (no animation). */
@@ -181,8 +190,8 @@ const ARRIVE = 0.04;
 /** Hip height above the feet: how far a seated Koda sits below the seat's top. */
 const SIT_HIP = 0.44;
 const SIT_TIME = 0.6;
-/** Lying: how far the back sits below the feet's pivot once tipped over (the body's half-depth). */
-const LIE_BACK = 0.28;
+/** Lying: how far the back sits below the feet's pivot once tipped over (Koda's back, measured: 0.34). */
+const LIE_BACK = 0.34;
 /** How early a path turns toward its next point: corners are rounded off by this much. */
 const CORNER = 0.22;
 
@@ -208,6 +217,12 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   let speed = 0;
   let goal: { at: Vec3; speed: number; fromY: number; total: number; done: Done; rest: Vec3[] } | undefined;
   let steering: Steering | null = null;
+  let solidList: readonly Solid[] | null = null;
+  let solidArea: Area | undefined;
+  let bodyRadius = 0.25;
+  let ghosting = false;
+  /** How long a walk has been pushing into something without getting anywhere. */
+  let stuck = 0;
   let flight: { from: Vec3; to: Vec3; t: number; total: number; done: Done } | undefined;
 
   let phase = 0;
@@ -224,6 +239,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   let sitAmount = 0;
   let seat: { from: { x: number; z: number }; to: Vec3; t: number; done: Done } | undefined;
   let seated: Vec3 | undefined;
+  /** Where Koda got on from and on to: getting up goes back the same way (out of the bed, off the stool). */
+  let perch: { from: { x: number; z: number }; to: { x: number; z: number } } | undefined;
   let seatY = 0;
   /** What the seat is for: sitting on it, or lying on it (a bed). */
   let posture: "sit" | "lie" = "sit";
@@ -304,6 +321,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       });
     },
     place(at, newYaw = yaw) {
+      perch = undefined;
       x = at.x;
       z = at.z;
       ground = y = at.y;
@@ -460,9 +478,18 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
     steer(by) {
       steering = by;
     },
+    solids(list, options = {}) {
+      solidList = list;
+      solidArea = options.area;
+      bodyRadius = options.radius ?? 0.25;
+    },
+    ghost(on) {
+      ghosting = on;
+    },
     step(dt) {
       clock += dt;
       landedNow = 0;
+      const startedAt = { x, z };
 
       /* ---------- sitting ---------- */
       if (seat) {
@@ -473,6 +500,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         z = seat.from.z + (seat.to.z - seat.from.z) * eased;
         sitAmount = eased;
         speed = 0;
+        perch = { from: seat.from, to: seat.to };
         if (k >= 1) {
           seated = seat.to;
           const done = seat.done;
@@ -482,6 +510,13 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       } else if (seated) sitAmount = 1;
       else if (sitAmount > 0) {
         sitAmount = Math.max(0, sitAmount - dt / (SIT_TIME * 0.75));
+        /* Back out the way Koda got on: the feet land where they stood, clear of the bed or seat. */
+        if (perch) {
+          const k = sitAmount * sitAmount * (3 - 2 * sitAmount);
+          x = perch.from.x + (perch.to.x - perch.from.x) * k;
+          z = perch.from.z + (perch.to.z - perch.from.z) * k;
+          if (sitAmount === 0) perch = undefined;
+        }
       }
       if (sitAmount === 0 && rise) {
         const done = rise;
@@ -519,7 +554,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         let left = dist;
         for (let i = 0, from = goal.at; i < goal.rest.length; from = goal.rest[i], i++) left += Math.hypot(goal.rest[i].x - from.x, goal.rest[i].z - from.z);
         /* Others in the way: step aside, slow down, or wait a moment. */
-        const around = dist > 1e-9 && steering ? steering({ x, z }, { x: dx / dist, z: dz / dist }) : null;
+        /* In a doorway (its turn at the door) it has right of way: it never stops there for others. */
+        const around = dist > 1e-9 && steering && !ghosting ? steering({ x, z }, { x: dx / dist, z: dz / dist }) : null;
         const want = Math.min(goal.speed, left * 3.2) * (around ? Math.max(0, Math.min(1, around.keep)) : 1);
         speed = approach(speed, want, 6, dt);
         const move = Math.min(dist, speed * dt);
@@ -556,6 +592,26 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         z += Math.cos(yaw) * speed * dt;
       }
       if (!goal) stumbleLeft = Math.max(0, stumbleLeft - (flight ? dt : 0));
+
+      /* ---------- solids: never through furniture, buildings or walls ---------- */
+      const onFoot = !seat && !seated && sitAmount === 0 && !flight && grounded;
+      if (solidList && !ghosting && onFoot && (goal || speed > 0 || runSpeed > 0)) {
+        const out = pushOut({ x, z }, bodyRadius, solidList, solidArea, startedAt);
+        if (out.hit) {
+          x = out.x;
+          z = out.z;
+          /* Pushing into it and getting nowhere: the walk ends here, against it. */
+          const moved = Math.hypot(x - startedAt.x, z - startedAt.z);
+          stuck = moved < Math.max(0.002, speed * dt * 0.25) ? stuck + dt : 0;
+          if (goal && stuck > 0.45) {
+            const done = goal.done;
+            goal = undefined;
+            speed = 0;
+            stuck = 0;
+            done();
+          }
+        } else stuck = 0;
+      }
 
       /* ---------- turning ---------- */
       const standing = !fallen && !goal && !flight && runSpeed === 0 && speed === 0 && grounded && targetYaw === null && !show;

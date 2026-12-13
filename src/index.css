@@ -452,6 +452,23 @@ html.theme-light,
   backdrop-filter: blur(16px) saturate(1.5);
 }
 
+/* A springy press for buttons in the 3D world: down quickly, back with a little overshoot. */
+.koda-press {
+  transition: transform 220ms cubic-bezier(0.34, 1.8, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.koda-press:active {
+  transform: scale(0.9);
+  transition-duration: 70ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .koda-press,
+  .koda-press:active {
+    transition: none;
+    transform: none;
+  }
+}
+
 .koda-glass-chip {
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.7);

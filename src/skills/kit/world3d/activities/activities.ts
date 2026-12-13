@@ -28,6 +28,33 @@ export interface ActivityEnv {
   roads?: Roads;
   /** Speed for a trip of this length (a big place: jog the long trips). Default: a walk. */
   pace?(distance: number): number;
+  /** Who is walking (for taking turns at a door). Default "koda". */
+  who?: string;
+}
+
+/**
+ * Wait for a turn at the door, first come first served. Someone already in
+ * line waits a step aside (not in the doorway), then walks up when it is its
+ * turn. False if the trip was given up while waiting (the place left the line).
+ */
+async function takeTurn(env: ActivityEnv, door: Door, front: Vec3): Promise<boolean> {
+  const who = env.who ?? "koda";
+  const turn = door.claim(who);
+  const ahead = door.ahead(who);
+  if (ahead > 0 && env.motion) {
+    /* Aside: back from the door and to one side, a little further for each one ahead. */
+    const yaw = door.inward;
+    const side = ahead % 2 ? 1 : -1;
+    const back = door.approach(1.3, env.space);
+    const aside = { x: back.x + Math.cos(yaw) * side * (0.8 + ahead * 0.3), y: 0, z: back.z - Math.sin(yaw) * side * (0.8 + ahead * 0.3) };
+    await walkAround(env, aside);
+    if (gone(env)) return door.release(who), false;
+    await env.actor.lookAt(front);
+  }
+  await turn;
+  if (gone(env)) return door.release(who), false;
+  if (ahead > 0 && env.motion) await walkAround(env, front);
+  return !gone(env) || (door.release(who), false);
 }
 
 const yawTo = (from: Vec3, to: Vec3) => Math.atan2(to.x - from.x, to.z - from.z);
@@ -39,9 +66,12 @@ export function walkAround(env: ActivityEnv, to: Vec3, speed?: number): Promise<
     env.actor.place({ x: to.x, y: to.y ?? 0, z: to.z }, here.yaw);
     return Promise.resolve();
   }
-  const route = env.roads
-    ? roadRoute(env.roads, here, to).map((p) => ({ x: p.x, y: 0, z: p.z }))
-    : planRoute(here, to, env.obstacles ?? []);
+  let route: Vec3[];
+  if (env.roads) {
+    const onRoads = roadRoute(env.roads, here, to).map((p) => ({ x: p.x, y: 0, z: p.z }));
+    /* Onto the roads round anything in the way (from behind a building, not through it). */
+    route = onRoads.length > 1 ? [...planRoute(here, onRoads[0], env.obstacles ?? []), ...onRoads.slice(1)] : onRoads;
+  } else route = planRoute(here, to, env.obstacles ?? []);
   let length = 0;
   route.reduce<{ x: number; z: number }>((from, p) => ((length += Math.hypot(p.x - from.x, p.z - from.z)), p), here);
   return env.actor.walkPath(route, speed ?? env.pace?.(length));
@@ -67,13 +97,29 @@ export async function goThroughDoor(env: ActivityEnv, door: Door, opts: { hide?(
   }
   await walkAround(env, front);
   if (gone(env)) return;
-  await env.actor.lookAt(through);
+  /* Blocked on the way (a wall, a building)? Then not through the door from here. */
+  const at = env.actor.pose();
+  if (env.motion && Math.hypot(at.x - front.x, at.z - front.z) > 0.6) return;
+  /* Whoever came first goes first. */
+  if (!(await takeTurn(env, door, front))) return;
+  const who = env.who ?? "koda";
+  try {
+    await env.actor.lookAt(through);
+    if (gone(env)) return;
+    await door.open();
+    if (gone(env)) return;
+    /* The doorway is a gap in the wall: pass the solids for these few steps. */
+    env.actor.ghost(true);
+    try {
+      await env.actor.walkPath([door.approach(0.1, env.space), through], 1.8);
+    } finally {
+      env.actor.ghost(false);
+    }
+  } finally {
+    door.release(who);
+  }
   if (gone(env)) return;
-  await door.open();
-  if (gone(env)) return;
-  await env.actor.walkPath([door.approach(0.1, env.space), through], 1.8);
-  if (gone(env)) return;
-  if (opts.closeBehind !== false) void door.close();
+  if (opts.closeBehind !== false && door.ahead("") === -1) void door.close();
   opts.hide?.();
 }
 
@@ -81,15 +127,26 @@ export async function goThroughDoor(env: ActivityEnv, door: Door, opts: { hide?(
 export async function comeOutOfDoor(env: ActivityEnv, door: Door, opts: { to?: Vec3; show?(): void } = {}): Promise<void> {
   const inside = door.beyond(0.6, env.space);
   const out = door.approach(0.7, env.space);
-  opts.show?.();
   if (!env.motion) {
+    opts.show?.();
     env.actor.place(opts.to ?? out, 0);
     return;
   }
   env.actor.place(inside, yawTo(inside, out));
-  await door.open();
-  if (gone(env)) return;
-  await env.actor.walkPath([door.approach(0.1, env.space), out], 1.8);
+  /* Out only when the doorway is free (someone may be on the way in); seen once it is Koda's turn. */
+  const who = env.who ?? "koda";
+  await door.claim(who);
+  if (gone(env)) return door.release(who);
+  opts.show?.();
+  env.actor.ghost(true);
+  try {
+    await door.open();
+    if (gone(env)) return;
+    await env.actor.walkPath([door.approach(0.1, env.space), out], 1.8);
+  } finally {
+    env.actor.ghost(false);
+    door.release(who);
+  }
   if (gone(env)) return;
   void door.close();
   if (opts.to) await walkAround(env, opts.to);
@@ -153,7 +210,8 @@ export interface Bed {
  * gets Koda off again (any walk does too).
  */
 export async function lieOn(env: ActivityEnv, bed: Bed, opts: { sleep?: boolean } = {}): Promise<void> {
-  const front = { x: bed.foot.x + Math.sin(bed.facing) * 0.32, y: 0, z: bed.foot.z + Math.cos(bed.facing) * 0.32 };
+  /* Far enough out that Koda, standing, is clear of the bed (it is a solid). */
+  const front = { x: bed.foot.x + Math.sin(bed.facing) * 0.45, y: 0, z: bed.foot.z + Math.cos(bed.facing) * 0.45 };
   if (env.motion) {
     await walkAround(env, front);
     if (gone(env)) return;

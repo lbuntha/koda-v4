@@ -71,6 +71,46 @@ describe("Koda's Home room", () => {
     expect((ctx.scene.background as three.Color).getHex()).toBe(day);
   });
 
+  it("walks where the child taps, round the furniture, and stops beside a thing tapped on", async () => {
+    const { home, avatar } = room();
+    expect(home.tapGround?.({ x: -1, y: 0, z: 3.5 })).toBe(true);
+    for (let i = 0; i < 600; i++) {
+      home.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(avatar.root.position.x).toBeCloseTo(-1, 1);
+    expect(avatar.root.position.z).toBeCloseTo(3.5, 1);
+    // The plant in the far corner: Koda stops beside it, not in it.
+    home.tapGround?.({ x: 2.35, y: 0, z: -0.65 });
+    for (let i = 0; i < 900; i++) {
+      home.update(1 / 60, 10 + i / 60);
+      await Promise.resolve();
+    }
+    expect(Math.hypot(avatar.root.position.x - 2.35, avatar.root.position.z + 0.65)).toBeGreaterThan(0.38);
+    expect(Math.hypot(avatar.root.position.x - 2.35, avatar.root.position.z + 0.65)).toBeLessThan(0.7);
+  });
+
+  it("turns Koda by hand with a drag", () => {
+    const { home, avatar } = room();
+    for (let i = 0; i < 60; i++) home.update(1 / 60, i / 60);
+    const before = avatar.root.rotation.y;
+    home.turnKoda?.(-1.2);
+    for (let i = 0; i < 90; i++) home.update(1 / 60, 1 + i / 60);
+    expect(avatar.root.rotation.y - before).toBeCloseTo(1.2, 1);
+  });
+
+  it("answers a tap on Koda with a little jump", () => {
+    const { home, avatar } = room();
+    for (let i = 0; i < 30; i++) home.update(1 / 60, i / 60);
+    home.tapKoda?.();
+    let highest = 0;
+    for (let i = 0; i < 40; i++) {
+      home.update(1 / 60, 1 + i / 60);
+      highest = Math.max(highest, avatar.setPose.mock.lastCall![0].jump ?? 0);
+    }
+    expect(highest).toBeGreaterThan(0.05);
+  });
+
   it("walks Koda to the front door to go outside", async () => {
     const { home, avatar } = room();
     expect(await play(home, home.goOutside())).toBe(true);

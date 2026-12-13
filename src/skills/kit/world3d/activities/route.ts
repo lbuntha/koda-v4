@@ -58,3 +58,36 @@ export function planRoute(from: P, to: P, obstacles: readonly Obstacle[], depth 
   const after = { x: o.x + nx * wide + ax * o.r * 0.7, z: o.z + nz * wide + az * o.r * 0.7 };
   return [...planRoute(from, before, obstacles, depth + 1), ...planRoute(before, after, obstacles, depth + 1), ...planRoute(after, to, obstacles, depth + 1)];
 }
+
+/**
+ * Where Koda can really stand for a tap at `to`: inside the walkable `area`,
+ * and outside every obstacle. A tap on something (a plant, a desk) becomes the
+ * spot beside it on Koda's side, and `hit` says what it was, so Koda can stop
+ * there and look at it instead of walking into it.
+ */
+export function reachable(
+  to: P,
+  from: P,
+  obstacles: readonly Obstacle[],
+  area?: { left: number; right: number; back: number; front: number },
+): { at: P; hit?: Obstacle } {
+  let at = { x: to.x, z: to.z };
+  if (area) at = { x: Math.min(area.right, Math.max(area.left, at.x)), z: Math.min(area.front, Math.max(area.back, at.z)) };
+  let hit: Obstacle | undefined;
+  for (let pass = 0; pass < 3; pass++) {
+    const inside = obstacles.find((o) => Math.hypot(at.x - o.x, at.z - o.z) < o.r);
+    if (!inside) break;
+    hit ??= inside;
+    /* Out to the edge, on the side the tap was (or Koda's side, for a tap dead centre). */
+    let dx = at.x - inside.x;
+    let dz = at.z - inside.z;
+    if (Math.hypot(dx, dz) < 0.05) {
+      dx = from.x - inside.x;
+      dz = from.z - inside.z;
+    }
+    const len = Math.hypot(dx, dz) || 1;
+    at = { x: inside.x + (dx / len) * (inside.r + 0.06), z: inside.z + (dz / len) * (inside.r + 0.06) };
+    if (area) at = { x: Math.min(area.right, Math.max(area.left, at.x)), z: Math.min(area.front, Math.max(area.back, at.z)) };
+  }
+  return { at, hit };
+}

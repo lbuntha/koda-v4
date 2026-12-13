@@ -5,6 +5,8 @@ import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import { createDust } from "../../skills/kit/world3d/effects/dust";
 import { buildDoor, doorSizeFor } from "../../skills/kit/world3d/props/door";
 import { comeOutOfDoor, goThroughDoor, lieOn, sitOn, walkAround, type ActivityEnv, type Bed, type Seat } from "../../skills/kit/world3d/activities/activities";
+import { reachable } from "../../skills/kit/world3d/activities/route";
+import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Obstacle } from "../../skills/kit/world3d/activities/route";
 import { buildStar } from "../../skills/kit/world3d/props/star";
 import { buildMango } from "../../skills/kit/world3d/props/mango";
@@ -27,6 +29,8 @@ export interface HomeHandle extends PlaceHandle {
   move(move: KodaMove | null): void;
   /** Sit at the desk and study (focus corner), or stand up again. */
   study(on: boolean): void;
+  /** Zoom the camera in (factor > 1) or out: the + and − buttons (pinch works by itself). */
+  zoom(factor: number): void;
   /** Bedtime: Koda lies down in bed and sleeps, the room goes dark but for the lamp; or wakes and gets up. */
   sleep(on: boolean): void;
   /** Put Koda at a spot at once (the room was rebuilt, e.g. new clothes). */
@@ -55,10 +59,22 @@ const OBSTACLES: Obstacle[] = [
   { x: 2.05, z: 0.35, r: 0.72 }, // desk
   { x: 0.75, z: 1.05, r: 0.28 }, // ball
   { x: 2.35, z: -0.65, r: 0.4 }, // plant
-  { x: -1.9, z: 1.95, r: 0.8 }, // bed
+  { x: -2.1, z: 1.6, r: 0.95 }, // bed, head end
+  { x: -2.1, z: 2.85, r: 0.95 }, // bed, foot end
 ];
 /** The bed under the window: its foot end (on the mattress) faces into the room, the pillow by the wall. */
-const BED: Bed = { foot: { x: -1.07, y: 0.5, z: 1.95 }, facing: Math.PI / 2 };
+const BED: Bed = { foot: { x: -2.1, y: 0.5, z: 3.3 }, facing: 0 };
+/**
+ * What Koda cannot walk through: the furniture's real footprints (the play mat,
+ * the ball and the little stool are walked over or sat on). The walls are the
+ * floor's edges, given to the actor as its area.
+ */
+const SOLIDS: Solid[] = [
+  { x: -2.15, z: 0.1, w: 0.95, d: 0.62 }, // wardrobe
+  { x: 2.05, z: 0.35, w: 1.05, d: 0.62 }, // desk
+  { x: 2.35, z: -0.65, r: 0.22 }, // plant
+  { x: -2.1, z: 2.25, w: 1.05, d: 2.38 }, // bed (it runs front to back)
+];
 /** The desk stool: Koda sits here to study, turned to the desk with the face still toward the child. */
 const STOOL: Seat = { at: { x: 1.5, y: 0.45, z: 0.9 }, facing: STUDY_YAW };
 
@@ -251,18 +267,24 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     add(g, new CylinderGeometry(0.04, 0.04, 0.4, 8), "#db2777", -0.55, 0.2, 0.55);
   }
 
-  /* The bed under the window: wooden frame, white mattress, a violet blanket, a pillow and a headboard by the wall. */
+  /*
+   * The bed along the left wall, headboard at the back, foot toward the child:
+   * long enough for all of Koda (ears too, about 2.1 tall), so a sleeping Koda
+   * lies on it, face up and toward the camera. Built along local x (headboard
+   * at -x) and turned so local x runs toward the front.
+   */
   {
     const g = furniture("bed");
-    add(g, new BoxGeometry(1.6, 0.3, 1.05), "#c08a55", 0, 0.2, 0);
-    for (const [x, z] of [[-0.74, -0.46], [0.74, -0.46], [-0.74, 0.46], [0.74, 0.46]] as const) add(g, new BoxGeometry(0.1, 0.12, 0.1), "#a16f43", x, 0.06, z);
-    add(g, new BoxGeometry(1.52, 0.16, 0.98), "#ffffff", 0, 0.42, 0);
-    add(g, new BoxGeometry(0.95, 0.06, 1.02), "#8b5cf6", 0.29, 0.52, 0);
-    add(g, new BoxGeometry(0.95, 0.065, 0.12), "#c4b5fd", 0.29, 0.53, 0);
-    add(g, new BoxGeometry(0.34, 0.12, 0.62), "#fdf2f8", -0.56, 0.55, 0);
-    add(g, new BoxGeometry(0.1, 0.85, 1.1), "#a16f43", -0.82, 0.48, 0);
-    add(g, new SphereGeometry(0.09, 12, 8), "#f9a8d4", -0.82, 0.95, 0.42);
-    add(g, new SphereGeometry(0.09, 12, 8), "#c4b5fd", -0.82, 0.95, -0.42);
+    g.rotation.y = -Math.PI / 2;
+    add(g, new BoxGeometry(2.38, 0.3, 1.05), "#c08a55", 0, 0.2, 0);
+    for (const [x, z] of [[-1.13, -0.46], [1.13, -0.46], [-1.13, 0.46], [1.13, 0.46]] as const) add(g, new BoxGeometry(0.1, 0.12, 0.1), "#a16f43", x, 0.06, z);
+    add(g, new BoxGeometry(2.3, 0.16, 0.98), "#ffffff", 0, 0.42, 0);
+    add(g, new BoxGeometry(1.25, 0.06, 1.02), "#8b5cf6", 0.5, 0.52, 0);
+    add(g, new BoxGeometry(0.12, 0.065, 1.02), "#c4b5fd", -0.1, 0.53, 0);
+    add(g, new BoxGeometry(0.42, 0.05, 0.7), "#fdf2f8", -0.9, 0.525, 0);
+    add(g, new BoxGeometry(0.1, 0.85, 1.1), "#a16f43", -1.21, 0.48, 0);
+    add(g, new SphereGeometry(0.09, 12, 8), "#f9a8d4", -1.21, 0.95, 0.42);
+    add(g, new SphereGeometry(0.09, 12, 8), "#c4b5fd", -1.21, 0.95, -0.42);
   }
 
   /* Play mat: a round rug with rings, and a ball. */
@@ -326,6 +348,11 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   let trip = 0; // goes up on each new walk: an older walk's end does nothing
 
   const env: ActivityEnv = { actor: koda, motion, space: root, obstacles: OBSTACLES };
+  koda.solids(SOLIDS, { radius: 0.25, area: FLOOR });
+  /** Where a drag on Koda has turned Koda to (null once Koda moves on). */
+  let turned: number | null = null;
+  /** Koda is at the desk, studying (so "stop studying" has something to stop). */
+  let studying = false;
   const show = (on: boolean) => void (avatar.root.visible = on);
   const go = async (at: { x: number; z: number }) => {
     const mine = ++trip;
@@ -340,7 +367,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   const handle: HomeHandle = {
     /* Framed for a phone held upright: the room fills the screen; drag to see the sides. */
     frame: 0.95,
-    orbit: { target: CAMERA.at, yawLimit: 0.38, minPitch: 0, maxPitch: 0.3, zoom: { min: 1, max: 1.6 } },
+    orbit: { target: CAMERA.at, yawLimit: 0.38, minPitch: 0, maxPitch: 0.3, zoom: { min: 0.75, max: 2.2 } },
     pickables: () => spots,
     walkTo(id) {
       night = false;
@@ -363,7 +390,48 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
         void go({ x: here.x + 0.6, z: here.z }).then(() => go(spotById("play").stand));
       }
     },
+    zoom: (factor) => view.zoomBy(factor),
+    tapGround(spot) {
+      /* Walk where the child tapped, round the furniture; a tap on something stops beside it, looking at it. */
+      const { at, hit } = reachable(spot, koda.pose(), OBSTACLES, { left: FLOOR.left + 0.35, right: FLOOR.right - 0.35, back: FLOOR.back + 0.35, front: FLOOR.front - 0.6 });
+      const mine = ++trip;
+      night = false;
+      studying = false;
+      koda.sleep(false);
+      koda.restFacing(null);
+      turned = null;
+      void (async () => {
+        if (!motion) {
+          koda.place({ x: at.x, y: 0, z: at.z }, hit ? Math.atan2(hit.x - at.x, hit.z - at.z) : koda.pose().yaw);
+          return;
+        }
+        await walkAround(env, { x: at.x, y: 0, z: at.z });
+        if (mine !== trip) return;
+        if (hit) await koda.lookAt({ x: hit.x, y: 0, z: hit.z });
+        else koda.restFacing(0);
+      })();
+      return true;
+    },
+    turnKoda(by) {
+      const now = koda.pose();
+      if (now.sit > 0 || now.lie > 0) return;
+      koda.restFacing(null);
+      turned = (turned ?? now.yaw) - by;
+      void koda.face(turned);
+    },
+    tapKoda() {
+      if (!motion) return;
+      /* Asleep, Koda only stirs; seated, a happy face; standing, a happy little jump. */
+      const now = koda.pose();
+      if (night || now.lie > 0) void koda.nod();
+      else {
+        if (now.sit === 0) koda.jump();
+        void koda.yay();
+      }
+    },
     sleep(on) {
+      /* Waking when Koda is not asleep (a tap sent Koda off already): leave Koda be. */
+      if (!on && !night) return;
       const mine = ++trip;
       night = on;
       if (on) {
@@ -374,14 +442,20 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
         });
       } else {
         koda.sleep(false);
-        void koda.getUp().then(() => {
+        /* Sit up, then step clear of the bed, then a happy good-morning. */
+        void koda.getUp().then(async () => {
           if (mine !== trip) return;
+          const step = trip + 1; // go() starts this trip
+          await go(spotById("bed").stand);
+          if (step !== trip) return;
           koda.restFacing(0);
           if (motion) void koda.yay();
         });
       }
     },
     study(on) {
+      if (!on && !studying) return;
+      studying = on;
       trip += 1;
       night = false;
       koda.restFacing(on ? STUDY_YAW : 0);
@@ -423,11 +497,12 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       if (!motion) return;
       if (!id) return view.flyTo(CAMERA.at, 1);
       /* The bed: aim at the pillow end too, so a sleeping Koda's head stays on screen. */
-      const at = id === "bed" ? { x: (BED.foot.x + spotById("bed").at.x) / 2 - 0.3, z: BED.foot.z } : spotById(id).stand;
+      const at = id === "bed" ? { x: BED.foot.x + 0.6, z: BED.foot.z - 0.6 } : spotById(id).stand;
       /* Aim below Koda: the panel covers the lower part of the screen, so Koda shows above it. */
       /* Spots near the camera need less zoom, or Koda's head leaves the top of the screen.
          A wide screen already shows the whole room: only turn toward the spot. */
       if (camera.aspect >= 1) view.flyTo({ x: at.x * 0.5, y: 0.55, z: at.z }, 1.05);
+      else if (id === "bed") view.flyTo({ x: at.x * 0.9, y: 0.45, z: at.z - 0.3 }, 1.2); // close in on the bed, the floor's edge out of sight
       else view.flyTo({ x: at.x * 0.85, y: 0.15, z: at.z }, 1.3 - 0.22 * at.z);
     },
     standAt(id) {
@@ -455,7 +530,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
         if (!on) return;
         const t = (clock + i * 0.9) % 2.7 / 2.7;
         /* From the head (at the pillow end), drifting up and toward the room. */
-        z.position.set(pose.x - Math.sin(pose.yaw) * 1.25 + t * 0.3, 1.05 + t * 0.55, pose.z - Math.cos(pose.yaw) * 1.25 + 0.15);
+        z.position.set(pose.x - Math.sin(pose.yaw) * 1.55 + 0.25 + t * 0.3, 1.25 + t * 0.55, pose.z - Math.cos(pose.yaw) * 1.55);
         (z.material as InstanceType<typeof three.SpriteMaterial>).opacity = Math.sin(t * Math.PI);
         z.scale.setScalar(0.14 + t * 0.12);
       });

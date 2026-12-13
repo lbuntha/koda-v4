@@ -33,7 +33,7 @@ export { ResultsStage } from "./results/ResultsStage";
 export { createRoads, roadRoute, type RoadPoint, type Roads } from "./activities/roads";
 export { buildDoor, type Door, type DoorSpec, doorSizeFor } from "./props/door";
 export { buildPortal, type Portal, type PortalSpec } from "./props/portal";
-export { planRoute, type Obstacle } from "./activities/route";
+export { planRoute, reachable, type Obstacle } from "./activities/route";
 export { activityActions, comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv, type Seat, lieOn, type Bed } from "./activities/activities";
 
 /* Koda World tools: frosted-glass bubbles, menus and zoom over a 3D scene, a crowd that walks round each other, roads, and "standing by a door". */
@@ -43,3 +43,5 @@ export { FloatingButton, GlassMenu, ZoomButtons } from "./ui/GlassMenu";
 export { usePresence } from "./ui/usePresence";
 export { createCrowd, type Crowd, type CrowdMember } from "./activities/crowd";
 export { createNearby, type NearbySpot } from "./activities/nearby";
+export { createTouchRipple, type TouchRipple } from "./effects/touch";
+export { pushOut, type Solid, type Area } from "./avatar/solids";

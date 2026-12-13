@@ -32,7 +32,7 @@ export function GlassBubble({ title, actions = [], children, leaving = false, to
           <div className="mt-3 flex justify-center gap-2">
             {actions.map((action) => (
               <button key={action.label} type="button" disabled={action.disabled} onClick={action.onClick}
-                className={`min-h-11 rounded-full px-5 text-sm font-bold transition active:scale-95 disabled:opacity-50 ${action.primary ? "bg-violet-700 text-white shadow-md" : "koda-glass-chip text-slate-800"}`}>
+                className={`min-h-11 rounded-full px-5 text-sm font-bold koda-press disabled:opacity-50 ${action.primary ? "bg-violet-700 text-white shadow-md" : "koda-glass-chip text-slate-800"}`}>
                 {action.label}
               </button>
             ))}
