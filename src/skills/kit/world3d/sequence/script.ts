@@ -80,7 +80,7 @@ export interface ScriptPlayer {
 }
 
 /** Moves that resolve when the move is over (the others are instant or switches). */
-const ASYNC = new Set<ActorMove>(["walkTo", "runTo", "hopTo", "sitDown", "lieDown", "standUp", "getUp", "face", "lookAt", "nod", "oops", "yay", "cheer", "waveHello", "spin", "dance"]);
+const ASYNC = new Set<ActorMove>(["walkTo", "runTo", "hopTo", "sitDown", "lieDown", "standUp", "getUp", "face", "lookAt", "nod", "oops", "yay", "cheer", "waveHello", "spin", "dance", "wakeStretch"]);
 
 export function createScriptPlayer(env: ScriptEnv): ScriptPlayer {
   let generation = 0;

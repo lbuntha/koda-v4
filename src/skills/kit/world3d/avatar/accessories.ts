@@ -1,5 +1,6 @@
-import { CapsuleGeometry, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector3, type Object3D } from "three";
+import { CapsuleGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector3, type Object3D } from "three";
 import type { Outfit } from "../../../../lib/wardrobe";
+import { GLASSES } from "../activities/wearables";
 
 /** Work in the original GLB's local coordinates, before any scene-specific scaling. */
 export function dressModel(model: Object3D, outfit: Outfit) {
@@ -24,19 +25,28 @@ export function dressModel(model: Object3D, outfit: Outfit) {
     oval(head, "#8b5cf6", 0, 0.78, 0.753, 0.061, 0.061, 0.02).rotation.x = -0.33;
   }
   if (outfit.glasses) {
+    /*
+     * One group, its middle between the lenses, named so a place can take
+     * the glasses off and put them down (see activities/wearables).
+     */
+    const glasses = new Group();
+    glasses.name = GLASSES;
+    const mid = new Vector3(0, 0.05, 0.6);
+    glasses.position.copy(mid);
+    head.add(glasses);
     const frame = new MeshStandardMaterial({ color: outfit.glasses, roughness: 0.34 });
     const bar = (a: Vector3, b: Vector3) => {
       const arm = new Mesh(new CapsuleGeometry(0.025, a.distanceTo(b), 4, 10), frame);
-      arm.position.lerpVectors(a, b, 0.5);
+      arm.position.lerpVectors(a, b, 0.5).sub(mid);
       arm.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), b.clone().sub(a).normalize());
-      head.add(arm);
+      glasses.add(arm);
     };
     for (const side of [-1, 1]) {
       const eye = head.getObjectByName(side < 0 ? "EyeL" : "EyeR");
       if (!eye) continue;
       const rim = new Mesh(new TorusGeometry(0.249, 0.032, 10, 48), frame);
-      rim.position.set(eye.position.x, eye.position.y, 0.813);
-      head.add(rim);
+      rim.position.set(eye.position.x, eye.position.y, 0.813).sub(mid);
+      glasses.add(rim);
       bar(new Vector3(side * 0.55, 0.05, 0.813), new Vector3(side * 0.975, 0.05, 0.18));
       bar(new Vector3(side * 0.975, 0.05, 0.18), new Vector3(side * 0.977, 0.015, -0.12));
     }

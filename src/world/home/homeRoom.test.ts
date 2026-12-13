@@ -59,7 +59,7 @@ describe("Koda's Home room", () => {
       home.update(1 / 60, i / 60);
       await Promise.resolve();
     }
-    expect(avatar.setPose).toHaveBeenLastCalledWith(expect.objectContaining({ lie: expect.closeTo(1, 1) })); // lying on its back
+    expect(avatar.setPose).toHaveBeenLastCalledWith(expect.objectContaining({ lie: expect.closeTo(1 - 0.12 / (Math.PI / 2), 3) })); // on its back, head up on the pillow
     expect(avatar.root.position.x).toBeLessThan(-0.6); // in the bed, by the window
     expect((ctx.scene.background as three.Color).getHex()).not.toBe(day);
     home.sleep(false);
@@ -69,6 +69,54 @@ describe("Koda's Home room", () => {
     }
     expect(avatar.setPose.mock.lastCall![0].lie).toBeLessThan(0.05);
     expect((ctx.scene.background as three.Color).getHex()).toBe(day);
+  });
+
+  it("takes the glasses off onto the desk before bed, and puts them back on after the morning stretch", async () => {
+    const { home, avatar } = room();
+    /* A pair of glasses on Koda's head, as the outfit would build them. */
+    const head = new three.Group();
+    head.position.y = 1.6;
+    avatar.root.add(head);
+    const glasses = new three.Group();
+    glasses.name = "koda-glasses";
+    glasses.add(new three.Mesh(new three.BoxGeometry(0.4, 0.1, 0.05)));
+    head.add(glasses);
+    home.sleep(true);
+    let onDesk = false;
+    for (let i = 0; i < 1500; i++) {
+      home.update(1 / 60, i / 60);
+      if (glasses.parent !== head) {
+        const at = glasses.getWorldPosition(new three.Vector3());
+        if (Math.hypot(at.x - 2.2, at.z - 0.52) < 0.05 && Math.abs(at.y - 0.69) < 0.1) onDesk = true;
+      }
+      await Promise.resolve();
+    }
+    expect(onDesk).toBe(true);
+    expect(glasses.parent).not.toBe(head); // still on the desk while Koda sleeps
+    expect(avatar.setPose.mock.lastCall![0].lie).toBeGreaterThan(0.8); // in bed
+    home.sleep(false);
+    for (let i = 0; i < 1500 && glasses.parent !== head; i++) {
+      home.update(1 / 60, 30 + i / 60);
+      await Promise.resolve();
+    }
+    expect(glasses.parent).toBe(head);
+  });
+
+  it("speaks up after standing quietly 5–10 seconds, but never while asleep", async () => {
+    const { home } = room();
+    const quiet = vi.fn();
+    home.onQuiet = quiet;
+    for (let i = 0; i < 60 * 4.5; i++) home.update(1 / 60, i / 60);
+    expect(quiet).not.toHaveBeenCalled();
+    for (let i = 0; i < 60 * 6; i++) home.update(1 / 60, i / 60);
+    expect(quiet).toHaveBeenCalledTimes(1);
+    home.sleep(true);
+    quiet.mockClear();
+    for (let i = 0; i < 60 * 25; i++) {
+      home.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(quiet).not.toHaveBeenCalled();
   });
 
   it("walks where the child taps, round the furniture, and stops beside a thing tapped on", async () => {

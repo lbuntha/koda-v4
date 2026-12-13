@@ -49,6 +49,17 @@ describe("Koda City scene", () => {
     expect(avatar.root.visible).toBe(false);
   });
 
+  it("finds a way to every place's door, round the buildings (the Fun Park too)", async () => {
+    for (const place of CITY_PLACES) {
+      const { city: c, avatar } = city();
+      let result = "";
+      expect(await play(c, c.walkTo(place.id).then((r) => (result = r))), place.id).toBe(true);
+      expect(result, place.id).toBe("there");
+      const door = doorFront(place, 1.3);
+      expect(Math.hypot(avatar.root.position.x - door.x, avatar.root.position.z - door.z), place.id).toBeLessThan(1);
+    }
+  });
+
   it("goes into Adventure Zone through its portal", async () => {
     const { city: c, avatar } = city();
     expect(await play(c, c.walkTo("adventure"))).toBe(true);
@@ -136,7 +147,8 @@ describe("Koda City scene", () => {
       }
       avatar.root.visible = true;
     }
-    expect(closest).toBeGreaterThan(-0.15);
+    // Bodies are 0.3 across each way: touching is a gap of -0.15 here (fine); any deeper is walking into someone.
+    expect(closest).toBeGreaterThan(-0.16);
   });
 
   it("changes course when the child taps somewhere else on the way", async () => {

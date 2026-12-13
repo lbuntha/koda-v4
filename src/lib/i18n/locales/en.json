@@ -7940,6 +7940,17 @@
         "sleeping": "Shh… Koda is sleeping.",
         "sleep": "Go to sleep",
         "wake": "Wake up"
+      },
+      "idea": {
+        "plan": "Shall we do today's plan?",
+        "focus": "Shall we study together?",
+        "play": "Let's play!",
+        "wardrobe": "Want to dress me up?",
+        "characters": "Want to pick a new look?",
+        "shelf": "Want to see my collection?",
+        "outside": "Let's go out to Koda City!",
+        "yes": "Let's go!",
+        "notNow": "Not now"
       }
     },
     "city": {

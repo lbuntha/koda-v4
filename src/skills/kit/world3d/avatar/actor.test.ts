@@ -298,6 +298,30 @@ describe("yay", () => {
     expect(koda.step(STEP).sit).toBeLessThan(0.05);
   });
 
+  it("wakeStretch: arms up with a yawn, a bend to each side, down to the toes, then a hop", async () => {
+    const koda = createActor({ x: 0, y: 0, z: 0 }, 0);
+    let done = false;
+    void koda.wakeStretch().then(() => (done = true));
+    const seen = { arms: 0, yawn: 0, left: 0, right: 0, bend: 0, up: 0 };
+    for (let i = 0; i < 300 && !done; i++) {
+      const p = koda.step(1 / 60);
+      seen.arms = Math.max(seen.arms, p.delight);
+      seen.yawn = Math.max(seen.yawn, p.talk);
+      seen.left = Math.max(seen.left, p.roll);
+      seen.right = Math.min(seen.right, p.roll);
+      seen.bend = Math.max(seen.bend, p.lean);
+      seen.up = Math.max(seen.up, p.y);
+      await Promise.resolve();
+    }
+    expect(done).toBe(true);
+    expect(seen.arms).toBeGreaterThan(0.9);
+    expect(seen.yawn).toBeGreaterThan(0.5);
+    expect(seen.left).toBeGreaterThan(0.2);
+    expect(seen.right).toBeLessThan(-0.2);
+    expect(seen.bend).toBeGreaterThan(0.35);
+    expect(seen.up).toBeGreaterThan(0.1);
+  });
+
   it("lieDown tips Koda onto the bed, sleep shuts the eyes, and getUp gets off again", async () => {
     const koda = createActor({ x: 0.4, y: 0, z: 0 }, Math.PI / 2);
     let lying = false;

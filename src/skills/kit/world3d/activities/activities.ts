@@ -202,6 +202,8 @@ export async function sitOn(env: ActivityEnv, seat: Seat): Promise<void> {
 export interface Bed {
   foot: Vec3;
   facing: number;
+  /** How far a pillow keeps the head up (radians). Default: flat. */
+  pillow?: number;
 }
 
 /**
@@ -218,7 +220,7 @@ export async function lieOn(env: ActivityEnv, bed: Bed, opts: { sleep?: boolean 
     await env.actor.face(bed.facing);
     if (gone(env)) return;
   } else env.actor.place(front, bed.facing);
-  await env.actor.lieDown(bed.foot);
+  await env.actor.lieDown(bed.foot, { raise: bed.pillow });
   if (gone(env)) return;
   if (opts.sleep) env.actor.sleep(true);
 }

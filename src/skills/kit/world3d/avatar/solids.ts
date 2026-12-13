@@ -47,8 +47,27 @@ export function pushOut(
         const need = s.r + radius;
         if (dist >= need) continue;
         const len = dist > 1e-6 ? dist : 1;
-        x = s.x + ((dist > 1e-6 ? dx : 1) / len) * need;
-        z = s.z + ((dist > 1e-6 ? dz : 0) / len) * need;
+        let nx = (dist > 1e-6 ? dx : 1) / len;
+        let nz = (dist > 1e-6 ? dz : 0) / len;
+        /*
+         * Walking straight at it (a lamp post, a tree): pushed straight back, a
+         * body would never get past. Slide off to one side instead, round it.
+         */
+        if (from) {
+          const mx = x - from.x;
+          const mz = z - from.z;
+          const ml = Math.hypot(mx, mz);
+          if (ml > 1e-6 && (mx * nx + mz * nz) / ml < -0.85) {
+            /* Round the side the path already leans to (left if dead on). */
+            const side = mx * (s.z - from.z) - mz * (s.x - from.x) > 0 ? -1 : 1;
+            const turn = 0.5 * side;
+            const c = Math.cos(turn);
+            const sn = Math.sin(turn);
+            [nx, nz] = [nx * c - nz * sn, nx * sn + nz * c];
+          }
+        }
+        x = s.x + nx * need;
+        z = s.z + nz * need;
         moved = true;
         continue;
       }

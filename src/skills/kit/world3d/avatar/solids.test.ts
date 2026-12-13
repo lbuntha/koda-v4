@@ -25,6 +25,16 @@ describe("solids", () => {
     expect(p.z).toBeCloseTo(-2.3, 5);
   });
 
+  it("slides round a post walked into head-on, instead of stopping dead", () => {
+    const post = { x: 0, z: 0, r: 0.1 };
+    let at = { x: 0, z: -1 };
+    for (let i = 0; i < 60; i++) {
+      const next = { x: at.x, z: at.z + 0.05 }; // straight at it
+      at = pushOut(next, 0.3, [post], undefined, at);
+    }
+    expect(at.z).toBeGreaterThan(0.3); // got past it
+  });
+
   it("settles walls after trees: a tree cannot push a body into a wall", () => {
     const wall = { x: 0, z: 0, w: 4, d: 2 };
     const tree = { x: 0, z: -1.6, r: 0.3 };

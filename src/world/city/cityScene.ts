@@ -1,4 +1,4 @@
-import { reachable } from "../../skills/kit/world3d/activities/route";
+import { planRoute, reachable } from "../../skills/kit/world3d/activities/route";
 import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Group, Object3D, Mesh, BufferGeometry, MeshStandardMaterial } from "three";
 import { createActor, type Actor } from "../../skills/kit/world3d/avatar/actor";
@@ -137,14 +137,28 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     ring.rotation.x = Math.PI / 2;
     ring.scale.z = 0.05;
     add(root, new BoxGeometry(3.6, 0.05, ENTRANCE.z + 6 - PLAZA.r), "#efe5d6", 0, 0.025, (ENTRANCE.z + 6 + PLAZA.r) / 2, { shadow: false });
+    /*
+     * Each door's path: out from the plaza road, bending round any other
+     * building in the way (never through one), to the door. One line for
+     * both the paving drawn here and the road everyone walks (below).
+     */
+    const pathOf = new Map<CityPlaceId, { x: number; z: number }[]>();
     for (const place of CITY_PLACES) {
-      const front = doorFront(place, 0.3);
-      const len = Math.hypot(front.x, front.z) - ROAD.r - ROAD.w;
-      if (len <= 0) continue;
-      const yaw = Math.atan2(front.x, front.z);
-      const mid = ROAD.r + ROAD.w + len / 2;
-      const path = add(root, new BoxGeometry(2, 0.04, len), "#efe5d6", Math.sin(yaw) * mid, 0.022, Math.cos(yaw) * mid, { shadow: false });
-      path.rotation.y = yaw;
+      const door = doorFront(place, 0.3);
+      const dir = Math.atan2(door.x, door.z);
+      const start = { x: Math.sin(dir) * (ROAD.r + ROAD.w), z: Math.cos(dir) * (ROAD.r + ROAD.w) };
+      if (Math.hypot(door.x, door.z) <= ROAD.r + ROAD.w) continue;
+      const others: Obstacle[] = CITY_PLACES.filter((p) => p.id !== place.id).map((p) => ({ x: p.at.x, z: p.at.z, r: Math.hypot(p.size.w, p.size.d) / 2 + 1.6 }));
+      const line = [start, ...planRoute(start, door, others).map((p) => ({ x: p.x, z: p.z }))];
+      pathOf.set(place.id, line);
+      for (let i = 1; i < line.length; i++) {
+        const a = line[i - 1];
+        const b = line[i];
+        const len = Math.hypot(b.x - a.x, b.z - a.z);
+        /* A touch longer than the stretch, so the bends join with no gap. */
+        const piece = add(root, new BoxGeometry(2, 0.04, len + (i < line.length - 1 ? 1.6 : 0)), "#efe5d6", (a.x + b.x) / 2, 0.022, (a.z + b.z) / 2, { shadow: false });
+        piece.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+      }
     }
     const fountain = group(0, 0, 0);
     fountain.scale.setScalar(1.6);
@@ -338,12 +352,16 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (Math.hypot(x, z) < PLAZA.r + 2.2) return false;
         if (Math.abs(x) < 3.5 && z > 0) return false; // the avenue
         if (Math.abs(x - RIVER.x) < RIVER.w / 2 + 1.5) return false; // the river
-        for (const p of CITY_PLACES) {
-          // Keep every path to a door clear.
-          const f = doorFront(p, 0);
-          const len2 = f.x * f.x + f.z * f.z;
-          const t = Math.max(0, Math.min(1, (x * f.x + z * f.z) / len2));
-          if (Math.hypot(x - f.x * t, z - f.z * t) < 2.6) return false;
+        for (const line of pathOf.values()) {
+          // Keep every path to a door clear, bends and all.
+          for (let i = 1; i < line.length; i++) {
+            const a = line[i - 1];
+            const b = line[i];
+            const dx = b.x - a.x;
+            const dz = b.z - a.z;
+            const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+            if (Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < 2.6) return false;
+          }
         }
         for (const o of obstacles) if (Math.hypot(x - o.x, z - o.z) < o.r + 1.1) return false;
         for (const p of CITY_PLACES) {
@@ -386,14 +404,19 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     {
       const spots: { x: number; z: number }[] = [];
       for (let z = PLAZA.r + 5; z < ENTRANCE.z + 4; z += 7) spots.push({ x: -2.6, z }, { x: 2.6, z });
-      for (const p of CITY_PLACES) {
-        const f = doorFront(p, 1.5);
-        const len = Math.hypot(f.x, f.z);
-        const ux = f.x / len;
-        const uz = f.z / len;
-        for (let d = ROAD.r + ROAD.w + 4, i = 0; d < len - 1; d += 8, i++) {
-          const side = i % 2 ? 1.7 : -1.7;
-          spots.push({ x: ux * d - uz * side, z: uz * d + ux * side });
+      /* Along each door's path (its bends too), every 8 m, side to side. */
+      for (const line of pathOf.values()) {
+        let i = 0;
+        for (let k = 1; k < line.length; k++) {
+          const a = line[k - 1];
+          const b = line[k];
+          const len = Math.hypot(b.x - a.x, b.z - a.z);
+          const ux = (b.x - a.x) / len;
+          const uz = (b.z - a.z) / len;
+          for (let d = k === 1 ? 4 : 3; d < len - (k === line.length - 1 ? 2.5 : 1); d += 8, i++) {
+            const side = i % 2 ? 1.7 : -1.7;
+            spots.push({ x: a.x + ux * d - uz * side, z: a.z + uz * d + ux * side });
+          }
         }
       }
       for (let i = 0; i < 6; i++) {
@@ -486,7 +509,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const a = (Math.atan2(spoke.end.z, spoke.end.x) + Math.PI * 2) % (Math.PI * 2);
         const on = ring.reduce((best, p) => (Math.abs(p.a - a) < Math.abs(best.a - a) ? p : best), ring[0]);
         const out = r.point({ x: Math.cos(a) * (ROAD.r + ROAD.w + 0.5), z: Math.sin(a) * (ROAD.r + ROAD.w + 0.5) });
-        r.line(on.id, out, r.point(spoke.end));
+        /* Along the door's own path, bends included (see pathOf). */
+        const bends = (pathOf.get(spoke.id as CityPlaceId) ?? []).slice(1, -1).map((p) => r.point(p));
+        r.line(on.id, out, ...bends, r.point(spoke.end));
       }
       return r;
     })();

@@ -6,6 +6,8 @@ import { createDust } from "../../skills/kit/world3d/effects/dust";
 import { buildDoor, doorSizeFor } from "../../skills/kit/world3d/props/door";
 import { comeOutOfDoor, goThroughDoor, lieOn, sitOn, walkAround, type ActivityEnv, type Bed, type Seat } from "../../skills/kit/world3d/activities/activities";
 import { reachable } from "../../skills/kit/world3d/activities/route";
+import { createWearables, GLASSES } from "../../skills/kit/world3d/activities/wearables";
+import { createIdle } from "../../skills/kit/world3d/activities/idle";
 import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Obstacle } from "../../skills/kit/world3d/activities/route";
 import { buildStar } from "../../skills/kit/world3d/props/star";
@@ -21,6 +23,11 @@ import { spotById, type SpotId } from "./spots";
  * that spot's panel. Built only from simple shapes, so it is light on a phone.
  */
 export interface HomeHandle extends PlaceHandle {
+  /**
+   * Koda has stood quietly a while (a random 5–10 seconds): the page may have
+   * Koda suggest something to do. Set by the page; called once per quiet spell.
+   */
+  onQuiet?: () => void;
   /** Koda walks to a spot, then turns back to face the child. */
   walkTo(spot: SpotId): Promise<void>;
   /** Koda's mood from a panel (an activity's right answer, thinking…). */
@@ -63,7 +70,7 @@ const OBSTACLES: Obstacle[] = [
   { x: -2.1, z: 2.85, r: 0.95 }, // bed, foot end
 ];
 /** The bed under the window: its foot end (on the mattress) faces into the room, the pillow by the wall. */
-const BED: Bed = { foot: { x: -2.1, y: 0.5, z: 3.3 }, facing: 0 };
+const BED: Bed = { foot: { x: -2.1, y: 0.5, z: 3.3 }, facing: 0, pillow: 0.12 };
 /**
  * What Koda cannot walk through: the furniture's real footprints (the play mat,
  * the ball and the little stool are walked over or sat on). The walls are the
@@ -77,6 +84,10 @@ const SOLIDS: Solid[] = [
 ];
 /** The desk stool: Koda sits here to study, turned to the desk with the face still toward the child. */
 const STOOL: Seat = { at: { x: 1.5, y: 0.45, z: 0.9 }, facing: STUDY_YAW };
+/** Where the glasses go at bedtime: on the desk, near its front corner, turned a little toward the child. */
+const GLASSES_SPOT = { x: 2.2, y: 0.69, z: 0.52 };
+/** Where Koda stands to put them down (by the desk, clear of the stool). */
+const GLASSES_STAND = { x: 1.75, y: 0, z: 1.15 };
 
 export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, motion, avatar, motions, view }) => {
   const { Group: GroupCtor, Mesh: MeshCtor, MeshStandardMaterial: Standard, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry } = three;
@@ -115,6 +126,9 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   /** 0 day … 1 night (Koda asleep): eased in update. */
   let dusk = 0;
   let night = false;
+  /** The duvet over a sleeping Koda (built with the bed), and how far it is pulled up. */
+  let duvet: Object3D | undefined;
+  let tucked = 0;
   const dayColor = new three.Color("#efe9ff");
   const nightColor = new three.Color("#2e2a52");
   sun.position.set(-3.5, 6, 5);
@@ -279,9 +293,26 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     add(g, new BoxGeometry(2.38, 0.3, 1.05), "#c08a55", 0, 0.2, 0);
     for (const [x, z] of [[-1.13, -0.46], [1.13, -0.46], [-1.13, 0.46], [1.13, 0.46]] as const) add(g, new BoxGeometry(0.1, 0.12, 0.1), "#a16f43", x, 0.06, z);
     add(g, new BoxGeometry(2.3, 0.16, 0.98), "#ffffff", 0, 0.42, 0);
-    add(g, new BoxGeometry(1.25, 0.06, 1.02), "#8b5cf6", 0.5, 0.52, 0);
-    add(g, new BoxGeometry(0.12, 0.065, 1.02), "#c4b5fd", -0.1, 0.53, 0);
-    add(g, new BoxGeometry(0.42, 0.05, 0.7), "#fdf2f8", -0.9, 0.525, 0);
+    /* The duvet, folded at the foot while the bed is made. */
+    add(g, new BoxGeometry(0.62, 0.09, 1.02), "#8b5cf6", 0.82, 0.545, 0);
+    add(g, new BoxGeometry(0.1, 0.095, 1.03), "#c4b5fd", 0.5, 0.548, 0);
+    /* A puffy pillow where the head goes (the head rests on it, tipped up a little). */
+    const pillow = add(g, new SphereGeometry(1, 20, 12), "#fdf2f8", -0.48, 0.56, 0);
+    pillow.scale.set(0.34, 0.1, 0.4);
+    /*
+     * The duvet over a sleeping Koda, from the foot up to the chest: it grows
+     * out of the fold at the foot (scale along the bed), and folds back on waking.
+     */
+    duvet = group(1.13, 0.5, 0, g);
+    /* A soft half-dome over the body, longer than it is wide: feet to chest. */
+    add(duvet, new SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), "#8b5cf6", -0.55, 0, 0).scale.set(0.72, 0.81, 0.6);
+    /* A rise over the toes (they point up under the covers). */
+    add(duvet, new SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), "#8b5cf6", -0.2, 0, 0).scale.set(0.26, 1.02, 0.56);
+    /* The folded-over top edge, under Koda's chin. */
+    const hem = add(duvet, new CylinderGeometry(0.07, 0.07, 1.04, 12), "#c4b5fd", -1.12, 0.3, 0, { shadow: false });
+    hem.rotation.x = Math.PI / 2;
+    duvet.scale.x = 0.001;
+    duvet.visible = false;
     add(g, new BoxGeometry(0.1, 0.85, 1.1), "#a16f43", -1.21, 0.48, 0);
     add(g, new SphereGeometry(0.09, 12, 8), "#f9a8d4", -1.21, 0.95, 0.42);
     add(g, new SphereGeometry(0.09, 12, 8), "#c4b5fd", -1.21, 0.95, -0.42);
@@ -348,11 +379,19 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   let trip = 0; // goes up on each new walk: an older walk's end does nothing
 
   const env: ActivityEnv = { actor: koda, motion, space: root, obstacles: OBSTACLES };
+  /* Glasses (when the outfit has them) come off on the desk before bed. */
+  const wear = createWearables(three, avatar.root, motion);
+  /** Anything but bed: glasses left on the desk hop back on. */
+  const glassesBack = () => {
+    if (wear.isOff(GLASSES)) void wear.putOn(GLASSES);
+  };
   koda.solids(SOLIDS, { radius: 0.25, area: FLOOR });
   /** Where a drag on Koda has turned Koda to (null once Koda moves on). */
   let turned: number | null = null;
   /** Koda is at the desk, studying (so "stop studying" has something to stop). */
   let studying = false;
+  /* Standing quietly a while: Koda speaks up (see onQuiet). */
+  const idle = createIdle();
   const show = (on: boolean) => void (avatar.root.visible = on);
   const go = async (at: { x: number; z: number }) => {
     const mine = ++trip;
@@ -369,8 +408,11 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     frame: 0.95,
     orbit: { target: CAMERA.at, yawLimit: 0.38, minPitch: 0, maxPitch: 0.3, zoom: { min: 0.75, max: 2.2 } },
     pickables: () => spots,
+    /* A new outfit while the glasses are on the desk: the new pair waits there too. */
+    onBodyChanged: () => wear.bodyChanged(),
     walkTo(id) {
       night = false;
+      glassesBack();
       koda.restFacing(0);
       return go(spotById(id).stand);
     },
@@ -396,6 +438,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       const { at, hit } = reachable(spot, koda.pose(), OBSTACLES, { left: FLOOR.left + 0.35, right: FLOOR.right - 0.35, back: FLOOR.back + 0.35, front: FLOOR.front - 0.6 });
       const mine = ++trip;
       night = false;
+      glassesBack();
       studying = false;
       koda.sleep(false);
       koda.restFacing(null);
@@ -436,10 +479,24 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       night = on;
       if (on) {
         koda.restFacing(null);
-        void lieOn(env, BED, { sleep: true }).then(() => {
+        void (async () => {
+          /* Glasses on? First to the desk: take them off and put them down. */
+          if (wear.worn(GLASSES)) {
+            if (motion) {
+              await walkAround(env, GLASSES_STAND);
+              if (mine !== trip) return;
+              await koda.lookAt(GLASSES_SPOT);
+              if (mine !== trip) return;
+            }
+            koda.point(true);
+            await wear.takeOff(GLASSES, { space: root, at: GLASSES_SPOT, yaw: -0.35 });
+            koda.point(false);
+            if (mine !== trip) return;
+          }
+          await lieOn(env, BED, { sleep: true });
           if (mine !== trip) return;
           koda.sleep(true);
-        });
+        })();
       } else {
         koda.sleep(false);
         /* Sit up, then step clear of the bed, then a happy good-morning. */
@@ -448,6 +505,25 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
           const step = trip + 1; // go() starts this trip
           await go(spotById("bed").stand);
           if (step !== trip) return;
+          /* Out of bed: a big morning stretch (reach, bend, touch the toes, hop). */
+          if (motion) {
+            await koda.wakeStretch();
+            if (step !== trip) return;
+          }
+          /* Glasses on the desk: over to get them, and back on. */
+          if (wear.isOff(GLASSES)) {
+            if (motion) {
+              await walkAround(env, GLASSES_STAND);
+              if (step !== trip) return;
+              await koda.lookAt(GLASSES_SPOT);
+              if (step !== trip) return;
+            }
+            koda.point(true);
+            await wear.putOn(GLASSES);
+            koda.point(false);
+            if (step !== trip) return;
+            if (motion) await koda.face(0);
+          }
           koda.restFacing(0);
           if (motion) void koda.yay();
         });
@@ -458,6 +534,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       studying = on;
       trip += 1;
       night = false;
+      glassesBack();
       koda.restFacing(on ? STUDY_YAW : 0);
       if (on) void sitOn(env, STOOL).then(() => motion && koda.think(2.5));
       else void koda.standUp();
@@ -523,6 +600,14 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
         (scene.background as InstanceType<typeof three.Color>).copy(dayColor).lerp(nightColor, dusk);
       }
       const pose = koda.step(dt);
+      /* Tucked in: the duvet comes up once Koda is lying asleep, and folds away on waking. */
+      const wantTuck = pose.asleep ? 1 : 0;
+      if (duvet && tucked !== wantTuck) {
+        tucked = motion ? Math.max(0, Math.min(1, tucked + Math.sign(wantTuck - tucked) * dt / 0.7)) : wantTuck;
+        const ease = tucked * tucked * (3 - 2 * tucked);
+        duvet.visible = tucked > 0.01;
+        duvet.scale.set(Math.max(0.001, ease), 0.4 + 0.6 * ease, 1);
+      }
       /* Zzz: little letters drift up from a sleeping Koda. */
       zzz.forEach((z, i) => {
         const on = pose.asleep && motion;
@@ -538,9 +623,18 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       if (pose.footfall && motion) dust.puff(pose.x, 0.02, pose.z, 0.18);
       dust.update(dt);
       driveAvatar(avatar, pose);
+      wear.update(dt);
+      /* Quiet: on its feet, not walking, not at the desk or in bed, nothing on the way. */
+      const still = !night && !studying && pose.speed < 0.05 && pose.sit === 0 && pose.lie === 0 && pose.y < 0.02 && !wear.isOff(GLASSES);
+      if (idle.update(dt, still) && handle.onQuiet) {
+        /* A little "hmm…" first, as if Koda just had an idea. */
+        if (motion) koda.think(1.2);
+        handle.onQuiet();
+      }
     },
     dispose() {
       trip += 1;
+      wear.dispose();
       show(true);
       dust.dispose();
       root.remove(avatar.root);

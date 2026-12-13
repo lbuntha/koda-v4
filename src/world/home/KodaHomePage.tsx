@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DoorOpen, LayoutGrid, X } from "lucide-react";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
 import { GlassMenu } from "../../skills/kit/world3d/ui/GlassMenu";
+import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { placeChoices } from "../city/placeChoices";
 import { PlanPanel } from "./panels/PlanPanel";
@@ -29,6 +30,11 @@ import { FocusPanel } from "./panels/FocusPanel";
  * under the room) and Koda walks there while its panel opens. Works the same
  * with no WebGL: the buttons and panels are the whole home.
  */
+/** What Koda may suggest after standing quietly: a corner of the room, Today's plan, or going out. */
+type Idea = Exclude<SpotId, "bed"> | "plan" | "outside";
+/** A suggestion left alone goes away after this long. */
+const IDEA_SECONDS = 9;
+
 export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false }: {
   learner: string;
   onBack(): void;
@@ -54,7 +60,12 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   const room = useRef<HomeHandle | null>(null);
   const where = useRef<SpotId>(startSpot ?? "play");
 
+  /** Koda's suggestion after standing quietly a while ("Shall we read?"). */
+  const [idea, setIdea] = useState<Idea | null>(null);
+  const ideaShown = usePresence(idea);
+
   const go = useCallback((id: SpotId | "plan") => {
+    setIdea(null);
     setOpen(id);
     /* Today's plan: Koda sits down at the desk, where the studying happens. */
     const spot: SpotId = id === "plan" ? "focus" : id;
@@ -86,10 +97,36 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   }, [onOutside]);
   const askWhere = useCallback(() => {
     if (!onOutside || leaving.current) return;
+    setIdea(null);
     setOpen(null);
     setChoosing(true);
     void room.current?.wonder();
   }, [onOutside]);
+
+  /*
+   * Koda has stood quietly a while: suggest something to do (never the same
+   * twice running, never over an open panel). Left alone, it goes away again.
+   */
+  const lastIdea = useRef<Idea | null>(null);
+  const quiet = useRef(() => {});
+  quiet.current = () => {
+    if (open || choosing || idea || leaving.current) return;
+    const all: Idea[] = [...(onPlanStep ? (["plan"] as const) : []), "focus", "play", "wardrobe", "characters", "shelf", ...(onOutside ? (["outside"] as const) : [])];
+    const pool = all.filter((i) => i !== lastIdea.current);
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    lastIdea.current = next;
+    setIdea(next);
+  };
+  useEffect(() => {
+    if (!idea) return;
+    const away = setTimeout(() => setIdea(null), IDEA_SECONDS * 1000);
+    return () => clearTimeout(away);
+  }, [idea]);
+  const takeIdea = (id: Idea) => {
+    setIdea(null);
+    if (id === "outside") askWhere();
+    else go(id);
+  };
 
   /* The whole room comes back into view when a panel closes. */
   useEffect(() => {
@@ -144,6 +181,7 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
                 onReady={(handle) => {
                   const first = room.current === null;
                   room.current = handle;
+                  handle.onQuiet = () => quiet.current();
                   if (first && fromOutside && !open) void handle.comeIn();
                   else handle.standAt(where.current);
                   if (open) handle.look(open === "plan" ? "focus" : open);
@@ -151,7 +189,10 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
                 onPick={(id) => {
                   if (id === "door") return askWhere();
                   /* Koda is off to where the child tapped: whatever was open closes. */
-                  if (id === "ground") return setOpen(null);
+                  if (id === "ground") {
+                    setIdea(null);
+                    return setOpen(null);
+                  }
                   const spot = HOME_SPOTS.find((s) => `spot:${s.id}` === id);
                   if (spot) go(spot.id);
                 }}
@@ -167,6 +208,16 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
               )}
             </div>
 
+
+            {ideaShown.mounted && !open && !choosing && (
+              <GlassBubble leaving={ideaShown.leaving} title={t(`world.home.idea.${ideaShown.mounted}`)} actions={[
+                { label: t("world.home.idea.yes"), primary: true, onClick: () => takeIdea(ideaShown.mounted!) },
+                { label: t("world.home.idea.notNow"), onClick: () => {
+                  setIdea(null);
+                  room.current?.pose("listening");
+                } },
+              ]} />
+            )}
 
             {whereTo.mounted && (
               <ChoiceBubble leaving={whereTo.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t, "home")} onPick={(id) => void goOutside(id)} onClose={() => setChoosing(false)}

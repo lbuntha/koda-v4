@@ -41,6 +41,7 @@ export const ACTOR_MOVES = [
   "waveHello",
   "spin",
   "dance",
+  "wakeStretch",
   "sitDown",
   "standUp",
   "lieDown",
@@ -138,8 +139,9 @@ export interface Actor {
   /**
    * Lie down on a bed whose top is at `at` (its `y` is the mattress height):
    * Koda stands at the foot of the bed with its back to it, and flops back.
+   * `raise`: how far the head end stays up (radians), resting on a pillow.
    */
-  lieDown(at: Vec3): Promise<void>;
+  lieDown(at: Vec3, opts?: { raise?: number }): Promise<void>;
   /** Close the eyes and sleep (only while lying), or wake. */
   sleep(on: boolean): void;
 
@@ -180,6 +182,8 @@ export interface Actor {
   spin(): Promise<void>;
   /** Side-to-side bounces: end of a round. */
   dance(seconds?: number): Promise<void>;
+  /** Just up: reach up with a yawn, bend to each side, touch the toes, then a hop. */
+  wakeStretch(): Promise<void>;
 }
 
 const JUMP_LAUNCH = 3.7; // ~0.78 high, ~0.84 s in the air
@@ -190,6 +194,8 @@ const ARRIVE = 0.04;
 /** Hip height above the feet: how far a seated Koda sits below the seat's top. */
 const SIT_HIP = 0.44;
 const SIT_TIME = 0.6;
+/** The morning stretch: reach up and yawn, bend side to side, touch the toes, hop. */
+const STRETCH_TIME = 3.6;
 /** Lying: how far the back sits below the feet's pivot once tipped over (Koda's back, measured: 0.34). */
 const LIE_BACK = 0.34;
 /** How early a path turns toward its next point: corners are rounded off by this much. */
@@ -244,6 +250,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   let seatY = 0;
   /** What the seat is for: sitting on it, or lying on it (a bed). */
   let posture: "sit" | "lie" = "sit";
+  /** Lying: the head end stays up this much (radians), on a pillow. */
+  let lieRaise = 0;
   let asleep = false;
   let rise: Done | undefined;
   const leaveSeat = () => {
@@ -265,7 +273,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
   let wave = 0;
 
   /* Timed shows (cheer, wave, dance…): one at a time, each ends on its own. */
-  let show: { kind: "cheer" | "yay" | "wave" | "dance" | "spin" | "oops" | "nod"; t: number; length: number; done: Done; spinFrom?: number; hops?: number } | undefined;
+  let show: { kind: "cheer" | "yay" | "wave" | "dance" | "spin" | "oops" | "nod" | "stretch"; t: number; length: number; done: Done; spinFrom?: number; hops?: number } | undefined;
   const endShow = () => {
     const s = show;
     show = undefined;
@@ -386,8 +394,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         seat = { from: { x, z }, to: at, t: 0, done };
       });
     },
-    lieDown(at) {
+    lieDown(at, opts) {
       leaveSeat();
+      lieRaise = Math.max(0, Math.min(0.6, opts?.raise ?? 0));
       goal?.done();
       goal = undefined;
       runSpeed = 0;
@@ -471,6 +480,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
     },
     dance(seconds = 2.4) {
       return startShow("dance", seconds, { hops: 0 });
+    },
+    wakeStretch() {
+      return startShow("stretch", STRETCH_TIME, { hops: 0 });
     },
     pose() {
       return current;
@@ -635,6 +647,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       let delightTarget = 0;
       let showLean = 0;
       let showStretch = 0;
+      let showRoll = 0;
+      let showTalk = 0;
       let swayX = 0;
       if (show) {
         show.t += dt;
@@ -676,6 +690,29 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
           case "nod":
             if (Math.abs(Math.sin(show.t * Math.PI * 2.5)) > 0.98) nod.v += 0.6;
             break;
+          case "stretch": {
+            /*
+             * Good morning: arms up and tall with a big yawn, a bend to each
+             * side, down to touch the toes, then a little hop, wide awake.
+             */
+            const t = show.t;
+            const bump = (from: number, to: number) => (t > from && t < to ? Math.sin(((t - from) / (to - from)) * Math.PI) : 0);
+            if (t < 2.2) {
+              delightTarget = 1; // both arms up…
+              waveNow = 1; // …all the way, a big reach (held, not waving)
+              showStretch = 0.09 * bump(0, 1.0);
+              showTalk = 0.9 * bump(0.1, 1.0); // the yawn
+              showRoll = 0.28 * Math.sin(Math.max(0, t - 1.0) / 1.2 * Math.PI * 2) * (t > 1.0 ? 1 : 0);
+            }
+            showLean += 0.55 * bump(2.2, 3.0); // bend down to the toes
+            showStretch -= 0.04 * bump(2.2, 3.0);
+            if (t > 3.05 && (show.hops ?? 0) === 0 && grounded) {
+              show.hops = 1;
+              launch(2.2);
+            }
+            if (t > 3.05) delightTarget = 1;
+            break;
+          }
         }
         if (k >= 1) {
           if (show.kind === "spin") yaw = wrap(show.spinFrom ?? yaw);
@@ -727,7 +764,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
       delight = approach(delight, delightTarget, 6, dt);
       if (delight < 0.002 && delightTarget === 0) delight = 0;
       wave = waveNow;
-      talk = approach(talk, talking ? 0.3 + 0.5 * Math.abs(Math.sin(clock * 9)) : 0, 20, dt);
+      talk = approach(talk, talking ? 0.3 + 0.5 * Math.abs(Math.sin(clock * 9)) : showTalk, 20, dt);
       point = approach(point, pointing ? 1 : 0, 10, dt);
       thinkLeft = Math.max(0, thinkLeft - dt);
       tilt = approach(tilt, thinkLeft > 0 ? 0.25 : 0, 8, dt);
@@ -750,11 +787,11 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0): A
         wave,
         blink: asleep ? 1 : clock % 3.7 < 0.12 ? 1 : 0,
         twist: Math.sin(phase) * 0.07 * Math.min(1, speed / 2) * airBlend,
-        roll: Math.cos(phase) * 0.04 * Math.min(1, speed / 2) * airBlend,
+        roll: Math.cos(phase) * 0.04 * Math.min(1, speed / 2) * airBlend + showRoll,
         footfall,
         landed: landedNow,
         sit: posture === "sit" ? sitAmount : 0,
-        lie: posture === "lie" ? sitAmount : 0,
+        lie: posture === "lie" ? sitAmount * (1 - lieRaise / (Math.PI / 2)) : 0,
         asleep,
       };
       /* Asleep: slow, deep breaths. */
