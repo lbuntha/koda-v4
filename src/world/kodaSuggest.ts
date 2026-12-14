@@ -27,6 +27,23 @@ export const closingHour = (hours: AllowedHours | null): number | null => hours?
 
 const breakKey = (learner: string) => `koda.suggest.break.${learner}`;
 const memoryKey = (learner: string) => `koda.suggest.memory.${learner}`;
+/** The diary outlives the tab: kept on the device, per child. */
+const diaryKey = (learner: string) => `koda.suggest.diary.${learner}`;
+
+function loadDiary(learner: string): SuggestMemory["diary"] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(diaryKey(learner)) ?? "null");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+    const diary: NonNullable<SuggestMemory["diary"]> = {};
+    for (const [idea, entry] of Object.entries(raw as Record<string, { yes?: unknown; no?: unknown }>)) {
+      const days = (v: unknown) => (Array.isArray(v) ? v.filter((d): d is string => typeof d === "string") : []);
+      diary[idea] = { yes: days(entry?.yes), no: days(entry?.no) };
+    }
+    return diary;
+  } catch {
+    return undefined;
+  }
+}
 
 /** A break was taken (play, rest, bed): study minutes count again from here. */
 export function markBreak(learner: string, spentMinutes: number): void {
@@ -51,19 +68,27 @@ export function studiedSinceBreak(learner: string, spentMinutes: number): number
 
 /** What Koda has said and been told "Not now" about, kept across visits in this tab. */
 export function loadMemory(learner: string): SuggestMemory {
+  const diary = loadDiary(learner);
+  const withDiary = (memory: SuggestMemory): SuggestMemory => (diary ? { ...memory, diary } : memory);
   try {
     const raw = JSON.parse(sessionStorage.getItem(memoryKey(learner)) ?? "null");
-    if (!raw || typeof raw !== "object" || typeof raw.declined !== "object") return EMPTY_MEMORY;
+    if (!raw || typeof raw !== "object" || typeof raw.declined !== "object") return withDiary(EMPTY_MEMORY);
     /* A new visit: Koda may speak again, but remembers what was declined. */
-    return { last: typeof raw.last === "string" ? raw.last : null, shown: 0, declined: raw.declined ?? {} };
+    return withDiary({ last: typeof raw.last === "string" ? raw.last : null, shown: 0, declined: raw.declined ?? {} });
   } catch {
-    return EMPTY_MEMORY;
+    return withDiary(EMPTY_MEMORY);
   }
 }
 
 export function saveMemory(learner: string, memory: SuggestMemory): void {
+  const { diary, ...visit } = memory;
   try {
-    sessionStorage.setItem(memoryKey(learner), JSON.stringify(memory));
+    if (diary) localStorage.setItem(diaryKey(learner), JSON.stringify(diary));
+  } catch {
+    /* the diary is a nicety */
+  }
+  try {
+    sessionStorage.setItem(memoryKey(learner), JSON.stringify(visit));
   } catch {
     /* forgotten on reload, which is fine */
   }
@@ -106,6 +131,7 @@ export function contextFrom(input: {
     /* Interests only: the parent's practice goals already order Today's plan. */
     likes: input.likes,
     memory: input.memory,
+    day: localDayOf(now),
   };
 }
 

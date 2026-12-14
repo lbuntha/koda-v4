@@ -14,7 +14,8 @@ import { placeChoices } from "../city/placeChoices";
 import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel } from "../panels";
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
-import { decline, remember, suggest, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
+import { decline, remember, suggest, took, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
+import { localDayOf } from "../../lib/learning/learningLog";
 import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
 import { useTodayPlan } from "../../components/learn/useTodayPlan";
 import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
@@ -226,6 +227,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   }, [idea]);
   const takeIdea = (s: Suggestion) => {
     setIdea(null);
+    saveMemory(learner, took(loadMemory(learner), s, localDayOf(new Date())));
     /* A rest or bed is a break: study minutes count again from here. */
     if (s.offer === "play" || s.offer === "bed") markBreak(learner, SessionTimeAPI.spentToday(learner));
     if (s.offer === "outside") askWhere();
@@ -234,7 +236,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   };
   const notNow = (s: Suggestion) => {
     setIdea(null);
-    saveMemory(learner, decline(loadMemory(learner), s.need, Date.now()));
+    saveMemory(learner, decline(loadMemory(learner), s.need, Date.now(), s.offer, localDayOf(new Date())));
     room.current?.pose("listening");
   };
   /** What Koda says, in the child's language. */

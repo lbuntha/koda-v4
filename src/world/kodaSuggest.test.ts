@@ -54,6 +54,16 @@ describe("memory", () => {
     sessionStorage.setItem("koda.suggest.memory.l1", "{nope");
     expect(loadMemory("l1")).toEqual(EMPTY_MEMORY);
   });
+
+  it("keeps the diary on the device across days (a new tab), per child", () => {
+    saveMemory("l2", decline(EMPTY_MEMORY, "fun", 5, "wardrobe", "2026-12-14"));
+    sessionStorage.clear();
+    expect(loadMemory("l2").diary).toEqual({ "fun:wardrobe": { yes: [], no: ["2026-12-14"] } });
+    expect(loadMemory("l2").declined).toEqual({});
+    expect(loadMemory("l3").diary).toBeUndefined();
+    localStorage.setItem("koda.suggest.diary.l2", "[1,2]");
+    expect(loadMemory("l2").diary).toBeUndefined();
+  });
 });
 
 describe("plan progress", () => {

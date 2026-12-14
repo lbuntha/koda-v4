@@ -18,6 +18,12 @@
  *
  * Never nags: a declined need waits DECLINE_MS, the same suggestion never
  * comes twice running, and a visit gets at most MAX_PER_VISIT (time's up aside).
+ *
+ * Remembers across days (the diary, two weeks of Yes and Not now per idea):
+ * a light idea turned down three days running rests REST_DAYS; among the
+ * offers for a need, the ones the child takes come first, and equal ones take
+ * turns by day, so Koda does not say the same thing every day. The pressing
+ * needs (time, the plan, mistakes) are never rested.
  */
 
 export type Need = "timesUp" | "finishSoon" | "fixMistakes" | "rest" | "studyTime" | "bedtime" | "interest" | "fun";
@@ -30,6 +36,12 @@ export interface Offer {
   topics?: readonly string[];
 }
 
+/** The days a child said Yes and Not now to one idea. */
+export interface DiaryEntry {
+  yes: string[];
+  no: string[];
+}
+
 export interface SuggestMemory {
   /** The last suggestion, as `need:offer`. */
   last: string | null;
@@ -37,6 +49,8 @@ export interface SuggestMemory {
   shown: number;
   /** When each need was last declined ("Not now"), in ms. */
   declined: Partial<Record<Need, number>>;
+  /** Answers by idea (`need:offer`), the last DIARY_DAYS days. Kept across days. */
+  diary?: Record<string, DiaryEntry>;
 }
 
 export interface SuggestContext {
@@ -59,6 +73,8 @@ export interface SuggestContext {
   /** What the child likes: interests and practice goals. */
   likes: readonly string[];
   memory: SuggestMemory;
+  /** Today, as YYYY-MM-DD: turns on the diary (rests, favourites, turns). */
+  day?: string;
 }
 
 export interface Suggestion {
@@ -74,6 +90,14 @@ export const REST_AFTER_MIN = 15;
 export const FINISH_SOON_MIN = 5;
 /** Bedtime is an evening thing: never before this hour. */
 export const EVENING_HOUR = 18;
+/** How long the diary keeps answers. */
+export const DIARY_DAYS = 14;
+/** Turned down this many days running, a light idea rests… */
+export const REST_AFTER_NO_DAYS = 3;
+/** …for this many days. */
+export const REST_DAYS = 3;
+/** Ideas that may rest: the light ones. The rest of the ladder always matters. */
+const MAY_REST: readonly Need[] = ["interest", "fun"];
 
 export const EMPTY_MEMORY: SuggestMemory = { last: null, shown: 0, declined: {} };
 
@@ -103,6 +127,35 @@ function needed(need: Need, ctx: SuggestContext): Record<string, string> | null 
   }
 }
 
+const dayNumber = (day: string) => Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000);
+
+/** Turned down REST_AFTER_NO_DAYS answer-days running, the last within REST_DAYS. */
+function resting(entry: DiaryEntry | undefined, day: string): boolean {
+  if (!entry) return false;
+  const answered = [...new Set([...entry.yes, ...entry.no])].sort().reverse().slice(0, REST_AFTER_NO_DAYS);
+  if (answered.length < REST_AFTER_NO_DAYS || answered.some((d) => entry.yes.includes(d))) return false;
+  return dayNumber(day) - dayNumber(answered[0]) <= REST_DAYS;
+}
+
+const liking = (entry: DiaryEntry | undefined) => (entry ? entry.yes.length - entry.no.length : 0);
+
+/** The offers for a need, in the order Koda tries them today. */
+function ordered(need: Need, fits: readonly Offer[], memory: SuggestMemory, day: string | undefined): Offer[] {
+  if (!day) return [...fits];
+  const diary = memory.diary ?? {};
+  let open = MAY_REST.includes(need) ? fits.filter((o) => !resting(diary[key(need, o.id)], day)) : [...fits];
+  /* Liked first; equal ones take turns, a different one first each day. */
+  const turn = dayNumber(day);
+  open = open
+    .map((o, i) => ({ o, i, like: liking(diary[key(need, o.id)]) }))
+    .sort((a, b) => b.like - a.like || a.i - b.i)
+    .map((x) => x.o);
+  const best = open.length ? liking(diary[key(need, open[0].id)]) : 0;
+  const tied = open.filter((o) => liking(diary[key(need, o.id)]) === best);
+  const shift = turn % Math.max(1, tied.length);
+  return [...tied.slice(shift), ...tied.slice(0, shift), ...open.slice(tied.length)];
+}
+
 const LADDER: readonly Need[] = ["timesUp", "finishSoon", "fixMistakes", "rest", "studyTime", "bedtime", "interest", "fun"];
 
 /** Koda's next suggestion here, or null (nothing fits, or enough said this visit). */
@@ -121,6 +174,7 @@ export function suggest(ctx: SuggestContext, offers: readonly Offer[]): Suggesti
       const liked = fits.filter((o) => o.topics?.some((t) => ctx.likes.includes(t)));
       if (liked.length) fits = liked;
     }
+    fits = ordered(need, fits, memory, ctx.day);
     if (!fits.length) continue;
     const offer = fits.find((o) => key(need, o.id) !== memory.last) ?? fits[0];
     /* The topic Koda names: one this offer has, else the child's first like. */
@@ -135,7 +189,26 @@ export function remember(memory: SuggestMemory, s: Suggestion): SuggestMemory {
   return { ...memory, last: key(s.need, s.offer), shown: memory.shown + 1 };
 }
 
-/** The child said "Not now": keep quiet about this need for a while. */
-export function decline(memory: SuggestMemory, need: Need, nowMs: number): SuggestMemory {
-  return { ...memory, declined: { ...memory.declined, [need]: nowMs } };
+/** An answer in the diary, dropping days older than DIARY_DAYS. */
+function write(memory: SuggestMemory, idea: string, day: string, answer: keyof DiaryEntry): SuggestMemory {
+  const oldest = dayNumber(day) - DIARY_DAYS;
+  const diary: Record<string, DiaryEntry> = {};
+  for (const [k, entry] of Object.entries({ ...memory.diary, [idea]: memory.diary?.[idea] ?? { yes: [], no: [] } })) {
+    const add = (list: string[], kind: keyof DiaryEntry) =>
+      [...new Set(k === idea && kind === answer ? [...list, day] : list)].filter((d) => dayNumber(d) > oldest);
+    const kept = { yes: add(entry.yes, "yes"), no: add(entry.no, "no") };
+    if (kept.yes.length || kept.no.length) diary[k] = kept;
+  }
+  return { ...memory, diary };
+}
+
+/** The child took a suggestion ("Let's go!"). */
+export function took(memory: SuggestMemory, s: Suggestion, day: string): SuggestMemory {
+  return write(memory, key(s.need, s.offer), day, "yes");
+}
+
+/** The child said "Not now": keep quiet about this need for a while (and, given the idea and day, note it in the diary). */
+export function decline(memory: SuggestMemory, need: Need, nowMs: number, offer?: string, day?: string): SuggestMemory {
+  const quiet = { ...memory, declined: { ...memory.declined, [need]: nowMs } };
+  return offer && day ? write(quiet, key(need, offer), day, "no") : quiet;
 }
