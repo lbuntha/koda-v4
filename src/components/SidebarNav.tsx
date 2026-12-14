@@ -17,6 +17,8 @@ export interface SidebarNavProps {
   childLayout?: boolean;
   activeTab: TabId;
   onSelectTab: (tab: TabId) => void;
+  /** Fold to the icon rail (Koda's room fills the page). */
+  autoCollapse?: boolean;
 }
 
 /**
@@ -36,6 +38,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   childLayout = false,
   activeTab,
   onSelectTab,
+  autoCollapse = false,
 }) => {
   const { t } = useT();
   const grade = useLearnerGrade();
@@ -49,6 +52,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   return (
     <UISidebar
       className={childLayout ? "child-sidebar" : undefined}
+      autoCollapse={autoCollapse}
       brand={{
         title: config.brand.title,
         subtitle: config.brand.subtitle,

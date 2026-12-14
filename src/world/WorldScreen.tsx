@@ -18,28 +18,44 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(pre
 
 type Box = { top: number; left: number; right: number; bottom: number };
 
-/** The page's content area on screen: under the top bar, above the tab bar, beside the sidebar. */
+/**
+ * The page's whole area on screen: under the top bar, above the tab bar, and
+ * from the sidebar to the window's edge (not the page's reading width — a
+ * place fills all of it).
+ */
 function pageBox(): Box {
   const main = document.querySelector("main");
-  const rect = main?.getBoundingClientRect();
+  const column = main?.parentElement;
+  const top = main?.getBoundingClientRect().top ?? 0;
+  const left = column?.getBoundingClientRect().left ?? 0;
   const bar = document.querySelector<HTMLElement>("[data-tab-bar]");
   const barShown = bar && getComputedStyle(bar).display !== "none";
   return {
-    top: Math.max(0, rect?.top ?? 0),
-    left: Math.max(0, rect?.left ?? 0),
-    right: Math.max(0, window.innerWidth - (rect?.right ?? window.innerWidth)),
+    top: Math.max(0, top),
+    left: Math.max(0, left),
+    right: 0,
     bottom: barShown ? bar!.getBoundingClientRect().height : 0,
   };
 }
 
+/** Follows the window, the sidebar folding and unfolding, and the tab bar. */
 function usePageBox(on: boolean): Box | null {
   const [box, setBox] = useState<Box | null>(() => (on && typeof document !== "undefined" ? pageBox() : null));
   useEffect(() => {
     if (!on) return;
-    const measure = () => setBox(pageBox());
+    const measure = () => setBox((was) => {
+      const now = pageBox();
+      return was && was.top === now.top && was.left === now.left && was.bottom === now.bottom ? was : now;
+    });
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    const main = document.querySelector("main");
+    [main?.parentElement, document.querySelector("aside"), document.querySelector("[data-tab-bar]")].forEach((el) => el && observer?.observe(el));
+    return () => {
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
   }, [on]);
   return on ? box : null;
 }

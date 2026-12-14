@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, { createContext, useContext, useMemo, useState, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { SidebarIcon } from "./sidebarIcon";
@@ -52,6 +52,8 @@ export interface UISidebarProps {
   footer?: React.ReactNode;
   collapsible?: boolean;
   defaultCollapsed?: boolean;
+  /** Fold to the icon rail while true (a full-width page such as a 3D place); unfolds back as it was after. */
+  autoCollapse?: boolean;
   /** Fired on collapse/expand so the host can play a sound or haptic. */
   onInteract?: () => void;
   className?: string;
@@ -63,10 +65,24 @@ export const UISidebar: React.FC<UISidebarProps> = ({
   footer,
   collapsible = true,
   defaultCollapsed = false,
+  autoCollapse = false,
   onInteract,
   className = "",
 }) => {
-  const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
+  const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed || autoCollapse);
+  /* What the reader had before the page folded it, given back when they leave. */
+  const before = useRef<boolean | null>(autoCollapse ? defaultCollapsed : null);
+  useEffect(() => {
+    if (autoCollapse) {
+      setIsCollapsed((was) => {
+        before.current ??= was;
+        return true;
+      });
+    } else if (before.current !== null) {
+      setIsCollapsed(before.current);
+      before.current = null;
+    }
+  }, [autoCollapse]);
   const { t } = useT();
 
   const s = themeSystem.sidebar;

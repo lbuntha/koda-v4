@@ -1136,6 +1136,7 @@ export default function App() {
             childLayout={childLayout}
             activeTab={activeTab}
             onSelectTab={(tab) => setActiveTab(tab)}
+            autoCollapse={activeTab === "home" && homeView.room}
           />
         )
       }
