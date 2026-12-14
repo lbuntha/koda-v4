@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { formatNumber, useT } from "../../../lib/i18n";
-import { UIButton } from "../../../components/ui";
-import { FOCUS_CHOICES, focusDone, focusLeft, pauseFocus, resumeFocus, startFocus, type FocusState } from "../../focus";
+import { formatNumber, useT } from "../../lib/i18n";
+import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { GLASS_NOTE } from "../../skills/kit/world3d/ui/glass";
+import { FOCUS_CHOICES, focusDone, focusLeft, pauseFocus, resumeFocus, startFocus, type FocusState } from "../focus";
 
 const keyFor = (learner: string) => `koda.focus.${learner}`;
 
@@ -24,7 +25,8 @@ const save = (learner: string, s: FocusState | null) => {
 };
 
 /**
- * Focus with Koda: pick 5, 10 or 15 minutes; Koda studies at the desk. Leaving
+ * Focus with Koda: pick 5, 10 or 15 minutes; the place's Koda studies
+ * (`onStudy`: at the desk at home, at a reading table in the Library). Leaving
  * the app pauses the timer. A calm note at the end, and no coins: learning pays.
  */
 export function FocusPanel({ learner, onStudy }: { learner: string; onStudy(on: boolean): void }) {
@@ -77,16 +79,16 @@ export function FocusPanel({ learner, onStudy }: { learner: string; onStudy(on: 
     return (
       <div className="space-y-3">
         {doneMinutes !== null && (
-          <p role="status" className="rounded-2xl bg-emerald-50 p-3 text-center text-sm font-semibold text-emerald-900">
+          <p role="status" className="rounded-2xl bg-emerald-100/80 p-3 text-center text-sm font-semibold text-emerald-900">
             {t("world.home.focus.done", { n: formatNumber(doneMinutes, language) })}
           </p>
         )}
-        <p className="text-sm text-ink">{t("world.home.focus.pick")}</p>
+        <p className={GLASS_NOTE}>{t("world.home.focus.pick")}</p>
         <div className="grid grid-cols-3 gap-2">
           {FOCUS_CHOICES.map((m) => (
-            <UIButton key={m} onClick={() => { setDoneMinutes(null); setNow(Date.now()); update(startFocus(m, Date.now())); }}>
+            <GlassButton key={m} primary onClick={() => { setDoneMinutes(null); setNow(Date.now()); update(startFocus(m, Date.now())); }}>
               {t("world.home.focus.minutes", { n: formatNumber(m, language) })}
-            </UIButton>
+            </GlassButton>
           ))}
         </div>
       </div>
@@ -97,8 +99,8 @@ export function FocusPanel({ learner, onStudy }: { learner: string; onStudy(on: 
   return (
     <div className="space-y-3 text-center">
       <p className="text-4xl font-black tabular-nums text-violet-800" aria-live="off">{clock}</p>
-      <p className="text-sm text-ink">{t("world.home.focus.studying")}</p>
-      <UIButton variant="secondary" onClick={() => update(null)}>{t("world.home.focus.stop")}</UIButton>
+      <p className="text-sm font-semibold text-slate-700">{t("world.home.focus.studying")}</p>
+      <GlassButton onClick={() => update(null)}>{t("world.home.focus.stop")}</GlassButton>
     </div>
   );
 }

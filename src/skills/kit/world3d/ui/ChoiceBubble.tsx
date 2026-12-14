@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import React, { useEffect, type ReactNode } from "react";
+import { GLASS_CLOSE } from "./glass";
 
 export interface BubbleChoice<I extends string = string> {
   id: I;
@@ -39,7 +40,7 @@ export function ChoiceBubble<I extends string>({ title, choices, current, onPick
       <section role="dialog" aria-label={title} className={`${pop} koda-glass pointer-events-auto relative w-full max-w-md rounded-[1.75rem] p-2.5`}>
         <div className="mb-2 flex items-center justify-between gap-2 pl-1">
           <h2 className="text-base font-black text-ink">{title}</h2>
-          <button type="button" aria-label={closeLabel} onClick={onClose} className="koda-press grid size-9 place-items-center rounded-full text-slate-700 hover:bg-white/60">
+          <button type="button" aria-label={closeLabel} onClick={onClose} className={GLASS_CLOSE}>
             <X className="size-5" aria-hidden />
           </button>
         </div>

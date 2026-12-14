@@ -1,14 +1,16 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { useT } from "../../../lib/i18n";
-import { getCourseLessons } from "../../../curriculum";
-import { useSkillCatalog } from "../../../lib/useSkillCatalog";
-import { LearningLog, activeLearnerId, localDayOf } from "../../../lib/learning/learningLog";
-import { TodayPlanStore, planEventsSince, stepDoneAnywhere, storedPlanFor, type PlanStep } from "../../../lib/todayPlan";
-import { TodayPlanCard } from "../../../components/learn/TodayPlanCard";
+import { useT } from "../../lib/i18n";
+import { getCourseLessons } from "../../curriculum";
+import { useSkillCatalog } from "../../lib/useSkillCatalog";
+import { LearningLog, activeLearnerId, localDayOf } from "../../lib/learning/learningLog";
+import { TodayPlanStore, planEventsSince, stepDoneAnywhere, storedPlanFor, type PlanStep } from "../../lib/todayPlan";
+import { TodayPlanCard } from "../../components/learn/TodayPlanCard";
+import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { GLASS_NOTE } from "../../skills/kit/world3d/ui/glass";
 
 /**
- * Today's plan, in Koda's room: the same plan Home made today (one plan, not
- * two), with the same ticks. A step starts the way it does on Home. Before
+ * Today's plan, in any Koda World place (Koda's room, the Library...): the
+ * same plan Home made today (one plan, not two), with the same ticks. A step starts the way it does on Home. Before
  * Home has made today's plan, a button opens Home.
  */
 export function PlanPanel({ onStep, onOpenHome }: { onStep(step: PlanStep): void; onOpenHome(): void }) {
@@ -31,12 +33,12 @@ export function PlanPanel({ onStep, onOpenHome }: { onStep(step: PlanStep): void
   if (!plan || !plan.steps.length) {
     return (
       <div className="flex flex-col items-start gap-3 p-1">
-        <p className="text-sm font-semibold text-slate-700">{t("world.home.planNotYet")}</p>
-        <button type="button" onClick={onOpenHome} className="min-h-11 rounded-full bg-violet-700 px-5 text-sm font-bold text-white shadow-md active:scale-95">{t("world.home.openPlan")}</button>
+        <p className={GLASS_NOTE}>{t("world.home.planNotYet")}</p>
+        <GlassButton primary onClick={onOpenHome}>{t("world.home.openPlan")}</GlassButton>
       </div>
     );
   }
   const events = LearningLog.all({ since: planEventsSince(plan) });
   const done = plan.steps.map((step) => stepDoneAnywhere(step, plan, events, learner));
-  return <TodayPlanCard plan={plan} done={done} lessonLabel={label} onStart={onStep} />;
+  return <TodayPlanCard plan={plan} done={done} lessonLabel={label} onStart={onStep} look="glass" />;
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DoorOpen, LayoutGrid, X } from "lucide-react";
+import { DoorOpen, LayoutGrid } from "lucide-react";
 import { ArrangeBar } from "../../skills/kit/world3d/ui/ArrangeBar";
 import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/kit/world3d/house/furniture";
 import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID } from "./homeFurniture";
@@ -8,10 +8,11 @@ import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
 import { GlassMenu } from "../../skills/kit/world3d/ui/GlassMenu";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
+import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
+import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { placeChoices } from "../city/placeChoices";
-import { PlanPanel } from "./panels/PlanPanel";
+import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel } from "../panels";
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
-import { BedPanel } from "./panels/BedPanel";
 import type { PlanStep } from "../../lib/todayPlan";
 import type { CityPlaceId } from "../city/places";
 import { useT } from "../../lib/i18n";
@@ -23,11 +24,6 @@ import { UIButton } from "../../components/ui";
 import { WorldScreen } from "../WorldScreen";
 import { buildHomeRoom, type HomeHandle } from "./homeRoom";
 import { HOME_SPOTS, spotById, type SpotId } from "./spots";
-import { WardrobePanel } from "./panels/WardrobePanel";
-import { CharactersPanel } from "./panels/CharactersPanel";
-import { ShelfPanel } from "./panels/ShelfPanel";
-import { PlayPanel } from "./panels/PlayPanel";
-import { FocusPanel } from "./panels/FocusPanel";
 
 /**
  * Koda's Home: the room is the menu. Tap a piece of furniture (or its button
@@ -102,6 +98,7 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   const [idea, setIdea] = useState<Idea | null>(null);
   const ideaShown = usePresence(idea);
 
+  const closePanel = useCallback(() => setOpen(null), []);
   const go = useCallback((id: SpotId | "plan") => {
     setIdea(null);
     setOpen(id);
@@ -292,21 +289,14 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
 
             {whereTo.mounted && (
               <ChoiceBubble leaving={whereTo.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t, "home")} onPick={(id) => void goOutside(id)} onClose={() => setChoosing(false)}
-                footer={<button type="button" onClick={() => void goOutside()} className="koda-glass-chip mt-1.5 min-h-11 w-full rounded-2xl text-sm font-bold text-violet-900 active:bg-white/80">{t("world.city.justWalk")}</button>} />
+                footer={<GlassButton wide onClick={() => void goOutside()} className="mt-1.5">{t("world.city.justWalk")}</GlassButton>} />
             )}
 
             {shown.mounted && (
               /* A glass pop-up over the room (never a full-width sheet): Koda and the room stay in view round it. */
-              <section aria-hidden={shown.leaving || undefined} aria-labelledby="koda-home-panel" className={`${shown.leaving ? "koda-pop-out" : "koda-thought"} koda-glass absolute inset-x-3 z-10 mx-auto max-h-[58%] max-w-md overflow-y-auto rounded-[1.75rem] p-3.5 md:max-w-lg`}
-                style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
-                <div className="mb-2.5 flex items-center justify-between gap-2 pl-1">
-                  <h2 id="koda-home-panel" className="text-base font-black text-ink">{shown.mounted === "plan" ? t("world.home.plan") : t(spotById(shown.mounted).title)}</h2>
-                  <button type="button" aria-label={t("world.home.close")} onClick={() => setOpen(null)} className="grid size-9 place-items-center rounded-full text-slate-700 hover:bg-white/60">
-                    <X className="size-5" aria-hidden />
-                  </button>
-                </div>
+              <GlassPanel leaving={shown.leaving} title={shown.mounted === "plan" ? t("world.home.plan") : t(spotById(shown.mounted).title)} closeLabel={t("world.home.close")} onClose={closePanel}>
                 {panel(shown.mounted)}
-              </section>
+              </GlassPanel>
             )}
           </>
         );

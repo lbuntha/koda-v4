@@ -8,7 +8,7 @@ const corner = { bottom: "calc(0.75rem + env(safe-area-inset-bottom))" };
 export function FloatingButton({ label, icon, open, onClick }: { label: string; icon: ReactNode; open: boolean; onClick(): void }) {
   return (
     <button type="button" aria-expanded={open} aria-label={label} onClick={onClick}
-      className="grid size-14 place-items-center rounded-full bg-violet-700 text-white shadow-lg ring-4 ring-white/60 koda-press">
+      className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-600 text-white shadow-[0_8px_20px_rgba(109,40,217,0.4)] ring-4 ring-white/60 koda-press">
       {open ? <X className="size-6" aria-hidden /> : icon}
     </button>
   );

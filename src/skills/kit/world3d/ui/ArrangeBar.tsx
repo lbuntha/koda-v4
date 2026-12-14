@@ -1,3 +1,5 @@
+import { GlassButton } from "./GlassButton";
+
 /**
  * The bar at the foot of the scene while a child arranges a room: what to do
  * next ("Tap a piece", "Now tap a glowing place"), the things put away (tap
@@ -39,9 +41,9 @@ export function ArrangeBar({ hint, stored = [], storedLabel, chosen = null, onCh
       )}
       <div className="mt-2.5 flex justify-center gap-2">
         {onPutAway && (
-          <button type="button" onClick={onPutAway} className="koda-glass-chip min-h-11 rounded-full px-5 text-sm font-bold text-slate-800 koda-press">{putAwayLabel}</button>
+          <GlassButton onClick={onPutAway}>{putAwayLabel}</GlassButton>
         )}
-        <button type="button" onClick={onDone} className="min-h-11 rounded-full bg-violet-700 px-6 text-sm font-bold text-white shadow-md koda-press">{doneLabel}</button>
+        <GlassButton primary onClick={onDone} className="px-6">{doneLabel}</GlassButton>
       </div>
     </section>
   );

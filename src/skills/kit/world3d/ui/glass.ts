@@ -1,0 +1,23 @@
+/**
+ * The frosted-glass look of the 3D world, in one place: every glass pop-up,
+ * bubble and bar takes its buttons and tiles from here, so they all match.
+ * Needs the `koda-glass`, `koda-glass-chip` and `koda-press` styles (index.css).
+ */
+
+/** The main choice: a violet pill with a soft shine and glow. */
+export const GLASS_PRIMARY =
+  "koda-press relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-violet-600 via-violet-700 to-indigo-600 px-5 text-sm font-bold text-white shadow-[0_6px_16px_rgba(109,40,217,0.35)] ring-1 ring-white/40 disabled:opacity-50";
+
+/** Any other choice: a see-through pill. */
+export const GLASS_SECONDARY =
+  "koda-press koda-glass-chip inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold text-slate-800 active:bg-white/80 disabled:opacity-50";
+
+/** The round close (X) button at a pop-up's corner. */
+export const GLASS_CLOSE = "koda-press grid size-9 shrink-0 place-items-center rounded-full text-slate-700 hover:bg-white/60";
+
+/** A tile or row the child can pick (an outfit, a plan step); `on` = chosen / next. */
+export const glassTile = (on = false) =>
+  `koda-press rounded-[1.25rem] transition ${on ? "bg-gradient-to-r from-violet-200/90 via-violet-100/80 to-white/60 shadow-[0_6px_18px_rgba(124,58,237,0.25)] ring-2 ring-violet-400/80" : "koda-glass-chip active:bg-white/80"}`;
+
+/** A quiet glass note (a status line, an empty shelf). */
+export const GLASS_NOTE = "rounded-2xl bg-white/45 px-3 py-2.5 text-sm font-semibold text-slate-700";

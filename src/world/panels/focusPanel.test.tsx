@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { CoinLedger } from "../../../lib/coinLedger";
+import { CoinLedger } from "../../lib/coinLedger";
 import { FocusPanel } from "./FocusPanel";
 
 beforeEach(() => {

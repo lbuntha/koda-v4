@@ -5,6 +5,8 @@ import { useT } from "../../lib/i18n";
 import type { PlanStep, PlanStepKind, TodayPlan } from "../../lib/todayPlan";
 import { UIArtIcon, UIButton, UIProgressBar } from "../ui";
 import { UISkillThumbnail, useHasSkillArtwork } from "../ui/UISkillThumbnail";
+import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { glassTile } from "../../skills/kit/world3d/ui/glass";
 import type { SvgAssetId } from "../../assets/svg";
 
 /**
@@ -60,6 +62,12 @@ export interface TodayPlanCardProps {
   canSwap?(step: PlanStep): boolean;
   /** With every step done: one extra thing to do, just for fun. */
   more?: { label: PlanLessonLabel; onStart(): void } | null;
+  /**
+   * "card" (default): a card of its own, on a page. "glass": inside a frosted
+   * pop-up over the 3D world (Koda's Home): no card or title of its own (the
+   * pop-up has them), see-through rows and round violet buttons.
+   */
+  look?: "card" | "glass";
 }
 
 /** Steps a child can swap: the ones that stay until finished, so a book they gave up on does not stick. */
@@ -87,11 +95,11 @@ const KIND_ART: Partial<Record<PlanStepKind, SvgAssetId>> = {
  * for books, writing, colouring and the word puzzle. A finished step keeps its
  * picture and gains a tick on the corner, so the row is still recognisable.
  */
-const StepPicture: React.FC<{ kind: PlanStepKind; label: PlanLessonLabel; done: boolean }> = ({ kind, label, done }) => {
+const StepPicture: React.FC<{ kind: PlanStepKind; label: PlanLessonLabel; done: boolean; glass?: boolean }> = ({ kind, label, done, glass = false }) => {
   const drawn = useHasSkillArtwork(label.thumbnail);
   const art = KIND_ART[kind];
   return (
-    <span aria-hidden className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-muted">
+    <span aria-hidden className={`relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl ${glass ? "bg-white/70" : "bg-surface-muted"}`}>
       {art ? (
         <UIArtIcon id={art} className="size-9" />
       ) : drawn ? (
@@ -133,8 +141,9 @@ export function planMessage(
   return null;
 }
 
-export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more }) => {
+export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more, look = "card" }) => {
   const { t } = useT();
+  const glass = look === "glass";
   const listId = useId();
   const total = plan.steps.length;
   const finished = done.filter(Boolean).length;
@@ -155,18 +164,18 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
   return (
     <section
       aria-label={t("todayPlan.title")}
-      className={`${themeSystem.card("default")} ${themeSystem.spacing.card} space-y-4`}
+      className={glass ? "space-y-3" : `${themeSystem.card("default")} ${themeSystem.spacing.card} space-y-4`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className={`flex justify-between gap-3 ${glass ? "items-center px-1" : "items-start"}`}>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold leading-tight text-ink">{t("todayPlan.title")}</h2>
-          <p className="text-sm text-muted">{allDone ? t("todayPlan.allDoneNote") : t("todayPlan.hint")}</p>
+          {glass ? null : <h2 className="text-lg font-bold leading-tight text-ink">{t("todayPlan.title")}</h2>}
+          <p className={`text-sm ${glass ? "font-semibold text-slate-700" : "text-muted"}`}>{allDone ? t("todayPlan.allDoneNote") : t("todayPlan.hint")}</p>
           {message ? (
             <p className="mt-1 text-sm font-bold text-violet-700 dark:text-violet-300">{t(message.key, message.values)}</p>
           ) : null}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
-          <span className="font-mono text-sm font-black tabular-nums text-ink">
+          <span className={`font-mono text-sm font-black tabular-nums ${glass ? "koda-glass-chip rounded-full px-2.5 py-0.5 text-violet-900" : "text-ink"}`}>
             {t("todayPlan.progress", { done: String(finished), total: String(total) })}
           </span>
           {xpToday > 0 ? (
@@ -181,11 +190,17 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
         </div>
       </div>
 
-      <UIProgressBar value={finished} max={total} label={t("todayPlan.title")} />
+      {glass ? (
+        <div role="progressbar" aria-label={t("todayPlan.title")} aria-valuemin={0} aria-valuemax={total} aria-valuenow={finished} className="koda-glass-chip mx-1 h-2.5 overflow-hidden rounded-full">
+          <div className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 shadow-[0_0_10px_rgba(168,85,247,0.6)] transition-[width] duration-700" style={{ width: `${total ? (finished / total) * 100 : 0}%` }} />
+        </div>
+      ) : (
+        <UIProgressBar value={finished} max={total} label={t("todayPlan.title")} />
+      )}
 
       {allDone ? (
         <div className="space-y-3">
-          <p className="rounded-2xl bg-emerald-100 px-4 py-3 text-center font-black text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+          <p className={`rounded-2xl px-4 py-3 text-center font-black text-emerald-800 ${glass ? "bg-emerald-100/80" : "bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-200"}`}>
             {t("todayPlan.allDone")}
           </p>
           {/* A keen child is not left with nothing to tap: one extra, outside the plan. */}
@@ -195,9 +210,9 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
               <button
                 type="button"
                 onClick={more.onStart}
-                className="flex w-full min-w-0 items-center gap-3 rounded-2xl border-2 border-indigo-400 bg-indigo-50 px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-indigo-950/50"
+                className={`flex w-full min-w-0 items-center gap-3 px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${glass ? glassTile(true) : "rounded-2xl border-2 border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50"}`}
               >
-                <StepPicture kind="new" label={more.label} done={false} />
+                <StepPicture kind="new" label={more.label} done={false} glass={glass} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold text-ink">{more.label.title}</span>
                   {more.label.subject ? <span className="block truncate text-xs text-muted">{more.label.subject}</span> : null}
@@ -210,6 +225,10 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
             </div>
           ) : null}
         </div>
+      ) : glass ? (
+        <GlassButton primary big wide icon={<Play className="fill-current" />} onClick={() => onStart(plan.steps[next])}>
+          {finished ? t("todayPlan.continue") : t("todayPlan.start")}
+        </GlassButton>
       ) : (
         <UIButton
           fullWidth
@@ -229,20 +248,22 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
           const isNext = i === next;
           const swappable = Boolean(onSwap) && SWAPPABLE.has(step.kind) && !done[i] && (canSwap?.(step) ?? true);
           return (
-            <li key={`${step.kind}-${step.ref ?? step.bookId ?? step.collectionId ?? ""}`} className="flex items-center gap-1.5">
+            <li key={`${step.kind}-${step.ref ?? step.bookId ?? step.collectionId ?? ""}`} className={`flex items-center gap-1.5 ${glass ? "koda-item-in" : ""}`} style={glass ? ({ "--i": visible.indexOf(i) * 2 } as React.CSSProperties) : undefined}>
               <button
                 type="button"
                 onClick={() => onStart(step)}
-                className={`flex w-full min-w-0 items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                  isNext ? "border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50" : "border-line bg-surface hover:border-indigo-300"
+                className={`flex w-full min-w-0 items-center gap-3 px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  glass
+                    ? done[i] && !isNext ? "koda-press rounded-[1.25rem] bg-white/35 ring-1 ring-white/60" : glassTile(isNext)
+                    : `rounded-2xl border-2 ${isNext ? "border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50" : "border-line bg-surface hover:border-indigo-300"}`
                 }`}
               >
-                <StepPicture kind={step.kind} label={label} done={done[i]} />
+                <StepPicture kind={step.kind} label={label} done={done[i]} glass={glass} />
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate font-bold ${done[i] ? "text-muted line-through" : "text-ink"}`}>{title}</span>
                   {subject ? <span className="block truncate text-xs text-muted">{subject}</span> : null}
                 </span>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-black ${KIND_TONE[step.kind]}`}>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-black ${KIND_TONE[step.kind]} ${glass ? "ring-1 ring-white/70 shadow-sm" : ""}`}>
                   {t(`todayPlan.kind.${step.kind}`)}
                 </span>
                 <span className="sr-only">{done[i] ? t("todayPlan.doneLabel") : ""}</span>
@@ -253,7 +274,7 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
                   onClick={() => onSwap?.(step)}
                   aria-label={t("todayPlan.swap", { title })}
                   title={t("todayPlan.swap", { title })}
-                  className="grid h-11 w-9 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className={`grid h-11 w-9 shrink-0 place-items-center rounded-xl transition ${glass ? "koda-glass-chip text-slate-700" : "text-muted"} hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
                 >
                   <Shuffle aria-hidden className="h-4 w-4" />
                 </button>
@@ -269,7 +290,7 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
           aria-expanded={expanded}
           aria-controls={listId}
           onClick={() => setExpanded((open) => !open)}
-          className="flex w-full items-center justify-center gap-1 rounded-2xl py-2 text-sm font-black text-indigo-700 transition hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
+          className={`flex w-full items-center justify-center gap-1 py-2 text-sm font-black transition ${glass ? "koda-press koda-glass-chip min-h-11 rounded-full text-violet-900" : "rounded-2xl text-indigo-700"} hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 dark:hover:bg-indigo-950/50`}
         >
           {expanded ? t("todayPlan.less") : t("todayPlan.more", { n: String(hidden) })}
           {expanded ? <ChevronUp aria-hidden className="h-4 w-4" /> : <ChevronDown aria-hidden className="h-4 w-4" />}

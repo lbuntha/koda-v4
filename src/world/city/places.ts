@@ -84,3 +84,11 @@ export function doorFront(place: CityPlace, distance = 0.6): { x: number; z: num
   const out = place.size.d / 2 + distance;
   return { x: place.at.x + Math.sin(yaw) * out, z: place.at.z + Math.cos(yaw) * out };
 }
+
+/**
+ * The places neighbours may walk into for a visit: open ones, never Koda's own
+ * home (it is the child's; no one else comes out of it).
+ */
+export function visitablePlaces(): CityPlace[] {
+  return CITY_PLACES.filter((p) => p.opens.kind !== "soon" && p.opens.kind !== "home");
+}

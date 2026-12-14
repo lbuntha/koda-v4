@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "../../lib/i18n/locales/en.json";
 import km from "../../lib/i18n/locales/km.json";
-import { CITY_PLACES, PLAZA, doorFront, facingOf, placeById } from "./places";
+import { CITY_PLACES, PLAZA, doorFront, facingOf, placeById, visitablePlaces } from "./places";
 
 const has = (tree: unknown, key: string) => key.split(".").reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], tree) !== undefined;
 
@@ -32,6 +32,13 @@ describe("Koda City places", () => {
       expect(Math.hypot(front.x, front.z)).toBeGreaterThan(PLAZA.r);
       expect(Number.isFinite(facingOf(p))).toBe(true);
     }
+  });
+
+  it("lets neighbours visit open places but never Koda's own home", () => {
+    const ids = visitablePlaces().map((p) => p.id);
+    expect(ids).not.toContain("home");
+    expect(ids).toContain("school");
+    expect(visitablePlaces().every((p) => p.opens.kind !== "soon")).toBe(true);
   });
 
   it("keeps buildings apart", () => {

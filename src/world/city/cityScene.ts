@@ -15,7 +15,7 @@ import { createNearby } from "../../skills/kit/world3d/activities/nearby";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import type { Vec3 } from "../../skills/kit/world3d/physics";
 import { translate } from "../../lib/i18n";
-import { CITY_PLACES, ENTRANCE, PLAZA, doorFront, facingOf, placeById, type CityPlaceId } from "./places";
+import { CITY_PLACES, ENTRANCE, PLAZA, doorFront, facingOf, placeById, visitablePlaces, type CityPlaceId } from "./places";
 import { neighbours, type CityVisitor } from "./visitors";
 
 /**
@@ -710,7 +710,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         for (const person of people) {
           if (motion && !person.visiting && !person.actor.pose().speed && person.rest <= 0) {
             /* Now and then a neighbour visits a place, in through its door; otherwise a stroll. */
-            const open = CITY_PLACES.filter((p) => p.opens.kind !== "soon" && doors.has(p.id));
+            const open = visitablePlaces().filter((p) => doors.has(p.id));
             if (open.length && wander() < 0.35) void visit(person, doors.get(open[Math.floor(wander() * open.length)].id)!);
             else {
               const here = person.actor.pose();

@@ -1,17 +1,17 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CoinLedger } from "../../../lib/coinLedger";
-import { CoinsAPI } from "../../../lib/coins";
-import { ShopAPI, buyItem, wornItem } from "../../../lib/shop";
-import { shopServer } from "../../../lib/shopTestServer";
+import { CoinLedger } from "../../lib/coinLedger";
+import { CoinsAPI } from "../../lib/coins";
+import { ShopAPI, buyItem, wornItem } from "../../lib/shop";
+import { shopServer } from "../../lib/shopTestServer";
 import { WardrobePanel } from "./WardrobePanel";
 import { ShelfPanel } from "./ShelfPanel";
 import { CharactersPanel } from "./CharactersPanel";
 
-vi.mock("../../../lib/sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
-vi.mock("../../../lib/sync/api", async (orig) => {
-  const real = await orig<typeof import("../../../lib/sync/api")>();
-  const { fakeShopRequest } = await import("../../../lib/shopTestServer");
+vi.mock("../../lib/sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
+vi.mock("../../lib/sync/api", async (orig) => {
+  const real = await orig<typeof import("../../lib/sync/api")>();
+  const { fakeShopRequest } = await import("../../lib/shopTestServer");
   return { ...real, request: fakeShopRequest(real) };
 });
 

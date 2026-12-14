@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { GlassButton } from "./GlassButton";
 
 export interface BubbleAction {
   label: string;
@@ -31,10 +32,9 @@ export function GlassBubble({ title, actions = [], children, leaving = false, to
         {actions.length > 0 && (
           <div className="mt-3 flex justify-center gap-2">
             {actions.map((action) => (
-              <button key={action.label} type="button" disabled={action.disabled} onClick={action.onClick}
-                className={`min-h-11 rounded-full px-5 text-sm font-bold koda-press disabled:opacity-50 ${action.primary ? "bg-violet-700 text-white shadow-md" : "koda-glass-chip text-slate-800"}`}>
+              <GlassButton key={action.label} primary={action.primary} disabled={action.disabled} onClick={action.onClick}>
                 {action.label}
-              </button>
+              </GlassButton>
             ))}
           </div>
         )}
