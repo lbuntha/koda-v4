@@ -1,0 +1,39 @@
+import type { Need, Suggestion } from "./suggest";
+
+/**
+ * Koda acts out a suggestion before saying it: walks to the desk at study
+ * time, stretches at bedtime, cheers when a goal is close. Data, not motion:
+ * any place (Home, Library, Shop, City) turns its offers into its own places
+ * with `placeOf` and plays the steps with its actor.
+ */
+export type ActStep =
+  | { kind: "walk"; to: string }
+  | { kind: "point" }
+  | { kind: "think" }
+  | { kind: "cheer" }
+  | { kind: "jump" }
+  | { kind: "wave" }
+  | { kind: "stretch" };
+
+/** What Koda does for each need: `go` marks the walk to the offer's place. */
+const SCRIPTS: Record<Need, readonly (ActStep["kind"] | "go")[]> = {
+  timesUp: ["wave", "go"],
+  finishSoon: ["go", "point"],
+  fixMistakes: ["think", "go", "point"],
+  goalNear: ["cheer", "jump"],
+  /* The owner's call: a rest is said, not acted. */
+  rest: [],
+  studyTime: ["go", "point"],
+  bedtime: ["stretch", "go"],
+  interest: ["go", "point"],
+  fun: ["go", "point"],
+};
+
+/** The steps for a suggestion here. `placeOf` names the place for an offer, or null for none. */
+export function actFor(s: Suggestion, placeOf: (offer: string) => string | null): ActStep[] {
+  const to = placeOf(s.offer);
+  return SCRIPTS[s.need].flatMap((kind): ActStep[] => {
+    if (kind !== "go") return [{ kind } as ActStep];
+    return to ? [{ kind: "walk", to }] : [];
+  });
+}

@@ -53,5 +53,6 @@ export { pushOut, type Solid, type Area } from "./avatar/solids";
 export { fits, moveTo, place, placesFor, putAway, sanitiseLayout, slotOf, toRoom, type BuiltPiece, type Layout, type PieceDef, type PieceSize, type Placed, type Slot } from "./house/furniture";
 export { createMover, MOVE_TIME, type Mover } from "./house/mover";
 export { createSlotMarks, type SlotMarks } from "./house/marks";
-export { DECLINE_MS, EMPTY_MEMORY, MAX_PER_VISIT, decline, remember, suggest, type Need, type Offer, type Suggestion, type SuggestContext, type SuggestMemory } from "./brain/suggest";
+export { DECLINE_MS, EMPTY_MEMORY, MAX_PER_VISIT, decline, remember, suggest, type Need, type Offer, type Suggestion, type SuggestContext, type SuggestMemory, took } from "./brain/suggest";
+export { actFor, type ActStep } from "./brain/acts";
 export { SLOW_FPS, createFrameMeter, lowMemoryDevice } from "./perf";

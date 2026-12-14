@@ -1,4 +1,5 @@
 import type { Group, Mesh, Object3D } from "three";
+import type { ActStep } from "../../skills/kit/world3d/brain/acts";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
 import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
@@ -44,6 +45,12 @@ export interface HomeHandle extends PlaceHandle {
   sleep(on: boolean): void;
   /** Put Koda at a spot at once (the room was rebuilt, e.g. new clothes). */
   standAt(spot: SpotId): void;
+  /**
+   * Koda acts out a suggestion (brain/acts): walks to a spot or the door,
+   * points, thinks, cheers… Resolves when done, or at once if something else
+   * moved Koda meanwhile. Without motion, nothing happens.
+   */
+  act(steps: readonly ActStep[]): Promise<void>;
   /** Koda walks over by the front door, turns to the child and thinks where to go (the page shows the thought bubble). */
   wonder(): Promise<void>;
   /** Koda walks to the front door, opens it and goes out (then the page goes to Koda City). */
@@ -531,6 +538,50 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       if (on && seat) void sitOn(env, seat).then(() => motion && koda.think(2.5));
       else void koda.standUp();
     },
+    async act(steps) {
+      if (!motion || !steps.length) return;
+      night = false;
+      putAllBack();
+      const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+      /* Something else moved Koda (a tap, a panel): stop acting. A walk bumps the trip itself. */
+      let mine = trip;
+      for (const step of steps) {
+        if (trip !== mine) return;
+        switch (step.kind) {
+          case "walk": {
+            koda.restFacing(null);
+            const walking = trip + 1;
+            await go(step.to === "door" ? { x: DOOR_AT.x - 1.15, z: DOOR_AT.z - 0.2 } : standOf(step.to as SpotId));
+            /* Only this walk may have moved the trip on. */
+            if (trip !== walking) return;
+            mine = walking;
+            break;
+          }
+          case "point":
+            koda.point(true);
+            await wait(900);
+            koda.point(false);
+            break;
+          case "think":
+            koda.think(1.2);
+            await wait(1200);
+            break;
+          case "cheer":
+            await koda.cheer(1);
+            break;
+          case "jump":
+            koda.jump();
+            await wait(600);
+            break;
+          case "wave":
+            await koda.waveHello(1);
+            break;
+          case "stretch":
+            await koda.wakeStretch();
+            break;
+        }
+      }
+    },
     async wonder() {
       const mine = ++trip;
       const by = { x: DOOR_AT.x - 1.15, y: 0, z: DOOR_AT.z - 0.2 };
@@ -697,11 +748,8 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       marks.update(dt);
       /* Quiet: on its feet, not walking, not at the desk or in bed, nothing on the way. */
       const still = !arranging && !night && !studying && pose.speed < 0.05 && pose.sit === 0 && pose.lie === 0 && pose.y < 0.02 && !anyOff();
-      if (idle.update(dt, still) && handle.onQuiet) {
-        /* A little "hmm…" first, as if Koda just had an idea. */
-        if (motion) koda.think(1.2);
-        handle.onQuiet();
-      }
+      /* The page decides whether Koda has anything to say (and acts it out); a quiet spell alone does nothing. */
+      if (idle.update(dt, still)) handle.onQuiet?.();
     },
     dispose() {
       trip += 1;

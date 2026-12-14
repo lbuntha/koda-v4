@@ -15,6 +15,7 @@ import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPa
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
 import { decline, remember, suggest, took, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
+import { actFor } from "../../skills/kit/world3d/brain/acts";
 import { localDayOf } from "../../lib/learning/learningLog";
 import { useRewards, type RewardsView } from "../../lib/rewards";
 import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
@@ -45,6 +46,8 @@ import { HOME_SPOTS, spotById, type SpotId } from "./spots";
 const IDEA_SECONDS = 9;
 /** Koda's first suggestion, a moment after the child arrives. */
 export const FIRST_IDEA_MS = 1500;
+/** After one suggestion, Koda waits this long before the next (quiet spells come every few seconds). */
+export const IDEA_GAP_MS = 3 * 60_000;
 
 /**
  * What Koda's Home can offer a child, for Koda's suggestion brain: Today's plan
@@ -65,6 +68,13 @@ export function homeOffers({ plan, outside }: { plan: boolean; outside: boolean 
     ...(outside ? [{ id: "outside", needs: ["fun"] } satisfies Offer] : []),
   ];
 }
+
+/** The room's place for each offer Koda can suggest (brain/acts). */
+export const homePlaceOf = (offer: string): string | null =>
+  offer === "plan" ? "focus" : offer === "library" || offer === "outside" ? "door" : (["focus", "play", "bed", "wardrobe", "characters", "shelf"] as const).find((id) => id === offer) ?? null;
+
+/** Koda's act never holds the words back longer than this. */
+const ACT_MAX_MS = 6000;
 
 /** Makes and keeps today's plan while the room is open (the same plan Home makes). Draws nothing. */
 function TodayPlanKeeper({ completedLevels }: { completedLevels: Record<number, number> }) {
@@ -212,14 +222,29 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   const rewards = useRewards(learner);
   const goals = useRef<RewardsView["goals"] | null>(null);
   goals.current = rewards && rewards !== "offline" && rewards.enabled ? rewards.goals : null;
+  /* Busy: a panel, a choice, the slow-phone question, arranging, leaving. Read after Koda's act. */
+  const busy = useRef(false);
+  busy.current = Boolean(open || choosing || slowAsk || arranging || leaving.current);
+  const acting = useRef(false);
+  /** When Koda last made a suggestion (0: not yet this visit). */
+  const lastIdeaAt = useRef(0);
   const quiet = useRef(() => {});
   quiet.current = () => {
-    if (open || choosing || idea || slowAsk || arranging || leaving.current) return;
+    if (busy.current || idea || acting.current) return;
+    if (lastIdeaAt.current && Date.now() - lastIdeaAt.current < IDEA_GAP_MS) return;
     const memory = loadMemory(learner);
     const next = suggest(suggestContext({ learner, likes: likes.current, memory, goals: goals.current }), homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }));
     if (!next) return;
     saveMemory(learner, remember(memory, next));
-    setIdea(next);
+    lastIdeaAt.current = Date.now();
+    /* Koda acts it out first (to the desk, a stretch, a cheer), then says it. */
+    const steps = actFor(next, homePlaceOf);
+    if (!room.current || !steps.length) return setIdea(next);
+    acting.current = true;
+    void Promise.race([room.current.act(steps), new Promise((done) => setTimeout(done, ACT_MAX_MS))]).then(() => {
+      acting.current = false;
+      if (!busy.current) setIdea(next);
+    });
   };
   useEffect(() => {
     const first = setTimeout(() => quiet.current(), FIRST_IDEA_MS);
