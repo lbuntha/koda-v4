@@ -16,6 +16,7 @@ import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
 import { decline, remember, suggest, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
 import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
+import { useTodayPlan } from "../../components/learn/useTodayPlan";
 import { INTERESTS, useInterests } from "../../lib/interests";
 import { SessionTimeAPI, hourLabel } from "../../lib/sessionTime";
 import type { CityPlaceId } from "../city/places";
@@ -59,7 +60,13 @@ export function homeOffers({ plan, outside }: { plan: boolean; outside: boolean 
   ];
 }
 
-export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false }: {
+/** Makes and keeps today's plan while the room is open (the same plan Home makes). Draws nothing. */
+function TodayPlanKeeper({ completedLevels }: { completedLevels: Record<number, number> }) {
+  useTodayPlan({ completedLevels, puzzle: true });
+  return null;
+}
+
+export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false, completedLevels }: {
   learner: string;
   onBack(): void;
   onShop(): void;
@@ -73,6 +80,8 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   startSpot?: SpotId;
   /** Back from Koda Town: Koda comes in through the front door. */
   fromOutside?: boolean;
+  /** Stars per lesson: given, the room makes today's plan itself (for when it is the child's Home). */
+  completedLevels?: Record<number, number>;
 }) {
   const { t, language } = useT();
   const avatar = useKodaAvatar();
@@ -253,6 +262,7 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
         fade.current = leave;
         return (
           <>
+            {completedLevels && onPlanStep && <TodayPlanKeeper completedLevels={completedLevels} />}
             <div className="relative min-h-0 flex-1">
               <World3D
                 build={buildHomeRoom}

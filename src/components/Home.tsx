@@ -1,4 +1,3 @@
-import { earnPlanDone } from "../lib/coinEarner";
 import { useLearningGrade } from "../lib/learningGrade";
 import React from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles, X, Zap } from "lucide-react";
@@ -51,12 +50,11 @@ import { useSubjects } from "../lib/subjects";
 import { LearningJournal } from "./journal/LearningJournal";
 import { StudyFeedCard, feedPicture } from "./learn/StudyFeedCard";
 import { TodaySkips } from "../lib/todaySkips";
-import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, type PlanStep } from "../lib/todayPlan";
+import { TodayPlanStore, type PlanStep } from "../lib/todayPlan";
 import { BookStore } from "../library/bookStore";
-import { TraceShelf } from "../trace/data/shelf";
-import { readReview } from "../lib/learning/review";
-import { LearningLog, activeLearnerId, localDayOf } from "../lib/learning/learningLog";
+import { LearningLog, activeLearnerId } from "../lib/learning/learningLog";
 import { InterestPicker } from "./learn/InterestPicker";
+import { useTodayPlan } from "./learn/useTodayPlan";
 import { useStudyGate } from "../lib/sessionTime";
 import { ChildSettingsAPI } from "../lib/childSettings";
 import { XpToday } from "../lib/xpToday";
@@ -484,6 +482,8 @@ export const Home: React.FC<HomeProps> = ({
 }) => {
   const subjectCatalog = useSubjects();
   const { left } = useStudyGate();
+  /* Before any early return: hooks run in the same order on every render. */
+  const { plan, done: planDone, learner: planLearner, startable } = useTodayPlan({ completedLevels, puzzle: Boolean(onOpenWordGuess) });
   const settings = ChildSettingsAPI.current();
   const preferredSkills = new Set(
     Object.keys(subjectCatalog.assignments).filter((id) => settings.priorities?.includes(subjectCatalog.assignments[id])),
@@ -850,78 +850,7 @@ export const Home: React.FC<HomeProps> = ({
    * Today's plan: one review due, up to two mistakes, one new lesson, then a
    * book, some tracing and a colouring page (`lib/todayPlan.ts`). The learner's, not a parent's.
    */
-  const planLearner = activeLearnerId();
-  /** Whole days since this learner last finished something; null if never. */
-  const daysSinceLastLesson = (learner: string): number | null => {
-    const today = localDayOf(new Date());
-    let last: string | null = null;
-    for (const e of LearningLog.all()) {
-      if (e.learnerId === learner && e.type === "lesson_completed" && e.entry !== "preview" && e.localDay < today) {
-        if (!last || e.localDay > last) last = e.localDay;
-      }
-    }
-    if (!last) return null;
-    return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${last}T00:00:00Z`)) / 86_400_000);
-  };
-  const startable = (ref: string): boolean => {
-    const lesson = byRef.get(ref);
-    return Boolean(
-      lesson && registeredIds.has(lesson.skillId) && !premiumLocked({ skillId: lesson.skillId, levelNumber: lesson.levelNumber }),
-    );
-  };
-  /* Until both shelves are read from storage they hold only the starter books
-     and no collections; a plan kept then would freeze those picks for the day. */
-  const shelvesReady = BookStore.ready() && TraceShelf.ready();
-  const frozenPlan = isParent
-    ? null
-    : planFor(planLearner, {
-        day: localDayOf(new Date()),
-        now: new Date(),
-        reviewOn: settings.reviewEnabled,
-        availableMinutes: left,
-        goals: settings.goals,
-        store: readReview(planLearner),
-        canStart: startable,
-        newRef: interrupted
-          ? `${interrupted.lesson.skillId}/${interrupted.lesson.id}`
-          : leadPick?.lesson.ref ?? null,
-        newIsResume: Boolean(interrupted),
-        daysAway: daysSinceLastLesson(planLearner),
-        read: todayPicks.read ? { bookId: todayPicks.read.book.id, title: todayPicks.read.book.title } : null,
-        write: todayPicks.write
-          ? { collectionId: todayPicks.write.collection.id, title: todayPicks.write.collection.title }
-          : null,
-        color: todayPicks.color
-          ? { collectionId: todayPicks.color.collection.id, title: todayPicks.color.collection.title }
-          : null,
-        puzzle: Boolean(onOpenWordGuess),
-      }, { keep: shelvesReady });
-  const plan =
-    frozenPlan && shelvesReady
-      ? healPlan(frozenPlan, {
-          // Swapped out counts as gone: the step is filled with the next pick (which leaves it out too).
-          hasBook: (id) => BookStore.shelf().some((b) => b.id === id) && !TodaySkips.has(planLearner, id),
-          hasCollection: (id) => shelfBundles().some((c) => c.id === id) && !TodaySkips.has(planLearner, id),
-          read: todayPicks.read ? { bookId: todayPicks.read.book.id, title: todayPicks.read.book.title } : null,
-          write: todayPicks.write ? { collectionId: todayPicks.write.collection.id, title: todayPicks.write.collection.title } : null,
-          color: todayPicks.color ? { collectionId: todayPicks.color.collection.id, title: todayPicks.color.collection.title } : null,
-        })
-      : frozenPlan;
-  const planEvents = plan ? LearningLog.all({ since: planEventsSince(plan) }) : [];
-  /** Done on this device, from its own log: what this device tells the others. */
-  const doneHere = plan ? plan.steps.map((step) => stepDone(step, plan, planEvents, planLearner)) : [];
-  const planDone = plan ? plan.steps.map((step, i) => doneHere[i] || Boolean(plan.done?.[stepKey(step)])) : [];
-  const doneHereKeys = plan ? plan.steps.filter((_, i) => doneHere[i]).map(stepKey).join("|") : "";
-  const planDay = plan?.day ?? "";
-  React.useEffect(() => {
-    if (!doneHereKeys || !planDay) return;
-    markStepsDone(planLearner, planDay, doneHereKeys.split("|"));
-  }, [doneHereKeys, planDay, planLearner]);
-  const wholePlanDone = planDone.length > 0 && planDone.every(Boolean);
-  React.useEffect(() => {
-    // Once a day: the earner keeps the key, so a repaint or another device pays nothing more.
-    if (wholePlanDone && planDay === localDayOf(new Date())) earnPlanDone(planLearner);
-  }, [wholePlanDone, planDay, planLearner]);
+  /* Today's plan (made, healed, ticked off and paid for) is shared with Koda's room: see useTodayPlan. */
   const startStep = (step: PlanStep) => {
     if (step.ref) return start(step.ref);
     playSound("pop");

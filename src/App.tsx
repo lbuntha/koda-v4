@@ -1523,6 +1523,7 @@ export default function App() {
               <KodaHomePage
                 key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
                 learner={session.learnerId}
+                completedLevels={completedGameLevels}
                 startSpot={homeStart?.spot}
                 fromOutside={homeStart?.fromOutside}
                 onBack={() => setActiveTab("home")}
