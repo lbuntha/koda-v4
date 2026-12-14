@@ -11,6 +11,7 @@ Two halves with different rules, which is the whole design:
   subtract XP from each other.
 """
 
+import logging
 from typing import Any
 
 from fastapi import BackgroundTasks
@@ -18,7 +19,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app.errors import AppError, Forbidden
 from app.models.auth import Principal
-from app.models.events import PushIn, PushOut
+from app.models.events import PushIn, PushOut, Rejected
 from app.models.sync import (
     DAY_SCOPED_PROGRESS_FIELDS,
     DOC_KINDS,
@@ -39,6 +40,8 @@ from app.services import coin_ledger, milestones, progress, rewards, xp_ledger
 from app.services import shop as shop_service
 from app.services.rollup import baseline_increments, increments_for
 from app.topics import clean_topics
+
+log = logging.getLogger("koda.sync")
 
 
 def _as_sync_doc(row: dict[str, Any]) -> SyncDoc:
@@ -353,8 +356,18 @@ async def push(
             for event in body.events
             if event.id in inserted_ids and event.learner_id and event.local_day
         }
+    rejected: list[Rejected] = []
     for mutation in body.mutations:
-        outcome = await _apply_mutation(db, principal, mutation)
+        try:
+            outcome = await _apply_mutation(db, principal, mutation)
+        except AppError as refused:
+            # One record, not the push: a refusal raised for the whole batch kept a
+            # phone's coins and progress off the server behind it, for good.
+            if refused.status >= 500:
+                raise
+            log.warning("sync push: %s %s/%s refused (%s)", principal.learner_id or "adult", mutation.kind, mutation.key, refused.code)
+            rejected.append(Rejected(opId=mutation.op_id, code=refused.code, message=refused.message))
+            continue
         if outcome is None:
             accepted += 1
             day = mutation.body.get("day") if not mutation.deleted else None
@@ -366,6 +379,7 @@ async def push(
         tasks.add_task(rewards.after_sync, db, family_id, touched_days)
 
     return PushOut(
+        rejected=rejected,
         accepted=accepted,
         duplicates=duplicates,
         conflicts=conflicts,

@@ -134,11 +134,22 @@ class PushIn(Model):
     mutations: list["Mutation"] = Field(default_factory=list, max_length=200)
 
 
+class Rejected(Model):
+    """One record the server would not store, and why. The rest of the push went in."""
+
+    op_id: str = Field(alias="opId")
+    code: str
+    message: str
+
+
 class PushOut(Model):
     accepted: int
     duplicates: int
     cursor: int
     conflicts: list["Conflict"] = Field(default_factory=list)
+    #: Records refused one by one (not this account's, not valid). A device drops
+    #: them: sending them again cannot change the answer.
+    rejected: list[Rejected] = Field(default_factory=list)
 
 
 class ConceptTotalsOut(Model):

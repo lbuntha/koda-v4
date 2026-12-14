@@ -58,7 +58,8 @@ async def test_no_device_writes_the_shop_record_and_no_child_buys_for_another(cl
         json={"mutations": [wallet("x", mia, "shop", {"earned": 9999, "spent": 0})]},
         headers=auth(child),
     )
-    assert r.status_code == 403
+    assert r.status_code == 200, r.text
+    assert r.json()["accepted"] == 0 and [x["code"] for x in r.json()["rejected"]] == ["forbidden"]
     _, stranger, _ = await family_with_child(client, signup_body, email="other@example.com")
     assert (await buy(client, auth(child), stranger, "frame-violet")).status_code == 404
     assert (await buy(client, auth(parent), stranger, "frame-violet")).status_code == 404

@@ -79,7 +79,8 @@ async def test_a_child_cannot_write_another_childs_wallet(client, signup_body):
         json={"mutations": [wallet("x", "l_someone_else", "phone", {"earned": 500})]},
         headers=auth(child),
     )
-    assert r.status_code == 403
+    assert r.status_code == 200, r.text
+    assert r.json()["accepted"] == 0 and [x["code"] for x in r.json()["rejected"]] == ["forbidden"]
 
 
 def test_merge_keeps_what_was_bought_used_and_worn():

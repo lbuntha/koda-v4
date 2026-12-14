@@ -58,6 +58,15 @@ def mutation(op_id: str, **overrides) -> dict:
     return base
 
 
+def refused(response) -> dict:
+    """A push whose one record was refused: the push itself went through, that record did not."""
+    assert response.status_code == 200, response.text
+    out = response.json()
+    assert out["accepted"] == 0, out
+    assert len(out["rejected"]) == 1, out
+    return out["rejected"][0]
+
+
 async def test_a_setting_reaches_the_other_device(client, parent, second_device):
     r = await client.post("/sync/push", json={"mutations": [mutation("op_1")]}, headers=parent)
     assert r.status_code == 200, r.text
@@ -309,7 +318,7 @@ async def test_an_unknown_kind_is_refused_rather_than_stored(client, parent):
     r = await client.post(
         "/sync/push", json={"mutations": [mutation("op_1", kind="whatever")]}, headers=parent
     )
-    assert r.status_code >= 400
+    assert refused(r)["code"] == "unknown_kind"
 
 
 async def test_art_syncs_like_any_other_document(client, parent):
@@ -345,9 +354,9 @@ async def test_oversized_art_is_refused_with_a_useful_message(client, parent):
         },
         headers=parent,
     )
-    assert r.status_code == 413
-    assert r.json()["error"]["code"] == "art_too_large"
-    assert "KB" in r.json()["error"]["message"]
+    why = refused(r)
+    assert why["code"] == "art_too_large"
+    assert "KB" in why["message"]
 
 
 async def test_a_pull_can_ask_for_settings_without_dragging_the_art(client, parent):
@@ -409,8 +418,7 @@ async def test_the_reward_rules_are_not_family_documents_any_more(client, parent
             json={"mutations": [mutation(f"op_{kind}", kind=kind, key="default", body={"x": 1})]},
             headers=parent,
         )
-        assert r.status_code == 400, r.text
-        assert r.json()["error"]["code"] == "unknown_kind"
+        assert refused(r)["code"] == "unknown_kind"
 
 
 async def test_a_parent_reads_the_deployment_rules_but_cannot_set_them(
@@ -428,11 +436,11 @@ async def test_a_parent_reads_the_deployment_rules_but_cannot_set_them(
     assert readable.status_code == 200
     assert "defaults" in readable.json()
 
-    refused = await client.put(
+    refused_put = await client.put(
         "/defaults/scoring", json={"value": {"xpPerLevel": 999}}, headers=parent
     )
-    assert refused.status_code == 403
-    assert "system write" in refused.json()["error"]["message"]
+    assert refused_put.status_code == 403
+    assert "system write" in refused_put.json()["error"]["message"]
 
     family = (await client.get("/family/members", headers=parent)).json()["familyId"]
     dad = await users.create(db, "dad@example.com", passwords.hash_password("correct horse battery"))
@@ -466,8 +474,8 @@ async def test_learning_grade_sync_is_owned_by_the_learner(db, client, parent):
     written = await set_grade(as_child, mia["id"], 6, "op_grade_1")
     assert written.status_code == 200, written.text
     assert written.json()["accepted"] == 1
-    assert (await set_grade(as_child, sam["id"], 2, "op_grade_2")).status_code == 403
-    assert (await set_grade(as_child, mia["id"], 7, "op_grade_3", 1)).status_code == 400
+    assert refused(await set_grade(as_child, sam["id"], 2, "op_grade_2"))["code"] == "forbidden"
+    assert refused(await set_grade(as_child, mia["id"], 7, "op_grade_3", 1))["code"] == "invalid_learning_grade"
 
     pulled = await client.get("/sync/changes?since=0&kinds=learningGrade", headers=parent)
     grade = pulled.json()["docs"][0]
@@ -514,7 +522,7 @@ async def test_a_parent_sets_what_the_child_may_not(client, parent):
     assert theirs[0]["body"] == settings
 
     # …and cannot lift them.
-    refused = await client.post(
+    refused_push = await client.post(
         "/sync/push",
         json={
             "mutations": [
@@ -524,7 +532,7 @@ async def test_a_parent_sets_what_the_child_may_not(client, parent):
         },
         headers=as_child,
     )
-    assert refused.status_code == 403, refused.text
+    assert refused(refused_push)["code"] == "forbidden"
 
 
 async def test_a_learner_cannot_write_settings_for_a_sibling(db, client, parent):
@@ -538,7 +546,7 @@ async def test_a_learner_cannot_write_settings_for_a_sibling(db, client, parent)
     # than on the permission — which is the thing LEARNER_OWNED_KINDS guards.
     await client.get("/auth/me", headers={"Authorization": f"Bearer {child['accessToken']}"})
 
-    refused = await client.post(
+    refused_push = await client.post(
         "/sync/push",
         json={
             "mutations": [
@@ -548,7 +556,7 @@ async def test_a_learner_cannot_write_settings_for_a_sibling(db, client, parent)
         },
         headers={"Authorization": f"Bearer {child['accessToken']}"},
     )
-    assert refused.status_code == 403, refused.text
+    assert refused(refused_push)["code"] == "forbidden"
 
 
 async def test_child_settings_are_one_document_per_child(db, client, parent):
@@ -588,5 +596,35 @@ async def test_interests_are_learner_owned(client, parent):
         )
 
     assert (await choose(learner, ["animals"], "op_interest1")).status_code == 200
-    assert (await choose("other", ["nature"], "op_interest2")).status_code == 403
-    assert (await choose(learner, ["unknown"], "op_interest3")).status_code == 400
+    assert refused(await choose("other", ["nature"], "op_interest2"))["code"] == "forbidden"
+    assert refused(await choose(learner, ["unknown"], "op_interest3"))["code"] == "invalid_topics"
+
+
+async def test_one_refused_record_does_not_hold_back_the_rest(client, parent):
+    """A phone's queue with someone else's record in it still delivers its own coins.
+
+    A refusal is about one record. Raising it for the whole push kept a child's
+    coins, XP and progress off the server for days behind one record from
+    another child who had used the same phone.
+    """
+    mia = (await client.post("/learners", headers=parent, json={"displayName": "Mia"})).json()
+    child = (await client.post(f"/auth/switch/{mia['id']}", headers=parent)).json()
+    as_child = {"Authorization": f"Bearer {child['accessToken']}"}
+    pushed = await client.post(
+        "/sync/push",
+        headers=as_child,
+        json={"mutations": [
+            mutation("op_not_mine", kind="interests", key="someone_else", body={"topics": ["animals"]}),
+            mutation("op_bad", kind="whatever"),
+            mutation("op_coins", kind="coinDevice", key=f"{mia['id']}:phone", body={"earned": 30, "spent": 0}),
+        ]},
+    )
+    assert pushed.status_code == 200, pushed.text
+    out = pushed.json()
+    assert out["accepted"] == 1
+    assert {r["opId"]: r["code"] for r in out["rejected"]} == {"op_not_mine": "forbidden", "op_bad": "unknown_kind"}
+
+    pulled = await client.get("/sync/changes?since=0&kinds=coinDevice,interests", headers=parent)
+    docs = pulled.json()["docs"]
+    assert [d["kind"] for d in docs] == ["coinDevice"]
+    assert docs[0]["body"]["earned"] == 30

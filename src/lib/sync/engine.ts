@@ -59,6 +59,8 @@ export interface SyncStatus {
 }
 
 interface PushOut {
+  /** Records refused one by one (not this account's, not valid): dropped with the rest of the batch. */
+  rejected?: { opId: string; code: string; message: string }[];
   accepted: number;
   duplicates: number;
   cursor: number;
@@ -254,6 +256,13 @@ export async function flush(): Promise<void> {
          has just disclosed. */
       if ((result.conflicts ?? []).some((c) => c.doc.kind === "conceptBaseline")) {
         void import("./unsentTotals").then(({ UnsentTotals }) => UnsentTotals.resend());
+      }
+
+      /* Refused one by one: sending them again cannot change the answer, so they
+         go with the batch. Said once here, so a wrong write is not silent. */
+      for (const refused of result.rejected ?? []) {
+        const which = mutations.find((m) => m.opId === refused.opId);
+        console.warn(`[sync] the server refused ${which ? `${which.kind}/${which.key}` : refused.opId}: ${refused.code}`);
       }
 
       // Accepted *and* duplicate both mean the server has them — a replayed

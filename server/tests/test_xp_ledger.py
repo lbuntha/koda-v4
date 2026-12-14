@@ -123,13 +123,15 @@ async def test_nobody_writes_a_baseline_or_another_learners_counter(client, sign
         json={"mutations": [{"opId": "b", "kind": "xpBaseline", "key": mia, "body": {"xp": 99999}, "baseRev": 0}]},
         headers=auth(child),
     )
-    assert r.status_code == 403
+    assert r.status_code == 200, r.text
+    assert r.json()["accepted"] == 0 and [x["code"] for x in r.json()["rejected"]] == ["forbidden"]
     r = await client.post(
         "/sync/push",
         json={"mutations": [counter("c", "l_someone_else", "phone", 500, {})]},
         headers=auth(child),
     )
-    assert r.status_code == 403
+    assert r.status_code == 200, r.text
+    assert r.json()["accepted"] == 0 and [x["code"] for x in r.json()["rejected"]] == ["forbidden"]
 
 
 async def test_the_weekly_board_counts_every_device_from_the_counters(client, db, signup_body):
