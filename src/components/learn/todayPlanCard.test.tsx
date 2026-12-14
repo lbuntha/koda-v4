@@ -27,6 +27,7 @@ describe("Today's plan card", () => {
     const onStart = vi.fn();
     render(<TodayPlanCard plan={plan} done={[true, false, false]} lessonLabel={label} onStart={onStart} />);
     expect(screen.getByText("1/3 done")).toBeTruthy();
+    expect(screen.getByText("About 7 min to finish")).toBeTruthy();
     expect(screen.getByText("Fix")).toBeTruthy();
     expect(screen.getByText("My Cat")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Keep going/ }));

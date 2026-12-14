@@ -51,7 +51,13 @@ export const MAX_FIX_STEPS = 2;
 /** Days away after which the plan welcomes a child back and eases in. */
 export const WELCOME_BACK_DAYS = 3;
 
+export const STEP_MINUTES: Record<PlanStepKind, number> = {
+  review: 3, fix: 2, new: 5, continue: 4, read: 5, write: 4, color: 4, puzzle: 3,
+};
+
 export interface PlanInput {
+  availableMinutes?: number | null;
+  goals?: readonly PlanStepKind[];
   day: string;
   now: Date;
   reviewOn: boolean;
@@ -109,12 +115,25 @@ export function buildPlan(input: PlanInput): TodayPlan {
   /* Last on purpose: the fun one is the reward for the rest. */
   if (input.puzzle) steps.push({ kind: "puzzle" });
 
+  // Keep review and unfinished work first. A goal moves ahead of optional extras.
+  const goals = input.goals;
+  if (goals?.length) {
+    const rank = (step: PlanStep) => step.ref ? 0 : goals.includes(step.kind) ? 1 : 2;
+    steps.sort((a, b) => rank(a) - rank(b));
+  }
+  let remaining = input.availableMinutes ?? Infinity;
+  const planned = steps.filter(step => {
+    const minutes = STEP_MINUTES[step.kind];
+    if (minutes > remaining) return false;
+    remaining -= minutes;
+    return true;
+  });
   return {
     day: input.day,
     createdAt: input.now.toISOString(),
     reviewOn: input.reviewOn,
     ...(welcomeBack ? { welcomeBack: true } : {}),
-    steps,
+    steps: planned,
   };
 }
 
@@ -333,7 +352,7 @@ export function planFor(learnerId: string, input: PlanInput, options: { keep?: b
   if (stored && stored.day === input.day && stored.reviewOn === input.reviewOn && stored.steps.length) {
     /* A plan made before the puzzle step existed (or before the game was on)
        gains it at the end, keeping its start time so the ticks it has stay. */
-    if (input.puzzle && !stored.steps.some((s) => s.kind === "puzzle")) {
+    if (input.availableMinutes == null && input.puzzle && !stored.steps.some((s) => s.kind === "puzzle")) {
       const grown = { ...stored, steps: [...stored.steps, { kind: "puzzle" as const }] };
       if (keep) savePlan(learnerId, grown);
       return grown;

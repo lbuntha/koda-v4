@@ -12,6 +12,7 @@
 
 import { useSyncExternalStore } from "react";
 import { LearningLog, activeLearnerId } from "../../lib/learning";
+import { useInterests } from "../../lib/interests";
 import { tags, type ContentTags, type Topic } from "../../lib/topics";
 import { pickRead, pickWrite, type BookCandidate, type CollectionCandidate, type Pick, type PickWhy, type TodayContext } from "../../lib/today";
 import { useSession } from "../../lib/sync/useSession";
@@ -147,7 +148,8 @@ function useStores() {
 export function useTodayContext(): TodayContext {
   useStores();
   const age = useTodayAge();
-  return { age, recent: recentTags(BookStore.shelf(), shelfBundles()) };
+  const interests = useInterests(activeLearnerId()) ?? [];
+  return { age, interests, recent: recentTags(BookStore.shelf(), shelfBundles()) };
 }
 
 /** Home's Read and Write picks. */

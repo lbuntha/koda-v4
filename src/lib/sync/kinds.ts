@@ -20,6 +20,7 @@ export type DocKind =
   | "progress"
   | "levels"
   | "goals"
+  | "interests"
   | "learningGrade"
   | "preferences"
   | "nav"
@@ -227,6 +228,12 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: nudge("koda_child_settings_v1"),
+  },
+  interests: {
+    storageKey: "koda_interests_v1",
+    scope: "learner",
+    shape: "whole",
+    notify: nudge("koda_interests_v1"),
   },
   learningGrade: {
     storageKey: "koda_learning_grade_v1",

@@ -68,7 +68,7 @@ export type StartingPoint = number | "age" | null;
  * is a `Record<string, unknown>`. An alias can, which keeps the sync call free
  * of a cast that would have to be repeated by every store like this one.
  */
-export type ChildSettings = {
+export type StudyDay = {
   /**
    * Minutes of play a day, or `null` for no cap.
    *
@@ -94,6 +94,22 @@ export type ChildSettings = {
    * lesson `goalCadence` exists to avoid teaching.
    */
   allowedHours: AllowedHours | null;
+  /** Omitted follows the account schedule. Null switches reminders off. */
+  reminderHour?: number | null;
+};
+
+export const SHIFTS = ["morning", "afternoon", "fullDay", "flexible"] as const;
+export const CURRICULA = ["national", "international", "bilingual", "other"] as const;
+export const GOALS = ["read", "write", "color", "puzzle"] as const;
+
+export type ChildSettings = StudyDay & {
+  weekend?: StudyDay;
+  countAppTime?: boolean;
+  schoolGrade?: number;
+  schoolShift?: typeof SHIFTS[number];
+  curriculum?: typeof CURRICULA[number];
+  priorities?: string[];
+  goals?: (typeof GOALS[number])[];
   /**
    * Whether Koda's help is offered to this child at all.
    *
@@ -239,6 +255,38 @@ const clampHours = (value: unknown): AllowedHours | null => {
   return { from, to };
 };
 
+/** Weekend settings replace the entire day, including an explicit no-limit choice. */
+export function studyDay(settings: ChildSettings, now: Date): StudyDay {
+  return settings.weekend && [0, 6].includes(now.getDay()) ? settings.weekend : settings;
+}
+
+function reminder(raw?: Partial<StudyDay> | null) {
+  if (raw?.reminderHour === null) return { reminderHour: null };
+  const hour = clampHour(raw?.reminderHour);
+  return hour === null ? {} : { reminderHour: hour };
+}
+
+function extraSettings(raw: Partial<ChildSettings> | null) {
+  if (!raw) return {};
+  const extra: Partial<ChildSettings> = {};
+  if (raw.countAppTime === true) extra.countAppTime = true;
+  const weekend = raw.weekend;
+  if (weekend && typeof weekend === "object" && "sessionMinutes" in weekend && "allowedHours" in weekend) {
+    extra.weekend = {
+      sessionMinutes: weekend.sessionMinutes === null ? null : clampMinutes(weekend.sessionMinutes) ?? clampMinutes(raw.sessionMinutes),
+      allowedHours: weekend.allowedHours === null ? null : clampHours(weekend.allowedHours) ?? clampHours(raw.allowedHours),
+      ...reminder(weekend),
+    };
+  }
+  const { schoolGrade, schoolShift, curriculum, priorities, goals } = raw;
+  if (schoolGrade !== undefined && Number.isInteger(schoolGrade) && schoolGrade >= 0 && schoolGrade <= 12) extra.schoolGrade = schoolGrade;
+  if (schoolShift && SHIFTS.includes(schoolShift)) extra.schoolShift = schoolShift;
+  if (curriculum && CURRICULA.includes(curriculum)) extra.curriculum = curriculum;
+  if (Array.isArray(priorities) && priorities.length) extra.priorities = [...new Set(priorities.filter(id => typeof id === "string" && id.length <= 80))].slice(0,3);
+  if (Array.isArray(goals) && goals.length) extra.goals = GOALS.filter(goal => goals.includes(goal));
+  return { ...extra, ...reminder(raw) };
+}
+
 /**
  * Read a stored body into a complete, sane settings object.
  *
@@ -247,6 +295,7 @@ const clampHours = (value: unknown): AllowedHours | null => {
  * bad number cannot switch off a cap that was set beside it.
  */
 const sanitise = (raw: Partial<ChildSettings> | null): ChildSettings => ({
+  ...extraSettings(raw),
   sessionMinutes: clampMinutes(raw?.sessionMinutes),
   allowedHours: clampHours(raw?.allowedHours),
   // `!== false`, not `?? true`: anything that is not an explicit "off" leaves

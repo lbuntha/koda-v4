@@ -315,6 +315,7 @@ export interface TodayPick {
 }
 
 export interface RecommendNowOptions {
+  preferredSkills?: ReadonlySet<string>;
   /** How many picks to return. */
   limit?: number;
   learnerAge?: number | null;
@@ -459,6 +460,10 @@ export function recommendNow(catalog: Catalog, options: RecommendNowOptions = {}
       if (!started.has(a.skillId)) {
         const byAge = ageFit(a) - ageFit(b);
         if (byAge !== 0) return byAge;
+      }
+      if (options.preferredSkills) {
+        const preferred = Number(options.preferredSkills.has(b.skillId)) - Number(options.preferredSkills.has(a.skillId));
+        if (preferred) return preferred;
       }
     }
     return byLevel(a, b);

@@ -11,6 +11,13 @@ const ctx = (over: Partial<TodayContext> = {}): TodayContext => ({ age: 6, recen
 const DAY = 24 * 60 * 60 * 1000;
 
 describe("Today's Read pick", () => {
+  it("uses interests for new books while keeping unfinished reading first", () => {
+    const choices = [book("plain"), book("animal", { tags: tags(["animals"]) })];
+    const preferences = ctx({ interests: ["animals"] });
+    expect(pickRead(choices, preferences)?.item.id).toBe("animal");
+    expect(pickRead([...choices, book("open", { stage: "read", updatedAt: 5 })], preferences)?.item.id).toBe("open");
+  });
+
   it("carries on with the book read most recently, whatever its age", () => {
     const books = [book("a", { stage: "read", updatedAt: 1 }), book("b", { stage: "quiz", updatedAt: 5, ages: [12, 14] }), book("c")];
     expect(pickRead(books, ctx())).toMatchObject({ item: { id: "b" }, why: "continue" });

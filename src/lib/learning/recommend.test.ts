@@ -281,3 +281,15 @@ describe("a perfect round on the first day", () => {
     expect(next.lesson?.ref).toBe("counting/l1");
   });
 });
+
+it("breaks ties between ready subjects using parent priorities without opening locked lessons", () => {
+  const addition = lesson("addition", 1, "sums");
+  const locked = lesson("fractions", 1, "parts", ["missing"]);
+  const available = { skills: [], lessons: [counting[0], addition, locked] };
+  const picks = recommendNow(available, {
+    limit: 1,
+    isSatisfied: () => false,
+    preferredSkills: new Set(["fractions", "addition"]),
+  });
+  expect(refs(picks)).toEqual([addition.ref]);
+});

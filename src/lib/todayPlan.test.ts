@@ -28,6 +28,16 @@ const input = (over: Partial<PlanInput> = {}): PlanInput => ({
   ...over,
 });
 
+describe("study allowance", () => {
+  it("fits preferred activities after the lesson without adding a puzzle on reload", () => {
+    const choices = input({ reviewOn: false, goals: ["write"], availableMinutes: 10, puzzle: true });
+    const first = planFor("budget", choices);
+    expect(first.steps.map(step => step.kind)).toEqual(["new", "write"]);
+    expect(planFor("budget", { ...choices, availableMinutes: 2 }).steps).toEqual(first.steps);
+    expect(buildPlan({ ...choices, availableMinutes: 0 }).steps).toEqual([]);
+  });
+});
+
 describe("building today's plan", () => {
   it("goes review, two mistakes (most missed first), new, read, write", () => {
     const plan = buildPlan(input());

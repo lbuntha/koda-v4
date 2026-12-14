@@ -24,7 +24,7 @@
  */
 
 import { fitsAge, isAgeRange, type AgeRange } from "./ages";
-import { overlap, type ContentTags } from "./topics";
+import { overlap, type ContentTags, type Topic } from "./topics";
 import { activeLearnerId } from "./learning/learningLog";
 import { TodaySkips } from "./todaySkips";
 
@@ -39,6 +39,7 @@ export interface TodayContext {
   age: number | null;
   /** What the child did lately, across all three categories. */
   recent: ContentTags;
+  interests?: readonly Topic[];
   /** Swapped out of Today's plan lately; the active learner's swaps when unsaid. */
   skipped?(id: string): boolean;
   /** Milliseconds; now when unsaid. */
@@ -90,9 +91,15 @@ const ageDistance = (ages: AgeRange | null | undefined, age: number | null) =>
 /** The best of `fresh` for this child, or null. Stable: ties keep shelf order. */
 function bestNew<T extends Candidate>(fresh: readonly T[], ctx: TodayContext): Pick<T> | null {
   const ranked = fresh
-    .map((item, order) => ({ item, order, shared: overlap(item.tags, ctx.recent), distance: ageDistance(item.ages, ctx.age) }))
+    .map((item, order) => ({
+      item,
+      order,
+      favorite: Number(ctx.interests?.some((topic) => item.tags.topics.has(topic)) ?? false),
+      shared: overlap(item.tags, ctx.recent),
+      distance: ageDistance(item.ages, ctx.age),
+    }))
     .filter(({ item }) => fitsAge(item.ages, ctx.age))
-    .sort((a, b) => b.shared - a.shared || a.distance - b.distance || a.order - b.order);
+    .sort((a, b) => b.favorite - a.favorite || b.shared - a.shared || a.distance - b.distance || a.order - b.order);
   const top = ranked[0];
   if (!top) return null;
   return top.shared > 0 ? { item: top.item, why: "linked", link: sharedLink(top.item.tags, ctx.recent) } : { item: top.item, why: "new" };

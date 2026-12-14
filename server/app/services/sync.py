@@ -38,6 +38,7 @@ from app.security.permissions import principal_can
 from app.services import coin_ledger, milestones, progress, rewards, xp_ledger
 from app.services import shop as shop_service
 from app.services.rollup import baseline_increments, increments_for
+from app.topics import clean_topics
 
 
 def _as_sync_doc(row: dict[str, Any]) -> SyncDoc:
@@ -400,6 +401,13 @@ async def _apply_mutation(
         # `LEARNER_OWNED_KINDS`.
         raise Forbidden("A learner may only change their own record.")
 
+    if mutation.kind == "interests":
+        if principal.learner_id != mutation.key:
+            raise Forbidden("Only the learner can choose their interests.")
+        topics = clean_topics(mutation.body.get("topics"))
+        if not mutation.deleted and (topics is None or len(topics) > 5 or set(mutation.body) != {"topics"}):
+            raise AppError(400, "invalid_interests", "Choose up to five interests.")
+
     if mutation.kind == "learningGrade":
         if not principal.learner_id:
             if not principal_can(principal, "learner:update") or not await learners.by_id(db, mutation.key, family_id):
@@ -466,7 +474,7 @@ async def _apply_mutation(
         else:
             return Conflict(opId=mutation.op_id, doc=_as_sync_doc(existing))
 
-    owner = mutation.key if mutation.kind == "learningGrade" else mutation.learner_id or principal.learner_id
+    owner = mutation.key if mutation.kind in ("learningGrade", "interests") else mutation.learner_id or principal.learner_id
     if mutation.kind == "progress" and not mutation.deleted:
         # Once a learner has counters, their XP is the server's sum, not a device's copy.
         body = await xp_ledger.settle_progress_xp(db, family_id, mutation.key, body)

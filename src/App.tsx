@@ -24,7 +24,7 @@ import {
 import { ActivityDone, periodKey, recordPractice, useStreak } from "./lib/streak";
 import { earnBadgePrizes, earnStreakPrize } from "./lib/coinEarner";
 import { installFreezeBank } from "./lib/shop";
-import { studyGateNow, useSessionClock, useStudyGate } from "./lib/sessionTime";
+import { nextOpeningHour, studyGateNow, useSessionClock, useStudyGate } from "./lib/sessionTime";
 import { levelFromXp } from "./lib/level";
 import { publishLearnerFigures } from "./lib/profileStats";
 import { Billing } from "./lib/billing";
@@ -511,27 +511,19 @@ export default function App() {
   const [resetToken, setResetToken] = useState<string | null>(resetTokenFromUrl);
   const [verificationToken, setVerificationToken] = useState<string | null>(verificationTokenFromUrl);
 
-  /*
-   * The day's time cap, if this child's grown-up set one.
-   *
-   * Both stores are subscribed rather than read once: a parent changing the cap
-   * on their phone reaches this tablet through sync, and the clock itself moves
-   * while a round runs. `useSessionClock` is what advances it — only while a
-   * round is actually open, so a child reading the Learn page is not spending
-   * their afternoon.
-   */
-  // Word Guess and a Rebus round are play too: before they ticked nothing, so a
-  // child could spend the whole afternoon there with the cap never moving.
-  // Reading a book, tracing and the Khmer Path are study time as well: before
-  // they counted nothing, so a child could spend the afternoon in them.
-  useSessionClock(
-    inRound ||
-      race !== null ||
-      (activeTab === "game" &&
-        ((learnCategory === "lessons" && (wordGuessOpen || Boolean(khmerPathOpen) || (rebusOpen && rebusDeep))) ||
-          (learnCategory === "books" && libraryBookOpen) ||
-          (learnCategory === "trace" && traceDeep))),
-  );
+  // Whole-app timing is opt-in. Account access stays available to switch profiles.
+  const { cap: sessionCap, capReason, dayDone: capSpent, hours: studyHours, outsideHours } = useStudyGate();
+  const rules = ChildSettingsAPI.current();
+  const opensAt = outsideHours ? nextOpeningHour(rules) : 0;
+  const appLimit = Boolean(session?.learnerId && rules.countAppTime);
+  const accountTab = activeTab === "profile" || activeTab === "settings";
+  const appClosed = appLimit && (capSpent || outsideHours);
+  const studying = inRound || race !== null || (activeTab === "game" && (
+    (learnCategory === "lessons" && (wordGuessOpen || Boolean(khmerPathOpen) || (rebusOpen && rebusDeep))) ||
+    (learnCategory === "books" && libraryBookOpen) ||
+    (learnCategory === "trace" && traceDeep)
+  ));
+  useSessionClock(appLimit ? !appClosed && !accountTab && !profileSheetOpen : studying);
   // Someone signed in who opens an invitation link goes straight to the join screen for that room.
   useEffect(() => {
     if (!session || !roomCode) return;
@@ -547,7 +539,6 @@ export default function App() {
     setLearnCategory("lessons");
   }, [session, raceArrival, setLearnCategory]);
 
-  const { cap: sessionCap, capReason, dayDone: capSpent, hours: studyHours, outsideHours } = useStudyGate();
   /*
    * A race begun before the minutes ran out is finished, as a lesson round is:
    * leaving friends mid-race would spoil it for them too. Noted when the race
@@ -1113,7 +1104,7 @@ export default function App() {
   // Every learner — a child on a family device or a student with their own sign-in.
   const childLayout = session.role === "child" || session.role === "student";
   const kodaOnHome = childLayout && activeTab === "home";
-  const showKoda = systemAllows("ui.kodaMascot") && !inLesson && !tracePlayingHere
+  const showKoda = !appClosed && systemAllows("ui.kodaMascot") && !inLesson && !tracePlayingHere
     && !khmerWritingHere && !isLiveVoiceOpen && !isKodaAskOpen;
   const kodaLauncher = showKoda ? (
     <KodaFab
@@ -1175,6 +1166,11 @@ export default function App() {
           </div>
         )}
 
+        {appClosed && !accountTab && activeTab !== "game" ? (
+          outsideHours && studyHours
+            ? <KodaAsleepScreen opensAt={opensAt} />
+            : sessionCap !== null && <DayDoneScreen cap={sessionCap} reason={capReason ?? "parent"} />
+        ) : <>
         {/* TAB 1: THE ACTIVE LESSON'S SKILL — inside the shell, so the sidebar stays
             reachable mid-lesson. contained={false} lets it use the full width. */}
         {activeTab === "game" &&
@@ -1227,7 +1223,7 @@ export default function App() {
                    five-year-old can act on, where "that's it for today" leaves them
                    to work out when today ends. The cap will have reset by then
                    anyway, so nothing is hidden by saying this instead. */
-                <KodaAsleepScreen opensAt={studyHours.from} onGoHome={() => setActiveTab("home")} />
+                <KodaAsleepScreen opensAt={opensAt} onGoHome={() => setActiveTab("home")} />
               ) : learnClosed && dayDone && sessionCap !== null ? (
                 /* Stands in for the picker, the shelf and the trace page rather
                    than sitting beside them: a door a child can still tap is a door
@@ -1254,7 +1250,7 @@ export default function App() {
                   onGoHome={() => setActiveTab("home")}
                 />
               ) : outsideHours && studyHours !== null ? (
-                <KodaAsleepScreen opensAt={studyHours.from} onGoHome={() => setActiveTab("home")} />
+                <KodaAsleepScreen opensAt={opensAt} onGoHome={() => setActiveTab("home")} />
               ) : dayDone && sessionCap !== null ? (
                 <DayDoneScreen cap={sessionCap} reason={capReason ?? "parent"} onOpenPlans={canManageBilling ? () => setActiveTab("family-billing") : undefined} onGoHome={() => setActiveTab("home")} />
               ) : race && session ? (
@@ -1748,6 +1744,7 @@ export default function App() {
               focus={settingsFocus}
             />
           )}
+        </>}
       </>
 
       <UIModal isOpen={profileSheetOpen} onClose={() => setProfileSheetOpen(false)} title="Profile" maxWidth="max-w-2xl">
@@ -1763,7 +1760,7 @@ export default function App() {
       {!kodaOnHome && kodaLauncher}
 
       <KodaAskModal
-        isOpen={isKodaAskOpen}
+        isOpen={!appClosed && isKodaAskOpen}
         onClose={() => setIsKodaAskOpen(false)}
         onStartVoice={() => setIsLiveVoiceOpen(true)}
         context={kodaContext}
@@ -1777,7 +1774,7 @@ export default function App() {
 
       {ageOpen && <AboutYou onClose={() => setAgeOpen(false)} />}
 
-      {avatarOpen && !setupOpen && !ageOpen && (
+      {avatarOpen && !appClosed && !setupOpen && !ageOpen && (
         <AvatarPickerModal
           isOpen
           currentSeed={session?.avatarSeed}
@@ -1799,12 +1796,16 @@ export default function App() {
 
       {/* One level-up moment, whichever activity filled the level. */}
       <UILevelUp level={levelReached} onClose={closeLevelUp} />
-      {session && session.learnerId ? <RewardMoments learnerId={session.learnerId} hold={inRound} /> : session && canManageChildren ? <RewardMoments parent /> : null}
+      {session.learnerId ? (
+        <RewardMoments learnerId={session.learnerId} hold={inRound || appClosed || avatarOpen || ageOpen} />
+      ) : canManageChildren ? (
+        <RewardMoments parent hold={setupOpen || ageOpen} />
+      ) : null}
       <GiftHost />
 
       {/* Global Gemini Live Voice Coach Modal */}
       <LiveVoiceCoachModal
-        isOpen={isLiveVoiceOpen}
+        isOpen={!appClosed && isLiveVoiceOpen}
         onClose={() => setIsLiveVoiceOpen(false)}
         onSwitchToText={kodaWrites ? switchToWrittenKoda : undefined}
         currentLevel={levelFromXp(userProgress.xp)}

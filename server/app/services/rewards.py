@@ -29,6 +29,7 @@ from app.repos import system as system_repo
 from app.services import entitlements, push, shop
 from app.services.coin_ledger import HISTORY_KEPT, num
 from app.services.streaks import run_length
+from app.services.study_schedule import study_day
 
 KIND = "family.reward_ask"
 SHOWN_FOR = timedelta(days=7)
@@ -131,16 +132,16 @@ async def local_today(db: AsyncIOMotorDatabase, family_id: str) -> str:
     return (now() + timedelta(minutes=offset)).date().isoformat()
 
 
-async def daily_cap(db: AsyncIOMotorDatabase, family_id: str, learner: str) -> int | None:
+async def daily_cap(db: AsyncIOMotorDatabase, family_id: str, learner: str, day: str) -> int | None:
     """The child's minutes a day: the grown-up's limit or the Free plan's, whichever is smaller; None for none.
 
     As `effectiveCap` in `src/lib/sessionTime.ts`.
     """
     caps: list[int] = []
     doc = await db.docs.find_one(
-        {"familyId": family_id, "kind": "childSettings", "key": learner, "deleted": {"$ne": True}}, {"body.sessionMinutes": 1}
+        {"familyId": family_id, "kind": "childSettings", "key": learner, "deletedAt": None}, {"body": 1}
     )
-    parent = ((doc or {}).get("body") or {}).get("sessionMinutes")
+    parent = study_day((doc or {}).get("body") or {}, date.fromisoformat(day)).get("sessionMinutes")
     if isinstance(parent, int) and not isinstance(parent, bool) and parent > 0:
         caps.append(parent)
     plan, _ = await entitlements.effective_plan(db, family_id)
@@ -192,7 +193,7 @@ async def progress(
 
     base = {"familyId": family_id, "learnerId": learner, "localDay": day}
     limit = await db.events.find_one({**base, "type": "daily_limit_reached"}, {"_id": 1})
-    cap = await daily_cap(db, family_id, learner)
+    cap = await daily_cap(db, family_id, learner, day)
     play = await db.docs.find_one({"familyId": family_id, "kind": "playTime", "key": learner}, {"body": 1})
     play_body = (play or {}).get("body") or {}
     devices = play_body.get("devices") if play_body.get("day") == day and isinstance(play_body.get("devices"), dict) else {}

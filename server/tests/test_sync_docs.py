@@ -573,3 +573,20 @@ async def test_child_settings_are_one_document_per_child(db, client, parent):
     docs = (await client.get("/sync/changes?since=0&kinds=childSettings", headers=parent)).json()
     by_key = {d["key"]: d["body"]["sessionMinutes"] for d in docs["docs"]}
     assert by_key == {mia["id"]: 20, sam["id"]: 45}
+
+
+async def test_interests_are_learner_owned(client, parent):
+    learner = (await client.post("/learners", headers=parent, json={"displayName": "Mia"})).json()["id"]
+    token = (await client.post(f"/auth/switch/{learner}", headers=parent)).json()["accessToken"]
+    child = {"Authorization": f"Bearer {token}"}
+
+    async def choose(key, topics, op):
+        return await client.post(
+            "/sync/push",
+            headers=child,
+            json={"mutations": [mutation(op, kind="interests", key=key, learnerId=key, body={"topics": topics})]},
+        )
+
+    assert (await choose(learner, ["animals"], "op_interest1")).status_code == 200
+    assert (await choose("other", ["nature"], "op_interest2")).status_code == 403
+    assert (await choose(learner, ["unknown"], "op_interest3")).status_code == 400

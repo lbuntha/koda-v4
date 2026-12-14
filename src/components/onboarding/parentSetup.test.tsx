@@ -12,6 +12,8 @@ const pinSet = vi.fn();
 const pinIsSet = vi.fn();
 
 vi.mock("../../lib/sync", () => ({
+  storageKeyFor: (kind: string, id: string) => kind + id,
+  SyncEngine: { recordDoc: vi.fn() },
   ApiError: class ApiError extends Error {},
   accessToken: async () => "token",
   request: (...args: unknown[]) => request(...args),
@@ -35,6 +37,9 @@ vi.mock("../../lib/push", () => ({
   pushSupport: () => ({ state: "unsupported" }),
 }));
 vi.mock("../../utils/audio", () => ({ playSound: vi.fn() }));
+
+vi.mock("../../lib/learningGrade", () => ({ saveLearningGrade: vi.fn() }));
+vi.mock("../account/StudyRoutine", () => ({ LearningSetup: () => null }));
 
 const { ParentSetup } = await import("./ParentSetup");
 
@@ -79,8 +84,12 @@ describe("ParentSetup", () => {
     fireEvent.change(screen.getByLabelText(/What year was Dara born/), { target: { value: String(year) } });
     // Nine years old: Grade 4 is chosen for them, and can still be changed.
     expect(screen.getByRole("button", { name: "Grade 4" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Grade 3" }));
     request.mockResolvedValueOnce({ id: "l1", displayName: "Dara" });
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Where will Dara learn?");
+    expect(JSON.parse(localStorage.getItem("childSettingsl1")!).schoolGrade).toBe(3);
+    expect((await import("../../lib/learningGrade")).saveLearningGrade).toHaveBeenCalledWith("l1", 3);
     await waitFor(() =>
       expect(request).toHaveBeenCalledWith("/learners", expect.objectContaining({ body: { displayName: "Dara", birthYear: year } })),
     );

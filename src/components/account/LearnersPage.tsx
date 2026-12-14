@@ -1,4 +1,5 @@
-import { suggestedLearningGrade, type LearningGrade } from "../../curriculum";
+import { LearningSetup } from "./StudyRoutine";
+import { isLearningGrade, suggestedLearningGrade, type LearningGrade } from "../../curriculum";
 import { readLearningGrade, saveLearningGrade } from "../../lib/learningGrade";
 import { LearningGradeField } from "../learn/LearningGradeField";
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -107,6 +108,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
   // Held as a draft for the same reason, and written in the same gesture: these
   // are rules about a child, and half-applying them on Cancel would leave a
   // parent believing they had set something they had not.
+  const [newSettings, setNewSettings] = useState<ChildSettings>(CHILD_SETTINGS_DEFAULTS);
   const [settingsDraft, setSettingsDraft] = useState<ChildSettings>(CHILD_SETTINGS_DEFAULTS);
   const [codeResult, setCodeResult] = useState<JoinCodeResult | null>(null);
   const [deleting, setDeleting] = useState<Learner | null>(null);
@@ -144,6 +146,11 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
         token,
         body: { displayName: name.trim(), birthYear: birthYear ? Number(birthYear) : null },
       });
+      if (newSettings !== CHILD_SETTINGS_DEFAULTS) {
+        ChildSettingsAPI.set(created.id, newSettings);
+        if (isLearningGrade(newSettings.schoolGrade)) saveLearningGrade(created.id, newSettings.schoolGrade);
+      }
+      setNewSettings(CHILD_SETTINGS_DEFAULTS);
       const code = await request<JoinCodeResult>(`/learners/${created.id}/join-code`, {
         method: "POST",
         token,
@@ -381,7 +388,14 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
         <FamilyPinCard />
       </div>
 
-      <UIModal isOpen={createOpen} onClose={() => setCreateOpen(false)} title={t("children.add")} footer={<><UIButton variant="secondary" onClick={() => setCreateOpen(false)}>{t("common.cancel")}</UIButton><UIButton variant="primary" isLoading={busy === "create"} disabled={!name.trim()} onClick={() => void createLearner()}>{t("children.createAndCode")}</UIButton></>}><div className="space-y-4"><p className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">{t("children.createNote")}</p><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.name")}</span><input className={field} autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder={t("children.namePlaceholder")} /></label><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.birthYear")} <span className="font-normal text-muted">({t("common.optional").toLocaleLowerCase()})</span></span><input className={field} type="number" min="1900" max={new Date().getFullYear()} value={birthYear} onChange={(event) => setBirthYear(event.target.value)} placeholder="2017" /></label></div></UIModal>
+      <UIModal isOpen={createOpen} onClose={() => setCreateOpen(false)} title={t("children.add")} footer={<><UIButton variant="secondary" onClick={() => setCreateOpen(false)}>{t("common.cancel")}</UIButton><UIButton variant="primary" isLoading={busy === "create"} disabled={!name.trim()} onClick={() => void createLearner()}>{t("children.createAndCode")}</UIButton></>}><div className="space-y-4"><p className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">{t("children.createNote")}</p><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.name")}</span><input className={field} autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder={t("children.namePlaceholder")} /></label><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.birthYear")} <span className="font-normal text-muted">({t("common.optional").toLocaleLowerCase()})</span></span><input className={field} type="number" min="1900" max={new Date().getFullYear()} value={birthYear} onChange={(event) => setBirthYear(event.target.value)} placeholder="2017" /></label>
+        <LearningSetup
+          showGrade
+          value={newSettings}
+          who={name.trim() || t("children.thisChild")}
+          onChange={(patch) => setNewSettings((prev) => ({ ...prev, ...patch }))}
+        />
+      </div></UIModal>
 
       <UIModal isOpen={Boolean(editing)} onClose={() => setEditing(null)} title={t("children.edit")} footer={<><UIButton variant="secondary" onClick={() => setEditing(null)}>{t("common.cancel")}</UIButton><UIButton variant="primary" isLoading={Boolean(editing && busy === `edit:${editing.id}`)} onClick={() => void saveLearner()}>{t("children.save")}</UIButton></>}>
         {editing && <div className="space-y-4"><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.name")}</span><input className={field} value={editing.displayName} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} /></label><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.birthYear")} <span className="font-normal text-muted">({t("common.optional").toLocaleLowerCase()})</span></span><input className={field} type="number" value={editing.birthYear ?? ""} onChange={(event) => setEditing({ ...editing, birthYear: event.target.value ? Number(event.target.value) : null })} /></label><DailyGoalField label={t("home.dailyGoal")} hint={t("children.goalHint", { name: editing.displayName || t("children.thisChild") })} value={goalDraft} onChange={setGoalDraft} />

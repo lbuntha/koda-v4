@@ -44,6 +44,7 @@ from app.repos import (
 )
 from app.repos import users as users_repo
 from app.services import email_notify, mastery, milestones, push, streaks
+from app.services.study_schedule import reminder_due, study_day
 
 log = logging.getLogger("koda.tasks")
 
@@ -1286,22 +1287,37 @@ async def daily_reminders(
         today = local.date().isoformat()
         language = await notify_i18n.language_of_family(db, family_id)
 
-        due_now = [
+        eligible = [
             user_id
             for user_id in people
-            if schedules[user_id]["reminderHour"] == local.hour
-            and not notify_schedule.is_quiet(schedules[user_id], local.hour)
+            if not notify_schedule.is_quiet(schedules[user_id], local.hour)
             and (
                 (allows_reminder and push.wanted_by(PRACTICE_REMINDER, prefs.get(user_id)))
                 or (allows_streak and push.wanted_by(STREAK_ENDING, prefs.get(user_id)))
             )
         ]
-        if not preview and not due_now:
+        if not preview and not eligible:
             continue
-        report["due"] += 1
-
+        rules = {
+            doc["key"]: study_day(doc.get("body") or {}, local.date())
+            async for doc in db.docs.find(
+                {"familyId": family_id, "kind": "childSettings", "deletedAt": None},
+                {"key": 1, "body": 1},
+            )
+        }
+        counted_family = False
         for learner in await learners_repo.for_family(db, family_id):
             learner_id = learner["_id"]
+            rule = rules.get(learner_id, {})
+            due_now = [
+                user_id for user_id in eligible
+                if reminder_due(rule, schedules[user_id]["reminderHour"], local.hour)
+            ]
+            if not preview and not due_now:
+                continue
+            if not counted_family:
+                report["due"] += 1
+                counted_family = True
             name = learner.get("displayName") or notify_i18n.phrase(language, "yourChild")
 
             if await events_repo.practised_on(db, family_id, learner_id, today):

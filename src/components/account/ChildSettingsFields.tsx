@@ -1,14 +1,13 @@
 import React from "react";
 
 import type {
-  AllowedHours,
   ChildSettings,
   GoalCadence,
   StartingPoint,
 } from "../../lib/childSettings";
-import { freePlanMinutes, hourLabel } from "../../lib/sessionTime";
-import { Billing } from "../../lib/billing";
-import { System } from "../../lib/sync";
+import { Row, Choices } from "./SettingControls";
+import { StudyRoutine } from "./StudyRoutine";
+import { LearningPreferences } from "./LearningPreferences";
 import { getCourseUnits, startingPointForAge } from "../../curriculum";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
@@ -33,114 +32,8 @@ import { useStreakOn } from "../../lib/streak";
  * a state a parent chooses, not an absence.
  */
 
-/** The caps a parent actually picks. The store still accepts anything sane. */
-const CAP_CHOICES: (number | null)[] = [null, 15, 20, 30, 45, 60];
-
 /* Worded under `childSettings.cadence.<id>.*`. */
 const CADENCE_CHOICES: { id: GoalCadence }[] = [{ id: "daily" }, { id: "weekly" }];
-
-/** One labelled control in the same shell `DailyGoalField` uses. */
-const Row: React.FC<{
-  icon: React.ReactNode;
-  tint: string;
-  title: string;
-  hint: string;
-  children: React.ReactNode;
-  /** Put the control under the label rather than beside it, when it is wide. */
-  stacked?: boolean;
-}> = ({ icon, tint, title, hint, children, stacked = false }) => (
-  <div
-    className={`rounded-2xl border border-line bg-surface-muted p-4 ${
-      stacked ? "space-y-3" : "flex items-center justify-between gap-4"
-    }`}
-  >
-    <div className="flex min-w-0 items-center gap-3">
-      <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-surface ${tint}`}
-      >
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <h4 className="font-mono text-sm font-bold text-ink">{title}</h4>
-        <p className="text-xs text-muted">{hint}</p>
-      </div>
-    </div>
-    {stacked ? <div>{children}</div> : <div className="shrink-0">{children}</div>}
-  </div>
-);
-
-/** A row of mutually exclusive choices. Wraps rather than scrolls on a phone. */
-const Choices = <T,>({
-  options,
-  value,
-  onSelect,
-  labelOf,
-  keyOf,
-  ariaLabel,
-}: {
-  options: T[];
-  value: T;
-  onSelect(next: T): void;
-  labelOf(option: T): string;
-  keyOf(option: T): string;
-  ariaLabel: string;
-}) => (
-  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={ariaLabel}>
-    {options.map((option) => {
-      const selected = keyOf(option) === keyOf(value);
-      return (
-        <button
-          key={keyOf(option)}
-          type="button"
-          role="radio"
-          aria-checked={selected}
-          onClick={() => {
-            if (selected) return;
-            playSound("pop");
-            onSelect(option);
-          }}
-          className={themeSystem.button(selected ? "primary" : "secondary", "sm")}
-        >
-          {labelOf(option)}
-        </button>
-      );
-    })}
-  </div>
-);
-
-/** The window a parent starts from when they first switch hours on. */
-const DEFAULT_HOURS: AllowedHours = { from: 7, to: 20 };
-
-const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
-
-/**
- * Every hour but one.
- *
- * The one is the other end of the window. `clampHours` refuses `from === to` and
- * returns `null` for it, so a parent who picked "7 AM until 7 AM" would not get
- * a zero-length window — they would get the whole setting switched back off on
- * save, with nothing saying why. Cheaper to make it unpickable.
- */
-const hoursExcept = (taken: number): number[] => HOURS.filter((hour) => hour !== taken);
-
-/**
- * What the window a parent has picked will actually mean, in a sentence.
- *
- * Two independent dropdowns can express a window that wraps midnight, and a
- * parent who set "8 PM" and "7 AM" meaning bedtime has in fact opened the night.
- * Rather than forbid it — some households do play in the evening — the screen
- * reads the setting back, so a wrapped window is something a parent sees here
- * instead of something a child discovers.
- */
-const hoursSummary = (hours: AllowedHours, who: string): string => {
-  const from = hourLabel(hours.from);
-  const to = hourLabel(hours.to);
-  return translate(hours.from < hours.to ? "childSettings.hours.window" : "childSettings.hours.overnight", {
-    who,
-    from,
-    to,
-  });
-};
 
 export interface ChildSettingsFieldsProps {
   value: ChildSettings;
@@ -249,132 +142,10 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
   // `language`: the option labels are words.
   const starts = React.useMemo(() => startChoices(childAge), [childAge, language]);
   const start = chosen(starts, value.startingPoint);
-  /*
-   * On the Free plan the daily minutes are Koda's, not the family's to raise:
-   * the row shows them, locked, instead of the choices. A paid plan gets the
-   * choices back at once.
-   */
-  React.useSyncExternalStore(Billing.subscribe, Billing.version);
-  React.useSyncExternalStore(System.subscribe, System.snapshot);
-  const freeMinutes = freePlanMinutes();
-
   return (
     <div className="space-y-3">
-      <Row
-        stacked
-        icon={<UIArtIcon id="kit-timer" className="h-6 w-6" />}
-        tint="text-indigo-500"
-        title={t("childSettings.playTime.title")}
-        hint={t("childSettings.playTime.hint")}
-      >
-        {freeMinutes !== null ? (
-          <div className="rounded-2xl bg-surface-muted p-3" data-testid="free-plan-time">
-            <p className="text-sm font-black text-ink">{t("childSettings.playTime.freeLocked", { count: freeMinutes })}</p>
-            <p className="mt-1 text-xs text-muted">{t("childSettings.playTime.freeHint")}</p>
-          </div>
-        ) : (
-        <Choices
-          ariaLabel={t("childSettings.playTime.aria")}
-          /* A cap that is not one of the presets — set on another device, or
-             from an older document — joins the row rather than leaving nothing
-             selected, so opening this screen cannot silently change it. */
-          options={
-            CAP_CHOICES.includes(value.sessionMinutes)
-              ? CAP_CHOICES
-              : [...CAP_CHOICES, value.sessionMinutes].sort(
-                  (a, b) => (a ?? -1) - (b ?? -1),
-                )
-          }
-          value={value.sessionMinutes}
-          keyOf={(minutes) => String(minutes)}
-          labelOf={(minutes) => (minutes === null ? t("childSettings.playTime.noLimit") : t("childSettings.playTime.minutes", { count: minutes }))}
-          onSelect={(sessionMinutes) => onChange({ sessionMinutes })}
-        />
-        )}
-        {freeMinutes === null && value.sessionMinutes !== null && (
-          <p className="text-xs text-muted">
-            {t("childSettings.playTime.finish")}
-          </p>
-        )}
-      </Row>
-
-      {/*
-        * When, as against how long. Directly under the cap because a parent
-        * reading one is usually deciding the other, and the two together are the
-        * whole of "how much Koda".
-        */}
-      <Row
-        stacked
-        icon={<UIArtIcon id="kit-hours" className="h-6 w-6" />}
-        tint="text-purple-500"
-        title={t("childSettings.hours.title")}
-        hint={t("childSettings.hours.hint")}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <UIToggle
-            checked={value.allowedHours !== null}
-            onChange={() => {
-              playSound("pop");
-              onChange({ allowedHours: value.allowedHours ? null : DEFAULT_HOURS });
-            }}
-            label={t("childSettings.hours.limit")}
-          />
-          {value.allowedHours && (
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-2 text-xs text-muted">
-                {t("childSettings.hours.from")}
-                <select
-                  aria-label={t("childSettings.hours.opensAt")}
-                  className={themeSystem.field("sm")}
-                  value={value.allowedHours.from}
-                  onChange={(event) =>
-                    onChange({
-                      allowedHours: {
-                        ...(value.allowedHours ?? DEFAULT_HOURS),
-                        from: Number(event.target.value),
-                      },
-                    })
-                  }
-                >
-                  {hoursExcept(value.allowedHours.to).map((hour) => (
-                    <option key={hour} value={hour}>
-                      {hourLabel(hour)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex items-center gap-2 text-xs text-muted">
-                {t("childSettings.hours.until")}
-                <select
-                  aria-label={t("childSettings.hours.shutsAt")}
-                  className={themeSystem.field("sm")}
-                  value={value.allowedHours.to}
-                  onChange={(event) =>
-                    onChange({
-                      allowedHours: {
-                        ...(value.allowedHours ?? DEFAULT_HOURS),
-                        to: Number(event.target.value),
-                      },
-                    })
-                  }
-                >
-                  {hoursExcept(value.allowedHours.from).map((hour) => (
-                    <option key={hour} value={hour}>
-                      {hourLabel(hour)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
-        </div>
-        <p className="text-xs text-muted">
-          {value.allowedHours
-            ? hoursSummary(value.allowedHours, self ? "Koda" : who)
-            : t("childSettings.hours.allDay")}
-        </p>
-      </Row>
-
+      <LearningPreferences showGrade value={value} onChange={onChange} />
+      <StudyRoutine value={value} onChange={onChange} who={who} />
       <Row
         stacked
         icon={<UIArtIcon id="kit-flag" className="h-6 w-6" />}
