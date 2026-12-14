@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DECLINE_MS, DIARY_DAYS, EMPTY_MEMORY, MAX_PER_VISIT, decline, remember, suggest, took, type Offer, type SuggestContext, type SuggestMemory } from "./suggest";
 
 const OFFERS: Offer[] = [
-  { id: "plan", needs: ["finishSoon", "fixMistakes", "studyTime"] },
+  { id: "plan", needs: ["finishSoon", "fixMistakes", "goalNear", "studyTime"] },
   { id: "play", needs: ["rest", "timesUp"] },
   { id: "bed", needs: ["bedtime", "timesUp"] },
   { id: "shelf", needs: ["interest"], topics: ["animals"] },
@@ -35,7 +35,7 @@ describe("Koda's suggestion brain", () => {
   });
 
   it("asks to finish the plan when only a few minutes are left", () => {
-    expect(suggest(ctx({ minutesLeft: 5 }), OFFERS)).toEqual({ need: "finishSoon", offer: "plan", values: { n: "5" } });
+    expect(suggest(ctx({ minutesLeft: 5 }), OFFERS)).toEqual({ need: "finishSoon", offer: "plan", values: { n: "5", steps: "3" } });
     expect(suggest(ctx({ minutesLeft: 6 }), OFFERS)?.need).not.toBe("finishSoon");
   });
 
@@ -129,6 +129,37 @@ describe("Koda remembers across days", () => {
     const memory = took(saidNo(EMPTY_MEMORY, "fun", "wardrobe", ["2026-11-01"]), { need: "fun", offer: "outside", values: {} }, "2026-12-01");
     expect(Object.values(memory.diary ?? {}).flatMap((e) => [...e.yes, ...e.no])).toEqual(["2026-12-01"]);
     expect(DIARY_DAYS).toBe(14);
+  });
+});
+
+describe("Koda says why", () => {
+  const open = { total: 4, done: 1, fixesLeft: 0, minutesLeft: 12 };
+  it("names what the mistakes are about and when they were made", () => {
+    const s = suggest(ctx({ plan: { ...open, fixesLeft: 2, fixAbout: "Math", fixWhen: "yesterday" } }), OFFERS);
+    expect(s).toMatchObject({ need: "fixMistakes", values: { n: "2", about: "Math", when: "yesterday" } });
+  });
+  it("says how long the child has studied when it suggests a rest", () => {
+    expect(suggest(ctx({ plan: done, studiedSinceBreak: 22 }), OFFERS)?.values).toEqual({ n: "22" });
+  });
+  it("says the steps and minutes left", () => {
+    expect(suggest(ctx({ plan: open, minutesLeft: 4 }), OFFERS)?.values).toEqual({ n: "4", steps: "3" });
+    expect(suggest(ctx({ plan: open }), OFFERS)).toMatchObject({ need: "studyTime", values: { steps: "3", minutes: "12" } });
+  });
+});
+
+describe("Koda knows the parent's goals", () => {
+  const open = { total: 4, done: 2, fixesLeft: 0 };
+  it("cheers the child on when a goal is close, after mistakes and before study time", () => {
+    const goal = { id: "plan", left: 1, coins: 20 };
+    expect(suggest(ctx({ plan: open, goal }), OFFERS)).toMatchObject({ need: "goalNear", offer: "plan", values: { goal: "plan", n: "1", coins: "20" } });
+    expect(suggest(ctx({ plan: { ...open, fixesLeft: 1 }, goal }), OFFERS)?.need).toBe("fixMistakes");
+  });
+  it("tells the days goal with its number of days", () => {
+    expect(suggest(ctx({ plan: open, goal: { id: "days", left: 1, coins: 50, need: 5 } }), OFFERS)?.values).toEqual({ goal: "days", n: "1", coins: "50", need: "5" });
+  });
+  it("says nothing about goals when there is none near (or the plan is done)", () => {
+    expect(suggest(ctx({ plan: open, goal: null }), OFFERS)?.need).toBe("studyTime");
+    expect(suggest(ctx({ plan: done, goal: { id: "plan", left: 1, coins: 20 } }), OFFERS)?.need).not.toBe("goalNear");
   });
 });
 

@@ -16,6 +16,7 @@ import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
 import { decline, remember, suggest, took, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
 import { localDayOf } from "../../lib/learning/learningLog";
+import { useRewards, type RewardsView } from "../../lib/rewards";
 import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
 import { useTodayPlan } from "../../components/learn/useTodayPlan";
 import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
@@ -53,7 +54,7 @@ export const FIRST_IDEA_MS = 1500;
  */
 export function homeOffers({ plan, outside }: { plan: boolean; outside: boolean }): Offer[] {
   return [
-    ...(plan ? [{ id: "plan", needs: ["finishSoon", "fixMistakes", "studyTime"] } satisfies Offer] : []),
+    ...(plan ? [{ id: "plan", needs: ["finishSoon", "fixMistakes", "goalNear", "studyTime"] } satisfies Offer] : []),
     { id: "focus", needs: ["studyTime"] },
     { id: "play", needs: ["rest", "timesUp"] },
     { id: "bed", needs: ["bedtime", "timesUp"] },
@@ -207,11 +208,15 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
    */
   const likes = useRef(interests);
   likes.current = interests;
+  /* The parent's goals (online only): Koda cheers when one is close. */
+  const rewards = useRewards(learner);
+  const goals = useRef<RewardsView["goals"] | null>(null);
+  goals.current = rewards && rewards !== "offline" && rewards.enabled ? rewards.goals : null;
   const quiet = useRef(() => {});
   quiet.current = () => {
     if (open || choosing || idea || slowAsk || arranging || leaving.current) return;
     const memory = loadMemory(learner);
-    const next = suggest(suggestContext({ learner, likes: likes.current, memory }), homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }));
+    const next = suggest(suggestContext({ learner, likes: likes.current, memory, goals: goals.current }), homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }));
     if (!next) return;
     saveMemory(learner, remember(memory, next));
     setIdea(next);
@@ -245,7 +250,26 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
     if (s.need === "fun") return t(`world.home.idea.${s.offer}`);
     if (s.need === "timesUp") return v.hour ? t("world.home.suggest.timesUp", { hour: hourLabel(Number(v.hour)) }) : t("world.home.suggest.timesUpTomorrow");
     if (s.need === "interest") return t("world.home.suggest.interest", { topic: t(`topics.name.${v.topic}`) });
-    return t(`world.home.suggest.${s.need}`, v.n ? { n: formatNumber(Number(v.n), language) } : v);
+    const num = (x: string | undefined) => formatNumber(Number(x ?? 0), language);
+    const k = (key: string, vars?: Record<string, string | number>) => t(`world.home.suggest.${key}`, vars);
+    /* The reason, when Koda knows it; else the plain line. */
+    switch (s.need) {
+      case "fixMistakes":
+        if (v.when) return v.about ? k("fixMistakesAbout", { about: v.about, when: k(`when.${v.when}`) }) : k("fixMistakesWhen", { when: k(`when.${v.when}`) });
+        break;
+      case "goalNear":
+        return v.goal === "days" ? k("goalDays", { need: num(v.need), coins: num(v.coins) }) : k("goalPlan", { count: Number(v.n), coins: num(v.coins) });
+      case "rest":
+        if (v.n) return k("restFor", { n: num(v.n) });
+        break;
+      case "finishSoon":
+        if (v.steps) return k("finishSoonSteps", { count: Number(v.steps), n: num(v.n) });
+        break;
+      case "studyTime":
+        if (v.steps && v.minutes) return k("studyTimePlan", { count: Number(v.steps), minutes: num(v.minutes) });
+        break;
+    }
+    return k(s.need, v.n ? { n: num(v.n) } : v);
   };
 
   /* The whole room comes back into view when a panel closes. */

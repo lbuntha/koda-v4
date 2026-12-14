@@ -8019,6 +8019,27 @@
       "slow": "This phone is a little slow for Koda's room. Try the plain view?",
       "stay": "Stay here",
       "suggest": {
+        "fixMistakesAbout": "Let's fix your {about} mistakes from {when}. You can do it!",
+        "fixMistakesWhen": "Mistakes from {when} are waiting. Let's fix them!",
+        "when": {
+          "today": "today",
+          "yesterday": "yesterday",
+          "earlier": "the other day"
+        },
+        "restFor": "You've studied {n} minutes. Great work! Let's rest a little on the play mat.",
+        "finishSoonSteps": {
+          "one": "Only {n} minutes left and 1 thing to go. Let's finish today's plan!",
+          "other": "Only {n} minutes left and {count} things to go. Let's finish today's plan!"
+        },
+        "studyTimePlan": {
+          "one": "It's study time! 1 thing left on today's plan, about {minutes} minutes. Shall we go?",
+          "other": "It's study time! {count} things left on today's plan, about {minutes} minutes. Shall we go?"
+        },
+        "goalPlan": {
+          "one": "Just 1 more thing and you reach your goal: {coins} coins!",
+          "other": "Just {count} more things and you reach your goal: {coins} coins!"
+        },
+        "goalDays": "Learn today and that's {need} days in a row: {coins} coins!",
         "timesUp": "That's all for today. See you at {hour}!",
         "timesUpTomorrow": "That's all for today. See you tomorrow!",
         "finishSoon": "Only {n} minutes left. Let's finish today's plan!",

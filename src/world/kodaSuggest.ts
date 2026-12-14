@@ -1,7 +1,11 @@
 import { ChildSettingsAPI, studyDay, type AllowedHours, type ChildSettings } from "../lib/childSettings";
 import { LearningLog, localDayOf } from "../lib/learning/learningLog";
 import { SessionTimeAPI, nextOpeningHour, studyGateNow, type StudyGate } from "../lib/sessionTime";
-import { planEventsSince, stepDoneAnywhere, storedPlanFor, type TodayPlan } from "../lib/todayPlan";
+import { STEP_MINUTES, planEventsSince, stepDoneAnywhere, storedPlanFor, type TodayPlan } from "../lib/todayPlan";
+import { readReview } from "../lib/learning/review";
+import type { GoalStand } from "../lib/rewards";
+import { SUBJECT_SETTING, parseSubjects, subjectForSkill } from "../lib/subjects";
+import { System } from "../lib/sync";
 import { EMPTY_MEMORY, type SuggestContext, type SuggestMemory } from "../skills/kit/world3d/brain/suggest";
 
 /**
@@ -94,14 +98,59 @@ export function saveMemory(learner: string, memory: SuggestMemory): void {
   }
 }
 
-/** How far today's plan has got, for the brain. */
-export function planProgress(plan: TodayPlan | null, done: readonly boolean[]): SuggestContext["plan"] {
+/** What Koda can say about the waiting mistakes: a skill's subject, and the day a lesson's mistake was last made. */
+export interface MistakeFacts {
+  subjectOf(skillId: string): string | undefined;
+  lastWrongDay(ref: string): string | undefined;
+  today: string;
+}
+
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+/** How far today's plan has got, for the brain, and (given the facts) why its mistakes matter. */
+export function planProgress(plan: TodayPlan | null, done: readonly boolean[], facts?: MistakeFacts): SuggestContext["plan"] {
   if (!plan || !plan.steps.length) return null;
-  return {
+  const open = plan.steps.filter((_, i) => !done[i]);
+  const progress: NonNullable<SuggestContext["plan"]> = {
     total: plan.steps.length,
     done: done.filter(Boolean).length,
-    fixesLeft: plan.steps.filter((s, i) => s.kind === "fix" && !done[i]).length,
+    fixesLeft: open.filter((s) => s.kind === "fix").length,
   };
+  if (!facts) return progress;
+  progress.minutesLeft = open.reduce((sum, step) => sum + STEP_MINUTES[step.kind], 0);
+  const fix = open.find((s) => s.kind === "fix" && s.ref);
+  if (fix?.ref) {
+    const about = facts.subjectOf(fix.ref.split("/")[0]);
+    if (about) progress.fixAbout = about;
+    const day = facts.lastWrongDay(fix.ref);
+    if (day) {
+      const ago = daysBetween(day, facts.today);
+      progress.fixWhen = ago <= 0 ? "today" : ago === 1 ? "yesterday" : "earlier";
+    }
+  }
+  return progress;
+}
+
+/** Fewer steps than this to a goal and Koda mentions it. */
+export const GOAL_NEAR_STEPS = 2;
+
+/**
+ * The parent's goal (Rewards) the child is closest to, if it is close: the plan
+ * goal a step or two away, else the days goal that today would complete.
+ * Null offline (the goals come from the server) or when none is near.
+ */
+export function nearGoal(goals: readonly GoalStand[] | null | undefined): SuggestContext["goal"] {
+  if (!goals) return null;
+  const plan = goals.find((g) => g.id === "plan" && !g.met && (g.total ?? 0) > 0);
+  if (plan) {
+    const needed = Math.ceil(((plan.total ?? 0) * (plan.percent ?? 70)) / 100);
+    const left = needed - (plan.done ?? 0);
+    if (left > 0 && left <= GOAL_NEAR_STEPS) return { id: "plan", left, coins: plan.coins ?? 0 };
+  }
+  const days = goals.find((g) => g.id === "days" && !g.met && (g.need ?? 0) > 0);
+  if (days && (days.need ?? 0) - ((days.run ?? 0) % (days.need ?? 1)) === 1) return { id: "days", left: 1, coins: days.coins ?? 0, need: days.need };
+  return null;
 }
 
 /** The brain's context from parts already read (pure: the tests use this). */
@@ -114,6 +163,7 @@ export function contextFrom(input: {
   studied: number;
   likes: readonly string[];
   memory: SuggestMemory;
+  goal?: SuggestContext["goal"];
 }): SuggestContext {
   const { now, gate, settings } = input;
   return {
@@ -132,11 +182,12 @@ export function contextFrom(input: {
     likes: input.likes,
     memory: input.memory,
     day: localDayOf(now),
+    goal: input.goal ?? null,
   };
 }
 
 /** The brain's context for this child, now, read from the app's stores. */
-export function suggestContext(input: { learner: string; now?: Date; likes: readonly string[]; memory: SuggestMemory }): SuggestContext {
+export function suggestContext(input: { learner: string; now?: Date; likes: readonly string[]; memory: SuggestMemory; goals?: readonly GoalStand[] | null }): SuggestContext {
   const now = input.now ?? new Date();
   const settings = ChildSettingsAPI.for(input.learner);
   const plan = storedPlanFor(input.learner, localDayOf(now));
@@ -148,9 +199,21 @@ export function suggestContext(input: { learner: string; now?: Date; likes: read
     gate,
     settings,
     opensAt: gate.closed ? nextOpeningHour(settings, now) : null,
-    plan: planProgress(plan, done),
+    plan: planProgress(plan, done, mistakeFacts(input.learner, now)),
     studied: studiedSinceBreak(input.learner, SessionTimeAPI.spentToday(input.learner, now)),
     likes: input.likes,
     memory: input.memory,
+    goal: nearGoal(input.goals),
   });
+}
+
+/** The facts from this device: the subjects the owner set, and the child's own mistakes. */
+function mistakeFacts(learner: string, now: Date): MistakeFacts {
+  const subjects = parseSubjects(System.snapshot()[SUBJECT_SETTING]);
+  const mistakes = Object.values(readReview(learner).mistakes);
+  return {
+    subjectOf: (skillId) => subjectForSkill(subjects, skillId)?.name,
+    lastWrongDay: (ref) => mistakes.filter((m) => m.key === ref).map((m) => m.lastWrongDay).sort().pop(),
+    today: localDayOf(now),
+  };
 }

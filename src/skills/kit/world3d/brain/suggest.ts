@@ -10,6 +10,7 @@
  *  1 timesUp     the day's minutes are spent or it is outside allowed hours
  *  2 finishSoon  a few minutes left and the plan is not done
  *  3 fixMistakes the plan has mistakes waiting
+ *    goalNear    one of the parent's goals is a step or a day away
  *  4 rest        studied a while without a break
  *  5 studyTime   the plan is not done and it is study time
  *  6 bedtime     evening, within an hour of closing
@@ -26,7 +27,7 @@
  * needs (time, the plan, mistakes) are never rested.
  */
 
-export type Need = "timesUp" | "finishSoon" | "fixMistakes" | "rest" | "studyTime" | "bedtime" | "interest" | "fun";
+export type Need = "timesUp" | "finishSoon" | "fixMistakes" | "goalNear" | "rest" | "studyTime" | "bedtime" | "interest" | "fun";
 
 /** Something a place can do for a child, and which needs it serves. */
 export interface Offer {
@@ -65,7 +66,18 @@ export interface SuggestContext {
   /** Today's closing hour, or null for none. */
   closesAt: number | null;
   /** Today's plan, or null when there is none yet. */
-  plan: { total: number; done: number; fixesLeft: number } | null;
+  plan: {
+    total: number;
+    done: number;
+    fixesLeft: number;
+    /** About how many minutes the steps not done take. */
+    minutesLeft?: number;
+    /** What the waiting mistakes are about (a subject), and when they were made. */
+    fixAbout?: string;
+    fixWhen?: "today" | "yesterday" | "earlier";
+  } | null;
+  /** A parent's goal that is close: what is `left` (steps or days) and the coins it pays. */
+  goal?: { id: string; left: number; coins: number; need?: number } | null;
   /** Minutes studied since the last break. */
   studiedSinceBreak: number;
   /** The hour study time starts, or null for any time. */
@@ -80,7 +92,7 @@ export interface SuggestContext {
 export interface Suggestion {
   need: Need;
   offer: string;
-  /** Words for the bubble: n (minutes or mistakes), hour, topic. */
+  /** Words for the bubble (the reason): n, steps, minutes, about, when, goal, coins, need, hour, topic. */
   values: Record<string, string>;
 }
 
@@ -111,13 +123,26 @@ function needed(need: Need, ctx: SuggestContext): Record<string, string> | null 
     case "timesUp":
       return ctx.timeUp ? (ctx.opensAt === null ? {} : { hour: String(ctx.opensAt) }) : null;
     case "finishSoon":
-      return planOpen && ctx.minutesLeft !== null && ctx.minutesLeft <= FINISH_SOON_MIN ? { n: String(ctx.minutesLeft) } : null;
+      return planOpen && ctx.minutesLeft !== null && ctx.minutesLeft <= FINISH_SOON_MIN
+        ? { n: String(ctx.minutesLeft), steps: String(plan!.total - plan!.done) }
+        : null;
     case "fixMistakes":
-      return planOpen && plan!.fixesLeft > 0 ? { n: String(plan!.fixesLeft) } : null;
+      if (!planOpen || plan!.fixesLeft <= 0) return null;
+      return {
+        n: String(plan!.fixesLeft),
+        ...(plan!.fixAbout ? { about: plan!.fixAbout } : {}),
+        ...(plan!.fixWhen ? { when: plan!.fixWhen } : {}),
+      };
+    case "goalNear": {
+      const goal = ctx.goal;
+      if (!planOpen || !goal || goal.left <= 0) return null;
+      return { goal: goal.id, n: String(goal.left), coins: String(goal.coins), ...(goal.need !== undefined ? { need: String(goal.need) } : {}) };
+    }
     case "rest":
-      return ctx.studiedSinceBreak >= REST_AFTER_MIN ? {} : null;
+      return ctx.studiedSinceBreak >= REST_AFTER_MIN ? { n: String(ctx.studiedSinceBreak) } : null;
     case "studyTime":
-      return planOpen && (ctx.studyHour === null || ctx.hour >= ctx.studyHour) ? {} : null;
+      if (!planOpen || (ctx.studyHour !== null && ctx.hour < ctx.studyHour)) return null;
+      return { steps: String(plan!.total - plan!.done), ...(plan!.minutesLeft !== undefined ? { minutes: String(plan!.minutesLeft) } : {}) };
     case "bedtime":
       return ctx.closesAt !== null && ctx.hour >= EVENING_HOUR && ctx.hour >= ctx.closesAt - 1 && ctx.hour < ctx.closesAt ? {} : null;
     case "interest":
@@ -156,7 +181,7 @@ function ordered(need: Need, fits: readonly Offer[], memory: SuggestMemory, day:
   return [...tied.slice(shift), ...tied.slice(0, shift), ...open.slice(tied.length)];
 }
 
-const LADDER: readonly Need[] = ["timesUp", "finishSoon", "fixMistakes", "rest", "studyTime", "bedtime", "interest", "fun"];
+const LADDER: readonly Need[] = ["timesUp", "finishSoon", "fixMistakes", "goalNear", "rest", "studyTime", "bedtime", "interest", "fun"];
 
 /** Koda's next suggestion here, or null (nothing fits, or enough said this visit). */
 export function suggest(ctx: SuggestContext, offers: readonly Offer[]): Suggestion | null {

@@ -150,6 +150,24 @@ describe("Koda's Home", () => {
       expect(screen.getByRole("heading", { name: "Today's plan" })).toBeTruthy();
     });
 
+    it("says why: what the mistakes are about and when", () => {
+      day.ctx = { plan: { total: 3, done: 0, fixesLeft: 1, fixAbout: "Math", fixWhen: "yesterday" } };
+      arrive();
+      expect(bubble()?.textContent).toContain("Let's fix your Math mistakes from yesterday");
+    });
+
+    it("cheers when the parent's goal is one thing away", () => {
+      day.ctx = { plan: { total: 4, done: 2, fixesLeft: 0, minutesLeft: 8 }, goal: { id: "plan", left: 1, coins: 20 } };
+      arrive();
+      expect(bubble()?.textContent).toContain("Just 1 more thing and you reach your goal: 20 coins!");
+    });
+
+    it("tells how much is left at study time", () => {
+      day.ctx = { plan: { total: 4, done: 1, fixesLeft: 0, minutesLeft: 12 } };
+      arrive();
+      expect(bubble()?.textContent).toContain("3 things left on today's plan, about 12 minutes");
+    });
+
     it("never offers study when time is up: it says when Koda opens and offers bed", () => {
       day.ctx = { timeUp: true, opensAt: 16, plan: { total: 3, done: 0, fixesLeft: 2 } };
       arrive();
@@ -171,6 +189,7 @@ describe("Koda's Home", () => {
     it("counts a rest on the play mat as a break", () => {
       day.ctx = { studiedSinceBreak: 20 };
       arrive();
+      expect(bubble()?.textContent).toContain("You've studied 20 minutes");
       expect(bubble()?.textContent).toContain("rest a little");
       fireEvent.click(screen.getByRole("button", { name: "Let's go!" }));
       expect(markBreak).toHaveBeenCalled();
