@@ -82,10 +82,15 @@ function TodayPlanKeeper({ completedLevels }: { completedLevels: Record<number, 
   return null;
 }
 
-export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false, completedLevels }: {
+export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false, completedLevels, status, appPlaces, onPlace }: {
   learner: string;
   /** Without it the room is the child's Home: no Back, and Plain view (when given) instead. */
   onBack?: () => void;
+  /** The app's coins, XP and bell, at the top left (the room is the child's whole screen). */
+  status?: React.ReactNode;
+  /** The app's other places, in the menu under "Go to". */
+  appPlaces?: readonly { id: string; label: string }[];
+  onPlace?(id: string): void;
   /** Switch to the usual Home page on this device. */
   onPlainView?: () => void;
   onShop(): void;
@@ -329,7 +334,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
       hideTitle
       backLabel={t("world.home.back")}
       onBack={onBack || open || arranging ? () => (arranging ? stopArranging() : open ? setOpen(null) : onBack?.()) : undefined}
-      inPage={!onBack}
+      lead={status}
       tint="#f5f3ff"
       testId="koda-home"
       action={<>
@@ -399,11 +404,21 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                 <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")} />
               )}
               {!choosing && !open && !arranging && (
-                <GlassMenu label={t("world.home.menu")} icon={<LayoutGrid className="size-6" aria-hidden />} items={[
-                  ...(onPlanStep ? [{ id: "plan" as const, label: t("world.home.plan") }] : []),
-                  ...HOME_SPOTS.map((spot) => ({ id: spot.id, label: t(spot.label) })),
-                  { id: "arrange" as const, label: t("world.home.arrange.menu") },
-                ]} onPick={(id) => (id === "arrange" ? startArranging() : go(id))} />
+                <GlassMenu<string> label={t("world.home.menu")} icon={<LayoutGrid className="size-6" aria-hidden />} sections={[
+                  {
+                    title: appPlaces?.length ? t("world.home.inRoom") : undefined,
+                    items: [
+                      ...(onPlanStep ? [{ id: "plan", label: t("world.home.plan") }] : []),
+                      ...HOME_SPOTS.map((spot) => ({ id: spot.id, label: t(spot.label) })),
+                      { id: "arrange", label: t("world.home.arrange.menu") },
+                    ],
+                  },
+                  ...(appPlaces?.length ? [{ title: t("world.home.goTo"), items: appPlaces.map((p) => ({ id: `place:${p.id}`, label: p.label })) }] : []),
+                ]} onPick={(id) => {
+                  if (id === "arrange") startArranging();
+                  else if (id.startsWith("place:")) onPlace?.(id.slice("place:".length));
+                  else go(id as SpotId | "plan");
+                }} />
               )}
             </div>
 

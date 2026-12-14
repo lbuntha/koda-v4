@@ -8018,6 +8018,8 @@
       "kodaRoom": "Koda's room",
       "slow": "This phone is a little slow for Koda's room. Try the plain view?",
       "stay": "Stay here",
+      "inRoom": "In my room",
+      "goTo": "Go to",
       "suggest": {
         "fixMistakesAbout": "Let's fix your {about} mistakes from {when}. You can do it!",
         "fixMistakesWhen": "Mistakes from {when} are waiting. Let's fix them!",

@@ -59,7 +59,7 @@ function usePageBox(on: boolean): Box | null {
   }, [on]);
   return on ? box : null;
 }
-export function WorldScreen({ title, hideTitle = false, onBack, backLabel, action, tint, testId, inPage = false, children }: {
+export function WorldScreen({ title, hideTitle = false, onBack, backLabel, action, lead, tint, testId, inPage = false, children }: {
   title: string;
   /** Keep the title for screen readers only: the scene speaks for itself. */
   hideTitle?: boolean;
@@ -70,6 +70,8 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
   backLabel: string;
   /** A button on the right of the header (Go outside). */
   action?: ReactNode;
+  /** On the left of the header, after Back: the app's coins, XP and bell when the place is the child's Home. */
+  lead?: ReactNode;
   /** The colour the screen fades from and to. */
   tint: string;
   testId: string;
@@ -103,11 +105,14 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
     <div className={box ? "fixed z-30 flex flex-col overflow-hidden bg-violet-50" : "fixed inset-0 z-[45] flex h-[100dvh] w-screen flex-col bg-violet-50"} style={box ?? undefined} data-testid={testId}>
       {/* The scene fills the screen; the header floats over it as small chips. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3" style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top))" }}>
-        {onBack ? (
-          <UIButton variant="secondary" size="sm" icon={<ArrowLeft aria-hidden />} aria-label={backLabel} onClick={onBack} className="pointer-events-auto koda-glass rounded-full">
-            <span className="hidden sm:inline">{backLabel}</span>
-          </UIButton>
-        ) : <span />}
+        <div className="flex min-w-0 items-center gap-1.5">
+          {onBack && (
+            <UIButton variant="secondary" size="sm" icon={<ArrowLeft aria-hidden />} aria-label={backLabel} onClick={onBack} className="pointer-events-auto koda-glass rounded-full">
+              <span className="hidden sm:inline">{backLabel}</span>
+            </UIButton>
+          )}
+          {lead}
+        </div>
         <h1 className={hideTitle ? "sr-only" : "koda-glass min-w-0 truncate rounded-full px-4 py-1.5 text-center text-base font-black text-ink"}>{title}</h1>
         <div className="pointer-events-auto flex items-center gap-1.5">
           {action}

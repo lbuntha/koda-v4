@@ -14,12 +14,25 @@ export function FloatingButton({ label, icon, open, onClick }: { label: string; 
   );
 }
 
+/** One group of a menu, with an optional small heading. */
+export interface GlassMenuSection<I extends string> {
+  title?: string;
+  items: readonly { id: I; label: string }[];
+}
+
 /**
  * A round button that opens a small frosted-glass menu above it, so the scene
  * keeps the whole screen. Items arrive one after another and the menu glides
- * away when closed. Escape closes.
+ * away when closed. Escape closes. Sections (each with a small heading) for a
+ * longer menu, which scrolls rather than leave the screen.
  */
-export function GlassMenu<I extends string>({ label, icon, items, onPick }: { label: string; icon: ReactNode; items: readonly { id: I; label: string }[]; onPick(id: I): void }) {
+export function GlassMenu<I extends string>({ label, icon, items = [], sections, onPick }: {
+  label: string;
+  icon: ReactNode;
+  items?: readonly { id: I; label: string }[];
+  sections?: readonly GlassMenuSection<I>[];
+  onPick(id: I): void;
+}) {
   const [open, setOpen] = useState(false);
   const menu = usePresence(open);
   useEffect(() => {
@@ -28,19 +41,29 @@ export function GlassMenu<I extends string>({ label, icon, items, onPick }: { la
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [open]);
+  const groups = sections ?? [{ items }];
+  let n = 0;
   return (
     <div className="absolute right-3 z-20" style={corner}>
       {menu.mounted && (
-        <ul role="menu" aria-hidden={menu.leaving || undefined} aria-label={label} className={`${menu.leaving ? "koda-pop-out" : "koda-thought"} koda-glass absolute bottom-16 right-0 w-48 origin-bottom-right rounded-3xl p-1.5`}>
-          {items.map((item, i) => (
-            <li key={item.id} role="none" className="koda-item-in" style={{ "--i": i } as React.CSSProperties}>
-              <button type="button" role="menuitem" onClick={() => { setOpen(false); onPick(item.id); }}
-                className="koda-press flex min-h-11 w-full items-center rounded-2xl px-3 text-left text-sm font-bold text-slate-900 hover:bg-white/60 active:bg-white/80">
-                {item.label}
-              </button>
-            </li>
+        <div aria-hidden={menu.leaving || undefined} className={`${menu.leaving ? "koda-pop-out" : "koda-thought"} koda-glass absolute bottom-16 right-0 w-52 origin-bottom-right overflow-y-auto overscroll-contain rounded-3xl p-1.5`}
+          style={{ maxHeight: "calc(100dvh - 9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))" }}>
+          {groups.map((group, g) => (
+            <ul key={g} role="menu" aria-label={group.title ?? label} className={g ? "mt-1 border-t border-white/50 pt-1" : undefined}>
+              {group.title && (
+                <li role="none" className="px-3 pb-0.5 pt-1.5 text-[11px] font-black uppercase tracking-wide text-violet-900/60">{group.title}</li>
+              )}
+              {group.items.map((item) => (
+                <li key={item.id} role="none" className="koda-item-in" style={{ "--i": n++ } as React.CSSProperties}>
+                  <button type="button" role="menuitem" onClick={() => { setOpen(false); onPick(item.id); }}
+                    className="koda-press flex min-h-11 w-full items-center rounded-2xl px-3 text-left text-sm font-bold text-slate-900 hover:bg-white/60 active:bg-white/80">
+                    {item.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
       )}
       <FloatingButton label={label} icon={icon} open={open} onClick={() => setOpen((o) => !o)} />
     </div>
