@@ -400,3 +400,45 @@ describe("an account that could never sync", () => {
     await vi.waitFor(() => expect(Outbox.size()).toBe(0));
   });
 });
+
+describe("a phone shared by two children", () => {
+  const signInAs = (learnerId: string) =>
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({
+        accessToken: `token-${learnerId}`, refreshToken: "r", expiresAt: Date.now() + 600_000,
+        deviceId: "d_1", familyId: "f_1", role: "child", learnerId,
+      }),
+    );
+  const coins = (learnerId: string) => ({ opId: `op_${learnerId}`, kind: "coinDevice", key: `${learnerId}:d_1`, learnerId, body: { earned: 5, spent: 0 }, baseRev: 0 });
+
+  it("sends only the signed-in child's work, and keeps the other child's until they are back", async () => {
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify({
+      events: [{ ...event("e_mia"), learnerId: "l_mia" }],
+      mutations: [coins("l_mia"), { opId: "op_setting", kind: "skill", key: "counting", body: {}, baseRev: 0 }],
+    }));
+    signInAs("l_tom");
+    const fetchMock = okPush();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { SyncEngine, Outbox } = await load();
+    SyncEngine.record([{ ...event("e_tom"), learnerId: "l_tom" }]);
+    await vi.waitFor(() => expect(Outbox.size()).toBe(2));
+
+    const pushes = fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/sync/push")).map(([, init]) => JSON.parse(init.body));
+    expect(pushes.flatMap((b) => b.events.map((e: { id: string }) => e.id))).toEqual(["e_tom"]);
+    expect(pushes.flatMap((b) => b.mutations.map((m: { opId: string }) => m.opId))).toEqual(["op_setting"]);
+    expect(Outbox.peek(10).map((e) => e.id)).toEqual(["e_mia"]);
+    expect(Outbox.peekMutations(10).map((m) => m.opId)).toEqual(["op_l_mia"]);
+  });
+
+  it("knows whose a record is from its key when it carries no learner", async () => {
+    const { Outbox } = await load();
+    const belongs = (await import("./outbox")).belongsTo;
+    expect(belongs({ ...coins("l_mia"), learnerId: undefined }, "l_mia")).toBe(true);
+    expect(belongs({ ...coins("l_mia"), learnerId: undefined }, "l_tom")).toBe(false);
+    expect(belongs({ opId: "x", kind: "playTime", key: "l_mia", body: {}, baseRev: 0 }, "l_tom")).toBe(false);
+    expect(belongs({ opId: "x", kind: "skill", key: "counting", body: {}, baseRev: 0 }, "l_tom")).toBe(true);
+    expect(Outbox).toBeDefined();
+  });
+});

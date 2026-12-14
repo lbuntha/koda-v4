@@ -220,9 +220,11 @@ export async function flush(): Promise<void> {
     // A global erase must invalidate this device's offline queue before it can
     // recreate the records the operator removed.
     await refreshMaintenanceVersions();
-    while (Outbox.size()) {
-      const events = Outbox.peek(BATCH_SIZE);
-      const mutations = Outbox.peekMutations(BATCH_SIZE);
+    /* A shared phone: only this sign-in's own work goes; another child's waits for them (see belongsTo). */
+    const learner = session.learnerId ?? null;
+    while (Outbox.sizeFor(learner)) {
+      const events = Outbox.peekFor(learner, BATCH_SIZE);
+      const mutations = Outbox.peekMutationsFor(learner, BATCH_SIZE);
       const token = await accessToken();
       if (!token) {
         setStatus({ state: "signed-out" });

@@ -26,6 +26,23 @@ export interface Mutation {
 const STORAGE_KEY = "koda_outbox_v1";
 
 /**
+ * Whether a queued record is this learner's to send.
+ *
+ * A family phone is shared: one child plays, signs out, another signs in, and
+ * the first child's rounds and coins are still waiting here. Sent under the
+ * second child's sign-in, the server would refuse the records and stamp the
+ * rounds with the wrong child. So each waits for its own child. Whose it is:
+ * its `learnerId`, else its key (`<learner>` or `<learner>:<device>`, learner
+ * ids start `l_`). A record that is nobody's (a setting) is anyone's to send.
+ */
+export function belongsTo<T extends { learnerId?: string | null; key?: string }>(item: T, learner: string): boolean {
+  if (item.learnerId) return item.learnerId === learner;
+  const key = item.key ?? "";
+  if (key === learner || key.startsWith(`${learner}:`)) return true;
+  return !key.startsWith("l_");
+}
+
+/**
  * Roughly 65 rounds of full detail — comfortably more than a child produces
  * between connections, and small enough to stay inside a storage quota next to
  * everything else the app keeps.
@@ -72,6 +89,18 @@ export const Outbox = {
   peek: (limit: number): LearningEvent[] => queue.events.slice(0, limit),
 
   peekMutations: (limit: number): Mutation[] => queue.mutations.slice(0, limit),
+
+  /** What a sign-in may send: everything for an adult (null), else this learner's own and nobody's. */
+  peekFor: (learner: string | null, limit: number): LearningEvent[] =>
+    (learner ? queue.events.filter((e) => belongsTo(e, learner)) : queue.events).slice(0, limit),
+
+  peekMutationsFor: (learner: string | null, limit: number): Mutation[] =>
+    (learner ? queue.mutations.filter((m) => belongsTo(m, learner)) : queue.mutations).slice(0, limit),
+
+  sizeFor: (learner: string | null): number =>
+    learner
+      ? queue.events.filter((e) => belongsTo(e, learner)).length + queue.mutations.filter((m) => belongsTo(m, learner)).length
+      : queue.events.length + queue.mutations.length,
 
   /**
    * Queue events, and hand back any the queue could not keep.
