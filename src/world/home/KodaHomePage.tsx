@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DoorOpen, LayoutGrid, X } from "lucide-react";
+import { ArrangeBar } from "../../skills/kit/world3d/ui/ArrangeBar";
+import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/kit/world3d/house/furniture";
+import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID } from "./homeFurniture";
+import { loadHomeLayout, saveHomeLayout, storedPieces } from "./homeLayout";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
 import { GlassMenu } from "../../skills/kit/world3d/ui/GlassMenu";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
@@ -60,6 +64,40 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   const room = useRef<HomeHandle | null>(null);
   const where = useRef<SpotId>(startSpot ?? "play");
 
+  /* Moving the furniture: the room as this child has it, and the piece chosen to move. */
+  const [layout, setLayoutState] = useState<Layout>(() => loadHomeLayout(learner));
+  const layoutNow = useRef(layout);
+  layoutNow.current = layout;
+  const [arranging, setArranging] = useState(false);
+  const arrangeShown = usePresence(arranging);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const places = chosen ? placesFor(layout, chosen, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID) : [];
+  const choose = (id: string | null) => {
+    setChosen(id);
+    const where = id ? placesFor(layoutNow.current, id, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID) : [];
+    room.current?.markPlaces(where, id && slotOf(layoutNow.current, id) ? id : null);
+  };
+  const applyLayout = (next: Layout) => {
+    setLayoutState(next);
+    layoutNow.current = next;
+    saveHomeLayout(learner, next);
+    setChosen(null);
+    void room.current?.setLayout(next, { animate: true });
+  };
+  const startArranging = () => {
+    setIdea(null);
+    setOpen(null);
+    setChosen(null);
+    setArranging(true);
+    room.current?.arrange(true);
+    room.current?.look(null);
+  };
+  const stopArranging = () => {
+    setArranging(false);
+    setChosen(null);
+    room.current?.arrange(false);
+  };
+
   /** Koda's suggestion after standing quietly a while ("Shall we read?"). */
   const [idea, setIdea] = useState<Idea | null>(null);
   const ideaShown = usePresence(idea);
@@ -110,7 +148,7 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   const lastIdea = useRef<Idea | null>(null);
   const quiet = useRef(() => {});
   quiet.current = () => {
-    if (open || choosing || idea || leaving.current) return;
+    if (open || choosing || idea || arranging || leaving.current) return;
     const all: Idea[] = [...(onPlanStep ? (["plan"] as const) : []), "focus", "play", "wardrobe", "characters", "shelf", ...(onOutside ? (["outside"] as const) : [])];
     const pool = all.filter((i) => i !== lastIdea.current);
     const next = pool[Math.floor(Math.random() * pool.length)];
@@ -159,7 +197,7 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
       title={t("world.home.title")}
       hideTitle
       backLabel={t("world.home.back")}
-      onBack={() => (open ? setOpen(null) : onBack())}
+      onBack={() => (arranging ? stopArranging() : open ? setOpen(null) : onBack())}
       tint="#f5f3ff"
       testId="koda-home"
       action={onOutside && (
@@ -182,11 +220,30 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
                   const first = room.current === null;
                   room.current = handle;
                   handle.onQuiet = () => quiet.current();
+                  void handle.setLayout(layoutNow.current);
+                  handle.arrange(arranging);
                   if (first && fromOutside && !open) void handle.comeIn();
                   else handle.standAt(where.current);
                   if (open) handle.look(open === "plan" ? "focus" : open);
                 }}
                 onPick={(id) => {
+                  if (arranging) {
+                    /* Arranging: a piece to move, then a glowing place for it. */
+                    let slot = id.startsWith("slot:") ? id.slice("slot:".length) : null;
+                    if (id.startsWith("piece:")) {
+                      const piece = id.slice("piece:".length);
+                      /* A piece standing in a glowing place: swap with it, rather than choose it. */
+                      const there = slotOf(layoutNow.current, piece);
+                      if (!chosen || chosen === piece || !there || !places.includes(there)) return choose(chosen === piece ? null : piece);
+                      slot = there;
+                    }
+                    if (slot && chosen) {
+                      const out = moveTo(layoutNow.current, chosen, slot, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID);
+                      if (out) applyLayout(out.layout);
+                      return;
+                    }
+                    return choose(null);
+                  }
                   if (id === "door") return askWhere();
                   /* Koda is off to where the child tapped: whatever was open closes. */
                   if (id === "ground") {
@@ -197,19 +254,33 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
                   if (spot) go(spot.id);
                 }}
               />
-              {!choosing && !open && (
+              {!choosing && !open && !arranging && (
                 <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")} />
               )}
-              {!choosing && !open && (
+              {!choosing && !open && !arranging && (
                 <GlassMenu label={t("world.home.menu")} icon={<LayoutGrid className="size-6" aria-hidden />} items={[
                   ...(onPlanStep ? [{ id: "plan" as const, label: t("world.home.plan") }] : []),
                   ...HOME_SPOTS.map((spot) => ({ id: spot.id, label: t(spot.label) })),
-                ]} onPick={go} />
+                  { id: "arrange" as const, label: t("world.home.arrange.menu") },
+                ]} onPick={(id) => (id === "arrange" ? startArranging() : go(id))} />
               )}
             </div>
 
 
-            {ideaShown.mounted && !open && !choosing && (
+            {arrangeShown.mounted && (
+              <ArrangeBar leaving={arrangeShown.leaving}
+                hint={t(!chosen ? "world.home.arrange.pickPiece" : places.length ? "world.home.arrange.pickPlace" : "world.home.arrange.noPlace")}
+                stored={storedPieces(layout).map((id) => ({ id, label: t(HOME_PIECE_BY_ID.get(id)?.label ?? id) }))}
+                storedLabel={t("world.home.arrange.stored")}
+                chosen={chosen}
+                onChoose={(id) => choose(chosen === id ? null : id)}
+                putAwayLabel={t("world.home.arrange.putAway")}
+                onPutAway={chosen && putAway(layout, chosen, HOME_PIECE_BY_ID) ? () => applyLayout(putAway(layoutNow.current, chosen, HOME_PIECE_BY_ID)!) : undefined}
+                doneLabel={t("world.home.arrange.done")}
+                onDone={stopArranging} />
+            )}
+
+            {ideaShown.mounted && !open && !choosing && !arranging && (
               <GlassBubble leaving={ideaShown.leaving} title={t(`world.home.idea.${ideaShown.mounted}`)} actions={[
                 { label: t("world.home.idea.yes"), primary: true, onClick: () => takeIdea(ideaShown.mounted!) },
                 { label: t("world.home.idea.notNow"), onClick: () => {

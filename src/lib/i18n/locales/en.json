@@ -7951,6 +7951,23 @@
         "outside": "Let's go out to Koda City!",
         "yes": "Let's go!",
         "notNow": "Not now"
+      },
+      "arrange": {
+        "menu": "Move furniture",
+        "pickPiece": "Tap something to move",
+        "pickPlace": "Now tap a glowing place",
+        "noPlace": "There is no place for this one",
+        "stored": "Put away",
+        "putAway": "Put away",
+        "done": "Done"
+      },
+      "piece": {
+        "wardrobe": "Wardrobe",
+        "mirror": "Mirror",
+        "shelf": "Shelf",
+        "desk": "Desk",
+        "bed": "Bed",
+        "plant": "Plant"
       }
     },
     "city": {

@@ -102,6 +102,43 @@ describe("Koda's Home room", () => {
     expect(glasses.parent).toBe(head);
   });
 
+  it("takes the cap off too before bed, onto the desk, and wears both again in the morning", async () => {
+    const { home, avatar } = room();
+    const head = new three.Group();
+    head.position.y = 1.6;
+    avatar.root.add(head);
+    const glasses = new three.Group();
+    glasses.name = "koda-glasses";
+    glasses.add(new three.Mesh(new three.BoxGeometry(0.4, 0.1, 0.05)));
+    head.add(glasses);
+    const cap = new three.Group();
+    cap.name = "koda-cap";
+    cap.position.y = 0.3;
+    cap.add(new three.Mesh(new three.SphereGeometry(0.3, 8, 6)));
+    head.add(cap);
+    home.sleep(true);
+    let capOnDesk = false;
+    for (let i = 0; i < 1800; i++) {
+      home.update(1 / 60, i / 60);
+      if (cap.parent !== head) {
+        const at = cap.getWorldPosition(new three.Vector3());
+        if (Math.hypot(at.x - 1.86, at.z - 0.22) < 0.05 && at.y > 0.69 && at.y < 1) capOnDesk = true;
+      }
+      await Promise.resolve();
+    }
+    expect(capOnDesk).toBe(true);
+    expect(cap.parent).not.toBe(head);
+    expect(glasses.parent).not.toBe(head);
+    expect(avatar.setPose.mock.lastCall![0].lie).toBeGreaterThan(0.8);
+    home.sleep(false);
+    for (let i = 0; i < 1800 && (cap.parent !== head || glasses.parent !== head); i++) {
+      home.update(1 / 60, 40 + i / 60);
+      await Promise.resolve();
+    }
+    expect(glasses.parent).toBe(head);
+    expect(cap.parent).toBe(head);
+  });
+
   it("speaks up after standing quietly 5–10 seconds, but never while asleep", async () => {
     const { home } = room();
     const quiet = vi.fn();
@@ -178,5 +215,53 @@ describe("Koda's Home room", () => {
     home.dispose();
     expect(avatar.root.parent).toBeNull();
     expect(ctx.scene.children).toHaveLength(0);
+  });
+
+  describe("arranging the furniture", () => {
+    it("picks pieces and glowing places while arranging, the corners otherwise", () => {
+      const { home } = room();
+      home.arrange(true);
+      expect([...home.pickables().keys()].sort()).toEqual(["piece:bed", "piece:desk", "piece:mirror", "piece:plant", "piece:shelf", "piece:wardrobe"]);
+      home.markPlaces(["leftBack", "backMiddle"], "desk");
+      expect([...home.pickables().keys()].filter((k) => k.startsWith("slot:")).sort()).toEqual(["slot:backMiddle", "slot:leftBack"]);
+      home.arrange(false);
+      expect([...home.pickables().keys()]).toContain("spot:focus");
+      expect([...home.pickables().keys()]).not.toContain("slot:leftBack");
+    });
+
+    it("floats a piece to its new place, and the corner moves with it", async () => {
+      const { home, avatar } = room();
+      home.arrange(true);
+      const done = home.setLayout({ leftBack: "desk", leftFront: "bed", backLeft: "mirror", backRight: "shelf", rightBack: "wardrobe", corner: "plant" }, { animate: true });
+      expect(await play(home, done)).toBe(true);
+      const desk = home.pickables().get("piece:desk")!;
+      expect(desk.position.x).toBeCloseTo(-2.15, 5);
+      expect(desk.position.z).toBeCloseTo(0.1, 5);
+      expect(desk.position.y).toBe(0);
+      home.arrange(false);
+      /* Studying now happens at the desk's new place: Koda sits on its stool, face still toward the child. */
+      home.study(true);
+      for (let i = 0; i < 900; i++) {
+        home.update(1 / 60, 30 + i / 60);
+        await Promise.resolve();
+      }
+      const pose = avatar.setPose.mock.lastCall![0];
+      expect(pose.sit).toBeGreaterThan(0.8);
+      expect(avatar.root.position.x).toBeLessThan(-1);
+      expect(Math.abs(avatar.root.rotation.y)).toBeLessThanOrEqual(0.95);
+    });
+
+    it("sleeps in the bed wherever it stands (along the back wall too)", async () => {
+      const { home, avatar } = room();
+      await home.setLayout({ leftBack: "wardrobe", backMiddle: "bed", backLeft: "mirror", backRight: "shelf", rightBack: "desk", leftFront: "plant" });
+      home.sleep(true);
+      for (let i = 0; i < 1500; i++) {
+        home.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+      expect(avatar.setPose.mock.lastCall![0].lie).toBeGreaterThan(0.8);
+      expect(avatar.root.position.z).toBeLessThan(0.2);
+      expect(Math.abs(avatar.root.position.x)).toBeLessThan(1.3);
+    });
   });
 });

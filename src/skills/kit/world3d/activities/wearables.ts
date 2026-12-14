@@ -3,6 +3,8 @@ import type { Vec3 } from "../physics";
 
 /** Koda's glasses: one group on the head (built in avatar/accessories). */
 export const GLASSES = "koda-glasses";
+/** Koda's cap: one group on the head (built in avatar/accessories). */
+export const CAP = "koda-cap";
 
 /** Where a thing taken off is put down: a spot in `space` (its middle), turned by `yaw`. */
 export interface PutDown {

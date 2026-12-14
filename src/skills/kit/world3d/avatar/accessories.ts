@@ -1,6 +1,6 @@
 import { CapsuleGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector3, type Object3D } from "three";
 import type { Outfit } from "../../../../lib/wardrobe";
-import { GLASSES } from "../activities/wearables";
+import { CAP, GLASSES } from "../activities/wearables";
 
 /** Work in the original GLB's local coordinates, before any scene-specific scaling. */
 export function dressModel(model: Object3D, outfit: Outfit) {
@@ -17,12 +17,19 @@ export function dressModel(model: Object3D, outfit: Outfit) {
   };
 
   if (outfit.hat) {
+    /* One group, its middle inside the crown, named so a place can take the cap off (see activities/wearables). */
+    const cap = new Group();
+    cap.name = CAP;
+    const mid = new Vector3(0, 0.6, 0.3);
+    cap.position.copy(mid);
+    head.add(cap);
+    const part = (color: string, x: number, y: number, z: number, w: number, h: number, d: number) => oval(cap, color, x - mid.x, y - mid.y, z - mid.z, w, h, d);
     // A short crown leaves the ear tips visible on the long-eared models.
-    oval(head, outfit.hat, 0, 0.61, 0.11, 0.79, 0.41, 0.66);
-    oval(head, outfit.hat, 0, 0.55, 0.55, 0.76, 0.055, 0.48).rotation.x = 0.08;
-    oval(head, "#f9a8c9", 0, 1.02, 0.11, 0.082, 0.046, 0.082);
-    oval(head, "#ffffff", 0, 0.78, 0.725, 0.103, 0.103, 0.03).rotation.x = -0.33;
-    oval(head, "#8b5cf6", 0, 0.78, 0.753, 0.061, 0.061, 0.02).rotation.x = -0.33;
+    part(outfit.hat, 0, 0.61, 0.11, 0.79, 0.41, 0.66);
+    part(outfit.hat, 0, 0.55, 0.55, 0.76, 0.055, 0.48).rotation.x = 0.08;
+    part("#f9a8c9", 0, 1.02, 0.11, 0.082, 0.046, 0.082);
+    part("#ffffff", 0, 0.78, 0.725, 0.103, 0.103, 0.03).rotation.x = -0.33;
+    part("#8b5cf6", 0, 0.78, 0.753, 0.061, 0.061, 0.02).rotation.x = -0.33;
   }
   if (outfit.glasses) {
     /*
