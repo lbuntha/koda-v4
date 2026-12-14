@@ -63,7 +63,13 @@ function whenSent(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 }
 
-export const NotificationsBell: React.FC = () => {
+/**
+ * `opens`: where the list opens. "left" (the default) hangs it from the bell's
+ * right edge, for a bell in the top-right corner of a bar. "corner" pins it to
+ * the screen's top-left corner, for a bell on the left (Koda's room as Home),
+ * where hanging it leftwards would put it off the screen.
+ */
+export const NotificationsBell: React.FC<{ opens?: "left" | "corner" }> = ({ opens = "left" }) => {
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<NotificationRecord[]>([]);
   const [unread, setUnread] = useState(0);
@@ -156,7 +162,7 @@ export const NotificationsBell: React.FC = () => {
 
       {open && (
         <div
-          className={`absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] ${themeSystem.card(
+          className={`${opens === "corner" ? "fixed left-3 top-16 max-w-[calc(100vw-1.5rem)]" : "absolute right-0 mt-2 max-w-[calc(100vw-2rem)]"} z-50 w-80 ${themeSystem.card(
             "default",
             "p-0 overflow-hidden",
           )}`}

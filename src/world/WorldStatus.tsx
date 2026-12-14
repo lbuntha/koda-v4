@@ -42,7 +42,8 @@ export function WorldStatus({ xp, onOpenTab }: { xp: number; onOpenTab(tab: TabI
         <UIRewardIcon kind="xp" />
         {formatNumber(xp, language)}
       </span>
-      {session && <span className="koda-glass grid size-10 place-items-center rounded-full">{<NotificationsBell />}</span>}
+      {/* No glass wrapper: its blur would hold the list inside it. */}
+      {session && <NotificationsBell opens="corner" />}
       <CoinsModal
         isOpen={coinsOpen}
         onClose={() => setCoinsOpen(false)}
