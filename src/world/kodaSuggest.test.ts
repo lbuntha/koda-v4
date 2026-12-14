@@ -68,12 +68,15 @@ describe("context", () => {
   const gate: StudyGate = { cap: 20, capReason: "parent", spent: 15, left: 5, dayDone: false, hours: { from: 14, to: 20 }, outsideHours: false, closed: false };
   it("puts the gate, schedule and likes together for the brain", () => {
     const ctx = contextFrom({ now: MONDAY, gate, settings: settings({ schoolShift: "morning", goals: ["read"] }), opensAt: 14, plan: { total: 3, done: 1, fixesLeft: 1 }, studied: 4, likes: ["animals"], memory: EMPTY_MEMORY });
-    expect(ctx).toMatchObject({ hour: 16, minutesLeft: 5, timeUp: false, closesAt: 20, studyHour: 14, studiedSinceBreak: 4, likes: ["animals", "read"], plan: { fixesLeft: 1 } });
+    expect(ctx).toMatchObject({ hour: 16, minutesLeft: 5, timeUp: false, closesAt: 20, studyHour: 14, studiedSinceBreak: 4, likes: ["animals"], plan: { fixesLeft: 1 } });
     expect(ctx.nowMs).toBe(MONDAY.getTime());
   });
   it("is time up when the gate is closed, naming when Koda opens again", () => {
-    const ctx = contextFrom({ now: MONDAY, gate: { ...gate, dayDone: true, closed: true, left: 0 }, settings: settings({}), opensAt: 14, plan: null, studied: 0, likes: [], memory: EMPTY_MEMORY });
-    expect(ctx).toMatchObject({ timeUp: true, opensAt: 14 });
+    const outside = contextFrom({ now: MONDAY, gate: { ...gate, outsideHours: true, closed: true }, settings: settings({}), opensAt: 14, plan: null, studied: 0, likes: [], memory: EMPTY_MEMORY });
+    expect(outside).toMatchObject({ timeUp: true, opensAt: 14 });
+    /* Minutes spent: see you tomorrow, no hour. */
+    const spent = contextFrom({ now: MONDAY, gate: { ...gate, dayDone: true, closed: true, left: 0 }, settings: settings({}), opensAt: 14, plan: null, studied: 0, likes: [], memory: EMPTY_MEMORY });
+    expect(spent).toMatchObject({ timeUp: true, opensAt: null });
   });
   it("closes at the end of today's hours from the gate (the weekend's own on a weekend)", () => {
     const weekendGate = { ...gate, hours: { from: 8, to: 21 } };

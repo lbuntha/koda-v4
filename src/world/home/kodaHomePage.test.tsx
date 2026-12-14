@@ -1,10 +1,30 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act } from "react";
+import { EMPTY_MEMORY, type SuggestContext } from "../../skills/kit/world3d/brain/suggest";
 import { KodaHomePage } from "./KodaHomePage";
+
+/* Koda's brain reads the app's stores; here each test says what the day looks like. */
+const day: { ctx: Partial<SuggestContext> } = { ctx: {} };
+const markBreak = vi.fn();
+vi.mock("../kodaSuggest", async (orig) => {
+  const real = await orig<typeof import("../kodaSuggest")>();
+  return {
+    ...real,
+    markBreak: (...args: unknown[]) => markBreak(...args),
+    suggestContext: ({ memory }: { memory: SuggestContext["memory"] }): SuggestContext => ({
+      nowMs: Date.now(), hour: 16, minutesLeft: null, timeUp: false, opensAt: null, closesAt: null,
+      plan: { total: 3, done: 0, fixesLeft: 0 }, studiedSinceBreak: 0, studyHour: null, likes: [],
+      ...day.ctx, memory: day.ctx.memory ?? memory,
+    }),
+  };
+});
 
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  day.ctx = {};
+  markBreak.mockClear();
 });
 
 const open = (props: Partial<Parameters<typeof KodaHomePage>[0]> = {}) => {
@@ -77,5 +97,65 @@ describe("Koda's Home", () => {
     const { onShop } = open({ startSpot: "wardrobe" });
     fireEvent.click(screen.getByRole("button", { name: "Go to the Market" }));
     expect(onShop).toHaveBeenCalled();
+  });
+
+  describe("Koda's suggestions", () => {
+    const arrive = (props: Partial<Parameters<typeof KodaHomePage>[0]> = {}) => {
+      vi.useFakeTimers();
+      open({ onPlanStep: vi.fn(), onOutside: vi.fn(), ...props });
+      act(() => void vi.advanceTimersByTime(1600));
+    };
+    afterEach(() => vi.useRealTimers());
+    const bubble = () => screen.queryByRole("dialog");
+
+    it("brings up mistakes waiting soon after the child arrives, and opens Today's plan", () => {
+      day.ctx = { plan: { total: 3, done: 0, fixesLeft: 2 } };
+      arrive();
+      expect(bubble()?.textContent).toContain("2 mistakes are waiting for us");
+      fireEvent.click(screen.getByRole("button", { name: "Let's go!" }));
+      expect(screen.getByRole("heading", { name: "Today's plan" })).toBeTruthy();
+    });
+
+    it("never offers study when time is up: it says when Koda opens and offers bed", () => {
+      day.ctx = { timeUp: true, opensAt: 16, plan: { total: 3, done: 0, fixesLeft: 2 } };
+      arrive();
+      expect(bubble()?.textContent).toContain("See you at");
+      fireEvent.click(screen.getByRole("button", { name: "Let's go!" }));
+      expect(screen.queryByRole("heading", { name: "Today's plan" })).toBeNull();
+      expect(markBreak).toHaveBeenCalled();
+    });
+
+    it("goes away on Not now, and remembers it so the brain keeps quiet about it", () => {
+      arrive();
+      expect(bubble()?.textContent).toContain("study time");
+      fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+      act(() => void vi.advanceTimersByTime(400));
+      expect(bubble()).toBeNull();
+      expect(JSON.parse(sessionStorage.getItem("koda.suggest.memory.mia")!).declined.studyTime).toBeTypeOf("number");
+    });
+
+    it("counts a rest on the play mat as a break", () => {
+      day.ctx = { studiedSinceBreak: 20 };
+      arrive();
+      expect(bubble()?.textContent).toContain("rest a little");
+      fireEvent.click(screen.getByRole("button", { name: "Let's go!" }));
+      expect(markBreak).toHaveBeenCalled();
+    });
+
+    it("takes a child who likes animals to the Library", async () => {
+      const onOutside = vi.fn();
+      day.ctx = { plan: { total: 3, done: 3, fixesLeft: 0 }, likes: ["animals"] };
+      arrive({ onOutside });
+      expect(bubble()?.textContent).toContain("You like Animals");
+      fireEvent.click(screen.getByRole("button", { name: "Let's go!" }));
+      vi.useRealTimers();
+      await vi.waitFor(() => expect(onOutside).toHaveBeenCalledWith("library"));
+    });
+
+    it("stays quiet once enough has been said this visit", () => {
+      day.ctx = { memory: { ...EMPTY_MEMORY, shown: 4 } };
+      arrive();
+      expect(bubble()).toBeNull();
+    });
   });
 });

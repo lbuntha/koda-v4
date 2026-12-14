@@ -8014,6 +8014,16 @@
         "yes": "Let's go!",
         "notNow": "Not now"
       },
+      "suggest": {
+        "timesUp": "That's all for today. See you at {hour}!",
+        "timesUpTomorrow": "That's all for today. See you tomorrow!",
+        "finishSoon": "Only {n} minutes left. Let's finish today's plan!",
+        "fixMistakes": "{n} mistakes are waiting for us. Let's fix them!",
+        "rest": "Great work! Let's rest a little on the play mat.",
+        "studyTime": "It's study time! Shall we do today's plan?",
+        "bedtime": "It's getting late. Time for bed?",
+        "interest": "You like {topic}! Shall we find a book about it in the Library?"
+      },
       "arrange": {
         "menu": "Move furniture",
         "pickPiece": "Tap something to move",

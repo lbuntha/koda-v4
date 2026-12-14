@@ -14,8 +14,12 @@ import { placeChoices } from "../city/placeChoices";
 import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel } from "../panels";
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
+import { decline, remember, suggest, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
+import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
+import { INTERESTS, useInterests } from "../../lib/interests";
+import { SessionTimeAPI, hourLabel } from "../../lib/sessionTime";
 import type { CityPlaceId } from "../city/places";
-import { useT } from "../../lib/i18n";
+import { formatNumber, useT } from "../../lib/i18n";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { useOutfit } from "../useOutfit";
 import { World3D } from "../../skills/kit/world3d/World3D";
@@ -30,10 +34,30 @@ import { HOME_SPOTS, spotById, type SpotId } from "./spots";
  * under the room) and Koda walks there while its panel opens. Works the same
  * with no WebGL: the buttons and panels are the whole home.
  */
-/** What Koda may suggest after standing quietly: a corner of the room, Today's plan, or going out. */
-type Idea = Exclude<SpotId, "bed"> | "plan" | "outside";
 /** A suggestion left alone goes away after this long. */
 const IDEA_SECONDS = 9;
+/** Koda's first suggestion, a moment after the child arrives. */
+export const FIRST_IDEA_MS = 1500;
+
+/**
+ * What Koda's Home can offer a child, for Koda's suggestion brain: Today's plan
+ * and the desk for study, the play mat and bed for a rest, a walk to the Library
+ * for what they like, and the fun corners. Plan and outings only when the page
+ * can start them.
+ */
+export function homeOffers({ plan, outside }: { plan: boolean; outside: boolean }): Offer[] {
+  return [
+    ...(plan ? [{ id: "plan", needs: ["finishSoon", "fixMistakes", "studyTime"] } satisfies Offer] : []),
+    { id: "focus", needs: ["studyTime"] },
+    { id: "play", needs: ["rest", "timesUp"] },
+    { id: "bed", needs: ["bedtime", "timesUp"] },
+    ...(outside ? [{ id: "library", needs: ["interest"], topics: INTERESTS } satisfies Offer] : []),
+    { id: "wardrobe", needs: ["fun"] },
+    { id: "characters", needs: ["fun"] },
+    { id: "shelf", needs: ["fun"] },
+    ...(outside ? [{ id: "outside", needs: ["fun"] } satisfies Offer] : []),
+  ];
+}
 
 export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false }: {
   learner: string;
@@ -50,7 +74,7 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   /** Back from Koda Town: Koda comes in through the front door. */
   fromOutside?: boolean;
 }) {
-  const { t } = useT();
+  const { t, language } = useT();
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
   /** The open panel: a spot in the room, or Today's plan. */
@@ -94,9 +118,10 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
     room.current?.arrange(false);
   };
 
-  /** Koda's suggestion after standing quietly a while ("Shall we read?"). */
-  const [idea, setIdea] = useState<Idea | null>(null);
+  /** Koda's suggestion, from the brain: on arriving, and after standing quietly a while. */
+  const [idea, setIdea] = useState<Suggestion | null>(null);
   const ideaShown = usePresence(idea);
+  const interests = useInterests(learner) ?? [];
 
   const closePanel = useCallback(() => setOpen(null), []);
   const go = useCallback((id: SpotId | "plan") => {
@@ -139,28 +164,49 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   }, [onOutside]);
 
   /*
-   * Koda has stood quietly a while: suggest something to do (never the same
-   * twice running, never over an open panel). Left alone, it goes away again.
+   * Koda speaks up: soon after the child arrives, and after standing quietly a
+   * while. Never over an open panel. Left alone, the bubble goes away again.
    */
-  const lastIdea = useRef<Idea | null>(null);
+  const likes = useRef(interests);
+  likes.current = interests;
   const quiet = useRef(() => {});
   quiet.current = () => {
     if (open || choosing || idea || arranging || leaving.current) return;
-    const all: Idea[] = [...(onPlanStep ? (["plan"] as const) : []), "focus", "play", "wardrobe", "characters", "shelf", ...(onOutside ? (["outside"] as const) : [])];
-    const pool = all.filter((i) => i !== lastIdea.current);
-    const next = pool[Math.floor(Math.random() * pool.length)];
-    lastIdea.current = next;
+    const memory = loadMemory(learner);
+    const next = suggest(suggestContext({ learner, likes: likes.current, memory }), homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }));
+    if (!next) return;
+    saveMemory(learner, remember(memory, next));
     setIdea(next);
   };
+  useEffect(() => {
+    const first = setTimeout(() => quiet.current(), FIRST_IDEA_MS);
+    return () => clearTimeout(first);
+  }, []);
   useEffect(() => {
     if (!idea) return;
     const away = setTimeout(() => setIdea(null), IDEA_SECONDS * 1000);
     return () => clearTimeout(away);
   }, [idea]);
-  const takeIdea = (id: Idea) => {
+  const takeIdea = (s: Suggestion) => {
     setIdea(null);
-    if (id === "outside") askWhere();
-    else go(id);
+    /* A rest or bed is a break: study minutes count again from here. */
+    if (s.offer === "play" || s.offer === "bed") markBreak(learner, SessionTimeAPI.spentToday(learner));
+    if (s.offer === "outside") askWhere();
+    else if (s.offer === "library") void goOutside("library");
+    else go(s.offer as SpotId | "plan");
+  };
+  const notNow = (s: Suggestion) => {
+    setIdea(null);
+    saveMemory(learner, decline(loadMemory(learner), s.need, Date.now()));
+    room.current?.pose("listening");
+  };
+  /** What Koda says, in the child's language. */
+  const ideaText = (s: Suggestion): string => {
+    const v = s.values;
+    if (s.need === "fun") return t(`world.home.idea.${s.offer}`);
+    if (s.need === "timesUp") return v.hour ? t("world.home.suggest.timesUp", { hour: hourLabel(Number(v.hour)) }) : t("world.home.suggest.timesUpTomorrow");
+    if (s.need === "interest") return t("world.home.suggest.interest", { topic: t(`topics.name.${v.topic}`) });
+    return t(`world.home.suggest.${s.need}`, v.n ? { n: formatNumber(Number(v.n), language) } : v);
   };
 
   /* The whole room comes back into view when a panel closes. */
@@ -278,12 +324,9 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
             )}
 
             {ideaShown.mounted && !open && !choosing && !arranging && (
-              <GlassBubble leaving={ideaShown.leaving} title={t(`world.home.idea.${ideaShown.mounted}`)} actions={[
+              <GlassBubble leaving={ideaShown.leaving} title={ideaText(ideaShown.mounted)} actions={[
                 { label: t("world.home.idea.yes"), primary: true, onClick: () => takeIdea(ideaShown.mounted!) },
-                { label: t("world.home.idea.notNow"), onClick: () => {
-                  setIdea(null);
-                  room.current?.pose("listening");
-                } },
+                { label: t("world.home.idea.notNow"), onClick: () => notNow(ideaShown.mounted!) },
               ]} />
             )}
 

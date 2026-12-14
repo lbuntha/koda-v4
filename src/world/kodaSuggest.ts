@@ -96,13 +96,15 @@ export function contextFrom(input: {
     hour: now.getHours(),
     minutesLeft: gate.left,
     timeUp: gate.closed,
-    opensAt: gate.closed ? input.opensAt : null,
+    /* Named only for hours not yet open; a day whose minutes are spent opens tomorrow. */
+    opensAt: gate.outsideHours && !gate.dayDone ? input.opensAt : null,
     /* The gate already holds today's hours (the weekend's own on a weekend). */
     closesAt: closingHour(gate.hours),
     plan: input.plan,
     studiedSinceBreak: input.studied,
     studyHour: studyHourFor(settings, now),
-    likes: [...new Set([...input.likes, ...(settings.goals ?? [])])],
+    /* Interests only: the parent's practice goals already order Today's plan. */
+    likes: input.likes,
     memory: input.memory,
   };
 }
