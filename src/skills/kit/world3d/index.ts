@@ -54,3 +54,4 @@ export { fits, moveTo, place, placesFor, putAway, sanitiseLayout, slotOf, toRoom
 export { createMover, MOVE_TIME, type Mover } from "./house/mover";
 export { createSlotMarks, type SlotMarks } from "./house/marks";
 export { DECLINE_MS, EMPTY_MEMORY, MAX_PER_VISIT, decline, remember, suggest, type Need, type Offer, type Suggestion, type SuggestContext, type SuggestMemory } from "./brain/suggest";
+export { SLOW_FPS, createFrameMeter, lowMemoryDevice } from "./perf";

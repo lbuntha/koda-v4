@@ -1,6 +1,6 @@
 import { useLearningGrade } from "../lib/learningGrade";
 import React from "react";
-import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles, X, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronRight, Flame, House, Sparkles, X, Zap } from "lucide-react";
 import {
   browsingLessonGrade,
   getCourseLessons,
@@ -83,6 +83,8 @@ interface HomeProps {
   onOpenWordGuess?(): void;
   /** A strength chip: open Learn on that subject. */
   onOpenSubject?(subjectId: string): void;
+  /** Koda's room is on offer as this child's Home: a button goes back to it. */
+  onOpenKodaRoom?(): void;
 }
 
 /** A Read or Write pick's reason, in the Today band's colours and words. */
@@ -479,6 +481,7 @@ export const Home: React.FC<HomeProps> = ({
   onOpenRebus,
   onOpenWordGuess,
   onOpenSubject,
+  onOpenKodaRoom,
 }) => {
   const subjectCatalog = useSubjects();
   const { left } = useStudyGate();
@@ -1039,6 +1042,11 @@ export const Home: React.FC<HomeProps> = ({
             line: greetingLine,
           }}
         />
+        {onOpenKodaRoom && (
+          <UIButton variant="secondary" size="sm" className="mt-3" icon={<House aria-hidden />} onClick={onOpenKodaRoom}>
+            {t("world.home.kodaRoom")}
+          </UIButton>
+        )}
       </header>
     );
   }

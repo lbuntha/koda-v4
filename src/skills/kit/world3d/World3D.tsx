@@ -1,4 +1,5 @@
 import type { KodaAvatarId } from "../../../lib/kodaAvatarIds";
+import { createFrameMeter } from "./perf";
 import type { Outfit } from "../../../lib/wardrobe";
 import { currentOutfit } from "./avatar/outfit";
 import React, { useEffect, useRef, useState } from "react";
@@ -129,6 +130,8 @@ export interface World3DProps<H extends PlaceHandle> {
   speech?: Speech3D | null;
   /** Stop drawing while something covers the scene (the results card), to spare the phone. */
   paused?: boolean;
+  /** Called once if this phone draws the scene slowly (see perf.ts): offer a lighter view, don't force it. */
+  onSlow?(): void;
 }
 
 /** A tap moves less than this; more is a drag. */
@@ -150,7 +153,7 @@ export function prefersMotion(): boolean {
  * here, on demand; until it is ready, and forever when it cannot run, the
  * `fallback` is the game.
  */
-export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false }: World3DProps<H>) {
+export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false, onSlow }: World3DProps<H>) {
   const resting = useRef(paused);
   resting.current = paused;
   const speechLayer = useRef<SpeechLayer | null>(null);
@@ -187,8 +190,8 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
   /** The character and clothes asked for now (a change during loading is caught up once the scene is up). */
   const wanted = useRef({ avatarId, outfit, key: `${avatarId}|${outfitKey}` });
   wanted.current = { avatarId, outfit, key: `${avatarId}|${outfitKey}` };
-  const callbacks = useRef({ build, onReady, onPick, onLost });
-  callbacks.current = { build, onReady, onPick, onLost };
+  const callbacks = useRef({ build, onReady, onPick, onLost, onSlow });
+  callbacks.current = { build, onReady, onPick, onLost, onSlow };
 
   useEffect(() => {
     if (mode === "flat") return;
@@ -511,11 +514,14 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
       canvas.addEventListener("webglcontextlost", lose);
 
       let last = performance.now();
+      const meter = createFrameMeter();
       const loop = (now: number) => {
-        const dt = Math.min(0.05, (now - last) / 1000);
+        const gap = now - last;
+        const dt = Math.min(0.05, gap / 1000);
         last = now;
         frame = requestAnimationFrame(loop);
         if (resting.current) return;
+        if (callbacks.current.onSlow && meter.tick(gap) === "slow") callbacks.current.onSlow();
         flyStep(dt);
         const chase = handle.follow?.();
         if (chase && view && !fly && !down?.dragging) {

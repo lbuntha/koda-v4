@@ -10,12 +10,47 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(pre
  * The frame every Koda World place draws in: the whole screen, over the app's
  * bars (as a lesson's full-screen stage, under every popup), a header with
  * Back, the title and full screen, and a soft fade in and out between places.
+ *
+ * `inPage`: the place is a page of the app (Koda's room as the child's Home),
+ * so it fills the page's own area and leaves the app's bars and tab bar
+ * reachable; without `onBack` there is no Back button.
  */
-export function WorldScreen({ title, hideTitle = false, onBack, backLabel, action, tint, testId, children }: {
+
+type Box = { top: number; left: number; right: number; bottom: number };
+
+/** The page's content area on screen: under the top bar, above the tab bar, beside the sidebar. */
+function pageBox(): Box {
+  const main = document.querySelector("main");
+  const rect = main?.getBoundingClientRect();
+  const bar = document.querySelector<HTMLElement>("[data-tab-bar]");
+  const barShown = bar && getComputedStyle(bar).display !== "none";
+  return {
+    top: Math.max(0, rect?.top ?? 0),
+    left: Math.max(0, rect?.left ?? 0),
+    right: Math.max(0, window.innerWidth - (rect?.right ?? window.innerWidth)),
+    bottom: barShown ? bar!.getBoundingClientRect().height : 0,
+  };
+}
+
+function usePageBox(on: boolean): Box | null {
+  const [box, setBox] = useState<Box | null>(() => (on && typeof document !== "undefined" ? pageBox() : null));
+  useEffect(() => {
+    if (!on) return;
+    const measure = () => setBox(pageBox());
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [on]);
+  return on ? box : null;
+}
+export function WorldScreen({ title, hideTitle = false, onBack, backLabel, action, tint, testId, inPage = false, children }: {
   title: string;
   /** Keep the title for screen readers only: the scene speaks for itself. */
   hideTitle?: boolean;
-  onBack(): void;
+  /** Without it there is no Back button (the place is a page of its own). */
+  onBack?: () => void;
+  /** Fill the page's area, keeping the app's bars, instead of the whole screen. */
+  inPage?: boolean;
   backLabel: string;
   /** A button on the right of the header (Go outside). */
   action?: ReactNode;
@@ -26,6 +61,7 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
 }) {
   const { t } = useT();
   const full = useWorldFullscreen();
+  const box = usePageBox(inPage && !full);
   const [veil, setVeil] = useState(!reduced());
   const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -48,12 +84,14 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[45] flex h-[100dvh] w-screen flex-col bg-violet-50" data-testid={testId}>
+    <div className={box ? "fixed z-30 flex flex-col overflow-hidden bg-violet-50" : "fixed inset-0 z-[45] flex h-[100dvh] w-screen flex-col bg-violet-50"} style={box ?? undefined} data-testid={testId}>
       {/* The scene fills the screen; the header floats over it as small chips. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3" style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top))" }}>
-        <UIButton variant="secondary" size="sm" icon={<ArrowLeft aria-hidden />} aria-label={backLabel} onClick={onBack} className="pointer-events-auto koda-glass rounded-full">
-          <span className="hidden sm:inline">{backLabel}</span>
-        </UIButton>
+        {onBack ? (
+          <UIButton variant="secondary" size="sm" icon={<ArrowLeft aria-hidden />} aria-label={backLabel} onClick={onBack} className="pointer-events-auto koda-glass rounded-full">
+            <span className="hidden sm:inline">{backLabel}</span>
+          </UIButton>
+        ) : <span />}
         <h1 className={hideTitle ? "sr-only" : "koda-glass min-w-0 truncate rounded-full px-4 py-1.5 text-center text-base font-black text-ink"}>{title}</h1>
         <div className="pointer-events-auto flex items-center gap-1.5">
           {action}

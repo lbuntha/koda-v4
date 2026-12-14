@@ -8014,6 +8014,10 @@
         "yes": "Let's go!",
         "notNow": "Not now"
       },
+      "plainView": "Plain view",
+      "kodaRoom": "Koda's room",
+      "slow": "This phone is a little slow for Koda's room. Try the plain view?",
+      "stay": "Stay here",
       "suggest": {
         "timesUp": "That's all for today. See you at {hour}!",
         "timesUpTomorrow": "That's all for today. See you tomorrow!",

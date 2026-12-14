@@ -535,3 +535,9 @@ async def test_koda_token_prices_start_unset_and_take_only_numbers(client, admin
     ok = await client.patch("/system/settings/ai.cost.talkInPerM", json={"value": "3.00"}, headers=admin)
     assert ok.status_code == 200
     assert (await client.get("/system", headers=owner)).json()["ai.cost.talkInPerM"] == "3"
+
+
+def test_koda_room_as_home_ships_switched_off():
+    row = next(r for r in DEFAULT_SETTINGS if r["settingId"] == "world.home3d")
+    assert row["type"] == "bool"
+    assert row["value"] is False

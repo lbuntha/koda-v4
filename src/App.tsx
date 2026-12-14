@@ -105,6 +105,7 @@ import type { TabId } from "./components/navTabs";
 import { exitWorldFullscreen } from "./world/worldFullscreen";
 import type { CityPlaceId } from "./world/city/places";
 import { onOpenKodaHome } from "./world/home/openKodaHome";
+import { chooseHomeView, useHomeView } from "./world/homeView";
 import type { SpotId } from "./world/home/spots";
 import {
   SessionAPI,
@@ -211,6 +212,8 @@ export default function App() {
   const [learnTarget, setLearnTarget] = useState<{ bookId?: string; collectionId?: string } | null>(null);
   const [switchingCategory, startCategorySwitch] = useTransition();
   const session = useSession();
+  /* Koda's room as a child's Home: Admin switch, a phone that draws 3D, and not plain view on this device. */
+  const homeView = useHomeView(session?.learnerId, session?.role === "child" || session?.role === "student");
   const gradeViewerId = session?.learnerId ?? session?.userId ?? "";
   const preferredGrade = useLearningGrade(session?.learnerId);
   const suggestedGrade = suggestedLearningGrade(session?.learnerBirthYear);
@@ -1367,8 +1370,9 @@ export default function App() {
           ))}
 
         {/* TAB 0: CREATIVE LEARNING PATHWAY HOME HUB */}
-          {activeTab === "home" && (
+          {activeTab === "home" && !homeView.room && (
             <Home
+              onOpenKodaRoom={homeView.offered && session?.learnerId ? () => chooseHomeView(session.learnerId!, "room") : undefined}
               childLayout={childLayout}
               mascot={kodaOnHome ? kodaLauncher : null}
               userProgress={userProgress}
@@ -1518,7 +1522,7 @@ export default function App() {
             </Deferred>
           )}
 
-          {activeTab === "koda-home" && session?.learnerId && (
+          {(activeTab === "koda-home" || (activeTab === "home" && homeView.room)) && session?.learnerId && (
             <Deferred label="Loading Koda's Home">
               <KodaHomePage
                 key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
@@ -1526,7 +1530,9 @@ export default function App() {
                 completedLevels={completedGameLevels}
                 startSpot={homeStart?.spot}
                 fromOutside={homeStart?.fromOutside}
-                onBack={() => setActiveTab("home")}
+                /* As the child's Home there is nowhere to go back to: Plain view instead. */
+                onBack={homeView.room ? undefined : () => setActiveTab("home")}
+                onPlainView={homeView.room ? () => chooseHomeView(session.learnerId!, "plain") : undefined}
                 onShop={() => setActiveTab("shop")}
                 onPlanStep={(step) => {
                   /* The same doors as Home's Today's plan. */
@@ -1550,7 +1556,7 @@ export default function App() {
                     setActiveTab("game");
                   }
                 }}
-                onOpenPlan={() => setActiveTab("home")}
+                onOpenPlan={() => (homeView.room ? chooseHomeView(session.learnerId!, "plain") : setActiveTab("home"))}
                 onOutside={(to) => {
                   setCityFrom("home");
                   setCityTo(to);

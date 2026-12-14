@@ -597,6 +597,19 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 90,
     },
     {
+        "settingId": "world.home3d",
+        "group": "Koda World",
+        "label": "Koda's room is the child's Home",
+        "description": (
+            "Children see Koda's 3D room as their Home: Koda suggests what to do next from Today's plan, their "
+            "time and their interests, and the door leads to Koda City. A Plain view button goes back to the "
+            "usual Home. Phones that cannot draw 3D, and parents, always get the usual Home."
+        ),
+        "type": "bool",
+        "value": False,
+        "order": 91,
+    },
+    {
         "settingId": "group.skills",
         "group": "Play together",
         "label": "Play lessons together",

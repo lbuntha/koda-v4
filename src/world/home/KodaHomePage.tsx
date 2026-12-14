@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DoorOpen, LayoutGrid } from "lucide-react";
+import { DoorOpen, LayoutGrid, LayoutList } from "lucide-react";
 import { ArrangeBar } from "../../skills/kit/world3d/ui/ArrangeBar";
 import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/kit/world3d/house/furniture";
 import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID } from "./homeFurniture";
@@ -17,6 +17,10 @@ import type { PlanStep } from "../../lib/todayPlan";
 import { decline, remember, suggest, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
 import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
 import { useTodayPlan } from "../../components/learn/useTodayPlan";
+import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
+
+/** Asked once per phone: the slow-phone suggestion is a suggestion, not a nag. */
+const SLOW_ASKED_KEY = "koda.home.slowAsked";
 import { INTERESTS, useInterests } from "../../lib/interests";
 import { SessionTimeAPI, hourLabel } from "../../lib/sessionTime";
 import type { CityPlaceId } from "../city/places";
@@ -66,9 +70,12 @@ function TodayPlanKeeper({ completedLevels }: { completedLevels: Record<number, 
   return null;
 }
 
-export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false, completedLevels }: {
+export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false, completedLevels }: {
   learner: string;
-  onBack(): void;
+  /** Without it the room is the child's Home: no Back, and Plain view (when given) instead. */
+  onBack?: () => void;
+  /** Switch to the usual Home page on this device. */
+  onPlainView?: () => void;
   onShop(): void;
   /** Out of the front door to Koda Town. */
   /** Out of the front door into Koda City, heading for the place the child chose (none = just walk around). */
@@ -132,6 +139,27 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   const ideaShown = usePresence(idea);
   const interests = useInterests(learner) ?? [];
 
+  /*
+   * A slow phone: Koda suggests the plain view, once per phone, and the room
+   * stays. Only when the room is the child's Home (there is a plain view to go to).
+   */
+  const [slowAsk, setSlowAsk] = useState(false);
+  const slowShown = usePresence(slowAsk);
+  const askSlow = useCallback(() => {
+    if (!onPlainView) return;
+    try {
+      if (localStorage.getItem(SLOW_ASKED_KEY)) return;
+      localStorage.setItem(SLOW_ASKED_KEY, "1");
+    } catch {
+      return;
+    }
+    setIdea(null);
+    setSlowAsk(true);
+  }, [onPlainView]);
+  useEffect(() => {
+    if (lowMemoryDevice()) askSlow();
+  }, [askSlow]);
+
   const closePanel = useCallback(() => setOpen(null), []);
   const go = useCallback((id: SpotId | "plan") => {
     setIdea(null);
@@ -180,7 +208,7 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
   likes.current = interests;
   const quiet = useRef(() => {});
   quiet.current = () => {
-    if (open || choosing || idea || arranging || leaving.current) return;
+    if (open || choosing || idea || slowAsk || arranging || leaving.current) return;
     const memory = loadMemory(learner);
     const next = suggest(suggestContext({ learner, likes: likes.current, memory }), homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }));
     if (!next) return;
@@ -249,14 +277,22 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
       title={t("world.home.title")}
       hideTitle
       backLabel={t("world.home.back")}
-      onBack={() => (arranging ? stopArranging() : open ? setOpen(null) : onBack())}
+      onBack={onBack || open || arranging ? () => (arranging ? stopArranging() : open ? setOpen(null) : onBack?.()) : undefined}
+      inPage={!onBack}
       tint="#f5f3ff"
       testId="koda-home"
-      action={onOutside && (
-        <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<DoorOpen aria-hidden />} aria-label={t("world.home.outside")} onClick={askWhere}>
-          <span className="hidden sm:inline">{t("world.home.outside")}</span>
-        </UIButton>
-      )}
+      action={<>
+        {onPlainView && (
+          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<LayoutList aria-hidden />} aria-label={t("world.home.plainView")} onClick={onPlainView}>
+            <span className="hidden sm:inline">{t("world.home.plainView")}</span>
+          </UIButton>
+        )}
+        {onOutside && (
+          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<DoorOpen aria-hidden />} aria-label={t("world.home.outside")} onClick={askWhere}>
+            <span className="hidden sm:inline">{t("world.home.outside")}</span>
+          </UIButton>
+        )}
+      </>}
     >
       {(leave) => {
         fade.current = leave;
@@ -266,6 +302,7 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
             <div className="relative min-h-0 flex-1">
               <World3D
                 build={buildHomeRoom}
+                onSlow={onPlainView ? askSlow : undefined}
                 label={t("world.home.title")}
                 outfit={outfit}
                 fallback={still}
@@ -333,7 +370,17 @@ export function KodaHomePage({ learner, onBack, onShop, onOutside, onPlanStep, o
                 onDone={stopArranging} />
             )}
 
-            {ideaShown.mounted && !open && !choosing && !arranging && (
+            {slowShown.mounted && (
+              <GlassBubble leaving={slowShown.leaving} title={t("world.home.slow")} actions={[
+                { label: t("world.home.plainView"), primary: true, onClick: () => {
+                  setSlowAsk(false);
+                  onPlainView?.();
+                } },
+                { label: t("world.home.stay"), onClick: () => setSlowAsk(false) },
+              ]} />
+            )}
+
+            {ideaShown.mounted && !slowShown.mounted && !open && !choosing && !arranging && (
               <GlassBubble leaving={ideaShown.leaving} title={ideaText(ideaShown.mounted)} actions={[
                 { label: t("world.home.idea.yes"), primary: true, onClick: () => takeIdea(ideaShown.mounted!) },
                 { label: t("world.home.idea.notNow"), onClick: () => notNow(ideaShown.mounted!) },

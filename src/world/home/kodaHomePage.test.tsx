@@ -99,6 +99,40 @@ describe("Koda's Home", () => {
     expect(onShop).toHaveBeenCalled();
   });
 
+  it("as the child's Home: no Back, and Plain view goes to the usual Home", () => {
+    const onPlainView = vi.fn();
+    render(<KodaHomePage learner="mia" onShop={vi.fn()} onPlainView={onPlainView} />);
+    expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Plain view" }));
+    expect(onPlainView).toHaveBeenCalled();
+  });
+
+  it("on a slow phone, suggests the plain view once and keeps the room", () => {
+    Object.defineProperty(navigator, "deviceMemory", { value: 1, configurable: true });
+    try {
+      const onPlainView = vi.fn();
+      const first = render(<KodaHomePage learner="mia" onShop={vi.fn()} onPlainView={onPlainView} />);
+      expect(screen.getByRole("dialog").textContent).toContain("a little slow");
+      fireEvent.click(screen.getByRole("button", { name: "Stay here" }));
+      expect(onPlainView).not.toHaveBeenCalled();
+      first.unmount();
+      render(<KodaHomePage learner="mia" onShop={vi.fn()} onPlainView={onPlainView} />);
+      expect(screen.queryByText(/a little slow/)).toBeNull();
+    } finally {
+      Object.defineProperty(navigator, "deviceMemory", { value: undefined, configurable: true });
+    }
+  });
+
+  it("never asks on a visit (no plain view to offer)", () => {
+    Object.defineProperty(navigator, "deviceMemory", { value: 1, configurable: true });
+    try {
+      open();
+      expect(screen.queryByText(/a little slow/)).toBeNull();
+    } finally {
+      Object.defineProperty(navigator, "deviceMemory", { value: undefined, configurable: true });
+    }
+  });
+
   describe("Koda's suggestions", () => {
     const arrive = (props: Partial<Parameters<typeof KodaHomePage>[0]> = {}) => {
       vi.useFakeTimers();
