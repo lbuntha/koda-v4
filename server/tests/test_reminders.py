@@ -378,3 +378,19 @@ async def test_a_childs_device_cannot_set_a_schedule(client, db, parent):
     response = await client.put("/push/schedule", headers=child, json={"reminderHour": 3})
 
     assert response.status_code == 403
+
+
+async def test_weekend_reminder_uses_learner_schedule(db, family, seeded):
+    saturday = REMINDER_TIME_UTC + timedelta(days=4)
+    await db.docs.insert_one({
+        "familyId": family["familyId"],
+        "kind": "childSettings",
+        "key": family["learnerId"],
+        "body": {
+            "reminderHour": None,
+            "weekend": {"reminderHour": 18, "sessionMinutes": 30, "allowedHours": {"from": 13, "to": 19}},
+        },
+    })
+    assert (await task_service.daily_reminders(db, at=REMINDER_TIME_UTC))["due"] == 0
+    assert (await task_service.daily_reminders(db, at=saturday))["due"] == 0
+    assert (await task_service.daily_reminders(db, at=saturday + timedelta(hours=1)))["due"] == 1

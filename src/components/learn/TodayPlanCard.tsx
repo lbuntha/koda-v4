@@ -2,7 +2,7 @@ import React, { useId, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Play, Shuffle, Zap } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { useT } from "../../lib/i18n";
-import type { PlanStep, PlanStepKind, TodayPlan } from "../../lib/todayPlan";
+import { STEP_MINUTES, type PlanStep, type PlanStepKind, type TodayPlan } from "../../lib/todayPlan";
 import { UIArtIcon, UIButton, UIProgressBar } from "../ui";
 import { UISkillThumbnail, useHasSkillArtwork } from "../ui/UISkillThumbnail";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
@@ -44,6 +44,7 @@ export function shownSteps(total: number, next: number, rows = PLAN_ROWS_SHOWN):
 }
 
 export interface TodayPlanCardProps {
+  remainingMinutes?: number | null;
   plan: TodayPlan;
   /** One per step, in order. */
   done: boolean[];
@@ -141,11 +142,15 @@ export function planMessage(
   return null;
 }
 
-export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more, look = "card" }) => {
+export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, remainingMinutes, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more, look = "card" }) => {
   const { t } = useT();
   const glass = look === "glass";
   const listId = useId();
   const total = plan.steps.length;
+  const minutesToFinish = plan.steps.reduce(
+    (sum, step, index) => sum + (done[index] ? 0 : STEP_MINUTES[step.kind]),
+    0,
+  );
   const finished = done.filter(Boolean).length;
   const next = plan.steps.findIndex((_, i) => !done[i]);
   const allDone = next === -1;
@@ -169,7 +174,7 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
       <div className={`flex justify-between gap-3 ${glass ? "items-center px-1" : "items-start"}`}>
         <div className="min-w-0">
           {glass ? null : <h2 className="text-lg font-bold leading-tight text-ink">{t("todayPlan.title")}</h2>}
-          <p className={`text-sm ${glass ? "font-semibold text-slate-700" : "text-muted"}`}>{allDone ? t("todayPlan.allDoneNote") : t("todayPlan.hint")}</p>
+          <p className={`text-sm ${glass ? "font-semibold text-slate-700" : "text-muted"}`}>{allDone ? t("todayPlan.allDoneNote") : t("routine.toFinish", { count: minutesToFinish })}</p>
           {message ? (
             <p className="mt-1 text-sm font-bold text-violet-700 dark:text-violet-300">{t(message.key, message.values)}</p>
           ) : null}
@@ -178,6 +183,9 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
           <span className={`font-mono text-sm font-black tabular-nums ${glass ? "koda-glass-chip rounded-full px-2.5 py-0.5 text-violet-900" : "text-ink"}`}>
             {t("todayPlan.progress", { done: String(finished), total: String(total) })}
           </span>
+          {remainingMinutes != null && (
+            <span className="text-xs font-semibold text-muted">{t("routine.left", { count: remainingMinutes })}</span>
+          )}
           {xpToday > 0 ? (
             <span
               data-testid="xp-today"
@@ -261,7 +269,9 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, lesson
                 <StepPicture kind={step.kind} label={label} done={done[i]} glass={glass} />
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate font-bold ${done[i] ? "text-muted line-through" : "text-ink"}`}>{title}</span>
-                  {subject ? <span className="block truncate text-xs text-muted">{subject}</span> : null}
+                  <span className="block text-xs text-muted">
+                    {subject && <span>{subject} · </span>}{t("routine.estimate", { count: STEP_MINUTES[step.kind] })}
+                  </span>
                 </span>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-black ${KIND_TONE[step.kind]} ${glass ? "ring-1 ring-white/70 shadow-sm" : ""}`}>
                   {t(`todayPlan.kind.${step.kind}`)}

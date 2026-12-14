@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import { useStudyGate } from "../../lib/sessionTime";
 import { useT } from "../../lib/i18n";
 import { getCourseLessons } from "../../curriculum";
 import { useSkillCatalog } from "../../lib/useSkillCatalog";
@@ -15,6 +16,7 @@ import { GLASS_NOTE } from "../../skills/kit/world3d/ui/glass";
  */
 export function PlanPanel({ onStep, onOpenHome }: { onStep(step: PlanStep): void; onOpenHome(): void }) {
   const { t } = useT();
+  const { left } = useStudyGate();
   useSyncExternalStore(TodayPlanStore.subscribe, TodayPlanStore.version);
   const learner = activeLearnerId();
   const plan = storedPlanFor(learner, localDayOf(new Date()));
@@ -40,5 +42,5 @@ export function PlanPanel({ onStep, onOpenHome }: { onStep(step: PlanStep): void
   }
   const events = LearningLog.all({ since: planEventsSince(plan) });
   const done = plan.steps.map((step) => stepDoneAnywhere(step, plan, events, learner));
-  return <TodayPlanCard plan={plan} done={done} lessonLabel={label} onStart={onStep} look="glass" />;
+  return <TodayPlanCard remainingMinutes={left} plan={plan} done={done} lessonLabel={label} onStart={onStep} look="glass" />;
 }

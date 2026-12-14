@@ -3,7 +3,7 @@ import { translate } from "./i18n";
 
 import { StreakAPI, dayKey } from "./streak";
 import { currentLearnerId } from "./learnerProgress";
-import { ChildSettingsAPI, type AllowedHours } from "./childSettings";
+import { ChildSettingsAPI, studyDay, type AllowedHours, type ChildSettings } from "./childSettings";
 import { noteDailyLimitReached } from "./learning/dailyLimit";
 import { learnerId as deviceId } from "./learning/learningLog";
 import { Permissions, SessionAPI, SyncEngine, System } from "./sync";
@@ -138,12 +138,24 @@ export const withinAllowedHours = (
   hours: AllowedHours | null,
   now: Date = new Date(),
 ): boolean => {
+  return hourAllowed(hours, now.getHours());
+};
+
+export const hourAllowed = (hours: AllowedHours | null, hour: number): boolean => {
   if (!hours) return true;
-  const hour = now.getHours();
   return hours.from < hours.to
     ? hour >= hours.from && hour < hours.to
     : hour >= hours.from || hour < hours.to;
 };
+
+/** Outside the current window, the next opening may use a different day's rule. */
+export function nextOpeningHour(settings: ChildSettings, now = new Date()): number {
+  const todayHours = studyDay(settings, now).allowedHours;
+  if (todayHours && now.getHours() < todayHours.from) return todayHours.from;
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const next = studyDay(settings, midnight).allowedHours;
+  return !next || hourAllowed(next, 0) ? 0 : next.from;
+}
 
 /** An hour as a child's grown-up would say it, for both screens that name one. */
 export const hourLabel = (hour: number): string => {
@@ -178,6 +190,13 @@ export function freePlanMinutes(): number | null {
   if (raw === false || raw === "off") return null;
   const n = Number.parseInt(String(raw), 10);
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** Subscribe once for screens that display one or more learners' limits. */
+export function useFreePlanMinutes(): number | null {
+  useSyncExternalStore(Billing.subscribe, Billing.version);
+  useSyncExternalStore(System.subscribe, System.snapshot);
+  return freePlanMinutes();
 }
 
 /** Which limit holds today: the grown-up's, the Free plan's, or none. */
@@ -227,7 +246,7 @@ export const SessionTimeAPI = {
     // The moment the day's minutes first reach the cap is the one a parent is
     // told about. Crossing, not "over": every later tick is the same fact.
     // The grown-up is told when *their* limit is reached; the Free plan's own minutes are not theirs to hear about.
-    const limit = effectiveCap(ChildSettingsAPI.current().sessionMinutes, freePlanMinutes());
+    const limit = effectiveCap(studyDay(ChildSettingsAPI.for(learnerId), now).sessionMinutes, freePlanMinutes());
     const cap = limit.reason === "parent" ? limit.cap : null;
     const plan = limit.reason === "plan" ? limit.cap : null;
     const others = othersSeconds(learnerId, tally.day);
@@ -269,7 +288,7 @@ export const SessionTimeAPI = {
 export const TICK_MS = 15_000;
 
 /**
- * Count the time a round is open.
+ * Count visible time while the selected usage rule applies.
  *
  * Ticks rather than timing start-to-finish, so a tab left open on a finished
  * lesson does not bank an hour, and a child who closes the app mid-round has
@@ -277,9 +296,9 @@ export const TICK_MS = 15_000;
  * which errs in the child's favour — the right direction for a limit.
  */
 export function useSessionClock(active: boolean): void {
+  const learnerId = currentLearnerId();
   useEffect(() => {
     if (!active) return;
-    const learnerId = currentLearnerId();
     const timer = window.setInterval(() => {
       // Only while the tab is actually in front of somebody: a backgrounded
       // tablet on a kitchen counter is not play.
@@ -297,7 +316,7 @@ export function useSessionClock(active: boolean): void {
       document.removeEventListener("visibilitychange", onHidden);
       SessionTimeAPI.share(learnerId);
     };
-  }, [active]);
+  }, [active, learnerId]);
 }
 
 /**
@@ -349,7 +368,7 @@ export interface StudyGate {
  * screens read the hook.
  */
 export const studyGateNow = (now: Date = new Date()): StudyGate => {
-  const { sessionMinutes, allowedHours: hours } = ChildSettingsAPI.current();
+  const { sessionMinutes, allowedHours: hours } = studyDay(ChildSettingsAPI.current(), now);
   const { cap, reason: capReason } = effectiveCap(sessionMinutes, freePlanMinutes());
   const spent = SessionTimeAPI.spentToday(undefined, now);
   const dayDone = capReached(spent, cap);
@@ -386,16 +405,14 @@ export function useStudyGate(): StudyGate {
    * eight, and they find out by tapping it. Better that the screen changes under
    * them than that the door does.
    *
-   * Only while a window is actually set, so the families who never open this
-   * setting pay nothing for it.
+   * A capped day must also reopen on the next learning day, even when a
+   * child leaves the closed screen in the foreground overnight.
    */
-  const hours = ChildSettingsAPI.current().allowedHours;
-  // Depended on as a string, not the object: `current()` builds a fresh one
-  // every render, so an object dep would restart the interval on each beat.
-  const windowKey = hours ? `${hours.from}-${hours.to}` : "";
+  const { allowedHours: hours, weekend, sessionMinutes } = ChildSettingsAPI.current();
+  const watchClock = Boolean(weekend || hours || sessionMinutes || freePlanMinutes());
   const [, setBeat] = useState(0);
   useEffect(() => {
-    if (!windowKey) return;
+    if (!watchClock) return;
     let timer = 0;
     /*
      * Aimed at the turn of the hour rather than polling.
@@ -420,7 +437,7 @@ export function useStudyGate(): StudyGate {
     };
     schedule();
     return () => window.clearTimeout(timer);
-  }, [windowKey]);
+  }, [watchClock]);
 
   return studyGateNow();
 }

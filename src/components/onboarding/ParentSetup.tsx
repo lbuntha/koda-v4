@@ -35,6 +35,10 @@ import { ApiError, accessToken, request, SessionAPI, useSession } from "../../li
 import { Billing } from "../../lib/billing";
 import { useBilling } from "../../lib/useBilling";
 import { FamilyPin, PIN_LENGTH, isWellFormed } from "../../lib/familyPin";
+import { isLearningGrade } from "../../curriculum";
+import { saveLearningGrade } from "../../lib/learningGrade";
+import { CHILD_SETTINGS_DEFAULTS, ChildSettingsAPI } from "../../lib/childSettings";
+import { LearningSetup } from "../account/StudyRoutine";
 import { GRADE_CHIPS } from "../../lib/ages";
 import {
   chooseNotification,
@@ -89,6 +93,7 @@ export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
   const session = useSession();
   const [step, setStep] = useState<Step>("child");
   const [name, setName] = useState("");
+  const [settings, setSettings] = useState(CHILD_SETTINGS_DEFAULTS);
   const [grade, setGrade] = useState<number | null>(null);
   /** Optional: a birth year is more exact than a grade, and picking one suggests the grade. */
   const [birthYear, setBirthYear] = useState("");
@@ -141,6 +146,8 @@ export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
         token: await accessToken(),
         body: { displayName: name.trim(), birthYear: birthYear ? Number(birthYear) : new Date().getFullYear() - ageForGrade(grade) },
       });
+      ChildSettingsAPI.set(created.id, { ...settings, schoolGrade: grade });
+      if (isLearningGrade(grade)) saveLearningGrade(created.id, grade);
       setChild({ id: created.id, name: created.displayName });
       await Billing.refresh().catch(() => undefined);
       playSound("pop");
@@ -382,6 +389,11 @@ export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
                 })}
               </div>
             </fieldset>
+            <LearningSetup
+              value={settings}
+              who={name.trim() || t("children.thisChild")}
+              onChange={(patch) => setSettings((prev) => ({ ...prev, ...patch }))}
+            />
           </Screen>
         )}
 

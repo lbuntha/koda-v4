@@ -56,6 +56,8 @@ import { BookStore } from "../library/bookStore";
 import { TraceShelf } from "../trace/data/shelf";
 import { readReview } from "../lib/learning/review";
 import { LearningLog, activeLearnerId, localDayOf } from "../lib/learning/learningLog";
+import { InterestPicker } from "./learn/InterestPicker";
+import { useStudyGate } from "../lib/sessionTime";
 import { ChildSettingsAPI } from "../lib/childSettings";
 import { XpToday } from "../lib/xpToday";
 import { SidebarIcon } from "./ui";
@@ -481,6 +483,11 @@ export const Home: React.FC<HomeProps> = ({
   onOpenSubject,
 }) => {
   const subjectCatalog = useSubjects();
+  const { left } = useStudyGate();
+  const settings = ChildSettingsAPI.current();
+  const preferredSkills = new Set(
+    Object.keys(subjectCatalog.assignments).filter((id) => settings.priorities?.includes(subjectCatalog.assignments[id])),
+  );
   const session = useSession();
   const { can } = usePermissions();
   // Keep the entrance timing when opening the coach temporarily hides the mascot.
@@ -577,6 +584,7 @@ export const Home: React.FC<HomeProps> = ({
       /* The band holds three. An unfinished run takes one of those places
          rather than adding a fourth, so Today stays a short list of choices
          instead of growing every time a round is interrupted. */
+      preferredSkills,
       limit: 3,
       completed: completedRefs,
       learnerAge,
@@ -869,7 +877,9 @@ export const Home: React.FC<HomeProps> = ({
     : planFor(planLearner, {
         day: localDayOf(new Date()),
         now: new Date(),
-        reviewOn: ChildSettingsAPI.current().reviewEnabled,
+        reviewOn: settings.reviewEnabled,
+        availableMinutes: left,
+        goals: settings.goals,
         store: readReview(planLearner),
         canStart: startable,
         newRef: interrupted
@@ -963,6 +973,7 @@ export const Home: React.FC<HomeProps> = ({
   const planCard =
     plan && plan.steps.length > 0 ? (
       <TodayPlanCard
+        remainingMinutes={left}
         plan={plan}
         done={planDone}
         onStart={startStep}
@@ -1141,6 +1152,7 @@ export const Home: React.FC<HomeProps> = ({
                 <div className="child-home-plan-entrance">{planCard}</div>
               </div>
             )}
+            {session?.learnerId && <InterestPicker key={session.learnerId} learner={session.learnerId} />}
             {/* What was just published, right under today's work: covers in a swipe row. */}
             <WhatsNew
               layout="row"

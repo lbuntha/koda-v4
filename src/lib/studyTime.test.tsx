@@ -612,3 +612,40 @@ describe("the Free plan's daily minutes", () => {
     expect(screen.queryByText("See plans")).toBeNull();
   });
 });
+
+
+it("uses the weekend window and cap only when enabled and respects the plan", async () => {
+  const { ChildSettingsAPI, studyGateNow } = await load();
+  const friday = new Date(2026, 7, 14, 10);
+  const saturday = new Date(2026, 7, 15, 10);
+  const sunday = new Date(2026, 7, 16, 10);
+  ChildSettingsAPI.set("l_mia", {
+    sessionMinutes: 20, allowedHours: { from: 16, to: 20 },
+    weekend: { sessionMinutes: 45, allowedHours: { from: 9, to: 18 } },
+  });
+  expect(studyGateNow(friday)).toMatchObject({ cap: 20, outsideHours: true });
+  expect(studyGateNow(saturday)).toMatchObject({ cap: 45, outsideHours: false });
+  expect(studyGateNow(sunday)).toMatchObject({ cap: 45, outsideHours: false });
+  planId = "free";
+  expect(studyGateNow(sunday)).toMatchObject({ cap: 15, capReason: "plan" });
+  planId = "family";
+  ChildSettingsAPI.set("l_mia", { weekend: undefined });
+  expect(studyGateNow(saturday)).toMatchObject({ cap: 20, outsideHours: true });
+});
+
+
+it("names the next opening across both weekend boundaries and overnight windows", async () => {
+  const { ChildSettingsAPI, nextOpeningHour } = await load();
+  const settings = ChildSettingsAPI.set("l_mia", {
+    allowedHours: { from: 16, to: 20 },
+    weekend: { sessionMinutes: 45, allowedHours: { from: 8, to: 20 } },
+  });
+  expect(nextOpeningHour(settings, new Date(2026, 7, 14, 15))).toBe(16);
+  expect(nextOpeningHour(settings, new Date(2026, 7, 14, 20))).toBe(8);
+  expect(nextOpeningHour(settings, new Date(2026, 7, 16, 21))).toBe(16);
+  const overnight = ChildSettingsAPI.set("l_mia", {
+    weekend: { sessionMinutes: 45, allowedHours: { from: 21, to: 6 } },
+  });
+  expect(nextOpeningHour(overnight, new Date(2026, 7, 14, 20))).toBe(0);
+  expect(nextOpeningHour(overnight, new Date(2026, 7, 15, 12))).toBe(21);
+});

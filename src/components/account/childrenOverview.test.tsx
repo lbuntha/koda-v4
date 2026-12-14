@@ -6,7 +6,8 @@ let session: Record<string, unknown> | null = null;
 let rights: string[] = [];
 const refresh = vi.fn();
 
-vi.mock("../../lib/sync", () => ({
+vi.mock("../../lib/sync", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../../lib/sync")>(),
   useSession: () => session,
   usePermissions: () => ({ can: (right: string) => rights.includes(right) }),
 }));
@@ -93,6 +94,17 @@ describe("Your children", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open report" }));
     expect(onOpenChild).toHaveBeenCalledWith("l_leo");
+  });
+
+  it("shows a separate weekend rule only for the learner who has one", async () => {
+    localStorage.setItem("koda_child_settings_v1__l_mia", JSON.stringify({
+      sessionMinutes: 10,
+      weekend: { sessionMinutes: 15, allowedHours: { from: 8, to: 20 }, reminderHour: 9 },
+    }));
+    render(<ChildrenOverview />);
+    expect(await screen.findByText("Monday to Friday · 10 min")).toBeTruthy();
+    expect(screen.getByText(/Saturday and Sunday · 15 min · 8 AM–8 PM · Reminder at 9 AM/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Leo:/ }).textContent).not.toContain("Saturday");
   });
 
   it("draws the last answer when the network does not come back", async () => {

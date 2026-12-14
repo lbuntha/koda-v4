@@ -39,7 +39,7 @@ const en: Record<LegalKind, LegalDoc> = {
         heading: "What we keep",
         body: [
           "• Your account: your name, your email address and your password (stored scrambled, never readable). If you sign in with Google, we receive your name and email from Google — never your Google password.",
-          "• Your child's profile: the name or nickname you type, the year they were born (if you give it), and the cartoon avatar they pick. We do not ask for a child's email, phone number, school or address.",
+          "• Your child's profile: the name or nickname you type, the year they were born (if you give it), and the cartoon avatar they pick. You can add their grade, school shift, curriculum, study schedule and learning goals. Children can pick interests to help us suggest stories and activities. We do not ask for a child's email, phone number, school name or address.",
           "• Learning progress: which lessons and books your child opens, their answers, scores, stars, points and streaks, and how long they play. This is what makes the parent report.",
           "• Voice messages: when your child records themself reading and presses send, the recording is kept so you can listen. You can delete any recording.",
           "• Photos for colouring pages: if your family uses \"picture from a photo\", the photo you choose is sent to make one colouring page.",
@@ -183,7 +183,7 @@ const km: Record<LegalKind, LegalDoc> = {
         heading: "អ្វីដែលយើងរក្សាទុក",
         body: [
           "• គណនីរបស់អ្នក៖ ឈ្មោះ អាសយដ្ឋានអ៊ីមែល និងពាក្យសម្ងាត់របស់អ្នក (រក្សាទុកជាទម្រង់កូដ ដែលគ្មាននរណាអានបាន)។ បើអ្នកចូលតាម Google យើងទទួលបានឈ្មោះ និងអ៊ីមែលរបស់អ្នកពី Google ប៉ុន្តែមិនដែលទទួលពាក្យសម្ងាត់ Google របស់អ្នកទេ។",
-          "• ប្រវត្តិរូបកូនរបស់អ្នក៖ ឈ្មោះ ឬឈ្មោះហៅក្រៅដែលអ្នកវាយបញ្ចូល ឆ្នាំកំណើត (បើអ្នកផ្ដល់ឱ្យ) និងរូបតុក្កតាដែលកូនជ្រើសរើស។ យើងមិនសួររកអ៊ីមែល លេខទូរស័ព្ទ សាលារៀន ឬអាសយដ្ឋានរបស់កុមារទេ។",
+          "• ប្រវត្តិរូបកូនរបស់អ្នក៖ ឈ្មោះ ឬឈ្មោះហៅក្រៅដែលអ្នកវាយបញ្ចូល ឆ្នាំកំណើត (បើអ្នកផ្ដល់ឱ្យ) និងរូបតុក្កតាដែលកូនជ្រើសរើស។ អ្នកអាចបន្ថែមថ្នាក់ វេនសិក្សា កម្មវិធីសិក្សា កាលវិភាគ និងគោលដៅសិក្សា។ កុមារអាចជ្រើសរើសចំណូលចិត្តដើម្បីឱ្យយើងណែនាំរឿង និងសកម្មភាព។ យើងមិនសួររកអ៊ីមែល លេខទូរស័ព្ទ ឈ្មោះសាលារៀន ឬអាសយដ្ឋានរបស់កុមារទេ។",
           "• វឌ្ឍនភាពសិក្សា៖ មេរៀន និងសៀវភៅដែលកូនបើក ចម្លើយ ពិន្ទុ ផ្កាយ និងរយៈពេលលេង។ ទាំងនេះជាអ្វីដែលបង្កើតរបាយការណ៍សម្រាប់ឪពុកម្ដាយ។",
           "• សារសំឡេង៖ ពេលកូនថតសំឡេងខ្លួនឯងអាន ហើយចុចផ្ញើ យើងរក្សាការថតនោះទុក ដើម្បីឱ្យអ្នកស្ដាប់បាន។ អ្នកអាចលុបការថតណាមួយក៏បាន។",
           "• រូបថតសម្រាប់ទំព័រគូរពណ៌៖ បើគ្រួសារអ្នកប្រើមុខងារ \"រូបភាពពីរូបថត\" រូបថតដែលអ្នកជ្រើសរើសត្រូវបានផ្ញើទៅ ដើម្បីបង្កើតទំព័រគូរពណ៌មួយ។",

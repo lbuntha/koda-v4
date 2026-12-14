@@ -441,6 +441,19 @@ describe("the parent's controls, mounted", () => {
     expect(onChange).toHaveBeenCalledWith({ sessionMinutes: 30 });
   });
 
+  it("copies weekday rules to start a weekend schedule and edits it separately", () => {
+    const onChange = vi.fn();
+    const value = { ...CHILD_SETTINGS_DEFAULTS, sessionMinutes: 20, reminderHour: 17 };
+    const { rerender } = render(<ChildSettingsFields value={value} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("switch", { name: /different weekend/ }));
+    const weekend = { sessionMinutes: 20, reminderHour: 17, allowedHours: null };
+    expect(onChange).toHaveBeenLastCalledWith({ weekend });
+    rerender(<ChildSettingsFields value={{ ...value, weekend }} onChange={onChange} />);
+    const weekendControls = screen.getByRole("group", { name: "Saturday and Sunday" });
+    fireEvent.click(within(weekendControls).getByRole("radio", { name: "45 min" }));
+    expect(onChange).toHaveBeenLastCalledWith({ weekend: { ...weekend, sessionMinutes: 45 } });
+  });
+
   it("marks the cap that is currently set", () => {
     draw({ sessionMinutes: 30 });
 
