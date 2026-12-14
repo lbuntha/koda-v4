@@ -41,6 +41,18 @@ const buy = async (id: string) => {
 };
 
 describe("the shop page", () => {
+  it("shows separate wardrobe coin amounts and charges only for the chosen piece", async () => {
+    CoinLedger.earn("mia", { coins: 300, why: "test" });
+    ShopAPI.addItem({ id: "city-hat", kind: "hat", value: "#534ab7", price: 175 });
+    ShopAPI.addItem({ id: "city-pants", kind: "pants", value: "#383154", price: 25 });
+    render(<ShopPage />);
+    expect(screen.getByTestId("shop-item-city-hat").textContent).toContain("175");
+    expect(screen.getByTestId("shop-item-city-pants").textContent).toContain("25");
+    await buy("city-hat");
+    expect(CoinLedger.balance("mia")).toBe(125);
+    expect(CoinLedger.bought("mia", "city-pants")).toBe(0);
+  });
+
   it("shows the balance and every section, with prices", () => {
     CoinLedger.earn("mia", { coins: 300, why: "test" });
     render(<ShopPage />);

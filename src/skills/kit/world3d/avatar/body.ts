@@ -1,4 +1,5 @@
-import { Color, Group, LatheGeometry, Mesh, MeshStandardMaterial, SphereGeometry, Vector2, type Object3D } from "three";
+import { Color, Group, LatheGeometry, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector2, type Object3D } from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Outfit } from "../../../../lib/wardrobe";
 import type { AVATAR_CLOTHES } from "./clothes";
 
@@ -28,7 +29,10 @@ export function buildLowerBody(body: Group, clothes: Clothes) {
   const cloth = fabric(pants);
   const cuff = fabric(pants, 0.78);
   const shoe = fabric(clothes.shoes ?? clothes.shoe);
-  const sole = fabric(clothes.sole);
+  const boots = clothes.shoesStyle === "boots";
+  const sandals = clothes.shoesStyle === "sandals";
+  const sole = fabric(boots ? "#49364b" : sandals ? clothes.shoes ?? clothes.shoe : clothes.sole);
+  const trim = boots ? fabric("#fff2cd") : sandals ? fabric("#ffebcd") : sole;
   oval(body, cloth, 0, 0.488, 0, 0.301, 0.10, 0.184);
   const legs = [-1, 1].map(side => {
     const hip = new Group();
@@ -39,17 +43,58 @@ export function buildLowerBody(body: Group, clothes: Clothes) {
       [0.146, -0.05], [0.145, 0.015], [0.13, 0.06], [0, 0.09],
     ]);
     section(hip, cuff, 1.09, [[0.11, -0.29], [0.13, -0.287], [0.134, -0.238], [0.119, -0.233]]);
+    // Attach the details to each hip so they follow walking and sitting.
+    if (clothes.pantsStyle === "cargo") {
+      const pocket = new Mesh(new RoundedBoxGeometry(0.134, 0.124, 0.05, 3, 0.018), cuff);
+      pocket.position.set(side * 0.094, -0.132, 0.111);
+      pocket.rotation.y = side * 0.71;
+      hip.add(pocket);
+      const flap = new Mesh(new RoundedBoxGeometry(0.14, 0.045, 0.023, 3, 0.009), cloth);
+      flap.position.set(0, 0.04, 0.027);
+      pocket.add(flap);
+      oval(flap, sole, 0, 0, 0.012, 0.01, 0.01, 0.005);
+    } else if (clothes.pantsStyle === "track") {
+      const stripe = fabric("#fff8e7");
+      for (const angle of [0.78, 1.05]) {
+        const start = side * angle - 0.08;
+        const trim = new Mesh(new LatheGeometry([
+          new Vector2(0.137, -0.28), new Vector2(0.138, -0.238), new Vector2(0.142, -0.16),
+          new Vector2(0.151, -0.05), new Vector2(0.15, 0.015),
+        ], 4, start, 0.16), stripe);
+        trim.scale.z = 1.09;
+        hip.add(trim);
+      }
+    }
     const foot = new Group();
     foot.position.set(0, -0.365, 0);
     foot.rotation.y = side * 0.08;
     hip.add(foot);
-    oval(foot, shoe, 0, 0.02, 0.044, 0.147, 0.105, 0.206);
+    foot.name = side < 0 ? "shoe-left" : "shoe-right";
+    if (boots) {
+      // The shaft follows the shin while the toe flexes with the foot.
+      section(hip, shoe, 1.09, [[0.11, -0.37], [0.143, -0.32], [0.15, -0.165], [0.12, -0.16]]);
+      section(hip, trim, 1.09, [[0.14, -0.2], [0.157, -0.196], [0.157, -0.15], [0.13, -0.145]]);
+    }
+    if (sandals) {
+      oval(foot, trim, 0, 0.002, 0.044, 0.14, 0.082, 0.2);
+      for (const z of [0.045, 0.167]) {
+        const strap = new Mesh(new TorusGeometry(1, 0.12, 10, 28, Math.PI), shoe);
+        strap.position.set(0, -0.026, z);
+        strap.scale.set(z > 0.1 ? 0.119 : 0.14, z > 0.1 ? 0.097 : 0.126, 0.23);
+        foot.add(strap);
+      }
+      oval(foot, fabric("#ffc04f"), side * 0.082, 0.054, 0.167, 0.022, 0.017, 0.023);
+    } else {
+      oval(foot, shoe, 0, 0.02, 0.044, 0.147, 0.105, 0.206);
+    }
     const base = section(foot, sole, 1.43, [
       [0, -0.095], [0.12, -0.095], [0.144, -0.086], [0.15, -0.065], [0.148, -0.044], [0.13, -0.035], [0, -0.035],
     ]);
     base.position.z = 0.044;
-    for (const z of [0.144, 0.18]) {
-      oval(foot, sole, 0, z > 0.15 ? 0.099 : 0.114, z, 0.067, 0.014, 0.015);
+    if (!sandals) {
+      for (const z of [0.144, 0.18]) {
+        oval(foot, trim, 0, z > 0.15 ? 0.099 : 0.114, z, 0.067, 0.014, 0.015);
+      }
     }
     return { hip, foot, side };
   });

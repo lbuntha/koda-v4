@@ -43,7 +43,7 @@ export function WardrobePanel({ learner, onShop }: { learner: string; onShop(): 
                   <li key={item.id}>
                     <button type="button" aria-pressed={on} onClick={() => toggle(item, on)} title={on ? t("shop.takeOff") : t("shop.wear")}
                       className={`w-full rounded-2xl border-2 p-1 ${on ? "border-violet-500 bg-violet-50" : "border-line bg-surface hover:border-violet-300"}`}>
-                      <WearableIcon kind={slot} color={item.value} />
+                      <WearableIcon kind={slot} color={item.value} style={item.style} />
                       <span className="mt-1 block truncate text-xs font-semibold text-ink">{name(item)}</span>
                     </button>
                   </li>

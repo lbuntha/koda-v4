@@ -181,7 +181,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
   const [mode, setMode] = useState<"loading" | "3d" | "flat">(() => (supportsWebGL() ? "loading" : "flat"));
   const selectedAvatar = useKodaAvatar();
   const avatarId = previewAvatar ?? selectedAvatar;
-  const outfitKey = [outfit?.hat, outfit?.glasses, outfit?.top, outfit?.pants, outfit?.shoes].join("|");
+  const outfitKey = [outfit?.hatStyle, outfit?.pantsStyle, outfit?.shoesStyle, outfit?.hat, outfit?.glasses, outfit?.top, outfit?.pants, outfit?.shoes].join("|");
   /** Swaps Koda's body in the live scene; set while the scene is up. */
   const swapBody = useRef<((id: typeof avatarId, clothes?: Outfit) => Promise<void>) | undefined>(undefined);
   /** The character and clothes asked for now (a change during loading is caught up once the scene is up). */

@@ -1,7 +1,7 @@
 import { Images, Layers, ShoppingBag, Store } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
-import { collectionItems, useShop } from "../../lib/shop";
+import { collectionItems, isSingleItem, useShop } from "../../lib/shop";
 import { useArtLibrary } from "../../assets/svg";
 import { themeSystem } from "../../lib/themeSystem";
 import { UISectionHeader, UIStatGrid, UIStatTile } from "../ui";
@@ -22,7 +22,7 @@ export function ShopStudioPage() {
   const library = useArtLibrary();
   const onSale = shop.collections.filter((c) => !c.hidden);
   const pictures = onSale.reduce((n, c) => n + collectionItems(c, library).filter((it) => !it.hidden).length, 0);
-  const items = shop.items.filter((it) => !it.hidden).length;
+  const items = shop.items.filter((it) => isSingleItem(it) && !it.hidden).length;
 
   return (
     <div className={`${themeSystem.spacing.section} mx-auto w-full max-w-5xl px-3 pb-24 sm:px-6`} data-testid="shop-studio">

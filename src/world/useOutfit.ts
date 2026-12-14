@@ -1,15 +1,13 @@
 import { useWornItem } from "../lib/shop";
-import type { Outfit } from "../lib/wardrobe";
+import { outfitFromItems, type Outfit } from "../lib/wardrobe";
 import { AVATAR_CLOTHES } from "../skills/kit/world3d/avatar/clothes";
 
 /** What Koda wears in Koda World: the child's clothes over the animal's own. */
-export function useOutfit(learner: string, avatar: keyof typeof AVATAR_CLOTHES): Outfit {
+export function useOutfit(learner: string | null, avatar: keyof typeof AVATAR_CLOTHES): Outfit {
   const base = AVATAR_CLOTHES[avatar];
-  return {
-    hat: useWornItem(learner, "hat")?.value,
-    glasses: useWornItem(learner, "glasses")?.value,
-    top: useWornItem(learner, "top")?.value,
-    pants: useWornItem(learner, "pants")?.value ?? base.suit,
-    shoes: useWornItem(learner, "shoes")?.value ?? base.shoe,
-  };
+  const worn = outfitFromItems([
+    useWornItem(learner, "hat"), useWornItem(learner, "glasses"), useWornItem(learner, "top"),
+    useWornItem(learner, "pants"), useWornItem(learner, "shoes"),
+  ]);
+  return { pants: base.suit, shoes: base.shoe, ...worn };
 }

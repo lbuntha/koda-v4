@@ -41,3 +41,38 @@ describe("Koda body proportions", () => {
     }
   });
 });
+
+it.each([["beanie", "cargo"], ["sunhat", "track"]] as const)("fits %s and %s to the moving avatar", (hatStyle, pantsStyle) => {
+  const body = new Group();
+  const head = new Group();
+  head.name = "Head";
+  const torso = new Group();
+  torso.name = "Torso";
+  body.add(head, torso);
+  const outfit = { ...SAMPLE_OUTFIT, hatStyle, pantsStyle };
+  dressModel(body, outfit);
+  const hat = head.getObjectByName("koda-cap")!;
+  const size = new Box3().setFromObject(hat).getSize(new Vector3());
+  if (hatStyle === "beanie") expect(size.y).toBeGreaterThan(1);
+  else expect(size.x).toBeGreaterThan(2);
+  const walk = buildLowerBody(body, { ...AVATAR_CLOTHES.bear, ...outfit });
+  walk(1);
+  for (const hip of body.children.slice(-2)) {
+    expect(hip.children).toHaveLength(pantsStyle === "cargo" ? 4 : 5);
+    expect(Math.abs(hip.rotation.x)).toBeCloseTo(0.6);
+  }
+});
+
+it.each(["sneakers", "boots", "sandals"] as const)("keeps both %s on the walking rig with a grounded support foot", shoesStyle => {
+  const body = new Group();
+  const walk = buildLowerBody(body, { ...AVATAR_CLOTHES.bear, ...SAMPLE_OUTFIT, shoesStyle });
+  for (const name of ["shoe-left", "shoe-right"]) {
+    const foot = body.getObjectByName(name)!;
+    expect(foot.children).toHaveLength(shoesStyle === "sandals" ? 5 : 4);
+    expect(foot.parent?.children).toHaveLength(shoesStyle === "boots" ? 5 : 3);
+  }
+  for (const phase of [0, 0.8, 1.57, 3.14, 4.1, 4.71]) {
+    body.position.y = walk(Math.sin(phase), -Math.cos(phase));
+    expect(new Box3().setFromObject(body, true).min.y).toBeCloseTo(0, 4);
+  }
+});

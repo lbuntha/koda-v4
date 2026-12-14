@@ -1,14 +1,15 @@
+import { WardrobeCoinSettings } from "./shopAdmin/WardrobeCoins";
 import { WardrobeStudio } from "./shopAdmin/WardrobeStudio";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
 import { CoinsAPI, useCoins } from "../../lib/coins";
-import { BANNER_THEMES, FRAME_COLOURS, ShopAPI, collectionItems, priceOf, useShop, type ShopCollection, type ShopItem, type ShopKind } from "../../lib/shop";
+import { BANNER_THEMES, FRAME_COLOURS, ShopAPI, collectionItems, isSingleItem, priceOf, useShop, type ShopCollection, type ShopItem, type ShopKind } from "../../lib/shop";
 import { SvgAsset, useArtCategory, useArtLibrary } from "../../assets/svg";
 import { ShopItemPicture, useCollectionName } from "../shop/ShopPage";
 import { useItemName } from "../shop/itemName";
-import { UIButton, UIInput, UISelect, UITabs, UIToggle, UIToggleRow } from "../ui";
+import { UIButton, UIDialog, UIInput, UISelect, UITabs, UIToggle, UIToggleRow } from "../ui";
 import { COLLECTION_SORTS, ITEM_SORTS, findCollections, findItems, type CollectionSort, type ItemSort } from "../../lib/shopAdmin";
 import { CollectionPage } from "./shopAdmin/CollectionPage";
 import { NewCollectionPage } from "./shopAdmin/NewCollectionPage";
@@ -172,7 +173,7 @@ function NewItemPage({ onBack }: { onBack: () => void }) {
 }
 
 type View = { page: "list" } | { page: "newCollection" } | { page: "collection"; id: string } | { page: "newItem" };
-type ListTab = "collections" | "items" | "wardrobe";
+type ShopTab = "collections" | "wardrobe" | "items" | "settings";
 
 /** One collection as a short row: three pictures, name, count and price, on/off, and the way into its page. */
 function CollectionRow({ col, first, last, movable, onOpen }: { col: ShopCollection; first: boolean; last: boolean; movable: boolean; onOpen: () => void }) {
@@ -211,10 +212,42 @@ function CollectionRow({ col, first, last, movable, onOpen }: { col: ShopCollect
   );
 }
 
-/**
- * Admin → Shop. A list page (collections and single items, each searched and
- * sorted) and three pages it opens: a new collection, one collection, a new item.
- */
+function ShopSettings() {
+  const { t } = useT();
+  const k = (key: string) => t(`admin.shop.${key}`);
+  const shop = useShop();
+  const [resetOpen, setResetOpen] = useState(false);
+
+  return (
+    <section className="space-y-4" aria-label={k("settings")}>
+      <UIToggleRow title={k("enabled")} description={k("enabledHelp")} checked={shop.enabled} onChange={() => ShopAPI.update({ enabled: !shop.enabled })} />
+      <UIToggleRow
+        title={k("sharing")}
+        description={k("sharingHelp")}
+        checked={shop.share.enabled}
+        onChange={() => ShopAPI.update({ share: { enabled: !shop.share.enabled } })}
+      />
+      <WardrobeCoinSettings />
+      <RewardsCard />
+      <details className="rounded-2xl border border-red-200 p-4 dark:border-red-900">
+        <summary className="koda-admin-label cursor-pointer text-red-700 dark:text-red-300">{k("dangerZone")}</summary>
+        <UIButton className="mt-3" size="sm" variant="danger" icon={<RotateCcw aria-hidden />} disabled={!ShopAPI.isEdited()} onClick={() => setResetOpen(true)}>
+          {k("reset")}
+        </UIButton>
+      </details>
+      <UIDialog
+        isOpen={resetOpen}
+        onClose={() => setResetOpen(false)}
+        title={k("reset")}
+        description={k("resetConfirm")}
+        confirmText={k("resetAction")}
+        variant="danger"
+        onConfirm={() => ShopAPI.reset()}
+      />
+    </section>
+  );
+}
+
 export function ShopAdminPanel() {
   const { t } = useT();
   const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.${key}`, vars);
@@ -225,7 +258,7 @@ export function ShopAdminPanel() {
   // Repaint when the freeze price changes on the Scoring tab.
   useCoins();
   const [view, setView] = useState<View>({ page: "list" });
-  const [tab, setTab] = useState<ListTab>("collections");
+  const [tab, setTab] = useState<ShopTab>("collections");
   const [colQuery, setColQuery] = useState("");
   const [colSort, setColSort] = useState<CollectionSort>("order");
   const [itemQuery, setItemQuery] = useState("");
@@ -250,7 +283,8 @@ export function ShopAdminPanel() {
   const pictures = (c: ShopCollection) => collectionItems(c, library).length;
   const cols = findCollections(shop.collections, colQuery, colSort, collectionName, pictures);
   const colsMovable = colSort === "order" && !colQuery.trim();
-  const items = findItems(shop.items, itemQuery, itemSort, itemName, priceOf, (it) => t(`shop.kinds.${it.kind}`));
+  const singleItems = shop.items.filter(isSingleItem);
+  const items = findItems(singleItems, itemQuery, itemSort, itemName, priceOf, (it) => t(`shop.kinds.${it.kind}`));
   const itemsMovable = itemSort === "order" && !itemQuery.trim();
   const newCollection = (
     <UIButton size="sm" icon={<Plus aria-hidden />} onClick={() => setView({ page: "newCollection" })} data-testid="admin-collection-new-button">
@@ -260,26 +294,21 @@ export function ShopAdminPanel() {
 
   return (
     <div className="space-y-4" data-testid="admin-shop">
-      <UIToggleRow title={k("enabled")} description={k("enabledHelp")} checked={shop.enabled} onChange={() => ShopAPI.update({ enabled: !shop.enabled })} />
-      <UIToggleRow
-        title={k("sharing")}
-        description={k("sharingHelp")}
-        checked={shop.share.enabled}
-        onChange={() => ShopAPI.update({ share: { enabled: !shop.share.enabled } })}
-      />
-      <RewardsCard />
       <UITabs
         items={[
           { id: "collections", label: k("collectionsTitle"), count: shop.collections.length || undefined },
-          { id: "wardrobe", label: t("shop.wardrobe.title") },
-          { id: "items", label: k("itemsTitle"), count: shop.items.length || undefined },
+          { id: "wardrobe", label: k("wardrobeTitle") },
+          { id: "items", label: k("itemsTitle"), count: singleItems.length || undefined },
+          { id: "settings", label: k("settings") },
         ]}
         value={tab}
         onChange={setTab}
         label={k("tab")}
       />
 
-      {tab === "wardrobe" ? <WardrobeStudio /> : tab === "collections" ? (
+      {tab === "settings" && <ShopSettings />}
+      {tab === "wardrobe" && <WardrobeStudio />}
+      {tab === "collections" && (
         <section className="space-y-3">
           <ShopToolbar
             search={colQuery}
@@ -304,7 +333,8 @@ export function ShopAdminPanel() {
           )}
           {colsMovable && cols.length > 1 ? <p className="text-xs text-muted">{k("orderHelp")}</p> : null}
         </section>
-      ) : (
+      )}
+      {tab === "items" && (
         <section className="space-y-3">
           <ShopToolbar
             search={itemQuery}
@@ -332,10 +362,6 @@ export function ShopAdminPanel() {
           )}
         </section>
       )}
-
-      <UIButton size="sm" variant="secondary" icon={<RotateCcw aria-hidden />} disabled={!ShopAPI.isEdited()} onClick={() => window.confirm(k("resetConfirm")) && ShopAPI.reset()}>
-        {k("reset")}
-      </UIButton>
     </div>
   );
 }

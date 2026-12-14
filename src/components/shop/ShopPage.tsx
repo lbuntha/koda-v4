@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { WEARABLES, isWearable } from "../../lib/wardrobe";
+import { outfitFromItems, WEARABLES, isWearable } from "../../lib/wardrobe";
 import { OutfitPreview, WearableIcon } from "./OutfitPreview";
 import { Check, ChevronLeft, Gift, Ticket } from "lucide-react";
 
@@ -56,7 +56,7 @@ export function useCollectionName(): (col: ShopCollection) => string {
 }
 
 export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; avatarSeed?: string; name: string }) {
-  if (isWearable(item.kind)) return <WearableIcon kind={item.kind} color={item.value} />;
+  if (isWearable(item.kind)) return <WearableIcon kind={item.kind} color={item.value} style={item.style} />;
   if (item.kind === "freeze") {
     return (
       <span className="flex aspect-square w-full items-center justify-center rounded-2xl bg-gradient-to-br from-sky-300 to-indigo-600">
@@ -473,7 +473,7 @@ export function ShopPage({
         {buying ? (
           <div className="space-y-3">
             {isWearable(buying.kind) ? (
-              <OutfitPreview label={name(buying)} outfit={{ [buying.kind]: buying.value }} />
+              <OutfitPreview label={name(buying)} outfit={outfitFromItems([buying])} />
             ) : <div className={buying.kind === "banner" ? "" : "mx-auto w-32"}>
               <ShopItemPicture item={buying} avatarSeed={avatarSeed} name={name(buying)} />
             </div>}

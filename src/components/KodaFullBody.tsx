@@ -5,7 +5,7 @@ import fox from "../assets/models/full-body/koda-full-fox.webp";
 import owl from "../assets/models/full-body/koda-full-owl.webp";
 import penguin from "../assets/models/full-body/koda-full-penguin.webp";
 import type { KodaAvatarId } from "../lib/kodaAvatarIds";
-import type { Outfit } from "../lib/wardrobe";
+import { WEARABLES, type Outfit } from "../lib/wardrobe";
 
 const stills = { bear, bunny, fox, owl, penguin };
 
@@ -20,11 +20,11 @@ export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit:
       {(hat || glasses || top || pants || shoes) && (
         <svg viewBox="0 0 384 384" className="absolute inset-0 size-full">
           <defs>
-            {Object.entries(outfit).map(([name, color]) => color && (
+            {WEARABLES.map(name => outfit[name] && (
               <radialGradient key={name} id={id + "-" + name} cx="40%" cy="24%" r="85%">
-                <stop stopColor={color} style={{stopColor: `color-mix(in srgb, ${color}, white 22%)`}} />
-                <stop offset=".55" stopColor={color} />
-                <stop offset="1" stopColor={color} style={{stopColor: `color-mix(in srgb, ${color}, black 32%)`}} />
+                <stop stopColor={outfit[name]} style={{stopColor: `color-mix(in srgb, ${outfit[name]}, white 22%)`}} />
+                <stop offset=".55" stopColor={outfit[name]} />
+                <stop offset="1" stopColor={outfit[name]} style={{stopColor: `color-mix(in srgb, ${outfit[name]}, black 32%)`}} />
               </radialGradient>
             ))}
           </defs>
@@ -32,9 +32,17 @@ export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit:
           {[-1, 1].map(side => (
             <g key={side} transform={`translate(192 0) scale(${side} 1)`}>
               {pants && <path fill={fill("pants")} d="M5 291Q30 309 50 278L48 332Q29 338 6 332Z" />}
+              {pants && outfit.pantsStyle === "track" && <path d="M40 282L38 331" stroke="white" strokeWidth="5" />}
+              {pants && outfit.pantsStyle === "cargo" && <rect x="24" y="294" width="28" height="23" rx="4" fill={pants} stroke="black" strokeOpacity=".25" />}
               {shoes && <>
-                <path fill={fill("shoes")} d="M4 348Q2 328 21 328H36Q52 328 52 348C52 365 4 365 4 348Z" />
-                <path d="M20 333H36M19 338H37" stroke="white" strokeLinecap="round" strokeWidth="3" />
+                {outfit.shoesStyle === "boots" && <>
+                  <rect x="7" y="312" width="42" height="35" rx="7" fill={fill("shoes")} />
+                  <rect x="5" y="310" width="46" height="10" rx="4" fill="#fff2cd" />
+                </>}
+                <path fill={outfit.shoesStyle === "sandals" ? "#ffebcd" : fill("shoes")} d="M4 348Q2 328 21 328H36Q52 328 52 348C52 365 4 365 4 348Z" />
+                {outfit.shoesStyle === "sandals"
+                  ? <path d="M9 337H47M6 348H50M13 356H43" stroke={shoes} strokeLinecap="round" strokeWidth="6" />
+                  : <path d="M20 333H36M19 338H37" stroke="white" strokeLinecap="round" strokeWidth="3" />}
               </>}
               {top && <path fill={fill("top")} d="M35 219Q61 193 69 225L74 265L48 270Z" />}
             </g>
@@ -51,7 +59,10 @@ export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit:
           </g>}
           {hat && <>
             <path fill={fill("hat")} d="M126 91C128 39 256 39 258 91Z" />
-            <ellipse cx="192" cy="91" rx="66" ry="7" fill={fill("hat")} />
+            {outfit.hatStyle === "beanie" ? <>
+              <rect x="126" y="79" width="132" height="18" rx="9" fill={fill("hat")} />
+              <circle cx="192" cy="49" r="13" fill="#fff5dd" />
+            </> : <ellipse cx="192" cy="91" rx={outfit.hatStyle === "sunhat" ? 86 : 66} ry="7" fill={fill("hat")} />}
             <circle cx="192" cy="69" r="9" fill="#ffba3a" stroke="#fff5dd" strokeWidth="3" />
           </>}
         </svg>

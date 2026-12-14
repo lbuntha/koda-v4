@@ -11,7 +11,7 @@ beforeEach(() => {
   ShopAPI.reset();
 });
 
-const openItems = () => fireEvent.click(screen.getByRole("tab", { name: /Single items/ }));
+const openItems = () => fireEvent.click(screen.getByRole("tab", { name: /Single Items/ }));
 
 describe("Admin → Shop", () => {
   it("prices, hides and renames a shipped item", () => {

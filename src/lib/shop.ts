@@ -15,7 +15,7 @@
  * 2026-12-08-coin-shop.md.
  */
 
-import { isWearable, type Wearable } from "./wardrobe";
+import { isWearable, wearableStyle, type WearableStyle, wardrobeDefaults, type WardrobeCoins, type Wearable } from "./wardrobe";
 import { REWARDS_DEFAULTS, sanitiseRewards, type RewardsRule } from "./rewards";
 import { useSyncExternalStore } from "react";
 import { CoinLedger, type BuyRefusal } from "./coinLedger";
@@ -59,6 +59,7 @@ export type FrameColour = (typeof FRAME_COLOURS)[number];
 export const BANNER_THEMES = ["storybook", "fishing", "exploring", "stargazing"] as const;
 
 export interface ShopItem {
+  style?: WearableStyle;
   id: string;
   kind: ShopKind;
   /** Coins. A freeze takes its price from the coin rule instead (Admin → Scoring → Streak). */
@@ -108,6 +109,7 @@ export interface ShopCollection {
 }
 
 export interface ShopConfig {
+  wardrobeCoins: WardrobeCoins;
   /** The shop at all. Off: no Shop button, nothing to buy; owned things stay worn. */
   enabled: boolean;
   items: ShopItem[];
@@ -118,7 +120,11 @@ export interface ShopConfig {
   rewards: RewardsRule;
 }
 
+/** Wardrobe manages wearables separately from the Single Items list. */
+export const isSingleItem = (item: ShopItem) => !isWearable(item.kind);
+
 export const SHOP_DEFAULTS: ShopConfig = {
+  wardrobeCoins: wardrobeDefaults(),
   enabled: true,
   share: { enabled: true },
   rewards: REWARDS_DEFAULTS,
@@ -158,6 +164,7 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   if (isWearable(r.kind) && !/^#[0-9a-f]{6}$/i.test(value)) return null;
   if (r.kind === "frame" && !(FRAME_COLOURS as readonly string[]).includes(value)) return null;
   if ((r.kind === "banner" || r.kind === "avatar") && !value) return null;
+  const style = wearableStyle(r.kind, r.style);
   const names = { en: text(r.names?.en), km: text(r.names?.km) };
   const lo = Math.round(Number(r.ages?.[0]));
   const hi = Math.round(Number(r.ages?.[1]));
@@ -166,6 +173,7 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   return {
     id: r.id,
     kind: r.kind,
+    ...(style ? { style } : {}),
     price,
     value,
     ...(names.en || names.km ? { names: { ...(names.en ? { en: names.en } : {}), ...(names.km ? { km: names.km } : {}) } } : {}),
@@ -256,7 +264,7 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     collections.push(col);
     if (collections.length >= 50) break;
   }
-  return { enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false }, rewards: sanitiseRewards(raw?.rewards) };
+  return { wardrobeCoins: wardrobeDefaults(raw?.wardrobeCoins), enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false }, rewards: sanitiseRewards(raw?.rewards) };
 };
 
 /** The shop's id for a picture from an Art collection: by picture, so moving it keeps it bought. */
@@ -335,9 +343,9 @@ export const ShopAPI = {
     persist();
   },
   /** Only report a wardrobe release after the deployment accepted the catalogue. */
-  async saveWardrobe(items: ShopItem[]): Promise<void> {
+  async saveWardrobe(items: ShopItem[], wardrobeCoins = config.wardrobeCoins): Promise<void> {
     const before = config;
-    const next = sanitiseShop({ ...before, items });
+    const next = sanitiseShop({ ...before, items, wardrobeCoins });
     if (next.items.length !== items.length) throw new Error("Invalid wardrobe");
     await withFreshToken(async (token) => {
       await request("/defaults/shop", { method: "PUT", token, body: { value: next } });
@@ -364,8 +372,11 @@ export const ShopAPI = {
   move(id: string, by: -1 | 1): void {
     const items = [...config.items];
     const i = items.findIndex((it) => it.id === id);
-    const j = i + by;
-    if (i < 0 || j < 0 || j >= items.length) return;
+    if (i < 0 || !isSingleItem(items[i])) return;
+    // Swap adjacent single items without moving any intervening wardrobe pieces.
+    let j = i + by;
+    while (items[j] && !isSingleItem(items[j])) j += by;
+    if (!items[j]) return;
     [items[i], items[j]] = [items[j], items[i]];
     this.update({ items });
   },

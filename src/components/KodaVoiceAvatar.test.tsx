@@ -10,7 +10,7 @@ vi.mock("./kodaVoiceAvatarScene", () => ({ mountKodaVoiceAvatar: mount }));
 
 it("updates an open Ask Koda when clothing changes without restarting for speech or earnings", async () => {
   const learner = currentLearnerId();
-  const pants = { id: "city-pants", kind: "pants", value: "#5634aa", price: 30 } as const;
+  const pants = { id: "city-pants", kind: "pants", style: "cargo", value: "#5634aa", price: 30 } as const;
   const key = `koda_coin_device_v1__${learner}:shop`;
   localStorage.setItem(key, JSON.stringify({ items: { [pants.id]: 1 } }));
   ShopAPI.update({ items: [pants] });
@@ -20,7 +20,7 @@ it("updates an open Ask Koda when clothing changes without restarting for speech
   act(() => { wearItem(learner, "pants", pants); });
   await waitFor(() => expect(mount).toHaveBeenCalledTimes(2));
   expect(mount.mock.calls[0][2].aborted).toBe(true);
-  expect(mount.mock.calls[1][5].pants).toBe(pants.value);
+  expect(mount.mock.calls[1][5]).toMatchObject({ pants: pants.value, pantsStyle: "cargo" });
   view.rerender(<KodaVoiceAvatar avatar="fox" state="speaking" energy={0.6} size={64} />);
   act(() => { CoinLedger.earn(learner, { coins: 5, why: "test" }); });
   expect(mount.mock.calls[1][1].current.energy).toBe(0.6);
