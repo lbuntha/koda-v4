@@ -83,3 +83,14 @@ judged on a phone); 1 `furniture` kind + styles + layout sync + storage tray;
   server checks the shape (≤ 8 rooms, ≤ 32 places). The old device-only room carries over.
 - Owned pieces = starter + bought (`ownedFurniture`); bought ones wait in the toy box, a piece
   not owned never shows; a pulled layout redraws the room (not while moving furniture).
+
+### Pictures + Phase 2 built (2026-12-15)
+- Kit `house/thumbs.ts`: any 3D thing drawn once on the phone into a small picture (one
+  offscreen renderer per batch, then freed). `world/home/pieceThumbs.ts` + `PieceThumb`
+  give every piece a picture; the arrange bar shows one scrolling picture row (room pieces,
+  a box sign, then box pieces with a dashed edge) so the floor stays in view.
+- Room Shop (`panels/FurnitureShopPanel`, data-driven): menu "Furniture shop" and a toy-box
+  button; set tabs, picture tiles with prices, "Yours"; a piece large with Try / Buy.
+  Try = `tryPlace` (replaces the same kind of piece, else first place it fits), not saved,
+  a bubble with Buy / Not now (short of coins: how many more, and Back to the shop).
+  Buy = server `/shop/buy`; bought → Koda brings it in and the room saves.

@@ -42,3 +42,15 @@ describe("a child's room layout", () => {
     expect(loadHomeLayout("l_mia").leftFront).toBe("bed");
   });
 });
+
+describe("trying a piece in the room", () => {
+  it("swaps it for the same kind of piece, the old one going to the box; nothing changes if it is in the room already", async () => {
+    const { tryPlace } = await import("./homeLayout");
+    const tried = tryPlace(DEFAULT_HOME_LAYOUT, "bed:khmer")!;
+    expect(tried.leftFront).toBe("bed:khmer");
+    expect(Object.values(tried)).not.toContain("bed");
+    expect(tryPlace(tried, "bed:khmer")).toEqual(tried);
+    const plant = tryPlace(DEFAULT_HOME_LAYOUT, "plant:space")!;
+    expect(plant.frontRight).toBe("plant:space");
+  });
+});

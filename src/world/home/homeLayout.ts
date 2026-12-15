@@ -1,4 +1,4 @@
-import { fits, sanitiseLayout, type Layout } from "../../skills/kit/world3d/house/furniture";
+import { fits, moveTo, placesFor, sanitiseLayout, type Layout } from "../../skills/kit/world3d/house/furniture";
 import { ownedFurniture } from "../../lib/shop";
 import { SyncEngine } from "../../lib/sync/engine";
 import { nudgeKey, storageKeyFor } from "../../lib/sync/kinds";
@@ -81,4 +81,21 @@ export function withNewPieces(saved: unknown): unknown {
     }
   }
   return out;
+}
+
+/**
+ * Where a piece goes when a child tries it (in the Shop) or buys it: in place
+ * of the same kind of piece (a bed for the bed), else the first place it
+ * fits. The piece it replaces goes to the toy box. Null when it fits nowhere.
+ */
+export function tryPlace(layout: Layout, pieceId: string): Layout | null {
+  if (Object.values(layout).includes(pieceId)) return layout;
+  const shape = pieceId.split(":")[0];
+  const same = Object.keys(layout).find((slot) => layout[slot].split(":")[0] === shape);
+  const where = same ? [same] : placesFor(layout, pieceId, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID);
+  for (const slot of where) {
+    const out = moveTo(layout, pieceId, slot, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID);
+    if (out) return out.layout;
+  }
+  return null;
 }

@@ -8093,6 +8093,18 @@
       },
       "sets": { "title": "Furniture sets (preview)", "starter": "Starter room", "khmer": "Khmer house", "space": "Space" },
       "box": { "empty": "The box is empty. Things you put away wait here.", "hint": "Tap one to put it in the room." },
+      "shop": {
+        "title": "Furniture shop",
+        "menu": "Furniture shop",
+        "yours": "Yours",
+        "place": "Put it in my room",
+        "try": "Try it in my room",
+        "buy": "Buy for {price} coins",
+        "back": "Back to the shop",
+        "balance": "{count} coins",
+        "trying": "Trying the {name}. Do you like it?",
+        "notNow": "Not now"
+      },
       "plainView": "Plain view",
       "kodaRoom": "Koda's room",
       "slow": "This phone is a little slow for Koda's room. Try the plain view?",
