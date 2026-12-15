@@ -64,6 +64,17 @@ export interface PlaceHandle {
    * still turns the camera). Without it, a drag on Koda turns the camera too.
    */
   turnKoda?(by: number): void;
+  /**
+   * Dragging a thing (moving furniture): a press near a pickable thing asks
+   * `start(id)`; true takes the drag from the camera. `move` gets the floor
+   * point under the finger; `end(moved)` comes on letting go (moved false: it
+   * was a tap, which then picks as usual). Optional.
+   */
+  dragThing?: {
+    start(id: string): boolean;
+    move(at: Vec3): void;
+    end(moved: boolean): void;
+  };
   /** Koda's body was just swapped (new character or outfit): e.g. resize a door. Optional. */
   onBodyChanged?(): void;
   /** Big things behind the small ones (a tree behind its fruit): a tap that is close to a small thing picks that instead. */
@@ -414,7 +425,13 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         placeCamera();
       };
 
-      let down: { x: number; y: number; lastX: number; lastY: number; dragging: boolean; onKoda: boolean } | undefined;
+      let down: { x: number; y: number; lastX: number; lastY: number; dragging: boolean; onKoda: boolean; thing?: boolean } | undefined;
+      /* The floor (y = 0) under a point on screen. */
+      const floorAt = (clientX: number, clientY: number) => {
+        const rect = canvas.getBoundingClientRect();
+        ray.setFromCamera(new three.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1), camera);
+        return ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), 0), new three.Vector3()) ?? undefined;
+      };
       /* Two fingers on the screen = pinch to zoom (never a tap, never a turn). */
       const fingers = new Map<number, { x: number; y: number }>();
       let pinch: number | undefined;
@@ -433,7 +450,15 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
           ray.setFromCamera(new three.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1), camera);
           onKoda = ray.intersectObject(holder, true).length > 0;
         }
-        down = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragging: false, onKoda };
+        /* A press on (or near: small fingers) a thing the place lets the child drag: the drag moves the thing, not the camera. */
+        let thing = false;
+        if (handle.dragThing && !onKoda) {
+          const rect = canvas.getBoundingClientRect();
+          ray.setFromCamera(new three.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1), camera);
+          const id = pick(three, camera, ray, rect, event.clientX, event.clientY, handle.pickables(), handle.backdrops?.());
+          thing = Boolean(id && handle.dragThing.start(id));
+        }
+        down = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragging: false, onKoda, thing };
         canvas.setPointerCapture?.(event.pointerId);
       };
       const onMove = (event: PointerEvent) => {
@@ -448,6 +473,11 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         if (!down) return;
         if (!down.dragging && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_SLOP_PX) down.dragging = true;
         if (!down.dragging) return;
+        if (down.thing && handle.dragThing) {
+          const at = floorAt(event.clientX, event.clientY);
+          if (at) handle.dragThing.move({ x: at.x, y: 0, z: at.z });
+          return;
+        }
         const rect = canvas.getBoundingClientRect();
         if (down.onKoda && handle.turnKoda) {
           /* Across the whole screen = one full turn. */
@@ -474,6 +504,10 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         }
         const start = down;
         down = undefined;
+        if (start?.thing && handle.dragThing) {
+          handle.dragThing.end(start.dragging);
+          if (start.dragging) return;
+        }
         if (!start || start.dragging || Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
         const rect = canvas.getBoundingClientRect();
         /* Koda first: a tap on Koda is a hello, not a tap on what stands behind. */

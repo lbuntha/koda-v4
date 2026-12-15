@@ -8059,13 +8059,14 @@
         "interest": "You like {topic}! Shall we find a book about it in the Library?"
       },
       "arrange": {
+        "letGo": "Let go to put it there",
         "other": "Choose another",
         "moving": "Moving: {name}. Tap a glowing place",
         "inRoom": "In the room",
         "undo": "Undo",
         "reset": "Start again",
         "menu": "Move furniture",
-        "pickPiece": "Tap something to move",
+        "pickPiece": "Drag a piece to a new place, or tap it",
         "pickPlace": "Now tap a glowing place",
         "noPlace": "There is no place for this one",
         "stored": "In the box",

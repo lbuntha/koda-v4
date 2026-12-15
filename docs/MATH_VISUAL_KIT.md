@@ -154,6 +154,17 @@ browser full screen: the browser then hides every popup outside it.
 two voices never overlap. When a line must be heard to its end, wait for it:
 `await spoken(say(line))` (it gives up after 4.5 s, so silence never holds a child).
 
+## Moving things into places (`house/`), for any room, shop or city plot
+Made for small hands; Koda's room uses it, a shop's shelves or a city plot can too.
+- `furniture.ts`: pieces (size, role, where Koda stands) and slots (places); `placesFor`, `moveTo`, `putAway`, `sanitiseLayout`.
+- `style.ts`: `styled(shape, style)`, one shape in another look (colour swaps + a trim); id `shape:style`.
+- `placer.ts`: `createPlacer`, drag a thing: it lifts, follows the finger, is pulled over the nearest place it fits (magnet), a dotted guide shows where; let go anywhere = that place, never "missed".
+- `marks.ts`: glowing places with a floating marker; `focus(id)` turns the target green.
+- `grid.ts`: `createFloorGrid`, faint floor tiles while arranging (the room's structure).
+- `mover.ts`: the float / pop / settle animations.
+- World3D: a place's `dragThing { start(id), move(at), end(moved) }` takes a drag that starts on (or near) a thing from the camera; a press without a drag is still a tap.
+- `ui/ArrangeBar`: the glass bar: hint, name buttons ("In the room", "In the box"), Undo, Start again, Choose another, Done.
+
 ## Rules
 
 - Koda faces the child whenever waiting (`restFacing`); the camera sits in front.

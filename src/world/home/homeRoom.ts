@@ -15,6 +15,9 @@ import type { Obstacle } from "../../skills/kit/world3d/activities/route";
 import { place, type BuiltPiece, type Layout, type Placed } from "../../skills/kit/world3d/house/furniture";
 import { createMover } from "../../skills/kit/world3d/house/mover";
 import { createSlotMarks } from "../../skills/kit/world3d/house/marks";
+import { createPlacer } from "../../skills/kit/world3d/house/placer";
+import { createFloorGrid } from "../../skills/kit/world3d/house/grid";
+import { placesFor, slotOf } from "../../skills/kit/world3d/house/furniture";
 import { DEFAULT_HOME_LAYOUT, DESK_TOPS, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, HOME_SLOTS, type HomePiece, type RoomKit } from "./homeFurniture";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import type { KodaMove } from "../../components/CopyKoda";
@@ -33,6 +36,10 @@ export interface HomeHandle extends PlaceHandle {
    * Koda suggest something to do. Set by the page; called once per quiet spell.
    */
   onQuiet?: () => void;
+  /** Moving furniture: the child picked a piece up by dragging it (the page shows it as chosen). */
+  onDragStart?: (piece: string) => void;
+  /** …and let it go over this place (the page moves it there; the same place = it settles back). */
+  onDrop?: (piece: string, slot: string) => void;
   /** Koda walks to a spot, then turns back to face the child. */
   walkTo(spot: SpotId): Promise<void>;
   /** Koda's mood from a panel (an activity's right answer, thinking…). */
@@ -73,7 +80,10 @@ export interface HomeHandle extends PlaceHandle {
    * The furniture where the page has it (saved per child). `animate`: Koda goes
    * over, points, and the pieces that changed float to their new places.
    */
-  setLayout(layout: Layout, opts?: { animate?: boolean }): Promise<void>;
+  /** `quick`: a piece just dragged there: it slides in at once, no walk over by Koda first. */
+  setLayout(layout: Layout, opts?: { animate?: boolean; quick?: boolean }): Promise<void>;
+  /** Every piece back to its place (a drag let go where it came from). */
+  settle(): void;
 }
 
 const WALL_H = 5;
@@ -276,6 +286,10 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   const obstacles: Obstacle[] = [...FIXED_OBSTACLES];
   const mover = createMover(motion);
   const marks = createSlotMarks(three, root, HOME_SLOTS, motion);
+  /* Moving furniture by dragging (made for small hands), and the floor's tiles while moving. */
+  const placer = createPlacer(three, root, { motion });
+  const grid = createFloorGrid(three, root, FLOOR);
+  let dragged: string | null = null;
   let arranging = false;
   let chosenPiece: string | null = null;
   const draw = (piece: HomePiece) => {
@@ -678,6 +692,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       arranging = on;
       chosenPiece = null;
       marks.show([]);
+      grid.show(on);
       if (!on) return view.flyTo(CAMERA.at, 1);
       /* Koda stops what it is doing: up from the desk or out of bed, the cap and glasses back on. */
       trip += 1;
@@ -692,6 +707,45 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       view.flyTo(ARRANGE_AT, ARRANGE_ZOOM);
       const mine = trip;
       void up.then(() => (mine === trip ? go(ARRANGE_WAIT) : undefined));
+    },
+    dragThing: {
+      start(id) {
+        if (!arranging || !id.startsWith("piece:") || mover.busy()) return false;
+        const piece = id.slice("piece:".length);
+        const own = slotOf(layout, piece);
+        const thing = drawn.get(piece)?.built.root;
+        if (!own || !thing) return false;
+        const ids = [own, ...placesFor(layout, piece, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID).filter((s) => s !== own)];
+        placer.begin(thing, ids.map((sid) => ({ id: sid, at: HOME_SLOT_BY_ID.get(sid)!.at })));
+        dragged = piece;
+        return true;
+      },
+      move(at) {
+        if (!dragged) return;
+        if (!placer.active()) return;
+        /* First move: it is picked up (the page shows it chosen, its places glowing). */
+        if (chosenPiece !== dragged) handle.onDragStart?.(dragged);
+        placer.drag({ x: at.x, z: at.z });
+        marks.focus(placer.target());
+      },
+      end(moved) {
+        const piece = dragged;
+        dragged = null;
+        const slot = placer.end();
+        marks.focus(null);
+        if (!moved || !piece) return;
+        /* The page always hears of a drop (the same place included: it settles back). */
+        if (slot && handle.onDrop) handle.onDrop(piece, slot);
+        else handle.settle();
+      },
+    },
+    settle() {
+      for (const [id, p] of placed) {
+        const root3 = drawn.get(id)?.built.root;
+        if (root3 && (Math.hypot(root3.position.x - p.at.x, root3.position.z - p.at.z) > 0.01 || root3.position.y !== 0)) {
+          void mover.move(root3, { x: p.at.x, z: p.at.z, yaw: p.yaw });
+        }
+      }
     },
     markPlaces(slots, chosen = null) {
       marks.show(slots);
@@ -719,9 +773,9 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       }
       refresh(new Set([...moved, ...added, ...gone]));
       const mine = ++trip;
-      /* Koda goes over to the (first) piece and points: it floats to its new place. */
+      /* Koda goes over to the (first) piece and points: it floats to its new place (not after a drag: it is already there). */
       const first = moved[0] ?? gone[0] ?? added[0];
-      const from = first ? (before.get(first) ?? placed.get(first)) : undefined;
+      const from = first && !opts.quick ? (before.get(first) ?? placed.get(first)) : undefined;
       if (from) {
         await walkAround(env, { x: from.stand.x, y: 0, z: from.stand.z });
         if (mine === trip) await koda.lookAt({ x: from.at.x, y: 0.6, z: from.at.z });
@@ -800,7 +854,8 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       mover.update(dt);
       marks.update(dt);
       /* The piece being moved floats and bobs, so it is plain which one it is. */
-      if (chosenPiece && motion) {
+      placer.update(dt);
+      if (chosenPiece && motion && !placer.active()) {
         liftClock += dt;
         drawn.get(chosenPiece)?.built.root.position.setY(LIFT + 0.06 * Math.sin(liftClock * 4));
       }
@@ -814,6 +869,8 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       wear.dispose();
       mover.finish();
       marks.dispose();
+      placer.dispose();
+      grid.dispose();
       show(true);
       dust.dispose();
       root.remove(avatar.root);

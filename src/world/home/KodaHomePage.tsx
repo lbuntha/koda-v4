@@ -157,14 +157,14 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   const history = useRef<Layout[]>([]);
   const startLayout = useRef<Layout | null>(null);
   const [moves, setMoves] = useState(0);
-  const applyLayout = (next: Layout, opts: { undo?: boolean } = {}) => {
+  const applyLayout = (next: Layout, opts: { undo?: boolean; quick?: boolean } = {}) => {
     if (!opts.undo) history.current.push(layoutNow.current);
     setMoves(history.current.length);
     setLayoutState(next);
     layoutNow.current = next;
     saveHomeLayout(learner, next);
     setChosen(null);
-    void room.current?.setLayout(next, { animate: true });
+    void room.current?.setLayout(next, { animate: true, quick: opts.quick });
   };
   const startArranging = (withPiece?: string) => {
     setIdea(null);
@@ -189,6 +189,24 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
     applyLayout(startLayout.current, { undo: true });
   };
   const pieceName = (id: string) => t(HOME_PIECE_BY_ID.get(id)?.label ?? id);
+  /* Dragging a piece (the room tells the page): picked up = chosen; let go over a place = moved there. */
+  const dragRef = useRef({ start: (piece: string) => choose(piece), drop: (piece: string, slot: string) => void [piece, slot] });
+  const [dragging, setDragging] = useState(false);
+  dragRef.current = {
+    start: (piece) => {
+      setDragging(true);
+      choose(piece);
+    },
+    drop: (piece, slot) => {
+      setDragging(false);
+      const out = moveTo(layoutNow.current, piece, slot, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID);
+      if (out) applyLayout(out.layout, { quick: true });
+      else {
+        setChosen(null);
+        room.current?.settle();
+      }
+    },
+  };
   const stopArranging = () => {
     setArranging(false);
     setChosen(null);
@@ -420,6 +438,8 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                   room.current = handle;
                   bindRun(handle);
                   handle.onQuiet = () => quiet.current();
+                  handle.onDragStart = (piece) => dragRef.current.start(piece);
+                  handle.onDrop = (piece, slot) => dragRef.current.drop(piece, slot);
                   void handle.setLayout(layoutNow.current);
                   handle.arrange(arranging);
                   if (first && fromOutside && !open) void handle.comeIn();
@@ -484,7 +504,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
 
             {arrangeShown.mounted && (
               <ArrangeBar leaving={arrangeShown.leaving}
-                hint={!chosen ? t("world.home.arrange.pickPiece") : places.length ? t("world.home.arrange.moving", { name: pieceName(chosen) }) : t("world.home.arrange.noPlace")}
+                hint={dragging ? t("world.home.arrange.letGo") : !chosen ? t("world.home.arrange.pickPiece") : places.length ? t("world.home.arrange.moving", { name: pieceName(chosen) }) : t("world.home.arrange.noPlace")}
                 pieces={Object.values(layout).map((id) => ({ id, label: pieceName(id) }))}
                 piecesLabel={t("world.home.arrange.inRoom")}
                 stored={storedPieces(layout).map((id) => ({ id, label: pieceName(id) }))}

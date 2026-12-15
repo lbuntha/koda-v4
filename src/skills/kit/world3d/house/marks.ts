@@ -10,6 +10,8 @@ import type { Slot } from "./furniture";
 export interface SlotMarks {
   /** Show these slots (none: hide them all). */
   show(ids: readonly string[]): void;
+  /** The place a dragged thing is heading for: it turns green and grows (null: none). */
+  focus(id: string | null): void;
   /** The shown marks, by pick id `slot:<id>`. */
   pickables(): ReadonlyMap<string, Object3D>;
   update(dt: number): void;
@@ -31,6 +33,13 @@ export function createSlotMarks(three: typeof import("three"), parent: Object3D,
   const arrowGeo = new three.ConeGeometry(0.08, 0.14, 16);
   geometries.push(markerGeo, arrowGeo);
   const floaters: Object3D[] = [];
+  const GO = "#10b981";
+  const goFill = new three.MeshBasicMaterial({ color: GO, transparent: true, opacity: 0.4, depthWrite: false, depthTest: false });
+  const goEdge = new three.MeshBasicMaterial({ color: GO, depthWrite: false, depthTest: false });
+  const goBall = new three.MeshBasicMaterial({ color: "#059669", depthWrite: false, depthTest: false });
+  /* Each mark's floor meshes and marker ball, to turn green when it is where a dragged thing is going. */
+  const parts = new Map<string, { patch: import("three").Mesh; bars: import("three").Mesh[]; ball: import("three").Mesh; group: Object3D }>();
+  let focused: string | null = null;
   const marks = new Map<string, Object3D>();
   for (const slot of slots) {
     const g = new three.Group();
@@ -43,6 +52,7 @@ export function createSlotMarks(three: typeof import("three"), parent: Object3D,
     const patch = new three.Mesh(plane, fill);
     patch.rotation.x = -Math.PI / 2;
     g.add(patch);
+    const bars: import("three").Mesh[] = [];
     const t = 0.05;
     for (const [x, z, bw, bd] of [[0, -d / 2, w, t], [0, d / 2, w, t], [-w / 2, 0, t, d], [w / 2, 0, t, d]] as const) {
       const bar = new three.BoxGeometry(bw, 0.012, bd);
@@ -50,12 +60,15 @@ export function createSlotMarks(three: typeof import("three"), parent: Object3D,
       const m = new three.Mesh(bar, edge);
       m.position.set(x, 0.006, z);
       g.add(m);
+      bars.push(m);
     }
     /* The marker: a violet ball with a white arrow under it, pointing down at the place. */
     const floater = new three.Group();
     floater.position.y = FLOAT;
     floater.rotation.y = -(slot.mark.yaw ?? 0);
-    floater.add(new three.Mesh(markerGeo, ball));
+    const ballMesh = new three.Mesh(markerGeo, ball);
+    floater.add(ballMesh);
+    parts.set(slot.id, { patch, bars, ball: ballMesh, group: g });
     const arrow = new three.Mesh(arrowGeo, shine);
     arrow.rotation.x = Math.PI;
     arrow.position.y = -0.26;
@@ -77,6 +90,17 @@ export function createSlotMarks(three: typeof import("three"), parent: Object3D,
         if (g.visible) shown.set(name, g);
       }
     },
+    focus(id) {
+      if (id === focused) return;
+      for (const [slotId, p] of parts) {
+        const on = slotId === id;
+        p.patch.material = on ? goFill : fill;
+        for (const b of p.bars) b.material = on ? goEdge : edge;
+        p.ball.material = on ? goBall : ball;
+        p.group.scale.setScalar(on ? 1.08 : 1);
+      }
+      focused = id;
+    },
     pickables: () => shown,
     update(dt) {
       if (!motion || shown.size === 0) return;
@@ -93,6 +117,9 @@ export function createSlotMarks(three: typeof import("three"), parent: Object3D,
       edge.dispose();
       ball.dispose();
       shine.dispose();
+      goFill.dispose();
+      goEdge.dispose();
+      goBall.dispose();
     },
   };
 }

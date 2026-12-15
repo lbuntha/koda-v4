@@ -291,6 +291,26 @@ describe("Koda's Home room", () => {
   });
 
   describe("arranging the furniture", () => {
+    it("a piece dragged near another place is pulled over it and dropped there; a tap is not a drag", () => {
+      const { home } = room();
+      const dropped: [string, string][] = [];
+      let picked = "";
+      home.onDragStart = (p) => void (picked = p);
+      home.onDrop = (p, s) => void dropped.push([p, s]);
+      expect(home.dragThing?.start("piece:mirror")).toBe(false); // not while just living in the room
+      home.arrange(true);
+      expect(home.dragThing?.start("slot:backMiddle")).toBe(false);
+      expect(home.dragThing?.start("piece:mirror")).toBe(true);
+      home.dragThing?.end(false);
+      expect(dropped).toEqual([]);
+      expect(home.dragThing?.start("piece:mirror")).toBe(true);
+      home.dragThing?.move({ x: 0.7, y: 0, z: -0.7 }); // near the shelf, back right
+      for (let i = 0; i < 30; i++) home.update(1 / 30, i / 30);
+      expect(picked).toBe("mirror");
+      home.dragThing?.end(true);
+      expect(dropped).toEqual([["mirror", "backRight"]]);
+    });
+
     it("picks pieces and glowing places while arranging, the corners otherwise", () => {
       const { home } = room();
       home.arrange(true);
