@@ -82,12 +82,27 @@ function TodayPlanKeeper({ completedLevels }: { completedLevels: Record<number, 
   return null;
 }
 
-export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false, completedLevels, status, appPlaces, onPlace }: {
+/**
+ * A pop-up the app adds to the room (its coins, its notifications), drawn in
+ * the room's glass panel, one at a time with the room's own. Opened from `status`.
+ */
+export interface RoomPanel {
+  id: string;
+  title: string;
+  render(close: () => void): React.ReactNode;
+}
+
+type AppPanelKey = `app:${string}`;
+const isAppPanel = (open: string): open is AppPanelKey => open.startsWith("app:");
+
+export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace }: {
   learner: string;
   /** Without it the room is the child's Home: no Back, and Plain view (when given) instead. */
   onBack?: () => void;
   /** The app's coins, XP and bell, at the top left (the room is the child's whole screen). */
-  status?: React.ReactNode;
+  status?(openPanel: (id: string) => void): React.ReactNode;
+  /** The app's pop-ups `status` opens. */
+  panels?: readonly RoomPanel[];
   /** The app's other places, in the menu under "Go to". */
   appPlaces?: readonly { id: string; label: string }[];
   onPlace?(id: string): void;
@@ -111,7 +126,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
   /** The open panel: a spot in the room, or Today's plan. */
-  const [open, setOpen] = useState<SpotId | "plan" | null>(startSpot ?? null);
+  const [open, setOpen] = useState<SpotId | "plan" | AppPanelKey | null>(startSpot ?? null);
   /** The open panel, kept a moment while it animates away. */
   const shown = usePresence(open);
   const room = useRef<HomeHandle | null>(null);
@@ -307,7 +322,11 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
     if (!open) room.current?.look(null);
   }, [open]);
 
-  const panel = (id: SpotId | "plan") => {
+  const appPanel = (key: AppPanelKey) => panels?.find((p) => `app:${p.id}` === key);
+  const panelTitle = (id: SpotId | "plan" | AppPanelKey) =>
+    isAppPanel(id) ? appPanel(id)?.title ?? "" : id === "plan" ? t("world.home.plan") : t(spotById(id).title);
+  const panel = (id: SpotId | "plan" | AppPanelKey) => {
+    if (isAppPanel(id)) return appPanel(id)?.render(closePanel) ?? null;
     switch (id) {
       case "plan":
         return onPlanStep ? <PlanPanel onStep={onPlanStep} onOpenHome={() => onOpenPlan?.()} /> : null;
@@ -334,7 +353,10 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
       hideTitle
       backLabel={t("world.home.back")}
       onBack={onBack || open || arranging ? () => (arranging ? stopArranging() : open ? setOpen(null) : onBack?.()) : undefined}
-      lead={status}
+      lead={status?.((id) => {
+        setIdea(null);
+        setOpen(`app:${id}`);
+      })}
       tint="#f5f3ff"
       testId="koda-home"
       action={<>
@@ -370,7 +392,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                   handle.arrange(arranging);
                   if (first && fromOutside && !open) void handle.comeIn();
                   else handle.standAt(where.current);
-                  if (open) handle.look(open === "plan" ? "focus" : open);
+                  if (open && !isAppPanel(open)) handle.look(open === "plan" ? "focus" : open);
                 }}
                 onPick={(id) => {
                   if (arranging) {
@@ -460,7 +482,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
 
             {shown.mounted && (
               /* A glass pop-up over the room (never a full-width sheet): Koda and the room stay in view round it. */
-              <GlassPanel leaving={shown.leaving} title={shown.mounted === "plan" ? t("world.home.plan") : t(spotById(shown.mounted).title)} closeLabel={t("world.home.close")} onClose={closePanel}>
+              <GlassPanel leaving={shown.leaving} title={panelTitle(shown.mounted)} closeLabel={t("world.home.close")} onClose={closePanel}>
                 {panel(shown.mounted)}
               </GlassPanel>
             )}

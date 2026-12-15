@@ -106,7 +106,7 @@ import { exitWorldFullscreen } from "./world/worldFullscreen";
 import type { CityPlaceId } from "./world/city/places";
 import { onOpenKodaHome } from "./world/home/openKodaHome";
 import { chooseHomeView, useHomeView } from "./world/homeView";
-import { WorldStatus, useWorldPlaces } from "./world/WorldStatus";
+import { WorldStatus, useWorldPanels, useWorldPlaces } from "./world/WorldStatus";
 import type { SpotId } from "./world/home/spots";
 import {
   SessionAPI,
@@ -216,6 +216,7 @@ export default function App() {
   /* Koda's room as a child's Home: Admin switch, a phone that draws 3D, and not plain view on this device. */
   const homeView = useHomeView(session?.learnerId, session?.role === "child" || session?.role === "student");
   const worldPlaces = useWorldPlaces();
+  const worldPanels = useWorldPanels((tab) => setActiveTab(tab));
   const gradeViewerId = session?.learnerId ?? session?.userId ?? "";
   const preferredGrade = useLearningGrade(session?.learnerId);
   const suggestedGrade = suggestedLearningGrade(session?.learnerBirthYear);
@@ -1537,7 +1538,8 @@ export default function App() {
                 onBack={homeView.room ? undefined : () => setActiveTab("home")}
                 onPlainView={homeView.room ? () => chooseHomeView(session.learnerId!, "plain") : undefined}
                 /* As the child's Home the room is the whole screen: the app's bar comes inside it. */
-                status={homeView.room ? <WorldStatus xp={userProgress.xp} onOpenTab={(tab) => setActiveTab(tab)} /> : undefined}
+                status={homeView.room ? (openPanel) => <WorldStatus xp={userProgress.xp} onOpenPanel={openPanel} /> : undefined}
+                panels={homeView.room ? worldPanels : undefined}
                 appPlaces={homeView.room ? worldPlaces : undefined}
                 onPlace={(id) => setActiveTab(id as TabId)}
                 onShop={() => setActiveTab("shop")}
