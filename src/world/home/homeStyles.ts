@@ -141,4 +141,12 @@ export const HOME_STYLES: readonly HomeStyle[] = [
       ring.rotation.x = 1.3;
     },
   },
+  {
+    shape: "chest", id: "khmer", set: "khmer",
+    colours: { "#7c3aed": WOOD, "#8b5cf6": "#a86b3c", "#f472b6": KRAMA, "#4c1d95": DARK_WOOD, "#f9a8d4": WHITE },
+  },
+  {
+    shape: "chest", id: "space", set: "space",
+    colours: { "#7c3aed": STEEL, "#8b5cf6": SILVER, "#f472b6": CYAN, "#4c1d95": NAVY, "#f9a8d4": "#f472b6" },
+  },
 ];

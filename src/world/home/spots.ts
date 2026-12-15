@@ -7,7 +7,7 @@
  * of it, so Koda's face stays toward the camera).
  */
 
-export type SpotId = "wardrobe" | "characters" | "play" | "focus" | "shelf" | "bed";
+export type SpotId = "wardrobe" | "characters" | "play" | "focus" | "shelf" | "bed" | "box";
 
 export interface HomeSpot {
   id: SpotId;
@@ -26,6 +26,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: "focus", at: { x: 2.05, z: 0.35 }, stand: { x: 1.5, z: 1.55 }, label: "world.home.spot.focus", title: "world.home.panel.focus" },
   { id: "play", at: { x: 0, z: 1.55 }, stand: { x: 0, z: 1.7 }, label: "world.home.spot.play", title: "world.home.panel.play" },
   { id: "bed", at: { x: -2.1, z: 2.25 }, stand: { x: -1.05, z: 3.75 }, label: "world.home.spot.bed", title: "world.home.panel.bed" },
+  { id: "box", at: { x: 2.35, z: -0.65 }, stand: { x: 1.85, z: 0.1 }, label: "world.home.spot.box", title: "world.home.panel.box" },
 ];
 
 export function spotById(id: SpotId): HomeSpot {

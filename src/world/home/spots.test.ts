@@ -7,10 +7,10 @@ const lookup = (catalog: unknown, key: string) =>
   key.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined), catalog);
 
 describe("Koda's Home spots", () => {
-  it("has six spots with unique ids, found by id", () => {
+  it("has seven spots with unique ids, found by id", () => {
     const ids = HOME_SPOTS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.sort()).toEqual(["bed", "characters", "focus", "play", "shelf", "wardrobe"]);
+    expect(ids.sort()).toEqual(["bed", "box", "characters", "focus", "play", "shelf", "wardrobe"]);
     for (const spot of HOME_SPOTS) expect(spotById(spot.id)).toBe(spot);
   });
 

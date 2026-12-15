@@ -11,3 +11,4 @@ export { ShelfPanel } from "./ShelfPanel";
 export { CharactersPanel } from "./CharactersPanel";
 export { PlayPanel } from "./PlayPanel";
 export { BedPanel } from "./BedPanel";
+export { BoxPanel } from "./BoxPanel";

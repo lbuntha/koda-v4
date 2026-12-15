@@ -183,14 +183,14 @@ describe("Koda's Home room", () => {
     }
     expect(avatar.root.position.x).toBeCloseTo(-1, 1);
     expect(avatar.root.position.z).toBeCloseTo(3.5, 1);
-    // The plant in the far corner: Koda stops beside it, not in it.
+    // The toy box in the far corner: Koda stops beside it, not in it.
     home.tapGround?.({ x: 2.35, y: 0, z: -0.65 });
     for (let i = 0; i < 900; i++) {
       home.update(1 / 60, 10 + i / 60);
       await Promise.resolve();
     }
     expect(Math.hypot(avatar.root.position.x - 2.35, avatar.root.position.z + 0.65)).toBeGreaterThan(0.38);
-    expect(Math.hypot(avatar.root.position.x - 2.35, avatar.root.position.z + 0.65)).toBeLessThan(0.7);
+    expect(Math.hypot(avatar.root.position.x - 2.35, avatar.root.position.z + 0.65)).toBeLessThan(0.9);
   });
 
   it.each([false, true])("detours around the stool and ball from the shelf with running set to %s", async running => {
@@ -294,7 +294,7 @@ describe("Koda's Home room", () => {
     it("picks pieces and glowing places while arranging, the corners otherwise", () => {
       const { home } = room();
       home.arrange(true);
-      expect([...home.pickables().keys()].sort()).toEqual(["piece:bed", "piece:desk", "piece:mirror", "piece:plant", "piece:shelf", "piece:wardrobe"]);
+      expect([...home.pickables().keys()].sort()).toEqual(["piece:bed", "piece:chest", "piece:desk", "piece:mirror", "piece:plant", "piece:shelf", "piece:wardrobe"]);
       home.markPlaces(["leftBack", "backMiddle"], "desk");
       expect([...home.pickables().keys()].filter((k) => k.startsWith("slot:")).sort()).toEqual(["slot:backMiddle", "slot:leftBack"]);
       home.arrange(false);
@@ -347,5 +347,17 @@ describe("furniture sets", () => {
     expect(khmer.leftFront).toBe("bed:khmer");
     expect(Object.keys(khmer)).toEqual(Object.keys(DEFAULT_HOME_LAYOUT));
     expect(layoutInSet(layoutInSet(khmer, "space"), "starter")).toEqual(DEFAULT_HOME_LAYOUT);
+  });
+});
+
+describe("a room saved before the toy box", () => {
+  it("keeps the child's arrangement and puts the box in the first free place it fits", async () => {
+    const { loadHomeLayout } = await import("./homeLayout");
+    localStorage.setItem("koda.home.layout.v1.l_old", JSON.stringify({ leftBack: "wardrobe", leftFront: "bed", backLeft: "shelf", backRight: "mirror", rightBack: "desk", corner: "plant" }));
+    const room = loadHomeLayout("l_old");
+    expect(room.backLeft).toBe("shelf");
+    expect(room.backRight).toBe("mirror");
+    expect(room.corner).toBe("plant");
+    expect(room.backMiddle).toBe("chest");
   });
 });

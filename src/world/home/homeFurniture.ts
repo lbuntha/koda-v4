@@ -221,7 +221,32 @@ const plant: HomePiece = {
   },
 };
 
-export const HOME_PIECES: readonly HomePiece[] = [wardrobe, mirror, shelf, desk, bed, plant];
+/** The toy box: where pieces put away wait (tap it to see them). */
+const chest: HomePiece = {
+  id: "chest",
+  size: "small",
+  role: "box",
+  label: "world.home.piece.chest",
+  solids: [{ x: 0, z: 0, w: 0.72, d: 0.46 }],
+  obstacles: [{ x: 0, z: 0, r: 0.55 }],
+  stand: { x: -0.5, z: 0.75 },
+  build(kit) {
+    const { three, add, group } = kit;
+    const { BoxGeometry, CylinderGeometry, SphereGeometry } = three;
+    const g = root(kit);
+    /* A violet chest with a round lid, a pink band and a star on the front. */
+    add(g, new BoxGeometry(0.72, 0.4, 0.46), "#7c3aed", 0, 0.22, 0);
+    const lid = add(g, new CylinderGeometry(0.23, 0.23, 0.74, 20, 1, false, 0, Math.PI), "#8b5cf6", 0, 0.42, 0);
+    lid.rotation.z = Math.PI / 2;
+    add(g, new BoxGeometry(0.74, 0.07, 0.48), "#f472b6", 0, 0.38, 0);
+    for (const x of [-0.3, 0.3]) add(g, new CylinderGeometry(0.04, 0.05, 0.04, 10), "#4c1d95", x, 0.02, 0.16);
+    const star = group(0, 0.24, 0.235, g);
+    add(star, new SphereGeometry(0.06, 12, 8), "#f9a8d4", 0, 0, 0, { glow: "#f472b6" });
+    return { root: g };
+  },
+};
+
+export const HOME_PIECES: readonly HomePiece[] = [wardrobe, mirror, shelf, desk, bed, plant, chest];
 const SHAPE_BY_ID = new Map(HOME_PIECES.map((p) => [p.id, p]));
 /** Each piece in each set's look (homeStyles): same fit and use, id `shape:set`. */
 export const HOME_STYLED_PIECES: readonly HomePiece[] = HOME_STYLES.flatMap((st) => {
@@ -268,5 +293,6 @@ export const DEFAULT_HOME_LAYOUT: Layout = {
   backLeft: "mirror",
   backRight: "shelf",
   rightBack: "desk",
-  corner: "plant",
+  corner: "chest",
+  frontRight: "plant",
 };

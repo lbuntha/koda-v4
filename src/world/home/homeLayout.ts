@@ -1,4 +1,4 @@
-import { sanitiseLayout, type Layout } from "../../skills/kit/world3d/house/furniture";
+import { fits, sanitiseLayout, type Layout } from "../../skills/kit/world3d/house/furniture";
 import { DEFAULT_HOME_LAYOUT, HOME_PIECE_BY_ID, HOME_PIECES, HOME_SLOT_BY_ID } from "./homeFurniture";
 
 /**
@@ -18,7 +18,7 @@ export function loadHomeLayout(learner: string): Layout {
     saved = null;
   }
   const owned = new Set(ownedPieces());
-  return sanitiseLayout(saved, DEFAULT_HOME_LAYOUT, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, (id) => owned.has(id));
+  return sanitiseLayout(withNewPieces(saved), DEFAULT_HOME_LAYOUT, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, (id) => owned.has(id));
 }
 
 export function saveHomeLayout(learner: string, layout: Layout): void {
@@ -34,3 +34,24 @@ export const storedPieces = (layout: Layout): string[] => {
   const inRoom = new Set(Object.values(layout));
   return ownedPieces().filter((id) => !inRoom.has(id));
 };
+
+/**
+ * A room saved before a new piece with a job existed (the toy box): the new
+ * piece goes in its own place, or the first free place it fits, so the
+ * child's arrangement is kept rather than reset.
+ */
+export function withNewPieces(saved: unknown): unknown {
+  if (!saved || typeof saved !== "object") return saved;
+  const out: Record<string, unknown> = { ...(saved as Record<string, unknown>) };
+  const has = new Set(Object.values(out));
+  for (const [slotId, pieceId] of Object.entries(DEFAULT_HOME_LAYOUT)) {
+    const piece = HOME_PIECE_BY_ID.get(pieceId);
+    if (!piece?.role || has.has(pieceId)) continue;
+    const free = [slotId, ...HOME_SLOT_BY_ID.keys()].find((id) => !out[id] && fits(HOME_SLOT_BY_ID.get(id)!, piece));
+    if (free) {
+      out[free] = pieceId;
+      has.add(pieceId);
+    }
+  }
+  return out;
+}

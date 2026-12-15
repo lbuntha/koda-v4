@@ -83,6 +83,14 @@ const WALL_H = 5;
  * round it. Koda never walks there: it is past FLOOR.front.
  */
 const BEHIND_CAMERA = 5.5;
+/** Moving furniture: how far the camera pulls back, and how high the chosen piece floats. */
+const ARRANGE_ZOOM = 1.12;
+/** Looked at a little lower while moving furniture, so the whole floor sits above the bar at the foot of the screen. */
+const ARRANGE_AT = { x: 0, y: 0.35, z: 1.5 };
+/** Where Koda waits meanwhile: by the front door, between the desk and the front corner, clear of every place. */
+const ARRANGE_WAIT = { x: 2.1, z: 2.3 };
+const LIFT = 0.3;
+let liftClock = 0;
 const FLOOR_RIGHT = 2.7;
 const FLOOR = { left: -2.7, right: FLOOR_RIGHT, back: -1, front: 4.6 };
 const CAMERA = { at: { x: 0, y: 0.85, z: 0.6 }, from: { x: 0, y: 3.6, z: 6.4 } };
@@ -666,10 +674,11 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       koda.place({ x: at.x, y: 0, z: at.z }, 0);
     },
     arrange(on) {
+      if (chosenPiece) drawn.get(chosenPiece)?.built.root.position.setY(0);
       arranging = on;
       chosenPiece = null;
       marks.show([]);
-      if (!on) return;
+      if (!on) return view.flyTo(CAMERA.at, 1);
       /* Koda stops what it is doing: up from the desk or out of bed, the cap and glasses back on. */
       trip += 1;
       night = false;
@@ -677,16 +686,19 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       putAllBack();
       koda.sleep(false);
       const now = koda.pose();
-      if (now.lie > 0) void koda.getUp();
-      else if (now.sit > 0) void koda.standUp();
+      const up = now.lie > 0 ? koda.getUp() : now.sit > 0 ? koda.standUp() : Promise.resolve();
       koda.restFacing(0);
+      /* The whole room in view (every piece and place on a phone held upright); Koda waits on the play mat, out of the way. */
+      view.flyTo(ARRANGE_AT, ARRANGE_ZOOM);
+      const mine = trip;
+      void up.then(() => (mine === trip ? go(ARRANGE_WAIT) : undefined));
     },
     markPlaces(slots, chosen = null) {
       marks.show(slots);
       /* The chosen piece lifts a little off the floor, as if Koda is about to pick it up. */
       if (chosenPiece && chosenPiece !== chosen) drawn.get(chosenPiece)?.built.root.position.setY(0);
       chosenPiece = chosen;
-      if (chosen) drawn.get(chosen)?.built.root.position.setY(0.12);
+      if (chosen) drawn.get(chosen)?.built.root.position.setY(LIFT);
     },
     async setLayout(next, opts = {}) {
       if (chosenPiece) drawn.get(chosenPiece)?.built.root.position.setY(0);
@@ -741,7 +753,10 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       koda.point(false);
       refresh();
       settle();
-      if (mine === trip) void koda.yay();
+      if (mine !== trip) return;
+      await koda.yay();
+      /* Still moving furniture: back by the door, out of the way of the places. */
+      if (arranging && mine === trip) await go(ARRANGE_WAIT);
     },
     update(dt) {
       door.update(dt);
@@ -784,6 +799,11 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       wear.update(dt);
       mover.update(dt);
       marks.update(dt);
+      /* The piece being moved floats and bobs, so it is plain which one it is. */
+      if (chosenPiece && motion) {
+        liftClock += dt;
+        drawn.get(chosenPiece)?.built.root.position.setY(LIFT + 0.06 * Math.sin(liftClock * 4));
+      }
       /* Quiet: on its feet, not walking, not at the desk or in bed, nothing on the way. */
       const still = !arranging && !night && !studying && pose.speed < 0.05 && pose.sit === 0 && pose.lie === 0 && pose.y < 0.02 && !anyOff();
       /* The page decides whether Koda has anything to say (and acts it out); a quiet spell alone does nothing. */

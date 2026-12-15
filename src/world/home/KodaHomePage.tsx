@@ -14,7 +14,7 @@ import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { placeChoices } from "../city/placeChoices";
-import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel } from "../panels";
+import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel, BoxPanel } from "../panels";
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
 import { decline, remember, suggest, took, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
@@ -153,21 +153,42 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
     const where = id ? placesFor(layoutNow.current, id, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID) : [];
     room.current?.markPlaces(where, id && slotOf(layoutNow.current, id) ? id : null);
   };
-  const applyLayout = (next: Layout) => {
+  /* Moves since Move furniture opened: Undo takes the last one back, Start again all of them. */
+  const history = useRef<Layout[]>([]);
+  const startLayout = useRef<Layout | null>(null);
+  const [moves, setMoves] = useState(0);
+  const applyLayout = (next: Layout, opts: { undo?: boolean } = {}) => {
+    if (!opts.undo) history.current.push(layoutNow.current);
+    setMoves(history.current.length);
     setLayoutState(next);
     layoutNow.current = next;
     saveHomeLayout(learner, next);
     setChosen(null);
     void room.current?.setLayout(next, { animate: true });
   };
-  const startArranging = () => {
+  const startArranging = (withPiece?: string) => {
     setIdea(null);
     setOpen(null);
     setChosen(null);
     setArranging(true);
+    history.current = [];
+    startLayout.current = layoutNow.current;
+    setMoves(0);
     room.current?.arrange(true);
     room.current?.look(null);
+    /* From the toy box: that piece is chosen, its places glowing. */
+    if (withPiece) choose(withPiece);
   };
+  const undoMove = () => {
+    const last = history.current.pop();
+    if (last) applyLayout(last, { undo: true });
+  };
+  const resetMoves = () => {
+    if (!startLayout.current) return;
+    history.current = [];
+    applyLayout(startLayout.current, { undo: true });
+  };
+  const pieceName = (id: string) => t(HOME_PIECE_BY_ID.get(id)?.label ?? id);
   const stopArranging = () => {
     setArranging(false);
     setChosen(null);
@@ -348,6 +369,8 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
         return <PlayPanel onPose={(p) => room.current?.pose(p)} onMove={(m) => room.current?.move(m)} />;
       case "focus":
         return <FocusPanel learner={learner} onStudy={(on) => room.current?.study(on)} />;
+      case "box":
+        return <BoxPanel stored={storedPieces(layout).map((id) => ({ id, label: pieceName(id) }))} onTake={(id) => startArranging(id)} />;
       case "bed":
         return <BedPanel onSleep={(on) => room.current?.sleep(on)} />;
     }
@@ -461,13 +484,20 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
 
             {arrangeShown.mounted && (
               <ArrangeBar leaving={arrangeShown.leaving}
-                hint={t(!chosen ? "world.home.arrange.pickPiece" : places.length ? "world.home.arrange.pickPlace" : "world.home.arrange.noPlace")}
-                stored={storedPieces(layout).map((id) => ({ id, label: t(HOME_PIECE_BY_ID.get(id)?.label ?? id) }))}
+                hint={!chosen ? t("world.home.arrange.pickPiece") : places.length ? t("world.home.arrange.moving", { name: pieceName(chosen) }) : t("world.home.arrange.noPlace")}
+                pieces={Object.values(layout).map((id) => ({ id, label: pieceName(id) }))}
+                piecesLabel={t("world.home.arrange.inRoom")}
+                stored={storedPieces(layout).map((id) => ({ id, label: pieceName(id) }))}
                 storedLabel={t("world.home.arrange.stored")}
                 chosen={chosen}
                 onChoose={(id) => choose(chosen === id ? null : id)}
                 putAwayLabel={t("world.home.arrange.putAway")}
                 onPutAway={chosen && putAway(layout, chosen, HOME_PIECE_BY_ID) ? () => applyLayout(putAway(layoutNow.current, chosen, HOME_PIECE_BY_ID)!) : undefined}
+                undoLabel={t("world.home.arrange.undo")}
+                onUndo={moves > 0 ? undoMove : undefined}
+                resetLabel={t("world.home.arrange.reset")}
+                otherLabel={t("world.home.arrange.other")}
+                onReset={moves > 1 ? resetMoves : undefined}
                 doneLabel={t("world.home.arrange.done")}
                 onDone={stopArranging} />
             )}

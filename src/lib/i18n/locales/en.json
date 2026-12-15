@@ -7966,6 +7966,7 @@
       "close": "Close",
       "walking": "Koda is on the way",
       "spot": {
+        "box": "Toy box",
         "wardrobe": "Wardrobe",
         "characters": "Mirror",
         "shelf": "Shelf",
@@ -7974,6 +7975,7 @@
         "bed": "Bed"
       },
       "panel": {
+        "box": "My toy box",
         "wardrobe": "Dress Koda",
         "characters": "Choose your character",
         "shelf": "My collection",
@@ -8018,6 +8020,7 @@
         "notNow": "Not now"
       },
       "sets": { "title": "Furniture sets (preview)", "starter": "Starter room", "khmer": "Khmer house", "space": "Space" },
+      "box": { "empty": "The box is empty. Things you put away wait here.", "hint": "Tap one to put it in the room." },
       "plainView": "Plain view",
       "kodaRoom": "Koda's room",
       "slow": "This phone is a little slow for Koda's room. Try the plain view?",
@@ -8056,15 +8059,21 @@
         "interest": "You like {topic}! Shall we find a book about it in the Library?"
       },
       "arrange": {
+        "other": "Choose another",
+        "moving": "Moving: {name}. Tap a glowing place",
+        "inRoom": "In the room",
+        "undo": "Undo",
+        "reset": "Start again",
         "menu": "Move furniture",
         "pickPiece": "Tap something to move",
         "pickPlace": "Now tap a glowing place",
         "noPlace": "There is no place for this one",
-        "stored": "Put away",
-        "putAway": "Put away",
+        "stored": "In the box",
+        "putAway": "Put in the box",
         "done": "Done"
       },
       "piece": {
+        "chest": "Toy box",
         "wardrobe": "Wardrobe",
         "mirror": "Mirror",
         "shelf": "Shelf",
