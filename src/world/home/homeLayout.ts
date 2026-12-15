@@ -2,7 +2,7 @@ import { fits, moveTo, placesFor, sanitiseLayout, type Layout } from "../../skil
 import { ownedFurniture } from "../../lib/shop";
 import { SyncEngine } from "../../lib/sync/engine";
 import { nudgeKey, storageKeyFor } from "../../lib/sync/kinds";
-import { DEFAULT_HOME_LAYOUT, HOME_PIECE_BY_ID, HOME_PIECES, HOME_SLOT_BY_ID } from "./homeFurniture";
+import { DEFAULT_HOME_LAYOUT, HOME_PIECE_BY_ID, HOME_PIECES, HOME_SLOT_BY_ID, HOME_SLOTS } from "./homeFurniture";
 
 /**
  * Where a child's furniture stands in Koda's Home: their synced `roomLayout`
@@ -84,16 +84,19 @@ export function withNewPieces(saved: unknown): unknown {
 }
 
 /**
- * Where a piece goes when a child tries it (in the Shop) or buys it: in place
- * of the same kind of piece (a bed for the bed), else the first place it
- * fits. The piece it replaces goes to the toy box. Null when it fits nowhere.
+ * Where a piece goes when a child tries it (in the Shop) or buys it: an empty
+ * place it fits, so the room gains a piece; with none free, in place of the
+ * same kind of piece (a bed for a bed), else the first place it fits. A piece
+ * it replaces goes to the toy box. Null when it fits nowhere.
  */
 export function tryPlace(layout: Layout, pieceId: string): Layout | null {
   if (Object.values(layout).includes(pieceId)) return layout;
+  const piece = HOME_PIECE_BY_ID.get(pieceId);
+  if (!piece) return null;
+  const empty = HOME_SLOTS.filter((s) => !layout[s.id] && fits(s, piece)).map((s) => s.id);
   const shape = pieceId.split(":")[0];
-  const same = Object.keys(layout).find((slot) => layout[slot].split(":")[0] === shape);
-  const where = same ? [same] : placesFor(layout, pieceId, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID);
-  for (const slot of where) {
+  const same = Object.keys(layout).filter((slot) => layout[slot].split(":")[0] === shape);
+  for (const slot of [...empty, ...same, ...placesFor(layout, pieceId, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID)]) {
     const out = moveTo(layout, pieceId, slot, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID);
     if (out) return out.layout;
   }

@@ -65,6 +65,17 @@ export interface Slot {
 /** slot id → piece id. */
 export type Layout = Readonly<Record<string, string>>;
 
+/**
+ * A room's own places and how it first looks. Each room (Koda's Home, a shop,
+ * a classroom in the city) brings its own plan, so a new room with different
+ * places is data, not code. Its slot count is also its cap on pieces.
+ */
+export interface RoomPlan {
+  id: string;
+  slots: readonly Slot[];
+  start: Layout;
+}
+
 export const fits = (slot: Slot, piece: Pick<PieceDef, "size">) => slot.turns[piece.size] !== undefined;
 
 /** A point in a piece's frame, in the room, for a piece at `at` turned by `yaw` (as three.js turns a group). */
@@ -119,9 +130,9 @@ export interface MoveResult {
 /**
  * Move a piece (from its slot, or out of storage) into a slot. A piece already
  * there swaps to where the moved one was, if it fits there; otherwise it is
- * put away. A piece with the same role as the moved one (a new bed) is put
- * away too. Null: the move is not allowed (it does not fit, or it would put
- * away a piece with a role, leaving the room without its bed).
+ * put away. A room may have two pieces with the same role (two beds), but
+ * never none: null when the move would put away the last piece of a role
+ * (or the piece does not fit).
  */
 export function moveTo(layout: Layout, pieceId: string, slotId: string, pieces: ReadonlyMap<string, Pick<PieceDef, "size" | "role">>, slots: ReadonlyMap<string, Slot>): MoveResult | null {
   const piece = pieces.get(pieceId);
@@ -139,30 +150,26 @@ export function moveTo(layout: Layout, pieceId: string, slotId: string, pieces: 
     const back = from ? slots.get(from) : undefined;
     if (other && back && fits(back, other)) next[from!] = there;
     else {
-      /* Only a piece of the same role may be replaced outright (a new bed for the old one). */
-      if (other?.role && other.role !== piece.role) return null;
+      /* A piece with a role goes only if another piece still does its job (the moved one may be it: a new bed for the old). */
+      if (other?.role && !hasRole(next, other.role, pieces)) return null;
       putAway = there;
-    }
-  }
-  /* One of each role: the old one of this role goes into storage. */
-  if (piece.role) {
-    for (const [s, id] of Object.entries(next)) {
-      if (id !== pieceId && pieces.get(id)?.role === piece.role) {
-        delete next[s];
-        putAway = id;
-      }
     }
   }
   return { layout: next, putAway };
 }
 
-/** Put a piece away (out of the room). Null for a piece with a role: the room needs it. */
+/** Is some piece in the layout doing this role? */
+const hasRole = (layout: Layout, role: string, pieces: ReadonlyMap<string, Pick<PieceDef, "role">>) =>
+  Object.values(layout).some((id) => pieces.get(id)?.role === role);
+
+/** Put a piece away (out of the room). Null for the last piece with a role: the room needs its bed. */
 export function putAway(layout: Layout, pieceId: string, pieces: ReadonlyMap<string, Pick<PieceDef, "role">>): Layout | null {
-  if (pieces.get(pieceId)?.role) return null;
   const from = slotOf(layout, pieceId);
   if (!from) return null;
   const next: Record<string, string> = { ...layout };
   delete next[from];
+  const role = pieces.get(pieceId)?.role;
+  if (role && !hasRole(next, role, pieces)) return null;
   return next;
 }
 
@@ -173,7 +180,7 @@ export function placesFor(layout: Layout, pieceId: string, pieces: ReadonlyMap<s
 
 /**
  * A saved layout made safe: unknown slots and pieces, pieces not owned, pieces
- * in two slots and pieces that do not fit are dropped. If a role the room
+ * in two slots and pieces that do not fit are dropped (two beds are fine). If a role the room
  * needs is then missing, the default layout is used instead.
  */
 export function sanitiseLayout(saved: unknown, fallback: Layout, pieces: ReadonlyMap<string, Pick<PieceDef, "size" | "role">>, slots: ReadonlyMap<string, Slot>, owned: (pieceId: string) => boolean = () => true): Layout {
@@ -186,7 +193,6 @@ export function sanitiseLayout(saved: unknown, fallback: Layout, pieces: Readonl
     const slot = slots.get(slotId);
     const piece = pieces.get(pieceId);
     if (!slot || !piece || !fits(slot, piece) || !owned(pieceId)) continue;
-    if (piece.role && roles.has(piece.role)) continue;
     if (piece.role) roles.add(piece.role);
     seen.add(pieceId);
     out[slotId] = pieceId;

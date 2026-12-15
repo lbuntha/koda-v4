@@ -101,3 +101,15 @@ judged on a phone); 1 `furniture` kind + styles + layout sync + storage tray;
   "Use for every piece" to price a whole set at once (to test a purchase: price a set at 1).
 - Saves into the shop rule like every other item; `/shop/buy` reads the saved price.
 - New looks and new sets (Ocean, Garden) made in the Studio are still to come.
+
+### More furniture in the room (2026-12-15, owner chose "empty spots")
+- A room is a kit `RoomPlan` (`{id, slots, start}`): its own places, which are also its cap on
+  pieces. Koda's Home is `HOME_ROOM`; another room with different places is data, not code.
+- Home now has 11 places, 4 empty at first: back middle (bed, wardrobe/desk, small), and three
+  small ones (in front of the play mat, left and right; by the desk). All show above the bar
+  while moving furniture; Koda waits in the front corner by the door meanwhile.
+- A role is "at least one", not "exactly one": two beds or two wardrobes are fine; the last
+  bed can still never be put away. Tapping a second bed (`spot:bed#bed:khmer`) makes it the
+  one Koda uses.
+- A bought or tried piece goes into an empty place it fits; with none free it swaps the same
+  kind of piece (old one to the toy box), as before.

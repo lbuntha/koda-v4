@@ -61,14 +61,23 @@ describe("furniture layouts", () => {
     expect(placesFor(ROOM, "wardrobe", PIECES, SLOTS).sort()).toEqual(["right"]);
   });
 
-  it("a new bed from storage takes the old one's role: the old bed is put away", () => {
+  it("a second bed goes in beside the first; on the first bed's place it replaces it", () => {
     const out = moveTo(ROOM, "bunk", "back", PIECES, SLOTS)!;
     expect(out.layout.back).toBe("bunk");
-    expect("front" in out.layout).toBe(false);
-    expect(out.putAway).toBe("bed");
+    expect(out.layout.front).toBe("bed");
+    expect(out.putAway).toBeUndefined();
     const there = moveTo(ROOM, "bunk", "front", PIECES, SLOTS)!;
     expect(there.layout.front).toBe("bunk");
     expect(there.putAway).toBe("bed");
+  });
+
+  it("a piece with a job may be put away while another one does that job", () => {
+    const two = { ...ROOM, back: "bunk" };
+    expect(putAway(two, "bed", PIECES)).toEqual({ left: "wardrobe", right: "desk", corner: "plant", wall: "mirror", back: "bunk" });
+    expect(putAway(ROOM, "bed", PIECES)).toBeNull();
+    /* With a second bed, the wardrobe may push one bed out; with one bed it may not. */
+    expect(moveTo({ ...two, corner: "toybox" }, "wardrobe", "front", PIECES, SLOTS)?.putAway).toBe("bed");
+    expect(moveTo(ROOM, "wardrobe", "front", PIECES, SLOTS)).toBeNull();
   });
 
   it("cleans a saved layout, and falls back when a needed piece is missing", () => {
@@ -77,6 +86,8 @@ describe("furniture layouts", () => {
     expect(sanitiseLayout(saved, ROOM, PIECES, SLOTS)).toEqual(ROOM);
     expect(sanitiseLayout({ left: "wardrobe", right: "desk" }, ROOM, PIECES, SLOTS)).toBe(ROOM); // no bed
     expect(sanitiseLayout({ ...ROOM, corner: "toybox" }, ROOM, PIECES, SLOTS, (id) => id !== "toybox")).toEqual({ left: "wardrobe", front: "bed", right: "desk", wall: "mirror" });
+    /* Two beds are kept. */
+    expect(sanitiseLayout({ ...ROOM, back: "bunk" }, ROOM, PIECES, SLOTS)).toEqual({ ...ROOM, back: "bunk" });
   });
 
   it("carries a piece's stand, seat, bed and tops into the room as it turns", () => {

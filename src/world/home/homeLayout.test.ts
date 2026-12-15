@@ -44,13 +44,28 @@ describe("a child's room layout", () => {
 });
 
 describe("trying a piece in the room", () => {
-  it("swaps it for the same kind of piece, the old one going to the box; nothing changes if it is in the room already", async () => {
+  it("goes into an empty place that fits, so the room gains a piece; nothing changes if it is in the room already", async () => {
     const { tryPlace } = await import("./homeLayout");
     const tried = tryPlace(DEFAULT_HOME_LAYOUT, "bed:khmer")!;
-    expect(tried.leftFront).toBe("bed:khmer");
-    expect(Object.values(tried)).not.toContain("bed");
+    expect(tried.leftFront).toBe("bed");
+    expect(Object.keys(tried).find((slot) => tried[slot] === "bed:khmer")).toBeDefined();
+    expect(Object.keys(tried).length).toBe(Object.keys(DEFAULT_HOME_LAYOUT).length + 1);
     expect(tryPlace(tried, "bed:khmer")).toEqual(tried);
-    const plant = tryPlace(DEFAULT_HOME_LAYOUT, "plant:space")!;
-    expect(plant.frontRight).toBe("plant:space");
+    const wardrobe = tryPlace(DEFAULT_HOME_LAYOUT, "wardrobe:space")!;
+    expect(wardrobe.leftBack).toBe("wardrobe");
+    expect(Object.values(wardrobe)).toContain("wardrobe:space");
+  });
+
+  it("swaps it for the same kind of piece when no empty place fits", async () => {
+    const { tryPlace } = await import("./homeLayout");
+    const { HOME_SLOTS, HOME_PIECE_BY_ID } = await import("./homeFurniture");
+    let room = DEFAULT_HOME_LAYOUT;
+    /* Fill every free place a bed fits with beds. */
+    for (const style of ["khmer", "space"]) room = tryPlace(room, `bed:${style}`) ?? room;
+    const bedPlaces = HOME_SLOTS.filter((s) => s.turns.bed !== undefined).map((s) => s.id);
+    expect(bedPlaces.every((id) => HOME_PIECE_BY_ID.get(room[id])?.role === "bed")).toBe(true);
+    const plantFirst = tryPlace(DEFAULT_HOME_LAYOUT, "plant:space")!;
+    expect(plantFirst.frontRight).toBe("plant");
+    expect(Object.values(plantFirst)).toContain("plant:space");
   });
 });

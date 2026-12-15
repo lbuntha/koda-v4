@@ -567,7 +567,10 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                     setIdea(null);
                     return setOpen(null);
                   }
-                  const spot = HOME_SPOTS.find((s) => `spot:${s.id}` === id);
+                  /* A second bed (spot:bed#bed:khmer): Koda goes to that one. */
+                  const [base] = id.split("#");
+                  if (base !== id) room.current?.prefer(id);
+                  const spot = HOME_SPOTS.find((s) => `spot:${s.id}` === base);
                   if (spot) go(spot.id);
                 }}
               />

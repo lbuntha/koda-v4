@@ -1,6 +1,6 @@
 import type { BufferGeometry, Group, Mesh, Object3D } from "three";
 import type { Motions } from "../../skills/kit/world3d/motion/motions";
-import type { BuiltPiece, Layout, PieceDef, Slot } from "../../skills/kit/world3d/house/furniture";
+import type { BuiltPiece, Layout, PieceDef, RoomPlan, Slot } from "../../skills/kit/world3d/house/furniture";
 import { buildStar } from "../../skills/kit/world3d/props/star";
 import { buildMango } from "../../skills/kit/world3d/props/mango";
 import { styled, styleOf } from "../../skills/kit/world3d/house/style";
@@ -278,11 +278,15 @@ export const HOME_SLOTS: readonly Slot[] = [
   { id: "leftFront", at: { x: -2.1, z: 2.25 }, turns: { bed: 0, big: LEFT_TURN, small: 0 }, mark: { w: 1.15, d: 2.45 } },
   { id: "backLeft", at: { x: -0.95, z: -0.86 }, turns: { wall: 0 }, mark: { w: 1.0, d: 0.3 } },
   { id: "backRight", at: { x: 0.95, z: -0.86 }, turns: { wall: 0 }, mark: { w: 1.0, d: 0.3 } },
-  /* The middle of the back wall: a bed lies along it, head to the right; or something small. */
-  { id: "backMiddle", at: { x: 0, z: -0.45 }, turns: { bed: -Math.PI / 2, small: 0 }, mark: { w: 1.3, d: 0.9 } },
+  /* The middle of the back wall: a bed lies along it, head to the right; or a wardrobe, a desk, something small. */
+  { id: "backMiddle", at: { x: 0, z: -0.45 }, turns: { bed: -Math.PI / 2, big: 0, small: 0 }, mark: { w: 1.3, d: 0.9 } },
   { id: "rightBack", at: { x: 2.05, z: 0.35 }, turns: { big: 0, small: 0 }, mark: { w: 1.15, d: 0.75 } },
   { id: "corner", at: { x: 2.35, z: -0.65 }, turns: { small: 0 }, mark: { w: 0.6, d: 0.6 } },
   { id: "frontRight", at: { x: 2.2, z: 3.7 }, turns: { small: 0 }, mark: { w: 0.7, d: 0.7 } },
+  /* Empty at first: room for more furniture a child buys. In front of the play mat, above the bar while moving furniture. */
+  { id: "frontLeft", at: { x: -0.85, z: 3.0 }, turns: { small: 0 }, mark: { w: 0.65, d: 0.65 } },
+  { id: "frontMiddle", at: { x: 0.95, z: 3.0 }, turns: { small: 0 }, mark: { w: 0.65, d: 0.65 } },
+  { id: "rightMiddle", at: { x: 2.3, z: 1.05 }, turns: { small: 0 }, mark: { w: 0.6, d: 0.6 } },
 ];
 export const HOME_SLOT_BY_ID: ReadonlyMap<string, Slot> = new Map(HOME_SLOTS.map((s) => [s.id, s]));
 
@@ -296,3 +300,6 @@ export const DEFAULT_HOME_LAYOUT: Layout = {
   corner: "chest",
   frontRight: "plant",
 };
+
+/** Koda's Home as a room plan: its places (the cap on pieces) and how it first looks. */
+export const HOME_ROOM: RoomPlan = { id: "home", slots: HOME_SLOTS, start: DEFAULT_HOME_LAYOUT };

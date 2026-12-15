@@ -41,6 +41,8 @@ export interface HomeHandle extends PlaceHandle {
   /** …and let it go over this place (the page moves it there; the same place = it settles back). */
   onDrop?: (piece: string, slot: string) => void;
   /** Koda walks to a spot, then turns back to face the child. */
+  /** A tap on a second piece with the same job (`spot:bed#bed:khmer`): Koda uses that one from now on. */
+  prefer(pickId: string): void;
   walkTo(spot: SpotId): Promise<void>;
   /** Koda's mood from a panel (an activity's right answer, thinking…). */
   pose(state: MascotState): void;
@@ -97,8 +99,8 @@ const BEHIND_CAMERA = 5.5;
 const ARRANGE_ZOOM = 1.12;
 /** Looked at a little lower while moving furniture, so the whole floor sits above the bar at the foot of the screen. */
 const ARRANGE_AT = { x: 0, y: 0.35, z: 1.5 };
-/** Where Koda waits meanwhile: by the front door, between the desk and the front corner, clear of every place. */
-const ARRANGE_WAIT = { x: 2.1, z: 2.3 };
+/** Where Koda waits meanwhile: in the front corner by the door, clear of every place and in front of nothing a child moves. */
+const ARRANGE_WAIT = { x: 2.15, z: 3.1 };
 const LIFT = 0.3;
 let liftClock = 0;
 const FLOOR_RIGHT = 2.7;
@@ -302,7 +304,13 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     }
     return d;
   };
-  const byRole = (role: string) => [...placed.values()].find((p) => p.piece.role === role);
+  /** Two pieces with one job (two beds): the one the child last tapped is the one Koda uses. */
+  const preferred = new Map<string, string>();
+  const byRole = (role: string) => {
+    const want = preferred.get(role);
+    const chosen = want ? placed.get(want) : undefined;
+    return chosen?.piece.role === role ? chosen : [...placed.values()].find((p) => p.piece.role === role);
+  };
 
   camera.position.set(CAMERA.from.x, CAMERA.from.y, CAMERA.from.z);
   camera.lookAt(CAMERA.at.x, CAMERA.at.y, CAMERA.at.z);
@@ -368,7 +376,13 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     koda.solids(solids, { radius: BODY_RADIUS, area: FLOOR });
     /* Outside arranging, the corners a tap opens are the pieces with a role. */
     for (const key of [...spots.keys()]) if (key !== "door" && key !== "spot:play") spots.delete(key);
-    for (const p of placed.values()) if (p.piece.role) spots.set(`spot:${p.piece.role}`, drawn.get(p.piece.id)!.built.root);
+    /* The one Koda uses is `spot:<role>`; another of the same job is `spot:<role>#<piece>`. */
+    for (const p of placed.values()) {
+      const role = p.piece.role;
+      if (!role) continue;
+      const key = byRole(role)?.piece.id === p.piece.id ? `spot:${role}` : `spot:${role}#${p.piece.id}`;
+      spots.set(key, drawn.get(p.piece.id)!.built.root);
+    }
   };
   /** Put each piece straight where the layout says (no float), and clear away pieces not in it. */
   const settle = () => {
@@ -446,6 +460,17 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     },
     /* A new outfit while the glasses are on the desk: the new pair waits there too. */
     onBodyChanged: () => wear.bodyChanged(),
+    prefer(id) {
+      if (!id.startsWith("spot:")) return;
+      /* Piece ids have a colon of their own (bed:khmer): split only after "spot:". */
+      const rest = id.slice("spot:".length);
+      const cut = rest.indexOf("#");
+      const role = cut < 0 ? "" : rest.slice(0, cut);
+      const pieceId = cut < 0 ? "" : rest.slice(cut + 1);
+      if (!role || !pieceId || !placed.has(pieceId)) return;
+      preferred.set(role, pieceId);
+      refresh();
+    },
     walkTo(id) {
       night = false;
       putAllBack();

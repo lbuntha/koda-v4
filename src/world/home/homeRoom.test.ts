@@ -356,6 +356,24 @@ describe("Koda's Home room", () => {
       expect(avatar.root.position.z).toBeLessThan(0.2);
       expect(Math.abs(avatar.root.position.x)).toBeLessThan(1.3);
     });
+
+    it("with two beds, both can be tapped, and Koda sleeps in the one tapped last", async () => {
+      const { home, avatar } = room();
+      await home.setLayout({ leftBack: "wardrobe", leftFront: "bed", backMiddle: "bed:khmer", backLeft: "mirror", backRight: "shelf", rightBack: "desk", corner: "chest" });
+      const keys = [...home.pickables().keys()];
+      expect(keys).toContain("spot:bed");
+      expect(keys).toContain("spot:bed#bed:khmer");
+      home.prefer("spot:bed#bed:khmer");
+      expect([...home.pickables().keys()]).toContain("spot:bed#bed");
+      home.sleep(true);
+      for (let i = 0; i < 1500; i++) {
+        home.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+      expect(avatar.setPose.mock.lastCall![0].lie).toBeGreaterThan(0.8);
+      /* The Khmer bed lies along the back wall, not the starter bed by the left wall. */
+      expect(avatar.root.position.z).toBeLessThan(0.2);
+    });
   });
 });
 
