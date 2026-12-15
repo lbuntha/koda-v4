@@ -8017,6 +8017,7 @@
         "yes": "Let's go!",
         "notNow": "Not now"
       },
+      "sets": { "title": "Furniture sets (preview)", "starter": "Starter room", "khmer": "Khmer house", "space": "Space" },
       "plainView": "Plain view",
       "kodaRoom": "Koda's room",
       "slow": "This phone is a little slow for Koda's room. Try the plain view?",

@@ -610,6 +610,19 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 91,
     },
     {
+        "settingId": "world.furniturePreview",
+        "group": "Koda World",
+        "label": "Preview furniture sets in Koda's room",
+        "description": (
+            "Adds 'Furniture sets (preview)' to the room's menu: the whole room changes to the Khmer house or "
+            "Space look for a look, then back. Nothing is bought or saved. For checking the sets before they "
+            "go in the Shop; turn it off after."
+        ),
+        "type": "bool",
+        "value": False,
+        "order": 92,
+    },
+    {
         "settingId": "group.skills",
         "group": "Play together",
         "label": "Play lessons together",

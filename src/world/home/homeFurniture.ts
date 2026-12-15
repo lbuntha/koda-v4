@@ -3,6 +3,8 @@ import type { Motions } from "../../skills/kit/world3d/motion/motions";
 import type { BuiltPiece, Layout, PieceDef, Slot } from "../../skills/kit/world3d/house/furniture";
 import { buildStar } from "../../skills/kit/world3d/props/star";
 import { buildMango } from "../../skills/kit/world3d/props/mango";
+import { styled, styleOf } from "../../skills/kit/world3d/house/style";
+import { HOME_STYLES, type FurnitureSet } from "./homeStyles";
 
 /**
  * Koda's Home furniture: the pieces a child can move about the room (and,
@@ -220,7 +222,24 @@ const plant: HomePiece = {
 };
 
 export const HOME_PIECES: readonly HomePiece[] = [wardrobe, mirror, shelf, desk, bed, plant];
-export const HOME_PIECE_BY_ID: ReadonlyMap<string, HomePiece> = new Map(HOME_PIECES.map((p) => [p.id, p]));
+const SHAPE_BY_ID = new Map(HOME_PIECES.map((p) => [p.id, p]));
+/** Each piece in each set's look (homeStyles): same fit and use, id `shape:set`. */
+export const HOME_STYLED_PIECES: readonly HomePiece[] = HOME_STYLES.flatMap((st) => {
+  const shape = SHAPE_BY_ID.get(st.shape);
+  return shape ? [styled(shape, st)] : [];
+});
+export const HOME_PIECE_BY_ID: ReadonlyMap<string, HomePiece> = new Map([...HOME_PIECES, ...HOME_STYLED_PIECES].map((p) => [p.id, p]));
+
+/** The room with every piece in a set's look ("starter" = the plain pieces); a piece the set has no look for stays as it is. */
+export function layoutInSet(layout: Layout, set: FurnitureSet | "starter"): Layout {
+  const out: Record<string, string> = {};
+  for (const [slot, id] of Object.entries(layout)) {
+    const shape = styleOf(id).shape;
+    const look = set === "starter" ? shape : `${shape}:${set}`;
+    out[slot] = HOME_PIECE_BY_ID.has(look) ? look : id;
+  }
+  return out;
+}
 
 /** Turned so a big piece by the left wall shows its front to the child. */
 const LEFT_TURN = Math.PI / 2 - 0.35;

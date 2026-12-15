@@ -541,3 +541,9 @@ def test_koda_room_as_home_ships_switched_off():
     row = next(r for r in DEFAULT_SETTINGS if r["settingId"] == "world.home3d")
     assert row["type"] == "bool"
     assert row["value"] is False
+
+
+def test_furniture_preview_ships_switched_off():
+    row = next(r for r in DEFAULT_SETTINGS if r["settingId"] == "world.furniturePreview")
+    assert row["type"] == "bool"
+    assert row["value"] is False

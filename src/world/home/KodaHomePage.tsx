@@ -1,9 +1,11 @@
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DoorOpen, LayoutGrid, LayoutList } from "lucide-react";
 import { ArrangeBar } from "../../skills/kit/world3d/ui/ArrangeBar";
 import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/kit/world3d/house/furniture";
-import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID } from "./homeFurniture";
+import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, layoutInSet } from "./homeFurniture";
+import { FURNITURE_SETS, type FurnitureSet } from "./homeStyles";
+import { System } from "../../lib/sync/system";
 import { loadHomeLayout, saveHomeLayout, storedPieces } from "./homeLayout";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
 import { GlassMenu } from "../../skills/kit/world3d/ui/GlassMenu";
@@ -93,6 +95,8 @@ export interface RoomPanel {
   render(close: () => void): React.ReactNode;
 }
 
+const FURNITURE_PREVIEW = "world.furniturePreview";
+
 type AppPanelKey = `app:${string}`;
 const isAppPanel = (open: string): open is AppPanelKey => open.startsWith("app:");
 
@@ -124,6 +128,8 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   completedLevels?: Record<number, number>;
 }) {
   const { t, language } = useT();
+  /* Admin switches (the furniture preview) arrive after the room opens: redraw when they do. */
+  const furniturePreview = useSyncExternalStore(System.subscribe, () => System.snapshot()[FURNITURE_PREVIEW] === true, () => false);
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
   /** The open panel: a spot in the room, or Today's plan. */
@@ -438,9 +444,14 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                       { id: "arrange", label: t("world.home.arrange.menu") },
                     ],
                   },
+                  /* Admin → System → Koda World: the owner looks at the furniture sets before they go in the Shop. Nothing is saved. */
+                  ...(furniturePreview ? [{ title: t("world.home.sets.title"), items: (["starter", ...FURNITURE_SETS] as const).map((set) => ({ id: `set:${set}`, label: t(`world.home.sets.${set}`) })) }] : []),
                   ...(appPlaces?.length ? [{ title: t("world.home.goTo"), items: appPlaces.map((p) => ({ id: `place:${p.id}`, label: p.label })) }] : []),
                 ]} onPick={(id) => {
-                  if (id === "arrange") startArranging();
+                  if (id.startsWith("set:")) {
+                    const set = id.slice("set:".length) as FurnitureSet | "starter";
+                    void room.current?.setLayout(set === "starter" ? layoutNow.current : layoutInSet(layoutNow.current, set), { animate: true });
+                  } else if (id === "arrange") startArranging();
                   else if (id.startsWith("place:")) onPlace?.(id.slice("place:".length));
                   else go(id as SpotId | "plan");
                 }} />

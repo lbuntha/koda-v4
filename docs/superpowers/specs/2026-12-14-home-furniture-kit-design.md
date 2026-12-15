@@ -51,3 +51,23 @@ room walls/floor colours; pieces in Koda City.
 ## Constraints
 No yellow, no emoji; English + Khmer for every string; phone first (390 px),
 Koda's face shows; build in the kit; coins only from learning.
+
+## Update 2026-12-15: Shop furniture that scales (agreed with the owner)
+- **Item = shape + colours + set**, not one item per piece id. A *shape* (bed,
+  desk, wardrobe, lamp, rug, picture...) is code, built once in the kit; a
+  *style* is data: the shape's named colour parts (`palette`) plus a few
+  shape options, and the set it belongs to. The owner makes new styles in a
+  Room Studio (like Wardrobe Studio) without a deploy; only a new shape needs code.
+- **Sets**: Starter (today's, free), Khmer house (wood, rattan, krama check,
+  lantern, woven mat, Angkor picture), Space, Ocean, Garden. No yellow.
+- **Layout syncs per child** (changed from device-only): bought furniture must
+  survive a change of phone. A doc kind per learner, last write wins.
+- The room stays 8 places + rug + wall picture; the rest waits in storage,
+  so a slow phone draws the same amount however much a child owns.
+- **Shop in the room**: a glass panel; "Try it in my room" shows the piece in
+  its place for a moment before buying; Koda carries a bought piece in.
+- Open: starting prices (against the daily coin cap), whether a full set pays a bonus (no, at first).
+
+**Phases**: 0 preview the Khmer house and Space sets in the room (owner only,
+judged on a phone); 1 `furniture` kind + styles + layout sync + storage tray;
+2 glass Shop panel with Try / Buy; 3 Room Studio; 4 rug and wall-picture places.

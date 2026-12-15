@@ -338,3 +338,14 @@ describe("Koda's Home room", () => {
     });
   });
 });
+
+describe("furniture sets", () => {
+  it("every piece has a Khmer house and a Space look, and a set swaps the room's pieces in place", async () => {
+    const { HOME_PIECES, HOME_PIECE_BY_ID, DEFAULT_HOME_LAYOUT, layoutInSet } = await import("./homeFurniture");
+    for (const p of HOME_PIECES) for (const set of ["khmer", "space"]) expect(HOME_PIECE_BY_ID.get(`${p.id}:${set}`)?.size).toBe(p.size);
+    const khmer = layoutInSet(DEFAULT_HOME_LAYOUT, "khmer");
+    expect(khmer.leftFront).toBe("bed:khmer");
+    expect(Object.keys(khmer)).toEqual(Object.keys(DEFAULT_HOME_LAYOUT));
+    expect(layoutInSet(layoutInSet(khmer, "space"), "starter")).toEqual(DEFAULT_HOME_LAYOUT);
+  });
+});
