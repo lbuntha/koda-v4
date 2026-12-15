@@ -71,3 +71,15 @@ Koda's face shows; build in the kit; coins only from learning.
 **Phases**: 0 preview the Khmer house and Space sets in the room (owner only,
 judged on a phone); 1 `furniture` kind + styles + layout sync + storage tray;
 2 glass Shop panel with Try / Buy; 3 Room Studio; 4 rug and wall-picture places.
+
+### Phase 1 built (2026-12-15)
+- Shop kind `furniture` (kept, not worn): one item per styled piece, id `room-<shape>-<style>`,
+  value `shape:style`. Prices: bed 400, wardrobe/desk 300, mirror/shelf 200, plant/toy box 150
+  (daily cap 120). Shipped pieces are for sale even from a shop the owner saved before
+  furniture (client `sanitiseShop` and server `find_item` add missing ones). Not in the
+  owner's Single items list: prices and looks move to the Room Studio (phase 3).
+- Not on the child's Shop page yet: buying comes with the glass room Shop (phase 2).
+- Layout = synced learner doc `roomLayout`, `{rooms: {home: {slot: piece}}}`, newest wins;
+  server checks the shape (≤ 8 rooms, ≤ 32 places). The old device-only room carries over.
+- Owned pieces = starter + bought (`ownedFurniture`); bought ones wait in the toy box, a piece
+  not owned never shows; a pulled layout redraws the room (not while moving furniture).

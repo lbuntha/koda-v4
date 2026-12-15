@@ -6,7 +6,8 @@ import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/ki
 import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, layoutInSet } from "./homeFurniture";
 import { FURNITURE_SETS, type FurnitureSet } from "./homeStyles";
 import { System } from "../../lib/sync/system";
-import { loadHomeLayout, saveHomeLayout, storedPieces } from "./homeLayout";
+import { loadHomeLayout, saveHomeLayout, storedPieces, subscribeHomeLayout } from "./homeLayout";
+import { CoinLedger } from "../../lib/coinLedger";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
 import { GlassMenu } from "../../skills/kit/world3d/ui/GlassMenu";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
@@ -166,6 +167,26 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
     setChosen(null);
     void room.current?.setLayout(next, { animate: true, quick: opts.quick });
   };
+  /* The room changed elsewhere: a layout from the child's other phone, or a piece just bought (it waits in the toy box). */
+  const [, setOwned] = useState(0);
+  const arrangingNow = useRef(false);
+  arrangingNow.current = arranging;
+  useEffect(() => {
+    const pulled = () => {
+      if (arrangingNow.current) return;
+      const next = loadHomeLayout(learner);
+      if (JSON.stringify(next) === JSON.stringify(layoutNow.current)) return;
+      setLayoutState(next);
+      layoutNow.current = next;
+      void room.current?.setLayout(next, { animate: true, quick: true });
+    };
+    const offLayout = subscribeHomeLayout(learner, pulled);
+    const offCoins = CoinLedger.subscribe(() => setOwned((n) => n + 1));
+    return () => {
+      offLayout();
+      offCoins();
+    };
+  }, [learner]);
   const startArranging = (withPiece?: string) => {
     setIdea(null);
     setOpen(null);
@@ -188,7 +209,12 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
     history.current = [];
     applyLayout(startLayout.current, { undo: true });
   };
-  const pieceName = (id: string) => t(HOME_PIECE_BY_ID.get(id)?.label ?? id);
+  /* A styled piece goes by its set's look: "Khmer bed", "Space toy box". */
+  const pieceName = (id: string) => {
+    const piece = t(HOME_PIECE_BY_ID.get(id)?.label ?? id);
+    const style = id.split(":")[1];
+    return style ? t(`shop.furniture.${style}`, { piece: piece.toLowerCase() }) : piece;
+  };
   /* Dragging a piece (the room tells the page): picked up = chosen; let go over a place = moved there. */
   const dragRef = useRef({ start: (piece: string) => choose(piece), drop: (piece: string, slot: string) => void [piece, slot] });
   const [dragging, setDragging] = useState(false);
@@ -388,7 +414,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
       case "focus":
         return <FocusPanel learner={learner} onStudy={(on) => room.current?.study(on)} />;
       case "box":
-        return <BoxPanel stored={storedPieces(layout).map((id) => ({ id, label: pieceName(id) }))} onTake={(id) => startArranging(id)} />;
+        return <BoxPanel stored={storedPieces(layout, learner).map((id) => ({ id, label: pieceName(id) }))} onTake={(id) => startArranging(id)} />;
       case "bed":
         return <BedPanel onSleep={(on) => room.current?.sleep(on)} />;
     }
@@ -507,7 +533,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                 hint={dragging ? t("world.home.arrange.letGo") : !chosen ? t("world.home.arrange.pickPiece") : places.length ? t("world.home.arrange.moving", { name: pieceName(chosen) }) : t("world.home.arrange.noPlace")}
                 pieces={Object.values(layout).map((id) => ({ id, label: pieceName(id) }))}
                 piecesLabel={t("world.home.arrange.inRoom")}
-                stored={storedPieces(layout).map((id) => ({ id, label: pieceName(id) }))}
+                stored={storedPieces(layout, learner).map((id) => ({ id, label: pieceName(id) }))}
                 storedLabel={t("world.home.arrange.stored")}
                 chosen={chosen}
                 onChoose={(id) => choose(chosen === id ? null : id)}

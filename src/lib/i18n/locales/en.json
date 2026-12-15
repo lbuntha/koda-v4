@@ -7798,7 +7798,12 @@
       "walk": "Walk",
       "run": "Run"
     },
+    "furniture": {
+      "khmer": "Khmer {piece}",
+      "space": "Space {piece}"
+    },
     "kinds": {
+      "furniture": "Room furniture",
       "pants": "Pants",
       "shoes": "Shoes",
       "freeze": "Streak freeze",

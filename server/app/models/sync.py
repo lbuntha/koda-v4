@@ -61,6 +61,9 @@ DOC_KINDS = {
     # Coins, one grow-only record per learner per device (key `<learner>:<device>`),
     # body `{earned, spent, days, paid, history}`. See `app/services/coin_ledger.py`.
     "coinDevice",
+    # Where one child's furniture stands, per room: `{rooms: {home: {slot: piece}}}`,
+    # key = the learner. The newest arrangement wins; it follows them to a new phone.
+    "roomLayout",
 }
 
 #: Kinds that take more than being signed in to write.
@@ -101,6 +104,7 @@ LEARNER_OWNED_KINDS = {
     "reviewProgress",
     "todayPlan",
     "playTime",
+    "roomLayout",
 }
 
 #: Art bodies are markup rather than settings, so they need a ceiling the other

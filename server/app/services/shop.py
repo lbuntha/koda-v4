@@ -26,7 +26,17 @@ from app.repos import counters
 from app.services.coin_ledger import HISTORY_KEPT, num
 
 SHOP_DEVICE = "shop"
-KEPT_KINDS = {"hat", "glasses", "top", "pants", "shoes", "frame", "banner", "avatar"}
+KEPT_KINDS = {"hat", "glasses", "top", "pants", "shoes", "frame", "banner", "avatar", "furniture"}
+
+#: Room furniture: one item per styled piece (value `shape:style`), priced by size.
+#: The same list as the app's `FURNITURE_ITEMS`. Sold even from a catalogue the
+#: owner saved before furniture existed (see `find_item`).
+_FURNITURE_PRICE = {"bed": 400, "wardrobe": 300, "desk": 300, "mirror": 200, "shelf": 200, "plant": 150, "chest": 150}
+FURNITURE_ITEMS: list[dict[str, Any]] = [
+    {"id": f"room-{shape}-{style}", "kind": "furniture", "price": price, "value": f"{shape}:{style}"}
+    for style in ("khmer", "space")
+    for shape, price in _FURNITURE_PRICE.items()
+]
 
 #: The shop a deployment starts with: the same list as the app's `SHOP_DEFAULTS`.
 SHIPPED_ITEMS: list[dict[str, Any]] = [
@@ -39,6 +49,7 @@ SHIPPED_ITEMS: list[dict[str, Any]] = [
     {"id": "banner-fishing", "kind": "banner", "price": 300, "value": "fishing"},
     {"id": "banner-exploring", "kind": "banner", "price": 300, "value": "exploring"},
     {"id": "banner-stargazing", "kind": "banner", "price": 300, "value": "stargazing"},
+    *FURNITURE_ITEMS,
 ]
 
 
@@ -87,6 +98,9 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
         return {"id": item_id, "kind": col["kind"], "price": price}
 
     items = shop.get("items") if isinstance(shop.get("items"), list) else SHIPPED_ITEMS
+    # Furniture came after many owners saved their shop: a shipped piece missing from the saved list is still for sale.
+    saved = {it.get("id") for it in items if isinstance(it, dict)}
+    items = [*items, *(it for it in FURNITURE_ITEMS if it["id"] not in saved)]
     item = next((it for it in items if isinstance(it, dict) and it.get("id") == item_id), None)
     if item is None or item.get("hidden"):
         raise Refused("not_for_sale", "That is not in the shop.")

@@ -7559,7 +7559,12 @@
       "walk": "ដើរ",
       "run": "រត់"
     },
+    "furniture": {
+      "khmer": "{piece}បែបខ្មែរ",
+      "space": "{piece}អវកាស"
+    },
     "kinds": {
+      "furniture": "គ្រឿងសង្ហារិមបន្ទប់",
       "pants": "ខោ",
       "shoes": "ស្បែកជើង",
       "freeze": "ប័ណ្ណសម្រាក",

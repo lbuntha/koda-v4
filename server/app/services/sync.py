@@ -387,6 +387,20 @@ async def push(
     )
 
 
+
+def _room_layout_ok(body: object) -> bool:
+    """`{rooms: {room: {slot: piece}}}`: a few small rooms of short names, nothing else."""
+    rooms = body.get("rooms") if isinstance(body, dict) else None
+    if not isinstance(rooms, dict) or len(rooms) > 8:
+        return False
+    for room, places in rooms.items():
+        if not isinstance(room, str) or len(room) > 40 or not isinstance(places, dict) or len(places) > 32:
+            return False
+        for slot, piece in places.items():
+            if not isinstance(slot, str) or not isinstance(piece, str) or len(slot) > 40 or len(piece) > 60:
+                return False
+    return True
+
 async def _apply_mutation(
     db: AsyncIOMotorDatabase, principal: Principal, mutation: Mutation
 ) -> Conflict | None:
@@ -414,6 +428,9 @@ async def _apply_mutation(
         # Holding the right is not the same as it being your record — see
         # `LEARNER_OWNED_KINDS`.
         raise Forbidden("A learner may only change their own record.")
+
+    if mutation.kind == "roomLayout" and not mutation.deleted and not _room_layout_ok(mutation.body):
+        raise AppError(400, "invalid_room_layout", "A room layout is up to 8 rooms of place → piece names.")
 
     if mutation.kind == "interests":
         if principal.learner_id != mutation.key:

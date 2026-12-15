@@ -1,38 +1,63 @@
 import { fits, sanitiseLayout, type Layout } from "../../skills/kit/world3d/house/furniture";
+import { ownedFurniture } from "../../lib/shop";
+import { SyncEngine } from "../../lib/sync/engine";
+import { nudgeKey, storageKeyFor } from "../../lib/sync/kinds";
 import { DEFAULT_HOME_LAYOUT, HOME_PIECE_BY_ID, HOME_PIECES, HOME_SLOT_BY_ID } from "./homeFurniture";
 
 /**
- * Where a child's furniture stands in Koda's Home, kept on this device.
- * (Every device starts from the same room; syncing the layout comes later.)
+ * Where a child's furniture stands in Koda's Home: their synced `roomLayout`
+ * record (`{rooms: {home: {slot: piece}}}`), so a new phone shows the same
+ * room and the furniture they bought. A room kept only on this device before
+ * syncing carries over the first time.
  */
-const key = (learner: string) => `koda.home.layout.v1.${learner}`;
+const syncedKey = (learner: string) => storageKeyFor("roomLayout", learner)!;
+const oldKey = (learner: string) => `koda.home.layout.v1.${learner}`;
 
-/** The pieces this child has: today, the starter furniture (the Shop adds more later). */
-export const ownedPieces = (): string[] => HOME_PIECES.map((p) => p.id);
+const read = (key: string): unknown => {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null");
+  } catch {
+    return null;
+  }
+};
+
+/** The pieces this child has: the starter furniture, and what they bought in the Shop. */
+export const ownedPieces = (learner: string): string[] => [...HOME_PIECES.map((p) => p.id), ...ownedFurniture(learner)];
 
 export function loadHomeLayout(learner: string): Layout {
-  let saved: unknown = null;
-  try {
-    saved = JSON.parse(localStorage.getItem(key(learner)) ?? "null");
-  } catch {
-    saved = null;
-  }
-  const owned = new Set(ownedPieces());
+  const synced = read(syncedKey(learner)) as { rooms?: { home?: unknown } } | null;
+  const saved = synced?.rooms?.home ?? read(oldKey(learner));
+  const owned = new Set(ownedPieces(learner));
   return sanitiseLayout(withNewPieces(saved), DEFAULT_HOME_LAYOUT, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, (id) => owned.has(id));
 }
 
 export function saveHomeLayout(learner: string, layout: Layout): void {
+  const key = syncedKey(learner);
+  const before = read(key) as { rooms?: Record<string, unknown> } | null;
+  const body = { rooms: { ...(before?.rooms ?? {}), home: layout } };
   try {
-    localStorage.setItem(key(learner), JSON.stringify(layout));
+    localStorage.setItem(key, JSON.stringify(body));
+    nudgeKey(key);
   } catch {
-    /* Storage full or off: the room still changes, just not for next time. */
+    /* Storage full or off: still sent, so other phones get it. */
   }
+  SyncEngine.recordDoc("roomLayout", learner, body, { learnerId: learner });
 }
 
-/** Pieces the child has that are not in the room (put away). */
-export const storedPieces = (layout: Layout): string[] => {
+/** Told when this child's room may have changed: a layout pulled from another phone. */
+export function subscribeHomeLayout(learner: string, fn: () => void): () => void {
+  const key = syncedKey(learner);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === key || event.key === null) fn();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}
+
+/** Pieces the child has that are not in the room: they wait in the toy box. */
+export const storedPieces = (layout: Layout, learner: string): string[] => {
   const inRoom = new Set(Object.values(layout));
-  return ownedPieces().filter((id) => !inRoom.has(id));
+  return ownedPieces(learner).filter((id) => !inRoom.has(id));
 };
 
 /**
@@ -47,6 +72,8 @@ export function withNewPieces(saved: unknown): unknown {
   for (const [slotId, pieceId] of Object.entries(DEFAULT_HOME_LAYOUT)) {
     const piece = HOME_PIECE_BY_ID.get(pieceId);
     if (!piece?.role || has.has(pieceId)) continue;
+    /* A piece doing the same job is already there (a Khmer toy box): nothing to add. */
+    if ([...has].some((id) => typeof id === "string" && HOME_PIECE_BY_ID.get(id)?.role === piece.role)) continue;
     const free = [slotId, ...HOME_SLOT_BY_ID.keys()].find((id) => !out[id] && fits(HOME_SLOT_BY_ID.get(id)!, piece));
     if (free) {
       out[free] = pieceId;

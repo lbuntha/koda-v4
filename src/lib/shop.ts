@@ -28,9 +28,9 @@ import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank, streakOn } from "./streak";
 import { artLibrarySnapshot, useArtLibrary } from "../assets/svg/useArt";
 
-export type ShopKind = "freeze" | "banner" | "frame" | "avatar" | Wearable;
+export type ShopKind = "freeze" | "banner" | "frame" | "avatar" | "furniture" | Wearable;
 
-type WearSlot = Exclude<ShopKind, "freeze">;
+type WearSlot = Exclude<ShopKind, "freeze" | "furniture">;
 
 export interface KindRule {
   /** Owned for good (worn from My things) rather than used up. */
@@ -49,7 +49,20 @@ export const KINDS: Record<ShopKind, KindRule> = {
   banner: { keep: true, slot: "banner" },
   frame: { keep: true, slot: "frame" },
   avatar: { keep: true, slot: "avatar" },
+  /* Kept and placed in the child's room (the toy box first), not worn. */
+  furniture: { keep: true },
 };
+
+/**
+ * Room furniture: one item per styled piece, its value the piece id
+ * (`shape:style`, see `world/home/homeStyles.ts`), priced by size against a
+ * daily cap of about 120 coins: a few days of learning for a bed. The same
+ * list as the server's `FURNITURE_ITEMS`.
+ */
+const FURNITURE_PRICE: Record<string, number> = { bed: 400, wardrobe: 300, desk: 300, mirror: 200, shelf: 200, plant: 150, chest: 150 };
+export const FURNITURE_ITEMS: ShopItem[] = ["khmer", "space"].flatMap((style) =>
+  Object.entries(FURNITURE_PRICE).map(([shape, price]) => ({ id: `room-${shape}-${style}`, kind: "furniture" as const, price, value: `${shape}:${style}` })),
+);
 
 /** Ring colours a frame may be. No yellow (hard to read); the coin's gold is the coin's alone. */
 export const FRAME_COLOURS = ["violet", "sky", "rose", "emerald", "indigo", "rainbow"] as const;
@@ -120,8 +133,8 @@ export interface ShopConfig {
   rewards: RewardsRule;
 }
 
-/** Wardrobe manages wearables separately from the Single Items list. */
-export const isSingleItem = (item: ShopItem) => !isWearable(item.kind);
+/** Wardrobe manages wearables, and the Room Studio furniture, separately from the Single Items list. */
+export const isSingleItem = (item: ShopItem) => !isWearable(item.kind) && item.kind !== "furniture";
 
 export const SHOP_DEFAULTS: ShopConfig = {
   wardrobeCoins: wardrobeDefaults(),
@@ -139,6 +152,7 @@ export const SHOP_DEFAULTS: ShopConfig = {
     { id: "banner-fishing", kind: "banner", price: 300, value: "fishing" },
     { id: "banner-exploring", kind: "banner", price: 300, value: "exploring" },
     { id: "banner-stargazing", kind: "banner", price: 300, value: "stargazing" },
+    ...FURNITURE_ITEMS,
   ],
 };
 
@@ -164,6 +178,7 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   if (isWearable(r.kind) && !/^#[0-9a-f]{6}$/i.test(value)) return null;
   if (r.kind === "frame" && !(FRAME_COLOURS as readonly string[]).includes(value)) return null;
   if ((r.kind === "banner" || r.kind === "avatar") && !value) return null;
+  if (r.kind === "furniture" && !/^[a-z]+(:[a-z]+)?$/.test(value)) return null;
   const style = wearableStyle(r.kind, r.style);
   const names = { en: text(r.names?.en), km: text(r.names?.km) };
   const lo = Math.round(Number(r.ages?.[0]));
@@ -252,6 +267,12 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     seen.add(item.id);
     items.push(item);
     if (items.length >= MAX_ITEMS) break;
+  }
+  /* Furniture came after many owners saved their shop: a shipped piece missing from the saved list is still for sale. */
+  for (const it of FURNITURE_ITEMS) {
+    if (seen.has(it.id) || items.length >= MAX_ITEMS) continue;
+    seen.add(it.id);
+    items.push(it);
   }
   const collections: ShopCollection[] = [];
   const ids = new Set<string>();
@@ -470,6 +491,12 @@ export const giftNeeds = (col: ShopCollection, size: number): number => {
 };
 
 /** What an item costs now: a freeze follows the coin rule's freeze price. */
+/** The room pieces (`shape:style`) a child owns, bought or given, on any device. */
+export function ownedFurniture(learner: string): string[] {
+  const owned = CoinLedger.ownedIds(learner);
+  return ShopAPI.current().items.filter((it) => it.kind === "furniture" && owned.has(it.id)).map((it) => it.value);
+}
+
 export const priceOf = (item: ShopItem): number => (item.kind === "freeze" ? CoinsAPI.current().freezePrice : item.price);
 
 /** For sale to a child of this age (unknown age: everything not age-limited, and the rest too). */

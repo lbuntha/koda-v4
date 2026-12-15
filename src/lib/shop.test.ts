@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoinLedger } from "./coinLedger";
 import { CoinsAPI } from "./coins";
 import { shopServer as server } from "./shopTestServer";
-import { ShopAPI, buyItem, buyRefusal, freezesHeld, offeredTo, sanitiseShop, wearItem, wornItem, SHOP_DEFAULTS } from "./shop";
+import { ShopAPI, buyItem, buyRefusal, freezesHeld, offeredTo, sanitiseShop, wearItem, wornItem, SHOP_DEFAULTS, FURNITURE_ITEMS, isSingleItem, ownedFurniture } from "./shop";
 
 const item = (id: string) => ShopAPI.item(id)!;
 
@@ -22,10 +22,33 @@ beforeEach(() => {
   CoinLedger.earn("mia", { coins: 1000, why: "test" });
 });
 
+describe("room furniture", () => {
+  it("sells every styled piece, kept for good, even from a catalogue saved before furniture", () => {
+    expect(FURNITURE_ITEMS.map((it) => it.value)).toContain("bed:khmer");
+    expect(FURNITURE_ITEMS.find((it) => it.id === "room-bed-khmer")?.price).toBe(400);
+    const old = sanitiseShop({ items: [{ id: "frame-violet", kind: "frame", price: 250, value: "violet" }] });
+    expect(old.items.filter((it) => it.kind === "furniture")).toHaveLength(FURNITURE_ITEMS.length);
+    // The owner's own price for a piece stays.
+    const repriced = sanitiseShop({ items: [{ id: "room-bed-khmer", kind: "furniture", price: 99, value: "bed:khmer" }] });
+    expect(repriced.items.filter((it) => it.id === "room-bed-khmer").map((it) => it.price)).toEqual([99]);
+    // A broken piece name never reaches the room.
+    expect(sanitiseShop({ items: [{ id: "room-x", kind: "furniture", price: 9, value: "<b>" }] }).items.some((it) => it.id === "room-x")).toBe(false);
+    // Room furniture has its own studio later: not in the owner's single items list.
+    expect(isSingleItem(FURNITURE_ITEMS[0])).toBe(false);
+  });
+
+  it("knows which pieces a child owns: a bought piece is theirs (its piece id, for the room)", async () => {
+    expect(ownedFurniture("mia")).toEqual([]);
+    expect(await buyItem("mia", FURNITURE_ITEMS.find((it) => it.id === "room-plant-space")!)).toBeNull();
+    expect(await buyItem("mia", item("frame-rose"))).toBeNull();
+    expect(ownedFurniture("mia")).toEqual(["plant:space"]);
+  });
+});
+
 describe("the shop catalogue", () => {
   it("ships a freeze, frames and banners", () => {
     const kinds = new Set(ShopAPI.current().items.map((it) => it.kind));
-    expect([...kinds].sort()).toEqual(["banner", "frame", "freeze"]);
+    expect([...kinds].sort()).toEqual(["banner", "frame", "freeze", "furniture"]);
   });
 
   it("drops items it could not sell or draw, and repeats", () => {
@@ -40,7 +63,7 @@ describe("the shop catalogue", () => {
         { id: "card", kind: "card", price: 100, value: "x" },
       ] as never,
     });
-    expect(shop.items.map((it) => it.id)).toEqual(["ok-frame"]);
+    expect(shop.items.filter((it) => it.kind !== "furniture").map((it) => it.id)).toEqual(["ok-frame"]);
   });
 
   it("lets the owner add, rename, hide, move and delete their own items, but only hide shipped ones", () => {
@@ -49,7 +72,7 @@ describe("the shop catalogue", () => {
     ShopAPI.updateItem("avatar-tiger", { price: 350, ages: [5, 9] });
     expect(item("avatar-tiger")).toMatchObject({ price: 350, ages: [5, 9], custom: true });
     ShopAPI.move("avatar-tiger", -1);
-    expect(ShopAPI.current().items.at(-2)?.id).toBe("avatar-tiger");
+    expect(ShopAPI.current().items.filter(isSingleItem).at(-2)?.id).toBe("avatar-tiger");
     ShopAPI.removeItem("streak-freeze");
     expect(item("streak-freeze")).toBeTruthy();
     ShopAPI.removeItem("avatar-tiger");
@@ -213,5 +236,5 @@ it("keeps a large city wardrobe intact beyond the original 200 item limit", () =
   const items = Array.from({ length: 1000 }, (_, index) => ({
     id: "district-" + index, kind: "shoes" as const, value: "#534ab7", price: 30,
   }));
-  expect(sanitiseShop({ items }).items).toEqual(items);
+  expect(sanitiseShop({ items }).items.filter((it) => it.kind !== "furniture")).toEqual(items);
 });

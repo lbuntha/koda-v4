@@ -112,3 +112,33 @@ async def test_wardrobe_release_and_permanent_ownership(client, signup_body, db)
     for item in items:
         assert (await buy(client, auth(child), mia, item["id"])).status_code == 200
         assert (await buy(client, auth(child), mia, item["id"])).json()["error"]["code"] == "owned"
+
+
+async def test_furniture_is_kept_and_sold_even_from_a_catalogue_saved_before_it(client, signup_body, db):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia, earned=1000)
+    # The owner saved their shop before furniture existed: the shipped pieces are still for sale.
+    frame = {"id": "frame-violet", "kind": "frame", "price": 250, "value": "violet"}
+    await db.defaults.insert_one({"_id": "shop", "value": {"items": [frame]}})
+    r = await buy(client, auth(child), mia, "room-bed-khmer")
+    assert r.status_code == 200, r.text
+    assert r.json()["price"] == 400
+    assert (await buy(client, auth(child), mia, "room-bed-khmer")).json()["error"]["code"] == "owned"
+
+
+async def test_the_owner_can_reprice_or_hide_a_piece(client, signup_body, db):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia, earned=1000)
+    await db.defaults.insert_one(
+        {
+            "_id": "shop",
+            "value": {
+                "items": [
+                    {"id": "room-plant-space", "kind": "furniture", "price": 90, "value": "plant:space"},
+                    {"id": "room-bed-space", "kind": "furniture", "price": 400, "value": "bed:space", "hidden": True},
+                ]
+            },
+        }
+    )
+    assert (await buy(client, auth(child), mia, "room-plant-space")).json()["price"] == 90
+    assert (await buy(client, auth(child), mia, "room-bed-space")).json()["error"]["code"] == "not_for_sale"
