@@ -76,7 +76,13 @@ export interface HomeHandle extends PlaceHandle {
   setLayout(layout: Layout, opts?: { animate?: boolean }): Promise<void>;
 }
 
-const WALL_H = 4;
+const WALL_H = 5;
+/**
+ * The room goes on past the camera (floor, side walls, a ceiling), so a phone
+ * held upright sees only the inside of the room at every edge, never the space
+ * round it. Koda never walks there: it is past FLOOR.front.
+ */
+const BEHIND_CAMERA = 5.5;
 const FLOOR_RIGHT = 2.7;
 const FLOOR = { left: -2.7, right: FLOOR_RIGHT, back: -1, front: 4.6 };
 const CAMERA = { at: { x: 0, y: 0.85, z: 0.6 }, from: { x: 0, y: 3.6, z: 6.4 } };
@@ -147,6 +153,18 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   const width = (FLOOR.right - FLOOR.left) / planks;
   for (let i = 0; i < planks; i++) {
     add(root, new BoxGeometry(width - 0.015, 0.08, depth), i % 2 ? "#d9a877" : "#e3b585", FLOOR.left + width * (i + 0.5), -0.04, FLOOR.back + depth / 2, { shadow: false });
+  }
+
+  /* The room past the play floor, round the camera: more floor, the side walls and a ceiling. */
+  {
+    const far = FLOOR.front + BEHIND_CAMERA;
+    const mid = (FLOOR.front + far) / 2;
+    for (let i = 0; i < planks; i++) {
+      add(root, new BoxGeometry(width - 0.015, 0.08, BEHIND_CAMERA), i % 2 ? "#d9a877" : "#e3b585", FLOOR.left + width * (i + 0.5), -0.04, mid, { shadow: false });
+    }
+    add(root, new BoxGeometry(0.12, WALL_H, BEHIND_CAMERA), "#dcefff", FLOOR.left - 0.06, WALL_H / 2, mid, { shadow: false });
+    add(root, new BoxGeometry(0.12, WALL_H, BEHIND_CAMERA), "#dcf5ea", FLOOR.right + 0.06, WALL_H / 2, mid, { shadow: false });
+    add(root, new BoxGeometry(FLOOR.right - FLOOR.left + 0.24, 0.12, far - FLOOR.back), "#f3eefe", 0, WALL_H + 0.06, (FLOOR.back + far) / 2, { shadow: false, glow: "#b9aee6" });
   }
 
   /* Walls: back wall with a lower panel, left wall in sky blue, skirting boards. */
@@ -395,8 +413,8 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   const handle: HomeHandle = {
     setRunning: on => koda.setRunning(motion && on),
     /* Framed for a phone held upright: the room fills the screen; drag to see the sides. */
-    frame: 0.95,
-    orbit: { target: CAMERA.at, yawLimit: 0.38, minPitch: 0, maxPitch: 0.3, zoom: { min: 0.75, max: 2.2 } },
+    frame: 1.45,
+    orbit: { target: CAMERA.at, yawLimit: 0.38, minPitch: 0, maxPitch: 0.3, zoom: { min: 0.75, max: 1.15 } },
     pickables: () => {
       if (!arranging) return spots;
       const all = new Map<string, Object3D>();
