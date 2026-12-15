@@ -94,3 +94,10 @@ judged on a phone); 1 `furniture` kind + styles + layout sync + storage tray;
   Try = `tryPlace` (replaces the same kind of piece, else first place it fits), not saved,
   a bubble with Buy / Not now (short of coins: how many more, and Back to the shop).
   Buy = server `/shop/buy`; bought → Koda brings it in and the room saves.
+
+### Phase 3 (first part) built (2026-12-15): Room Studio prices
+- Shop Studio has a **Room furniture** tab (`shopAdmin/RoomStudio.tsx`): one set at a time
+  (Khmer house, Space), each piece with its picture, price and for-sale switch, plus
+  "Use for every piece" to price a whole set at once (to test a purchase: price a set at 1).
+- Saves into the shop rule like every other item; `/shop/buy` reads the saved price.
+- New looks and new sets (Ocean, Garden) made in the Studio are still to come.

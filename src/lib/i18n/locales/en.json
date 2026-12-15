@@ -4348,6 +4348,17 @@
       "freezeHold": "Children can hold up to {hold}.",
       "collectionsTitle": "Picture Collections",
       "wardrobeTitle": "Wardrobe",
+      "room": {
+        "title": "Room furniture",
+        "help": "Prices for the furniture children buy for Koda's room. A change reaches phones the next time the shop opens.",
+        "sets": "Furniture sets",
+        "setPrice": "Price for every piece in {set}",
+        "useForAll": "Use for every piece",
+        "testHint": "To test a purchase, price a set at 1 coin, buy a piece, then put the prices back.",
+        "price": "Price (coins)",
+        "priceOf": "Price of {name}",
+        "forSale": "{name} for sale"
+      },
       "itemsTitle": "Single Items",
       "fromArt": "Image Studio: {category} · {count} pictures",
       "pricePerPicture": "Price for each picture",
