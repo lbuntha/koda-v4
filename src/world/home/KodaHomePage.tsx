@@ -1,3 +1,4 @@
+import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DoorOpen, LayoutGrid, LayoutList } from "lucide-react";
 import { ArrangeBar } from "../../skills/kit/world3d/ui/ArrangeBar";
@@ -129,6 +130,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   const [open, setOpen] = useState<SpotId | "plan" | AppPanelKey | null>(startSpot ?? null);
   /** The open panel, kept a moment while it animates away. */
   const shown = usePresence(open);
+  const { bindRun, runButton } = useRunMode();
   const room = useRef<HomeHandle | null>(null);
   const where = useRef<SpotId>(startSpot ?? "play");
 
@@ -387,6 +389,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                 onReady={(handle) => {
                   const first = room.current === null;
                   room.current = handle;
+                  bindRun(handle);
                   handle.onQuiet = () => quiet.current();
                   void handle.setLayout(layoutNow.current);
                   handle.arrange(arranging);
@@ -423,7 +426,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                 }}
               />
               {!choosing && !open && !arranging && (
-                <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")} />
+                <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
               )}
               {!choosing && !open && !arranging && (
                 <GlassMenu<string> label={t("world.home.menu")} icon={<LayoutGrid className="size-6" aria-hidden />} sections={[

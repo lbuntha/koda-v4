@@ -217,7 +217,7 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
         title={t("childSettings.assistantAvatar.title")}
         hint={t("childSettings.assistantAvatar.hint")}
       >
-        <fieldset className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        <fieldset className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           <legend className="sr-only">{t("childSettings.assistantAvatar.title")}</legend>
           {KODA_AVATAR_IDS.map((avatar) => (
             <label key={avatar} className="relative cursor-pointer">

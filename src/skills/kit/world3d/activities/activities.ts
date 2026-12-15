@@ -1,3 +1,4 @@
+import { floorRoute, type WalkingFloor } from "./floorRoute";
 import { roadRoute, type Roads } from "./roads";
 import type { Object3D } from "three";
 import type { Actor } from "../avatar/actor";
@@ -19,6 +20,8 @@ export interface ActivityEnv {
   space: Object3D;
   /** Things Koda walks round. */
   obstacles?: readonly Obstacle[];
+  /** Indoor layout, including walls and individual furniture parts. */
+  floor?: WalkingFloor;
   /**
    * Is this trip still the one Koda is on? When the child picks somewhere
    * else, the old trip stops where it is (no door opens, nobody hides).
@@ -61,7 +64,15 @@ const yawTo = (from: Vec3, to: Vec3) => Math.atan2(to.x - from.x, to.z - from.z)
 
 /** Walk to a spot, round anything in the way, without stopping at the corners. */
 export function walkAround(env: ActivityEnv, to: Vec3, speed?: number): Promise<void> {
-  const here = env.actor.pose();
+  const here = env.floor ? env.actor.walkStart() : env.actor.pose();
+  if (env.floor) {
+    const route = floorRoute(here, to, env.floor);
+    if (!env.motion) {
+      env.actor.place(route[route.length - 1], here.yaw);
+      return Promise.resolve();
+    }
+    return followRoute(env, here, route, speed);
+  }
   if (!env.motion) {
     env.actor.place({ x: to.x, y: to.y ?? 0, z: to.z }, here.yaw);
     return Promise.resolve();
@@ -72,6 +83,10 @@ export function walkAround(env: ActivityEnv, to: Vec3, speed?: number): Promise<
     /* Onto the roads round anything in the way (from behind a building, not through it). */
     route = onRoads.length > 1 ? [...planRoute(here, onRoads[0], env.obstacles ?? []), ...onRoads.slice(1)] : onRoads;
   } else route = planRoute(here, to, env.obstacles ?? []);
+  return followRoute(env, here, route, speed);
+}
+
+function followRoute(env: ActivityEnv, here: { x: number; z: number }, route: Vec3[], speed?: number) {
   let length = 0;
   route.reduce<{ x: number; z: number }>((from, p) => ((length += Math.hypot(p.x - from.x, p.z - from.z)), p), here);
   return env.actor.walkPath(route, speed ?? env.pace?.(length));
@@ -178,13 +193,15 @@ export async function enterPortal(env: ActivityEnv, portal: Portal, opts: { hide
 
 /** A seat: the middle of its top (`y` = its height) and the way a seated Koda faces. */
 export interface Seat {
+  /** Clear standing position before backing onto a seat. */
+  approach?: Vec3;
   at: Vec3;
   facing: number;
 }
 
 /** Sit on a seat: walk to its front, turn round, and sit back onto it. Any later walk gets up first. */
 export async function sitOn(env: ActivityEnv, seat: Seat): Promise<void> {
-  const front = { x: seat.at.x + Math.sin(seat.facing) * 0.42, y: 0, z: seat.at.z + Math.cos(seat.facing) * 0.42 };
+  const front = seat.approach ?? { x: seat.at.x + Math.sin(seat.facing) * 0.42, y: 0, z: seat.at.z + Math.cos(seat.facing) * 0.42 };
   if (env.motion) {
     await walkAround(env, front);
     if (gone(env)) return;

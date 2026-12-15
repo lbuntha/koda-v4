@@ -2006,7 +2006,8 @@
       "bunny": "Bunny",
       "fox": "Fox",
       "penguin": "Penguin",
-      "owl": "Owl"
+      "owl": "Owl",
+      "piko": "PIKO"
     },
     "teacher": {
       "title": "Teacher",
@@ -4437,6 +4438,7 @@
         "copyQuestion": "Your turn! Repeat the moves.",
         "moveRetry": "Try that step again.",
         "walk": "Walk",
+        "run": "Run",
         "jump": "Jump",
         "wave": "Wave",
         "tapCount": "Tap each object to count it.",
@@ -7726,7 +7728,8 @@
       "back": "Back",
       "hide": "Withdraw",
       "release": "Release",
-      "walk": "Walk"
+      "walk": "Walk",
+      "run": "Run"
     },
     "kinds": {
       "pants": "Pants",

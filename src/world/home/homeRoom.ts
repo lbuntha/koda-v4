@@ -1,3 +1,4 @@
+import { RUN, WALK, runCycle, walkPace } from "../../skills/kit/world3d/avatar/walk";
 import type { Group, Mesh, Object3D } from "three";
 import type { ActStep } from "../../skills/kit/world3d/brain/acts";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
@@ -26,6 +27,7 @@ import { spotById, type SpotId } from "./spots";
  * that spot's panel. Built only from simple shapes, so it is light on a phone.
  */
 export interface HomeHandle extends PlaceHandle {
+  setRunning(on: boolean): void;
   /**
    * Koda has stood quietly a while (a random 5–10 seconds): the page may have
    * Koda suggest something to do. Set by the page; called once per quiet spell.
@@ -83,7 +85,9 @@ const DOOR_AT = { x: FLOOR_RIGHT, z: 2.3 };
 /** Studying at the desk: turned toward it, but never further from the child than this, so Koda's face still shows. */
 const STUDY_TURN = 0.9;
 /** Fixed things Koda walks round (the play mat's ball); the furniture adds its own. */
-const FIXED_OBSTACLES: Obstacle[] = [{ x: 0.75, z: 1.05, r: 0.28 }];
+const BALL = { x: 0.75, z: 1.05, r: 0.13 };
+const BODY_RADIUS = 0.31;
+const FIXED_OBSTACLES: Obstacle[] = [{ ...BALL, r: BALL.r + BODY_RADIUS }];
 /** What comes off at bedtime and where it goes on the desk, in the order Koda takes them off (back on the other way round). */
 const BEDTIME_OFF = [
   { name: CAP, top: DESK_TOPS.cap },
@@ -268,10 +272,12 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   /* Koda. */
   root.add(avatar.root);
   const start = spotById("play").stand;
-  const koda = createActor({ x: start.x, y: 0, z: start.z }, 0);
+  const koda = createActor({ x: start.x, y: 0, z: start.z }, 0, "planted");
   koda.restFacing(0);
   /* "z" letters for a sleeping Koda. */
   let clock = 0;
+  let demo: "walk" | "run" | null = null;
+  let demoStart = 0;
   const zzz = [0, 1, 2].map(() => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 64;
@@ -292,7 +298,13 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   const dust = createDust(three, root, "#ead7c0");
   let trip = 0; // goes up on each new walk: an older walk's end does nothing
 
-  const env: ActivityEnv = { actor: koda, motion, space: root, obstacles };
+  // Close to the shop's cadence for nearby taps, a brisker walk across the room.
+  const solids: Solid[] = [];
+  const env: ActivityEnv = {
+    actor: koda, motion, space: root, obstacles,
+    floor: { solids, radius: BODY_RADIUS, area: FLOOR },
+    pace: walkPace,
+  };
   /**
    * Where everything is, from the layout: what Koda walks round and cannot
    * walk through. Pieces on the move (`moving`) are out of the way meanwhile.
@@ -306,13 +318,14 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     }
     obstacles.length = 0;
     obstacles.push(...FIXED_OBSTACLES);
-    const solids: Solid[] = [];
+    solids.length = 0;
+    solids.push(BALL);
     for (const p of placed.values()) {
       if (moving.has(p.piece.id)) continue;
       obstacles.push(...p.obstacles);
       solids.push(...p.solids);
     }
-    koda.solids(solids, { radius: 0.25, area: FLOOR });
+    koda.solids(solids, { radius: BODY_RADIUS, area: FLOOR });
     /* Outside arranging, the corners a tap opens are the pieces with a role. */
     for (const key of [...spots.keys()]) if (key !== "door" && key !== "spot:play") spots.delete(key);
     for (const p of placed.values()) if (p.piece.role) spots.set(`spot:${p.piece.role}`, drawn.get(p.piece.id)!.built.root);
@@ -349,7 +362,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     const desk = byRole("focus");
     if (!desk?.seat) return undefined;
     const toward = Math.atan2(desk.at.x - desk.seat.x, desk.at.z - desk.seat.z);
-    return { at: desk.seat, facing: Math.max(-STUDY_TURN, Math.min(STUDY_TURN, toward)) };
+    return { at: desk.seat, approach: { ...desk.stand, y: 0 }, facing: Math.max(-STUDY_TURN, Math.min(STUDY_TURN, toward)) };
   };
   /** Where Koda stands to use a corner of the room (the play mat stays put; the rest go where their piece is). */
   const standOf = (id: SpotId) => (id === "play" ? spotById("play").stand : (byRole(id)?.stand ?? spotById(id).stand));
@@ -373,15 +386,14 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   const show = (on: boolean) => void (avatar.root.visible = on);
   const go = async (at: { x: number; z: number }) => {
     const mine = ++trip;
-    if (!motion) {
-      koda.place({ x: at.x, y: 0, z: at.z }, 0);
-      return;
-    }
     await walkAround(env, { x: at.x, y: 0, z: at.z });
-    if (mine === trip) await koda.face(0);
+    if (mine !== trip) return;
+    if (motion) await koda.face(0);
+    else koda.place({ ...koda.walkStart(), y: 0 }, 0);
   };
 
   const handle: HomeHandle = {
+    setRunning: on => koda.setRunning(motion && on),
     /* Framed for a phone held upright: the room fills the screen; drag to see the sides. */
     frame: 0.95,
     orbit: { target: CAMERA.at, yawLimit: 0.38, minPitch: 0, maxPitch: 0.3, zoom: { min: 0.75, max: 2.2 } },
@@ -408,13 +420,11 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       else if (state === "listening") void koda.nod();
     },
     move(move) {
-      if (!move || !motion) return;
+      demo = motion && (move === "run" || move === "walk") ? move : null;
+      demoStart = clock;
+      if (!motion) return;
       if (move === "jump") koda.jump();
       else if (move === "wave") void koda.waveHello(1.2);
-      else {
-        const here = koda.pose();
-        void go({ x: here.x + 0.6, z: here.z }).then(() => go(standOf("play")));
-      }
     },
     zoom: (factor) => view.zoomBy(factor),
     tapGround(spot) {
@@ -428,12 +438,13 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       koda.restFacing(null);
       turned = null;
       void (async () => {
-        if (!motion) {
-          koda.place({ x: at.x, y: 0, z: at.z }, hit ? Math.atan2(hit.x - at.x, hit.z - at.z) : koda.pose().yaw);
-          return;
-        }
         await walkAround(env, { x: at.x, y: 0, z: at.z });
         if (mine !== trip) return;
+        if (!motion) {
+          const here = koda.walkStart();
+          if (hit) koda.place({ ...here, y: 0 }, Math.atan2(hit.x - here.x, hit.z - here.z));
+          return;
+        }
         if (hit) await koda.lookAt({ x: hit.x, y: 0, z: hit.z });
         else koda.restFacing(0);
       })();
@@ -535,8 +546,12 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       putAllBack();
       const seat = stool();
       koda.restFacing(on && seat ? seat.facing : 0);
-      if (on && seat) void sitOn(env, seat).then(() => motion && koda.think(2.5));
-      else void koda.standUp();
+      if (on && seat) {
+        const mine = trip;
+        void sitOn({ ...env, live: () => mine === trip }, seat).then(() => {
+          if (motion && mine === trip) koda.think(2.5);
+        });
+      } else void koda.standUp();
     },
     async act(steps) {
       if (!motion || !steps.length) return;
@@ -742,7 +757,12 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       clock += dt;
       if (pose.footfall && motion) dust.puff(pose.x, 0.02, pose.z, 0.18);
       dust.update(dt);
-      driveAvatar(avatar, pose);
+      if (demo && !pose.speed && !pose.sit && !pose.lie) {
+        // Copy Koda demonstrates in place so the next cue cannot interrupt a trip.
+        const run = demo === "run";
+        const steps = runCycle((clock - demoStart) * (run ? RUN.rate : WALK.rate), run ? 1 : 0);
+        driveAvatar(avatar, { ...pose, ...steps, lean: run ? RUN.lean : 0 });
+      } else driveAvatar(avatar, pose);
       wear.update(dt);
       mover.update(dt);
       marks.update(dt);

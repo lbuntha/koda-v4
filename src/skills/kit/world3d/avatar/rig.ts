@@ -32,7 +32,35 @@ function addPaw(arm: Object3D, side: number, suit: string, pad: string) {
   }
 }
 
+/** Bind once so both voice and world scenes can drive PIKO without per-frame lookups. */
+export function bindPiko(model: Object3D) {
+  const idea = model.getObjectByName("Idea");
+  if (!idea) return;
+  const sides = ["L", "R"].map((suffix, index) => ({
+    sign: index ? 1 : -1,
+    pixel: model.getObjectByName("Pixel" + suffix)!,
+    spark: model.getObjectByName("Spark" + suffix)!,
+    glove: model.getObjectByName("Glove" + suffix)!,
+  }));
+  return (happy: boolean, thinking: boolean, time: number, spread: number) => {
+    idea.visible = thinking;
+    idea.scale.setScalar(1);
+    for (const { sign, pixel, spark, glove } of sides) {
+      pixel.visible = !happy;
+      spark.visible = happy;
+      spark.scale.setScalar(1);
+      const phase = time * 2.4 + sign;
+      glove.position.set(
+        sign * (0.207 + 0.038 * Math.sin(phase) + spread * 0.17),
+        -0.426 + 0.064 * Math.cos(phase),
+        0.09 + 0.063 * Math.sin(phase),
+      );
+    }
+  };
+}
+
 export function bindAvatarRig(model: Group, sleeveColor: string, padColor: string) {
+  const piko = bindPiko(model);
   const head = model.getObjectByName("Head");
   const eyes = ["EyeL", "EyeR"].flatMap((name) => {
     const eye = model.getObjectByName(name);
@@ -50,11 +78,12 @@ export function bindAvatarRig(model: Group, sleeveColor: string, padColor: strin
     const arm = model.getObjectByName(name);
     if (!arm) return [];
     const side = index === 0 ? -1 : 1;
-    addPaw(arm, side, sleeveColor, padColor);
+    if (!arm.getObjectByName(index === 0 ? "GloveL" : "GloveR")) addPaw(arm, side, sleeveColor, padColor);
     return [{ arm, side }];
   });
 
   return ({ stride, blink, delight, wave, landing, talk = 0, point = 0 }: AvatarPose) => {
+    piko?.(delight > 0.4, false, 0, delight * (1 - delight) * 4);
     for (const { eye, height } of eyes) eye.scale.y = height * (1 - blink * 0.93) * (1 - delight * 0.25);
     for (const { brow, height } of brows) {
       brow.visible = delight > 0.08;

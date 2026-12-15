@@ -44,6 +44,10 @@ describe("Koda City scene", () => {
     let result = "";
     expect(await play(c, c.walkTo("shop").then((r) => (result = r)))).toBe(true);
     expect(result).toBe("there");
+    const poses = avatar.setPose.mock.calls.map(([pose]) => pose);
+    expect(poses.some(pose => pose.swing > 0.9)).toBe(true);
+    expect(poses.some(pose => pose.swing < -0.9)).toBe(true);
+    expect(poses.at(-1)).toMatchObject({ stride: expect.closeTo(0), swing: undefined });
     expect(avatar.root.visible).toBe(true);
     expect(await play(c, c.goIn("shop"))).toBe(true);
     expect(avatar.root.visible).toBe(false);
@@ -58,6 +62,20 @@ describe("Koda City scene", () => {
       const door = doorFront(place, 1.3);
       expect(Math.hypot(avatar.root.position.x - door.x, avatar.root.position.z - door.z), place.id).toBeLessThan(1);
     }
+  });
+
+  it("runs on a city route and returns to walking without choosing the destination again", async () => {
+    const { city: c, avatar } = city();
+    c.setRunning(true);
+    const trip = c.walkTo("shop");
+    for (let i = 0; i < 90; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(avatar.setPose.mock.calls.some(([pose]) => pose.swing > 1.2 && pose.lean > 0.1)).toBe(true);
+    c.setRunning(false);
+    expect(await play(c, trip)).toBe(true);
+    expect(await trip).toBe("there");
   });
 
   it("goes into Adventure Zone through its portal", async () => {

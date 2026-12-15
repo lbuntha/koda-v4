@@ -2,14 +2,15 @@ import { useId } from "react";
 import bear from "../assets/models/full-body/koda-full-bear.webp";
 import bunny from "../assets/models/full-body/koda-full-bunny.webp";
 import fox from "../assets/models/full-body/koda-full-fox.webp";
+import piko from "../assets/models/full-body/koda-full-piko.webp";
 import owl from "../assets/models/full-body/koda-full-owl.webp";
 import penguin from "../assets/models/full-body/koda-full-penguin.webp";
 import type { KodaAvatarId } from "../lib/kodaAvatarIds";
 import { WEARABLES, type Outfit } from "../lib/wardrobe";
 
-const stills = { bear, bunny, fox, owl, penguin };
+const stills = { bear, bunny, fox, owl, penguin, piko };
 
-/** The idle voice rig rendered at 384px. All five models share the same clothing landmarks. */
+/** The idle voice rig rendered at 384px. All models share the same clothing landmarks. */
 export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit: Outfit }) {
   const id = useId();
   const { hat, glasses, top, pants, shoes } = outfit;

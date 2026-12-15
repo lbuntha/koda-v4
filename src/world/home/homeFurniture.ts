@@ -34,7 +34,7 @@ const wardrobe: HomePiece = {
   label: "world.home.piece.wardrobe",
   solids: [{ x: 0, z: 0, w: 0.95, d: 0.62 }],
   obstacles: [{ x: 0, z: 0, r: 0.78 }],
-  stand: { x: -0.51, z: 0.93 },
+  stand: { x: -0.51, z: 1.17 },
   build(kit) {
     const { three, add, group } = kit;
     const { BoxGeometry, SphereGeometry, CylinderGeometry } = three;
@@ -108,22 +108,22 @@ const shelf: HomePiece = {
 /** Spot names on the desk (see homeRoom's bedtime): where the cap and glasses go, and where Koda stands to reach them. */
 export const DESK_TOPS = { cap: "cap", glasses: "glasses", reach: "reach" } as const;
 
+const stool = { x: -0.55, z: 0.55, r: 0.22 };
 const desk: HomePiece = {
   id: "desk",
   size: "big",
   role: "focus",
   label: "world.home.piece.desk",
-  solids: [{ x: 0, z: 0, w: 1.05, d: 0.62 }],
-  obstacles: [{ x: 0, z: 0, r: 0.72 }],
-  stand: { x: -0.55, z: 0.65 },
-  /* The stool by the front-left corner (walked over, sat on). */
-  seat: { x: -0.55, y: 0.45, z: 0.55 },
+  solids: [{ x: 0, z: 0, w: 1.05, d: 0.62 }, stool],
+  obstacles: [{ x: 0, z: 0, r: 0.72 }, { ...stool, r: stool.r + 0.36 }],
+  stand: { x: stool.x, z: stool.z + 0.65 },
+  seat: { x: stool.x, y: 0.45, z: stool.z },
   tops: {
     /* The cap on the left, by the open book; the glasses near the front corner. */
     [DESK_TOPS.cap]: { x: -0.19, y: 0.69, z: -0.13, yaw: 0.3 },
     [DESK_TOPS.glasses]: { x: 0.15, y: 0.69, z: 0.17, yaw: -0.35 },
     /* Where Koda stands to put things down (clear of the stool). */
-    [DESK_TOPS.reach]: { x: -0.3, y: 0, z: 0.8 },
+    [DESK_TOPS.reach]: { x: 0.03, y: 0, z: 0.83 },
   },
   build(kit) {
     const { three, add, group } = kit;
@@ -141,8 +141,8 @@ const desk: HomePiece = {
     const bulb = new three.PointLight("#ffe7c4", 0.25, 0.9, 2);
     bulb.position.set(0, 0.32, 0.05);
     lamp.add(bulb);
-    add(g, new CylinderGeometry(0.22, 0.22, 0.06, 20), "#f472b6", -0.55, 0.42, 0.55);
-    add(g, new CylinderGeometry(0.04, 0.04, 0.4, 8), "#db2777", -0.55, 0.2, 0.55);
+    add(g, new CylinderGeometry(stool.r, stool.r, 0.06, 20), "#f472b6", stool.x, 0.42, stool.z);
+    add(g, new CylinderGeometry(0.04, 0.04, 0.4, 8), "#db2777", stool.x, 0.2, stool.z);
     return { root: g, dusk: (d) => void (bulb.intensity = 0.25 + d * 1.6) };
   },
 };

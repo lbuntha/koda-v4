@@ -1,3 +1,4 @@
+import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import { useT } from "../../lib/i18n";
@@ -34,6 +35,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
   const { t } = useT();
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
+  const { bindRun, runButton } = useRunMode();
   const city = useRef<CityHandle | null>(null);
   /** Each walk or choice is a trip; an older trip's answer is ignored. */
   const trip = useRef(0);
@@ -102,12 +104,13 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
   const started = useRef(false);
   const ready = useCallback((handle: CityHandle) => {
     city.current = handle;
+    bindRun(handle);
     if (started.current || !to) return;
     started.current = true;
     void handle.arrived.then(() => {
       if (trip.current === 0) void go(to);
     });
-  }, [go, to]);
+  }, [bindRun, go, to]);
   useEffect(() => {
     /* No 3D (old phone): the chosen place asks at once. */
     if (to && !city.current) setAt((now) => now ?? to);
@@ -138,7 +141,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
               }}
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
-            <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")} />
+            <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
             <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>

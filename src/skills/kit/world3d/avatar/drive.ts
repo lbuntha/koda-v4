@@ -6,6 +6,7 @@ export function driveAvatar(avatar: KodaAvatarHandle, pose: ActorPose): void {
   avatar.setPose({
     jump: pose.y + pose.bob,
     stride: pose.stride,
+    swing: pose.swing,
     stretch: pose.stretch,
     lean: pose.lean,
     roll: pose.roll,

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, useEffect } from "react";
 import type { SuggestContext } from "../../skills/kit/world3d/brain/suggest";
@@ -9,6 +9,7 @@ import { KodaHomePage, homePlaceOf } from "./KodaHomePage";
 const acted: ActStep[][] = [];
 let finish: () => void = () => {};
 const handle = {
+  setRunning: vi.fn(),
   onQuiet: undefined as undefined | (() => void),
   act: vi.fn((steps: ActStep[]) => {
     acted.push(steps);
@@ -91,4 +92,14 @@ describe("Koda acts out the suggestion, then says it", () => {
     expect(homePlaceOf("wardrobe")).toBe("wardrobe");
     expect(homePlaceOf("nope")).toBeNull();
   });
+});
+
+it("toggles running for a room trip", () => {
+  arrive();
+  const run = screen.getByRole("button", { name: "Run" });
+  fireEvent.click(run);
+  expect(handle.setRunning).toHaveBeenLastCalledWith(true);
+  expect(run.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(run);
+  expect(handle.setRunning).toHaveBeenLastCalledWith(false);
 });

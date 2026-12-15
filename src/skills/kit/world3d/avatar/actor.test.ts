@@ -390,3 +390,18 @@ describe("yay", () => {
     expect(frames.at(-1)!.x).toBeCloseTo(1, 1);
   });
 });
+
+it("changes between walking and running mid-route and settles at the original destination", async () => {
+  const actor = createActor(undefined, 0, "planted");
+  const trip = actor.walkPath([{ x: 0, y: 0, z: 6 }], 1.1);
+  const walk = play(actor, 0.7);
+  actor.setRunning(true);
+  const run = play(actor, 0.9);
+  expect(run.at(-1)!.speed).toBeGreaterThan(walk.at(-1)!.speed * 1.8);
+  expect(Math.max(...run.map(p => p.bob))).toBeGreaterThan(0.1);
+  expect(Math.max(...run.map(p => p.swing ?? 0))).toBeGreaterThan(1.2);
+  actor.setRunning(false);
+  const finish = play(actor, 5);
+  await trip;
+  expect(finish.at(-1)).toMatchObject({ z: 6, speed: 0, bob: 0 });
+});

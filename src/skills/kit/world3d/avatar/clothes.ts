@@ -6,5 +6,6 @@ export const AVATAR_CLOTHES: Record<KodaAvatarId, { suit: string; shoe: string; 
   fox: { suit: "#d76e31", shoe: "#72362a", sole: "#f6c57f" },
   bunny: { suit: "#e490b5", shoe: "#c05b8a", sole: "#f8d4e4" },
   penguin: { suit: "#647bb1", shoe: "#e09746", sole: "#ffd497" },
+  piko: { suit: "#1d3150", shoe: "#ffbc19", sole: "#46ffdc" },
   owl: { suit: "#aa7b52", shoe: "#755340", sole: "#e3b680" },
 };

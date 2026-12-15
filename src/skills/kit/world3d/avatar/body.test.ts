@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // @vitest-environment node
 import { readFile } from "node:fs/promises";
-import { Box3, Group, Vector3 } from "three";
+import { Box3, Group, type Mesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { describe, expect, it } from "vitest";
 import { KODA_AVATAR_IDS } from "../../../../lib/kodaAvatarIds";
@@ -9,7 +9,7 @@ import { SAMPLE_OUTFIT } from "../../../../lib/wardrobe";
 import { dressModel } from "./accessories";
 import { buildLowerBody, fitUpperBody } from "./body";
 import { AVATAR_CLOTHES } from "./clothes";
-import { bindAvatarRig } from "./rig";
+import { bindAvatarRig, bindPiko } from "./rig";
 
 describe("Koda body proportions", () => {
   it.each(KODA_AVATAR_IDS)("fits %s to the same waist and shoulders regardless of ear height", async avatar => {
@@ -18,7 +18,7 @@ describe("Koda body proportions", () => {
     const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, "");
     const body = new Group();
     const colors = AVATAR_CLOTHES[avatar];
-    const walk = buildLowerBody(body, { ...colors, ...SAMPLE_OUTFIT });
+    const walk = buildLowerBody(body, { ...colors, ...SAMPLE_OUTFIT }, avatar === "piko");
     fitUpperBody(scene, SAMPLE_OUTFIT);
     dressModel(scene, SAMPLE_OUTFIT);
     const pose = bindAvatarRig(scene, colors.suit, colors.sole);
@@ -58,7 +58,7 @@ it.each([["beanie", "cargo"], ["sunhat", "track"]] as const)("fits %s and %s to 
   const walk = buildLowerBody(body, { ...AVATAR_CLOTHES.bear, ...outfit });
   walk(1);
   for (const hip of body.children.slice(-2)) {
-    expect(hip.children).toHaveLength(pantsStyle === "cargo" ? 4 : 5);
+    expect(hip.children).toHaveLength(pantsStyle === "cargo" ? 3 : 4);
     expect(Math.abs(hip.rotation.x)).toBeCloseTo(0.6);
   }
 });
@@ -74,5 +74,50 @@ it.each(["sneakers", "boots", "sandals"] as const)("keeps both %s on the walking
   for (const phase of [0, 0.8, 1.57, 3.14, 4.1, 4.71]) {
     body.position.y = walk(Math.sin(phase), -Math.cos(phase));
     expect(new Box3().setFromObject(body, true).min.y).toBeCloseTo(0, 4);
+  }
+});
+
+it("keeps PIKO's magnetic gloves and switches the display for speech, ideas and cheers", async () => {
+  const bytes = await readFile("src/assets/models/koda-piko.glb");
+  const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, "");
+  fitUpperBody(scene, {});
+  const pose = bindAvatarRig(scene, AVATAR_CLOTHES.piko.suit, AVATAR_CLOTHES.piko.sole);
+  const part = (name: string) => scene.getObjectByName(name)!;
+  expect(part("ArmL").children).toEqual([part("GloveL")]);
+  const rest = { stride: 0, blink: 0, delight: 0, wave: 0, landing: 0 };
+  pose({ ...rest, talk: 1 });
+  for (const name of ["Mouth", "Tongue"]) {
+    expect((part(name) as Mesh).morphTargetInfluences?.[0]).toBeGreaterThan(0);
+  }
+  pose({ ...rest, delight: 1 });
+  expect(part("SparkL").visible).toBe(true);
+  expect(part("PixelR").visible).toBe(false);
+  bindPiko(scene)!(false, true, 1, 0);
+  expect(part("Idea").visible).toBe(true);
+  expect(part("PixelR").visible).toBe(true);
+  pose(rest);
+  expect(part("Idea").visible).toBe(false);
+  expect(part("SparkL").visible).toBe(false);
+});
+
+it.each(["bear", "piko"] as const)("anchors both %s hips to the waist while each knee bends", avatar => {
+  const body = new Group();
+  const walk = buildLowerBody(body, AVATAR_CLOTHES[avatar], avatar === "piko");
+  const waist = new Box3().setFromObject(body.getObjectByName("waist")!);
+  for (const side of ["left", "right"]) {
+    const hip = body.getObjectByName("hip-" + side)!;
+    const knee = body.getObjectByName("knee-" + side)!;
+    const pivot = hip.position.clone();
+    let peak = 0;
+    for (let i = 0; i <= 60; i++) {
+      const phase = i * Math.PI / 30;
+      walk(Math.sin(phase), -Math.cos(phase));
+      expect(hip.position).toEqual(pivot);
+      expect(waist.containsPoint(hip.position)).toBe(true);
+      peak = Math.max(peak, knee.rotation.x);
+    }
+    expect(peak).toBeGreaterThan(0.5);
+    walk(0);
+    expect(knee.rotation.x).toBe(0);
   }
 });

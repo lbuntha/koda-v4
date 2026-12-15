@@ -1,3 +1,4 @@
+import { WALK } from "./walk";
 import { Color, Group, LatheGeometry, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector2, type Object3D } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Outfit } from "../../../../lib/wardrobe";
@@ -24,7 +25,7 @@ function oval(parent: Object3D, material: MeshStandardMaterial, x: number, y: nu
 }
 
 /** Scene units. The waist overlaps the shirt hem and the rotating thigh caps. */
-export function buildLowerBody(body: Group, clothes: Clothes) {
+export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
   const pants = clothes.pants ?? clothes.suit;
   const cloth = fabric(pants);
   const cuff = fabric(pants, 0.78);
@@ -33,18 +34,37 @@ export function buildLowerBody(body: Group, clothes: Clothes) {
   const sandals = clothes.shoesStyle === "sandals";
   const sole = fabric(boots ? "#49364b" : sandals ? clothes.shoes ?? clothes.shoe : clothes.sole);
   const trim = boots ? fabric("#fff2cd") : sandals ? fabric("#ffebcd") : sole;
-  oval(body, cloth, 0, 0.488, 0, 0.301, 0.10, 0.184);
+  const robot = hover && !clothes.pants;
+  const half = WALK.legLength / 2;
+  // The belt covers both hip pivots and extends under the shirt or robot shell.
+  oval(body, cloth, 0, 0.495, 0, 0.306, 0.123, 0.20).name = "waist";
   const legs = [-1, 1].map(side => {
     const hip = new Group();
+    hip.name = side < 0 ? "hip-left" : "hip-right";
     hip.position.set(side * 0.164, 0.46, 0);
     body.add(hip);
-    section(hip, cloth, 1.09, [
-      [0, -0.32], [0.102, -0.32], [0.12, -0.295], [0.137, -0.16],
-      [0.146, -0.05], [0.145, 0.015], [0.13, 0.06], [0, 0.09],
+    const knee = new Group();
+    knee.name = side < 0 ? "knee-left" : "knee-right";
+    knee.position.y = -half;
+    hip.add(knee);
+    // Rounded ends overlap through the entire bend, including the back of the knee.
+    const thigh = section(hip, cloth, 1.09, [
+      [0, -half - 0.123], [0.078, -half - 0.101], [0.12, -half - 0.06],
+      [0.136, -half], [0.146, -0.05], [0.145, 0.015], [0.13, 0.06], [0, 0.10],
     ]);
-    section(hip, cuff, 1.09, [[0.11, -0.29], [0.13, -0.287], [0.134, -0.238], [0.119, -0.233]]);
-    // Attach the details to each hip so they follow walking and sitting.
-    if (clothes.pantsStyle === "cargo") {
+    const shin = section(knee, cloth, 1.09, [
+      [0, -0.145], [0.102, -0.145], [0.12, -0.113], [0.136, 0],
+      [0.122, 0.06], [0.08, 0.10], [0, 0.124],
+    ]);
+    if (robot) {
+      thigh.scale.set(0.78, 1, 0.85);
+      shin.scale.set(0.76, 1, 0.83);
+      oval(knee, sole, side * 0.103, 0, 0, 0.018, 0.053, 0.053);
+    } else {
+      section(knee, cuff, 1.09, [[0.11, -0.108], [0.13, -0.105], [0.134, -0.056], [0.119, -0.051]]);
+    }
+    // Pockets follow the thigh. Trim below the knee follows the shin.
+    if (!robot && clothes.pantsStyle === "cargo") {
       const pocket = new Mesh(new RoundedBoxGeometry(0.134, 0.124, 0.05, 3, 0.018), cuff);
       pocket.position.set(side * 0.094, -0.132, 0.111);
       pocket.rotation.y = side * 0.71;
@@ -53,29 +73,40 @@ export function buildLowerBody(body: Group, clothes: Clothes) {
       flap.position.set(0, 0.04, 0.027);
       pocket.add(flap);
       oval(flap, sole, 0, 0, 0.012, 0.01, 0.01, 0.005);
-    } else if (clothes.pantsStyle === "track") {
+    } else if (!robot && clothes.pantsStyle === "track") {
       const stripe = fabric("#fff8e7");
       for (const angle of [0.78, 1.05]) {
         const start = side * angle - 0.08;
         const trim = new Mesh(new LatheGeometry([
-          new Vector2(0.137, -0.28), new Vector2(0.138, -0.238), new Vector2(0.142, -0.16),
+          new Vector2(0.141, -half), new Vector2(0.143, -0.16),
           new Vector2(0.151, -0.05), new Vector2(0.15, 0.015),
         ], 4, start, 0.16), stripe);
         trim.scale.z = 1.09;
         hip.add(trim);
+        const lower = new Mesh(new LatheGeometry([
+          new Vector2(0.138, -0.056), new Vector2(0.141, 0),
+        ], 4, start, 0.16), stripe);
+        lower.scale.z = 1.09;
+        knee.add(lower);
       }
     }
     const foot = new Group();
-    foot.position.set(0, -0.365, 0);
+    foot.position.set(0, -half, 0);
     foot.rotation.y = side * 0.08;
-    hip.add(foot);
+    knee.add(foot);
     foot.name = side < 0 ? "shoe-left" : "shoe-right";
     if (boots) {
       // The shaft follows the shin while the toe flexes with the foot.
-      section(hip, shoe, 1.09, [[0.11, -0.37], [0.143, -0.32], [0.15, -0.165], [0.12, -0.16]]);
-      section(hip, trim, 1.09, [[0.14, -0.2], [0.157, -0.196], [0.157, -0.15], [0.13, -0.145]]);
+      section(knee, shoe, 1.09, [[0.11, -0.188], [0.143, -0.138], [0.15, 0.017], [0.12, 0.022]]);
+      section(knee, trim, 1.09, [[0.14, -0.018], [0.157, -0.014], [0.157, 0.032], [0.13, 0.037]]);
     }
-    if (sandals) {
+    if (hover && !clothes.shoes) {
+      const pod = new Mesh(new RoundedBoxGeometry(0.31, 0.224, 0.43, 3, 0.09), shoe);
+      pod.position.set(0, 0.086, 0.045);
+      foot.add(pod);
+      oval(foot, cloth, 0, 0.19, 0, 0.119, 0.035, 0.134);
+      oval(foot, sole, 0, 0.214, 0, 0.086, 0.023, 0.10);
+    } else if (sandals) {
       oval(foot, trim, 0, 0.002, 0.044, 0.14, 0.082, 0.2);
       for (const z of [0.045, 0.167]) {
         const strap = new Mesh(new TorusGeometry(1, 0.12, 10, 28, Math.PI), shoe);
@@ -91,25 +122,30 @@ export function buildLowerBody(body: Group, clothes: Clothes) {
       [0, -0.095], [0.12, -0.095], [0.144, -0.086], [0.15, -0.065], [0.148, -0.044], [0.13, -0.035], [0, -0.035],
     ]);
     base.position.z = 0.044;
-    if (!sandals) {
+    if (!sandals && !(hover && !clothes.shoes)) {
       for (const z of [0.144, 0.18]) {
         oval(foot, trim, 0, z > 0.15 ? 0.099 : 0.114, z, 0.067, 0.014, 0.015);
       }
     }
-    return { hip, foot, side };
+    return { hip, knee, foot, side };
   });
   // A walking preview supplies a signed swing phase. Keep the support foot
   // flat and lower the hips as the legs spread. Game jumps own their height.
   // Sitting (0..1) swings both legs forward at the hips, out in front like a
   // toddler on a stool; the feet stay in line with the legs (toes up).
   return (stride: number, swing?: number, sit = 0) => {
-    for (const { hip, foot, side } of legs) {
-      hip.rotation.x = stride * side * 0.60 * (1 - sit) - sit * 1.4;
-      const lift = Math.max(0, (swing ?? 0) * side);
-      hip.position.y = 0.46 + 0.064 * lift;
-      foot.rotation.x = (swing === undefined ? -(stride * side * 0.60) * 0.7 : -hip.rotation.x + 0.15 * lift) * (1 - sit);
+    const angle = stride * WALK.hipAngle * (1 - sit);
+    for (const { hip, knee, foot, side } of legs) {
+      const swingFoot = Math.max(0, (swing ?? 0) * side) * (1 - sit);
+      const lift = swingFoot * swingFoot;
+      // Equal-length links: splitting the bend around the stride angle keeps
+      // the ankle on its arc without translating the hip or stretching the leg.
+      const bend = Math.acos(1 - WALK.lift * lift / WALK.legLength);
+      hip.rotation.x = angle * side - bend - sit * 1.4;
+      knee.rotation.x = 2 * bend;
+      foot.rotation.x = (swing === undefined ? -angle * side * 0.7 : -angle * side - bend + WALK.toeAngle * lift) * (1 - sit);
     }
-    return swing === undefined ? 0 : 0.365 * (Math.cos(legs[0].hip.rotation.x) - 1);
+    return swing === undefined ? 0 : WALK.legLength * (Math.cos(angle) - 1);
   };
 }
 
@@ -123,6 +159,10 @@ export function fitUpperBody(model: Group, outfit: Outfit) {
   model.position.set(0, 1.405, 0);
   head.position.set(0, -0.025, 0.018);
   torso.position.set(0, -0.82, 0);
+  if (model.getObjectByName("Piko")) {
+    if (outfit.top) suit.material = fabric(outfit.top);
+    return;
+  }
   for (const name of ["FootL", "FootR", "SleeveL", "SleeveR", "Suit"]) {
     const part = model.getObjectByName(name);
     if (part) part.visible = false;

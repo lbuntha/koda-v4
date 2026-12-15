@@ -1,3 +1,4 @@
+import { walkPace } from "../../skills/kit/world3d/avatar/walk";
 import { planRoute, reachable } from "../../skills/kit/world3d/activities/route";
 import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Group, Object3D, Mesh, BufferGeometry, MeshStandardMaterial } from "three";
@@ -27,6 +28,7 @@ import { neighbours, type CityVisitor } from "./visitors";
  * way, opens its door and goes in. Simple shapes and batched trees, for phones.
  */
 export interface CityHandle extends PlaceHandle {
+  setRunning(on: boolean): void;
   /** Koda walks along the paths to a place and stops in front of it, facing it. "changed" = the child picked elsewhere on the way. */
   walkTo(place: CityPlaceId): Promise<"there" | "changed">;
   /** Tap open ground: Koda changes course and walks there along the paths. */
@@ -548,16 +550,15 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
 
     /* The child's Koda. */
     root.add(avatar.root);
-    const koda = createActor({ x: ENTRANCE.x, y: 0, z: ENTRANCE.z }, Math.PI);
+    const koda = createActor({ x: ENTRANCE.x, y: 0, z: ENTRANCE.z }, Math.PI, "planted");
     koda.restFacing(Math.PI);
     crowd.add({ id: "koda", at: () => koda.pose(), radius: 0.4 });
     koda.steer(crowd.steerFor("koda"));
     koda.solids(solids, { radius: 0.3 });
     const dust = createDust(three, root, "#e7dccb");
-    /* A walk across a big city is a jog; a few steps stay a walk. */
     /** Where a drag on Koda has turned Koda to (null once Koda walks). */
-  let cityTurned: number | null = null;
-  const env: ActivityEnv = { actor: koda, motion, space: root, obstacles, roads, pace: (distance) => (distance > 16 ? 4.4 : distance > 7 ? 3.2 : 2.2) };
+    let cityTurned: number | null = null;
+    const env: ActivityEnv = { actor: koda, motion, space: root, obstacles, roads, pace: walkPace };
     const AVENUE = { x: 0, z: PLAZA.r + 18 };
     const show = (on: boolean) => void (avatar.root.visible = on);
     let trip = 0;
@@ -600,6 +601,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const nearby = createNearby(() => doorSpots, 2.2, (id) => options.onNear?.(id));
 
     const handle: CityHandle = {
+      setRunning: on => koda.setRunning(motion && on),
       frame: 1,
       /* Zoom far out to see the whole city as a map, or in close; the view may wander the city. */
       orbit: { target: at, yawLimit: 0.7, minPitch: -0.15, maxPitch: 0.35, zoom: { min: 0.22, max: 1.8 }, lift: 0.95, bounds: { minX: -50, maxX: 50, minZ: -48, maxZ: 40 } },

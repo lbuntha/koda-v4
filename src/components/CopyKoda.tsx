@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowUpFromLine, Footprints, Hand, RotateCcw } from "lucide-react";
+import { ArrowUpFromLine, Footprints, Hand, Rabbit, RotateCcw } from "lucide-react";
 import { useT } from "../lib/i18n";
 import { UIButton } from "./ui";
 
-const MOVES = { walk: Footprints, jump: ArrowUpFromLine, wave: Hand };
+const MOVES = { walk: Footprints, run: Rabbit, jump: ArrowUpFromLine, wave: Hand };
 export type KodaMove = keyof typeof MOVES;
 const choices = Object.keys(MOVES) as KodaMove[];
 
@@ -65,7 +65,7 @@ export function CopyKoda({ length, onMove, onAnswer, solved }: {
         </span>;
       })}
     </div>
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {choices.map(move => {
         const Icon = MOVES[move];
         return <button type="button" key={move} disabled={!ready}

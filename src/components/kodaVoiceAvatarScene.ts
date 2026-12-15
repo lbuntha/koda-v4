@@ -1,5 +1,6 @@
 import * as three from "three";
 import { AmbientLight, DirectionalLight, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { bindPiko } from "../skills/kit/world3d/avatar/rig";
 import { loadKodaAvatar } from "../skills/kit/world3d/avatar/loadAvatar";
 import type { Outfit } from "../lib/wardrobe";
 import type { KodaAvatarId } from "../lib/kodaAvatarIds";
@@ -23,6 +24,7 @@ export async function mountKodaVoiceAvatar(
     return;
   }
 
+  const piko = bindPiko(model);
   const head = model.getObjectByName("Head");
   const torso = model.getObjectByName("Torso");
   const mouth = model.getObjectByName("Mouth");
@@ -105,6 +107,7 @@ export async function mountKodaVoiceAvatar(
       const poseTime = time - stateStarted;
       const celebrating = state === "celebrating";
       const cheer = celebrating ? Math.abs(Math.sin(poseTime * 5.5)) : 0;
+      piko?.(celebrating, thinking, time, cheer);
       // The local preview has no audio meter. Live callers always provide a level.
       const level = energy ?? 0.65 * Math.abs(Math.sin(poseTime * 12.5) * Math.cos(poseTime * 4.7));
       const speech = speaking ? MathUtils.smoothstep(level, 0.025, 0.72) : cheer * 0.78;
@@ -123,7 +126,7 @@ export async function mountKodaVoiceAvatar(
       head.rotation.z = MathUtils.damp(head.rotation.z, roll, 6, dt);
       torso.rotation.y = MathUtils.damp(torso.rotation.y, yaw * 0.28, 4, dt);
       torso.position.y = torsoRest + breathing * 0.014;
-      model.position.y = MathUtils.damp(model.position.y, cheer * 0.09, 10, dt);
+      model.position.y = MathUtils.damp(model.position.y, cheer * 0.09 + (piko ? 0.025 * breathing : 0), 10, dt);
       const raisedArm = 0.8 + cheer * 0.4;
       const leftRoll = celebrating ? -raisedArm : -0.035 - speech * 0.22;
       const rightRoll = celebrating ? raisedArm : 0.035 + speech * 0.12;

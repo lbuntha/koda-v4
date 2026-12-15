@@ -51,6 +51,24 @@ describe("Koda's Home room", () => {
     expect(Math.abs(avatar.root.rotation.y)).toBeLessThan(0.3);
   });
 
+  it("alternates full steps on a floor tap and settles both shoes at the destination", async () => {
+    const { home, avatar } = room();
+    home.tapGround?.({ x: 0, y: 0, z: 3.5 });
+    for (let i = 0; i < 240; i++) {
+      home.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    const steps = avatar.setPose.mock.calls.map(([pose]) => pose).filter(pose => pose.swing !== undefined);
+    for (const side of [-1, 1]) {
+      expect(steps.some(pose => side * pose.swing > 0.9 && Math.abs(pose.stride) < 0.2)).toBe(true);
+      expect(steps.some(pose => side * pose.stride > 0.9 && Math.abs(pose.swing) < 0.2)).toBe(true);
+    }
+    expect(steps.every(pose => pose.jump === 0)).toBe(true);
+    const last = steps.at(-1);
+    expect(Math.hypot(last.stride, last.swing)).toBeLessThan(0.05);
+    expect(avatar.setPose.mock.lastCall![0]).toMatchObject({ stride: expect.closeTo(0), swing: undefined });
+  });
+
   it("puts Koda to bed at bedtime, dims the room, and wakes Koda up again", async () => {
     const { home, avatar, ctx } = room();
     const day = (ctx.scene.background as three.Color).getHex();
@@ -173,6 +191,61 @@ describe("Koda's Home room", () => {
     }
     expect(Math.hypot(avatar.root.position.x - 2.35, avatar.root.position.z + 0.65)).toBeGreaterThan(0.38);
     expect(Math.hypot(avatar.root.position.x - 2.35, avatar.root.position.z + 0.65)).toBeLessThan(0.7);
+  });
+
+  it.each([false, true])("detours around the stool and ball from the shelf with running set to %s", async running => {
+    const { home, avatar } = room();
+    home.setRunning(running);
+    home.standAt("shelf");
+    home.update(1 / 60, 0);
+    home.tapGround?.({ x: 2.2, y: 0, z: 1.4 });
+    let chair = Infinity, ball = Infinity;
+    for (let i = 0; i < 480; i++) {
+      home.update(1 / 60, i / 60);
+      const { x, z } = avatar.root.position;
+      chair = Math.min(chair, Math.hypot(x - 1.5, z - 0.9));
+      ball = Math.min(ball, Math.hypot(x - 0.75, z - 1.05));
+      await Promise.resolve();
+    }
+    if (running) expect(avatar.setPose.mock.calls.some(([pose]) => pose.jump > 0.08)).toBe(true);
+    expect(chair).toBeGreaterThanOrEqual(0.53 - 1e-6);
+    expect(ball).toBeGreaterThanOrEqual(0.44 - 1e-6);
+    expect(avatar.root.position.x).toBeCloseTo(2.2, 1);
+    expect(avatar.root.position.z).toBeCloseTo(1.4, 1);
+  });
+
+  it("stops beside a tapped stool but can still sit down and leave for the shelf", async () => {
+    const { home, avatar } = room();
+    const distance = () => Math.hypot(avatar.root.position.x - 1.5, avatar.root.position.z - 0.9);
+    const advance = async () => {
+      for (let i = 0; i < 420; i++) {
+        home.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+    };
+    home.tapGround?.({ x: 1.5, y: 0, z: 0.9 });
+    await advance();
+    expect(distance()).toBeGreaterThan(0.52);
+    expect(distance()).toBeLessThan(0.8);
+    home.study(true);
+    await advance();
+    expect(distance()).toBeCloseTo(0);
+    expect(avatar.setPose.mock.lastCall![0].sit).toBeCloseTo(1);
+    expect(await play(home, home.walkTo("shelf"))).toBe(true);
+    expect(avatar.root.position.z).toBeCloseTo(spotById("shelf").stand.z, 1);
+  });
+
+  it("demonstrates Run in place and stops when Copy Koda clears the cue", () => {
+    const { home, avatar } = room();
+    home.update(1 / 60, 0);
+    const origin = avatar.root.position.clone();
+    home.move("run");
+    for (let i = 0; i < 60; i++) home.update(1 / 60, i / 60);
+    expect(avatar.setPose.mock.calls.some(([pose]) => pose.swing > 1.2)).toBe(true);
+    expect(avatar.root.position).toEqual(origin);
+    home.move(null);
+    home.update(1 / 60, 1);
+    expect(avatar.setPose.mock.lastCall![0].jump).toBe(0);
   });
 
   it("turns Koda by hand with a drag", () => {

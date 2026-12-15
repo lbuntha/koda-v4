@@ -1,3 +1,4 @@
+import { RUN, WALK, runCycle } from "../../skills/kit/world3d/avatar/walk";
 import { useRef, type ReactNode } from "react";
 import { World3D, type PlaceBuilder, type PlaceHandle } from "../../skills/kit/world3d/World3D";
 import type { KodaMove } from "../CopyKoda";
@@ -5,7 +6,7 @@ import type { Outfit } from "../../lib/wardrobe";
 import type { KodaAvatarId } from "../../lib/kodaAvatarIds";
 import type { MascotState } from "../../lib/kodaFace";
 
-type Actions = { pose?: MascotState; walk: boolean; move?: KodaMove | null };
+type Actions = { pose?: MascotState; move?: KodaMove | null };
 const room = (actions: { current: Actions }): PlaceBuilder<PlaceHandle> => ({ scene, camera, avatar, three, motion }) => {
   const light = new three.DirectionalLight(0xfff2dd, 2);
   light.position.set(3, 5, 4);
@@ -22,17 +23,22 @@ const room = (actions: { current: Actions }): PlaceBuilder<PlaceHandle> => ({ sc
     orbit: { target: { x: 0, y: 0.95, z: 0 }, yawLimit: Math.PI, minPitch: 0, maxPitch: 0.5 },
     pickables: () => targets,
     update(_, now) {
-      const { pose, walk, move } = actions.current;
+      const { pose, move } = actions.current;
       if (move !== lastMove) {
         lastMove = move;
         started = now;
       }
       const elapsed = (now - started) / 1000;
       const jump = move === "jump" && motion ? Math.max(0, 1.65 * elapsed - 3.1 * elapsed ** 2) : 0;
-      const phase = motion ? now * 0.007 : 0;
-      const stride = walk ? (motion ? Math.sin(phase) : 0.65) : 0;
+      const phase = motion ? now * WALK.rate / 1000 : 0;
+      const run = move === "run";
+      const walk = move === "walk";
+      const steps = run ? runCycle(motion ? elapsed * RUN.rate : 1)
+        : walk && motion ? runCycle(phase, 0) : { stride: walk ? 0.65 : 0, swing: 0, bob: 0 };
       avatar.setPose({
-        stride, jump, swing: walk && motion ? -Math.cos(phase) : 0,
+        stride: steps.stride, swing: steps.swing,
+        jump: jump + steps.bob,
+        lean: run ? RUN.lean : 0,
         blink: motion ? Math.max(0, 1 - (now % 3400) / 115) : 0,
         talk: pose === "speaking" ? 0.55 + Math.sin(phase * 3) * 0.4 : 0,
         tilt: pose === "thinking" ? 0.19 : pose === "listening" ? -0.12 : 0,
@@ -47,10 +53,10 @@ const room = (actions: { current: Actions }): PlaceBuilder<PlaceHandle> => ({ sc
   };
 };
 
-export default function DressingRoom({ pose, walk, move, ...props }: Actions & {
+export default function DressingRoom({ pose, move, ...props }: Actions & {
   label: string; outfit: Outfit; previewAvatar: KodaAvatarId; fallback: ReactNode;
 }) {
-  const actions = useRef({ pose, walk, move });
-  actions.current = { pose, walk, move };
+  const actions = useRef({ pose, move });
+  actions.current = { pose, move };
   return <World3D build={room(actions)} {...props} />;
 }
