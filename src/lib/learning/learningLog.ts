@@ -1,4 +1,4 @@
-import { clearAllReview, recordForReview } from "./review";
+import { clearAllReview, clearLearnerReview, recordForReview } from "./review";
 import {
   LEARNING_SCHEMA_VERSION,
   type LearningEvent,
@@ -7,24 +7,24 @@ import {
 } from "./events";
 
 /**
- * Where learning events are kept until there is a backend.
+ * Local learning history and offline mastery.
  *
  * Two stores, on purpose:
  *
  *  - **Events** (`EVENTS_KEY`) are a capped ring. They hold the recent detail a
  *    recommender needs — which errors, how fast, how much help — and old ones
  *    are dropped.
- *  - **The profile** (`PROFILE_KEY`) is a per-concept rollup that is never
+ *  - **Profiles** (`PROFILE_KEY`) hold one rollup per learner, never
  *    trimmed. It is updated as events arrive, so a month of practice still
  *    counts after the raw events have aged out. Without this, mastery would
  *    silently reset itself every few hundred questions.
  *
- * Both are plain JSON under a versioned key. `setSink` is the seam a backend
- * plugs into: point it at an HTTP POST and nothing above this file changes.
+ * Both use versioned JSON keys. The sync sink receives new events.
  */
 
 const EVENTS_KEY = "koda_learning_events_v1";
-const PROFILE_KEY = "koda_learning_profile_v1";
+const LEGACY_PROFILE_KEY = "koda_learning_profile_v1";
+const PROFILE_KEY = "koda_learning_profiles_v2";
 const LEARNER_KEY = "koda_learner_id_v1";
 
 /** Stamped on every event so an upload can be triaged by build. */
@@ -228,50 +228,15 @@ const migrateLegacyIds = (rows: LearningEvent[]): LearningEvent[] =>
     return { ...rest, skillId: pluginId } as LearningEvent;
   });
 
-/**
- * The same rename, one level down.
- *
- * Concept totals carry the list of skills that touched them, and that array was
- * `pluginIds`. A stored profile therefore has no `skillIds`, and the rollup
- * pushed onto `undefined` — the crash this guards. The empty-array fallback
- * also covers a profile written by a future field nobody has yet.
- */
-const migrateLegacyProfile = (loaded: LearningProfile): LearningProfile => {
-  const legacyProfile = loaded as LearningProfile & {
-    plugins?: Record<string, SkillTotals & { pluginId?: string }>;
-  };
-
-  // Per-skill usage lived under `plugins`, keyed the same way.
-  if (!loaded.skills && legacyProfile.plugins) {
-    loaded.skills = legacyProfile.plugins;
-    delete legacyProfile.plugins;
-  }
-  for (const totals of Object.values(loaded.skills ?? {})) {
-    const legacy = totals as SkillTotals & { pluginId?: string };
-    if (!totals.skillId && legacy.pluginId) totals.skillId = legacy.pluginId;
-    if (!totals.daysUsed) totals.daysUsed = [];
-  }
-
-  for (const totals of Object.values(loaded.concepts ?? {})) {
-    const legacy = totals as typeof totals & { pluginIds?: string[] };
-    if (!totals.skillIds) totals.skillIds = legacy.pluginIds ?? [];
-    if (!totals.practisedOn) totals.practisedOn = [];
-  }
-  return loaded;
-};
-
-let events: LearningEvent[] = migrateLegacyIds(readJson<LearningEvent[]>(EVENTS_KEY, []));
-let profile: LearningProfile = migrateLegacyProfile(
-  readJson<LearningProfile>(PROFILE_KEY, {
-    schemaVersion: LEARNING_SCHEMA_VERSION,
-    concepts: {},
-  }),
-);
-
+let events = migrateLegacyIds(readJson<LearningEvent[]>(EVENTS_KEY, []));
+let revision = 0;
 const subscribers = new Set<() => void>();
 /** Told about each event this device records (not ones pulled from elsewhere). */
 const taps = new Set<(event: LearningEvent) => void>();
-const notify = () => subscribers.forEach((s) => s());
+const notify = () => {
+  revision++;
+  subscribers.forEach((s) => s());
+};
 
 /** One session per app load — enough to tell "kept going" from "came back". */
 export const currentSessionId: SessionId = `s_${Date.now().toString(36)}_${Math.random()
@@ -319,11 +284,13 @@ let activeLearner: string | null = null;
 let learnerNames: Record<string, string> = readJson<Record<string, string>>(NAMES_KEY, {});
 
 export const setActiveLearner = (learner: { id: string; name?: string } | null): void => {
+  const previous = activeLearner;
   activeLearner = learner?.id ?? null;
   if (learner?.id && learner.name && learnerNames[learner.id] !== learner.name) {
     learnerNames = { ...learnerNames, [learner.id]: learner.name };
     writeJson(NAMES_KEY, learnerNames);
   }
+  if (previous !== activeLearner) notify();
 };
 
 /** The id every event written from now on is stamped with. */
@@ -424,7 +391,7 @@ const emptySkill = (skillId: string, ts: string): SkillTotals => ({
 });
 
 /** Fold one event into the per-skill usage counters. */
-const applyToSkill = (event: LearningEvent) => {
+const applyToSkill = (profile: LearningProfile, event: LearningEvent) => {
   if (!event.skillId) return;
   if (!profile.skills) profile.skills = {};
 
@@ -528,10 +495,34 @@ export const foldConcept = (
 export const foldConcepts = (events: LearningEvent[]): Record<string, ConceptTotals> =>
   events.reduce(foldConcept, {} as Record<string, ConceptTotals>);
 
-const applyToProfile = (event: LearningEvent) => {
-  applyToSkill(event);
+const emptyProfile = (): LearningProfile => ({
+  schemaVersion: LEARNING_SCHEMA_VERSION, concepts: {}, skills: {},
+});
+
+type Profiles = Record<string, LearningProfile>;
+
+function applyToProfile(target: Profiles, event: LearningEvent) {
+  if (!event.learnerId) return;
+  const profile = target[event.learnerId] ??= emptyProfile();
+  applyToSkill(profile, event);
   foldConcept(profile.concepts, event);
-};
+}
+
+// The old device aggregate has no owner. Keep it intact for recovery, but
+// only replay evidence with a known learner. Persist before the ring can trim.
+function readProfiles(): Profiles {
+  const saved = readJson<Profiles | null>(PROFILE_KEY, null);
+  if (saved) return saved;
+  const rebuilt: Profiles = {};
+  for (const event of events) applyToProfile(rebuilt, event);
+  if (events.length) writeJson(PROFILE_KEY, rebuilt);
+  return rebuilt;
+}
+
+let profiles = readProfiles();
+const currentProfile = () => profiles[activeLearnerId()] ?? emptyProfile();
+
+type EventFilter = { conceptKey?: string; skillId?: string; since?: string };
 
 /* -------------------------------------------------------------------------- */
 /* API                                                                         */
@@ -541,11 +532,8 @@ const applyToProfile = (event: LearningEvent) => {
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => {
     if (e.key !== EVENTS_KEY && e.key !== PROFILE_KEY) return;
-    events = readJson<LearningEvent[]>(EVENTS_KEY, []);
-    profile = readJson<LearningProfile>(PROFILE_KEY, {
-      schemaVersion: LEARNING_SCHEMA_VERSION,
-      concepts: {},
-    });
+    events = migrateLegacyIds(readJson<LearningEvent[]>(EVENTS_KEY, []));
+    profiles = readProfiles();
     notify();
   });
 }
@@ -567,9 +555,11 @@ export const LearningLog = {
     // the other had recorded since. A child's practice history is not something
     // to lose to a second tab.
     const onDisk = readJson<LearningEvent[]>(EVENTS_KEY, []);
+    profiles = readJson<Profiles>(PROFILE_KEY, profiles);
     const byId = new Map<string, LearningEvent>();
     for (const e of onDisk) byId.set(e.id, e);
     for (const e of events) byId.set(e.id, e);
+    if (byId.has(event.id)) return;
     byId.set(event.id, event);
 
     events = [...byId.values()].sort((a, b) =>
@@ -583,16 +573,9 @@ export const LearningLog = {
       a.ts === b.ts ? a.seq - b.seq : a.ts < b.ts ? -1 : 1,
     );
 
-    // Same hazard for the rollup, and worse: counters cannot be de-duplicated
-    // after the fact, so the current state is re-read before incrementing.
-    profile = readJson<LearningProfile>(PROFILE_KEY, {
-      schemaVersion: LEARNING_SCHEMA_VERSION,
-      concepts: {},
-    });
-    applyToProfile(event);
-
+    applyToProfile(profiles, event);
     writeJson(EVENTS_KEY, events);
-    writeJson(PROFILE_KEY, profile);
+    writeJson(PROFILE_KEY, profiles);
     // Mistakes and review dates outlive the ring, so they are folded in as
     // each event lands. Never throws.
     recordForReview(event);
@@ -616,28 +599,37 @@ export const LearningLog = {
     }
   },
 
-  /** Newest last. Optionally filtered — the recommender reads by concept. */
-  all(filter?: { conceptKey?: string; skillId?: string; since?: string }): LearningEvent[] {
-    if (!filter) return [...events];
-    return events.filter(
-      (e) =>
-        (!filter.conceptKey || e.conceptKey === filter.conceptKey) &&
-        (!filter.skillId || e.skillId === filter.skillId) &&
-        (!filter.since || e.ts >= filter.since),
+  version: () => revision,
+
+  /** Child-facing reads always follow the active profile, including guest play. */
+  all(filter?: EventFilter): LearningEvent[] {
+    const owner = activeLearnerId();
+    return events.filter(e =>
+      e.learnerId === owner &&
+      (!filter?.conceptKey || e.conceptKey === filter.conceptKey) &&
+      (!filter?.skillId || e.skillId === filter.skillId) &&
+      (!filter?.since || e.ts >= filter.since),
     );
   },
 
-  profile(): LearningProfile {
-    return profile;
+  /** Explicit device scope for the admin practice comparison and sync backfill. */
+  deviceEvents(): LearningEvent[] {
+    return [...events];
   },
 
+  deviceProfiles(): Readonly<Profiles> {
+    return profiles;
+  },
+
+  profile: currentProfile,
+
   totals(conceptKey: string): ConceptTotals | undefined {
-    return profile.concepts[conceptKey];
+    return currentProfile().concepts[conceptKey];
   },
 
   /** Per-skill usage, most-played first. */
   skillUsage(): SkillTotals[] {
-    return Object.values(profile.skills ?? {}).sort((a, b) => b.plays - a.plays);
+    return Object.values(currentProfile().skills ?? {}).sort((a, b) => b.plays - a.plays);
   },
 
   /** The exact JSON body a future `POST /api/learning/events` will accept. */
@@ -646,17 +638,28 @@ export const LearningLog = {
       schemaVersion: LEARNING_SCHEMA_VERSION,
       appVersion,
       sentAt: new Date().toISOString(),
-      events: [...events],
+      events: LearningLog.all(),
     };
   },
 
-  /** Both stores. Used by "reset progress" — this is a child's record, so
-   *  clearing it is deliberate and total, never a silent partial wipe. */
+  clearActive() {
+    const owner = activeLearnerId();
+    events = readJson(EVENTS_KEY, events).filter(e => e.learnerId !== owner);
+    profiles = readJson(PROFILE_KEY, profiles);
+    delete profiles[owner];
+    writeJson(EVENTS_KEY, events);
+    writeJson(PROFILE_KEY, profiles);
+    clearLearnerReview(owner);
+    notify();
+  },
+
+  /** Device maintenance reset, including the archived pre-isolation profile. */
   clear() {
     events = [];
-    profile = { schemaVersion: LEARNING_SCHEMA_VERSION, concepts: {}, skills: {} };
+    profiles = {};
     writeJson(EVENTS_KEY, events);
-    writeJson(PROFILE_KEY, profile);
+    writeJson(PROFILE_KEY, profiles);
+    try { localStorage.removeItem(LEGACY_PROFILE_KEY); } catch { /* storage unavailable */ }
     clearAllReview();
     notify();
   },

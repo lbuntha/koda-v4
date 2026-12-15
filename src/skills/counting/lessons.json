@@ -410,7 +410,7 @@
           }
         }
       },
-      "difficulty": "Challenging",
+      "difficulty": "Hard",
       "icon": "🛸",
       "iconName": "rocket",
       "iconTone": "cyan",
@@ -467,7 +467,7 @@
           }
         }
       },
-      "difficulty": "Challenging",
+      "difficulty": "Hard",
       "icon": "🔋",
       "iconName": "battery",
       "iconTone": "emerald",
@@ -522,7 +522,7 @@
           }
         }
       },
-      "difficulty": "Challenging",
+      "difficulty": "Hard",
       "icon": "🛰️",
       "iconName": "boxes",
       "iconTone": "indigo",
@@ -779,7 +779,7 @@
           }
         }
       },
-      "difficulty": "Master",
+      "difficulty": "Expert",
       "icon": "💎",
       "iconName": "gem",
       "iconTone": "purple",
@@ -838,7 +838,7 @@
           }
         }
       },
-      "difficulty": "Master",
+      "difficulty": "Expert",
       "icon": "🌌",
       "iconName": "layers",
       "iconTone": "indigo",
@@ -899,7 +899,7 @@
           }
         }
       },
-      "difficulty": "Master",
+      "difficulty": "Expert",
       "icon": "👑",
       "iconName": "crown",
       "iconTone": "amber",

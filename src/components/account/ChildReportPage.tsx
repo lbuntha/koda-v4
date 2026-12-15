@@ -6,7 +6,6 @@ import { ArrowLeft, ChevronDown, X } from "lucide-react";
 
 import {
   ERROR_COPY,
-  GOOD_WEEK_DAYS,
   LEANING_ON_HELP,
   STATUS_COPY,
   contributionsTo,
@@ -29,11 +28,15 @@ import { ReviewReport } from "./ReviewReport";
 import { ReadingReport } from "./ReadingReport";
 import { LearningJournal } from "../journal/LearningJournal";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIAvatar, UIBadge, UIButton, UISectionHeader, UIStatGrid, UIStatTile, UIArtIcon } from "../ui";
+import { UIAvatar, UIBadge, UIButton, UISectionHeader, UIStatGrid, UIStatTile, UIArtIcon, UITabs } from "../ui";
 import { NoAccess } from "./NoAccess";
 import { VoiceNotesCard } from "./VoiceNotesCard";
 import { ChildRewardsCard } from "./ChildRewardsCard";
-import { ReportGlance, type GlanceAction } from "./ReportGlance";
+import { ReportGlance } from "./ReportGlance";
+import { ReportPerformance } from "./ReportPerformance";
+import { withLessonEdits } from "../../lib/lessonContent";
+import { teachingBandFor } from "../../skills/kit/teaching";
+import { ageFromBirthYear } from "../../skills/viewer";
 import { ShareWeekButton } from "./ShareWeekCard";
 import { LessonBars, PracticeTrend } from "./ReportCharts";
 import { TraceReport } from "../../trace/report/TraceReport";
@@ -61,7 +64,11 @@ import { formatDate, translate, useT } from "../../lib/i18n";
  * next thing it says.
  */
 
+const reportViews = ["overview", "lessons", "activity", "work", "rewards"] as const;
+type ReportView = typeof reportViews[number];
+
 export interface ChildReportPageProps {
+  birthYear?: number | null;
   learnerId: string;
   learnerName: string;
   avatarSeed?: string;
@@ -92,7 +99,7 @@ interface ConceptName {
 const lessonNameOf = (skillId: string, lessonId: string): ConceptName | null => {
   const skill = SKILLS.find((s) => s.manifest.id === skillId);
   const lesson = skill?.lessons.find((l) => l.id === lessonId);
-  return skill && lesson ? { lesson: lesson.title, skill: skill.manifest.name } : null;
+  return skill && lesson ? { lesson: withLessonEdits(skill.manifest.id, lesson).title, skill: skill.manifest.name } : null;
 };
 
 const conceptNames = (): Map<string, ConceptName> => {
@@ -100,7 +107,7 @@ const conceptNames = (): Map<string, ConceptName> => {
   for (const skill of SKILLS) {
     for (const lesson of skill.lessons) {
       if (lesson.conceptKey && !names.has(lesson.conceptKey)) {
-        names.set(lesson.conceptKey, { lesson: lesson.title, skill: skill.manifest.name });
+        names.set(lesson.conceptKey, { lesson: withLessonEdits(skill.manifest.id, lesson).title, skill: skill.manifest.name });
       }
     }
   }
@@ -366,6 +373,7 @@ const StatusGroup: React.FC<{
 export const ChildReportPage: React.FC<ChildReportPageProps> = ({
   learnerId,
   learnerName,
+  birthYear,
   avatarSeed,
   onBack,
 }) => {
@@ -377,7 +385,10 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
   const [error, setError] = useState<string | null>(null);
   /* Which headline number has been opened up, if any. One at a time. */
   const [detail, setDetail] = useState<"lessons" | "questions" | null>(null);
-  const names = useMemo(conceptNames, []);
+  const names = useMemo(conceptNames, [language]);
+  const [view, setView] = useState<ReportView>("overview");
+  const [jump, setJump] = useState<MasteryStatus | null>(null);
+  const band = teachingBandFor(birthYear ? ageFromBirthYear(birthYear) : undefined);
 
   useEffect(() => {
     if (!canRead) return;
@@ -468,37 +479,21 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
 
   const summary = useMemo(() => (report ? glance(report) : null), [report]);
 
-  /*
-   * At most three things to do, the most useful first: the one move, then a
-   * nudge on how often (unless the verdict already said it), then the mistake
-   * seen most. Each is a sentence a parent can act on tonight.
-   */
-  const actions = useMemo(() => {
-    const list: GlanceAction[] = [];
-    if (!report || !summary) return list;
-    if (move) list.push({ text: move.action, why: move.why });
-    if (
-      report.rhythm.daysThisWeek < GOOD_WEEK_DAYS &&
-      summary.tone !== "quiet" &&
-      summary.tone !== "light"
-    ) {
-      list.push({ text: rhythmVerdict(report.rhythm, learnerName) });
-    }
-    const top = troubles[0];
-    if (top) {
-      list.push({ text: translate("report.glance.mistakeTip", { label: ERROR_COPY[top.kind].label, fix: ERROR_COPY[top.kind].fix }) });
-    }
-    return list.slice(0, 3);
-    // `language`: every line is worded in the language on screen.
-  }, [report, summary, move, troubles, learnerName, language]);
-
-  /* A legend chip in the bar opens its group below and brings it into view. */
+  // Navigate first so the requested disclosure exists before focusing it.
   const jumpTo = (status: MasteryStatus) => {
-    const group = document.getElementById(`report-group-${status}`);
-    if (!(group instanceof HTMLDetailsElement)) return;
-    group.open = true;
-    group.scrollIntoView({ behavior: "smooth", block: "start" });
+    setView("lessons");
+    setJump(status);
   };
+  useEffect(() => {
+    if (!jump || view !== "lessons") return;
+    const group = document.getElementById(`report-group-${jump}`);
+    if (group instanceof HTMLDetailsElement) {
+      group.open = true;
+      group.querySelector("summary")?.focus({ preventScroll: true });
+      group.scrollIntoView?.({ block: "start" });
+    }
+    setJump(null);
+  }, [jump, view]);
 
   if (!canRead) {
     return (
@@ -529,7 +524,7 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
   const hasReadingActivity = reading && (reading.readingDays > 0 || Object.values(reading.quiz).some((part) => Boolean(part?.answered)));
 
   return (
-    <div className="min-h-full bg-white p-4 dark:bg-canvas md:p-8">
+    <div className="min-h-full bg-canvas p-4 md:p-8">
       <div className="mx-auto max-w-5xl space-y-5">
         {/* `flex-col-reverse` puts Back at the top on a phone, where a thumb
             expects it, without moving it in the DOM — and `items-start` stops a
@@ -538,9 +533,9 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
           <div className="flex min-w-0 items-center gap-3">
             <UIAvatar name={learnerName} seed={avatarSeed} size="lg" />
             <div className="min-w-0">
-              <h1 className="koda-admin-page-title truncate text-2xl sm:text-3xl">{learnerName}</h1>
-              <p className="mt-1 text-sm text-[#6D6997] dark:text-muted">
-                {t("report.subtitle", { name: learnerName })}
+              <h1 className="koda-admin-page-title break-words">{learnerName}</h1>
+              <p className="koda-admin-label mt-1 text-body">
+                {played ? t("report.parent.last", { when: sinceWords(report.rhythm.lastSeenTs) }) : t("report.parent.title")}
               </p>
             </div>
           </div>
@@ -553,54 +548,57 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
 
         {error && <p className={themeSystem.flash("error")}>{error}</p>}
 
-        {reading && <ReadingReport reading={reading} />}
+        <UITabs<ReportView>
+          label={t("report.parent.title")}
+          items={reportViews.map(id => ({ id, label: t(`report.parent.${id}`) }))}
+          value={view}
+          onChange={setView}
+        />
 
-        {/* The child's own "My learning" page, the same one they see: what they
-            read and practised, day by day, with the line for their reading book. */}
-        <LearningJournal learnerId={learnerId} learnerName={learnerName} />
-
-        {/* What the child read aloud and sent. Absent until there is one. */}
-        <VoiceNotesCard learnerId={learnerId} learnerName={learnerName} />
-
-        {/* Rewards the child saves coins for: answer an ask, or change the list. */}
-        <ChildRewardsCard learnerId={learnerId} learnerName={learnerName} />
+        {view === "rewards" && <ChildRewardsCard learnerId={learnerId} learnerName={learnerName} />}
+        {view === "work" && (
+          <>
+            {reading && <ReadingReport reading={reading} />}
+            <LearningJournal learnerId={learnerId} learnerName={learnerName} />
+            <VoiceNotesCard learnerId={learnerId} learnerName={learnerName} />
+            {ready && <TraceReport learnerId={learnerId} learnerName={learnerName} />}
+            {ready && <PaintingsReport learnerId={learnerId} learnerName={learnerName} />}
+          </>
+        )}
+        {view === "overview" && !played && hasReadingActivity && reading && <ReadingReport reading={reading} />}
 
         {loading && (
           <div className="rounded-2xl border border-line bg-white p-8 text-center text-sm text-muted dark:bg-surface">
             {t("report.loading", { name: learnerName })}
           </div>
         )}
-        {ready && !played && !hasReadingActivity && (
+        {ready && !played && (view === "lessons" || view === "activity" || (view === "overview" && !hasReadingActivity)) && (
           <section className={themeSystem.card("default", "p-8 text-center")}>
             <UIArtIcon id="kit-report" className="mx-auto block h-14 w-14" />
             <h2 className="mt-3 text-lg font-semibold text-ink">{t("common.nothingYet")}</h2>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted">{t("report.emptyNote", { name: learnerName })}</p>
           </section>
         )}
-        {played && (
+        {played && view === "overview" && summary && (
           <>
-            {/*
-              * AT A GLANCE — the whole page in one card: a coloured verdict,
-              * four numbers, where the lessons are, and up to three things to
-              * do. Everything below it is the evidence, for the reader who
-              * wants to check the working.
-              */}
-            {report && summary && (
-              <ReportGlance
-                report={report}
-                summary={summary}
-                learnerName={learnerName}
-                lastPlayed={sinceWords(report.rhythm.lastSeenTs)}
-                actions={actions}
-                onJump={jumpTo}
-              />
-            )}
-            {report && (
-              <div className="flex justify-end">
-                <ShareWeekButton report={report} />
-              </div>
-            )}
+            <ReportGlance
+              report={report}
+              summary={summary}
+              learnerName={learnerName}
+              band={band}
+              move={move}
+              lessonOf={key => names.get(key)?.lesson ?? key}
+              onJump={jumpTo}
+            />
+            <ReportPerformance key={learnerId} learnerId={learnerId} />
+            <div className="flex justify-end">
+              <ShareWeekButton report={report} />
+            </div>
+          </>
+        )}
 
+        {played && view === "activity" && (
+          <>
             {/*
               * HOW OFTEN — practice frequency, rather than how well it went.
               *
@@ -783,8 +781,10 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
                 </ol>
               </section>
             )}
-
-            {/* WHERE THEY ARE — the concept map, trouble first. */}
+          </>
+        )}
+        {played && view === "lessons" && (
+          <>
             <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
               <UISectionHeader
                 title={t("report.everyLesson")}
@@ -881,12 +881,8 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
             )}
           </>
         )}
-        {ready && (
-          <>
-            <ReviewReport learnerId={learnerId} learnerName={learnerName} lessonName={lessonNameOf} />
-            <TraceReport learnerId={learnerId} learnerName={learnerName} />
-            <PaintingsReport learnerId={learnerId} learnerName={learnerName} />
-          </>
+        {ready && view === "lessons" && (
+          <ReviewReport learnerId={learnerId} learnerName={learnerName} lessonName={lessonNameOf} />
         )}
       </div>
     </div>

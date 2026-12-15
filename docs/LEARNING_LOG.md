@@ -127,7 +127,7 @@ Every event carries the same envelope, all of it stamped by the SDK:
 | `localDay`, `tzOffsetMinutes` | the learner's calendar day. "Practised on N separate days" is a mastery criterion, and UTC bucketing gets it wrong in both directions: a 9pm session in Los Angeles and the next morning's are two local days but one UTC day |
 | `sessionId` | one app load — tells "kept going" from "came back" |
 | `seq` | monotonic within a session. Timestamps collide at millisecond resolution, so a server sorting by `ts` alone will sometimes read an answer as preceding its question |
-| `learnerId` | random per-device id, no PII. Without it a backend cannot tell two children on a shared tablet apart. A real account id replaces it later with no schema change |
+| `learnerId` | active child ID or a stable device ID for guest sessions |
 | `appVersion` | on the event, not just the batch — the ring outlives releases, so one upload spans several builds |
 | `pluginId`, `activityId` | which skill, which activity |
 | `lessonId`, `levelNumber` | which lesson |
@@ -214,15 +214,22 @@ advanced, and one good round never sends a learner to a new skill on its own.
 
 ---
 
-## Storage, and the backend that isn't here yet
+## Local storage and sync
 
-Two JSON stores in `localStorage`:
+Two local stores support offline learning.
 
-- **`koda_learning_events_v1`** — a capped ring of 2,000 events (~65 rounds).
-  Recent detail: which errors, how fast, how much help.
-- **`koda_learning_profile_v1`** — per-concept cumulative counters, **never
-  trimmed**. Without this, mastery would silently reset itself every few hundred
-  questions as raw events aged out.
+- `koda_learning_events_v1` holds up to seven practice days and 1,200 recent
+  events per learner, with a device ceiling of 4,000 events.
+- `koda_learning_profiles_v2` keeps cumulative concept and skill totals keyed
+  by learner ID. A child’s totals survive event trimming. The first load
+  rebuilds profiles from retained events with learner IDs. The original
+  `koda_learning_profile_v1` remains on disk for recovery. Older totals with
+  no attributable events cannot safely contribute to an individual profile.
+
+`LearningLog.all()`, mastery, skill usage and export follow the active learner.
+Guest play uses a separate device identity. Two children using the same guest
+identity still share that guest record. Explicit device reads support sync,
+administrator practice comparisons and journals filtered by learner ID.
 
 The wire format is the thing to know: `LearningEventBatch` is exactly the JSON a
 server will be handed.
@@ -345,5 +352,6 @@ Two consequences worth preserving:
 - **Teacher previews are not recorded.** `PluginHost` is given no lesson context
   for a preview, and the SDK refuses to record events it cannot attribute — so
   previewing a lesson cannot pollute a child's record.
-- **Clearing is total.** `LearningLog.clear()` wipes both stores. A partial wipe
-  that left the profile behind would be worse than none.
+- **Local clearing.** `LearningLog.clearActive()` clears the selected learner’s
+  local events, totals and reviews. Device maintenance uses `LearningLog.clear()`
+  for every profile and the archived aggregate. Server records are separate.

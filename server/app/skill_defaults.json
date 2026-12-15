@@ -9312,7 +9312,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Easy",
         "icon": "🔁",
         "iconName": "circleDot",
         "iconTone": "cyan",
@@ -9358,7 +9358,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Easy",
         "icon": "⭕",
         "iconName": "circleDot",
         "iconTone": "indigo",
@@ -9404,7 +9404,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Medium",
         "icon": "💎",
         "iconName": "gem",
         "iconTone": "purple",
@@ -9453,7 +9453,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Medium",
         "icon": "➕",
         "iconName": "star",
         "iconTone": "emerald",
@@ -9503,7 +9503,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Hard",
         "icon": "🧱",
         "iconName": "zap",
         "iconTone": "pink",
@@ -9549,7 +9549,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Medium",
         "icon": "🗝️",
         "iconName": "crown",
         "iconTone": "indigo",
@@ -9592,7 +9592,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Hard",
         "icon": "🧮",
         "iconName": "battery",
         "iconTone": "emerald",
@@ -9633,7 +9633,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Hard",
         "icon": "🔻",
         "iconName": "sparkles",
         "iconTone": "purple",
@@ -9675,7 +9675,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Hard",
         "icon": "💬",
         "iconName": "search",
         "iconTone": "emerald",
@@ -9717,7 +9717,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Hard",
         "icon": "🔬",
         "iconName": "crown",
         "iconTone": "cyan",
@@ -10370,7 +10370,7 @@
             }
           }
         },
-        "difficulty": "Challenging",
+        "difficulty": "Hard",
         "icon": "🛸",
         "iconName": "rocket",
         "iconTone": "cyan",
@@ -10427,7 +10427,7 @@
             }
           }
         },
-        "difficulty": "Challenging",
+        "difficulty": "Hard",
         "icon": "🔋",
         "iconName": "battery",
         "iconTone": "emerald",
@@ -10482,7 +10482,7 @@
             }
           }
         },
-        "difficulty": "Challenging",
+        "difficulty": "Hard",
         "icon": "🛰️",
         "iconName": "boxes",
         "iconTone": "indigo",
@@ -10739,7 +10739,7 @@
             }
           }
         },
-        "difficulty": "Master",
+        "difficulty": "Expert",
         "icon": "💎",
         "iconName": "gem",
         "iconTone": "purple",
@@ -10798,7 +10798,7 @@
             }
           }
         },
-        "difficulty": "Master",
+        "difficulty": "Expert",
         "icon": "🌌",
         "iconName": "layers",
         "iconTone": "indigo",
@@ -10859,7 +10859,7 @@
             }
           }
         },
-        "difficulty": "Master",
+        "difficulty": "Expert",
         "icon": "👑",
         "iconName": "crown",
         "iconTone": "amber",
@@ -13681,6 +13681,7 @@
           "counter",
           "equal-grouper"
         ],
+        "difficulty": "Easy",
         "activity": "division/share",
         "iconName": "Users",
         "iconTone": "indigo",
@@ -13735,6 +13736,7 @@
           "equal-sharer",
           "repeated-adder"
         ],
+        "difficulty": "Easy",
         "activity": "division/share",
         "iconName": "Package",
         "iconTone": "purple",
@@ -13789,6 +13791,7 @@
           "equal-sharer",
           "measurer-divider"
         ],
+        "difficulty": "Easy",
         "activity": "division/share",
         "iconName": "HelpCircle",
         "iconTone": "cyan",
@@ -13842,6 +13845,7 @@
         "requires": [
           "division-meaning-reader"
         ],
+        "difficulty": "Easy",
         "activity": "division/share",
         "iconName": "PenLine",
         "iconTone": "emerald",
@@ -13896,6 +13900,7 @@
           "equal-sharer",
           "doubles-knower"
         ],
+        "difficulty": "Easy",
         "activity": "division/share",
         "iconName": "SplitSquareHorizontal",
         "iconTone": "pink",
@@ -13950,6 +13955,7 @@
           "equal-sharer",
           "division-equation-reader"
         ],
+        "difficulty": "Easy",
         "activity": "division/share",
         "iconName": "Equal",
         "iconTone": "cyan",
@@ -13995,6 +14001,7 @@
         "requires": [
           "division-identity"
         ],
+        "difficulty": "Easy",
         "activity": "division/share",
         "iconName": "CircleSlash",
         "iconTone": "pink",
@@ -14041,6 +14048,7 @@
           "equal-sharer",
           "zero-division-reasoner"
         ],
+        "difficulty": "Medium",
         "activity": "division/share",
         "iconName": "Inbox",
         "iconTone": "purple",
@@ -14096,6 +14104,7 @@
           "array-reader",
           "missing-dimension"
         ],
+        "difficulty": "Easy",
         "activity": "division/array",
         "iconName": "Grid3x3",
         "iconTone": "indigo",
@@ -14151,6 +14160,7 @@
           "array-divider",
           "multiplicative-commutativity"
         ],
+        "difficulty": "Easy",
         "activity": "division/array",
         "iconName": "Rows3",
         "iconTone": "purple",
@@ -14205,6 +14215,7 @@
           "array-divider",
           "leftover-noticer"
         ],
+        "difficulty": "Medium",
         "activity": "division/array",
         "iconName": "AlignLeft",
         "iconTone": "pink",
@@ -14259,6 +14270,7 @@
           "array-divider",
           "count-on"
         ],
+        "difficulty": "Easy",
         "activity": "division/numberline",
         "iconName": "MoveHorizontal",
         "iconTone": "cyan",
@@ -14312,6 +14324,7 @@
         "requires": [
           "repeated-subtractor"
         ],
+        "difficulty": "Easy",
         "activity": "division/numberline",
         "iconName": "Footprints",
         "iconTone": "indigo",
@@ -14366,6 +14379,7 @@
         "requires": [
           "hop-quotient-reader"
         ],
+        "difficulty": "Medium",
         "activity": "division/numberline",
         "iconName": "TrendingUp",
         "iconTone": "emerald",
@@ -14420,6 +14434,7 @@
           "hop-quotient-reader",
           "array-division-writer"
         ],
+        "difficulty": "Easy",
         "activity": "division/facts",
         "iconName": "Network",
         "iconTone": "indigo",
@@ -14472,6 +14487,7 @@
         "requires": [
           "multiplicative-fact-family"
         ],
+        "difficulty": "Medium",
         "activity": "division/facts",
         "iconName": "Table",
         "iconTone": "cyan",
@@ -14524,6 +14540,7 @@
         "requires": [
           "multiplicative-fact-family"
         ],
+        "difficulty": "Medium",
         "activity": "division/facts",
         "iconName": "Puzzle",
         "iconTone": "purple",
@@ -14578,6 +14595,7 @@
           "missing-factor-finder",
           "halver"
         ],
+        "difficulty": "Easy",
         "activity": "division/facts",
         "iconName": "Star",
         "iconTone": "emerald",
@@ -14626,6 +14644,7 @@
         "requires": [
           "easy-divisor-knower"
         ],
+        "difficulty": "Medium",
         "activity": "division/facts",
         "iconName": "Scissors",
         "iconTone": "pink",
@@ -14675,6 +14694,7 @@
         "requires": [
           "repeated-halver"
         ],
+        "difficulty": "Medium",
         "activity": "division/facts",
         "iconName": "Repeat",
         "iconTone": "indigo",
@@ -14724,6 +14744,7 @@
           "known-fact-user",
           "table-divider"
         ],
+        "difficulty": "Medium",
         "activity": "division/facts",
         "iconName": "Lightbulb",
         "iconTone": "purple",
@@ -14778,6 +14799,7 @@
           "known-fact-user",
           "array-remainder-reader"
         ],
+        "difficulty": "Medium",
         "activity": "division/remainder",
         "iconName": "PenLine",
         "iconTone": "purple",
@@ -14832,6 +14854,7 @@
         "requires": [
           "division-remainder-reader"
         ],
+        "difficulty": "Medium",
         "activity": "division/remainder",
         "iconName": "AlertCircle",
         "iconTone": "pink",
@@ -14885,6 +14908,7 @@
         "requires": [
           "remainder-bounds-checker"
         ],
+        "difficulty": "Hard",
         "activity": "division/remainder",
         "iconName": "HelpCircle",
         "iconTone": "indigo",
@@ -14938,6 +14962,7 @@
         "requires": [
           "remainder-interpreter"
         ],
+        "difficulty": "Hard",
         "activity": "division/remainder",
         "iconName": "ListChecks",
         "iconTone": "cyan",
@@ -14992,6 +15017,7 @@
           "remainder-interpreter",
           "unitiser-ten"
         ],
+        "difficulty": "Medium",
         "activity": "division/chart",
         "iconName": "Layers3",
         "iconTone": "emerald",
@@ -15038,6 +15064,7 @@
           "tens-divider",
           "place-value-builder"
         ],
+        "difficulty": "Medium",
         "activity": "division/chart",
         "iconName": "ArrowRightLeft",
         "iconTone": "cyan",
@@ -15082,6 +15109,7 @@
         "requires": [
           "place-value-scaler"
         ],
+        "difficulty": "Medium",
         "activity": "division/chart",
         "iconName": "Equal",
         "iconTone": "indigo",
@@ -15127,6 +15155,7 @@
           "tens-divider",
           "partial-sums"
         ],
+        "difficulty": "Medium",
         "activity": "division/chart",
         "iconName": "Split",
         "iconTone": "purple",
@@ -15181,6 +15210,7 @@
           "place-value-splitter",
           "unbundler-ten"
         ],
+        "difficulty": "Hard",
         "activity": "division/chart",
         "iconName": "Shuffle",
         "iconTone": "pink",
@@ -15235,6 +15265,7 @@
           "division-exchanger",
           "repeated-subtractor"
         ],
+        "difficulty": "Hard",
         "activity": "division/chunk",
         "iconName": "Minus",
         "iconTone": "purple",
@@ -15289,6 +15320,7 @@
         "requires": [
           "chunker"
         ],
+        "difficulty": "Hard",
         "activity": "division/chunk",
         "iconName": "Zap",
         "iconTone": "indigo",
@@ -15344,6 +15376,7 @@
           "efficient-chunker",
           "place-value-splitter"
         ],
+        "difficulty": "Hard",
         "activity": "division/column",
         "iconName": "Divide",
         "iconTone": "indigo",
@@ -15398,6 +15431,7 @@
           "short-divider",
           "unbundler-ten"
         ],
+        "difficulty": "Advanced",
         "activity": "division/column",
         "iconName": "CornerDownRight",
         "iconTone": "purple",
@@ -15452,6 +15486,7 @@
           "short-division-exchanger",
           "division-remainder-reader"
         ],
+        "difficulty": "Hard",
         "activity": "division/column",
         "iconName": "Inbox",
         "iconTone": "pink",
@@ -15505,6 +15540,7 @@
         "requires": [
           "short-division-exchanger"
         ],
+        "difficulty": "Advanced",
         "activity": "division/column",
         "iconName": "CircleDashed",
         "iconTone": "cyan",
@@ -15560,6 +15596,7 @@
           "column-multiplier",
           "rounding-estimator"
         ],
+        "difficulty": "Advanced",
         "activity": "division/column",
         "iconName": "Divide",
         "iconTone": "indigo",
@@ -15614,6 +15651,7 @@
         "requires": [
           "long-divider"
         ],
+        "difficulty": "Advanced",
         "activity": "division/column",
         "iconName": "Inbox",
         "iconTone": "purple",
@@ -15669,6 +15707,7 @@
           "long-division-remainder-writer",
           "place-value-scaler"
         ],
+        "difficulty": "Expert",
         "activity": "division/column",
         "iconName": "MoveRight",
         "iconTone": "emerald",
@@ -15724,6 +15763,7 @@
           "quotient-continuer",
           "easy-divisor-knower"
         ],
+        "difficulty": "Medium",
         "activity": "division/factors",
         "iconName": "Eye",
         "iconTone": "emerald",
@@ -15772,6 +15812,7 @@
         "requires": [
           "last-digit-tester"
         ],
+        "difficulty": "Medium",
         "activity": "division/factors",
         "iconName": "Plus",
         "iconTone": "cyan",
@@ -15820,6 +15861,7 @@
         "requires": [
           "digit-sum-tester"
         ],
+        "difficulty": "Hard",
         "activity": "division/factors",
         "iconName": "CheckCheck",
         "iconTone": "indigo",
@@ -15868,6 +15910,7 @@
         "requires": [
           "composite-rule-tester"
         ],
+        "difficulty": "Hard",
         "activity": "division/factors",
         "iconName": "ListTree",
         "iconTone": "purple",
@@ -15916,6 +15959,7 @@
         "requires": [
           "factor-finder"
         ],
+        "difficulty": "Hard",
         "activity": "division/factors",
         "iconName": "GitMerge",
         "iconTone": "pink",
@@ -15964,6 +16008,7 @@
         "requires": [
           "factor-finder"
         ],
+        "difficulty": "Advanced",
         "activity": "division/factors",
         "iconName": "Network",
         "iconTone": "emerald",
@@ -16014,6 +16059,7 @@
           "prime-factoriser",
           "long-divider"
         ],
+        "difficulty": "Hard",
         "activity": "division/estimate",
         "iconName": "Gauge",
         "iconTone": "cyan",
@@ -16064,6 +16110,7 @@
         "requires": [
           "compatible-number-estimator"
         ],
+        "difficulty": "Hard",
         "activity": "division/estimate",
         "iconName": "Scale",
         "iconTone": "indigo",
@@ -16114,6 +16161,7 @@
           "reasonableness-checker",
           "division-remainder-reader"
         ],
+        "difficulty": "Medium",
         "activity": "division/estimate",
         "iconName": "Undo2",
         "iconTone": "emerald",
@@ -16164,6 +16212,7 @@
           "inverse-checker",
           "equal-sharer"
         ],
+        "difficulty": "Easy",
         "activity": "division/story",
         "iconName": "Users",
         "iconTone": "purple",
@@ -16208,6 +16257,7 @@
         "requires": [
           "group-size-modeler"
         ],
+        "difficulty": "Easy",
         "activity": "division/story",
         "iconName": "Package",
         "iconTone": "indigo",
@@ -16253,6 +16303,7 @@
           "group-count-modeler",
           "remainder-interpreter"
         ],
+        "difficulty": "Hard",
         "activity": "division/story",
         "iconName": "HelpCircle",
         "iconTone": "pink",
@@ -16297,6 +16348,7 @@
         "requires": [
           "group-size-modeler"
         ],
+        "difficulty": "Medium",
         "activity": "division/story",
         "iconName": "Boxes",
         "iconTone": "emerald",
@@ -16341,6 +16393,7 @@
         "requires": [
           "unit-rate-finder"
         ],
+        "difficulty": "Hard",
         "activity": "division/story",
         "iconName": "GitCompare",
         "iconTone": "cyan",
@@ -16386,6 +16439,7 @@
         "requires": [
           "multiplicative-comparer"
         ],
+        "difficulty": "Advanced",
         "activity": "division/story",
         "iconName": "ListOrdered",
         "iconTone": "indigo",
@@ -16430,6 +16484,7 @@
         "requires": [
           "division-multi-step-solver"
         ],
+        "difficulty": "Hard",
         "activity": "division/story",
         "iconName": "BarChart3",
         "iconTone": "purple",
@@ -16476,6 +16531,7 @@
           "inverse-checker",
           "efficient-chunker"
         ],
+        "difficulty": "Hard",
         "activity": "division/strategy",
         "iconName": "Route",
         "iconTone": "indigo",
@@ -16520,6 +16576,7 @@
         "requires": [
           "leftover-noticer"
         ],
+        "difficulty": "Easy",
         "activity": "division/share",
         "iconName": "Users",
         "iconTone": "indigo",
@@ -16555,6 +16612,7 @@
         "requires": [
           "array-remainder-reader"
         ],
+        "difficulty": "Medium",
         "activity": "division/array",
         "iconName": "Grid3x3",
         "iconTone": "indigo",
@@ -16585,6 +16643,7 @@
         "requires": [
           "skip-counter"
         ],
+        "difficulty": "Easy",
         "activity": "division/numberline",
         "iconName": "MoveHorizontal",
         "iconTone": "cyan",
@@ -16615,6 +16674,7 @@
         "requires": [
           "known-fact-user"
         ],
+        "difficulty": "Medium",
         "activity": "division/facts",
         "iconName": "Layers",
         "iconTone": "purple",
@@ -16649,6 +16709,7 @@
         "requires": [
           "remainder-interpreter"
         ],
+        "difficulty": "Medium",
         "activity": "division/remainder",
         "iconName": "Inbox",
         "iconTone": "pink",
@@ -16680,6 +16741,7 @@
         "requires": [
           "division-exchanger"
         ],
+        "difficulty": "Medium",
         "activity": "division/chart",
         "iconName": "Columns3",
         "iconTone": "emerald",
@@ -16712,6 +16774,7 @@
         "requires": [
           "efficient-chunker"
         ],
+        "difficulty": "Hard",
         "activity": "division/chunk",
         "iconName": "Minus",
         "iconTone": "purple",
@@ -16741,6 +16804,7 @@
         "requires": [
           "quotient-continuer"
         ],
+        "difficulty": "Advanced",
         "activity": "division/column",
         "iconName": "Divide",
         "iconTone": "indigo",
@@ -16775,6 +16839,7 @@
         "requires": [
           "prime-factoriser"
         ],
+        "difficulty": "Hard",
         "activity": "division/factors",
         "iconName": "Sigma",
         "iconTone": "emerald",
@@ -16808,6 +16873,7 @@
         "requires": [
           "inverse-checker"
         ],
+        "difficulty": "Hard",
         "activity": "division/estimate",
         "iconName": "Gauge",
         "iconTone": "cyan",
@@ -16838,6 +16904,7 @@
         "requires": [
           "mean-finder"
         ],
+        "difficulty": "Hard",
         "activity": "division/story",
         "iconName": "BookOpen",
         "iconTone": "purple",
@@ -16872,6 +16939,7 @@
         "requires": [
           "division-strategy-chooser"
         ],
+        "difficulty": "Advanced",
         "activity": "division/strategy",
         "iconName": "Route",
         "iconTone": "indigo",
@@ -17247,7 +17315,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Medium",
         "iconName": "star",
         "iconTone": "emerald",
         "pedagogyTip": "Practice mixes the boards from lessons 2 to 4.",
@@ -17473,7 +17541,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Hard",
         "iconName": "star",
         "iconTone": "emerald",
         "pedagogyTip": "Practice mixes the boards from lessons 6 to 9.",
@@ -17743,7 +17811,7 @@
             "audioPrompt": ""
           }
         },
-        "difficulty": "Practice",
+        "difficulty": "Expert",
         "iconName": "star",
         "iconTone": "emerald",
         "pedagogyTip": "Practice mixes big boards, walls, exact steps, bridges and seven-pair boards.",
@@ -17962,6 +18030,7 @@
           "equal-sharer",
           "comparer"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/strip",
         "iconName": "Scissors",
         "iconTone": "purple",
@@ -18011,6 +18080,7 @@
           "equal-part-checker",
           "halver"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/strip",
         "iconName": "PieChart",
         "iconTone": "indigo",
@@ -18059,6 +18129,7 @@
         "requires": [
           "unit-fraction-namer"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/strip",
         "iconName": "Scale",
         "iconTone": "cyan",
@@ -18107,6 +18178,7 @@
         "requires": [
           "unit-fraction-namer"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/strip",
         "iconName": "Layers",
         "iconTone": "purple",
@@ -18155,6 +18227,7 @@
         "requires": [
           "unit-fraction-builder"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/strip",
         "iconName": "PenLine",
         "iconTone": "emerald",
@@ -18204,6 +18277,7 @@
           "fraction-notation-reader",
           "equal-sharer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/strip",
         "iconName": "Boxes",
         "iconTone": "indigo",
@@ -18254,6 +18328,7 @@
           "set-fractioner",
           "unit-fraction-namer"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/numberline",
         "iconName": "MoveHorizontal",
         "iconTone": "cyan",
@@ -18302,6 +18377,7 @@
         "requires": [
           "fraction-line-placer"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/numberline",
         "iconName": "Footprints",
         "iconTone": "indigo",
@@ -18350,6 +18426,7 @@
         "requires": [
           "fraction-line-placer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/numberline",
         "iconName": "MapPin",
         "iconTone": "purple",
@@ -18398,6 +18475,7 @@
         "requires": [
           "fraction-line-reader"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/numberline",
         "iconName": "Circle",
         "iconTone": "emerald",
@@ -18446,6 +18524,7 @@
         "requires": [
           "whole-completer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/numberline",
         "iconName": "ArrowRight",
         "iconTone": "pink",
@@ -18495,6 +18574,7 @@
           "improper-reader",
           "fraction-notation-reader"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/equivalence",
         "iconName": "Scissors",
         "iconTone": "indigo",
@@ -18547,6 +18627,7 @@
         "requires": [
           "part-splitter"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/equivalence",
         "iconName": "Copy",
         "iconTone": "purple",
@@ -18599,6 +18680,7 @@
         "requires": [
           "equivalence-reader"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/equivalence",
         "iconName": "Maximize2",
         "iconTone": "cyan",
@@ -18652,6 +18734,7 @@
           "equivalence-maker",
           "common-factor-finder"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/equivalence",
         "iconName": "Minimize2",
         "iconTone": "emerald",
@@ -18705,6 +18788,7 @@
           "fraction-simplifier",
           "prime-factoriser"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/equivalence",
         "iconName": "Sparkles",
         "iconTone": "pink",
@@ -18758,6 +18842,7 @@
           "simplest-form-finder",
           "comparer"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/compare",
         "iconName": "Equal",
         "iconTone": "cyan",
@@ -18806,6 +18891,7 @@
         "requires": [
           "like-comparer"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/compare",
         "iconName": "Minimize2",
         "iconTone": "pink",
@@ -18855,6 +18941,7 @@
           "unit-size-comparer",
           "whole-namer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/compare",
         "iconName": "HelpCircle",
         "iconTone": "purple",
@@ -18903,6 +18990,7 @@
         "requires": [
           "unit-size-comparer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/compare",
         "iconName": "Scale",
         "iconTone": "indigo",
@@ -18952,6 +19040,7 @@
           "benchmark-comparer",
           "equivalence-maker"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/compare",
         "iconName": "GitMerge",
         "iconTone": "emerald",
@@ -19001,6 +19090,7 @@
           "unlike-comparer",
           "improper-reader"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/mixed",
         "iconName": "Boxes",
         "iconTone": "emerald",
@@ -19053,6 +19143,7 @@
         "requires": [
           "mixed-number-writer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/mixed",
         "iconName": "Split",
         "iconTone": "cyan",
@@ -19106,6 +19197,7 @@
           "improper-writer",
           "fraction-line-placer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/mixed",
         "iconName": "MapPin",
         "iconTone": "purple",
@@ -19159,6 +19251,7 @@
           "fraction-notation-reader",
           "mixed-number-writer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/add",
         "iconName": "Plus",
         "iconTone": "emerald",
@@ -19207,6 +19300,7 @@
         "requires": [
           "like-adder"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/add",
         "iconName": "Minus",
         "iconTone": "cyan",
@@ -19256,6 +19350,7 @@
           "like-adder",
           "unlike-comparer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/add",
         "iconName": "AlertCircle",
         "iconTone": "pink",
@@ -19301,6 +19396,7 @@
           "like-adder",
           "equivalence-maker"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/add",
         "iconName": "Layers",
         "iconTone": "indigo",
@@ -19350,6 +19446,7 @@
           "nested-adder",
           "unlike-comparer"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/add",
         "iconName": "Plus",
         "iconTone": "emerald",
@@ -19399,6 +19496,7 @@
           "unlike-adder",
           "like-subtractor"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/add",
         "iconName": "Minus",
         "iconTone": "cyan",
@@ -19448,6 +19546,7 @@
           "unlike-adder",
           "improper-writer"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/add",
         "iconName": "PlusCircle",
         "iconTone": "purple",
@@ -19501,6 +19600,7 @@
           "mixed-adder",
           "unlike-subtractor"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/add",
         "iconName": "Split",
         "iconTone": "pink",
@@ -19554,6 +19654,7 @@
           "set-fractioner",
           "equal-sharer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/multiply",
         "iconName": "Users",
         "iconTone": "purple",
@@ -19607,6 +19708,7 @@
           "like-adder",
           "amount-fractioner"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/multiply",
         "iconName": "Copy",
         "iconTone": "indigo",
@@ -19660,6 +19762,7 @@
           "repeated-fraction-adder",
           "equivalence-maker"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/multiply",
         "iconName": "Grid3x3",
         "iconTone": "purple",
@@ -19709,6 +19812,7 @@
           "fraction-multiplier",
           "fraction-simplifier"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/multiply",
         "iconName": "Scissors",
         "iconTone": "pink",
@@ -19758,6 +19862,7 @@
           "fraction-multiplier",
           "benchmark-comparer"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/multiply",
         "iconName": "TrendingDown",
         "iconTone": "cyan",
@@ -19811,6 +19916,7 @@
           "unit-fraction-namer",
           "measurer-divider"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/divide",
         "iconName": "Ruler",
         "iconTone": "emerald",
@@ -19863,6 +19969,7 @@
         "requires": [
           "fraction-measurer"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/divide",
         "iconName": "Scissors",
         "iconTone": "cyan",
@@ -19916,6 +20023,7 @@
           "fraction-measurer",
           "equal-sharer"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/divide",
         "iconName": "Users",
         "iconTone": "purple",
@@ -19969,6 +20077,7 @@
           "whole-divider",
           "fraction-sharer"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/divide",
         "iconName": "Divide",
         "iconTone": "indigo",
@@ -20018,6 +20127,7 @@
           "fraction-divider",
           "fraction-multiplier"
         ],
+        "difficulty": "Expert",
         "activity": "fractions/divide",
         "iconName": "RefreshCw",
         "iconTone": "pink",
@@ -20067,6 +20177,7 @@
           "fraction-notation-reader",
           "place-value-builder"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/decimal",
         "iconName": "Circle",
         "iconTone": "indigo",
@@ -20112,6 +20223,7 @@
           "tenth-reader",
           "unitiser-hundred"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/decimal",
         "iconName": "Grid3x3",
         "iconTone": "purple",
@@ -20157,6 +20269,7 @@
           "hundredth-reader",
           "quotient-continuer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/decimal",
         "iconName": "Divide",
         "iconTone": "cyan",
@@ -20202,6 +20315,7 @@
           "hundredth-reader",
           "simplest-form-finder"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/decimal",
         "iconName": "RefreshCw",
         "iconTone": "emerald",
@@ -20246,6 +20360,7 @@
         "requires": [
           "hundredth-reader"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/decimal",
         "iconName": "Percent",
         "iconTone": "pink",
@@ -20292,6 +20407,7 @@
           "fraction-decimal-converter",
           "decimal-fraction-converter"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/decimal",
         "iconName": "Link",
         "iconTone": "purple",
@@ -20336,6 +20452,7 @@
         "requires": [
           "benchmark-comparer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/estimate",
         "iconName": "Gauge",
         "iconTone": "cyan",
@@ -20385,6 +20502,7 @@
           "benchmark-estimator",
           "denominator-reasoner"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/estimate",
         "iconName": "HelpCircle",
         "iconTone": "pink",
@@ -20429,6 +20547,7 @@
         "requires": [
           "amount-fractioner"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/story",
         "iconName": "BookOpen",
         "iconTone": "purple",
@@ -20475,6 +20594,7 @@
           "fraction-sharer",
           "mixed-number-writer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/story",
         "iconName": "Cake",
         "iconTone": "pink",
@@ -20519,6 +20639,7 @@
         "requires": [
           "unlike-adder"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/story",
         "iconName": "Plus",
         "iconTone": "emerald",
@@ -20564,6 +20685,7 @@
           "mixed-adder",
           "repeated-fraction-adder"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/story",
         "iconName": "ChefHat",
         "iconTone": "indigo",
@@ -20609,6 +20731,7 @@
           "fraction-divider",
           "unlike-comparer"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/story",
         "iconName": "Scale",
         "iconTone": "cyan",
@@ -20654,6 +20777,7 @@
           "amount-story-solver",
           "context-adder"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/story",
         "iconName": "ListOrdered",
         "iconTone": "purple",
@@ -20700,6 +20824,7 @@
           "fraction-simplifier",
           "benchmark-estimator"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/strategy",
         "iconName": "GitBranch",
         "iconTone": "cyan",
@@ -20744,6 +20869,7 @@
         "requires": [
           "equal-part-checker"
         ],
+        "difficulty": "Easy",
         "activity": "fractions/strip",
         "iconName": "PieChart",
         "iconTone": "purple",
@@ -20777,6 +20903,7 @@
         "requires": [
           "fraction-line-placer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/numberline",
         "iconName": "Ruler",
         "iconTone": "cyan",
@@ -20809,6 +20936,7 @@
         "requires": [
           "equivalence-maker"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/equivalence",
         "iconName": "Repeat",
         "iconTone": "emerald",
@@ -20841,6 +20969,7 @@
         "requires": [
           "unlike-comparer"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/compare",
         "iconName": "Scale",
         "iconTone": "cyan",
@@ -20873,6 +21002,7 @@
         "requires": [
           "mixed-line-placer"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/mixed",
         "iconName": "Split",
         "iconTone": "indigo",
@@ -20903,6 +21033,7 @@
         "requires": [
           "mixed-exchanger"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/add",
         "iconName": "Plus",
         "iconTone": "emerald",
@@ -20938,6 +21069,7 @@
         "requires": [
           "scaling-reasoner"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/multiply",
         "iconName": "Grid3x3",
         "iconTone": "purple",
@@ -20970,6 +21102,7 @@
         "requires": [
           "reciprocal-reasoner"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/divide",
         "iconName": "Ruler",
         "iconTone": "emerald",
@@ -21002,6 +21135,7 @@
         "requires": [
           "representation-matcher"
         ],
+        "difficulty": "Medium",
         "activity": "fractions/decimal",
         "iconName": "Percent",
         "iconTone": "indigo",
@@ -21035,6 +21169,7 @@
         "requires": [
           "fraction-reasonableness-checker"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/estimate",
         "iconName": "Gauge",
         "iconTone": "cyan",
@@ -21064,6 +21199,7 @@
         "requires": [
           "fraction-multi-step-solver"
         ],
+        "difficulty": "Hard",
         "activity": "fractions/story",
         "iconName": "BookOpen",
         "iconTone": "purple",
@@ -21097,6 +21233,7 @@
         "requires": [
           "fraction-strategy-chooser"
         ],
+        "difficulty": "Advanced",
         "activity": "fractions/strategy",
         "iconName": "GitBranch",
         "iconTone": "cyan",
@@ -31262,7 +31399,7 @@
             "enabled": true
           }
         },
-        "difficulty": "Very Hard",
+        "difficulty": "Advanced",
         "iconName": "scan-search",
         "iconTone": "purple",
         "pedagogyTip": "Dense low-contrast exhibits increase figure-ground demand without introducing ambiguous exact duplicates.",

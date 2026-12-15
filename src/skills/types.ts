@@ -1,9 +1,18 @@
+import type { TeachingBand } from "./kit/teaching";
+import type { LessonDifficulty } from "./difficulty";
 import type React from "react";
 import type { SkillActionLog } from "../lib/skillStore";
 import type { LessonEntry, SupportKind } from "../lib/learning/events";
 import type { AnswerReport } from "../lib/learning/tracker";
 import type { Recommendation } from "../lib/learning/recommend";
 import type { HapticType } from "../utils/haptics";
+
+/** An optional, host-authorized action for the shared results screen. */
+export interface RoundChallenge {
+  direction: "warmup" | "stretch";
+  lessonNumber: number;
+  open(): void;
+}
 
 export type SoundType = "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour" | "thud" | "hop";
 
@@ -176,7 +185,7 @@ export interface KodaSDK {
     /** Call when a hint, replay or reveal is taken. */
     supportUsed(support: SupportKind, hintLevel?: number): void;
     /** Call when the round finishes. Rollups are computed here. */
-    completeLesson(extras?: { stars?: number; xpEarned?: number }): { coinsEarned: number } | void;
+    completeLesson(extras?: { stars?: number; xpEarned?: number }): { coinsEarned: number; challenge?: RoundChallenge } | void;
     /** Call when the learner leaves mid-round. */
     abandonLesson(): void;
   };
@@ -241,6 +250,7 @@ export interface KodaSDK {
  * what it shows. Undefined in a preview mount that supplied no lesson.
  */
 export interface ActivityLesson {
+  teachingBand?: TeachingBand;
   id: string;
   title: string;
   concept?: string;
@@ -447,7 +457,7 @@ export interface Lesson {
   iconName?: string;
   /** Tint for `iconName`; a key of `lessonIconTones`. Decoration only. */
   iconTone?: string;
-  difficulty?: string;
+  difficulty?: LessonDifficulty;
   /** One-line teaching note surfaced on the dashboard. */
   pedagogyTip?: string;
 

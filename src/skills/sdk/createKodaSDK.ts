@@ -16,6 +16,7 @@ import { BASE_LANGUAGE, currentLanguage } from "../../lib/i18n";
 import { triggerHaptic, triggerTapPopHaptic, type HapticType } from "../../utils/haptics";
 import type {
   KodaSDK,
+  RoundChallenge,
   LearnerSnapshot,
   SkillAction,
   SkillFeature,
@@ -24,7 +25,7 @@ import type {
 } from "../types";
 import { LessonTracker } from "../../lib/learning/tracker";
 import { coinsForCompletedLesson } from "../../lib/learning/lessonCoins";
-import type { LearningContext, LessonEntry, SupportKind } from "../../lib/learning/events";
+import type { LearningContext, LessonCompletedEvent, LessonEntry, SupportKind } from "../../lib/learning/events";
 import type { Recommendation } from "../../lib/learning/recommend";
 import type { AnswerReport } from "../../lib/learning/tracker";
 
@@ -60,6 +61,7 @@ export interface KodaHost {
    * Absent where no limit applies — a teacher preview, a race.
    */
   timeUp?(): boolean;
+  challengeFor?(round: LessonCompletedEvent): RoundChallenge | undefined;
   /** Sequential next lesson in this skill. Null means this path is complete.
    *  `practice` marks an optional practice round offered after the last
    *  teaching lesson — an invitation, not the next step. */
@@ -413,7 +415,8 @@ export function createKodaSDK(
       completeLesson(extras) {
         const event = tracker?.completeLesson(extras);
         host.roundObserver?.completed();
-        return { coinsEarned: coinsForCompletedLesson(event) };
+        const challenge = event?.type === "lesson_completed" ? host.challengeFor?.(event) : undefined;
+        return { coinsEarned: coinsForCompletedLesson(event), challenge };
       },
       abandonLesson() {
         tracker?.abandonLesson();

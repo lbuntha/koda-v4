@@ -74,9 +74,9 @@ export interface Recommendation {
  * to a five-year-old as being told they failed.
  */
 const lastRound = (ref: string): LessonCompletedEvent | undefined => {
-  const [, lessonId] = ref.split("/");
+  const [skillId, lessonId] = ref.split("/");
   const completed = LearningLog.all().filter(
-    (e): e is LessonCompletedEvent => e.type === "lesson_completed" && e.lessonId === lessonId,
+    (e): e is LessonCompletedEvent => e.type === "lesson_completed" && e.skillId === skillId && e.lessonId === lessonId,
   );
   return completed[completed.length - 1];
 };

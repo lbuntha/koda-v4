@@ -9,6 +9,7 @@
         "equal-sharer",
         "comparer"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/strip",
       "iconName": "Scissors",
       "iconTone": "purple",
@@ -58,6 +59,7 @@
         "equal-part-checker",
         "halver"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/strip",
       "iconName": "PieChart",
       "iconTone": "indigo",
@@ -106,6 +108,7 @@
       "requires": [
         "unit-fraction-namer"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/strip",
       "iconName": "Scale",
       "iconTone": "cyan",
@@ -154,6 +157,7 @@
       "requires": [
         "unit-fraction-namer"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/strip",
       "iconName": "Layers",
       "iconTone": "purple",
@@ -202,6 +206,7 @@
       "requires": [
         "unit-fraction-builder"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/strip",
       "iconName": "PenLine",
       "iconTone": "emerald",
@@ -251,6 +256,7 @@
         "fraction-notation-reader",
         "equal-sharer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/strip",
       "iconName": "Boxes",
       "iconTone": "indigo",
@@ -301,6 +307,7 @@
         "set-fractioner",
         "unit-fraction-namer"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/numberline",
       "iconName": "MoveHorizontal",
       "iconTone": "cyan",
@@ -349,6 +356,7 @@
       "requires": [
         "fraction-line-placer"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/numberline",
       "iconName": "Footprints",
       "iconTone": "indigo",
@@ -397,6 +405,7 @@
       "requires": [
         "fraction-line-placer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/numberline",
       "iconName": "MapPin",
       "iconTone": "purple",
@@ -445,6 +454,7 @@
       "requires": [
         "fraction-line-reader"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/numberline",
       "iconName": "Circle",
       "iconTone": "emerald",
@@ -493,6 +503,7 @@
       "requires": [
         "whole-completer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/numberline",
       "iconName": "ArrowRight",
       "iconTone": "pink",
@@ -542,6 +553,7 @@
         "improper-reader",
         "fraction-notation-reader"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/equivalence",
       "iconName": "Scissors",
       "iconTone": "indigo",
@@ -594,6 +606,7 @@
       "requires": [
         "part-splitter"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/equivalence",
       "iconName": "Copy",
       "iconTone": "purple",
@@ -646,6 +659,7 @@
       "requires": [
         "equivalence-reader"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/equivalence",
       "iconName": "Maximize2",
       "iconTone": "cyan",
@@ -699,6 +713,7 @@
         "equivalence-maker",
         "common-factor-finder"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/equivalence",
       "iconName": "Minimize2",
       "iconTone": "emerald",
@@ -752,6 +767,7 @@
         "fraction-simplifier",
         "prime-factoriser"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/equivalence",
       "iconName": "Sparkles",
       "iconTone": "pink",
@@ -805,6 +821,7 @@
         "simplest-form-finder",
         "comparer"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/compare",
       "iconName": "Equal",
       "iconTone": "cyan",
@@ -853,6 +870,7 @@
       "requires": [
         "like-comparer"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/compare",
       "iconName": "Minimize2",
       "iconTone": "pink",
@@ -902,6 +920,7 @@
         "unit-size-comparer",
         "whole-namer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/compare",
       "iconName": "HelpCircle",
       "iconTone": "purple",
@@ -950,6 +969,7 @@
       "requires": [
         "unit-size-comparer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/compare",
       "iconName": "Scale",
       "iconTone": "indigo",
@@ -999,6 +1019,7 @@
         "benchmark-comparer",
         "equivalence-maker"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/compare",
       "iconName": "GitMerge",
       "iconTone": "emerald",
@@ -1048,6 +1069,7 @@
         "unlike-comparer",
         "improper-reader"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/mixed",
       "iconName": "Boxes",
       "iconTone": "emerald",
@@ -1100,6 +1122,7 @@
       "requires": [
         "mixed-number-writer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/mixed",
       "iconName": "Split",
       "iconTone": "cyan",
@@ -1153,6 +1176,7 @@
         "improper-writer",
         "fraction-line-placer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/mixed",
       "iconName": "MapPin",
       "iconTone": "purple",
@@ -1206,6 +1230,7 @@
         "fraction-notation-reader",
         "mixed-number-writer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/add",
       "iconName": "Plus",
       "iconTone": "emerald",
@@ -1254,6 +1279,7 @@
       "requires": [
         "like-adder"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/add",
       "iconName": "Minus",
       "iconTone": "cyan",
@@ -1303,6 +1329,7 @@
         "like-adder",
         "unlike-comparer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/add",
       "iconName": "AlertCircle",
       "iconTone": "pink",
@@ -1348,6 +1375,7 @@
         "like-adder",
         "equivalence-maker"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/add",
       "iconName": "Layers",
       "iconTone": "indigo",
@@ -1397,6 +1425,7 @@
         "nested-adder",
         "unlike-comparer"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/add",
       "iconName": "Plus",
       "iconTone": "emerald",
@@ -1446,6 +1475,7 @@
         "unlike-adder",
         "like-subtractor"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/add",
       "iconName": "Minus",
       "iconTone": "cyan",
@@ -1495,6 +1525,7 @@
         "unlike-adder",
         "improper-writer"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/add",
       "iconName": "PlusCircle",
       "iconTone": "purple",
@@ -1548,6 +1579,7 @@
         "mixed-adder",
         "unlike-subtractor"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/add",
       "iconName": "Split",
       "iconTone": "pink",
@@ -1601,6 +1633,7 @@
         "set-fractioner",
         "equal-sharer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/multiply",
       "iconName": "Users",
       "iconTone": "purple",
@@ -1654,6 +1687,7 @@
         "like-adder",
         "amount-fractioner"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/multiply",
       "iconName": "Copy",
       "iconTone": "indigo",
@@ -1707,6 +1741,7 @@
         "repeated-fraction-adder",
         "equivalence-maker"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/multiply",
       "iconName": "Grid3x3",
       "iconTone": "purple",
@@ -1756,6 +1791,7 @@
         "fraction-multiplier",
         "fraction-simplifier"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/multiply",
       "iconName": "Scissors",
       "iconTone": "pink",
@@ -1805,6 +1841,7 @@
         "fraction-multiplier",
         "benchmark-comparer"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/multiply",
       "iconName": "TrendingDown",
       "iconTone": "cyan",
@@ -1858,6 +1895,7 @@
         "unit-fraction-namer",
         "measurer-divider"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/divide",
       "iconName": "Ruler",
       "iconTone": "emerald",
@@ -1910,6 +1948,7 @@
       "requires": [
         "fraction-measurer"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/divide",
       "iconName": "Scissors",
       "iconTone": "cyan",
@@ -1963,6 +2002,7 @@
         "fraction-measurer",
         "equal-sharer"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/divide",
       "iconName": "Users",
       "iconTone": "purple",
@@ -2016,6 +2056,7 @@
         "whole-divider",
         "fraction-sharer"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/divide",
       "iconName": "Divide",
       "iconTone": "indigo",
@@ -2065,6 +2106,7 @@
         "fraction-divider",
         "fraction-multiplier"
       ],
+      "difficulty": "Expert",
       "activity": "fractions/divide",
       "iconName": "RefreshCw",
       "iconTone": "pink",
@@ -2114,6 +2156,7 @@
         "fraction-notation-reader",
         "place-value-builder"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/decimal",
       "iconName": "Circle",
       "iconTone": "indigo",
@@ -2159,6 +2202,7 @@
         "tenth-reader",
         "unitiser-hundred"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/decimal",
       "iconName": "Grid3x3",
       "iconTone": "purple",
@@ -2204,6 +2248,7 @@
         "hundredth-reader",
         "quotient-continuer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/decimal",
       "iconName": "Divide",
       "iconTone": "cyan",
@@ -2249,6 +2294,7 @@
         "hundredth-reader",
         "simplest-form-finder"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/decimal",
       "iconName": "RefreshCw",
       "iconTone": "emerald",
@@ -2293,6 +2339,7 @@
       "requires": [
         "hundredth-reader"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/decimal",
       "iconName": "Percent",
       "iconTone": "pink",
@@ -2339,6 +2386,7 @@
         "fraction-decimal-converter",
         "decimal-fraction-converter"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/decimal",
       "iconName": "Link",
       "iconTone": "purple",
@@ -2383,6 +2431,7 @@
       "requires": [
         "benchmark-comparer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/estimate",
       "iconName": "Gauge",
       "iconTone": "cyan",
@@ -2432,6 +2481,7 @@
         "benchmark-estimator",
         "denominator-reasoner"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/estimate",
       "iconName": "HelpCircle",
       "iconTone": "pink",
@@ -2476,6 +2526,7 @@
       "requires": [
         "amount-fractioner"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/story",
       "iconName": "BookOpen",
       "iconTone": "purple",
@@ -2522,6 +2573,7 @@
         "fraction-sharer",
         "mixed-number-writer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/story",
       "iconName": "Cake",
       "iconTone": "pink",
@@ -2566,6 +2618,7 @@
       "requires": [
         "unlike-adder"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/story",
       "iconName": "Plus",
       "iconTone": "emerald",
@@ -2611,6 +2664,7 @@
         "mixed-adder",
         "repeated-fraction-adder"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/story",
       "iconName": "ChefHat",
       "iconTone": "indigo",
@@ -2656,6 +2710,7 @@
         "fraction-divider",
         "unlike-comparer"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/story",
       "iconName": "Scale",
       "iconTone": "cyan",
@@ -2701,6 +2756,7 @@
         "amount-story-solver",
         "context-adder"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/story",
       "iconName": "ListOrdered",
       "iconTone": "purple",
@@ -2747,6 +2803,7 @@
         "fraction-simplifier",
         "benchmark-estimator"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/strategy",
       "iconName": "GitBranch",
       "iconTone": "cyan",
@@ -2791,6 +2848,7 @@
       "requires": [
         "equal-part-checker"
       ],
+      "difficulty": "Easy",
       "activity": "fractions/strip",
       "iconName": "PieChart",
       "iconTone": "purple",
@@ -2824,6 +2882,7 @@
       "requires": [
         "fraction-line-placer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/numberline",
       "iconName": "Ruler",
       "iconTone": "cyan",
@@ -2856,6 +2915,7 @@
       "requires": [
         "equivalence-maker"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/equivalence",
       "iconName": "Repeat",
       "iconTone": "emerald",
@@ -2888,6 +2948,7 @@
       "requires": [
         "unlike-comparer"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/compare",
       "iconName": "Scale",
       "iconTone": "cyan",
@@ -2920,6 +2981,7 @@
       "requires": [
         "mixed-line-placer"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/mixed",
       "iconName": "Split",
       "iconTone": "indigo",
@@ -2950,6 +3012,7 @@
       "requires": [
         "mixed-exchanger"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/add",
       "iconName": "Plus",
       "iconTone": "emerald",
@@ -2985,6 +3048,7 @@
       "requires": [
         "scaling-reasoner"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/multiply",
       "iconName": "Grid3x3",
       "iconTone": "purple",
@@ -3017,6 +3081,7 @@
       "requires": [
         "reciprocal-reasoner"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/divide",
       "iconName": "Ruler",
       "iconTone": "emerald",
@@ -3049,6 +3114,7 @@
       "requires": [
         "representation-matcher"
       ],
+      "difficulty": "Medium",
       "activity": "fractions/decimal",
       "iconName": "Percent",
       "iconTone": "indigo",
@@ -3082,6 +3148,7 @@
       "requires": [
         "fraction-reasonableness-checker"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/estimate",
       "iconName": "Gauge",
       "iconTone": "cyan",
@@ -3111,6 +3178,7 @@
       "requires": [
         "fraction-multi-step-solver"
       ],
+      "difficulty": "Hard",
       "activity": "fractions/story",
       "iconName": "BookOpen",
       "iconTone": "purple",
@@ -3144,6 +3212,7 @@
       "requires": [
         "fraction-strategy-chooser"
       ],
+      "difficulty": "Advanced",
       "activity": "fractions/strategy",
       "iconName": "GitBranch",
       "iconTone": "cyan",

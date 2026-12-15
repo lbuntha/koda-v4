@@ -261,7 +261,9 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
     return (
       <ChildReportPage
         learnerId={showing.id}
+        key={showing.id}
         learnerName={showing.displayName}
+        birthYear={showing.birthYear}
         avatarSeed={showing.avatarSeed}
         onBack={() => onOpenReport?.(null)}
       />

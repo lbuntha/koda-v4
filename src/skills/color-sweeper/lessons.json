@@ -1426,7 +1426,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Easy",
       "icon": "🔁",
       "iconName": "circleDot",
       "iconTone": "cyan",
@@ -1472,7 +1472,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Easy",
       "icon": "⭕",
       "iconName": "circleDot",
       "iconTone": "indigo",
@@ -1518,7 +1518,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Medium",
       "icon": "💎",
       "iconName": "gem",
       "iconTone": "purple",
@@ -1567,7 +1567,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Medium",
       "icon": "➕",
       "iconName": "star",
       "iconTone": "emerald",
@@ -1617,7 +1617,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Hard",
       "icon": "🧱",
       "iconName": "zap",
       "iconTone": "pink",
@@ -1663,7 +1663,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Medium",
       "icon": "🗝️",
       "iconName": "crown",
       "iconTone": "indigo",
@@ -1706,7 +1706,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Hard",
       "icon": "🧮",
       "iconName": "battery",
       "iconTone": "emerald",
@@ -1747,7 +1747,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Hard",
       "icon": "🔻",
       "iconName": "sparkles",
       "iconTone": "purple",
@@ -1789,7 +1789,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Hard",
       "icon": "💬",
       "iconName": "search",
       "iconTone": "emerald",
@@ -1831,7 +1831,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Hard",
       "icon": "🔬",
       "iconName": "crown",
       "iconTone": "cyan",

@@ -134,6 +134,8 @@ export class LessonTracker {
   private startedAt = 0;
   private open: OpenQuestion | null = null;
   private isOpen = false;
+  // Keep a delayed answer or round summary from following a profile switch.
+  private owner = activeLearnerId();
 
   /** First-attempt outcomes only — the round summary is about first tries. */
   private firstAttempts: { correct: boolean; unaided: boolean; responseMs: number }[] = [];
@@ -155,9 +157,7 @@ export class LessonTracker {
       id: newEventId(),
       ts: now.toISOString(),
       sessionId: currentSessionId,
-      // Read per event, not captured once: a family can switch child mid-round
-      // from the account menu, and the answers after that are the new child's.
-      learnerId: activeLearnerId(),
+      learnerId: this.owner,
       seq: nextSeq(),
       appVersion: APP_VERSION,
       tzOffsetMinutes: -now.getTimezoneOffset(),
@@ -173,6 +173,7 @@ export class LessonTracker {
     // round as abandoned so the log never contains two overlapping lessons.
     if (this.isOpen) this.abandonLesson();
 
+    this.owner = activeLearnerId();
     this.startedAt = Date.now();
     this.isOpen = true;
     this.firstAttempts = [];
@@ -189,6 +190,7 @@ export class LessonTracker {
     expected?: string;
     itemCount?: number;
   }) {
+    if (this.owner !== activeLearnerId()) this.startLesson();
     const uid = newId("q");
     this.open = {
       localId: question.questionId,
@@ -202,6 +204,7 @@ export class LessonTracker {
   }
 
   supportUsed(support: SupportKind, hintLevel?: number) {
+    if (this.owner !== activeLearnerId()) return;
     if (this.open) this.open.supports += 1;
     this.supportsThisLesson += 1;
     this.emit({ type: "support_used", questionId: this.open?.uid, support, hintLevel });
@@ -211,7 +214,7 @@ export class LessonTracker {
     const q = this.open;
     // An answer with no question on screen is a bug in the skill, not a data
     // point — recording it would corrupt every average it touches.
-    if (!q || q.localId !== report.questionId) return;
+    if (this.owner !== activeLearnerId() || !q || q.localId !== report.questionId) return;
 
     q.attempts += 1;
     const responseMs = Date.now() - q.presentedAt;
@@ -241,7 +244,7 @@ export class LessonTracker {
   }
 
   completeLesson(extras: LessonSummaryExtras = {}) {
-    if (!this.isOpen) return;
+    if (!this.isOpen || this.owner !== activeLearnerId()) return;
     const answered = this.firstAttempts.length;
     const correctFirstTry = this.firstAttempts.filter((a) => a.correct && a.unaided).length;
 
@@ -266,7 +269,7 @@ export class LessonTracker {
     // leaving the round open — "abandoned before answering anything" is not an
     // abandonment, and closing the round here would strand a live one under
     // React's development double-invoke of effects.
-    if (!this.isOpen || this.firstAttempts.length === 0) return;
+    if (!this.isOpen || this.owner !== activeLearnerId() || this.firstAttempts.length === 0) return;
     this.emit({
       type: "lesson_abandoned",
       questionsAnswered: this.firstAttempts.length,

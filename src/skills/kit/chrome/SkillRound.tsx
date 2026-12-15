@@ -9,6 +9,7 @@ import { SkillHint } from "./SkillHint";
 import { SkillGuide, type WorkedExample } from "./SkillGuide";
 import { PracticeRoundCompleteModal, type RoundResultsView } from "./RoundCompleteModal";
 import { SkillRoundTopBar, type SkillVoiceContext } from "./SkillRoundTopBar";
+import { retryMessage, teachingContext } from "../teaching";
 import { withoutPracticeLabel } from "../practice";
 import type { RoundController } from "../round/useSkillRound";
 import type { GuideController } from "../round/useGuide";
@@ -220,6 +221,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
    * with no help exactly where they were stuck. A skill that wants to hand over
    * more, including the two things only the voice coach can do, still can.
    */
+  const band = lesson?.practice ? undefined : lesson?.teachingBand;
   const help: SkillVoiceContext = {
     topic: lesson?.concept ?? title,
     questionText: prompt,
@@ -228,6 +230,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
     }.`,
     ...voice,
   };
+  help.problemContext = teachingContext(help.problemContext, band);
 
   /*
    * Move on by itself after a right answer.
@@ -242,7 +245,8 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   const feedback = round.feedback;
   const correctFeedback = feedback?.status === "correct";
   const feedbackMessage = feedback?.status === "incorrect"
-    ? feedback.message?.trim() || (!lesson?.practice ? hints.find((hint) => hint.trim()) : undefined)
+    ? retryMessage(band, round.attempt, feedback.message, lesson?.practice ? [] : hints,
+        band ? t(`round.teaching.${band}.retry`) : undefined)
     : feedback?.message;
   const exampleAfterRetry = useRef<string | null>(null);
   const offersRetryExample = feedback?.status === "incorrect" && !lesson?.practice
@@ -347,6 +351,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           */}
         <div className="space-y-5">
           <PracticeStepHeader
+            teachingBand={band}
             stepNumber={round.index}
             totalSteps={totalQuestions}
             title={prompt}
@@ -480,6 +485,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
 
       {round.score && (
         <PracticeRoundCompleteModal
+          teachingBand={band}
           scene={resultsScene}
           levelNumber={lessonNumber}
           levelTitle={title}
@@ -494,6 +500,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           pathComplete={koda.ui.pathComplete}
           practiceRound={lesson?.practice ?? false}
           recommendation={recommendation}
+          challenge={round.score.challenge}
           onNextLevel={onNextLevel ?? nextLesson?.open ?? onExit}
           onPracticeAgain={onPracticeAgain ?? round.restart}
           onBackToLessons={onExit}

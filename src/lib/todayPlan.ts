@@ -55,7 +55,14 @@ export const STEP_MINUTES: Record<PlanStepKind, number> = {
   review: 3, fix: 2, new: 5, continue: 4, read: 5, write: 4, color: 4, puzzle: 3,
 };
 
+export interface DailyLessonChoices {
+  warmup?: string;
+  forward: readonly string[];
+}
+
 export interface PlanInput {
+  /** Only evaluate performance when building a plan, never when reading a saved one. */
+  lessonChoices?: () => DailyLessonChoices;
   availableMinutes?: number | null;
   goals?: readonly PlanStepKind[];
   day: string;
@@ -95,9 +102,16 @@ export function buildPlan(input: PlanInput): TodayPlan {
     return true;
   };
 
+  const choices = input.lessonChoices?.();
   if (input.reviewOn) {
     for (const topic of dueTopics(input.store, input.day)) {
       if (addLesson("review", `${topic.skillId}/${topic.lessonId}`)) break;
+    }
+    // Keep one review slot. Due work takes precedence over extra practice.
+    const resumeMinutes = input.newIsResume ? STEP_MINUTES.continue : 0;
+    const roomForWarmup = (input.availableMinutes ?? Infinity) >= STEP_MINUTES.review + resumeMinutes;
+    if (!steps.length && roomForWarmup && choices?.warmup && choices.warmup !== input.newRef) {
+      addLesson("review", choices.warmup);
     }
     /* After a break, one mistake rather than two: the first day back should
        feel like a warm-up, not a bill. The rest wait for the next days. */
@@ -108,7 +122,11 @@ export function buildPlan(input: PlanInput): TodayPlan {
       if (addLesson("fix", mistake.key)) fixes += 1;
     }
   }
-  if (input.newRef) addLesson(input.newIsResume ? "continue" : "new", input.newRef);
+  if (!input.newRef || !addLesson(input.newIsResume ? "continue" : "new", input.newRef)) {
+    for (const ref of choices?.forward ?? []) {
+      if (addLesson("new", ref)) break;
+    }
+  }
   if (input.read) steps.push({ kind: "read", bookId: input.read.bookId, title: input.read.title });
   if (input.write) steps.push({ kind: "write", collectionId: input.write.collectionId, title: input.write.title });
   if (input.color) steps.push({ kind: "color", collectionId: input.color.collectionId, title: input.color.title });

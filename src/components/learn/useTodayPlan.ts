@@ -1,10 +1,9 @@
 import React from "react";
 import { earnPlanDone } from "../../lib/coinEarner";
-import { getCourseLessons, satisfiedConcepts } from "../../curriculum";
-import { buildCatalog } from "../../skills/catalog";
+import { getCourseLessons } from "../../curriculum";
+import { dailyLessonChoices } from "../../curriculum/dailyLessons";
 import { premiumLocked } from "../../lib/premiumLessons";
 import { useBilling } from "../../lib/useBilling";
-import { recommendNow } from "../../lib/learning/recommend";
 import { PracticeProgressAPI } from "../../lib/practiceProgress";
 import { useSkillRegistrations } from "../../lib/skillRegistrationApi";
 import { usePermissions, useSession } from "../../lib/sync";
@@ -71,23 +70,13 @@ export function useTodayPlan({ completedLevels, puzzle }: {
     return Boolean(lesson && registeredIds.has(lesson.skillId) && !premiumLocked({ skillId: lesson.skillId, levelNumber: lesson.levelNumber }));
   };
 
-  /* The new lesson: the child's own unfinished round first, else the recommender's first pick (as Home's lead card). */
+  /* A startable interrupted round keeps its place ahead of new work. */
   const interrupted = PracticeProgressAPI.all()
     .map((saved) => byLevel.get(saved.levelNumber))
-    .find((lesson) => lesson !== undefined && registeredIds.has(lesson.skillId));
+    .find((lesson) => lesson !== undefined && startable(lesson.ref));
   const preferredSkills = new Set(
     Object.keys(subjectCatalog.assignments).filter((id) => settings.priorities?.includes(subjectCatalog.assignments[id])),
   );
-  const completedRefs = new Set(lessons.filter((l) => (completedLevels[l.levelNumber] ?? 0) > 0).map((l) => `${l.skillId}/${l.id}`));
-  const satisfied = satisfiedConcepts(completedLevels, viewer);
-  const catalog = buildCatalog(viewer);
-  const lead = interrupted
-    ? undefined
-    : recommendNow(
-        { ...catalog, lessons: catalog.lessons.filter((l) => registeredIds.has(l.skillId) && !premiumLocked({ skillId: l.skillId, levelNumber: l.levelNumber ?? 0 })) },
-        { preferredSkills, limit: 3, completed: completedRefs, learnerAge: session?.learnerBirthYear == null ? null : viewer.age, isSatisfied: (key) => satisfied.has(key) },
-      )[0];
-
   /** Whole days since this learner last finished something; null if never. */
   const daysAway = (): number | null => {
     const today = localDayOf(new Date());
@@ -117,7 +106,12 @@ export function useTodayPlan({ completedLevels, puzzle }: {
         goals: settings.goals,
         store: readReview(learner),
         canStart: startable,
-        newRef: interrupted ? `${interrupted.skillId}/${interrupted.id}` : lead?.lesson.ref ?? null,
+        newRef: interrupted?.ref,
+        lessonChoices: () => dailyLessonChoices({
+          learner, viewer, byRef, completedLevels, preferredSkills, startable,
+          history: LearningLog.all(),
+          learnerAge: session?.learnerBirthYear == null ? null : viewer.age,
+        }),
         newIsResume: Boolean(interrupted),
         daysAway: daysAway(),
         read,

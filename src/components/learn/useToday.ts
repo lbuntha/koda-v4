@@ -126,8 +126,6 @@ const toBook = (pick: Pick<BookCandidate> | null, books: readonly Passage[]): Re
   return pick && book ? { book, why: pick.why, link: pick.link } : null;
 };
 
-const logLength = () => LearningLog.all().length;
-
 /** The published collections, in shelf order, with their bundles. */
 export const shelfBundles = (): CollectionBundle[] => {
   const shelf = TraceShelf.read();
@@ -140,8 +138,7 @@ function useStores() {
   useSyncExternalStore(LibraryProgress.subscribe, LibraryProgress.version, LibraryProgress.version);
   useSyncExternalStore(TraceShelf.subscribe, TraceShelf.version, TraceShelf.version);
   useSyncExternalStore(TraceProgress.subscribe, TraceProgress.version, TraceProgress.version);
-  // The log has no version counter; its length moves whenever a lesson ends.
-  useSyncExternalStore(LearningLog.subscribe, logLength, logLength);
+  useSyncExternalStore(LearningLog.subscribe, LearningLog.version, LearningLog.version);
 }
 
 /** Everything a pick is judged against, for a page that already holds its own shelf. */

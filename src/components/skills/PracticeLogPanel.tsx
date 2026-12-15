@@ -327,7 +327,7 @@ export const PracticeLogPanel: React.FC = () => {
   // Live while a round is played in another tab, the same way the learning log is.
   const version = useSyncExternalStore(
     (cb) => LearningLog.subscribe(cb),
-    () => LearningLog.all().length,
+    LearningLog.version,
   );
   const [skillFilter, setSkillFilter] = useState<string>("all");
 

@@ -9,6 +9,8 @@ import { formatNumber, useT } from "../../../lib/i18n";
 import { levelFromXp, xpIntoLevel } from "../../../lib/level";
 import { useStreakOn } from "../../../lib/streak";
 import { playSound } from "../../../utils/audio";
+import type { TeachingBand } from "../teaching";
+import type { RoundChallenge } from "../../types";
 import { levelBar, roundPraise } from "../round/roundPraise";
 import "./roundComplete.css";
 
@@ -39,6 +41,8 @@ interface PracticeRoundCompleteModalProps {
   onPracticeAgain: () => void;
   onBackToLessons?: () => void;
   onGoHome?: () => void;
+  teachingBand?: TeachingBand;
+  challenge?: RoundChallenge;
   recommendation?: { kind: string; kidMessage: string };
   standing?: {
     xpAfter: number;
@@ -125,6 +129,8 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
   onPracticeAgain,
   onBackToLessons,
   onGoHome,
+  teachingBand,
+  challenge,
   recommendation,
   standing,
   perfect = false,
@@ -147,22 +153,28 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
     finale: pathComplete,
     practiceRound,
   });
+  // Keep milestone, goal and streak celebrations intact.
+  const note = teachingBand && !practiceRound && (praise.kind === "stars" || praise.kind === "perfect")
+    ? t(`round.teaching.${teachingBand}.${perfect ? "perfect" : "reflect"}`)
+    : praise.note;
   const celebrating = stars === 3 || praise.kind === "finale" || praise.kind === "levelUp";
   const banner = praise.kind === "perfect" || praise.kind === "stars"
     ? t(celebrating ? "round.greatWork" : "round.wellDone")
     : praise.tag;
   const remaining = 3 - stars;
-  const shouldReplay = recommendation?.kind === "practise" || recommendation?.kind === "review";
+  const shouldReplay = !challenge && (recommendation?.kind === "practise" || recommendation?.kind === "review");
+  const warmup = challenge?.direction === "warmup";
   const nextLabel = nextLevelNumber === undefined
     ? t("round.backToLessons")
     : nextIsPractice
       ? t("round.tryPractice")
       : t("round.nextLessonN", { n: nextLevelNumber });
-  const secondaryLabel = shouldReplay
-    ? nextLevelNumber !== undefined && !nextIsPractice
+  const secondaryIsNext = shouldReplay || warmup;
+  const secondaryLabel = !secondaryIsNext
+    ? t(nextIsPractice ? "round.playAgain" : "round.practiceAgain")
+    : shouldReplay && nextLevelNumber !== undefined && !nextIsPractice
       ? t("round.skipToLesson", { n: nextLevelNumber })
-      : nextLabel
-    : t(nextIsPractice ? "round.playAgain" : "round.practiceAgain");
+      : nextLabel;
   const showExit = onBackToLessons && nextLevelNumber !== undefined;
   const streak = standing?.streakDays ?? 0;
   const goal = standing?.dailyGoal ?? 0;
@@ -250,7 +262,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
         <header className="space-y-1">
           {scene ? scene({ stars, celebrating, banner, flat: <>{picture}{starRow}</> }) : picture}
           <h2 id={titleId} className="text-[1.55rem] font-bold leading-tight tracking-tight text-ink sm:text-3xl">{praise.headline}</h2>
-          <p id={noteId} className="text-sm leading-snug text-body sm:text-base">{praise.note}</p>
+          <p id={noteId} className="text-sm leading-snug text-body sm:text-base">{note}</p>
           <p className="mx-auto inline-block max-w-full rounded-full bg-violet-100/70 px-3 py-1 text-xs font-medium text-violet-950 dark:bg-violet-950/70 dark:text-violet-200 sm:text-sm">
             {totalLessons
               ? t(practiceRound ? "round.practiceNOf" : "round.lessonNOf", { n: levelNumber, total: totalLessons })
@@ -312,13 +324,15 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
           )}
 
           <div className="space-y-2">
-            <button type="button" onClick={shouldReplay ? onPracticeAgain : onNextLevel} className={PRIMARY}>
+            <button type="button" onClick={challenge?.open ?? (shouldReplay ? onPracticeAgain : onNextLevel)} className={PRIMARY}>
               {shouldReplay && <RotateCcw aria-hidden="true" className="h-5 w-5 shrink-0" />}
-              {shouldReplay ? t("round.oneMore") : nextLabel}
+              {challenge
+                ? t(warmup ? "round.warmupLesson" : "round.challengeLesson", { n: challenge.lessonNumber })
+                : shouldReplay ? t("round.oneMore") : nextLabel}
               {!shouldReplay && <ArrowRight aria-hidden="true" className="h-5 w-5 shrink-0" />}
             </button>
-            <button type="button" onClick={shouldReplay ? onNextLevel : onPracticeAgain} className={SECONDARY}>
-              {shouldReplay
+            <button type="button" onClick={secondaryIsNext ? onNextLevel : onPracticeAgain} className={SECONDARY}>
+              {secondaryIsNext
                 ? <BookOpen aria-hidden="true" className="h-5 w-5 shrink-0" />
                 : <RotateCcw aria-hidden="true" className="h-5 w-5 shrink-0" />}
               {secondaryLabel}

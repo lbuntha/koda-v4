@@ -5,6 +5,9 @@ Implementation guide for `src/skills/` learning activities. Start with
 [SKILL_BUILD_TEMPLATE.md](SKILL_BUILD_TEMPLATE.md) for a larger curriculum or a
 lesson JSON example. These are app skills, not Codex `SKILL.md` packages.
 
+For lesson IDs, prerequisites, course placement and release checks, follow the
+[learning content contract](LEARNING_CONTENT.md).
+
 ## Read only what the task needs
 
 Read this guide once. Code types and executable tests resolve API disagreements.

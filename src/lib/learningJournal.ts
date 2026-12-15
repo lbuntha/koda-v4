@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { accessToken, request } from "./sync";
 import { LearningLog } from "./learning/learningLog";
 import { JOURNAL_DAYS, buildJournal, mergeJournalEvents, type Journal, type JournalEvent } from "./learning/journal";
@@ -44,10 +44,11 @@ export interface JournalState {
 
 /** This device's own events for one learner, kept current as rounds finish. */
 function useLocalEvents(learnerId: string | null): JournalEvent[] {
-  const [localVersion, setLocalVersion] = useState(0);
-  useEffect(() => LearningLog.subscribe(() => setLocalVersion((v) => v + 1)), []);
+  const localVersion = useSyncExternalStore(LearningLog.subscribe, LearningLog.version, LearningLog.version);
   return useMemo(
-    () => (learnerId ? (LearningLog.all() as unknown as JournalEvent[]).filter((e) => (e as { learnerId?: string }).learnerId === learnerId) : []),
+    () => learnerId
+      ? LearningLog.deviceEvents().filter(e => e.learnerId === learnerId) as unknown as JournalEvent[]
+      : [],
     [learnerId, localVersion],
   );
 }
@@ -69,13 +70,17 @@ export function useLearningJournal(learnerId: string | null): JournalState {
     setServer(null);
     setFailed(false);
     fetchJournal(learnerId, controller.signal)
-      .then(setServer)
+      .then(result => {
+        if (!controller.signal.aborted) setServer(result);
+      })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
       });
     return () => controller.abort();
   }, [learnerId]);
 
-  const journal = useMemo(() => buildJournal(mergeJournalEvents(local, server?.events ?? [])), [local, server]);
-  return { journal, titles: server?.titles ?? {}, settled: Boolean(server) || failed, offline: failed };
+  // Effects run after paint. A previous child's response must disappear immediately.
+  const current = server?.learnerId === learnerId ? server : null;
+  const journal = useMemo(() => buildJournal(mergeJournalEvents(local, current?.events ?? [])), [local, current]);
+  return { journal, titles: current?.titles ?? {}, settled: Boolean(current) || failed, offline: failed };
 }

@@ -237,7 +237,9 @@ describe("a perfect round on the first day", () => {
 
   const acedLessonOne = () => {
     log.events = [
-      { type: "lesson_completed", lessonId: "l1", firstTryAccuracy: 1, ts: "2026-09-12T10:00:00Z" },
+      { type: "lesson_completed", skillId: "counting", lessonId: "l1", firstTryAccuracy: 1, ts: "2026-09-12T10:00:00Z" },
+      // The same lesson ID in another skill must not override this result.
+      { type: "lesson_completed", skillId: "counting-adventure", lessonId: "l1", firstTryAccuracy: 0 },
     ];
     // Day one: high accuracy, one day practised. Mastery's honest reading.
     state.statuses.set("corresponder", "practising");
@@ -267,7 +269,7 @@ describe("a perfect round on the first day", () => {
 
   it("still steps back when the round went badly, mastery bar and all", () => {
     log.events = [
-      { type: "lesson_completed", lessonId: "l2", firstTryAccuracy: 0.2, ts: "2026-09-12T10:00:00Z" },
+      { type: "lesson_completed", skillId: "counting", lessonId: "l2", firstTryAccuracy: 0.2, ts: "2026-09-12T10:00:00Z" },
     ];
     state.statuses.set("counter", "struggling");
 

@@ -9,10 +9,14 @@ import { createKodaSDK, type KodaHost, type RoundObserver } from "../sdk/createK
 import type { ActivityLesson, LearnerSnapshot, SkillResult } from "../types";
 import type { LearningContext, LessonEntry } from "../../lib/learning/events";
 import { getCourseLessons, getLessonByLevel } from "../../curriculum";
+import { challengeDirection, selectChallenge } from "../../curriculum/challenge";
+import { activeLearnerId, LearningLog } from "../../lib/learning/learningLog";
 import { loadCompletedLevels } from "../../lib/learnerProgress";
 import { buildCatalog } from "../catalog";
 import { recommendNext } from "../../lib/learning/recommend";
-import { useAudienceViewer } from "../viewer";
+import { ageFromBirthYear, useAudienceViewer } from "../viewer";
+import { useSession } from "../../lib/sync/useSession";
+import { teachingBandFor } from "../kit/teaching";
 import { ActivityErrorBoundary } from "../kit/chrome/ActivityErrorBoundary";
 
 export interface SkillHostProps {
@@ -129,6 +133,11 @@ export const SkillHost: React.FC<SkillHostProps> = ({
 }) => {
   const { theme } = useTheme();
   const viewer = useAudienceViewer();
+  const session = useSession();
+  // The catalog has a fallback preview age. Only a known learner gets age-specific coaching.
+  const teachingBand = session?.learnerId && session.learnerBirthYear && entry !== "preview" && !race && !lesson?.practice
+    ? teachingBandFor(ageFromBirthYear(session.learnerBirthYear))
+    : undefined;
   // The skill's games arrive on demand; this re-renders the host when they do.
   const ownerId = activityRef.split("/")[0] ?? "";
   const ownerLoaded = useLoadedSkill(ownerId);
@@ -211,6 +220,26 @@ export const SkillHost: React.FC<SkillHostProps> = ({
       // for previews, so this resolver is not consulted there either.
       // Built fresh per call so a skill enabled or a lesson unlocked between
       // rounds is reflected immediately.
+      challengeFor: (round) => {
+        const live = hostRef.current;
+        if (!live.onStartLesson || live.race || live.timeUp?.() || round.levelNumber == null) return;
+        const direction = challengeDirection(round, LearningLog.all({ conceptKey: round.conceptKey }));
+        if (!direction) return;
+        const current = getLessonByLevel(round.levelNumber, live.viewer);
+        if (current?.ref !== `${round.skillId}/${round.lessonId}` || current.conceptKey !== round.conceptKey) return;
+        const pick = selectChallenge(current, direction, loadCompletedLevels(), live.viewer);
+        if (!pick) return;
+        return {
+          direction,
+          lessonNumber: pick.number,
+          open: () => {
+            const host = hostRef.current;
+            if (activeLearnerId() !== round.learnerId || host.timeUp?.()) return;
+            const target = getLessonByLevel(pick.lesson.levelNumber, host.viewer);
+            if (target?.ref === pick.lesson.ref) host.onStartLesson?.(target.levelNumber);
+          },
+        };
+      },
       recommendNext: (finished) => {
         /*
          * What has been finished, from the record that syncs.
@@ -360,6 +389,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
         lesson={
           lesson && {
             id: lesson.lessonId,
+            teachingBand,
             // The id is a poor title, but a visibly wrong one beats a blank bar.
             title: lesson.title ?? lesson.lessonId,
             concept: lesson.concept,

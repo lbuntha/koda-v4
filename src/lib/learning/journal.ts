@@ -87,7 +87,7 @@ export const JOURNAL_DAYS = 30;
 const minutesOf = (ms: number): number => (ms > 0 ? Math.max(1, Math.round(ms / 60_000)) : 0);
 const bookOf = (lessonId: string): string => lessonId.slice(0, Math.max(0, lessonId.lastIndexOf("@"))) || lessonId;
 
-const shiftDay = (day: string, by: number): string => {
+export const shiftDay = (day: string, by: number): string => {
   const [y, m, d] = day.split("-").map(Number);
   return localDayOf(new Date(y, m - 1, d + by, 12));
 };

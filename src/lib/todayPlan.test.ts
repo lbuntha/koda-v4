@@ -164,3 +164,34 @@ describe("one plan per day", () => {
     expect(planFor("kid", input({ reviewOn: false })).steps.length).toBe(3);
   });
 });
+
+describe("personalized lesson slots", () => {
+  const choices = () => ({ warmup: "addition/easy", forward: ["addition/next", "counting/next"] });
+
+  it("keeps due review first and falls back when the challenge is already a fix", () => {
+    const plan = buildPlan(input({ newRef: null, lessonChoices: () => ({
+      ...choices(), forward: ["addition/doubles", "counting/next"],
+    }) }));
+    expect(plan.steps.filter(s => s.kind === "review").map(s => s.ref)).toEqual(["addition/count-on"]);
+    expect(plan.steps.find(s => s.kind === "new")?.ref).toBe("counting/next");
+  });
+
+  it("respects review preferences, unfinished work and the remaining minutes", () => {
+    const options = input({ store: emptyStore(), newRef: null, availableMinutes: 8, lessonChoices: choices });
+    expect(buildPlan(options).steps.map(s => s.ref)).toEqual(["addition/easy", "addition/next"]);
+    expect(buildPlan({ ...options, availableMinutes: 3 }).steps.map(s => s.kind)).toEqual(["review"]);
+    expect(buildPlan({ ...options, reviewOn: false }).steps.map(s => s.ref)).toEqual(["addition/next"]);
+    expect(buildPlan({ ...options, newRef: "addition/saved", newIsResume: true, availableMinutes: 4 }).steps)
+      .toEqual([{ kind: "continue", ref: "addition/saved" }]);
+    expect(buildPlan({ ...options, newRef: "addition/saved", newIsResume: true }).steps.map(s => s.kind))
+      .toEqual(["review", "continue"]);
+  });
+
+  it("only evaluates new evidence when a plan needs building", () => {
+    const options = input({ store: emptyStore(), newRef: null, lessonChoices: choices });
+    const first = planFor("personalized", options);
+    expect(planFor("personalized", { ...options, lessonChoices: () => { throw Error("recomputed"); } })).toEqual(first);
+    const next = planFor("personalized", { ...options, day: "2026-11-21", lessonChoices: () => ({ forward: ["new/path"] }) });
+    expect(next.steps[0].ref).toBe("new/path");
+  });
+});

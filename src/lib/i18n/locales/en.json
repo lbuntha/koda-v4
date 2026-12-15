@@ -1755,6 +1755,27 @@
     "yourSkills": "Your skills"
   },
   "round": {
+    "teaching": {
+      "listen": "Listen",
+      "early": {
+        "hint": "Help me",
+        "retry": "Look again. Try one small step.",
+        "reflect": "Can you show someone how you did it?",
+        "perfect": "You got every one right!"
+      },
+      "guided": {
+        "hint": "Get a hint",
+        "retry": "What do you need to do first?",
+        "reflect": "Which step helped you most?",
+        "perfect": "Can you teach someone your steps?"
+      },
+      "independent": {
+        "hint": "Strategy hint",
+        "retry": "Check your method. Which step could you change?",
+        "reflect": "What would you do differently next time?",
+        "perfect": "Can you find another way to solve it?"
+      }
+    },
     "xpWonLabel": "XP earned",
     "coinsEarned": "Coins earned",
     "greatWork": "Great work!",
@@ -1813,6 +1834,8 @@
     "practiceN": "Practice {n}",
     "lessonN": "Lesson {n}",
     "levelProgress": "Level {level} progress",
+    "warmupLesson": "Warm up with Lesson {n}",
+    "challengeLesson": "Try a challenge · Lesson {n}",
     "oneMore": "One more round",
     "playAgain": "Play this lesson again",
     "practiceAgain": "Practice again",
@@ -2114,6 +2137,50 @@
     "goalHint": "Rounds you aim to finish each day"
   },
   "report": {
+    "parent": {
+      "title": "Learning report",
+      "overview": "Overview",
+      "lessons": "Lessons",
+      "activity": "Activity",
+      "work": "My child’s work",
+      "rewards": "Rewards",
+      "last": "Last practised {when}",
+      "overall": "Learning so far",
+      "strength": "A strength",
+      "focus": "Practise next",
+      "exploring": "Just getting started",
+      "early": "Show one example with familiar objects. Let your child try the next one.",
+      "guided": "Ask “What comes first?” Give one clue, then let your child finish.",
+      "independent": "Ask your child to explain their method and show how they checked the answer."
+    },
+    "performance": {
+      "title": "First-try accuracy",
+      "skill": "Choose a skill",
+      "all": "All skills",
+      "period": "Comparison period",
+      "days": "{count} days",
+      "current": "Latest",
+      "previous": "Previous",
+      "basis": "Correct without help on the first try in completed skill rounds. The mix of lessons can change.",
+      "evidence": {
+        "one": "{right} of {total} right first try · 1 active day",
+        "other": "{right} of {total} right first try · {count} active days"
+      },
+      "minimum": "A comparison needs at least {count} answers in each period.",
+      "higher": {
+        "one": "Up 1 percentage point",
+        "other": "Up {count} percentage points"
+      },
+      "lower": {
+        "one": "Down 1 percentage point",
+        "other": "Down {count} percentage points"
+      },
+      "steady": "Same accuracy in both periods",
+      "loading": "Loading recent results…",
+      "offline": "Connect to see results from all devices.",
+      "empty": "No scored skill rounds recorded in the last 30 days.",
+      "noRounds": "No scored rounds recorded"
+    },
     "since": {
       "never": "never",
       "today": "today",
@@ -2691,7 +2758,7 @@
       "skillUsage": "Skill usage",
       "howMuchEachSkillIsPlayed": "How much each skill is played, and how it goes",
       "noSkillHasBeenPlayedYet": "No skill has been played yet.",
-      "oneLearnerOnThisDeviceCounting": "One learner on this device. Counting distinct users per skill is a server-side roll-up over",
+      "oneLearnerOnThisDeviceCounting": "Current learner only. Server reports group activity by",
       "questions": "Questions",
       "allSkills": "All skills",
       "everyQuestionAskedWithTheAnswer": "Every question asked, with the answer given and the time taken",
@@ -2704,9 +2771,9 @@
       "schemaV1Build": "· schema v1 · build",
       "utc": "· UTC",
       "exportJson": "Export JSON",
-      "eraseEverything": "Erase everything",
+      "eraseEverything": "Clear this learner’s log",
       "cancel": "Cancel",
-      "wipesEveryEventAndAllMastery": "Wipes every event and all mastery. Cannot be undone.",
+      "wipesEveryEventAndAllMastery": "Clears this learner’s local history, mastery and reviews. This cannot be undone.",
       "clearLog": "Clear log"
     },
     "practiceLogPanel": {
@@ -8061,10 +8128,10 @@
       "arrange": {
         "letGo": "Let go to put it there",
         "other": "Choose another",
-        "moving": "Moving: {name}. Tap a glowing place",
-        "inRoom": "In the room",
-        "undo": "Undo",
         "reset": "Start again",
+        "undo": "Undo",
+        "inRoom": "In the room",
+        "moving": "Moving: {name}. Tap a glowing place",
         "menu": "Move furniture",
         "pickPiece": "Drag a piece to a new place, or tap it",
         "pickPlace": "Now tap a glowing place",

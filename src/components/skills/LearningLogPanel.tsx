@@ -22,7 +22,7 @@ import {
   getQuestionRecords,
   type QuestionRecord,
   type SkillTotals,
-  learnerId,
+  activeLearnerId,
 } from "../../lib/learning";
 
 import { translate } from "../../lib/i18n";
@@ -443,7 +443,7 @@ export const LearningLogPanel: React.FC = () => {
   // round is played in another tab or previewed here.
   const version = useSyncExternalStore(
     (cb) => LearningLog.subscribe(cb),
-    () => LearningLog.all().length,
+    LearningLog.version,
   );
   const [showEvents, setShowEvents] = useState(false);
   /** Two-step delete. A child's whole record is behind this button, so it takes
@@ -620,7 +620,7 @@ export const LearningLogPanel: React.FC = () => {
       </div>
 
       <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-        {translate("admin.learningLogPanel.learner")}{" "}<span className="text-slate-700 dark:text-slate-300">{learnerId}</span>{" "}{translate("admin.learningLogPanel.schemaV1Build")}{" "}{APP_VERSION}{" "}{translate("admin.learningLogPanel.utc")}{new Date().getTimezoneOffset() > 0 ? "-" : "+"}
+        {translate("admin.learningLogPanel.learner")}{" "}<span className="text-slate-700 dark:text-slate-300">{activeLearnerId()}</span>{" "}{translate("admin.learningLogPanel.schemaV1Build")}{" "}{APP_VERSION}{" "}{translate("admin.learningLogPanel.utc")}{new Date().getTimezoneOffset() > 0 ? "-" : "+"}
         {Math.abs(new Date().getTimezoneOffset() / 60)}
       </p>
 
@@ -633,7 +633,7 @@ export const LearningLogPanel: React.FC = () => {
           <>
             <button
               onClick={() => {
-                LearningLog.clear();
+                LearningLog.clearActive();
                 setConfirmClear(false);
               }}
               className={themeSystem.button("danger", "sm")}

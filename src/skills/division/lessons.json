@@ -9,6 +9,7 @@
         "counter",
         "equal-grouper"
       ],
+      "difficulty": "Easy",
       "activity": "division/share",
       "iconName": "Users",
       "iconTone": "indigo",
@@ -61,6 +62,7 @@
         "equal-sharer",
         "repeated-adder"
       ],
+      "difficulty": "Easy",
       "activity": "division/share",
       "iconName": "Package",
       "iconTone": "purple",
@@ -113,6 +115,7 @@
         "equal-sharer",
         "measurer-divider"
       ],
+      "difficulty": "Easy",
       "activity": "division/share",
       "iconName": "HelpCircle",
       "iconTone": "cyan",
@@ -164,6 +167,7 @@
       "requires": [
         "division-meaning-reader"
       ],
+      "difficulty": "Easy",
       "activity": "division/share",
       "iconName": "PenLine",
       "iconTone": "emerald",
@@ -216,6 +220,7 @@
         "equal-sharer",
         "doubles-knower"
       ],
+      "difficulty": "Easy",
       "activity": "division/share",
       "iconName": "SplitSquareHorizontal",
       "iconTone": "pink",
@@ -268,6 +273,7 @@
         "equal-sharer",
         "division-equation-reader"
       ],
+      "difficulty": "Easy",
       "activity": "division/share",
       "iconName": "Equal",
       "iconTone": "cyan",
@@ -311,6 +317,7 @@
       "requires": [
         "division-identity"
       ],
+      "difficulty": "Easy",
       "activity": "division/share",
       "iconName": "CircleSlash",
       "iconTone": "pink",
@@ -355,6 +362,7 @@
         "equal-sharer",
         "zero-division-reasoner"
       ],
+      "difficulty": "Medium",
       "activity": "division/share",
       "iconName": "Inbox",
       "iconTone": "purple",
@@ -408,6 +416,7 @@
         "array-reader",
         "missing-dimension"
       ],
+      "difficulty": "Easy",
       "activity": "division/array",
       "iconName": "Grid3x3",
       "iconTone": "indigo",
@@ -461,6 +470,7 @@
         "array-divider",
         "multiplicative-commutativity"
       ],
+      "difficulty": "Easy",
       "activity": "division/array",
       "iconName": "Rows3",
       "iconTone": "purple",
@@ -513,6 +523,7 @@
         "array-divider",
         "leftover-noticer"
       ],
+      "difficulty": "Medium",
       "activity": "division/array",
       "iconName": "AlignLeft",
       "iconTone": "pink",
@@ -565,6 +576,7 @@
         "array-divider",
         "count-on"
       ],
+      "difficulty": "Easy",
       "activity": "division/numberline",
       "iconName": "MoveHorizontal",
       "iconTone": "cyan",
@@ -616,6 +628,7 @@
       "requires": [
         "repeated-subtractor"
       ],
+      "difficulty": "Easy",
       "activity": "division/numberline",
       "iconName": "Footprints",
       "iconTone": "indigo",
@@ -668,6 +681,7 @@
       "requires": [
         "hop-quotient-reader"
       ],
+      "difficulty": "Medium",
       "activity": "division/numberline",
       "iconName": "TrendingUp",
       "iconTone": "emerald",
@@ -720,6 +734,7 @@
         "hop-quotient-reader",
         "array-division-writer"
       ],
+      "difficulty": "Easy",
       "activity": "division/facts",
       "iconName": "Network",
       "iconTone": "indigo",
@@ -770,6 +785,7 @@
       "requires": [
         "multiplicative-fact-family"
       ],
+      "difficulty": "Medium",
       "activity": "division/facts",
       "iconName": "Table",
       "iconTone": "cyan",
@@ -820,6 +836,7 @@
       "requires": [
         "multiplicative-fact-family"
       ],
+      "difficulty": "Medium",
       "activity": "division/facts",
       "iconName": "Puzzle",
       "iconTone": "purple",
@@ -872,6 +889,7 @@
         "missing-factor-finder",
         "halver"
       ],
+      "difficulty": "Easy",
       "activity": "division/facts",
       "iconName": "Star",
       "iconTone": "emerald",
@@ -918,6 +936,7 @@
       "requires": [
         "easy-divisor-knower"
       ],
+      "difficulty": "Medium",
       "activity": "division/facts",
       "iconName": "Scissors",
       "iconTone": "pink",
@@ -965,6 +984,7 @@
       "requires": [
         "repeated-halver"
       ],
+      "difficulty": "Medium",
       "activity": "division/facts",
       "iconName": "Repeat",
       "iconTone": "indigo",
@@ -1012,6 +1032,7 @@
         "known-fact-user",
         "table-divider"
       ],
+      "difficulty": "Medium",
       "activity": "division/facts",
       "iconName": "Lightbulb",
       "iconTone": "purple",
@@ -1064,6 +1085,7 @@
         "known-fact-user",
         "array-remainder-reader"
       ],
+      "difficulty": "Medium",
       "activity": "division/remainder",
       "iconName": "PenLine",
       "iconTone": "purple",
@@ -1116,6 +1138,7 @@
       "requires": [
         "division-remainder-reader"
       ],
+      "difficulty": "Medium",
       "activity": "division/remainder",
       "iconName": "AlertCircle",
       "iconTone": "pink",
@@ -1167,6 +1190,7 @@
       "requires": [
         "remainder-bounds-checker"
       ],
+      "difficulty": "Hard",
       "activity": "division/remainder",
       "iconName": "HelpCircle",
       "iconTone": "indigo",
@@ -1218,6 +1242,7 @@
       "requires": [
         "remainder-interpreter"
       ],
+      "difficulty": "Hard",
       "activity": "division/remainder",
       "iconName": "ListChecks",
       "iconTone": "cyan",
@@ -1270,6 +1295,7 @@
         "remainder-interpreter",
         "unitiser-ten"
       ],
+      "difficulty": "Medium",
       "activity": "division/chart",
       "iconName": "Layers3",
       "iconTone": "emerald",
@@ -1314,6 +1340,7 @@
         "tens-divider",
         "place-value-builder"
       ],
+      "difficulty": "Medium",
       "activity": "division/chart",
       "iconName": "ArrowRightLeft",
       "iconTone": "cyan",
@@ -1356,6 +1383,7 @@
       "requires": [
         "place-value-scaler"
       ],
+      "difficulty": "Medium",
       "activity": "division/chart",
       "iconName": "Equal",
       "iconTone": "indigo",
@@ -1399,6 +1427,7 @@
         "tens-divider",
         "partial-sums"
       ],
+      "difficulty": "Medium",
       "activity": "division/chart",
       "iconName": "Split",
       "iconTone": "purple",
@@ -1451,6 +1480,7 @@
         "place-value-splitter",
         "unbundler-ten"
       ],
+      "difficulty": "Hard",
       "activity": "division/chart",
       "iconName": "Shuffle",
       "iconTone": "pink",
@@ -1503,6 +1533,7 @@
         "division-exchanger",
         "repeated-subtractor"
       ],
+      "difficulty": "Hard",
       "activity": "division/chunk",
       "iconName": "Minus",
       "iconTone": "purple",
@@ -1555,6 +1586,7 @@
       "requires": [
         "chunker"
       ],
+      "difficulty": "Hard",
       "activity": "division/chunk",
       "iconName": "Zap",
       "iconTone": "indigo",
@@ -1608,6 +1640,7 @@
         "efficient-chunker",
         "place-value-splitter"
       ],
+      "difficulty": "Hard",
       "activity": "division/column",
       "iconName": "Divide",
       "iconTone": "indigo",
@@ -1660,6 +1693,7 @@
         "short-divider",
         "unbundler-ten"
       ],
+      "difficulty": "Advanced",
       "activity": "division/column",
       "iconName": "CornerDownRight",
       "iconTone": "purple",
@@ -1712,6 +1746,7 @@
         "short-division-exchanger",
         "division-remainder-reader"
       ],
+      "difficulty": "Hard",
       "activity": "division/column",
       "iconName": "Inbox",
       "iconTone": "pink",
@@ -1763,6 +1798,7 @@
       "requires": [
         "short-division-exchanger"
       ],
+      "difficulty": "Advanced",
       "activity": "division/column",
       "iconName": "CircleDashed",
       "iconTone": "cyan",
@@ -1816,6 +1852,7 @@
         "column-multiplier",
         "rounding-estimator"
       ],
+      "difficulty": "Advanced",
       "activity": "division/column",
       "iconName": "Divide",
       "iconTone": "indigo",
@@ -1868,6 +1905,7 @@
       "requires": [
         "long-divider"
       ],
+      "difficulty": "Advanced",
       "activity": "division/column",
       "iconName": "Inbox",
       "iconTone": "purple",
@@ -1921,6 +1959,7 @@
         "long-division-remainder-writer",
         "place-value-scaler"
       ],
+      "difficulty": "Expert",
       "activity": "division/column",
       "iconName": "MoveRight",
       "iconTone": "emerald",
@@ -1974,6 +2013,7 @@
         "quotient-continuer",
         "easy-divisor-knower"
       ],
+      "difficulty": "Medium",
       "activity": "division/factors",
       "iconName": "Eye",
       "iconTone": "emerald",
@@ -2020,6 +2060,7 @@
       "requires": [
         "last-digit-tester"
       ],
+      "difficulty": "Medium",
       "activity": "division/factors",
       "iconName": "Plus",
       "iconTone": "cyan",
@@ -2066,6 +2107,7 @@
       "requires": [
         "digit-sum-tester"
       ],
+      "difficulty": "Hard",
       "activity": "division/factors",
       "iconName": "CheckCheck",
       "iconTone": "indigo",
@@ -2112,6 +2154,7 @@
       "requires": [
         "composite-rule-tester"
       ],
+      "difficulty": "Hard",
       "activity": "division/factors",
       "iconName": "ListTree",
       "iconTone": "purple",
@@ -2158,6 +2201,7 @@
       "requires": [
         "factor-finder"
       ],
+      "difficulty": "Hard",
       "activity": "division/factors",
       "iconName": "GitMerge",
       "iconTone": "pink",
@@ -2204,6 +2248,7 @@
       "requires": [
         "factor-finder"
       ],
+      "difficulty": "Advanced",
       "activity": "division/factors",
       "iconName": "Network",
       "iconTone": "emerald",
@@ -2252,6 +2297,7 @@
         "prime-factoriser",
         "long-divider"
       ],
+      "difficulty": "Hard",
       "activity": "division/estimate",
       "iconName": "Gauge",
       "iconTone": "cyan",
@@ -2300,6 +2346,7 @@
       "requires": [
         "compatible-number-estimator"
       ],
+      "difficulty": "Hard",
       "activity": "division/estimate",
       "iconName": "Scale",
       "iconTone": "indigo",
@@ -2348,6 +2395,7 @@
         "reasonableness-checker",
         "division-remainder-reader"
       ],
+      "difficulty": "Medium",
       "activity": "division/estimate",
       "iconName": "Undo2",
       "iconTone": "emerald",
@@ -2396,6 +2444,7 @@
         "inverse-checker",
         "equal-sharer"
       ],
+      "difficulty": "Easy",
       "activity": "division/story",
       "iconName": "Users",
       "iconTone": "purple",
@@ -2438,6 +2487,7 @@
       "requires": [
         "group-size-modeler"
       ],
+      "difficulty": "Easy",
       "activity": "division/story",
       "iconName": "Package",
       "iconTone": "indigo",
@@ -2481,6 +2531,7 @@
         "group-count-modeler",
         "remainder-interpreter"
       ],
+      "difficulty": "Hard",
       "activity": "division/story",
       "iconName": "HelpCircle",
       "iconTone": "pink",
@@ -2523,6 +2574,7 @@
       "requires": [
         "group-size-modeler"
       ],
+      "difficulty": "Medium",
       "activity": "division/story",
       "iconName": "Boxes",
       "iconTone": "emerald",
@@ -2565,6 +2617,7 @@
       "requires": [
         "unit-rate-finder"
       ],
+      "difficulty": "Hard",
       "activity": "division/story",
       "iconName": "GitCompare",
       "iconTone": "cyan",
@@ -2608,6 +2661,7 @@
       "requires": [
         "multiplicative-comparer"
       ],
+      "difficulty": "Advanced",
       "activity": "division/story",
       "iconName": "ListOrdered",
       "iconTone": "indigo",
@@ -2650,6 +2704,7 @@
       "requires": [
         "division-multi-step-solver"
       ],
+      "difficulty": "Hard",
       "activity": "division/story",
       "iconName": "BarChart3",
       "iconTone": "purple",
@@ -2694,6 +2749,7 @@
         "inverse-checker",
         "efficient-chunker"
       ],
+      "difficulty": "Hard",
       "activity": "division/strategy",
       "iconName": "Route",
       "iconTone": "indigo",
@@ -2736,6 +2792,7 @@
       "requires": [
         "leftover-noticer"
       ],
+      "difficulty": "Easy",
       "activity": "division/share",
       "iconName": "Users",
       "iconTone": "indigo",
@@ -2771,6 +2828,7 @@
       "requires": [
         "array-remainder-reader"
       ],
+      "difficulty": "Medium",
       "activity": "division/array",
       "iconName": "Grid3x3",
       "iconTone": "indigo",
@@ -2801,6 +2859,7 @@
       "requires": [
         "skip-counter"
       ],
+      "difficulty": "Easy",
       "activity": "division/numberline",
       "iconName": "MoveHorizontal",
       "iconTone": "cyan",
@@ -2831,6 +2890,7 @@
       "requires": [
         "known-fact-user"
       ],
+      "difficulty": "Medium",
       "activity": "division/facts",
       "iconName": "Layers",
       "iconTone": "purple",
@@ -2865,6 +2925,7 @@
       "requires": [
         "remainder-interpreter"
       ],
+      "difficulty": "Medium",
       "activity": "division/remainder",
       "iconName": "Inbox",
       "iconTone": "pink",
@@ -2896,6 +2957,7 @@
       "requires": [
         "division-exchanger"
       ],
+      "difficulty": "Medium",
       "activity": "division/chart",
       "iconName": "Columns3",
       "iconTone": "emerald",
@@ -2928,6 +2990,7 @@
       "requires": [
         "efficient-chunker"
       ],
+      "difficulty": "Hard",
       "activity": "division/chunk",
       "iconName": "Minus",
       "iconTone": "purple",
@@ -2957,6 +3020,7 @@
       "requires": [
         "quotient-continuer"
       ],
+      "difficulty": "Advanced",
       "activity": "division/column",
       "iconName": "Divide",
       "iconTone": "indigo",
@@ -2991,6 +3055,7 @@
       "requires": [
         "prime-factoriser"
       ],
+      "difficulty": "Hard",
       "activity": "division/factors",
       "iconName": "Sigma",
       "iconTone": "emerald",
@@ -3024,6 +3089,7 @@
       "requires": [
         "inverse-checker"
       ],
+      "difficulty": "Hard",
       "activity": "division/estimate",
       "iconName": "Gauge",
       "iconTone": "cyan",
@@ -3054,6 +3120,7 @@
       "requires": [
         "mean-finder"
       ],
+      "difficulty": "Hard",
       "activity": "division/story",
       "iconName": "BookOpen",
       "iconTone": "purple",
@@ -3088,6 +3155,7 @@
       "requires": [
         "division-strategy-chooser"
       ],
+      "difficulty": "Advanced",
       "activity": "division/strategy",
       "iconName": "Route",
       "iconTone": "indigo",

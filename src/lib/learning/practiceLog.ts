@@ -227,7 +227,8 @@ const foldPractice = (filter?: { skillId?: string; learnerId?: string }): Practi
     if (open.answers.length > 0) runs.push(closeRun(open));
   };
 
-  for (const event of LearningLog.all({ skillId: filter?.skillId })) {
+  for (const event of LearningLog.deviceEvents()) {
+    if (filter?.skillId && event.skillId !== filter.skillId) continue;
     if (!isPracticeEvent(event)) continue;
     if (filter?.learnerId && event.learnerId !== filter.learnerId) continue;
 

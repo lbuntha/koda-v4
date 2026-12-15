@@ -76,6 +76,8 @@ const show = async (rows: ConceptTotals[], reading?: ReadingSummary) => {
   await screen.findByRole("heading", { level: 1, name: "Mia" });
 };
 
+const openView = (name: string) => fireEvent.click(screen.getByRole("tab", { name }));
+
 describe("a child's report, mounted", () => {
   it("refuses the page to an account without the right", async () => {
     permissions.mockReturnValue(false);
@@ -175,8 +177,10 @@ describe("a child's report, mounted", () => {
 
   it("draws the rhythm and the concept for a child who has", async () => {
     await show([totals()]);
+    openView("Activity");
 
     expect(await screen.findByText("How often")).toBeTruthy();
+    openView("Lessons");
     expect(screen.getByText("Every lesson so far")).toBeTruthy();
     // Named from the lesson that teaches it, not by its machine key. The title
     // is child-facing copy and may be reworded, so this asserts that the report
@@ -191,11 +195,26 @@ describe("a child's report, mounted", () => {
     expect(screen.getAllByText("Knows it").filter((el) => el.closest("details"))).toHaveLength(1);
   });
 
+  it("opens the selected strength from the overview and keeps details off the first screen", async () => {
+    await show([totals()]);
+    expect(screen.queryByText("Every lesson so far")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /A strength/ }));
+    expect(screen.getByRole("tab", { name: "Lessons" }).getAttribute("aria-selected")).toBe("true");
+    expect(document.querySelector<HTMLDetailsElement>("#report-group-mastered")?.open).toBe(true);
+  });
+
+  it("offers a support strategy for the recurring mistake in the focus lesson", async () => {
+    await show([totals({ correctFirstTry: 4, errors: { place_value: 6 } })]);
+    expect(await screen.findByText(/Build the number with ten-sticks/)).toBeTruthy();
+    expect(screen.getByText("Practise next")).toBeTruthy();
+  });
+
   it("says whether the week was enough practice, not just how many days", async () => {
     cleanup();
     // Two days, so under the bar — and the sentence says what to aim for
     // instead of leaving "2 of 7" to be interpreted.
     await show([totals({ practisedOn: [localDay(0), localDay(1)] })]);
+    openView("Activity");
 
     expect(await screen.findByText(/Aim for 3 short sessions/)).toBeTruthy();
   });
@@ -207,6 +226,7 @@ describe("a child's report, mounted", () => {
     await show([
       totals({ questionsAnswered: 20, correctFirstTry: 16, supportsUsed: 15, lessonsCompleted: 0 }),
     ]);
+    openView("Lessons");
 
     // Matched on the diagnosis rather than the instruction: the Nearly solo
     // section gives the same advice in its own subtitle, and both appearing is
@@ -220,6 +240,7 @@ describe("a child's report, mounted", () => {
     await show([
       totals({ practisedOn: ["2026-08-21"], lastSeenTs: "2026-08-21T10:00:00.000Z" }),
     ]);
+    openView("Lessons");
 
     expect(await screen.findByText(/Play once more on another day/i)).toBeTruthy();
   });
@@ -227,6 +248,7 @@ describe("a child's report, mounted", () => {
   it("keeps the groups a parent cannot act on shut, and says how many they hold", async () => {
     cleanup();
     await show([totals()]);
+    openView("Lessons");
 
     // "Secure" is finished work: present, counted, but not opened over the top
     // of anything that still needs doing.
@@ -239,6 +261,7 @@ describe("a child's report, mounted", () => {
     await show([
       totals({ questionsAnswered: 20, correctFirstTry: 4, errors: { place_value: 6 } }),
     ]);
+    openView("Lessons");
 
     expect(await screen.findByText("Tens and ones")).toBeTruthy();
     expect(screen.getByText(/15 for 51/)).toBeTruthy();
@@ -258,6 +281,7 @@ describe("a child's report, mounted", () => {
 
   it("hides the nearly-solo section when it has nothing to say", async () => {
     await show([totals()]);
+    openView("Lessons");
 
     expect(screen.queryByText("Still using hints")).toBeNull();
   });
@@ -277,7 +301,8 @@ describe("a child's report, mounted", () => {
     await show([totals({ practisedOn: ["2026-08-21"] })]);
 
     const card = await screen.findByText("What to do this week");
-    const rhythm = screen.getByText("How often");
+    const rhythm = screen.getByRole("heading", { name: "First-try accuracy" });
+    expect(screen.queryByText("How often")).toBeNull();
     // A parent reading top to bottom meets the instruction first.
     expect(card.compareDocumentPosition(rhythm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -285,6 +310,7 @@ describe("a child's report, mounted", () => {
   it("keeps a whole card of 'nothing is wrong' off the page", async () => {
     cleanup();
     await show([totals()]);
+    openView("Lessons");
 
     // The section only appears when there is a pattern to name. Saying "no
     // pattern to report" in its own card was a scroll that taught nothing.
@@ -297,6 +323,7 @@ describe("a child's report, mounted", () => {
       totals({ conceptKey: "make-ten", questionsAnswered: 12, correctFirstTry: 9 }),
       totals({ conceptKey: "count-to-5", questionsAnswered: 4, correctFirstTry: 4 }),
     ]);
+    openView("Activity");
 
     // Shut on load: the page has to be readable in a glance before it is
     // readable in detail.
@@ -313,6 +340,7 @@ describe("a child's report, mounted", () => {
   it("opens the finished-rounds total up the same way", async () => {
     cleanup();
     await show([totals({ lessonsCompleted: 2 })]);
+    openView("Activity");
 
     screen.getByText("Lessons finished").closest("button")!.click();
 
@@ -323,6 +351,7 @@ describe("a child's report, mounted", () => {
   it("says so plainly when nothing has been played to the end", async () => {
     cleanup();
     await show([totals({ lessonsCompleted: 0 })]);
+    openView("Activity");
 
     screen.getByText("Lessons finished").closest("button")!.click();
 
@@ -332,6 +361,7 @@ describe("a child's report, mounted", () => {
   it("opens one breakdown at a time", async () => {
     cleanup();
     await show([totals()]);
+    openView("Activity");
 
     screen.getByText("Questions answered").closest("button")!.click();
     expect(await screen.findByText(/questions came from/)).toBeTruthy();
@@ -344,6 +374,7 @@ describe("a child's report, mounted", () => {
   it("lists the days practised, newest first, with what was worked on", async () => {
     cleanup();
     await show([totals({ practisedOn: [localDay(0), localDay(3)] })]);
+    openView("Activity");
 
     expect(await screen.findByText("Recent activity")).toBeTruthy();
     expect(screen.getByText("Today")).toBeTruthy();
@@ -354,6 +385,7 @@ describe("a child's report, mounted", () => {
   it("says what a day held, never how much — the rollup does not know", async () => {
     cleanup();
     await show([totals({ practisedOn: [localDay(1)] })]);
+    openView("Activity");
 
     const day = await screen.findByText("Yesterday");
     // One lesson met that day, named. No question count: `practisedOn` carries
@@ -365,6 +397,7 @@ describe("a child's report, mounted", () => {
   it("leaves the activity section out for a child who has never played", async () => {
     cleanup();
     await show([]);
+    openView("Activity");
 
     expect(await screen.findByText(/Nothing to show yet/)).toBeTruthy();
     expect(screen.queryByText("Recent activity")).toBeNull();
@@ -375,6 +408,7 @@ describe("a child's report, mounted", () => {
     // ambiguous, which is the same mistake the helper above just made.
     cleanup();
     await show([totals({ supportsUsed: 15 })]);
+    openView("Lessons");
 
     expect(await screen.findByText("Still using hints")).toBeTruthy();
   });

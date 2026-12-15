@@ -208,7 +208,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Medium",
       "iconName": "star",
       "iconTone": "emerald",
       "pedagogyTip": "Practice mixes the boards from lessons 2 to 4.",
@@ -434,7 +434,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Hard",
       "iconName": "star",
       "iconTone": "emerald",
       "pedagogyTip": "Practice mixes the boards from lessons 6 to 9.",
@@ -704,7 +704,7 @@
           "audioPrompt": ""
         }
       },
-      "difficulty": "Practice",
+      "difficulty": "Expert",
       "iconName": "star",
       "iconTone": "emerald",
       "pedagogyTip": "Practice mixes big boards, walls, exact steps, bridges and seven-pair boards.",

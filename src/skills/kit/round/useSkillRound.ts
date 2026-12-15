@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PracticeProgressAPI } from "../../../lib/practiceProgress";
-import type { KodaSDK, SkillResult } from "../../types";
+import type { KodaSDK, RoundChallenge, SkillResult } from "../../types";
 import type { ErrorKind, SupportKind } from "../../../lib/learning/events";
 import { scoreRound, type RoundScore } from "./scoreRound";
 import { playAnswerSound } from "./answerSound";
@@ -143,7 +143,7 @@ export interface RoundController {
   firstTryCount: number;
   feedback: RoundFeedback | null;
   /** Set once the round is over. */
-  score: (RoundScore & { coinsEarned: number }) | null;
+  score: (RoundScore & { coinsEarned: number; challenge?: RoundChallenge }) | null;
   /** Report an answer. Wrong answers keep the same question. */
   submit(outcome: AnswerOutcome): void;
   /** Move on from the feedback: next question, or finish the round. */
@@ -356,7 +356,7 @@ export function useSkillRound({
       );
       // XP reaches the learner only through the SDK. `onComplete` records it.
       void koda.progress.awardXp(result.xp);
-      setScore({ ...result, coinsEarned: receipt?.coinsEarned ?? 0 });
+      setScore({ ...result, coinsEarned: receipt?.coinsEarned ?? 0, challenge: receipt?.challenge });
       fns.current.onComplete?.({
         levelNumber,
         stars: result.stars,

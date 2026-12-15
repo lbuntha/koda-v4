@@ -1,4 +1,5 @@
 import React from "react";
+import type { TeachingBand } from "../teaching";
 import { themeSystem } from "../../../lib/themeSystem";
 import { BookOpen, Volume2, Lightbulb } from "lucide-react";
 import { translate, useT } from "../../../lib/i18n";
@@ -30,6 +31,7 @@ const defaultStepTags = (): StepTagLabels => ({
 });
 
 interface PracticeStepHeaderProps {
+  teachingBand?: TeachingBand;
   stepNumber: number;
   totalSteps: number;
   title: string;
@@ -73,6 +75,7 @@ interface PracticeStepHeaderProps {
 }
 
 export const PracticeStepHeader: React.FC<PracticeStepHeaderProps> = ({
+  teachingBand,
   stepNumber,
   totalSteps,
   title,
@@ -86,6 +89,8 @@ export const PracticeStepHeader: React.FC<PracticeStepHeaderProps> = ({
   tagLabels,
 }) => {
   const { t: tr } = useT();
+  const early = teachingBand === "early";
+  const hintLabel = teachingBand ? tr(`round.teaching.${teachingBand}.hint`) : tr("library.hint.title");
   // Determine an inviting contextual tag instead of a dry "CHALLENGE"
   const getContextTag = () => {
     /* Spread would not do: a skill that leaves a label blank sends `undefined`
@@ -122,7 +127,7 @@ export const PracticeStepHeader: React.FC<PracticeStepHeaderProps> = ({
           */}
         {tag && <span className="sr-only">{tag}</span>}
         {/* The question itself is the thing to read, so it is sized like it. */}
-        <h2 className="text-xl sm:text-2xl md:text-[1.75rem] font-extrabold text-ink leading-snug tracking-tight font-sans">
+        <h2 className={`${early ? "text-2xl md:text-3xl" : "text-xl sm:text-2xl md:text-[1.75rem]"} font-extrabold text-ink leading-snug tracking-tight font-sans`}>
           {title}
         </h2>
       </div>
@@ -139,28 +144,29 @@ export const PracticeStepHeader: React.FC<PracticeStepHeaderProps> = ({
         * `secondary` while the hint is closed and `primary` while it is open, so
         * the button shows its own state rather than relying on the label alone.
         */}
-      <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+      <div className={`flex items-center gap-2 self-start sm:self-center shrink-0 ${teachingBand ? "flex-wrap sm:max-w-[48%]" : ""}`}>
         {onReadAloud && (
           <button
             onClick={onReadAloud}
-            className={themeSystem.button("secondary", "icon", "min-w-[44px] min-h-[44px]")}
+            className={themeSystem.button("secondary", early ? "md" : "icon", early ? "min-h-[48px]" : "min-w-[44px] min-h-[44px]")}
             title={tr("round.readAloud")}
             aria-label={tr("round.readAloud")}
           >
             <Volume2 />
+            {early && <span>{tr("round.teaching.listen")}</span>}
           </button>
         )}
 
         {hintCount > 0 && (
           <button
             onClick={onToggleTip}
-            className={themeSystem.button(showTip ? "primary" : "secondary", "md", "min-h-[44px]")}
+            className={themeSystem.button(showTip ? "primary" : "secondary", "md", early ? "min-h-[48px]" : "min-h-[44px]")}
             aria-expanded={showTip}
             aria-controls={hintPanelId}
             aria-haspopup={hintPopup ? "dialog" : undefined}
           >
             {hintPopup ? <BookOpen aria-hidden /> : <Lightbulb aria-hidden />}
-            <span>{hintPopup ? tr("round.example.title") : showTip ? tr("round.hideHint") : tr("library.hint.title")}</span>
+            <span>{hintPopup ? tr("round.example.title") : showTip ? tr("round.hideHint") : hintLabel}</span>
           </button>
         )}
       </div>

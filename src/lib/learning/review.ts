@@ -351,6 +351,14 @@ export function recordForReview(e: LearningEvent): void {
   }
 }
 
+export function clearLearnerReview(learnerId: string): void {
+  try {
+    localStorage.removeItem(keyFor(learnerId));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 /** Every learner's review store. Used by "reset progress", like the log's own clear. */
 export function clearAllReview(): void {
   try {

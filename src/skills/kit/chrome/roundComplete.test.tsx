@@ -308,3 +308,37 @@ describe("a skill that draws Koda and the stars itself", () => {
     expect(document.querySelectorAll(".round-results-star")).toHaveLength(3);
   });
 });
+
+describe("adaptive offers", () => {
+  it("opens the warm-up and keeps the original next lesson available", () => {
+    const open = vi.fn();
+    const next = vi.fn();
+    draw({ challenge: { direction: "warmup", lessonNumber: 5, open }, onNextLevel: next });
+    fireEvent.click(screen.getByText("Warm up with Lesson 5"));
+    expect(open).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByText("Next lesson (8)"));
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it("keeps replay available alongside the challenge", () => {
+    const open = vi.fn();
+    const replay = vi.fn();
+    draw({ challenge: { direction: "stretch", lessonNumber: 8, open }, onPracticeAgain: replay });
+    fireEvent.click(screen.getByText("Try a challenge · Lesson 8"));
+    expect(open).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByText("Practice again"));
+    expect(replay).toHaveBeenCalledOnce();
+  });
+});
+
+describe("teaching reflections", () => {
+  it("invites independent learners to try a different strategy after a perfect round", () => {
+    draw({ teachingBand: "independent", perfect: true, stars: 3, standing: undefined });
+    expect(screen.getByText("Can you find another way to solve it?")).toBeTruthy();
+  });
+
+  it("keeps practice results free of teaching prompts", () => {
+    draw({ teachingBand: "guided", practiceRound: true, standing: undefined });
+    expect(screen.queryByText("Which step helped you most?")).toBeNull();
+  });
+});

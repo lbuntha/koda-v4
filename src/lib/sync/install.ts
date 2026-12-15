@@ -1,6 +1,5 @@
 import {
   LearningLog,
-  activeLearnerId,
   setActiveLearner,
   setLearningSink,
 } from "../learning/learningLog";
@@ -27,21 +26,21 @@ import { refreshPermissions } from "./permissions";
  * what `BACKFILL_KEY` guarantees — it runs once, on the first boot that has a
  * sink, before a single event has been acknowledged.
  *
- * One thing it still cannot untangle: two children who shared this tablet
- * before anybody signed in are one record in that rollup, because there was no
- * account to tell them apart. Their combined history lands on whoever signs in
- * first. That is a limit of playing signed-out, not of the backfill.
+ * Backfill each learner independently. Older device-wide totals cannot
+ * establish ownership, so only their retained attributed events are replayed.
  */
 const BACKFILL_KEY = "koda_outbox_backfill_v1";
 
 function backfillOnce(): void {
   if (localStorage.getItem(BACKFILL_KEY)) return;
   try {
-    const existing = LearningLog.all();
+    const existing = LearningLog.deviceEvents();
     if (existing.length) SyncEngine.record(existing);
 
-    const trimmed = trimmedAway(LearningLog.profile().concepts, existing);
-    if (Object.keys(trimmed).length) UnsentTotals.absorbTotals(activeLearnerId(), trimmed);
+    for (const [owner, profile] of Object.entries(LearningLog.deviceProfiles())) {
+      const trimmed = trimmedAway(profile.concepts, existing.filter(e => e.learnerId === owner));
+      if (Object.keys(trimmed).length) UnsentTotals.absorbTotals(owner, trimmed);
+    }
 
     localStorage.setItem(BACKFILL_KEY, new Date().toISOString());
   } catch {
