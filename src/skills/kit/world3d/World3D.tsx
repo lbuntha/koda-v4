@@ -95,6 +95,8 @@ export interface PlaceHandle {
     lift?: number;
     /** Where a zoomed-in view may wander (the look-at point stays inside). */
     bounds?: { minX: number; maxX: number; minZ: number; maxZ: number };
+    /** The highest the camera may go (a room's ceiling): above it the view would show only the roof. */
+    ceiling?: number;
   };
   /** Called whenever the child zooms, turns or flies the view. */
   onView?(view: ViewState): void;
@@ -366,7 +368,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         const pitch = Math.min(1.35, view.pitch + (orbit.lift ?? 0) * Math.max(0, 1 - view.distance0 / distance));
         camera.position.set(
           target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
-          target.y + Math.sin(pitch) * distance,
+          Math.min(target.y + Math.sin(pitch) * distance, orbit.ceiling ?? Infinity),
           target.z + Math.cos(yaw) * Math.cos(pitch) * distance,
         );
         camera.lookAt(target.x, target.y, target.z);

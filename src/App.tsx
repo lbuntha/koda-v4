@@ -1509,7 +1509,7 @@ export default function App() {
           )}
 
           {(activeTab === "koda-home" || (activeTab === "home" && homeView.room)) && session?.learnerId && (
-            <Deferred label="Loading Koda's Home">
+            <Deferred label="Loading Koda's room">
               <KodaHomePage
                 key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
                 learner={session.learnerId}

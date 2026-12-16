@@ -584,7 +584,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     setRunning: on => koda.setRunning(motion && on),
     /* Framed for a phone held upright: the room fills the screen; drag to see the sides. */
     frame: 1.45,
-    orbit: { target: CAMERA.at, yawLimit: 0.38, minPitch: 0, maxPitch: 0.3, zoom: { min: 0.75, max: 1.15 } },
+    orbit: { target: CAMERA.at, yawLimit: 0.38, minPitch: 0, maxPitch: 0.3, zoom: { min: 0.75, max: 1.15 }, ceiling: WALL_H - 0.4 },
     pickables: () => {
       if (!arranging) return spots;
       const all = new Map<string, Object3D>();

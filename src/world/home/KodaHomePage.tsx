@@ -778,7 +778,11 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
             )}
 
             {whereTo.mounted && (
-              <ChoiceBubble leaving={whereTo.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t, "home")} onPick={(id) => void goOutside(id)} onClose={() => setChoosing(false)}
+              <ChoiceBubble leaving={whereTo.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t, "home")} onPick={(id) => void goOutside(id)} onClose={() => {
+                /* Not going out: the view glides back to the whole room. */
+                setChoosing(false);
+                room.current?.look(null);
+              }}
                 footer={<GlassButton wide onClick={() => void goOutside()} className="mt-1.5">{t("world.city.justWalk")}</GlassButton>} />
             )}
 
