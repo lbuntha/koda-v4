@@ -21,8 +21,8 @@ describe("Koda acts out a suggestion", () => {
   it("cheers and jumps when a goal is close", () => {
     expect(actFor(s("goalNear", "plan"), placeOf)).toEqual([{ kind: "cheer" }, { kind: "jump" }]);
   });
-  it("stretches and goes to bed at bedtime; waves and goes to bed when time is up", () => {
-    expect(actFor(s("bedtime", "bed"), placeOf)).toEqual([{ kind: "stretch" }, { kind: "walk", to: "bed" }]);
+  it("yawns and goes to bed at bedtime; waves and goes to bed when time is up", () => {
+    expect(actFor(s("bedtime", "bed"), placeOf)).toEqual([{ kind: "yawn" }, { kind: "walk", to: "bed" }]);
     expect(actFor(s("timesUp", "bed"), placeOf)).toEqual([{ kind: "wave" }, { kind: "walk", to: "bed" }]);
   });
   it("does nothing for a rest", () => {

@@ -1,4 +1,4 @@
-import { blinkAt, glanceAt } from "./expression";
+import { blinkAt, glanceAt, yawnAt } from "./expression";
 import { RUN, runCycle, runPace, walkRate } from "./walk";
 import { GRAVITY, springStep, type Vec3 } from "../physics";
 import { pushOut, type Area, type Solid } from "./solids";
@@ -44,6 +44,7 @@ export const ACTOR_MOVES = [
   "spin",
   "dance",
   "wakeStretch",
+  "yawn",
   "sitDown",
   "standUp",
   "lieDown",
@@ -76,6 +77,7 @@ export interface ActorPose {
   /** Local head turn in radians, independent of foot and navigation direction. */
   headTurn?: number;
   talk: number;
+  yawn: number;
   point: number;
   delight: number;
   wave: number;
@@ -194,6 +196,7 @@ export interface Actor {
   dance(seconds?: number): Promise<void>;
   /** Just up: reach up with a yawn, bend to each side, touch the toes, then a hop. */
   wakeStretch(): Promise<void>;
+  yawn(): Promise<void>;
 }
 
 const JUMP_LAUNCH = 3.7; // ~0.78 high, ~0.84 s in the air
@@ -288,7 +291,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
   let wave = 0;
 
   /* Timed shows (cheer, wave, dance…): one at a time, each ends on its own. */
-  let show: { kind: "cheer" | "yay" | "wave" | "dance" | "spin" | "oops" | "nod" | "stretch"; t: number; length: number; done: Done; spinFrom?: number; hops?: number } | undefined;
+  let show: { kind: "cheer" | "yay" | "wave" | "dance" | "spin" | "oops" | "nod" | "stretch" | "yawn"; t: number; length: number; done: Done; spinFrom?: number; hops?: number } | undefined;
   const endShow = () => {
     const s = show;
     show = undefined;
@@ -503,6 +506,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
     dance(seconds = 2.4) {
       return startShow("dance", seconds, { hops: 0 });
     },
+    yawn() {
+      return startShow("yawn", 3.2);
+    },
     wakeStretch() {
       return startShow("stretch", STRETCH_TIME, { hops: 0 });
     },
@@ -675,6 +681,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       let showStretch = 0;
       let showRoll = 0;
       let showTalk = 0;
+      let yawn = 0;
+      let lids = 0;
+      let showNod = 0;
       let swayX = 0;
       if (show) {
         show.t += dt;
@@ -716,6 +725,15 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
           case "nod":
             if (Math.abs(Math.sin(show.t * Math.PI * 2.5)) > 0.98) nod.v += 0.6;
             break;
+          case "yawn": {
+            const breath = yawnAt(k);
+            yawn = breath.jaw;
+            lids = breath.lids;
+            showNod = breath.nod;
+            showLean = 0.08 * breath.nod;
+            showStretch = 0.055 * yawn;
+            break;
+          }
           case "stretch": {
             /*
              * Good morning: arms up and tall with a big yawn, a bend to each
@@ -831,14 +849,15 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         swing: walk ? walk.swing * airBlend : undefined,
         lean: lean.x,
         stretch: stretch.x,
-        nod: nod.x,
+        nod: nod.x + showNod,
         tilt: tilt + headTilt,
         headTurn,
         talk,
+        yawn,
         point,
         delight,
         wave,
-        blink: asleep ? 1 : expressive ? blinkAt(clock) : clock % 3.7 < 0.12 ? 1 : 0,
+        blink: asleep ? 1 : Math.max(lids, expressive ? blinkAt(clock) : clock % 3.7 < 0.12 ? 1 : 0),
         twist: Math.sin(phase) * 0.07 * Math.min(1, speed / 2) * airBlend,
         roll: Math.cos(phase) * (planted ? -0.04 : 0.04) * Math.min(1, speed / 2) * airBlend + showRoll,
         footfall,

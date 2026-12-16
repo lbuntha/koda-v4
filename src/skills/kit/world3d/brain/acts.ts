@@ -2,7 +2,7 @@ import type { Need, Suggestion } from "./suggest";
 
 /**
  * Koda acts out a suggestion before saying it: walks to the desk at study
- * time, stretches at bedtime, cheers when a goal is close. Data, not motion:
+ * time, yawns at bedtime, cheers when a goal is close. Data, not motion:
  * any place (Home, Library, Shop, City) turns its offers into its own places
  * with `placeOf` and plays the steps with its actor.
  */
@@ -14,7 +14,8 @@ export type ActStep =
   | { kind: "jump" }
   | { kind: "nod" }
   | { kind: "wave" }
-  | { kind: "stretch" };
+  | { kind: "stretch" }
+  | { kind: "yawn" };
 
 /** What Koda does for each need: `go` marks the walk to the offer's place. */
 const SCRIPTS: Record<Need, readonly (ActStep["kind"] | "go")[]> = {
@@ -26,7 +27,7 @@ const SCRIPTS: Record<Need, readonly (ActStep["kind"] | "go")[]> = {
   /* The owner's call: a rest is said, not acted. */
   rest: [],
   studyTime: ["go", "point"],
-  bedtime: ["stretch", "go"],
+  bedtime: ["yawn", "go"],
   interest: ["go", "point"],
   fun: ["go", "point"],
 };

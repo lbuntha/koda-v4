@@ -405,3 +405,26 @@ it("changes between walking and running mid-route and settles at the original de
   await trip;
   expect(finish.at(-1)).toMatchObject({ z: 6, speed: 0, bob: 0 });
 });
+
+it("droops, takes one silent breath and reopens the eyes without hopping", async () => {
+  const actor = createActor();
+  const done = actor.yawn();
+  const frames = play(actor, 3.5);
+  await done;
+  expect(frames[35].blink).toBeGreaterThan(0.4);
+  expect(frames[35].yawn).toBeLessThan(0.1);
+  expect(frames[95]).toMatchObject({ yawn: 1, blink: 1, talk: 0 });
+  expect(frames[95].nod).toBeLessThan(0);
+  expect(frames[150]).toMatchObject({ yawn: 0, blink: 0.56 });
+  expect(frames.every(p => p.y === 0 && !p.asleep)).toBe(true);
+  expect(actor.pose()).toMatchObject({ blink: 0, yawn: 0 });
+});
+
+it("releases the yawn when a child interrupts", async () => {
+  const actor = createActor();
+  const done = actor.yawn();
+  play(actor, 1.5);
+  actor.idle(true);
+  await done;
+  expect(actor.step(STEP)).toMatchObject({ yawn: 0, blink: 0 });
+});

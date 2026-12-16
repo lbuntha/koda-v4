@@ -11,7 +11,7 @@ import { comeOutOfDoor, goThroughDoor, lieOn, sitOn, walkAround, type ActivityEn
 import { reachable } from "../../skills/kit/world3d/activities/route";
 import { CAP, createWearables, GLASSES } from "../../skills/kit/world3d/activities/wearables";
 import { createIdle } from "../../skills/kit/world3d/activities/idle";
-import { PASTIME_QUIET, pickPastime, type Pastime, type PastimeTarget } from "../../skills/kit/world3d/activities/pastime";
+import { PASTIME_QUIET, pastimeMoves, pickPastime, type Pastime, type PastimeTarget } from "../../skills/kit/world3d/activities/pastime";
 import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Vec3 } from "../../skills/kit/world3d/physics";
 import type { Obstacle } from "../../skills/kit/world3d/activities/route";
@@ -498,7 +498,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     await koda.face(0);
     if (!live()) return;
     if (spot === "play") await koda.dance(2.4);
-    else await koda.nod();
+    else await koda.yawn();
   }
 
   /** Where a pastime happens in this room: where Koda stands, what Koda looks at, a seat. */
@@ -534,7 +534,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     if (!where) return;
     koda.restFacing(null);
     if (p.to !== "here") await walkAround(env, { x: where.stand.x, y: 0, z: where.stand.z });
-    for (const move of p.moves) {
+    for (const move of pastimeMoves(p, new Date().getHours())) {
       if (!live()) return;
       if (move === "look" && where.look) await koda.lookAt(where.look);
       else if (move === "lookAround") {
@@ -549,7 +549,11 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
         await koda.face(0);
         await koda.waveHello(1.4);
       } else if (move === "stretch") await koda.wakeStretch();
-      else if (move === "dance") {
+      else if (move === "yawn") {
+        await koda.face(0);
+        if (!live()) return;
+        await koda.yawn();
+      } else if (move === "dance") {
         await koda.face(0);
         await koda.dance(2.4);
       } else if (move === "spin") await koda.spin();
@@ -801,6 +805,9 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
             break;
           case "wave":
             await koda.waveHello(1);
+            break;
+          case "yawn":
+            await koda.yawn();
             break;
           case "stretch":
             await koda.wakeStretch();

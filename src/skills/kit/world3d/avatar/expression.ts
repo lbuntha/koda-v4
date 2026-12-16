@@ -21,3 +21,10 @@ export function glanceAt(seconds: number): number {
   const look = (start: number, hold: number) => ease((t - start) / 0.36) * (1 - ease((t - start - hold) / 0.55));
   return 0.17 * look(2.2, 1.2) - 0.13 * look(8.5, 1.55) + 0.09 * look(13.6, 0.65);
 }
+
+/** One slow breath. The eyelids droop before the jaw opens and linger after it closes. */
+export function yawnAt(progress: number) {
+  const droop = ease(progress / 0.23) * (1 - ease((progress - 0.79) / 0.21));
+  const jaw = ease((progress - 0.14) / 0.31) * (1 - ease((progress - 0.55) / 0.22));
+  return { jaw, lids: 0.56 * droop + 0.44 * jaw, nod: 0.65 * droop - 1.65 * jaw };
+}

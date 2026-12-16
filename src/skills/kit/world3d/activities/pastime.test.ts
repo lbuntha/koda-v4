@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PASTIMES, pickPastime, type PastimeTarget } from "./pastime";
+import { PASTIMES, pastimeMoves, pickPastime, type Pastime, type PastimeTarget } from "./pastime";
 
 describe("Koda's own time", () => {
   const all = () => true;
@@ -7,7 +7,7 @@ describe("Koda's own time", () => {
   it("never does the same pastime twice in a row", () => {
     let last: string | null = null;
     for (let i = 0; i < 200; i++) {
-      const p = pickPastime(all, last)!;
+      const p: Pastime = pickPastime(all, last)!;
       expect(p.id).not.toBe(last);
       last = p.id;
     }
@@ -33,4 +33,12 @@ describe("Koda's own time", () => {
   it("has nothing to do with nothing to choose", () => {
     expect(pickPastime(all, "only", Math.random, [{ id: "only", to: "here", moves: ["nod"] }])).toBeNull();
   });
+});
+
+it("swaps quiet stretches for yawns from 6pm and keeps the walk to bed", () => {
+  const bed = PASTIMES.find(p => p.id === "bed")!;
+  expect(pastimeMoves(bed, 17)).toEqual(["look", "stretch"]);
+  expect(pastimeMoves(bed, 18)).toEqual(["look", "yawn"]);
+  expect(pastimeMoves(bed, 0)).toEqual(["look", "stretch"]);
+  expect(pastimeMoves(PASTIMES.find(p => p.id === "stretch")!, 22)).toEqual(["yawn"]);
 });

@@ -9,6 +9,8 @@ export interface AvatarPose {
   landing: number;
   /** 0..1 mouth opening while speaking. Moves the mouth and nods the head; never the arms. */
   talk?: number;
+  /** Full, rounded mouth opening for a silent yawn. */
+  yawn?: number;
   /** 0..1 the right paw reaches forward, to point or to explain. */
   point?: number;
 }
@@ -72,7 +74,7 @@ export function bindAvatarRig(model: Group, sleeveColor: string, padColor: strin
   });
   const lips = ["Mouth", "Tongue"].flatMap((name) => {
     const part = model.getObjectByName(name);
-    return part instanceof Mesh && part.morphTargetInfluences?.length ? [part.morphTargetInfluences] : [];
+    return part instanceof Mesh && part.morphTargetInfluences?.length ? [{ part, width: part.scale.x, influences: part.morphTargetInfluences }] : [];
   });
   const arms = ["ArmL", "ArmR"].flatMap((name, index) => {
     const arm = model.getObjectByName(name);
@@ -82,14 +84,17 @@ export function bindAvatarRig(model: Group, sleeveColor: string, padColor: strin
     return [{ arm, side }];
   });
 
-  return ({ stride, blink, delight, wave, landing, talk = 0, point = 0 }: AvatarPose) => {
+  return ({ stride, blink, delight, wave, landing, talk = 0, yawn = 0, point = 0 }: AvatarPose) => {
     piko?.(delight > 0.4, false, 0, delight * (1 - delight) * 4);
     for (const { eye, height } of eyes) eye.scale.y = height * (1 - blink * 0.93) * (1 - delight * 0.25);
     for (const { brow, height } of brows) {
       brow.visible = delight > 0.08;
       brow.position.y = height + delight * 0.058;
     }
-    for (const influences of lips) influences[0] = Math.max(delight * 0.78, talk * 0.8);
+    for (const { part, width, influences } of lips) {
+      influences[0] = Math.max(delight * 0.78, talk * 0.8, yawn);
+      part.scale.x = width * (1 - 0.28 * yawn);
+    }
     for (const { arm, side } of arms) {
       arm.rotation.x = -stride * side * 0.43 - delight * 0.26 - (side > 0 ? point * 1.25 : 0);
       arm.rotation.z = side * (0.12 + delight * (1.57 + wave * 0.24));

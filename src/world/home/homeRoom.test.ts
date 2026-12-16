@@ -467,12 +467,15 @@ describe("quiet room gestures", () => {
   it.each(["play", "windDown"] as const)("walks to the right place for %s without putting the room to sleep", async routine => {
     const { home, avatar } = room();
     home.startRoutine(routine);
+    let yawn = 0;
     let hop = 0;
     for (let i = 0; i < 660; i++) {
       home.update(1 / 60, i / 60);
       await Promise.resolve();
       hop = Math.max(hop, avatar.setPose.mock.lastCall![0].jump ?? 0);
+      yawn = Math.max(yawn, avatar.setPose.mock.lastCall![0].yawn ?? 0);
     }
+    expect(yawn).toBe(routine === "windDown" ? 1 : 0);
     const spot = spotById(routine === "play" ? "play" : "bed").stand;
     expect(avatar.root.position.x).toBeCloseTo(spot.x, 1);
     expect(avatar.root.position.z).toBeCloseTo(spot.z, 1);

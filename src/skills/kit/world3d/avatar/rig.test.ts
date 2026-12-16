@@ -39,6 +39,11 @@ describe("the Koda avatar rig", () => {
     expect(mouth.morphTargetInfluences[0]).toBeGreaterThan(0.6);
     pose({ stride: 0, blink: 0, ...reactionPose(1, false) });
     expect(eye.scale.y).toBe(1);
+    pose({ stride: 0, blink: 1, yawn: 1, ...reactionPose(1, false) });
+    expect(mouth.scale.x).toBeLessThan(0.8);
+    expect(mouth.morphTargetInfluences[0]).toBe(1);
+    pose({ stride: 0, blink: 0, ...reactionPose(1, false) });
+    expect(mouth.scale.x).toBe(1);
     expect(mouth.morphTargetInfluences[0]).toBe(0);
   });
 

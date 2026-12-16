@@ -1,3 +1,5 @@
+import { EVENING_HOUR } from "../brain/suggest";
+
 /**
  * Koda's own time: when nobody has tapped anything for a while, Koda does one
  * small everyday thing by itself — looks out of the window, checks the shelf,
@@ -19,7 +21,8 @@ export type PastimeMove =
   | "think"
   | "nod"
   | "wave" // turn to the child and wave
-  | "stretch" // reach up with a yawn
+  | "stretch"
+  | "yawn"
   | "dance"
   | "spin"
   | "cheer";
@@ -34,7 +37,7 @@ export const PASTIMES: readonly Pastime[] = [
   { id: "window", to: "window", moves: ["look", "think"] },
   { id: "shelf", to: "shelf", moves: ["look", "nod"] },
   { id: "mirror", to: "mirror", moves: ["look", "wave"] },
-  { id: "bed", to: "bed", moves: ["look", "stretch"] }, // a sleepy look at the pillow and a big yawn
+  { id: "bed", to: "bed", moves: ["look", "stretch"] },
   { id: "plant", to: "plant", moves: ["look", "nod"] },
   { id: "box", to: "box", moves: ["look", "cheer"] },
   { id: "desk", to: "desk", moves: ["look", "think"] },
@@ -44,6 +47,12 @@ export const PASTIMES: readonly Pastime[] = [
   { id: "stretch", to: "here", moves: ["stretch"] },
   { id: "spin", to: "here", moves: ["spin", "nod"] },
 ];
+
+/** Keep the same places and selection weights, but wind down instead of waking up. */
+export function pastimeMoves(pastime: Pastime, hour: number): readonly PastimeMove[] {
+  if (hour < EVENING_HOUR) return pastime.moves;
+  return pastime.moves.map(move => move === "stretch" ? "yawn" : move);
+}
 
 /** How long the room must be quiet before Koda starts one, in seconds (a random time in between). */
 export const PASTIME_QUIET = { min: 20, max: 30 } as const;
