@@ -1,0 +1,75 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import { RoomGoal } from "../../components/learn/RoomGoal";
+import { CoinLedger } from "../../lib/coinLedger";
+import { CoinsAPI } from "../../lib/coins";
+import { BONUS_GAMES } from "../../lib/roomRewards";
+import { buyItem, ShopAPI } from "../../lib/shop";
+import { shopServer } from "../../lib/shopTestServer";
+import { KodaHomePage } from "./KodaHomePage";
+import { PlayPanel } from "../panels/PlayPanel";
+
+vi.mock("../../lib/sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
+vi.mock("../../lib/sync/api", async (orig) => {
+  const real = await orig<typeof import("../../lib/sync/api")>();
+  const { fakeShopRequest } = await import("../../lib/shopTestServer");
+  return { ...real, request: fakeShopRequest(real) };
+});
+
+beforeEach(() => {
+  localStorage.clear();
+  shopServer.offline = false;
+  ShopAPI.reset();
+  CoinsAPI.reset();
+});
+
+const mat = (learner = "mia", onShopItem = vi.fn()) =>
+  <PlayPanel learner={learner} onShopItem={onShopItem} onDance={vi.fn()} onPose={vi.fn()} />;
+
+it("takes a locked dance to its toy box, saves without spending and follows the live balance", async () => {
+  const room = render(<KodaHomePage learner="mia" startSpot="play" onShop={vi.fn()} />);
+  fireEvent.click(screen.getByText("Robot dance"));
+  expect(await screen.findByText("Unlocks Robot dance on the play mat")).toBeTruthy();
+  fireEvent.click(screen.getByText("Save for this"));
+  expect(screen.getByText("Clear goal")).toBeTruthy();
+  fireEvent.click(screen.getByText("Try it in my room"));
+  expect(CoinLedger.ownedIds("mia").size).toBe(0);
+  room.unmount();
+  const goal = render(<RoomGoal learner="mia" />);
+  expect(screen.getByText(/Saving for Space toy box/)).toBeTruthy();
+  goal.rerender(<RoomGoal learner="leo" />);
+  expect(screen.queryByText(/Saving for/)).toBeNull();
+  goal.rerender(<RoomGoal learner="mia" />);
+  act(() => { CoinLedger.earn("mia", { coins: 150, why: "lesson" }); });
+  expect(screen.getByText(/You have enough!/)).toBeTruthy();
+  expect(CoinLedger.balance("mia")).toBe(150);
+  const shop = vi.fn();
+  render(mat("mia", shop));
+  fireEvent.click(screen.getByText("Robot dance"));
+  expect(shop).toHaveBeenCalledWith(BONUS_GAMES.robot);
+  const box = ShopAPI.item(BONUS_GAMES.robot)!;
+  shopServer.offline = true;
+  expect(await buyItem("mia", box)).toBe("offline");
+  expect(screen.getByText(/Saving for/)).toBeTruthy();
+  shopServer.offline = false;
+  await act(async () => { expect(await buyItem("mia", box)).toBeNull(); });
+  expect(screen.queryByText(/Saving for/)).toBeNull();
+  expect(CoinLedger.balance("mia")).toBe(0);
+  expect(await buyItem("mia", box)).toBe("owned");
+  fireEvent.click(screen.getByText("Robot dance"));
+  expect(screen.getByRole("button", { name: "I did it!" })).toBeTruthy();
+  expect(CoinLedger.balance("mia")).toBe(0);
+});
+
+it("keeps a previously unlocked dance available when the shop closes, only for its owner", async () => {
+  CoinLedger.earn("mia", { coins: 150, why: "lesson" });
+  expect(await buyItem("mia", ShopAPI.item(BONUS_GAMES.romvong)!)).toBeNull();
+  ShopAPI.update({ enabled: false });
+  const view = render(mat());
+  expect(screen.queryByText("Robot dance")).toBeNull();
+  fireEvent.click(screen.getByText("Romvong"));
+  expect(screen.getByRole("button", { name: "I did it!" })).toBeTruthy();
+  view.rerender(mat("leo"));
+  expect(screen.queryByText("Romvong")).toBeNull();
+  expect(screen.getByText("Koda's dance")).toBeTruthy();
+});

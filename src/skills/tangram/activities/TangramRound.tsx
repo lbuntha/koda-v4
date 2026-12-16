@@ -116,7 +116,7 @@ export function TangramRound({ params, koda, lesson, onComplete }: ActivityProps
   const guided = setup.guided ?? true;
   const practising = isPractice(setup);
   const copy = playCopy(params);
-  const [progress, setProgress] = useState<{ question: TangramQuestion; placed: Placement[] }>();
+  const [progress, setProgress] = useState<{ question: TangramQuestion; placed: Placement[]; misses: number }>();
   const round = useSkillRound({
     koda,
     totalQuestions: total,
@@ -131,7 +131,8 @@ export function TangramRound({ params, koda, lesson, onComplete }: ActivityProps
     [question.puzzle, setup.starterPieces],
   );
   const placed = progress?.question === question ? progress.placed : starter;
-  const save = (next: Placement[]) => setProgress({ question, placed: next });
+  const misses = progress?.question === question ? progress.misses : 0;
+  const save = (next: Placement[]) => setProgress({ question, placed: next, misses: 0 });
   const prompt = copy.audioPrompt || question.prompt || "";
   const speechEnabled = koda.config.isEnabled("audio_speech", true);
   const dragEnabled = koda.config.isEnabled("drag_place", true);
@@ -157,13 +158,14 @@ export function TangramRound({ params, koda, lesson, onComplete }: ActivityProps
   return (
     <SkillRound koda={koda} lesson={lesson} fallbackTitle="Tangram" round={round}
       totalQuestions={total} prompt={prompt} onExit={() => koda.ui.exit()}
-      iconName="Shapes" iconTone="purple" contextTag={null} hints={hint?.lines}
+      iconName="Shapes" iconTone="purple" contextTag={null} hints={hint?.lines} placementMisses={misses}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(prompt, { rate: koda.config.get("speechRate", 1) });
       }}>
       <TangramBoard key={question.id} puzzle={question.puzzle} translate={t} guided={guided} dragEnabled={dragEnabled} tutorial={Boolean(setup.tutorial)} locked={!!round.feedback}
         placed={placed} hint={cue} startTurns={question.startTurns} snapReach={reach} offerHintAfter={offerHint} starterPieces={starter.length} onUndo={() => save(placed.slice(0, -1))} onReset={() => save(starter)} onFinish={complete}
+        onMiss={lesson?.loadGuidance && !practising ? () => setProgress({ question, placed, misses: misses + 1 }) : undefined}
         onPlace={(placement) => {
           const next = [...placed, placement];
           save(next);

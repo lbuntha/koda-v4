@@ -1,6 +1,6 @@
 import { useLearningGrade } from "../lib/learningGrade";
 import React from "react";
-import { ArrowRight, BookOpen, Check, ChevronRight, Flame, House, Sparkles, X, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles, X, Zap } from "lucide-react";
 import {
   browsingLessonGrade,
   getCourseLessons,
@@ -43,7 +43,7 @@ import { useT } from "../lib/i18n";
 import { readPickFrom, shelfBundles, useTodayContext, useTodayPicks, writePickFrom } from "./learn/useToday";
 import { readLang } from "../library/lang";
 import { StarterPicks } from "./learn/StarterPicks";
-import { TodayPlanCard } from "./learn/TodayPlanCard";
+import { MissionPlanCard } from "./learn/MissionPlanCard";
 import { ChildProgressCard, childStrengths, gradeLessons } from "./learn/ChildLearning";
 import { ChildHomeHero } from "./learn/ChildHomeHero";
 import { useSubjects } from "../lib/subjects";
@@ -55,7 +55,6 @@ import { BookStore } from "../library/bookStore";
 import { LearningLog, activeLearnerId } from "../lib/learning/learningLog";
 import { InterestPicker } from "./learn/InterestPicker";
 import { useTodayPlan } from "./learn/useTodayPlan";
-import { useStudyGate } from "../lib/sessionTime";
 import { ChildSettingsAPI } from "../lib/childSettings";
 import { XpToday } from "../lib/xpToday";
 import { SidebarIcon } from "./ui";
@@ -484,9 +483,8 @@ export const Home: React.FC<HomeProps> = ({
   onOpenKodaRoom,
 }) => {
   const subjectCatalog = useSubjects();
-  const { left } = useStudyGate();
   /* Before any early return: hooks run in the same order on every render. */
-  const { plan, done: planDone, learner: planLearner, startable } = useTodayPlan({ completedLevels, puzzle: Boolean(onOpenWordGuess) });
+  const { plan, done: planDone, learner: planLearner, startable, encouragement } = useTodayPlan({ completedLevels, puzzle: Boolean(onOpenWordGuess) });
   const settings = ChildSettingsAPI.current();
   const preferredSkills = new Set(
     Object.keys(subjectCatalog.assignments).filter((id) => settings.priorities?.includes(subjectCatalog.assignments[id])),
@@ -904,8 +902,9 @@ export const Home: React.FC<HomeProps> = ({
   const extraLabel = extra ? planLabel(extra.lesson.ref) : null;
   const planCard =
     plan && plan.steps.length > 0 ? (
-      <TodayPlanCard
-        remainingMinutes={left}
+      <MissionPlanCard
+        encouragement={encouragement}
+        learner={planLearner}
         plan={plan}
         done={planDone}
         onStart={startStep}
@@ -1033,6 +1032,7 @@ export const Home: React.FC<HomeProps> = ({
           level={levelFromXp(userProgress.xp)}
           mascot={mascot}
           mascotRef={bannerMascotRef}
+          onOpenKodaRoom={onOpenKodaRoom}
           greeting={{
             title: (
               <>
@@ -1042,11 +1042,6 @@ export const Home: React.FC<HomeProps> = ({
             line: greetingLine,
           }}
         />
-        {onOpenKodaRoom && (
-          <UIButton variant="secondary" size="sm" className="mt-3" icon={<House aria-hidden />} onClick={onOpenKodaRoom}>
-            {t("world.home.kodaRoom")}
-          </UIButton>
-        )}
       </header>
     );
   }

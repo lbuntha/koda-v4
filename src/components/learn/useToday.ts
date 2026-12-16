@@ -16,7 +16,7 @@ import { useInterests } from "../../lib/interests";
 import { tags, type ContentTags, type Topic } from "../../lib/topics";
 import { pickRead, pickWrite, type BookCandidate, type CollectionCandidate, type Pick, type PickWhy, type TodayContext } from "../../lib/today";
 import { useSession } from "../../lib/sync/useSession";
-import { ageFromBirthYear } from "../../skills/viewer";
+import { learnerAge } from "../../lib/childProfile";
 import { getSkill } from "../../skills/registry";
 import { skillTags } from "../../skills/tags";
 import { BookStore } from "../../library/bookStore";
@@ -83,10 +83,7 @@ export function recentTags(books: readonly Passage[], bundles: readonly Collecti
 
 /** Use the learner's recorded birth year for activity recommendations. */
 export function useTodayAge(): number | null {
-  const session = useSession();
-  const birthYear = session?.learnerBirthYear;
-  if (birthYear == null || session?.platformRole === "admin" || session?.platformRole === "core") return null;
-  return ageFromBirthYear(birthYear);
+  return learnerAge(useSession(), activeLearnerId());
 }
 
 export function readPickFrom(books: readonly Passage[], lang: Language, ctx: TodayContext): ReadPick | null {

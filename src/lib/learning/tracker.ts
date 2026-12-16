@@ -6,6 +6,7 @@ import {
   type LearningEvent,
   type LessonEntry,
   type SupportKind,
+  type TeachingUse,
 } from "./events";
 import {
   APP_VERSION,
@@ -84,6 +85,7 @@ type LearningEventBody<E extends LearningEvent = LearningEvent> = E extends Lear
   : never;
 
 interface OpenQuestion {
+  taskKind: string;
   /** The skill's own id, used only to match `answered` to `present`. */
   localId: string;
   /**
@@ -134,6 +136,7 @@ export class LessonTracker {
   private startedAt = 0;
   private open: OpenQuestion | null = null;
   private isOpen = false;
+  private preview = false;
   // Keep a delayed answer or round summary from following a profile switch.
   private owner = activeLearnerId();
 
@@ -154,6 +157,7 @@ export class LessonTracker {
     const now = new Date();
     const recorded = {
       ...this.context,
+      ...(this.preview && { entry: "preview" }),
       id: newEventId(),
       ts: now.toISOString(),
       sessionId: currentSessionId,
@@ -174,6 +178,7 @@ export class LessonTracker {
     if (this.isOpen) this.abandonLesson();
 
     this.owner = activeLearnerId();
+    this.preview = entry === "preview";
     this.startedAt = Date.now();
     this.isOpen = true;
     this.firstAttempts = [];
@@ -194,6 +199,7 @@ export class LessonTracker {
     const uid = newId("q");
     this.open = {
       localId: question.questionId,
+      taskKind: question.taskKind,
       uid,
       presentedAt: Date.now(),
       expected: question.expected,
@@ -203,11 +209,14 @@ export class LessonTracker {
     this.emit({ ...question, type: "question_presented", questionId: uid });
   }
 
-  supportUsed(support: SupportKind, hintLevel?: number) {
+  supportUsed(support: SupportKind, hintLevel?: number, teaching?: TeachingUse) {
     if (this.owner !== activeLearnerId()) return;
     if (this.open) this.open.supports += 1;
     this.supportsThisLesson += 1;
-    this.emit({ type: "support_used", questionId: this.open?.uid, support, hintLevel });
+    this.emit({
+      type: "support_used", questionId: this.open?.uid, support, hintLevel,
+      taskKind: this.open?.taskKind, ...(teaching && { teaching }),
+    });
   }
 
   answered(report: AnswerReport) {
@@ -232,6 +241,7 @@ export class LessonTracker {
     const event: LearningEventBody<AnswerSubmittedEvent> = {
       type: "answer_submitted",
       questionId: q.uid,
+      taskKind: q.taskKind,
       correct: report.correct,
       attempt: q.attempts,
       responseMs,

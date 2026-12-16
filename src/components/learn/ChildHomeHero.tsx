@@ -95,7 +95,9 @@ export function HomeHeroArt({ level, className = "child-home-hero-art" }: { leve
   );
 }
 
-export function ChildHomeHero({ level, mascot, mascotRef, greeting }: {
+export function ChildHomeHero({ level, mascot, mascotRef, greeting, onOpenKodaRoom }: {
+  /** Turns Home into Koda's room, when the room view is on; else the button opens the room page. */
+  onOpenKodaRoom?(): void;
   level: number;
   mascot?: React.ReactNode;
   mascotRef?: React.Ref<HTMLDivElement>;
@@ -152,7 +154,7 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting }: {
           </p>
         </div>
         <div className="ml-auto flex items-center gap-1">
-          {mascot && <KodaHomeButton />}
+          {mascot && <KodaHomeButton onOpen={onOpenKodaRoom} />}
           <UIButton
             type="button"
             size="icon"

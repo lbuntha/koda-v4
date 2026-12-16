@@ -1,7 +1,5 @@
 import React from "react";
 
-import { askKoda, type KodaAskMode } from "../lib/koda";
-import { useKoda } from "../lib/useKoda";
 import { useKodaAvatar } from "../lib/useKodaAvatar";
 import { useT } from "../lib/i18n";
 import { playSound } from "../utils/audio";
@@ -9,10 +7,8 @@ import { themeSystem } from "../lib/themeSystem";
 import { KodaBuddy } from "./KodaBuddy";
 import { KodaVoiceAvatar } from "./KodaVoiceAvatar";
 
-function BannerKoda({ onPress, canAsk }: { onPress: () => void; canAsk: boolean }) {
+function BannerKoda({ onPress, label }: { onPress(): void; label: string }) {
   const avatar = useKodaAvatar();
-  const { t } = useT();
-  const label = t(canAsk ? "app.upgradePrompt.askKoda" : "app.kodaAvatar.koda");
   return (
     <button
       type="button"
@@ -26,21 +22,22 @@ function BannerKoda({ onPress, canAsk }: { onPress: () => void; canAsk: boolean 
   );
 }
 
-/** The same Ask Koda action, in the learner's banner or on the draggable buddy. */
+/** The banner and floating buddy both open the play mat in Koda's room. */
 export const KodaFab: React.FC<{
-  onAsk: (mode: KodaAskMode) => void;
+  onOpen(): void;
   childLayout?: boolean;
   inHomeBanner?: boolean;
-}> = ({ onAsk, childLayout, inHomeBanner }) => {
-  const { mode } = useKoda();
+}> = ({ onOpen, childLayout, inHomeBanner }) => {
+  const { t } = useT();
+  const label = t("world.home.spot.play");
   const anchor = childLayout ? "child-koda-anchor" : themeSystem.appShell.aboveTabBar;
 
   const onPress = () => {
     playSound("pop");
-    if (mode) askKoda(mode, () => onAsk(mode));
+    onOpen();
   };
 
-  if (inHomeBanner) return <BannerKoda onPress={onPress} canAsk={Boolean(mode)} />;
+  if (inHomeBanner) return <BannerKoda onPress={onPress} label={label} />;
 
   return (
     <KodaBuddy
@@ -52,6 +49,7 @@ export const KodaFab: React.FC<{
        * fling Koda a screen-width away and leave the clamp to flatten it
        * against an edge. Dropping the old offsets is the honest reading.
        */
+      label={label}
       storageKey="koda.fab.place.v3"
       onPress={onPress}
       className={[

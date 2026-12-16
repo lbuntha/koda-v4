@@ -468,6 +468,28 @@ because mastery tracking aggregates on it.
 
 ### 7.1 Tests and completion
 
+Run `npm run content:check` before submitting bundled content. The same
+checks run before `npm run build`. They load the registered activities,
+check age bands and concept prerequisites, and validate lesson guidance.
+The first 921 course positions have a compatibility check covering the
+lesson reference, concept key and practice flag. Append new levels at the
+end. If an existing position must change, review saved progress and test
+the migration before updating the baseline in `src/curriculum/content.test.ts`.
+
+Keep the reusable activity reference in `activity` as `skillId/activityId`.
+For a teaching lesson, put the prompt, objective, tip and ordered instructions
+in `params.play.audioPrompt`, `targetObjective`, `kidTip` and `stepByStep`.
+Use `params.question.practice: true` for independent practice. Practice
+does not need instructions or a teaching strategy.
+
+`lessonTeaching(lesson)` in `src/curriculum/lessonTeaching.ts` resolves the
+strategy from the activity. Most lessons use `lesson-steps`. Tangram's board
+uses `piece-placement` and its area activity uses `area-units`. Both supply
+their own hints and use the concept description as the default objective.
+An optional `teaching.strategyId` must match the activity's supported method.
+When adding a new contextual method, register it with its activity and test
+the guidance before using it in lessons.
+
 Use [SKILL_DEVELOPMENT.md §11](SKILL_DEVELOPMENT.md#11-validation-matrix) for the
 validation matrix and §14 for release checks. The shared contract/smoke tests do
 not prove all modes or answer correctness. Add interaction, content, practice,

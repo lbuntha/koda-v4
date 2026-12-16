@@ -5,7 +5,7 @@ import type {
   SkillResult,
   SoundType,
 } from "../../types";
-import type { LessonEntry, SupportKind } from "../../../lib/learning/events";
+import type { LessonEntry, SupportKind, TeachingUse } from "../../../lib/learning/events";
 import type { AnswerReport } from "../../../lib/learning/tracker";
 import type { HapticType } from "../../../utils/haptics";
 
@@ -162,8 +162,8 @@ export function createFakeKoda(options: FakeKodaOptions = {}): FakeKoda {
         record("learning.startLesson", entry, levelNumber),
       present: (question) => record("learning.present", question),
       answered: (report: AnswerReport) => record("learning.answered", report),
-      supportUsed: (support: SupportKind, hintLevel?: number) =>
-        record("learning.supportUsed", support, hintLevel),
+      supportUsed: (support: SupportKind, hintLevel?: number, teaching?: TeachingUse) =>
+        record("learning.supportUsed", support, hintLevel, ...(teaching ? [teaching] : [])),
       completeLesson: (extras) => record("learning.completeLesson", extras),
       abandonLesson: () => record("learning.abandonLesson"),
     },

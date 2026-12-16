@@ -235,17 +235,20 @@ describe("Koda's Home room", () => {
     expect(avatar.root.position.z).toBeCloseTo(spotById("shelf").stand.z, 1);
   });
 
-  it("demonstrates Run in place and stops when Copy Koda clears the cue", () => {
+  it("shows a dance move in place on the play mat", () => {
     const { home, avatar } = room();
     home.update(1 / 60, 0);
     const origin = avatar.root.position.clone();
-    home.move("run");
-    for (let i = 0; i < 60; i++) home.update(1 / 60, i / 60);
-    expect(avatar.setPose.mock.calls.some(([pose]) => pose.swing > 1.2)).toBe(true);
-    expect(avatar.root.position).toEqual(origin);
-    home.move(null);
-    home.update(1 / 60, 1);
-    expect(avatar.setPose.mock.lastCall![0].jump).toBe(0);
+    home.dance("jump");
+    let highest = 0;
+    for (let i = 0; i < 60; i++) {
+      home.update(1 / 60, i / 60);
+      highest = Math.max(highest, avatar.setPose.mock.lastCall![0].jump ?? 0);
+    }
+    expect(highest).toBeGreaterThan(0.05);
+    expect(avatar.root.position.x).toBeCloseTo(origin.x);
+    expect(avatar.root.position.z).toBeCloseTo(origin.z);
+    for (const move of ["wave", "spin", "stretch", "cheer", "nod", "point"] as const) expect(() => home.dance(move)).not.toThrow();
   });
 
   it("turns Koda by hand with a drag", () => {

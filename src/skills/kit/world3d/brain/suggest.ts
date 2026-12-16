@@ -9,6 +9,7 @@
  *
  *  1 timesUp     the day's minutes are spent or it is outside allowed hours
  *  2 finishSoon  a few minutes left and the plan is not done
+ *    encouragement  acknowledge effort once per kind each day
  *  3 fixMistakes the plan has mistakes waiting
  *    goalNear    one of the parent's goals is a step or a day away
  *  4 rest        studied a while without a break
@@ -27,7 +28,7 @@
  * needs (time, the plan, mistakes) are never rested.
  */
 
-export type Need = "timesUp" | "finishSoon" | "fixMistakes" | "goalNear" | "rest" | "studyTime" | "bedtime" | "interest" | "fun";
+export type Need = "encouragement" | "timesUp" | "finishSoon" | "fixMistakes" | "goalNear" | "rest" | "studyTime" | "bedtime" | "interest" | "fun";
 
 /** Something a place can do for a child, and which needs it serves. */
 export interface Offer {
@@ -48,6 +49,8 @@ export interface SuggestMemory {
   last: string | null;
   /** Suggestions shown this visit. */
   shown: number;
+  /** Only message categories are remembered, never lesson results. */
+  encouraged?: { day: string; kinds: string[] };
   /** When each need was last declined ("Not now"), in ms. */
   declined: Partial<Record<Need, number>>;
   /** Answers by idea (`need:offer`), the last DIARY_DAYS days. Kept across days. */
@@ -55,6 +58,7 @@ export interface SuggestMemory {
 }
 
 export interface SuggestContext {
+  encouragement?: { kind: string; band: string } | null;
   nowMs: number;
   hour: number;
   /** Minutes still allowed today, or null for no cap. */
@@ -126,6 +130,12 @@ function needed(need: Need, ctx: SuggestContext): Record<string, string> | null 
       return planOpen && ctx.minutesLeft !== null && ctx.minutesLeft <= FINISH_SOON_MIN
         ? { n: String(ctx.minutesLeft), steps: String(plan!.total - plan!.done) }
         : null;
+    case "encouragement": {
+      const { encouragement, day, memory } = ctx;
+      if (!encouragement || !day || ctx.studiedSinceBreak >= REST_AFTER_MIN) return null;
+      if (memory.encouraged?.day === day && memory.encouraged.kinds.includes(encouragement.kind)) return null;
+      return { ...encouragement, day };
+    }
     case "fixMistakes":
       if (!planOpen || plan!.fixesLeft <= 0) return null;
       return {
@@ -181,7 +191,7 @@ function ordered(need: Need, fits: readonly Offer[], memory: SuggestMemory, day:
   return [...tied.slice(shift), ...tied.slice(0, shift), ...open.slice(tied.length)];
 }
 
-const LADDER: readonly Need[] = ["timesUp", "finishSoon", "fixMistakes", "goalNear", "rest", "studyTime", "bedtime", "interest", "fun"];
+const LADDER: readonly Need[] = ["timesUp", "finishSoon", "encouragement", "fixMistakes", "goalNear", "rest", "studyTime", "bedtime", "interest", "fun"];
 
 /** Koda's next suggestion here, or null (nothing fits, or enough said this visit). */
 export function suggest(ctx: SuggestContext, offers: readonly Offer[]): Suggestion | null {
@@ -211,7 +221,13 @@ export function suggest(ctx: SuggestContext, offers: readonly Offer[]): Suggesti
 
 /** Note a suggestion that was shown. */
 export function remember(memory: SuggestMemory, s: Suggestion): SuggestMemory {
-  return { ...memory, last: key(s.need, s.offer), shown: memory.shown + 1 };
+  const next = { ...memory, last: key(s.need, s.offer), shown: memory.shown + 1 };
+  if (s.need === "encouragement") {
+    const { day, kind } = s.values;
+    const kinds = memory.encouraged?.day === day ? memory.encouraged.kinds : [];
+    next.encouraged = { day, kinds: [...new Set([...kinds, kind])] };
+  }
+  return next;
 }
 
 /** An answer in the diary, dropping days older than DIARY_DAYS. */

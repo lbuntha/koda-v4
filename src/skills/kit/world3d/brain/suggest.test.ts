@@ -163,3 +163,21 @@ describe("Koda knows the parent's goals", () => {
   });
 });
 
+
+describe("companion encouragement", () => {
+  const offers: Offer[] = [...OFFERS, { id: "encourage", needs: ["encouragement"] }];
+  const today = ctx({ day: "2026-12-16", encouragement: { kind: "improved", band: "guided" } });
+  it("remembers each kind for the day and respects the visit limit", () => {
+    const idea = suggest(today, offers)!;
+    expect(idea.need).toBe("encouragement");
+    const memory = remember(EMPTY_MEMORY, idea);
+    expect(suggest({ ...today, memory }, offers)?.need).toBe("studyTime");
+    expect(suggest({ ...today, memory, day: "2026-12-17" }, offers)?.need).toBe("encouragement");
+    expect(suggest({ ...today, memory: { ...memory, shown: MAX_PER_VISIT } }, offers)).toBeNull();
+  });
+  it("leaves time limits and breaks in charge", () => {
+    expect(suggest({ ...today, timeUp: true }, offers)?.need).toBe("timesUp");
+    expect(suggest({ ...today, minutesLeft: 2 }, offers)?.need).toBe("finishSoon");
+    expect(suggest({ ...today, studiedSinceBreak: 20 }, offers)?.need).toBe("rest");
+  });
+});

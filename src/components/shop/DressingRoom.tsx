@@ -1,7 +1,7 @@
 import { RUN, WALK, runCycle } from "../../skills/kit/world3d/avatar/walk";
 import { useRef, type ReactNode } from "react";
 import { World3D, type PlaceBuilder, type PlaceHandle } from "../../skills/kit/world3d/World3D";
-import type { KodaMove } from "../CopyKoda";
+import type { KodaMove } from "../kodaMove";
 import type { Outfit } from "../../lib/wardrobe";
 import type { KodaAvatarId } from "../../lib/kodaAvatarIds";
 import type { MascotState } from "../../lib/kodaFace";

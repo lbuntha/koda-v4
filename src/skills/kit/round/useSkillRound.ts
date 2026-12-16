@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PracticeProgressAPI } from "../../../lib/practiceProgress";
 import type { KodaSDK, RoundChallenge, SkillResult } from "../../types";
-import type { ErrorKind, SupportKind } from "../../../lib/learning/events";
+import type { ErrorKind, SupportKind, TeachingUse } from "../../../lib/learning/events";
 import { scoreRound, type RoundScore } from "./scoreRound";
 import { playAnswerSound } from "./answerSound";
 
@@ -139,6 +139,8 @@ export interface RoundController {
   question: RoundQuestion;
   /** Attempts on the open question, starting at 1. */
   attempt: number;
+  /** A fresh question following a retry or teaching support. */
+  followUp?: boolean;
   /** Correct-first-time answers so far. What stars are scored from. */
   firstTryCount: number;
   feedback: RoundFeedback | null;
@@ -149,7 +151,7 @@ export interface RoundController {
   /** Move on from the feedback: next question, or finish the round. */
   advance(): void;
   /** A hint, replay or reveal was taken. */
-  useSupport(kind: SupportKind, hintLevel?: number): void;
+  useSupport(kind: SupportKind, hintLevel?: number, teaching?: TeachingUse): void;
   /** The hint ladder for the open question. Reset by `advance` and `restart`. */
   hint: HintController;
   /** Start again at question 1. */
@@ -185,6 +187,8 @@ export function useSkillRound({
   const [index, setIndex] = useState(startAt);
   const [question, setQuestion] = useState<RoundQuestion>(() => nextQuestion(startAt));
   const [attempt, setAttempt] = useState(1);
+  const [followUp, setFollowUp] = useState(false);
+  const assisted = useRef(false);
   const [firstTryCount, setFirstTryCount] = useState(resumed?.correctFirstTry ?? 0);
   const [feedback, setFeedback] = useState<RoundFeedback | null>(null);
   const [score, setScore] = useState<RoundController["score"]>(null);
@@ -255,7 +259,9 @@ export function useSkillRound({
   // The round opens once. `startLesson` must land before the first `present`,
   // or the first question's response time is measured against nothing.
   useEffect(() => {
-    if (openedRef.current) return;
+    // StrictMode's second mount must still close the round on the real unmount,
+    // or a child who quits mid-lesson never leaves a lesson_abandoned behind.
+    if (openedRef.current) return () => koda.learning.abandonLesson();
     openedRef.current = true;
 
     koda.learning.startLesson(entry, levelNumber);
@@ -399,6 +405,8 @@ export function useSkillRound({
 
     const n = index + 1;
     const q = fns.current.nextQuestion(n);
+    setFollowUp(missedRef.current || assisted.current);
+    assisted.current = false;
     missedRef.current = false;
     // A new question starts with the hint closed and the ladder back at the
     // bottom. Every activity used to do this itself, in an effect on the
@@ -414,8 +422,9 @@ export function useSkillRound({
   }, [feedback, firstTryCount, index, totalQuestions, finish, koda, levelNumber, present, remember]);
 
   const useSupport = useCallback(
-    (kind: SupportKind, hintLevel?: number) => {
-      koda.learning.supportUsed(kind, hintLevel);
+    (kind: SupportKind, hintLevel?: number, teaching?: TeachingUse) => {
+      if (kind !== "audio_replay") assisted.current = true;
+      koda.learning.supportUsed(kind, hintLevel, teaching);
       koda.log(
         kind === "audio_replay" ? "PLAY_AUDIO" : "OPEN_TIP",
         `Support used: ${kind}`,
@@ -461,6 +470,8 @@ export function useSkillRound({
     const q = fns.current.nextQuestion(1);
     missedRef.current = false;
     finishedRef.current = false;
+    assisted.current = false;
+    setFollowUp(false);
     deepestHintRef.current = 0;
     setHintRung(0);
     setIndex(1);
@@ -477,6 +488,7 @@ export function useSkillRound({
     index,
     question,
     attempt,
+    followUp,
     firstTryCount,
     feedback,
     score,

@@ -13,6 +13,7 @@ export function driveAvatar(avatar: KodaAvatarHandle, pose: ActorPose): void {
     twist: pose.twist,
     landing: pose.nod,
     tilt: pose.tilt,
+    headTurn: pose.headTurn,
     talk: pose.talk,
     point: pose.point,
     delight: pose.delight,

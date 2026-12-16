@@ -13,9 +13,6 @@ import {
 import { UILessonIcon, UIMenu, UIMenuItem, UIProgressBar, UISpinner } from "../../../components/ui";
 import { useKodaAvatar } from "../../../lib/useKodaAvatar";
 import { KodaFace } from "../../../components/KodaFace";
-import { KodaAskModal } from "../../../components/KodaAskModal";
-import { LiveVoiceCoachModal } from "../../../components/LiveVoiceCoachModal";
-import { useKoda } from "../../../lib/useKoda";
 import { playChrome } from "../round/answerSound";
 import { SvgAsset } from "../../../assets/svg";
 import { PreferencesAPI } from "../../../lib/preferences";
@@ -40,19 +37,7 @@ const ActivityTrail = lazy(() =>
   })),
 );
 
-/**
- * What Koda is told about the question on screen.
- *
- * Both ways of asking use it — the written panel puts it in the prompt, the
- * voice coach opens on it — because a child who taps for help mid-round is
- * asking about *this* question, and an assistant that has to be told which one
- * is worse than no assistant.
- *
- * `SkillRound` builds one from what it already knows, so a skill gets Koda
- * without wiring anything. The two callbacks are the voice coach's alone: it
- * can celebrate an answer and move a child on, which the written panel does
- * not, so a skill that has nothing to hand over simply omits them.
- */
+/** @deprecated Compatibility for older skills. No question context is transmitted. */
 export interface SkillVoiceContext {
   topic: string;
   questionText: string;
@@ -87,12 +72,7 @@ export interface SkillRoundTopBarProps {
    * counting's opens its level picker — rather than plain text.
    */
   identity?: React.ReactNode;
-  /**
-   * What Koda is told about the question on screen. `SkillRound` always builds
-   * one; a skill supplies its own only to add the voice coach's two callbacks
-   * or to word the context better than the round can.
-   */
-  voice?: SkillVoiceContext;
+  onHelp?(): void;
   /** Extra controls, placed before the sound toggle. Rarely needed. */
   extras?: React.ReactNode;
   /**
@@ -137,7 +117,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
   totalQuestions,
   onExit,
   identity,
-  voice,
+  onHelp,
   extras,
   scored = false,
 }) => {
@@ -147,8 +127,6 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
   const showStreak = useStreakOn();
   const [standing, setStanding] = useState<{ streakDays: number; xp: number } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-  const [showVoice, setShowVoice] = useState(false);
-  const [showAsk, setShowAsk] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // This is the existing Settings preference, subscribed rather than copied.
@@ -161,27 +139,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
     PreferencesAPI.update({ voiceEnabled: !voiceEnabled });
   };
 
-  /*
-   * Koda, mid-round.
-   *
-   * The bar used to carry a voice-only button that no skill ever passed the
-   * prop for, so the one screen a child is actually stuck on was the one screen
-   * with no help on it — and the button, where it did appear, asked neither the
-   * deployment nor the plan, so it could open a session that was then refused.
-   * `useKoda` answers all three at once, and `mode` decides which panel a tap
-   * opens — the same answer the floating button gets, so the tap means the same
-   * thing here as it does on the home screen.
-   *
-   * That floating button still stays out of a round on purpose: it would sit on
-   * top of the thing being worked on. This is its stand-in.
-   */
-  const help = useKoda();
-  const mode = help.mode;
-  const writes = help.access("chat").offered;
-  const talks = help.access("voice").offered;
   const avatar = useKodaAvatar();
-  const askKoda = () =>
-    mode && help.ask(mode, () => (mode === "voice" ? setShowVoice(true) : setShowAsk(true)));
 
   // Read as the round opens and again once it is scored: the figures move when
   // a round ends, not mid-question, and the host has recorded the practice by
@@ -313,12 +271,12 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
                 </span>
               </div>
 
-              {mode && (
+              {onHelp && (
                 <button
                   type="button"
                   onClick={() => {
                     playChrome(koda, "pop");
-                    askKoda();
+                    onHelp();
                   }}
                   /* The character is the whole button, at every width. A word
                      beside it said what the face already says, and in English
@@ -416,46 +374,6 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
         </div>
       )}
 
-      {/* Both ways of asking, on the question the child is looking at. Mounted
-          whenever this deployment offers either, not when a skill remembers to
-          pass a prop — help that depends on the skill author is help a child
-          does not have. */}
-      {writes && (
-        <KodaAskModal
-          isOpen={showAsk}
-          onClose={() => setShowAsk(false)}
-          onStartVoice={() => setShowVoice(true)}
-          context={{
-            topic: voice?.topic ?? title,
-            question: voice?.questionText,
-            where: voice?.problemContext,
-          }}
-        />
-      )}
-
-      {talks && (
-        <LiveVoiceCoachModal
-          isOpen={showVoice}
-          onClose={() => setShowVoice(false)}
-          currentLevel={levelNumber ?? 1}
-          currentTopic={voice?.topic ?? title}
-          currentQuestionText={voice?.questionText}
-          currentQuestionIndex={questionIndex}
-          totalQuestions={totalQuestions}
-          currentProblemContext={voice?.problemContext}
-          studentName="Math Explorer"
-          onAwardXp={voice?.onAwardXp}
-          onNextQuestion={voice?.onNextQuestion}
-          onSwitchToText={
-            writes
-              ? () => {
-                  setShowVoice(false);
-                  setShowAsk(true);
-                }
-              : undefined
-          }
-        />
-      )}
     </>
   );
 };

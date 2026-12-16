@@ -1,3 +1,4 @@
+import { companionMoment, type CompanionMoment } from "../../lib/companion";
 import React from "react";
 import { earnPlanDone } from "../../lib/coinEarner";
 import { getCourseLessons } from "../../curriculum";
@@ -13,8 +14,8 @@ import { TodaySkips } from "../../lib/todaySkips";
 import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, type TodayPlan } from "../../lib/todayPlan";
 import { BookStore } from "../../library/bookStore";
 import { TraceShelf } from "../../trace/data/shelf";
-import { readReview } from "../../lib/learning/review";
-import { LearningLog, activeLearnerId, localDayOf } from "../../lib/learning/learningLog";
+import { readPlanningProfile } from "../../lib/childProfile";
+import { LearningLog, localDayOf } from "../../lib/learning/learningLog";
 import { useStudyGate } from "../../lib/sessionTime";
 import { ChildSettingsAPI } from "../../lib/childSettings";
 import { XpToday } from "../../lib/xpToday";
@@ -35,6 +36,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   puzzle: boolean;
 }): {
   plan: TodayPlan | null;
+  encouragement: CompanionMoment | null;
   /** One per step: done here or on another device. */
   done: boolean[];
   learner: string;
@@ -46,7 +48,6 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   const isParent = Boolean(session && !session.learnerId && can("learner:create"));
   const subjectCatalog = useSubjects();
   const { left } = useStudyGate();
-  const settings = ChildSettingsAPI.current();
   const { skills, viewer } = useSkillCatalog(completedLevels);
   const { registrations } = useSkillRegistrations();
   useBilling();
@@ -59,7 +60,8 @@ export function useTodayPlan({ completedLevels, puzzle }: {
     return () => offs.forEach((off) => off());
   }, []);
 
-  const learner = activeLearnerId();
+  const now = new Date();
+  const { learner, today, settings, age, history, review, daysAway } = readPlanningProfile(now);
   const lessons = getCourseLessons(viewer);
   const byRef = new Map(lessons.map((lesson) => [`${lesson.skillId}/${lesson.id}`, lesson]));
   const byLevel = new Map(lessons.map((lesson) => [lesson.levelNumber, lesson]));
@@ -77,19 +79,6 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   const preferredSkills = new Set(
     Object.keys(subjectCatalog.assignments).filter((id) => settings.priorities?.includes(subjectCatalog.assignments[id])),
   );
-  /** Whole days since this learner last finished something; null if never. */
-  const daysAway = (): number | null => {
-    const today = localDayOf(new Date());
-    let last: string | null = null;
-    for (const e of LearningLog.all()) {
-      if (e.learnerId === learner && e.type === "lesson_completed" && e.entry !== "preview" && e.localDay < today) {
-        if (!last || e.localDay > last) last = e.localDay;
-      }
-    }
-    if (!last) return null;
-    return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${last}T00:00:00Z`)) / 86_400_000);
-  };
-
   const read = todayPicks.read ? { bookId: todayPicks.read.book.id, title: todayPicks.read.book.title } : null;
   const write = todayPicks.write ? { collectionId: todayPicks.write.collection.id, title: todayPicks.write.collection.title } : null;
   const color = todayPicks.color ? { collectionId: todayPicks.color.collection.id, title: todayPicks.color.collection.title } : null;
@@ -99,21 +88,20 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   const frozen = isParent || !skills.length
     ? null
     : planFor(learner, {
-        day: localDayOf(new Date()),
-        now: new Date(),
+        day: today,
+        now,
         reviewOn: settings.reviewEnabled,
         availableMinutes: left,
         goals: settings.goals,
-        store: readReview(learner),
+        store: review,
         canStart: startable,
         newRef: interrupted?.ref,
         lessonChoices: () => dailyLessonChoices({
           learner, viewer, byRef, completedLevels, preferredSkills, startable,
-          history: LearningLog.all(),
-          learnerAge: session?.learnerBirthYear == null ? null : viewer.age,
+          history, learnerAge: age,
         }),
         newIsResume: Boolean(interrupted),
-        daysAway: daysAway(),
+        daysAway,
         read,
         write,
         color,
@@ -130,7 +118,8 @@ export function useTodayPlan({ completedLevels, puzzle }: {
       })
     : frozen;
 
-  const events = plan ? LearningLog.all({ since: planEventsSince(plan) }) : [];
+  const since = plan ? planEventsSince(plan) : null;
+  const events = since ? history.filter(event => event.ts >= since) : [];
   /** Done on this device, from its own log: what this device tells the others. */
   const doneHere = plan ? plan.steps.map((step) => stepDone(step, plan, events, learner)) : [];
   const done = plan ? plan.steps.map((step, i) => doneHere[i] || Boolean(plan.done?.[stepKey(step)])) : [];
@@ -146,5 +135,6 @@ export function useTodayPlan({ completedLevels, puzzle }: {
     if (allDone && day === localDayOf(new Date())) earnPlanDone(learner);
   }, [allDone, day, learner]);
 
-  return { plan, done, learner, startable };
+  const encouragement = companionMoment({ learner, today, age, plan, done, history });
+  return { plan, done, learner, startable, encouragement };
 }

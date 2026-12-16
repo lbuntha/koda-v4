@@ -17,6 +17,7 @@ export type ActStep =
 
 /** What Koda does for each need: `go` marks the walk to the offer's place. */
 const SCRIPTS: Record<Need, readonly (ActStep["kind"] | "go")[]> = {
+  encouragement: ["cheer"],
   timesUp: ["wave", "go"],
   finishSoon: ["go", "point"],
   fixMistakes: ["think", "go", "point"],
@@ -31,6 +32,7 @@ const SCRIPTS: Record<Need, readonly (ActStep["kind"] | "go")[]> = {
 
 /** The steps for a suggestion here. `placeOf` names the place for an offer, or null for none. */
 export function actFor(s: Suggestion, placeOf: (offer: string) => string | null): ActStep[] {
+  if (s.need === "encouragement" && ["welcome", "resume"].includes(s.values.kind)) return [{ kind: "wave" }];
   const to = placeOf(s.offer);
   return SCRIPTS[s.need].flatMap((kind): ActStep[] => {
     if (kind !== "go") return [{ kind } as ActStep];

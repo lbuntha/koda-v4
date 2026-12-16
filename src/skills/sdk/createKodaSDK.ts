@@ -1,10 +1,8 @@
 import { SkillStoreAPI } from "../../lib/skillStore";
-import { tutorHeaders } from "../../lib/tutorApi";
 import {
   isKhmerText,
   isSoundEnabled,
   isVoiceEnabled,
-  playBase64Pcm,
   playSound,
   setSoundEnabled,
   speakKhmer,
@@ -25,7 +23,7 @@ import type {
 } from "../types";
 import { LessonTracker } from "../../lib/learning/tracker";
 import { coinsForCompletedLesson } from "../../lib/learning/lessonCoins";
-import type { LearningContext, LessonCompletedEvent, LessonEntry, SupportKind } from "../../lib/learning/events";
+import type { LearningContext, LessonCompletedEvent, LessonEntry, SupportKind, TeachingUse } from "../../lib/learning/events";
 import type { Recommendation } from "../../lib/learning/recommend";
 import type { AnswerReport } from "../../lib/learning/tracker";
 
@@ -99,42 +97,6 @@ export interface KodaHost {
 export interface RoundObserver {
   answered(report: { questionId: string; correct: boolean }): void;
   completed(): void;
-}
-
-/**
- * How long a spoken line may wait on the server before the device says it.
- *
- * Deliberately short, and shorter than the round's own 2.6s cap on waiting for
- * a word (`useSpokenFinish`). On an unstable connection a request can stall
- * without failing, and every extra second is one where the child hears nothing
- * — and worse, where a late answer arrives to be spoken over the *next*
- * question. The device's own voice, now, beats Koda's voice, eventually.
- */
-const SPEECH_TIMEOUT_MS = 4_000;
-
-async function postJson<T>(
-  path: string,
-  body: Record<string, unknown>,
-  timeoutMs = 0,
-): Promise<T | null> {
-  const controller = timeoutMs > 0 ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-  try {
-    // The Gemini key is the server's now: this sends the session's token and
-    // the tutor server resolves the key behind it.
-    const res = await fetch(path, {
-      method: "POST",
-      headers: await tutorHeaders(),
-      body: JSON.stringify(body),
-      signal: controller?.signal,
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
 }
 
 /**
@@ -300,11 +262,6 @@ export function createKodaSDK(
         const lang = currentLanguage();
         if (lang !== BASE_LANGUAGE) noteHeardLine(skillId, lang, text);
 
-        /*
-         * One voice at a time, however the line is made. A line from the server
-         * starts late, so it takes the speaker now (stopping the one before it)
-         * and gives up if something newer has spoken by the time it arrives.
-         */
         const turn = claimVoice();
 
         // Khmer has no server voice: a Khmer device voice, or silence.
@@ -314,20 +271,6 @@ export function createKodaSDK(
           return;
         }
 
-        const data = await Promise.race([
-          turn.cut.then(() => null),
-          postJson<{ audio?: string }>("/api/tutor/speech", { text, voice: "Kore" }, SPEECH_TIMEOUT_MS),
-        ]);
-        // The coach may have taken the floor, or a newer line the speaker.
-        if (!turn.live() || voiceFloorHeld()) return;
-        if (data?.audio) {
-          const source = playBase64Pcm(data.audio);
-          if (!source) return;
-          turn.onCut(() => source.stop());
-          await Promise.race([turn.cut, new Promise<void>((resolve) => (source.onended = () => resolve()))]);
-          return;
-        }
-        // Server unavailable or no key configured — the browser still speaks.
         turn.onCut(() => window.speechSynthesis?.cancel());
         await Promise.race([turn.cut, new Promise<void>((resolve) => void speakWebSpeech(text, opts?.rate, resolve))]);
       },
@@ -363,24 +306,11 @@ export function createKodaSDK(
       },
     },
 
+    // Legacy skill bundles expect these fallbacks when no tutor is available.
     ai: {
-      async tutor(message: string, ctx: Record<string, unknown> = {}) {
-        const data = await postJson<{ replyText?: string }>("/api/tutor/respond", {
-          userMessage: message,
-          ...ctx,
-        });
-        return data?.replyText ?? "";
-      },
-      async generateProblem(spec: Record<string, unknown>) {
-        return await postJson<unknown>("/api/tutor/generate-problem", spec);
-      },
-      async analyzeDrawing(imageBase64: string, prompt = "") {
-        const data = await postJson<{ feedback?: string }>("/api/tutor/analyze-drawing", {
-          image: imageBase64,
-          prompt,
-        });
-        return data?.feedback ?? "";
-      },
+      async tutor() { return ""; },
+      async generateProblem() { return null; },
+      async analyzeDrawing() { return ""; },
     },
 
     config: {
@@ -409,8 +339,8 @@ export function createKodaSDK(
         tracker?.answered(report);
         host.roundObserver?.answered({ questionId: report.questionId, correct: report.correct });
       },
-      supportUsed(support: SupportKind, hintLevel?: number) {
-        tracker?.supportUsed(support, hintLevel);
+      supportUsed(support: SupportKind, hintLevel?: number, teaching?: TeachingUse) {
+        tracker?.supportUsed(support, hintLevel, teaching);
       },
       completeLesson(extras) {
         const event = tracker?.completeLesson(extras);

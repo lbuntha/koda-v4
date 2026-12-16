@@ -3,7 +3,7 @@ import { formatDate, formatNumber, useT } from "../../lib/i18n";
 import { useLearningJournal } from "../../lib/learningJournal";
 import { localDayOf } from "../../lib/learning/learningLog";
 import { MIN_EVIDENCE } from "../../lib/learning/mastery";
-import { comparePerformance, type PerformanceWindow } from "../../lib/learning/performance";
+import { comparePerformance, teachingProgress, type PerformanceWindow } from "../../lib/learning/performance";
 import { themeSystem } from "../../lib/themeSystem";
 import { SKILLS } from "../../skills/registry";
 import { skillTitle, useInstalledSkills } from "../../lib/skillStore";
@@ -13,7 +13,7 @@ const windows = ["7", "14"] as const;
 
 export function ReportPerformance({ learnerId }: { learnerId: string }) {
   const { t, language } = useT();
-  const { journal, settled, offline } = useLearningJournal(learnerId);
+  const { journal, settled, offline, teaching } = useLearningJournal(learnerId, { teaching: true });
   const installed = useInstalledSkills();
   const [length, setLength] = useState<PerformanceWindow>(7);
   const [filter, setFilter] = useState("");
@@ -22,6 +22,7 @@ export function ReportPerformance({ learnerId }: { learnerId: string }) {
   const selected = skills.some(s => s.manifest.id === filter) ? filter : "";
   const ids = new Set(selected ? [selected] : skills.map(s => s.manifest.id));
   const { current, previous, points } = comparePerformance(journal.days, localDayOf(new Date()), length, ids);
+  const outcomes = teachingProgress(teaching ?? [], current, ids);
   const date = (day: string) => formatDate(new Date(day + "T12:00:00"), { month: "short", day: "numeric" }, language);
   const description = points == null
     ? t("report.performance.minimum", { count: MIN_EVIDENCE })
@@ -81,8 +82,42 @@ export function ReportPerformance({ learnerId }: { learnerId: string }) {
             </div>
           ))}
           <p className="koda-admin-label rounded-xl bg-surface-muted px-3 py-2 text-ink">{description}</p>
+          {outcomes && <TeachingProgress outcomes={outcomes} days={length} />}
         </div>
       )}
+    </section>
+  );
+}
+
+function TeachingProgress({ outcomes, days }: {
+  outcomes: NonNullable<ReturnType<typeof teachingProgress>>;
+  days: PerformanceWindow;
+}) {
+  const { t, language } = useT();
+  const rows = [
+    ["assisted", outcomes.helpedCorrect, outcomes.shown],
+    ["independent", outcomes.independent, outcomes.checks],
+    ["retained", outcomes.retained, outcomes.reviews],
+  ] as const;
+  return (
+    <section aria-labelledby="teaching-title" className="space-y-2 border-t border-line pt-4">
+      <h3 id="teaching-title" className="font-bold text-ink">{t("report.teaching.title", { count: days })}</h3>
+      <p className="koda-admin-label text-body">{t("report.teaching.basis")}</p>
+      <dl className="divide-y divide-line">
+        {rows.map(([key, correct, total]) => (
+          <div key={key} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2">
+            <dt className="koda-admin-label text-body">{t(`report.teaching.${key}`)}</dt>
+            <dd className="text-sm font-bold tabular-nums text-ink">
+              {total ? t("report.teaching.ratio", {
+                right: formatNumber(correct, language), total: formatNumber(total, language),
+              }) : t("report.teaching.waiting")}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="koda-admin-label rounded-xl bg-surface-muted px-3 py-2 text-ink">
+        {t(`report.teaching.tip.${outcomes.tip}`)}
+      </p>
     </section>
   );
 }

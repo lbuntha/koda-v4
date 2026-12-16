@@ -196,11 +196,7 @@ const SystemPanel: React.FC<{
             ? setting.type === "secret"
             : setting.type !== "secret",
       )
-      // Ask Koda has a page of its own — the switches, the key and the plan
-      // gate in the order the job is done. Drawing the switches here as well
-      // would give an operator two places to change one thing and no way to
-      // know which is authoritative. The key stays in the vault below, because
-      // that tab is every credential this deployment holds.
+      // Legacy tutor switches are retired. The Studio still uses the shared key.
       .filter((setting) => setting.id !== "learning.subjects")
       // Rebus Rush has its own tab, with real controls instead of a JSON box.
       .filter((setting) => setting.id !== "rebus.settings")
@@ -445,7 +441,9 @@ const SystemPanel: React.FC<{
   );
 };
 
-type AdminTab = "scoring" | "shop" | "badges" | "billing" | "keys" | "discovery" | "rebus" | "owners" | "system";
+const TeachingLibrary = React.lazy(() => import("./TeachingLibrary").then(m => ({ default: m.TeachingLibrary })));
+
+type AdminTab = "teaching" | "scoring" | "shop" | "badges" | "billing" | "keys" | "discovery" | "rebus" | "owners" | "system";
 
 /**
  * What runs Koda, rather than what a family uses it with.
@@ -489,6 +487,7 @@ export const AdminPage: React.FC<{
         { id: "badges", label: translate("admin.adminPage.badges") },
         { id: "billing", label: translate("admin.adminPage.billing") },
         { id: "keys", label: translate("admin.adminPage.apiKeys") },
+        { id: "teaching", label: translate("teachingLibrary.title") },
         { id: "discovery", label: translate("discovery.admin.tab") },
         { id: "rebus", label: translate("rebus.admin.tab") },
         // Who owns which Studio content: only for whoever sees everyone's.
@@ -498,6 +497,8 @@ export const AdminPage: React.FC<{
     : [];
 
   const [tab, setTab] = useState<AdminTab>(initialTab);
+  const [openedTeaching, setOpenedTeaching] = useState(false);
+  useEffect(() => { if (tab === "teaching") setOpenedTeaching(true); }, [tab]);
 
   // A tab id can arrive from a stale sidebar, or from a right this account has
   // since lost. Falling back to the first tab they *do* have beats an empty
@@ -532,6 +533,9 @@ export const AdminPage: React.FC<{
           label={translate("admin.adminPage.adminSections")}
         />
       )}
+      {openedTeaching && <div hidden={active !== "teaching"}>
+        <React.Suspense fallback={<SystemSettingsSkeleton />}><TeachingLibrary /></React.Suspense>
+      </div>}
       <div hidden={active !== "scoring"}>
         <ScoringPage embedded />
       </div>

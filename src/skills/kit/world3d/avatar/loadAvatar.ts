@@ -15,6 +15,7 @@ export interface AvatarPoseInput extends Partial<AvatarPose> {
   squash?: number;
   /** Head tilt in radians: the "thinking" pose. */
   tilt?: number;
+  headTurn?: number;
   /** Body height scale with volume kept (>1 stretched, <1 squashed). Wins over `squash`. */
   stretch?: number;
   /** Body pitch at the feet in radians, positive = leaning forward. */
@@ -98,7 +99,10 @@ export async function loadKodaAvatar(
       const s = pose.stretch !== undefined ? { xz: 1 / Math.sqrt(pose.stretch), y: pose.stretch } : pose.squash === undefined ? { xz: 1, y: 1 } : squashAt(pose.squash);
       body.scale.set(s.xz, s.y, s.xz);
       body.rotation.set(pose.lean ?? 0, pose.twist ?? 0, pose.roll ?? 0);
-      if (head) head.rotation.z = pose.tilt ?? 0;
+      if (head) {
+        head.rotation.y = pose.headTurn ?? 0;
+        head.rotation.z = pose.tilt ?? 0;
+      }
     },
     dispose() {
       disposeTree(root);

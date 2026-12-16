@@ -1,3 +1,4 @@
+import { recordTeaching, type TeachingMemory } from "./teachingMemory";
 import { clearAllReview, clearLearnerReview, recordForReview } from "./review";
 import {
   LEARNING_SCHEMA_VERSION,
@@ -169,6 +170,7 @@ export interface SkillTotals {
 }
 
 export interface LearningProfile {
+  teaching?: TeachingMemory;
   schemaVersion: number;
   concepts: Record<string, ConceptTotals>;
   /** Optional so a profile written before skill tracking still loads. */
@@ -504,6 +506,9 @@ type Profiles = Record<string, LearningProfile>;
 function applyToProfile(target: Profiles, event: LearningEvent) {
   if (!event.learnerId) return;
   const profile = target[event.learnerId] ??= emptyProfile();
+  if (profile.teaching || (event.type === "support_used" && event.teaching)) {
+    recordTeaching(profile.teaching ??= {}, event);
+  }
   applyToSkill(profile, event);
   foldConcept(profile.concepts, event);
 }

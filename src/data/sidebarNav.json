@@ -139,9 +139,9 @@
     },
     {
      "id": "koda",
-     "label": "Ask Koda",
+     "label": "Koda",
      "icon": "sparkles",
-     "badge": "Assistant",
+     "badge": "Teaching",
      "requires": "system:write"
     },
     {

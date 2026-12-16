@@ -57,6 +57,19 @@ describe("Koda City", () => {
     expect(await screen.findByRole("heading", { name: "Go into Library?" })).toBeTruthy();
   });
 
+  it("opens the daily plan inside City Hall and returns to the city", async () => {
+    const onOpen = vi.fn();
+    const onBack = vi.fn();
+    render(<KodaCityPage onBack={onBack} onOpen={onOpen} onPlanStep={vi.fn()} />);
+    pick("City Hall");
+    fireEvent.click(await screen.findByRole("button", { name: "Go in" }));
+    expect(await screen.findByRole("heading", { name: /today.s plan/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.queryByRole("heading", { name: /today.s plan/i })).toBeNull();
+    expect(onBack).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
   it("goes back", () => {
     const { onBack } = open();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));

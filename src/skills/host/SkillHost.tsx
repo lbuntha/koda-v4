@@ -1,3 +1,5 @@
+import { preferProven } from "../../lib/learning/teachingMemory";
+import { teachingLibrary } from "../../lib/teachingLibrary";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "../../context/ThemeContext";
 import { getSkill, loadSkill, resolveActivity, skillLoadFailed, useLoadedSkill } from "../registry";
@@ -60,6 +62,7 @@ export interface SkillHostProps {
    * the teacher preview stays out of a child's record.
    */
   lesson?: {
+    skillId?: string;
     lessonId: string;
     conceptKey: string;
     standards?: string[];
@@ -140,6 +143,23 @@ export const SkillHost: React.FC<SkillHostProps> = ({
     : undefined;
   // The skill's games arrive on demand; this re-renders the host when they do.
   const ownerId = activityRef.split("/")[0] ?? "";
+  const lessonOwner = lesson?.skillId ?? ownerId;
+  const lessonId = lesson?.lessonId;
+  const conceptKey = lesson?.conceptKey;
+  const canGuide = entry !== "preview" && !race && !lesson?.practice;
+  const loadGuidance = useMemo<ActivityLesson["loadGuidance"]>(() => {
+    if (!canGuide || !lessonId || !conceptKey) return undefined;
+    const learner = activeLearnerId();
+    // One request on first need, even when a question remounts the help panel.
+    let pending: ReturnType<typeof teachingLibrary.forLesson> | undefined;
+    return async (taskKind, language) => {
+      pending ??= teachingLibrary.forLesson(lessonOwner, lessonId).catch(() => []);
+      const published = await pending;
+      if (activeLearnerId() !== learner) return [];
+      return preferProven(published, LearningLog.profile().teaching,
+        { skillId: lessonOwner, lessonId, conceptKey, taskKind }, language);
+    };
+  }, [canGuide, lessonOwner, lessonId, conceptKey, session?.learnerId]);
   const ownerLoaded = useLoadedSkill(ownerId);
   const activity = resolveActivity(activityRef);
   const { language } = useT();
@@ -390,6 +410,7 @@ export const SkillHost: React.FC<SkillHostProps> = ({
           lesson && {
             id: lesson.lessonId,
             teachingBand,
+            loadGuidance,
             // The id is a poor title, but a visibly wrong one beats a blank bar.
             title: lesson.title ?? lesson.lessonId,
             concept: lesson.concept,

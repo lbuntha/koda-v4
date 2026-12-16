@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "node scripts/generate-svg-ids.mjs && node scripts/generate-art-seed.mjs && node scripts/generate-skill-seed.mjs && tsx server.ts",
     "dev:watch": "node scripts/generate-svg-ids.mjs && tsx watch --clear-screen=false --ignore \"src/**\" --ignore \"dist/**\" --ignore \"dev-dist/**\" server.ts",
+    "content:check": "vitest run src/curriculum/content.test.ts src/curriculum/lessonTeaching.test.ts src/skills/ages.test.ts src/skills/registry.test.ts --maxWorkers=2 --testTimeout=90000",
+    "prebuild": "npm run content:check",
     "build": "node scripts/generate-svg-ids.mjs && node scripts/generate-art-seed.mjs && node scripts/generate-skill-seed.mjs && vite build && node scripts/precompress.mjs && esbuild server.ts --bundle --platform=node --format=cjs --external:vite --external:bufferutil --external:utf-8-validate --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",

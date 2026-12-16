@@ -1,3 +1,4 @@
+import { blinkAt, glanceAt } from "./expression";
 import { RUN, runCycle, runPace, walkRate } from "./walk";
 import { GRAVITY, springStep, type Vec3 } from "../physics";
 import { pushOut, type Area, type Solid } from "./solids";
@@ -72,6 +73,8 @@ export interface ActorPose {
   nod: number;
   /** Head tilt sideways: thinking. */
   tilt: number;
+  /** Local head turn in radians, independent of foot and navigation direction. */
+  headTurn?: number;
   talk: number;
   point: number;
   delight: number;
@@ -212,7 +215,7 @@ type Done = () => void;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const approach = (now: number, target: number, rate: number, dt: number) => now + (target - now) * Math.min(1, dt * rate);
 
-export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, gait: "standard" | "planted" = "standard"): Actor {
+export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, gait: "standard" | "planted" = "standard", { expressive = false } = {}): Actor {
   const planted = gait === "planted";
   let x = start.x;
   let z = start.z;
@@ -279,6 +282,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
   let point = 0;
   let thinkLeft = 0;
   let tilt = 0;
+  let headTurn = 0;
+  let headTilt = 0;
   let delight = 0;
   let wave = 0;
 
@@ -799,6 +804,17 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       thinkLeft = Math.max(0, thinkLeft - dt);
       tilt = approach(tilt, thinkLeft > 0 ? 0.25 : 0, 8, dt);
 
+      if (expressive) {
+        // The head leads a turn, then eases back as the feet catch up. Keep demonstrations clear.
+        const free = !asleep && !sitAmount && !seat && !fallen && !show && grounded &&
+          !talking && !pointing && thinkLeft === 0;
+        const turn = targetYaw === null ? 0 : Math.max(-0.32, Math.min(0.32, wrap(targetYaw - yaw) * 0.65));
+        const glance = free && standing && waited > 0.65 ? glanceAt(clock) : 0;
+        headTurn += ((free ? turn || glance : 0) - headTurn) * (1 - Math.exp(-dt * (turn ? 16 : 8)));
+        const target = asleep || sitAmount ? 0 : delight * 0.09 - glance * 0.22;
+        headTilt += (target - headTilt) * (1 - Math.exp(-dt * 6));
+      }
+
       current = {
         x: x + swayX * Math.cos(yaw),
         y: y + (posture === "sit" ? sitAmount * (seatY - SIT_HIP) : sitAmount * (seatY + LIE_BACK)),
@@ -812,12 +828,13 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         lean: lean.x,
         stretch: stretch.x,
         nod: nod.x,
-        tilt,
+        tilt: tilt + headTilt,
+        headTurn,
         talk,
         point,
         delight,
         wave,
-        blink: asleep ? 1 : clock % 3.7 < 0.12 ? 1 : 0,
+        blink: asleep ? 1 : expressive ? blinkAt(clock) : clock % 3.7 < 0.12 ? 1 : 0,
         twist: Math.sin(phase) * 0.07 * Math.min(1, speed / 2) * airBlend,
         roll: Math.cos(phase) * (planted ? -0.04 : 0.04) * Math.min(1, speed / 2) * airBlend + showRoll,
         footfall,

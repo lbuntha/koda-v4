@@ -24,33 +24,19 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it("discards a speech response that arrives after leaving the question", async () => {
-  let respond!: (response: Response) => void;
-  const fetchSpeech = vi.fn((_url: string, _request: RequestInit) =>
-    new Promise<Response>((resolve) => { respond = resolve; })
-  );
+it("reads via the device without a tutor request and ignores late callbacks after stop", async () => {
+  const fetchSpeech = vi.fn();
   vi.stubGlobal("fetch", fetchSpeech);
-
   const speaking = say("What animal is Pip?", "en");
-  await vi.waitFor(() => expect(fetchSpeech).toHaveBeenCalledOnce());
+  expect(speakWebSpeech).toHaveBeenCalledOnce();
   stop();
-  expect(fetchSpeech.mock.calls[0][1].signal?.aborted).toBe(true);
-  respond(Response.json({ audio: "late audio" }));
-
+  speakWebSpeech.mock.calls[0][2]();
   await expect(speaking).resolves.toBe(false);
+  expect(fetchSpeech).not.toHaveBeenCalled();
   expect(playBase64Pcm).not.toHaveBeenCalled();
-  expect(speakWebSpeech).not.toHaveBeenCalled();
 });
 
-it("stops server audio already playing when a child answers", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ audio: "question audio" })));
-  const source = { onended: null, stop: vi.fn() };
-  playBase64Pcm.mockReturnValueOnce(source);
-  const speaking = say("What animal is Pip?", "en");
-  await vi.waitFor(() => expect(playBase64Pcm).toHaveBeenCalledOnce());
-
-  stop();
-
-  expect(source.stop).toHaveBeenCalledOnce();
-  await expect(speaking).resolves.toBe(false);
+it("finishes a device narration", async () => {
+  speakWebSpeech.mockImplementationOnce((_text, _rate, done) => done());
+  await expect(say("What animal is Pip?", "en")).resolves.toBe(true);
 });

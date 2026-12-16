@@ -1,3 +1,4 @@
+import { ChildSettingsAPI } from "../../../lib/childSettings";
 import React, { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { Box } from "lucide-react";
@@ -9,10 +10,11 @@ import { SkillHint } from "./SkillHint";
 import { SkillGuide, type WorkedExample } from "./SkillGuide";
 import { PracticeRoundCompleteModal, type RoundResultsView } from "./RoundCompleteModal";
 import { SkillRoundTopBar, type SkillVoiceContext } from "./SkillRoundTopBar";
-import { retryMessage, teachingContext } from "../teaching";
+import { retryMessage } from "../teaching";
 import { withoutPracticeLabel } from "../practice";
 import type { RoundController } from "../round/useSkillRound";
-import type { GuideController } from "../round/useGuide";
+import { TeachingPrompt } from "./TeachingPrompt";
+import { coachMode, isGuideQuiet, type GuideController } from "../round/useGuide";
 import { useT } from "../../../lib/i18n";
 
 /**
@@ -28,6 +30,8 @@ const PRAISE_MS = 2300;
 const HINT_PANEL_ID = "skill-round-hint";
 
 export interface SkillRoundProps {
+  /** Non-scored interactions such as a piece that does not fit. */
+  placementMisses?: number;
   koda: KodaSDK;
   /** Which lesson is running, for the bar and the completion modal. */
   lesson?: ActivityLesson;
@@ -143,13 +147,13 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   onExit,
   onReadAloud,
   hints = [],
+  placementMisses = 0,
   guide,
   guideMethod,
   guideExample,
   children,
   iconName,
   iconTone,
-  voice,
   tagLabels,
   contextTag,
   extras,
@@ -212,25 +216,16 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
     milestone: koda.config.get("milestoneLabel", "") || undefined,
   };
 
-  /*
-   * What Koda is told about the question on screen.
-   *
-   * Built here rather than asked of the skill, because everything it needs is
-   * already on this component — the lesson, the question in words, where the
-   * child is in the round — and a skill that forgot to pass it left a child
-   * with no help exactly where they were stuck. A skill that wants to hand over
-   * more, including the two things only the voice coach can do, still can.
-   */
   const band = lesson?.practice ? undefined : lesson?.teachingBand;
-  const help: SkillVoiceContext = {
-    topic: lesson?.concept ?? title,
-    questionText: prompt,
-    problemContext: `Question ${round.index} of ${totalQuestions} in "${title}"${
-      lesson?.concept ? `, which teaches ${lesson.concept}` : ""
-    }.`,
-    ...voice,
-  };
-  help.problemContext = teachingContext(help.problemContext, band);
+  React.useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
+  const coaching = !lesson?.practice && ChildSettingsAPI.current().aiHelpEnabled &&
+    koda.config.isEnabled("guide_coach", true) && !isGuideQuiet(koda.skillId);
+  const misses = Math.max(round.attempt - 1, placementMisses);
+  const [request, setRequest] = React.useState<string | null>(null);
+  const questionKey = JSON.stringify([lesson?.id, round.index, round.question.id, misses]);
+  const requested = request === questionKey;
+  const ask = lesson?.loadGuidance ? () => setRequest(requested ? null : questionKey)
+    : guide?.rungs ? guide.ask : hints.length ? round.hint.toggle : undefined;
 
   /*
    * Move on by itself after a right answer.
@@ -335,7 +330,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
         questionIndex={round.index}
         totalQuestions={totalQuestions}
         onExit={onExit}
-        voice={help}
+        onHelp={coaching && !round.feedback && !scored && !nudge && !guide?.open && !guide?.exampleOpen && !round.hint.open ? ask : undefined}
         extras={extras}
         scored={scored}
       />
@@ -390,6 +385,13 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
             />
           ) : (
             <SkillHint koda={koda} hints={hints} hint={round.hint} id={HINT_PANEL_ID} />
+          )}
+          {lesson?.loadGuidance && coaching && (requested || misses > 0 || round.followUp) && (
+            <TeachingPrompt key={lesson.id} load={lesson.loadGuidance} round={round} hints={hints}
+              requested={requested} fallback={prompt || title} onDismiss={() => setRequest(null)}
+              onRequestOnly={!requested && coachMode(koda.config.get("coachMode", "ladder")) === "once"}
+              misses={misses}
+              paused={round.hint.open || !!guide?.open || !!guide?.exampleOpen || !!nudge} />
           )}
           {koda.ui.playIn3D && !round.feedback && (
             <div className="flex justify-end">

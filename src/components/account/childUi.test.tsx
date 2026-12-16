@@ -446,7 +446,7 @@ describe("the parent's controls, mounted", () => {
       "Play hours",
       "Starting lesson",
       "Koda's help",
-      "Ask Koda avatar",
+      "Koda avatar",
       "Streak",
     ]) {
       expect(screen.getByRole("heading", { name: title }), `${title} is missing`).toBeTruthy();
@@ -455,7 +455,7 @@ describe("the parent's controls, mounted", () => {
 
   it("offers six avatars and patches only the selected appearance", () => {
     const onChange = draw({ personaId: "vega" });
-    const picker = screen.getByRole("group", { name: "Ask Koda avatar" });
+    const picker = screen.getByRole("group", { name: "Koda avatar" });
     expect(within(picker).getAllByRole("radio")).toHaveLength(6);
     expect((within(picker).getByRole("radio", { name: "Bear" }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(within(picker).getByRole("radio", { name: "Penguin" }));
@@ -569,7 +569,7 @@ describe("the parent's controls, mounted", () => {
     expect(onChange).toHaveBeenCalledWith({ aiHelpEnabled: false });
   });
 
-  it("says the plan does not cover Koda rather than pretending it does", () => {
+  it("offers prepared guidance on every plan", () => {
     render(
       <ChildSettingsFields
         value={CHILD_SETTINGS_DEFAULTS}
@@ -579,7 +579,7 @@ describe("the parent's controls, mounted", () => {
       />,
     );
 
-    expect(screen.getByText(/Not included in your plan/)).toBeTruthy();
+    expect(screen.getByText(/prepared lesson help/)).toBeTruthy();
   });
 
   it("names the unit the flame counts in, rather than a frequency", () => {

@@ -1,25 +1,9 @@
-/**
- * Reading a story aloud, under the same rules as every skill.
- *
- * The rules come from the skill SDK, restated for a module that is not a skill:
- * yield while the live voice coach holds the floor; honour the learner's own
- * "Koda's Voice" switch; a recorded clip first; then the server's voice; then the
- * device's.
- *
- * Khmer is the exception and deliberately so. Neither the server voice nor most
- * devices can read Khmer, and a Khmer sentence read by an English voice is noise
- * a child will try to imitate. So Khmer is only spoken from a recording or a
- * device voice that is actually Khmer — and `canSpeak` says so up front, so a page
- * can leave out a speaker button rather than show one that stays silent.
- */
-
+/** Play prepared recordings first, then the matching device voice. */
 import { playClip, stopClip, voiceFloorHeld } from "../lib/voiceClips";
-import { tutorHeaders } from "../lib/tutorApi";
-import { isVoiceEnabled, playBase64Pcm, speakWebSpeech } from "../utils/audio";
+import { isVoiceEnabled, speakWebSpeech } from "../utils/audio";
 import type { Language, Passage, Sentence } from "./data/passage";
 import { cachedClipUrl, clipUrl } from "./clips";
 
-const SERVER_TIMEOUT_MS = 4_000;
 
 function deviceVoiceFor(lang: Language): SpeechSynthesisVoice | null {
   try {
@@ -43,30 +27,11 @@ export function voiceStatus(lang: Language): "ok" | "off" | "no-voice" {
 /** Whether anything can read this language aloud on this device right now. */
 export const canSpeak = (lang: Language): boolean => voiceStatus(lang) === "ok";
 
-async function serverVoice(text: string, controller: AbortController): Promise<string | null> {
-  const timer = setTimeout(() => controller.abort(), SERVER_TIMEOUT_MS);
-  try {
-    const res = await fetch("/api/tutor/speech", {
-      method: "POST",
-      headers: await tutorHeaders(),
-      body: JSON.stringify({ text, voice: "Kore" }),
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { audio?: string };
-    return data.audio ?? null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 let playing: HTMLAudioElement | null = null;
 let playingFrame: number | null = null;
 let audioElement: HTMLAudioElement | null = null;
 let finishPlaying: ((played: boolean) => void) | null = null;
-let cancelServerSpeech: (() => void) | null = null;
+let cancelDeviceSpeech: (() => void) | null = null;
 let recordingRun = 0;
 
 /** One configured media element is reused so iOS keeps playback permission between sentences. */
@@ -159,52 +124,35 @@ export async function say(text: string, lang: Language, clipId?: string, onTime?
   const finished = new Promise<void>((resolve) => (done = resolve));
   if (playClip(text, 1, done)) return finished.then(() => true);
 
-  if (lang === "km") {
-    const v = deviceVoiceFor("km");
-    if (!v) return false;
-    return new Promise<boolean>((resolve) => {
-      try {
-        const u = new SpeechSynthesisUtterance(text);
-        u.voice = v;
-        u.lang = v.lang;
-        u.onend = () => resolve(true);
-        u.onerror = () => resolve(false);
-        window.speechSynthesis.speak(u);
-      } catch {
-        resolve(false);
-      }
-    });
-  }
-
-  const request = new AbortController();
-  const cancelRequest = () => request.abort();
-  cancelServerSpeech = cancelRequest;
-  const audio = await serverVoice(text, request);
-  if (cancelServerSpeech !== cancelRequest) return false;
-  cancelServerSpeech = null;
-  if (audio) {
-    const source = playBase64Pcm(audio);
-    if (source) return new Promise<boolean>((resolve) => {
-      cancelServerSpeech = () => {
-        source.onended = null;
-        source.stop();
-        resolve(false);
-      };
-      source.onended = () => {
-        cancelServerSpeech = null;
-        resolve(true);
-      };
-    });
-  }
+  const khmer = lang === "km" ? deviceVoiceFor("km") : null;
+  if (lang === "km" && !khmer) return false;
   return new Promise<boolean>((resolve) => {
-    speakWebSpeech(text, 0.95, () => resolve(true));
+    const cancel = () => resolve(false);
+    cancelDeviceSpeech = cancel;
+    const finish = (played: boolean) => {
+      if (cancelDeviceSpeech !== cancel) return;
+      cancelDeviceSpeech = null;
+      resolve(played);
+    };
+    try {
+      if (khmer) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = khmer;
+        u.lang = khmer.lang;
+        u.onend = () => finish(true);
+        u.onerror = () => finish(false);
+        window.speechSynthesis.speak(u);
+      } else speakWebSpeech(text, 0.95, () => finish(true));
+    } catch {
+      finish(false);
+    }
   });
 }
 
 export function stop() {
   recordingRun++;
-  const cancel = cancelServerSpeech;
-  cancelServerSpeech = null;
+  const cancel = cancelDeviceSpeech;
+  cancelDeviceSpeech = null;
   cancel?.();
   if (playingFrame !== null) cancelAnimationFrame(playingFrame);
   playingFrame = null;

@@ -1,3 +1,5 @@
+import type { CompanionMoment } from "../../lib/companion";
+import type { DailyMission } from "../../lib/missions";
 import React, { useId, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Play, Shuffle, Zap } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
@@ -13,7 +15,7 @@ import type { SvgAssetId } from "../../assets/svg";
  * Today's plan, as one card with one big button.
  *
  * The button always means "do the next thing", so a child never has to decide
- * where to start: it opens the first step not yet done. The list under it is
+ * where to start: it opens the suggested unfinished step. The list under it is
  * there to show how far they have come, and each row also opens its own step
  * for a child who wants to pick.
  */
@@ -44,6 +46,9 @@ export function shownSteps(total: number, next: number, rows = PLAN_ROWS_SHOWN):
 }
 
 export interface TodayPlanCardProps {
+  encouragement?: CompanionMoment | null;
+  savingGoal?: React.ReactNode;
+  mission?: DailyMission & { bonus: number };
   remainingMinutes?: number | null;
   plan: TodayPlan;
   /** One per step, in order. */
@@ -142,7 +147,7 @@ export function planMessage(
   return null;
 }
 
-export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, remainingMinutes, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more, look = "card" }) => {
+export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encouragement, savingGoal, mission, remainingMinutes, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more, look = "card" }) => {
   const { t } = useT();
   const glass = look === "glass";
   const listId = useId();
@@ -152,9 +157,12 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, remain
     0,
   );
   const finished = done.filter(Boolean).length;
-  const next = plan.steps.findIndex((_, i) => !done[i]);
+  const next = mission?.next ?? plan.steps.findIndex((_, i) => !done[i]);
   const allDone = next === -1;
-  const message = planMessage(plan, done, streak, welcomeShown);
+  const message = mission?.paused ? null
+    : encouragement && !allDone && !(welcomeShown && encouragement.kind === "welcome")
+      ? { key: `companion.${encouragement.band}.${encouragement.kind}`, values: undefined }
+      : planMessage(plan, done, streak, welcomeShown);
   const [expanded, setExpanded] = useState(false);
   const folded = shownSteps(total, next, PLAN_ROWS_SHOWN);
   const visible = expanded ? plan.steps.map((_, i) => i) : folded;
@@ -206,7 +214,17 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, remain
         <UIProgressBar value={finished} max={total} label={t("todayPlan.title")} />
       )}
 
-      {allDone ? (
+      {mission && !allDone && !mission.paused && (
+        <div className={glass ? "px-1 text-violet-950" : "text-ink"} aria-live="polite">
+          <p className="text-xs font-bold">{t(`missions.theme.${mission.theme}`)}</p>
+          <p className="font-black">{t(`missions.prompt.${plan.steps[next].kind}`, { title: labelOf(plan.steps[next]).title })}</p>
+          {mission.bonus > 0 && <p className="text-sm font-semibold">{t("missions.bonus", { count: mission.bonus })}</p>}
+        </div>
+      )}
+
+      {mission?.paused && !allDone ? (
+        <p role="status" className="text-center font-bold">{t("missions.paused")}</p>
+      ) : allDone ? (
         <div className="space-y-3">
           <p className={`rounded-2xl px-4 py-3 text-center font-black text-emerald-800 ${glass ? "bg-emerald-100/80" : "bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-200"}`}>
             {t("todayPlan.allDone")}
@@ -248,17 +266,20 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, remain
         </UIButton>
       )}
 
+      {savingGoal}
+
       <ol id={listId} className="space-y-2">
         {visible.map((i) => {
           const step = plan.steps[i];
           const label = labelOf(step);
           const { title, subject } = label;
-          const isNext = i === next;
+          const isNext = !mission?.paused && i === next;
           const swappable = Boolean(onSwap) && SWAPPABLE.has(step.kind) && !done[i] && (canSwap?.(step) ?? true);
           return (
             <li key={`${step.kind}-${step.ref ?? step.bookId ?? step.collectionId ?? ""}`} className={`flex items-center gap-1.5 ${glass ? "koda-item-in" : ""}`} style={glass ? ({ "--i": visible.indexOf(i) * 2 } as React.CSSProperties) : undefined}>
               <button
                 type="button"
+                disabled={mission?.paused}
                 onClick={() => onStart(step)}
                 className={`flex w-full min-w-0 items-center gap-3 px-3 py-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                   glass

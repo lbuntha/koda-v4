@@ -1,3 +1,7 @@
+import { companionMoment } from "../lib/companion";
+import { learnerAge } from "../lib/childProfile";
+import { SessionAPI } from "../lib/sync/session";
+import { diaryKey, loadDiary } from "../lib/suggestionDiary";
 import { ChildSettingsAPI, studyDay, type AllowedHours, type ChildSettings } from "../lib/childSettings";
 import { LearningLog, localDayOf } from "../lib/learning/learningLog";
 import { SessionTimeAPI, nextOpeningHour, studyGateNow, type StudyGate } from "../lib/sessionTime";
@@ -31,23 +35,6 @@ export const closingHour = (hours: AllowedHours | null): number | null => hours?
 
 const breakKey = (learner: string) => `koda.suggest.break.${learner}`;
 const memoryKey = (learner: string) => `koda.suggest.memory.${learner}`;
-/** The diary outlives the tab: kept on the device, per child. */
-const diaryKey = (learner: string) => `koda.suggest.diary.${learner}`;
-
-function loadDiary(learner: string): SuggestMemory["diary"] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(diaryKey(learner)) ?? "null");
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-    const diary: NonNullable<SuggestMemory["diary"]> = {};
-    for (const [idea, entry] of Object.entries(raw as Record<string, { yes?: unknown; no?: unknown }>)) {
-      const days = (v: unknown) => (Array.isArray(v) ? v.filter((d): d is string => typeof d === "string") : []);
-      diary[idea] = { yes: days(entry?.yes), no: days(entry?.no) };
-    }
-    return diary;
-  } catch {
-    return undefined;
-  }
-}
 
 /** A break was taken (play, rest, bed): study minutes count again from here. */
 export function markBreak(learner: string, spentMinutes: number): void {
@@ -78,7 +65,10 @@ export function loadMemory(learner: string): SuggestMemory {
     const raw = JSON.parse(sessionStorage.getItem(memoryKey(learner)) ?? "null");
     if (!raw || typeof raw !== "object" || typeof raw.declined !== "object") return withDiary(EMPTY_MEMORY);
     /* A new visit: Koda may speak again, but remembers what was declined. */
-    return withDiary({ last: typeof raw.last === "string" ? raw.last : null, shown: 0, declined: raw.declined ?? {} });
+    const encouraged = raw.encouraged;
+    const valid = typeof encouraged?.day === "string" && Array.isArray(encouraged.kinds) &&
+      encouraged.kinds.every((kind: unknown) => typeof kind === "string");
+    return withDiary({ ...(valid ? { encouraged } : {}), last: typeof raw.last === "string" ? raw.last : null, shown: 0, declined: raw.declined ?? {} });
   } catch {
     return withDiary(EMPTY_MEMORY);
   }
@@ -164,10 +154,12 @@ export function contextFrom(input: {
   likes: readonly string[];
   memory: SuggestMemory;
   goal?: SuggestContext["goal"];
+  encouragement?: SuggestContext["encouragement"];
 }): SuggestContext {
   const { now, gate, settings } = input;
   return {
     nowMs: now.getTime(),
+    encouragement: input.encouragement,
     hour: now.getHours(),
     minutesLeft: gate.left,
     timeUp: gate.closed,
@@ -191,7 +183,9 @@ export function suggestContext(input: { learner: string; now?: Date; likes: read
   const now = input.now ?? new Date();
   const settings = ChildSettingsAPI.for(input.learner);
   const plan = storedPlanFor(input.learner, localDayOf(now));
-  const events = plan ? LearningLog.all({ since: planEventsSince(plan) }) : [];
+  const history = plan ? LearningLog.all() : [];
+  const since = plan ? planEventsSince(plan) : "";
+  const events = history.filter(e => e.ts >= since);
   const done = plan ? plan.steps.map((step) => stepDoneAnywhere(step, plan, events, input.learner)) : [];
   const gate = studyGateNow(now);
   return contextFrom({
@@ -204,6 +198,10 @@ export function suggestContext(input: { learner: string; now?: Date; likes: read
     likes: input.likes,
     memory: input.memory,
     goal: nearGoal(input.goals),
+    encouragement: gate.closed ? null : companionMoment({
+      learner: input.learner, today: localDayOf(now), age: learnerAge(SessionAPI.current(), input.learner, now),
+      plan, done, history,
+    }),
   });
 }
 

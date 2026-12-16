@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { lessonTeaching, teachingIssues } from "./lessonTeaching";
 import { describe, expect, it } from "vitest";
 import { difficultyLevel } from "../skills/difficulty";
 import { SKILLS } from "../skills/registry";
@@ -21,6 +23,8 @@ describe("bundled learning content", () => {
     const files = import.meta.glob("../skills/*/lessons.json");
     const registered = SKILLS.map(({ manifest }) => `../skills/${manifest.id}/lessons.json`);
     expect(Object.keys(files).sort()).toEqual(registered.sort());
+    const manifests = import.meta.glob("../skills/*/manifest.json");
+    expect(Object.keys(manifests).sort()).toEqual(registered.map(path => path.replace("lessons.json", "manifest.json")).sort());
   });
 
   it("gives each lesson an unambiguous reference and explicit learning metadata", () => {
@@ -38,6 +42,24 @@ describe("bundled learning content", () => {
         expect(concepts.has(key), `${ref} requires unknown concept ${key}`).toBe(true);
       }
     }
+  });
+
+  it("validates teaching content across the bundle", () => {
+    const issues = entries.flatMap(([ref, lesson]) =>
+      teachingIssues(lesson).map(issue => `${ref}: ${issue}`),
+    );
+    expect(issues).toEqual([]);
+  });
+
+  it("preserves existing numeric levels, mastery keys and practice modes", () => {
+    // Append new levels freely. Changing an existing level requires a progress migration.
+    const levels = course.units.flatMap(unit => unit.lessons).slice(0, 921);
+    const identity = levels.map(ref => {
+      const lesson = catalog.get(ref)!;
+      return [ref, lesson.conceptKey, lessonTeaching(lesson).mode === "practice"];
+    });
+    expect(createHash("sha256").update(JSON.stringify(identity)).digest("hex"))
+      .toBe("c612dbec068eb3619e0a2bde5b0ce70853cbdd7144d3dbf19ebe88fb95f69533");
   });
 
   it("offers a path through the full course in authored order", () => {

@@ -3,11 +3,13 @@ import { ageFromBirthYear, getViewer } from "../skills/viewer";
 import { lessonInRegion } from "../skills/region";
 import type { Viewer } from "../skills/viewer";
 import type { Lesson } from "../skills/types";
-import { withoutPracticeLabel } from "../skills/kit/practice";
+import { isPracticeLesson, withoutPracticeLabel } from "../skills/kit/practice";
 import courseJson from "./course.json";
 import { withLessonEdits } from "../lib/lessonContent";
 import { ChildSettingsAPI, type StartingPoint } from "../lib/childSettings";
 import { currentLanguage } from "../lib/i18n";
+
+export { isPracticeLesson };
 
 /**
  * The course — what is taught, in what order.
@@ -185,18 +187,6 @@ export function getLessonByLevel(
 ): ResolvedLesson | undefined {
   return getCourseLessons(viewer).find((l) => l.levelNumber === levelNumber);
 }
-
-/**
- * Whether a lesson is practice rather than teaching.
- *
- * Read from `params.question.practice` — the very flag the activity reads to
- * turn the scaffolding off (`kit/practice.ts`) — so what the path calls
- * practice and what the round plays as practice can never disagree. Matching on
- * the title would put that decision in two places and break the first time one
- * of them is reworded.
- */
-export const isPracticeLesson = (lesson: Lesson): boolean =>
-  (lesson.params?.question as { practice?: boolean } | undefined)?.practice === true;
 
 /**
  * A practice lesson's name, for a surface that has already said "practice".

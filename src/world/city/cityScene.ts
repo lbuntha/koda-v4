@@ -550,7 +550,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
 
     /* The child's Koda. */
     root.add(avatar.root);
-    const koda = createActor({ x: ENTRANCE.x, y: 0, z: ENTRANCE.z }, Math.PI, "planted");
+    const koda = createActor({ x: ENTRANCE.x, y: 0, z: ENTRANCE.z }, Math.PI, "planted", { expressive: motion });
     koda.restFacing(Math.PI);
     crowd.add({ id: "koda", at: () => koda.pose(), radius: 0.4 });
     koda.steer(crowd.steerFor("koda"));

@@ -199,6 +199,7 @@ export interface QuestionPresentedEvent extends LearningEventBase {
 
 /** An answer was submitted. The core event: everything else is context for it. */
 export interface AnswerSubmittedEvent extends LearningEventBase {
+  taskKind?: string;
   type: "answer_submitted";
   questionId: string;
   correct: boolean;
@@ -214,10 +215,20 @@ export interface AnswerSubmittedEvent extends LearningEventBase {
   supportsUsed: number;
 }
 
+/** The aid actually displayed. No lesson text or child's answer is copied here. */
+export interface TeachingUse {
+  strategyId?: string;
+  version?: number;
+  language: "en" | "km";
+  method: "hint" | "context" | "explanation" | "correction" | "demonstration" | "alternative";
+}
+
 /** Help was taken. Deliberately its own event: help before a correct answer is
  *  not the same learning state as an unaided correct answer. */
 export interface SupportUsedEvent extends LearningEventBase {
   type: "support_used";
+  taskKind?: string;
+  teaching?: TeachingUse;
   questionId?: string;
   support: SupportKind;
   /** For laddered hints: 1 is the gentlest nudge. */

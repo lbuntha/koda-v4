@@ -2,7 +2,7 @@ import type { TeachingBand } from "./kit/teaching";
 import type { LessonDifficulty } from "./difficulty";
 import type React from "react";
 import type { SkillActionLog } from "../lib/skillStore";
-import type { LessonEntry, SupportKind } from "../lib/learning/events";
+import type { LessonEntry, SupportKind, TeachingUse } from "../lib/learning/events";
 import type { AnswerReport } from "../lib/learning/tracker";
 import type { Recommendation } from "../lib/learning/recommend";
 import type { HapticType } from "../utils/haptics";
@@ -131,7 +131,7 @@ export interface KodaSDK {
     nextStep(): Promise<Recommendation | undefined>;
   };
 
-  /* Server-backed AI. Already async; the host proxies so no key reaches a skill. */
+  /** @deprecated Offline compatibility only. Use lesson guidance and authored tasks. */
   ai: {
     tutor(userMessage: string, context?: Record<string, unknown>): Promise<string>;
     generateProblem(spec: Record<string, unknown>): Promise<unknown>;
@@ -183,7 +183,7 @@ export interface KodaSDK {
     /** Call on every submitted answer, including repeat attempts. */
     answered(report: AnswerReport): void;
     /** Call when a hint, replay or reveal is taken. */
-    supportUsed(support: SupportKind, hintLevel?: number): void;
+    supportUsed(support: SupportKind, hintLevel?: number, teaching?: TeachingUse): void;
     /** Call when the round finishes. Rollups are computed here. */
     completeLesson(extras?: { stars?: number; xpEarned?: number }): { coinsEarned: number; challenge?: RoundChallenge } | void;
     /** Call when the learner leaves mid-round. */
@@ -250,6 +250,8 @@ export interface KodaSDK {
  * what it shows. Undefined in a preview mount that supplied no lesson.
  */
 export interface ActivityLesson {
+  /** Only available for guided solo play. The host owns network access. */
+  loadGuidance?: (taskKind: string, language: TeachingUse["language"]) => Promise<import("../lib/teachingLibrary").PublishedStrategy[]>;
   teachingBand?: TeachingBand;
   id: string;
   title: string;
@@ -428,7 +430,12 @@ export type AnyActivityDefinition = ActivityDefinition<any>;
 /* Lessons — what is taught. Curriculum, not capability.                       */
 /* -------------------------------------------------------------------------- */
 
+/** Bundled teaching methods. Practice always runs without a strategy. */
+export type TeachingStrategyId = "lesson-steps" | "piece-placement" | "area-units";
+
 export interface Lesson {
+  /** Optional explicit reference. Existing lessons inherit the activity default. */
+  teaching?: { strategyId: TeachingStrategyId };
   id: string;
   title: string;
   /** What mastery is tracked against, independent of which skill hosts it. */

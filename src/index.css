@@ -434,9 +434,35 @@ html.theme-light,
   animation-delay: calc(var(--i, 0) * 28ms + 60ms);
 }
 
+/* A menu sheet: up from the bottom on a phone, in from the right as a side panel. */
+@keyframes koda-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@keyframes koda-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+.koda-sheet-in {
+  animation: koda-sheet-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 640px) {
+  .koda-sheet-in {
+    animation-name: koda-panel-in;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .koda-thought,
   .koda-pop-out,
+  .koda-sheet-in,
   .koda-item-in {
     animation: none;
   }
@@ -467,6 +493,15 @@ html.theme-light,
     transition: none;
     transform: none;
   }
+}
+
+/* Glass that carries a lot of words (a menu panel): frosted harder, so text reads over any scene. */
+.koda-glass-strong {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 18px 50px rgba(76, 29, 149, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
 }
 
 .koda-glass-chip {

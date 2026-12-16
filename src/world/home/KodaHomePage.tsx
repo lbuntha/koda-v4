@@ -1,6 +1,7 @@
+import { bonusFor, useRoomRewards } from "../../lib/roomRewards";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { DoorOpen, LayoutGrid, LayoutList } from "lucide-react";
+import { DoorOpen, LayoutList } from "lucide-react";
 import { ArrangeBar } from "../../skills/kit/world3d/ui/ArrangeBar";
 import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/kit/world3d/house/furniture";
 import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, layoutInSet } from "./homeFurniture";
@@ -9,10 +10,9 @@ import { System } from "../../lib/sync/system";
 import { loadHomeLayout, saveHomeLayout, storedPieces, subscribeHomeLayout, tryPlace } from "./homeLayout";
 import { ShopAPI, buyItem } from "../../lib/shop";
 import { playSound } from "../../utils/audio";
-import { CoinLedger } from "../../lib/coinLedger";
 import { PieceThumb } from "./PieceThumb";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
-import { GlassMenu } from "../../skills/kit/world3d/ui/GlassMenu";
+import { RoomMenu } from "./RoomMenu";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
@@ -26,13 +26,13 @@ import { actFor } from "../../skills/kit/world3d/brain/acts";
 import { localDayOf } from "../../lib/learning/learningLog";
 import { useRewards, type RewardsView } from "../../lib/rewards";
 import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
-import { useTodayPlan } from "../../components/learn/useTodayPlan";
+import { WorldPlanProvider } from "../panels/PlanPanel";
 import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
 
 /** Asked once per phone: the slow-phone suggestion is a suggestion, not a nag. */
 const SLOW_ASKED_KEY = "koda.home.slowAsked";
 import { INTERESTS, useInterests } from "../../lib/interests";
-import { SessionTimeAPI, hourLabel } from "../../lib/sessionTime";
+import { SessionTimeAPI, hourLabel, studyGateNow } from "../../lib/sessionTime";
 import type { CityPlaceId } from "../city/places";
 import { formatNumber, useT } from "../../lib/i18n";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
@@ -64,6 +64,7 @@ export const IDEA_GAP_MS = 3 * 60_000;
  */
 export function homeOffers({ plan, outside }: { plan: boolean; outside: boolean }): Offer[] {
   return [
+    { id: "encourage", needs: ["encouragement"] },
     ...(plan ? [{ id: "plan", needs: ["finishSoon", "fixMistakes", "goalNear", "studyTime"] } satisfies Offer] : []),
     { id: "focus", needs: ["studyTime"] },
     { id: "play", needs: ["rest", "timesUp"] },
@@ -82,12 +83,6 @@ export const homePlaceOf = (offer: string): string | null =>
 
 /** Koda's act never holds the words back longer than this. */
 const ACT_MAX_MS = 6000;
-
-/** Makes and keeps today's plan while the room is open (the same plan Home makes). Draws nothing. */
-function TodayPlanKeeper({ completedLevels }: { completedLevels: Record<number, number> }) {
-  useTodayPlan({ completedLevels, puzzle: true });
-  return null;
-}
 
 /**
  * A pop-up the app adds to the room (its coins, its notifications), drawn in
@@ -170,8 +165,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
     setChosen(null);
     void room.current?.setLayout(next, { animate: true, quick: opts.quick });
   };
-  /* The room changed elsewhere: a layout from the child's other phone, or a piece just bought (it waits in the toy box). */
-  const [, setOwned] = useState(0);
+  /* Follow layout changes from the child's other devices. */
   const arrangingNow = useRef(false);
   arrangingNow.current = arranging;
   useEffect(() => {
@@ -183,22 +177,22 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
       layoutNow.current = next;
       void room.current?.setLayout(next, { animate: true, quick: true });
     };
-    const offLayout = subscribeHomeLayout(learner, pulled);
-    const offCoins = CoinLedger.subscribe(() => setOwned((n) => n + 1));
-    return () => {
-      offLayout();
-      offCoins();
-    };
+    return subscribeHomeLayout(learner, pulled);
   }, [learner]);
   /* The furniture Shop in the room: each piece for sale, as `<itemId>|<pieceId>`, with its picture and price. */
+  const roomRewards = useRoomRewards(learner);
+  const [shopTarget, setShopTarget] = useState<string>();
   const shopOn = ShopAPI.current().enabled;
   const shopSet = useRef<string | undefined>(undefined);
   const furnitureForSale = () => {
-    const owned = CoinLedger.ownedIds(learner);
+    const { owned } = roomRewards;
     return ShopAPI.current().items
       .filter((it) => it.kind === "furniture" && (!it.hidden || owned.has(it.id)) && HOME_PIECE_BY_ID.has(it.value))
       .map((it) => ({
         id: `${it.id}|${it.value}`,
+        itemId: it.id,
+        bonus: bonusFor(it.id),
+        canSave: Boolean(roomRewards.available(it.id)),
         set: it.value.split(":")[1] ?? "",
         label: pieceName(it.value),
         picture: (size: number) => <PieceThumb id={it.value} size={size} />,
@@ -375,28 +369,47 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   const acting = useRef(false);
   /** When Koda last made a suggestion (0: not yet this visit). */
   const lastIdeaAt = useRef(0);
+  // Loading from storage starts a fresh visit. Keep the running count until the room unmounts.
+  const visit = useRef<{ learner: string; memory: ReturnType<typeof loadMemory> } | null>(null);
+  const visitMemory = () => {
+    if (visit.current?.learner !== learner) visit.current = { learner, memory: loadMemory(learner) };
+    return visit.current.memory;
+  };
+  const persistMemory = (memory: ReturnType<typeof loadMemory>) => {
+    visit.current = { learner, memory };
+    saveMemory(learner, memory);
+  };
   const quiet = useRef(() => {});
   quiet.current = () => {
     if (busy.current || idea || acting.current) return;
     if (lastIdeaAt.current && Date.now() - lastIdeaAt.current < IDEA_GAP_MS) return;
-    const memory = loadMemory(learner);
+    const memory = visitMemory();
     const next = suggest(suggestContext({ learner, likes: likes.current, memory, goals: goals.current }), homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }));
     if (!next) return;
-    saveMemory(learner, remember(memory, next));
+    const show = () => {
+      if (busy.current || visit.current?.learner !== learner) return;
+      if (next.need === "encouragement" && studyGateNow().closed) return;
+      persistMemory(remember(memory, next));
+      setIdea(next);
+    };
     lastIdeaAt.current = Date.now();
     /* Koda acts it out first (to the desk, a stretch, a cheer), then says it. */
     const steps = actFor(next, homePlaceOf);
-    if (!room.current || !steps.length) return setIdea(next);
+    if (!room.current || !steps.length) return show();
     acting.current = true;
     void Promise.race([room.current.act(steps), new Promise((done) => setTimeout(done, ACT_MAX_MS))]).then(() => {
       acting.current = false;
-      if (!busy.current) setIdea(next);
+      show();
     });
   };
   useEffect(() => {
     const first = setTimeout(() => quiet.current(), FIRST_IDEA_MS);
-    return () => clearTimeout(first);
-  }, []);
+    return () => {
+      clearTimeout(first);
+      visit.current = null;
+      lastIdeaAt.current = 0;
+    };
+  }, [learner]);
   useEffect(() => {
     if (!idea) return;
     const away = setTimeout(() => setIdea(null), IDEA_SECONDS * 1000);
@@ -404,7 +417,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   }, [idea]);
   const takeIdea = (s: Suggestion) => {
     setIdea(null);
-    saveMemory(learner, took(loadMemory(learner), s, localDayOf(new Date())));
+    persistMemory(took(visitMemory(), s, localDayOf(new Date())));
     /* A rest or bed is a break: study minutes count again from here. */
     if (s.offer === "play" || s.offer === "bed") markBreak(learner, SessionTimeAPI.spentToday(learner));
     if (s.offer === "outside") askWhere();
@@ -413,12 +426,13 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
   };
   const notNow = (s: Suggestion) => {
     setIdea(null);
-    saveMemory(learner, decline(loadMemory(learner), s.need, Date.now(), s.offer, localDayOf(new Date())));
+    persistMemory(decline(visitMemory(), s.need, Date.now(), s.offer, localDayOf(new Date())));
     room.current?.pose("listening");
   };
   /** What Koda says, in the child's language. */
   const ideaText = (s: Suggestion): string => {
     const v = s.values;
+    if (s.need === "encouragement") return t(`companion.${v.band}.${v.kind}`);
     if (s.need === "fun") return t(`world.home.idea.${s.offer}`);
     if (s.need === "timesUp") return v.hour ? t("world.home.suggest.timesUp", { hour: hourLabel(Number(v.hour)) }) : t("world.home.suggest.timesUpTomorrow");
     if (s.need === "interest") return t("world.home.suggest.interest", { topic: t(`topics.name.${v.topic}`) });
@@ -459,10 +473,13 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
         return (
           <FurnitureShopPanel
             pieces={furnitureForSale()}
+            startItem={shopTarget}
+            goalId={roomRewards.goal?.id}
+            onGoal={roomRewards.choose}
             sets={FURNITURE_SETS.map((set) => ({ id: set, label: t(`world.home.sets.${set}`) }))}
             startSet={shopSet.current}
             onSet={(set) => (shopSet.current = set)}
-            balance={CoinLedger.balance(learner)}
+            balance={roomRewards.balance}
             onTry={tryPiece}
             onBuy={(id) => buyPiece(id)}
             onPlace={(id) => {
@@ -480,12 +497,19 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
       case "shelf":
         return <ShelfPanel learner={learner} />;
       case "play":
-        return <PlayPanel onPose={(p) => room.current?.pose(p)} onMove={(m) => room.current?.move(m)} />;
+        return <PlayPanel learner={learner} onShopItem={(id) => {
+          setShopTarget(id);
+          shopSet.current = ShopAPI.item(id)?.value.split(":")[1];
+          setOpen("shop");
+        }} onPose={(p) => room.current?.pose(p)} onDance={(m) => room.current?.dance(m)}
+          onPlan={onPlanStep ? () => go("plan") : undefined}
+          /* A whole dance is a real break: study minutes count again from here. */
+          onBreak={() => markBreak(learner, SessionTimeAPI.spentToday(learner))} />;
       case "focus":
         return <FocusPanel learner={learner} onStudy={(on) => room.current?.study(on)} />;
       case "box":
         return <BoxPanel stored={storedPieces(layout, learner).map((id) => ({ id, label: pieceName(id), picture: <PieceThumb id={id} size={64} /> }))} onTake={(id) => startArranging(id)}
-          shopLabel={shopOn ? t("world.home.shop.menu") : undefined} onShop={() => setOpen("shop")} />;
+          shopLabel={shopOn ? t("world.home.shop.menu") : undefined} onShop={() => { setShopTarget(undefined); setOpen("shop"); }} />;
       case "bed":
         return <BedPanel onSleep={(on) => room.current?.sleep(on)} />;
     }
@@ -521,8 +545,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
       {(leave) => {
         fade.current = leave;
         return (
-          <>
-            {completedLevels && onPlanStep && <TodayPlanKeeper completedLevels={completedLevels} />}
+          <WorldPlanProvider completedLevels={onPlanStep ? completedLevels : undefined}>
             <div className="relative min-h-0 flex-1">
               <World3D
                 build={buildHomeRoom}
@@ -578,31 +601,28 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                 <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
               )}
               {!choosing && !open && !arranging && !trying && (
-                <GlassMenu<string> label={t("world.home.menu")} icon={<LayoutGrid className="size-6" aria-hidden />} sections={[
-                  {
-                    title: appPlaces?.length ? t("world.home.inRoom") : undefined,
-                    items: [
-                      ...(onPlanStep ? [{ id: "plan", label: t("world.home.plan") }] : []),
-                      ...HOME_SPOTS.map((spot) => ({ id: spot.id, label: t(spot.label) })),
-                      { id: "arrange", label: t("world.home.arrange.menu") },
-                      ...(shopOn ? [{ id: "shop", label: t("world.home.shop.menu") }] : []),
-                    ],
-                  },
+                <RoomMenu
+                  withPlan={Boolean(onPlanStep)}
+                  shopOn={shopOn}
+                  stored={storedPieces(layout, learner)}
+                  places={appPlaces}
                   /* Admin → System → Koda World: the owner looks at the furniture sets before they go in the Shop. Nothing is saved. */
-                  ...(furniturePreview ? [{ title: t("world.home.sets.title"), items: (["starter", ...FURNITURE_SETS] as const).map((set) => ({ id: `set:${set}`, label: t(`world.home.sets.${set}`) })) }] : []),
-                  ...(appPlaces?.length ? [{ title: t("world.home.goTo"), items: appPlaces.map((p) => ({ id: `place:${p.id}`, label: p.label })) }] : []),
-                ]} onPick={(id) => {
-                  if (id.startsWith("set:")) {
-                    const set = id.slice("set:".length) as FurnitureSet | "starter";
-                    void room.current?.setLayout(set === "starter" ? layoutNow.current : layoutInSet(layoutNow.current, set), { animate: true });
-                  } else if (id === "arrange") startArranging();
-                  else if (id === "shop") {
-                    setIdea(null);
-                    setOpen("shop");
-                  }
-                  else if (id.startsWith("place:")) onPlace?.(id.slice("place:".length));
-                  else go(id as SpotId | "plan");
-                }} />
+                  previewSets={furniturePreview ? (["starter", ...FURNITURE_SETS] as const).map((set) => ({ id: `set:${set}`, label: t(`world.home.sets.${set}`) })) : undefined}
+                  onPick={(id) => {
+                    if (id.startsWith("set:")) {
+                      const set = id.slice("set:".length) as FurnitureSet | "starter";
+                      void room.current?.setLayout(set === "starter" ? layoutNow.current : layoutInSet(layoutNow.current, set), { animate: true });
+                    } else if (id === "arrange") startArranging();
+                    else if (id === "shop") {
+                      setIdea(null);
+                      setShopTarget(undefined);
+                      setOpen("shop");
+                    }
+                    else if (id.startsWith("place:")) onPlace?.(id.slice("place:".length));
+                    /* My things: for now, what waits in the toy box. */
+                    else if (id === "things") go("box");
+                    else go(id as SpotId | "plan");
+                  }} />
               )}
             </div>
 
@@ -630,7 +650,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
             {tryingShown.mounted && trying && (
               (() => {
                 const price = ShopAPI.current().items.find((it) => `${it.id}|${it.value}` === trying.id)?.price ?? 0;
-                const need = price - CoinLedger.balance(learner);
+                const need = price - roomRewards.balance;
                 const title = tryNote ?? (need > 0
                   ? `${t("world.home.shop.trying", { name: pieceName(trying.piece) })} ${t("shop.needMore", { count: formatNumber(need) })}`
                   : t("world.home.shop.trying", { name: pieceName(trying.piece) }));
@@ -656,7 +676,9 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
             )}
 
             {ideaShown.mounted && !slowShown.mounted && !open && !choosing && !arranging && (
-              <GlassBubble leaving={ideaShown.leaving} title={ideaText(ideaShown.mounted)} actions={[
+              <GlassBubble leaving={ideaShown.leaving} title={ideaText(ideaShown.mounted)} actions={ideaShown.mounted.need === "encouragement" ? [
+                { label: t("companion.thanks"), primary: true, onClick: () => setIdea(null) },
+              ] : [
                 { label: t("world.home.idea.yes"), primary: true, onClick: () => takeIdea(ideaShown.mounted!) },
                 { label: t("world.home.idea.notNow"), onClick: () => notNow(ideaShown.mounted!) },
               ]} />
@@ -673,7 +695,7 @@ export function KodaHomePage({ learner, onBack, onPlainView, onShop, onOutside, 
                 {panel(shown.mounted)}
               </GlassPanel>
             )}
-          </>
+          </WorldPlanProvider>
         );
       }}
     </WorldScreen>

@@ -1,3 +1,4 @@
+import type { BonusGame } from "../../lib/roomRewards";
 import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { formatNumber, useT } from "../../lib/i18n";
@@ -7,6 +8,9 @@ import { GLASS_NOTE, glassTile } from "../../skills/kit/world3d/ui/glass";
 
 export interface ShopPiece {
   id: string;
+  itemId?: string;
+  bonus?: BonusGame;
+  canSave?: boolean;
   /** The set it belongs to (a tab). */
   set: string;
   label: string;
@@ -21,8 +25,11 @@ export interface ShopPiece {
  * room" and Buy. The place gives the pieces and what Try, Buy and Put it in
  * my room do (a room, a shop in the city), so any place can sell things.
  */
-export function FurnitureShopPanel({ pieces, sets, startSet, onSet, balance, onTry, onBuy, onPlace }: {
+export function FurnitureShopPanel({ pieces, sets, startItem, goalId, onGoal, startSet, onSet, balance, onTry, onBuy, onPlace }: {
   pieces: readonly ShopPiece[];
+  startItem?: string;
+  goalId?: string;
+  onGoal?(id: string | null): boolean;
   sets: readonly { id: string; label: string }[];
   /** The tab to open on (the set the child was looking at last). */
   startSet?: string;
@@ -39,7 +46,7 @@ export function FurnitureShopPanel({ pieces, sets, startSet, onSet, balance, onT
     setSetState(id);
     onSet?.(id);
   };
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(() => pieces.find(p => startItem && p.itemId === startItem)?.id ?? null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const coins = (n: number) => (
@@ -51,11 +58,16 @@ export function FurnitureShopPanel({ pieces, sets, startSet, onSet, balance, onT
 
   const piece = pieces.find((p) => p.id === chosen);
   if (piece) {
+    const { itemId } = piece;
+    const saving = Boolean(goalId && goalId === itemId);
     const short = !piece.owned && balance < piece.price;
     return (
       <div className="space-y-3 text-center">
         <div className={`${glassTile()} mx-auto grid h-40 w-40 place-items-center`}>{piece.picture(128)}</div>
         <p className="text-lg font-black text-ink">{piece.label}</p>
+        {piece.bonus && <p className="text-sm font-bold text-violet-800">
+          {t(piece.owned ? "roomGoal.play" : "roomGoal.unlock", { game: t(`world.dance.style.${piece.bonus}`) })}
+        </p>}
         {piece.owned ? (
           <p className="flex items-center justify-center gap-1 text-sm font-bold text-emerald-700"><Check className="size-4" aria-hidden />{t("world.home.shop.yours")}</p>
         ) : (
@@ -68,6 +80,13 @@ export function FurnitureShopPanel({ pieces, sets, startSet, onSet, balance, onT
             <GlassButton primary big wide onClick={() => onPlace(piece.id)}>{t("world.home.shop.place")}</GlassButton>
           ) : (
             <>
+              {piece.canSave && onGoal && itemId && (
+                <GlassButton wide disabled={busy} onClick={() => {
+                  setNote(onGoal(saving ? null : itemId) ? null : t("roomGoal.failed"));
+                }}>
+                  {t(saving ? "roomGoal.clear" : goalId ? "roomGoal.replace" : "roomGoal.save")}
+                </GlassButton>
+              )}
               <GlassButton big wide onClick={() => onTry(piece.id)}>{t("world.home.shop.try")}</GlassButton>
               <GlassButton primary big wide disabled={short || busy} onClick={async () => {
                 setBusy(true);
@@ -104,6 +123,8 @@ export function FurnitureShopPanel({ pieces, sets, startSet, onSet, balance, onT
             <button type="button" onClick={() => setChosen(p.id)} className={`${glassTile()} flex w-full flex-col items-center gap-0.5 px-1 pb-1.5 pt-2`}>
               <span className="grid h-16 w-16 place-items-center" aria-hidden="true">{p.picture(64)}</span>
               <span className="line-clamp-2 w-full text-center text-xs font-bold leading-tight text-slate-900">{p.label}</span>
+              {goalId && goalId === p.itemId && <span className="text-xs font-bold text-violet-800">{t("roomGoal.goal")}</span>}
+              {p.bonus && <span className="text-xs font-semibold text-violet-800">{t(`app.kodaAvatar.activities.${p.bonus}`)}</span>}
               <span className="text-xs text-slate-700">
                 {p.owned ? <span className="inline-flex items-center gap-0.5 font-bold text-emerald-700"><Check className="size-3.5" aria-hidden />{t("world.home.shop.yours")}</span> : coins(p.price)}
               </span>

@@ -41,7 +41,7 @@ interface TestResult {
  * settings the card edits — Vox needs an address as well as a key.
  */
 const PROVIDERS: Array<{ id: "gemini" | "openai" | "anthropic" | "vox"; name: string; fields: string[]; usedBy: string[]; example: string }> = [
-  { id: "gemini", name: "Gemini", fields: ["ai.geminiApiKey"], usedBy: ["Ask Koda", "Question drafts", "Book pictures", "Art", "Voices"], example: "AIzaSy..." },
+  { id: "gemini", name: "Gemini", fields: ["ai.geminiApiKey"], usedBy: ["Question drafts", "Book pictures", "Art", "Voices"], example: "AIzaSy..." },
   { id: "openai", name: "OpenAI (ChatGPT)", fields: ["ai.openaiApiKey"], usedBy: ["Question drafts", "Book pictures", "Art", "Voices"], example: "sk-..." },
   { id: "anthropic", name: "Claude (Anthropic)", fields: ["ai.anthropicApiKey"], usedBy: ["Question drafts", "Art"], example: "sk-ant-..." },
   { id: "vox", name: "Vox voices", fields: ["ai.voxApiUrl", "ai.voxApiKey"], usedBy: ["Voices"], example: "Paste the key" },

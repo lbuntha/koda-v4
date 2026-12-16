@@ -57,17 +57,38 @@ describe("Koda's Home", () => {
     await vi.waitFor(() => expect(onOutside).toHaveBeenCalledWith(undefined));
   });
 
-  it("keeps every spot in one menu, also without 3D", () => {
+  it("keeps every thing to do in one menu, named by what the child does, also without 3D", () => {
     open();
-    expect(screen.queryByRole("menuitem", { name: "Wardrobe" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Dress up" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "My room" }));
-    for (const name of ["Wardrobe", "Mirror", "Shelf", "Desk", "Play mat"]) expect(screen.getByRole("menuitem", { name })).toBeTruthy();
+    for (const name of ["Dress up", "My character", "My collection", "Focus time", "Bedtime", "Toy box"]) expect(screen.getByRole("menuitem", { name })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: /^Move things/ })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Play mat" })).toBeNull();
+  });
+
+  it("shows two other places, then a chip for the rest", () => {
+    const places = ["Discovery", "Collections", "Friends", "Leaderboard"].map((label) => ({ id: label.toLowerCase(), label }));
+    const onPlace = vi.fn();
+    open({ appPlaces: places, onPlace });
+    fireEvent.click(screen.getByRole("button", { name: "My room" }));
+    expect(screen.getByRole("menuitem", { name: "Collections" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Friends" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Leaderboard" }));
+    expect(onPlace).toHaveBeenCalledWith("leaderboard");
+  });
+
+  it("My things opens what waits in the toy box", () => {
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "My room" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /^My things/ }));
+    expect(screen.getByRole("heading", { name: "My toy box" })).toBeTruthy();
   });
 
   it("opens a spot's panel, closes it, then Back leaves the home", () => {
     const { onBack } = open();
     fireEvent.click(screen.getByRole("button", { name: "My room" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Wardrobe" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Dress up" }));
     expect(screen.getByRole("heading", { name: "Dress Koda" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(screen.queryByRole("heading", { name: "Dress Koda" })).toBeNull();
@@ -81,7 +102,7 @@ describe("Koda's Home", () => {
     const onOpenPlan = vi.fn();
     open({ onPlanStep, onOpenPlan });
     fireEvent.click(screen.getByRole("button", { name: "My room" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Today's plan" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Today's plan/ }));
     expect(screen.getByRole("heading", { name: "Today's plan" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open Home" }));
     expect(onOpenPlan).toHaveBeenCalled();
@@ -90,7 +111,7 @@ describe("Koda's Home", () => {
   it("leaves Today's plan out of the menu when the page cannot start it", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "My room" }));
-    expect(screen.queryByRole("menuitem", { name: "Today's plan" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /^Today's plan/ })).toBeNull();
   });
 
   it("can open straight on a spot, and the wardrobe can send the child to the Market", () => {
@@ -141,6 +162,20 @@ describe("Koda's Home", () => {
     };
     afterEach(() => vi.useRealTimers());
     const bubble = () => screen.queryByRole("dialog");
+
+    it("acknowledges effort once, without opening another activity or repeating on return", () => {
+      day.ctx = { day: "2026-12-16", encouragement: { kind: "improved", band: "early" } };
+      arrive();
+      expect(bubble()?.textContent).toContain("More right on your first try!");
+      fireEvent.click(screen.getByRole("button", { name: "Thanks, Koda!" }));
+      act(() => void vi.advanceTimersByTime(400));
+      expect(bubble()).toBeNull();
+      const saved = JSON.parse(sessionStorage.getItem("koda.suggest.memory.mia")!);
+      expect(saved.encouraged).toEqual({ day: day.ctx.day, kinds: ["improved"] });
+      expect(saved.shown).toBe(1);
+      arrive();
+      expect(bubble()?.textContent).toContain("study time");
+    });
 
     it("brings up mistakes waiting soon after the child arrives, and opens Today's plan", () => {
       day.ctx = { plan: { total: 3, done: 0, fixesLeft: 2 } };

@@ -1,3 +1,5 @@
+import type { Lesson } from "../types";
+
 /**
  * Practice: the same engines, with the scaffolding taken away.
  *
@@ -78,3 +80,15 @@ export const withoutPracticeLabel = (name: string): string => {
   const stripped = name.replace(/^practice(?:\s*[:.\-–—]\s*|\s+)/i, "").trim();
   return stripped || name;
 };
+
+/**
+ * Whether a lesson is practice rather than teaching.
+ *
+ * Read from `params.question.practice` — the very flag the activity reads to
+ * turn the scaffolding off (`kit/practice.ts`) — so what the path calls
+ * practice and what the round plays as practice can never disagree. Matching on
+ * the title would put that decision in two places and break the first time one
+ * of them is reworded.
+ */
+export const isPracticeLesson = (lesson: Lesson): boolean =>
+  (lesson.params?.question as { practice?: boolean } | undefined)?.practice === true;

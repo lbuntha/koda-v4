@@ -241,7 +241,7 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
         icon={<UIArtIcon id="menu-koda" className="h-6 w-6" />}
         tint="text-violet-500"
         title={t("childSettings.help.title")}
-        hint={planHasAi ? t("childSettings.help.hint") : t("childSettings.help.notInPlan")}
+        hint={t("childSettings.help.hint")}
       >
         <UIToggle
           checked={value.aiHelpEnabled}

@@ -33,3 +33,34 @@ export function comparePerformance(
     : current.accuracy - previous.accuracy;
   return { current, previous, points };
 }
+
+export interface TeachingDay {
+  day: string;
+  skillId: string;
+  shown: number;
+  helpedCorrect: number;
+  checks: number;
+  independent: number;
+  reviews: number;
+  retained: number;
+}
+
+/** Each follow-up belongs to the day of the original aid. Keep the three denominators separate. */
+export function teachingProgress(rows: readonly TeachingDay[], period: { start: string; end: string }, skills: ReadonlySet<string>) {
+  const totals = { shown: 0, helpedCorrect: 0, checks: 0, independent: 0, reviews: 0, retained: 0 };
+  for (const row of rows) {
+    if (row.day < period.start || row.day > period.end || !skills.has(row.skillId)) continue;
+    totals.shown += row.shown;
+    totals.helpedCorrect += row.helpedCorrect;
+    totals.checks += row.checks;
+    totals.independent += row.independent;
+    totals.reviews += row.reviews;
+    totals.retained += row.retained;
+  }
+  if (!totals.shown) return null;
+  // Suggest a next step without interpreting an unobserved follow-up as a missed answer.
+  const tip = !totals.helpedCorrect ? "together"
+    : totals.reviews ? (totals.retained === totals.reviews ? "explain" : "revisit")
+    : totals.checks && totals.independent === totals.checks ? "tomorrow" : "try";
+  return { ...totals, tip };
+}

@@ -139,7 +139,7 @@ Every event carries the same envelope, all of it stamped by the SDK:
 | `lesson_started` | round opens | `entry` — `path`, `picker`, `resume`, `recommendation`, `preview` |
 | `question_presented` | question on screen | `taskKind`, `expected`, `itemCount` |
 | `answer_submitted` | any answer | `correct`, `attempt`, `responseMs`, `errorKind`, `supportsUsed` |
-| `support_used` | help taken | `support`, `hintLevel` |
+| `support_used` | help taken | `support`, `hintLevel`, optional `taskKind` and `teaching` |
 | `lesson_completed` | round finished | `firstTryAccuracy`, `medianResponseMs`, `durationMs`, `stars` |
 | `lesson_abandoned` | left mid-round | `questionsAnswered`, `correctFirstTry` |
 
@@ -213,6 +213,28 @@ Moving forward is the last branch, not the first: a struggling child is never
 advanced, and one good round never sends a learner to a new skill on its own.
 
 ---
+
+## Teaching memory
+
+The shared teaching prompt records the method and language when the child
+sees help. Only text from a published strategy carries its ID and publication
+version. Bundled hints stay separate. The first answer after the last aid can
+show an assisted success. An unanswered offer earns no credit.
+
+Within the same skill, lesson, concept and task kind, the next distinct
+question that day tests independent success. The first comparable question
+on a later day tests recall. Both require a correct first attempt without
+support. A failed or supported check ends that sequence. Practice, previews
+and group rounds are excluded.
+
+The initial selection rule in `teachingMemory.ts` requires at least three
+same-day checks, one later check and at least two-thirds independent success
+in each group. Eligible strategies are ranked by combined success rate for
+the current language and publication version. These observations guide
+ordering only. They cannot establish that a particular method caused learning.
+
+The device keeps the summary inside the learner's existing profile. Clearing
+that profile clears the summary. A second device can have different evidence.
 
 ## Local storage and sync
 

@@ -77,7 +77,7 @@ async def conversations(learner_id: str, db: Db, p: CanRead, limit: int = 100) -
 
 
 @router.get("/journal/{learner_id}")
-async def journal(learner_id: str, db: Db, p: CanRead, days: int = 30) -> dict:
+async def journal(learner_id: str, db: Db, p: CanRead, days: int = 30, teaching: bool = False) -> dict:
     """What a learner read and practised, day by day: the rows behind "My learning".
 
     The same tenancy rule as `profile`: a learner device reads its own record,
@@ -86,7 +86,10 @@ async def journal(learner_id: str, db: Db, p: CanRead, days: int = 30) -> dict:
     family_id = _family_of(p)
     if p.learner_id and learner_id != p.learner_id:
         raise Forbidden("That is not this device's learner.", "not_your_learner")
-    return await events_repo.journal(db, family_id, learner_id, days)
+    result = await events_repo.journal(db, family_id, learner_id, days)
+    if teaching:
+        result["teaching"] = await events_repo.teaching_outcomes(db, family_id, learner_id, days)
+    return result
 
 
 @router.get("/profile/{learner_id}")

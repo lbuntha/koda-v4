@@ -1,4 +1,4 @@
-import { RUN, WALK, runCycle, walkPace } from "../../skills/kit/world3d/avatar/walk";
+import { walkPace } from "../../skills/kit/world3d/avatar/walk";
 import type { Group, Mesh, Object3D } from "three";
 import type { ActStep } from "../../skills/kit/world3d/brain/acts";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
@@ -20,7 +20,7 @@ import { createFloorGrid } from "../../skills/kit/world3d/house/grid";
 import { placesFor, slotOf } from "../../skills/kit/world3d/house/furniture";
 import { DEFAULT_HOME_LAYOUT, DESK_TOPS, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, HOME_SLOTS, type HomePiece, type RoomKit } from "./homeFurniture";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
-import type { KodaMove } from "../../components/CopyKoda";
+import type { DanceMove } from "../../skills/kit/world3d/activities/dance";
 import type { MascotState } from "../../lib/kodaFace";
 import { spotById, type SpotId } from "./spots";
 
@@ -46,8 +46,8 @@ export interface HomeHandle extends PlaceHandle {
   walkTo(spot: SpotId): Promise<void>;
   /** Koda's mood from a panel (an activity's right answer, thinking…). */
   pose(state: MascotState): void;
-  /** A move from Copy Koda. null = stop. */
-  move(move: KodaMove | null): void;
+  /** One move of Dance with Koda, shown in place on the play mat. */
+  dance(move: DanceMove): void;
   /** Sit at the desk and study (focus corner), or stand up again. */
   study(on: boolean): void;
   /** Zoom the camera in (factor > 1) or out: the + and − buttons (pinch works by itself). */
@@ -320,12 +320,10 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   /* Koda. */
   root.add(avatar.root);
   const start = spotById("play").stand;
-  const koda = createActor({ x: start.x, y: 0, z: start.z }, 0, "planted");
+  const koda = createActor({ x: start.x, y: 0, z: start.z }, 0, "planted", { expressive: motion });
   koda.restFacing(0);
   /* "z" letters for a sleeping Koda. */
   let clock = 0;
-  let demo: "walk" | "run" | null = null;
-  let demoStart = 0;
   const zzz = [0, 1, 2].map(() => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 64;
@@ -484,12 +482,19 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       else if (state === "thinking") koda.think(1.6);
       else if (state === "listening") void koda.nod();
     },
-    move(move) {
-      demo = motion && (move === "run" || move === "walk") ? move : null;
-      demoStart = clock;
+    dance(move) {
+      /* Reduced motion: the panel's picture and words show the move instead. */
       if (!motion) return;
       if (move === "jump") koda.jump();
       else if (move === "wave") void koda.waveHello(1.2);
+      else if (move === "spin") void koda.spin();
+      else if (move === "stretch") void koda.wakeStretch();
+      else if (move === "cheer") void koda.cheer(1.2);
+      else if (move === "nod") void koda.nod();
+      else {
+        koda.point(true);
+        window.setTimeout(() => koda.point(false), 1200);
+      }
     },
     zoom: (factor) => view.zoomBy(factor),
     tapGround(spot) {
@@ -702,7 +707,9 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       /* Aim below Koda: the panel covers the lower part of the screen, so Koda shows above it. */
       /* Spots near the camera need less zoom, or Koda's head leaves the top of the screen.
          A wide screen already shows the whole room: only turn toward the spot. */
-      if (camera.aspect >= 1) view.flyTo({ x: at.x * 0.5, y: 0.55, z: at.z }, 1.05);
+      /* The play mat: Koda dances in front of the panel, so aim lower and stay wider, whole Koda above it. */
+      if (id === "play") view.flyTo({ x: at.x * 0.5, y: camera.aspect >= 1 ? 0.2 : -0.6, z: at.z }, camera.aspect >= 1 ? 1 : 0.95);
+      else if (camera.aspect >= 1) view.flyTo({ x: at.x * 0.5, y: 0.55, z: at.z }, 1.05);
       else if (id === "bed") view.flyTo({ x: at.x * 0.9, y: 0.45, z: at.z - 0.3 }, 1.2); // close in on the bed, the floor's edge out of sight
       else view.flyTo({ x: at.x * 0.85, y: 0.15, z: at.z }, 1.3 - 0.22 * at.z);
     },
@@ -869,12 +876,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       clock += dt;
       if (pose.footfall && motion) dust.puff(pose.x, 0.02, pose.z, 0.18);
       dust.update(dt);
-      if (demo && !pose.speed && !pose.sit && !pose.lie) {
-        // Copy Koda demonstrates in place so the next cue cannot interrupt a trip.
-        const run = demo === "run";
-        const steps = runCycle((clock - demoStart) * (run ? RUN.rate : WALK.rate), run ? 1 : 0);
-        driveAvatar(avatar, { ...pose, ...steps, lean: run ? RUN.lean : 0 });
-      } else driveAvatar(avatar, pose);
+      driveAvatar(avatar, pose);
       wear.update(dt);
       mover.update(dt);
       marks.update(dt);

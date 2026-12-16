@@ -53,7 +53,7 @@ it("says where each key comes from, including a saved key hiding the deployment'
   expect(within(openai).getByText("Saved ····CGoA")).toBeTruthy();
   expect(within(await card("Claude (Anthropic)")).getByText("Not set")).toBeTruthy();
   expect(within(await card("Vox voices")).getAllByText(/From the deployment/)).toHaveLength(2);
-  expect(within(await card("Gemini")).getByText("Ask Koda")).toBeTruthy();
+  expect(within(await card("Gemini")).queryByText("Ask Koda")).toBeNull();
 });
 
 it("tests the key in use and shows the provider's refusal", async () => {

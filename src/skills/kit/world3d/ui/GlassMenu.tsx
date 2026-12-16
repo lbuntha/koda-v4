@@ -1,6 +1,7 @@
 import React, { useEffect, useState, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { MoreHorizontal, X } from "lucide-react";
 import { usePresence } from "./usePresence";
+import { GLASS_CLOSE } from "./glass";
 
 const corner = { bottom: "calc(0.75rem + env(safe-area-inset-bottom))" };
 
@@ -14,59 +15,216 @@ export function FloatingButton({ label, icon, open, onClick }: { label: string; 
   );
 }
 
-/** One group of a menu, with an optional small heading. */
-export interface GlassMenuSection<I extends string> {
-  title?: string;
-  items: readonly { id: I; label: string }[];
+/** The soft colour behind an item's icon. Never yellow: it is hard to read. */
+export type GlassTint = "violet" | "sky" | "pink" | "emerald";
+const TINT: Record<GlassTint, string> = {
+  violet: "bg-violet-100 text-violet-700",
+  sky: "bg-sky-100 text-sky-700",
+  pink: "bg-pink-100 text-pink-700",
+  emerald: "bg-emerald-100 text-emerald-700",
+};
+
+/** One thing the menu offers. Only `id` and `label` are needed; the rest is how it looks. */
+export interface GlassMenuItem<I extends string> {
+  id: I;
+  label: string;
+  icon?: ReactNode;
+  tint?: GlassTint;
+  /** A second, smaller line: "1 of 8 done", "Spend your coins". */
+  sub?: string;
+  /** A small rose dot: something new is waiting here. */
+  dot?: boolean;
+  /** 0–1, drawn as a bar (the `lead` look). */
+  progress?: number;
+  /** Pictures shown before the label (the `row` look): a peek at what is inside. */
+  peek?: ReactNode;
 }
 
 /**
- * A round button that opens a small frosted-glass menu above it, so the scene
- * keeps the whole screen. Items arrive one after another and the menu glides
- * away when closed. Escape closes. Sections (each with a small heading) for a
- * longer menu, which scrolls rather than leave the screen.
+ * How a section is drawn:
+ * - `lead`: one big violet card, the main thing to do (Today's plan).
+ * - `tiles`: picture tiles, three across.
+ * - `row`: a wide row with a peek and an arrow, opening something bigger.
+ * - `buttons`: two or three wide glass buttons side by side.
+ * - `chips`: small pills; with `show`, the first few and a "+n" chip for the rest.
+ * - `list`: plain rows (the default).
  */
-export function GlassMenu<I extends string>({ label, icon, items = [], sections, onPick }: {
+export type GlassMenuLook = "lead" | "tiles" | "row" | "buttons" | "chips" | "list";
+
+/** One group of a menu, with an optional small heading. */
+export interface GlassMenuSection<I extends string> {
+  title?: string;
+  items: readonly GlassMenuItem<I>[];
+  look?: GlassMenuLook;
+  /** Chips: how many show before the "+n" chip. */
+  show?: number;
+}
+
+const HEADING = "px-1 text-xs font-black uppercase tracking-wide text-violet-900/70";
+
+/**
+ * A round button that opens the scene's menu. On a phone it slides up from the
+ * bottom as a sheet; from a tablet up it is a glass side panel, so the scene
+ * stays in view. Sections pick their own look (a big lead card, picture
+ * tiles, chips…), so one menu holds a lot without becoming a long list.
+ * Escape closes; with `shortcut`, that key opens and closes it too.
+ */
+export function GlassMenu<I extends string>({ label, title, icon, sections, onPick, closeLabel, moreLabel, shortcut }: {
   label: string;
+  /** The heading inside the menu (defaults to `label`). */
+  title?: string;
   icon: ReactNode;
-  items?: readonly { id: I; label: string }[];
-  sections?: readonly GlassMenuSection<I>[];
+  sections: readonly GlassMenuSection<I>[];
   onPick(id: I): void;
+  closeLabel: string;
+  /** Read out for a "+n" chip: "Show 3 more". Receives n. */
+  moreLabel(n: number): string;
+  shortcut?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const menu = usePresence(open);
   useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setOpen(false);
+      const el = e.target as HTMLElement | null;
+      const typing = el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+      if (shortcut && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === shortcut) setOpen((o) => !o);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [shortcut]);
+  useEffect(() => {
+    if (!open) setExpanded({});
   }, [open]);
-  const groups = sections ?? [{ items }];
+  const pick = (id: I) => {
+    setOpen(false);
+    onPick(id);
+  };
   let n = 0;
-  return (
-    <div className="absolute right-3 z-20" style={corner}>
-      {menu.mounted && (
-        <div aria-hidden={menu.leaving || undefined} className={`${menu.leaving ? "koda-pop-out" : "koda-thought"} koda-glass absolute bottom-16 right-0 w-52 origin-bottom-right overflow-y-auto overscroll-contain rounded-3xl p-1.5`}
-          style={{ maxHeight: "calc(100dvh - 9rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))" }}>
-          {groups.map((group, g) => (
-            <ul key={g} role="menu" aria-label={group.title ?? label} className={g ? "mt-1 border-t border-white/50 pt-1" : undefined}>
-              {group.title && (
-                <li role="none" className="px-3 pb-0.5 pt-1.5 text-[11px] font-black uppercase tracking-wide text-violet-900/60">{group.title}</li>
-              )}
-              {group.items.map((item) => (
-                <li key={item.id} role="none" className="koda-item-in" style={{ "--i": n++ } as React.CSSProperties}>
-                  <button type="button" role="menuitem" onClick={() => { setOpen(false); onPick(item.id); }}
-                    className="koda-press flex min-h-11 w-full items-center rounded-2xl px-3 text-left text-sm font-bold text-slate-900 hover:bg-white/60 active:bg-white/80">
-                    {item.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
+  const stagger = () => ({ "--i": n++ }) as React.CSSProperties;
+  const iconBox = (item: GlassMenuItem<I>, size = "size-11") =>
+    item.icon ? <span className={`grid ${size} shrink-0 place-items-center rounded-2xl ${TINT[item.tint ?? "violet"]}`}>{item.icon}</span> : null;
+  const dot = <span aria-hidden className="inline-block size-2 shrink-0 rounded-full bg-rose-500" />;
+
+  const section = (group: GlassMenuSection<I>, g: number) => {
+    const look = group.look ?? "list";
+    const items = look === "chips" && group.show && !expanded[g] && group.items.length > group.show + 1 ? group.items.slice(0, group.show) : group.items;
+    const hidden = group.items.length - items.length;
+    const cell = (item: GlassMenuItem<I>) => {
+      switch (look) {
+        case "lead":
+          return (
+            <button type="button" role="menuitem" onClick={() => pick(item.id)}
+              className="koda-press flex w-full items-center gap-3 rounded-[1.4rem] bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-600 p-4 text-left text-white shadow-[0_8px_20px_rgba(109,40,217,0.35)]">
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <span className="text-lg font-extrabold leading-tight">{item.label}</span>
+                {item.sub && <span className="text-sm font-semibold text-violet-100">{item.sub}</span>}
+                {item.progress !== undefined && (
+                  <span className="block h-1.5 overflow-hidden rounded-full bg-white/25">
+                    <span className="block h-full rounded-full bg-white" style={{ width: `${Math.round(Math.min(1, Math.max(0, item.progress)) * 100)}%` }} />
+                  </span>
+                )}
+              </span>
+              {item.icon && <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-violet-700">{item.icon}</span>}
+            </button>
+          );
+        case "tiles":
+          return (
+            <button type="button" role="menuitem" onClick={() => pick(item.id)}
+              className="koda-press koda-glass-chip relative flex min-h-[5.5rem] w-full flex-col items-center justify-center gap-1.5 rounded-[1.25rem] px-1 py-2 text-center hover:bg-white/70 active:bg-white/80">
+              {iconBox(item)}
+              <span className="text-[13px] font-bold leading-tight text-slate-900">{item.label}</span>
+              {item.dot && <span className="absolute right-2 top-2">{dot}</span>}
+            </button>
+          );
+        case "row":
+          return (
+            <button type="button" role="menuitem" onClick={() => pick(item.id)}
+              className="koda-press koda-glass-chip flex min-h-16 w-full items-center gap-3 rounded-[1.25rem] px-3 py-2 text-left hover:bg-white/70 active:bg-white/80">
+              {item.peek ?? iconBox(item)}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex items-center gap-1.5 text-[15px] font-extrabold text-slate-900">{item.label}{item.dot && dot}</span>
+                {item.sub && <span className="truncate text-xs font-semibold text-slate-600">{item.sub}</span>}
+              </span>
+              <span aria-hidden className="text-xl font-black text-violet-600">›</span>
+            </button>
+          );
+        case "buttons":
+          return (
+            <button type="button" role="menuitem" onClick={() => pick(item.id)}
+              className="koda-press koda-glass-chip flex min-h-[3.25rem] w-full items-center gap-2.5 rounded-2xl px-3 text-left hover:bg-white/70 active:bg-white/80">
+              {item.icon && <span className="shrink-0 text-violet-700">{item.icon}</span>}
+              <span className="flex min-w-0 flex-col">
+                <span className="text-sm font-extrabold leading-tight text-violet-950">{item.label}</span>
+                {item.sub && <span className="truncate text-[11px] font-semibold text-slate-600">{item.sub}</span>}
+              </span>
+            </button>
+          );
+        case "chips":
+          return (
+            <button type="button" role="menuitem" onClick={() => pick(item.id)}
+              className="koda-press koda-glass-chip inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold text-slate-900 hover:bg-white/70 active:bg-white/80">
+              {item.label}{item.dot && dot}
+            </button>
+          );
+        default:
+          return (
+            <button type="button" role="menuitem" onClick={() => pick(item.id)}
+              className="koda-press flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 text-left text-sm font-bold text-slate-900 hover:bg-white/60 active:bg-white/80">
+              {item.label}{item.dot && dot}
+            </button>
+          );
+      }
+    };
+    const list =
+      look === "tiles" ? "grid grid-cols-3 gap-2" :
+      look === "buttons" ? "grid grid-flow-col auto-cols-fr gap-2" :
+      look === "chips" ? "flex flex-wrap gap-2" : "flex flex-col gap-1";
+    return (
+      <section key={g} className="flex flex-col gap-2.5">
+        {group.title && <h3 className={HEADING}>{group.title}</h3>}
+        <ul role="menu" aria-label={group.title ?? label} className={list}>
+          {items.map((item) => (
+            <li key={item.id} role="none" className="koda-item-in" style={stagger()}>{cell(item)}</li>
           ))}
-        </div>
+          {hidden > 0 && (
+            <li role="none" className="koda-item-in" style={stagger()}>
+              <button type="button" aria-label={moreLabel(hidden)} aria-expanded={false} onClick={() => setExpanded((e) => ({ ...e, [g]: true }))}
+                className="koda-press koda-glass-chip inline-flex min-h-10 items-center gap-1 rounded-full px-3.5 text-[13px] font-bold text-violet-800 hover:bg-white/70">
+                <MoreHorizontal className="size-4" aria-hidden />+{hidden}
+              </button>
+            </li>
+          )}
+        </ul>
+      </section>
+    );
+  };
+
+  return (
+    <>
+      {menu.mounted && (
+        <>
+          {/* On a phone the sheet covers the bottom: a tap above it closes it. */}
+          <button type="button" tabIndex={-1} aria-label={closeLabel} onClick={() => setOpen(false)} className="absolute inset-0 z-30 cursor-default sm:hidden" />
+          <div role="dialog" aria-label={title ?? label} aria-hidden={menu.leaving || undefined}
+            className={`${menu.leaving ? "koda-pop-out" : "koda-sheet-in"} koda-glass-strong absolute inset-x-0 bottom-0 z-40 flex max-h-[88%] flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-[1.75rem] px-4 pt-2.5 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-[4.25rem] sm:max-h-none sm:w-[26rem] sm:rounded-[1.75rem] sm:p-5`}
+            style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}>
+            <span aria-hidden className="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-violet-900/15 sm:hidden" />
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xl font-extrabold text-slate-900">{title ?? label}</h2>
+              <button type="button" aria-label={closeLabel} onClick={() => setOpen(false)} className={`${GLASS_CLOSE} koda-glass-chip size-11`}>
+                <X className="size-5" aria-hidden />
+              </button>
+            </div>
+            {sections.filter((s) => s.items.length).map(section)}
+          </div>
+        </>
       )}
-      <FloatingButton label={label} icon={icon} open={open} onClick={() => setOpen((o) => !o)} />
-    </div>
+      <div className={`absolute right-3 z-20 ${open ? "invisible" : ""}`} style={corner}>
+        <FloatingButton label={label} icon={icon} open={open} onClick={() => setOpen((o) => !o)} />
+      </div>
+    </>
   );
 }
 

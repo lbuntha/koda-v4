@@ -21,18 +21,23 @@ function subscribe(notify: () => void) {
   return () => window.removeEventListener("storage", notify);
 }
 
+function storedInterests(learner: string): string | null {
+  try {
+    return localStorage.getItem(keyFor(learner));
+  } catch {
+    return null;
+  }
+}
+
+export function readInterests(learner: string): Interest[] | null {
+  return parseInterests(storedInterests(learner));
+}
+
 export function useInterests(learner: string): Interest[] | null {
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => {
-      try {
-        return localStorage.getItem(keyFor(learner));
-      } catch {
-        return null;
-      }
-    },
-    () => null,
-  );
+  return parseInterests(useSyncExternalStore(subscribe, () => storedInterests(learner), () => null));
+}
+
+function parseInterests(raw: string | null): Interest[] | null {
   if (!raw) return null;
   try {
     const topics = JSON.parse(raw)?.topics;

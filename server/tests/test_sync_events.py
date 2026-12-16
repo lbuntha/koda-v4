@@ -629,3 +629,41 @@ async def test_a_language_course_counts_under_write(db):
     await db.events.insert_many([{**base, "eventId": "e1", "skillId": "koda-path-en"}, {**base, "eventId": "e2", "skillId": "counting"}])
     mix = await events_repo.rounds_by_category(db, "f_1", "l_mia", ["2026-12-01"])
     assert mix == {"think": 1, "read": 0, "write": 1}
+
+
+async def test_counting_help_in_parent_report_is_scoped_and_aggregated(client, parent, signup_body):
+    today = datetime.now(UTC) - timedelta(minutes=2)
+    yesterday = today - timedelta(days=1)
+    aid = {"method": "demonstration", "version": 2, "strategyId": "rows", "language": "en"}
+
+    def example(seq, question, when=yesterday, **fields):
+        return event(
+            f"teach_{seq}", seq=seq, questionId=question, taskKind="count_row",
+            localDay=when.date().isoformat(), ts=when.isoformat(timespec="milliseconds").replace("+00:00", "Z"), **fields,
+        )
+
+    body = {"events": [
+        example(1, "a", type="support_used", teaching=aid),
+        example(2, "a", supportsUsed=1, attempt=2),
+        example(3, "b", correct=False, entry="preview"),
+        example(4, "c", correct=False, group=True),
+        example(5, "d", correct=False, practice=True),
+        example(6, "e", correct=False, learnerId="l_sam"),
+        example(7, "f"),
+        example(8, "g", today, correct=False),
+        example(9, "h", today),
+    ]}
+    for _ in range(2):
+        pushed = await client.post("/sync/push", json=body, headers=parent)
+        assert pushed.status_code == 200, pushed.text
+    url = "/sync/journal/l_mia"
+    assert "teaching" not in (await client.get(url, headers=parent)).json()
+    result = (await client.get(url, params={"teaching": True}, headers=parent)).json()
+    assert result["events"] == []
+    assert result["teaching"] == [{
+        "day": yesterday.date().isoformat(), "skillId": "counting",
+        "shown": 1, "helpedCorrect": 1, "checks": 1, "independent": 1, "reviews": 1, "retained": 0,
+    }]
+    other = (await client.post("/auth/signup", json=signup_body("different@example.com"))).json()
+    response = await client.get(url, params={"teaching": True}, headers={"Authorization": f"Bearer {other['accessToken']}"})
+    assert response.json()["teaching"] == []

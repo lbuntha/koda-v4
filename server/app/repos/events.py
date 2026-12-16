@@ -14,6 +14,7 @@ from pymongo import UpdateOne
 from app.models.common import now
 from app.models.events import LearningEvent, ReadingBookOut, ReadingComprehensionOut, ReadingQuizOut, ReadingReportOut
 from app.repos.library import revision_titles
+from app.services.teaching_outcomes import TeachingOutcomes
 
 
 def to_document(
@@ -347,6 +348,30 @@ JOURNAL_FIELDS = ("eventId", "type", "ts", "localDay", "skillId", "lessonId", "e
 #: The longest window a journal can ask for, and a ceiling on rows, so one call stays small.
 JOURNAL_MAX_DAYS = 60
 JOURNAL_MAX_ROWS = 20_000
+
+
+async def teaching_outcomes(db: AsyncIOMotorDatabase, family_id: str, learner_id: str, days: int) -> list[dict[str, Any]] | None:
+    """Only the parent performance panel requests these totals. Never expose the question stream."""
+    since = (now() - timedelta(days=min(14, max(1, days)) + 1)).date().isoformat()
+    fields = ("type", "skillId", "lessonId", "conceptKey", "taskKind", "localDay", "questionId",
+              "teaching.method", "attempt", "correct", "supportsUsed")
+    cursor = db.events.find(
+        {
+            "familyId": family_id, "learnerId": learner_id, "localDay": {"$gte": since},
+            "type": {"$in": ["support_used", "answer_submitted"]},
+            "entry": {"$ne": "preview"}, "practice": {"$ne": True}, "group": {"$ne": True},
+            "taskKind": {"$type": "string"},
+        },
+        {"_id": 0, **{k: 1 for k in fields}},
+    ).sort([("ts", 1), ("seq", 1), ("serverSeq", 1)]).limit(JOURNAL_MAX_ROWS + 1).allow_disk_use(True)
+    outcomes = TeachingOutcomes()
+    count = 0
+    async for event in cursor:
+        count += 1
+        if count > JOURNAL_MAX_ROWS:
+            return None  # Never show a partial period as complete.
+        outcomes.record(event)
+    return outcomes.summary()
 
 
 async def journal(db: AsyncIOMotorDatabase, family_id: str, learner_id: str, days: int) -> dict[str, Any]:

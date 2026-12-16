@@ -294,6 +294,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("familyId", ASCENDING), ("learnerId", ASCENDING), ("itemId", ASCENDING)], unique=True, name="trace_painting_unique"),
         IndexModel([("familyId", ASCENDING), ("learnerId", ASCENDING), ("paintedAt", DESCENDING)], name="trace_paintings_recent"),
     ],
+    "teaching": [
+        IndexModel([("published.lessonRefs", ASCENDING)], name="teaching_by_lesson"),
+        IndexModel([("updatedAt", DESCENDING)], name="teaching_recent"),
+    ],
     "skill_registry": [
         IndexModel([("id", ASCENDING)], unique=True, name="skill_id_unique"),
         IndexModel([("status", ASCENDING), ("id", ASCENDING)], name="skills_by_status"),

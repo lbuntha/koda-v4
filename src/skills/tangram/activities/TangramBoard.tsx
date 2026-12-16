@@ -17,7 +17,7 @@ type Drag = {
   started: boolean;
 };
 
-export function TangramBoard({ puzzle, guided, tutorial, dragEnabled = true, locked, placed, starterPieces, startTurns, snapReach = 1.1, offerHintAfter, hint, onPlace, onUndo, onReset, onFinish, translate: t }: {
+export function TangramBoard({ puzzle, guided, tutorial, dragEnabled = true, locked, placed, starterPieces, startTurns, snapReach = 1.1, offerHintAfter, hint, onMiss, onPlace, onUndo, onReset, onFinish, translate: t }: {
   puzzle: Puzzle;
   guided: boolean;
   tutorial: boolean;
@@ -32,6 +32,7 @@ export function TangramBoard({ puzzle, guided, tutorial, dragEnabled = true, loc
   locked: boolean;
   placed: Placement[];
   hint?: { pose: Placement; piece: number; showSlot: boolean };
+  onMiss?(): void;
   onPlace(placement: Placement): void;
   onUndo(): void;
   onReset(): void;
@@ -83,6 +84,7 @@ export function TangramBoard({ puzzle, guided, tutorial, dragEnabled = true, loc
 
   function place(placement: Placement | undefined) {
     if (!placement) {
+      onMiss?.();
       setMessage(t("trySpot"));
       play("nudge");
       return;

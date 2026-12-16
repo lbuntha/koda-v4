@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 
-import { AI_FEATURE, Billing, formatPrice, type Plan, type SandboxCheckout, type UpgradeRequest } from "../../lib/billing";
+import { Billing, formatPrice, type Plan, type SandboxCheckout, type UpgradeRequest } from "../../lib/billing";
 import { useBilling } from "../../lib/useBilling";
 import { ApiError, usePermissions } from "../../lib/sync";
 import { themeSystem } from "../../lib/themeSystem";
@@ -184,9 +184,6 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
             {translate("admin.planCard.learnersusedOfLearnerlimitValueValue2", { learnersUsed: plan.learnersUsed, learnerLimit: plan.learnerLimit, value: plan.learnerLimit === 1 ? translate("admin.planCard.child") : translate("admin.planCard.children"), value2: accessEnds ? translate("admin.planPayment.accessEnds", { date: accessEnds }) : "" })}
           </p>
         </div>
-        <UIBadge variant={plan.has(AI_FEATURE) ? "success" : "neutral"}>
-          {plan.has(AI_FEATURE) ? translate("admin.planCard.askKodaIncluded") : translate("admin.planCard.askKodaNotIncluded")}
-        </UIBadge>
       </div>
 
       {/*
@@ -207,16 +204,7 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
             </UIButton>
           )}
         </div>
-      ) : (
-        !plan.has(AI_FEATURE) && (
-          <div className="flex items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
-            <UIArtIcon id="menu-koda" className="size-6 shrink-0" />
-            <p className="text-xs text-indigo-900 dark:text-indigo-200">
-              {translate("admin.familyBilling.askKodaHelp")}
-            </p>
-          </div>
-        )
-      )}
+      ) : null}
 
       <UIModal
         isOpen={choosing}
@@ -287,7 +275,7 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
                       </span>
                       <span className="mt-1 block text-sm text-ink/75">{row.description}</span>
                       <span className="mt-1 block text-sm text-ink/75">
-                        {translate("admin.planCard.upToLearnerlimitValueValue2", { learnerLimit: row.learnerLimit, value: row.learnerLimit === 1 ? translate("admin.planCard.child") : translate("admin.planCard.children"), value2: row.features.includes(AI_FEATURE) ? translate("admin.planCard.askKodaIncluded2") : "" })}
+                        {translate("admin.planCard.upToLearnerlimitValueValue2", { learnerLimit: row.learnerLimit, value: row.learnerLimit === 1 ? translate("admin.planCard.child") : translate("admin.planCard.children"), value2: "" })}
                       </span>
                     </label>
                   );

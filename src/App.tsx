@@ -1,3 +1,4 @@
+import type { PlanStep } from "./lib/todayPlan";
 import { lessonStarsByRef, visualTwin } from "./curriculum/visualTwin";
 import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
 import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
@@ -95,10 +96,7 @@ import { LearnersPage } from "./components/account/LearnersPage";
 import { DevicesPage } from "./components/account/DevicesPage";
 import { ProfilePage } from "./components/account/ProfilePage";
 import { NotificationSettingsPage } from "./components/account/NotificationSettingsPage";
-import { KodaAskModal } from "./components/KodaAskModal";
-import type { KodaContext } from "./lib/tutorApi";
 import { Personas } from "./lib/personas";
-import { useKoda } from "./lib/useKoda";
 import { SettingsPage } from "./components/SettingsPage";
 import { FamilyBillingPage } from "./components/account/FamilyBillingPage";
 import type { TabId } from "./components/navTabs";
@@ -126,7 +124,6 @@ import { ParentSetup, setupSeenKey } from "./components/onboarding/ParentSetup";
 import { AboutYou, shouldAskAboutYou } from "./components/onboarding/AboutYou";
 import { AvatarPickerModal } from "./components/account/AvatarPickerModal";
 import { KodaAsleepScreen } from "./components/KodaAsleepScreen";
-import { LiveVoiceCoachModal } from "./components/LiveVoiceCoachModal";
 import { PreferencesAPI } from "./lib/preferences";
 import { themeSystem } from "./lib/themeSystem";
 import { listSvgAssets } from "./lib/svgAssetsApi";
@@ -643,41 +640,6 @@ export default function App() {
   const [completedGameLevels, setCompletedGameLevels] =
     useState<Record<number, number>>(loadCompletedLevels);
 
-  const [isLiveVoiceOpen, setIsLiveVoiceOpen] = useState(false);
-  /*
-   * Ask Koda in writing.
-   *
-   * A tap opens the voice coach wherever this deployment runs it — Koda is
-   * something a child talks to — and this is the other half: where the voice
-   * coach is switched off, and for a child who would rather type, which is one
-   * tap away inside either panel. Both doors are wired here rather than in the
-   * button, so the pair cannot get out of step.
-   */
-  const [isKodaAskOpen, setIsKodaAskOpen] = useState(false);
-  /*
-   * What Koda is told about, outside a round.
-   *
-   * This used to hand over `currentProblem` — an entry from `SAMPLE_PROBLEMS`,
-   * which exists whatever screen is open — so a child asking for help on the
-   * home page was answered about a balance-scale question they could not see,
-   * and every conversation opened with Koda explaining the wrong thing. There
-   * is no question on these screens, so Koda is told there is none and asked to
-   * help with whatever the child brings.
-   *
-   * A round is the other case, and it does not come through here at all: the
-   * round's own top bar passes the question being answered — see `SkillRound`.
-   */
-  const kodaContext: KodaContext = {
-    where: `The student is on the ${activeTab} screen of Koda and is not answering a question right now. Help with whatever they ask; do not assume a problem is on screen.`,
-  };
-
-  /** Voice -> writing, the way back out of a spoken session. */
-  const kodaWrites = useKoda().access("chat").offered;
-  const switchToWrittenKoda = () => {
-    setIsLiveVoiceOpen(false);
-    setIsKodaAskOpen(true);
-  };
-
   const [userProgress, setUserProgress] = useState<UserProgress>(loadProgress);
   /* Every XP award goes through here, so today's share is counted for the Today card.
      Counted outside the state updater, which React may run twice. */
@@ -916,6 +878,7 @@ export default function App() {
     if (!lesson.conceptKey) return undefined;
     const position = lesson.ref === activeLesson?.ref ? activePosition : pathPosition(lesson, viewer);
     return {
+      skillId: lesson.skillId,
       lessonId: lesson.id,
       conceptKey: lesson.conceptKey,
       standards: lesson.standards,
@@ -930,6 +893,29 @@ export default function App() {
       practice: isPracticeLesson(lesson),
     };
   };
+  const startWorldStep = (step: PlanStep) => {
+    /* The same doors as Home's Today's plan. */
+    setInRound(false);
+    if (step.ref) {
+      const lesson = getCourseLessons(viewer).find((l) => `${l.skillId}/${l.id}` === step.ref);
+      if (lesson) void startLesson(lesson.levelNumber);
+    } else if (step.kind === "puzzle") {
+      setLearnCategory("lessons");
+      setRebusOpen(false);
+      setKhmerPathOpen(null);
+      setWordGuessOpen(true);
+      setActiveTab("game");
+    } else if (step.bookId) {
+      setLearnCategory("books");
+      setLearnTarget({ bookId: step.bookId });
+      setActiveTab("game");
+    } else if (step.collectionId) {
+      setLearnCategory("trace");
+      setLearnTarget({ collectionId: step.collectionId });
+      setActiveTab("game");
+    }
+  };
+
   const hostSnapshot = {
     ...userProgress,
     level: levelFromXp(userProgress.xp),
@@ -1111,12 +1097,15 @@ export default function App() {
   const childLayout = session.role === "child" || session.role === "student";
   const kodaOnHome = childLayout && activeTab === "home";
   const showKoda = !appClosed && systemAllows("ui.kodaMascot") && !inLesson && !tracePlayingHere
-    && !khmerWritingHere && !isLiveVoiceOpen && !isKodaAskOpen;
+    && !khmerWritingHere && Boolean(session.learnerId);
   const kodaLauncher = showKoda ? (
     <KodaFab
       childLayout={childLayout}
       inHomeBanner={kodaOnHome}
-      onAsk={(mode) => (mode === "voice" ? setIsLiveVoiceOpen(true) : setIsKodaAskOpen(true))}
+      onOpen={() => {
+        setHomeStart({ spot: "play" });
+        setActiveTab("koda-home");
+      }}
     />
   ) : null;
 
@@ -1543,28 +1532,7 @@ export default function App() {
                 appPlaces={homeView.room ? worldPlaces : undefined}
                 onPlace={(id) => setActiveTab(id as TabId)}
                 onShop={() => setActiveTab("shop")}
-                onPlanStep={(step) => {
-                  /* The same doors as Home's Today's plan. */
-                  setInRound(false);
-                  if (step.ref) {
-                    const lesson = getCourseLessons(viewer).find((l) => `${l.skillId}/${l.id}` === step.ref);
-                    if (lesson) void startLesson(lesson.levelNumber);
-                  } else if (step.kind === "puzzle") {
-                    setLearnCategory("lessons");
-                    setRebusOpen(false);
-                    setKhmerPathOpen(null);
-                    setWordGuessOpen(true);
-                    setActiveTab("game");
-                  } else if (step.bookId) {
-                    setLearnCategory("books");
-                    setLearnTarget({ bookId: step.bookId });
-                    setActiveTab("game");
-                  } else if (step.collectionId) {
-                    setLearnCategory("trace");
-                    setLearnTarget({ collectionId: step.collectionId });
-                    setActiveTab("game");
-                  }
-                }}
+                onPlanStep={startWorldStep}
                 onOpenPlan={() => (homeView.room ? chooseHomeView(session.learnerId!, "plain") : setActiveTab("home"))}
                 onOutside={(to) => {
                   setCityFrom("home");
@@ -1580,6 +1548,8 @@ export default function App() {
               <KodaCityPage
                 key={`${session.learnerId}-${cityFrom ?? ""}-${cityTo ?? ""}`}
                 learner={session.learnerId}
+                completedLevels={completedGameLevels}
+                onPlanStep={startWorldStep}
                 from={cityFrom}
                 to={cityTo}
                 onBack={() => setActiveTab("home")}
@@ -1593,7 +1563,6 @@ export default function App() {
                   }
                   if (opens.kind === "shop") return setActiveTab("shop");
                   if (opens.kind === "friends") return setActiveTab("friends");
-                  /* City Hall: missions are Today's plan, on Home. */
                   if (opens.kind === "missions" || opens.kind === "soon") return setActiveTab("home");
                   /* Everything else opens in Learn, the same way Home's tiles do: skills stay as they are. */
                   setSelectedLearnSkillId(null);
@@ -1696,8 +1665,8 @@ export default function App() {
           {/* The assistant's own page. Same right as Admin, and gated here as
               well as in the menu: a tab id survives a sign-out. */}
           {activeTab === "koda" && canOperate && (
-            <Deferred label="Loading Ask Koda">
-              <KodaPage onOpenKeys={() => setActiveTab("keys")} />
+            <Deferred label="Loading Koda">
+              <KodaPage />
             </Deferred>
           )}
 
@@ -1775,13 +1744,6 @@ export default function App() {
       {/* Learner Home places this launcher in the greeting banner. */}
       {!kodaOnHome && kodaLauncher}
 
-      <KodaAskModal
-        isOpen={!appClosed && isKodaAskOpen}
-        onClose={() => setIsKodaAskOpen(false)}
-        onStartVoice={() => setIsLiveVoiceOpen(true)}
-        context={kodaContext}
-      />
-
       {/* Mounted once. Any `requireFeature` call anywhere in the app shows it. */}
       <UpgradePrompt onOpenPlan={canManageBilling ? () => setActiveTab("family-billing") : undefined} />
 
@@ -1819,18 +1781,6 @@ export default function App() {
       ) : null}
       <GiftHost />
 
-      {/* Global Gemini Live Voice Coach Modal */}
-      <LiveVoiceCoachModal
-        isOpen={!appClosed && isLiveVoiceOpen}
-        onClose={() => setIsLiveVoiceOpen(false)}
-        onSwitchToText={kodaWrites ? switchToWrittenKoda : undefined}
-        currentLevel={levelFromXp(userProgress.xp)}
-        currentTopic={kodaContext.topic}
-        currentQuestionText={kodaContext.question}
-        currentProblemContext={kodaContext.where}
-        studentName="Student"
-        onAwardXp={awardXp}
-      />
     </MainLayout>
     {/* Time running low: once a day, at 80% of the minutes a grown-up set, a 4-second flash over any screen. */}
     <TimeLowAlert />

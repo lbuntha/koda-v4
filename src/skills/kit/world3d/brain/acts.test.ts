@@ -6,6 +6,11 @@ const placeOf = (offer: string) => ({ plan: "desk", bed: "bed", wardrobe: "wardr
 const s = (need: Suggestion["need"], offer: string): Suggestion => ({ need, offer, values: {} });
 
 describe("Koda acts out a suggestion", () => {
+  it("waves for a return and cheers for progress without walking to another activity", () => {
+    const idea = s("encouragement", "encourage");
+    expect(actFor({ ...idea, values: { kind: "resume" } }, placeOf)).toEqual([{ kind: "wave" }]);
+    expect(actFor({ ...idea, values: { kind: "improved" } }, placeOf)).toEqual([{ kind: "cheer" }]);
+  });
   it("goes to the desk and points at study time and when the plan should be finished", () => {
     expect(actFor(s("studyTime", "plan"), placeOf)).toEqual([{ kind: "walk", to: "desk" }, { kind: "point" }]);
     expect(actFor(s("finishSoon", "plan"), placeOf)).toEqual([{ kind: "walk", to: "desk" }, { kind: "point" }]);

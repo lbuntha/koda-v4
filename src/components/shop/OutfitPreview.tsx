@@ -1,4 +1,4 @@
-import type { KodaMove } from "../CopyKoda";
+import type { KodaMove } from "../kodaMove";
 import { KodaFullBody } from "../KodaFullBody";
 import { Footprints, Rabbit } from "lucide-react";
 import { useT } from "../../lib/i18n";

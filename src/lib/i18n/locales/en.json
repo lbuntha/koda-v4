@@ -1,4 +1,124 @@
 {
+  "companion": {
+    "thanks": "Thanks, Koda!",
+    "early": {
+      "welcome": "Welcome back! I’m glad you’re here.",
+      "resume": "We can try again together.",
+      "returned": "You came back and finished it!",
+      "improved": "More right on your first try!",
+      "supported": "You used help and kept going!",
+      "finished": "You did the whole plan! High five!"
+    },
+    "guided": {
+      "welcome": "Welcome back! One small step is enough today.",
+      "resume": "We can pick up where you stopped. Take your time.",
+      "returned": "You came back and finished the lesson you started!",
+      "improved": "You got more right on your first try this time!",
+      "supported": "You used help and finished the lesson. Good thinking!",
+      "finished": "You finished every step today! Time for a breather."
+    },
+    "independent": {
+      "welcome": "Welcome back! You can ease in at your own pace.",
+      "resume": "You can return to the lesson when you’re ready.",
+      "returned": "You picked up a lesson you’d paused and saw it through.",
+      "improved": "You got more answers right on the first try than last time in this lesson.",
+      "supported": "You used the help available and finished the lesson. That’s a useful strategy.",
+      "finished": "You completed today’s plan. Take a moment to enjoy that!"
+    }
+  },
+  "roomGoal": {
+    "saving": "Saving for {item}",
+    "ready": "You have enough! Visit the room shop.",
+    "save": "Save for this",
+    "replace": "Change my goal to this",
+    "clear": "Clear goal",
+    "goal": "My goal",
+    "unlock": "Unlocks {game} on the play mat",
+    "play": "Do the {game} on the play mat",
+    "locked": "See in room shop",
+    "failed": "Couldn’t save your goal. Try again."
+  },
+  "missions": {
+    "theme": {
+      "animals": "Animal adventure",
+      "nature": "Forest trail",
+      "food": "Picnic quest",
+      "drawing": "Art adventure",
+      "shapes": "Shape hunt",
+      "numbers": "Number quest",
+      "family": "Family adventure",
+      "places": "City explorer",
+      "default": "Koda’s mission"
+    },
+    "paused": "Time for a break. Your progress is saved.",
+    "bonus": "Finish the plan for {count} coins",
+    "prompt": {
+      "review": "Let’s remember {title}",
+      "fix": "Let’s try {title} again",
+      "new": "Let’s explore {title}",
+      "continue": "Let’s finish {title}",
+      "read": "Let’s read {title}",
+      "write": "Let’s trace {title}",
+      "color": "Let’s colour {title}",
+      "puzzle": "Let’s solve {title}"
+    }
+  },
+  "lessonHelp": {
+    "loading": "Finding a hint…",
+    "show": "Show me how",
+    "hint": "A small hint",
+    "context": "Look closer",
+    "example": "Step by step",
+    "alternative": "Try another way",
+    "independent": "Your turn to try",
+    "next": "Next step",
+    "dismiss": "Got it"
+  },
+  "teachingLibrary": {
+    "title": "Teaching Library",
+    "subtitle": "Prepare guidance once and share it across lessons.",
+    "new": "New strategy",
+    "strategy": "Teaching strategy",
+    "name": "Strategy name",
+    "untitled": "Untitled",
+    "lessons": "Teaching lessons",
+    "browse": "Browse",
+    "assigned": "Assigned",
+    "search": "Search lessons",
+    "empty": "No lessons here yet",
+    "skill": "Skill",
+    "language": "Guidance language",
+    "explanation": "Explanation",
+    "alternative": "Another way to explain it",
+    "mistake": "Common mistake",
+    "correction": "How to help",
+    "demonstration": "Demonstration · one step per line",
+    "encouragement": "Encouragement",
+    "needName": "Give this strategy a name.",
+    "needLesson": "Choose at least one teaching lesson and remove any unavailable lessons.",
+    "needExplanation": "Add an explanation in English and Khmer to preview.",
+    "needCorrection": "Include both the mistake and how to help.",
+    "needTranslation": "Complete the translation for every field you use.",
+    "discard": "Discard your unsaved changes?",
+    "draft": "Draft",
+    "changes": "Published with draft changes",
+    "unsaved": "Unsaved changes",
+    "published": "Published",
+    "loadError": "Could not load the teaching library.",
+    "retry": "Try again",
+    "loading": "Loading strategies",
+    "save": "Save draft",
+    "saving": "Saving…",
+    "saved": "Draft saved",
+    "preview": "Preview",
+    "edit": "Edit",
+    "publish": "Publish",
+    "withdraw": "Unpublish",
+    "confirmWithdraw": "Remove this strategy from all assigned lessons and keep it as a draft?",
+    "withdrawn": "Unpublished and saved as a draft",
+    "conflict": "Another editor saved changes. Copy your edits before reloading.",
+    "saveError": "Could not save. Check your connection and try again."
+  },
   "routine": {
     "toFinish": "About {count} min to finish",
     "reminderAt": "Reminder at {time}",
@@ -93,7 +213,7 @@
     "devices": "Devices",
     "family-billing": "Billing",
     "menu": "Menu",
-    "koda": "Ask Koda",
+    "koda": "Koda",
     "admin": "Admin",
     "settings": "Settings",
     "goTo": "Go to",
@@ -1805,7 +1925,7 @@
     "activityLog": "Activity log",
     "exitFullscreen": "Exit fullscreen",
     "fullscreen": "Fullscreen",
-    "askKoda": "Ask Koda about this question",
+    "askKoda": "Lesson help",
     "leave": "Leave this round",
     "notYet": "Not yet",
     "hintOf": "Hint {level} of {total}",
@@ -2023,7 +2143,7 @@
       }
     },
     "assistantAvatar": {
-      "title": "Ask Koda avatar",
+      "title": "Koda avatar",
       "hint": "Choose how the assistant looks. This choice is saved for this learner.",
       "bear": "Bear",
       "bunny": "Bunny",
@@ -2045,7 +2165,7 @@
     },
     "help": {
       "title": "Koda's help",
-      "hint": "Allow hints and voice help.",
+      "hint": "Allow prepared lesson help from Koda on any plan.",
       "notInPlan": "Not included in your plan."
     },
     "photoPages": {
@@ -2152,6 +2272,22 @@
       "early": "Show one example with familiar objects. Let your child try the next one.",
       "guided": "Ask “What comes first?” Give one clue, then let your child finish.",
       "independent": "Ask your child to explain their method and show how they checked the answer."
+    },
+    "teaching": {
+      "title": "After Koda’s help · Last {count} days",
+      "basis": "Each use of help counts once. After a correct answer with help, we check the first try on a similar question in the same lesson.",
+      "assisted": "Help uses followed by a correct answer",
+      "independent": "Correct without help later that day",
+      "retained": "Correct without help on a later day",
+      "ratio": "{right} of {total}",
+      "waiting": "No follow-up yet",
+      "tip": {
+        "together": "Try one example together. Let your child take the last step.",
+        "try": "Try a similar question. Give your child time before offering a hint.",
+        "tomorrow": "Try a similar question tomorrow to see what your child remembers.",
+        "revisit": "Review one example together, then let your child try a new one.",
+        "explain": "Ask your child to show you how they found the answer."
+      }
     },
     "performance": {
       "title": "First-try accuracy",
@@ -3079,7 +3215,7 @@
       "apiKeys": "API keys",
       "theseKeysAreWhatEveryFamily": "These keys are what every family's AI is paid for with.",
       "aiProviders": "AI providers",
-      "everyKeyKodaSAiCalls": "Every key Koda's AI calls with — Ask Koda, book questions, pictures, art and voices. Stored on the server; a browser never receives one.",
+      "everyKeyKodaSAiCalls": "Manage keys for Studio drafts, artwork and recordings.",
       "loadingApiKeys": "Loading API keys",
       "works": "Works",
       "failed": "Failed",
@@ -3096,7 +3232,7 @@
       "removeTheSavedValueValue2": "Remove the saved {value}{value2}",
       "aSavedKeyReplacesTheDeployment": "A saved key replaces the deployment's variable; remove it and the variable is used again. Test asks the provider for its list of models, which costs nothing.",
       "defaultModels": "Default models",
-      "whichCompanyDoesEachJobWhen": "Which company does each job when nobody picks. Ask Koda always uses Gemini."
+      "whichCompanyDoesEachJobWhen": "Default providers for Studio tools."
     },
     "badgesPage": {
       "badges": "Badges",
@@ -3342,7 +3478,7 @@
     },
     "kodaPage": {
       "kodaMascot": "Koda mascot",
-      "kodaMascotBlurb": "The floating Koda character. On, it stays on screen even when Ask Koda is off (a tap just says hello). Off, it is hidden everywhere.",
+      "kodaMascotBlurb": "Tap Koda to open the play mat in Koda’s room.",
       "voiceConversation": "Voice conversation",
       "theLiveSpokenCoachAChild": "The live spoken coach — a child talks, Koda answers out loud. What a tap on Ask Koda opens, and the most expensive call in the app.",
       "writtenHelp": "Written help",
@@ -4528,6 +4664,8 @@
         "count": "Count with me",
         "pattern": "Finish the pattern",
         "shapes": "Find the shape",
+        "stars": "Star count",
+        "harvest": "Fruit patterns",
         "countQuestion": "How many can you count?",
         "patternQuestion": "What comes next?",
         "findShape": "Which shape is a {shape}?",
@@ -8063,7 +8201,7 @@
         "characters": "Choose your character",
         "shelf": "My collection",
         "focus": "Focus with Koda",
-        "play": "Play with Koda",
+        "play": "Dance with Koda",
         "bed": "Bedtime"
       },
       "wardrobe": {
@@ -8102,11 +8240,19 @@
         "yes": "Let's go!",
         "notNow": "Not now"
       },
-      "sets": { "title": "Furniture sets (preview)", "starter": "Starter room", "khmer": "Khmer house", "space": "Space" },
-      "box": { "empty": "The box is empty. Things you put away wait here.", "hint": "Tap one to put it in the room." },
+      "sets": {
+        "title": "Furniture sets (preview)",
+        "starter": "Starter room",
+        "khmer": "Khmer house",
+        "space": "Space"
+      },
+      "box": {
+        "empty": "The box is empty. Things you put away wait here.",
+        "hint": "Tap one to put it in the room."
+      },
       "shop": {
         "title": "Furniture shop",
-        "menu": "Furniture shop",
+        "menu": "Shop",
         "yours": "Yours",
         "place": "Put it in my room",
         "try": "Try it in my room",
@@ -8114,14 +8260,15 @@
         "back": "Back to the shop",
         "balance": "{count} coins",
         "trying": "Trying the {name}. Do you like it?",
-        "notNow": "Not now"
+        "notNow": "Not now",
+        "sub": "Spend your coins"
       },
       "plainView": "Plain view",
       "kodaRoom": "Koda's room",
       "slow": "This phone is a little slow for Koda's room. Try the plain view?",
       "stay": "Stay here",
       "inRoom": "In my room",
-      "goTo": "Go to",
+      "goTo": "More",
       "suggest": {
         "fixMistakesAbout": "Let's fix your {about} mistakes from {when}. You can do it!",
         "fixMistakesWhen": "Mistakes from {when} are waiting. Let's fix them!",
@@ -8160,13 +8307,14 @@
         "undo": "Undo",
         "inRoom": "In the room",
         "moving": "Moving: {name}. Tap a glowing place",
-        "menu": "Move furniture",
+        "menu": "Move things",
         "pickPiece": "Drag a piece to a new place, or tap it",
         "pickPlace": "Now tap a glowing place",
         "noPlace": "There is no place for this one",
         "stored": "In the box",
         "putAway": "Put in the box",
-        "done": "Done"
+        "done": "Done",
+        "sub": "Arrange your room"
       },
       "piece": {
         "chest": "Toy box",
@@ -8176,7 +8324,23 @@
         "desk": "Desk",
         "bed": "Bed",
         "plant": "Plant"
-      }
+      },
+      "do": {
+        "wardrobe": "Dress up",
+        "characters": "My character",
+        "shelf": "My collection",
+        "focus": "Focus time",
+        "bed": "Bedtime",
+        "box": "Toy box"
+      },
+      "things": {
+        "title": "My things",
+        "waiting": "{n} waiting in the toy box",
+        "none": "Everything is in your room"
+      },
+      "planSummary": "{done} of {total} done · about {minutes} min",
+      "planAllDone": "All done for today!",
+      "moreShow": "Show {n} more"
     },
     "city": {
       "title": "Koda City",
@@ -8208,6 +8372,30 @@
       "goInto": "Go into {place}?",
       "soonHere": "{place} opens soon!",
       "ok": "OK"
+    },
+    "dance": {
+      "intro": "A quick dance break! Koda shows a move, you do it for real.",
+      "all": "All dances",
+      "style": {
+        "koda": "Koda's dance",
+        "robot": "Robot dance",
+        "romvong": "Romvong"
+      },
+      "move": {
+        "jump": "Jump up high!",
+        "wave": "Wave hello!",
+        "spin": "Spin around!",
+        "stretch": "Reach up tall!",
+        "cheer": "Hands up, hooray!",
+        "nod": "Nod your head!",
+        "point": "Point far away!"
+      },
+      "did": "I did it!",
+      "showAgain": "Show me again",
+      "step": "Move {n} of {total}",
+      "done": "Great break! Ready to learn?",
+      "plan": "Go to Today's plan",
+      "again": "Dance again"
     }
   }
 }

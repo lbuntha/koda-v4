@@ -1,3 +1,6 @@
+import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
+import type { PlanStep } from "../../lib/todayPlan";
+import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
@@ -23,7 +26,9 @@ import { placeChoices } from "./placeChoices";
  * Built from the 3D kit's tools (bubbles, menu, zoom, nearby): the page only
  * brings the city's places and words.
  */
-export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
+export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completedLevels, onPlanStep }: {
+  completedLevels?: Record<number, number>;
+  onPlanStep?(step: PlanStep): void;
   learner?: string;
   /** The place Koda just came out of (back from it). */
   from?: CityPlaceId;
@@ -45,6 +50,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
   const [going, setGoing] = useState<CityPlaceId | null>(null);
   /** The door Koda is standing by, asking "Go in?". */
   const [at, setAt] = useState<CityPlaceId | null>(null);
+  const [missionsOpen, setMissionsOpen] = useState(false);
   const [entering, setEntering] = useState(false);
   /** Koda has stopped to think where to go. */
   const [wondering, setWondering] = useState(false);
@@ -58,7 +64,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
     if (!id) {
       dismissed.current = null;
       setAt(null);
-    } else if (id !== dismissed.current && !wondering) setAt(id);
+    } else if (id !== dismissed.current && !wondering && !missionsOpen) setAt(id);
   };
   const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id) }), [from, to]);
 
@@ -87,12 +93,18 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
   const goIn = useCallback(async (id: CityPlaceId) => {
     const place = placeById(id);
     if (place.opens.kind === "soon") return;
+    if (place.opens.kind === "missions" && onPlanStep) {
+      dismissed.current = id;
+      stop();
+      setMissionsOpen(true);
+      return;
+    }
     const mine = ++trip.current;
     setEntering(true);
     const result = city.current ? await city.current.goIn(id) : "in";
     if (mine !== trip.current || result === "changed") return setEntering(false);
     fade.current(() => onOpen(place.opens));
-  }, [onOpen]);
+  }, [onOpen, onPlanStep]);
 
   const wonder = () => {
     stop();
@@ -121,7 +133,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
   const soon = here?.opens.kind === "soon";
 
   return (
-    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={onBack} tint="#e0f2fe" testId="koda-city">
+    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={missionsOpen ? () => setMissionsOpen(false) : onBack} tint="#e0f2fe" testId="koda-city">
       {(leave) => {
         fade.current = leave;
         return (
@@ -133,6 +145,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
               fallback={still}
               onReady={ready}
               onPick={(id) => {
+                if (missionsOpen) return;
                 setWondering(false);
                 /* Tapped somewhere else: the trip changes, nothing opens. */
                 if (id === "ground") return stop();
@@ -142,14 +155,21 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen }: {
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
             <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
-            <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+            {!missionsOpen && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
-            </div>
+            </div>}
+            {missionsOpen && onPlanStep && (
+              <GlassPanel title={t("todayPlan.title")} closeLabel={t("world.city.notNow")} onClose={() => setMissionsOpen(false)}>
+                <WorldPlanProvider completedLevels={completedLevels}>
+                  <PlanPanel onStep={onPlanStep} onOpenHome={onBack} />
+                </WorldPlanProvider>
+              </GlassPanel>
+            )}
             {thinking.mounted && (
               <ChoiceBubble leaving={thinking.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t)} current={going}
                 onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
             )}
-            {here && (
+            {here && !missionsOpen && (
               <GlassBubble leaving={asking.leaving}
                 title={soon ? t("world.city.soonHere", { place: t(here.label) }) : t("world.city.goInto", { place: t(here.label) })}
                 actions={soon
