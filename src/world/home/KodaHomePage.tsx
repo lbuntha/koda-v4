@@ -433,7 +433,11 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
   useEffect(() => {
     if (routinePaused) room.current?.interruptRoutine?.();
     else routines.current?.pause(Date.now());
+    /* Koda's own time: only while nothing is open and Koda is not talking. */
+    room.current?.setPastimes?.(!routinePaused);
   }, [routinePaused]);
+  const pastimesOn = useRef(false);
+  pastimesOn.current = !routinePaused;
 
   const quiet = useRef(() => {});
   quiet.current = () => {
@@ -621,6 +625,7 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
                   room.current = handle;
                   bindRun(handle);
                   handle.onQuiet = () => quiet.current();
+                  handle.setPastimes?.(pastimesOn.current);
                   handle.onDragStart = (piece) => dragRef.current.start(piece);
                   handle.onDrop = (piece, slot) => dragRef.current.drop(piece, slot);
                   void handle.setLayout(layoutNow.current);

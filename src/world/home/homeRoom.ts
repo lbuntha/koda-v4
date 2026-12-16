@@ -11,7 +11,9 @@ import { comeOutOfDoor, goThroughDoor, lieOn, sitOn, walkAround, type ActivityEn
 import { reachable } from "../../skills/kit/world3d/activities/route";
 import { CAP, createWearables, GLASSES } from "../../skills/kit/world3d/activities/wearables";
 import { createIdle } from "../../skills/kit/world3d/activities/idle";
+import { PASTIME_QUIET, pickPastime, type Pastime, type PastimeTarget } from "../../skills/kit/world3d/activities/pastime";
 import type { Solid } from "../../skills/kit/world3d/avatar/solids";
+import type { Vec3 } from "../../skills/kit/world3d/physics";
 import type { Obstacle } from "../../skills/kit/world3d/activities/route";
 import { place, type BuiltPiece, type Layout, type Placed } from "../../skills/kit/world3d/house/furniture";
 import { createMover } from "../../skills/kit/world3d/house/mover";
@@ -38,6 +40,8 @@ export interface HomeHandle extends PlaceHandle {
    */
   onQuiet?: () => void;
   startRoutine(routine: Routine): void;
+  /** Koda's own time: on, Koda does small things by itself after 20–30 quiet seconds. The page turns it off while Koda talks or a panel is open. */
+  setPastimes(on: boolean): void;
   interruptRoutine(): void;
   /** Moving furniture: the child picked a piece up by dragging it (the page shows it as chosen). */
   onDragStart?: (piece: string) => void;
@@ -438,6 +442,10 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   let studying = false;
   /* Standing quietly a while: Koda speaks up (see onQuiet). */
   const idle = createIdle();
+  /* Quiet longer: Koda's own time (activities/pastime). */
+  const pastimeIdle = createIdle(PASTIME_QUIET);
+  let pastimesOn = false;
+  let lastPastime: string | null = null;
   const show = (on: boolean) => void (avatar.root.visible = on);
   const go = async (at: { x: number; z: number }) => {
     const mine = ++trip;
@@ -457,6 +465,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     routineTrip = null;
     deskSeconds = 0;
     idle.reset();
+    pastimeIdle.reset();
     if (!ownsActor) return;
     trip++;
     koda.idle(true);
@@ -492,8 +501,74 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     else await koda.nod();
   }
 
+  /** Where a pastime happens in this room: where Koda stands, what Koda looks at, a seat. */
+  const pastimePlace = (to: PastimeTarget): { stand: { x: number; z: number }; look?: Vec3 } | null => {
+    const piece = (p: Placed | undefined) => p && { stand: p.stand, look: { x: p.at.x, y: 0.9, z: p.at.z } };
+    switch (to) {
+      case "here": {
+        const at = koda.walkStart();
+        return { stand: { x: at.x, z: at.z } };
+      }
+      case "window": return { stand: { x: FLOOR.left + 0.85, z: 0.95 }, look: { x: FLOOR.left, y: 1.6, z: 0.9 } };
+      case "mat": return { stand: standOf("play") };
+      case "mirror": return piece(byRole("characters")) ?? null;
+      case "desk": return piece(byRole("focus")) ?? null;
+      case "plant": return piece([...placed.values()].find((p) => p.piece.id.includes("plant"))) ?? null;
+      case "bed": {
+        /* Beside the bed, looking at the pillow: in view on a phone (its foot end is at the screen's edge). */
+        const p = byRole("bed");
+        if (!p?.bed) return null;
+        const { foot, facing } = p.bed;
+        const pillow = { x: foot.x - Math.sin(facing) * 1.4, y: 0.7, z: foot.z - Math.cos(facing) * 1.4 };
+        const beside = { x: foot.x - Math.sin(facing) * 0.7 + Math.cos(facing) * 0.95, z: foot.z - Math.cos(facing) * 0.7 - Math.sin(facing) * 0.95 };
+        const area = { left: FLOOR.left + 0.35, right: FLOOR.right - 0.35, back: FLOOR.back + 0.35, front: FLOOR.front - 0.6 };
+        return { stand: reachable(beside, koda.pose(), obstacles, area).at, look: pillow };
+      }
+      default: return piece(byRole(to)) ?? null;
+    }
+  };
+  async function performPastime(p: Pastime, mine: number) {
+    const live = () => routineTrip === mine && trip === mine;
+    const rest = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
+    const where = pastimePlace(p.to);
+    if (!where) return;
+    koda.restFacing(null);
+    if (p.to !== "here") await walkAround(env, { x: where.stand.x, y: 0, z: where.stand.z });
+    for (const move of p.moves) {
+      if (!live()) return;
+      if (move === "look" && where.look) await koda.lookAt(where.look);
+      else if (move === "lookAround") {
+        await koda.face(-0.9);
+        await rest(900);
+        if (!live()) return;
+        await koda.face(0.9);
+        await rest(900);
+      } else if (move === "think") koda.think(2);
+      else if (move === "nod") await koda.nod();
+      else if (move === "wave") {
+        await koda.face(0);
+        await koda.waveHello(1.4);
+      } else if (move === "stretch") await koda.wakeStretch();
+      else if (move === "dance") {
+        await koda.face(0);
+        await koda.dance(2.4);
+      } else if (move === "spin") await koda.spin();
+      else if (move === "cheer") await koda.cheer(1);
+      await rest(move === "think" ? 2000 : 700);
+    }
+    if (!live()) return;
+    /* Back to the middle of the room, facing the child. */
+    koda.restFacing(0);
+    if (p.to !== "here" && p.to !== "mat") await walkAround(env, { ...standOf("play"), y: 0 });
+    if (live()) await koda.face(0);
+  }
+
   const handle: HomeHandle = {
     interruptRoutine,
+    setPastimes(on) {
+      pastimesOn = on;
+      pastimeIdle.reset();
+    },
     startRoutine(routine) {
       if (!motion || routineTrip !== null || night || studying || arranging || mover.busy()) return;
       const mine = ++trip;
@@ -962,6 +1037,18 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       const still = routineTrip === null && !arranging && !night && !studying && pose.speed < 0.05 && pose.sit === 0 && pose.lie === 0 && pose.y < 0.02 && !anyOff();
       /* The page decides whether Koda has anything to say (and acts it out); a quiet spell alone does nothing. */
       if (idle.update(dt, still)) handle.onQuiet?.();
+      /* Quiet longer still: Koda does something by itself (no words, nothing opens). */
+      if (pastimeIdle.update(dt, still && pastimesOn && motion) && !mover.busy()) {
+        const p = pickPastime((to) => pastimePlace(to) !== null, lastPastime);
+        if (p) {
+          lastPastime = p.id;
+          const mine = ++trip;
+          routineTrip = mine;
+          void performPastime(p, mine).finally(() => {
+            if (routineTrip === mine) routineTrip = null;
+          });
+        }
+      }
     },
     dispose() {
       interruptRoutine();
