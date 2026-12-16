@@ -432,6 +432,17 @@ async def _apply_mutation(
     if mutation.kind == "roomLayout" and not mutation.deleted and not _room_layout_ok(mutation.body):
         raise AppError(400, "invalid_room_layout", "A room layout is up to 8 rooms of place → piece names.")
 
+    if mutation.kind == "companion":
+        if principal.learner_id != mutation.key:
+            raise Forbidden("Only the learner can choose their companion.")
+        if (
+            mutation.deleted
+            or set(mutation.body) != {"avatar", "intro"}
+            or mutation.body["avatar"] not in ("bear", "bunny", "fox", "penguin", "owl", "piko")
+            or mutation.body["intro"] not in ("completed", "skipped", "returning")
+        ):
+            raise AppError(400, "invalid_companion", "Choose a companion and introduction status.")
+
     if mutation.kind == "interests":
         if principal.learner_id != mutation.key:
             raise Forbidden("Only the learner can choose their interests.")
@@ -505,7 +516,7 @@ async def _apply_mutation(
         else:
             return Conflict(opId=mutation.op_id, doc=_as_sync_doc(existing))
 
-    owner = mutation.key if mutation.kind in ("learningGrade", "interests") else mutation.learner_id or principal.learner_id
+    owner = mutation.key if mutation.kind in ("learningGrade", "interests", "companion") else mutation.learner_id or principal.learner_id
     if mutation.kind == "progress" and not mutation.deleted:
         # Once a learner has counters, their XP is the server's sum, not a device's copy.
         body = await xp_ledger.settle_progress_xp(db, family_id, mutation.key, body)

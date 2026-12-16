@@ -1,3 +1,5 @@
+import { LessonRoomReward } from "./LessonRoomReward";
+import { PreferencesAPI } from "../../lib/preferences";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { earnPlanIfDone } from "../../lib/coinEarner";
@@ -50,6 +52,29 @@ describe("Counting missions", () => {
     expect(screen.getByText("Let’s explore Count the Row")).toBeTruthy();
   });
 
+  it("uses the current lesson title or a gentle fallback when it disappears", () => {
+    const encouragement = { kind: "yesterday", band: "early", ref: "counting/count-in-a-row" } as const;
+    const { rerender } = render(<MissionPlanCard {...props} encouragement={encouragement} />);
+    expect(screen.getByText("Yesterday you finished Count the Row!")).toBeTruthy();
+    rerender(<MissionPlanCard {...props} encouragement={encouragement} lessonLabel={() => null} />);
+    expect(screen.getByText("Hi again! Let’s try one little step.")).toBeTruthy();
+    rerender(<MissionPlanCard {...props} encouragement={{ kind: "regular", band: "guided", count: "3" }} />);
+    expect(screen.getByText("You practiced on 3 of the last 7 days!")).toBeTruthy();
+    rerender(<MissionPlanCard {...props} encouragement={{ kind: "improved", band: "guided", count: "2" }} />);
+    expect(screen.getByText("You got 2 more answers right on your first try this time!")).toBeTruthy();
+  });
+
+  it("switches companion text to Khmer while keeping the lesson label", () => {
+    const encouragement = { kind: "yesterday", band: "early", ref: "counting/count-in-a-row" } as const;
+    render(<MissionPlanCard {...props} encouragement={encouragement} />);
+    try {
+      act(() => { PreferencesAPI.update({ language: "km" }); });
+      expect(screen.getByText("ម្សិលមិញ អ្នកបានបញ្ចប់ Count the Row!")).toBeTruthy();
+    } finally {
+      act(() => { PreferencesAPI.update({ language: null }); });
+    }
+  });
+
   it("shows one age-appropriate line without changing the Counting task, then pauses it at bedtime", () => {
     const encouragement = { kind: "returned", band: "early" } as const;
     const { rerender } = render(<MissionPlanCard {...props} encouragement={encouragement} />);
@@ -87,4 +112,17 @@ describe("Counting missions", () => {
     });
     expect(screen.queryByText(/Finish the plan/)).toBeNull();
   });
+});
+
+it("rechecks bedtime before opening play from lesson results", () => {
+  const visit = vi.fn();
+  const view = render(<LessonRoomReward learner="mia" onVisit={visit} />);
+  const button = screen.getByRole("button", { name: "Take a dance break with Koda" });
+  fireEvent.click(button);
+  expect(visit).toHaveBeenCalledWith(undefined);
+  gate.closed = true;
+  fireEvent.click(button);
+  expect(visit).toHaveBeenCalledOnce();
+  view.rerender(<LessonRoomReward learner="mia" onVisit={visit} />);
+  expect(screen.queryByText("Take a dance break with Koda")).toBeNull();
 });

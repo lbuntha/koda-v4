@@ -1,7 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, BookOpen, ChevronRight, RotateCcw, Star, Target } from "lucide-react";
-import celebrate from "../../../assets/results/koda-celebrate.webp";
-import encourage from "../../../assets/results/koda-encourage.webp";
+import { KodaVoiceAvatar } from "../../../components/KodaVoiceAvatar";
+import { useKodaAvatar } from "../../../lib/useKodaAvatar";
+import { useSystem } from "../../../lib/sync";
 import { SvgAsset } from "../../../assets/svg";
 import { UIRewardIcon } from "../../../components/ui/UIRewardIcon";
 import { UIRewardProgress } from "../../../components/ui/UIRewardProgress";
@@ -13,6 +14,20 @@ import type { TeachingBand } from "../teaching";
 import type { RoundChallenge } from "../../types";
 import { levelBar, roundPraise } from "../round/roundPraise";
 import "./roundComplete.css";
+
+/** Only the solo lesson host supplies a room reward. Races and previews stay independent. */
+export const RoundRewardSlot = React.createContext<React.ReactNode>(null);
+
+function ResultsCompanion({ celebrating }: { celebrating: boolean }) {
+  const avatar = useKodaAvatar();
+  const { allows } = useSystem();
+  if (!allows("ui.kodaMascot")) return null;
+  return (
+    <span className="round-results-mascot aspect-square">
+      <KodaVoiceAvatar avatar={avatar} state={celebrating ? "celebrating" : "waving"} size="100%" />
+    </span>
+  );
+}
 
 /** What the top of the results card shows, for a skill that draws it itself. */
 export interface RoundResultsView {
@@ -136,6 +151,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
   perfect = false,
 }) => {
   const { t } = useT();
+  const reward = React.useContext(RoundRewardSlot);
   const showStreak = useStreakOn();
   const titleId = useId();
   const noteId = useId();
@@ -218,13 +234,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
         <span className="round-results-sprinkle left-[20%] top-[80%] h-2 w-3 -rotate-[38deg] rounded-full bg-sky-400" />
         <span className="round-results-sprinkle right-[20%] top-[79%] h-2 w-3 rotate-[37deg] rounded-full bg-violet-400" />
       </div>
-      <img
-        src={celebrating ? celebrate : encourage}
-        alt=""
-        width={celebrating ? 336 : 319}
-        height={300}
-        className="round-results-mascot"
-      />
+      <ResultsCompanion celebrating={celebrating} />
       <span className="round-results-banner">{banner}</span>
     </div>
   );
@@ -302,6 +312,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
             )}
           </dl>
 
+          {coinsEarned > 0 && reward}
           {standing && <RoundLevelProgress xpAfter={standing.xpAfter} xpWon={xpWon} />}
 
           {shouldReplay ? (

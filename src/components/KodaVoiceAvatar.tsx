@@ -9,7 +9,7 @@ import type { MascotState } from "../lib/kodaFace";
 
 interface KodaVoiceAvatarProps {
   avatar?: KodaAvatarId;
-  state: MascotState;
+  state: MascotState | "waving";
   energy?: number;
   size: number | string;
 }

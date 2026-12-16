@@ -8,7 +8,7 @@ import type { MascotState } from "../lib/kodaFace";
 
 export async function mountKodaVoiceAvatar(
   canvas: HTMLCanvasElement,
-  signals: { current: { state: MascotState; energy?: number } },
+  signals: { current: { state: MascotState | "waving"; energy?: number } },
   signal: AbortSignal,
   onReady: () => void,
   avatar: KodaAvatarId,
@@ -86,7 +86,7 @@ export async function mountKodaVoiceAvatar(
     let blinkAt = 2.1;
     let openness = 0;
     let browVisibility = 0;
-    let previousState: MascotState | undefined;
+    let previousState: typeof signals.current.state | undefined;
     let stateStarted = 0;
 
     const animate = (now: number) => {
@@ -129,7 +129,9 @@ export async function mountKodaVoiceAvatar(
       model.position.y = MathUtils.damp(model.position.y, cheer * 0.09 + (piko ? 0.025 * breathing : 0), 10, dt);
       const raisedArm = 0.8 + cheer * 0.4;
       const leftRoll = celebrating ? -raisedArm : -0.035 - speech * 0.22;
-      const rightRoll = celebrating ? raisedArm : 0.035 + speech * 0.12;
+      // One short greeting. After it finishes the arm settles into the idle pose.
+      const waving = state === "waving" && !reducedMotion && poseTime < 1.8;
+      const rightRoll = waving ? 1.7 + Math.sin(poseTime * 12) * 0.32 : celebrating ? raisedArm : 0.035 + speech * 0.12;
       leftArm.rotation.z = MathUtils.damp(leftArm.rotation.z, leftRoll, 6, dt);
       rightArm.rotation.z = MathUtils.damp(rightArm.rotation.z, rightRoll, 6, dt);
       leftArm.rotation.x = MathUtils.damp(leftArm.rotation.x, speaking ? -speech * 0.32 : 0, 6, dt);

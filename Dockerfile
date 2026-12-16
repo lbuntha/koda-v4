@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Koda's Node side: the SPA, the Gemini proxy, the /api/live socket, and the
+# Koda serves the SPA, studio and media endpoints, and the
 # /v1 proxy in front of the FastAPI service. One file, three useful targets:
 #
 #   dev   source is mounted, Vite runs in middleware mode  (make dev-local)

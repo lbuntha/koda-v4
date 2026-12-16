@@ -112,3 +112,46 @@ it("uses a bundled Counting hint if published guidance cannot be reached", async
   expect(h.text()).toContain("Try to see the pattern without counting.");
   expect(h.koda.only("learning.supportUsed")[0].args[2]).toEqual({ language: "en", method: "hint" });
 });
+
+it("keeps the previous hint closed when the child dismisses extra help", async () => {
+  const { h, retry } = await play();
+  await retry();
+  await h.press("Lesson help");
+  expect(h.text()).toContain(en.explanation);
+  expect(h.koda.count("learning.supportUsed")).toBe(2);
+  await h.press("Got it");
+  expect(h.text()).not.toContain("Try to see the pattern without counting.");
+  expect(h.koda.count("learning.supportUsed")).toBe(2);
+  await retry();
+  expect(h.text()).toContain("Look closer");
+});
+
+it("responds to retries, persistence and the next independent Counting answer", async () => {
+  const { h, expected } = await play();
+  const reaction = () => document.querySelector("[data-reaction]")?.getAttribute("data-reaction");
+  const wrong = h.buttons().find(b => /^\d+$/.test(b) && b !== expected())!;
+  await h.press(new RegExp(`^${wrong}$`));
+  expect(reaction()).toBe("think");
+  await h.press(/^Try again$/);
+  await h.press(new RegExp(`^${wrong}$`));
+  expect(reaction()).toBe("guide");
+  await h.press(/^Try again$/);
+  await h.press(new RegExp(`^${expected()}$`));
+  expect(reaction()).toBe("cheer");
+  await h.press(/^Next$/);
+  await h.press(/^Show me$/);
+  await h.settle(5);
+  await h.press(new RegExp(`^${expected()}$`));
+  expect(reaction()).toBe("nod");
+  await h.press(/^Next$/);
+  expect(h.koda.count("learning.completeLesson")).toBe(1);
+});
+
+it("cheers for a correct answer after a requested hint on the first attempt", async () => {
+  const { h, expected } = await play();
+  await h.press("Lesson help");
+  await h.press("Got it");
+  await h.press(new RegExp(`^${expected()}$`));
+  expect(document.querySelector('[data-reaction="cheer"]')).toBeTruthy();
+  expect(h.koda.count("learning.supportUsed")).toBe(1);
+});

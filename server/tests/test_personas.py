@@ -1,9 +1,6 @@
 """Who Koda can be, and who gets to decide.
 
-The roster is data an operator edits; the teaching rules every character obeys
-are code, in `tutor/persona.ts`, and are not reachable from any of these routes.
-What is worth asserting is the boundary between those two — and the two floors
-that stop a deployment from ending up with no teacher at all.
+These tests cover roster permissions and preserve an available default character.
 """
 
 import pytest

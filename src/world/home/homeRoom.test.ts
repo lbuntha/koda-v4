@@ -402,3 +402,82 @@ describe("a room saved before the toy box", () => {
     expect(room.backMiddle).toBe("chest");
   });
 });
+
+describe("Koda's independent activities", () => {
+  it("sits at the actual desk for a short while and stands up again", async () => {
+    const { home, avatar } = room();
+    home.startRoutine("desk");
+    let seated = 0;
+    for (let i = 0; i < 900; i++) {
+      home.update(1 / 60, i / 60);
+      await Promise.resolve();
+      if (avatar.setPose.mock.lastCall![0].sit > 0.95) seated++;
+    }
+    expect(seated).toBeGreaterThan(180);
+    expect(avatar.setPose.mock.lastCall![0].sit).toBe(0);
+    home.dispose();
+  });
+
+  it("a child can redirect a desk trip and the old routine never resumes", async () => {
+    const { home, avatar } = room();
+    home.startRoutine("desk");
+    home.update(0.05, 0);
+    expect(await play(home, home.walkTo("shelf"))).toBe(true);
+    for (let i = 0; i < 420; i++) {
+      home.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(avatar.root.position.z).toBeCloseTo(spotById("shelf").stand.z, 1);
+    expect(avatar.setPose.mock.lastCall![0].sit).toBe(0);
+    home.dispose();
+  });
+
+  it("leaves the avatar in place when reduced motion is active", async () => {
+    const { home, avatar } = room(false);
+    home.update(1 / 60, 0);
+    const origin = avatar.root.position.clone();
+    home.startRoutine("windDown");
+    for (let i = 0; i < 300; i++) {
+      home.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(avatar.root.position.distanceTo(origin)).toBeCloseTo(0);
+    home.dispose();
+  });
+});
+
+describe("quiet room gestures", () => {
+  it("waves after the morning stretch and lets a tap cancel the wave", async () => {
+    for (const interrupted of [false, true]) {
+      const { home, avatar } = room();
+      home.startRoutine("morning");
+      let wave = 0;
+      for (let i = 0; i < 360; i++) {
+        if (interrupted && i === 60) home.tapKoda?.();
+        home.update(1 / 60, i / 60);
+        await Promise.resolve();
+        if (i > 216) wave = Math.max(wave, Math.abs(avatar.setPose.mock.lastCall![0].wave));
+      }
+      if (interrupted) expect(wave).toBeCloseTo(0);
+      else expect(wave).toBeGreaterThan(0.5);
+      home.dispose();
+    }
+  });
+
+  it.each(["play", "windDown"] as const)("walks to the right place for %s without putting the room to sleep", async routine => {
+    const { home, avatar } = room();
+    home.startRoutine(routine);
+    let hop = 0;
+    for (let i = 0; i < 660; i++) {
+      home.update(1 / 60, i / 60);
+      await Promise.resolve();
+      hop = Math.max(hop, avatar.setPose.mock.lastCall![0].jump ?? 0);
+    }
+    const spot = spotById(routine === "play" ? "play" : "bed").stand;
+    expect(avatar.root.position.x).toBeCloseTo(spot.x, 1);
+    expect(avatar.root.position.z).toBeCloseTo(spot.z, 1);
+    if (routine === "play") expect(hop).toBeGreaterThan(0.05);
+    expect(avatar.setPose.mock.lastCall![0].lie).toBe(0);
+    home.dispose();
+  });
+});

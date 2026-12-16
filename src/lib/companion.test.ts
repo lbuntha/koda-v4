@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companionMoment } from "./companion";
+import { companionMemory, companionMoment } from "./companion";
 import type { LearningEvent, LessonCompletedEvent } from "./learning/events";
 import type { TodayPlan } from "./todayPlan";
 
@@ -25,6 +25,13 @@ describe("Counting companion", () => {
     expect(companionMoment({ ...input, history, age: null })?.band).toBe("guided");
   });
 
+  it("quantifies a comparable gain for older children and keeps early praise simple", () => {
+    const history = [row(1), row(2, { correctFirstTry: 5 })];
+    expect(read(history)).toEqual({ kind: "improved", count: "2", band: "guided" });
+    expect(companionMoment({ ...input, history, age: 5 })).toEqual({ kind: "improved", band: "early" });
+    expect(read([row(1), row(2, { correctFirstTry: 6 })])).toBeNull();
+  });
+
   it("ignores previews, siblings, unrelated lessons, old results and changed round sizes", () => {
     for (const patch of [{ learnerId: "leo" }, { entry: "preview" as const }, { lessonId: "quick-dice-patterns" },
       { skillId: "other" }, { localDay: "2026-11-01" }, { questionsAnswered: 4 }]) {
@@ -43,5 +50,38 @@ describe("Counting companion", () => {
     expect(companionMoment({ ...input, done: [true, true], history: [] })?.kind).toBe("finished");
     expect(companionMoment({ ...input, history: [], done: [], plan: { ...plan, welcomeBack: true } })?.kind).toBe("welcome");
     expect(companionMoment({ ...input, history: [], plan: null })).toBeNull();
+  });
+});
+
+describe("relationship stages", () => {
+  const yesterday = row(1, { localDay: "2026-12-15", ts: "2026-12-15T10:00:00Z" });
+  const start = { ...input, done: [false], plan: { ...plan, steps: [plan.steps[1]] } };
+  const memory = (days: string[]) => companionMemory("mia", today, [], days);
+
+  it("never fabricates a relationship from empty, future, preview or sibling records", () => {
+    const history = [row(1), { ...yesterday, learnerId: "sam" }, { ...yesterday, entry: "preview" as const },
+      { ...yesterday, questionsAnswered: 0 }];
+    expect(companionMemory("mia", today, history, ["2026-12-17", "invalid", today])).toEqual({
+      stage: "starting", activeDays: 0, daysAway: null,
+    });
+    expect(companionMoment({ ...start, history: [] })).toBeNull();
+  });
+
+  it("names only yesterday’s latest completed lesson, even with out-of-order events", () => {
+    const latest = { ...yesterday, seq: 2, lessonId: "quick-dice-patterns" };
+    expect(companionMoment({ ...start, history: [latest, yesterday] })).toEqual({
+      kind: "yesterday", band: "guided", ref: "counting/quick-dice-patterns",
+    });
+    expect(companionMoment({ ...start, history: [], memory: memory(["2026-12-15"]) })?.kind).toBe("building");
+  });
+
+  it("counts distinct days and gives a return after a break precedence over routine", () => {
+    const regular = memory(["2026-12-09", "2026-12-14", "2026-12-14", "2026-12-15", "2026-12-08"]);
+    expect(regular).toEqual({ stage: "regular", daysAway: 1, activeDays: 3 });
+    expect(companionMoment({ ...start, history: [], memory: regular })).toMatchObject({ kind: "regular", count: "3" });
+    const returning = memory(["2026-12-09", "2026-12-12", "2026-12-13"]);
+    expect(companionMoment({ ...start, history: [], memory: returning })?.kind).toBe("welcome");
+    expect(companionMoment({ ...start, history: [row(2, { supportsUsed: 1 })], memory: regular })?.kind).toBe("supported");
+    expect(companionMoment({ ...input, done: [], history: [yesterday] })?.kind).toBe("resume");
   });
 });

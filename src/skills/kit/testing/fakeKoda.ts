@@ -146,7 +146,7 @@ export function createFakeKoda(options: FakeKodaOptions = {}): FakeKoda {
 
     ai: {
       tutor: async () => "",
-      generateProblem: async () => ({}),
+      generateProblem: async () => null,
       analyzeDrawing: async () => "",
     },
 

@@ -110,6 +110,17 @@ const legacy = (learner: string): number => {
 const notify = () => listeners.forEach((fn) => fn());
 
 export const XpLedger = {
+  /** One local day even when a learner earned XP on two devices. */
+  activeDays(learner: string): string[] {
+    const days = new Set<string>();
+    for (const counter of counters(learner)) {
+      for (const [day, xp] of Object.entries(counter.days ?? {})) {
+        if (num(xp) > 0) days.add(day);
+      }
+    }
+    return [...days];
+  },
+
   /** The learner's XP: baseline + every device's counter this device has seen. */
   total(learner: string): number {
     const base = serverBaseline(learner) ?? legacy(learner);

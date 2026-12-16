@@ -1,13 +1,13 @@
 import React, { useEffect, useRef } from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { themeSystem, type AnswerFlashTone } from "../../lib/themeSystem";
-import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { useSystem } from "../../lib/sync";
-import { KodaFace } from "../KodaFace";
+import { AnswerMascot, type AnswerReaction } from "./AnswerMascot";
 import { UIBurst } from "./UIBurst";
 
 export interface UIAnswerFlashProps {
   tone: AnswerFlashTone;
+  reaction?: AnswerReaction;
   /** A few words. Read first, and often the only thing read. */
   title: string;
   /** One short sentence. */
@@ -19,15 +19,6 @@ export interface UIAnswerFlashProps {
   onAction: () => void;
   /** Open the activity's worked example, when one is available. */
   exampleAction?: { label: string; onClick: () => void };
-}
-
-function AnswerMascot() {
-  const avatar = useKodaAvatar();
-  return (
-    <span aria-hidden="true" className="ui-pop-in mx-auto grid size-24 place-items-center rounded-full border border-white/55 bg-violet-200/55 dark:border-white/15 dark:bg-violet-400/20">
-      <KodaFace avatar={avatar} size={88} />
-    </span>
-  );
 }
 
 /**
@@ -54,6 +45,7 @@ function AnswerMascot() {
  */
 export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
   tone,
+  reaction,
   title,
   message,
   xpEarned,
@@ -65,7 +57,7 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
   const button = useRef<HTMLButtonElement>(null);
   const Icon = tone === "correct" ? Check : RotateCcw;
   const { allows } = useSystem();
-  const showMascot = tone === "tryAgain" && allows("ui.kodaMascot");
+  const showMascot = (reaction || tone === "tryAgain") && allows("ui.kodaMascot");
 
   useEffect(() => {
     button.current?.focus({ preventScroll: true });
@@ -80,7 +72,7 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
         aria-live="polite"
       >
         {tone === "correct" && <UIBurst className="left-1/2 top-16" />}
-        {showMascot ? <AnswerMascot /> : (
+        {showMascot ? <AnswerMascot reaction={reaction ?? "think"} /> : (
           <span className={s.medallion(tone)}>
             <Icon aria-hidden="true" strokeWidth={3} />
           </span>

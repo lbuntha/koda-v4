@@ -37,3 +37,10 @@ describe("Koda acts out a suggestion", () => {
     expect(actFor(s("timesUp", "unknown"), placeOf)).toEqual([{ kind: "wave" }]);
   });
 });
+
+it("distinguishes effort, returning to finish and completing the day's plan", () => {
+  const reaction = (kind: string) => actFor({ ...s("encouragement", "encourage"), values: { kind } }, placeOf);
+  expect(reaction("supported")).toEqual([{ kind: "nod" }]);
+  expect(reaction("returned")).toEqual([{ kind: "nod" }, { kind: "cheer" }]);
+  expect(reaction("finished")).toEqual([{ kind: "cheer" }, { kind: "wave" }]);
+});

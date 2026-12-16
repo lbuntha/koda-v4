@@ -161,8 +161,7 @@ export type ChildSettings = StudyDay & {
    *
    * A child's setting rather than a family's, because that is the point of
    * having more than one: a six-year-old and an eleven-year-old in the same
-   * house do not want the same teacher. Only ever an id — the manner behind it
-   * lives on the server, where a client cannot rewrite it (`tutor/persona.ts`).
+   * house do not want the same teacher.
    *
    * An id that no longer exists falls back to the default rather than breaking,
    * so an operator may retire a character without stranding anybody.

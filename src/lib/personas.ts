@@ -1,11 +1,8 @@
 /**
  * Who Koda is, as far as the browser is concerned.
  *
- * Read-only, and deliberately thin. The roster is data an operator controls and
- * the *prompt* is built server-side from an id — see `tutor/persona.ts` for the
- * four layers and why the browser is never allowed near the manner text. What
- * this file is for is the two things a screen genuinely needs: drawing the
- * choices a parent picks from, and naming the teacher a child is talking to.
+ * The roster provides the character choices shown to parents.
+ * Published lesson guidance is independent of character selection.
  *
  * Cached like the plan and the switchboard, for the same reason: a tablet that
  * cannot reach the server should still name the character it last knew about

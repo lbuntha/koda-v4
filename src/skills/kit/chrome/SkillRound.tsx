@@ -221,10 +221,11 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   const coaching = !lesson?.practice && ChildSettingsAPI.current().aiHelpEnabled &&
     koda.config.isEnabled("guide_coach", true) && !isGuideQuiet(koda.skillId);
   const misses = Math.max(round.attempt - 1, placementMisses);
-  const [request, setRequest] = React.useState<string | null>(null);
+  const [request, setRequest] = React.useState<{ key: string; open: boolean } | null>(null);
   const questionKey = JSON.stringify([lesson?.id, round.index, round.question.id, misses]);
-  const requested = request === questionKey;
-  const ask = lesson?.loadGuidance ? () => setRequest(requested ? null : questionKey)
+  const requested = request?.key === questionKey && request.open;
+  const dismissed = request?.key === questionKey && !request.open;
+  const ask = lesson?.loadGuidance ? () => setRequest({ key: questionKey, open: !requested })
     : guide?.rungs ? guide.ask : hints.length ? round.hint.toggle : undefined;
 
   /*
@@ -386,9 +387,9 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           ) : (
             <SkillHint koda={koda} hints={hints} hint={round.hint} id={HINT_PANEL_ID} />
           )}
-          {lesson?.loadGuidance && coaching && (requested || misses > 0 || round.followUp) && (
+          {lesson?.loadGuidance && coaching && !dismissed && (requested || misses > 0 || round.followUp) && (
             <TeachingPrompt key={lesson.id} load={lesson.loadGuidance} round={round} hints={hints}
-              requested={requested} fallback={prompt || title} onDismiss={() => setRequest(null)}
+              requested={requested} fallback={prompt || title} onDismiss={() => setRequest({ key: questionKey, open: false })}
               onRequestOnly={!requested && coachMode(koda.config.get("coachMode", "ladder")) === "once"}
               misses={misses}
               paused={round.hint.open || !!guide?.open || !!guide?.exampleOpen || !!nudge} />
@@ -455,6 +456,10 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           still offers the button: a child who wants to go *now* has
           something to tap, and one who waits is not stalled. */}
       {feedback && (() => {
+        const persisted = misses > 0 || feedback.assisted;
+        const reaction = correctFeedback
+          ? persisted ? "cheer" : "nod"
+          : misses > 1 ? "guide" : "think";
         const view: RoundFeedbackView = {
           key: `${round.question.id}-${feedback.status}-${feedback.title}`,
           tone: correctFeedback ? "correct" : "tryAgain",
@@ -476,6 +481,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           <UIAnswerFlash
             key={`${feedback.status}-${feedback.title}`}
             tone={view.tone}
+            reaction={reaction}
             title={view.title}
             message={view.message}
             actionLabel={view.actionLabel}

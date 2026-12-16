@@ -127,7 +127,7 @@ export interface Actor {
   /** Put Koda somewhere at once (no animation). */
   place(at: Vec3, yaw?: number): void;
   /** Breathe and blink in place; stops running and walking. */
-  idle(): void;
+  idle(cancelGesture?: boolean): void;
   /** Keep running the way Koda faces at `speed` units a second (0 = ease to a stop). */
   run(speed: number): void;
   /** Change pace on the current route and future trips. */
@@ -362,7 +362,11 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       flight?.done();
       flight = undefined;
     },
-    idle() {
+    idle(cancelGesture = false) {
+      if (cancelGesture) {
+        endShow();
+        thinkLeft = 0;
+      }
       runSpeed = 0;
       goal?.done();
       goal = undefined;

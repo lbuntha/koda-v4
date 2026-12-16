@@ -10,6 +10,7 @@ const acted: ActStep[][] = [];
 let finish: () => void = () => {};
 const handle = {
   setRunning: vi.fn(),
+  startRoutine: vi.fn(), interruptRoutine: vi.fn(),
   onQuiet: undefined as undefined | (() => void),
   act: vi.fn((steps: ActStep[]) => {
     acted.push(steps);
@@ -39,6 +40,8 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   acted.length = 0;
+  handle.startRoutine.mockClear();
+  handle.interruptRoutine.mockClear();
   day.ctx = {};
   vi.useFakeTimers();
 });
@@ -102,4 +105,29 @@ it("toggles running for a room trip", () => {
   expect(run.getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(run);
   expect(handle.setRunning).toHaveBeenLastCalledWith(false);
+});
+
+it("fills a quiet gap without another bubble, then yields to a tap", async () => {
+  arrive();
+  await act(async () => finish());
+  await act(async () => void vi.advanceTimersByTime(10000));
+  act(() => handle.onQuiet?.());
+  expect(handle.startRoutine).not.toHaveBeenCalled();
+  await act(async () => void vi.advanceTimersByTime(30000));
+  act(() => handle.onQuiet?.());
+  expect(handle.startRoutine).toHaveBeenCalledWith("desk");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  handle.interruptRoutine.mockClear();
+  fireEvent.pointerDown(document);
+  expect(handle.interruptRoutine).toHaveBeenCalledOnce();
+  act(() => handle.onQuiet?.());
+  expect(handle.startRoutine).toHaveBeenCalledOnce();
+});
+
+it("keeps Koda free for the first meeting", () => {
+  render(<KodaHomePage learner="mia" pauseSuggestions onShop={vi.fn()} />);
+  act(() => void vi.advanceTimersByTime(120000));
+  act(() => handle.onQuiet?.());
+  expect(handle.startRoutine).not.toHaveBeenCalled();
+  expect(acted).toHaveLength(0);
 });

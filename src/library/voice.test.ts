@@ -16,7 +16,6 @@ vi.mock("../lib/voiceClips", () => ({
   playClip: () => false,
   stopClip: vi.fn(),
 }));
-vi.mock("../lib/tutorApi", () => ({ tutorHeaders: async () => ({}) }));
 
 afterEach(() => {
   stop();

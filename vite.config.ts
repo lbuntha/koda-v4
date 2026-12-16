@@ -12,10 +12,7 @@ export default defineConfig(() => {
     test: {
       environment: 'jsdom',
       globals: false,
-      // `tutor/` too: the Koda character frame is the tutor server's, not the
-      // browser's, but it is the one place a character becomes a prompt and it
-      // has to be pinned somewhere the normal test run reaches.
-      include: ['src/**/*.test.{ts,tsx}', 'tutor/**/*.test.ts'],
+      include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['src/skills/kit/testing/setup.ts'],
       restoreMocks: true,
       /*
@@ -126,7 +123,8 @@ export default defineConfig(() => {
           // still reaches a playable lesson.
           globPatterns: [
             '**/*.{js,css,html,svg,png,ico,woff,woff2}',
-            'assets/koda-{celebrate,encourage}-*.webp',
+            // Each companion has a still for results when 3D is unavailable.
+            'assets/koda-full-*.webp',
             'assets/koda*-portrait-*.webp',
           ],
           // …except the messaging SDK. A child playing a counting game offline

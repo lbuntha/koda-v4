@@ -1,9 +1,9 @@
-import type { CompanionMoment } from "../../lib/companion";
+import { companionLine, type CompanionMoment } from "../../lib/companion";
 import type { DailyMission } from "../../lib/missions";
 import React, { useId, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Play, Shuffle, Zap } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
-import { useT } from "../../lib/i18n";
+import { formatNumber, useT } from "../../lib/i18n";
 import { STEP_MINUTES, type PlanStep, type PlanStepKind, type TodayPlan } from "../../lib/todayPlan";
 import { UIArtIcon, UIButton, UIProgressBar } from "../ui";
 import { UISkillThumbnail, useHasSkillArtwork } from "../ui/UISkillThumbnail";
@@ -148,7 +148,7 @@ export function planMessage(
 }
 
 export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encouragement, savingGoal, mission, remainingMinutes, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more, look = "card" }) => {
-  const { t } = useT();
+  const { t, language } = useT();
   const glass = look === "glass";
   const listId = useId();
   const total = plan.steps.length;
@@ -161,7 +161,7 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encour
   const allDone = next === -1;
   const message = mission?.paused ? null
     : encouragement && !allDone && !(welcomeShown && encouragement.kind === "welcome")
-      ? { key: `companion.${encouragement.band}.${encouragement.kind}`, values: undefined }
+      ? companionLine(encouragement, ref => lessonLabel(ref)?.title, n => formatNumber(n, language))
       : planMessage(plan, done, streak, welcomeShown);
   const [expanded, setExpanded] = useState(false);
   const folded = shownSteps(total, next, PLAN_ROWS_SHOWN);

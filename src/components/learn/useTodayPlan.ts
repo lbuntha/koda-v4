@@ -61,7 +61,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   }, []);
 
   const now = new Date();
-  const { learner, today, settings, age, history, review, daysAway } = readPlanningProfile(now);
+  const { learner, today, settings, age, history, review, daysAway, memory } = readPlanningProfile(now);
   const lessons = getCourseLessons(viewer);
   const byRef = new Map(lessons.map((lesson) => [`${lesson.skillId}/${lesson.id}`, lesson]));
   const byLevel = new Map(lessons.map((lesson) => [lesson.levelNumber, lesson]));
@@ -135,6 +135,6 @@ export function useTodayPlan({ completedLevels, puzzle }: {
     if (allDone && day === localDayOf(new Date())) earnPlanDone(learner);
   }, [allDone, day, learner]);
 
-  const encouragement = companionMoment({ learner, today, age, plan, done, history });
+  const encouragement = companionMoment({ learner, today, age, plan, done, history, memory });
   return { plan, done, learner, startable, encouragement };
 }

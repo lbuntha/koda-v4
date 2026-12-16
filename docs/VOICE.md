@@ -1,33 +1,13 @@
-# The voice
+# Lesson voice
 
-The app speaks: numbers as a child taps, a prompt when a lesson opens, a line
-when ten ones become a ten. That speech used to be a network round trip every
-time — `koda.speech.say()` called Gemini TTS per utterance — so a child tapped a
-rocket and *waited* before hearing "three". On every tap.
+Skills call `koda.speech.say(text)` for each line. The SDK checks speech preferences and speaker availability, then tries a registered clip. If no clip matches, it uses device speech where available. Keep the words visible because devices may lack a suitable voice.
 
-The words are almost all authored, so they can be recorded once and played from
-disk. That is what this is.
-
----
-
-## How a spoken line resolves
-
-`koda.speech.say(text)` tries three things in order:
-
-1. **A recording** — the skill registered its clips at import time and
-   `lib/voiceClips.ts` plays the matching one. Instant, offline, free.
-2. **Live TTS** — `POST /api/tutor/speech`, Gemini, one round trip.
-3. **The browser's own voice** — `speakWebSpeech`, when the server has no key or
-   speech is switched off.
-
-Only step 1 is new. Nothing had to change about 2 and 3, which is why shipping
-with no recordings at all behaves exactly as before: an unrecorded phrase is
-*slower*, never silent, and the app works with an empty manifest.
+Lesson playback makes no requests to a paid tutor service. Generating recordings in advance can still cost money.
 
 ### Why the lookup is synchronous
 
 `playClip` returns a boolean rather than a promise. If it answered
-asynchronously, the caller could not fall through to live TTS without awaiting it
+asynchronously, the caller could not fall through to device speech without awaiting it
 first — which puts back the delay the recordings exist to remove.
 
 That is why clips are **registered at import time** rather than fetched. A skill
@@ -40,98 +20,11 @@ it.
 
 ## Who has the speaker
 
-Two things in this app talk. A skill talks **at** a child — a number on every
-tap, a word of praise on every answer. The voice coach (Ask Koda, the live
-session) talks **with** them, over an open microphone.
-
-They cannot share a speaker, and the reason is not politeness. The coach's
-microphone is live, so a lesson counting *"four, five, six"* over the top of it
-is picked up and answered **as though the child had said it**. The conversation
-derails and nobody can see why.
-
-So there is one rule:
-
-> **While the voice coach is live, a skill says nothing.**
-
-### Three switches before a line is spoken
-
-`koda.speech.say()` is the one place that decides whether a skill talks. It
-returns without speaking when any of these is true:
-
-| Switch | Who sets it | Where |
-|---|---|---|
-| The voice coach holds the floor | Koda, while a live session runs | automatic |
-| **Koda's Voice** is off | the learner or their family | Settings, beside Sound FX |
-| **Spoken voice** is off for this skill | a parent, per skill | Skill Manager → the skill's features (`audio_speech`) |
-
-All three live in `say()` rather than in each activity, because in the
-activities they were checked inconsistently. The count-along honoured the
-per-skill feature and the Read-aloud button did not, so a lesson with its voice
-switched off went quiet only until a child pressed the speaker. And the
-learner's own preference was read by praise alone — so turning Koda's Voice off
-in Settings silenced "Nice work!" while the lesson carried on counting out loud,
-and **opening a question still read the prompt aloud every time**, which is the
-one line a child hears on every single question.
-
-A skill that declares no `audio_speech` feature has not opted out of talking, so
-the default is on.
-
-### How it works
-
-
-
-One flag, held on the same global registry the clips use:
-
-```ts
-import { holdVoiceFloor, voiceFloorHeld } from "lib/voiceClips";
-
-const release = holdVoiceFloor("voice-coach");  // take it; returns the release
-voiceFloorHeld();                               // is someone else talking?
-release();                                      // give it back
-```
-
-Three places implement the rule, and that is all of them:
-
-| Where | What it does |
-|---|---|
-| `LiveVoiceCoachModal` | Holds the floor while its session is live; the effect cleanup releases it, so closing the modal, leaving the round or unmounting all give it back |
-| `createKodaSDK.speech.say()` | Returns early — **every** line **every** skill speaks goes through here |
-| `playReaction` | Yields too, because praise bypasses `say()` and fires on every answer |
-
-`holdVoiceFloor` also calls `stopClip()`, because mid-word is exactly when this
-happens: a child taps Koda while a number is still being spoken.
-
-### What a skill author has to do
-
-**Nothing.** That is the point of putting the gate in the SDK. Counting,
-addition and every skill after them inherit it by calling `koda.speech.say()`,
-which they already do.
-
-What *would* break it is going around the SDK. A skill must never:
-
-- import `playClip` or `playReaction` from `lib/voiceClips` directly,
-- call `window.speechSynthesis` or `new Audio()` itself,
-- or fetch `/api/tutor/speech` on its own.
-
-`docs/PLUGINS.md` already forbids all three — "touch the host only through the
-injected `koda`, including sound, haptics and speech" — and this is one of the
-things that rule was protecting.
-
-### Two deliberate boundaries
-
-**Chimes and haptics still fire.** `koda.sound.play()` is a pop, not a sentence,
-and silencing every tap would make a lesson feel dead while a child is reading
-the screen mid-conversation. If a live mic picking up pops turns out to matter,
-the gate goes in `playSound` and nowhere else — one line, same flag.
-
-**`say()` resolves, it does not reject.** `useSkillRound` awaits the last spoken
-number before submitting an answer. A suppressed line that threw, or never
-settled, would leave a round stuck behind a sound that was never going to play.
+Use the SDK for speech so a new line can interrupt the previous one. The interrupted line finishes from the activity's perspective, allowing the round to continue. `holdVoiceFloor` lets longer media suppress skill speech and reactions until playback ends.
 
 ### Adding another holder
 
-Anything else that takes over the speaker — a video, a read-aloud story, a
-second live mode — holds the floor the same way, with its own owner name:
+Use a distinct owner name for each player.
 
 ```ts
 useEffect(() => {
@@ -146,13 +39,7 @@ back while a newer holder is talking.
 
 ### Testing it
 
-`src/skills/sdk/createKodaSDK.test.ts` holds the rule for every skill at once —
-a skill speaks when the floor is free, says nothing while it is held, does not
-even reach the network for a line nobody will hear, and speaks again on release.
-`src/lib/voiceClips.test.ts` covers the floor itself, including the stale-release
-case. A new skill needs no test of its own for this.
-
----
+Run `npm test -- src/skills/sdk/oneVoice.test.ts src/library/voice.test.ts` for the lesson and library playback checks.
 
 ## Recording
 
@@ -334,7 +221,7 @@ you, and run the recorder.
 
 A skill that has never been recorded needs an `audio/manifest.json` of `{}` and
 the `registerSkillVoice` call in its `index.ts` — see `skills/counting/index.ts`.
-Until clips exist, every line speaks through live TTS exactly as before.
+Until clips exist, every line speaks through device speech exactly as before.
 
 Declare only what is yours. Number words, the place-value facts and neutral
 praise are already in the common pack, so a new skill inherits them: it counts

@@ -19,8 +19,6 @@ vi.mock("../../../lib/useKoda", () => ({
     mode: null,
   }),
 }));
-vi.mock("../../../components/KodaAskModal", () => ({ KodaAskModal: () => null }));
-vi.mock("../../../components/LiveVoiceCoachModal", () => ({ LiveVoiceCoachModal: () => null }));
 vi.mock("../../../utils/audio", () => ({ playSound: vi.fn() }));
 
 import { createFakeKoda } from "../testing/fakeKoda";

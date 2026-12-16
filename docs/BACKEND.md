@@ -401,37 +401,21 @@ code behind it, the same rule the menu follows):
 
 | Group | Settings |
 |---|---|
-| Ask Koda | `ai.enabled` — the master — over `ai.chat`, `ai.speech`, `ai.liveVoice`, `ai.whiteboard`, each a paid call and switched separately, plus `ai.geminiApiKey` |
+| Legacy tutor settings | Stored for compatibility. No flag can restart runtime tutoring. |
 | Artwork | `ai.artGeneration`, `ai.artProvider`, `ai.openaiApiKey`, `ai.anthropicApiKey` — the Art page drawing an SVG, which is not the assistant |
 | Accounts & sync | `account.signupOpen`, `sync.enabled`, `system.readOnly` (maintenance), `system.notice` (a message to every device) |
 
-**Koda's characters.** Who Koda *is* is four layers, and each owns one thing —
-the split is what stops "make Ms Vega less chatty" from meaning an edit in three
-routes:
+**Lesson help** uses strategies prepared and published by admins in the Teaching Library.
+The lesson host loads published guidance on demand. The round selects steps by task,
+language and attempts. When a child requests help and guidance is unavailable,
+the round can show a bundled hint or the lesson prompt. Parent controls still apply.
 
-| Layer | Owns | Lives in |
-|---|---|---|
-| Frame | the rules every teacher obeys | `tutor/persona.ts`, `FRAME` |
-| Character | name, manner, voice, ages, emoji | `personas` collection, seeded from `persona_defaults.py` |
-| Choice | which character this child gets | `childSettings.personaId` |
-| Resolution | choice + character → prompt and voice | `tutor/persona.ts`, and only there |
+The character roster in `personas` and the child's `childSettings.personaId` control
+character selection independently. Families read enabled characters via `GET /v1/personas`.
+The full roster and writes require `system:write`.
 
-Two rules hold it together. **A client sends an id, never prose** — the browser
-has no idea what a prompt looks like, so nobody can type a teaching manner into
-a request and have the model obey it; `resolveCharacter()` turns the id into a
-character server-side from the roster. **The frame is code, the character is
-data** — an operator rewords how a teacher speaks, but cannot loosen the rule
-against giving answers away, change the age register, or make Koda stop being a
-maths teacher. `GET /v1/personas` is the family's view (enabled only);
-`/v1/personas/all` and every write are behind `system:write`.
-
-**The Ask Koda master.** `ai.enabled` is the one switch that answers "does this
-deployment have an AI coach at all", and `GET /v1/system` applies it —
-`with_master_applied()` reports every capability in `KODA_CAPABILITIES` as
-`false` while it is off. Composed there, once, because that response is the only
-thing every device *and* the tutor proxy read: a capability cannot read `true`
-anywhere while Koda is off, not even from a stale client cache. The stored rows
-are untouched, so switching Koda back on restores exactly what was on before.
+Legacy requests to `/api/tutor/*` and upgrades to `/api/live` receive HTTP 410.
+Studio generation and optional photo conversion remain separate from teaching.
 
 **The `secret` type.** `ai.geminiApiKey` is a row in this same collection, which
 is only safe because of one rule: a `secret`'s value is never in a response a
@@ -441,15 +425,8 @@ four-character `hint`. The value leaves exactly once:
 
 `POST /v1/system/settings/ai.geminiApiKey/resolve` takes **two** credentials —
 the caller's own token, because every route here needs one, and
-`X-Service-Token`, which says "this is the tutor server". `system:write` is
-deliberately *not* checked: any signed-in learner causes this to be called
-merely by talking to Koda, so the caller's rights cannot be the bar. With
-`TUTOR_SERVICE_TOKEN` unset the route is off entirely, and the tutor server
-falls back to its own `GEMINI_API_KEY`.
-
-The browser therefore never holds the key. It sends the access token it already
-has to `/api/tutor/*`; the Node server resolves the key and calls Gemini. Before
-this it sat in `localStorage` and rode in the body of every tutor request.
+`X-Service-Token` for the Node service. With `TUTOR_SERVICE_TOKEN` unset,
+the resolve route is disabled. Keep provider secrets on the server.
 
 It is stored **as written, not encrypted at rest** — the database is the trust
 boundary today. Envelope encryption or a secret manager is the fix when that
@@ -462,8 +439,6 @@ stops being enough.
 - `sync.enabled` and `system.readOnly` — checked in `/sync/push`. Refusing is
   safe here in a way it is not elsewhere: the client keeps its queue on a
   refusal, so a maintenance window costs a delay and never a round.
-- The four AI switches — checked by the tutor server on `/api/tutor/*` and on
-  the live socket, because that is what spends the money.
 
 Values are seeded create-if-absent at startup, so a switch an operator has
 thrown survives the next deploy.

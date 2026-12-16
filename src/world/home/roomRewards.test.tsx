@@ -1,3 +1,5 @@
+import { LessonRoomReward } from "../../components/learn/LessonRoomReward";
+import { PracticeRoundCompleteModal, RoundRewardSlot } from "../../skills/kit/chrome/RoundCompleteModal";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { RoomGoal } from "../../components/learn/RoomGoal";
@@ -72,4 +74,44 @@ it("keeps a previously unlocked dance available when the shop closes, only for i
   view.rerender(mat("leo"));
   expect(screen.queryByText("Romvong")).toBeNull();
   expect(screen.getByText("Koda's dance")).toBeTruthy();
+});
+
+it("links a lesson receipt to a saved toy box, then offers the unlocked dance only after purchase", async () => {
+  const room = render(<KodaHomePage learner="mia" startSpot="play" onShop={vi.fn()} />);
+  fireEvent.click(screen.getByText("Robot dance"));
+  fireEvent.click(await screen.findByText("Save for this"));
+  room.unmount();
+
+  const visit = vi.fn();
+  const result = (coins: number) => (
+    <RoundRewardSlot.Provider value={<LessonRoomReward learner="mia" onVisit={visit} />}>
+      <PracticeRoundCompleteModal levelNumber={1} levelTitle="Count the Row" stars={3} xpWon={10}
+        coinsEarned={coins} onNextLevel={vi.fn()} onPracticeAgain={vi.fn()} />
+    </RoundRewardSlot.Provider>
+  );
+  const view = render(result(0));
+  expect(screen.queryByText(/Saving for/)).toBeNull();
+  act(() => { CoinLedger.earn("mia", { coins: 140, why: "lesson" }); });
+  view.rerender(result(10));
+  expect(screen.getByText("Need 10 more")).toBeTruthy();
+  expect(CoinLedger.balance("mia")).toBe(140);
+  act(() => { CoinLedger.earn("mia", { coins: 10, why: "lesson" }); });
+  fireEvent.click(screen.getByText(/You have enough! View Space toy box/));
+  expect(visit).toHaveBeenCalledWith(BONUS_GAMES.robot);
+  expect(CoinLedger.balance("mia")).toBe(150);
+  view.unmount();
+
+  render(<KodaHomePage learner="mia" startGoal={BONUS_GAMES.robot} onShop={vi.fn()} />);
+  fireEvent.click(await screen.findByText("Buy for 150 coins"));
+  expect(await screen.findByText("You unlocked Robot dance!")).toBeTruthy();
+  expect(CoinLedger.balance("mia")).toBe(0);
+  fireEvent.click(screen.getByText("Dance now"));
+  expect(await screen.findByRole("button", { name: "I did it!" })).toBeTruthy();
+  expect(CoinLedger.balance("mia")).toBe(0);
+});
+
+it("cannot start a locked dance by passing a style to the play mat", () => {
+  render(<PlayPanel learner="mia" initialDance="robot" onShopItem={vi.fn()} onDance={vi.fn()} onPose={vi.fn()} />);
+  expect(screen.queryByText("I did it!")).toBeNull();
+  expect(screen.getByText("Robot dance")).toBeTruthy();
 });

@@ -20,6 +20,7 @@ DOC_KINDS = {
     "progress",  # XP, level, streak — merged, not overwritten
     "levels",  # stars per completed level
     "interests",
+    "companion",
     "learningGrade",  # one learner’s selected starting grade
     "goals",  # one learner's daily goal — set by a parent, or by a student
     "preferences",  # sound, voice, theme, language
@@ -95,6 +96,7 @@ KIND_PERMISSIONS = {
 #: them. An adult is unaffected: they have no learner id to be held to.
 LEARNER_OWNED_KINDS = {
     "interests",
+    "companion",
     "learningGrade",
     "goals",
     "childSettings",

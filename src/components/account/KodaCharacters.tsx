@@ -62,14 +62,7 @@ const BLANK: Character = {
  * than as three people a parent is going to choose between.
  *
  * So: cards with a face, and editing in a modal. The page never jumps, the
- * roster stays scannable at a glance, and the form gets room to put `manner` —
- * the only field that changes how a child is taught — where the eye lands.
- *
- * The split underneath is unchanged and is the whole design: the roster is
- * **data** an operator owns, and the teaching rules every character obeys are
- * **code**, in `tutor/persona.ts`. Rewording Ms Vega cannot loosen the rule
- * against handing a child the answer. Those rules are not on this page because
- * they are not editable at all.
+ * roster stays scannable. Character metadata is separate from published lessons.
  */
 export const KodaCharacters: React.FC = () => {
   const [roster, setRoster] = useState<Character[] | null>(null);

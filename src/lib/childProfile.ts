@@ -1,3 +1,5 @@
+import { companionMemory } from "./companion";
+import { XpLedger } from "./xpLedger";
 import { teachingResults } from "./learning/teachingMemory";
 import { ageFromBirthYear } from "../skills/viewer";
 import { teachingBandFor } from "../skills/kit/teaching";
@@ -24,14 +26,9 @@ export function readPlanningProfile(now = new Date()) {
   const today = localDayOf(now);
   const settings = ChildSettingsAPI.for(learner);
   const history = LearningLog.all();
-  let previous: string | null = null;
-  for (const event of history) {
-    if (event.type !== "lesson_completed" || event.entry === "preview" || event.localDay >= today) continue;
-    if (!previous || event.localDay > previous) previous = event.localDay;
-  }
-  const daysAway = previous ? Math.round((Date.parse(today) - Date.parse(previous)) / 86_400_000) : null;
+  const memory = companionMemory(learner, today, history, XpLedger.activeDays(learner));
   return {
-    learner, today, settings, history, daysAway,
+    learner, today, settings, history, memory, daysAway: memory.daysAway,
     age: learnerAge(SessionAPI.current(), learner, now),
     review: readReview(learner),
   };
@@ -43,7 +40,7 @@ export function readPlanningProfile(now = new Date()) {
  * The study gate still decides access, including subscription limits.
  */
 export function readChildProfile(now = new Date()) {
-  const { learner, today, settings, age, review, daysAway } = readPlanningProfile(now);
+  const { learner, today, settings, age, review, daysAway, memory } = readPlanningProfile(now);
   const { sessionMinutes, allowedHours, reminderHour } = studyDay(settings, now);
   const mastery = getAllMastery();
   return {
@@ -63,6 +60,7 @@ export function readChildProfile(now = new Date()) {
       daysAway,
     },
     engagement: {
+      companion: memory,
       interests: readInterests(learner) ?? [],
       skills: LearningLog.skillUsage().map(({ skillId, plays, completed, abandoned, lastUsedTs }) =>
         ({ skillId, plays, completed, abandoned, lastUsedTs })),

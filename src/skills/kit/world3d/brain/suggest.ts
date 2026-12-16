@@ -58,7 +58,7 @@ export interface SuggestMemory {
 }
 
 export interface SuggestContext {
-  encouragement?: { kind: string; band: string } | null;
+  encouragement?: { kind: string; band: string; ref?: string; count?: string } | null;
   nowMs: number;
   hour: number;
   /** Minutes still allowed today, or null for no cap. */

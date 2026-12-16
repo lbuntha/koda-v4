@@ -12,6 +12,7 @@ export type ActStep =
   | { kind: "think" }
   | { kind: "cheer" }
   | { kind: "jump" }
+  | { kind: "nod" }
   | { kind: "wave" }
   | { kind: "stretch" };
 
@@ -32,7 +33,14 @@ const SCRIPTS: Record<Need, readonly (ActStep["kind"] | "go")[]> = {
 
 /** The steps for a suggestion here. `placeOf` names the place for an offer, or null for none. */
 export function actFor(s: Suggestion, placeOf: (offer: string) => string | null): ActStep[] {
-  if (s.need === "encouragement" && ["welcome", "resume"].includes(s.values.kind)) return [{ kind: "wave" }];
+  if (s.need === "encouragement") {
+    switch (s.values.kind) {
+      case "welcome": case "resume": case "building": case "yesterday": return [{ kind: "wave" }];
+      case "supported": return [{ kind: "nod" }];
+      case "returned": return [{ kind: "nod" }, { kind: "cheer" }];
+      case "finished": return [{ kind: "cheer" }, { kind: "wave" }];
+    }
+  }
   const to = placeOf(s.offer);
   return SCRIPTS[s.need].flatMap((kind): ActStep[] => {
     if (kind !== "go") return [{ kind } as ActStep];

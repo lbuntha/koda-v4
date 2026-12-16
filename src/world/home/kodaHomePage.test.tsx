@@ -163,6 +163,12 @@ describe("Koda's Home", () => {
     afterEach(() => vi.useRealTimers());
     const bubble = () => screen.queryByRole("dialog");
 
+    it("recalls yesterday’s Counting lesson using its current title", () => {
+      day.ctx = { day: "2026-12-16", encouragement: { kind: "yesterday", band: "early", ref: "counting/count-in-a-row" } };
+      arrive({ lessonTitle: ref => ref === "counting/count-in-a-row" ? "Count the Row" : undefined });
+      expect(bubble()?.textContent).toContain("Yesterday you finished Count the Row!");
+    });
+
     it("acknowledges effort once, without opening another activity or repeating on return", () => {
       day.ctx = { day: "2026-12-16", encouragement: { kind: "improved", band: "early" } };
       arrive();

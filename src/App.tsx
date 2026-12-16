@@ -122,7 +122,10 @@ import { DayDoneScreen } from "./components/DayDoneScreen";
 import { TimeLowAlert } from "./components/TimeLowAlert";
 import { ParentSetup, setupSeenKey } from "./components/onboarding/ParentSetup";
 import { AboutYou, shouldAskAboutYou } from "./components/onboarding/AboutYou";
-import { AvatarPickerModal } from "./components/account/AvatarPickerModal";
+import { LessonRoomReward } from "./components/learn/LessonRoomReward";
+import { RoundRewardSlot } from "./skills/kit/chrome/RoundCompleteModal";
+import { FirstMeeting } from "./components/onboarding/FirstMeeting";
+import { useFirstMeeting } from "./lib/companionProfile";
 import { KodaAsleepScreen } from "./components/KodaAsleepScreen";
 import { PreferencesAPI } from "./lib/preferences";
 import { themeSystem } from "./lib/themeSystem";
@@ -263,13 +266,6 @@ export default function App() {
     };
   }, [isFamilyParent, setupUserId, permissionsKnown]);
 
-  /*
-   * A child's first moment: choosing what they look like.
-   *
-   * Offered once per learner on this device, before their first lesson, so
-   * the first thing a child does in Koda is theirs to decide. Closing it
-   * keeps the avatar the family gave them.
-   */
   /* Asked once after sign-up: birth year (someone learning on their own) and country. Before anything else. */
   const [ageOpen, setAgeOpen] = useState(false);
   const askAge = shouldAskAboutYou(session);
@@ -277,24 +273,9 @@ export default function App() {
     if (askAge) setAgeOpen(true);
   }, [askAge]);
 
-  const avatarKey = session?.learnerId ? `koda.avatarPicked.${session.learnerId}` : null;
-  const [avatarOpen, setAvatarOpen] = useState(false);
-  useEffect(() => {
-    if (!avatarKey) return;
-    try {
-      if (!localStorage.getItem(avatarKey)) setAvatarOpen(true);
-    } catch {
-      /* no storage: skip it rather than ask every launch */
-    }
-  }, [avatarKey]);
-  const closeAvatar = () => {
-    setAvatarOpen(false);
-    try {
-      if (avatarKey) localStorage.setItem(avatarKey, "1");
-    } catch {
-      /* asked again next launch at worst */
-    }
-  };
+  const firstMeeting = useFirstMeeting(
+    session?.role === "child" || session?.role === "student" ? session.learnerId : undefined,
+  );
   // Two content rights. `content:write` makes your own books, quizzes, Trace and
   // art; `content:all` changes what every family gets — skills, subjects, the
   // app's wording — and is held by admins (and developers), not Content creators.
@@ -404,7 +385,7 @@ export default function App() {
   /** A notice asked for one part of the Shop (a buddy's share opens Sharing); a new object each tap. */
   const [shopStart, setShopStart] = useState<{ tab: "sharing" } | null>(null);
   /** Where Koda's Home opens (a paw button can ask for the play mat); a new object on each tap. */
-  const [homeStart, setHomeStart] = useState<{ spot?: SpotId; fromOutside?: boolean } | null>(null);
+  const [homeStart, setHomeStart] = useState<{ spot?: SpotId; fromOutside?: boolean; goal?: string } | null>(null);
   /** The building Koda last came out of in Koda City. */
   const [cityFrom, setCityFrom] = useState<CityPlaceId | undefined>(undefined);
   /** Where the child chose to go when leaving home (Koda walks there first). */
@@ -637,6 +618,7 @@ export default function App() {
   const [selectedLearnSkillId, setSelectedLearnSkillId] = useState<string | null>(null);
   const [selectedLearnSkillGrade, setSelectedLearnSkillGrade] = useState<LearningGrade | null>(null);
   const viewer = useAudienceViewer();
+  const lessonTitle = (ref: string) => getCourseLessons(viewer).find(l => `${l.skillId}/${l.id}` === ref)?.title;
   const [completedGameLevels, setCompletedGameLevels] =
     useState<Record<number, number>>(loadCompletedLevels);
 
@@ -1096,6 +1078,8 @@ export default function App() {
   // Every learner — a child on a family device or a student with their own sign-in.
   const childLayout = session.role === "child" || session.role === "student";
   const kodaOnHome = childLayout && activeTab === "home";
+  const meetingOpen = firstMeeting && kodaOnHome && !appClosed && !ageOpen && !setupOpen &&
+    !profileSheetOpen && !roomCode && !raceArrival && systemAllows("ui.kodaMascot");
   const showKoda = !appClosed && systemAllows("ui.kodaMascot") && !inLesson && !tracePlayingHere
     && !khmerWritingHere && Boolean(session.learnerId);
   const kodaLauncher = showKoda ? (
@@ -1171,7 +1155,16 @@ export default function App() {
             reachable mid-lesson. contained={false} lets it use the full width. */}
         {activeTab === "game" &&
           (inRound ? (
-            lessonHost
+            <RoundRewardSlot.Provider value={session.learnerId && childLayout && systemAllows("ui.kodaMascot") ? (
+              <LessonRoomReward learner={session.learnerId} onVisit={goal => {
+                if (studyGateNow().closed || currentLearnerId() !== session.learnerId) return;
+                setInRound(false);
+                setHomeStart(goal ? { goal } : { spot: "play" });
+                setActiveTab("koda-home");
+              }} />
+            ) : null}>
+              {lessonHost}
+            </RoundRewardSlot.Provider>
           ) : (
             /* Learn: Think, Read and Write behind one switcher. The
                day's cap and study hours stand in for the lesson picker only —
@@ -1520,8 +1513,11 @@ export default function App() {
               <KodaHomePage
                 key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
                 learner={session.learnerId}
+                lessonTitle={lessonTitle}
+                pauseSuggestions={meetingOpen || ageOpen || setupOpen}
                 completedLevels={completedGameLevels}
-                startSpot={homeStart?.spot}
+                startSpot={activeTab === "koda-home" ? homeStart?.spot : undefined}
+                startGoal={activeTab === "koda-home" ? homeStart?.goal : undefined}
                 fromOutside={homeStart?.fromOutside}
                 /* As the child's Home there is nowhere to go back to: Plain view instead. */
                 onBack={homeView.room ? undefined : () => setActiveTab("home")}
@@ -1752,20 +1748,22 @@ export default function App() {
 
       {ageOpen && <AboutYou onClose={() => setAgeOpen(false)} />}
 
-      {avatarOpen && !appClosed && !setupOpen && !ageOpen && (
-        <AvatarPickerModal
-          isOpen
-          currentSeed={session?.avatarSeed}
-          onClose={closeAvatar}
-          onSave={async (seed) => {
-            await SessionAPI.updateAvatar(seed);
-            closeAvatar();
-          }}
+      {meetingOpen && session.learnerId && (
+        <FirstMeeting
+          key={session.learnerId}
+          learner={session.learnerId}
+          name={session.learnerName || (session.role === "student" ? session.displayName : undefined)}
+          seed={session.avatarSeed}
+          room={homeView.room}
+          canStudy={!outsideHours && !capSpent}
+          onSavePicture={async seed => { await SessionAPI.updateAvatar(seed); }}
+          lessonTitle={lessonTitle}
+          onStart={startWorldStep}
         />
       )}
 
       <NotificationSetupPrompt
-        suppressed={inLesson || setupOpen}
+        suppressed={inLesson || setupOpen || ageOpen || meetingOpen}
         onSetUp={() => {
           setActiveTab("settings");
           setSettingsFocus("notifications");
@@ -1775,7 +1773,7 @@ export default function App() {
       {/* One level-up moment, whichever activity filled the level. */}
       <UILevelUp level={levelReached} onClose={closeLevelUp} />
       {session.learnerId ? (
-        <RewardMoments learnerId={session.learnerId} hold={inRound || appClosed || avatarOpen || ageOpen} />
+        <RewardMoments learnerId={session.learnerId} hold={inRound || appClosed || meetingOpen || ageOpen} />
       ) : canManageChildren ? (
         <RewardMoments parent hold={setupOpen || ageOpen} />
       ) : null}

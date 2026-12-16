@@ -377,3 +377,44 @@ Two consequences worth preserving:
 - **Local clearing.** `LearningLog.clearActive()` clears the selected learner’s
   local events, totals and reviews. Device maintenance uses `LearningLog.clear()`
   for every profile and the archived aggregate. Server records are separate.
+
+## Companion memory
+
+The plain Home card and Koda’s room share the rules in `src/lib/companion.ts`.
+Each child’s state is derived from their completed lessons and the dates on
+which they earned XP across synced devices. Today’s activity is handled
+separately so the greeting can give way to immediate feedback.
+
+| Stage | Evidence before today |
+| --- | --- |
+| Starting | No earlier activity is available. The first meeting has its own synced status. |
+| Returning | The most recent activity was at least three calendar days ago. This takes priority over the weekly count. |
+| Regular | Activity on at least three of the previous seven local dates. |
+| Building | Other recent activity. Koda can mention yesterday’s most recent completed lesson when its title is available. |
+
+Each date counts once. An XP date alone cannot identify a lesson. The planner
+uses the same gap to select its welcome-back behavior. Koda compares first-try
+counts only for the same lesson and equal question counts. Younger children
+receive shorter praise. A missing translation of a lesson title or an unavailable
+lesson should never expose its internal ID. The room remembers the categories
+shown that day to avoid repeated praise. No additional answer history or chat
+text is saved for these messages.
+
+## Lesson reactions and room rewards
+
+The shared round captures whether a learner used help before submitting.
+Audio replay alone does not count as assistance. The default feedback card
+distinguishes an initial miss, another try, an independent success and success
+after help or a retry. Skills that supply their own feedback or results scene
+retain control of it.
+
+The solo lesson screen supplies `RoundRewardSlot` to the results card. It is
+visible only for a positive coin receipt while play is allowed. The existing
+coin earner remains responsible for payment. Reopening a result never pays
+again. A saved furniture goal shows the current balance against the price.
+Once affordable, the link opens the item for review. The child must still
+choose to buy it. Without a saved goal the link offers a dance break.
+
+`BONUS_GAMES` in `src/lib/roomRewards.ts` maps purchases to dances.
+The play mat checks ownership before opening a bonus dance. A completed
+dance records a break and offers a way back to Today’s Plan.

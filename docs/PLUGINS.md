@@ -183,11 +183,10 @@ export interface KodaSDK {
 | --- | --- |
 | `koda.sound.play()` | `src/utils/audio.ts` → `playSound()` |
 | `koda.haptics.tap()` | `src/utils/haptics.ts` → `triggerTapPopHaptic()` |
-| `koda.speech.say()` | `POST /api/tutor/speech`, falls back to `speakWebSpeech()` |
+| `koda.speech.say()` | Registered clip, then device speech when available |
 | `koda.progress.awardXp()` | `App.tsx` → `setUserProgress` |
-| `koda.ai.tutor()` | `POST /api/tutor/respond` |
-| `koda.ai.generateProblem()` | `POST /api/tutor/generate-problem` |
-| `koda.ai.analyzeDrawing()` | `POST /api/tutor/analyze-drawing` |
+| `koda.ai.tutor()`, `koda.ai.analyzeDrawing()` | Deprecated. Return an empty string locally. |
+| `koda.ai.generateProblem()` | Deprecated. Returns `null` locally. |
 | `koda.config.isEnabled()` | `SkillStoreAPI.isFeatureEnabled()` |
 | `koda.log()` | `SkillStoreAPI.logAction()` |
 
@@ -277,10 +276,7 @@ every asset has to survive.
 
 ### The voice a skill speaks with
 
-Same shape, same reason. `koda.speech.say()` costs a network round trip per
-utterance, which is fine for a tutor reply and wrong for counting — a child taps
-and waits before hearing "three". So a skill's authored lines are recorded ahead
-of time into its own `audio/` and registered from `index.ts`:
+Record authored lines ahead of time in the skill’s `audio/` folder and register them from `index.ts`. The SDK plays matching clips first.
 
 ```ts
 registerSkillVoice(

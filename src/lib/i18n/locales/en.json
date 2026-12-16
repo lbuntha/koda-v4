@@ -1,7 +1,29 @@
 {
+  "meeting": {
+    "named": "Hi, {name}!",
+    "hello": "Hello!",
+    "welcome": "I’m Koda. Let’s learn and play together!",
+    "picture": "Choose my profile picture",
+    "meet": "Meet Koda",
+    "choose": "Who will be your buddy?",
+    "next": "Show me around",
+    "tour": "Let’s explore!",
+    "desk": "Open Today’s Plan to study with me at the desk.",
+    "plan": "Find your lessons in Today’s Plan.",
+    "mat": "Tap the play mat when it’s time for a game.",
+    "play": "We can play a game when it’s break time.",
+    "first": "Let’s try {title} together.",
+    "start": "Start lesson",
+    "explore": "Go to Home",
+    "skip": "Skip intro"
+  },
   "companion": {
     "thanks": "Thanks, Koda!",
     "early": {
+      "improvedBy": "You got {count} more right on your first try!",
+      "yesterday": "Yesterday you finished {title}!",
+      "building": "Hi again! Let’s try one little step.",
+      "regular": "You learned on {count} of the last 7 days!",
       "welcome": "Welcome back! I’m glad you’re here.",
       "resume": "We can try again together.",
       "returned": "You came back and finished it!",
@@ -10,6 +32,10 @@
       "finished": "You did the whole plan! High five!"
     },
     "guided": {
+      "improvedBy": "You got {count} more answers right on your first try this time!",
+      "yesterday": "You finished {title} yesterday. What shall we try today?",
+      "building": "Good to see you again! We can take it one step at a time.",
+      "regular": "You practiced on {count} of the last 7 days!",
       "welcome": "Welcome back! One small step is enough today.",
       "resume": "We can pick up where you stopped. Take your time.",
       "returned": "You came back and finished the lesson you started!",
@@ -18,6 +44,10 @@
       "finished": "You finished every step today! Time for a breather."
     },
     "independent": {
+      "improvedBy": "You got {count} more answers right on the first try than last time in this lesson.",
+      "yesterday": "Yesterday you completed {title}. Ready to build on that?",
+      "building": "Welcome back! Choose where you’d like to start today.",
+      "regular": "You practiced on {count} of the past 7 days. What’s next?",
       "welcome": "Welcome back! You can ease in at your own pace.",
       "resume": "You can return to the lesson when you’re ready.",
       "returned": "You picked up a lesson you’d paused and saw it through.",
@@ -27,6 +57,10 @@
     }
   },
   "roomGoal": {
+    "danceBreak": "Take a dance break with Koda",
+    "visit": "You have enough! View {item}",
+    "unlocked": "You unlocked {game}!",
+    "danceNow": "Dance now",
     "saving": "Saving for {item}",
     "ready": "You have enough! Visit the room shop.",
     "save": "Save for this",

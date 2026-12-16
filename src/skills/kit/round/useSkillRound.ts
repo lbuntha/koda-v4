@@ -45,6 +45,8 @@ export interface AnswerOutcome {
 }
 
 export interface RoundFeedback extends AnswerOutcome {
+  /** Snapshot before advancing resets the support flags for this question. */
+  assisted?: boolean;
   /** `correct` decides the tone; kept separate so copy can vary. */
   status: "correct" | "incorrect";
 }
@@ -304,7 +306,7 @@ export function useSkillRound({
         setAttempt((n) => n + 1);
       }
 
-      setFeedback({ ...outcome, status: outcome.correct ? "correct" : "incorrect" });
+      setFeedback({ ...outcome, assisted: assisted.current, status: outcome.correct ? "correct" : "incorrect" });
 
       // Spoken reaction for this question. After `setFeedback`, never before:
       // the child being told whether they were right must not depend on

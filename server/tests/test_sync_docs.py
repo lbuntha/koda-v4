@@ -628,3 +628,31 @@ async def test_one_refused_record_does_not_hold_back_the_rest(client, parent):
     docs = pulled.json()["docs"]
     assert [d["kind"] for d in docs] == ["coinDevice"]
     assert docs[0]["body"]["earned"] == 30
+
+
+async def test_companion_is_private_to_each_learner(db, client, parent):
+    await _room_for_siblings(db, (await client.get("/auth/me", headers=parent)).json()["familyId"])
+
+    async def child(name):
+        learner = (await client.post("/learners", headers=parent, json={"displayName": name})).json()["id"]
+        token = (await client.post(f"/auth/switch/{learner}", headers=parent)).json()["accessToken"]
+        return learner, {"Authorization": f"Bearer {token}"}
+
+    mia, first = await child("Mia")
+    sam, second = await child("Sam")
+    choice = {"avatar": "fox", "intro": "completed"}
+
+    async def save(headers, key, body, op):
+        return await client.post("/sync/push", headers=headers, json={"mutations": [
+            mutation(op, kind="companion", key=key, learnerId=key, body=body),
+        ]})
+
+    assert (await save(first, mia, choice, "op_meet_mia")).status_code == 200
+    assert refused(await save(second, mia, choice, "op_meet_wrong"))["code"] == "forbidden"
+    assert refused(await save(parent, sam, choice, "op_meet_parent"))["code"] == "forbidden"
+    for field in ("intro", "avatar", "unexpected"):
+        bad = await save(second, sam, {**choice, field: "bad"}, f"op_meet_{field}")
+        assert refused(bad)["code"] == "invalid_companion"
+    url = "/sync/changes?since=0&kinds=companion"
+    assert (await client.get(url, headers=second)).json()["docs"] == []
+    assert (await client.get(url, headers=first)).json()["docs"][0]["body"] == choice

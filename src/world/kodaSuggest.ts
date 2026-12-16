@@ -1,4 +1,5 @@
-import { companionMoment } from "../lib/companion";
+import { XpLedger } from "../lib/xpLedger";
+import { companionMemory, companionMoment } from "../lib/companion";
 import { learnerAge } from "../lib/childProfile";
 import { SessionAPI } from "../lib/sync/session";
 import { diaryKey, loadDiary } from "../lib/suggestionDiary";
@@ -201,6 +202,7 @@ export function suggestContext(input: { learner: string; now?: Date; likes: read
     encouragement: gate.closed ? null : companionMoment({
       learner: input.learner, today: localDayOf(now), age: learnerAge(SessionAPI.current(), input.learner, now),
       plan, done, history,
+      memory: companionMemory(input.learner, localDayOf(now), history, XpLedger.activeDays(input.learner)),
     }),
   });
 }

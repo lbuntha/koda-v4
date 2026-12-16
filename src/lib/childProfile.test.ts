@@ -91,3 +91,14 @@ it("keeps mastery, activity, world responses and age separate during a sibling s
   setActiveLearner({ id: "mia" });
   expect(readChildProfile(saturday).learning.strengths).toEqual([puzzle.conceptKey]);
 });
+
+it("recognizes activity from a second device without claiming a particular lesson", () => {
+  setActiveLearner({ id: "mia" });
+  applyDoc({ kind: "xpDevice", key: "mia:tablet", learnerId: "mia", rev: 1, serverSeq: 1,
+    body: { total: 30, days: { "2026-12-16": 10, "2026-12-17": 10, "2026-12-18": 10 } } });
+  expect(readChildProfile(saturday).engagement.companion).toEqual({
+    stage: "regular", daysAway: 1, activeDays: 3,
+  });
+  setActiveLearner({ id: "sam" });
+  expect(readChildProfile(saturday).engagement.companion.stage).toBe("starting");
+});

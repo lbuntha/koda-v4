@@ -21,6 +21,7 @@ export type DocKind =
   | "levels"
   | "goals"
   | "interests"
+  | "companion"
   | "learningGrade"
   | "preferences"
   | "nav"
@@ -242,6 +243,12 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: nudge("koda_interests_v1"),
+  },
+  companion: {
+    storageKey: "koda_companion_v1",
+    scope: "learner",
+    shape: "whole",
+    notify: () => undefined,
   },
   learningGrade: {
     storageKey: "koda_learning_grade_v1",

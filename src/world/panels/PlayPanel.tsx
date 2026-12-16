@@ -3,7 +3,7 @@ import { ArrowLeft, Bot, Flower2, Lock, Music } from "lucide-react";
 import { CoinLedger } from "../../lib/coinLedger";
 import { useT } from "../../lib/i18n";
 import type { MascotState } from "../../lib/kodaFace";
-import { bonusGames, BONUS_GAMES, useRoomRewards } from "../../lib/roomRewards";
+import { bonusGames, BONUS_GAMES, useRoomRewards, type BonusGame } from "../../lib/roomRewards";
 import { studyGateNow, useStudyGate } from "../../lib/sessionTime";
 import { DANCE_STYLES, type DanceMove, type DanceStyleId } from "../../skills/kit/world3d/activities/dance";
 import { glassTile } from "../../skills/kit/world3d/ui/glass";
@@ -16,8 +16,9 @@ const ICON: Record<DanceStyleId, typeof Music> = { koda: Music, robot: Bot, romv
  * a toy box from the room's Shop unlocks another dance, on every device that
  * has received the purchase. A locked dance takes the child to its toy box.
  */
-export function PlayPanel({ learner, onShopItem, onDance, onPose, onPlan, onBreak }: {
+export function PlayPanel({ learner, initialDance, onShopItem, onDance, onPose, onPlan, onBreak }: {
   learner: string;
+  initialDance?: BonusGame;
   onShopItem(id: string): void;
   onDance(move: DanceMove): void;
   onPose(pose: MascotState): void;
@@ -30,7 +31,8 @@ export function PlayPanel({ learner, onShopItem, onDance, onPose, onPlan, onBrea
   const { owned, available } = useRoomRewards(learner);
   const gate = useStudyGate();
   /* A dance belongs to the child who opened it: another child on this device starts at the list. */
-  const [open_, setOpen] = useState<{ learner: string; style: DanceStyleId } | null>(null);
+  const [open_, setOpen] = useState<{ learner: string; style: DanceStyleId } | null>(() =>
+    initialDance && !gate.closed && owned.has(BONUS_GAMES[initialDance]) ? { learner, style: initialDance } : null);
   const dancing = open_?.learner === learner ? open_.style : null;
   const setDancing = (style: DanceStyleId | null) => setOpen(style ? { learner, style } : null);
   if (gate.closed) return <p role="status">{t("missions.paused")}</p>;

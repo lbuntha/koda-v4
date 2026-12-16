@@ -17,6 +17,13 @@ const otherDevice = (learner: string, total: number, days: Record<string, number
 beforeEach(() => localStorage.clear());
 
 describe("the XP ledger", () => {
+  it("counts an active day once across devices and keeps siblings separate", () => {
+    XpLedger.add("mia", 3, "2026-12-14");
+    otherDevice("mia", 12, { "2026-12-14": 8, "2026-12-15": 4, "2026-12-16": 0 });
+    otherDevice("sam", 5, { "2026-12-13": 5 });
+    expect(XpLedger.activeDays("mia").sort()).toEqual(["2026-12-14", "2026-12-15"]);
+  });
+
   it("starts from what the device held before counters, frozen once", () => {
     localStorage.setItem("koda_learner_progress_v1__mia", JSON.stringify({ xp: 1000 }));
     expect(XpLedger.total("mia")).toBe(1000);

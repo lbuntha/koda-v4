@@ -1,3 +1,4 @@
+import type { Routine } from "../../skills/kit/world3d/brain/routine";
 import { walkPace } from "../../skills/kit/world3d/avatar/walk";
 import type { Group, Mesh, Object3D } from "three";
 import type { ActStep } from "../../skills/kit/world3d/brain/acts";
@@ -36,6 +37,8 @@ export interface HomeHandle extends PlaceHandle {
    * Koda suggest something to do. Set by the page; called once per quiet spell.
    */
   onQuiet?: () => void;
+  startRoutine(routine: Routine): void;
+  interruptRoutine(): void;
   /** Moving furniture: the child picked a piece up by dragging it (the page shows it as chosen). */
   onDragStart?: (piece: string) => void;
   /** …and let it go over this place (the page moves it there; the same place = it settles back). */
@@ -444,7 +447,61 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     else koda.place({ ...koda.walkStart(), y: 0 }, 0);
   };
 
+  // The room owns these movements. A child taking over invalidates any
+  // remaining steps, including a pending stand-up at the desk.
+  let routineTrip: number | null = null;
+  let deskSeconds = 0;
+  const interruptRoutine = () => {
+    if (routineTrip === null) return;
+    const ownsActor = routineTrip === trip;
+    routineTrip = null;
+    deskSeconds = 0;
+    idle.reset();
+    if (!ownsActor) return;
+    trip++;
+    koda.idle(true);
+    koda.restFacing(0);
+    void koda.standUp();
+  };
+
+  async function performRoutine(routine: Routine, mine: number) {
+    const live = () => routineTrip === mine && trip === mine;
+    if (routine === "desk") {
+      const seat = stool();
+      if (!seat) return;
+      koda.restFacing(seat.facing);
+      await sitOn({ ...env, live }, seat);
+      if (!live()) return;
+      koda.think(3);
+      deskSeconds = 4;
+      return;
+    }
+    if (routine === "morning" || routine === "stretch") {
+      await koda.wakeStretch();
+      if (live() && routine === "morning") await koda.waveHello(1.2);
+      return;
+    }
+    const spot = routine === "play" ? "play" : "bed";
+    if (spot === "bed" && !byRole("bed")) return;
+    koda.restFacing(0);
+    await walkAround(env, { ...standOf(spot), y: 0 });
+    if (!live()) return;
+    await koda.face(0);
+    if (!live()) return;
+    if (spot === "play") await koda.dance(2.4);
+    else await koda.nod();
+  }
+
   const handle: HomeHandle = {
+    interruptRoutine,
+    startRoutine(routine) {
+      if (!motion || routineTrip !== null || night || studying || arranging || mover.busy()) return;
+      const mine = ++trip;
+      routineTrip = mine;
+      void performRoutine(routine, mine).finally(() => {
+        if (routineTrip === mine && !deskSeconds) routineTrip = null;
+      });
+    },
     setRunning: on => koda.setRunning(motion && on),
     /* Framed for a phone held upright: the room fills the screen; drag to see the sides. */
     frame: 1.45,
@@ -470,6 +527,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       refresh();
     },
     walkTo(id) {
+      interruptRoutine();
       night = false;
       putAllBack();
       koda.restFacing(0);
@@ -498,6 +556,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     },
     zoom: (factor) => view.zoomBy(factor),
     tapGround(spot) {
+      interruptRoutine();
       /* Walk where the child tapped, round the furniture; a tap on something stops beside it, looking at it. */
       const { at, hit } = reachable(spot, koda.pose(), obstacles, { left: FLOOR.left + 0.35, right: FLOOR.right - 0.35, back: FLOOR.back + 0.35, front: FLOOR.front - 0.6 });
       const mine = ++trip;
@@ -521,6 +580,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       return true;
     },
     turnKoda(by) {
+      interruptRoutine();
       const now = koda.pose();
       if (now.sit > 0 || now.lie > 0) return;
       koda.restFacing(null);
@@ -528,6 +588,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       void koda.face(turned);
     },
     tapKoda() {
+      interruptRoutine();
       if (!motion) return;
       /* Asleep, Koda only stirs; seated, a happy face; standing, a happy little jump. */
       const now = koda.pose();
@@ -538,6 +599,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       }
     },
     sleep(on) {
+      interruptRoutine();
       /* Waking when Koda is not asleep (a tap sent Koda off already): leave Koda be. */
       if (!on && !night) return;
       const mine = ++trip;
@@ -609,6 +671,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       }
     },
     study(on) {
+      interruptRoutine();
       if (!on && !studying) return;
       studying = on;
       trip += 1;
@@ -657,6 +720,9 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
           case "jump":
             koda.jump();
             await wait(600);
+            break;
+          case "nod":
+            await koda.nod();
             break;
           case "wave":
             await koda.waveHello(1);
@@ -720,6 +786,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       koda.place({ x: at.x, y: 0, z: at.z }, 0);
     },
     arrange(on) {
+      interruptRoutine();
       if (chosenPiece) drawn.get(chosenPiece)?.built.root.position.setY(0);
       arranging = on;
       chosenPiece = null;
@@ -787,6 +854,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       if (chosen) drawn.get(chosen)?.built.root.position.setY(LIFT);
     },
     async setLayout(next, opts = {}) {
+      interruptRoutine();
       if (chosenPiece) drawn.get(chosenPiece)?.built.root.position.setY(0);
       chosenPiece = null;
       marks.show([]);
@@ -845,6 +913,10 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       if (arranging && mine === trip) await go(ARRANGE_WAIT);
     },
     update(dt) {
+      if (deskSeconds > 0) {
+        deskSeconds = Math.max(0, deskSeconds - dt);
+        if (deskSeconds === 0) interruptRoutine();
+      }
       door.update(dt);
       /* Night falls (or the morning comes) softly. */
       const wantDusk = night ? 1 : 0;
@@ -887,11 +959,12 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
         drawn.get(chosenPiece)?.built.root.position.setY(LIFT + 0.06 * Math.sin(liftClock * 4));
       }
       /* Quiet: on its feet, not walking, not at the desk or in bed, nothing on the way. */
-      const still = !arranging && !night && !studying && pose.speed < 0.05 && pose.sit === 0 && pose.lie === 0 && pose.y < 0.02 && !anyOff();
+      const still = routineTrip === null && !arranging && !night && !studying && pose.speed < 0.05 && pose.sit === 0 && pose.lie === 0 && pose.y < 0.02 && !anyOff();
       /* The page decides whether Koda has anything to say (and acts it out); a quiet spell alone does nothing. */
       if (idle.update(dt, still)) handle.onQuiet?.();
     },
     dispose() {
+      interruptRoutine();
       trip += 1;
       wear.dispose();
       mover.finish();

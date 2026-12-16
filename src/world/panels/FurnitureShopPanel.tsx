@@ -124,7 +124,7 @@ export function FurnitureShopPanel({ pieces, sets, startItem, goalId, onGoal, st
               <span className="grid h-16 w-16 place-items-center" aria-hidden="true">{p.picture(64)}</span>
               <span className="line-clamp-2 w-full text-center text-xs font-bold leading-tight text-slate-900">{p.label}</span>
               {goalId && goalId === p.itemId && <span className="text-xs font-bold text-violet-800">{t("roomGoal.goal")}</span>}
-              {p.bonus && <span className="text-xs font-semibold text-violet-800">{t(`app.kodaAvatar.activities.${p.bonus}`)}</span>}
+              {p.bonus && <span className="text-xs font-semibold text-violet-800">{t(`world.dance.style.${p.bonus}`)}</span>}
               <span className="text-xs text-slate-700">
                 {p.owned ? <span className="inline-flex items-center gap-0.5 font-bold text-emerald-700"><Check className="size-3.5" aria-hidden />{t("world.home.shop.yours")}</span> : coins(p.price)}
               </span>
