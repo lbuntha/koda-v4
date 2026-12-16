@@ -161,7 +161,7 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encour
   const allDone = next === -1;
   const message = mission?.paused ? null
     : encouragement && !allDone && !(welcomeShown && encouragement.kind === "welcome")
-      ? companionLine(encouragement, ref => lessonLabel(ref)?.title, n => formatNumber(n, language))
+      ? companionLine(encouragement, ref => lessonLabel(ref)?.title, n => formatNumber(n, language), plan.day)
       : planMessage(plan, done, streak, welcomeShown);
   const [expanded, setExpanded] = useState(false);
   const folded = shownSteps(total, next, PLAN_ROWS_SHOWN);

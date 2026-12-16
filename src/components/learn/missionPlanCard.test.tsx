@@ -8,6 +8,7 @@ import { saveInterests } from "../../lib/interests";
 import { localDayOf, setActiveLearner } from "../../lib/learning/learningLog";
 import type { LearningEvent } from "../../lib/learning/events";
 import type { TodayPlan } from "../../lib/todayPlan";
+import { saysCompanion } from "../../skills/kit/testing/companionWordings";
 import { MissionPlanCard } from "./MissionPlanCard";
 
 const gate = vi.hoisted(() => ({ closed: false, left: 10 }));
@@ -55,13 +56,13 @@ describe("Counting missions", () => {
   it("uses the current lesson title or a gentle fallback when it disappears", () => {
     const encouragement = { kind: "yesterday", band: "early", ref: "counting/count-in-a-row" } as const;
     const { rerender } = render(<MissionPlanCard {...props} encouragement={encouragement} />);
-    expect(screen.getByText("Yesterday you finished Count the Row!")).toBeTruthy();
+    expect(screen.getByText(saysCompanion("early", "yesterday", { title: "Count the Row" }))).toBeTruthy();
     rerender(<MissionPlanCard {...props} encouragement={encouragement} lessonLabel={() => null} />);
-    expect(screen.getByText("Hi again! Let’s try one little step.")).toBeTruthy();
+    expect(screen.getByText(saysCompanion("early", "building"))).toBeTruthy();
     rerender(<MissionPlanCard {...props} encouragement={{ kind: "regular", band: "guided", count: "3" }} />);
-    expect(screen.getByText("You practiced on 3 of the last 7 days!")).toBeTruthy();
+    expect(screen.getByText(saysCompanion("guided", "regular", { count: "3" }))).toBeTruthy();
     rerender(<MissionPlanCard {...props} encouragement={{ kind: "improved", band: "guided", count: "2" }} />);
-    expect(screen.getByText("You got 2 more answers right on your first try this time!")).toBeTruthy();
+    expect(screen.getByText(saysCompanion("guided", "improvedBy", { count: "2" }))).toBeTruthy();
   });
 
   it("switches companion text to Khmer while keeping the lesson label", () => {
@@ -69,7 +70,7 @@ describe("Counting missions", () => {
     render(<MissionPlanCard {...props} encouragement={encouragement} />);
     try {
       act(() => { PreferencesAPI.update({ language: "km" }); });
-      expect(screen.getByText("ម្សិលមិញ អ្នកបានបញ្ចប់ Count the Row!")).toBeTruthy();
+      expect(screen.getByText(saysCompanion("early", "yesterday", { title: "Count the Row" }, "km"))).toBeTruthy();
     } finally {
       act(() => { PreferencesAPI.update({ language: null }); });
     }
@@ -78,13 +79,13 @@ describe("Counting missions", () => {
   it("shows one age-appropriate line without changing the Counting task, then pauses it at bedtime", () => {
     const encouragement = { kind: "returned", band: "early" } as const;
     const { rerender } = render(<MissionPlanCard {...props} encouragement={encouragement} />);
-    expect(screen.getByText("You came back and finished it!")).toBeTruthy();
+    expect(screen.getByText(saysCompanion("early", "returned"))).toBeTruthy();
     expect(screen.getByText("Let’s explore Count the Row")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(props.onStart).toHaveBeenCalledWith(plan.steps[0]);
     gate.closed = true;
     rerender(<MissionPlanCard {...props} encouragement={encouragement} />);
-    expect(screen.queryByText("You came back and finished it!")).toBeNull();
+    expect(screen.queryByText(saysCompanion("early", "returned"))).toBeNull();
   });
 
   it("checks bedtime again at tap time and disables the rows when paused", () => {

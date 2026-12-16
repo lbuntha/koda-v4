@@ -48,17 +48,32 @@ export function companionMemory(learner: string, today: string, history: readonl
     ...(yesterday && { yesterdayRef: `${yesterday.skillId}/${yesterday.lessonId}` }) };
 }
 
+/** Each line has this many wordings in the catalogs: `kind`, `kind2`, `kind3`. */
+export const COMPANION_WORDINGS = 3;
+
+/** Pick a wording from the day and the moment itself (which lesson, how many),
+ * so Koda says the same thing all day for one moment, and something new when
+ * the day or the moment changes. No seed: the first wording. */
+export function companionWording(seed: string | undefined, key: string): string {
+  if (!seed) return key;
+  let h = 0;
+  for (const ch of `${seed}|${key}`) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+  const n = h % COMPANION_WORDINGS;
+  return n === 0 ? key : `${key}${n + 1}`;
+}
+
 /** Resolve lesson titles at display time so a language switch or retired lesson is safe. */
 export function companionLine(moment: { kind: string; band: string; ref?: string; count?: string },
-  titleOf: (ref: string) => string | undefined, number: (n: number) => string) {
+  titleOf: (ref: string) => string | undefined, number: (n: number) => string, day?: string) {
   const prefix = `companion.${moment.band}.`;
   const title = moment.ref && titleOf(moment.ref);
-  if (moment.kind === "yesterday" && !title) return { key: prefix + "building" };
+  const seed = day && `${day}|${moment.ref ?? ""}|${moment.count ?? ""}`;
+  if (moment.kind === "yesterday" && !title) return { key: prefix + companionWording(seed, "building") };
   const values: Record<string, string> = {};
   if (title) values.title = title;
   if (moment.count) values.count = number(Number(moment.count));
   const key = moment.kind === "improved" && moment.count ? "improvedBy" : moment.kind;
-  return { key: prefix + key, values };
+  return { key: prefix + companionWording(seed, key), values };
 }
 
 /** Recognise observable effort. Never infer feelings, compare children, or read conversation text. */

@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { companionMemory, companionMoment } from "./companion";
+import { companionLine, companionMemory, companionMoment } from "./companion";
 import type { LearningEvent, LessonCompletedEvent } from "./learning/events";
 import type { TodayPlan } from "./todayPlan";
 
@@ -83,5 +84,32 @@ describe("relationship stages", () => {
     expect(companionMoment({ ...start, history: [], memory: returning })?.kind).toBe("welcome");
     expect(companionMoment({ ...start, history: [row(2, { supportsUsed: 1 })], memory: regular })?.kind).toBe("supported");
     expect(companionMoment({ ...input, done: [], history: [yesterday] })?.kind).toBe("resume");
+  });
+});
+
+describe("companion wordings", () => {
+  const en = JSON.parse(readFileSync("src/lib/i18n/locales/en.json", "utf8")).companion;
+  const km = JSON.parse(readFileSync("src/lib/i18n/locales/km.json", "utf8")).companion;
+  const kinds = ["welcome", "resume", "returned", "improved", "improvedBy", "supported", "finished", "yesterday", "building", "regular"];
+  const slots = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+
+  it("has every wording in English and Khmer, with the same blanks", () => {
+    for (const band of ["early", "guided", "independent"]) for (const kind of kinds) {
+      for (const k of [kind, kind + "2", kind + "3"]) {
+        expect(en[band][k], `${band}.${k}`).toBeTruthy();
+        expect(km[band][k], `km ${band}.${k}`).toBeTruthy();
+        expect(slots(en[band][k])).toBe(slots(en[band][kind]));
+        expect(slots(km[band][k])).toBe(slots(en[band][kind]));
+      }
+    }
+  });
+
+  it("keeps one wording for the day and uses all of them across days", () => {
+    const moment = { kind: "welcome", band: "early" };
+    const line = (day: string) => companionLine(moment, () => undefined, String, day).key;
+    expect(line("2026-12-16")).toBe(line("2026-12-16"));
+    const seen = new Set(Array.from({ length: 30 }, (_, i) => line(`2026-12-${String(i + 1).padStart(2, "0")}`)));
+    expect(seen).toEqual(new Set(["companion.early.welcome", "companion.early.welcome2", "companion.early.welcome3"]));
+    expect(companionLine(moment, () => undefined, String).key).toBe("companion.early.welcome");
   });
 });

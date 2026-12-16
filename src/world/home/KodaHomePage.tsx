@@ -497,7 +497,7 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
     const v = s.values;
     if (s.need === "encouragement") {
       const line = companionLine({ kind: v.kind, band: v.band, ref: v.ref, count: v.count },
-        ref => lessonTitle?.(ref), n => formatNumber(n, language));
+        ref => lessonTitle?.(ref), n => formatNumber(n, language), localDayOf(new Date()));
       return t(line.key, line.values);
     }
     if (s.need === "fun") return t(`world.home.idea.${s.offer}`);

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { EMPTY_MEMORY, type SuggestContext } from "../../skills/kit/world3d/brain/suggest";
+import { companionWordings } from "../../skills/kit/testing/companionWordings";
 import { KodaHomePage } from "./KodaHomePage";
 
 /* Koda's brain reads the app's stores; here each test says what the day looks like. */
@@ -166,13 +167,13 @@ describe("Koda's Home", () => {
     it("recalls yesterday’s Counting lesson using its current title", () => {
       day.ctx = { day: "2026-12-16", encouragement: { kind: "yesterday", band: "early", ref: "counting/count-in-a-row" } };
       arrive({ lessonTitle: ref => ref === "counting/count-in-a-row" ? "Count the Row" : undefined });
-      expect(bubble()?.textContent).toContain("Yesterday you finished Count the Row!");
+      expect(companionWordings("early", "yesterday", { title: "Count the Row" }).some(line => bubble()?.textContent?.includes(line))).toBe(true);
     });
 
     it("acknowledges effort once, without opening another activity or repeating on return", () => {
       day.ctx = { day: "2026-12-16", encouragement: { kind: "improved", band: "early" } };
       arrive();
-      expect(bubble()?.textContent).toContain("More right on your first try!");
+      expect(companionWordings("early", "improved").some(line => bubble()?.textContent?.includes(line))).toBe(true);
       fireEvent.click(screen.getByRole("button", { name: "Thanks, Koda!" }));
       act(() => void vi.advanceTimersByTime(400));
       expect(bubble()).toBeNull();
