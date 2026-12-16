@@ -606,7 +606,7 @@ DEFAULT_SETTINGS: list[dict] = [
             "usual Home. Phones that cannot draw 3D, and parents, always get the usual Home."
         ),
         "type": "bool",
-        "value": False,
+        "value": True,
         "order": 91,
     },
     {

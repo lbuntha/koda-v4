@@ -20,7 +20,7 @@ export function useRunMode() {
         setRunning(active.current);
       }}
       className={`koda-press flex min-h-11 items-center justify-center gap-1 rounded-full px-3 text-sm font-bold motion-reduce:hidden ${running ? "bg-violet-700 text-white shadow-md" : "koda-glass text-violet-800"}`}>
-      <Rabbit className="size-5" aria-hidden />{t("app.kodaAvatar.activities.run")}
+      <Rabbit className="size-5" aria-hidden />{t("world.run")}
     </button>
   );
   return { bindRun, runButton };

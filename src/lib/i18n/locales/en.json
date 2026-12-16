@@ -4737,50 +4737,6 @@
       "characters": "Characters",
       "previewActions": "Preview actions",
       "useCharacter": "Use this character",
-      "activities": {
-        "title": "Activities",
-        "copy": "Copy Koda",
-        "watch": "Watch the moves in order.",
-        "start": "Show me",
-        "replay": "Watch again",
-        "copyQuestion": "Your turn! Repeat the moves.",
-        "moveRetry": "Try that step again.",
-        "walk": "Walk",
-        "run": "Run",
-        "jump": "Jump",
-        "wave": "Wave",
-        "tapCount": "Tap each object to count it.",
-        "countHint": "Count each object once. Tap it to mark it.",
-        "patternHint": "Look at the highlighted group. Which part repeats next?",
-        "circleHint": "Look for a round shape with no corners.",
-        "squareHint": "Look for four equal sides and four corners.",
-        "triangleHint": "Count the corners. You need three.",
-        "count": "Count with me",
-        "pattern": "Finish the pattern",
-        "shapes": "Find the shape",
-        "stars": "Star count",
-        "harvest": "Fruit patterns",
-        "countQuestion": "How many can you count?",
-        "patternQuestion": "What comes next?",
-        "findShape": "Which shape is a {shape}?",
-        "circle": "circle",
-        "square": "square",
-        "triangle": "triangle",
-        "missing": "Missing item",
-        "retry": "Try again!",
-        "correct": "You got it!",
-        "next": "Next round",
-        "finish": "Finish",
-        "complete": "You finished all three rounds!",
-        "playAgain": "Play again",
-        "item": {
-          "apple": "Apple",
-          "orange": "Orange",
-          "mango": "Mango",
-          "grape": "Grapes",
-          "kit-star": "Star"
-        }
-      },
       "koda": "Koda",
       "aiMathCoach": "Study helper",
       "explainingConcept": "Explaining…",
@@ -8276,7 +8232,7 @@
   },
   "world": {
     "home": {
-      "title": "Koda's Home",
+      "title": "Koda's room",
       "back": "Back",
       "close": "Close",
       "walking": "Koda is on the way",
@@ -8513,6 +8469,7 @@
       "done": "Great break! Ready to learn?",
       "plan": "Go to Today's plan",
       "again": "Dance again"
-    }
+    },
+    "run": "Run"
   }
 }
