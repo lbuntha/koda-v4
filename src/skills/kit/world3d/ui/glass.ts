@@ -21,3 +21,7 @@ export const glassTile = (on = false) =>
 
 /** A quiet glass note (a status line, an empty shelf). */
 export const GLASS_NOTE = "rounded-2xl bg-white/45 px-3 py-2.5 text-sm font-semibold text-slate-700";
+
+/** A filter pill (a kind, a set, a tab); `on` = the one shown. */
+export const glassChip = (on = false) =>
+  `koda-press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold transition ${on ? "bg-violet-600 text-white shadow-[0_4px_12px_rgba(109,40,217,0.3)]" : "koda-glass-chip text-slate-900 active:bg-white/80"}`;

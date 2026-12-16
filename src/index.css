@@ -6,7 +6,7 @@
 /* Drive `dark:` from an explicit `.dark` class instead of the OS `prefers-color-scheme`
    default. ThemeContext owns the theme and toggles `.dark` on <html>, so OS-driven
    dark styling would desync from the app's own toggle. */
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.koda-world-light, .koda-world-light *)));
 
 /* ==========================================================================
    KODA BRAND THEME — ported from koda-v4 (frontend/src/index.css)
@@ -112,6 +112,22 @@
   --koda-line: #1E293B;
   --koda-play-sky: #151A33;
   --koda-play-ground: #10231B;
+}
+
+/* The 3D world is always bright (a sunny room, a city by day), so everything
+   in it — its glass menus, panels and buttons — keeps the light colours even
+   when the app is in dark mode. The `dark:` variant skips it too (above). */
+:root.dark .koda-world-light {
+  --koda-canvas: #F8FAFC;
+  --koda-surface: #FFFFFF;
+  --koda-surface-muted: #F0F4FF;
+  --koda-ink: #0F172A;
+  --koda-body: #475569;
+  --koda-muted: #64748B;
+  --koda-line: #E2E8F0;
+  --koda-play-sky: #E8F1FF;
+  --koda-play-ground: #E4F5E9;
+  color-scheme: light;
 }
 
 /* `inline` so the utilities resolve the live custom property at runtime and

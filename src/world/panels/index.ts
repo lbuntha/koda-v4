@@ -12,4 +12,5 @@ export { CharactersPanel } from "./CharactersPanel";
 export { PlayPanel } from "./PlayPanel";
 export { BedPanel } from "./BedPanel";
 export { BoxPanel } from "./BoxPanel";
+export { ThingsPanel, type Thing } from "./ThingsPanel";
 export { FurnitureShopPanel, type ShopPiece } from "./FurnitureShopPanel";

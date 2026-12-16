@@ -102,7 +102,8 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
   }, []);
 
   return (
-    <div className={box ? "fixed z-30 flex flex-col overflow-hidden bg-violet-50" : "fixed inset-0 z-[45] flex h-[100dvh] w-screen flex-col bg-violet-50"} style={box ?? undefined} data-testid={testId}>
+    /* koda-world-light: the 3D world is always a bright place, so its glass keeps light colours in dark mode too (index.css). */
+    <div className={box ? "koda-world-light fixed z-30 flex flex-col overflow-hidden bg-violet-50" : "koda-world-light fixed inset-0 z-[45] flex h-[100dvh] w-screen flex-col bg-violet-50"} style={box ?? undefined} data-testid={testId}>
       {/* The scene fills the screen; the header floats over it as small chips. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3" style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top))" }}>
         <div className="flex min-w-0 items-center gap-1.5">

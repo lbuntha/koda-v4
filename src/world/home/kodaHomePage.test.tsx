@@ -79,11 +79,14 @@ describe("Koda's Home", () => {
     expect(onPlace).toHaveBeenCalledWith("leaderboard");
   });
 
-  it("My things opens what waits in the toy box", () => {
+  it("My things lists everything the child has, and a tap starts moving that piece", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "My room" }));
     fireEvent.click(screen.getByRole("menuitem", { name: /^My things/ }));
-    expect(screen.getByRole("heading", { name: "My toy box" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "My things" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Bed, in your room" }));
+    expect(screen.queryByRole("heading", { name: "My things" })).toBeNull();
+    expect(screen.getByText(/^Moving: Bed\./)).toBeTruthy();
   });
 
   it("opens a spot's panel, closes it, then Back leaves the home", () => {

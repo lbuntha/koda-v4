@@ -9,7 +9,7 @@ import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/ki
 import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, layoutInSet } from "./homeFurniture";
 import { FURNITURE_SETS, type FurnitureSet } from "./homeStyles";
 import { System } from "../../lib/sync/system";
-import { loadHomeLayout, saveHomeLayout, storedPieces, subscribeHomeLayout, tryPlace } from "./homeLayout";
+import { loadHomeLayout, ownedPieces, saveHomeLayout, storedPieces, subscribeHomeLayout, tryPlace } from "./homeLayout";
 import { ShopAPI, buyItem } from "../../lib/shop";
 import { playSound } from "../../utils/audio";
 import { PieceThumb } from "./PieceThumb";
@@ -20,7 +20,7 @@ import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { placeChoices } from "../city/placeChoices";
-import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel, BoxPanel, FurnitureShopPanel } from "../panels";
+import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel, BoxPanel, ThingsPanel, FurnitureShopPanel } from "../panels";
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
 import { decline, remember, suggest, took, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
@@ -137,7 +137,7 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
   /** The open panel: a spot in the room, or Today's plan. */
-  const [open, setOpen] = useState<SpotId | "plan" | "shop" | AppPanelKey | null>(startSpot ?? null);
+  const [open, setOpen] = useState<SpotId | "plan" | "shop" | "things" | AppPanelKey | null>(startSpot ?? null);
   /** The open panel, kept a moment while it animates away. */
   const shown = usePresence(open);
   const { bindRun, runButton } = useRunMode();
@@ -535,9 +535,9 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
   }, [open]);
 
   const appPanel = (key: AppPanelKey) => panels?.find((p) => `app:${p.id}` === key);
-  const panelTitle = (id: SpotId | "plan" | "shop" | AppPanelKey) =>
-    isAppPanel(id) ? appPanel(id)?.title ?? "" : id === "plan" ? t("world.home.plan") : id === "shop" ? t("world.home.shop.title") : t(spotById(id).title);
-  const panel = (id: SpotId | "plan" | "shop" | AppPanelKey) => {
+  const panelTitle = (id: SpotId | "plan" | "shop" | "things" | AppPanelKey) =>
+    isAppPanel(id) ? appPanel(id)?.title ?? "" : id === "plan" ? t("world.home.plan") : id === "shop" ? t("world.home.shop.title") : id === "things" ? t("world.home.things.title") : t(spotById(id).title);
+  const panel = (id: SpotId | "plan" | "shop" | "things" | AppPanelKey) => {
     if (isAppPanel(id)) return appPanel(id)?.render(closePanel) ?? null;
     switch (id) {
       case "shop":
@@ -577,6 +577,15 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
       case "box":
         return <BoxPanel stored={storedPieces(layout, learner).map((id) => ({ id, label: pieceName(id), picture: <PieceThumb id={id} size={64} /> }))} onTake={(id) => startArranging(id)}
           shopLabel={shopOn ? t("world.home.shop.menu") : undefined} onShop={() => { setShopTarget(undefined); setOpen("shop"); }} />;
+      case "things": {
+        const inRoom = new Set(Object.values(layout));
+        return <ThingsPanel onPick={(id) => startArranging(id)} things={ownedPieces(learner).map((id) => {
+          const [kind, style] = id.split(":");
+          const set = style ?? "starter";
+          return { id, label: pieceName(id), kind, kindLabel: t(`world.home.things.kind.${kind}`), set, setLabel: t(`world.home.sets.${set}`),
+            inRoom: inRoom.has(id), picture: (size: number) => <PieceThumb id={id} size={size} /> };
+        })} />;
+      }
       case "bed":
         return <BedPanel onSleep={(on) => room.current?.sleep(on)} />;
     }
@@ -632,7 +641,7 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
                   handle.arrange(arranging);
                   if (first && fromOutside && !open) void handle.comeIn();
                   else handle.standAt(where.current);
-                  if (open && !isAppPanel(open)) handle.look(open === "plan" ? "focus" : open === "shop" ? "box" : open);
+                  if (open && !isAppPanel(open)) handle.look(open === "plan" ? "focus" : open === "shop" || open === "things" ? "box" : open);
                 }}
                 onPick={(id) => {
                   if (arranging) {
@@ -688,8 +697,12 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
                       setOpen("shop");
                     }
                     else if (id.startsWith("place:")) onPlace?.(id.slice("place:".length));
-                    /* My things: for now, what waits in the toy box. */
-                    else if (id === "things") go("box");
+                    /* My things: everything the child has, the toy box first. */
+                    else if (id === "things") {
+                      setIdea(null);
+                      setOpen("things");
+                      room.current?.look("box");
+                    }
                     else go(id as SpotId | "plan");
                   }} />
               )}

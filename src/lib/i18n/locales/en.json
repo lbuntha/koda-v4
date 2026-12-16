@@ -8430,7 +8430,30 @@
       "things": {
         "title": "My things",
         "waiting": "{n} waiting in the toy box",
-        "none": "Everything is in your room"
+        "none": "Everything is in your room",
+        "count": "{n} things",
+        "inBox": "In the toy box",
+        "boxHint": "Tap one to put it in your room",
+        "find": "Find a thing",
+        "kinds": "Kinds",
+        "sets": "Sets",
+        "all": "All",
+        "allSets": "All sets",
+        "nothing": "Nothing here. Try another filter.",
+        "inRoom": "in your room",
+        "inRoomShort": "In room",
+        "inBoxShort": "In box",
+        "seeAll": "See all {n}",
+        "kind": {
+          "chest": "Toy boxes",
+          "wardrobe": "Wardrobes",
+          "mirror": "Mirrors",
+          "shelf": "Shelves",
+          "desk": "Desks",
+          "bed": "Beds",
+          "plant": "Plants"
+        },
+        "inRoomTitle": "In your room"
       },
       "planSummary": "{done} of {total} done · about {minutes} min",
       "planAllDone": "All done for today!",
