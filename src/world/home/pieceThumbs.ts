@@ -21,6 +21,8 @@ const changed = () => {
 };
 
 const later = (fn: () => void) => {
+  /* The page has gone (a test ended, a tab closed): nothing to draw for. */
+  if (typeof window === "undefined") return;
   const idle = (window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
   if (idle) idle(fn, { timeout: 400 });
   else setTimeout(fn, 30);

@@ -62,7 +62,8 @@ describe("Koda City scene", () => {
       const door = doorFront(place, 1.3);
       expect(Math.hypot(avatar.root.position.x - door.x, avatar.root.position.z - door.z), place.id).toBeLessThan(1);
     }
-  });
+    /* Walks Koda to all 13 doors: ~20 s on a busy CI machine, so it gets more than the default 20 s. */
+  }, 60_000);
 
   it("runs on a city route and returns to walking without choosing the destination again", async () => {
     const { city: c, avatar } = city();
