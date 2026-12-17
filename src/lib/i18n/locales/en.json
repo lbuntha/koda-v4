@@ -8470,6 +8470,10 @@
       "moreShow": "Show {n} more"
     },
     "city": {
+      "friend": "Friend",
+      "friendInTown": "1 friend in town",
+      "friendWalking": "Friend is walking to {place}",
+      "friendArrived": "Friend is at the {place} door",
       "title": "Koda City",
       "back": "Back",
       "walking": "Koda is walking there",

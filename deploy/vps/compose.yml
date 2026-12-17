@@ -84,6 +84,9 @@ services:
       context: ../../server
     environment:
       ENVIRONMENT: production
+      CITY_PRESENCE_ENABLED: '${CITY_PRESENCE_ENABLED:-false}'
+      CITY_PRESENCE_DEMO_PAIR: '${CITY_PRESENCE_DEMO_PAIR:-}'
+      CITY_PRESENCE_TTL_SECONDS: '${CITY_PRESENCE_TTL_SECONDS:-60}'
       MONGODB_URI: mongodb://${MONGO_USER:?set MONGO_USER in .env}:${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}@mongo:27017/?authSource=admin
       MONGODB_DB: koda_v4
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}

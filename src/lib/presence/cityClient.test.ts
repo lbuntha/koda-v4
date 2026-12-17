@@ -1,0 +1,97 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError, request } from "../sync/api";
+import { openCityPresence } from "./cityClient";
+
+vi.mock("../sync/api", async (original) => ({
+  ...(await original<typeof import("../sync/api")>()),
+  request: vi.fn(),
+}));
+
+vi.mock("../sync/session", () => ({
+  SessionAPI: { current: () => ({ learnerId: "learner", deviceId: "device" }) },
+  withFreshToken: (send: (token: string) => unknown) => send("test-token"),
+}));
+
+const remote = { id: "pair", generation: "remote", revision: 0, state: "idle" };
+const responses = vi.mocked(request);
+const snapshot = { version: 1, friends: [remote] };
+const show = vi.fn();
+let client: ReturnType<typeof openCityPresence> | undefined;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  responses.mockReset();
+  show.mockClear();
+});
+
+afterEach(() => {
+  client?.close();
+  client = undefined;
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe("City polling", () => {
+  it("clears old visitors on restart and joins a fresh session without replaying a trip", async () => {
+    responses
+      .mockResolvedValueOnce({ version: 1, generation: "before" })
+      .mockResolvedValueOnce(snapshot)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new ApiError(409, "presence_rejoin", "Restarted"))
+      .mockResolvedValueOnce({ version: 1, generation: "after" })
+      .mockResolvedValue({ version: 1, friends: [] });
+    client = openCityPresence("learner", "device", show);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(show).toHaveBeenLastCalledWith([remote]);
+    client.publish({ state: "walking", place: "school" });
+    await vi.advanceTimersByTimeAsync(10);
+
+    expect(responses.mock.calls.map(([, options]) => options?.body ?? options?.headers)).toEqual([
+      { version: 1, action: "join" },
+      { "X-City-Session": "before" },
+      { version: 1, action: "update", generation: "before", sequence: 1, state: "walking", place: "school" },
+      { "X-City-Session": "before" },
+      { version: 1, action: "join" },
+      { "X-City-Session": "after" },
+    ]);
+    expect(show).toHaveBeenLastCalledWith([]);
+  });
+
+  it("pauses in the background and clears the roster as soon as access is denied on resume", async () => {
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    responses
+      .mockResolvedValueOnce({ version: 1, generation: "local" })
+      .mockResolvedValueOnce(snapshot)
+      .mockRejectedValue(new ApiError(404, "not_found", "Unavailable"));
+    client = openCityPresence("learner", "device", show);
+    await vi.advanceTimersByTimeAsync(10);
+    visibility.mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(show).toHaveBeenLastCalledWith([]);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(responses).toHaveBeenCalledTimes(2);
+
+    visibility.mockReturnValue("visible");
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(responses).toHaveBeenCalledTimes(3);
+    expect(show).toHaveBeenLastCalledWith([]);
+  });
+
+  it("sends confirmed entry before clean departure even if City unmounts immediately", async () => {
+    responses
+      .mockResolvedValueOnce({ version: 1, generation: "local" })
+      .mockResolvedValueOnce(snapshot)
+      .mockResolvedValue(undefined);
+    client = openCityPresence("learner", "device", show);
+    await vi.advanceTimersByTimeAsync(10);
+    client.publish({ state: "entered", place: "shop" });
+    client.close();
+    client = undefined;
+    await vi.advanceTimersByTimeAsync(10);
+    expect(responses.mock.calls.slice(-2).map(([, options]) => options?.body)).toEqual([
+      { version: 1, action: "update", generation: "local", sequence: 1, state: "entered", place: "shop" },
+      { version: 1, action: "leave", generation: "local" },
+    ]);
+  });
+});

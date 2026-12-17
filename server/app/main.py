@@ -66,6 +66,7 @@ from app.routers import (
     payway_checkout,
     payway_credentials,
     personas,
+    presence,
     profile,
     push,
     rebus,
@@ -88,6 +89,7 @@ from app.routers import (
     voice_notes,
     whats_new,
 )
+from app.services.city_presence import CityPresence
 from app.settings import Settings, settings
 from app.skill_defaults import load_defaults as load_skill_defaults
 from app.system_defaults import DEFAULT_SETTINGS
@@ -381,6 +383,7 @@ def create_app() -> FastAPI:
 
     errors.install(app)
 
+    app.state.city_presence = CityPresence()
     for router in (
         health.router,
         auth.router,
@@ -408,6 +411,7 @@ def create_app() -> FastAPI:
         notifications.router,
         paint.router,
         personas.router,
+        presence.router,
         profile.router,
         push.router,
         daily_puzzles.router,

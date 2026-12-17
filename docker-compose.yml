@@ -73,6 +73,9 @@ services:
     ports:
       - '${API_PORT:-8000}:8000'
     environment:
+      CITY_PRESENCE_ENABLED: '${CITY_PRESENCE_ENABLED:-false}'
+      CITY_PRESENCE_DEMO_PAIR: '${CITY_PRESENCE_DEMO_PAIR:-}'
+      CITY_PRESENCE_TTL_SECONDS: '${CITY_PRESENCE_TTL_SECONDS:-60}'
       MONGODB_URI: 'mongodb://mongo:27017'
       # Named to match production (`deploy.yml` sets the same), so a query that
       # works against one names the same collections on the other. They are

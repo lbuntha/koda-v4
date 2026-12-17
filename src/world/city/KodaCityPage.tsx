@@ -17,6 +17,9 @@ import { WorldScreen } from "../WorldScreen";
 import { buildCity, type CityHandle } from "./cityScene";
 import { CITY_PLACES, placeById, type CityPlaceId, type PlaceOpens } from "./places";
 import { placeChoices } from "./placeChoices";
+import { useCityFriends } from "./useCityFriends";
+
+const isSharedPlace = (id: CityPlaceId) => id === "school" || id === "shop";
 
 /**
  * Koda City: walk Koda through the city. Tap a building, a spot on the
@@ -42,6 +45,13 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const outfit = useOutfit(learner, avatar);
   const { bindRun, runButton } = useRunMode();
   const city = useRef<CityHandle | null>(null);
+  const { friends, publish } = useCityFriends(learner);
+  const friendLabel = t("world.city.friend");
+  const roster = useRef({ friends, label: friendLabel });
+  roster.current = { friends, label: friendLabel };
+  useEffect(() => {
+    city.current?.setFriends(friends, friendLabel);
+  }, [friends, friendLabel]);
   /** Each walk or choice is a trip; an older trip's answer is ignored. */
   const trip = useRef(0);
   /** The screen's fade out, then go on: set by WorldScreen. */
@@ -64,12 +74,16 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     if (!id) {
       dismissed.current = null;
       setAt(null);
-    } else if (id !== dismissed.current && !wondering && !missionsOpen) setAt(id);
+    } else if (id !== dismissed.current && !wondering && !missionsOpen) {
+      setAt(id);
+      if (!going && !entering && isSharedPlace(id)) publish({ state: "arrived", place: id });
+    }
   };
   const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id) }), [from, to]);
 
   const stop = () => {
     trip.current += 1;
+    publish({ state: "idle" });
     setGoing(null);
     setAt(null);
     setEntering(false);
@@ -83,11 +97,13 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     setAt(null);
     setEntering(false);
     dismissed.current = null;
+    publish(isSharedPlace(id) ? { state: "walking", place: id } : { state: "idle" });
     const result = city.current ? await city.current.walkTo(id) : "there";
     if (mine !== trip.current || result === "changed") return;
     setGoing(null);
     setAt(id);
-  }, []);
+    if (isSharedPlace(id)) publish({ state: "arrived", place: id });
+  }, [publish]);
 
   /* The child decided: in Koda goes, then the place's page opens. */
   const goIn = useCallback(async (id: CityPlaceId) => {
@@ -103,8 +119,9 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     setEntering(true);
     const result = city.current ? await city.current.goIn(id) : "in";
     if (mine !== trip.current || result === "changed") return setEntering(false);
+    if (isSharedPlace(id)) publish({ state: "entered", place: id });
     fade.current(() => onOpen(place.opens));
-  }, [onOpen, onPlanStep]);
+  }, [onOpen, onPlanStep, publish]);
 
   const wonder = () => {
     stop();
@@ -116,6 +133,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const started = useRef(false);
   const ready = useCallback((handle: CityHandle) => {
     city.current = handle;
+    handle.setFriends(roster.current.friends, roster.current.label);
     bindRun(handle);
     if (started.current || !to) return;
     started.current = true;
@@ -131,6 +149,12 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const still = <div className="grid h-full place-items-center"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>;
   const here = asking.mounted ? placeById(asking.mounted) : null;
   const soon = here?.opens.kind === "soon";
+  const visitor = friends.find((friend) => friend.state !== "entered");
+  const visitorStatus = visitor?.state === "walking" || visitor?.state === "arrived"
+    ? t(visitor.state === "walking" ? "world.city.friendWalking" : "world.city.friendArrived", {
+      place: t(placeById(visitor.place).label),
+    })
+    : null;
 
   return (
     <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={missionsOpen ? () => setMissionsOpen(false) : onBack} tint="#e0f2fe" testId="koda-city">
@@ -154,6 +178,12 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
               }}
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
+            {visitor && (
+              <div role="status" className="koda-glass pointer-events-none absolute left-3 top-3 z-10 rounded-2xl px-3 py-2 text-sm font-semibold text-slate-800">
+                <p>{t("world.city.friendInTown")}</p>
+                {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
+              </div>
+            )}
             <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
             {!missionsOpen && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />

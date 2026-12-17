@@ -106,6 +106,46 @@ describe("Koda City scene", () => {
     expect(sprites.length).toBe(CITY_PLACES.length + 1);
   });
 
+  it("reuses a friend's actor on redirect, stops it, and finishes only a confirmed entry", async () => {
+    const { city: c, ctx, avatar } = city(true, { visitors: [] });
+    const state = { id: "pair", generation: "visit" };
+    const tagged = () => ctx.scene.getObjectByName("city-friend-visit");
+    const step = async (frames: number) => {
+      for (let i = 0; i < frames; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+    };
+    c.setFriends([{ ...state, revision: 1, state: "walking", place: "school" }], "Friend");
+    await step(90);
+    const actor = tagged()!;
+    expect(actor).toBeTruthy();
+    const beforeRedirect = actor.position.clone();
+    c.setFriends([{ ...state, revision: 2, state: "walking", place: "shop" }], "Friend");
+    expect(tagged()).toBe(actor);
+    expect(actor.position.distanceTo(beforeRedirect)).toBe(0);
+    await step(150);
+    expect(actor.position.distanceTo(beforeRedirect)).toBeGreaterThan(1);
+    c.setFriends([{ ...state, revision: 3, state: "idle" }], "Friend");
+    await step(1);
+    const stopped = actor.position.clone();
+    await step(120);
+    expect(actor.position.distanceTo(stopped)).toBe(0);
+    c.setFriends([{ ...state, revision: 4, state: "arrived", place: "shop" }], "Friend");
+    await step(120);
+    expect(tagged()).toBe(actor);
+    const shop = doorFront(CITY_PLACES.find((p) => p.id === "shop")!, 1.3);
+    expect(Math.hypot(actor.position.x - shop.x, actor.position.z - shop.z)).toBeLessThan(0.1);
+    const entry = { ...state, revision: 5, state: "entered", place: "shop" } as const;
+    c.setFriends([entry], "Friend");
+    await step(300);
+    expect(tagged()).toBeUndefined();
+    expect(avatar.root.visible).toBe(true);
+    c.setFriends([entry], "Friend");
+    expect(tagged()).toBeUndefined();
+    c.dispose();
+  });
+
   it("keeps Koda on the paths all the way to the School: never across the grass", async () => {
     const { city: c, avatar } = city();
     const off: string[] = [];

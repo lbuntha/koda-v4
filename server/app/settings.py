@@ -7,7 +7,7 @@ Everything the service needs to run is here and nowhere else: no module reads
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -131,6 +131,10 @@ class Settings(BaseSettings):
     #: the service sends `Bearer <task_token>`. A long random string, held by
     #: the API and its cron and nothing else. Unset, only OIDC is accepted.
     task_token: str | None = None
+
+    city_presence_enabled: bool = False
+    city_presence_demo_pair: str = ""
+    city_presence_ttl_seconds: int = Field(default=60, ge=2, le=300)
 
     cors_origins: list[str] = ["http://localhost:3001", "http://localhost:3002"]
     environment: str = "development"
