@@ -1,12 +1,12 @@
 # Koda City online friends build plan
 
-**Status** — M1 and M2 are implemented with one FastAPI process and in-memory presence. The local demo and M2 rollout have separate flags. The owner confirmed online visibility on the VPS. M3.1 implements personalized 3D avatars and all 13 City routes. Two-device visual acceptance is pending.
+**Status** — M1 and M2 are implemented with one FastAPI process and in-memory presence. The local demo and M2 rollout have separate flags. The owner confirmed online visibility on the VPS. M3.1 is deployed on the VPS with personalized 3D avatars and all 13 City routes. Two-device visual acceptance is pending.
 
 **Timing** — Build after the launch priorities (Khmer, parents, grade 1–6 math and reading), or only a small M1 demo first. On 2026-12-17 the VPS had 16 learners and 3 accepted buddy pairs, so most children would see only simulated neighbours until buddies are common.
 
 **Resume prompt**
 
-> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and the M2 runbook. Confirm the verification record, finish the requested follow-up checks or fix findings from the two-device test. Run the M3.1 two-device check and address any feedback before expanding the pilot. Leave crowd and transport work for M3.2.
+> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and the M2 runbook. Confirm the verification record, finish the requested follow-up checks or fix findings from the two-device test. Run the M3.1 two-device check and address any feedback before expanding the pilot. Keep M3.2 on hold until the owner requests it.
 
 For subsequent work, substitute the next milestone number. Keep the plan and test record current. No prior chat is needed.
 
@@ -166,7 +166,18 @@ Try two isolated browser profiles first, then two physical devices using the sam
 
 **Two-device exit test** — Choose distinct outfits on two approved test profiles. Keep both devices in the foreground. On each screen verify the other learner's matching Koda, outfit and permitted label. Walk toward School, redirect to Library, enter and return. Repeat toward Fun Park and a closed building. Check lamp clearance at junctions. Check for one moving avatar per friend and no lingering model after Back. Record device details and any visible delay.
 
-## M3.2 — More destinations, crowds and scaling
+**Deployment record, 2026-12-17** — The VPS app and API image IDs both matched `39f70b08`. Presence availability was enabled and production health returned OK for the API and database. The 11 API tests and API lint passed. The focused web run passed 82 of 84 tests, with two scene timeouts under load. All 17 scene tests passed on the isolated rerun, including lamp clearance and all 13 arrivals. The scoped source type check excluded the worker and an unrelated measurement test with iterator typing errors. The simulated scene tests do not verify rendered outfits on physical devices. Resume with the two-device exit test above before M3.2.
+
+### M3.1 follow-up — Busy doors, Home exit and glass labels
+
+- [x] Reserve separate waiting spots on either side of the door. The player sees **Go in** and **Not now**. Other buddies see **Waiting** on the name and the destination in Friends. Keep the middle clear and release reservations on redirects and removals.
+- [x] Start the camera facing Home, finish stepping through the doorway, then swing toward the path. Keep simulated neighbours away from the Home exit. The last destination chosen during the exit wins.
+- [x] Project names and destinations into responsive glass labels, stack overlapping names and hide obstructed signs. All 13 place buttons use the existing scene picker with a stable destination ID. Names remain passive. No extra presence data is sent.
+- [ ] Reload two devices and wait at the same Shop. Check that the first visitor stays still and the second gets the entry prompt. Try **Not now**, tap a different place label during the walk, then try **Go in**. Leave Home with a friend waiting outside and tap a different destination before the door closes. Check portrait, landscape and Khmer text. Keep M3.2 on hold.
+
+**Local checks** — The City, Friends and language suites passed 54 tests. The six changed TypeScript files had no diagnostics. An isolated Chrome check projected English and Khmer glass labels without overlap and tapped Shop at widths of 320, 390, 768 and 1440 CSS pixels. Verify the final camera and door animations on the devices.
+
+## M3.2 — Crowds and scaling
 
 - [ ] Improve direct navigation, returns and joining a journey in progress. Use server start time, origin anchor and estimated duration. Reconcile with confirmed arrival. Never invent trips for friends already inside.
 - [ ] Support many simultaneous walkers. Start with the existing budget of 14 pedestrians, up to 8 real friends and 4–6 detailed nearby avatars. Fill spare slots with neighbours. Prioritize visible friends and keep assignments stable. Keep every authorized online friend in the panel. Tune limits using measured frame time, memory, loading and heat on representative phones. Consider 15–20 pedestrians only if measurements support it.
@@ -193,6 +204,6 @@ Roll out behind a disabled-by-default switch. Keep normal City usable with the f
 | --- | --- | --- |
 | M1 two-client VPS demo, in-memory store, 1 s polling | Implemented | Run the VPS acceptance script with two synthetic profiles and record the owner’s feedback. |
 | M2 permissions, Friends UI, study nudge, no pay, screen time | Implemented | Try the M2 runbook and record departure timing on two devices. |
-| M3.1 personalized 3D Koda, outfit and all destinations | Implemented | Verify both directions on two devices with different outfits. |
+| M3.1 personalized 3D Koda, outfit and all destinations | Deployed | Verify both directions on two devices with different outfits. |
 | M3.2 population, then Redis/WebSocket only if measured | Deferred | Before multi-worker rollout or if polling measures too slow. |
 | M4 interactions | Optional | Prioritize from feedback. |

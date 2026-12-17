@@ -8256,6 +8256,8 @@
     "city": {
       "friend": "មិត្តភក្តិ",
       "friendInTown": "មិត្តភក្តិ ១ នាក់នៅក្នុងទីក្រុង",
+      "friendWaiting": "{name} · កំពុងរង់ចាំ",
+      "waitingAt": "កំពុងរង់ចាំនៅ {place}",
       "friendWalking": "មិត្តភក្តិកំពុងដើរទៅ {place}",
       "friendArrived": "មិត្តភក្តិនៅមុខទ្វារ {place}",
       "title": "ទីក្រុង Koda",

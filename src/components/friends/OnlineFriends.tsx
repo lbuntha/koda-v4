@@ -19,6 +19,7 @@ export function OnlineFriends({ view }: { view: OnlinePresenceView }) {
         const label = friend.away ? t("friends.onlineFriends.away")
           : friend.state === "online" ? t("friends.onlineFriends.online")
           : friend.state === "idle" ? t("friends.onlineFriends.inCity")
+          : friend.state === "arrived" ? t("world.city.waitingAt", { place: t(`world.city.place.${friend.place}`) })
           : friend.state === "entered" && friend.place === "school" ? t("friends.onlineFriends.school")
           : friend.state === "entered" && friend.place === "shop" ? t("friends.onlineFriends.shop")
           : t(`world.city.place.${friend.place}`);

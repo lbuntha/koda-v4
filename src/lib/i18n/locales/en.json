@@ -8495,6 +8495,8 @@
     "city": {
       "friend": "Friend",
       "friendInTown": "1 friend in town",
+      "friendWaiting": "{name} · Waiting",
+      "waitingAt": "Waiting at {place}",
       "friendWalking": "Friend is walking to {place}",
       "friendArrived": "Friend is at the {place} door",
       "title": "Koda City",

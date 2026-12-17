@@ -13,6 +13,8 @@ function city(motion = true, options: CityOptions = {}) {
   const motions = createMotions(motion);
   const ctx = {
     three,
+    host: document.createElement("div"),
+    pick: vi.fn(),
     scene: new three.Scene(),
     camera: new three.PerspectiveCamera(48, 0.6, 0.1, 200),
     motion,
@@ -41,6 +43,31 @@ describe("Koda City scene", () => {
     expect([...c.pickables().keys()].sort()).toEqual(CITY_PLACES.map((p) => `place:${p.id}`).sort());
   });
 
+  it("routes every place label through the scene picker and leaves friend names passive", () => {
+    const { city: c, ctx } = city(true, { visitors: [{ id: "a", tone: "#38bdf8", name: "Dara" }] });
+    const buttons = ctx.host!.querySelectorAll("button[data-place]");
+    expect(buttons).toHaveLength(CITY_PLACES.length);
+    for (const place of CITY_PLACES) {
+      const button = ctx.host!.querySelector<HTMLButtonElement>(`button[data-place="${place.id}"]`)!;
+      button.click();
+      expect(ctx.pick).toHaveBeenLastCalledWith(`place:${place.id}`);
+    }
+    expect(ctx.pick).toHaveBeenCalledTimes(CITY_PLACES.length);
+    c.dispose();
+  });
+
+  it("uses the last choice made during the Home exit", async () => {
+    const { city: c, avatar } = city(true, { from: "home", to: "school", visitors: [] });
+    const first = c.walkTo("library");
+    const redirect = c.walkTo("shop");
+    expect(await play(c, redirect)).toBe(true);
+    expect(await first).toBe("changed");
+    expect(await redirect).toBe("there");
+    const shop = doorFront(CITY_PLACES.find((place) => place.id === "shop")!, 1.3);
+    expect(Math.hypot(avatar.root.position.x - shop.x, avatar.root.position.z - shop.z)).toBeLessThan(1.1);
+    c.dispose();
+  });
+
   it("walks Koda to the Shop, stops in front, and goes in only when asked", async () => {
     const { city: c, avatar } = city();
     let result = "";
@@ -55,6 +82,16 @@ describe("Koda City scene", () => {
     expect(avatar.root.visible).toBe(false);
   });
 
+  it("walks from a waiting spot through the open Fun Park gate", async () => {
+    const { city: c, avatar } = city(true, { visitors: [] });
+    expect(await play(c, c.walkTo("funpark"))).toBe(true);
+    const enter = c.goIn("funpark");
+    expect(await play(c, enter)).toBe(true);
+    expect(await enter).toBe("in");
+    expect(avatar.root.visible).toBe(false);
+    c.dispose();
+  });
+
   it("finds a way to every place's door, round the buildings (the Fun Park too)", async () => {
     for (const place of CITY_PLACES) {
       const { city: c, avatar } = city();
@@ -62,7 +99,7 @@ describe("Koda City scene", () => {
       expect(await play(c, c.walkTo(place.id).then((r) => (result = r))), place.id).toBe(true);
       expect(result, place.id).toBe("there");
       const door = doorFront(place, 1.3);
-      expect(Math.hypot(avatar.root.position.x - door.x, avatar.root.position.z - door.z), place.id).toBeLessThan(1);
+      expect(Math.hypot(avatar.root.position.x - door.x, avatar.root.position.z - door.z), place.id).toBeLessThan(place.id === "home" ? 1.7 : 1.1);
     }
     /* Walks Koda to all 13 doors: ~20 s on a busy CI machine, so it gets more than the default 20 s. */
   }, 60_000);
@@ -95,6 +132,26 @@ describe("Koda City scene", () => {
     expect(avatar.root.visible).toBe(true);
   });
 
+  it("frames Home on the first frame and clears two waiting friends before following Koda", async () => {
+    const near = vi.fn();
+    const { city: c, avatar, ctx } = city(true, { from: "home", to: "school", onNear: near });
+    const waiting = { revision: 1, state: "arrived", place: "home" } as const;
+    c.setFriends(["one", "two"].map((id) => ({ ...waiting, id, generation: id })), "Friend");
+    c.update(1 / 60, 0);
+    ctx.camera.updateMatrixWorld();
+    const door = doorFront(CITY_PLACES.find((place) => place.id === "home")!, 0.5);
+    const focus = new three.Vector3(door.x, 1, door.z).project(ctx.camera);
+    expect(Math.abs(focus.x)).toBeLessThan(0.2);
+    expect(Math.abs(focus.y)).toBeLessThan(0.2);
+    expect(c.follow?.()).toBeNull();
+    expect(await play(c, c.arrived)).toBe(true);
+    expect(ctx.view.flyTo).toHaveBeenCalledOnce();
+    expect(near).not.toHaveBeenCalledWith("home");
+    expect(avatar.root.position.distanceTo(new three.Vector3(door.x, 0, door.z))).toBeGreaterThan(3);
+    expect(await play(c, c.walkTo("school"))).toBe(true);
+    c.dispose();
+  });
+
   it("brings Koda out of the door Koda went in by", () => {
     const { city: c, avatar } = city(true, { from: "home" });
     c.update(1 / 60, 0);
@@ -103,9 +160,36 @@ describe("Koda City scene", () => {
 
   it("fills the city with other Kodas, and real friends show their nickname", () => {
     const { ctx } = city(true, { visitors: [{ id: "a", tone: "#38bdf8", name: "Dara" }, { id: "b", tone: "#f472b6" }] });
-    const sprites: unknown[] = [];
-    ctx.scene.traverse((o) => o instanceof three.Sprite && sprites.push(o));
-    expect(sprites.length).toBe(CITY_PLACES.length + 1);
+    expect(ctx.host!.querySelectorAll(".city-label.koda-glass")).toHaveLength(CITY_PLACES.length + 1);
+    expect(ctx.host!.textContent).toContain("Dara");
+  });
+
+  it("leaves room beside a waiting friend and keeps the doorway usable", async () => {
+    const { city: c, ctx, avatar } = city(true, { visitors: [] });
+    const first = { id: "one", generation: "a", revision: 1, state: "arrived", place: "shop", nickname: "Dara" } as const;
+    c.setFriends([first], "Friend");
+    c.update(1 / 60, 0);
+    const dara = ctx.scene.getObjectByName("city-friend-a")!;
+    const original = dara.position.clone();
+    expect(ctx.host!.textContent).toContain("Dara · Waiting");
+    expect(await play(c, c.walkTo("shop"))).toBe(true);
+    expect(dara.position.distanceTo(original)).toBeLessThan(0.1);
+    expect(avatar.root.position.distanceTo(original)).toBeGreaterThan(1.5);
+    const here = avatar.root.position.clone();
+    c.setFriends([first, { ...first, id: "two", generation: "b", nickname: "Nita" }], "Friend");
+    for (let i = 0; i < 120; i++) c.update(1 / 60, i / 60);
+    const nita = ctx.scene.getObjectByName("city-friend-b")!;
+    expect(nita.position.distanceTo(here)).toBeGreaterThan(1.2);
+    expect(nita.position.distanceTo(original)).toBeGreaterThan(1.2);
+    expect(avatar.root.position.distanceTo(here)).toBeLessThan(0.1);
+    expect(avatar.root.visible).toBe(true);
+    expect(await play(c, c.goIn("shop"))).toBe(true);
+    expect(avatar.root.visible).toBe(false);
+    expect(dara.position.distanceTo(original)).toBeLessThan(0.1);
+    c.setFriends([], "Friend");
+    expect(ctx.host!.textContent).not.toContain("Dara");
+    c.dispose();
+    expect(ctx.host!.childElementCount).toBe(0);
   });
 
   it("keeps lamps clear of every road and detours around a post on a shortcut", () => {
@@ -133,7 +217,7 @@ describe("Koda City scene", () => {
       c.update(1 / 60, index);
       const actor = ctx.scene.getObjectByName("city-friend-visit")!;
       const door = doorFront(place, 1.3);
-      expect(Math.hypot(actor.position.x - door.x, actor.position.z - door.z), place.id).toBeLessThan(1);
+      expect(Math.hypot(actor.position.x - door.x, actor.position.z - door.z), place.id).toBeLessThan(place.id === "home" ? 1.7 : 1.1);
     }
     c.dispose();
   });
@@ -167,7 +251,7 @@ describe("Koda City scene", () => {
     await step(120);
     expect(tagged()).toBe(actor);
     const shop = doorFront(CITY_PLACES.find((p) => p.id === "shop")!, 1.3);
-    expect(Math.hypot(actor.position.x - shop.x, actor.position.z - shop.z)).toBeLessThan(0.1);
+    expect(Math.hypot(actor.position.x - shop.x, actor.position.z - shop.z)).toBeCloseTo(0.95);
     const entry = { ...state, revision: 5, state: "entered", place: "shop" } as const;
     c.setFriends([entry], "Friend");
     await step(300);

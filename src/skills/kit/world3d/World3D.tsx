@@ -19,6 +19,10 @@ export type { Speech3D } from "./effects/speech";
 
 /** What a place gets to build its scene with. */
 export interface PlaceContext {
+  /** Container for screen-space labels attached to scene objects. */
+  host?: HTMLElement;
+  /** Use the current scene pick handler for accessible overlay controls. */
+  pick?(id: string): void;
   three: typeof import("three");
   scene: Scene;
   camera: PerspectiveCamera;
@@ -288,6 +292,8 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
       /* Touch feedback: a ring where a finger lands (none for reduced motion: the squash alone answers). */
       const touch = prefersMotion() ? createTouchRipple(three, scene) : { ripple() {}, update() {}, dispose() {} };
       const handle = callbacks.current.build({
+        host: element,
+        pick: (id) => callbacks.current.onPick?.(id),
         three,
         scene,
         camera,

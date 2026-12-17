@@ -18,6 +18,8 @@ import type { Vec3 } from "../../skills/kit/world3d/physics";
 import { translate } from "../../lib/i18n";
 import type { CityFriend } from "../../lib/presence/types";
 import { CITY_PLACES, ENTRANCE, PLAZA, doorFront, facingOf, placeById, visitablePlaces, type CityPlaceId } from "./places";
+import { cityLabels } from "./cityLabels";
+import { doorWaiting } from "./doorWaiting";
 import { friendAvatar } from "./friendAvatar";
 import { neighbours, type CityVisitor } from "./visitors";
 
@@ -71,7 +73,7 @@ function seeded(seed: number) {
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
-  return ({ three, scene, camera, motion, avatar, motions, view }) => {
+  return ({ three, scene, camera, motion, avatar, motions, view, host, pick }) => {
     const { Group: GroupCtor, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry } = three;
     const root = new GroupCtor();
     scene.add(root);
@@ -187,35 +189,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     }
 
     /* Signs over the buildings, in the child's language. */
-    const sign = (text: string, tone: string, y: number, small = false) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 128;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.roundRect?.(8, 14, 496, 100, 50);
-        ctx.fill();
-        ctx.fillStyle = tone;
-        ctx.beginPath();
-        ctx.arc(58, 64, 22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#1e1b4b";
-        ctx.font = `800 ${small ? 44 : 52}px 'Kantumruy Pro', system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(text, 284, 66, 410);
-      }
-      const map = new three.CanvasTexture(canvas);
-      map.colorSpace = three.SRGBColorSpace;
-      /* The same size on screen near or far, like a name pill on a map. */
-      const sprite = new three.Sprite(new three.SpriteMaterial({ map, depthTest: false, sizeAttenuation: false }));
-      sprite.scale.set(small ? 0.2 : 0.24, small ? 0.05 : 0.06, 1);
-      sprite.position.y = y;
-      sprite.renderOrder = 10;
-      return sprite;
-    };
+    const labels = cityLabels(three, camera, host, pick);
 
     const windows = (g: Group, w: number, h: number, d: number, rows: number, cols: number) => {
       for (let r = 0; r < rows; r++)
@@ -343,7 +317,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       }
       /* The name hangs on the front, over the door, as a shop sign does (castle and park: over the gate). */
       const label = translate(place.label) + (place.opens.kind === "soon" ? ` · ${translate("world.city.soon")}` : "");
-      const board = sign(label, place.roof, place.style === "castle" ? 4.6 : place.style === "park" ? 3.6 : DOOR.h + 0.75, place.opens.kind === "soon");
+      const board = labels.add(label, place.roof, place.style === "castle" ? 4.6 : place.style === "park" ? 3.6 : DOOR.h + 0.75, place.id, place.opens.kind === "soon");
       board.position.z = place.style === "castle" ? d / 2 + 0.6 : d / 2 + 0.5;
       g.add(board);
       signs.set(place.id, board);
@@ -413,7 +387,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const roads: Roads = (() => {
       const r = createRoads();
       const WALK_R = PLAZA.r - 1.4;
-      const spokes = [...CITY_PLACES.map((p) => ({ id: p.id as string, end: doorFront(p, 1.6) })), { id: "avenue", end: { x: ENTRANCE.x, z: ENTRANCE.z } }];
+      const spokes = [...CITY_PLACES.map((p) => ({ id: p.id as string, end: doorFront(p, 3.2) })), { id: "avenue", end: { x: ENTRANCE.x, z: ENTRANCE.z } }];
       const angles = [...Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2), ...spokes.map((s) => Math.atan2(s.end.z, s.end.x))].map((a) => (a + Math.PI * 2) % (Math.PI * 2));
       const ring = [...new Set(angles.map((a) => Math.round(a * 1000) / 1000))].sort((a, b) => a - b).map((a) => ({ a, id: r.point({ x: Math.cos(a) * WALK_R, z: Math.sin(a) * WALK_R }) }));
       ring.forEach((p, i) => r.link(p.id, ring[(i + 1) % ring.length].id));
@@ -502,7 +476,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       const side = i % 2 ? 1.9 : -1.9;
       return { x: f.x - (f.z / len) * side, z: f.z + (f.x / len) * side };
     };
-    const strollSpots = () => [...CITY_PLACES.map(beside), { x: 3.2, z: 3.2 }, { x: -3.2, z: 3.2 }, { x: 0, z: 14 }, { x: -3.2, z: -3.2 }, { x: 3.2, z: -3.2 }];
+    const strollSpots = () => [...CITY_PLACES.filter((place) => place.id !== "home").map(beside), { x: 3.2, z: 3.2 }, { x: -3.2, z: 3.2 }, { x: 0, z: 14 }, { x: -3.2, z: -3.2 }, { x: 3.2, z: -3.2 }];
     const wander = seeded(99);
     const visitorBody = (tone: string) => {
       const g = group(0, 0, 0);
@@ -517,7 +491,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     (options.visitors ?? neighbours(14)).forEach((visitor) => {
       const g = visitorBody(visitor.tone);
       if (visitor.name) {
-        const tag = sign(visitor.name, visitor.tone, 1.6, true);
+        const tag = labels.add(visitor.name, visitor.tone, 1.6);
         g.add(tag);
       }
       const spots = strollSpots();
@@ -578,10 +552,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const show = (on: boolean) => void (avatar.root.visible = on);
     let trip = 0;
 
-    /* Camera: behind Koda, looking past Koda into the city (Koda faces −z). */
-    const LOOK_AHEAD = { y: 1.1, z: -3.2 };
-    const at = { x: ENTRANCE.x, y: LOOK_AHEAD.y, z: ENTRANCE.z + LOOK_AHEAD.z };
-    camera.position.set(at.x, at.y + 6.2, at.z + 11);
+    /* Start outside the actual door. Keep the camera on the plaza side until Koda clears the roof. */
+    const origin = options.from && doors.has(options.from) ? placeById(options.from) : undefined;
+    const opening = origin ? doorFront(origin, 1.2) : { x: ENTRANCE.x, z: ENTRANCE.z - 3.2 };
+    const at = { ...opening, y: 1.1 };
+    const openingYaw = origin ? facingOf(origin) + 0.42 : 0;
+    let exiting = Boolean(origin);
+    camera.position.set(at.x + Math.sin(openingYaw) * 11, at.y + 6.2, at.z + Math.cos(openingYaw) * 11);
     camera.lookAt(at.x, at.y, at.z);
     camera.fov = 48;
     camera.updateProjectionMatrix();
@@ -603,15 +580,22 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       g: Group;
       actor: Actor;
       label: string;
-      tag?: InstanceType<typeof three.Sprite>;
+      tag?: Object3D;
       door?: Door;
     };
     const friends = new Map<string, FriendActor>();
+    const waiting = doorWaiting(frontOf);
+    const waitingSpot = (who: string, place: CityPlaceId) => {
+      const occupied = people.filter((person) => person.g.visible).map((person) => person.actor.pose());
+      if (who !== "koda") occupied.push(koda.pose());
+      for (const other of friends.values()) {
+        if (other.crowdId !== who) occupied.push(other.actor.pose());
+      }
+      return waiting.reserve(who, place, occupied);
+    };
     const clearTag = (friend: FriendActor) => {
       if (!friend.tag) return;
-      friend.g.remove(friend.tag);
-      friend.tag.material.map?.dispose();
-      friend.tag.material.dispose();
+      labels.remove(friend.tag);
       friend.tag = undefined;
     };
     const stopFriend = (friend: FriendActor) => {
@@ -622,6 +606,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     };
     const removeFriend = (friend: FriendActor) => {
       friends.delete(friend.id);
+      waiting.release(friend.crowdId);
       stopFriend(friend);
       crowd.remove(friend.crowdId);
       clearTag(friend);
@@ -656,11 +641,12 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           friends.set(value.id, friend);
         }
         friend.visual.dress(value.appearance);
-        const name = value.nickname || label;
+        const nickname = value.nickname || label;
+        const name = value.state === "arrived" ? translate("world.city.friendWaiting", { name: nickname }) : nickname;
         if (friend.label !== name) {
           clearTag(friend);
           friend.label = name;
-          friend.tag = sign(name, friendTone, 1.6, true);
+          friend.tag = labels.add(name, friendTone, 1.6);
           friend.g.add(friend.tag);
         }
         if (friend.tag) friend.tag.position.y = value.appearance ? 2.45 : 1.6;
@@ -671,12 +657,15 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const live = () => friends.get(value.id) === active && active.revision === value.revision;
         const env: ActivityEnv = { actor: active.actor, motion, space: root, obstacles, roads, live, who: active.crowdId, pace: walkPace };
         if (value.state === "walking") {
-          if (motion) void walkAround(env, frontOf(value.place));
+          const spot = waitingSpot(active.crowdId, value.place);
+          if (motion) void walkAround(env, spot);
         } else if (value.state === "arrived") {
           // Confirm the actual publisher's door state even if local animation lagged.
-          const front = frontOf(value.place);
+          const front = waitingSpot(active.crowdId, value.place);
           const place = placeById(value.place);
           active.actor.place(front, Math.atan2(place.at.x - front.x, place.at.z - front.z));
+        } else if (value.state === "idle") {
+          waiting.release(active.crowdId);
         } else if (value.state === "entered") {
           const door = doors.get(value.place);
           const portal = portals.get(value.place);
@@ -689,28 +678,40 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
             continue;
           }
           active.door = door;
-          void goThroughDoor(env, door).then(() => {
+          const enter = async () => {
+            if (exiting && origin?.id === value.place) await exitComplete;
+            if (!live()) return;
+            await goThroughDoor(env, door);
             if (live()) removeFriend(active);
-          });
+          };
+          void enter();
         }
       }
     };
+    const openingTrip = ++trip;
+    const exitDoor = async () => {
+      if (!origin) return;
+      const out = doorFront(origin, 4.2);
+      const go: ActivityEnv = { ...env, live: () => !disposed };
+      const door = doors.get(origin.id)!;
+      await comeOutOfDoor(go, door, { to: { ...out, y: 0 } });
+      exiting = false;
+      if (!motion || disposed) return;
+      // Look down the path from over one shoulder, without swinging through the house.
+      const ahead = doorFront(origin, 5.8);
+      view.flyTo({ ...ahead, y: 1.1 }, 0.92, facingOf(origin) + 2.45);
+    };
+    const exitComplete = exitDoor();
     const arrive = async () => {
-      const mine = ++trip;
-      const go: ActivityEnv = { ...env, live: () => mine === trip };
-      const from = options.from ? doors.get(options.from) : undefined;
-      if (from) {
-        const out = doorFront(placeById(options.from!), 1.6);
-        koda.place({ x: out.x, y: 0, z: out.z }, 0);
-        await comeOutOfDoor(go, from, { to: { x: out.x, y: 0, z: out.z } });
-        /* The child already chose where to go: the page walks Koda on there. Otherwise onto the avenue, the whole city ahead. */
-        if (options.to || mine !== trip) return;
-        await walkAround(go, { x: AVENUE.x, y: 0, z: AVENUE.z });
+      if (origin) {
+        await exitComplete;
+        if (options.to || disposed || openingTrip !== trip) return;
       } else if (options.to) {
-        koda.place({ x: AVENUE.x, y: 0, z: AVENUE.z }, Math.PI);
+        koda.place({ ...AVENUE, y: 0 }, Math.PI);
         return;
-      } else await walkAround(go, { x: AVENUE.x, y: 0, z: AVENUE.z });
-      if (mine === trip && motion) await koda.face(Math.PI);
+      }
+      await walkAround({ ...env, live: () => openingTrip === trip }, { ...AVENUE, y: 0 });
+      if (openingTrip === trip && motion) await koda.face(Math.PI);
     };
     const arrived = arrive();
     /** Which door or gate Koda stands by (within 2.2 m of its front): the page asks "Go in?". */
@@ -726,10 +727,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       /* The camera keeps up with Koda while Koda walks; standing still, the child's own view stays put. */
       follow: () => {
         const p = koda.pose();
-        if (!p.speed) return null;
+        if (exiting || !p.speed) return null;
         /* Look a little past Koda, the way Koda is heading. */
-        const ahead = -LOOK_AHEAD.z * 0.6;
-        return { x: p.x + Math.sin(p.yaw) * ahead, y: LOOK_AHEAD.y, z: p.z + Math.cos(p.yaw) * ahead };
+        const ahead = 1.92;
+        return { x: p.x + Math.sin(p.yaw) * ahead, y: 1.1, z: p.z + Math.cos(p.yaw) * ahead };
       },
       zoom: (factor) => view.zoomBy(factor),
       roads,
@@ -743,10 +744,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       async walkTo(id) {
         const place = placeById(id);
         const mine = ++trip;
+        // A new choice supersedes the destination, never the step through Home's door.
+        if (exiting) await exitComplete;
+        if (mine !== trip || disposed) return "changed";
         /* This trip only: if the child taps somewhere else, it stops where it is. */
         const go: ActivityEnv = { ...env, live: () => mine === trip };
         koda.restFacing(null);
-        await walkAround(go, frontOf(id));
+        await walkAround(go, waitingSpot("koda", id));
         if (mine !== trip) return "changed";
         /* Frame Koda and the building together: Koda low on the screen, the "Go in?" bubble above. */
         if (motion) {
@@ -765,6 +769,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       wonder() {
         const mine = ++trip;
+        waiting.release("koda");
+        if (exiting) return;
         const here = koda.pose();
         koda.walkTo({ x: here.x, y: 0, z: here.z });
         /* Turn round to the child (the camera is behind Koda), so the thinking face shows. */
@@ -778,7 +784,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const door = doors.get(id);
         if (portal) await enterPortal(go, portal, { hide: () => show(false) });
         else if (door) await goThroughDoor(go, door, { hide: () => show(false) });
-        return mine === trip ? "in" : "changed";
+        else if (placeById(id).style === "park") {
+          // The open gate has no door leaf or portal to hide Koda.
+          const gate = doorFront(placeById(id), -0.45);
+          await walkAround(go, { ...gate, y: 0 });
+          if (mine === trip) show(false);
+        }
+        return mine === trip && !avatar.root.visible ? "in" : "changed";
       },
       turnKoda(by) {
       if (koda.pose().speed > 0.2) return;
@@ -802,8 +814,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         koda.restFacing(null);
         cityTurned = null;
         /* Not into a building, a tree or the fountain: beside it, then look at it. */
-        const { at, hit } = reachable(spot, koda.pose(), obstacles);
+        waiting.release("koda");
         void (async () => {
+          if (exiting) await exitComplete;
+          if (disposed || mine !== trip) return;
+          const { at, hit } = reachable(spot, koda.pose(), obstacles);
           await walkAround({ ...env, live: () => mine === trip }, { x: at.x, y: 0, z: at.z });
           if (hit && mine === trip) await koda.lookAt({ x: hit.x, y: 0, z: hit.z });
         })();
@@ -860,7 +875,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         }
         const pose = koda.step(dt);
         /* Standing still by a door or gate? Say which (once per change). */
-        nearby.check(pose, !pose.speed && avatar.root.visible);
+        nearby.check(pose, !exiting && !pose.speed && avatar.root.visible);
         if (pose.footfall && motion) dust.puff(pose.x, 0.04, pose.z, 0.18);
         sun.position.set(pose.x + SUN.x, SUN.y, pose.z + SUN.z);
         sun.target.position.set(pose.x, 0, pose.z);
@@ -869,6 +884,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           const at = placeById(id).at;
           board.visible = Math.hypot(at.x - pose.x, at.z - pose.z) < 42;
         }
+        labels.update();
         dust.update(dt);
         driveAvatar(avatar, pose);
       },
@@ -877,6 +893,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         for (const friend of friends.values()) removeFriend(friend);
         trip += 1;
         show(true);
+        labels.dispose();
         dust.dispose();
         root.remove(avatar.root);
         scene.remove(root);

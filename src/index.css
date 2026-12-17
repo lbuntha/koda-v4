@@ -1386,3 +1386,58 @@ img.child-home-hero-art {
   70% { opacity: 1; }
   100% { opacity: 0; transform: rotate(var(--cheer-angle)) translateX(2.25rem) scale(1.1); }
 }
+
+.city-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.city-labels .city-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  max-width: min(48cqw, 17rem);
+  padding: 0.32em 0.85em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.76);
+  color: #1e1b4b;
+  font-size: clamp(13px, 1.4cqw, 17px);
+  line-height: 1.55;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 12px rgb(41 27 91 / 16%), inset 0 1px 0 white;
+}
+.city-label::before {
+  content: "";
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--city-tone);
+}
+.city-label bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.city-labels .city-label-small {
+  font-size: clamp(12px, 1.2cqw, 15px);
+}
+
+.city-labels button.city-label {
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+  min-height: 40px;
+}
+.city-labels button.city-label:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 92%);
+  outline: 2px solid var(--city-tone);
+  outline-offset: 2px;
+}
+.city-labels button.city-label:active {
+  background: #ede9fe;
+}
