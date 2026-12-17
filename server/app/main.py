@@ -61,6 +61,7 @@ from app.routers import (
     library,
     menu,
     notifications,
+    online_presence,
     paint,
     paths,
     payway_checkout,
@@ -384,6 +385,7 @@ def create_app() -> FastAPI:
     errors.install(app)
 
     app.state.city_presence = CityPresence()
+    app.state.online_presence = CityPresence()
     for router in (
         health.router,
         auth.router,
@@ -409,6 +411,7 @@ def create_app() -> FastAPI:
         library.router,
         menu.router,
         notifications.router,
+        online_presence.router,
         paint.router,
         personas.router,
         presence.router,

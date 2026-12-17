@@ -132,6 +132,7 @@ class Settings(BaseSettings):
     #: the API and its cron and nothing else. Unset, only OIDC is accepted.
     task_token: str | None = None
 
+    online_presence_enabled: bool = False
     city_presence_enabled: bool = False
     city_presence_demo_pair: str = ""
     city_presence_ttl_seconds: int = Field(default=60, ge=2, le=300)

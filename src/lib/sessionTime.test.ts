@@ -202,3 +202,18 @@ describe("time on the learner's other devices", () => {
     expect(mod.SessionTimeAPI.spentToday("l_mia")).toBe(0);
   });
 });
+
+
+describe("City screen time", () => {
+  it("counts City with lesson-only timing and closes it when the shared cap is reached", async () => {
+    const { screenTimePolicy, effectiveCap } = await load();
+    const city = { wholeApp: false, city: true, accountOpen: false, profileOpen: false, studying: false };
+    expect(screenTimePolicy({ ...city, limitReached: false })).toEqual({ closed: false, counting: true });
+    for (const [parent, plan] of [[10, 15], [30, 15]]) {
+      const { cap } = effectiveCap(parent, plan);
+      expect(screenTimePolicy({ ...city, limitReached: cap !== null && 15 >= cap })).toEqual({ closed: true, counting: false });
+    }
+    expect(screenTimePolicy({ ...city, profileOpen: true, limitReached: false }).counting).toBe(false);
+    expect(screenTimePolicy({ ...city, city: false, limitReached: false }).counting).toBe(false);
+  });
+});

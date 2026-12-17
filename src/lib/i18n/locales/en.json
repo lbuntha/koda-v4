@@ -7930,6 +7930,26 @@
     "emptyCategory": "There are no badges in this category yet."
   },
   "friends": {
+    "onlineFriends": {
+      "title": "Online friends",
+      "friendsButton": "Friends · {count} online",
+      "online": "Online",
+      "away": "Away",
+      "inCity": "In Koda City",
+      "school": "At School",
+      "shop": "Shopping",
+      "empty": "No friends online right now.",
+      "reconnecting": "Reconnecting…",
+      "nudge": "{friend} is at School. Go too?",
+      "goToo": "Go to School",
+      "sharingTitle": "Online sharing with buddies",
+      "sharingNote": "Only accepted buddies who also turn sharing on can see this learner.",
+      "sharePresence": "Share when this learner is online",
+      "shareActivity": "Share destinations and activities in Koda City when both buddies allow it",
+      "save": "Save sharing choices",
+      "saved": "Sharing choices saved.",
+      "settingsError": "Could not load or save sharing choices."
+    },
     "title": "Friends",
     "note": "Learn and play with other children.",
     "playTogether": "Play together",

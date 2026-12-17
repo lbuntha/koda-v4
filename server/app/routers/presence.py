@@ -21,7 +21,7 @@ class Command(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     version: Literal[1]
-    action: Literal["join", "update", "leave"]
+    action: Literal["join", "update", "leave", "away"]
     generation: UUID | None = None
     sequence: int | None = Field(default=None, ge=1, le=2_147_483_647)
     state: Activity | None = None
@@ -42,7 +42,8 @@ async def authorized(db: Db, p: CurrentPrincipal, request: Request) -> DemoViewe
     pair = {value.strip() for value in cfg.city_presence_demo_pair.split(",") if value.strip()}
     learner, device, family = p.learner_id, p.device_id, p.family_id
     if (
-        not cfg.city_presence_enabled
+        cfg.online_presence_enabled
+        or not cfg.city_presence_enabled
         or len(pair) != 2
         or not learner
         or learner not in pair
@@ -100,6 +101,8 @@ async def publish(viewer: Viewer, request: Request):
         lease = store.join(viewer.learner, viewer.device, ttl)
         return {"version": 1, "generation": lease.generation}
 
+    if body.action == "away":
+        raise BadRequest("This City session does not support away status.")
     if body.generation is None:
         raise BadRequest("City session is required.")
     lease = store.owned(viewer.learner, viewer.device, body.generation)
@@ -108,7 +111,7 @@ async def publish(viewer: Viewer, request: Request):
             raise BadRequest("Unexpected fields for City leave.")
         store.leave(lease)
     else:
-        if body.sequence is None or body.state is None or ((body.state == "idle") != (body.place is None)):
+        if body.sequence is None or body.state in (None, "online") or ((body.state == "idle") != (body.place is None)):
             raise BadRequest("Invalid City activity.")
         store.update(lease, body.sequence, body.state, body.place, ttl)
     return Response(status_code=204)
@@ -129,7 +132,9 @@ async def snapshot(
     guests = []
     if friend and await active_device(db, friend.device, viewer.peer, viewer.peer_family):
         store.owned(viewer.learner, viewer.device, generation)
-        if store.find(viewer.peer) is friend and (not friend.left or friend.state == "entered"):
+        if store.find(viewer.peer) is friend and (
+            friend.state == "entered" or (not friend.left and not store.is_away(friend))
+        ):
             guests.append({
                 "id": viewer.relationship,
                 "generation": friend.generation,

@@ -122,8 +122,10 @@ export function ShopPage({
   onBack,
   startTab,
   startKey,
+  onPublicViewChange,
 }: {
   onBack?: () => void;
+  onPublicViewChange?(visible: boolean): void;
   /** Open on this tab (a tapped notice); `startKey` changes on each tap so a second tap opens it again. */
   startTab?: Tab;
   startKey?: unknown;
@@ -148,6 +150,8 @@ export function ShopPage({
   const [refused, setRefused] = useState<BuyRefusal | null>(null);
   const [paying, setPaying] = useState(false);
   const [sharing, setSharing] = useState<ShopItem | null>(null);
+  const publicView = tab === "shop" && !buying && !bought && !refused && !sharing;
+  useEffect(() => { onPublicViewChange?.(publicView); }, [onPublicViewChange, publicView]);
   const offers = useShareOffers(learner || null);
   const rewardsView = useRewards(learner || null);
   const activity = useShareActivity(shop.share.enabled ? learner || null : null);

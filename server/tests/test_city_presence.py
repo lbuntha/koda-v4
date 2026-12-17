@@ -5,7 +5,7 @@ import pytest
 from test_buddies import auth, connect, family_with_child, two_learners
 
 from app.errors import Conflict
-from app.services.city_presence import ENTRY_SECONDS, CityPresence
+from app.services.city_presence import AWAY_SECONDS, ENTRY_SECONDS, CityPresence
 from app.settings import settings
 
 
@@ -121,8 +121,11 @@ def test_lease_renews_expires_and_can_rejoin_after_restart():
     moment = timedelta(0)
     store = CityPresence(lambda: moment.total_seconds())
     lease = store.join("one", "device", 60)
-    moment += timedelta(seconds=58)
+    moment += timedelta(seconds=AWAY_SECONDS)
+    assert store.is_away(lease)
+    moment += timedelta(seconds=58 - AWAY_SECONDS)
     store.renew(lease, 60)
+    assert not store.is_away(lease)
     moment += timedelta(seconds=58)
     assert store.find("one") is lease
 

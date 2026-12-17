@@ -69,13 +69,38 @@ describe("City polling", () => {
     document.dispatchEvent(new Event("visibilitychange"));
     expect(show).toHaveBeenLastCalledWith([]);
     await vi.advanceTimersByTimeAsync(5000);
-    expect(responses).toHaveBeenCalledTimes(2);
+    expect(responses).toHaveBeenCalledTimes(3);
+    expect(responses.mock.calls[2][1]).toMatchObject({ keepalive: true, body: { action: "leave", generation: "local" } });
 
     visibility.mockReturnValue("visible");
     document.dispatchEvent(new Event("visibilitychange"));
     await vi.advanceTimersByTimeAsync(5000);
-    expect(responses).toHaveBeenCalledTimes(3);
+    expect(responses).toHaveBeenCalledTimes(4);
+    expect(responses.mock.calls[3][1]?.body).toEqual({ version: 1, action: "join" });
     expect(show).toHaveBeenLastCalledWith([]);
+  });
+
+  it("sends away immediately on hide and a keepalive leave if the page closes", async () => {
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    responses
+      .mockResolvedValueOnce({ version: 1, generation: "local" })
+      .mockResolvedValueOnce(snapshot)
+      .mockResolvedValue(undefined);
+    client = openCityPresence("learner", "device", show, {
+      online: true, status: vi.fn(), resume: () => ({ state: "idle" }),
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    visibility.mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(responses.mock.calls.at(-1)).toEqual([
+      "/online-presence",
+      expect.objectContaining({ keepalive: true, body: { version: 1, action: "away", generation: "local", sequence: 1 } }),
+    ]);
+    window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
+    expect(responses.mock.calls.at(-1)).toEqual([
+      "/online-presence",
+      expect.objectContaining({ keepalive: true, body: { version: 1, action: "leave", generation: "local" } }),
+    ]);
   });
 
   it("sends confirmed entry before clean departure even if City unmounts immediately", async () => {

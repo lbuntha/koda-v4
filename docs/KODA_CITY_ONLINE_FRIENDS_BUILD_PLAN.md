@@ -1,12 +1,12 @@
 # Koda City online friends build plan
 
-**Status** — M1 implemented with one FastAPI process and an in-memory store. The owner’s two-device VPS test is the gate before M2. See the M1 runbook and verification record below.
+**Status** — M1 and M2 are implemented with one FastAPI process and in-memory presence. The local demo and M2 rollout have separate flags. The owner’s VPS checks are pending. M3 is deferred.
 
 **Timing** — Build after the launch priorities (Khmer, parents, grade 1–6 math and reading), or only a small M1 demo first. On 2026-12-17 the VPS had 16 learners and 3 accepted buddy pairs, so most children would see only simulated neighbours until buddies are common.
 
 **Resume prompt**
 
-> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and its M1 runbook and verification record. Confirm which owner checks remain, then finish those requested checks or fix any M1 issues. Keep presence limited to the synthetic pair. Start M2 only if explicitly requested after the demo.
+> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and the M2 runbook. Confirm the verification record, finish the requested follow-up checks or fix findings from the two-device test. Start M3 only if requested.
 
 For subsequent work, substitute the next milestone number. Keep the plan and test record current. No prior chat is needed.
 
@@ -76,7 +76,7 @@ Recheck these entry points before editing. Keep the existing frontend, FastAPI s
 
 - `POST /v1/presence` accepts version 1 commands. Join returns a server-generated session ID. Updates submit the session ID, increasing sequence number and current state. Clean exit sends leave. School and Shop are the only destinations. Unsupported destination choices publish idle.
 - `GET /v1/presence` takes the session ID in `X-City-Session` and returns a complete authorized roster with a server revision per visitor. The GET renews the viewer’s lease. Both endpoints require the signed-in learner's bearer token. The server checks the exactly-two-learner allowlist, current accepted buddy relationship and learner/device status. Polling returns no live data after the next authorization check if a buddy is removed, blocked or a device is revoked.
-- The latest join replaces a learner’s previous publisher. A replaced screen stops polling until City is reopened. The default lease is 60 seconds. Clients poll every second while visible, slow to three seconds and hide visitors after two failures, then rejoin if the lease is gone. City stays playable during failures. The demo uses a localized generic friend label.
+- The latest join replaces a learner’s previous publisher. A replaced screen stops polling until City is reopened. The default lease is 60 seconds. Current street visitors are suppressed after about five seconds without a heartbeat, with a separate short window for confirmed door entry. Clients poll every second while visible, slow to three seconds and hide visitors after two failures, then rejoin if the lease is gone. City stays playable during failures. The demo uses a localized generic friend label.
 - Confirmed entry stays visible to polling for up to 12 seconds, including after clean departure. A viewer animates it only for an actor already present for that session. Authorization loss, lease replacement or expiration clears the actor and cancels pending movement.
 
 ### Five-minute acceptance script after setup
@@ -122,16 +122,30 @@ Try two isolated browser profiles first, then two physical devices using the sam
 
 ## M2 — Approved online friends
 
-- [ ] Add separate parent-controlled permissions for presence and public in-app activity, both off by default. Respect the existing account decision-maker rules. Require an accepted, unblocked pair with mutual opt-in. A status-only buddy may appear online but must never reveal a destination or street position. Recheck permission on every relevant change. Remove access immediately on block or withdrawal, including connected sessions.
-- [ ] Replace the demo allowlist with production policy behind a rollout flag. Keep test identities and helpers development-only. Store durable settings in MongoDB. Keep live travel state temporary. No public roster, precise lesson, score, device location, address, activity history, last-seen time or direct messaging.
-- [ ] Move the connection to the active learner session so it survives navigation. Use one shared store and selectors for City and FriendsPage. Derive online and away separately from activity. Treat a disconnected viewer as unable to refresh, and hide invisible users without explaining their privacy choice.
-- [ ] Add the existing glass-style Friends button, online count and accessible panel with approved nicknames, avatars and permitted activity labels. Include empty, reconnecting and reduced-motion states. Test in Khmer and English. Preserve existing Play Together and study feed.
-- [ ] Show “At School” or “Shopping” only after confirmed entry and when permitted. Clear stale activity on navigation. At Home or in private screens show only generic online status when enabled.
-- [ ] **Study nudge.** When a permitted friend enters School (or another learning place), offer “{friend} is at School. Go too?” — tapping walks the child there and on into a lesson. Gentle, dismissible, not repeated for the same friend and place within a session. English and Khmer.
-- [ ] **No pay from the City.** Assert in tests that City movement, meeting and presence events never create coin or XP entries.
-- [ ] **Screen time.** Count City time toward the parent's daily limit and the Free plan's minutes, as other screens do; close City when the limit is reached like other activities.
+- [x] Add separate parent-controlled permissions for presence and public in-app activity, both off by default. Respect the existing account decision-maker rules. Require an accepted, unblocked pair with mutual opt-in. A status-only buddy may appear online but must never reveal a destination or street position. Recheck permission on every relevant change. Remove access on the next authorized snapshot after block or withdrawal.
+- [x] Use the production permission policy when the rollout flag is on. Keep the M1 allowlist in demo mode. Store durable settings in MongoDB. Keep live travel state temporary. No public roster, precise lesson, score, device location, address, activity history, last-seen time or direct messaging.
+- [x] Move the connection to the active learner session so it survives navigation. Use one shared store and selectors for City and FriendsPage. Derive online and away separately from activity. Treat a disconnected viewer as unable to refresh, and hide invisible users without explaining their privacy choice.
+- [x] Add the existing glass-style Friends button, online count and accessible panel with approved nicknames, avatars and permitted activity labels. Include empty, reconnecting and reduced-motion states. Test in Khmer and English. Preserve existing Play Together and study feed.
+- [x] Show “At School” or “Shopping” only after confirmed entry and when permitted. Clear stale activity on navigation. At Home or in private screens show only generic online status when enabled.
+- [x] **Study nudge.** When a permitted friend enters School, offer “{friend} is at School. Go too?” — tapping walks the child there and on into a lesson. Gentle, dismissible, not repeated for the same friend and place within a session. English and Khmer.
+- [x] **No pay from the City.** Assert in tests that City movement, meeting and presence events never create coin or XP entries.
+- [x] **Screen time.** Count City time toward the parent's daily limit and the Free plan's minutes, as other screens do; close City when the limit is reached like other activities.
 
-**Exit test** — Two opted-in buddies see permitted information across screens. Switching either account to status-only removes location immediately. Turning sharing off or blocking removes presence on both devices. No existing account is opted in by migration. A friend at School offers the nudge into a lesson; City pays no coins or XP; City time counts toward the daily limit.
+**Exit test** — Two opted-in buddies see permitted information across screens. Switching either account to status-only removes location on the next poll. Turning sharing off or blocking removes presence on both devices. No existing account is opted in by migration. A friend at School offers the nudge into a lesson; City pays no coins or XP; City time counts toward the daily limit.
+
+### M2 runbook
+
+1. Set `ONLINE_PRESENCE_ENABLED=true` in the local or VPS Compose environment and recreate the one API container. The variable defaults to false. When enabled, M2 takes precedence over the separate M1 demo flag. Use synthetic buddies for the test deployment.
+2. From **Leaderboard**, choose the learner in the parent account. In **Online sharing with buddies**, save both choices for each learner. The same controls are available to self-managed students. Existing accounts start with both choices off. A profile with approved buddy identity can show its existing nickname and avatar. Other profiles use a generic friend label.
+3. In two signed-in learner profiles, check the Friends list and City’s Friends button. Walk toward School and wait at the door. Confirm **Go in** before the other device displays **At School** or offers the study nudge. Accept the nudge to walk to School and open an available lesson, or dismiss it and verify it stays dismissed in the session. Check the English and Khmer UI and verify the daily time gate closes City.
+4. From City, take the ordinary Back route to Home. Within the next successful poll, the friend should disappear from the street and remain **Online** in the Friends list. Backgrounding a visible learner sends an **Away** update. Closing the page sends a **Leave** update. If the browser cannot deliver either message, a buddy stops appearing in City about five seconds after the last heartbeat, plus the next poll. Away status can remain in Friends until the lease expires.
+5. Change one learner to status-only, then turn off their sharing. Check that the other device loses the location and then the friend. Re-enable sharing and test a buddy block or removal. To roll back the feature, set `ONLINE_PRESENCE_ENABLED=false`, recreate the API container, and refresh both clients.
+
+### M2 verification record
+
+- The focused web suite passed 75 tests, with two additional targeted checks for immediate scene removal and private Shop tabs. It covered the Friends panel, one School nudge per buddy, preserving coins and XP on City actions, City screen time, English and Khmer catalogs, and the browser’s keepalive departure. Type checking passed for application code and the service worker, with the unrelated local preview directory excluded.
+- The final presence API suite passed 10 tests. It covered both sharing choices off by default, parent/student access, mutual opt-in, approved names, status-only visibility, confirmed entry, switching back to generic online status, away, and permission withdrawal. API lint and both Compose config checks passed.
+- The local two-learner test through the frontend proxy observed the clean City departure on the next snapshot, 1.08 seconds after the activity update with a one-second polling wait. The same check verified Away after backgrounding and an empty roster after clean app departure. VPS rollout and visual timing on two physical devices are pending.
 
 ## M3 — A populated city and scale-ready pilot
 
@@ -160,6 +174,6 @@ Roll out behind a disabled-by-default switch. Keep normal City usable with the f
 | Milestone | Status | Evidence and next decision |
 | --- | --- | --- |
 | M1 two-client VPS demo, in-memory store, 1 s polling | Implemented | Run the VPS acceptance script with two synthetic profiles and record the owner’s feedback. |
-| M2 permissions, Friends UI, study nudge, no pay, screen time | Deferred | After the owner tries M1. |
+| M2 permissions, Friends UI, study nudge, no pay, screen time | Implemented | Try the M2 runbook and record departure timing on two devices. |
 | M3 population, then Redis/WebSocket only if measured | Deferred | Before multi-worker rollout or if polling measures too slow. |
 | M4 interactions | Optional | Prioritize from feedback. |

@@ -1,4 +1,6 @@
 import React from "react";
+import type { OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
+import { OnlineFriends } from "./OnlineFriends";
 import { ChevronRight } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { useSession } from "../../lib/sync";
@@ -13,6 +15,7 @@ import { useSkillCatalog } from "../../lib/useSkillCatalog";
 
 export interface FriendsPageProps {
   lifetimeXp: number;
+  online?: OnlinePresenceView;
   /** Open group play: make a room or join one with a code. */
   onPlayTogether(): void;
   onStartLesson(levelNumber: number): void;
@@ -32,7 +35,7 @@ export interface FriendsPageProps {
 /** Friends shows no lesson states, so the catalog needs none. */
 const NO_LEVELS: Record<number, number> = {};
 
-export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpenLeaderboard, onStartLesson, onOpenSkill, onOpenBook }) => {
+export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpenLeaderboard, onStartLesson, onOpenSkill, onOpenBook, online }) => {
   const { t } = useT();
   const session = useSession();
   const viewer = useAudienceViewer();
@@ -47,6 +50,13 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpen
         <ChildPageTitle inBar>{t("friends.title")}</ChildPageTitle>
         <p className="mt-1 text-sm text-muted sm:text-base">{t("friends.note")}</p>
       </header>
+
+      {online?.enabled && learnerId && (
+        <section aria-label={t("friends.onlineFriends.title")} className={themeSystem.card("default", "space-y-3 p-4")}>
+          <h2 className="text-lg font-semibold text-ink">{t("friends.onlineFriends.title")}</h2>
+          <OnlineFriends view={online} />
+        </section>
+      )}
 
       <button
         type="button"

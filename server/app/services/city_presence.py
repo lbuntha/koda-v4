@@ -1,4 +1,4 @@
-"""Ephemeral City activity for the two-learner demo."""
+"""Ephemeral presence and City activity in one API process."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -8,9 +8,10 @@ from uuid import UUID, uuid4
 
 from app.errors import AppError, Conflict
 
-Activity = Literal["idle", "walking", "arrived", "entered"]
+Activity = Literal["online", "idle", "walking", "arrived", "entered"]
 Place = Literal["school", "shop"]
 ENTRY_SECONDS = 12
+AWAY_SECONDS = 5
 
 
 @dataclass
@@ -23,16 +24,25 @@ class Lease:
     state: Activity = "idle"
     place: Place | None = None
     left: bool = False
+    seen: float = 0
+    consent: str | None = None
+    away: bool = False
 
 
 class CityPresence:
     def __init__(self, clock: Callable[[], float] = monotonic):
         self.clock = clock
         self.leases: dict[str, Lease] = {}
+        self.next_sweep = 0.0
         self.requests: dict[str, tuple[int, int]] = {}
 
     def check_rate(self, learner: str) -> None:
-        second = int(self.clock())
+        now = self.clock()
+        if now >= self.next_sweep:
+            self.leases = {key: lease for key, lease in self.leases.items() if lease.expires > now}
+            self.requests = {key: value for key, value in self.requests.items() if value[0] >= int(now)}
+            self.next_sweep = now + 60
+        second = int(now)
         previous, count = self.requests.get(learner, (second, 0))
         count = count + 1 if previous == second else 1
         if count > 12:
@@ -46,8 +56,11 @@ class CityPresence:
             return None
         return lease
 
-    def join(self, learner: str, device: str, ttl: int) -> Lease:
-        lease = Lease(uuid4(), device, self.clock() + ttl)
+    def join(
+        self, learner: str, device: str, ttl: int, *, consent: str | None = None
+    ) -> Lease:
+        now = self.clock()
+        lease = Lease(uuid4(), device, now + ttl, state="online" if consent else "idle", seen=now, consent=consent)
         self.leases[learner] = lease
         return lease
 
@@ -62,17 +75,27 @@ class CityPresence:
     def update(
         self, lease: Lease, sequence: int, state: Activity, place: Place | None, ttl: int
     ) -> None:
-        if sequence <= lease.sequence or lease.state == "entered":
+        if sequence <= lease.sequence or (lease.consent is None and lease.state == "entered"):
             return
         lease.sequence = sequence
         lease.revision += 1
         lease.state = state
+        lease.away = False
         lease.place = place
-        lease.expires = self.clock() + (ENTRY_SECONDS if state == "entered" else ttl)
+        self.renew(lease, ENTRY_SECONDS if state == "entered" and lease.consent is None else ttl, update=True)
+
+    def mark_away(self, lease: Lease, sequence: int, ttl: int) -> None:
+        if sequence > lease.sequence:
+            self.update(lease, sequence, "online", None, ttl)
+            lease.away = True
+
+    def is_away(self, lease: Lease) -> bool:
+        return lease.away or self.clock() - lease.seen >= AWAY_SECONDS
 
     def leave(self, lease: Lease) -> None:
         lease.left = True
 
-    def renew(self, lease: Lease, ttl: int) -> None:
-        if lease.state != "entered":
-            lease.expires = self.clock() + ttl
+    def renew(self, lease: Lease, ttl: int, *, update: bool = False) -> None:
+        lease.seen = self.clock()
+        if update or lease.consent is not None or lease.state != "entered":
+            lease.expires = lease.seen + ttl

@@ -3,7 +3,7 @@ import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin } from "lucide-react";
+import { MapPin, Users } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { World3D } from "../../skills/kit/world3d/World3D";
@@ -18,6 +18,16 @@ import { buildCity, type CityHandle } from "./cityScene";
 import { CITY_PLACES, placeById, type CityPlaceId, type PlaceOpens } from "./places";
 import { placeChoices } from "./placeChoices";
 import { useCityFriends } from "./useCityFriends";
+import { cityVisitors, type OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
+import type { CityActivity } from "../../lib/presence/types";
+import { OnlineFriends } from "../../components/friends/OnlineFriends";
+import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+
+interface CityOnlinePresence extends OnlinePresenceView {
+  publish(activity: CityActivity): void;
+  alreadyOffered(id: string): boolean;
+  dismiss(id: string): void;
+}
 
 const isSharedPlace = (id: CityPlaceId) => id === "school" || id === "shop";
 
@@ -29,9 +39,11 @@ const isSharedPlace = (id: CityPlaceId) => id === "school" || id === "shop";
  * Built from the 3D kit's tools (bubbles, menu, zoom, nearby): the page only
  * brings the city's places and words.
  */
-export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completedLevels, onPlanStep }: {
+export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completedLevels, onPlanStep, online, onStudy }: {
   completedLevels?: Record<number, number>;
   onPlanStep?(step: PlanStep): void;
+  online?: CityOnlinePresence;
+  onStudy?(): void;
   learner?: string;
   /** The place Koda just came out of (back from it). */
   from?: CityPlaceId;
@@ -45,7 +57,14 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const outfit = useOutfit(learner, avatar);
   const { bindRun, runButton } = useRunMode();
   const city = useRef<CityHandle | null>(null);
-  const { friends, publish } = useCityFriends(learner);
+  const demo = useCityFriends(online?.enabled ? "" : learner);
+  const friends = useMemo(() => online?.enabled ? cityVisitors(online.friends) : demo.friends, [online?.enabled, online?.friends, demo.friends]);
+  const publish = online?.enabled ? online.publish : demo.publish;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const friendLabel = t("world.city.friend");
   const roster = useRef({ friends, label: friendLabel });
   roster.current = { friends, label: friendLabel };
@@ -61,6 +80,8 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   /** The door Koda is standing by, asking "Go in?". */
   const [at, setAt] = useState<CityPlaceId | null>(null);
   const [missionsOpen, setMissionsOpen] = useState(false);
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [presentedNudge, setPresentedNudge] = useState<string>();
   const [entering, setEntering] = useState(false);
   /** Koda has stopped to think where to go. */
   const [wondering, setWondering] = useState(false);
@@ -74,7 +95,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     if (!id) {
       dismissed.current = null;
       setAt(null);
-    } else if (id !== dismissed.current && !wondering && !missionsOpen) {
+    } else if (id !== dismissed.current && !wondering && !missionsOpen && !friendsOpen) {
       setAt(id);
       if (!going && !entering && isSharedPlace(id)) publish({ state: "arrived", place: id });
     }
@@ -99,14 +120,15 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     dismissed.current = null;
     publish(isSharedPlace(id) ? { state: "walking", place: id } : { state: "idle" });
     const result = city.current ? await city.current.walkTo(id) : "there";
-    if (mine !== trip.current || result === "changed") return;
+    if (!mounted.current || mine !== trip.current || result === "changed") return false;
     setGoing(null);
     setAt(id);
     if (isSharedPlace(id)) publish({ state: "arrived", place: id });
+    return true;
   }, [publish]);
 
   /* The child decided: in Koda goes, then the place's page opens. */
-  const goIn = useCallback(async (id: CityPlaceId) => {
+  const goIn = useCallback(async (id: CityPlaceId, study = false) => {
     const place = placeById(id);
     if (place.opens.kind === "soon") return;
     if (place.opens.kind === "missions" && onPlanStep) {
@@ -118,10 +140,20 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     const mine = ++trip.current;
     setEntering(true);
     const result = city.current ? await city.current.goIn(id) : "in";
+    if (!mounted.current) return;
     if (mine !== trip.current || result === "changed") return setEntering(false);
     if (isSharedPlace(id)) publish({ state: "entered", place: id });
-    fade.current(() => onOpen(place.opens));
-  }, [onOpen, onPlanStep, publish]);
+    fade.current(() => {
+      onOpen(place.opens);
+      if (study) onStudy?.();
+    });
+  }, [onOpen, onPlanStep, onStudy, publish]);
+
+  const respondToNudge = async (id: string, study: boolean) => {
+    online?.dismiss(id);
+    setPresentedNudge(undefined);
+    if (study && await go("school")) await goIn("school", true);
+  };
 
   const wonder = () => {
     stop();
@@ -149,6 +181,18 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const still = <div className="grid h-full place-items-center"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>;
   const here = asking.mounted ? placeById(asking.mounted) : null;
   const soon = here?.opens.kind === "soon";
+  const canShowNudge = onStudy && online?.enabled && !friendsOpen && !missionsOpen && !wondering && !going && !here && !entering;
+  const nudge = canShowNudge && online.friends.find((friend) =>
+    !friend.away && friend.state === "entered" && friend.place === "school"
+      && (friend.id === presentedNudge || !online.alreadyOffered(friend.id))
+  );
+  const nudgeId = nudge ? nudge.id : undefined;
+  const recordOffer = online?.dismiss;
+  useEffect(() => {
+    if (nudgeId === presentedNudge) return;
+    if (nudgeId) recordOffer?.(nudgeId);
+    setPresentedNudge(nudgeId);
+  }, [nudgeId, presentedNudge, recordOffer]);
   const visitor = friends.find((friend) => friend.state !== "entered");
   const visitorStatus = visitor?.state === "walking" || visitor?.state === "arrived"
     ? t(visitor.state === "walking" ? "world.city.friendWalking" : "world.city.friendArrived", {
@@ -157,7 +201,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     : null;
 
   return (
-    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={missionsOpen ? () => setMissionsOpen(false) : onBack} tint="#e0f2fe" testId="koda-city">
+    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? () => setMissionsOpen(false) : onBack} tint="#e0f2fe" testId="koda-city">
       {(leave) => {
         fade.current = leave;
         return (
@@ -169,7 +213,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
               fallback={still}
               onReady={ready}
               onPick={(id) => {
-                if (missionsOpen) return;
+                if (missionsOpen || friendsOpen) return;
                 setWondering(false);
                 /* Tapped somewhere else: the trip changes, nothing opens. */
                 if (id === "ground") return stop();
@@ -178,16 +222,37 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
               }}
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
-            {visitor && (
+            {online?.enabled ? (
+              <div className="absolute left-3 top-3 z-20">
+                <GlassButton
+                  icon={<Users className="size-5" aria-hidden />}
+                  aria-expanded={friendsOpen}
+                  onClick={() => { setFriendsOpen(!friendsOpen); setWondering(false); setMissionsOpen(false); }}
+                >
+                  {t("friends.onlineFriends.friendsButton", { count: String(online.friends.filter((friend) => !friend.away).length) })}
+                </GlassButton>
+              </div>
+            ) : visitor && (
               <div role="status" className="koda-glass pointer-events-none absolute left-3 top-3 z-10 rounded-2xl px-3 py-2 text-sm font-semibold text-slate-800">
                 <p>{t("world.city.friendInTown")}</p>
                 {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
               </div>
             )}
             <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
-            {!missionsOpen && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+            {!missionsOpen && !friendsOpen && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>}
+            {friendsOpen && online?.enabled && (
+              <GlassPanel title={t("friends.onlineFriends.title")} closeLabel={t("world.city.notNow")} onClose={() => setFriendsOpen(false)}>
+                <OnlineFriends view={online} />
+              </GlassPanel>
+            )}
+            {nudge && (
+              <GlassBubble title={t("friends.onlineFriends.nudge", { friend: nudge.nickname || friendLabel })} actions={[
+                { label: t("friends.onlineFriends.goToo"), primary: true, onClick: () => void respondToNudge(nudge.id, true) },
+                { label: t("world.city.notNow"), onClick: () => void respondToNudge(nudge.id, false) },
+              ]} />
+            )}
             {missionsOpen && onPlanStep && (
               <GlassPanel title={t("todayPlan.title")} closeLabel={t("world.city.notNow")} onClose={() => setMissionsOpen(false)}>
                 <WorldPlanProvider completedLevels={completedLevels}>
@@ -195,11 +260,11 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
                 </WorldPlanProvider>
               </GlassPanel>
             )}
-            {thinking.mounted && (
+            {thinking.mounted && !friendsOpen && (
               <ChoiceBubble leaving={thinking.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t)} current={going}
                 onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
             )}
-            {here && !missionsOpen && (
+            {here && !missionsOpen && !friendsOpen && (
               <GlassBubble leaving={asking.leaving}
                 title={soon ? t("world.city.soonHere", { place: t(here.label) }) : t("world.city.goInto", { place: t(here.label) })}
                 actions={soon

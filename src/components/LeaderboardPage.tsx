@@ -1,3 +1,4 @@
+import { PresenceSettings } from "./friends/PresenceSettings";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronLeft, Copy, Crown, Globe2, Link2, LockKeyhole, Pencil, Plus, RefreshCw, Search, ShieldCheck, Shuffle, UserRoundPlus, Users } from "lucide-react";
 
@@ -429,6 +430,10 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
               );
             })}
           </div>
+        )}
+
+        {learnerId && canConsent && session && ["owner", "parent", "student"].includes(session.role) && (
+          <PresenceSettings key={learnerId} learner={learnerId} />
         )}
 
         {error && <UIFlashMessage type="error" title={translate("leaderboard.couldnTUpdateTheLeaderboard")} message={error} onClose={() => setError(null)} />}

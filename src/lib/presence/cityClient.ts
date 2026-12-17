@@ -1,18 +1,20 @@
 import { ApiError, request } from "../sync/api";
 import { SessionAPI, withFreshToken } from "../sync/session";
-import type { CityActivity, CityFriend, CitySnapshot } from "./types";
+import type { CityFriend, CitySnapshot, OnlineActivity, OnlineFriend, PresenceConnection } from "./types";
 
 const PATH = "/presence";
 const VERSION = 1;
 
-export function openCityPresence(
+export function openCityPresence<Friend extends CityFriend | OnlineFriend = CityFriend>(
   learner: string,
   device: string,
-  show: (friends: CityFriend[]) => void,
+  show: (friends: Friend[]) => void,
+  options?: { online: true; status: (connection: PresenceConnection) => void; resume: () => OnlineActivity },
 ) {
+  const path = options?.online ? "/online-presence" : PATH;
   let generation: string | undefined;
   let token: string | undefined;
-  let pending: CityActivity | undefined;
+  let pending: OnlineActivity | undefined;
   let sequence = 0;
   let misses = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -31,8 +33,14 @@ export function openCityPresence(
     withFreshToken((fresh) => {
       if (!fresh || !sameLearner()) throw new ApiError(401, "presence_signed_out", "City session ended.");
       token = fresh;
-      return request<T>(PATH, { ...options, token: fresh, timeoutMs: 2500 });
+      return request<T>(path, { ...options, token: fresh, timeoutMs: 2500 });
     });
+
+  const sendDeparture = (body: { action: "leave" | "away"; generation: string; sequence?: number }) =>
+    request(path, {
+      method: "POST", token, keepalive: true, timeoutMs: 2500,
+      body: { version: VERSION, ...body },
+    }).catch(() => undefined);
 
   const leave = async () => {
     if (!generation || !token) return;
@@ -40,9 +48,9 @@ export function openCityPresence(
     generation = undefined;
     try {
       // Finish confirmed entry even if the next page already changed the active session.
-      if (pending?.state === "entered") {
-        await request(PATH, {
-          method: "POST", token, timeoutMs: 2500,
+      if (!options?.online && pending?.state === "entered") {
+        await request(path, {
+          method: "POST", token, keepalive: true, timeoutMs: 2500,
           body: { version: VERSION, action: "update", generation: current, sequence: ++sequence, ...pending },
         });
       }
@@ -50,10 +58,7 @@ export function openCityPresence(
       // A missed clean exit is bounded by the server lease.
     } finally {
       pending = undefined;
-      await request(PATH, {
-        method: "POST", token, timeoutMs: 2500,
-        body: { version: VERSION, action: "leave", generation: current },
-      }).catch(() => undefined);
+      await sendDeparture({ action: "leave", generation: current });
     }
   };
 
@@ -76,45 +81,75 @@ export function openCityPresence(
         if (joined.version !== VERSION) throw new Error("Unknown City protocol.");
         generation = joined.generation;
       }
-      if (closed || !visible()) return;
+      if (closed) return;
+      if (!visible()) {
+        suspend();
+        return;
+      }
       // Keep the latest state while a request is in flight. A failed state is
       // discarded so reconnecting never starts a journey from an old tap.
       const activity = pending;
       pending = undefined;
       if (activity) {
-        await send({
-          method: "POST",
-          body: { version: VERSION, action: "update", generation, sequence: ++sequence, ...activity },
-        });
+        try {
+          await send({
+            method: "POST",
+            body: { version: VERSION, action: "update", generation, sequence: ++sequence, ...activity },
+          });
+        } catch (error) {
+          // If a screen transition went missing, start a fresh online lease.
+          if (options?.online && error instanceof ApiError && (error.isOffline || error.isServerFault)) {
+            generation = undefined;
+          }
+          throw error;
+        }
       }
-      if (closed || !visible()) return;
-      const snapshot = await send<CitySnapshot>({ headers: { "X-City-Session": generation } });
+      if (closed || !visible() || !generation) return;
+      const viewedGeneration = generation;
+      const snapshot = await send<CitySnapshot<Friend>>({ headers: { "X-City-Session": viewedGeneration } });
       if (snapshot.version !== VERSION || !Array.isArray(snapshot.friends)) throw new Error("Unknown City snapshot.");
-      if (!closed && visible() && sameLearner()) {
+      if (!closed && visible() && sameLearner() && viewedGeneration === generation) {
         show(snapshot.friends);
+        options?.status("ready");
       }
       misses = 0;
     } catch (error) {
       if (closed) return;
       if (error instanceof ApiError && error.fromService) {
+        if (options?.online && error.code === "presence_opted_out") {
+          generation = undefined;
+          pending = undefined;
+          show([]);
+          options.status("unavailable");
+          delay = 5000;
+          return;
+        }
         if ([401, 403, 404].includes(error.status) || error.code === "presence_replaced") {
           denied = true;
           pending = undefined;
           show([]);
+          options?.status("unavailable");
           return;
         }
         if (error.code === "presence_rejoin") {
           generation = undefined;
           pending = undefined;
           show([]);
+          options?.status("reconnecting");
           delay = 0;
           return;
         }
       }
       misses += 1;
-      if (misses >= 2) {
+      if (options?.online || misses >= 2) {
         show([]);
-        delay = 3000;
+        options?.status("reconnecting");
+        if (misses >= 2) {
+          // Reconnecting through the old lease could make a stale trip visible again.
+          generation = undefined;
+          pending = undefined;
+          delay = 3000;
+        }
       }
     } finally {
       busy = false;
@@ -123,27 +158,62 @@ export function openCityPresence(
     }
   };
 
+  const suspend = () => {
+    show([]);
+    clearTimeout(timer);
+    if (!generation || !token) return;
+    if (options?.online) {
+      void sendDeparture({ action: "away", generation, sequence: ++sequence });
+    } else {
+      void leave();
+    }
+  };
+
   const onVisibility = () => {
-    if (!visible()) {
-      show([]);
-      clearTimeout(timer);
-    } else schedule(0);
+    if (!visible()) suspend();
+    else {
+      // A fresh visible update clears away without replaying an old trip.
+      if (options?.online) pending = options.resume();
+      schedule(0);
+    }
+  };
+
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pagehide", onPageHide);
+    window.removeEventListener("pageshow", onPageShow);
+    if (!busy) void leave();
+  };
+  const onPageHide = (event: PageTransitionEvent) => {
+    if (event.persisted) suspend();
+    else {
+      close();
+      // A regular React cleanup can wait for a request. An unloading page cannot.
+      if (generation && token) {
+        void sendDeparture({ action: "leave", generation });
+        generation = undefined;
+      }
+    }
+  };
+
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (event.persisted && visible()) onVisibility();
   };
 
   document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("pagehide", onPageHide);
+  window.addEventListener("pageshow", onPageShow);
   schedule(0);
 
   return {
-    publish(activity: CityActivity) {
+    publish(activity: OnlineActivity) {
       if (closed || denied) return;
       pending = activity;
       if (!busy && misses === 0) schedule(0);
     },
-    close() {
-      closed = true;
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-      if (!busy) void leave();
-    },
+    close,
   };
 }

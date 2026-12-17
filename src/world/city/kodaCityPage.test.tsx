@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { KodaCityPage } from "./KodaCityPage";
+import { CoinLedger } from "../../lib/coinLedger";
+import { XpLedger } from "../../lib/xpLedger";
 
 beforeEach(() => localStorage.clear());
 
@@ -68,6 +70,52 @@ describe("Koda City", () => {
     expect(screen.queryByRole("heading", { name: /today.s plan/i })).toBeNull();
     expect(onBack).not.toHaveBeenCalled();
     expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("offers a permitted School visit once and gives no coins or XP for the City actions", async () => {
+    const onStudy = vi.fn();
+    const onOpen = vi.fn();
+    const seen = new Set<string>();
+    const learner = "school-visitor";
+    const coins = CoinLedger.balance(learner);
+    const xp = XpLedger.total(learner);
+    const online = {
+      enabled: true,
+      connection: "ready" as const,
+      friends: [{ id: "buddy", generation: "visit", state: "entered", place: "school", away: false, revision: 2, nickname: "Mango" }] as const,
+      publish: vi.fn(),
+      alreadyOffered: (id: string) => seen.has(id),
+      dismiss: (id: string) => { seen.add(id); },
+    };
+    const page = () => <KodaCityPage learner={learner} onBack={vi.fn()} onOpen={onOpen} onStudy={onStudy} online={online} />;
+    const first = render(page());
+    expect(screen.getByText("Mango is at School. Go too?")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Go to School" }));
+    await waitFor(() => expect(onStudy).toHaveBeenCalledOnce());
+    expect(onOpen).toHaveBeenCalledWith({ kind: "learn" });
+    expect(online.publish.mock.calls.map(([state]) => state.state)).toEqual(["walking", "arrived", "entered"]);
+    expect(CoinLedger.balance(learner)).toBe(coins);
+    expect(XpLedger.total(learner)).toBe(xp);
+    first.unmount();
+    render(page());
+    expect(screen.queryByText("Mango is at School. Go too?")).toBeNull();
+  });
+
+  it("opens the Friends panel and shows a status-only friend without a destination", () => {
+    render(<KodaCityPage onBack={vi.fn()} onOpen={vi.fn()} online={{
+      enabled: true,
+      connection: "ready",
+      friends: [{ id: "buddy", generation: "visit", revision: 1, state: "online", away: false }],
+      publish: vi.fn(),
+      alreadyOffered: () => false,
+      dismiss: vi.fn(),
+    }} />);
+    fireEvent.click(screen.getByRole("button", { name: /1 online/ }));
+    expect(screen.getByRole("heading", { name: "Online friends" })).toBeTruthy();
+    expect(screen.getByText("Online", { exact: true })).toBeTruthy();
+    expect(screen.queryByText("At School", { exact: true })).toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("heading", { name: "Online friends" })).toBeNull();
   });
 
   it("goes back", () => {

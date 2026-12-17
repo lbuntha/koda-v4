@@ -284,6 +284,21 @@ export const SessionTimeAPI = {
   },
 };
 
+/** City uses the same daily clock and closing screen as whole-app limits. */
+export function screenTimePolicy({
+  wholeApp, city, limitReached, accountOpen, profileOpen, studying,
+}: {
+  wholeApp: boolean;
+  city: boolean;
+  limitReached: boolean;
+  accountOpen: boolean;
+  profileOpen: boolean;
+  studying: boolean;
+}): { closed: boolean; counting: boolean } {
+  if (!wholeApp && !city) return { closed: false, counting: studying };
+  return { closed: limitReached, counting: !limitReached && !accountOpen && !profileOpen };
+}
+
 /** How often the clock is written down while a round runs. */
 export const TICK_MS = 15_000;
 

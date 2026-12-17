@@ -143,6 +143,11 @@ describe("Koda City scene", () => {
     expect(avatar.root.visible).toBe(true);
     c.setFriends([entry], "Friend");
     expect(tagged()).toBeUndefined();
+    c.setFriends([{ ...state, revision: 6, state: "idle" }], "Friend");
+    expect(tagged()).toBeDefined();
+    c.setFriends([], "Friend");
+    expect(tagged()).toBeUndefined();
+    expect(c.others().every(({ radius }) => radius === 0.6)).toBe(true);
     c.dispose();
   });
 

@@ -641,10 +641,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           friend = { id: value.id, crowdId, generation: value.generation, revision: -1, g, actor, label: "" };
           friends.set(value.id, friend);
         }
-        if (friend.label !== label) {
+        const name = value.nickname || label;
+        if (friend.label !== name) {
           clearTag(friend);
-          friend.label = label;
-          friend.tag = sign(label, friendTone, 1.6, true);
+          friend.label = name;
+          friend.tag = sign(name, friendTone, 1.6, true);
           friend.g.add(friend.tag);
         }
         if (friend.revision >= value.revision) continue;

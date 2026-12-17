@@ -97,6 +97,14 @@ describe("the shop page", () => {
   });
 });
 
+it("only reports the public shop while browsing the shop tab", () => {
+  const onPublicViewChange = vi.fn();
+  render(<ShopPage onPublicViewChange={onPublicViewChange} />);
+  expect(onPublicViewChange).toHaveBeenLastCalledWith(true);
+  fireEvent.click(screen.getByRole("tab", { name: /My things/ }));
+  expect(onPublicViewChange).toHaveBeenLastCalledWith(false);
+});
+
 describe("a collection in the shop", () => {
   it("shows the collection with how many are collected", async () => {
     CoinLedger.earn("mia", { coins: 300, why: "test" });

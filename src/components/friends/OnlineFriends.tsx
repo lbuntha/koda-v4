@@ -1,0 +1,33 @@
+import { useT } from "../../lib/i18n";
+import type { OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
+import { UIAvatar } from "../ui";
+
+export function OnlineFriends({ view }: { view: OnlinePresenceView }) {
+  const { t } = useT();
+  if (view.connection === "reconnecting") {
+    return <p role="status" className="text-sm text-muted">{t("friends.onlineFriends.reconnecting")}</p>;
+  }
+  if (!view.friends.length) {
+    return <p role="status" className="text-sm text-muted">{t("friends.onlineFriends.empty")}</p>;
+  }
+
+  return (
+    <ul className="space-y-2">
+      {view.friends.map((friend) => {
+        const name = friend.nickname || t("world.city.friend");
+        const label = friend.away ? "away"
+          : friend.state === "entered" ? (friend.place === "school" ? "school" : "shop")
+            : friend.state === "online" ? "online" : "inCity";
+        return (
+          <li key={friend.id} className="flex min-w-0 items-center gap-3">
+            <UIAvatar name={name} seed={friend.avatarSeed ?? undefined} size="sm" decorative />
+            <div className="min-w-0">
+              <p className="break-words text-sm font-bold text-ink">{name}</p>
+              <p className="text-sm text-muted">{t(`friends.onlineFriends.${label}`)}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

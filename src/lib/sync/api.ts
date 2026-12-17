@@ -66,6 +66,8 @@ interface RequestOptions {
   /** Extra headers, for a route that names the caller some other way than a bearer token. */
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  /** Allow a small departure message to finish when the browser closes. */
+  keepalive?: boolean;
   /** Give up and call it offline after this long. `0` waits forever. */
   timeoutMs?: number;
 }
@@ -110,7 +112,7 @@ function withDeadline(signal: AbortSignal | undefined, timeoutMs: number) {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, token, headers, signal, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
+  const { method = "GET", body, token, headers, signal, keepalive, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
   const deadline = withDeadline(signal, timeoutMs);
 
   let response: Response;
@@ -118,6 +120,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     response = await fetch(`${API_BASE}${path}`, {
       method,
       signal: deadline.signal,
+      keepalive,
       headers: {
         ...(body ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

@@ -1,4 +1,6 @@
 import type { PlanStep } from "./lib/todayPlan";
+import type { PresencePlace } from "./lib/presence/types";
+import { useOnlinePresence } from "./lib/presence/useOnlinePresence";
 import { lessonStarsByRef, visualTwin } from "./curriculum/visualTwin";
 import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
 import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
@@ -25,7 +27,7 @@ import {
 import { ActivityDone, periodKey, recordPractice, useStreak } from "./lib/streak";
 import { earnBadgePrizes, earnStreakPrize } from "./lib/coinEarner";
 import { installFreezeBank } from "./lib/shop";
-import { nextOpeningHour, studyGateNow, useSessionClock, useStudyGate } from "./lib/sessionTime";
+import { nextOpeningHour, screenTimePolicy, studyGateNow, useSessionClock, useStudyGate } from "./lib/sessionTime";
 import { levelFromXp } from "./lib/level";
 import { publishLearnerFigures } from "./lib/profileStats";
 import { Billing } from "./lib/billing";
@@ -184,6 +186,7 @@ export default function App() {
   const [khmerPathOpen, setKhmerPathOpen] = useState<string | null>(null);
   /** A learner's subject tile in Learn: that subject's skills. Null is the tiles themselves. */
   const [learnSubject, setLearnSubject] = useState<string | null>(null);
+  const [selectedLearnSkillId, setSelectedLearnSkillId] = useState<string | null>(null);
   const [gradeView, setGradeView] = useState<{ learnerId: string; grade: LearningGrade | null }>();
   /** Play together: every game friends can play together, as a place in Discovery. */
   const [playTogether, setPlayTogether] = useState(false);
@@ -501,13 +504,38 @@ export default function App() {
   const opensAt = outsideHours ? nextOpeningHour(rules) : 0;
   const appLimit = Boolean(session?.learnerId && rules.countAppTime);
   const accountTab = activeTab === "profile" || activeTab === "settings";
-  const appClosed = appLimit && (capSpent || outsideHours);
+  const inCity = Boolean(session?.learnerId && activeTab === "koda-city");
   const studying = inRound || race !== null || (activeTab === "game" && (
     (learnCategory === "lessons" && (wordGuessOpen || Boolean(khmerPathOpen) || (rebusOpen && rebusDeep))) ||
     (learnCategory === "books" && libraryBookOpen) ||
     (learnCategory === "trace" && traceDeep)
   ));
-  useSessionClock(appLimit ? !appClosed && !accountTab && !profileSheetOpen : studying);
+  const { closed: appClosed, counting } = screenTimePolicy({
+    wholeApp: appLimit, city: inCity, limitReached: capSpent || outsideHours,
+    accountOpen: accountTab, profileOpen: profileSheetOpen, studying,
+  });
+  useSessionClock(counting);
+
+  const learner = session?.learnerId;
+  const publicCity = inCity && !appClosed && !profileSheetOpen;
+  const online = useOnlinePresence(learner, session?.deviceId, publicCity);
+  const publishPresence = online.publish;
+  const [publicVisit, setPublicVisit] = useState<{ learner: string; place: PresencePlace }>();
+  const [shopPublic, setShopPublic] = useState(true);
+  const schoolLobby = activeTab === "game" && learnCategory === "lessons"
+    && !selectedLearnSkillId && !learnSubject && !playTogether && !rebusOpen && !studying;
+  const publicVisitScreen = publicVisit?.place === "school" ? schoolLobby : activeTab === "shop" && shopPublic;
+  const publicPlace = learner && publicVisit?.learner === learner && publicVisitScreen
+    && !appClosed && !profileSheetOpen ? publicVisit.place : undefined;
+  useEffect(() => {
+    if (publicCity) publishPresence({ state: "idle" });
+    else if (publicPlace) publishPresence({ state: "entered", place: publicPlace });
+    else publishPresence({ state: "online" });
+  }, [learner, publicCity, publicPlace, publishPresence]);
+
+  useEffect(() => {
+    if (publicVisit && !publicPlace) setPublicVisit(undefined);
+  }, [publicVisit, publicPlace]);
   // Someone signed in who opens an invitation link goes straight to the join screen for that room.
   useEffect(() => {
     if (!session || !roomCode) return;
@@ -615,7 +643,6 @@ export default function App() {
     setActiveLevelNumber(levelNumber);
     setInRound(true);
   };
-  const [selectedLearnSkillId, setSelectedLearnSkillId] = useState<string | null>(null);
   const [selectedLearnSkillGrade, setSelectedLearnSkillGrade] = useState<LearningGrade | null>(null);
   const viewer = useAudienceViewer();
   const lessonTitle = (ref: string) => getCourseLessons(viewer).find(l => `${l.skillId}/${l.id}` === ref)?.title;
@@ -747,7 +774,12 @@ export default function App() {
   );
   const starsEarned = Object.values(completedGameLevels).reduce((total, stars) => total + stars, 0);
   const lessonsMastered = Object.values(completedGameLevels).filter((stars) => stars > 0).length;
-  const lessonsAvailable = getCourseLessons(viewer).length;
+  const availableLessons = getCourseLessons(viewer);
+  const lessonsAvailable = availableLessons.length;
+  const cityLesson = online.enabled && (
+    availableLessons.find((lesson) => !completedGameLevels[lesson.levelNumber] && !premiumLocked(lesson))
+    ?? availableLessons.find((lesson) => !premiumLocked(lesson))
+  );
   // Measured against best-ever figures — `longestStreak`, not today's — so a
   // badge is never lost to a bad week. Re-read on every change, including a
   // rule an owner edits, which is what makes a new badge land straight away.
@@ -1504,7 +1536,7 @@ export default function App() {
 
           {activeTab === "shop" && session?.learnerId && (
             <Deferred label="Loading the shop">
-              <ShopPage onBack={() => setActiveTab("home")} startTab={shopStart?.tab} startKey={shopStart} />
+              <ShopPage onBack={() => setActiveTab("home")} startTab={shopStart?.tab} startKey={shopStart} onPublicViewChange={setShopPublic} />
             </Deferred>
           )}
 
@@ -1544,6 +1576,8 @@ export default function App() {
               <KodaCityPage
                 key={`${session.learnerId}-${cityFrom ?? ""}-${cityTo ?? ""}`}
                 learner={session.learnerId}
+                online={{ ...online, publish: online.publishCity }}
+                onStudy={cityLesson ? () => void startLesson(cityLesson.levelNumber) : undefined}
                 completedLevels={completedGameLevels}
                 onPlanStep={startWorldStep}
                 from={cityFrom}
@@ -1552,12 +1586,19 @@ export default function App() {
                 onOpen={(opens) => {
                   setInRound(false);
                   setCityTo(undefined);
+                  if (learner && (opens.kind === "learn" || opens.kind === "shop")) {
+                    setPublicVisit({ learner, place: opens.kind === "learn" ? "school" : "shop" });
+                  }
                   if (opens.kind === "home") {
                     setHomeStart({ fromOutside: true });
                     setActiveTab("koda-home");
                     return;
                   }
-                  if (opens.kind === "shop") return setActiveTab("shop");
+                  if (opens.kind === "shop") {
+                    setShopStart(null);
+                    setShopPublic(true);
+                    return setActiveTab("shop");
+                  }
                   if (opens.kind === "friends") return setActiveTab("friends");
                   if (opens.kind === "missions" || opens.kind === "soon") return setActiveTab("home");
                   /* Everything else opens in Learn, the same way Home's tiles do: skills stay as they are. */
@@ -1594,6 +1635,7 @@ export default function App() {
           {activeTab === "friends" && (
             <Deferred label="Loading friends">
               <FriendsPage
+                online={online}
                 lifetimeXp={userProgress.xp}
                 onOpenLeaderboard={() => setActiveTab("leaderboard")}
                 onPlayTogether={() => {
