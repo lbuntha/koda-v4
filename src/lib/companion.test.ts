@@ -24,6 +24,7 @@ describe("Counting companion", () => {
     expect(companionMoment({ ...input, history, age: 5 })?.band).toBe("early");
     expect(companionMoment({ ...input, history, age: 12 })?.band).toBe("independent");
     expect(companionMoment({ ...input, history, age: null })?.band).toBe("guided");
+    expect(companionMoment({ ...input, history, age: 15 })?.band).toBe("independent");
   });
 
   it("quantifies a comparable gain for older children and keeps early praise simple", () => {
@@ -34,8 +35,13 @@ describe("Counting companion", () => {
   });
 
   it("ignores previews, siblings, unrelated lessons, old results and changed round sizes", () => {
+    // Not the same lesson before: no comparison, so this round is a new lesson learned.
     for (const patch of [{ learnerId: "leo" }, { entry: "preview" as const }, { lessonId: "quick-dice-patterns" },
-      { skillId: "other" }, { localDay: "2026-11-01" }, { questionsAnswered: 4 }]) {
+      { skillId: "other" }]) {
+      expect(read([row(1, patch), row(2, { correctFirstTry: 4 })])?.kind).toBe("learned");
+    }
+    // The same lesson, but too old or a different size to compare: known, so nothing to say.
+    for (const patch of [{ localDay: "2026-11-01" }, { questionsAnswered: 4 }]) {
       expect(read([row(1, patch), row(2, { correctFirstTry: 4 })])).toBeNull();
     }
     expect(read([row(1, { supportsUsed: 1, entry: "preview" })])).toBeNull();
@@ -54,6 +60,97 @@ describe("Counting companion", () => {
   });
 });
 
+describe("perfect rounds", () => {
+  const all = { correctFirstTry: 5 };
+  it("cheers all right first try: new lesson is perfect, known lesson is mastered", () => {
+    expect(read([row(1, all)])?.kind).toBe("perfect");
+    expect(read([row(1, { ...all, localDay: "2026-10-01", ts: "2026-10-01T03:00:00Z" }), row(2, all)])?.kind).toBe("mastered");
+    expect(read([row(1, { ...all, learnerId: "leo" }), row(2, all)])?.kind).toBe("perfect");
+    expect(read([row(1, { ...all, lessonId: "quick-dice-patterns" }), row(2, all)])?.kind).toBe("perfect");
+  });
+
+  it("keeps the bigger story and skips lucky or helped rounds", () => {
+    expect(read([row(1), row(2, all)])).toEqual({ kind: "improved", count: "2", band: "guided" });
+    expect(read([{ ...row(1), type: "lesson_abandoned" } as LearningEvent, row(2, all)])?.kind).toBe("returned");
+    expect(read([row(1, { ...all, supportsUsed: 1 })])?.kind).toBe("learned"); // helped: not "perfect"
+    expect(read([row(1, { questionsAnswered: 1, correctFirstTry: 1 })])).toBeNull();
+    expect(read([row(1, { questionsAnswered: 2, correctFirstTry: 2 })])?.kind).toBe("perfect");
+  });
+
+  it("notices a new lesson finished, but not a known one or a one-question round", () => {
+    expect(read([row(1)])?.kind).toBe("learned");
+    expect(read([row(1, { localDay: "2026-12-01", ts: "2026-12-01T03:00:00Z" }), row(2)])).toBeNull();
+    expect(read([row(1, { questionsAnswered: 1, correctFirstTry: 0 })])).toBeNull();
+    expect(read([row(1, { correctFirstTry: 0 })])?.kind).toBe("learned");
+  });
+});
+
+describe("improved needs a real round", () => {
+  it("does not call one lucky answer an improvement", () => {
+    const one = (seq: number, correctFirstTry: number) => row(seq, { questionsAnswered: 1, correctFirstTry, ts: `${today}T0${seq}:00:00Z` });
+    expect(read([one(1, 0), one(2, 1)])).toBeNull();
+    const two = (seq: number, correctFirstTry: number) => row(seq, { questionsAnswered: 2, correctFirstTry, ts: `${today}T0${seq}:00:00Z` });
+    expect(read([two(1, 1), two(2, 2)])?.kind).toBe("mastered");
+    const three = (seq: number, correctFirstTry: number) => row(seq, { questionsAnswered: 3, correctFirstTry, ts: `${today}T0${seq}:00:00Z` });
+    expect(read([three(1, 1), three(2, 2)])?.kind).toBe("improved");
+  });
+});
+
+describe("help used", () => {
+  it("names the help, unless a new lesson went well anyway", () => {
+    expect(read([row(1, { supportsUsed: 1, correctFirstTry: 4 })])?.kind).toBe("learned");
+    expect(read([row(1, { supportsUsed: 2, correctFirstTry: 3 })])?.kind).toBe("supported");
+    const known = row(0, { localDay: "2026-12-10", ts: "2026-12-10T03:00:00Z", correctFirstTry: 4 });
+    expect(read([known, row(1, { supportsUsed: 1, correctFirstTry: 4 })])?.kind).toBe("supported");
+    expect(read([row(1, { questionsAnswered: 1, correctFirstTry: 1, supportsUsed: 1 })])?.kind).toBe("supported");
+  });
+});
+
+describe("busy day", () => {
+  const lesson = (seq: number, extra: Partial<LessonCompletedEvent> = {}) =>
+    row(seq, { lessonId: `lesson-${seq}`, ts: `${today}T0${seq}:00:00Z`, ...extra });
+  const day = (n: number) => Array.from({ length: n }, (_, i) => lesson(i + 1));
+  it("counts the 3rd, 5th and 10th lesson finished today", () => {
+    expect(read(day(2))?.kind).toBe("learned");
+    expect(read(day(3))).toEqual({ kind: "busy", count: "3", band: "guided" });
+    expect(read(day(4))?.kind).toBe("learned");
+    expect(read(day(5))?.count).toBe("5");
+  });
+
+  it("counts only today's finished rounds, and lets improving or coming back speak first", () => {
+    expect(read([lesson(1, { localDay: "2026-12-15" }), ...day(3).slice(1)])?.kind).toBe("learned");
+    expect(read([{ ...lesson(1), type: "lesson_abandoned" } as LearningEvent, ...day(3).slice(1)])?.kind).toBe("learned");
+    expect(read([lesson(1, { learnerId: "leo" }), ...day(3).slice(1)])?.kind).toBe("learned");
+    const better = [lesson(1, { lessonId: "x" }), lesson(2), lesson(3, { lessonId: "x", correctFirstTry: 5 })];
+    expect(read(better)?.kind).toBe("improved");
+  });
+});
+
+describe("leaving a lesson", () => {
+  const left = (seq: number, extra: Partial<LessonCompletedEvent> = {}) =>
+    ({ ...row(seq, { ts: `${today}T0${seq}:00:00Z`, ...extra }), type: "lesson_abandoned" } as LearningEvent);
+  const away = input; // this lesson's plan step is done, so no "pick it up"
+  const say = (history: LearningEvent[]) => companionMoment({ ...away, history });
+  it("is quiet the first time and gentle from the second", () => {
+    expect(say([left(1)])).toBeNull();
+    expect(say([left(1), left(2)])).toEqual({ kind: "gentle", count: "2", band: "guided" });
+    expect(say([left(1), left(2), left(3)])?.count).toBe("3");
+  });
+
+  it("counts only since the lesson was last finished, this child and this lesson, within two weeks", () => {
+    expect(say([left(1), row(2, { ts: `${today}T02:00:00Z` }), left(3)])).toBeNull();
+    expect(say([left(1, { learnerId: "leo" }), left(2)])).toBeNull();
+    expect(say([left(1, { lessonId: "quick-dice-patterns" }), left(2)])).toBeNull();
+    expect(say([left(1, { localDay: "2026-11-20", ts: "2026-11-20T01:00:00Z" }), left(2)])).toBeNull();
+  });
+
+  it("asks to pick a plan step up only the first time", () => {
+    const open = { ...input, done: [false, false] };
+    expect(companionMoment({ ...open, history: [left(1)] })?.kind).toBe("resume");
+    expect(companionMoment({ ...open, history: [left(1), left(2)] })?.kind).toBe("gentle");
+  });
+});
+
 describe("relationship stages", () => {
   const yesterday = row(1, { localDay: "2026-12-15", ts: "2026-12-15T10:00:00Z" });
   const start = { ...input, done: [false], plan: { ...plan, steps: [plan.steps[1]] } };
@@ -66,6 +163,14 @@ describe("relationship stages", () => {
       stage: "starting", activeDays: 0, daysAway: null,
     });
     expect(companionMoment({ ...start, history: [] })).toBeNull();
+  });
+
+  it("says hello on a first day only when there is no XP anywhere (a new phone has no log)", () => {
+    expect(companionMemory("mia", today, [], [], 0)).toEqual({ stage: "starting", activeDays: 0, daysAway: null, firstDay: true });
+    expect(companionMemory("mia", today, [], [], 120).firstDay).toBeUndefined();
+    expect(companionMemory("mia", today, [], ["2026-12-15"], 0).firstDay).toBeUndefined();
+    expect(companionMoment({ ...start, history: [], memory: companionMemory("mia", today, [], [], 0) })?.kind).toBe("first");
+    expect(companionMoment({ ...start, history: [], memory: companionMemory("mia", today, [], [], 120) })).toBeNull();
   });
 
   it("names only yesterday’s latest completed lesson, even with out-of-order events", () => {
@@ -90,7 +195,7 @@ describe("relationship stages", () => {
 describe("companion wordings", () => {
   const en = JSON.parse(readFileSync("src/lib/i18n/locales/en.json", "utf8")).companion;
   const km = JSON.parse(readFileSync("src/lib/i18n/locales/km.json", "utf8")).companion;
-  const kinds = ["welcome", "resume", "returned", "improved", "improvedBy", "supported", "finished", "yesterday", "building", "regular"];
+  const kinds = ["welcome", "resume", "returned", "improved", "improvedBy", "perfect", "mastered", "learned", "busy", "gentle", "first", "supported", "finished", "yesterday", "building", "regular"];
   const slots = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
 
   it("has every wording in English and Khmer, with the same blanks", () => {

@@ -26,7 +26,7 @@ export function readPlanningProfile(now = new Date()) {
   const today = localDayOf(now);
   const settings = ChildSettingsAPI.for(learner);
   const history = LearningLog.all();
-  const memory = companionMemory(learner, today, history, XpLedger.activeDays(learner));
+  const memory = companionMemory(learner, today, history, XpLedger.activeDays(learner), XpLedger.total(learner));
   return {
     learner, today, settings, history, memory, daysAway: memory.daysAway,
     age: learnerAge(SessionAPI.current(), learner, now),

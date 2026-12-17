@@ -3,7 +3,8 @@ import { WELCOME_BACK_DAYS, type TodayPlan } from "./todayPlan";
 import { teachingBandFor, type TeachingBand } from "../skills/kit/teaching";
 
 type Round = LessonCompletedEvent | LessonAbandonedEvent;
-type Moment = "welcome" | "resume" | "returned" | "improved" | "supported" | "finished" | "yesterday" | "building" | "regular";
+type Moment = "welcome" | "resume" | "returned" | "improved" | "perfect" | "mastered" | "learned" | "busy" | "gentle" | "first" | "supported" | "finished" |
+  "yesterday" | "building" | "regular";
 export interface CompanionMoment {
   kind: Moment;
   band: TeachingBand;
@@ -19,12 +20,14 @@ export interface CompanionMemory {
   activeDays: number;
   daysAway: number | null;
   yesterdayRef?: string;
+  /** Never studied on any device: no earlier day here and no XP anywhere (a new phone has no log). */
+  firstDay?: boolean;
 }
 
 /** Use the previous seven local dates, independent of streaks or time zones.
  * XP confirms a day of activity. Only a completed round can name a lesson. */
 export function companionMemory(learner: string, today: string, history: readonly LearningEvent[],
-  xpDays: readonly string[] = []): CompanionMemory {
+  xpDays: readonly string[] = [], xpTotal?: number): CompanionMemory {
   const now = Date.parse(today);
   const days = new Set<string>();
   let daysAway: number | null = null;
@@ -44,7 +47,7 @@ export function companionMemory(learner: string, today: string, history: readonl
   }
   const stage = daysAway === null ? "starting" : daysAway >= WELCOME_BACK_DAYS ? "returning"
     : days.size >= 3 ? "regular" : "building";
-  return { stage, activeDays: days.size, daysAway,
+  return { stage, activeDays: days.size, daysAway, ...(stage === "starting" && xpTotal === 0 && { firstDay: true }),
     ...(yesterday && { yesterdayRef: `${yesterday.skillId}/${yesterday.lessonId}` }) };
 }
 
@@ -76,6 +79,25 @@ export function companionLine(moment: { kind: string; band: string; ref?: string
   return { key: prefix + companionWording(seed, key), values };
 }
 
+/** The wording for an age. Teaching bands stop at 12; a teenager gets the oldest wording, not a young child's. */
+export const companionBand = (age: number | null | undefined): TeachingBand =>
+  teachingBandFor(age ?? undefined) ?? (age != null && age > 12 ? "independent" : "guided");
+
+/** Leaving the same lesson this many times (since last finishing it): Koda is gentle about it. */
+export const GENTLE_FROM = 2;
+
+/** Lessons finished in one day that Koda says something about. */
+export const BUSY_AT: readonly number[] = [3, 5, 10];
+
+/** A round this good (share right on the first try) is about the learning, even with a little help. */
+export const GOOD_SCORE = 0.8;
+
+/** The fewest questions in a round for "better than last time" (0/1 then 1/1 is mostly luck). */
+export const IMPROVED_FROM = 3;
+
+/** The fewest questions a round needs before "all right" is worth a cheer. */
+export const PERFECT_FROM = 2;
+
 /** Recognise observable effort. Never infer feelings, compare children, or read conversation text. */
 export function companionMoment(input: {
   learner: string;
@@ -88,7 +110,7 @@ export function companionMoment(input: {
 }): CompanionMoment | null {
   const { learner, today, plan, done, history } = input;
   if (!learner || !plan?.steps.length || plan.day !== today) return null;
-  const moment = (kind: Moment): CompanionMoment => ({ kind, band: teachingBandFor(input.age ?? undefined) ?? "guided" });
+  const moment = (kind: Moment): CompanionMoment => ({ kind, band: companionBand(input.age) });
   if (plan.steps.every((_, i) => done[i])) return moment("finished");
 
   // The log may contain events pulled out of order. Compare only the same lesson.
@@ -109,9 +131,24 @@ export function companionMoment(input: {
     if (plan.steps[0].kind === "continue") return moment("resume");
     if (memory.stage === "regular") return { ...moment("regular"), count: String(memory.activeDays) };
     if (memory.yesterdayRef) return { ...moment("yesterday"), ref: memory.yesterdayRef };
-    return memory.stage === "building" ? moment("building") : null;
+    /* No study on any earlier day: the child's very first day with Koda. */
+    return memory.stage === "building" ? moment("building") : memory.firstDay ? moment("first") : null;
   }
   if (latest.type === "lesson_abandoned") {
+    /* Left again: the times this lesson was left since it was last finished
+       (within two weeks). Once is nothing to remark on; more is a hard one, so
+       Koda is gentle rather than asking to pick it up. */
+    let left = 0;
+    let finished = "";
+    for (const event of history) {
+      if (eligible(event) && event.type === "lesson_completed" && event.skillId === latest.skillId &&
+          event.lessonId === latest.lessonId && event.ts > finished) finished = event.ts;
+    }
+    for (const event of history) {
+      if (eligible(event) && event.type === "lesson_abandoned" && event.skillId === latest.skillId &&
+          event.lessonId === latest.lessonId && event.ts > finished && Date.parse(event.localDay) >= cutoff) left++;
+    }
+    if (left >= GENTLE_FROM) return { ...moment("gentle"), count: String(left) };
     const ref = `${latest.skillId}/${latest.lessonId}`;
     return plan.steps.some((step, i) => !done[i] && step.ref === ref) ? moment("resume") : null;
   }
@@ -122,7 +159,8 @@ export function companionMoment(input: {
     if (!previous || newer(event, previous)) previous = event;
   }
   if (previous?.type === "lesson_abandoned") return moment("returned");
-  if (previous && previous.questionsAnswered === latest.questionsAnswered &&
+  /* Better than last time, on a round big enough that one answer is not luck. */
+  if (previous && previous.questionsAnswered === latest.questionsAnswered && latest.questionsAnswered >= IMPROVED_FROM &&
       latest.correctFirstTry > previous.correctFirstTry && previous.correctFirstTry >= 0 &&
       latest.correctFirstTry <= latest.questionsAnswered) {
     const gain = latest.correctFirstTry - previous.correctFirstTry;
@@ -131,5 +169,24 @@ export function companionMoment(input: {
     return gain >= 2 && Number.isInteger(gain) && praise.band !== "early"
       ? { ...praise, count: String(gain) } : praise;
   }
-  return latest.supportsUsed > 0 ? moment("supported") : null;
+  /* A good day's work: the 3rd, 5th and 10th lesson finished today. */
+  let todayCount = 0;
+  for (const event of history) {
+    if (eligible(event) && event.type === "lesson_completed" && event.localDay === today && event.questionsAnswered > 0) todayCount++;
+  }
+  if (BUSY_AT.includes(todayCount)) return { ...moment("busy"), count: String(todayCount) };
+  const seen = history.some(event => eligible(event) && event.type === "lesson_completed" &&
+    event.skillId === latest.skillId && event.lessonId === latest.lessonId && newer(latest, event));
+  const real = latest.questionsAnswered >= PERFECT_FROM;
+  if (latest.supportsUsed > 0) {
+    /* A little help on a new lesson that went well: the learning is the story, not the help. */
+    const good = latest.correctFirstTry >= latest.questionsAnswered * GOOD_SCORE;
+    return real && good && !seen ? moment("learned") : moment("supported");
+  }
+  if (!real) return null;
+  /* On a real round (one lucky answer is not one), with no help: all right on the
+     first try is "perfect" when the lesson is new and "mastered" when done before;
+     a new lesson finished at all is "learned". */
+  if (latest.correctFirstTry === latest.questionsAnswered) return moment(seen ? "mastered" : "perfect");
+  return seen ? null : moment("learned");
 }

@@ -36,9 +36,13 @@ const SCRIPTS: Record<Need, readonly (ActStep["kind"] | "go")[]> = {
 export function actFor(s: Suggestion, placeOf: (offer: string) => string | null): ActStep[] {
   if (s.need === "encouragement") {
     switch (s.values.kind) {
-      case "welcome": case "resume": case "building": case "yesterday": return [{ kind: "wave" }];
+      case "welcome": case "resume": case "building": case "yesterday": case "first": return [{ kind: "wave" }];
       case "supported": return [{ kind: "nod" }];
       case "returned": return [{ kind: "nod" }, { kind: "cheer" }];
+      case "perfect": case "mastered": return [{ kind: "cheer" }];
+      case "busy": return [{ kind: "cheer" }, { kind: "wave" }];
+      case "gentle": return [{ kind: "nod" }];
+      case "learned": return [{ kind: "nod" }, { kind: "wave" }];
       case "finished": return [{ kind: "cheer" }, { kind: "wave" }];
     }
   }
