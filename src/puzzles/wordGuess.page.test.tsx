@@ -33,8 +33,8 @@ describe("Word Guess", () => {
     for (const key of [...word.data.word, "Enter"]) act(() => void fireEvent.keyDown(window, { key }));
     expect(screen.getByText("Wow, first try!")).toBeTruthy();
     expect(screen.getAllByText(new RegExp(`^${word.data.word}$`, "i")).length).toBeGreaterThan(0);
-    // Three stars, the same full round XP as a lesson (Settings' default here).
-    expect(award).toHaveBeenCalledWith(SCORING_DEFAULTS.xpPerLevel);
+    // Three stars: one word is a quick round, half a lesson's XP (Settings' default here).
+    expect(award).toHaveBeenCalledWith(SCORING_DEFAULTS.xpPerLevel / 2);
     expect(screen.queryByRole("button", { name: /Check/ })).toBeNull();
   });
 

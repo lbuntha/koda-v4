@@ -196,6 +196,16 @@ describe("paying for learning", () => {
     expect(payFor(traced, null, CoinsAPI.current(), shares)?.coins).toBe(10);
   });
 
+  it("pays a Word Guess word half a lesson, and nothing for practice past today's XP games", () => {
+    const shares = { oneStarShare: 0.4, twoStarShare: 0.7 } as never;
+    const word = (extra: Partial<LearningEvent>) =>
+      round(3, { skillId: "koda-word-guess", activityId: "word-guess", lessonId: "word-guess:en:3", ...extra } as Partial<LearningEvent>);
+    expect(payFor(word({ xpEarned: 20 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(5);
+    expect(payFor(word({ practice: true, xpEarned: 20 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(5);
+    expect(payFor(word({ practice: true, xpEarned: 0 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)).toBeNull();
+    expect(payFor(word({ xpEarned: 0 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(5);
+  });
+
   it("pays group play per correct answer plus the finishing bonus", () => {
     CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
     const group = round(1, { group: true, correctFirstTry: 6 } as Partial<LearningEvent>);

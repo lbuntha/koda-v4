@@ -1,6 +1,6 @@
 import type { LearningGrade } from "../curriculum";
 import { CoinLedger } from "./coinLedger";
-import { COLOUR_ONLY_SHARE, CoinsAPI, bookCoins, roundCoins, type CoinsConfig, type GradeFit, type StarShares } from "./coins";
+import { CoinsAPI, roundShare, bookCoins, roundCoins, type CoinsConfig, type GradeFit, type StarShares } from "./coins";
 import type { LearningEvent } from "./learning/events";
 import { recordLessonCoins } from "./learning/lessonCoins";
 import { LearningLog, localDayOf } from "./learning/learningLog";
@@ -82,11 +82,12 @@ export function payFor(
     }
     const stars = Math.round(e.stars ?? 0);
     if (stars < 1) return null;
+    // Word Guess practice past today's XP games: no XP, so no coins either.
+    if (e.skillId === "koda-word-guess" && e.practice && !((e.xpEarned ?? 0) > 0)) return null;
     const st = Math.min(3, stars) as 1 | 2 | 3;
     // A lesson already mastered pays like an easy one.
     const fit = mastered ? "below" : gradeFit(e.ageBand, grade);
-    const quick = e.skillId === "koda-trace" && e.activityId === "color" ? COLOUR_ONLY_SHARE : 1;
-    return { kind: "round", coins: Math.round(roundCoins(st, fit, c, s) * quick), fit, stars: st, ref };
+    return { kind: "round", coins: Math.round(roundCoins(st, fit, c, s) * roundShare(e.skillId, e.activityId)), fit, stars: st, ref };
   }
   if (e.type === "reading_finished") {
     return { kind: "book", coins: bookCoins(e.pageCount, c), ref: e.readId };

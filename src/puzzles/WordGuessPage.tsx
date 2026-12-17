@@ -10,6 +10,7 @@
 
 import { ActivityDone } from "../lib/streak";
 import { ScoringAPI, type ScoringConfig } from "../lib/scoring";
+import { QUICK_ROUND_SHARE } from "../lib/coins";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, Check, Flame, HelpCircle, House, Lightbulb, RotateCcw, SlidersHorizontal, Sparkles, Trophy, X } from "lucide-react";
 import { useT } from "../lib/i18n";
@@ -83,11 +84,15 @@ export const starsFor = (won: boolean, guesses: number, hints = 0): 1 | 2 | 3 =>
   return Math.max(1, base - hints) as 1 | 2 | 3;
 };
 
-/** XP for a game: the same stars-to-XP rule (and the same Settings) as every lesson, book and Rebus round. */
+/**
+ * XP for a game: the same stars-to-XP rule (and the same Settings) as every
+ * lesson, book and Rebus round — but one word is a quick round, so it pays
+ * `QUICK_ROUND_SHARE` of a lesson, as its coins do.
+ */
 export const xpFor = (won: boolean, guesses: number, hints = 0, scoring: ScoringConfig = ScoringAPI.current()): number => {
   const stars = starsFor(won, guesses, hints);
   const share = stars === 3 ? 1 : stars === 2 ? scoring.twoStarShare : scoring.oneStarShare;
-  return Math.round(scoring.xpPerLevel * share);
+  return Math.round(scoring.xpPerLevel * share * QUICK_ROUND_SHARE);
 };
 
 export interface WordGuessPageProps {

@@ -11,7 +11,7 @@
  * being farmed on the easiest step.
  */
 
-import { COLOUR_ONLY_SHARE } from "../../lib/coins";
+import { QUICK_ROUND_SHARE } from "../../lib/coins";
 import type { ScoringConfig } from "../../lib/scoring";
 import type { LadderEvent, StepPlan } from "./ladder";
 
@@ -44,10 +44,10 @@ export function stepXp(event: LadderEvent | null, stars: number, itemXp: number 
 /**
  * XP for finishing the colouring: one step of a traced picture (`steps` = its
  * `paidSteps`), or, with no steps, a colour-only picture: a quick activity, so
- * `COLOUR_ONLY_SHARE` of a lesson.
+ * `QUICK_ROUND_SHARE` of a lesson, like any quick round.
  */
 export function colourXp(stars: number, itemXp: number | null | undefined, scoring: ScoringConfig, steps: number | null): number {
   if (stars <= 0) return 0;
-  const part = steps === null ? COLOUR_ONLY_SHARE : 1 / Math.max(1, steps);
+  const part = steps === null ? QUICK_ROUND_SHARE : 1 / Math.max(1, steps);
   return Math.round((itemXp ?? scoring.xpPerLevel) * part * starShare(stars, scoring));
 }

@@ -215,11 +215,16 @@ const fitShare = (fit: GradeFit, c: CoinsConfig): number =>
   fit === "below" ? c.belowGradeShare : fit === "above" ? c.aboveGradeShare : 1;
 
 /**
- * A colour-only picture (Drawing) is a quick activity: it pays this share of a
- * lesson, in XP and in coins. Colouring a traced picture is that picture's last
+ * Quick rounds pay this share of a lesson, in XP and in coins alike: a
+ * colour-only picture (Drawing) and one Word Guess word each take seconds where
+ * a lesson takes minutes. Colouring a traced picture is that picture's last
  * step instead, and pays as one.
  */
-export const COLOUR_ONLY_SHARE = 0.5;
+export const QUICK_ROUND_SHARE = 0.5;
+
+/** The share of a lesson a finished round is worth: a quick round, or a whole one. */
+export const roundShare = (skillId: string | undefined, activityId: string | undefined): number =>
+  (skillId === "koda-trace" && activityId === "color") || skillId === "koda-word-guess" ? QUICK_ROUND_SHARE : 1;
 
 /** Coins one finished round pays, before the daily cap. "Mastered" counts as below. */
 export const roundCoins = (stars: 1 | 2 | 3, fit: GradeFit, c: CoinsConfig, s: StarShares): number =>

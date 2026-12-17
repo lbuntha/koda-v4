@@ -14,15 +14,14 @@ describe("Word Guess XP", () => {
     expect(starsFor(true, 6, 2)).toBe(1);
   });
 
-  it("pays what a lesson round pays for the same stars", () => {
-    expect(xpFor(true, 3, 0, live)).toBe(40);
-    expect(xpFor(true, 5, 0, live)).toBe(28);
-    expect(xpFor(false, 6, 0, live)).toBe(16);
-    // A daily and a practice game are paid alike; only the daily cap tells them apart.
+  it("pays half of what a lesson round pays for the same stars: one word is a quick round", () => {
+    expect(xpFor(true, 3, 0, live)).toBe(20);
+    expect(xpFor(true, 5, 0, live)).toBe(14);
+    expect(xpFor(false, 6, 0, live)).toBe(8);
     for (const stars of [3, 2, 1] as const) {
       const guesses = stars === 3 ? 2 : stars === 2 ? 4 : 6;
       const lessonXp = scoreRound({ correctFirstTry: stars === 3 ? 10 : stars === 2 ? 7 : 0, total: 10 }).xp;
-      expect(xpFor(true, guesses)).toBe(lessonXp);
+      expect(xpFor(true, guesses)).toBe(Math.round(lessonXp * 0.5));
     }
   });
 });
