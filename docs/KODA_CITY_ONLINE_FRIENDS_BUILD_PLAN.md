@@ -6,7 +6,7 @@
 
 **Resume prompt**
 
-> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and the M2 runbook. Confirm the verification record, finish the requested follow-up checks or fix findings from the two-device test. Run the M3.1 two-device check and address any feedback before expanding the pilot. Keep M3.2 on hold until the owner requests it.
+> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and the M2 runbook. Confirm the verification record, finish the requested follow-up checks or fix findings from the two-device test. Continue the M3.1 two-device acceptance from the checkpoint below. Fix any issues found and update the verification record. Keep M3.2 on hold.
 
 For subsequent work, substitute the next milestone number. Keep the plan and test record current. No prior chat is needed.
 
@@ -173,9 +173,12 @@ Try two isolated browser profiles first, then two physical devices using the sam
 - [x] Reserve separate waiting spots on either side of the door. The player sees **Go in** and **Not now**. Other buddies see **Waiting** on the name and the destination in Friends. Keep the middle clear and release reservations on redirects and removals.
 - [x] Start the camera facing Home, finish stepping through the doorway, then swing toward the path. Keep simulated neighbours away from the Home exit. The last destination chosen during the exit wins.
 - [x] Project names and destinations into responsive glass labels, stack overlapping names and hide obstructed signs. All 13 place buttons use the existing scene picker with a stable destination ID. Names remain passive. No extra presence data is sent.
-- [ ] Reload two devices and wait at the same Shop. Check that the first visitor stays still and the second gets the entry prompt. Try **Not now**, tap a different place label during the walk, then try **Go in**. Leave Home with a friend waiting outside and tap a different destination before the door closes. Check portrait, landscape and Khmer text. Keep M3.2 on hold.
+- [ ] **Tomorrow’s first test.** Refresh Thana and Jutta’s devices and enter City together. Send one learner to the Shop, then send the other to the same door. Confirm the arriving Koda waits beside the first without pushing or moving that friend, and the visitor sees the waiting label. Try **Not now**, redirect with a place label, then choose **Go in**.
+- [ ] Test leaving Home while a friend is waiting nearby. Choose another destination before Koda clears the door. Confirm Koda exits cleanly, the camera follows, and the final choice is used. Check portrait and landscape, plus English and Khmer labels. Record any issues here before starting M3.2.
 
 **Local checks** — The City, Friends and language suites passed 54 tests. The six changed TypeScript files had no diagnostics. An isolated Chrome check projected English and Khmer glass labels without overlap and tapped Shop at widths of 320, 390, 768 and 1440 CSS pixels. Verify the final camera and door animations on the devices.
+
+**VPS follow-up** — Both running images matched `9e43d72f`. The production API and database returned OK and online presence was enabled. All 22 final scene checks passed, including the open Fun Park gate. The 54 focused City, Friends and language tests passed. An isolated Chrome check confirmed tappable labels without overlap at 320, 390, 768 and 1440 CSS pixels. Two-device visual acceptance remains pending. Continue with the acceptance steps above.
 
 ## M3.2 — Crowds and scaling
 
@@ -204,6 +207,6 @@ Roll out behind a disabled-by-default switch. Keep normal City usable with the f
 | --- | --- | --- |
 | M1 two-client VPS demo, in-memory store, 1 s polling | Implemented | Run the VPS acceptance script with two synthetic profiles and record the owner’s feedback. |
 | M2 permissions, Friends UI, study nudge, no pay, screen time | Implemented | Try the M2 runbook and record departure timing on two devices. |
-| M3.1 personalized 3D Koda, outfit and all destinations | Deployed | Verify both directions on two devices with different outfits. |
+| M3.1 personalized avatars, all destinations, waiting areas, Home exit and glass labels | Deployed | VPS image `9e43d72f` is healthy. First action tomorrow is the two-device busy-door and Home-exit acceptance above. |
 | M3.2 population, then Redis/WebSocket only if measured | Deferred | Before multi-worker rollout or if polling measures too slow. |
 | M4 interactions | Optional | Prioritize from feedback. |
