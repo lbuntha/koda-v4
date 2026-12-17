@@ -206,6 +206,13 @@ describe("paying for learning", () => {
     expect(payFor(word({ xpEarned: 0 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(5);
   });
 
+  it("pays a Rebus round like a lesson, and a replay round (no XP) no coins", () => {
+    const shares = { oneStarShare: 0.4, twoStarShare: 0.7 } as never;
+    const rebus = (extra: Partial<LearningEvent>) => round(3, { skillId: "koda-rebus", lessonId: "rebus:science", ...extra } as Partial<LearningEvent>);
+    expect(payFor(rebus({ xpEarned: 40 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(10);
+    expect(payFor(rebus({ practice: true, xpEarned: 0 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)).toBeNull();
+  });
+
   it("pays group play per correct answer plus the finishing bonus", () => {
     CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
     const group = round(1, { group: true, correctFirstTry: 6 } as Partial<LearningEvent>);

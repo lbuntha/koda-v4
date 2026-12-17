@@ -31,6 +31,9 @@ export function gradeFit(ageBand: [number, number] | undefined, grade: LearningG
   return "at";
 }
 
+/** Games whose practice can earn no XP (a daily limit, a replay): then it earns no coins either. */
+const XP_GOES_WITH_COINS = new Set(["koda-word-guess", "koda-rebus"]);
+
 /** Writing and drawing: the same letter or picture each time, so a replay is a replay. */
 const FIXED_ITEMS = new Set(["koda-trace"]);
 
@@ -82,8 +85,8 @@ export function payFor(
     }
     const stars = Math.round(e.stars ?? 0);
     if (stars < 1) return null;
-    // Word Guess practice past today's XP games: no XP, so no coins either.
-    if (e.skillId === "koda-word-guess" && e.practice && !((e.xpEarned ?? 0) > 0)) return null;
+    // Practice that earned no XP (Word Guess past today's XP games, a Rebus replay): no coins either.
+    if (XP_GOES_WITH_COINS.has(e.skillId) && e.practice && !((e.xpEarned ?? 0) > 0)) return null;
     const st = Math.min(3, stars) as 1 | 2 | 3;
     // A lesson already mastered pays like an easy one.
     const fit = mastered ? "below" : gradeFit(e.ageBand, grade);
