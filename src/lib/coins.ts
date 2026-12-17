@@ -214,6 +214,13 @@ export const starShare = (stars: 1 | 2 | 3, s: StarShares): number =>
 const fitShare = (fit: GradeFit, c: CoinsConfig): number =>
   fit === "below" ? c.belowGradeShare : fit === "above" ? c.aboveGradeShare : 1;
 
+/**
+ * A colour-only picture (Drawing) is a quick activity: it pays this share of a
+ * lesson, in XP and in coins. Colouring a traced picture is that picture's last
+ * step instead, and pays as one.
+ */
+export const COLOUR_ONLY_SHARE = 0.5;
+
 /** Coins one finished round pays, before the daily cap. "Mastered" counts as below. */
 export const roundCoins = (stars: 1 | 2 | 3, fit: GradeFit, c: CoinsConfig, s: StarShares): number =>
   c.enabled ? Math.round(c.perRound * starShare(stars, s) * fitShare(fit, c)) : 0;

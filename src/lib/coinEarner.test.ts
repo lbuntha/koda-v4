@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CoinLedger, mergeCoinCounters } from "./coinLedger";
-import { alreadyMastered, earnBadgePrizes, earnFor, earnPlanDone, earnPlanIfDone, earnStreakPrize, gradeFit, installCoinEarner } from "./coinEarner";
+import { alreadyMastered, payFor, earnBadgePrizes, earnFor, earnPlanDone, earnPlanIfDone, earnStreakPrize, gradeFit, installCoinEarner } from "./coinEarner";
 import { CoinsAPI } from "./coins";
 import { ScoringAPI } from "./scoring";
 import type { LearningEvent } from "./learning/events";
@@ -184,6 +184,16 @@ describe("paying for learning", () => {
     expect(alreadyMastered(again, [first, again])).toBe(true);
     expect(alreadyMastered(again, [trace("t1", 2, "2026-12-07T08:00:00Z"), again])).toBe(false);
     expect(alreadyMastered(first, [first])).toBe(false);
+  });
+
+  it("pays a colour-only picture half a lesson, and half again when done before", () => {
+    CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
+    const colour = round(3, { skillId: "koda-trace", activityId: "color", lessonId: "garden-friends-butterfly" } as Partial<LearningEvent>);
+    const shares = { oneStarShare: 0.4, twoStarShare: 0.7 } as never;
+    expect(payFor(colour, null, CoinsAPI.current(), shares)?.coins).toBe(5);
+    expect(payFor(colour, null, CoinsAPI.current(), shares, true)?.coins).toBe(3);
+    const traced = round(3, { skillId: "koda-trace", activityId: "drawing" } as Partial<LearningEvent>);
+    expect(payFor(traced, null, CoinsAPI.current(), shares)?.coins).toBe(10);
   });
 
   it("pays group play per correct answer plus the finishing bonus", () => {

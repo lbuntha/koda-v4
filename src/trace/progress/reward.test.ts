@@ -25,7 +25,8 @@ describe("Trace pays one lesson per letter or picture", () => {
     const steps = paidSteps(drawing, true);
     const total = ["up", "up", "canDo"].reduce((sum, e) => sum + stepXp(e as never, 3, null, scoring, steps), 0) + colourXp(3, null, scoring, steps);
     expect(total).toBe(40);
-    expect(colourXp(3, null, scoring, 1)).toBe(40); // colour-only: the whole lesson
+    expect(colourXp(3, null, scoring, null)).toBe(20); // colour-only: a quick one, half a lesson
+    expect(colourXp(2, null, scoring, null)).toBe(14);
   });
 
   it("a check-up is a small review share; a collection's own XP is per item", () => {

@@ -783,8 +783,8 @@ export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, 
       // After tracing, the picture is already drawn: colouring it adds `coloredAt`, never a ladder status.
       const first = afterTrace ? !prev.coloredAt : !isDone(prev);
       if (passed && first) {
-        // After tracing: the picture's last step. Colour-only: the whole lesson.
-        xp = colourXp(score.stars, xpPerStep, ScoringAPI.current(), afterTrace ? paidSteps(plan ?? defaultPlan(item), true) : 1);
+        // After tracing: the picture's last step. Colour-only: a quick activity, half a lesson.
+        xp = colourXp(score.stars, xpPerStep, ScoringAPI.current(), afterTrace ? paidSteps(plan ?? defaultPlan(item), true) : null);
         if (xp > 0) onAwardXp?.(xp);
       }
       // A colour step after tracing was already counted when the tracing ended.

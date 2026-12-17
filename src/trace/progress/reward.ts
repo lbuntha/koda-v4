@@ -5,12 +5,13 @@
  * (or the app's XP per lesson) once, spread over the steps that lead to "can
  * do" — so each passed step still feels rewarded, and a letter is worth what a
  * skill lesson is, not five of them. Colouring a traced picture is its last
- * step; a colour-only picture is all one step. A check-up days later is a
+ * step; a colour-only picture is quick, so it pays half a lesson. A check-up days later is a
  * quick review and pays a small share. Fewer stars pay the shared star shares.
  * Trying again on a step already passed pays nothing, which is what stops XP
  * being farmed on the easiest step.
  */
 
+import { COLOUR_ONLY_SHARE } from "../../lib/coins";
 import type { ScoringConfig } from "../../lib/scoring";
 import type { LadderEvent, StepPlan } from "./ladder";
 
@@ -40,8 +41,13 @@ export function stepXp(event: LadderEvent | null, stars: number, itemXp: number 
   return Math.round(part * starShare(stars, scoring));
 }
 
-/** XP for finishing the colouring: one step of a traced picture (`steps` = its `paidSteps`), or all of a colour-only one (1). */
-export function colourXp(stars: number, itemXp: number | null | undefined, scoring: ScoringConfig, steps: number): number {
+/**
+ * XP for finishing the colouring: one step of a traced picture (`steps` = its
+ * `paidSteps`), or, with no steps, a colour-only picture: a quick activity, so
+ * `COLOUR_ONLY_SHARE` of a lesson.
+ */
+export function colourXp(stars: number, itemXp: number | null | undefined, scoring: ScoringConfig, steps: number | null): number {
   if (stars <= 0) return 0;
-  return Math.round(((itemXp ?? scoring.xpPerLevel) / Math.max(1, steps)) * starShare(stars, scoring));
+  const part = steps === null ? COLOUR_ONLY_SHARE : 1 / Math.max(1, steps);
+  return Math.round((itemXp ?? scoring.xpPerLevel) * part * starShare(stars, scoring));
 }
