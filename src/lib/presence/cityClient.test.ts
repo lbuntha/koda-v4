@@ -102,6 +102,21 @@ describe("City polling", () => {
     expect(show).toHaveBeenLastCalledWith([remote]);
   });
 
+  it("shares the equipped appearance only during street activity", async () => {
+    const appearance = { avatar: "fox", items: ["cap"] } as const;
+    responses.mockResolvedValueOnce({ version: 1, generation: "local" }).mockResolvedValue(snapshot);
+    client = openCityPresence("learner", "device", show, {
+      online: true, status: vi.fn(), resume: () => ({ state: "online" }),
+      appearance: () => ({ ...appearance, items: [...appearance.items] }),
+    });
+    client.publish({ state: "walking", place: "shop" });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(responses.mock.calls[1][1]?.body).toMatchObject({ appearance });
+    client.publish({ state: "entered", place: "shop" });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(JSON.stringify(responses.mock.calls[3][1]?.body)).not.toContain("appearance");
+  });
+
   it("sends away immediately on hide and a keepalive leave if the page closes", async () => {
     const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     responses

@@ -1,3 +1,5 @@
+import { planRoute, type Obstacle } from "./route";
+
 /**
  * Roads: the paths a place's people keep to (an avenue, a plaza, a path up to
  * each door), as points joined by straight stretches. A trip follows the
@@ -11,6 +13,8 @@ export interface RoadPoint {
 
 export interface Roads {
   points: RoadPoint[];
+  /** Fixed hazards to detour around, including on shortcuts off the road. */
+  hazards?: readonly Obstacle[];
   /** Pairs of indexes into points. */
   links: [number, number][];
 }
@@ -51,6 +55,13 @@ function nearest(roads: Roads, p: RoadPoint): number {
  * the last few steps. Spots close together (no road between needed) go straight.
  */
 export function roadRoute(roads: Roads, from: RoadPoint, to: RoadPoint): RoadPoint[] {
+  const route = shortestPath(roads, from, to);
+  const { hazards } = roads;
+  if (!hazards?.length) return route;
+  return route.flatMap((point, i) => planRoute(i ? route[i - 1] : from, point, hazards));
+}
+
+function shortestPath(roads: Roads, from: RoadPoint, to: RoadPoint): RoadPoint[] {
   if (!roads.points.length) return [to];
   const start = nearest(roads, from);
   const end = nearest(roads, to);

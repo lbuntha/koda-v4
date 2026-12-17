@@ -29,8 +29,6 @@ interface CityOnlinePresence extends OnlinePresenceView {
   dismiss(id: string): void;
 }
 
-const isSharedPlace = (id: CityPlaceId) => id === "school" || id === "shop";
-
 /**
  * Koda City: walk Koda through the city. Tap a building, a spot on the
  * ground, or think where to go (the round button): Koda walks there along the
@@ -50,7 +48,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   /** Where the child chose to go before coming out: Koda walks there first. */
   to?: CityPlaceId;
   onBack(): void;
-  onOpen(opens: PlaceOpens): void;
+  onOpen(opens: PlaceOpens, destination: CityPlaceId): void;
 }) {
   const { t } = useT();
   const avatar = useKodaAvatar();
@@ -59,7 +57,12 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const city = useRef<CityHandle | null>(null);
   const demo = useCityFriends(online?.enabled ? "" : learner);
   const friends = useMemo(() => online?.enabled ? cityVisitors(online.friends) : demo.friends, [online?.enabled, online?.friends, demo.friends]);
-  const publish = online?.enabled ? online.publish : demo.publish;
+  const publish = useCallback((activity: CityActivity) => {
+    if (online?.enabled) return online.publish(activity);
+    // The synthetic M1 demo uses its original two-place protocol.
+    demo.publish(activity.state === "idle" || activity.place === "school" || activity.place === "shop"
+      ? activity : { state: "idle" });
+  }, [online?.enabled, online?.publish, demo.publish]);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -80,6 +83,10 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   /** The door Koda is standing by, asking "Go in?". */
   const [at, setAt] = useState<CityPlaceId | null>(null);
   const [missionsOpen, setMissionsOpen] = useState(false);
+  const closeMissions = () => {
+    if (missionsOpen) publish({ state: "arrived", place: "cityhall" });
+    setMissionsOpen(false);
+  };
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [presentedNudge, setPresentedNudge] = useState<string>();
   const [entering, setEntering] = useState(false);
@@ -97,7 +104,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
       setAt(null);
     } else if (id !== dismissed.current && !wondering && !missionsOpen && !friendsOpen) {
       setAt(id);
-      if (!going && !entering && isSharedPlace(id)) publish({ state: "arrived", place: id });
+      if (!going && !entering) publish({ state: "arrived", place: id });
     }
   };
   const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id) }), [from, to]);
@@ -118,12 +125,12 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     setAt(null);
     setEntering(false);
     dismissed.current = null;
-    publish(isSharedPlace(id) ? { state: "walking", place: id } : { state: "idle" });
+    publish({ state: "walking", place: id });
     const result = city.current ? await city.current.walkTo(id) : "there";
     if (!mounted.current || mine !== trip.current || result === "changed") return false;
     setGoing(null);
     setAt(id);
-    if (isSharedPlace(id)) publish({ state: "arrived", place: id });
+    publish({ state: "arrived", place: id });
     return true;
   }, [publish]);
 
@@ -134,6 +141,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     if (place.opens.kind === "missions" && onPlanStep) {
       dismissed.current = id;
       stop();
+      publish({ state: "entered", place: id });
       setMissionsOpen(true);
       return;
     }
@@ -142,9 +150,9 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     const result = city.current ? await city.current.goIn(id) : "in";
     if (!mounted.current) return;
     if (mine !== trip.current || result === "changed") return setEntering(false);
-    if (isSharedPlace(id)) publish({ state: "entered", place: id });
+    publish({ state: "entered", place: id });
     fade.current(() => {
-      onOpen(place.opens);
+      onOpen(place.opens, id);
       if (study) onStudy?.();
     });
   }, [onOpen, onPlanStep, onStudy, publish]);
@@ -201,7 +209,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     : null;
 
   return (
-    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? () => setMissionsOpen(false) : onBack} tint="#e0f2fe" testId="koda-city">
+    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? closeMissions : onBack} tint="#e0f2fe" testId="koda-city">
       {(leave) => {
         fade.current = leave;
         return (
@@ -227,7 +235,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
                 <GlassButton
                   icon={<Users className="size-5" aria-hidden />}
                   aria-expanded={friendsOpen}
-                  onClick={() => { setFriendsOpen(!friendsOpen); setWondering(false); setMissionsOpen(false); }}
+                  onClick={() => { setFriendsOpen(!friendsOpen); setWondering(false); closeMissions(); }}
                 >
                   {online.connection === "ready"
                     ? t("friends.onlineFriends.friendsButton", { count: String(online.friends.filter((friend) => !friend.away).length) })
@@ -256,7 +264,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
               ]} />
             )}
             {missionsOpen && onPlanStep && (
-              <GlassPanel title={t("todayPlan.title")} closeLabel={t("world.city.notNow")} onClose={() => setMissionsOpen(false)}>
+              <GlassPanel title={t("todayPlan.title")} closeLabel={t("world.city.notNow")} onClose={closeMissions}>
                 <WorldPlanProvider completedLevels={completedLevels}>
                   <PlanPanel onStep={onPlanStep} onOpenHome={onBack} />
                 </WorldPlanProvider>

@@ -1,4 +1,12 @@
-export type PresencePlace = "school" | "shop";
+import type { CityPlaceId } from "../../world/city/places";
+import type { KodaAvatarId } from "../kodaAvatarIds";
+
+export interface CityAppearance {
+  avatar: KodaAvatarId;
+  items: string[];
+}
+
+export type PresencePlace = CityPlaceId;
 
 export type CityActivity =
   | { state: "idle" }
@@ -10,6 +18,7 @@ interface FriendIdentity {
   id: string;
   generation: string;
   revision: number;
+  appearance?: CityAppearance;
   nickname?: string | null;
   avatarSeed?: string | null;
 }

@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { currentAvatar } from "../useKodaAvatar";
+import { wornItem } from "../shop";
+import { WEARABLES } from "../wardrobe";
 import { request } from "../sync/api";
 import { openCityPresence } from "./cityClient";
 import type { CityActivity, CityFriend, OnlineActivity, OnlineFriend, PresenceConnection } from "./types";
@@ -54,7 +57,18 @@ export function useOnlinePresence(learner?: string | null, device?: string | nul
     setConnection("reconnecting");
     const next = openCityPresence<OnlineFriend>(
       learner, device, (friends) => setRoster({ learner, device, friends }),
-      { online: true, status: setConnection, resume: () => ({ state: visibleCity.current ? "idle" : "online" }) },
+      {
+        online: true,
+        status: setConnection,
+        resume: () => ({ state: visibleCity.current ? "idle" : "online" }),
+        appearance: () => ({
+          avatar: currentAvatar(),
+          items: WEARABLES.flatMap((slot) => {
+            const item = wornItem(learner, slot);
+            return item ? [item.id] : [];
+          }),
+        }),
+      },
     );
     client.current = next;
     next.publish(activity.current);

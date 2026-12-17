@@ -9,7 +9,10 @@ from uuid import UUID, uuid4
 from app.errors import AppError, Conflict
 
 Activity = Literal["online", "idle", "walking", "arrived", "entered"]
-Place = Literal["school", "shop"]
+Place = Literal[
+    "home", "school", "science", "library", "art", "shop", "community",
+    "cityhall", "funpark", "adventure", "cafe", "sports", "ai",
+]
 ENTRY_SECONDS = 12
 AWAY_SECONDS = 5
 
@@ -27,6 +30,7 @@ class Lease:
     seen: float = 0
     consent: str | None = None
     away: bool = False
+    appearance: dict | None = None
 
 
 class CityPresence:
@@ -79,6 +83,7 @@ class CityPresence:
             return
         lease.sequence = sequence
         lease.revision += 1
+        lease.appearance = None
         lease.state = state
         lease.away = False
         lease.place = place

@@ -31,10 +31,26 @@ describe("Koda City", () => {
     pick("Shop");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     fireEvent.click(await screen.findByRole("button", { name: "Go in" }));
-    await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "shop" }));
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "shop" }, "shop"));
     pick("Koda School");
     fireEvent.click(await screen.findByRole("button", { name: "Go in" }));
-    await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "learn" }));
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "learn" }, "school"));
+  });
+
+  it("shares a Library trip and a redirect to a closed building without entering it", async () => {
+    const publish = vi.fn();
+    render(<KodaCityPage onBack={vi.fn()} onOpen={vi.fn()} online={{
+      enabled: true, connection: "ready", friends: [], publish,
+      alreadyOffered: () => false, dismiss: vi.fn(),
+    }} />);
+    pick("Library");
+    fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Go in" })).toBeNull());
+    pick("AI & Robotics");
+    expect(publish.mock.calls.map(([action]) => action)).toEqual([
+      { state: "idle" }, { state: "walking", place: "library" }, { state: "arrived", place: "library" },
+      { state: "idle" }, { state: "walking", place: "ai" }, { state: "arrived", place: "ai" },
+    ]);
   });
 
   it("says a place is opening soon instead of leaving the city", async () => {
@@ -92,7 +108,7 @@ describe("Koda City", () => {
     expect(screen.getByText("Mango is at School. Go too?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Go to School" }));
     await waitFor(() => expect(onStudy).toHaveBeenCalledOnce());
-    expect(onOpen).toHaveBeenCalledWith({ kind: "learn" });
+    expect(onOpen).toHaveBeenCalledWith({ kind: "learn" }, "school");
     expect(online.publish.mock.calls.map(([state]) => state.state)).toEqual(["walking", "arrived", "entered"]);
     expect(CoinLedger.balance(learner)).toBe(coins);
     expect(XpLedger.total(learner)).toBe(xp);

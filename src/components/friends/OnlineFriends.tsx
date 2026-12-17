@@ -16,15 +16,18 @@ export function OnlineFriends({ view }: { view: OnlinePresenceView }) {
     <ul className="space-y-2">
       {view.friends.map((friend) => {
         const name = friend.nickname || t("world.city.friend");
-        const label = friend.away ? "away"
-          : friend.state === "entered" ? (friend.place === "school" ? "school" : "shop")
-            : friend.state === "online" ? "online" : "inCity";
+        const label = friend.away ? t("friends.onlineFriends.away")
+          : friend.state === "online" ? t("friends.onlineFriends.online")
+          : friend.state === "idle" ? t("friends.onlineFriends.inCity")
+          : friend.state === "entered" && friend.place === "school" ? t("friends.onlineFriends.school")
+          : friend.state === "entered" && friend.place === "shop" ? t("friends.onlineFriends.shop")
+          : t(`world.city.place.${friend.place}`);
         return (
           <li key={friend.id} className="flex min-w-0 items-center gap-3">
             <UIAvatar name={name} seed={friend.avatarSeed ?? undefined} size="sm" decorative />
             <div className="min-w-0">
               <p className="break-words text-sm font-bold text-ink">{name}</p>
-              <p className="text-sm text-muted">{t(`friends.onlineFriends.${label}`)}</p>
+              <p className="text-sm text-muted">{label}</p>
             </div>
           </li>
         );

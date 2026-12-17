@@ -1,5 +1,7 @@
 import * as three from "three";
 import { describe, expect, it, vi } from "vitest";
+import { closest } from "../../skills/kit/world3d/activities/route";
+import { roadRoute } from "../../skills/kit/world3d/activities/roads";
 import { createMotions } from "../../skills/kit/world3d/motion/motions";
 import { createReactions } from "../../skills/kit/world3d/motion/reactions";
 import type { PlaceContext } from "../../skills/kit/world3d/World3D";
@@ -104,6 +106,36 @@ describe("Koda City scene", () => {
     const sprites: unknown[] = [];
     ctx.scene.traverse((o) => o instanceof three.Sprite && sprites.push(o));
     expect(sprites.length).toBe(CITY_PLACES.length + 1);
+  });
+
+  it("keeps lamps clear of every road and detours around a post on a shortcut", () => {
+    const { city: c } = city();
+    const { points, links, hazards = [] } = c.roads;
+    expect(hazards.length).toBeGreaterThan(10);
+    for (const lamp of hazards) {
+      expect(Math.min(...links.map(([a, b]) => closest(points[a], points[b], lamp).d))).toBeGreaterThanOrEqual(1.2);
+    }
+    const lamp = hazards[0];
+    const start = { x: lamp.x - 1.5, z: lamp.z };
+    const end = { x: lamp.x + 1.5, z: lamp.z };
+    const path = [start, ...roadRoute(c.roads, start, end)];
+    for (let i = 1; i < path.length; i++) {
+      expect(closest(path[i - 1], path[i], lamp).d).toBeGreaterThanOrEqual(lamp.r);
+    }
+    c.dispose();
+  });
+
+  it("positions the same friend at every City destination in reduced motion", () => {
+    const { city: c, ctx } = city(false, { visitors: [] });
+    const friend = { id: "pair", generation: "visit" };
+    for (const [index, place] of CITY_PLACES.entries()) {
+      c.setFriends([{ ...friend, revision: index, state: "arrived", place: place.id }], "Friend");
+      c.update(1 / 60, index);
+      const actor = ctx.scene.getObjectByName("city-friend-visit")!;
+      const door = doorFront(place, 1.3);
+      expect(Math.hypot(actor.position.x - door.x, actor.position.z - door.z), place.id).toBeLessThan(1);
+    }
+    c.dispose();
   });
 
   it("reuses a friend's actor on redirect, stops it, and finishes only a confirmed entry", async () => {

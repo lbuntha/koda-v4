@@ -1,6 +1,6 @@
 import { ApiError, request } from "../sync/api";
 import { SessionAPI, withFreshToken } from "../sync/session";
-import type { CityFriend, CitySnapshot, OnlineActivity, OnlineFriend, PresenceConnection } from "./types";
+import type { CityAppearance, CityFriend, CitySnapshot, OnlineActivity, OnlineFriend, PresenceConnection } from "./types";
 
 const PATH = "/presence";
 const VERSION = 1;
@@ -9,7 +9,7 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
   learner: string,
   device: string,
   show: (friends: Friend[]) => void,
-  options?: { online: true; status: (connection: PresenceConnection) => void; resume: () => OnlineActivity },
+  options?: { online: true; status: (connection: PresenceConnection) => void; resume: () => OnlineActivity; appearance?: () => CityAppearance },
 ) {
   const path = options?.online ? "/online-presence" : PATH;
   let generation: string | undefined;
@@ -95,9 +95,11 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
       pending = undefined;
       if (activity) {
         try {
+          const appearance = activity.state === "online" || activity.state === "entered"
+            ? undefined : options?.appearance?.();
           await send({
             method: "POST",
-            body: { version: VERSION, action: "update", generation, sequence: ++sequence, ...activity },
+            body: { version: VERSION, action: "update", generation, sequence: ++sequence, ...activity, appearance },
           });
         } catch (error) {
           // If a screen transition went missing, start a fresh online lease.

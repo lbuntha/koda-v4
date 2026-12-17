@@ -155,3 +155,35 @@ async def test_relationship_withdrawal_clears_both_rosters_on_next_poll(client, 
     assert result.status_code == 204
     assert await guests(client, a, ag) == []
     assert await guests(client, b, bg) == []
+
+
+async def test_street_appearance_requires_identity_activity_and_owned_cosmetics(client, db, signup_body, monkeypatch):
+    monkeypatch.setattr(settings(), "online_presence_enabled", True)
+    first, second = await two_learners(client, signup_body)
+    await connect(client, first, second)
+    await share(client, first)
+    await share(client, second)
+    a, b = first[2], second[2]
+    ag, bg = await join(client, a), await join(client, b)
+    learner, family = first[1]["id"], first[0]["familyId"]
+    await db.defaults.update_one({"_id": "shop"}, {"$set": {"value": {"items": [
+        {"id": "cap", "kind": "hat"}, {"id": "boots", "kind": "shoes"},
+    ]}}}, upsert=True)
+    await db.docs.insert_one({
+        "familyId": family, "key": f"{learner}:shop", "kind": "coinDevice", "body": {"items": {"cap": 1}},
+    })
+    payload = {"generation": ag, "sequence": 1, "state": "walking", "place": "school"}
+    closed = await post(client, a, "update", generation=ag, sequence=1, state="entered", place="ai")
+    assert closed.status_code == 400
+    bad = await post(client, a, "update", **payload, appearance={"avatar": "unknown", "items": []})
+    assert bad.status_code == 400
+    look = {"avatar": "fox", "items": ["cap", "boots", "unknown"]}
+    assert (await post(client, a, "update", **payload, appearance=look)).status_code == 204
+    assert "appearance" not in (await guests(client, b, bg))[0]
+    await db.leaderboard_privacy.insert_one({"_id": learner, "familyId": family, "sharingEnabled": True})
+    assert (await guests(client, b, bg))[0]["appearance"] == {"avatar": "fox", "items": ["cap"]}
+    await post(client, a, "update", generation=ag, sequence=2, state="entered", place="library")
+    visit = (await guests(client, b, bg))[0]
+    assert visit["place"] == "library" and "appearance" not in visit
+    await post(client, a, "update", generation=ag, sequence=3, state="online")
+    assert "appearance" not in (await guests(client, b, bg))[0]

@@ -1,5 +1,5 @@
 import { walkPace } from "../../skills/kit/world3d/avatar/walk";
-import { planRoute, reachable } from "../../skills/kit/world3d/activities/route";
+import { closest, planRoute, reachable } from "../../skills/kit/world3d/activities/route";
 import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Group, Object3D, Mesh, BufferGeometry, MeshStandardMaterial } from "three";
 import { createActor, type Actor } from "../../skills/kit/world3d/avatar/actor";
@@ -18,6 +18,7 @@ import type { Vec3 } from "../../skills/kit/world3d/physics";
 import { translate } from "../../lib/i18n";
 import type { CityFriend } from "../../lib/presence/types";
 import { CITY_PLACES, ENTRANCE, PLAZA, doorFront, facingOf, placeById, visitablePlaces, type CityPlaceId } from "./places";
+import { friendAvatar } from "./friendAvatar";
 import { neighbours, type CityVisitor } from "./visitors";
 
 /**
@@ -404,8 +405,33 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       }
     }
 
+    /*
+     * The roads everyone keeps to: the avenue from the city's entrance, a walk
+     * round the plaza (on the paving, clear of the fountain), and the path up
+     * to each door.
+     */
+    const roads: Roads = (() => {
+      const r = createRoads();
+      const WALK_R = PLAZA.r - 1.4;
+      const spokes = [...CITY_PLACES.map((p) => ({ id: p.id as string, end: doorFront(p, 1.6) })), { id: "avenue", end: { x: ENTRANCE.x, z: ENTRANCE.z } }];
+      const angles = [...Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2), ...spokes.map((s) => Math.atan2(s.end.z, s.end.x))].map((a) => (a + Math.PI * 2) % (Math.PI * 2));
+      const ring = [...new Set(angles.map((a) => Math.round(a * 1000) / 1000))].sort((a, b) => a - b).map((a) => ({ a, id: r.point({ x: Math.cos(a) * WALK_R, z: Math.sin(a) * WALK_R }) }));
+      ring.forEach((p, i) => r.link(p.id, ring[(i + 1) % ring.length].id));
+      for (const spoke of spokes) {
+        const a = (Math.atan2(spoke.end.z, spoke.end.x) + Math.PI * 2) % (Math.PI * 2);
+        const on = ring.reduce((best, p) => (Math.abs(p.a - a) < Math.abs(best.a - a) ? p : best), ring[0]);
+        const out = r.point({ x: Math.cos(a) * (ROAD.r + ROAD.w + 0.5), z: Math.sin(a) * (ROAD.r + ROAD.w + 0.5) });
+        /* Along the door's own path, bends included (see pathOf). */
+        const bends = (pathOf.get(spoke.id as CityPlaceId) ?? []).slice(1, -1).map((p) => r.point(p));
+        r.line(on.id, out, ...bends, r.point(spoke.end));
+      }
+      return r;
+    })();
+
     /* Lamps along the avenue and every path, and round the plaza. */
     {
+      const lamps: Obstacle[] = [];
+      roads.hazards = lamps;
       const spots: { x: number; z: number }[] = [];
       for (let z = PLAZA.r + 5; z < ENTRANCE.z + 4; z += 7) spots.push({ x: -2.6, z }, { x: 2.6, z });
       /* Along each door's path (its bends too), every 8 m, side to side. */
@@ -425,15 +451,21 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       }
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.5;
-        spots.push({ x: Math.cos(a) * (PLAZA.r - 0.6), z: Math.sin(a) * (PLAZA.r - 0.6) });
+        spots.push({ x: Math.cos(a) * PLAZA.r, z: Math.sin(a) * PLAZA.r });
       }
       for (const { x, z } of spots) {
+        // A lamp beside one path can sit directly across another at a junction.
+        if (roads.links.some(([a, b]) => closest(roads.points[a], roads.points[b], { x, z }).d < 1.2)) continue;
+        if (lamps.some((other) => Math.hypot(other.x - x, other.z - z) < 1.8)) continue;
         const lamp = group(x, 0, z);
+        lamp.name = "city-lamp";
         add(lamp, new CylinderGeometry(0.07, 0.1, 2.4, 8), "#312e81", 0, 1.2);
         const bulb = add(lamp, new SphereGeometry(0.2, 10, 8), "#f9a8d4", 0, 2.5, 0, { glow: true });
         if (motion) motions.add(bulb, { motion: "twinkle", amount: 0.3, speed: 0.8 }, { phase: x + z });
-        obstacles.push({ x, z, r: 0.3 });
-        solids.push({ x, z, r: 0.1 });
+        const clearance = { x, z, r: 0.85 };
+        lamps.push(clearance);
+        obstacles.push(clearance);
+        solids.push({ x, z, r: 0.28 });
       }
     }
 
@@ -501,29 +533,6 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       } });
     });
 
-    /*
-     * The roads everyone keeps to: the avenue from the city's entrance, a walk
-     * round the plaza (on the paving, clear of the fountain), and the path up
-     * to each door.
-     */
-    const roads: Roads = (() => {
-      const r = createRoads();
-      const WALK_R = PLAZA.r - 1.4;
-      const spokes = [...CITY_PLACES.map((p) => ({ id: p.id as string, end: doorFront(p, 1.6) })), { id: "avenue", end: { x: ENTRANCE.x, z: ENTRANCE.z } }];
-      const angles = [...Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2), ...spokes.map((s) => Math.atan2(s.end.z, s.end.x))].map((a) => (a + Math.PI * 2) % (Math.PI * 2));
-      const ring = [...new Set(angles.map((a) => Math.round(a * 1000) / 1000))].sort((a, b) => a - b).map((a) => ({ a, id: r.point({ x: Math.cos(a) * WALK_R, z: Math.sin(a) * WALK_R }) }));
-      ring.forEach((p, i) => r.link(p.id, ring[(i + 1) % ring.length].id));
-      for (const spoke of spokes) {
-        const a = (Math.atan2(spoke.end.z, spoke.end.x) + Math.PI * 2) % (Math.PI * 2);
-        const on = ring.reduce((best, p) => (Math.abs(p.a - a) < Math.abs(best.a - a) ? p : best), ring[0]);
-        const out = r.point({ x: Math.cos(a) * (ROAD.r + ROAD.w + 0.5), z: Math.sin(a) * (ROAD.r + ROAD.w + 0.5) });
-        /* Along the door's own path, bends included (see pathOf). */
-        const bends = (pathOf.get(spoke.id as CityPlaceId) ?? []).slice(1, -1).map((p) => r.point(p));
-        r.line(on.id, out, ...bends, r.point(spoke.end));
-      }
-      return r;
-    })();
-
     /**
      * A neighbour's visit: along the road to the door, open it, walk in (gone
      * from sight and from the crowd), a while inside, then out the same door.
@@ -588,6 +597,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     type FriendActor = {
       id: string;
       crowdId: string;
+      visual: ReturnType<typeof friendAvatar>;
       generation: string;
       revision: number;
       g: Group;
@@ -615,6 +625,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       stopFriend(friend);
       crowd.remove(friend.crowdId);
       clearTag(friend);
+      friend.visual.clear();
       friend.g.traverse((part) => (part as Mesh).geometry?.dispose());
       root.remove(friend.g);
     };
@@ -631,16 +642,20 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           if (value.state === "entered") continue;
           const start = value.state === "arrived" ? frontOf(value.place) : { x: 2, y: 0, z: AVENUE.z };
           const actor = createActor(start, Math.PI);
-          const g = visitorBody(friendTone);
+          const g = group(0, 0, 0);
+          const fallback = visitorBody(friendTone);
+          g.add(fallback);
+          const visual = friendAvatar(three, root, fallback);
           g.position.set(start.x, start.y, start.z);
           const crowdId = `city-friend-${value.generation}`;
           g.name = crowdId;
           actor.solids(solids, { radius: 0.3 });
           actor.steer(crowd.steerFor(crowdId));
           crowd.add({ id: crowdId, at: () => actor.pose(), radius: 0.35 });
-          friend = { id: value.id, crowdId, generation: value.generation, revision: -1, g, actor, label: "" };
+          friend = { id: value.id, crowdId, generation: value.generation, revision: -1, g, actor, visual, label: "" };
           friends.set(value.id, friend);
         }
+        friend.visual.dress(value.appearance);
         const name = value.nickname || label;
         if (friend.label !== name) {
           clearTag(friend);
@@ -648,6 +663,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           friend.tag = sign(name, friendTone, 1.6, true);
           friend.g.add(friend.tag);
         }
+        if (friend.tag) friend.tag.position.y = value.appearance ? 2.45 : 1.6;
         if (friend.revision >= value.revision) continue;
         friend.revision = value.revision;
         stopFriend(friend);
@@ -663,6 +679,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           active.actor.place(front, Math.atan2(place.at.x - front.x, place.at.z - front.z));
         } else if (value.state === "entered") {
           const door = doors.get(value.place);
+          const portal = portals.get(value.place);
+          if (motion && portal) {
+            void enterPortal(env, portal, { hide: () => { if (live()) removeFriend(active); } });
+            continue;
+          }
           if (!motion || !door) {
             removeFriend(active);
             continue;
@@ -831,8 +852,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           person.g.position.set(pose.x, pose.y + pose.bob, pose.z);
           person.g.rotation.y = pose.yaw;
         }
-        for (const { actor, g } of friends.values()) {
+        for (const { actor, g, visual } of friends.values()) {
           const pose = actor.step(dt);
+          visual.draw(pose);
           g.position.set(pose.x, pose.y + pose.bob, pose.z);
           g.rotation.y = pose.yaw;
         }

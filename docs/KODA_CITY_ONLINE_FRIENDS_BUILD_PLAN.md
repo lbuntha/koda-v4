@@ -1,12 +1,12 @@
 # Koda City online friends build plan
 
-**Status** — M1 and M2 are implemented with one FastAPI process and in-memory presence. The local demo and M2 rollout have separate flags. The owner’s VPS checks are pending. M3 is deferred.
+**Status** — M1 and M2 are implemented with one FastAPI process and in-memory presence. The local demo and M2 rollout have separate flags. The owner confirmed online visibility on the VPS. M3.1 implements personalized 3D avatars and all 13 City routes. Two-device visual acceptance is pending.
 
 **Timing** — Build after the launch priorities (Khmer, parents, grade 1–6 math and reading), or only a small M1 demo first. On 2026-12-17 the VPS had 16 learners and 3 accepted buddy pairs, so most children would see only simulated neighbours until buddies are common.
 
 **Resume prompt**
 
-> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and the M2 runbook. Confirm the verification record, finish the requested follow-up checks or fix findings from the two-device test. Start M3 only if requested.
+> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and the M2 runbook. Confirm the verification record, finish the requested follow-up checks or fix findings from the two-device test. Run the M3.1 two-device check and address any feedback before expanding the pilot. Leave crowd and transport work for M3.2.
 
 For subsequent work, substitute the next milestone number. Keep the plan and test record current. No prior chat is needed.
 
@@ -21,7 +21,7 @@ The design shares a friend's activity and destination. Each device animates the 
 - **One API process.** The VPS runs FastAPI as a single uvicorn process (`server/Dockerfile`, no workers). In-process memory is shared by every request, so no shared store is needed until there is more than one process.
 - **A small, shared VPS.** 2 CPUs and 8 GB, shared with other projects. Every new container costs memory, updates and backups.
 - **Polling already works there.** Play Together rooms poll once a second (`src/group/useRoom.ts`: `POLL_MS` 1 s, slowing to 3 s after misses, paused when the tab is hidden; `server/app/routers/rebus_rooms.py`), through the existing proxies and on phones with unstable internet.
-- **Scale target.** Launch goal is 2,000 children. If 5–10% are in City at once, measure 100–200 concurrent clients and 100–200 polls per second before activity writes. Measure API query cost and 3D performance on low-end Android phones before expanding (see M3).
+- **Scale target.** Launch goal is 2,000 children. If 5–10% are in City at once, measure 100–200 concurrent clients and 100–200 polls per second before activity writes. Measure API query cost and 3D performance on low-end Android phones before expanding (see M3.2).
 
 ## How it serves Koda
 
@@ -45,7 +45,7 @@ Recheck these entry points before editing. Keep the existing frontend, FastAPI s
 | `src/lib/leaderboardApi.ts`, `server/app/repos/buddies.py`, `server/app/routers/leaderboard.py` | Reuse accepted relationships, block/removal rules and permitted buddy nickname. Existing leaderboard sharing alone does not grant live sharing. |
 | `server/app/main.py`, `deps.py`, `security/`, `routers/`, `services/` | Match FastAPI authentication, permissions, tests and /v1 route registration. Existing group games keep their polling. |
 | `src/group/useRoom.ts`, `server/app/routers/rebus_rooms.py` | The 1-second polling pattern (backoff, pause when hidden) to copy for presence in M1. |
-| `server.ts`, `deploy/vps/` | Browser uses the same-origin /v1 proxy. Plain HTTP polling needs no proxy changes. A WebSocket (M3, only if measured need) would need upgrade routing through the dev path and the deployed proxies. |
+| `server.ts`, `deploy/vps/` | Browser uses the same-origin /v1 proxy. Plain HTTP polling needs no proxy changes. A WebSocket (M3.2, only if measured need) would need upgrade routing through the dev path and the deployed proxies. |
 
 ## M1 — Smallest useful demo
 
@@ -91,7 +91,7 @@ Recheck these entry points before editing. Keep the existing frontend, FastAPI s
 | 6 | In Shop, tap Back to Home. In Koda’s room choose Go outside → Just walk around. Pick a destination, then tap the ground. | Friend reappears once and stops the old trip. |
 | 7 | Reverse roles, refresh midway, then disconnect | Both directions work. Snapshot recovers the roster. No ghost after expiry. |
 
-Try two isolated browser profiles first, then two physical devices using the same HTTPS VPS deployment. Record which were actually tested. Target visible response within about two seconds with 1-second polling on a healthy connection. Measure it before claiming success; if it feels slow, record the delay and which steps were affected before choosing a transport in M3.
+Try two isolated browser profiles first, then two physical devices using the same HTTPS VPS deployment. Record which were actually tested. Target visible response within about two seconds with 1-second polling on a healthy connection. Measure it before claiming success; if it feels slow, record the delay and which steps were affected before choosing a transport in M3.2.
 
 **Required checks** — An unrelated third account sees nothing. Block, removal, expired login, invalid learner selection and disabled demo all deny access. Test reconnect, stale trip completion, duplicate sessions, background/resume and actor cleanup. Ensure the original neighbourhood, offline city, reduced motion and non-WebGL navigation still work. In reduced motion use stationary updates or a text status.
 
@@ -151,12 +151,24 @@ Try two isolated browser profiles first, then two physical devices using the sam
 
 - The VPS returned HTTP 403 on join for disabled sharing. The accepted test pair had both options off. Verify the correct learner under Leaderboard when display names repeat. Sharing applies to all eligible accepted buddies. Keep both settings opt-in.
 - The client now distinguishes **Sharing off**, **Reconnecting**, and **Friends unavailable** from a successful empty roster. The City button sits below Back. A new lease restores idle City visibility after approval or reconnect without replaying an old trip. The focused web checks covered these changes, including a passing rerun of all five polling tests after updating the Away sequence expectation.
-- Next, ship the updated frontend. On older clients reload both screens after saving the choices. Use two foreground windows or devices and select School or Shop from Places. Check for a labeled visitor in each direction, then confirm that Back removes the visitor. Background tabs send Away. The small unlabelled neighbours are simulated. M2 shares destination events, so free ground movement is not mirrored.
+- Both settings were verified on for the accepted test pair. The owner saw online status and a friend name. M2 uses a generic purple street visitor and a separate profile image in Friends. On older clients reload both screens after saving the choices. Use two foreground windows or devices and select School or Shop from Places. Check for a labeled visitor in each direction, then confirm that Back removes the visitor. Background tabs send Away. The small unlabelled neighbours are simulated. M2 shares destination events, so free ground movement is not mirrored.
 
-## M3 — A populated city and scale-ready pilot
+## M3.1 — Show each friend's Koda avatar in City
 
-- [ ] Map supported public destinations centrally through CityPlaceId and screen transitions. Include Library, Fun Park and other enabled places. Handle direct navigation, doors, returns, route changes, and joining a journey in progress. Use server start time, origin anchor and estimated duration. Reconcile with confirmed arrival. Never invent trips for friends already inside.
-- [ ] Use each friend's approved Koda avatar and outfit via existing avatar and wardrobe tools. Send only validated cosmetic IDs. Cache shared assets, clone independent rigs, use simpler distant models and handle missing assets. Protect against stale asynchronous avatar loads.
+**Goal** — Two approved buddies recognize each other by their own 3D Koda and equipped outfit as they walk to any of the 13 destinations. Keep M2 polling, consent rules and Friends list.
+
+- [x] Trace the local avatar and wardrobe choices to their saved source. Include only validated public cosmetic IDs in authorized City snapshots when identity and activity sharing permit. Keep private inventory, asset URLs and account details out of the response.
+- [x] In `cityScene.ts`, attach an independent avatar rig to the existing friend actor. Reuse the avatar loader, animation driver and existing GLB assets. Preserve the name label, pose, route and door animation when the model loads or the outfit changes. Keep the generic visitor visible during loading and on failure.
+- [x] Discard late loads after departure, replacement, permission changes or scene teardown. Release owned resources without disposing shared assets. Fall back to a generic visitor when identity approval is withdrawn. Remove the street actor when activity access ends.
+- [x] Publish walking, redirect and arrival for all 13 places over the online protocol. AI & Robotics, Sports and Café remain closed. Entering Home or an Adventure session returns to generic online status. Public lobbies can show the place. Private activities and arbitrary ground coordinates stay hidden.
+- [x] Keep lamp posts at least 1.2 scene units from every road segment. Plan detours on shortcuts with 0.85 units of clearance. Verify the route between two points on opposite sides of a post.
+- [ ] Verify personalized avatars visually on two devices. Reload both clients after deployment. If a friend still uses the purple visitor, check buddy identity approval and model loading. Online status by itself does not grant avatar access.
+
+**Two-device exit test** — Choose distinct outfits on two approved test profiles. Keep both devices in the foreground. On each screen verify the other learner's matching Koda, outfit and permitted label. Walk toward School, redirect to Library, enter and return. Repeat toward Fun Park and a closed building. Check lamp clearance at junctions. Check for one moving avatar per friend and no lingering model after Back. Record device details and any visible delay.
+
+## M3.2 — More destinations, crowds and scaling
+
+- [ ] Improve direct navigation, returns and joining a journey in progress. Use server start time, origin anchor and estimated duration. Reconcile with confirmed arrival. Never invent trips for friends already inside.
 - [ ] Support many simultaneous walkers. Start with the existing budget of 14 pedestrians, up to 8 real friends and 4–6 detailed nearby avatars. Fill spare slots with neighbours. Prioritize visible friends and keep assignments stable. Keep every authorized online friend in the panel. Tune limits using measured frame time, memory, loading and heat on representative phones. Consider 15–20 pedestrians only if measurements support it.
 - [ ] Add a development-only scenario simulator using the same visitor contract for zero, two, eight and crowded groups. Include crossing paths, reroutes, simultaneous entry, reconnects and permission changes. Keep synthetic visitors separate from production data.
 - [ ] **Only if the API moves to multiple workers or replicas**, add Redis then: a pinned image on the internal API network (no host port, health check, restart policy, memory budget), with `deploy.sh` pulling it and the no-pull option preserved. Implement the M1 store interface on Redis (TTL keys, Pub/Sub notifications) and test event delivery across workers. Keep MongoDB for durable permissions and relationships. Use expiring presence records, atomic session ownership, ordered revisions and cross-worker notifications. Each worker owns its local sockets. Route only to authorized subscribers. Reconcile missed notifications through fresh snapshots, periodic expiry checks and resync after Redis reconnect. If shared state fails, suspend online sharing and retain local play.
@@ -181,5 +193,6 @@ Roll out behind a disabled-by-default switch. Keep normal City usable with the f
 | --- | --- | --- |
 | M1 two-client VPS demo, in-memory store, 1 s polling | Implemented | Run the VPS acceptance script with two synthetic profiles and record the owner’s feedback. |
 | M2 permissions, Friends UI, study nudge, no pay, screen time | Implemented | Try the M2 runbook and record departure timing on two devices. |
-| M3 population, then Redis/WebSocket only if measured | Deferred | Before multi-worker rollout or if polling measures too slow. |
+| M3.1 personalized 3D Koda, outfit and all destinations | Implemented | Verify both directions on two devices with different outfits. |
+| M3.2 population, then Redis/WebSocket only if measured | Deferred | Before multi-worker rollout or if polling measures too slow. |
 | M4 interactions | Optional | Prioritize from feedback. |

@@ -5,7 +5,7 @@ import { currentLearnerId } from "./learnerProgress";
 import { SessionAPI } from "./sync/session";
 import { companionAvatar, companionKey, companionProfile, saveCompanion } from "./companionProfile";
 
-function currentAvatar(): KodaAvatarId {
+export function currentAvatar(): KodaAvatarId {
   return companionAvatar(currentLearnerId()) ?? ChildSettingsAPI.current().kodaAvatar;
 }
 

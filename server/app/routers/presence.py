@@ -11,7 +11,7 @@ from app.deps import CurrentPrincipal, Db
 from app.errors import AppError, BadRequest, NotFound
 from app.repos import buddies, learners
 from app.security.permissions import principal_can
-from app.services.city_presence import Activity, CityPresence, Place
+from app.services.city_presence import Activity, CityPresence
 from app.settings import settings
 
 router = APIRouter(prefix="/presence", tags=["presence"])
@@ -25,7 +25,7 @@ class Command(BaseModel):
     generation: UUID | None = None
     sequence: int | None = Field(default=None, ge=1, le=2_147_483_647)
     state: Activity | None = None
-    place: Place | None = None
+    place: Literal["school", "shop"] | None = None
 
 
 @dataclass(frozen=True)
@@ -78,21 +78,21 @@ async def active_device(db: Db, device: str, learner: str, family: str) -> bool:
 Viewer = Annotated[DemoViewer, Depends(authorized)]
 
 
-async def read_command(request: Request) -> Command:
+async def read_command[CommandType: Command](request: Request, schema: type[CommandType]) -> CommandType:
     payload = bytearray()
     async for chunk in request.stream():
         if len(payload) + len(chunk) > 1024:
             raise AppError(413, "presence_body_too_large", "City request is too large.")
         payload.extend(chunk)
     try:
-        return Command.model_validate_json(payload)
+        return schema.model_validate_json(payload)
     except ValidationError as exc:
         raise BadRequest("Invalid City command.") from exc
 
 
 @router.post("")
 async def publish(viewer: Viewer, request: Request):
-    body = await read_command(request)
+    body = await read_command(request, Command)
     store: CityPresence = request.app.state.city_presence
     ttl = settings().city_presence_ttl_seconds
     if body.action == "join":

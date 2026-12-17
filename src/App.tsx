@@ -524,7 +524,17 @@ export default function App() {
   const [shopPublic, setShopPublic] = useState(true);
   const schoolLobby = activeTab === "game" && learnCategory === "lessons"
     && !selectedLearnSkillId && !learnSubject && !playTogether && !rebusOpen && !studying;
-  const publicVisitScreen = publicVisit?.place === "school" ? schoolLobby : activeTab === "shop" && shopPublic;
+  const learnLobby = activeTab === "game" && !studying && !selectedLearnSkillId && !rebusOpen;
+  const publicScreens: Partial<Record<CityPlaceId, boolean>> = {
+    school: schoolLobby,
+    shop: activeTab === "shop" && shopPublic,
+    library: learnLobby && learnCategory === "books" && !libraryReaderOpen,
+    art: learnLobby && learnCategory === "trace" && !traceDeep,
+    science: learnLobby && learnCategory === "lessons" && learnSubject === "science",
+    funpark: learnLobby && learnCategory === "lessons" && playTogether,
+    community: activeTab === "friends",
+  };
+  const publicVisitScreen = publicVisit && publicScreens[publicVisit.place];
   const publicPlace = learner && publicVisit?.learner === learner && publicVisitScreen
     && !appClosed && !profileSheetOpen ? publicVisit.place : undefined;
   useEffect(() => {
@@ -1583,12 +1593,10 @@ export default function App() {
                 from={cityFrom}
                 to={cityTo}
                 onBack={() => setActiveTab("home")}
-                onOpen={(opens) => {
+                onOpen={(opens, destination) => {
                   setInRound(false);
                   setCityTo(undefined);
-                  if (learner && (opens.kind === "learn" || opens.kind === "shop")) {
-                    setPublicVisit({ learner, place: opens.kind === "learn" ? "school" : "shop" });
-                  }
+                  if (learner) setPublicVisit({ learner, place: destination });
                   if (opens.kind === "home") {
                     setHomeStart({ fromOutside: true });
                     setActiveTab("koda-home");

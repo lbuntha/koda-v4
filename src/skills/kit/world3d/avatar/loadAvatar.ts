@@ -32,6 +32,7 @@ export interface AvatarPoseInput extends Partial<AvatarPose> {
 
 export interface KodaAvatarHandle {
   root: Object3D;
+  standIn?: boolean;
   setPose(pose: AvatarPoseInput): void;
   dispose(): void;
 }
@@ -74,7 +75,8 @@ export async function loadKodaAvatar(
       import("./accessories"),
     ]);
     const { scene: model } = await new GLTFLoader().loadAsync(KODA_MODEL_URLS[avatar]);
-    if (!signal.aborted) {
+    if (signal.aborted) disposeTree(model);
+    else {
       fitUpperBody(model, outfit ?? {});
       body.remove(standIn);
       disposeTree(standIn);
@@ -89,6 +91,7 @@ export async function loadKodaAvatar(
 
   return {
     root,
+    standIn: !rig,
     setPose(pose) {
       const stride = pose.stride ?? 0;
       rig?.({ stride, blink: pose.blink ?? 0, delight: pose.delight ?? 0, wave: pose.wave ?? 0, landing: pose.landing ?? 0, talk: pose.talk ?? 0, yawn: pose.yawn ?? 0, point: pose.point ?? 0 });

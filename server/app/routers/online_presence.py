@@ -1,23 +1,51 @@
 """Online status and public in-app activity between opted-in buddies."""
 
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, Request, Response
 from motor.motor_asyncio import AsyncIOMotorCollection
-from pydantic import BaseModel, ConfigDict, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from app.deps import CurrentPrincipal, Db
 from app.errors import BadRequest, Conflict, Forbidden, NotFound
 from app.repos import buddies, learners
-from app.routers.presence import active_device, read_command
+from app.routers.presence import Command, active_device, read_command
 from app.security.permissions import principal_can
 from app.security.policy import canonical_role
-from app.services.city_presence import CityPresence, Lease
+from app.services import shop
+from app.services.city_presence import CityPresence, Lease, Place
 from app.settings import settings
 
 router = APIRouter(prefix="/online-presence", tags=["presence"])
+
+
+class Appearance(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    avatar: Literal["bear", "bunny", "fox", "penguin", "owl", "piko"]
+    items: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(max_length=5)
+
+
+class OnlineCommand(Command):
+    place: Place | None = None
+    appearance: Appearance | None = None
+
+
+async def public_appearance(db: Db, viewer: "Viewer", appearance: Appearance) -> dict:
+    """Only share owned wardrobe IDs from the deployment catalogue."""
+    worn = {}
+    if appearance.items:
+        rule = (await shop.rules(db, "shop"))["shop"]
+        items = rule.get("items") if isinstance(rule.get("items"), list) else shop.SHIPPED_ITEMS
+        bodies = [doc["body"] for doc in await shop.records(db, viewer.family, viewer.learner)]
+        for item in items:
+            if not isinstance(item, dict) or item.get("hidden") or item.get("id") not in appearance.items:
+                continue
+            kind = item.get("kind")
+            if kind in ("hat", "glasses", "top", "pants", "shoes") and shop.owns(bodies, item["id"]):
+                worn[kind] = item["id"]
+    return {"avatar": appearance.avatar, "items": list(worn.values())}
 
 
 class Sharing(BaseModel):
@@ -82,6 +110,7 @@ async def save_settings(learner_id: str, body: Sharing, db: Db, p: CurrentPrinci
 @dataclass(frozen=True)
 class Viewer:
     learner: str
+    family: str
     device: str
     consent: dict
 
@@ -98,7 +127,7 @@ async def authorized(db: Db, p: CurrentPrincipal, request: Request) -> Viewer:
     setting = consent(row)
     if not setting:
         raise Forbidden("Online sharing is off.", "presence_opted_out")
-    return Viewer(p.learner_id, p.device_id, setting)
+    return Viewer(p.learner_id, p.family_id, p.device_id, setting)
 
 
 ActiveViewer = Annotated[Viewer, Depends(authorized)]
@@ -112,8 +141,12 @@ def owned(store: CityPresence, viewer: Viewer, generation: UUID) -> Lease:
 
 
 @router.post("")
-async def publish(viewer: ActiveViewer, request: Request):
-    body = await read_command(request)
+async def publish(viewer: ActiveViewer, request: Request, db: Db):
+    body = await read_command(request, OnlineCommand)
+    if body.state == "entered" and body.place in ("ai", "sports", "cafe"):
+        raise BadRequest("This City destination is closed.")
+    if body.appearance and (body.action != "update" or body.state not in ("idle", "walking", "arrived")):
+        raise BadRequest("Appearance is only available on the street.")
     store: CityPresence = request.app.state.online_presence
     ttl = settings().city_presence_ttl_seconds
     if body.action == "join":
@@ -137,7 +170,11 @@ async def publish(viewer: ActiveViewer, request: Request):
         if body.sequence is None or body.state is None or ((body.state in ("idle", "online")) != (body.place is None)):
             raise BadRequest("Invalid online activity.")
         if viewer.consent.get("activity") is True:
-            store.update(lease, body.sequence, body.state, body.place, ttl)
+            appearance = await public_appearance(db, viewer, body.appearance) if body.appearance else None
+            lease = owned(store, viewer, body.generation)
+            if body.sequence > lease.sequence:
+                store.update(lease, body.sequence, body.state, body.place, ttl)
+                lease.appearance = appearance
         else:
             store.update(lease, body.sequence, "online", None, ttl)
     return Response(status_code=204)
@@ -198,6 +235,7 @@ async def snapshot(
                 "away": away,
                 "state": lease.state if visible_activity else "online",
                 **({"place": lease.place} if visible_activity and lease.place else {}),
+                **({"appearance": lease.appearance} if approved and visible_activity and lease.appearance else {}),
                 **({"nickname": identity.get("nickname"), "avatarSeed": row.get("avatarSeed")} if approved else {}),
             })
     response.headers["Cache-Control"] = "no-store"

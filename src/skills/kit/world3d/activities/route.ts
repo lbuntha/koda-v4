@@ -11,7 +11,7 @@ export interface Obstacle {
 type P = { x: number; z: number };
 
 /** Closest approach of the segment a→b to a point, and where along it (0..1). */
-function closest(a: P, b: P, c: P): { d: number; t: number } {
+export function closest(a: P, b: P, c: P): { d: number; t: number } {
   const dx = b.x - a.x;
   const dz = b.z - a.z;
   const len2 = dx * dx + dz * dz;
