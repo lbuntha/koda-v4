@@ -80,10 +80,33 @@ describe("City polling", () => {
     expect(show).toHaveBeenLastCalledWith([]);
   });
 
+  it("restores the City actor when sharing is enabled during an open visit", async () => {
+    const status = vi.fn();
+    responses
+      .mockRejectedValueOnce(new ApiError(403, "presence_opted_out", "Off"))
+      .mockResolvedValueOnce({ version: 1, generation: "local" })
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValue(snapshot);
+    client = openCityPresence("learner", "device", show, {
+      online: true, status, resume: () => ({ state: "idle" }),
+    });
+    client.publish({ state: "walking", place: "school" });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(status).toHaveBeenLastCalledWith("sharingOff");
+    expect(show).toHaveBeenLastCalledWith([]);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(responses.mock.calls[2][1]?.body).toEqual({
+      version: 1, action: "update", generation: "local", sequence: 1, state: "idle",
+    });
+    expect(status).toHaveBeenLastCalledWith("ready");
+    expect(show).toHaveBeenLastCalledWith([remote]);
+  });
+
   it("sends away immediately on hide and a keepalive leave if the page closes", async () => {
     const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     responses
       .mockResolvedValueOnce({ version: 1, generation: "local" })
+      .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(snapshot)
       .mockResolvedValue(undefined);
     client = openCityPresence("learner", "device", show, {
@@ -94,7 +117,7 @@ describe("City polling", () => {
     document.dispatchEvent(new Event("visibilitychange"));
     expect(responses.mock.calls.at(-1)).toEqual([
       "/online-presence",
-      expect.objectContaining({ keepalive: true, body: { version: 1, action: "away", generation: "local", sequence: 1 } }),
+      expect.objectContaining({ keepalive: true, body: { version: 1, action: "away", generation: "local", sequence: 2 } }),
     ]);
     window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: false }));
     expect(responses.mock.calls.at(-1)).toEqual([

@@ -101,6 +101,16 @@ describe("Koda City", () => {
     expect(screen.queryByText("Mango is at School. Go too?")).toBeNull();
   });
 
+  it("explains disabled sharing instead of reporting zero friends", () => {
+    render(<KodaCityPage onBack={vi.fn()} onOpen={vi.fn()} online={{
+      enabled: true, connection: "sharingOff", friends: [],
+      publish: vi.fn(), alreadyOffered: () => false, dismiss: vi.fn(),
+    }} />);
+    expect(screen.queryByText(/0 online/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Sharing off/ }));
+    expect(screen.getByText(/Both buddies need to share activity/)).toBeTruthy();
+  });
+
   it("opens the Friends panel and shows a status-only friend without a destination", () => {
     render(<KodaCityPage onBack={vi.fn()} onOpen={vi.fn()} online={{
       enabled: true,

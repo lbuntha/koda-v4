@@ -80,6 +80,9 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
         });
         if (joined.version !== VERSION) throw new Error("Unknown City protocol.");
         generation = joined.generation;
+        // A fresh online lease defaults to status only. Restore City visibility
+        // after consent or reconnect without replaying an earlier destination.
+        pending ??= options?.resume();
       }
       if (closed) return;
       if (!visible()) {
@@ -120,7 +123,7 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
           generation = undefined;
           pending = undefined;
           show([]);
-          options.status("unavailable");
+          options.status("sharingOff");
           delay = 5000;
           return;
         }

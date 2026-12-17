@@ -145,7 +145,13 @@ Try two isolated browser profiles first, then two physical devices using the sam
 
 - The focused web suite passed 75 tests, with two additional targeted checks for immediate scene removal and private Shop tabs. It covered the Friends panel, one School nudge per buddy, preserving coins and XP on City actions, City screen time, English and Khmer catalogs, and the browser’s keepalive departure. Type checking passed for application code and the service worker, with the unrelated local preview directory excluded.
 - The final presence API suite passed 10 tests. It covered both sharing choices off by default, parent/student access, mutual opt-in, approved names, status-only visibility, confirmed entry, switching back to generic online status, away, and permission withdrawal. API lint and both Compose config checks passed.
-- The local two-learner test through the frontend proxy observed the clean City departure on the next snapshot, 1.08 seconds after the activity update with a one-second polling wait. The same check verified Away after backgrounding and an empty roster after clean app departure. VPS rollout and visual timing on two physical devices are pending.
+- The local two-learner test through the frontend proxy observed the clean City departure on the next snapshot, 1.08 seconds after the activity update with a one-second polling wait. The same check verified Away after backgrounding and an empty roster after clean app departure. The VPS rollout flag was subsequently verified on. Visual timing on two physical devices is pending.
+
+### M2 troubleshooting and resume
+
+- The VPS returned HTTP 403 on join for disabled sharing. The accepted test pair had both options off. Verify the correct learner under Leaderboard when display names repeat. Sharing applies to all eligible accepted buddies. Keep both settings opt-in.
+- The client now distinguishes **Sharing off**, **Reconnecting**, and **Friends unavailable** from a successful empty roster. The City button sits below Back. A new lease restores idle City visibility after approval or reconnect without replaying an old trip. The focused web checks covered these changes, including a passing rerun of all five polling tests after updating the Away sequence expectation.
+- Next, ship the updated frontend. On older clients reload both screens after saving the choices. Use two foreground windows or devices and select School or Shop from Places. Check for a labeled visitor in each direction, then confirm that Back removes the visitor. Background tabs send Away. The small unlabelled neighbours are simulated. M2 shares destination events, so free ground movement is not mirrored.
 
 ## M3 — A populated city and scale-ready pilot
 

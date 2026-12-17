@@ -16,7 +16,7 @@ interface FriendIdentity {
 
 export type CityFriend = FriendIdentity & CityActivity;
 export type OnlineFriend = FriendIdentity & OnlineActivity & { away: boolean };
-export type PresenceConnection = "ready" | "reconnecting" | "unavailable";
+export type PresenceConnection = "ready" | "sharingOff" | "reconnecting" | "unavailable";
 
 export interface CitySnapshot<Friend = CityFriend> {
   version: 1;

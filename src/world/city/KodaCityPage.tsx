@@ -223,13 +223,15 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
             {online?.enabled ? (
-              <div className="absolute left-3 top-3 z-20">
+              <div className="absolute left-3 z-20" style={{ top: "calc(4rem + env(safe-area-inset-top))" }}>
                 <GlassButton
                   icon={<Users className="size-5" aria-hidden />}
                   aria-expanded={friendsOpen}
                   onClick={() => { setFriendsOpen(!friendsOpen); setWondering(false); setMissionsOpen(false); }}
                 >
-                  {t("friends.onlineFriends.friendsButton", { count: String(online.friends.filter((friend) => !friend.away).length) })}
+                  {online.connection === "ready"
+                    ? t("friends.onlineFriends.friendsButton", { count: String(online.friends.filter((friend) => !friend.away).length) })
+                    : t(`friends.onlineFriends.${online.connection}`)}
                 </GlassButton>
               </div>
             ) : visitor && (

@@ -7932,6 +7932,9 @@
   "friends": {
     "onlineFriends": {
       "title": "Online friends",
+      "sharingOff": "Friends · Sharing off",
+      "sharingHelp": "Online sharing is off. In Leaderboard, a parent or self-managed student can turn on online sharing. Both buddies need to share activity to see each other walk in City.",
+      "unavailable": "Friends unavailable",
       "friendsButton": "Friends · {count} online",
       "online": "Online",
       "away": "Away",

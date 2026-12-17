@@ -4,8 +4,9 @@ import { UIAvatar } from "../ui";
 
 export function OnlineFriends({ view }: { view: OnlinePresenceView }) {
   const { t } = useT();
-  if (view.connection === "reconnecting") {
-    return <p role="status" className="text-sm text-muted">{t("friends.onlineFriends.reconnecting")}</p>;
+  if (view.connection !== "ready") {
+    const message = view.connection === "sharingOff" ? "sharingHelp" : view.connection;
+    return <p role="status" className="text-sm text-muted">{t(`friends.onlineFriends.${message}`)}</p>;
   }
   if (!view.friends.length) {
     return <p role="status" className="text-sm text-muted">{t("friends.onlineFriends.empty")}</p>;
