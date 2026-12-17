@@ -31,14 +31,17 @@ export function gradeFit(ageBand: [number, number] | undefined, grade: LearningG
   return "at";
 }
 
+/** Writing and drawing: the same letter or picture each time, so a replay is a replay. */
+const FIXED_ITEMS = new Set(["koda-trace"]);
+
 /**
- * Whether this learner already finished this course lesson at three stars
- * before `e`. Only course lessons (they carry a level number) — Rebus, Word
- * Guess and practice rounds draw new questions each time, so a "replay" there
- * is new work.
+ * Whether this learner already finished this lesson at three stars before
+ * `e`. Course lessons (they carry a level number) and Trace's letters and
+ * pictures — Rebus, Word Guess and practice rounds draw new questions each
+ * time, so a "replay" there is new work.
  */
 export function alreadyMastered(e: LearningEvent, history: readonly LearningEvent[]): boolean {
-  if (e.type !== "lesson_completed" || e.levelNumber === undefined) return false;
+  if (e.type !== "lesson_completed" || (e.levelNumber === undefined && !FIXED_ITEMS.has(e.skillId))) return false;
   return history.some(
     (h) =>
       h.type === "lesson_completed" &&

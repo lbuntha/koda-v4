@@ -113,7 +113,7 @@ export function TracePage({ onAwardXp, canCreate = false, onGoHome, onDeepChange
     // Drawn already, colour step still to do: open straight on colouring. Decided once, as it opens —
     // earning "can draw" inside the player hands over to colouring there, with its own card.
     if (colorOnOpen)
-      return <ColorPlayer key={`${open.item.id}#color`} item={open.item} afterTrace source={open.source} place={place} xpPerStep={xpOf(open, collections)} ages={ages} onExit={() => setOpen(null)} onAwardXp={onAwardXp} onGoHome={onGoHome} />;
+      return <ColorPlayer key={`${open.item.id}#color`} item={open.item} afterTrace plan={open.plan} source={open.source} place={place} xpPerStep={xpOf(open, collections)} ages={ages} onExit={() => setOpen(null)} onAwardXp={onAwardXp} onGoHome={onGoHome} />;
     if (activityOf(open.item) === "color")
       return <ColorPlayer key={open.item.id} item={open.item} source={open.source} place={place} xpPerStep={xpOf(open, collections)} ages={ages} onExit={() => setOpen(null)} onAwardXp={onAwardXp} onGoHome={onGoHome} />;
     return <TracePlayer key={open.item.id} item={open.item} plan={open.plan} source={open.source} place={place} xpPerStep={xpOf(open, collections)} ages={ages} onExit={() => setOpen(null)} onAwardXp={onAwardXp} onGoHome={onGoHome} />;

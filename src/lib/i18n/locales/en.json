@@ -5441,8 +5441,8 @@
       "removeCover": "Remove",
       "coverNote": "A drawing or a picture, from a description. Without one, the cover item is drawn.",
       "dragHint": "Drag items to change their order.",
-      "xpPerStep": "XP per step",
-      "xpPerStepNote": "What passing one writing step pays at three stars. Two and one star pay less, as in a lesson. Empty uses the app’s {xp} XP.",
+      "xpPerStep": "XP per letter or picture",
+      "xpPerStepNote": "What one letter or picture pays at three stars, shared across its steps (colouring included), like one lesson. Two and one star pay less; a check-up pays a quarter. Empty uses the app’s {xp} XP.",
       "search": "Search collections",
       "total": {
         "one": "{count} collection",

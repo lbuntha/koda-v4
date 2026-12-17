@@ -29,7 +29,8 @@ import { isDone } from "../home";
 import type { TracePlace } from "../player/TracePlayer";
 import { TraceProgress } from "../progress/store";
 import { TraceRecorder } from "../learning";
-import { stepXp } from "../progress/reward";
+import { colourXp, paidSteps } from "../progress/reward";
+import { defaultPlan, type StepPlan } from "../progress/ladder";
 import type { PaintScore } from "./areas";
 import { fillLeftovers } from "./leftovers";
 import { CELL, COVER, GRID, NEARLY, SPECK, areaAt, fadingLines, lineColours, isComplete, maySayDone, seamSources, blankPaint, brush, labelAreas, scorePainting, stepAreas, stepState } from "./areas";
@@ -45,6 +46,8 @@ interface Props {
   source?: { collectionId: string; rev: number };
   place?: TracePlace;
   xpPerStep?: number | null;
+  /** The traced picture's step plan, when colouring is its last step (default by kind). */
+  plan?: StepPlan;
   onGoHome?(): void;
   ages?: AgeRange | null;
   /** The colour step of a traced item: finishing it completes the item; the tracing ladder is left as it is. */
@@ -118,7 +121,7 @@ const INK_LINE = "#1f2544";
 
 type Message = { tone: "correct" | "hint" | "nudge"; title: string; text?: string; action?: { label: string; run(): void }; /** Stays this long (ms) instead of its tone's usual time. */ hold?: number };
 
-export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, place, xpPerStep, onGoHome, afterTrace = false, freePaint = false, ages }: Props) {
+export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, place, xpPerStep, plan, onGoHome, afterTrace = false, freePaint = false, ages }: Props) {
   const { t } = useT();
   /* A colouring page in the learning log, as tracing is (../learning.ts), so a
      finished picture ticks Today's Write step and counts as a day practised.
@@ -780,7 +783,8 @@ export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, 
       // After tracing, the picture is already drawn: colouring it adds `coloredAt`, never a ladder status.
       const first = afterTrace ? !prev.coloredAt : !isDone(prev);
       if (passed && first) {
-        xp = stepXp("learned", score.stars, xpPerStep, ScoringAPI.current());
+        // After tracing: the picture's last step. Colour-only: the whole lesson.
+        xp = colourXp(score.stars, xpPerStep, ScoringAPI.current(), afterTrace ? paidSteps(plan ?? defaultPlan(item), true) : 1);
         if (xp > 0) onAwardXp?.(xp);
       }
       // A colour step after tracing was already counted when the tracing ended.

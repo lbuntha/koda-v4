@@ -175,6 +175,17 @@ describe("paying for learning", () => {
     expect(alreadyMastered(again, [round(2, { id: "e1", levelNumber: 1, ts: "2026-12-07T08:00:00Z" }), again])).toBe(false);
   });
 
+  it("pays a letter or picture traced again after three stars like a mastered lesson", () => {
+    CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
+    const trace = (id: string, stars: number, ts: string) =>
+      round(stars, { id, skillId: "koda-trace", lessonId: "garden-friends-butterfly", ts });
+    const first = trace("t1", 3, "2026-12-07T08:00:00Z");
+    const again = trace("t2", 3, "2026-12-07T09:00:00Z");
+    expect(alreadyMastered(again, [first, again])).toBe(true);
+    expect(alreadyMastered(again, [trace("t1", 2, "2026-12-07T08:00:00Z"), again])).toBe(false);
+    expect(alreadyMastered(first, [first])).toBe(false);
+  });
+
   it("pays group play per correct answer plus the finishing bonus", () => {
     CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
     const group = round(1, { group: true, correctFirstTry: 6 } as Partial<LearningEvent>);

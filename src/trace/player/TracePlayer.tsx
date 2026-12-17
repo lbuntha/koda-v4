@@ -18,7 +18,7 @@ import { PracticeRoundCompleteModal } from "../../skills/kit/chrome/RoundComplet
 import { isVoiceEnabled, playSound } from "../../utils/audio";
 import { say, stop as stopVoice } from "../../library/voice";
 import type { AgeBand, Sensitivity, StepId, TraceItem } from "../geometry/types";
-import { isGuidedStep, lookOf, modeOf } from "../geometry/types";
+import { colorsAfter, isGuidedStep, lookOf, modeOf } from "../geometry/types";
 import { strokePolyline } from "../geometry/bezier";
 import { ColorPlayer } from "../paint/ColorPlayer";
 import { needsColoring } from "../home";
@@ -37,7 +37,7 @@ import { RECHECK_DAYS, applyAttempt, defaultPlan, isRecheckDue, passes as passes
 import { TraceRecorder } from "../learning";
 import type { AgeRange } from "../../lib/ages";
 import { TraceProgress } from "../progress/store";
-import { stepXp } from "../progress/reward";
+import { paidSteps, stepXp } from "../progress/reward";
 import { ScoringAPI } from "../../lib/scoring";
 import type { ReportReason } from "../data/api";
 import { reportProblem } from "../data/shelf";
@@ -419,7 +419,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
         const times = ruleFor(plan, ladderStep).times;
         if (event === "stay" && r.progress.passes > 0 && times > 1) passes = { done: r.progress.passes, of: times };
       }
-      xp = stepXp(event, result.stars, xpPerStep, ScoringAPI.current());
+      xp = stepXp(event, result.stars, xpPerStep, ScoringAPI.current(), paidSteps(plan, colorsAfter(item)));
       if (xp > 0) onAwardXp?.(xp);
     }
     const milestone = event === "canDo" || event === "learned" || event === "rechecked" ? event : null;
@@ -778,7 +778,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   );
 
   if (colorStep === "on")
-    return <ColorPlayer key={`${item.id}#color`} item={item} afterTrace source={source} place={place} xpPerStep={xpPerStep} ages={ages} onExit={onExit} onAwardXp={onAwardXp} onGoHome={onGoHome} />;
+    return <ColorPlayer key={`${item.id}#color`} item={item} afterTrace plan={plan} source={source} place={place} xpPerStep={xpPerStep} ages={ages} onExit={onExit} onAwardXp={onAwardXp} onGoHome={onGoHome} />;
 
   return (
     <div className="@container mx-auto flex w-full max-w-6xl flex-col gap-4 pb-8">
