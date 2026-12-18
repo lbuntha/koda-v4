@@ -1,0 +1,240 @@
+#!/bin/bash
+# Ship from this Mac: GitHub and the VPS stay in step with one tested commit.
+#
+#   deploy/ship.sh github            merge, test, push main + buntha + kakada
+#   deploy/ship.sh vps               the same, then deploy that commit to the VPS
+#   deploy/ship.sh status            where main, buntha, kakada and the VPS are
+#   deploy/ship.sh test              merge + test only; pushes nothing
+#   options: --skip-tests            only when the owner says so
+#
+# Work happens in a clean worktree, so the working folder is never touched and
+# uncommitted edits never ship:
+#   1. fetch; start from local main and merge in origin/main, origin/buntha and
+#      origin/kakada (friends' work). A conflict stops here, nothing is pushed.
+#   2. quick checks on that exact commit (a few minutes): app type-check and
+#      the vitest files related to what changed since origin/main; API ruff,
+#      "does it start" and the pytest files for what changed (in the dev api
+#      image: Python 3.12 + ffmpeg, like GitHub's runner). The full suite is
+#      GitHub's job after the push — this 8 GB Mac cannot run it in time.
+#      A commit that passed once is remembered, so `vps` after `github` is quick.
+#   3. push the one commit to main, buntha and kakada together (--atomic).
+#   4. bring local main forward to it (skipped, with a warning, if an
+#      uncommitted edit is in the way).
+#   vps only:
+#   5. refuse if the VPS runs a commit that this one does not contain
+#      (another session deployed newer work).
+#   6. deploy/vps/push-from-mac.sh <commit>, then confirm the VPS really runs it.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+VPS="${VPS:-root@37.44.244.129}"
+BRANCHES=(main buntha kakada)
+PASSED="$REPO/.git/ship-passed"
+STATE="$REPO/.git/ship"
+mkdir -p "$STATE"
+
+MODE="${1:-}"; shift || true
+SKIP_TESTS=0
+for arg in "$@"; do
+  case "$arg" in
+    --skip-tests) SKIP_TESTS=1 ;;
+    *) echo "unknown option: $arg"; exit 2 ;;
+  esac
+done
+
+say()  { printf '\n\033[1m→ %s\033[0m\n' "$*"; }
+fail() { printf '\n\033[31m✗ %s\033[0m\n' "$*"; exit 1; }
+g()    { git -C "$REPO" "$@"; }
+
+vps_commits() {  # every commit tag on the image the VPS app runs
+  ssh -o ConnectTimeout=20 "$VPS" '
+    id=$(docker image inspect -f "{{.Id}}" ghcr.io/lbuntha/koda-app:local 2>/dev/null) || exit 0
+    docker images --no-trunc --format "{{.Tag}} {{.ID}}" ghcr.io/lbuntha/koda-app | awk -v id="$id" "\$2==id {print \$1}"
+  ' | grep -vE '^(local|prev|latest)$' || true
+}
+
+status() {
+  g fetch -q origin
+  for b in "${BRANCHES[@]}"; do
+    printf '%-8s %s\n' "$b" "$(g log -1 --format='%h %s' "origin/$b" | cut -c1-80)"
+  done
+  printf '%-8s %s\n' "local" "$(g log -1 --format='%h %s' HEAD | cut -c1-80)"
+  printf '%-8s %s\n' "vps" "$(vps_commits | tr '\n' ' ')"
+}
+
+case "$MODE" in
+  github|vps|test) ;;
+  status) status; exit 0 ;;
+  *) sed -n 2,8p "$0"; exit 2 ;;
+esac
+
+[ "$(g branch --show-current)" = main ] || fail "the working folder must be on main"
+
+# ── 1. merge ────────────────────────────────────────────────────────────────
+say "fetch GitHub"
+g fetch -q origin
+for b in "${BRANCHES[@]}"; do
+  g rev-parse -q --verify "origin/$b" >/dev/null || fail "origin/$b does not exist"
+done
+
+WT="$(mktemp -d)/ship"
+API_TEST="ship-api-test-$$"
+cleanup() {
+  docker rm -f "$API_TEST" >/dev/null 2>&1 || true
+  g worktree remove --force "$WT" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+g worktree add -q --detach "$WT" HEAD
+
+for b in "${BRANCHES[@]}"; do
+  n=$(g rev-list --count "HEAD..origin/$b")
+  [ "$n" = 0 ] && continue
+  say "merge origin/$b ($n new commit(s))"
+  git -C "$WT" log --oneline "HEAD..origin/$b" | head -20
+  if ! git -C "$WT" merge -q --no-edit "origin/$b"; then
+    git -C "$WT" diff --name-only --diff-filter=U
+    fail "origin/$b conflicts with local main — resolve it by hand; nothing was pushed"
+  fi
+done
+NEW="$(git -C "$WT" rev-parse HEAD)"
+SHORT="$(git -C "$WT" rev-parse --short HEAD)"
+echo "ship commit: $SHORT $(git -C "$WT" log -1 --format=%s)"
+
+# ── 2. test ─────────────────────────────────────────────────────────────────
+if grep -qx "$NEW" "$PASSED" 2>/dev/null; then
+  say "tests already passed for $SHORT"
+elif [ "$SKIP_TESTS" = 1 ]; then
+  say "tests SKIPPED (--skip-tests)"
+else
+  LOG="$STATE/$SHORT"; mkdir -p "$LOG"
+  say "test $SHORT (logs: $LOG)"
+
+  # App: reuse the folder's node_modules unless the lockfile changed.
+  if cmp -s "$WT/package-lock.json" "$REPO/package-lock.json"; then
+    ln -s "$REPO/node_modules" "$WT/node_modules"
+  else
+    echo "package-lock.json changed — npm ci in the worktree"
+    (cd "$WT" && npm ci --no-audit --no-fund >"$LOG/npm-ci.log" 2>&1) || fail "npm ci failed — $LOG/npm-ci.log"
+  fi
+  # What changed since GitHub's main: those are the files worth testing here.
+  BASE="$(g rev-parse origin/main)"
+  CHANGED="$(git -C "$WT" diff --name-only --diff-filter=d "$BASE" HEAD)"
+  echo "$(printf '%s\n' "$CHANGED" | grep -c . || true) file(s) changed since origin/main"
+
+  # App: one at a time and two workers — more overloads this Mac.
+  if cmp -s "$WT/package-lock.json" "$REPO/package-lock.json"; then
+    ln -s "$REPO/node_modules" "$WT/node_modules"
+  else
+    echo "package-lock.json changed — npm ci in the worktree"
+    (cd "$WT" && npm ci --no-audit --no-fund >"$LOG/npm-ci.log" 2>&1) || fail "npm ci failed — $LOG/npm-ci.log"
+  fi
+  echo "app: type-check ..."
+  (cd "$WT" && npm run lint) >"$LOG/app.log" 2>&1 || {
+    grep -E 'error TS' "$LOG/app.log" | head -30; fail "type-check failed — nothing was pushed ($LOG/app.log)"; }
+  SRC="$(printf '%s\n' "$CHANGED" | grep -E '^(src/.*|server\.ts|[^/]+\.config\.ts)$' | grep -E '\.(tsx?|jsx?|json)$' || true)"
+  if [ -n "$SRC" ]; then
+    echo "app: tests related to $(printf '%s\n' "$SRC" | wc -l | tr -d ' ') changed file(s) ..."
+    # shellcheck disable=SC2086
+    (cd "$WT" && npx vitest related --run --maxWorkers=2 --passWithNoTests $SRC) >>"$LOG/app.log" 2>&1 || {
+      grep -E 'FAIL|×|Test Files|Tests ' "$LOG/app.log" | head -30; fail "app tests failed — nothing was pushed ($LOG/app.log)"; }
+    grep -E 'Test Files|Tests ' "$LOG/app.log" | tail -2
+  else
+    echo "app: no app code changed"
+  fi
+
+  # API: the dev api image (deps + ffmpeg) running this commit's server code.
+  API_CID="$(cd "$REPO" && docker compose ps -q api)"
+  [ -n "$API_CID" ] || fail "start the dev stack first (docker compose up -d) — the API tests use its image and Mongo"
+  IMAGE="$(docker inspect -f '{{.Config.Image}}' "$API_CID")"
+  NET="$(docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$API_CID")"
+  cmp -s "$WT/server/pyproject.toml" "$REPO/server/pyproject.toml" \
+    || echo "warning: server/pyproject.toml changed — rebuild the api image if tests miss a package"
+  # Test files that changed, and those naming a changed module (online_presence
+  # or its route spelling online-presence).
+  TESTS=""
+  for f in $(printf '%s\n' "$CHANGED" | grep -E '^server/(app|tests)/.*\.py$' || true); do
+    case "$f" in
+      server/tests/test_*.py) TESTS="$TESTS ${f#server/}" ;;
+      server/app/*)
+        stem="$(basename "$f" .py)"
+        [ "$stem" = __init__ ] && stem="$(basename "$(dirname "$f")")"
+        for t in $(cd "$WT/server" && grep -lE "\b($stem|${stem//_/-})\b" tests/test_*.py 2>/dev/null || true); do
+          TESTS="$TESTS $t"
+        done ;;
+    esac
+  done
+  TESTS="$(printf '%s\n' $TESTS | sort -u | tr '\n' ' ')"
+  if [ -n "$(printf '%s\n' "$CHANGED" | grep -E '^server/' || true)" ]; then
+    echo "api: ruff + start check${TESTS:+ + $(printf '%s\n' $TESTS | wc -l | tr -d ' ') test file(s)} ..."
+    if ! docker run --rm --name "$API_TEST" --network "$NET" -w /srv \
+      -v "$WT/server/app:/srv/app:ro" -v "$WT/server/tests:/srv/tests:ro" \
+      -v "$WT/server/pyproject.toml:/srv/pyproject.toml:ro" \
+      -e MONGODB_URI=mongodb://mongo:27017 -e JWT_SECRET=ship-only-secret-at-least-32-characters \
+      -e PYTHONDONTWRITEBYTECODE=1 -e TESTS="$TESTS" \
+      "$IMAGE" sh -c 'ruff check app tests && python -c "from app.main import create_app; create_app()" \
+        && { [ -z "$TESTS" ] || pytest -q -p no:cacheprovider $TESTS; }' >"$LOG/api.log" 2>&1; then
+      grep -E '^(FAILED|ERROR)|passed|failed|rror' "$LOG/api.log" | tail -30
+      fail "API checks failed — nothing was pushed ($LOG/api.log)"
+    fi
+    echo "api: passed${TESTS:+ — $(tail -1 "$LOG/api.log")}"
+  else
+    echo "api: no server code changed"
+  fi
+  echo "$NEW" >>"$PASSED"
+fi
+
+# ── 3–4. GitHub + local main ────────────────────────────────────────────────
+[ "$MODE" = test ] && { say "test only: $SHORT passed, nothing pushed"; exit 0; }
+VPS_NOW=""
+if [ "$MODE" = vps ]; then
+  # Step 5 before anything moves: never roll the VPS back.
+  say "check what the VPS runs"
+  VPS_NOW="$(vps_commits)"
+  echo "VPS: ${VPS_NOW:-(nothing tagged)}"
+  covered=0
+  for t in $VPS_NOW; do
+    if ! g cat-file -e "$t^{commit}" 2>/dev/null; then
+      fail "the VPS runs '$t', which this Mac has never seen — another session deployed it; stop and ask"
+    fi
+    if g merge-base --is-ancestor "$t" "$NEW"; then covered=1; fi
+  done
+  [ -z "$VPS_NOW" ] || [ "$covered" = 1 ] || fail "the VPS runs work that $SHORT does not contain — stop and ask"
+fi
+
+say "push $SHORT to ${BRANCHES[*]}"
+refs=(); for b in "${BRANCHES[@]}"; do refs+=("$NEW:refs/heads/$b"); done
+g push --atomic origin "${refs[@]}" || fail "push refused (someone pushed meanwhile?) — run again"
+
+if [ "$(g rev-parse HEAD)" != "$NEW" ]; then
+  if g merge -q --ff-only "$NEW" 2>/dev/null; then
+    echo "local main → $SHORT"
+  else
+    echo "warning: local main not moved — an uncommitted edit is in a file the merge changed. Commit or stash it, then: git merge --ff-only $SHORT"
+  fi
+fi
+
+# ── 6. VPS ──────────────────────────────────────────────────────────────────
+if [ "$MODE" = vps ]; then
+  running=0
+  for t in $VPS_NOW; do if [ "$(g rev-parse "$t^{commit}")" = "$NEW" ]; then running=1; fi; done
+  if [ "$running" = 1 ]; then
+    say "the VPS already runs $SHORT — nothing to deploy"
+  else
+    say "deploy $SHORT to the VPS"
+    "$REPO/deploy/vps/push-from-mac.sh" "$NEW"
+    # push-from-mac.sh has exited 0 after a failed build before: check the VPS.
+    ssh -o ConnectTimeout=20 "$VPS" bash -s -- "$SHORT" <<'REMOTE' || fail "the VPS is NOT running $SHORT — look at the output above"
+set -e
+for img in ghcr.io/lbuntha/koda-app ghcr.io/lbuntha/koda-api; do
+  [ "$(docker image inspect -f '{{.Id}}' "$img:local")" = "$(docker image inspect -f '{{.Id}}' "$img:$1")" ]
+done
+curl -s -m 5 http://127.0.0.1:3101/v1/health | grep -q '"ok"'
+REMOTE
+    echo "VPS runs $SHORT and is healthy"
+  fi
+fi
+
+say "done: GitHub (${BRANCHES[*]}) = $SHORT$([ "$MODE" = vps ] && echo " = VPS")"
+DIRTY=$(g status --porcelain | grep -vc '^??' || true)
+[ "$DIRTY" = 0 ] || echo "note: $DIRTY uncommitted file(s) in the working folder were not shipped"

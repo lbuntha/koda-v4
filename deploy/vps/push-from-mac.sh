@@ -2,6 +2,7 @@
 # Deploy from this Mac, sending only what changed.
 #
 #   deploy/vps/push-from-mac.sh            build HEAD, push to ghcr.io, run it on the VPS
+#   deploy/vps/push-from-mac.sh <commit>   the same for another commit (deploy/ship.sh uses this)
 #
 # Builds the app and API images (linux/amd64) from a clean worktree of HEAD,
 # so uncommitted edits never ship. They are pushed to ghcr.io tagged with the
@@ -19,7 +20,8 @@ set -euo pipefail
 
 VPS="${VPS:-root@37.44.244.129}"
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-SHA="$(git -C "$REPO" rev-parse --short HEAD)"
+REV="${1:-HEAD}"
+SHA="$(git -C "$REPO" rev-parse --short "$REV^{commit}")"
 WT="$(mktemp -d)/koda-$SHA"
 APP=ghcr.io/lbuntha/koda-app
 API=ghcr.io/lbuntha/koda-api
@@ -30,7 +32,7 @@ trap cleanup EXIT
 var() { (cd "$REPO" && gh variable get "$1"); }
 
 echo "→ worktree of $SHA"
-git -C "$REPO" worktree add --detach "$WT" HEAD >/dev/null
+git -C "$REPO" worktree add --detach "$WT" "$SHA" >/dev/null
 
 echo "→ ghcr.io login"
 gh auth token | docker login ghcr.io -u "$(gh api user -q .login)" --password-stdin >/dev/null
