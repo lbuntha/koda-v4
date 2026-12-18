@@ -19,11 +19,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Two test jobs start together: the app's checks and the API's checks. On a
-  # manual run the images build alongside them, and the deploy waits for all
-  # three, so nothing reaches the server unless every test passed.
+  # The tests are split across machines that run at the same time: one job
+  # type-checks and builds the app, three share the app's tests, four share
+  # the API's. A full run takes ~7 minutes instead of ~25. On a manual run the
+  # images build alongside them, and the deploy waits for every job, so
+  # nothing reaches the server unless every test passed. The Mac runs only
+  # quick checks before pushing (deploy/ship.sh); this is the full suite.
   web:
-    name: App tests & build
+    name: App type-check & build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,15 +43,38 @@ jobs:
       - name: Type-check
         run: npm run lint
 
-      - name: Run frontend and Node tests
-        run: npm test
-
       - name: Build production app
         run: npm run build
 
-  api:
-    name: API tests
+  web-test:
+    name: App tests ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run frontend and Node tests
+        run: npx vitest run --shard=${{ matrix.shard }}/3
+
+  api:
+    name: API tests ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     services:
       mongo:
         image: mongo:7
@@ -75,18 +101,22 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
 
       - name: Lint API
+        if: matrix.shard == 1
         working-directory: server
         run: ruff check app tests
 
-      # One at a time (~12 min). In parallel (`-n auto`) the runner's single
-      # MongoDB service gave out partway and 551 tests errored on a refused
-      # connection, in a run that took two hours.
+      # Each machine has its own MongoDB and takes every 4th test file, largest
+      # first, so the shares come out near even. Within a machine the tests run
+      # one at a time: in parallel (`-n auto`) one MongoDB gave out partway.
       - name: Test API
         working-directory: server
         env:
           MONGODB_URI: mongodb://127.0.0.1:27017
           JWT_SECRET: ci-only-secret-at-least-32-characters
-        run: pytest -q
+        run: |
+          files=$(ls -S tests/test_*.py | awk -v n=4 -v k=${{ matrix.shard }} '(NR-1) % n == k-1')
+          echo "$files" | wc -l
+          pytest -q $files
 
   # Built alongside the tests rather than after them, with layers cached
   # between runs. Pushed under the commit's tag only: `latest` moves in the
@@ -150,7 +180,7 @@ jobs:
   deploy-vps:
     name: Deploy to the VPS
     runs-on: ubuntu-latest
-    needs: [web, api, images]
+    needs: [web, web-test, api, images]
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.VPS_HOST != ''
     permissions:
       contents: read
