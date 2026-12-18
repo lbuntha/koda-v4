@@ -105,16 +105,21 @@ jobs:
         working-directory: server
         run: ruff check app tests
 
-      # Each machine has its own MongoDB and takes every 4th test file, largest
-      # first, so the shares come out near even. Within a machine the tests run
-      # one at a time: in parallel (`-n auto`) one MongoDB gave out partway.
+      # Each machine has its own MongoDB. test_guarded.py sweeps every route
+      # (~350 cases, the heaviest file by far), so it gets machine 1 to itself;
+      # 2–4 take every 3rd other file, largest first. Within a machine the tests
+      # run one at a time: in parallel (`-n auto`) one MongoDB gave out partway.
       - name: Test API
         working-directory: server
         env:
           MONGODB_URI: mongodb://127.0.0.1:27017
           JWT_SECRET: ci-only-secret-at-least-32-characters
         run: |
-          files=$(ls -S tests/test_*.py | awk -v n=4 -v k=${{ matrix.shard }} '(NR-1) % n == k-1')
+          if [ ${{ matrix.shard }} = 1 ]; then
+            files=tests/test_guarded.py
+          else
+            files=$(ls -S tests/test_*.py | grep -v '/test_guarded.py$' | awk -v n=3 -v k=${{ matrix.shard }} '(NR-1) % n == k-2')
+          fi
           echo "$files" | wc -l
           pytest -q $files
 
