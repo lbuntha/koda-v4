@@ -1,26 +1,28 @@
 # Koda Smart City · Two-developer plan
 
-**Developer A is the repository owner. Developer B is the owner’s brother.** A handles learning and integration. B handles destinations and the learner experience. Each reviews the other’s pull requests. These are planning assignments only. No SC1 code, branches or GitHub issues have been created.
+**Developer A is the repository owner. Developer B is the owner’s brother.** A handles learning and integration. B handles destinations and the learner experience. Each reviews the other’s pull requests. SC1-00 contains the shared types and synthetic examples. A can start SC1-01 and B can start SC1-02 from the same commit. Developer B’s review of the shared contract is still welcome.
 
 Read the [learning goals and pilot](KODA_SMART_CITY_LEARNING_PLAN.md) before starting. The [Classic handoff](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md) tracks phone checks and deployment separately. C4 and M3.2 remain paused.
 
 ## GitHub handoff
 
-**A · First push.** Push the latest committed `main` including these three plans. Share the repository link and the output of `git rev-parse HEAD` with B. Confirm B can read the repository and open a pull request. This push shares the plans. The SC1-00 interface work comes next.
+**SC1-00 baseline** — Use the latest `main` containing the commit titled `feat(city): define SC1-00 learning contracts and handoff examples`. Read [types.ts](../src/world/city/learning/types.ts) and [fixtures.ts](../src/world/city/learning/fixtures.ts) before implementing either ticket. The examples are synthetic. This commit introduces no learner-facing behavior.
 
-**B · First checkout.** Use Node.js 22 to match CI. For a fresh checkout, replace `REPOSITORY_URL` with A’s GitHub clone URL.
+**B · First checkout.** Use Node.js 22 to match CI. With repository access, run the following for a fresh checkout.
 
 ```sh
-git clone REPOSITORY_URL koda-v4
+git clone https://github.com/lbuntha/koda-v4.git
 cd koda-v4
-git rev-parse HEAD
+git log -1 --oneline -- src/world/city/learning/types.ts
 npm ci
-npm test -- src/lib/todayPlan.test.ts src/world/city
+npm test -- src/world/city/learning
 ```
 
 For an existing checkout, check `git status` first. Preserve outstanding work before switching branches. Run `git switch main` and `git pull --ff-only origin main` instead of cloning. Compare the commit with A’s handoff. If main has advanced, confirm the agreed commit is included with `git merge-base --is-ancestor AGREED_SHA HEAD` (exit code 0). Use the [project README](../README.md) for local app setup. Keep local secrets out of Git.
 
-**B · While A prepares SC1-00.** Run the baseline above, read [Today’s Plan](../src/lib/todayPlan.ts) and [city activities](../src/world/city/activities.ts), then review the shared examples below. Flag any missing cases on A’s pull request. Wait for SC1-00 to merge before implementing SC1-02.
+**B · Start SC1-02.** Create `src/world/city/learning/destinations.ts` and `destinations.test.ts` on your own branch. Export `resolveDestinations` typed as `ResolveDestinations`. Use `it.each(destinationExamples)` to compare each call’s result with `expected`. Add malformed input and closed School cases. Keep the resolver independent of React, Three.js, learner storage and network requests.
+
+**A · Start SC1-01.** Create `src/world/city/learning/plan.ts` and `plan.test.ts`. Export `recommendActivity` typed as `RecommendActivity`. Use `exampleSnapshot()` for a fresh review-and-book plan. Read the live completion flags, preserve the original step and use `stepKey` and `STEP_MINUTES`. Keep full journey fixtures and the fake launcher for SC1-04.
 
 ## Parallel work
 
@@ -33,7 +35,7 @@ For an existing checkout, check `git status` first. Preserve outstanding work be
 | SC2 after SC1 acceptance | SC2-03 recheck selection, then SC2-04 integrate | SC2-01 routing, then SC2-02 travel choices |
 | SC3 after SC2 acceptance | SC3-03 progress on return, then SC3-04 integrate | SC3-01 queues, then SC3-02 arrival UI and joint phone checks |
 
-**Start each ticket from updated main.** After SC1-00 merges, both developers run the first two commands. B’s first branch is shown below. A substitutes `sc1/01-plan`. Use a new branch for each subsequent ticket.
+**Start each ticket from updated main.** Both developers run the first two commands. B’s first branch is shown below. A substitutes `sc1/01-plan`. Use a new branch for each subsequent ticket.
 
 ```sh
 git switch main
@@ -45,7 +47,7 @@ After implementing and testing, commit only the ticket’s files. Run `git push 
 
 ## File ownership
 
-New module names below are proposed paths under `src/world/city/learning/`. Existing platform code remains the source of learning progress.
+Module names below are paths under `src/world/city/learning/`. Existing platform code remains the source of learning progress.
 
 | Owner | Files and responsibilities |
 | --- | --- |
@@ -56,11 +58,11 @@ If B needs a new prop, callback or shared type, agree on its shape in the pull r
 
 **B’s first implementation prompt**
 
-> Read docs/KODA_SMART_CITY_TEAM_PLAN.md and docs/KODA_SMART_CITY_LEARNING_PLAN.md. I am Developer B. Confirm SC1-00 is merged and inspect its types. Work only on SC1-02 in destinations.ts and its tests. Map all eight plan kinds, handle unavailable content and keep a direct start option. Do not edit shared wiring, write learning progress or deploy. Report tests and any interface questions for A.
+> Read docs/KODA_SMART_CITY_TEAM_PLAN.md and docs/KODA_SMART_CITY_LEARNING_PLAN.md. I am Developer B. Check that SC1-00 is in my checkout. Use ResolveDestinations and destinationExamples. Work only on SC1-02 in destinations.ts and its tests. Map all eight plan kinds, handle unavailable content and keep a direct start option. Do not edit shared wiring, write learning progress or deploy. Report tests and any interface questions for A.
 
 ## SC1 agreements
 
-The following are proposed interfaces for SC1-00. Reuse [PlanStep and stepKey](../src/lib/todayPlan.ts), [CityPlaceId](../src/world/city/activities.ts) and the existing [startWorldStep launcher](../src/App.tsx). The names below describe responsibilities and can be refined together before implementation.
+The shared contracts are defined in [types.ts](../src/world/city/learning/types.ts). Reuse [PlanStep and stepKey](../src/lib/todayPlan.ts), [CityPlaceId](../src/world/city/activities.ts) and the existing [startWorldStep launcher](../src/App.tsx). Agree changes with the other developer before modifying these types.
 
 | Producer → consumer | Input and result | Required behavior |
 | --- | --- | --- |
@@ -70,6 +72,10 @@ The following are proposed interfaces for SC1-00. Reuse [PlanStep and stepKey](.
 | Integration → platform | Selected identity and current plan → launch the current matching step once or refresh | Recheck the active learner, day, availability and completion at launch. Reuse `onPlanStep`. Its return value does not establish completion. |
 | Platform → learning | Existing learning events and synced plan → updated progress | Use `stepDoneAnywhere` or the live provider’s equivalent result. A preview, visit, invitation, elapsed timer or cancelled trip grants nothing. |
 | Integration → scene from SC2 | Local trip ID and destination → arrived, superseded or blocked | Keep learner and task details outside the scene and presence payload. Discard late results. Blocked travel keeps direct start available. |
+
+**Resolver rules** — Reject a malformed step with `invalid-step` before checking availability. Lesson steps need a nonempty `skillId/lessonId` reference, reading needs a book ID, tracing and coloring need a collection ID, and puzzles need no reference. For a well-formed step with unavailable content, return `content-unavailable`. Never start unavailable work. For available content, map lesson steps to School and books to Library when eligible. Otherwise return `direct`. A mapped result still allows direct start. SC1-03 must hide or disable Start for an unavailable result.
+
+**Selection safety** — Keep the active learner, local day, plan creation time and step key private. When revalidating a selection, compare the content identifiers too. A replacement tracing collection may share the original step key. The trip ID is local to the scene. Never send the selected task in presence updates.
 
 **Shared examples for the first review**
 
@@ -85,11 +91,11 @@ The following are proposed interfaces for SC1-00. Reuse [PlanStep and stepKey](.
 
 ## Ticket board
 
-Use GitHub pull requests to track the IDs below. All tickets are pending. SC1-00 is first. Use **In progress → Review → Verified** and record blockers in the pull request. A updates the plans at phase close. Each ticket depends on the merged work listed in its row.
+Use GitHub pull requests to track the IDs below. SC1-00 is implemented. SC1-01 and SC1-02 are ready. Remaining tickets depend on the rows below. Use **In progress → Review → Verified** and record blockers in the pull request. A updates the plans at phase close. Each ticket depends on the merged work listed in its row.
 
 | ID | Owner | Depends on | Deliverable and acceptance |
 | --- | --- | --- | --- |
-| SC1-00 | A | Start when requested | Agree the interfaces and shared synthetic examples with B. Merge types and fixture shape. No new storage or network protocol. |
+| SC1-00 | A | Implemented | Shared interfaces and 12 destination examples across all eight kinds. B can review while starting SC1-02. No new storage or network protocol. |
 | SC1-01 | A | SC1-00 | Read the existing daily plan and compute the next eligible step. Cover no plan, completed, welcome-back, learner change and remote completion. |
 | SC1-02 | B | SC1-00 | Resolve all eight step kinds to School, Library or direct start. Reject unavailable content and closed destinations. Test without WebGL. |
 | SC1-03 | B | SC1-02 | Build a standalone card using fixtures. Show task, reason, estimated study time, direct start, later and change choice. Check both languages, keyboard and small screens. |
@@ -139,4 +145,6 @@ Privacy and duplicate-credit checks / rollback
 | SC11 scale | A | Compare with baselines captured from SC1 onward |
 | SC12 authoring | A | Stable activity and map contracts, validation and coordination with C10 |
 
-**Current handoff** — A will push the baseline. B can then check out the repository and run the baseline tests. Once implementation is requested, A starts SC1-00 and B reviews it. No release is scheduled.
+**SC1-00 local checks** — All 98 tests in the focused pilot baseline passed across 13 files. Vitest emitted two canvas warnings. The shared types and examples passed focused strict TypeScript checks. If a full type check exhausts Node’s default 2 GB heap, use `NODE_OPTIONS=--max-old-space-size=6144 npm run lint` in a POSIX shell.
+
+**Current handoff** — A starts SC1-01 and B starts SC1-02 independently. No other tickets have started. C4 and M3.2 stay paused. No release is scheduled.

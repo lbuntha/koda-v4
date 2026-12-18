@@ -1,6 +1,6 @@
 # Koda Smart City learning plan
 
-**Saved 2026-12-18 · Planning only.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. No Smart City phase has started. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**SC1-00 · Shared contracts implemented.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
 **Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns learning and integration. B owns destinations, navigation and the learner interface. Each reviews the other’s pull requests.
 
@@ -106,4 +106,4 @@ Design SC1–SC3 together. Implement and verify one phase at a time. Developers 
 
 ## Resume
 
-**Next proposed step** — When implementation is requested, A starts and B reviews [SC1-00](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board) with the existing Today’s Plan and the School and Library pilot. Keep SC2 and SC3 in the design review. Record local, VPS and phone results separately. C4 and M3.2 remain paused until explicitly requested.
+**SC1-00 handoff** — Shared types and 12 destination examples are available in [the learning folder](../src/world/city/learning). See the [GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A can start SC1-01 (recommendations) and B can start SC1-02 (destinations) in parallel. SC1 completion requires the integrated pilot and verification. Record local, VPS and phone results separately. C4 and M3.2 remain paused.
