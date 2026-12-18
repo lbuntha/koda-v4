@@ -1,6 +1,6 @@
 # Koda Smart City learning plan
 
-**SC1-01 · Recommendations implemented on the ticket branch.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**SC1-04 · Recommendations and launcher baselines implemented locally.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
 **Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns learning and integration. B owns destinations, navigation and the learner interface. Each reviews the other’s pull requests.
 
@@ -110,4 +110,8 @@ Design SC1–SC3 together. Implement and verify one phase at a time. Developers 
 
 **Local checks** — The pilot suite passed 111 tests across 14 files, including 13 recommendation tests. Focused strict TypeScript passed. Vitest emitted two canvas warnings. No UI or VPS changes.
 
-**Next** — Review and merge `sc1/01-plan`, then A starts SC1-04. B can work independently on SC1-02. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). The integrated pilot and device verification remain open. C4 and M3.2 remain paused.
+**SC1-04 handoff · 2026-12-19** — The [test harness](../src/world/city/learning/launcherHarness.ts) uses synthetic events and records launcher calls. The direct card, Home and City Hall pass the same step for all eight kinds with an open study window. Verified review evidence advances the selection to the book. The live provider and launch callback are simulated. Actual content opening, rapid taps and rewards remain integration checks.
+
+**SC1-04 local checks** — 180 tests passed in 18 files, including 30 screen checks and seven evidence checks. Run the team pilot command with `--maxWorkers=2 src/world/home/kodaHomeActs.test.tsx src/world/home/kodaHomePage.test.tsx` appended. Focused strict TypeScript passed. Vitest reported two canvas warnings. No VPS or device checks ran.
+
+**Next** — Review and merge `sc1/01-plan` before `sc1/04-scenarios`, which branches from it. B can work independently on SC1-02 then SC1-03. A starts SC1-05 after all four merge. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). The integrated pilot and device verification remain open. C4 and M3.2 remain paused.

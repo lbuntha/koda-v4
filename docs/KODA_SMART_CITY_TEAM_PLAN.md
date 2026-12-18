@@ -1,6 +1,6 @@
 # Koda Smart City · Two-developer plan
 
-**Developer A is the repository owner. Developer B is the owner’s brother.** A handles learning and integration. B handles destinations and the learner experience. Each reviews the other’s pull requests. SC1-00 contains the shared types and synthetic examples. A has implemented SC1-01 on the ticket branch. B can continue SC1-02 independently from the SC1-00 baseline. Developer B’s review of the shared contract is still welcome.
+**Developer A is the repository owner. Developer B is the owner’s brother.** A handles learning and integration. B handles destinations and the learner experience. Each reviews the other’s pull requests. SC1-00 contains the shared types and synthetic examples. A has implemented SC1-01 and SC1-04 locally. B can continue SC1-02 independently from the SC1-00 baseline. Developer B’s review of the shared contract is still welcome.
 
 Read the [learning goals and pilot](KODA_SMART_CITY_LEARNING_PLAN.md) before starting. The [Classic handoff](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md) tracks phone checks and deployment separately. C4 and M3.2 remain paused.
 
@@ -22,7 +22,7 @@ For an existing checkout, check `git status` first. Preserve outstanding work be
 
 **B · Start SC1-02.** Create `src/world/city/learning/destinations.ts` and `destinations.test.ts` on your own branch. Export `resolveDestinations` typed as `ResolveDestinations`. Use `it.each(destinationExamples)` to compare each call’s result with `expected`. Add malformed input and closed School cases. Keep the resolver independent of React, Three.js, learner storage and network requests.
 
-**A · SC1-01 ready for review.** [recommendActivity](../src/world/city/learning/plan.ts) reads the current snapshot and returns the first unfinished step, its identity, estimated study minutes and progress. See the [tests](../src/world/city/learning/plan.test.ts). After merge, start SC1-04 on updated main for full journey fixtures and the fake launcher.
+**A · SC1-01 and SC1-04 ready for local review.** [recommendActivity](../src/world/city/learning/plan.ts) reads the current snapshot and returns the first unfinished step, its identity, estimated study minutes and progress. See the [tests](../src/world/city/learning/plan.test.ts). Review `sc1/01-plan` first. Compare `sc1/04-scenarios` against that branch to isolate the tests. Merge SC1-01 before SC1-04.
 
 ## Parallel work
 
@@ -91,7 +91,7 @@ The shared contracts are defined in [types.ts](../src/world/city/learning/types.
 
 ## Ticket board
 
-Use GitHub pull requests to track the IDs below. SC1-00 is implemented. SC1-01 is ready for review. SC1-02 is independent. Remaining tickets depend on the rows below. Use **In progress → Review → Verified** and record blockers in the pull request. A updates the plans at phase close. Each ticket depends on the merged work listed in its row.
+Use GitHub pull requests to track the IDs below. SC1-00 is implemented. SC1-01 and SC1-04 are ready for local review. SC1-02 is independent. Remaining tickets depend on the rows below. Use **In progress → Review → Verified** and record blockers in the pull request. A updates the plans at phase close. Each ticket depends on the merged work listed in its row.
 
 | ID | Owner | Depends on | Deliverable and acceptance |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ Use GitHub pull requests to track the IDs below. SC1-00 is implemented. SC1-01 i
 | SC1-01 | A | SC1-00 | Ready for review. Read the existing daily plan and compute the next eligible step. Cover no plan, completed, welcome-back, learner change and remote completion. |
 | SC1-02 | B | SC1-00 | Resolve all eight step kinds to School, Library or direct start. Reject unavailable content and closed destinations. Test without WebGL. |
 | SC1-03 | B | SC1-02 | Build a standalone card using fixtures. Show task, reason, estimated study time, direct start, later and change choice. Check both languages, keyboard and small screens. |
-| SC1-04 | A | SC1-01 | Build synthetic scenarios and a test harness with a fake launcher. Supply expected results for direct and City starts. Capture baseline checks for existing Home and City Hall. |
+| SC1-04 | A | SC1-01 | Ready for local review. Build synthetic scenarios and a test harness with a fake launcher. Supply expected results for direct and City starts. Capture baseline checks for existing Home and City Hall. |
 | SC1-05 | A | SC1-01, SC1-02, SC1-03, SC1-04 | Connect the modules to the live provider and shared launcher. Verify exact lesson and book launches. Preserve ordinary browsing, direct study and non-WebGL behavior. |
 | SC1-06 | B | SC1-05 | Compare direct and City starts on the integrated build. Record progress parity, learner isolation, replay behavior, study-start delay and outstanding device checks. |
 | SC2-01 | B | SC1 accepted | Add route selection and cancellation using Classic streets. Demonstrate rerouting and a blocked bridge without losing the task. |
@@ -147,4 +147,8 @@ Privacy and duplicate-credit checks / rollback
 
 **SC1-00 local checks** — All 98 tests in the focused pilot baseline passed across 13 files. Vitest emitted two canvas warnings. The shared types and examples passed focused strict TypeScript checks. If a full type check exhausts Node’s default 2 GB heap, use `NODE_OPTIONS=--max-old-space-size=6144 npm run lint` in a POSIX shell.
 
-**Current handoff · 2026-12-19** — SC1-01 is implemented on `sc1/01-plan`. A’s next ticket after review and merge is SC1-04. B can work on SC1-02 without waiting for this branch. C4 and M3.2 stay paused. No release is scheduled.
+**SC1-04 test handoff** — Run `npm test -- src/world/city/learning`. The [harness](../src/world/city/learning/launcherHarness.ts) supplies fresh plans with `journey()`, a finished review with `journey([reviewFinished])` and a recording callback with `fakeLauncher()`. The [screen checks](../src/world/city/learning/launcher.test.tsx) expect zero calls on open and one exact step per single tap across the direct card, Home and City Hall. All three reject a late tap after midnight or a learner switch. The [evidence tests](../src/world/city/learning/launcherHarness.test.ts) cover preview, interruption, replay, remote completion and a removed book.
+
+SC1-05 must still revalidate the live selection and prevent duplicate launches. For SC1-06, use the recorder to check that Later and unavailable work make zero calls, two rapid taps make one call, and replay awards nothing extra. The fake records every call and grants no credit.
+
+**Current handoff · 2026-12-19** — SC1-04 is based on the unmerged SC1-01 commit `653dd43f`. A starts SC1-05 after SC1-01 through SC1-04 merge. B can work on SC1-02 without waiting for this branch. C4 and M3.2 stay paused. No release is scheduled.
