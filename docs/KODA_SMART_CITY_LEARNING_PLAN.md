@@ -1,6 +1,6 @@
 # Koda Smart City learning plan
 
-**SC1-00 · Shared contracts implemented.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**SC1-01 · Recommendations implemented on the ticket branch.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
 **Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns learning and integration. B owns destinations, navigation and the learner interface. Each reviews the other’s pull requests.
 
@@ -106,4 +106,8 @@ Design SC1–SC3 together. Implement and verify one phase at a time. Developers 
 
 ## Resume
 
-**SC1-00 handoff** — Shared types and 12 destination examples are available in [the learning folder](../src/world/city/learning). See the [GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A can start SC1-01 (recommendations) and B can start SC1-02 (destinations) in parallel. SC1 completion requires the integrated pilot and verification. Record local, VPS and phone results separately. C4 and M3.2 remain paused.
+**SC1-01 handoff · 2026-12-19** — [recommendActivity](../src/world/city/learning/plan.ts) returns no plan, a completed plan or the first unfinished step. It uses the supplied learner’s plan order, local and synced completions, platform step keys and estimated minutes. The caller supplies the active learner’s current snapshot. No progress or reward is written. Launch-time revalidation and wiring remain in SC1-05.
+
+**Local checks** — The pilot suite passed 111 tests across 14 files, including 13 recommendation tests. Focused strict TypeScript passed. Vitest emitted two canvas warnings. No UI or VPS changes.
+
+**Next** — Review and merge `sc1/01-plan`, then A starts SC1-04. B can work independently on SC1-02. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). The integrated pilot and device verification remain open. C4 and M3.2 remain paused.

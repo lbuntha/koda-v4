@@ -8,13 +8,13 @@
 
 **Paused by request** — C4 (Phnom Penh) is deferred until the owner asks to start it. M3.2 remains paused.
 
-**Smart City direction — 2026-12-18.** The [Smart City learning plan](KODA_SMART_CITY_LEARNING_PLAN.md) is saved for review. The next proposed development track is SC1–SC3 on Classic. Connect destinations, routes and arrival choices to Today’s Plan so children practice regularly, correct mistakes and see their growth. SC1-00 shared contracts and synthetic examples are implemented. The learner-facing pilot is pending. The [two-developer plan](KODA_SMART_CITY_TEAM_PLAN.md) includes GitHub setup, file ownership and parallel tickets for A and B.
+**Smart City direction — 2026-12-18.** The [Smart City learning plan](KODA_SMART_CITY_LEARNING_PLAN.md) is saved for review. The next proposed development track is SC1–SC3 on Classic. Connect destinations, routes and arrival choices to Today’s Plan so children practice regularly, correct mistakes and see their growth. SC1-00 contracts are on main. SC1-01 recommendations are implemented on the ticket branch. The learner-facing pilot is pending. The [two-developer plan](KODA_SMART_CITY_TEAM_PLAN.md) includes GitHub setup, file ownership and parallel tickets for A and B.
 
 **Remaining Classic checks** — Revision 3 has not been deployed to the VPS. Compare revisions 2 and 3 on the same phones, record load time, frame rate and memory, then verify river crossings, Home exits, busy doors and online redirects with Thana and Jutta.
 
 **Resume prompt**
 
-> Read docs/KODA_SMART_CITY_LEARNING_PLAN.md and the C3 and C3.1 handoff below. For Smart City development, read docs/KODA_SMART_CITY_TEAM_PLAN.md and use the SC1-00 contracts. A owns SC1-01 and B owns SC1-02. Both can start independently. For Classic testing, verify the deployed build first. Deploy only when authorized. Record phone measurements, two-device results and rollback verification separately from local tests. Keep C4 and M3.2 paused until explicitly requested.
+> Read docs/KODA_SMART_CITY_LEARNING_PLAN.md and the C3 and C3.1 handoff below. For Smart City development, read docs/KODA_SMART_CITY_TEAM_PLAN.md and use the SC1-00 contracts. After review and merge of SC1-01, A starts SC1-04. B owns SC1-02 independently. For Classic testing, verify the deployed build first. Deploy only when authorized. Record phone measurements, two-device results and rollback verification separately from local tests. Keep C4 and M3.2 paused until explicitly requested.
 
 Work one phase at a time. Check a phase off after its completion check passes. Update this prompt and the handoff table with the next phase. Record local and VPS results separately.
 
@@ -351,6 +351,6 @@ Roll out behind a disabled-by-default switch. Keep normal City usable with the f
 | M2 permissions, Friends UI, study nudge, no pay, screen time | Implemented | Try the M2 runbook and record departure timing on two devices. |
 | M3.1 personalized avatars, all destinations, waiting areas, Home exit and glass labels | Deployed | VPS image `9e43d72f` is healthy. Two-device busy-door and Home-exit checks are pending. |
 | Multi-city layouts | Implemented locally through C3.1 | VPS deployment and phone checks remain open. C4 Phnom Penh is on hold until requested. |
-| Smart City learning | [SC1–SC12 plan saved](KODA_SMART_CITY_LEARNING_PLAN.md) | SC1-00 implemented. A can begin SC1-01 and B can begin SC1-02. |
+| Smart City learning | [SC1–SC12 plan saved](KODA_SMART_CITY_LEARNING_PLAN.md) | SC1-01 ready for review. A next takes SC1-04 after merge. B can proceed with SC1-02. |
 | M3.2 navigation, crowds and scaling | Deferred | Begin M3.2.1 after both city pilots pass C7. Consider Redis and WebSockets when the conditions above apply. |
 | M4 interactions | Optional | Prioritize from feedback. |
