@@ -4,11 +4,13 @@
 
 **Timing** — Build after the launch priorities (Khmer, parents, grade 1–6 math and reading), or only a small M1 demo first. On 2026-12-17 the VPS had 16 learners and 3 accepted buddy pairs, so most children would see only simulated neighbours until buddies are common.
 
+**Next step — C1.** The multi-city roadmap was saved on 2026-12-18. The M3.1 phone checks remain open and can run alongside C1.
+
 **Resume prompt**
 
-> Read docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md and the M2 runbook. Confirm the verification record, finish the requested follow-up checks or fix findings from the two-device test. Continue the M3.1 two-device acceptance from the checkpoint below. Fix any issues found and update the verification record. Keep M3.2 on hold.
+> Read the multi-city roadmap in docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md. Start C1 only. Define the versioned layout format and registry, register the current City as the default and verify all 13 existing destinations. Record the files changed, checks, remaining issues and next step in this plan.
 
-For subsequent work, substitute the next milestone number. Keep the plan and test record current. No prior chat is needed.
+Work one phase at a time. Check a phase off after its completion check passes. Update this prompt and the handoff table with the next phase. Record local and VPS results separately.
 
 ## Product goal
 
@@ -173,7 +175,7 @@ Try two isolated browser profiles first, then two physical devices using the sam
 - [x] Reserve separate waiting spots on either side of the door. The player sees **Go in** and **Not now**. Other buddies see **Waiting** on the name and the destination in Friends. Keep the middle clear and release reservations on redirects and removals.
 - [x] Start the camera facing Home, finish stepping through the doorway, then swing toward the path. Keep simulated neighbours away from the Home exit. The last destination chosen during the exit wins.
 - [x] Project names and destinations into responsive glass labels, stack overlapping names and hide obstructed signs. All 13 place buttons use the existing scene picker with a stable destination ID. Names remain passive. No extra presence data is sent.
-- [ ] **Tomorrow’s first test.** Refresh Thana and Jutta’s devices and enter City together. Send one learner to the Shop, then send the other to the same door. Confirm the arriving Koda waits beside the first without pushing or moving that friend, and the visitor sees the waiting label. Try **Not now**, redirect with a place label, then choose **Go in**.
+- [ ] **Two-device check.** Refresh Thana and Jutta’s devices and enter City together. Send one learner to the Shop, then send the other to the same door. Confirm the arriving Koda waits beside the first without pushing or moving that friend, and the visitor sees the waiting label. Try **Not now**, redirect with a place label, then choose **Go in**.
 - [ ] Test leaving Home while a friend is waiting nearby. Choose another destination before Koda clears the door. Confirm Koda exits cleanly, the camera follows, and the final choice is used. Check portrait and landscape, plus English and Khmer labels. Record any issues here before starting M3.2.
 
 **Local checks** — The City, Friends and language suites passed 54 tests. The six changed TypeScript files had no diagnostics. An isolated Chrome check projected English and Khmer glass labels without overlap and tapped Shop at widths of 320, 390, 768 and 1440 CSS pixels. Verify the final camera and door animations on the devices.
@@ -186,9 +188,49 @@ Try two isolated browser profiles first, then two physical devices using the sam
 - [x] The server remembers a viewer's own sharing choice and device check for 5 seconds, so a poll skips those two lookups; saving a sharing choice forgets it at once. Buddy, block and peer checks stay fresh on every poll.
 - [x] Koda's room shows "N online" under the top-right buttons only when an approved buddy is online (not away). A tap opens the glass Online friends list. Checked at 606 px in Chrome; the bar alone was too wide for 390 px, so the label has its own row.
 
+## Multi-city layouts — Step-by-step roadmap
+
+**Goal** — Add cities through map data and assets. Each city has its own streets, skyline and landmarks. The same activity IDs open the same learning content, purchases, outfits and learner progress in every city.
+
+**Build order** — C1 through C7, then M3.2.1 on both sample cities. Expand the maps in C8 and C9. C10 is a future authoring tool. Schedule the remaining M3.2 crowd and infrastructure work based on measurements.
+
+### C1–C3 — Shared foundations
+
+- [ ] **C1 — Map format and city registry.** Start with the existing map in `src/world/city/places.ts`. Separate shared activity definitions from each building’s location and appearance. Define a stable city ID, schema version, map revision, translated name, thumbnail and asset references. Give each building a local ID and a shared activity ID. Describe terrain, paths, entrances, waiting areas, spawn points, camera bounds and scenery in data. Register the current layout as the default. Resolve unavailable or invalid selections to that layout.
+  - **Complete when** the existing City loads through the registry, all 13 destinations retain their labels and actions, and validation catches duplicate IDs, broken references and unsupported versions. Record how to register a new map.
+- [ ] **C2 — Streets and navigation.** Reuse the road graph in `src/skills/kit/world3d/activities/roads.ts`. Move plaza-specific road generation and orientation assumptions out of the shared scene. Define sidewalks, junctions, crossings, bridges, door direction and waiting spots per map. Share path geometry between rendering and routing. Check that every open entrance is reachable from Home.
+  - **Complete when** the current plaza and a small street grid both support turns, alternate routes, redirects, clear doorways and obstacle avoidance. Reject routes across water or through buildings.
+- [ ] **C3 — Building and scenery library.** Extract reusable buildings, doors, parks, landmarks, trees, lamps and street furniture from `cityScene.ts`. Configure placement, dimensions, rotation, collision shapes and camera views from map data. Load assets for the selected city, share materials, instance repeated objects, simplify distant scenery and release unused resources on exit.
+  - **Complete when** two distinct Shop designs open the same activity and share the same entry, waiting, label and camera behavior. Record loading time, frame time and memory on a reference phone.
+
+### C4–C7 — Prove the design with two cities
+
+- [ ] **C4 — Phnom Penh pilot.** Sketch all 13 destinations around a riverside promenade, green spaces, tree-lined boulevards, low-rise shops and a modern skyline. Build one playable block linking Home, Shop and the riverside. Mark pedestrian crossings and check sight lines from Koda’s height.
+  - **Complete when** two phones can play the Home exit, a label redirect, a busy Shop door and a return walk. Check English and Khmer in portrait and landscape. Use 30 FPS on a representative lower-end phone as a provisional target and record actual results.
+- [ ] **C5 — Choose City.** Show available cities before going outside. Save each learner’s last choice. Handle offline starts, missing assets and retired maps. Clear old routes, labels and models on switching. Keep preview maps local until C7 can isolate online visits.
+  - **Complete when** switching between the original map and Phnom Penh, reopening the app, changing learner and interrupting a load all lead to the correct playable map. Offer only destinations supported by the active map.
+- [ ] **C6 — Bangkok pilot.** Build a small second city with a different street pattern, a bridge or canal crossing and differently oriented buildings. Reuse Home and Shop so the same tasks can be compared directly.
+  - **Complete when** Bangkok loads through the same registry and the C4 checks pass without city-specific branches in movement, camera, activity or Friends code. Record any missing capabilities in the map format.
+- [ ] **C7 — Online friends across cities.** Include the selected virtual city ID and map revision in presence updates and snapshots. Validate destinations on the server. Render a walker only on a compatible map. Show the city name and a switch action to eligible buddies with mutual activity permission. Use generic online status when sharing is restricted. Clear stale trips on switch, reconnect or consent changes. Treat older clients as using the original map.
+  - **Complete when** Thana and Jutta can start in different cities, switch to the same city and see each other once. Verify switching back, older clients, incompatible revisions, status-only sharing, blocking and removal. Confirm that a late update from the previous city cannot restart a trip.
+
+**Checkpoint for M3.2.1** — Record the phone results for both maps and resolve switching or visibility issues. Continue with the navigation checks below using both pilots.
+
+### C8–C10 — Expansion and authoring
+
+- [ ] **C8 — Expand both maps.** After M3.2.1, complete Phnom Penh’s 13 destinations, then Bangkok’s. Check every entrance and return route. Verify a third sample district can be registered using only layout data and assets.
+- [ ] **C9 — City life and performance.** Add traffic routes, pedestrian signals, local vehicles, boats, lighting and activities in measured increments. Introduce neighborhood loading and quality settings as needed. Compare load time, frame time, memory and heat against the C3 and C4 phone records after each change.
+- [ ] **C10 — City Studio.** Under Admin → Koda World, support creating and duplicating maps, drawing roads, placing and rotating buildings, assigning activities, adding scenery and configuring traffic. Reuse the runtime schema and validation. Complete when an admin can preview a map in 3D, publish a valid revision and roll back to the previous one.
+
 ## M3.2 — Crowds and scaling
 
+### M3.2.1 — Navigation and trips already in progress
+
 - [ ] Improve direct navigation, returns and joining a journey in progress. Use server start time, origin anchor and estimated duration. Reconcile with confirmed arrival. Never invent trips for friends already inside.
+- [ ] Check route reconstruction on both Phnom Penh and Bangkok using the C7 city ID and map revision. Test joining midway, redirecting, returning and switching cities during a trip.
+
+### Crowd performance and infrastructure
+
 - [ ] Support many simultaneous walkers. Start with the existing budget of 14 pedestrians, up to 8 real friends and 4–6 detailed nearby avatars. Fill spare slots with neighbours. Prioritize visible friends and keep assignments stable. Keep every authorized online friend in the panel. Tune limits using measured frame time, memory, loading and heat on representative phones. Consider 15–20 pedestrians only if measurements support it.
 - [ ] Add a development-only scenario simulator using the same visitor contract for zero, two, eight and crowded groups. Include crossing paths, reroutes, simultaneous entry, reconnects and permission changes. Keep synthetic visitors separate from production data.
 - [ ] **Only if the API moves to multiple workers or replicas**, add Redis then: a pinned image on the internal API network (no host port, health check, restart policy, memory budget), with `deploy.sh` pulling it and the no-pull option preserved. Implement the M1 store interface on Redis (TTL keys, Pub/Sub notifications) and test event delivery across workers. Keep MongoDB for durable permissions and relationships. Use expiring presence records, atomic session ownership, ordered revisions and cross-worker notifications. Each worker owns its local sockets. Route only to authorized subscribers. Reconcile missed notifications through fresh snapshots, periodic expiry checks and resync after Redis reconnect. If shared state fails, suspend online sharing and retain local play.
@@ -213,6 +255,7 @@ Roll out behind a disabled-by-default switch. Keep normal City usable with the f
 | --- | --- | --- |
 | M1 two-client VPS demo, in-memory store, 1 s polling | Implemented | Run the VPS acceptance script with two synthetic profiles and record the owner’s feedback. |
 | M2 permissions, Friends UI, study nudge, no pay, screen time | Implemented | Try the M2 runbook and record departure timing on two devices. |
-| M3.1 personalized avatars, all destinations, waiting areas, Home exit and glass labels | Deployed | VPS image `9e43d72f` is healthy. First action tomorrow is the two-device busy-door and Home-exit acceptance above. |
-| M3.2 population, then Redis/WebSocket only if measured | Deferred | Before multi-worker rollout or if polling measures too slow. |
+| M3.1 personalized avatars, all destinations, waiting areas, Home exit and glass labels | Deployed | VPS image `9e43d72f` is healthy. Two-device busy-door and Home-exit checks are pending. |
+| Multi-city layouts | Planned | Start C1 with the existing layout. Complete C1–C7 before M3.2.1. |
+| M3.2 navigation, crowds and scaling | Deferred | Begin M3.2.1 after both city pilots pass C7. Consider Redis and WebSockets when the conditions above apply. |
 | M4 interactions | Optional | Prioritize from feedback. |
