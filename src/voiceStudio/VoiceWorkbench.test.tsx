@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cleanup,
   fireEvent,
@@ -92,6 +92,14 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+// The overview starts loading every skill and does not wait. Let those loads
+// land before the file ends, or one still in flight when the environment is
+// torn down fails the run ("Cannot load … after the environment was torn down").
+afterAll(async () => {
+  const { SKILLS, loadSkill } = await import('../skills/registry');
+  await Promise.allSettled(SKILLS.map((s) => loadSkill(s.manifest.id)));
 });
 
 const open = async (skillId = 'counting') => {
