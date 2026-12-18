@@ -34,6 +34,9 @@ PUBLIC = {
     # The app's own labels, nothing about a person; writing them still needs
     # `content:write`, and the PUT/DELETE routes stay in the sweep below.
     ("GET", "/v1/translations"),
+    # The City's online-friends rollout switch and the admin-set polling gaps:
+    # an on/off flag and three numbers, nothing about anyone.
+    ("GET", "/v1/online-presence/availability"),
     # Rebus Rush group rooms are joined by friends who may have no Koda account,
     # so these answer without a bearer token. They are not open: every call
     # after `join` must carry the seat's own token (`X-Player-Token`, stored as a
