@@ -623,6 +623,48 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 92,
     },
     {
+        "settingId": "presence.citySeconds",
+        "group": "Koda World",
+        "label": "Online friends: check every (in Koda City)",
+        "description": (
+            "How often a child's phone asks the server where their online buddies are while they walk in Koda "
+            "City, in seconds. 1 makes friends move smoothly; higher numbers use less data and server time but "
+            "friends jump between places."
+        ),
+        "type": "text",
+        "value": "1",
+        "options": ["1", "2", "3", "5"],
+        "order": 93,
+    },
+    {
+        "settingId": "presence.outsideSeconds",
+        "group": "Koda World",
+        "label": "Online friends: check every (outside the City)",
+        "description": (
+            "How often a child's phone asks who is online while they are anywhere else in Koda (Home, lessons, "
+            "books), in seconds. Only the online label and Friends list need it, so it can be slow. Walking into "
+            "the City checks at once."
+        ),
+        "type": "text",
+        "value": "15",
+        "options": ["5", "10", "15", "30", "60"],
+        "order": 94,
+    },
+    {
+        "settingId": "presence.sharingOffSeconds",
+        "group": "Koda World",
+        "label": "Online friends: re-check a child with sharing off every",
+        "description": (
+            "A child whose parent has not turned on online sharing asks again this often, in seconds, in case "
+            "the parent turns it on from another phone. Turning it on from the same phone, or opening Koda "
+            "again, checks at once. Most children have it off, so keep this slow."
+        ),
+        "type": "text",
+        "value": "300",
+        "options": ["5", "30", "60", "300", "900"],
+        "order": 95,
+    },
+    {
         "settingId": "group.skills",
         "group": "Play together",
         "label": "Play lessons together",

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from app.deps import CurrentPrincipal, Db
 from app.errors import BadRequest, Conflict, Forbidden, NotFound
 from app.repos import buddies, learners
+from app.repos import system as system_repo
 from app.routers.presence import Command, active_device, read_command
 from app.security.permissions import principal_can
 from app.security.policy import canonical_role
@@ -79,10 +80,25 @@ async def setting_learner(db: Db, p: CurrentPrincipal, learner_id: str) -> dict:
     return row
 
 
+#: Admin-set polling seconds (system settings), with their defaults.
+INTERVALS = {"city": ("presence.citySeconds", 1), "outside": ("presence.outsideSeconds", 15),
+             "sharingOff": ("presence.sharingOffSeconds", 300)}
+
+
+async def seconds(db: Db, setting_id: str, default: int) -> int:
+    try:
+        return max(1, int(str(await system_repo.value_of(db, setting_id, default))))
+    except ValueError:
+        return default
+
+
 @router.get("/availability")
-async def availability(response: Response):
+async def availability(db: Db, response: Response):
     response.headers["Cache-Control"] = "no-store"
-    return {"enabled": settings().online_presence_enabled}
+    enabled = settings().online_presence_enabled
+    if not enabled:
+        return {"enabled": False}
+    return {"enabled": True, **{key: await seconds(db, *pair) for key, pair in INTERVALS.items()}}
 
 
 @router.get("/settings/{learner_id}")
@@ -92,7 +108,7 @@ async def read_settings(learner_id: str, db: Db, p: CurrentPrincipal, response: 
 
 
 @router.patch("/settings/{learner_id}")
-async def save_settings(learner_id: str, body: Sharing, db: Db, p: CurrentPrincipal) -> Sharing:
+async def save_settings(learner_id: str, body: Sharing, db: Db, p: CurrentPrincipal, request: Request) -> Sharing:
     row = await setting_learner(db, p, learner_id)
     if canonical_role(p.role) not in {"owner", "parent", "student"} or not principal_can(p, "leaderboard:consent"):
         raise Forbidden("A parent or self-managed student must approve online sharing.")
@@ -103,6 +119,7 @@ async def save_settings(learner_id: str, body: Sharing, db: Db, p: CurrentPrinci
         })
         if updated is None:
             raise NotFound()
+        request.app.state.online_presence.forget(learner_id)
         return sharing_out(updated)
     return value
 
@@ -121,10 +138,13 @@ async def authorized(db: Db, p: CurrentPrincipal, request: Request) -> Viewer:
         raise NotFound()
     store: CityPresence = request.app.state.online_presence
     store.check_rate(p.learner_id)
-    row = await learners.by_id(db, p.learner_id, p.family_id)
-    if not row or not await active_device(db, p.device_id, p.learner_id, p.family_id):
-        raise NotFound()
-    setting = consent(row)
+    key = (p.learner_id, p.device_id, p.family_id)
+    setting = store.remembered(key)
+    if setting is None:
+        row = await learners.by_id(db, p.learner_id, p.family_id)
+        if not row or not await active_device(db, p.device_id, p.learner_id, p.family_id):
+            raise NotFound()
+        setting = store.remember(key, consent(row))
     if not setting:
         raise Forbidden("Online sharing is off.", "presence_opted_out")
     return Viewer(p.learner_id, p.family_id, p.device_id, setting)

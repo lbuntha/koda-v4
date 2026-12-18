@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { EMPTY_MEMORY, type SuggestContext } from "../../skills/kit/world3d/brain/suggest";
@@ -45,6 +45,21 @@ describe("Koda's Home", () => {
     expect(onOutside).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("menuitem", { name: "Shop" }));
     await vi.waitFor(() => expect(onOutside).toHaveBeenCalledWith("shop"));
+  });
+
+  it("shows how many buddies are online, lists them on a tap, and shows nothing when none are", () => {
+    const friend = (id: string, nickname: string, away = false) =>
+      ({ id, nickname, away, generation: id, revision: 0, state: "online" as const });
+    const view = { enabled: true, connection: "ready" as const, friends: [friend("a", "Mango"), friend("b", "Kiwi"), friend("c", "Lime", true)] };
+    open({ online: view });
+    fireEvent.click(screen.getByTestId("room-online"));
+    const list = screen.getByRole("region", { name: "Online friends" }).textContent;
+    expect(list).toContain("Mango");
+    expect(list).toContain("Kiwi");
+    expect(list).not.toContain("Lime");
+    cleanup();
+    open({ online: { ...view, friends: [friend("c", "Lime", true)] } });
+    expect(screen.queryByTestId("room-online")).toBeNull();
   });
 
   it("can just go for a walk, or stay in", async () => {

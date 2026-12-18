@@ -180,6 +180,12 @@ Try two isolated browser profiles first, then two physical devices using the sam
 
 **VPS follow-up** — Both running images matched `9e43d72f`. The production API and database returned OK and online presence was enabled. All 22 final scene checks passed, including the open Fun Park gate. The 54 focused City, Friends and language tests passed. An isolated Chrome check confirmed tappable labels without overlap at 320, 390, 768 and 1440 CSS pixels. Two-device visual acceptance remains pending. Continue with the acceptance steps above.
 
+### M2 follow-up — Admin-set check gaps and the room's online label (2026-12-18)
+
+- [x] Admin → System settings → Koda World sets three check gaps in seconds: in Koda City (`presence.citySeconds`, default 1), elsewhere in Koda (`presence.outsideSeconds`, default 15) and for a child whose sharing is off (`presence.sharingOffSeconds`, default 300). `/online-presence/availability` returns them; phones use them on their next start. Walking into the City and saving sharing on the same phone check at once.
+- [x] The server remembers a viewer's own sharing choice and device check for 5 seconds, so a poll skips those two lookups; saving a sharing choice forgets it at once. Buddy, block and peer checks stay fresh on every poll.
+- [x] Koda's room shows "N online" under the top-right buttons only when an approved buddy is online (not away). A tap opens the glass Online friends list. Checked at 606 px in Chrome; the bar alone was too wide for 390 px, so the label has its own row.
+
 ## M3.2 — Crowds and scaling
 
 - [ ] Improve direct navigation, returns and joining a journey in progress. Use server start time, origin anchor and estimated duration. Reconcile with confirmed arrival. Never invent trips for friends already inside.

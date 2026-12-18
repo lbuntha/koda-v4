@@ -15,6 +15,7 @@ Place = Literal[
 ]
 ENTRY_SECONDS = 12
 AWAY_SECONDS = 5
+VIEWER_SECONDS = 5
 
 
 @dataclass
@@ -39,12 +40,16 @@ class CityPresence:
         self.leases: dict[str, Lease] = {}
         self.next_sweep = 0.0
         self.requests: dict[str, tuple[int, int]] = {}
+        #: A viewer's own sharing choice and device check, for VIEWER_SECONDS:
+        #: a poll then costs no learner or device lookup. Saving a choice forgets it.
+        self.viewers: dict[tuple[str, str, str], tuple[float, dict]] = {}
 
     def check_rate(self, learner: str) -> None:
         now = self.clock()
         if now >= self.next_sweep:
             self.leases = {key: lease for key, lease in self.leases.items() if lease.expires > now}
             self.requests = {key: value for key, value in self.requests.items() if value[0] >= int(now)}
+            self.viewers = {key: value for key, value in self.viewers.items() if value[0] > now}
             self.next_sweep = now + 60
         second = int(now)
         previous, count = self.requests.get(learner, (second, 0))
@@ -59,6 +64,17 @@ class CityPresence:
             del self.leases[learner]
             return None
         return lease
+
+    def remembered(self, key: tuple[str, str, str]) -> dict | None:
+        found = self.viewers.get(key)
+        return found[1] if found and found[0] > self.clock() else None
+
+    def remember(self, key: tuple[str, str, str], setting: dict) -> dict:
+        self.viewers[key] = (self.clock() + VIEWER_SECONDS, setting)
+        return setting
+
+    def forget(self, learner: str) -> None:
+        self.viewers = {key: value for key, value in self.viewers.items() if key[0] != learner}
 
     def join(
         self, learner: str, device: str, ttl: int, *, consent: str | None = None

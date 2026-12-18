@@ -8490,7 +8490,8 @@
       },
       "planSummary": "{done} of {total} done · about {minutes} min",
       "planAllDone": "All done for today!",
-      "moreShow": "Show {n} more"
+      "moreShow": "Show {n} more",
+      "friendsOnline": "{count} online"
     },
     "city": {
       "friend": "Friend",

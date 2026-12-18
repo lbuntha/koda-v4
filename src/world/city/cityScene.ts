@@ -31,9 +31,14 @@ import { neighbours, type CityVisitor } from "./visitors";
  * following behind. Tap a building: Koda walks there round everything in the
  * way, opens its door and goes in. Simple shapes and batched trees, for phones.
  */
+/** Just above Koda's head (and hat), in scene units. */
+const KODA_HEAD = 1.75;
+
 export interface CityHandle extends PlaceHandle {
   setRunning(on: boolean): void;
   setFriends(friends: readonly CityFriend[], label: string): void;
+  /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
+  kodaHead(): number | null;
   /** Koda walks along the paths to a place and stops in front of it, facing it. "changed" = the child picked elsewhere on the way. */
   walkTo(place: CityPlaceId): Promise<"there" | "changed">;
   /** Tap open ground: Koda changes course and walks there along the paths. */
@@ -766,6 +771,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           else void koda.waveHello(1.2);
         }
         return "there";
+      },
+      kodaHead() {
+        const k = koda.pose();
+        camera.updateMatrixWorld();
+        const point = new three.Vector3(k.x, KODA_HEAD, k.z).project(camera);
+        if (Math.abs(point.z) > 1 || Math.abs(point.x) > 1 || point.y > 1 || point.y < -1) return null;
+        return (1 - point.y) / 2;
       },
       wonder() {
         const mine = ++trip;

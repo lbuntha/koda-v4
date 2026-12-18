@@ -102,6 +102,44 @@ describe("City polling", () => {
     expect(show).toHaveBeenLastCalledWith([remote]);
   });
 
+  it("waits the admin-set gaps, and wakes at once on request", async () => {
+    const status = vi.fn();
+    let gap = 15000;
+    responses
+      .mockResolvedValueOnce({ version: 1, generation: "g" })
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValue({ version: 1, friends: [] });
+    client = openCityPresence("learner", "device", show, {
+      online: true, status, resume: () => ({ state: "online" }), pollMs: () => gap, sharingOffMs: () => 300000,
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    const after = responses.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(14000);
+    expect(responses.mock.calls.length).toBe(after);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(responses.mock.calls.length).toBe(after + 1);
+    gap = 1000;
+    client.wake();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(responses.mock.calls.length).toBe(after + 2);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(responses.mock.calls.length).toBe(after + 3);
+  });
+
+  it("re-checks a child with sharing off only at the admin-set gap", async () => {
+    const status = vi.fn();
+    responses.mockRejectedValue(new ApiError(403, "presence_opted_out", "Off"));
+    client = openCityPresence("learner", "device", show, {
+      online: true, status, resume: () => ({ state: "online" }), pollMs: () => 1000, sharingOffMs: () => 300000,
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(responses).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(299000);
+    expect(responses).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(responses).toHaveBeenCalledTimes(2);
+  });
+
   it("shares the equipped appearance only during street activity", async () => {
     const appearance = { avatar: "fox", items: ["cap"] } as const;
     responses.mockResolvedValueOnce({ version: 1, generation: "local" }).mockResolvedValue(snapshot);

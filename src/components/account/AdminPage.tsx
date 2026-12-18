@@ -8,7 +8,7 @@ import {
   type MaintenanceResult,
 } from "../../lib/maintenanceReset";
 import { playSound } from "../../utils/audio";
-import { UIBadge, UIButton, UIDialog, UISectionHeader, UITabs, UIToggle } from "../ui";
+import { UIBadge, UIButton, UIDialog, UISectionHeader, UISelect, UITabs, UIToggle } from "../ui";
 import { ApiKeysPanel } from "./ApiKeysPanel";
 import { BadgesPage } from "./BadgesPage";
 import { BillingPage } from "./BillingPage";
@@ -31,6 +31,8 @@ interface Setting {
   isSet: boolean;
   hint: string | null;
   updatedAt: string | null;
+  /** The only values the server accepts: shown as a dropdown, not a text box. */
+  options?: string[] | null;
 }
 
 const SystemSettingsSkeleton: React.FC = () => (
@@ -89,7 +91,7 @@ const keyExample = (settingId: string): string =>
         ? "AIzaSy..."
         : "Paste the key";
 
-const SystemPanel: React.FC<{
+export const SystemPanel: React.FC<{
   embedded?: boolean;
   /**
    * Which rows this instance draws.
@@ -324,6 +326,26 @@ const SystemPanel: React.FC<{
                         {translate("admin.adminPage.save")}
                       </button>
                     </div>
+                  </div>
+                ) : setting.options?.length ? (
+                  <div
+                    key={setting.id}
+                    className="bg-surface-muted border border-line rounded-2xl p-4 space-y-2"
+                  >
+                    <label htmlFor={`setting-${setting.id}`} className="block text-sm font-bold text-ink font-mono">{setting.label}</label>
+                    <p className="text-xs text-muted">{setting.description}</p>
+                    <UISelect
+                      id={`setting-${setting.id}`}
+                      data-testid={`setting-select-${setting.id}`}
+                      value={String(setting.value ?? "")}
+                      disabled={busy === setting.id}
+                      onChange={(e) => void write(setting, e.target.value)}
+                      className="max-w-xs"
+                    >
+                      {(setting.options.includes(String(setting.value ?? "")) ? setting.options : [String(setting.value ?? ""), ...setting.options]).map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
+                    </UISelect>
                   </div>
                 ) : (
                   <div

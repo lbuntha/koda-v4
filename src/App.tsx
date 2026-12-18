@@ -1555,6 +1555,7 @@ export default function App() {
               <KodaHomePage
                 key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
                 learner={session.learnerId}
+                online={online.enabled ? online : undefined}
                 lessonTitle={lessonTitle}
                 pauseSuggestions={meetingOpen || ageOpen || setupOpen}
                 completedLevels={completedGameLevels}

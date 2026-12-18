@@ -9,7 +9,15 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
   learner: string,
   device: string,
   show: (friends: Friend[]) => void,
-  options?: { online: true; status: (connection: PresenceConnection) => void; resume: () => OnlineActivity; appearance?: () => CityAppearance },
+  options?: {
+    online: true;
+    status: (connection: PresenceConnection) => void;
+    resume: () => OnlineActivity;
+    appearance?: () => CityAppearance;
+    /** Milliseconds to the next check: in the City, elsewhere, or with sharing off (admin-set). */
+    pollMs?: () => number;
+    sharingOffMs?: () => number;
+  },
 ) {
   const path = options?.online ? "/online-presence" : PATH;
   let generation: string | undefined;
@@ -72,7 +80,7 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
   const poll = async () => {
     if (busy || closed || denied || !visible()) return;
     busy = true;
-    let delay = 1000;
+    let delay = options?.pollMs?.() ?? 1000;
     try {
       if (!generation) {
         const joined = await send<{ version: 1; generation: string }>({
@@ -126,7 +134,7 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
           pending = undefined;
           show([]);
           options.status("sharingOff");
-          delay = 5000;
+          delay = options.sharingOffMs?.() ?? 5000;
           return;
         }
         if ([401, 403, 404].includes(error.status) || error.code === "presence_replaced") {
@@ -214,6 +222,11 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
   schedule(0);
 
   return {
+    /** Check now (walked into the City, sharing just turned on). */
+    wake() {
+      if (closed || denied) return;
+      if (!busy) schedule(0);
+    },
     publish(activity: OnlineActivity) {
       if (closed || denied) return;
       pending = activity;

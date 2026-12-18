@@ -1,3 +1,4 @@
+import { PRESENCE_SETTINGS_EVENT } from "../../lib/presence/useOnlinePresence";
 import { useEffect, useState } from "react";
 import { useT } from "../../lib/i18n";
 import { ApiError, request } from "../../lib/sync/api";
@@ -38,6 +39,7 @@ export function PresenceSettings({ learner }: { learner: string }) {
       setSaved(result);
       setDraft(result);
       setMessage("saved");
+      window.dispatchEvent(new Event(PRESENCE_SETTINGS_EVENT));
     } catch {
       setMessage("error");
     } finally {

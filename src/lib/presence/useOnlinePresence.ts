@@ -8,6 +8,25 @@ import type { CityActivity, CityFriend, OnlineActivity, OnlineFriend, PresenceCo
 
 const EMPTY: OnlineFriend[] = [];
 
+/** Admin-set check gaps in seconds (Admin → Koda World), with the server's defaults. */
+export interface PresenceIntervals { city: number; outside: number; sharingOff: number }
+export const DEFAULT_INTERVALS: PresenceIntervals = { city: 1, outside: 15, sharingOff: 300 };
+/** Saving the sharing choice on this phone fires this, so the check runs at once. */
+export const PRESENCE_SETTINGS_EVENT = "koda:presence-settings";
+
+function readIntervals(value: Partial<PresenceIntervals>): PresenceIntervals {
+  const pick = (key: keyof PresenceIntervals) => {
+    const n = Number(value[key]);
+    return Number.isFinite(n) && n >= 1 ? n : DEFAULT_INTERVALS[key];
+  };
+  return { city: pick("city"), outside: pick("outside"), sharingOff: pick("sharingOff") };
+}
+
+/** Buddies online now (not away): the room's "online" label counts these. */
+export function onlineCount(friends: readonly OnlineFriend[]): number {
+  return friends.filter((friend) => !friend.away).length;
+}
+
 export interface OnlinePresenceView {
   enabled: boolean;
   connection: PresenceConnection;
@@ -20,6 +39,7 @@ export function cityVisitors(friends: readonly OnlineFriend[]): CityFriend[] {
 
 export function useOnlinePresence(learner?: string | null, device?: string | null, inCity = false) {
   const [enabled, setEnabled] = useState(false);
+  const intervals = useRef<PresenceIntervals>(DEFAULT_INTERVALS);
   const [connection, setConnection] = useState<PresenceConnection>("unavailable");
   const [roster, setRoster] = useState<{ learner: string; device: string; friends: OnlineFriend[] }>();
   const client = useRef<ReturnType<typeof openCityPresence<OnlineFriend>> | null>(null);
@@ -34,8 +54,10 @@ export function useOnlinePresence(learner?: string | null, device?: string | nul
     let retry: ReturnType<typeof setTimeout> | undefined;
     const check = async () => {
       try {
-        const rollout = await request<{ enabled: boolean }>("/online-presence/availability", { signal: controller.signal });
-        if (!controller.signal.aborted) setEnabled(rollout.enabled === true);
+        const rollout = await request<{ enabled: boolean } & Partial<PresenceIntervals>>("/online-presence/availability", { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        intervals.current = readIntervals(rollout);
+        setEnabled(rollout.enabled === true);
       } catch {
         if (!controller.signal.aborted) retry = setTimeout(() => void check(), 5000);
       }
@@ -61,6 +83,8 @@ export function useOnlinePresence(learner?: string | null, device?: string | nul
         online: true,
         status: setConnection,
         resume: () => ({ state: visibleCity.current ? "idle" : "online" }),
+        pollMs: () => (visibleCity.current ? intervals.current.city : intervals.current.outside) * 1000,
+        sharingOffMs: () => intervals.current.sharingOff * 1000,
         appearance: () => ({
           avatar: currentAvatar(),
           items: WEARABLES.flatMap((slot) => {
@@ -77,6 +101,17 @@ export function useOnlinePresence(learner?: string | null, device?: string | nul
       next.close();
     };
   }, [enabled, learner, device]);
+
+  // Walking into the City checks at once instead of waiting out the slow gap.
+  useEffect(() => {
+    if (inCity) client.current?.wake();
+  }, [inCity]);
+
+  useEffect(() => {
+    const wake = () => client.current?.wake();
+    window.addEventListener(PRESENCE_SETTINGS_EVENT, wake);
+    return () => window.removeEventListener(PRESENCE_SETTINGS_EVENT, wake);
+  }, []);
 
   const publish = useCallback((state: OnlineActivity) => {
     const previous = activity.current;

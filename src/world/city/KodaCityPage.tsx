@@ -188,6 +188,21 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
 
   const still = <div className="grid h-full place-items-center"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>;
   const here = asking.mounted ? placeById(asking.mounted) : null;
+  // Keep the "Go in?" bubble on Koda's head while the camera settles.
+  const [head, setHead] = useState<number | null>(null);
+  useEffect(() => {
+    if (!here) return;
+    let frame = 0;
+    const follow = () => {
+      const next = city.current?.kodaHead?.() ?? null;
+      setHead((was) => (next === null || was === null ? next : Math.abs(next - was) > 0.004 ? next : was));
+      frame = requestAnimationFrame(follow);
+    };
+    follow();
+    return () => cancelAnimationFrame(frame);
+  }, [here]);
+  /* The trail ends just above the head; never so high the bubble leaves the top of the screen. */
+  const bubbleBottom = head === null ? undefined : `min(calc(${((1 - head) * 100).toFixed(1)}% + 0.5rem), calc(100% - 12rem))`;
   const soon = here?.opens.kind === "soon";
   const canShowNudge = onStudy && online?.enabled && !friendsOpen && !missionsOpen && !wondering && !going && !here && !entering;
   const nudge = canShowNudge && online.friends.find((friend) =>
@@ -275,7 +290,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
                 onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
             )}
             {here && !missionsOpen && !friendsOpen && (
-              <GlassBubble leaving={asking.leaving}
+              <GlassBubble leaving={asking.leaving} bottom={bubbleBottom}
                 title={soon ? t("world.city.soonHere", { place: t(here.label) }) : t("world.city.goInto", { place: t(here.label) })}
                 actions={soon
                   ? [{ label: t("world.city.ok"), onClick: () => { dismissed.current = here.id; setAt(null); } }]

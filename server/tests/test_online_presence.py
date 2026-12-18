@@ -187,3 +187,24 @@ async def test_street_appearance_requires_identity_activity_and_owned_cosmetics(
     assert visit["place"] == "library" and "appearance" not in visit
     await post(client, a, "update", generation=ag, sequence=3, state="online")
     assert "appearance" not in (await guests(client, b, bg))[0]
+
+
+async def test_availability_gives_admin_set_check_gaps(client, db, monkeypatch):
+    monkeypatch.setattr(settings(), "online_presence_enabled", True)
+    assert (await client.get(f"{PATH}/availability")).json() == {
+        "enabled": True, "city": 1, "outside": 15, "sharingOff": 300,
+    }
+    await db.system_settings.update_one(
+        {"settingId": "presence.outsideSeconds"}, {"$set": {"value": "30"}}, upsert=True,
+    )
+    assert (await client.get(f"{PATH}/availability")).json()["outside"] == 30
+
+
+async def test_turning_sharing_on_works_at_once_despite_the_remembered_refusal(client, signup_body, monkeypatch):
+    monkeypatch.setattr(settings(), "online_presence_enabled", True)
+    first, second = await two_learners(client, signup_body)
+    await connect(client, first, second)
+    child = first[2]
+    assert (await post(client, child, "join")).json()["error"]["code"] == "presence_opted_out"
+    await share(client, first)
+    assert (await post(client, child, "join")).status_code == 200

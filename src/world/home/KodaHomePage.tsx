@@ -18,6 +18,8 @@ import { RoomMenu } from "./RoomMenu";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
+import { OnlineFriends } from "../../components/friends/OnlineFriends";
+import { onlineCount, type OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { placeChoices } from "../city/placeChoices";
 import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel, BoxPanel, ThingsPanel, FurnitureShopPanel } from "../panels";
@@ -101,8 +103,10 @@ const FURNITURE_PREVIEW = "world.furniturePreview";
 type AppPanelKey = `app:${string}`;
 const isAppPanel = (open: string): open is AppPanelKey => open.startsWith("app:");
 
-export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace }: {
+export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace }: {
   learner: string;
+  /** Buddies who share with this child: the room shows "2 online" only when some are, and a tap lists them. */
+  online?: OnlinePresenceView;
   lessonTitle?(ref: string): string | undefined;
   pauseSuggestions?: boolean;
   /** Without it the room is the child's Home: no Back, and Plain view (when given) instead. */
@@ -137,7 +141,8 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
   /** The open panel: a spot in the room, or Today's plan. */
-  const [open, setOpen] = useState<SpotId | "plan" | "shop" | "things" | AppPanelKey | null>(startSpot ?? null);
+  const onlineNow = online ? onlineCount(online.friends) : 0;
+  const [open, setOpen] = useState<SpotId | "plan" | "shop" | "things" | "online" | AppPanelKey | null>(startSpot ?? null);
   /** The open panel, kept a moment while it animates away. */
   const shown = usePresence(open);
   const { bindRun, runButton } = useRunMode();
@@ -535,11 +540,13 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
   }, [open]);
 
   const appPanel = (key: AppPanelKey) => panels?.find((p) => `app:${p.id}` === key);
-  const panelTitle = (id: SpotId | "plan" | "shop" | "things" | AppPanelKey) =>
-    isAppPanel(id) ? appPanel(id)?.title ?? "" : id === "plan" ? t("world.home.plan") : id === "shop" ? t("world.home.shop.title") : id === "things" ? t("world.home.things.title") : t(spotById(id).title);
-  const panel = (id: SpotId | "plan" | "shop" | "things" | AppPanelKey) => {
+  const panelTitle = (id: SpotId | "plan" | "shop" | "things" | "online" | AppPanelKey) =>
+    isAppPanel(id) ? appPanel(id)?.title ?? "" : id === "plan" ? t("world.home.plan") : id === "shop" ? t("world.home.shop.title") : id === "things" ? t("world.home.things.title") : id === "online" ? t("friends.onlineFriends.title") : t(spotById(id).title);
+  const panel = (id: SpotId | "plan" | "shop" | "things" | "online" | AppPanelKey) => {
     if (isAppPanel(id)) return appPanel(id)?.render(closePanel) ?? null;
     switch (id) {
+      case "online":
+        return online ? <OnlineFriends view={{ ...online, friends: online.friends.filter((friend) => !friend.away) }} /> : null;
       case "shop":
         return (
           <FurnitureShopPanel
@@ -623,6 +630,15 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
         return (
           <WorldPlanProvider completedLevels={onPlanStep ? completedLevels : undefined}>
             <div className="relative min-h-0 flex-1">
+              {onlineNow > 0 && !open && (
+                /* Under the top-right buttons, so the bar still fits a 390px phone. A tap lists who. */
+                <button type="button" data-testid="room-online" style={{ top: "calc(env(safe-area-inset-top, 0px) + 3.5rem)" }}
+                  onClick={() => { setIdea(null); setOpen("online"); }}
+                  className="koda-glass koda-press absolute right-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-slate-900">
+                  <span aria-hidden className="size-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+                  {t("world.home.friendsOnline", { count: onlineNow })}
+                </button>
+              )}
               <World3D
                 build={buildHomeRoom}
                 onSlow={onPlainView ? askSlow : undefined}
@@ -641,7 +657,7 @@ export function KodaHomePage({ learner, lessonTitle, pauseSuggestions = false, o
                   handle.arrange(arranging);
                   if (first && fromOutside && !open) void handle.comeIn();
                   else handle.standAt(where.current);
-                  if (open && !isAppPanel(open)) handle.look(open === "plan" ? "focus" : open === "shop" || open === "things" ? "box" : open);
+                  if (open && !isAppPanel(open)) handle.look(open === "plan" ? "focus" : open === "shop" || open === "things" ? "box" : open === "online" ? null : open);
                 }}
                 onPick={(id) => {
                   if (arranging) {

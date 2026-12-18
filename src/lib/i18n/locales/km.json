@@ -8251,7 +8251,8 @@
       },
       "planSummary": "ធ្វើបាន {done}/{total} · ប្រហែល {minutes} នាទីទៀត",
       "planAllDone": "រួចរាល់ទាំងអស់សម្រាប់ថ្ងៃនេះ!",
-      "moreShow": "បង្ហាញ {n} ទៀត"
+      "moreShow": "បង្ហាញ {n} ទៀត",
+      "friendsOnline": "មិត្ត {count} នាក់អនឡាញ"
     },
     "city": {
       "friend": "មិត្តភក្តិ",

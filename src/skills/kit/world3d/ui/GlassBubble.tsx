@@ -15,17 +15,19 @@ export interface BubbleAction {
  * covers the scene; the world shows through. Pops in; `leaving` plays it out
  * (see usePresence). Needs the `koda-glass` / `koda-thought` styles.
  */
-export function GlassBubble({ title, actions = [], children, leaving = false, top = "14%" }: {
+export function GlassBubble({ title, actions = [], children, leaving = false, top = "14%", bottom }: {
   title: ReactNode;
   actions?: BubbleAction[];
   children?: ReactNode;
   leaving?: boolean;
   /** How far down the stage the bubble sits (Koda stands below it). */
   top?: string;
+  /** Instead of `top`: how far up from the stage's bottom the trail ends (just over Koda's head). */
+  bottom?: string;
 }) {
   const pop = leaving ? "koda-pop-out" : "koda-thought";
   return (
-    <div aria-hidden={leaving || undefined} className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center px-6" style={{ top }}>
+    <div aria-hidden={leaving || undefined} className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center px-6" style={bottom ? { bottom } : { top }}>
       <section role="dialog" aria-label={typeof title === "string" ? title : undefined} className={`${pop} koda-glass pointer-events-auto w-full max-w-xs rounded-[2rem] px-4 py-3 text-center`}>
         <h2 className="text-lg font-black leading-snug text-ink">{title}</h2>
         {children}
