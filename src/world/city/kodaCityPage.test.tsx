@@ -4,7 +4,13 @@ import { KodaCityPage } from "./KodaCityPage";
 import { CoinLedger } from "../../lib/coinLedger";
 import { XpLedger } from "../../lib/xpLedger";
 
-beforeEach(() => localStorage.clear());
+const webgl = vi.hoisted(() => ({ on: false }));
+vi.mock("../../skills/kit/world3d/supportsWebGL", () => ({ supportsWebGL: () => webgl.on }));
+
+beforeEach(() => {
+  localStorage.clear();
+  webgl.on = false;
+});
 
 const open = () => {
   const onBack = vi.fn();
@@ -72,6 +78,14 @@ describe("Koda City", () => {
 
   it("shows the place the child chose at home, ready to go in", async () => {
     render(<KodaCityPage to="library" onBack={vi.fn()} onOpen={vi.fn()} />);
+    expect(await screen.findByRole("heading", { name: "Go into Library?" })).toBeTruthy();
+  });
+
+  it("with 3D, waits while the City loads, and asks at once only if 3D then fails", async () => {
+    webgl.on = true;
+    render(<KodaCityPage to="library" onBack={vi.fn()} onOpen={vi.fn()} />);
+    expect(screen.queryByRole("heading", { name: "Go into Library?" })).toBeNull();
+    /* The test browser cannot draw 3D: the City falls back and asks, like an old phone. */
     expect(await screen.findByRole("heading", { name: "Go into Library?" })).toBeTruthy();
   });
 

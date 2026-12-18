@@ -9,6 +9,7 @@ import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { World3D } from "../../skills/kit/world3d/World3D";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
+import { supportsWebGL } from "../../skills/kit/world3d/supportsWebGL";
 import { FloatingButton, ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { KodaFullBody } from "../../components/KodaFullBody";
@@ -182,8 +183,8 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     });
   }, [bindRun, go, to]);
   useEffect(() => {
-    /* No 3D (old phone): the chosen place asks at once. */
-    if (to && !city.current) setAt((now) => now ?? to);
+    /* No 3D (old phone): the chosen place asks at once. With 3D, Koda walks there first and the scene asks. */
+    if (to && !city.current && !supportsWebGL()) setAt((now) => now ?? to);
   }, [to]);
 
   const still = <div className="grid h-full place-items-center"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>;
@@ -235,6 +236,8 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
               outfit={outfit}
               fallback={still}
               onReady={ready}
+              /* 3D gave up on this phone: ask about the chosen place straight away, as without 3D. */
+              onLost={() => { if (to) setAt((now) => now ?? to); }}
               onPick={(id) => {
                 if (missionsOpen || friendsOpen) return;
                 setWondering(false);
