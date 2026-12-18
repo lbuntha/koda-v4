@@ -110,21 +110,15 @@ else
   LOG="$STATE/$SHORT"; mkdir -p "$LOG"
   say "test $SHORT (logs: $LOG)"
 
-  # App: reuse the folder's node_modules unless the lockfile changed.
-  if cmp -s "$WT/package-lock.json" "$REPO/package-lock.json"; then
-    ln -s "$REPO/node_modules" "$WT/node_modules"
-  else
-    echo "package-lock.json changed — npm ci in the worktree"
-    (cd "$WT" && npm ci --no-audit --no-fund >"$LOG/npm-ci.log" 2>&1) || fail "npm ci failed — $LOG/npm-ci.log"
-  fi
   # What changed since GitHub's main: those are the files worth testing here.
   BASE="$(g rev-parse origin/main)"
   CHANGED="$(git -C "$WT" diff --name-only --diff-filter=d "$BASE" HEAD)"
   echo "$(printf '%s\n' "$CHANGED" | grep -c . || true) file(s) changed since origin/main"
 
-  # App: one at a time and two workers — more overloads this Mac.
+  # App: reuse the folder's node_modules unless the lockfile changed; one
+  # suite at a time and two workers — more overloads this Mac.
   if cmp -s "$WT/package-lock.json" "$REPO/package-lock.json"; then
-    ln -s "$REPO/node_modules" "$WT/node_modules"
+    [ -e "$WT/node_modules" ] || ln -sn "$REPO/node_modules" "$WT/node_modules"
   else
     echo "package-lock.json changed — npm ci in the worktree"
     (cd "$WT" && npm ci --no-audit --no-fund >"$LOG/npm-ci.log" 2>&1) || fail "npm ci failed — $LOG/npm-ci.log"
