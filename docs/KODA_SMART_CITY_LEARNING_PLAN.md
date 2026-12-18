@@ -1,0 +1,109 @@
+# Koda Smart City learning plan
+
+**Saved 2026-12-18 · Planning only.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. No Smart City phase has started. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+
+**Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns learning and integration. B owns destinations, navigation and the learner interface. Each reviews the other’s pull requests.
+
+## Purpose
+
+Help children build the habit of choosing a manageable goal, practicing with focus, learning from mistakes and returning regularly. A child should be able to answer three questions after a visit. What did I practice? What got easier? What can I try next?
+
+The learning platform decides which work is due and records progress. The city helps the child choose where to do that work, get there and see what changed. Keep a direct start option beside the walk so a short study session stays useful.
+
+## A day in Classic
+
+1. At Home, Koda offers the first unfinished step in Today’s Plan. “Ready to practice yesterday’s addition for about three minutes?” Show **Walk to School**, **Start here** and **Later**. Let the learner choose another step.
+2. Show the selected task, destination, estimated study time and walking route. Keep the same task when changing the route. A child who changes goals can return to the earlier one.
+3. At School, Koda waits beside a busy entrance and leaves the doorway clear. Offer **Start practice** or **Not now**. A friend sees Koda waiting and never sees the lesson, mistakes or score.
+4. Open the exact lesson in the existing learning screen. Pause optional city prompts and invitations during practice. If the learner leaves early, keep the step open and offer to continue using the platform’s available resume state.
+5. When the platform confirms completion, refresh the same plan at Home, City Hall and School. Give specific feedback supported by the result, such as “You finished your addition review.” Offer the next planned activity, a break or a return Home.
+6. When the plan is complete, celebrate once and make it easy to finish for the day. After a missed day, use the existing welcome-back plan. Never create a backlog of city penalties.
+
+**Example of growth over time** — A child practices addition at School, works on a missed question during a later visit and succeeds on a scheduled review. Show those steps privately. Only describe the skill as mastered when the learning platform supports that conclusion.
+
+## Connect to the existing platform
+
+| Existing source | Responsibility in Smart City |
+| --- | --- |
+| [Today’s Plan](../src/lib/todayPlan.ts) and [useTodayPlan](../src/components/learn/useTodayPlan.ts) | Reuse the active learner’s ordered daily steps, replacements for unavailable content, welcome-back behavior and estimated minutes. Do not generate a second daily plan. |
+| [World plan panel](../src/world/panels/PlanPanel.tsx) and [City page](../src/world/city/KodaCityPage.tsx) | City Hall already opens the plan. Reuse its step launcher and summary for destination cards. Keep ordinary place browsing and direct learning available. |
+| [City activities](../src/world/city/activities.ts) and [map definitions](../src/world/city/cityLayout.ts) | Resolve a shared activity to a local building, entrance and waiting area. Keep lesson identifiers independent of city coordinates and map revisions. |
+| [Learning log](../src/lib/learning/learningLog.ts) and [Today’s Plan](../src/lib/todayPlan.ts) | Use the existing step key and completion checks, including synced completions. Only qualifying work by the active learner counts. A preview, walk, door entry, timer or purchase earns no learning credit. |
+| [Review](../src/lib/learning/review.ts), [mastery](../src/lib/learning/mastery.ts), [streaks](../src/lib/streak.ts) and [rewards](../src/lib/rewards.ts) | Respect existing scheduling, skill evidence and reward rules. Keep one source of progress across all maps. Reopening, replaying or syncing a completed step must never pay twice. |
+
+### Destination and activity rules
+
+One place may offer many activities. One activity may have several suitable places. For each option define its learning goal, eligible plan steps, content reference, availability, duration, launch action, completion evidence, return destination and accessible fallback. A destination visit alone is a separate city event.
+
+| Place | Proposed role | What counts |
+| --- | --- | --- |
+| Home and City Hall | Choose a goal, check progress, resume or reflect | The underlying plan step |
+| School | Due review, correcting mistakes, continuing and new lessons | The referenced lesson completion |
+| Library | Read the selected book and answer questions where available | The platform’s matching book completion |
+| Art Studio | Tracing or coloring | The existing writing or coloring rule |
+| Science and Adventure | Subject lessons and counting practice | The matching lesson when supported |
+| Fun Park | Word puzzles and optional play | Only a qualifying puzzle completion counts for a puzzle step |
+| Shop and Café | Optional applied math or language practice in a future lesson | A validated exercise, never spending or ordering |
+| Friends, Sports and AI & Robotics | Optional study invitations, movement breaks and future projects | Invitations and breaks carry no academic credit |
+| Riverside, garden and public objects | Rest, explore or launch a short observation task | Only a linked learning activity can advance the plan |
+
+Keep Café, Sports and AI & Robotics marked as opening soon until their activities are implemented. Never recommend a closed, inaccessible or unavailable destination. If a step has no suitable building, launch it directly through the platform.
+
+### Smart choices, travel and arrival
+
+- **Choose the task first.** Start with the first unfinished eligible plan step. Explain the suggestion in one sentence. Keep the daily order stable and allow another choice. Respect the learner’s language, assigned content, permissions and available offline content.
+- **Find a place.** Prefer an open, reachable destination that supports the exact task. Offer another suitable venue or direct start if it closes. A crowd or long walk must never block learning.
+- **Choose the route.** Start with the shortest safe route. Later offer scenic, discovery, accessible and optional social routes. Show travel time separately from study time. Never infer a friend’s real-world location or use private learning data for routing.
+- **Walk and reroute.** Use existing sidewalks, crossings, bridges and collision checks. Recalculate when blocked, preserve the selected step and cancel stale routes. Support reduced motion and non-WebGL navigation.
+- **Arrive and decide.** Reserve a free waiting spot, keep exits clear and frame Koda and the door. Show the activity name, duration, start, later and alternate-place actions. A redirect, invalid route or blocked entrance must never open a lesson automatically.
+- **Return safely.** Recheck the learner, local day, step and completion state after travel, reconnect or backgrounding. If another device finished the task, refresh the plan. If the learner changed, clear the trip and private suggestions.
+
+## Encourage discipline and growth
+
+| Habit | City behavior | Evidence to review |
+| --- | --- | --- |
+| Start consistently | Offer one manageable next step and an optional routine reminder | Distinct days with qualifying practice per active learner each week |
+| Follow through | Keep a visible goal, offer a break and make resuming easy | Started steps completed and interrupted steps resumed |
+| Learn from errors | Offer planned corrections privately and recognize effort | Due corrections completed and later success on the same skill |
+| Retain learning | Surface scheduled review when it becomes due | Success on later reviews, separated from immediate retries |
+| Develop independence | Let the child choose, reflect and stop when finished | Learner-initiated starts and returns after a break |
+
+Use the learner’s own history for feedback. Do not rank children by marks, publish streaks, shame missed days, lock core learning behind play, or use purchases to restore progress. Keep reminders optional and dismissible. Preserve free exploration and rest. Friends can invite one another to learn without seeing each other’s assignments, scores or mistakes.
+
+Before rollout, compare a Classic pilot with the existing direct learning flow over comparable weeks. Track time from choosing a task to starting it, abandoned trips, repeated prompts and duplicate rewards alongside the learning measures. Use existing permitted data where available. Document gaps before adding collection. More time in the city or more taps alone is not success.
+
+## Step-by-step roadmap
+
+Design SC1–SC3 together. Implement and verify one phase at a time. Developers can work in parallel within a phase after agreeing the shared interfaces. Start with the current Classic map, both languages, direct navigation, learner isolation and phone performance checks.
+
+| Phase | Scope | Complete when |
+| --- | --- | --- |
+| [ ] SC1 | Learning destinations and activities | Home and City Hall show the same plan. School and Library can launch an exact planned lesson or book. Direct and city starts produce the same progress. |
+| [ ] SC2 | Smart destinations and routes | A selected task survives a redirect, bridge closure or venue change. Direct start remains available without a viable route. |
+| [ ] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
+| [ ] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
+| [ ] SC5 | Camera and destination UI | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
+| [ ] SC6 | Resident schedules | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
+| [ ] SC7 | Optional study together | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
+| [ ] SC8 | Traffic and transport | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
+| [ ] SC9 | Recommendations, reflection and growth | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
+| [ ] SC10 | Time, weather and events | Seasonal activities are optional. Required work stays available outside events and opening hours. |
+| [ ] SC11 | District loading and simulation at scale | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
+| [ ] SC12 | City Studio and learning configuration | Authors can assign approved activities, preview routes, validate content and publish or roll back a revision without changing learner records. Coordinate with C10. |
+
+**Provisional scale targets** — Test toward 100+ destinations, 20+ districts, 1,000+ objects, 500+ activities and 200+ simulated residents per city, with 20+ layouts in the catalog. These are design targets. Start measuring from SC1. Load nearby districts and simplify distant residents before increasing counts. Reuse the same activity catalog, learning records and permissions across maps.
+
+## First playable milestone · SC1–SC3
+
+**Pilot** — Home → choose a due lesson or book → walk to School or Library → wait or redirect → start the exact activity → complete it → review progress → return Home. Compare with starting the same task directly.
+
+- [ ] Check all eight plan kinds against the destination rules. Unsupported steps fall back to the existing plan launcher.
+- [ ] Verify that arriving, selecting Later, changing destination, previewing and leaving early give no false credit.
+- [ ] Verify completion from City, direct learning and a second device. Reconnect offline work and replay callbacks without duplicate credit or rewards.
+- [ ] Test a missing book, a closed venue, a disconnected route, a busy door, no plan, a completed day, midnight, returning after a break and switching learners on one device.
+- [ ] Check both languages, reduced motion, non-WebGL fallback, two approved buddies and an unrelated account. Confirm private learning details never appear in presence.
+- [ ] Record study-start delay, phone performance, learning outcomes available for review, unresolved issues and the next phase before updating the checkpoint.
+
+## Resume
+
+**Next proposed step** — When implementation is requested, A starts and B reviews [SC1-00](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board) with the existing Today’s Plan and the School and Library pilot. Keep SC2 and SC3 in the design review. Record local, VPS and phone results separately. C4 and M3.2 remain paused until explicitly requested.
