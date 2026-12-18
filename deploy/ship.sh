@@ -77,14 +77,34 @@ for b in "${BRANCHES[@]}"; do
   g rev-parse -q --verify "origin/$b" >/dev/null || fail "origin/$b does not exist"
 done
 
-WT="$(mktemp -d)/ship"
-API_TEST="ship-api-test-$$"
+# One fixed scratch place, so a run that was killed (no chance to tidy up)
+# is cleared by the next one. Outside .git: vitest skips files under .git.
+SCRATCH="${TMPDIR:-/tmp}/koda-ship"
+WT="$SCRATCH/worktree"
+LOCK="$SCRATCH/lock"
+API_TEST="koda-ship-api-test"
+mkdir -p "$SCRATCH"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  other="$(cat "$LOCK/pid" 2>/dev/null || true)"
+  [ -n "$other" ] && kill -0 "$other" 2>/dev/null && fail "another ship run is going (pid $other) — wait for it"
+  rm -rf "$LOCK"; mkdir "$LOCK"
+fi
+echo $$ >"$LOCK/pid"
 cleanup() {
   docker rm -f "$API_TEST" >/dev/null 2>&1 || true
-  g worktree remove --force "$WT" >/dev/null 2>&1 || true
+  g worktree remove --force "$WT" >/dev/null 2>&1 || rm -rf "$WT"
+  g worktree prune
+  rm -rf "$LOCK"
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
+# Clear whatever a killed run left behind, then keep only the last 5 logs.
+docker rm -f "$API_TEST" >/dev/null 2>&1 || true
+g worktree remove --force "$WT" >/dev/null 2>&1 || rm -rf "$WT"
+g worktree prune
+# shellcheck disable=SC2012
+ls -1t "$STATE" 2>/dev/null | tail -n +6 | while read -r old; do rm -rf "${STATE:?}/$old"; done
+[ -f "$PASSED" ] && tail -n 50 "$PASSED" >"$PASSED.tmp" && mv "$PASSED.tmp" "$PASSED"
 g worktree add -q --detach "$WT" HEAD
 
 for b in "${BRANCHES[@]}"; do
