@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-57 -55 132 99">
+  <title>Koda City Classic</title>
+  <rect x="-57" y="-55" width="132" height="99" fill="#a6d681"/>
+  <path d="M60 -55V44" stroke="#55bce8" stroke-width="8"/>
+  <path d="M54 6H66" stroke="#aa7045" stroke-width="3"/>
+  <path d="M0 44V0M0 0L0 -33M0 0L-31.5 -19.5M0 0L-24 -3M0 0L-22.5 12M0 0L-19.5 28.5M0 0L-27 -42M0 0L28.5 -22.5M0 0L42 -37.5M0 0L25.5 -4.5M0 0L45 -12M0 0L22.5 12M0 0L15 27M0 0L34.5 27" stroke="#fff2d3" stroke-width="2.2"/>
+  <circle r="8" fill="#fff2d3" stroke="#b4a7cd" stroke-width="2"/>
+  <circle r="4" fill="#55bce8" stroke="white"/>
+  <g stroke="#fff" stroke-width="1.4">
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(0 -33)" fill="#8b5cf6"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(-31.5 -19.5)" fill="#7c3aed"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(-24 -3)" fill="#f97316"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(-22.5 12)" fill="#a78bfa"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(-19.5 28.5)" fill="#7c3aed"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(-27 -42)" fill="#8b5cf6"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(28.5 -22.5)" fill="#0ea5e9"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(42 -37.5)" fill="#6366f1"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(25.5 -4.5)" fill="#3b82f6"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(45 -12)" fill="#ec4899"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(22.5 12)" fill="#ea580c"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(15 27)" fill="#8b5cf6"/>
+  <rect x="-4" y="-3.5" width="8" height="7" rx="1.5" transform="translate(34.5 27)" fill="#6d28d9"/>
+  </g>
+</svg>

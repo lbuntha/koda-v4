@@ -8494,6 +8494,7 @@
       "friendsOnline": "{count} online"
     },
     "city": {
+      "classic": "Koda City Classic",
       "friend": "Friend",
       "friendInTown": "1 friend in town",
       "friendWaiting": "{name} · Waiting",

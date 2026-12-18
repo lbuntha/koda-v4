@@ -128,8 +128,13 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
     dismissed.current = null;
     publish({ state: "walking", place: id });
     const result = city.current ? await city.current.walkTo(id) : "there";
-    if (!mounted.current || mine !== trip.current || result === "changed") return false;
+    if (!mounted.current || mine !== trip.current) return false;
     setGoing(null);
+    if (result === "changed") {
+      setAt(null);
+      publish({ state: "idle" });
+      return false;
+    }
     setAt(id);
     publish({ state: "arrived", place: id });
     return true;

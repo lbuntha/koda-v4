@@ -8255,6 +8255,7 @@
       "friendsOnline": "មិត្ត {count} នាក់អនឡាញ"
     },
     "city": {
+      "classic": "ទីក្រុងកូដាបុរាណ",
       "friend": "មិត្តភក្តិ",
       "friendInTown": "មិត្តភក្តិ ១ នាក់នៅក្នុងទីក្រុង",
       "friendWaiting": "{name} · កំពុងរង់ចាំ",

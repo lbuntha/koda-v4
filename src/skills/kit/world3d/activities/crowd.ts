@@ -31,7 +31,7 @@ const SPACE = 0.25;
 /** Fastest sideways step, metres a second. */
 const SIDE = 1.3;
 
-export function createCrowd(): Crowd {
+export function createCrowd(lookAhead: (at: { x: number; z: number }) => number = () => LOOK): Crowd {
   const members = new Map<string, CrowdMember>();
   const others = (id: string) => [...members.values()].filter((m) => m.id !== id);
 
@@ -56,6 +56,7 @@ export function createCrowd(): Crowd {
     steerFor(id) {
       return (at, heading) => {
         const me = members.get(id);
+        const look = lookAhead(at);
         if (!me) return null;
         let sideX = 0;
         let sideZ = 0;
@@ -74,17 +75,17 @@ export function createCrowd(): Crowd {
             sideZ -= (oz / gap) * push;
           }
           const ahead = ox * heading.x + oz * heading.z;
-          if (ahead <= 0 || ahead > LOOK) continue;
+          if (ahead <= 0 || ahead > look) continue;
           /* Left (+) or right (−) of my way, and how near my line. */
           const across = ox * heading.z - oz * heading.x;
           if (Math.abs(across) >= room) continue;
-          const near = 1 - ahead / LOOK;
+          const near = 1 - ahead / look;
           /* Step to the side away from them (if dead ahead, everyone keeps right, so two never dance). */
           const away = across === 0 ? 1 : across > 0 ? -1 : 1;
           const strength = SIDE * near * (1 - Math.abs(across) / room);
           sideX += heading.z * away * strength;
           sideZ += -heading.x * away * strength;
-          keep = Math.min(keep, Math.max(0.15, (ahead - room * 0.6) / LOOK + 0.35));
+          keep = Math.min(keep, Math.max(0.15, (ahead - room * 0.6) / look + 0.35));
         }
         return sideX === 0 && sideZ === 0 && keep === 1 ? null : ({ sideX, sideZ, keep } satisfies Steer);
       };

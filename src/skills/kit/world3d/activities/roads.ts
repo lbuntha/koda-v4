@@ -1,4 +1,4 @@
-import { planRoute, type Obstacle } from "./route";
+import { closest, planRoute, type Obstacle } from "./route";
 
 /**
  * Roads: the paths a place's people keep to (an avenue, a plaza, a path up to
@@ -13,6 +13,9 @@ export interface RoadPoint {
 
 export interface Roads {
   points: RoadPoint[];
+  /** Test the entire segment, including approaches and off-road shortcuts. */
+  allows?(from: RoadPoint, to: RoadPoint): boolean;
+  height?(at: RoadPoint): number;
   /** Fixed hazards to detour around, including on shortcuts off the road. */
   hazards?: readonly Obstacle[];
   /** Pairs of indexes into points. */
@@ -42,9 +45,10 @@ export function createRoads(): Roads & { point(p: RoadPoint): number; link(a: nu
 const gap = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.z - b.z);
 
 function nearest(roads: Roads, p: RoadPoint): number {
-  let best = 0;
+  let best = -1;
   roads.points.forEach((q, i) => {
-    if (gap(p, q) < gap(p, roads.points[best])) best = i;
+    if (best >= 0 && gap(p, q) >= gap(p, roads.points[best])) return;
+    if (!roads.allows || roads.allows(p, q)) best = i;
   });
   return best;
 }
@@ -56,18 +60,26 @@ function nearest(roads: Roads, p: RoadPoint): number {
  */
 export function roadRoute(roads: Roads, from: RoadPoint, to: RoadPoint): RoadPoint[] {
   const route = shortestPath(roads, from, to);
-  const { hazards } = roads;
+  const { hazards, allows } = roads;
   if (!hazards?.length) return route;
-  return route.flatMap((point, i) => planRoute(i ? route[i - 1] : from, point, hazards));
+  const result = route.flatMap((point, i) => planRoute(i ? route[i - 1] : from, point, hazards));
+  return allows && !validPath(from, result, allows) ? [] : result;
+}
+
+export function validPath(from: RoadPoint, path: readonly RoadPoint[], allows: NonNullable<Roads["allows"]>) {
+  return path.length > 0 && path.every((p, i) => allows(i ? path[i - 1] : from, p));
 }
 
 function shortestPath(roads: Roads, from: RoadPoint, to: RoadPoint): RoadPoint[] {
-  if (!roads.points.length) return [to];
+  const allows = roads.allows ?? (() => true);
+  if (!roads.points.length) return allows(from, to) ? [to] : [];
   const start = nearest(roads, from);
   const end = nearest(roads, to);
-  if (gap(from, to) <= gap(from, roads.points[start]) + gap(to, roads.points[end])) return [to];
+  if (start < 0 || end < 0) return [];
+  const shortcut = gap(from, to) <= gap(from, roads.points[start]) + gap(to, roads.points[end]) && allows(from, to);
   const next: number[][] = roads.points.map(() => []);
   for (const [a, b] of roads.links) {
+    if (!allows(roads.points[a], roads.points[b])) continue;
     next[a].push(b);
     next[b].push(a);
   }
@@ -88,12 +100,16 @@ function shortestPath(roads: Roads, from: RoadPoint, to: RoadPoint): RoadPoint[]
       }
     }
   }
-  if (far[end] === Infinity) return [to];
+  if (far[end] === Infinity) return [];
+  if (shortcut) return [to];
   const way: RoadPoint[] = [];
   for (let i = end; i >= 0; i = back[i]) way.unshift(roads.points[i]);
-  /* Already past the first road point (heading the same way)? Skip it. */
-  if (way.length > 1 && (gap(from, way[0]) < 0.3 || (gap(from, way[1]) < gap(way[0], way[1]) && gap(from, way[0]) < 1.5))) way.shift();
+  // A redirect halfway along a bridge should never double back to its nearest endpoint.
+  if (way.length > 1 && allows(from, way[1])) {
+    const projection = closest(way[0], way[1], from);
+    if (gap(from, way[0]) < 0.3 || (projection.t > 0 && projection.d < 0.7)) way.shift();
+  }
   const out = way.map((p) => ({ x: p.x, z: p.z }));
-  if (gap(out[out.length - 1], to) > 0.05) out.push({ x: to.x, z: to.z });
+  if (gap(out[out.length - 1], to) > 1e-6) out.push({ x: to.x, z: to.z });
   return out;
 }

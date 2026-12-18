@@ -1,3 +1,5 @@
+import { classic } from "./classic";
+import { classicV2 } from "./classicV2";
 import * as three from "three";
 import { describe, expect, it, vi } from "vitest";
 import { closest } from "../../skills/kit/world3d/activities/route";
@@ -369,4 +371,96 @@ describe("Koda City scene", () => {
     expect(avatar.root.parent).toBeNull();
     expect(ctx.scene.children).toHaveLength(0);
   });
+});
+
+describe("Classic waterfront", () => {
+  it("runs across the bridge, reverses midway, and returns from the far bank", async () => {
+    const { city: c, avatar } = city(true, { visitors: [] });
+    c.setRunning(true);
+    const position = avatar.root.position;
+    const travel = async (x: number, z: number, until: () => boolean) => {
+      c.tapGround({ x, y: 0, z });
+      for (let frame = 0; frame < 1800; frame++) {
+        await Promise.resolve();
+        c.update(1 / 30, frame / 30);
+        if (position.x > 56 && position.x < 64) expect(Math.abs(position.z - 6)).toBeLessThan(0.7);
+        if (until()) return;
+      }
+      throw new Error(`Stopped at ${position.x}, ${position.z} en route to ${x}, ${z}`);
+    };
+    await travel(68, 15, () => position.x >= 60);
+    await travel(52, 6, () => position.x <= 52.1);
+    await travel(68, 15, () => Math.hypot(position.x - 68, position.z - 15) < 0.1);
+    await travel(59, 15, () => Math.abs(position.x - 66.1) < 0.1);
+    const home = c.walkTo("home");
+    expect(await play(c, home)).toBe(true);
+    expect(await home).toBe("there");
+    c.dispose();
+  });
+
+  it("cancels a disconnected trip without an entry prompt or reduced-motion teleport", async () => {
+    const onNear = vi.fn();
+    const { city: c, avatar } = city(false, { visitors: [], onNear });
+    c.tapGround({ x: 68, y: 0, z: 15 });
+    await Promise.resolve();
+    c.update(1 / 60, 0);
+    c.roads.links = c.roads.links.filter(([i, j]) =>
+      (c.roads.points[i].x < 60) === (c.roads.points[j].x < 60));
+    expect(await c.walkTo("shop")).toBe("changed");
+    expect(await c.goIn("shop")).toBe("changed");
+    c.update(1 / 60, 1);
+    expect(avatar.root.position.x).toBeCloseTo(68);
+    expect(onNear).not.toHaveBeenCalled();
+    c.dispose();
+  });
+
+  it("projects water taps to the current bank in reduced motion", async () => {
+    const { city: c, avatar } = city(false, { visitors: [] });
+    for (const [x, expected] of [[60, 53.9], [68, 68], [60, 66.1]]) {
+      c.tapGround({ x, y: 0, z: 15 });
+      await Promise.resolve();
+      c.update(1 / 60, 0);
+      expect(avatar.root.position.x).toBeCloseTo(expected);
+    }
+    c.dispose();
+  });
+});
+
+describe("shared city kit", () => {
+  it.each([2, 3])("uses the same Shop interaction in revision %i", async revision => {
+    const layout = revision === 2 ? classicV2 : classic;
+    const { city: c, ctx } = city(true, { layout, from: "home", visitors: [] });
+    const trip = c.walkTo("shop");
+    expect(await play(c, trip)).toBe(true);
+    expect(await trip).toBe("there");
+    expect(ctx.host!.querySelectorAll('[data-place="shop"]')).toHaveLength(1);
+    expect(ctx.view.flyTo).toHaveBeenCalled();
+    const enter = c.goIn("shop");
+    expect(await play(c, enter)).toBe(true);
+    expect(await enter).toBe("in");
+    c.dispose();
+    expect(ctx.scene.children).toHaveLength(0);
+  });
+});
+
+it("links Home and Shop to the fountain promenade and the far garden", async () => {
+  const { city: c, avatar } = city(true, { from: "home", visitors: [] });
+  c.setRunning(true);
+  const shop = c.walkTo("shop");
+  expect(await play(c, shop)).toBe(true);
+  expect(await shop).toBe("there");
+  const position = avatar.root.position;
+  for (const [x, z] of [[0, 6], [52.9, 6], [74, 6]]) {
+    c.tapGround({ x, y: 0, z });
+    for (let frame = 0; frame < 1500; frame++) {
+      await Promise.resolve();
+      c.update(1 / 30, frame / 30);
+      if (Math.hypot(position.x - x, position.z - z) < 0.15) break;
+    }
+    expect(Math.hypot(position.x - x, position.z - z), `Stopped at ${position.x}, ${position.z}`).toBeLessThan(0.15);
+  }
+  const home = c.walkTo("home");
+  expect(await play(c, home)).toBe(true);
+  expect(await home).toBe("there");
+  c.dispose();
 });

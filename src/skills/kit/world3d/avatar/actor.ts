@@ -218,7 +218,9 @@ type Done = () => void;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const approach = (now: number, target: number, rate: number, dt: number) => now + (target - now) * Math.min(1, dt * rate);
 
-export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, gait: "standard" | "planted" = "standard", { expressive = false } = {}): Actor {
+type StepSurface = (from: Pick<Vec3, "x" | "z">, to: Pick<Vec3, "x" | "z">) => Vec3;
+
+export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, gait: "standard" | "planted" = "standard", { expressive = false, surface }: { expressive?: boolean; surface?: StepSurface } = {}): Actor {
   const planted = gait === "planted";
   let x = start.x;
   let z = start.z;
@@ -655,6 +657,14 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
             done();
           }
         } else stuck = 0;
+      }
+
+      // Apply after crowd steering, collision resolution and corner rounding.
+      if (surface && !flight && !seat && !seated) {
+        const safe = surface(startedAt, { x, z });
+        x = safe.x;
+        z = safe.z;
+        ground = safe.y;
       }
 
       /* ---------- turning ---------- */

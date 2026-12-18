@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import en from "../../lib/i18n/locales/en.json";
 import km from "../../lib/i18n/locales/km.json";
-import { CITY_PLACES, PLAZA, doorFront, facingOf, placeById, visitablePlaces } from "./places";
+import { CITY, CITY_PLACES, PLAZA, doorFront, facingOf, placeById, visitablePlaces } from "./places";
 
 const has = (tree: unknown, key: string) => key.split(".").reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], tree) !== undefined;
 
 describe("Koda City places", () => {
   it("has each place once, named in English and Khmer", () => {
+    expect(has(en, CITY.nameKey) && has(km, CITY.nameKey)).toBe(true);
     const ids = CITY_PLACES.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const p of CITY_PLACES) {
@@ -25,10 +26,10 @@ describe("Koda City places", () => {
     expect(placeById("ai").opens.kind).toBe("soon");
   });
 
-  it("turns every building to face the plaza, its door on the plaza side, clear of the fountain", () => {
+  it("keeps each approach in front of its façade and clear of the fountain", () => {
     for (const p of CITY_PLACES) {
       const front = doorFront(p);
-      expect(Math.hypot(front.x - PLAZA.x, front.z - PLAZA.z)).toBeLessThan(Math.hypot(p.at.x, p.at.z));
+      expect(Math.hypot(front.x - p.at.x, front.z - p.at.z)).toBeCloseTo(p.size.d / 2 + 0.6);
       expect(Math.hypot(front.x, front.z)).toBeGreaterThan(PLAZA.r);
       expect(Number.isFinite(facingOf(p))).toBe(true);
     }

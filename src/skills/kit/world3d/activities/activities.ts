@@ -1,5 +1,5 @@
 import { floorRoute, type WalkingFloor } from "./floorRoute";
-import { roadRoute, type Roads } from "./roads";
+import { roadRoute, validPath, type Roads } from "./roads";
 import type { Object3D } from "three";
 import type { Actor } from "../avatar/actor";
 import type { Vec3 } from "../physics";
@@ -73,16 +73,20 @@ export function walkAround(env: ActivityEnv, to: Vec3, speed?: number): Promise<
     }
     return followRoute(env, here, route, speed);
   }
-  if (!env.motion) {
-    env.actor.place({ x: to.x, y: to.y ?? 0, z: to.z }, here.yaw);
-    return Promise.resolve();
-  }
   let route: Vec3[];
   if (env.roads) {
-    const onRoads = roadRoute(env.roads, here, to).map((p) => ({ x: p.x, y: 0, z: p.z }));
+    const onRoads = roadRoute(env.roads, here, to).map((p) => ({ x: p.x, y: env.roads?.height?.(p) ?? 0, z: p.z }));
     /* Onto the roads round anything in the way (from behind a building, not through it). */
     route = onRoads.length > 1 ? [...planRoute(here, onRoads[0], env.obstacles ?? []), ...onRoads.slice(1)] : onRoads;
+    if (!route.length || (env.roads.allows && !validPath(here, route, env.roads.allows))) {
+      env.actor.place(env.actor.pose(), here.yaw);
+      return Promise.resolve();
+    }
   } else route = planRoute(here, to, env.obstacles ?? []);
+  if (!env.motion) {
+    env.actor.place({ ...to, y: env.roads?.height?.(to) ?? to.y ?? 0 }, here.yaw);
+    return Promise.resolve();
+  }
   return followRoute(env, here, route, speed);
 }
 
@@ -104,6 +108,7 @@ export async function goThroughDoor(env: ActivityEnv, door: Door, opts: { hide?(
   const front = door.approach(0.55, env.space);
   const through = door.beyond(0.75, env.space);
   if (!env.motion) {
+    if (env.roads && !roadRoute(env.roads, env.actor.pose(), front).length) return;
     env.actor.place(through, yawTo(front, through));
     void door.open();
     if (opts.closeBehind !== false) void door.close();
@@ -175,12 +180,14 @@ export async function enterPortal(env: ActivityEnv, portal: Portal, opts: { hide
   const front = portal.front(0.75, env.space);
   const mouth = portal.front(0, env.space);
   if (!env.motion) {
+    if (env.roads && !roadRoute(env.roads, env.actor.pose(), front).length) return;
     env.actor.place(mouth, yawTo(front, mouth));
     opts.hide?.();
     return;
   }
   await walkAround(env, front);
   if (gone(env)) return;
+  if (env.roads && Math.hypot(env.actor.pose().x - front.x, env.actor.pose().z - front.z) > 0.6) return;
   portal.charge();
   await env.actor.lookAt(mouth);
   if (gone(env)) return;

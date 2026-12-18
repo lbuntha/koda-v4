@@ -4,11 +4,15 @@
 
 **Timing** — Build after the launch priorities (Khmer, parents, grade 1–6 math and reading), or only a small M1 demo first. On 2026-12-17 the VPS had 16 learners and 3 accepted buddy pairs, so most children would see only simulated neighbours until buddies are common.
 
-**Next step — C1 with Koda City Classic.** Start with the current river and bridge as the first map data. The first playable fix is C2.1. The M3.1 phone checks remain open and can run alongside C1.
+**Saved checkpoint — 2026-12-18.** Classic revision 3 is implemented locally through C3.1. All 108 automated tests and the focused TypeScript checks passed. Nine registry and destination checks also passed with revision 2 selected. [Aerial view](city/classic-03.jpg) · [District plan](koda-classic-03.svg) · [C3 and C3.1 handoff](#c3-and-c31-handoff--2026-12-18)
+
+**Paused by request** — C4 (Phnom Penh) is deferred until the owner asks to start it. M3.2 remains paused.
+
+**Remaining Classic checks** — Revision 3 has not been deployed to the VPS. Compare revisions 2 and 3 on the same phones, record load time, frame rate and memory, then verify river crossings, Home exits, busy doors and online redirects with Thana and Jutta.
 
 **Resume prompt**
 
-> Read the multi-city roadmap in docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md. Start C1 with Classic. Sketch the proposed districts and define the map registry using the current layout, including the river, banks, bridge and camera bounds. Verify all 13 destination IDs. Continue with C2.1 when requested. Record the files changed, checks, remaining issues and next step in this plan.
+> Read the C3 and C3.1 handoff in docs/KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md. For Classic testing, verify the deployed build first. Deploy only when authorized. Record phone measurements, two-device results and rollback verification separately from local tests. Keep C4 and M3.2 paused until explicitly requested.
 
 Work one phase at a time. Check a phase off after its completion check passes. Update this prompt and the handoff table with the next phase. Record local and VPS results separately.
 
@@ -196,18 +200,47 @@ Try two isolated browser profiles first, then two physical devices using the sam
 
 ### C1–C3 — Shared foundations
 
-- [ ] **C1 — Map format and city registry.** Start with the existing map in `src/world/city/places.ts`. Separate shared activity definitions from each building’s location and appearance. Define a stable city ID, schema version, map revision, translated name, thumbnail and asset references. Give each building a local ID and a shared activity ID. Describe terrain, paths, entrances, waiting areas, spawn points, camera bounds and scenery in data. Register the current layout as Koda City Classic with stable ID `classic`. Keep the deployed geometry as the first revision. Include map bounds, walkable surfaces, water boundaries, bridge deck and ramps, and camera bounds. Store one source of geometry for drawing, navigation and collision checks. Sketch the next revision using the district plan below. Resolve unavailable or invalid selections to that layout.
+- [x] **C1 — Map format and city registry.** Start with the existing map in `src/world/city/places.ts`. Separate shared activity definitions from each building’s location and appearance. Define a stable city ID, schema version, map revision, translated name, thumbnail and asset references. Give each building a local ID and a shared activity ID. Describe terrain, paths, entrances, waiting areas, spawn points, camera bounds and scenery in data. Register the current layout as Koda City Classic with stable ID `classic`. Keep the deployed geometry as the first revision. Include map bounds, walkable surfaces, water boundaries, bridge deck and ramps, and camera bounds. Store one source of geometry for drawing, navigation and collision checks. Sketch the next revision using the district plan below. Resolve unavailable or invalid selections to that layout.
   - **Complete when** the existing City loads through the registry, all 13 destinations retain their labels and actions, and validation catches duplicate IDs, broken references and unsupported versions. Record how to register a new map.
-- [ ] **C2.1 — Fix the Classic river crossing first.** The current river in `cityScene.ts` spans x = 56–64, with the bridge centered at z = 6. The ground picker accepts points beyond the river. In `roads.ts`, shortcuts and disconnected paths can return a direct line to the target. Use these coordinates only in Classic’s layout data.
+- [ ] **C2.1 — Fix the Classic river crossing first.** The original river in `classicV2.ts` spans x = 56–64, with the bridge centered at z = 6. Revision 1 accepted ground taps beyond the river and could route directly across water. Local revision 2 includes the fix. Device verification is open. Use these coordinates only in Classic’s layout data.
   1. Derive both banks, bridge approaches and rail boundaries from the map. Connect the sidewalk on each bank to the deck. Follow the ramp and deck height so feet stay on the surface. Make the camera follow Koda to both banks.
   2. A water tap stops at a reachable spot on the near bank. A tap on reachable land across the river routes over a bridge. With no valid crossing, keep Koda on reachable ground and cancel any false arrival or entry prompt.
   3. Check the full path, including shortcuts, links from the tap to the street, final steps to doors and detours around people. Constrain each movement step to a valid surface with room for the actor. Apply this to Koda, buddies and simulated neighbours, including running, redirects, reduced motion and late arrivals.
   4. Validate spawn points, door queues and saved positions. Recover an invalid position at a nearby reachable anchor. Reject map revisions with broken bridge links or paths through water.
   - **Complete when** a player can cross both ways on the deck, turn back midway and pass another walker without falling through rails. Try taps in water, beyond the bank, beside both ends of the bridge and on a disconnected island. Repeat with the bridge moved and removed. Record a two-device crossing and confirm no actor walks on water. Ship this fix independently of the visual rebuild.
-- [ ] **C2.2 — Streets and navigation.** Reuse the road graph in `src/skills/kit/world3d/activities/roads.ts`. Move plaza-specific road generation and orientation assumptions out of the shared scene. Define sidewalks, junctions, crossings, bridges, door direction and waiting spots per map. Share path geometry between rendering and routing. Check that every open entrance is reachable from Home.
+- [x] **C2.2 — Streets and navigation.** Reuse the road graph in `src/skills/kit/world3d/activities/roads.ts`. Move plaza-specific road generation and orientation assumptions out of the shared scene. Define sidewalks, junctions, crossings, bridges, door direction and waiting spots per map. Share path geometry between rendering and routing. Check that every open entrance is reachable from Home.
   - **Complete when** the current plaza and a small street grid both support turns, alternate routes, redirects, clear doorways and obstacle avoidance. Reject routes through buildings and water crossings outside designated bridges.
 - [ ] **C3 — Building and scenery library.** Extract reusable buildings, doors, parks, landmarks, trees, lamps and street furniture from `cityScene.ts`. Configure placement, dimensions, rotation, collision shapes and camera views from map data. Load assets for the selected city, share materials, instance repeated objects, simplify distant scenery and release unused resources on exit.
   - **Complete when** two distinct Shop designs open the same activity and share the same entry, waiting, label and camera behavior. Record loading time, frame time and memory on a reference phone.
+
+### C1 handoff · 2026-12-18
+
+Classic is the default and fallback. Its local building IDs currently match the shared activity IDs. Menus and online presence keep using activity IDs. The selector and saved preferences come in C5.
+
+**Register another bundled layout**
+
+1. Create a typed `CityLayout` beside `src/world/city/classic.ts`. Use a unique lowercase ID, schema 1 and a positive integer revision. Bump the revision when geometry changes. Schema 1 supports radial paths or authored street lines, a central plaza and a north–south river with optional bends.
+2. Give each building a unique local ID and assign each activity in `activities.ts` once. The building style selects the existing procedural asset. Set entrance facing in radians from +z or use `"plaza"`. Set waiting offsets, spawn points, terrain, paths, scenery and camera limits. Add a thumbnail under `public/city/` and a name key in both English and Khmer.
+3. Import the layout into `cityRegistry.ts` and append it to `createCityRegistry(classic, …)`. Register one current revision per ID. Invalid bundled definitions fail validation. Unavailable selections and stale revisions resolve to Classic. Use a local test with `resolveCity(id, revision)` before connecting the C5 selector.
+4. Run `node_modules/.bin/vitest run --maxWorkers=1 src/world/city`. Check the thumbnail, both translations and every destination. The registry checks IDs and activity references. C2 also checks spawn positions, bridge approaches, street segments and routes from Home.
+
+**Integration** — `places.ts` joins the registry to shared actions. `cityScene.ts` reads the map geometry and `doorWaiting.ts` uses each entrance’s queue spacing. The schematic preview is [Classic revision 1](../public/city/classic.svg). Revision 1 had no ramps. See revision 2 below for the current geometry.
+
+**Local checks** — Compared all 13 building records with the pre-C1 source. Geometry, styles, colors, labels and actions matched. Focused strict TypeScript passed. All 45 city tests passed across five files, including registry validation and the 13 actions in `cityRegistry.test.ts` and translation checks in `places.test.ts`. The test environment emitted two canvas warnings. A visual WebGL check is still pending.
+
+**VPS** — No C1 deployment or two-device verification.
+
+### C2 handoff · 2026-12-18
+
+**C2.1 implemented locally** — `classicV2.ts` revision 2 adds 1.5 m ramps and extends camera travel to the far bank. `citySurface.ts` derives the walkable strip between the rails, approach heights and protected banks. `riverRoads.ts` connects both promenades. Koda, simulated neighbours and buddy actors use the same step constraint after steering and collisions. The current app restores an origin building, with no persisted raw position to migrate.
+
+**C2.2 implemented locally** — `cityStreets.ts` generates paving and road connections. `buildingGeometry.ts` supplies rotated footprints, facing and door positions. `cityRegistry.ts` checks every door from Home. The shared kit checks shortcuts, disconnected roads and detours in `roads.ts` and `activities.ts`. `actor.ts` and `crowd.ts` handle surface height, boundaries and passing room. `cityScene.ts`, `doorWaiting.ts` and `KodaCityPage.tsx` handle the camera, queue positions and cancelled arrivals.
+
+**Authoring** — Set `paths.streets.kind` to `radial` for Classic or `network` for an array of sidewalk and crossing lines. Use identical vertices wherever routes should join. Provide numeric door facing for street frontages. Each ramp must meet the bank setback. See the two-door grid fixture in `cityStreets.test.ts`. It is a navigation test, outside the selectable catalog. Curved rivers and full city art remain future work.
+
+**Local verification** — 102 tests passed in 11 files with `node_modules/.bin/vitest run --maxWorkers=2 src/world/city src/skills/kit/world3d/activities/{activities,roads,crowd}.test.ts src/skills/kit/world3d/avatar/actor.test.ts`. Focused strict TypeScript and `git diff --check` passed. The test browser emitted two canvas warnings. WebGL visuals remain unverified. Test suites cover moved and missing bridges, water taps, opposing walkers, running, mid-crossing reversals, reduced motion, disconnected destinations, all 13 Classic doors and alternate grid routes.
+
+**Device acceptance still open** — Deploy the current frontend when authorized. Use Thana and Jutta on separate devices. Record both screens as each player taps the river, runs to the opposite bank, reverses on the deck, returns Home and meets the other at Shop. Verify height, camera framing, rail clearance, busy-door behavior and no false entry prompts. Repeat in reduced motion. M3.1 publishes destination activity, so free ground taps do not stream live coordinates to the other phone. Test local crossings on each device and use a shared destination for the online check.
 
 ### C3.1 — Redesign Classic as a complete small town
 
@@ -220,15 +253,51 @@ Try two isolated browser profiles first, then two physical devices using the sam
 | Learning north | School, Library, Science, AI & Robotics | Campus courtyards, a tree-lined avenue and marked crossings |
 | Riverside east | Art, Fun Park, Sports, Adventure | Studio frontage, park paths, promenade, bridge and lookout |
 
-- [ ] **Sketch before building.** Produce a top-down plan with all 13 doors, road widths, crossings, water, sight lines and waiting areas. Review street-level views from Home, the Shop and the bridge. Preserve the current opening status of each destination.
-- [ ] **Build one connected route.** Start with Home → Shop → fountain → promenade → bridge → lookout. Use the shared building kit for background homes and storefronts. Give playable entrances clear signs and keep decorative buildings outside the destination picker.
+**C1 concept sketch** — North is up. Each dot marks a door with space on either side for waiting. The first route runs from Home through Shop and the fountain to the garden. Keep the east–west sight line open. Test 3 m sidewalks, 4 m crossings and a 4 m clear bridge in the detailed C3.1 design.
+
+```text
+      LEARNING NORTH                          RIVERSIDE EAST
+  Library•──School•──Science•──AI & Robotics•       Art•     ║ river
+     │         │                     │               │       ║
+     │    CIVIC CENTER               └──Fun Park•────┤       ║
+City Hall•──Fountain────────Friends•────────────Promenade══Bridge══Garden
+     │         │                                     │       ║    lookout
+     │       Shop•──────Café•              Adventure•┴Sports•║
+     └───────Home•                                           ║
+       RESIDENTIAL SOUTH
+```
+
+- [x] **Sketch before building.** Produce a top-down plan with all 13 doors, road widths, crossings, water, sight lines and waiting areas. Review street-level views from Home, the Shop and the bridge. Preserve the current opening status of each destination.
+- [x] **Build one connected route.** Start with Home → Shop → fountain → promenade → bridge → lookout. Use the shared building kit for background homes and storefronts. Give playable entrances clear signs and keep decorative buildings outside the destination picker.
 - [ ] **Finish the districts.** Connect the campus and park to the street network. Check each route in both directions, camera clearance, label taps, doorway queues, lighting and landmark visibility. Keep the street readable at Koda’s height in portrait and landscape.
 - [ ] **Release by map revision.** Compare load time, memory and frame rate against the original Classic on the same phones. Use 30 FPS as a provisional target. Verify the existing 13 activities, progress, outfits, privacy and online redirects with two learners. Keep the river-safe revision available for rollback. Coordinate the map revision across clients before enabling shared trips on changed streets.
-- [ ] **Prove reuse before C4.** Load a small alternate map with a bent river, two bridges and different building orientations through the same registry. Confirm the closest valid crossing is selected by route length and rerouting works when one bridge closes. Record any changes still required in shared code.
+- [x] **Prove reuse before C4.** Load a small alternate map with a bent river, two bridges and different building orientations through the same registry. Confirm the closest valid crossing is selected by route length and rerouting works when one bridge closes. Record any changes still required in shared code.
+
+### C3 and C3.1 handoff · 2026-12-18
+
+**Local build** — Classic revision 3 is the default. Revision 2 remains in `classicV2.ts`. Both layouts use the original 13 activity IDs, translations and opening states. The new market façade and the old Shop use the same door, waiting, camera, label and purchase flow. No progress, outfit, privacy or presence schema changes were made.
+
+**Design review** — [Top-down plan](koda-classic-03.svg) · [Chrome aerial preview](city/classic-03.jpg) · [Home](city/home.jpg) · [Shop](city/shop.jpg) · [Bridge and lookout](city/bridge.jpg). These are scenery views from a local WebGL harness. The harness omitted avatar assets, UI overlays, visitors and shadows. Checked street views at 640 × 360 and 360 × 640. Corrected Shop trim alignment and moved Friends clear of the avenue.
+
+**Implementation**
+
+- `cityKit.ts`, `cityBuildings.ts`, `cityScenery.ts` and `townBlocks.ts` separate shared materials, interactive buildings, landscape and static blocks from actor control in `cityScene.ts`. Repeated blocks, paths, trees and lamps use instancing. Instance buffers and the shadow map are disposed on exit.
+- `classic.ts` and `cityLayout.ts` specify the street grid, districts, buildings, camera settings, boulevard crossings, gardens, benches, skyline, trees and lookout. `places.ts` and `doorWaiting.ts` use the scene’s layout. Background buildings have physical footprints and stay out of the destination picker.
+- `citySurface.ts`, `cityStreets.ts` and `riverRoads.ts` support multiple crossings. To bend a river, supply ordered `{ z, offset }` entries in `terrain.river.bends`. Offsets shift the centerline along x. Keep the entire bridge width on a straight section. The test map in `cityRevisions.test.ts` reuses the registry with two bridges and a rotated entrance. Removing the nearest bridge and rebuilding the graph selects the other crossing. This is a test fixture. Live closure controls are outside this phase.
+
+**Local checks** — 108 tests across 12 files passed, including Home → Shop → fountain promenade → bridge → garden → Home, both Shop designs, all doors in both directions and the two-bridge fixture. Focused strict TypeScript and whitespace checks passed. Vitest reported two missing canvas-context warnings. Chrome was checked separately. With the revision 2 rollback flag enabled, all nine registry and destination checks passed again.
+
+**Rendering sample** — A single desktop headless Chrome run using software WebGL at 900 × 600 measured scene construction at 130 ms for revision 2 and 154 ms for revision 3. Aerial draw calls were 328 and 374 respectively. Revision 3 rendered 44,558 triangles. Grouping paths and lamps reduced its earlier 583 calls to 374. The sample includes neither mobile FPS nor phone memory measurements.
+
+**Release and rollback still open**
+
+1. Measure cold load, sustained frame time and memory on the same reference phones with both layouts. Aim for at least 30 FPS. Repeat the C2 and M3.1 two-device checks in both orientations with the actual avatar, shadows, touch labels and busy doors. Verify outfits, progress, privacy and online redirects with Thana and Jutta.
+2. Build with `VITE_CITY_CLASSIC_REVISION=2` to restore the river-safe layout. Omit the variable for revision 3. Deploy one matching build to both clients and reload both before testing. M3.1 carries destination IDs only. Shared coordinate trips stay disabled until client revision isolation is implemented.
+3. Record device, build and acceptance evidence before checking off C3 performance, district review and release. No VPS deployment or device measurements were performed in this step.
 
 ### C4–C7 — Prove the design with two cities
 
-- [ ] **C4 — Phnom Penh pilot.** Sketch all 13 destinations around a riverside promenade, green spaces, tree-lined boulevards, low-rise shops and a modern skyline. Build one playable block linking Home, Shop and the riverside. Mark pedestrian crossings and check sight lines from Koda’s height.
+- [ ] **C4 — Phnom Penh pilot (deferred by owner).** Sketch all 13 destinations around a riverside promenade, green spaces, tree-lined boulevards, low-rise shops and a modern skyline. Build one playable block linking Home, Shop and the riverside. Mark pedestrian crossings and check sight lines from Koda’s height.
   - **Complete when** two phones can play the Home exit, a label redirect, a busy Shop door and a return walk. Check English and Khmer in portrait and landscape. Use 30 FPS on a representative lower-end phone as a provisional target and record actual results.
 - [ ] **C5 — Choose City.** Show available cities before going outside. Save each learner’s last choice. Handle offline starts, missing assets and retired maps. Clear old routes, labels and models on switching. Keep preview maps local until C7 can isolate online visits.
   - **Complete when** switching between the original map and Phnom Penh, reopening the app, changing learner and interrupting a load all lead to the correct playable map. Offer only destinations supported by the active map.
@@ -279,6 +348,6 @@ Roll out behind a disabled-by-default switch. Keep normal City usable with the f
 | M1 two-client VPS demo, in-memory store, 1 s polling | Implemented | Run the VPS acceptance script with two synthetic profiles and record the owner’s feedback. |
 | M2 permissions, Friends UI, study nudge, no pay, screen time | Implemented | Try the M2 runbook and record departure timing on two devices. |
 | M3.1 personalized avatars, all destinations, waiting areas, Home exit and glass labels | Deployed | VPS image `9e43d72f` is healthy. Two-device busy-door and Home-exit checks are pending. |
-| Multi-city layouts | Planned | Start C1 with Classic, fix the river in C2.1 and finish the Classic redesign in C3.1 before the Phnom Penh pilot. |
+| Multi-city layouts | Implemented locally through C3.1 | VPS deployment and phone checks remain open. C4 Phnom Penh is on hold until requested. |
 | M3.2 navigation, crowds and scaling | Deferred | Begin M3.2.1 after both city pilots pass C7. Consider Redis and WebSockets when the conditions above apply. |
 | M4 interactions | Optional | Prioritize from feedback. |

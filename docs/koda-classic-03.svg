@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -49 116 95" font-family="sans-serif">
+<title>Classic 03 • Koda riverfront</title>
+<rect x="-34" y="-49" width="116" height="95" fill="#e4f1db"/>
+<path stroke="#74c8df" stroke-width="8" d="M60 -49V46"/>
+<path stroke="#667e89" stroke-width="5" d="M-34 -21H55M21 -21V46"/>
+<path fill="none" stroke="#fff9e5" stroke-width="4" stroke-dasharray=".45 .45" d="M-12 -23.5v5 M0 -23.5v5 M12 -23.5v5 M48 -23.5v5 M18.5 -12h5 M18.5 6h5 M18.5 18h5"/>
+<circle r="8" fill="#ffeecc"/>
+<circle r="2.9" fill="#57b4d6" stroke="white" stroke-width=".6"/>
+<g fill="none" stroke="#fffdf7" stroke-width="3" stroke-linejoin="round">
+<polyline points="-14,-26 -12,-26 0,-26 12,-26 14,-26 26,-26 48,-26"/>
+<polyline points="-12,-12 0,-12 12,-12 30,-12 43,-12 48,-12"/>
+<polyline points="-5,-5 0,-5 5,-5"/>
+<polyline points="-5,5 0,5 5,5"/>
+<polyline points="-12,6 0,6 12,6 27,6 41,6 48,6 53,6"/>
+<polyline points="-12,18 0,18 12,18 27,18 41,18 48,18"/>
+<polyline points="-12,26 0,26"/>
+<polyline points="-12,-26 -12,-12 -12,0 -12,6 -12,18 -12,26"/>
+<polyline points="0,-26 0,-12 0,-5"/>
+<polyline points="0,5 0,6 0,18 0,24 0,26 0,36"/>
+<polyline points="12,-26 12,-12 12,-6 12,6 12,18"/>
+<polyline points="48,-26 48,-12 48,6 48,18"/>
+<polyline points="-5,-5 -5,0 -5,5"/>
+<polyline points="5,-5 5,0 5,5"/>
+<polyline points="27,6 27,18"/>
+<polyline points="41,6 41,18"/>
+<path d="M53 -45V42M67 -45V42"/><path d="M53 6H75" stroke="#c99369" stroke-width="4"/></g>
+<circle cx="74" cy="6" r="4" fill="#77b483"/>
+<text x="74" y="6.6" font-size="1.6" fill="white" text-anchor="middle">Garden</text>
+<g font-size="1.65" text-anchor="middle" fill="white">
+<g transform="translate(0 -33)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#435695"/><text y=".6">School</text><g transform="rotate(0) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(-14 -33)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#435695"/><text y=".6">Library</text><g transform="rotate(0) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(14 -33)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#435695"/><text y=".6">Science</text><g transform="rotate(0) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(26 -33)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#435695"/><text y=".6">AI Lab</text><g transform="rotate(0) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(-12 33)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#ae5640"/><text y=".6">Home</text><g transform="rotate(-180) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(-19 18)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#ae5640"/><text y=".6">Shop</text><g transform="rotate(-90) translate(0 6)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(12 25)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#ae5640"/><text y=".6">Cafe</text><g transform="rotate(-180) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(-19 0)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#705396"/><text y=".6">City Hall</text><g transform="rotate(-90) translate(0 6)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(16 -6)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#705396"/><text y=".6">Friends</text><g transform="rotate(90) translate(0 6)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(30 -18)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#267f79"/><text y=".6">Art</text><g transform="rotate(0) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(43 -18)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#267f79"/><text y=".6">Fun Park</text><g transform="rotate(0) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(27 25)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#267f79"/><text y=".6">Adventure</text><g transform="rotate(-180) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+<g transform="translate(41 25)"><rect x="-5.5" y="-2.4" width="11" height="4.8" rx="1" fill="#267f79"/><text y=".6">Sports</text><g transform="rotate(-180) translate(0 3)"><circle r=".6" fill="#203d4e"/><circle cx="1.5" r=".48" fill="#df8e2c"/><circle cx="-1.5" r=".48" fill="#df8e2c"/></g></g>
+</g><path d="M-12 29V18 6H75" stroke="#247366" stroke-width=".42" stroke-dasharray="1 .65" fill="none"/>
+<g fill="#203d4e"><text x="-31" y="-43" font-weight="bold" font-size="3.5">Koda City   /   Classic 03</text>
+<text x="-31" y="-39" font-size="1.8">NORTH ↑     •     3 m sidewalks     /     4 m crossings and bridge     /     8 m river</text>
+<text x="-31" y="42" font-size="1.8">Dark dots   Doors      •      Amber dots   Waiting      •      Dashed line   Home to garden sight lines</text></g></svg>
