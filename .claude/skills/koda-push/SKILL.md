@@ -15,9 +15,10 @@ GitHub `main`, `buntha`, `kakada` and the VPS stay on **one tested commit**.
 | "are they up to date?" | `deploy/ship.sh status` |
 
 The script merges friends' work (origin/kakada, origin/buntha) into local main
-in a clean worktree, tests that exact commit on this Mac (app lint + vitest +
-build, API ruff + pytest in the dev api image), pushes it to all three
-branches at once, and for `vps` deploys it with `deploy/vps/push-from-mac.sh`
+in a clean worktree, runs quick checks on that exact commit (app type-check +
+vitest related to changed files; API ruff, start check + pytest files for
+changed modules, in the dev api image), pushes it to all three branches at
+once, and for `vps` deploys it with `deploy/vps/push-from-mac.sh`
 and confirms the VPS really runs it. A passed commit is remembered, so `vps`
 right after `github` skips the tests.
 
@@ -28,15 +29,18 @@ right after `github` skips the tests.
    this folder; never `git add -A`, never `git checkout` a tracked file).
 2. The dev stack must be up (`docker compose up -d`): the API tests use its
    image and Mongo.
-3. It takes ~20 min (the API suite). Run it with `run_in_background: true`
-   and wait for the notification; don't poll.
+3. It takes ~2–10 min. Run it with `run_in_background: true` and wait for the
+   notification; don't poll. Never run the full vitest/pytest suites on this
+   Mac instead — 8 GB is not enough, they time out. The full suite runs on
+   GitHub after the push (8 parallel jobs, ~7 min); after pushing, mention the
+   run and check it later with `gh run list --limit 1`.
 
 ## When it stops
 
 | Message | Do |
 |---|---|
 | `conflicts with local main` | Resolve the merge in a scratch worktree with the owner; nothing was pushed. |
-| `tests failed` | Read `.git/ship/<sha>/app.log` / `api.log`, fix, commit, run again. Never `--skip-tests` unless the owner says so. |
+| `tests failed` / `checks failed` | Read `.git/ship/<sha>/app.log` / `api.log`, fix, commit, run again. Never `--skip-tests` unless the owner says so. |
 | `VPS runs work that … does not contain` / `never seen` | Another session deployed newer work. Stop and tell the owner; don't force it. |
 | `push refused` | Someone pushed meanwhile; just run again. |
 | `local main not moved` | Shipped fine; an uncommitted edit blocked the fast-forward. Tell the owner the `git merge --ff-only` line it printed. |
