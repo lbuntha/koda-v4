@@ -58,7 +58,7 @@ status() {
   for b in "${BRANCHES[@]}"; do
     printf '%-8s %s\n' "$b" "$(g log -1 --format='%h %s' "origin/$b" | cut -c1-80)"
   done
-  printf '%-8s %s\n' "local" "$(g log -1 --format='%h %s' HEAD | cut -c1-80)"
+  printf '%-8s %s\n' "local" "$(g log -1 --format='%h %s' main | cut -c1-80) (local main; folder on $(g branch --show-current))"
   printf '%-8s %s\n' "vps" "$(vps_commits | tr '\n' ' ')"
 }
 
@@ -68,7 +68,9 @@ case "$MODE" in
   *) sed -n 2,8p "$0"; exit 2 ;;
 esac
 
-[ "$(g branch --show-current)" = main ] || fail "the working folder must be on main"
+# Ships the local `main` branch, whichever branch the folder is on: sessions
+# build on feature branches and merge them into main when they are done.
+OLD_MAIN="$(g rev-parse main)"
 
 # ── 1. merge ────────────────────────────────────────────────────────────────
 say "fetch GitHub"
@@ -79,7 +81,9 @@ done
 
 # One fixed scratch place, so a run that was killed (no chance to tidy up)
 # is cleared by the next one. Outside .git: vitest skips files under .git.
-SCRATCH="${TMPDIR:-/tmp}/koda-ship"
+# The real path (macOS /var is a link to /private/var): from the link,
+# `vitest related` finds no tests and passes silently.
+SCRATCH="$(cd "${TMPDIR:-/tmp}" && pwd -P)/koda-ship"
 WT="$SCRATCH/worktree"
 LOCK="$SCRATCH/lock"
 API_TEST="koda-ship-api-test"
@@ -105,10 +109,10 @@ g worktree prune
 # shellcheck disable=SC2012
 ls -1t "$STATE" 2>/dev/null | tail -n +6 | while read -r old; do rm -rf "${STATE:?}/$old"; done
 [ -f "$PASSED" ] && tail -n 50 "$PASSED" >"$PASSED.tmp" && mv "$PASSED.tmp" "$PASSED"
-g worktree add -q --detach "$WT" HEAD
+g worktree add -q --detach "$WT" main
 
 for b in "${BRANCHES[@]}"; do
-  n=$(g rev-list --count "HEAD..origin/$b")
+  n=$(git -C "$WT" rev-list --count "HEAD..origin/$b")
   [ "$n" = 0 ] && continue
   say "merge origin/$b ($n new commit(s))"
   git -C "$WT" log --oneline "HEAD..origin/$b" | head -20
@@ -220,8 +224,11 @@ say "push $SHORT to ${BRANCHES[*]}"
 refs=(); for b in "${BRANCHES[@]}"; do refs+=("$NEW:refs/heads/$b"); done
 g push --atomic origin "${refs[@]}" || fail "push refused (someone pushed meanwhile?) — run again"
 
-if [ "$(g rev-parse HEAD)" != "$NEW" ]; then
-  if g merge -q --ff-only "$NEW" 2>/dev/null; then
+if [ "$OLD_MAIN" != "$NEW" ]; then
+  if [ "$(g branch --show-current)" != main ]; then
+    # main is not checked out, so moving it touches no file in the folder.
+    g update-ref refs/heads/main "$NEW" "$OLD_MAIN" && echo "local main → $SHORT"
+  elif g merge -q --ff-only "$NEW" 2>/dev/null; then
     echo "local main → $SHORT"
   else
     echo "warning: local main not moved — an uncommitted edit is in a file the merge changed. Commit or stash it, then: git merge --ff-only $SHORT"
