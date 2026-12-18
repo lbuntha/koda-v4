@@ -52,13 +52,36 @@ const okPush = () =>
     json: async () => ({ accepted: 1, duplicates: 0, cursor: 1 }),
   });
 
+// Each test loads a fresh engine (resetModules), but the last one's timers live
+// on: a retry from a test that went offline with e_1 queued could fire during
+// the next test and push e_1 through that test's fetch. Every timer a test
+// starts is cleared when it ends.
+const realSetTimeout = globalThis.setTimeout;
+const realSetInterval = globalThis.setInterval;
+let timers: ReturnType<typeof setTimeout>[] = [];
+let intervals: ReturnType<typeof setInterval>[] = [];
+
 beforeEach(() => {
   vi.resetModules();
   localStorage.clear();
+  vi.stubGlobal("setTimeout", ((...args: Parameters<typeof setTimeout>) => {
+    const id = realSetTimeout(...args);
+    timers.push(id);
+    return id;
+  }) as typeof setTimeout);
+  vi.stubGlobal("setInterval", ((...args: Parameters<typeof setInterval>) => {
+    const id = realSetInterval(...args);
+    intervals.push(id);
+    return id;
+  }) as typeof setInterval);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  timers.forEach((id) => clearTimeout(id));
+  intervals.forEach((id) => clearInterval(id));
+  timers = [];
+  intervals = [];
 });
 
 describe("sending", () => {
