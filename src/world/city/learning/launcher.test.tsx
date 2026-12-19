@@ -75,7 +75,8 @@ describe.each(entries)("%s plan baseline", entry => {
     expect(recommendActivity(live)).toMatchObject({ status: "next", activity: { step: expected } });
     const { start, launch } = await openPlan(entry);
     fireEvent.click(start);
-    expect(launch.mock.calls).toEqual([[expected]]);
+    // The City also says where the step was chosen, so the lesson closes back there.
+    expect(launch.mock.calls).toEqual([entry === "City Hall" ? [expected, "cityhall"] : [expected]]);
     expect(live).toEqual(before);
   });
 
@@ -120,7 +121,7 @@ describe("world activity choices", () => {
     expect(launch).not.toHaveBeenCalled();
     expect(onOpen).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Start here" }));
-    expect(launch.mock.calls).toEqual([[expected]]);
+    expect(launch.mock.calls).toEqual([[expected, id]]);
     expect(onOpen).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Go in" }));
     await vi.waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: opens }, id));

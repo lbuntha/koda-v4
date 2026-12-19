@@ -170,6 +170,9 @@ import {
   UsersPage,
 } from "./lazyPages";
 
+/** A tab to go back to, and for the City the door to come out of. */
+type WorldReturn = { tab: TabId; place?: CityPlaceId };
+
 export default function App() {
   // Publication is server-owned. Subscribing here makes every learner-facing
   // visibility resolver repaint when the online registry replaces its cache.
@@ -394,6 +397,23 @@ export default function App() {
   const [cityFrom, setCityFrom] = useState<CityPlaceId | undefined>(undefined);
   /** Where the child chose to go when leaving home (Koda walks there first). */
   const [cityTo, setCityTo] = useState<CityPlaceId | undefined>(undefined);
+  /** Where a plan step from the room or the City came from (see startWorldStep). */
+  const [worldReturn, setWorldReturn] = useState<WorldReturn | null>(null);
+  const backToWorld = () => {
+    if (!worldReturn) return;
+    setWorldReturn(null);
+    if (worldReturn.place) {
+      setCityFrom(worldReturn.place);
+      setCityTo(undefined);
+    }
+    setActiveTab(worldReturn.tab);
+  };
+  // Leaving Learn any other way (the menu, Home) forgets it.
+  const tabBefore = useRef(activeTab);
+  useEffect(() => {
+    if (tabBefore.current === "game" && activeTab !== "game") setWorldReturn(null);
+    tabBefore.current = activeTab;
+  }, [activeTab]);
   /* Koda World's full screen ends when the child leaves Koda World (Market, a lesson, Home). */
   useEffect(() => {
     if (activeTab !== "koda-home" && activeTab !== "koda-city") exitWorldFullscreen();
@@ -921,9 +941,15 @@ export default function App() {
       practice: isPracticeLesson(lesson),
     };
   };
-  const startWorldStep = (step: PlanStep) => {
+  /**
+   * A plan step started in the room or the City closes back there (the room,
+   * or the City at the door it was chosen at), not on Learn's list: the child
+   * walked somewhere to study and should come out where they went in.
+   */
+  const startWorldStep = (step: PlanStep, back?: WorldReturn) => {
     const target = worldStepTarget(step, viewer);
     if (!target) return;
+    setWorldReturn(back ?? null);
     setInRound(false);
     if (target.kind === "lesson") {
       void startLesson(target.levelNumber);
@@ -977,7 +1003,10 @@ export default function App() {
         activeLesson ? lessonContextOf(activeLesson) : undefined
       }
       snapshot={hostSnapshot}
-      onExit={() => setInRound(false)}
+      onExit={() => {
+        setInRound(false);
+        backToWorld();
+      }}
       // Between questions, the round asks whether a limit closed play.
       timeUp={() => studyGateNow().closed}
       /* The other door off the round-complete screen. `onExit` goes back to
@@ -1319,7 +1348,10 @@ export default function App() {
                 <WordGuessPage
                   embedded
                   onAwardXp={(earnedXp) => awardXp(earnedXp)}
-                  onExit={() => setWordGuessOpen(false)}
+                  onExit={() => {
+                    setWordGuessOpen(false);
+                    backToWorld();
+                  }}
                 />
               ) : rebusOpen ? (
                 <RebusPage
@@ -1573,7 +1605,7 @@ export default function App() {
                 appPlaces={homeView.room ? worldPlaces : undefined}
                 onPlace={(id) => setActiveTab(id as TabId)}
                 onShop={() => setActiveTab("shop")}
-                onPlanStep={startWorldStep}
+                onPlanStep={(step) => startWorldStep(step, { tab: activeTab })}
                 onOpenPlan={() => (homeView.room ? chooseHomeView(session.learnerId!, "plain") : setActiveTab("home"))}
                 onOutside={(to) => {
                   setCityFrom("home");
@@ -1592,7 +1624,7 @@ export default function App() {
                 online={{ ...online, publish: online.publishCity }}
                 onStudy={cityLesson ? () => void startLesson(cityLesson.levelNumber) : undefined}
                 completedLevels={completedGameLevels}
-                onPlanStep={startWorldStep}
+                onPlanStep={(step, place) => startWorldStep(step, { tab: "koda-city", place })}
                 from={cityFrom}
                 to={cityTo}
                 onBack={() => setActiveTab("home")}

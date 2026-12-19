@@ -40,7 +40,8 @@ interface CityOnlinePresence extends OnlinePresenceView {
  */
 export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completedLevels, onPlanStep, online, onStudy }: {
   completedLevels?: Record<number, number>;
-  onPlanStep?(step: PlanStep): void;
+  /** `place`: the door or hall it was chosen at, so the lesson can close back there. */
+  onPlanStep?(step: PlanStep, place: CityPlaceId): void;
   online?: CityOnlinePresence;
   onStudy?(): void;
   learner?: string;
@@ -290,7 +291,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
             {missionsOpen && onPlanStep && (
               <GlassPanel title={t("todayPlan.title")} closeLabel={t("world.city.notNow")} onClose={closeMissions}>
                 <WorldPlanProvider completedLevels={completedLevels}>
-                  <PlanPanel onStep={onPlanStep} onOpenHome={onBack} onClose={closeMissions}
+                  <PlanPanel onStep={step => onPlanStep(step, planPlace ?? "cityhall")} onOpenHome={onBack} onClose={closeMissions}
                     venue={planPlace === "cityhall" ? undefined : planPlace} />
                 </WorldPlanProvider>
               </GlassPanel>
