@@ -1,8 +1,8 @@
 # Koda Smart City learning plan
 
-**SC1-04 · Recommendations and launcher baselines implemented locally.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**SC1-02 · Destination mapping, recommendations and launcher baselines implemented locally.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
-**Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns learning and integration. B owns destinations, navigation and the learner interface. Each reviews the other’s pull requests.
+**Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns SC1 learning activities and SC3 arrivals. B owns SC2 travel and navigation. Each reviews the other’s pull requests.
 
 ## Purpose
 
@@ -74,7 +74,7 @@ Before rollout, compare a Classic pilot with the existing direct learning flow o
 
 ## Step-by-step roadmap
 
-Design SC1–SC3 together. Implement and verify one phase at a time. Developers can work in parallel within a phase after agreeing the shared interfaces. Start with the current Classic map, both languages, direct navigation, learner isolation and phone performance checks.
+Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trips. Join the two tracks at SC2-05 after SC1 acceptance and SC2-04. Start SC3 after SC2 acceptance. Start with the current Classic map, both languages, direct navigation, learner isolation and phone performance checks.
 
 | Phase | Scope | Complete when |
 | --- | --- | --- |
@@ -114,4 +114,8 @@ Design SC1–SC3 together. Implement and verify one phase at a time. Developers 
 
 **SC1-04 local checks** — 180 tests passed in 18 files, including 30 screen checks and seven evidence checks. Run the team pilot command with `--maxWorkers=2 src/world/home/kodaHomeActs.test.tsx src/world/home/kodaHomePage.test.tsx` appended. Focused strict TypeScript passed. Vitest reported two canvas warnings. No VPS or device checks ran.
 
-**Next** — Review and merge `sc1/01-plan` before `sc1/04-scenarios`, which branches from it. B can work independently on SC1-02 then SC1-03. A starts SC1-05 after all four merge. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). The integrated pilot and device verification remain open. C4 and M3.2 remain paused.
+**SC1-02 handoff · 2026-12-19** — [resolveDestinations](../src/world/city/learning/destinations.ts) maps lessons to School and books to Library. Valid tracing, coloring and puzzle activities start directly. A closed venue leaves direct start available. Invalid steps and unavailable content cannot start. The caller supplies eligible places and content availability. UI and launcher integration are pending.
+
+**SC1-02 local checks** — The SC1-04 pilot command passed 213 tests in 19 files, including 33 resolver cases. Focused strict TypeScript passed. Vitest emitted two canvas warnings. Run `npm test -- src/world/city/learning/destinations.test.ts` for the resolver alone. No VPS or device checks ran.
+
+**Next** — A reviews `sc1/01-plan`, `sc1/04-scenarios` and `sc1/02-destinations` in order, then builds SC1-03, the English and Khmer activity card. B starts SC2-00 from main now. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). Integrated pilot and device checks remain open. C4 and M3.2 stay paused.
