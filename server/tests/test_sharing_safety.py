@@ -46,14 +46,17 @@ async def test_public_board_is_one_age_group_by_picked_names(client, db, signup_
     await aged(db, older, 17)
     await opt_in_public(client, viewer, "BraveFox")
     await opt_in_public(client, same, "HappyPanda")
-    await opt_in_public(client, older, "BoldOwl")
+    # The legacy row below is shown under a made-up name from its id, which
+    # can by chance be any picked name: keep the older child's name distinct.
+    older_name = "CozyOtter" if sharing.made_up_name(same[1]["id"]) == "BoldOwl" else "BoldOwl"
+    await opt_in_public(client, older, older_name)
     # A legacy public row with a typed name: shown, but never as typed.
     await db.leaderboard_privacy.update_one({"_id": same[1]["id"]}, {"$set": {"nickname": "Sam Sok"}})
 
     body = (await client.get(f"/leaderboard/public/{viewer[1]['id']}", headers=auth(viewer[0]))).json()
 
     names = [row["nickname"] for row in body["rows"]]
-    assert "BoldOwl" not in names
+    assert older_name not in names
     assert "Sam Sok" not in str(body)
     assert sorted(names) == sorted(["BraveFox", sharing.made_up_name(same[1]["id"])])
     assert body["total"] == 2
