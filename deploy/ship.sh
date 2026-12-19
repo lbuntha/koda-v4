@@ -206,7 +206,10 @@ else
         done ;;
     esac
   done
-  TESTS="$(printf '%s\n' $TESTS | sort -u | tr '\n' ' ')"
+  # No matching test file must mean no tests: an empty list printed as " "
+  # made pytest run the whole server suite, which hangs on this Mac.
+  TESTS="$(printf '%s\n' $TESTS | grep . | sort -u | tr '\n' ' ' || true)"
+  TESTS="${TESTS%% }"
   if [ -n "$(printf '%s\n' "$CHANGED" | grep -E '^server/' || true)" ]; then
     echo "api: ruff + start check${TESTS:+ + $(printf '%s\n' $TESTS | wc -l | tr -d ' ') test file(s)} ..."
     if ! docker run --rm --name "$API_TEST" --network "$NET" -w /srv \
