@@ -11,7 +11,7 @@ import { usePermissions, useSession } from "../../lib/sync";
 import { useSkillCatalog } from "../../lib/useSkillCatalog";
 import { useSubjects } from "../../lib/subjects";
 import { TodaySkips } from "../../lib/todaySkips";
-import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, type TodayPlan } from "../../lib/todayPlan";
+import { TodayPlanStore, healPlan, markStepsDone, planEventsSince, planFor, stepDone, stepKey, storedPlanFor, type PlanStep, type TodayPlan } from "../../lib/todayPlan";
 import { BookStore } from "../../library/bookStore";
 import { TraceShelf } from "../../trace/data/shelf";
 import { readPlanningProfile } from "../../lib/childProfile";
@@ -42,6 +42,10 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   learner: string;
   /** Whether a lesson can be started today (registered, on the family's plan). */
   startable(ref: string): boolean;
+  contentAvailable(step: PlanStep): boolean;
+  /** Read through pending sync and shelf changes even before React repaints. */
+  latestPlan(): TodayPlan | null;
+  refresh(): void;
 } {
   const session = useSession();
   const { can } = usePermissions();
@@ -107,16 +111,20 @@ export function useTodayPlan({ completedLevels, puzzle }: {
         color,
         puzzle,
       }, { keep: shelvesReady });
-  const plan = frozen && shelvesReady
-    ? healPlan(frozen, {
-        // Swapped out counts as gone: the step is filled with the next pick (which leaves it out too).
-        hasBook: (id) => BookStore.shelf().some((b) => b.id === id) && !TodaySkips.has(learner, id),
-        hasCollection: (id) => shelfBundles().some((c) => c.id === id) && !TodaySkips.has(learner, id),
-        read,
-        write,
-        color,
-      })
-    : frozen;
+  // Keep display and tap-time checks on the same shelves, including swaps.
+  const hasBook = (id: string) => BookStore.shelf().some(b => b.id === id) && !TodaySkips.has(learner, id);
+  const hasCollection = (id: string) => shelfBundles().some(c => c.id === id) && !TodaySkips.has(learner, id);
+  const currentPlan = (source: TodayPlan | null) => source && BookStore.ready() && TraceShelf.ready()
+    ? healPlan(source, { hasBook, hasCollection, read, write, color })
+    : source;
+  const plan = currentPlan(frozen);
+  const latestPlan = () => currentPlan(storedPlanFor(learner, today) ?? frozen);
+  const contentAvailable = (step: PlanStep) => {
+    if (step.ref) return startable(step.ref);
+    if (step.bookId) return BookStore.ready() && hasBook(step.bookId);
+    if (step.collectionId) return TraceShelf.ready() && hasCollection(step.collectionId);
+    return step.kind === "puzzle" && puzzle;
+  };
 
   const since = plan ? planEventsSince(plan) : null;
   const events = since ? history.filter(event => event.ts >= since) : [];
@@ -136,5 +144,5 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   }, [allDone, day, learner]);
 
   const encouragement = companionMoment({ learner, today, age, plan, done, history, memory });
-  return { plan, done, learner, startable, encouragement };
+  return { plan, done, learner, startable, encouragement, contentAvailable, latestPlan, refresh };
 }

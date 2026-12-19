@@ -1,3 +1,4 @@
+import { worldStepTarget } from "./world/stepTarget";
 import type { PlanStep } from "./lib/todayPlan";
 import type { PresencePlace } from "./lib/presence/types";
 import { useOnlinePresence } from "./lib/presence/useOnlinePresence";
@@ -593,6 +594,7 @@ export default function App() {
    */
   const startLesson = async (levelNumber: number) => {
     if (lessonStartInFlight.current) return;
+    const requestingLearner = currentLearnerId();
     setLessonAccessError(null);
     /*
      * A lesson the plan does not cover is explained rather than opened.
@@ -641,6 +643,8 @@ export default function App() {
       }
     }
 
+    // A profile can change while the access check is in flight.
+    if (requestingLearner !== currentLearnerId()) return;
     setActiveTab("game");
     setLearnCategory("lessons");
     // Read now rather than from the render that drew the button: `outsideHours`
@@ -918,26 +922,24 @@ export default function App() {
     };
   };
   const startWorldStep = (step: PlanStep) => {
-    /* The same doors as Home's Today's plan. */
+    const target = worldStepTarget(step, viewer);
+    if (!target) return;
     setInRound(false);
-    if (step.ref) {
-      const lesson = getCourseLessons(viewer).find((l) => `${l.skillId}/${l.id}` === step.ref);
-      if (lesson) void startLesson(lesson.levelNumber);
-    } else if (step.kind === "puzzle") {
+    if (target.kind === "lesson") {
+      void startLesson(target.levelNumber);
+      return;
+    }
+    if (target.kind === "puzzle") {
       setLearnCategory("lessons");
       setRebusOpen(false);
       setKhmerPathOpen(null);
+      setPlayTogether(false);
       setWordGuessOpen(true);
-      setActiveTab("game");
-    } else if (step.bookId) {
-      setLearnCategory("books");
-      setLearnTarget({ bookId: step.bookId });
-      setActiveTab("game");
-    } else if (step.collectionId) {
-      setLearnCategory("trace");
-      setLearnTarget({ collectionId: step.collectionId });
-      setActiveTab("game");
+    } else {
+      setLearnCategory(target.kind);
+      setLearnTarget(target.kind === "books" ? { bookId: target.bookId } : { collectionId: target.collectionId });
     }
+    setActiveTab("game");
   };
 
   const hostSnapshot = {

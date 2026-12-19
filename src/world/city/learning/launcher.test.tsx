@@ -17,10 +17,18 @@ vi.mock("../../../lib/sessionTime", async load => ({
 }));
 
 let live: ReturnType<typeof journey>;
-vi.mock("../../../components/learn/useTodayPlan", () => ({ useTodayPlan: () => live }));
+const refresh = vi.fn();
+const contentAvailable = vi.fn(() => true);
+const latestPlan = vi.fn(() => live.plan);
+vi.mock("../../../components/learn/useTodayPlan", () => ({
+  useTodayPlan: () => ({ ...live, latestPlan, contentAvailable, refresh }),
+}));
 
 beforeEach(() => {
   localStorage.clear();
+  refresh.mockClear();
+  latestPlan.mockReset();
+  contentAvailable.mockReset();
   live = journey();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(live.plan.day + "T12:00:00"));
@@ -50,7 +58,7 @@ async function openPlan(entry: typeof entries[number]) {
     fireEvent.click(screen.getByRole("menuitem", { name: /^City Hall/ }));
     fireEvent.click(await screen.findByRole("button", { name: "Go in" }));
   }
-  const start = await screen.findByRole("button", { name: live.done.some(Boolean) ? "Keep going" : "Start" });
+  const start = await screen.findByRole("button", { name: entry !== "Direct" ? "Start here" : live.done.some(Boolean) ? "Keep going" : "Start" });
   expect(onPlanStep).not.toHaveBeenCalled();
   return { start, launch: onPlanStep };
 }
@@ -77,5 +85,45 @@ describe.each(entries)("%s plan baseline", entry => {
     else setActiveLearner({ id: "other" });
     fireEvent.click(start);
     expect(launch).not.toHaveBeenCalled();
+  });
+});
+
+describe("world activity choices", () => {
+  it.each(["Home", "City Hall"] as const)("closes %s on Later without starting or changing progress", async entry => {
+    const { launch } = await openPlan(entry);
+    fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    expect(screen.queryByRole("button", { name: "Start here" })).toBeNull();
+    expect(launch).not.toHaveBeenCalled();
+    expect(live.done).toEqual([false, false]);
+  });
+
+  it("blocks a replacement collection with the same completion key", async () => {
+    live.plan.steps = [exampleSteps.write];
+    live.done = [false];
+    const { start, launch } = await openPlan("City Hall");
+    latestPlan.mockReturnValue({ ...live.plan, steps: [{ ...exampleSteps.write, collectionId: "replacement" }] });
+    fireEvent.click(start);
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(launch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { place: "Koda School", expected: exampleSteps.review, opens: "learn", id: "school" },
+    { place: "Library", expected: exampleSteps.read, opens: "books", id: "library" },
+  ])("keeps browsing separate from the matching task at $place without WebGL", async ({ place, expected, opens, id }) => {
+    const onOpen = vi.fn();
+    const launch = fakeLauncher();
+    render(<KodaCityPage learner={live.learner} completedLevels={{}} onPlanStep={launch} onBack={vi.fn()} onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole("button", { name: "Places" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: new RegExp("^" + place) }));
+    fireEvent.click(await screen.findByRole("button", { name: "Today's plan" }));
+    expect(launch).not.toHaveBeenCalled();
+    expect(onOpen).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Start here" }));
+    expect(launch.mock.calls).toEqual([[expected]]);
+    expect(onOpen).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Go in" }));
+    await vi.waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: opens }, id));
+    expect(launch).toHaveBeenCalledOnce();
   });
 });

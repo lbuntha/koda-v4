@@ -1,5 +1,13 @@
-import { STEP_MINUTES, stepKey } from "../../../lib/todayPlan";
-import type { RecommendActivity } from "./types";
+import { STEP_MINUTES, stepKey, type TodayPlan } from "../../../lib/todayPlan";
+import type { LearningActivity, RecommendActivity } from "./types";
+
+export function selectActivity(learner: string, plan: TodayPlan, step: LearningActivity["step"]): LearningActivity {
+  return {
+    id: { learner, day: plan.day, createdAt: plan.createdAt, stepKey: stepKey(step) },
+    step,
+    minutes: STEP_MINUTES[step.kind],
+  };
+}
 
 /** Follow the platform's order, including welcome-back plans and replacement content. */
 export const recommendActivity: RecommendActivity = ({ learner, plan, done }) => {
@@ -11,14 +19,5 @@ export const recommendActivity: RecommendActivity = ({ learner, plan, done }) =>
   const next = finished.indexOf(false);
   if (next === -1) return { status: "complete", progress };
 
-  const step = plan.steps[next];
-  return {
-    status: "next",
-    progress,
-    activity: {
-      id: { learner, day: plan.day, createdAt: plan.createdAt, stepKey: stepKey(step) },
-      step,
-      minutes: STEP_MINUTES[step.kind],
-    },
-  };
+  return { status: "next", progress, activity: selectActivity(learner, plan, plan.steps[next]) };
 };

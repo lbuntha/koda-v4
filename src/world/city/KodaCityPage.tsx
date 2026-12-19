@@ -83,10 +83,11 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const [going, setGoing] = useState<CityPlaceId | null>(null);
   /** The door Koda is standing by, asking "Go in?". */
   const [at, setAt] = useState<CityPlaceId | null>(null);
-  const [missionsOpen, setMissionsOpen] = useState(false);
+  const [planPlace, setPlanPlace] = useState<CityPlaceId | null>(null);
+  const missionsOpen = planPlace !== null;
   const closeMissions = () => {
-    if (missionsOpen) publish({ state: "arrived", place: "cityhall" });
-    setMissionsOpen(false);
+    if (planPlace) publish({ state: "arrived", place: planPlace });
+    setPlanPlace(null);
   };
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [presentedNudge, setPresentedNudge] = useState<string>();
@@ -148,7 +149,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
       dismissed.current = id;
       stop();
       publish({ state: "entered", place: id });
-      setMissionsOpen(true);
+      setPlanPlace(id);
       return;
     }
     const mine = ++trip.current;
@@ -289,7 +290,8 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
             {missionsOpen && onPlanStep && (
               <GlassPanel title={t("todayPlan.title")} closeLabel={t("world.city.notNow")} onClose={closeMissions}>
                 <WorldPlanProvider completedLevels={completedLevels}>
-                  <PlanPanel onStep={onPlanStep} onOpenHome={onBack} />
+                  <PlanPanel onStep={onPlanStep} onOpenHome={onBack} onClose={closeMissions}
+                    venue={planPlace === "cityhall" ? undefined : planPlace} />
                 </WorldPlanProvider>
               </GlassPanel>
             )}
@@ -305,7 +307,13 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
                   : [
                       { label: t("world.city.goIn"), primary: true, disabled: entering, onClick: () => void goIn(here.id) },
                       { label: t("world.city.notNow"), onClick: () => { dismissed.current = here.id; setAt(null); } },
-                    ]} />
+                    ]}>
+                {onPlanStep && completedLevels && !soon && (here.id === "school" || here.id === "library") && (
+                  <GlassButton className="mt-2" disabled={entering} onClick={() => setPlanPlace(here.id)}>
+                    {t("todayPlan.title")}
+                  </GlassButton>
+                )}
+              </GlassBubble>
             )}
           </div>
         );

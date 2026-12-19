@@ -567,7 +567,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
           />
         );
       case "plan":
-        return onPlanStep ? <PlanPanel onStep={onPlanStep} onOpenHome={() => onOpenPlan?.()} /> : null;
+        return onPlanStep ? <PlanPanel onClose={closePanel} onStep={onPlanStep} onOpenHome={() => onOpenPlan?.()} /> : null;
       case "wardrobe":
         return <WardrobePanel learner={learner} onShop={onShop} />;
       case "characters":
