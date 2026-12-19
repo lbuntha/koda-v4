@@ -262,3 +262,20 @@ describe("the end of a path", () => {
     expect(practiceInvitation("nothing-here", {}, viewer)).toBeUndefined();
   });
 });
+
+describe("the skill's own placement check", () => {
+  it("starts Continue at the lesson the check found, until the child plays the skill", async () => {
+    const { savePlacement } = await import("../lib/learning/placement");
+    const counting = getSkillLessons("counting", viewer).filter((l) => !isPracticeLesson(l));
+    const placed = counting[6];
+    savePlacement("counting", placed.levelNumber);
+    try {
+      expect(resumeLesson(counting, {}, viewer, unplaced)?.ref).toBe(placed.ref);
+      // Placed past, but not marked played: lessons before it stay open, unplayed.
+      const played = { [counting[0].levelNumber]: 2 };
+      expect(resumeLesson(counting, played, viewer, unplaced)?.ref).toBe(counting[1].ref);
+    } finally {
+      savePlacement("counting", null);
+    }
+  });
+});

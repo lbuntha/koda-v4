@@ -3,7 +3,7 @@ import { readChildProfile } from "../childProfile";
 import { newEntry } from "../teachingLibrary";
 import type { TeachingUse } from "./events";
 import { LearningLog, setActiveLearner } from "./learningLog";
-import { preferProven, teachingResults } from "./teachingMemory";
+import { preferProven, teachingResults, togetherHelped } from "./teachingMemory";
 import { LessonTracker } from "./tracker";
 
 const lesson = {
@@ -152,4 +152,20 @@ it("does not promote a strategy when later independent recall fails", () => {
   answer(true);
   expect(results()[0]).toMatchObject({ checks: 3, independent: 3, reviews: 1, retained: 0 });
   expect(preferred()).toBe("rows");
+});
+
+it("counts how often working it through together led this child to a right answer, per lesson", () => {
+  const together: TeachingUse = { strategyId: "together", language: "en", method: "together" };
+  const log = tracker();
+  const memory = () => LearningLog.profile().teaching;
+  expect(togetherHelped(memory(), "counting", "quick-dice-patterns")).toBe(0);
+  for (let i = 0; i < 2; i++) {
+    const answer = question(log);
+    answer(false);
+    log.supportUsed("walkthrough", undefined, together);
+    answer(true);
+  }
+  helped(log);
+  expect(togetherHelped(memory(), "counting", "quick-dice-patterns")).toBe(2);
+  expect(togetherHelped(memory(), "counting", "making-10")).toBe(0);
 });

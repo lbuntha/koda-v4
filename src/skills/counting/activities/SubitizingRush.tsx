@@ -15,6 +15,14 @@ import {
   answerChoices,
   guideSetup,
   useGuide,
+  useTogether,
+  useMotionOK,
+  type TogetherController,
+  TogetherCue,
+  TOGETHER_RING,
+  TOGETHER_WAITING,
+  adaptRange,
+  type Pace,
 } from "../../kit";
 import { SCENE } from "../internal/data/countingLayout";
 import { themeSystem } from "../../../lib/themeSystem";
@@ -72,7 +80,10 @@ const rangeOr = (range: [number, number] | undefined, lo: number, hi: number) =>
 
 const sample = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
 
-export const buildQuestion = (params: SubitizingSetup, index: number): SubitizingQuestion => {
+export const buildQuestion = (params: SubitizingSetup & { pace?: Pace }, index: number): SubitizingQuestion => {
+  /** How the round is going (kit `roundPace`), passed in by the round; never set by a lesson. */
+  const pace = params.pace;
+  const locked = Boolean((params as { seed?: string }).seed);
   const display = modeAt<SubitizingDisplay>(
     { mode: params.display, modes: (params as { modes?: SubitizingDisplay[] }).modes },
     index,
@@ -93,7 +104,7 @@ export const buildQuestion = (params: SubitizingSetup, index: number): Subitizin
     };
   }
 
-  const total = rangeOr(params.countRange, 2, 6);
+  const total = rangeOr(adaptRange(params.countRange ?? [2, 6], pace, locked), 2, 6);
   return {
     ...base,
     total,
@@ -201,6 +212,98 @@ const Dot: React.FC<{ className: string }> = ({ className }) => (
   <div className={`w-11 h-11 rounded-full ${className}`} />
 );
 
+/**
+ * The same scatter, eased apart so no two dots overlap.
+ *
+ * A bunched clump is part of what the glance is testing, but in "together" a
+ * small finger has to hit one dot at a time, and three dots in a pile cannot be
+ * tapped one by one. Each overlapping pair is pushed apart a little, a few
+ * times over, inside the box; the picture keeps its shape.
+ *
+ * Positions are percentages of a box `aspect` times wider than tall; `minGap`
+ * is the closest two centres may be, as a share of the box's height.
+ */
+export function spreadPoints(points: { x: number; y: number }[], minGap = 0.36, aspect = 2): { x: number; y: number }[] {
+  const out = points.map((p) => ({ x: (p.x / 100) * aspect, y: p.y / 100 }));
+  for (let pass = 0; pass < 40; pass += 1) {
+    let moved = false;
+    for (let i = 0; i < out.length; i += 1) {
+      for (let j = i + 1; j < out.length; j += 1) {
+        const dx = out[j].x - out[i].x;
+        const dy = out[j].y - out[i].y;
+        const d = Math.hypot(dx, dy) || 0.001;
+        if (d >= minGap) continue;
+        const push = (minGap - d) / 2;
+        const ux = d > 0.001 ? dx / d : 1;
+        const uy = d > 0.001 ? dy / d : 0;
+        out[i].x -= ux * push; out[i].y -= uy * push;
+        out[j].x += ux * push; out[j].y += uy * push;
+        moved = true;
+      }
+    }
+    for (const p of out) {
+      p.x = Math.min(aspect - 0.12, Math.max(0.12, p.x));
+      p.y = Math.min(0.88, Math.max(0.12, p.y));
+    }
+    if (!moved) break;
+  }
+  return out.map((p) => ({ x: (p.x / aspect) * 100, y: p.y * 100 }));
+}
+
+/**
+ * The set held still for "Let's look together", sized for ages 4–6: big round
+ * dots (48px, easy for a small finger), one glowing at a time, each counted dot
+ * keeping its number. Few words — the voice carries it.
+ */
+const TogetherSet: React.FC<{ question: SubitizingQuestion; together: TogetherController }> = ({ question, together }) => {
+  const motionOK = useMotionOK();
+  const dot = (i: number, colour: string, style?: React.CSSProperties, extra = "") => {
+    const n = together.counted.indexOf(i) + 1;
+    const glowing = together.glowing === i;
+    return (
+      <motion.button
+        key={i}
+        type="button"
+        style={style}
+        onClick={() => together.tap(i)}
+        aria-label={n ? tc("subitize.together.counted", { n }) : glowing ? tc("subitize.together.tap") : tc("subitize.together.notYet")}
+        aria-disabled={!glowing}
+        animate={glowing && motionOK ? { scale: [1, 1.18, 1] } : { scale: 1 }}
+        transition={glowing && motionOK ? { duration: 1, repeat: Infinity } : SPRING.tap}
+        className={`grid size-12 place-items-center rounded-full text-lg font-black text-white ${colour} ${
+          glowing ? TOGETHER_RING : n ? "" : TOGETHER_WAITING
+        } ${extra}`}
+      >
+        {n || ""}
+      </motion.button>
+    );
+  };
+  return (
+    <div className="flex flex-col items-center gap-2">
+      {!together.done && <TogetherCue text={tc("subitize.together.tap")} />}
+      {question.parts ? (
+        <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex gap-2">
+            {Array.from({ length: question.parts.a }, (_, i) => dot(i, question.parts!.colors.colorA))}
+          </div>
+          <span className="text-2xl font-black text-slate-400">+</span>
+          <div className="flex gap-2">
+            {Array.from({ length: question.parts.b }, (_, i) => dot(question.parts!.a + i, question.parts!.colors.colorB))}
+          </div>
+        </div>
+      ) : question.points ? (
+        <div className="relative h-36 w-72 sm:w-80">
+          {spreadPoints(question.points).map((pt, i) => dot(i, "bg-cyan-500", { left: `${pt.x}%`, top: `${pt.y}%` }, "absolute -translate-x-1/2 -translate-y-1/2"))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-3">
+          {Array.from({ length: question.total }, (_, i) => dot(i, "bg-cyan-500"))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 /** The question in words, as the round says it. */
 export const promptFor = (): string => tc("subitize.prompt");
 
@@ -245,7 +348,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
     // The lesson's own spoken instruction, said once as the round opens.
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number) => buildQuestion(setup, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);
@@ -284,6 +387,27 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
     [koda, flashMs],
   );
 
+  /*
+   * "Let's look together": offered after a second wrong answer. The set stays
+   * on screen and the child taps each dot as Koda counts it — the two colours
+   * in order, one colour then the other — then names the total themselves.
+   * Points are walked left to right, the way a child reads a row.
+   */
+  const togetherOrder = question.points
+    ? spreadPoints(question.points).map((pt, i) => ({ x: pt.x, i })).sort((a, b) => a.x - b.x).map((p) => p.i)
+    : Array.from({ length: question.total }, (_, i) => i);
+  const together = useTogether({
+    questionId: question.id,
+    order: togetherOrder,
+    useSupport: round.useSupport,
+    sayStart: () => koda.speech.say(tc("subitize.together.start")),
+    sayStep: (n) => koda.speech.say(numberWord(n)),
+    sayDone: () => koda.speech.say(tc("subitize.together.done", { total: question.total })),
+    onStep: () => {
+      playChrome(koda, "pop");
+      koda.haptics.tap();
+    },
+  });
   // This preference controls automatic coaching. The worked example is available on request.
   const guideCfg = guideSetup(params);
   const guided =
@@ -306,7 +430,8 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
     target: -1,
     progress: phase === "waiting" ? 0 : 1,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    // Koda is already beside the child during "together": no coach on top.
+    paused: Boolean(round.feedback) || Boolean(round.score) || together.active,
     useSupport: round.useSupport,
   });
 
@@ -343,6 +468,9 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
     };
   }, [question.id]);
 
+  /** Answers are open once the glance is over, or once the walk-through has counted every dot. */
+  const answering = phase === "answering" || together.done;
+
   const guess = (choice: number) => {
     const correct = choice === question.total;
     playChrome(koda, correct ? "success" : "error");
@@ -356,7 +484,9 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
       message: correct
         ? question.parts
           ? tc("subitize.rightParts", { a: question.parts.a, b: question.parts.b, total: question.total })
-          : tc("subitize.rightInstant", { total: question.total })
+          : together.done
+            ? tc("subitize.rightTogether", { total: question.total })
+            : tc("subitize.rightInstant", { total: question.total })
         : tc("subitize.wrong", { choice, total: question.total }),
     });
   };
@@ -375,6 +505,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
       guideExample={countingExample(question.parts ? "groups" : "dots")}
+      together={practising ? undefined : { label: tc("together.label"), start: together.start }}
       onExit={koda.ui.exit}
       onReadAloud={
         practising
@@ -388,7 +519,10 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
     >
       <div className="space-y-4 text-center">
         <div className="relative w-full h-[200px] bg-canvas rounded-2xl border border-line flex items-center justify-center overflow-hidden">
-          {phase === "waiting" && (
+          {together.active && (
+            <TogetherSet question={question} together={together} />
+          )}
+          {!together.active && phase === "waiting" && (
             <div className="text-center space-y-3">
               <p className="text-base font-bold text-slate-700 dark:text-body">
                 {tc("subitize.ready")}
@@ -410,7 +544,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
             </div>
           )}
 
-          {phase === "answering" && (
+          {!together.active && phase === "answering" && (
             <div className="text-center space-y-2.5">
               <span className="text-3xl" aria-hidden="true">
                 ?
@@ -435,7 +569,7 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
             </div>
           )}
 
-          {phase === "flashing" && (
+          {!together.active && phase === "flashing" && (
             <motion.div
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -530,9 +664,9 @@ export const SubitizingRush: React.FC<ActivityProps<SubitizingRushParams>> = ({
             <motion.button
               key={num}
               onClick={() => guess(num)}
-              disabled={phase !== "answering"}
-              whileHover={phase === "answering" ? { scale: 1.08, y: -2 } : undefined}
-              whileTap={phase === "answering" ? { scale: 0.88, y: 2 } : undefined}
+              disabled={!answering}
+              whileHover={answering ? { scale: 1.08, y: -2 } : undefined}
+              whileTap={answering ? { scale: 0.88, y: 2 } : undefined}
               transition={SPRING.tap}
               className={themeSystem.button("secondary", "choice")}
             >

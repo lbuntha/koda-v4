@@ -39,7 +39,7 @@ export interface RenderActivityOptions extends FakeKodaOptions {
   /** Lesson params. Merged over the activity's own defaults, as the host does. */
   params?: Record<string, unknown>;
   level?: number;
-  lesson?: { id: string; title: string; concept?: string; levelNumber: number };
+  lesson?: { id: string; title: string; concept?: string; levelNumber: number; togetherSooner?: boolean; conceptKey?: string };
 }
 
 export function renderActivity(

@@ -220,7 +220,8 @@ export interface TeachingUse {
   strategyId?: string;
   version?: number;
   language: "en" | "km";
-  method: "hint" | "context" | "explanation" | "correction" | "demonstration" | "alternative";
+  /** `together`: Koda worked the question through *with* the child ("Count together"). */
+  method: "hint" | "context" | "explanation" | "correction" | "demonstration" | "alternative" | "together";
 }
 
 /** Help was taken. Deliberately its own event: help before a correct answer is

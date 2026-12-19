@@ -77,12 +77,16 @@ const Sheet: React.FC<{ sheet: Worksheet; withKey: boolean; withMethod: boolean 
         )}
         {sheet.example && (
           <div className={sheet.method.length > 0 ? "mt-2" : ""}>
-            <span className="font-black">{translate("app.worksheetDialog.example")}</span>
+            {/* The paper form of "Count together": the worked example is the
+                one a grown-up does *with* the child, and the questions below
+                are the child's own. */}
+            <span className="font-black">{translate("app.worksheetDialog.together")}</span>{" "}
             {sheet.example.prompt}{" "}
             <span className="font-black">
               {sheet.example.answer.split(",").join(", ")}
             </span>
             {sheet.example.figure && <div className="mt-1.5">{sheet.example.figure}</div>}
+            <p className="mt-1.5 text-xs text-slate-600">{translate("app.worksheetDialog.togetherNote")}</p>
           </div>
         )}
       </UIPaperNote>

@@ -8,6 +8,7 @@ import courseJson from "./course.json";
 import { withLessonEdits } from "../lib/lessonContent";
 import { ChildSettingsAPI, type StartingPoint } from "../lib/childSettings";
 import { currentLanguage } from "../lib/i18n";
+import { placementFor } from "../lib/learning/placement";
 
 export { isPracticeLesson };
 
@@ -255,7 +256,10 @@ export function satisfiedConcepts(
     // prerequisite the child was started beyond from locking everything after
     // it, which would leave a placed learner with nothing open at all.
     const done = (completed[lesson.levelNumber] ?? 0) > 0;
-    const placedPast = startingPoint !== null && lesson.levelNumber <= startingPoint;
+    // The skill's own placement check ("Where do I start?") counts the same way.
+    const skillStart = placementFor(lesson.skillId);
+    const placedPast = (startingPoint !== null && lesson.levelNumber <= startingPoint)
+      || (skillStart !== null && lesson.levelNumber < skillStart);
     if (done || placedPast) keys.add(lesson.conceptKey);
   }
   return keys;
@@ -290,6 +294,9 @@ export function isUnlocked(
   // as finished, so a child who was started at Unit 3 can go back to Unit 1 —
   // and the report still says, truthfully, that they have not done it.
   if (startingPoint !== null && lesson.levelNumber <= startingPoint) return true;
+  // Placed in this skill by its "Where do I start?" check: open up to there.
+  const skillStart = placementFor(lesson.skillId);
+  if (skillStart !== null && lesson.levelNumber <= skillStart) return true;
   const gates = gatingKeys(lesson, viewer);
   if (!gates.length) return true;
 
@@ -571,6 +578,15 @@ export function resumeLesson(
       : isUnlocked(lesson, completed, viewer, startingPoint));
 
   const lastPlayed = taught.reduce((at, lesson, i) => (played(lesson) ? i : at), -1);
+  /*
+   * A child the placement check started further in, who has not played this
+   * skill yet, begins at the lesson it found — not at lesson 1.
+   */
+  const skillStart = lastPlayed < 0 && taught[0] ? placementFor(taught[0].skillId) : null;
+  if (skillStart !== null) {
+    const placed = taught.find((lesson) => lesson.levelNumber >= skillStart && open(lesson));
+    if (placed) return placed;
+  }
   return taught.slice(lastPlayed + 1).find(open) ?? taught.find(open);
 }
 

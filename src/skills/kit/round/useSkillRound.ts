@@ -1,3 +1,4 @@
+import { roundPace, type Pace } from "./pace";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PracticeProgressAPI } from "../../../lib/practiceProgress";
@@ -56,8 +57,15 @@ export interface UseSkillRoundOptions {
   /** Questions in a round. From the lesson, not from this hook. */
   totalQuestions: number;
   levelNumber: number;
-  /** Called to build question n. The skill owns what a question is. */
-  nextQuestion(index: number): RoundQuestion;
+  /**
+   * Called to build question n. The skill owns what a question is.
+   *
+   * `pace` is how the round is going for this child (see `roundPace`): +1
+   * after two clean answers in a row, -1 after two missed ones, else 0. A skill
+   * passes it to `adaptRange` to ask the next question from the harder or the
+   * easier half of the lesson's range. Ignoring it is fine.
+   */
+  nextQuestion(index: number, pace?: Pace): RoundQuestion;
   /** Told when the round is over, after the log is closed. */
   onComplete?(result: SkillResult): void;
   /** Entry point, for keeping teacher previews out of a child's record. */
@@ -202,6 +210,8 @@ export function useSkillRound({
 
   /** Whether the open question has already been answered wrongly once. */
   const missedRef = useRef(false);
+  /** Each finished question: answered right first time with no help. Feeds `pace`. */
+  const clean = useRef<boolean[]>([]);
   /* Set once the round is scored. The last question's controls stay on screen
      under the result, and a tap there used to answer it again — finishing the
      round, logging it and awarding its XP a second (third…) time. */
@@ -406,7 +416,8 @@ export function useSkillRound({
     }
 
     const n = index + 1;
-    const q = fns.current.nextQuestion(n);
+    clean.current.push(earned === 1 && !assisted.current);
+    const q = fns.current.nextQuestion(n, roundPace(clean.current));
     setFollowUp(missedRef.current || assisted.current);
     assisted.current = false;
     missedRef.current = false;
@@ -469,6 +480,7 @@ export function useSkillRound({
   const restart = useCallback(() => {
     // Starting again from the top is a decision to drop the saved position.
     if (resumable) PracticeProgressAPI.clear(levelNumber);
+    clean.current = [];
     const q = fns.current.nextQuestion(1);
     missedRef.current = false;
     finishedRef.current = false;

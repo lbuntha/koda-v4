@@ -31,7 +31,7 @@ async function play(coachMode = "ladder") {
   const wrong = h.buttons().find(b => /^\d+$/.test(b) && b !== expected())!;
   async function retry() {
     await h.press(new RegExp(`^${wrong}$`));
-    await h.press(/^Try again$/);
+    await h.press(/^(Try again|Try on my own)$/);
   }
   return { h, retry, expected, loadGuidance };
 }
@@ -132,10 +132,10 @@ it("responds to retries, persistence and the next independent Counting answer", 
   const wrong = h.buttons().find(b => /^\d+$/.test(b) && b !== expected())!;
   await h.press(new RegExp(`^${wrong}$`));
   expect(reaction()).toBe("think");
-  await h.press(/^Try again$/);
+  await h.press(/^(Try again|Try on my own)$/);
   await h.press(new RegExp(`^${wrong}$`));
   expect(reaction()).toBe("guide");
-  await h.press(/^Try again$/);
+  await h.press(/^(Try again|Try on my own)$/);
   await h.press(new RegExp(`^${expected()}$`));
   expect(reaction()).toBe("cheer");
   await h.press(/^Next$/);

@@ -16,6 +16,8 @@ import type { RoundController } from "../round/useSkillRound";
 import { TeachingPrompt } from "./TeachingPrompt";
 import { coachMode, isGuideQuiet, type GuideController } from "../round/useGuide";
 import { useT } from "../../../lib/i18n";
+import { offersTogether } from "../round/useTogether";
+import { getConceptMastery, meterAfter, type ConceptMastery } from "../../../lib/learning/mastery";
 
 /**
  * How long a correct answer's praise stays up before the round moves on.
@@ -67,6 +69,12 @@ export interface SkillRoundProps {
   /** Pages behind the cue — the lesson's `stepByStep`. With `guide` only. */
   guideMethod?: string[];
   guideExample?: WorkedExample;
+  /**
+   * "Let's do it together" (`useTogether`). When given, a second wrong answer
+   * on one question offers it as the card's main button, with "Try again
+   * myself" beneath. Leave it out in practice.
+   */
+  together?: { label?: string; start(): void };
   /** What the child is answering. The only part a skill draws itself. */
   children: React.ReactNode;
   /**
@@ -135,6 +143,7 @@ export interface RoundFeedbackView {
   actionLabel: string;
   onAction(): void;
   example?: { label: string; onClick(): void };
+  secondary?: { label: string; onClick(): void };
 }
 
 export const SkillRound: React.FC<SkillRoundProps> = ({
@@ -151,6 +160,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   guide,
   guideMethod,
   guideExample,
+  together,
   children,
   iconName,
   iconTone,
@@ -245,6 +255,9 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
         band ? t(`round.teaching.${band}.retry`) : undefined)
     : feedback?.message;
   const exampleAfterRetry = useRef<string | null>(null);
+  /* The second miss on one question (attempt is 3 once two have been missed). */
+  const offersTogetherNow = feedback?.status === "incorrect" && Boolean(together)
+    && offersTogether(round.attempt, Boolean(lesson?.practice), lesson?.togetherSooner);
   const offersRetryExample = feedback?.status === "incorrect" && !lesson?.practice
     && guide?.hintPopup && guide.rungs > 0 && guideExample;
 
@@ -293,6 +306,18 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   >();
 
   const scored = Boolean(round.score);
+  /*
+   * The concept as it stood when the lesson opened, so the finish card can show
+   * the bar filling from there. Read once; the log moves as the child answers.
+   */
+  const conceptKey = lesson?.conceptKey;
+  const [masteryBefore] = React.useState<ConceptMastery | undefined>(() =>
+    conceptKey ? getConceptMastery(conceptKey) : undefined);
+  const mastery = React.useMemo(() => {
+    if (!round.score || !conceptKey) return undefined;
+    const meter = meterAfter(masteryBefore, getConceptMastery(conceptKey));
+    return meter.value > 0 ? { ...meter, label: lesson?.concept } : undefined;
+  }, [round.score, conceptKey, masteryBefore, lesson?.concept]);
   useEffect(() => {
     if (!scored) {
       setStanding(undefined);
@@ -465,9 +490,18 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           tone: correctFeedback ? "correct" : "tryAgain",
           title: feedback.title,
           message: feedbackMessage,
-          actionLabel: correctFeedback ? t("studio.next") : t("studio.tryAgain"),
-          onAction: round.advance,
-          example: offersRetryExample ? {
+          ...(offersTogetherNow ? {
+            actionLabel: together!.label ?? t("round.together.label"),
+            onAction: () => {
+              round.advance();
+              together!.start();
+            },
+            secondary: { label: t("round.together.myself"), onClick: round.advance },
+          } : {
+            actionLabel: correctFeedback ? t("studio.next") : t("studio.tryAgain"),
+            onAction: round.advance,
+          }),
+          example: offersRetryExample && !offersTogetherNow ? {
             label: t("round.example.title"),
             onClick: () => {
               exampleAfterRetry.current = round.question.id;
@@ -487,6 +521,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
             actionLabel={view.actionLabel}
             onAction={view.onAction}
             exampleAction={view.example}
+            secondaryAction={view.secondary}
           />
         );
       })()}
@@ -509,6 +544,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           practiceRound={lesson?.practice ?? false}
           recommendation={recommendation}
           challenge={round.score.challenge}
+          mastery={mastery}
           onNextLevel={onNextLevel ?? nextLesson?.open ?? onExit}
           onPracticeAgain={onPracticeAgain ?? round.restart}
           onBackToLessons={onExit}

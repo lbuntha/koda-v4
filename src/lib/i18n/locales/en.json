@@ -2125,7 +2125,19 @@
       "ready": "Now you try!",
       "step": "Step {n} of {total}"
     },
-    "playIn3D": "Play in 3D"
+    "playIn3D": "Play in 3D",
+    "mastery": {
+      "title": "This skill",
+      "learning": "Learning",
+      "growing": "Getting good",
+      "mastered": "Mastered!",
+      "label": "Skill progress: {stage}"
+    },
+    "together": {
+      "label": "Let's do it together",
+      "tap": "Tap the glowing one",
+      "myself": "Try on my own"
+    }
   },
   "praise": {
     "practiceComplete": {
@@ -4918,6 +4930,8 @@
     "worksheetDialog": {
       "howItWorks": "How it works",
       "example": "Example:",
+      "together": "Do this one together:",
+      "togetherNote": "Grown-ups: work this example with your child, then let them do the rest on their own.",
       "answers": "Answers",
       "printAWorksheet": "Print a worksheet",
       "close": "Close",
@@ -8572,5 +8586,20 @@
       "again": "Dance again"
     },
     "run": "Run"
+  },
+  "placement": {
+    "cardTitle": "New here? Find your start",
+    "cardText": "A few quick questions, then Koda picks your first lesson.",
+    "title": "Find your start",
+    "progress": "Part {n} of {total}",
+    "close": "Close",
+    "introTitle": "Let's find your start",
+    "introBody": "Answer a few quick questions on your own. No hints this time.",
+    "begin": "Begin",
+    "fromStart": "Start from the first lesson",
+    "resultEyebrow": "Your start",
+    "resultFirst": "This is the best place to begin.",
+    "resultLater": "You already know the lessons before this one. They stay open if you want them.",
+    "startHere": "Start here"
   }
 }

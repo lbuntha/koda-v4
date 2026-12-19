@@ -29,6 +29,29 @@ export function countingVoiceLines(lang: string): VoiceLine[] {
     lines.push(pair("orbit.promptRow", thing), pair("orbit.promptScatter", thing));
   }
   lines.push(pair("orbit.promptCompareSame"), pair("orbit.promptCompareMore"), pair("greatCounting", undefined, "correct"));
+  /*
+   * "Count together" in every counting activity: each line is a fixed sentence
+   * for the owner to record in Voice Studio. The numbers counted along the way
+   * are the shared number voices (src/voice/common), not listed here.
+   */
+  const upTo = (lo: number, hi: number) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  lines.push(pair("subitize.together.start"));
+  for (const total of upTo(1, 10)) lines.push(pair("subitize.together.done", () => ({ total })));
+  lines.push(pair("orbit.together.start"), pair("orbit.together.choose"));
+  for (const n of upTo(1, 10)) lines.push(pair("orbit.together.left", () => ({ a: n })), pair("orbit.together.right", () => ({ b: n })));
+  lines.push(pair("tenframe.together.fillStart"), pair("tenframe.together.complementStart"), pair("tenframe.together.teenStart"));
+  for (const target of upTo(1, 10)) lines.push(pair("tenframe.together.fillDone", () => ({ target })));
+  for (const count of upTo(1, 9)) lines.push(pair("tenframe.together.complementDone", () => ({ count })));
+  for (const ones of upTo(1, 9)) lines.push(pair("tenframe.together.teenDone", () => ({ ones, target: 10 + ones })));
+  lines.push(pair("numberline.together.start"));
+  // The step sizes the number-line lessons use.
+  for (const step of [2, 5, 10]) {
+    lines.push(pair("numberline.together.doneUp", () => ({ step })), pair("numberline.together.doneDown", () => ({ step })));
+  }
+  lines.push(pair("base10.together.start"), pair("base10.together.doneOnes"), pair("base10.together.doneCheck"));
+  for (const count of upTo(1, 9)) {
+    lines.push(pair("base10.together.hundreds", () => ({ count })), pair("base10.together.tens", () => ({ count })));
+  }
   for (const kind of countingExampleKinds) {
     for (const step of kind === "hop" ? countingExampleStepSizes : [2]) {
       const example = countingExample(kind, step, lang);

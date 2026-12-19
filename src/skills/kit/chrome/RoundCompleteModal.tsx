@@ -68,6 +68,8 @@ interface PracticeRoundCompleteModalProps {
   };
   /** Every question right on the first try, without support. */
   perfect?: boolean;
+  /** This lesson's concept, as a kind meter. Absent when there is nothing to show. */
+  mastery?: RoundMastery;
 }
 
 const ACTION =
@@ -90,6 +92,47 @@ function ResultStat({ icon, value, label, tone }: {
         {icon}
         {value}
       </dd>
+    </div>
+  );
+}
+
+/** Where the child is with this lesson's concept: Learning → Getting good → Mastered. */
+export interface RoundMastery {
+  /** The concept in words, e.g. "Seeing amounts at a glance". */
+  label?: string;
+  from: number;
+  value: number;
+  stage: "learning" | "growing" | "mastered";
+}
+
+function RoundMasteryMeter({ mastery }: { mastery: RoundMastery }) {
+  const { t } = useT();
+  const [displayed, setDisplayed] = useState(mastery.from);
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reduce) {
+      setDisplayed(mastery.value);
+      return;
+    }
+    const timer = window.setTimeout(() => setDisplayed(mastery.value), 450);
+    return () => window.clearTimeout(timer);
+  }, [mastery.value]);
+  return (
+    <div className="space-y-0.5 px-1" data-mastery={mastery.stage}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-left text-sm font-semibold">
+        <span className="min-w-0 truncate text-ink">{mastery.label ?? t("round.mastery.title")}</span>
+        <span className={mastery.stage === "mastered" ? "text-emerald-700 dark:text-emerald-300" : "text-violet-800 dark:text-violet-300"}>
+          {t(`round.mastery.${mastery.stage}`)}
+        </span>
+      </div>
+      <UIRewardProgress
+        value={displayed}
+        max={100}
+        label={t("round.mastery.label", { stage: t(`round.mastery.${mastery.stage}`) })}
+        tone={mastery.stage === "mastered" ? "emerald" : "violet"}
+        reward={null}
+        hideCount
+      />
     </div>
   );
 }
@@ -149,6 +192,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
   recommendation,
   standing,
   perfect = false,
+  mastery,
 }) => {
   const { t } = useT();
   const reward = React.useContext(RoundRewardSlot);
@@ -313,6 +357,7 @@ export const PracticeRoundCompleteModal: React.FC<PracticeRoundCompleteModalProp
           </dl>
 
           {coinsEarned > 0 && reward}
+          {mastery && <RoundMasteryMeter mastery={mastery} />}
           {standing && <RoundLevelProgress xpAfter={standing.xpAfter} xpWon={xpWon} />}
 
           {shouldReplay ? (
