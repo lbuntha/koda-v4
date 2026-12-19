@@ -150,15 +150,31 @@ else
   echo "app: type-check ..."
   (cd "$WT" && npm run lint) >"$LOG/app.log" 2>&1 || {
     grep -E 'error TS' "$LOG/app.log" | head -30; fail "type-check failed — nothing was pushed ($LOG/app.log)"; }
-  SRC="$(printf '%s\n' "$CHANGED" | grep -E '^(src/.*|server\.ts|[^/]+\.config\.ts)$' | grep -E '\.(tsx?|jsx?|json)$' || true)"
-  if [ -n "$SRC" ]; then
-    echo "app: tests related to $(printf '%s\n' "$SRC" | wc -l | tr -d ' ') changed file(s) ..."
+  # Test files that changed, and the tests beside changed code (same folder;
+  # a locale file counts for src/lib/i18n). Not `vitest related`: a change to
+  # App.tsx or a locale makes nearly every test "related", and the whole
+  # suite times out on this Mac. GitHub runs the full suite after the push.
+  SRC="$(printf '%s\n' "$CHANGED" | grep -E '^src/.*\.(tsx?|jsx?|json)$' || true)"
+  APP_TESTS=""
+  for f in $SRC; do
+    case "$f" in
+      *.test.ts|*.test.tsx) APP_TESTS="$APP_TESTS $f"; continue ;;
+      src/lib/i18n/locales/*) dir=src/lib/i18n ;;
+      *) dir="$(dirname "$f")" ;;
+    esac
+    for t in "$WT/$dir"/*.test.ts "$WT/$dir"/*.test.tsx; do
+      [ -e "$t" ] && APP_TESTS="$APP_TESTS ${t#"$WT/"}"
+    done
+  done
+  APP_TESTS="$(printf '%s\n' $APP_TESTS | sort -u | grep . | tr '\n' ' ' || true)"
+  if [ -n "$APP_TESTS" ]; then
+    echo "app: $(printf '%s\n' $APP_TESTS | wc -l | tr -d ' ') test file(s) for the changed code ..."
     # shellcheck disable=SC2086
-    (cd "$WT" && npx vitest related --run --maxWorkers=2 --passWithNoTests $SRC) >>"$LOG/app.log" 2>&1 || {
+    (cd "$WT" && npx vitest run --maxWorkers=2 $APP_TESTS) >>"$LOG/app.log" 2>&1 || {
       grep -E 'FAIL|×|Test Files|Tests ' "$LOG/app.log" | head -30; fail "app tests failed — nothing was pushed ($LOG/app.log)"; }
     grep -E 'Test Files|Tests ' "$LOG/app.log" | tail -2
   else
-    echo "app: no app code changed"
+    echo "app: no tests beside the changed app code"
   fi
 
   # API: the dev api image (deps + ffmpeg) running this commit's server code.
