@@ -12,6 +12,10 @@ export const GLASS_PRIMARY =
 export const GLASS_SECONDARY =
   "koda-press koda-glass-chip inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold text-slate-800 active:bg-white/80 disabled:opacity-50";
 
+/** A choice that should not compete with the main one (Later, Choose another): text only. */
+export const GLASS_QUIET =
+  "koda-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold text-slate-600 hover:bg-white/50 active:bg-white/70 disabled:opacity-50";
+
 /** The round close (X) button at a pop-up's corner. */
 export const GLASS_CLOSE = "koda-press grid size-9 shrink-0 place-items-center rounded-full text-slate-700 hover:bg-white/60";
 

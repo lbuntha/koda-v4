@@ -5,6 +5,7 @@ import type { useTodayPlan } from "../../../components/learn/useTodayPlan";
 import { useT } from "../../../lib/i18n";
 import { activeLearnerId } from "../../../lib/learning/learningLog";
 import { useStudyGate } from "../../../lib/sessionTime";
+import { GlassProgress } from "../../../skills/kit/world3d/ui/GlassProgress";
 import type { PlanStep } from "../../../lib/todayPlan";
 import { visitablePlaces, type CityPlaceId } from "../places";
 import { ActivityCard } from "./ActivityCard";
@@ -68,13 +69,13 @@ export function PlanActivity({ live, venue, lessonLabel, onStep, onClose }: Prop
   }
 
   const selected = activity;
+  const finished = done.filter(Boolean).length;
   const { step } = selected;
   const title = step.ref ? lessonLabel(step.ref)?.title : step.kind === "puzzle" ? t("wordGuess.title") : step.title;
   return (
-    <div className="space-y-2">
-      <p className="text-sm font-bold text-slate-700">
-        {t("todayPlan.progress", { done: done.filter(Boolean).length, total: plan.steps.length })}
-      </p>
+    <div className="space-y-3">
+      <GlassProgress done={finished} total={plan.steps.length}
+        label={t("todayPlan.progress", { done: finished, total: plan.steps.length })} />
       <ActivityCard
         key={JSON.stringify([selected.id, step.kind, step.collectionId])}
         title={title || t(`todayPlan.kind.${step.kind}`)}
