@@ -24,7 +24,7 @@ For an existing checkout, check `git status` first. Preserve outstanding work be
 
 | Stage | A · SC1 | B · SC2 |
 | --- | --- | --- |
-| Current | Review SC1-01, SC1-04 and SC1-02. Next build SC1-03. | Start SC2-00 on main using synthetic destinations. |
+| Current | Review SC1-01, SC1-04, SC1-02 and SC1-03 before SC1-05. | Start SC2-00 on main using synthetic destinations. |
 | Independent work | SC1-05 wiring and SC1-06 acceptance without travel | SC2-01 routing, SC2-02 controls, SC2-03 trip lifecycle, SC2-04 navigation tests |
 | SC2-05 joint integration | Bind the selected activity and revalidate it before launch | Connect travel controls and trip results, then verify with A |
 | After SC2 acceptance | SC3 arrival, queues and progress | Review navigation compatibility and assist with device checks |
@@ -37,7 +37,7 @@ git pull --ff-only origin main
 git switch -c sc2/00-trip-contracts
 ```
 
-**A · Local review order.** Compare `sc1/01-plan` with main, `sc1/04-scenarios` with `sc1/01-plan`, then `sc1/02-destinations` with `sc1/04-scenarios`. The resolver uses only SC1-00 contracts. Its branch includes the earlier local checkpoints to preserve the plan history. Merge in that order. Start subsequent tickets on updated main.
+**A · Local review order.** Compare `sc1/01-plan` with main, `sc1/04-scenarios` with `sc1/01-plan`, `sc1/02-destinations` with `sc1/04-scenarios`, then `sc1/03-activity-card` with `sc1/02-destinations`. The resolver uses only SC1-00 contracts. Its branch includes the earlier local checkpoints to preserve the plan history. Merge in that order. Start subsequent tickets on updated main.
 
 After implementing and testing, commit only the ticket’s files. Run `git push -u origin HEAD` and open a pull request into `main` with the ticket ID and handoff template below. The other developer reviews it. A coordinates merges and updates the phase checkpoint. If a dependency is missing, list it on the pull request and avoid duplicating its code.
 
@@ -94,7 +94,7 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC1-00 | A | Implemented | Shared interfaces and 12 destination examples across all eight kinds. B can start SC2-00. No new storage or network protocol. |
 | SC1-01 | A | SC1-00 | Ready for review. Read the existing daily plan and compute the next eligible step. Cover no plan, completed, welcome-back, learner change and remote completion. |
 | SC1-02 | A | SC1-00 | Ready for local review. Resolve all eight step kinds to School, Library or direct start. Reject unavailable content and keep direct start when venues close. Test without WebGL. |
-| SC1-03 | A | SC1-02 | Build a standalone card using fixtures. Show task, reason, estimated study time, direct start, later and change choice. Check both languages, keyboard and small screens. |
+| SC1-03 | A | SC1-02 | Ready for local review. Build a standalone card using fixtures. Show task, reason, estimated study time, direct start, later and change choice. Check both languages, keyboard and small screens. |
 | SC1-04 | A | SC1-01 | Ready for local review. Build synthetic scenarios and a test harness with a fake launcher. Supply expected results for direct and City starts. Capture baseline checks for existing Home and City Hall. |
 | SC1-05 | A | SC1-01, SC1-02, SC1-03, SC1-04 | Connect the modules to the live provider and shared launcher. Verify exact lesson and book launches. Preserve ordinary browsing, direct study and non-WebGL behavior. |
 | SC1-06 | A | SC1-05 | Compare direct and City starts on the integrated build. Record progress parity, learner isolation, replay behavior, study-start delay and outstanding device checks. |
@@ -149,4 +149,6 @@ Privacy and duplicate-credit checks / rollback
 
 SC1-05 must still revalidate the live selection and prevent duplicate launches. For SC1-06, use the recorder to check that Later and unavailable work make zero calls, two rapid taps make one call, and replay awards nothing extra. The fake records every call and grants no credit.
 
-**Current handoff · 2026-12-19** — SC1-01, SC1-04 and SC1-02 are local. A next takes SC1-03 using [resolveDestinations](../src/world/city/learning/destinations.ts) and [its examples](../src/world/city/learning/destinations.test.ts). B starts SC2-00 on main. Keep C4 and M3.2 paused. No release is scheduled.
+**SC1-03 handoff** — [ActivityCard](../src/world/city/learning/ActivityCard.tsx) accepts localized title and reason, study minutes, the resolver result and an action callback. [Card tests](../src/world/city/learning/ActivityCard.test.tsx) exercise all 12 destination examples and a Khmer book that becomes unavailable. Run `npm test -- src/world/city/learning src/lib/i18n`.
+
+**Current handoff · 2026-12-19** — SC1-01 through SC1-04 are local. After review and merge, A starts SC1-05. Supply the live selection, bind the card actions and revalidate before launch. B starts SC2-00 independently on main. Keep C4 and M3.2 paused. No release is scheduled.

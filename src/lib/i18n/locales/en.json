@@ -8494,6 +8494,12 @@
       "friendsOnline": "{count} online"
     },
     "city": {
+      "activity": {
+        "start": "Start here",
+        "later": "Later",
+        "chooseAnother": "Choose another",
+        "unavailable": "This activity is unavailable right now."
+      },
       "classic": "Koda City Classic",
       "friend": "Friend",
       "friendInTown": "1 friend in town",

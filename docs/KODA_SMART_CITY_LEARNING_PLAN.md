@@ -1,6 +1,6 @@
 # Koda Smart City learning plan
 
-**SC1-02 · Destination mapping, recommendations and launcher baselines implemented locally.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**SC1-03 · Standalone activity card implemented locally.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
 **Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns SC1 learning activities and SC3 arrivals. B owns SC2 travel and navigation. Each reviews the other’s pull requests.
 
@@ -118,4 +118,8 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 
 **SC1-02 local checks** — The SC1-04 pilot command passed 213 tests in 19 files, including 33 resolver cases. Focused strict TypeScript passed. Vitest emitted two canvas warnings. Run `npm test -- src/world/city/learning/destinations.test.ts` for the resolver alone. No VPS or device checks ran.
 
-**Next** — A reviews `sc1/01-plan`, `sc1/04-scenarios` and `sc1/02-destinations` in order, then builds SC1-03, the English and Khmer activity card. B starts SC2-00 from main now. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). Integrated pilot and device checks remain open. C4 and M3.2 stay paused.
+**SC1-03 handoff · 2026-12-19** — [ActivityCard](../src/world/city/learning/ActivityCard.tsx) presents the localized task, reason, study estimate and eligible venues. Start here, Later and Choose another emit actions. An unavailable step hides Start, the estimate and venue and shows a neutral message. The card does not write progress or initiate travel.
+
+**SC1-03 local checks** — All 111 tests in the learning and i18n suites passed across eight files, including 13 card tests. Focused strict TypeScript passed. A temporary headless Chrome preview checked mapped, direct and unavailable states in English and Khmer at 320, 390 and 768 CSS pixels. All 18 layouts fit. Tab, Enter and Space activated the expected actions on the English mapped card. Physical phone and integrated checks remain open.
+
+**Next** — Review and merge `sc1/01-plan`, `sc1/04-scenarios`, `sc1/02-destinations` and `sc1/03-activity-card` in order. A then takes SC1-05 for live Home, City Hall and launcher integration. B starts SC2-00 independently on main. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). C4 and M3.2 stay paused.
