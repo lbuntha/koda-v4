@@ -1,3 +1,5 @@
+import { PlanActivity } from "../city/learning/PlanActivity";
+import type { CityPlaceId } from "../city/activities";
 import { useTodayPlan } from "../../components/learn/useTodayPlan";
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { useT } from "../../lib/i18n";
@@ -9,7 +11,8 @@ import { MissionPlanCard } from "../../components/learn/MissionPlanCard";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GLASS_NOTE } from "../../skills/kit/world3d/ui/glass";
 
-const LivePlan = createContext<ReturnType<typeof useTodayPlan> | null>(null);
+type LiveState = ReturnType<typeof useTodayPlan>;
+const LivePlan = createContext<LiveState | null>(null);
 
 /** Share the live plan, including any replacements for unavailable books or collections. */
 export function WorldPlanProvider({ completedLevels, children }: { completedLevels?: Record<number, number>; children: ReactNode }) {
@@ -39,11 +42,16 @@ export function useWorldPlanSummary(): { done: number; total: number; minutesLef
   return { done: done.filter(Boolean).length, total: plan.steps.length, minutesLeft };
 }
 
-type PanelProps = { onStep(step: PlanStep): void; onOpenHome(): void };
+interface PanelProps {
+  onStep(step: PlanStep): void;
+  onOpenHome(): void;
+  onClose(): void;
+  venue?: CityPlaceId;
+}
 
 export function PlanPanel(props: PanelProps) {
   const live = useContext(LivePlan);
-  return live ? <PlanContents {...props} {...live} /> : <StoredPlanPanel {...props} />;
+  return live ? <PlanContents {...props} state={live} /> : <StoredPlanPanel {...props} />;
 }
 
 function StoredPlanPanel(props: PanelProps) {
@@ -53,10 +61,13 @@ function StoredPlanPanel(props: PanelProps) {
   const plan = storedPlanFor(learner, localDayOf(new Date()));
   const events = plan ? LearningLog.all({ since: planEventsSince(plan) }) : [];
   const done = plan?.steps.map((step) => stepDoneAnywhere(step, plan, events, learner)) ?? [];
-  return <PlanContents {...props} learner={learner} plan={plan} done={done} />;
+  return <PlanContents {...props} state={{ learner, plan, done }} />;
 }
 
-function PlanContents({ plan, done, learner, onStep, onOpenHome }: PanelProps & Pick<ReturnType<typeof useTodayPlan>, "plan" | "done" | "learner">) {
+type PlanState = LiveState | Pick<LiveState, "plan" | "done" | "learner">;
+
+function PlanContents({ state, onStep, onOpenHome, onClose, venue }: PanelProps & { state: PlanState }) {
+  const { learner, plan, done } = state;
   const { t } = useT();
   const { skills, viewer } = useSkillCatalog({});
   const label = useMemo(() => {
@@ -77,6 +88,9 @@ function PlanContents({ plan, done, learner, onStep, onOpenHome }: PanelProps & 
         <GlassButton primary onClick={onOpenHome}>{t("world.home.openPlan")}</GlassButton>
       </div>
     );
+  }
+  if ("latestPlan" in state) {
+    return <PlanActivity live={state} venue={venue} lessonLabel={label} onStep={onStep} onClose={onClose} />;
   }
   return <MissionPlanCard learner={learner} plan={plan} done={done} lessonLabel={label} onStart={onStep} look="glass" />;
 }

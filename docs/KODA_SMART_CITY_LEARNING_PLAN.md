@@ -1,8 +1,8 @@
 # Koda Smart City learning plan
 
-**SC1-00 · Shared contracts implemented.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. The SC1 pilot remains open. No learner-facing behavior has changed. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**SC1-05 · Activity card connected to Today’s Plan locally.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. SC1 acceptance remains open. The new behavior is on the local integration branch. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
-**Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns learning and integration. B owns destinations, navigation and the learner interface. Each reviews the other’s pull requests.
+**Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns SC1 learning activities and SC3 arrivals. B owns SC2 travel and navigation. Each reviews the other’s pull requests.
 
 ## Purpose
 
@@ -74,7 +74,7 @@ Before rollout, compare a Classic pilot with the existing direct learning flow o
 
 ## Step-by-step roadmap
 
-Design SC1–SC3 together. Implement and verify one phase at a time. Developers can work in parallel within a phase after agreeing the shared interfaces. Start with the current Classic map, both languages, direct navigation, learner isolation and phone performance checks.
+Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trips. Join the two tracks at SC2-05 after SC1 acceptance and SC2-04. Start SC3 after SC2 acceptance. Start with the current Classic map, both languages, direct navigation, learner isolation and phone performance checks.
 
 | Phase | Scope | Complete when |
 | --- | --- | --- |
@@ -106,4 +106,34 @@ Design SC1–SC3 together. Implement and verify one phase at a time. Developers 
 
 ## Resume
 
-**SC1-00 handoff** — Shared types and 12 destination examples are available in [the learning folder](../src/world/city/learning). See the [GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A can start SC1-01 (recommendations) and B can start SC1-02 (destinations) in parallel. SC1 completion requires the integrated pilot and verification. Record local, VPS and phone results separately. C4 and M3.2 remain paused.
+**SC1-01 handoff · 2026-12-19** — [recommendActivity](../src/world/city/learning/plan.ts) returns no plan, a completed plan or the first unfinished step. It uses the supplied learner’s plan order, local and synced completions, platform step keys and estimated minutes. The caller supplies the active learner’s current snapshot. No progress or reward is written. Launch-time revalidation and wiring remain in SC1-05.
+
+**Local checks** — The pilot suite passed 111 tests across 14 files, including 13 recommendation tests. Focused strict TypeScript passed. Vitest emitted two canvas warnings. No UI or VPS changes.
+
+**SC1-04 handoff · 2026-12-19** — The [test harness](../src/world/city/learning/launcherHarness.ts) uses synthetic events and records launcher calls. The direct card, Home and City Hall pass the same step for all eight kinds with an open study window. Verified review evidence advances the selection to the book. The live provider and launch callback are simulated. Actual content opening, rapid taps and rewards remain integration checks.
+
+**SC1-04 local checks** — 180 tests passed in 18 files, including 30 screen checks and seven evidence checks. Run the team pilot command with `--maxWorkers=2 src/world/home/kodaHomeActs.test.tsx src/world/home/kodaHomePage.test.tsx` appended. Focused strict TypeScript passed. Vitest reported two canvas warnings. No VPS or device checks ran.
+
+**SC1-02 handoff · 2026-12-19** — [resolveDestinations](../src/world/city/learning/destinations.ts) maps lessons to School and books to Library. Valid tracing, coloring and puzzle activities start directly. A closed venue leaves direct start available. Invalid steps and unavailable content cannot start. The caller supplies eligible places and content availability. UI and launcher integration are pending.
+
+**SC1-02 local checks** — The SC1-04 pilot command passed 213 tests in 19 files, including 33 resolver cases. Focused strict TypeScript passed. Vitest emitted two canvas warnings. Run `npm test -- src/world/city/learning/destinations.test.ts` for the resolver alone. No VPS or device checks ran.
+
+**SC1-03 handoff · 2026-12-19** — [ActivityCard](../src/world/city/learning/ActivityCard.tsx) presents the localized task, reason, study estimate and eligible venues. Start here, Later and Choose another emit actions. An unavailable step hides Start, the estimate and venue and shows a neutral message. The card does not write progress or initiate travel.
+
+**SC1-03 local checks** — All 111 tests in the learning and i18n suites passed across eight files, including 13 card tests. Focused strict TypeScript passed. A temporary headless Chrome preview checked mapped, direct and unavailable states in English and Khmer at 320, 390 and 768 CSS pixels. All 18 layouts fit. Tab, Enter and Space activated the expected actions on the English mapped card. Physical phone and integrated checks remain open.
+
+**SC1-05 handoff · 2026-12-19** — The local `sc1/05-integration` branch builds on SC1-03 commit `225b3152`. Home and City Hall share the first unfinished activity. The School and Library doors have an optional Today’s Plan button for matching work. Go in keeps ordinary browsing. Choose another shows the plan list. Later closes the panel. Start here checks the active learner, plan identity, content, gate and local or synced progress before passing the exact step to the existing launcher. The platform remains responsible for completion and rewards.
+
+**SC1-05 local checks** — 262 tests passed in 24 files, including six [live provider checks](../src/world/city/learning/livePlan.test.tsx). The [screen checks](../src/world/city/learning/launcher.test.tsx) cover all eight step kinds and non-WebGL doors. Tests exercise the shared lesson and book target resolver with the catalog and shelf. The actual signed-in lesson and reader screens still need device verification. Focused strict TypeScript passed for App and the learning modules. The Vite production web and service worker builds passed in a temporary directory. Vitest emitted two canvas warnings. Vite flagged mixed static and dynamic imports and chunks over 500 kB.
+
+```sh
+npm test -- --maxWorkers=2 src/lib/todayPlan.test.ts src/lib/todayPlanSync.test.ts src/lib/learning/learnerIsolation.test.ts src/lib/i18n src/components/learn/missionPlanCard.test.tsx src/components/learn/todayPlanCard.test.tsx src/world/home/kodaHomeActs.test.tsx src/world/home/kodaHomePage.test.tsx src/world/city
+```
+
+**SC1-06 manual checks**
+
+1. Use a learner with an unfinished lesson and book. Compare Today’s Plan in My room and City Hall. Choose Later and reopen to confirm progress is unchanged.
+2. Visit School and Library. Check Go in opens the usual catalog and Today’s Plan offers the matching work. Confirm Start here opens the correct lesson or book in both languages.
+3. Compare completion with direct study. Check interrupted work, two rapid taps, a second-device completion, reconnect, rewards and learner isolation. Record timing and device details.
+
+**Next** — Review and merge `sc1/01-plan`, `sc1/04-scenarios`, `sc1/02-destinations`, `sc1/03-activity-card` and `sc1/05-integration` in order. A takes SC1-06 acceptance. B can work on SC2-00 through SC2-04 independently from main. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). Travel integration waits for SC2-05. C4 and M3.2 stay paused. No VPS deployment or phone checks were performed.

@@ -8494,6 +8494,22 @@
       "friendsOnline": "{count} online"
     },
     "city": {
+      "activity": {
+        "reason": {
+          "review": "Review this to help you remember it.",
+          "fix": "Try a question you missed earlier.",
+          "new": "Explore a new lesson from today’s plan.",
+          "continue": "Pick up where you left off.",
+          "read": "Read today’s book to build your reading habit.",
+          "write": "Practice writing with today’s tracing set.",
+          "color": "Try today’s coloring activity.",
+          "puzzle": "Use the clues to solve today’s word puzzle."
+        },
+        "start": "Start here",
+        "later": "Later",
+        "chooseAnother": "Choose another",
+        "unavailable": "This activity is unavailable right now."
+      },
       "classic": "Koda City Classic",
       "friend": "Friend",
       "friendInTown": "1 friend in town",

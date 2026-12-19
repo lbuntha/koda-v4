@@ -1,0 +1,117 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getLessonByLevel } from "../../../curriculum";
+import { worldStepTarget } from "../../stepTarget";
+import { BookStore } from "../../../library/bookStore";
+import { localDayOf, setActiveLearner } from "../../../lib/learning/learningLog";
+import { ChildSettingsAPI } from "../../../lib/childSettings";
+import { stepKey, type TodayPlan } from "../../../lib/todayPlan";
+import { TraceShelf } from "../../../trace/data/shelf";
+import { PlanPanel, WorldPlanProvider } from "../../panels/PlanPanel";
+import { fakeLauncher } from "./launcherHarness";
+
+vi.mock("../../../lib/skillRegistrationApi", async load => ({
+  ...await load<typeof import("../../../lib/skillRegistrationApi")>(),
+  useSkillRegistrations: () => ({ registrations: [{ skillId: "counting" }] }),
+}));
+
+const gate = vi.hoisted(() => ({ closed: false, left: 30 }));
+vi.mock("../../../lib/sessionTime", async load => ({
+  ...await load<typeof import("../../../lib/sessionTime")>(),
+  useStudyGate: () => gate,
+  studyGateNow: () => gate,
+}));
+
+const learner = "city-plan-test";
+const key = "koda_today_plan_v1__" + learner;
+const review = { kind: "review", ref: "counting/count-in-a-row" } as const;
+const book = BookStore.shelf()[0];
+const read = { kind: "read", bookId: book.id, title: book.title } as const;
+
+beforeEach(() => {
+  localStorage.clear();
+  setActiveLearner({ id: learner });
+  vi.spyOn(BookStore, "ready").mockReturnValue(true);
+  vi.spyOn(TraceShelf, "ready").mockReturnValue(true);
+  gate.closed = false;
+});
+
+afterEach(() => {
+  cleanup();
+  setActiveLearner(null);
+  localStorage.removeItem(key);
+});
+
+function open(steps: TodayPlan["steps"]) {
+  const plan: TodayPlan = {
+    day: localDayOf(new Date()), createdAt: new Date().toISOString(),
+    reviewOn: ChildSettingsAPI.for(learner).reviewEnabled, steps,
+  };
+  localStorage.setItem(key, JSON.stringify(plan));
+  const onStep = fakeLauncher();
+  const onClose = vi.fn();
+  render(
+    <WorldPlanProvider completedLevels={{}}>
+      <PlanPanel onStep={onStep} onClose={onClose} onOpenHome={vi.fn()} />
+    </WorldPlanProvider>,
+  );
+  return { plan, onStep, onClose };
+}
+
+const start = () => screen.getByRole("button", { name: "Start here" });
+
+describe("live world plan", () => {
+  it("uses the registered lesson and blocks duplicate taps", () => {
+    const { onStep, onClose } = open([review, read]);
+    expect(screen.getByText("Koda School")).toBeTruthy();
+    const button = start();
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(onStep.mock.calls).toEqual([[review]]);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const target = worldStepTarget(onStep.mock.calls[0][0]);
+    expect(target?.kind === "lesson" && getLessonByLevel(target.levelNumber)?.ref).toBe(review.ref);
+  });
+
+  it("refreshes a remote tick before launching and offers the exact remaining book", () => {
+    const { plan, onStep } = open([review, read]);
+    localStorage.setItem(key, JSON.stringify({ ...plan, done: { [stepKey(review)]: new Date().toISOString() } }));
+    fireEvent.click(start());
+    expect(onStep).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: read.title })).toBeTruthy();
+    fireEvent.click(start());
+    expect(onStep.mock.calls).toEqual([[read]]);
+    expect(worldStepTarget(onStep.mock.calls[0][0])).toEqual({ kind: "books", bookId: book.id });
+  });
+
+  it("rejects a replaced plan even if the lesson is unchanged", () => {
+    const { plan, onStep } = open([review]);
+    localStorage.setItem(key, JSON.stringify({ ...plan, createdAt: new Date(Date.now() + 1000).toISOString() }));
+    fireEvent.click(start());
+    expect(onStep).not.toHaveBeenCalled();
+  });
+
+  it("checks the shelf again if the book disappears before a tap", () => {
+    const { onStep } = open([read, review]);
+    vi.spyOn(BookStore, "shelf").mockReturnValue([]);
+    fireEvent.click(start());
+    expect(onStep).not.toHaveBeenCalled();
+    expect(screen.queryByRole("heading", { name: read.title })).toBeNull();
+  });
+
+  it("rechecks the study gate before launching", () => {
+    const { onStep } = open([read]);
+    gate.closed = true;
+    fireEvent.click(start());
+    expect(onStep).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Start here" })).toBeNull();
+  });
+
+  it("keeps unavailable lessons out of the launcher while allowing another choice", () => {
+    const { onStep } = open([{ kind: "review", ref: "gone/lesson" }, read]);
+    expect(screen.queryByRole("button", { name: "Start here" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Choose another" }));
+    fireEvent.click(screen.getByText(read.title));
+    expect(onStep.mock.calls).toEqual([[read]]);
+  });
+});
