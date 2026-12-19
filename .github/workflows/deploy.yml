@@ -6,9 +6,8 @@ on:
   pull_request:
     branches: [main]
   # A push or a pull request runs the tests only. Deploying is separate:
-  # "Run workflow" in the Actions tab runs the tests, then the VPS. Day to day
-  # the VPS is deployed straight from a Mac (deploy/vps/deploy.sh --no-pull),
-  # so a push here is a check after the fact, not a gate in front of going live.
+  # "Run workflow" on main runs the tests, builds the images here and puts
+  # them on the VPS. `deploy/ship.sh vps` ("push to vps") starts it and waits.
   workflow_dispatch:
 
 permissions:
@@ -170,7 +169,8 @@ jobs:
           cache-from: type=gha,scope=api
           cache-to: type=gha,scope=api,mode=max
 
-  # Production: the VPS (deploy/vps). Google Cloud Run is retired; only
+  # Production: the VPS (deploy/vps). Started by `deploy/ship.sh vps`
+  # ("push to vps"), which runs this workflow by hand. Google Cloud Run is retired; only
   # Firebase (push notifications) is still used, from the server itself.
   #
   # The images are built on GitHub and pushed to ghcr.io; the server only
@@ -222,12 +222,12 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      - name: Pull and start on the server
+      # The same switch the Mac deploy uses (deploy/vps/activate.sh): pull this
+      # commit's images, keep the running ones as :prev, tag the new ones
+      # :local (what the server's .env runs, so a reboot keeps them) and
+      # restart api + app. Nothing else on the server is copied or removed.
+      - name: Switch the server to this commit
         env:
           VPS: ${{ vars.VPS_USER || 'root' }}@${{ vars.VPS_HOST }}
-          KODA_TAG: ${{ github.sha }}
-          # Lives for this job only; the server logs out again after the pull.
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: deploy/vps/deploy.sh
+        run: ssh -o ConnectTimeout=30 -o ServerAliveInterval=15 "$VPS" bash -s -- "${{ github.sha }}" < deploy/vps/activate.sh
 

@@ -6,6 +6,8 @@
 #   deploy/ship.sh status            where main, buntha, kakada and the VPS are
 #   deploy/ship.sh test              merge + test only; pushes nothing
 #   options: --skip-tests            only when the owner says so
+#            --build-on-mac          vps: build here instead of on GitHub
+#                                    (a backup for when GitHub is down)
 #
 # Work happens in a clean worktree, so the working folder is never touched and
 # uncommitted edits never ship:
@@ -23,7 +25,11 @@
 #   vps only:
 #   5. refuse if the VPS runs a commit that this one does not contain
 #      (another session deployed newer work).
-#   6. deploy/vps/push-from-mac.sh <commit>, then confirm the VPS really runs it.
+#   6. start GitHub's deploy (Actions "Run workflow" on main): the full test
+#      suite, then the images are built on GitHub, then the VPS pulls them
+#      (deploy/vps/activate.sh). Wait for it, then confirm the VPS really runs
+#      the commit. The Mac only waits: it can sleep the lid only after "done".
+#      With --build-on-mac: deploy/vps/push-from-mac.sh <commit> instead.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -35,9 +41,11 @@ mkdir -p "$STATE"
 
 MODE="${1:-}"; shift || true
 SKIP_TESTS=0
+BUILD_ON_MAC=0
 for arg in "$@"; do
   case "$arg" in
     --skip-tests) SKIP_TESTS=1 ;;
+    --build-on-mac) BUILD_ON_MAC=1 ;;
     *) echo "unknown option: $arg"; exit 2 ;;
   esac
 done
@@ -258,10 +266,39 @@ if [ "$MODE" = vps ]; then
   if [ "$running" = 1 ]; then
     say "the VPS already runs $SHORT — nothing to deploy"
   else
-    say "deploy $SHORT to the VPS"
-    "$REPO/deploy/vps/push-from-mac.sh" "$NEW"
-    # push-from-mac.sh has exited 0 after a failed build before: check the VPS.
-    ssh -o ConnectTimeout=20 "$VPS" bash -s -- "$SHORT" <<'REMOTE' || fail "the VPS is NOT running $SHORT — look at the output above"
+    if [ "$BUILD_ON_MAC" = 1 ]; then
+      say "deploy $SHORT to the VPS (built on this Mac)"
+      "$REPO/deploy/vps/push-from-mac.sh" "$NEW"
+      TAG="$SHORT"
+    else
+      TAG="$NEW"  # GitHub tags the images with the full commit
+      say "GitHub: full tests, build and deploy $SHORT (about 10–15 min)"
+      ghr() {  # gh with retries: the internet here drops now and then
+        local i; for i in 1 2 3 4 5; do gh "$@" -R lbuntha/koda-v4 && return 0; sleep 10; done; return 1
+      }
+      before="$(ghr run list -w deploy.yml -e workflow_dispatch -L 1 --json databaseId -q '.[0].databaseId' || true)"
+      ghr workflow run deploy.yml --ref main >/dev/null || fail "could not start GitHub's deploy — try again, or --build-on-mac"
+      run=""
+      for _ in $(seq 1 36); do
+        sleep 5
+        run="$(ghr run list -w deploy.yml -e workflow_dispatch -L 1 --json databaseId,headSha \
+          -q ".[0] | select(.headSha==\"$NEW\") | .databaseId" || true)"
+        [ -n "$run" ] && [ "$run" != "$before" ] && break
+        run=""
+      done
+      [ -n "$run" ] || fail "GitHub's deploy run for $SHORT did not show up — look in the Actions tab"
+      echo "run: https://github.com/lbuntha/koda-v4/actions/runs/$run"
+      st=""
+      while :; do
+        st="$(ghr run view "$run" --json status,conclusion -q '.status + " " + .conclusion' || true)"
+        case "$st" in completed*) break ;; esac
+        sleep 30
+      done
+      ghr run view "$run" --json jobs -q '.jobs[] | "  \(.name): \(.conclusion)"' || true
+      [ "$st" = "completed success" ] || fail "GitHub's deploy run ended '${st#completed }' — the VPS keeps what it ran unless the deploy job ran (see the run)"
+    fi
+    # Never trust an exit code alone: check the VPS runs this commit's images.
+    ssh -o ConnectTimeout=20 "$VPS" bash -s -- "$TAG" <<'REMOTE' || fail "the VPS is NOT running $SHORT — look at the output above"
 set -e
 for img in ghcr.io/lbuntha/koda-app ghcr.io/lbuntha/koda-api; do
   [ "$(docker image inspect -f '{{.Id}}' "$img:local")" = "$(docker image inspect -f '{{.Id}}' "$img:$1")" ]

@@ -55,24 +55,5 @@ docker push -q "$APP:$SHA"
 docker push -q "$API:$SHA"
 
 echo "→ VPS: pull, keep :prev, restart"
-ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 "$VPS" bash -s -- "$SHA" <<'REMOTE'
-set -euo pipefail
-SHA="$1"
-cd /opt/koda/deploy/vps
-grep -q '^KODA_TAG=local$' .env || { echo "expected KODA_TAG=local in .env"; exit 1; }
-for img in ghcr.io/lbuntha/koda-app ghcr.io/lbuntha/koda-api; do
-  docker pull -q "$img:$SHA"
-  docker image inspect "$img:local" >/dev/null 2>&1 && docker tag "$img:local" "$img:prev"
-  docker tag "$img:$SHA" "$img:local"
-done
-docker compose up -d api app
-for i in $(seq 1 40); do
-  s=$(curl -s -m 3 http://127.0.0.1:3101/v1/health || true)
-  echo "$s" | grep -q '"ok"' && break
-  sleep 3
-done
-echo "health: $s"
-docker compose ps --format '{{.Name}} {{.Image}} {{.Status}}' | grep -E 'api|app'
-docker image prune -f >/dev/null
-REMOTE
+ssh -o ConnectTimeout=20 -o ServerAliveInterval=15 "$VPS" bash -s -- "$SHA" <"$REPO/deploy/vps/activate.sh"
 echo "✓ deployed $SHA"

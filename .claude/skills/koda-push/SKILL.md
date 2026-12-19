@@ -16,9 +16,10 @@ GitHub `main`, `buntha`, `kakada` and the VPS stay on **one tested commit**.
 
 The script merges friends' work (origin/kakada, origin/buntha) into local main
 in a clean worktree, runs quick checks on that exact commit (app type-check +
-vitest related to changed files; API ruff, start check + pytest files for
+vitest files beside the changed code; API ruff, start check + pytest files for
 changed modules, in the dev api image), pushes it to all three branches at
-once, and for `vps` deploys it with `deploy/vps/push-from-mac.sh`
+once, and for `vps` starts GitHub's deploy run (full tests → images built on
+GitHub → the VPS pulls them via `deploy/vps/activate.sh`), waits for it
 and confirms the VPS really runs it. A passed commit is remembered, so `vps`
 right after `github` skips the tests.
 
@@ -29,7 +30,8 @@ right after `github` skips the tests.
    this folder; never `git add -A`, never `git checkout` a tracked file).
 2. The dev stack must be up (`docker compose up -d`): the API tests use its
    image and Mongo.
-3. It takes ~2–10 min. Run it with `run_in_background: true` and wait for the
+3. It takes ~2–10 min (`vps`: plus ~10–15 min of GitHub's run; the Mac only
+   waits, so it must stay awake until "done"). Run it with `run_in_background: true` and wait for the
    notification; don't poll. Never run the full vitest/pytest suites on this
    Mac instead — 8 GB is not enough, they time out. The full suite runs on
    GitHub after the push (8 parallel jobs, ~7 min); after pushing, mention the
@@ -44,11 +46,15 @@ right after `github` skips the tests.
 | `VPS runs work that … does not contain` / `never seen` | Another session deployed newer work. Stop and tell the owner; don't force it. |
 | `push refused` | Someone pushed meanwhile; just run again. |
 | `local main not moved` | Shipped fine; an uncommitted edit blocked the fast-forward. Tell the owner the `git merge --ff-only` line it printed. |
+| `GitHub's deploy run ended …` | Open the run link it printed; a failed test or build left the VPS unchanged. Fix and run again. |
 | `the VPS is NOT running` | Deploy failed even if the script looked fine. Roll back on the VPS (`docker tag …:prev …:local`, `docker compose up -d api app` in `/opt/koda/deploy/vps`) only if the site is down, and tell the owner. |
 
 ## Never
 
-- Start the GitHub "Run workflow" deploy, or push without the owner asking.
+- Push or deploy without the owner asking; start GitHub's "Run workflow"
+  deploy any way but through `deploy/ship.sh vps`.
+- `--build-on-mac` (build on this Mac) unless GitHub is down and the owner
+  agrees: it is slow on 8 GB and stops if the internet drops.
 - Force-push, or push only one of the three branches.
 
 ## Report
