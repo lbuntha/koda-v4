@@ -166,7 +166,7 @@ export async function photoDimensions(key: string): Promise<string | null> {
 export const knownPhotoUrl = (key: string): string | null => urls.get(photoId(key)) ?? null;
 
 /** What a book might hold a photo in: the cover, a page, or a word's picture. */
-type PhotoHolder = Pick<Passage, "picture" | "sentences"> & Partial<Pick<Passage, "pictures">>;
+type PhotoHolder = Pick<Passage, "picture" | "sentences"> & Partial<Pick<Passage, "pictures" | "questions">>;
 
 /**
  * Every photo a book shows: its cover, any page's picture, and any word's.
@@ -176,8 +176,13 @@ type PhotoHolder = Pick<Passage, "picture" | "sentences"> & Partial<Pick<Passage
  * meant the studio never offered one back for reuse, and `prefetchPhotos` left
  * it behind, so the question drew an empty frame on a bus with no signal.
  */
+export function wordPictures(p: Pick<PhotoHolder, "pictures" | "questions">): string[] {
+  const choices = (p.questions ?? []).flatMap((q) => q.kind === "vocab" ? q.options : []);
+  return [...Object.values(p.pictures ?? {}), ...choices];
+}
+
 export const photosOf = (p: PhotoHolder): string[] =>
-  [...new Set([p.picture, ...p.sentences.map((s) => s.picture), ...Object.values(p.pictures ?? {})].filter(isPhoto))];
+  [...new Set([p.picture, ...p.sentences.map((s) => s.picture), ...wordPictures(p)].filter(isPhoto))];
 
 /**
  * Fetch a book's photos now, so it shows them offline later.

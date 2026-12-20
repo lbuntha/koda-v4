@@ -121,3 +121,12 @@ describe("saving a book's pictures", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+it("caches vocabulary distractors along with word pictures only once", async () => {
+  const { photosOf } = await import("./photos");
+  expect(photosOf({
+    picture: "book", sentences: [], pictures: { mango: photo("a") },
+    questions: [{ id: "q", kind: "vocab", word: "mango", prompt: "Mango?",
+      options: [photo("a"), photo("b"), "apple"], answer: 0 }],
+  })).toEqual([photo("a"), photo("b")]);
+});

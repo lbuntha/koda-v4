@@ -19,6 +19,7 @@ export const BOOKS_DEADLINE_MS = 4_000;
 export type Provider = "gemini" | "chatgpt" | "claude";
 
 export interface BookRow {
+  draftVersion?: number;
   id: string;
   rev: number;
   title: string;
@@ -139,16 +140,17 @@ export async function fetchSpellingUnitsInUse(language: Language = "km"): Promis
   return (await request<{ units: string[] }>(`/library/studio/spelling-units?language=${language}`, { token: await token() })).units;
 }
 
-export async function saveDraft(id: string, passage: Omit<Passage, "id" | "rev">, confirmedSplit: boolean, provider?: string): Promise<BookRow> {
+export async function saveDraft(id: string, passage: Omit<Passage, "id" | "rev">, confirmedSplit: boolean, provider?: string, expectedVersion?: number): Promise<BookRow> {
   return request<BookRow>(`/library/drafts/${encodeURIComponent(id)}`, {
     method: "PUT",
     token: await token(),
-    body: { passage, confirmedSplit, provider },
+    body: { passage, confirmedSplit, provider, expectedVersion },
   });
 }
 
-export async function publishBook(id: string): Promise<BookRow> {
-  return request<BookRow>(`/library/drafts/${encodeURIComponent(id)}/publish`, { method: "POST", token: await token() });
+export async function publishBook(id: string, expectedVersion?: number): Promise<BookRow> {
+  const query = expectedVersion == null ? "" : `?expectedVersion=${expectedVersion}`;
+  return request<BookRow>(`/library/drafts/${encodeURIComponent(id)}/publish${query}`, { method: "POST", token: await token() });
 }
 
 export async function unpublishBook(id: string): Promise<BookRow> {

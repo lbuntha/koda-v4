@@ -1812,6 +1812,8 @@
         "other": "{count} checks failing — see Review"
       },
       "bandNeeds": "band {band} needs at least 85% in each section: {list}",
+      "audioChecked": "I listened to the Khmer recordings and checked pronunciation against the text.",
+      "audioPending": "review Khmer pronunciation in Voice",
       "splitsUnconfirmed": "the Khmer word splits are not confirmed",
       "title": "Publish revision {rev}",
       "note": "This saves the story, questions, and recordings as a new revision. Children already reading finish the revision they started. Missing recordings use the device voice.",

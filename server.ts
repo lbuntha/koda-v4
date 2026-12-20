@@ -8,6 +8,7 @@ import dotenv from "dotenv";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { generate as generateRebus } from "./src/rebus/generate/pipeline";
 import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
+import { voxReadinessError } from "./src/library/voxReadiness";
 import { soundVoicePrompt } from "./src/soundNames/voicePrompt";
 
 dotenv.config();
@@ -1128,7 +1129,13 @@ async function libraryOperatorOnly(req: express.Request, res: express.Response):
 /** Vox needs an address and a key; without both there is nothing to ask. Answers them, or refuses. */
 async function voxConfig(req: express.Request, res: express.Response): Promise<{ url: string; key: string } | null> {
   const [url, key] = await Promise.all([providerKey("voxUrl", req.headers.authorization), providerKey("vox", req.headers.authorization)]);
-  if (url.key && key.key) return { url: url.key.replace(/\/+$/, ""), key: key.key };
+  if (url.key && key.key) {
+    const address = url.key.replace(/\/+$/, "");
+    const message = await voxReadinessError(address);
+    if (!message) return { url: address, key: key.key };
+    res.status(503).json({ error: { code: "vox_not_ready", message } });
+    return null;
+  }
   res.status(503).json({ error: { code: "vox_not_configured", message: "The Vox voice service is not set up. Add its address and key in Admin → API keys." } });
   return null;
 }

@@ -83,6 +83,7 @@ def clean_category(value: Any) -> str | None:
 
 
 class BookOut(Model):
+    draft_version: int = Field(alias="draftVersion")
     id: str
     rev: int
     title: str
@@ -101,6 +102,7 @@ class PublishedList(Model):
 
 
 class DraftWrite(Model):
+    expected_version: int | None = Field(default=None, alias="expectedVersion", ge=-1)
     passage: dict[str, Any]
     confirmed_split: bool = Field(default=False, alias="confirmedSplit")
     provider: str | None = None
@@ -134,8 +136,12 @@ def clip_ids_of(passage: dict[str, Any]) -> set[str]:
 
 
 def photo_ids_of(passage: dict[str, Any]) -> set[str]:
-    """Every uploaded photo a book shows: its cover, and any page's picture."""
+    """All visible uploads, including vocabulary answers and distractors."""
     keys = [passage.get("picture")] + [s.get("picture") for s in passage.get("sentences") or []]
+    keys.extend((passage.get("pictures") or {}).values())
+    for question in passage.get("questions") or []:
+        if question.get("kind") == "vocab":
+            keys.extend(question.get("options") or [])
     return {k[len(PHOTO_PREFIX):] for k in keys if isinstance(k, str) and k.startswith(PHOTO_PREFIX)}
 
 
@@ -211,8 +217,11 @@ def _clean(passage: dict[str, Any]) -> dict[str, Any]:
                 raise AppError(400, "invalid_passage", f"Page explanations and recaps must be text of at most {MAX_TEXT} characters.")
     if not (isinstance(passage.get("picture"), str) and PICTURE_KEY.fullmatch(passage["picture"])):
         raise AppError(400, "invalid_passage", "The cover picture must be a picture key.")
+    if not isinstance(passage.get("pictures", {}), dict):
+        raise AppError(400, "invalid_passage", "Word pictures must be a mapping.")
     for q in questions:
-        if not isinstance(q, dict) or too_long(q.get("prompt")) or any(too_long(o) for o in q.get("options") or []):
+        if (not isinstance(q, dict) or too_long(q.get("prompt")) or not isinstance(q.get("options", []), list)
+                or any(too_long(o) for o in q.get("options") or [])):
             raise AppError(400, "invalid_passage", "A question is malformed or too long.")
         if "difficulty" in q and q["difficulty"] not in ("easy", "medium", "hard"):
             raise AppError(400, "invalid_passage", "Question difficulty must be easy, medium or hard.")
@@ -269,6 +278,7 @@ def _out(row: dict[str, Any]) -> BookOut:
     published = row.get("published")
     shown = published or draft
     return BookOut(
+        draftVersion=row.get("draftVersion", 0),
         id=row["id"],
         rev=int(row.get("rev") or 0),
         title=str(draft.get("title") or shown.get("title") or row["id"]),
@@ -479,18 +489,29 @@ async def save_draft(book_id: str, body: DraftWrite, db: Db, p: CanWrite) -> Boo
     existing = await library_repo.get_any(db, book_id)
     if existing is not None and not ownership.may_touch(p, existing):
         raise AppError(409, "book_id_taken", f'The id "{book_id}" is already used by another book. Choose another id.')
+    version = body.expected_version
+    if version is None:
+        # Legacy clients still get an atomic ownership check against the row we read.
+        version = existing.get("draftVersion", 0) if existing else -1
+    if existing is None and version != -1:
+        raise library_repo.draft_conflict()
     passage = _clean({**body.passage, "id": book_id})
     row = await library_repo.save_draft(
         db, book_id, passage, {"confirmedSplit": body.confirmed_split, "provider": body.provider}, p.subject_id,
-        owner_id=ownership.owner_for_new(p),
+        owner_id=ownership.owner_for_new(p), expected_version=version,
     )
     return _out(row)
 
 
 @router.post("/drafts/{book_id}/publish")
-async def publish(book_id: str, db: Db, p: CanWrite, tasks: BackgroundTasks) -> BookOut:
+async def publish(
+    book_id: str, db: Db, p: CanWrite, tasks: BackgroundTasks,
+    expected_version: Annotated[int | None, Query(alias="expectedVersion", ge=0)] = None,
+) -> BookOut:
     book_id = _id(book_id)
     row = await _mine(db, p, book_id)
+    if expected_version is not None and expected_version != row.get("draftVersion", 0):
+        raise library_repo.draft_conflict()
     if not row.get("draft"):
         raise NotFound(f'No draft "{book_id}".', "book_not_found")
     require_ages(row["draft"].get("ages"))
@@ -505,7 +526,7 @@ async def publish(book_id: str, db: Db, p: CanWrite, tasks: BackgroundTasks) -> 
         raise AppError(422, "missing_audio", "A recording this book points at was not uploaded. Record it again or remove it.")
     if await library_repo.missing_images(db, photo_ids_of(row["draft"])):
         raise AppError(422, "missing_photo", "A photo this book shows was not uploaded. Upload it again or choose another picture.")
-    published = _out(await library_repo.publish(db, book_id, row["draft"], p.subject_id))
+    published = _out(await library_repo.publish(db, book_id, row["draft"], p.subject_id, validated_row=row))
     # After the response: tell every family, as a published skill does.
     tasks.add_task(task_service.announce_new_skills, db)
     return published

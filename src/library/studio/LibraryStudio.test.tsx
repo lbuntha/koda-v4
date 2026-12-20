@@ -19,7 +19,7 @@ const api = vi.hoisted(() => ({
   fetchSpellingUnitsInUse: vi.fn(async () => [] as string[]),
   fetchReports: vi.fn(async () => [] as unknown[]),
   resolveReport: vi.fn(async () => {}),
-  saveDraft: vi.fn(async (id: string, _passage: unknown, _confirmed: boolean, _provider?: string) => ({ id, rev: 0, status: "draft" })),
+  saveDraft: vi.fn(async (id: string, _passage: unknown, _confirmed: boolean, _provider?: string) => ({ id, rev: 0, draftVersion: 1, status: "draft" })),
   publishBook: vi.fn(async (id: string) => ({ id, rev: 1, status: "published" })),
   unpublishBook: vi.fn(),
   deleteBook: vi.fn(),
@@ -27,6 +27,7 @@ const api = vi.hoisted(() => ({
   requestAiDraft: vi.fn(async () => { throw new Error("No Gemini API key is configured."); }),
 }));
 vi.mock("../api", () => api);
+vi.mock("../../lib/sync/useSession", () => ({ useSession: () => ({ userId: "author" }) }));
 vi.mock("../bookStore", () => ({ BookStore: { refresh: vi.fn() }, useShelf: () => [] }));
 vi.mock("../voice", () => ({ canSpeak: () => false, voiceStatus: () => "no-voice", bookSpeaks: () => false, sentenceSpeaks: () => false, say: vi.fn(async () => {}), stop: vi.fn() }));
 vi.mock("../clips", async (original) => ({ ...(await original<typeof import("../clips")>()), clipSizes: vi.fn(async () => ({})), prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), uploadClip: vi.fn(async () => ({ id: "c".repeat(64), bytes: 12_345 })), pcmToWav: vi.fn(() => new Blob()) }));
@@ -79,6 +80,7 @@ async function startBook() {
   render(<LibraryStudio />);
   await screen.findByText(/No books yet/);
   fireEvent.click(screen.getByRole("button", { name: /New book/ }));
+  expect((screen.getByPlaceholderText("e.g. At the Market") as HTMLInputElement).value).toBe("");
   fireEvent.change(screen.getByPlaceholderText("e.g. At the Market"), { target: { value: "Market Day" } });
   fireEvent.change(screen.getByPlaceholderText("One sentence after another."), { target: { value: STORY } });
   const counts = screen.getAllByRole("spinbutton");
@@ -88,13 +90,21 @@ async function startBook() {
 }
 
 describe("Library Studio", () => {
+  it("keeps another account’s unsaved new book private", async () => {
+    const key = "koda-studio-recovery:other:new";
+    localStorage.setItem(key, JSON.stringify({ dirty: true, input: { title: "Private book" } }));
+    await startBook();
+    expect(localStorage.getItem(key)).toContain("Private book");
+    expect(localStorage.getItem("koda-studio-recovery:author:new")).toContain("Market Day");
+  });
+
   it.each(["story-only", "full draft"] as const)("keeps a newer saved quiz visible over %s recovery", async (format) => {
     const book = STARTER_PASSAGES.find((p) => p.id === "starter-market")!;
     const oldDraft = {
       ...book,
       questions: book.questions.map((q) => q.id === "q1" ? { ...q, prompt: "Where did they discover the market?" } : q),
     };
-    const recoveryKey = `koda-studio-recovery-${book.id}`;
+    const recoveryKey = `koda-studio-recovery:author:book:${book.id}`;
     const recovery = JSON.stringify({
       draft: oldDraft,
       input: { id: book.id, title: book.title, band: book.band },
@@ -487,8 +497,8 @@ describe("Library Studio", () => {
     fireEvent.click(screen.getByRole("button", { name: /^7\s*Publish$/ }));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /^Publish$/ })); });
 
-    await waitFor(() => expect(api.publishBook).toHaveBeenCalledWith("market-day"));
-    expect(api.saveDraft).toHaveBeenCalledWith("market-day", expect.objectContaining({ title: "Market Day", band: "A", language: "en" }), true, "offline");
+    await waitFor(() => expect(api.publishBook).toHaveBeenCalledWith("market-day", 1));
+    expect(api.saveDraft).toHaveBeenCalledWith("market-day", expect.objectContaining({ title: "Market Day", band: "A", language: "en" }), true, "offline", -1);
     expect(await screen.findByText(/Published revision 1/)).toBeTruthy();
 
     api.publishBook.mockRejectedValueOnce(new Error("q1: the right answer is the longest"));
@@ -522,6 +532,9 @@ describe("Library Studio", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByText(/checked the text and every split/);
     const confirm = () => screen.getByRole("checkbox", { name: /checked the text and every split/ }) as HTMLInputElement;
+    fireEvent.click(confirm());
+    fireEvent.click(screen.getByRole("button", { name: "Space after word 1 of line s1" }));
+    expect(confirm().checked).toBe(false);
     fireEvent.click(confirm());
     const input = () => screen.getByRole("textbox", { name: /Fix this word/ });
 

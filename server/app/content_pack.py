@@ -227,6 +227,7 @@ async def import_pack(db: AsyncIOMotorDatabase, src: Path, *, update: bool = Fal
         if dry_run:
             continue
         row = {**book, "draft": book.get("draft") or book["published"], "updatedAt": stamp, "updatedBy": owner, "deletedAt": None}
+        row["draftVersion"] = (have or {}).get("draftVersion", 0) + 1
         row.setdefault("createdAt", stamp)
         await db.library_books.replace_one({"id": book["id"]}, row, upsert=True)
         await library_repo.refresh_summary(db, book["id"])
