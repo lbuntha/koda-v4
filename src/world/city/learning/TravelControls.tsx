@@ -42,7 +42,8 @@ export function TravelControls({
               <MapPin aria-hidden className="size-4 shrink-0" />{label}
             </p>}
             <div className="flex flex-wrap gap-2">
-              {showWalk && <span className="inline-flex items-center gap-1 rounded-xl bg-violet-100 px-2 py-1 text-violet-900">
+              {/* Reduced motion moves Koda at once: no "0 sec" chip. */}
+              {showWalk && walkSeconds > 0 && <span className="inline-flex items-center gap-1 rounded-xl bg-violet-100 px-2 py-1 text-violet-900">
                 <Footprints aria-hidden className="size-4 shrink-0" />
                 {t("world.city.travel.walking", { count: Math.ceil(walkSeconds) })}
               </span>}
@@ -51,6 +52,7 @@ export function TravelControls({
                 {t("world.city.travel.study", { count: minutes })}
               </span>
             </div>
+            {tripStatus === "arrived" && label && <p role="status">{t("world.city.travel.arrived", { place: label })}</p>}
             {destination.status === "mapped" && !canWalk && tripStatus !== "arrived" && tripStatus !== "walking" && <p>{t("world.city.travel.blocked")}</p>}
           </div>
           <div className="grid min-w-0 gap-2">

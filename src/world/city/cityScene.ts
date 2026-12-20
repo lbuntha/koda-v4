@@ -325,13 +325,15 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const live = () => friends.get(value.id) === active && active.revision === value.revision;
         const env: ActivityEnv = { actor: active.actor, motion, space: root, obstacles, roads, live, who: active.crowdId, pace: walkPace };
         if (value.state === "walking") {
+          // No free spot: the friend waits where they are rather than in the doorway.
           const spot = waitingSpot(active.crowdId, value.place);
-          if (motion) void walkAround(env, spot);
+          if (motion && spot) void walkAround(env, spot);
         } else if (value.state === "arrived") {
           // Confirm the actual publisher's door state even if local animation lagged.
           const front = waitingSpot(active.crowdId, value.place);
           const place = placeById(value.place);
-          active.actor.place(front, Math.atan2(place.at.x - front.x, place.at.z - front.z));
+          if (front) active.actor.place(front, Math.atan2(place.at.x - front.x, place.at.z - front.z));
+          else active.actor.place({ ...kit.CITY.spawns.friend, y: 0 }, 0);
         } else if (value.state === "idle") {
           waiting.release(active.crowdId);
         } else if (value.state === "entered") {
@@ -395,6 +397,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       const go: ActivityEnv = { ...env, live: () => mine === trip };
       koda.restFacing(null);
       const destination = waitingSpot("koda", id);
+      // Every spot taken or unsafe: report it blocked, so Start here stays the way in.
+      if (!destination) return "blocked";
       await walkAround(go, destination);
       const here = koda.pose();
       if (mine !== trip) return "superseded";

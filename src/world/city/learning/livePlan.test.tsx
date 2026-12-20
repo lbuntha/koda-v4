@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLessonByLevel } from "../../../curriculum";
 import { worldStepTarget } from "../../stepTarget";
@@ -42,20 +42,24 @@ afterEach(() => {
   localStorage.removeItem(key);
 });
 
-function open(steps: TodayPlan["steps"], journey?: import("./PlanActivity").PlanJourney) {
+function open(steps: TodayPlan["steps"], journey?: import("./PlanActivity").PlanJourney,
+  extra: { back?: TodayPlan["steps"][number]; finished?: TodayPlan["steps"] } = {}) {
   const plan: TodayPlan = {
     day: localDayOf(new Date()), createdAt: new Date().toISOString(),
     reviewOn: ChildSettingsAPI.for(learner).reviewEnabled, steps,
   };
-  localStorage.setItem(key, JSON.stringify(plan));
+  const at = new Date().toISOString();
+  const done = Object.fromEntries((extra.finished ?? []).map((step) => [stepKey(step), at]));
+  localStorage.setItem(key, JSON.stringify(extra.finished ? { ...plan, done } : plan));
   const onStep = fakeLauncher();
   const onClose = vi.fn();
+  const onOpenHome = vi.fn();
   render(
     <WorldPlanProvider completedLevels={{}}>
-      <PlanPanel journey={journey} onStep={onStep} onClose={onClose} onOpenHome={vi.fn()} />
+      <PlanPanel journey={journey} onStep={onStep} onClose={onClose} onOpenHome={onOpenHome} back={extra.back} venue={extra.back ? "school" : undefined} />
     </WorldPlanProvider>,
   );
-  return { plan, onStep, onClose };
+  return { plan, onStep, onClose, onOpenHome };
 }
 
 const start = () => screen.getByRole("button", { name: "Start here" });
@@ -72,6 +76,28 @@ describe("live world plan", () => {
     expect(onStep).not.toHaveBeenCalled();
     fireEvent.click(start());
     expect(onStep.mock.calls).toEqual([[review]]);
+  });
+
+  it("at the door says where Koda is and offers Start, Later, another task and Go home (SC3-02)", () => {
+    let arrive = () => {};
+    const { onStep, onClose, onOpenHome } = open([review, read], {
+      revision: 0, onArrival: vi.fn(),
+      travel: { seconds: () => 5, walk: (request, report) => { arrive = () => report({ ...request, status: "arrived" }); } },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Walk to Koda School" }));
+    // Still walking: no Go home yet, Start here is always there.
+    expect(screen.queryByRole("button", { name: "Go home" })).toBeNull();
+    expect(start()).toBeTruthy();
+    act(() => arrive());
+    expect(screen.getByText("You're at Koda School.")).toBeTruthy();
+    for (const name of ["Start here", "Later", "Choose another", "Go home"]) {
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Go home" }));
+    expect(onOpenHome).toHaveBeenCalledOnce();
+    // Arriving and going home start nothing and close nothing else.
+    expect(onStep).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("keeps a chosen book when walking is blocked", () => {
@@ -154,5 +180,37 @@ describe("live world plan", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose another" }));
     fireEvent.click(screen.getByText(read.title));
     expect(onStep.mock.calls).toEqual([[read]]);
+  });
+
+  describe("back at the door after studying (SC3-03)", () => {
+    it("keeps unfinished work: says so and offers to carry on, or go home", () => {
+      const { onStep, onOpenHome } = open([review, read], undefined, { back: review });
+      expect(screen.getByText("Not finished yet. You can carry on.")).toBeTruthy();
+      expect(start()).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Go home" }));
+      expect(onOpenHome).toHaveBeenCalledOnce();
+      expect(onStep).not.toHaveBeenCalled();
+    });
+
+    it("says well done once for a finished step, never again on the next return", () => {
+      open([review, read], undefined, { back: review, finished: [review] });
+      expect(screen.getByText("Well done! That one counts.")).toBeTruthy();
+      cleanup();
+      open([review, read], undefined, { back: review, finished: [review] });
+      expect(screen.queryByText("Well done! That one counts.")).toBeNull();
+    });
+
+    it("offers a break when today's plan is all done", () => {
+      const { onStep } = open([review, read], undefined, { back: read, finished: [review, read] });
+      expect(screen.getByText("All done for today. Time for a break!")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Go home" })).toBeTruthy();
+      expect(onStep).not.toHaveBeenCalled();
+    });
+
+    it("shows nothing extra on an ordinary visit", () => {
+      open([review, read], undefined, {});
+      expect(screen.queryByText(/Well done|Not finished yet|All done for today/)).toBeNull();
+      expect(screen.queryByRole("button", { name: "Go home" })).toBeNull();
+    });
   });
 });

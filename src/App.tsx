@@ -171,7 +171,7 @@ import {
 } from "./lazyPages";
 
 /** A tab to go back to, and for the City the door to come out of. */
-type WorldReturn = { tab: TabId; place?: CityPlaceId };
+type WorldReturn = { tab: TabId; place?: CityPlaceId; step?: PlanStep };
 
 export default function App() {
   // Publication is server-owned. Subscribing here makes every learner-facing
@@ -399,12 +399,15 @@ export default function App() {
   const [cityTo, setCityTo] = useState<CityPlaceId | undefined>(undefined);
   /** Where a plan step from the room or the City came from (see startWorldStep). */
   const [worldReturn, setWorldReturn] = useState<WorldReturn | null>(null);
+  /** SC3-03: the plan step a City lesson came from, shown at its door on the way back. */
+  const [cityBack, setCityBack] = useState<{ place: CityPlaceId; step: PlanStep } | null>(null);
   const backToWorld = () => {
     if (!worldReturn) return;
     setWorldReturn(null);
     if (worldReturn.place) {
       setCityFrom(worldReturn.place);
       setCityTo(undefined);
+      setCityBack(worldReturn.step ? { place: worldReturn.place, step: worldReturn.step } : null);
     }
     setActiveTab(worldReturn.tab);
   };
@@ -1624,7 +1627,9 @@ export default function App() {
                 online={{ ...online, publish: online.publishCity }}
                 onStudy={cityLesson ? () => void startLesson(cityLesson.levelNumber) : undefined}
                 completedLevels={completedGameLevels}
-                onPlanStep={(step, place) => startWorldStep(step, { tab: "koda-city", place })}
+                onPlanStep={(step, place) => startWorldStep(step, { tab: "koda-city", place, step })}
+                back={cityBack ?? undefined}
+                onBackSeen={() => setCityBack(null)}
                 from={cityFrom}
                 to={cityTo}
                 onBack={() => setActiveTab("home")}

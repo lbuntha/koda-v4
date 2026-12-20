@@ -38,7 +38,10 @@ interface CityOnlinePresence extends OnlinePresenceView {
  * Built from the 3D kit's tools (bubbles, menu, zoom, nearby): the page only
  * brings the city's places and words.
  */
-export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completedLevels, onPlanStep, online, onStudy }: {
+export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack, onOpen, completedLevels, onPlanStep, online, onStudy }: {
+  /** Just back from a plan step started here: its door opens the plan, showing what counted (SC3-03). */
+  back?: { place: CityPlaceId; step: PlanStep };
+  onBackSeen?(): void;
   completedLevels?: Record<number, number>;
   /** `place`: the door or hall it was chosen at, so the lesson can close back there. */
   onPlanStep?(step: PlanStep, place: CityPlaceId): void;
@@ -84,7 +87,10 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const [going, setGoing] = useState<CityPlaceId | null>(null);
   /** The door Koda is standing by, asking "Go in?". */
   const [at, setAt] = useState<CityPlaceId | null>(null);
-  const [planPlace, setPlanPlace] = useState<CityPlaceId | null>(null);
+  const [planPlace, setPlanPlace] = useState<CityPlaceId | null>(back?.place ?? null);
+  const [backStep] = useState(back?.step);
+  // Shown once: the next visit to the City starts plain.
+  useEffect(() => { if (back) onBackSeen?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [travel, setTravel] = useState<CityHandle["travel"]>();
   const [arrival, setArrival] = useState<CityPlaceId | null>(null);
   const [revision, setRevision] = useState(0);
@@ -288,7 +294,8 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
                 {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
               </div>
             )}
-            <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
+            {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
+            {!missionsOpen && !friendsOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
             {!missionsOpen && !friendsOpen && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>}
@@ -315,7 +322,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
                         publish({ state: "arrived", place });
                       },
                     } : undefined}
-                    venue={planPlace === "cityhall" ? undefined : planPlace} />
+                    venue={planPlace === "cityhall" ? undefined : planPlace} back={backStep} />
                 </WorldPlanProvider>
               </GlassPanel>
             )}

@@ -48,6 +48,8 @@ interface PanelProps {
   onOpenHome(): void;
   onClose(): void;
   venue?: CityPlaceId;
+  /** The step just studied, when the child is back from it (SC3-03). */
+  back?: PlanStep;
 }
 
 export function PlanPanel(props: PanelProps) {
@@ -67,7 +69,7 @@ function StoredPlanPanel(props: PanelProps) {
 
 type PlanState = LiveState | Pick<LiveState, "plan" | "done" | "learner">;
 
-function PlanContents({ state, onStep, onOpenHome, onClose, venue, journey }: PanelProps & { state: PlanState }) {
+function PlanContents({ state, onStep, onOpenHome, onClose, venue, journey, back }: PanelProps & { state: PlanState }) {
   const { learner, plan, done } = state;
   const { t } = useT();
   const { skills, viewer } = useSkillCatalog({});
@@ -91,7 +93,7 @@ function PlanContents({ state, onStep, onOpenHome, onClose, venue, journey }: Pa
     );
   }
   if ("latestPlan" in state) {
-    return <PlanActivity journey={journey} live={state} venue={venue} lessonLabel={label} onStep={onStep} onClose={onClose} />;
+    return <PlanActivity journey={journey} live={state} venue={venue} lessonLabel={label} onStep={onStep} onClose={onClose} onHome={onOpenHome} back={back} />;
   }
   return <MissionPlanCard learner={learner} plan={plan} done={done} lessonLabel={label} onStart={onStep} look="glass" />;
 }
