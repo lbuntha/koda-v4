@@ -20,6 +20,7 @@ Plan before building (share the plan, wait for OK). Full background:
 | 1 | **Age per lesson.** Each lesson's `ageBand` matches when schools teach it (Cambodia, UK, US). Write a table: lesson, age, fits?, reason. Change a band only after the owner agrees. | lesson data |
 | 2 | **Screen fits the age.** 4–6: one big thing at a time, 48px+ targets, voice first. 6–8: one short written step plus voice. Grades 3–6: short written steps, clear maths words. | activity |
 | 3 | **Wording.** Short, plain, teacher-like. One idea per line. No "Great job!!!" walls. Khmer natural, not literal. Every new string in en + km. | `locales/en.json`, `km.json` |
+| 3b | **Standard features and settings.** `manifest.json` lists the shared ones under `"standard": { "features": [...], "settings": [...] }` and keeps only its own in `features` / `settingsSchema`. One definition: `kit/standard/standard.json`. List only switches the skill really honours (e.g. `learn_together` only if it draws together steps). After editing, run `npm run skills:seed`. | `manifest.json` |
 | 4 | **Uses SkillRound + useSkillRound.** 2–5 questions per lesson. Wrong answer stays on the question. | `kit/chrome/SkillRound` |
 | 5 | **Practice skips teaching.** `isPractice(lesson)` → no guide, no together, no examples. | `kit/practice` |
 | 6 | **Together** wherever an answer can be wrong (see below). | `kit/round/useTogether` |

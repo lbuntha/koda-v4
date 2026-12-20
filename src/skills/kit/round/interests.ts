@@ -1,5 +1,6 @@
 import { readInterests, type Interest } from "../../../lib/interests";
 import { activeLearnerId } from "../../../lib/learning/learningLog";
+import { SkillStoreAPI } from "../../../lib/skillStore";
 
 /**
  * The child's interests, choosing what a question is *about*.
@@ -17,8 +18,17 @@ import { activeLearnerId } from "../../../lib/learning/learningLog";
 export function preferInterests<T>(
   items: readonly T[],
   tagsOf: (item: T) => readonly Interest[] | undefined,
-  options: { share?: number; random?: () => number; interests?: readonly Interest[] | null } = {},
+  options: {
+    share?: number;
+    random?: () => number;
+    interests?: readonly Interest[] | null;
+    /** The skill asking, so its "Follow interests" switch is honoured. */
+    skillId?: string;
+  } = {},
 ): readonly T[] {
+  // Asked only of a skill the store knows; an unknown one keeps the default (on).
+  if (options.skillId && SkillStoreAPI.getSkill(options.skillId)
+    && !SkillStoreAPI.isFeatureEnabled(options.skillId, "follow_interests", true)) return items;
   const random = options.random ?? Math.random;
   const learner = activeLearnerId();
   const liked = options.interests !== undefined ? options.interests : learner ? readInterests(learner) : null;

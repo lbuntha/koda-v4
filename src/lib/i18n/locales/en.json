@@ -2088,10 +2088,10 @@
     },
     "hideHint": "Hide hint",
     "step": {
-      "warmup": "Warm-up 🌱",
-      "activity": "Let's play 🚀",
-      "guided": "Try it 🌟",
-      "milestone": "Final challenge 🏆"
+      "warmup": "Warm-up",
+      "activity": "Let's play",
+      "guided": "Try it",
+      "milestone": "Final challenge"
     },
     "backToLessons": "Back to lessons",
     "tryPractice": "Try a practice round",

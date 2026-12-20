@@ -8,9 +8,9 @@ const dice = skill.lessons.find(l => l.id === "quick-dice-patterns")!;
 
 afterEach(() => forgetGuideQuiet());
 
-async function play(practice = false) {
+async function play(practice = false, features?: Record<string, boolean>) {
   const h = renderActivity(skill.activities.subitize, {
-    skillId: "counting", lesson: { id: dice.id, title: dice.title, levelNumber: 4 }, level: 4,
+    skillId: "counting", features, lesson: { id: dice.id, title: dice.title, levelNumber: 4 }, level: 4,
     params: { ...dice.params, question: { display: "grid", countRange: [3, 6], flashMs: 1, questionsPerRound: 2, practice } },
   });
   await h.press(/^Show me$/);
@@ -61,6 +61,14 @@ it("walks the child through every dot in order, then lets them answer it themsel
 
 it("never offers it in practice, where the help is taken away", async () => {
   const { h, wrong } = await play(true);
+  await h.press(new RegExp(`^${wrong}$`));
+  await h.press(/^Try again$/);
+  await h.press(new RegExp(`^${wrong}$`));
+  expect(h.buttons()).not.toContain("Count together");
+});
+
+it("is not offered when the skill's \"Learn together\" switch is off", async () => {
+  const { h, wrong } = await play(false, { learn_together: false });
   await h.press(new RegExp(`^${wrong}$`));
   await h.press(/^Try again$/);
   await h.press(new RegExp(`^${wrong}$`));
@@ -167,6 +175,17 @@ describe("missing number: read together", () => {
 });
 
 describe("comparing two groups: count together", () => {
+  it("a wrong answer never gives the counts or the answer away", async () => {
+    const h = renderActivity(skill.activities.orbit, {
+      skillId: "counting", level: 3,
+      params: { mode: "compare", countRange: [3, 8], compareModes: ["A_MORE"], biasedRange: [5, 5], diffRange: [2, 2], questionsPerRound: 2 },
+    });
+    await h.press(/^Right has more$/);
+    expect(h.text()).toContain("Count each group one by one, then compare.");
+    expect(h.text()).not.toMatch(/Left has \d|Right has \d|on the left|The same!/);
+  });
+
+
   it("counts the left group, then the right, each from one, then the child chooses", async () => {
     const h = renderActivity(skill.activities.orbit, {
       skillId: "counting", level: 3,

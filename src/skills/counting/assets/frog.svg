@@ -16,8 +16,8 @@
       <stop offset="100%" stop-color="#047857"/>
     </radialGradient>
     <linearGradient id="frogBelly" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.7"/>
+      <stop offset="0%" stop-color="#FCE7F3" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FBCFE8" stop-opacity="0.7"/>
     </linearGradient>
   </defs>
 

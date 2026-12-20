@@ -193,7 +193,7 @@ export const buildQuestion = (setup: OrbitSetup & { pace?: Pace }, index: number
     "row",
   );
   // What the child likes comes up more often (kit `preferInterests`).
-  const assets = preferInterests(PREDEFINED_ASSETS, (a) => a.interests);
+  const assets = preferInterests(PREDEFINED_ASSETS, (a) => a.interests, { skillId: "counting" });
   const asset = sample(assets);
   const base = { id: `q${index}-${Date.now().toString(36)}`, taskKind: `count_objects_${mode}`, asset };
 
@@ -254,7 +254,7 @@ const TapGroup: React.FC<{
   layout: Layout;
   tapped: number[];
   onTap: (index: number) => void;
-  tone: "orange" | "cyan";
+  tone: "pink" | "cyan";
   /** "Together": the object to tap next here, or -1. */
   glowing?: number;
   /** "Together" is on: objects not yet reached are shown quietly. */
@@ -295,7 +295,7 @@ const TapGroup: React.FC<{
               animate={{ scale: 1, rotate: 0 }}
               transition={SPRING.celebrate}
               className={`${COUNT_BADGE} text-white ${
-                tone === "orange" ? "bg-orange-500" : "bg-cyan-600"
+                tone === "pink" ? "bg-pink-600" : "bg-cyan-600"
               }`}
             >
               {tapped.indexOf(i) + 1}
@@ -745,9 +745,9 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
         : c.answer === "A"
           ? tc("orbit.compareLeftRight", { a: c.countA, b: c.countB })
           : tc("orbit.compareRightRight", { a: c.countA, b: c.countB })
-      : c.answer === "SAME"
-        ? tc("orbit.compareSameWrong", { a: c.countA, b: c.countB })
-        : tc("orbit.compareWrong", { a: c.countA, b: c.countB, thingsA: plural(c.assetA), thingsB: plural(c.assetB) });
+      /* A miss never gives the counts or the answer away: finding them is the
+         child's job, and "Count together" walks them through it if needed. */
+      : tc("orbit.compareWrong");
 
     submit({
       correct,
@@ -819,7 +819,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
                   className={`${SCENE} p-4 sm:p-5 min-h-[200px] sm:min-h-[230px] flex flex-col items-center justify-center gap-3 transition-shadow duration-300 ${
                     guide.target === (isA ? 0 : 1)
                       ? "ring-4 ring-indigo-500 shadow-[0_0_0_6px_rgba(99,102,241,0.15)]"
-                      : `ring-2 ${isA ? "ring-orange-300/70" : "ring-cyan-300/70"}`
+                      : `ring-2 ${isA ? "ring-pink-300/70" : "ring-cyan-300/70"}`
                   }`}
                 >
                   {guide.target === (isA ? 0 : 1) && (
@@ -834,7 +834,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
                     layout={isA ? c.layoutA : c.layoutB}
                     tapped={isA ? tappedA : tappedB}
                     onTap={(i) => (together.active ? tapTogether(side, i) : tapGroup(side, i))}
-                    tone={isA ? "orange" : "cyan"}
+                    tone={isA ? "pink" : "cyan"}
                     walking={together.active}
                     glowing={
                       together.glowing < 0 ? -1
@@ -1035,7 +1035,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
                       initial={{ opacity: 0, scale: 0.3, y: 0 }}
                       animate={{ opacity: [0, 1, 1, 0], scale: [0.3, 1.5, 1.35, 1.2], y: [0, -52, -64, -76] }}
                       transition={{ duration: 1, times: [0, 0.22, 0.62, 1], ease: "easeOut" }}
-                      className="pointer-events-none absolute inset-x-0 top-0 text-center text-5xl font-black text-orange-500 drop-shadow-[0_2px_6px_rgba(255,255,255,0.9)] tabular-nums"
+                      className="pointer-events-none absolute inset-x-0 top-0 text-center text-5xl font-black text-pink-600 drop-shadow-[0_2px_6px_rgba(255,255,255,0.9)] tabular-nums"
                     >
                       {lastTap.n}
                     </motion.span>
@@ -1052,7 +1052,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
                        * text and a white ring, which holds up over any part of
                        * the scene and over the artwork itself.
                        */
-                      className={`${COUNT_BADGE} bg-orange-500 text-white`}
+                      className={`${COUNT_BADGE} bg-pink-600 text-white`}
                     >
                       {tapped.indexOf(i) + 1}
                     </motion.span>

@@ -256,7 +256,9 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
     : feedback?.message;
   const exampleAfterRetry = useRef<string | null>(null);
   /* The second miss on one question (attempt is 3 once two have been missed). */
+  // "Learn together" is a standard switch: an operator can turn it off per skill.
   const offersTogetherNow = feedback?.status === "incorrect" && Boolean(together)
+    && koda.config.isEnabled("learn_together", true)
     && offersTogether(round.attempt, Boolean(lesson?.practice), lesson?.togetherSooner);
   const offersRetryExample = feedback?.status === "incorrect" && !lesson?.practice
     && guide?.hintPopup && guide.rungs > 0 && guideExample;

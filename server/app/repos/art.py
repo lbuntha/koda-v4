@@ -179,8 +179,17 @@ async def seed_default(db: AsyncIOMotorDatabase, asset: dict[str, Any]) -> str:
         )
         return "created"
 
-    # Theirs now, or gone on purpose. Either way the bundle has no say.
-    if existing.get("updatedBy") != "seed" or existing.get("deletedAt") is not None:
+    if existing.get("deletedAt") is not None:
+        return "kept"
+
+    # Saved by someone, but still exactly the drawing the seed wrote (same
+    # category and markup as the fingerprint stamped at seed time). Nobody
+    # changed it: a bulk save on 2026-09-16 marked every skill's art this way,
+    # which froze yellow art the bundle has since redrawn. An unchanged save is
+    # not an edit, so the row goes back to following its file.
+    untouched = existing.get("seedHash") and seed_digest(existing) == existing.get("seedHash")
+    if existing.get("updatedBy") != "seed" and not untouched:
+        # Theirs now: a real edit. The bundle has no say.
         return "kept"
 
     # A row seeded before this existed carries no hash. It is still seed-owned,
@@ -190,12 +199,13 @@ async def seed_default(db: AsyncIOMotorDatabase, asset: dict[str, Any]) -> str:
         return "kept"
 
     await db.art_assets.update_one(
-        {"id": asset["id"], "updatedBy": "seed", "deletedAt": None},
+        {"id": asset["id"], "updatedBy": existing.get("updatedBy"), "seedHash": existing.get("seedHash"), "deletedAt": None},
         {
             "$set": {
                 "category": asset["category"],
                 "markup": asset["markup"],
                 "updatedAt": timestamp,
+                "updatedBy": "seed",
                 "seedHash": digest,
             },
             "$inc": {"rev": 1},

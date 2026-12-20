@@ -42,7 +42,7 @@
         }
       },
       "difficulty": "Easy",
-      "icon": "⭐",
+      "icon": "counting-count-row",
       "iconName": "star",
       "iconTone": "amber",
       "pedagogyTip": "The last number named represents the whole group (cardinality). Keep your finger taps in sync with the numbers!",
@@ -114,7 +114,7 @@
         }
       },
       "difficulty": "Easy",
-      "icon": "✨",
+      "icon": "counting-count-scatter",
       "iconName": "sparkles",
       "iconTone": "cyan",
       "pedagogyTip": "Scanning in an orderly way (like top to bottom) helps count scattered items accurately.",
@@ -184,7 +184,7 @@
         }
       },
       "difficulty": "Easy",
-      "icon": "⚖️",
+      "icon": "counting-compare",
       "iconName": "scale",
       "iconTone": "indigo",
       "pedagogyTip": "Spreading items out might make a group look bigger, but the actual count stays exactly the same!",
@@ -238,7 +238,7 @@
         }
       },
       "difficulty": "Medium",
-      "icon": "🎲",
+      "icon": "counting-dice",
       "iconName": "dice",
       "iconTone": "purple",
       "pedagogyTip": "Recognizing dot patterns right away (subitizing) builds strong mental number pictures.",
@@ -298,7 +298,7 @@
         }
       },
       "difficulty": "Medium",
-      "icon": "⚡",
+      "icon": "counting-quick-dots",
       "iconName": "zap",
       "iconTone": "amber",
       "pedagogyTip": "Seeing dot groups at a glance helps you think of numbers as solid quantities.",
@@ -355,7 +355,7 @@
         }
       },
       "difficulty": "Medium",
-      "icon": "🔮",
+      "icon": "counting-two-colours",
       "iconName": "circleDot",
       "iconTone": "pink",
       "pedagogyTip": "Seeing numbers as two parts (like 5 is 3 and 2) makes mental addition fast and easy.",
@@ -411,7 +411,7 @@
         }
       },
       "difficulty": "Hard",
-      "icon": "🛸",
+      "icon": "counting-frame-five",
       "iconName": "rocket",
       "iconTone": "cyan",
       "pedagogyTip": "Seeing numbers using 5 (like 8 is 5 + 3) makes mental math simple.",
@@ -468,7 +468,7 @@
         }
       },
       "difficulty": "Hard",
-      "icon": "🔋",
+      "icon": "counting-friends-of-ten",
       "iconName": "battery",
       "iconTone": "emerald",
       "pedagogyTip": "Pairs that make 10 (like 7 + 3 and 6 + 4) are key building blocks for all math!",
@@ -523,7 +523,7 @@
         }
       },
       "difficulty": "Hard",
-      "icon": "🛰️",
+      "icon": "counting-teen",
       "iconName": "boxes",
       "iconTone": "indigo",
       "pedagogyTip": "Every teen number is simply 'one ten and some ones'. Double ten-frames show this clearly.",
@@ -588,7 +588,7 @@
         }
       },
       "difficulty": "Advanced",
-      "icon": "🐸",
+      "icon": "counting-hops",
       "iconName": "footprints",
       "iconTone": "emerald",
       "pedagogyTip": "Skip counting creates equal steps in your mind and prepares you for multiplication.",
@@ -647,7 +647,7 @@
         }
       },
       "difficulty": "Advanced",
-      "icon": "🌊",
+      "icon": "counting-big-hops",
       "iconName": "waves",
       "iconTone": "cyan",
       "pedagogyTip": "Counting by 10s (10, 20, 30... 100) helps you navigate place value with ease.",
@@ -721,7 +721,7 @@
         }
       },
       "difficulty": "Advanced",
-      "icon": "🔍",
+      "icon": "counting-missing",
       "iconName": "search",
       "iconTone": "amber",
       "pedagogyTip": "Finding missing numbers in a line helps you understand how all numbers connect.",
@@ -780,7 +780,7 @@
         }
       },
       "difficulty": "Expert",
-      "icon": "💎",
+      "icon": "counting-ten-rod",
       "iconName": "gem",
       "iconTone": "purple",
       "pedagogyTip": "10 loose ones can be grouped together and treated as 1 single 'Ten'.",
@@ -839,7 +839,7 @@
         }
       },
       "difficulty": "Expert",
-      "icon": "🌌",
+      "icon": "counting-hundred",
       "iconName": "layers",
       "iconTone": "indigo",
       "pedagogyTip": "Expanded form (100 + 30 + 5 = 135) connects physical blocks directly to written numbers.",
@@ -885,8 +885,8 @@
           "targetObjective": "Build the number with the blocks.",
           "stepByStep": [
             "Look at your target number.",
-            "Use blocks (+), group (⚡), and break apart (🔄) to make the exact amount.",
-            "Tap Check Number to test your build."
+            "Add blocks with +. Ten ones make a ten: press \"Make a Ten\".",
+            "Press Check to test your build."
           ],
           "kidTip": "Use big blocks first, then the small ones.",
           "audioPrompt": "Place Value Master! Build the target number using hundreds, tens, and ones.",
@@ -900,7 +900,7 @@
         }
       },
       "difficulty": "Expert",
-      "icon": "👑",
+      "icon": "counting-place-value",
       "iconName": "crown",
       "iconTone": "amber",
       "pedagogyTip": "Breaking a Ten into 10 Ones is the physical secret behind subtraction regrouping.",
@@ -983,7 +983,7 @@
         }
       },
       "difficulty": "Hard",
-      "icon": "⭐",
+      "icon": "counting-count-row",
       "iconName": "star",
       "iconTone": "cyan",
       "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows a technique should not have to sit through the lesson to get at the questions. The help is removed on purpose — recalling something unaided is a different act from being walked through it, and it is the one that makes it stick.",
@@ -1043,7 +1043,7 @@
         }
       },
       "difficulty": "Hard",
-      "icon": "🎲",
+      "icon": "counting-dice",
       "iconName": "dice",
       "iconTone": "purple",
       "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows a technique should not have to sit through the lesson to get at the questions. The help is removed on purpose — recalling something unaided is a different act from being walked through it, and it is the one that makes it stick.",
@@ -1102,7 +1102,7 @@
         }
       },
       "difficulty": "Hard",
-      "icon": "🚀",
+      "icon": "counting-frame-five",
       "iconName": "rocket",
       "iconTone": "purple",
       "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows a technique should not have to sit through the lesson to get at the questions. The help is removed on purpose — recalling something unaided is a different act from being walked through it, and it is the one that makes it stick.",
@@ -1175,7 +1175,7 @@
         }
       },
       "difficulty": "Hard",
-      "icon": "🐸",
+      "icon": "counting-hops",
       "iconName": "footprints",
       "iconTone": "emerald",
       "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows a technique should not have to sit through the lesson to get at the questions. The help is removed on purpose — recalling something unaided is a different act from being walked through it, and it is the one that makes it stick.",
@@ -1224,7 +1224,7 @@
         }
       },
       "difficulty": "Hard",
-      "icon": "🧱",
+      "icon": "counting-place-value",
       "iconName": "boxes",
       "iconTone": "indigo",
       "pedagogyTip": "Practice is retrieval, not instruction, and it is open from the start: a child who already knows a technique should not have to sit through the lesson to get at the questions. The help is removed on purpose — recalling something unaided is a different act from being walked through it, and it is the one that makes it stick.",

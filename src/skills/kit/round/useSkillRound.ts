@@ -417,7 +417,9 @@ export function useSkillRound({
 
     const n = index + 1;
     clean.current.push(earned === 1 && !assisted.current);
-    const q = fns.current.nextQuestion(n, roundPace(clean.current));
+    // "Adjust to the child" is a standard switch; off, every question keeps the lesson's whole range.
+    const pace = koda.config.isEnabled("adaptive_questions", true) ? roundPace(clean.current) : 0;
+    const q = fns.current.nextQuestion(n, pace);
     setFollowUp(missedRef.current || assisted.current);
     assisted.current = false;
     missedRef.current = false;

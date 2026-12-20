@@ -28,7 +28,7 @@ export function countingVoiceLines(lang: string): VoiceLine[] {
     const thing = (code: string) => ({ thing: say(`things.${asset.key}.one`, undefined, code) });
     lines.push(pair("orbit.promptRow", thing), pair("orbit.promptScatter", thing));
   }
-  lines.push(pair("orbit.promptCompareSame"), pair("orbit.promptCompareMore"), pair("greatCounting", undefined, "correct"));
+  lines.push(pair("orbit.promptCompareSame"), pair("orbit.promptCompareMore"), pair("orbit.compareWrong"), pair("greatCounting", undefined, "correct"));
   /*
    * "Count together" in every counting activity: each line is a fixed sentence
    * for the owner to record in Voice Studio. The numbers counted along the way

@@ -5,15 +5,15 @@
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="pencilBarrel" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#B45309"/>
-      <stop offset="22%" stop-color="#FCD34D"/>
-      <stop offset="60%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#92400E"/>
+      <stop offset="0%" stop-color="#075985"/>
+      <stop offset="22%" stop-color="#7DD3FC"/>
+      <stop offset="60%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#7C5A43"/>
     </linearGradient>
     <linearGradient id="pencilWood" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#FDE8C8"/>
       <stop offset="55%" stop-color="#E9C08A"/>
-      <stop offset="100%" stop-color="#A16207"/>
+      <stop offset="100%" stop-color="#9A6B4B"/>
     </linearGradient>
     <linearGradient id="pencilFerrule" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#94A3B8"/>

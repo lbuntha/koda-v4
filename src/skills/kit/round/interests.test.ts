@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { preferInterests } from "./interests";
 
 const items = [
@@ -17,4 +17,20 @@ it("changes nothing without interests, or when nothing (or everything) matches",
   expect(preferInterests(items, tags, { interests: null })).toBe(items);
   expect(preferInterests(items, tags, { interests: ["food"], random: () => 0 })).toBe(items);
   expect(preferInterests(items, tags, { interests: ["animals", "nature", "drawing"], random: () => 0 })).toBe(items);
+});
+
+describe("the skill's \"Follow interests\" switch", () => {
+  it("offers every item when the switch is off", async () => {
+    const { SkillStoreAPI } = await import("../../../lib/skillStore");
+    await import("../../registry"); // registers counting with the store
+    const items = [{ id: "fish", tags: ["animals"] }, { id: "sun", tags: ["nature"] }];
+    const tagged = (i: { tags: string[] }) => i.tags as never;
+    expect(preferInterests(items, tagged, { interests: ["animals"], random: () => 0, skillId: "counting" })).toHaveLength(1);
+    SkillStoreAPI.setFeatureState("counting", "follow_interests", false);
+    try {
+      expect(preferInterests(items, tagged, { interests: ["animals"], random: () => 0, skillId: "counting" })).toHaveLength(2);
+    } finally {
+      SkillStoreAPI.setFeatureState("counting", "follow_interests", true);
+    }
+  });
 });

@@ -6,12 +6,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skillsDir = path.join(root, "src", "skills");
 const target = path.join(root, "server", "app", "skill_defaults.json");
 
+// The kit's shared features and settings, filled in exactly as the app does.
+const { expandStandard } = await import(path.join(root, "src", "skills", "kit", "standard", "expand.mjs"));
+const standard = JSON.parse(await fs.readFile(path.join(root, "src", "skills", "kit", "standard", "standard.json"), "utf8"));
+
 const skills = [];
 for (const entry of await fs.readdir(skillsDir, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;
   const manifestPath = path.join(skillsDir, entry.name, "manifest.json");
   try {
-    const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+    const manifest = expandStandard(JSON.parse(await fs.readFile(manifestPath, "utf8")), standard);
     if (manifest.id !== entry.name) {
       throw new Error(`manifest id "${manifest.id}" does not match folder "${entry.name}"`);
     }
