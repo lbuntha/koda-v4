@@ -8,6 +8,8 @@ import dotenv from "dotenv";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { generate as generateRebus } from "./src/rebus/generate/pipeline";
 import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
+import { LOCAL_VOX, localVoiceAccess, savedProfiles, voiceCatalog, VOICE_ID } from "./src/library/voxCatalog";
+import { voxCredentials } from "./src/library/voxProvider";
 import { voxReadinessError } from "./src/library/voxReadiness";
 import { soundVoicePrompt } from "./src/soundNames/voicePrompt";
 
@@ -180,7 +182,7 @@ async function providerKey(which: AiCredential, authorization?: string): Promise
 }
 
 /** Providers a person can keep their own key for (Settings → My AI keys). */
-const PERSONAL_PROVIDERS = new Set<AiCredential>(["gemini", "openai", "anthropic"]);
+const PERSONAL_PROVIDERS = new Set<AiCredential>(["gemini", "openai", "anthropic", "vox"]);
 
 /**
  * The signed-in person's own key for a provider. `shared` says whether, without
@@ -224,7 +226,8 @@ async function studioGeminiKey(authorization?: string): Promise<KeyLookup> {
 }
 
 /** Which personal key a Studio request will spend: fixed by the route, else the provider it asks for. */
-function studioProvider(path: string, asked: unknown): "gemini" | "openai" | "anthropic" | undefined {
+function studioProvider(path: string, asked: unknown): "gemini" | "openai" | "anthropic" | "vox" | undefined {
+  if (path === "/api/library/voice/vox" || (path === "/api/trace/voice" && asked === "vox")) return "vox";
   if (path.endsWith("/openai")) return "openai";
   if (path.endsWith("/gemini") || path === "/api/library/voice" || path.startsWith("/api/trace/stroke-order")
     || path === "/api/trace/colour-steps" || path === "/api/trace/colouring-page") return "gemini";
@@ -239,7 +242,7 @@ function studioProvider(path: string, asked: unknown): "gemini" | "openai" | "an
 const STUDIO_AI_ROUTES = new Set([
   "/api/trace/stroke-order", "/api/trace/colour-steps", "/api/trace/colouring-page", "/api/trace/voice",
   "/api/art/generate", "/api/rebus/generate",
-  "/api/library/story", "/api/library/draft", "/api/library/voice", "/api/library/voice/openai",
+  "/api/library/story", "/api/library/draft", "/api/library/voice", "/api/library/voice/openai", "/api/library/voice/vox",
   "/api/library/image/gemini", "/api/library/image/prompt", "/api/library/image/openai",
   "/api/library/match-question", "/api/library/word-notes", "/api/library/correct-question",
   "/api/path/suggest",
@@ -1127,40 +1130,49 @@ async function libraryOperatorOnly(req: express.Request, res: express.Response):
 }
 
 /** Vox needs an address and a key; without both there is nothing to ask. Answers them, or refuses. */
-async function voxConfig(req: express.Request, res: express.Response): Promise<{ url: string; key: string } | null> {
-  const [url, key] = await Promise.all([providerKey("voxUrl", req.headers.authorization), providerKey("vox", req.headers.authorization)]);
-  if (url.key && key.key) {
-    const address = url.key.replace(/\/+$/, "");
-    const message = await voxReadinessError(address);
-    if (!message) return { url: address, key: key.key };
-    res.status(503).json({ error: { code: "vox_not_ready", message } });
+async function voxConfig(studio: "library" | "trace", req: express.Request, res: express.Response): Promise<{ url: string; key: string } | null> {
+  const auth = req.headers.authorization;
+  if (!TUTOR_SERVICE_TOKEN) {
+    res.status(503).json({ error: { code: "no_service_token", message: "Configure the Studio service token to use saved VoxCPM keys." } });
     return null;
   }
-  res.status(503).json({ error: { code: "vox_not_configured", message: "The Vox voice service is not set up. Add its address and key in Admin → API keys." } });
+  const credentials = await voxCredentials(await personalKey("vox", auth), studio, async () => {
+    const [url, key] = await Promise.all([providerKey("voxUrl", auth), providerKey("vox", auth)]);
+    return { url: url.key, key: key.key };
+  });
+  if (!credentials) {
+    res.status(403).json({ error: { code: "own_key_required", message: "Add your VoxCPM key in Settings → My AI keys." } });
+    return null;
+  }
+  const message = await voxReadinessError(credentials.url);
+  if (!message) return credentials;
+  res.status(503).json({ error: { code: "vox_not_ready", message } });
   return null;
 }
 
 /** The voices Vox has, trimmed to what the studio shows. */
 app.get("/api/library/voices", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
   if (!(await libraryOperatorOnly(req, res))) return;
-  const vox = await voxConfig(req, res);
+  if (req.query.source === "local") {
+    if (!(await localVoiceAccess(API_URL, req.headers.authorization))) return res.json({ voices: [] });
+    try {
+      return res.json({ voices: voiceCatalog([], await savedProfiles(LOCAL_VOX), true) });
+    } catch {
+      return res.status(503).json({ error: { message: "Local saved voices are unavailable. Check VoxCPM on port 8020." } });
+    }
+  }
+  const vox = await voxConfig("library", req, res);
   if (!vox) return;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20_000);
   try {
-    const reply = await fetch(`${vox.url}/v1/voices`, { headers: { "X-API-Key": vox.key }, signal: controller.signal });
+    const reply = await fetch(`${vox.url}/v1/voices`, { redirect: "error", headers: { "X-API-Key": vox.key }, signal: controller.signal });
     if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Vox answered ${reply.status}.` } });
     const body = (await reply.json()) as { voices?: Array<Record<string, unknown>> };
-    const voices = (body.voices ?? []).flatMap((v) =>
-      typeof v.voice_id === "string" && VOX_VOICE_ID.test(v.voice_id)
-        ? [{
-            id: v.voice_id,
-            name: String(v.name ?? v.voice_id).slice(0, 80),
-            category: String(v.category ?? "").slice(0, 80),
-            description: String(v.description ?? "").slice(0, 240),
-          }]
-        : [],
-    );
+    // /v1 includes profiles on newer servers. Merge Studio's list for older deployments.
+    const saved = await savedProfiles(vox.url, vox.key).catch(() => []);
+    const voices = voiceCatalog(body.voices ?? [], saved);
     res.json({ voices });
   } catch (error: any) {
     console.error("Error in /api/library/voices:", error);
@@ -1173,18 +1185,30 @@ app.get("/api/library/voices", async (req, res) => {
 /** One line read in a Vox voice. Answers the WAV itself. */
 app.post("/api/library/voice/vox", async (req, res) => {
   const text = String(req.body?.text ?? "").trim().slice(0, 400);
-  const voiceId = String(req.body?.voiceId ?? "");
+  const selected = String(req.body?.voiceId ?? "");
+  const local = selected.startsWith("local:");
+  const voiceId = local ? selected.slice(6) : selected;
   if (!text) return res.status(400).json({ error: { code: "no_text", message: "Nothing to read." } });
-  if (!VOX_VOICE_ID.test(voiceId)) return res.status(400).json({ error: { code: "bad_voice", message: "Choose a voice." } });
+  if (!VOICE_ID.test(voiceId)) return res.status(400).json({ error: { code: "bad_voice", message: "Choose a voice." } });
   if (!(await libraryOperatorOnly(req, res))) return;
-  const vox = await voxConfig(req, res);
-  if (!vox) return;
+  let vox: { url: string; key?: string } | null;
+  if (local) {
+    if (!(await localVoiceAccess(API_URL, req.headers.authorization))) return res.sendStatus(403);
+    const message = await voxReadinessError(LOCAL_VOX);
+    if (message) return res.status(503).json({ error: { message } });
+    const profiles = await savedProfiles(LOCAL_VOX).catch(() => []);
+    if (!profiles.some((p) => p.id === voiceId)) return res.status(404).json({ error: { message: "Refresh saved voices and choose an available voice." } });
+    vox = { url: LOCAL_VOX };
+  } else {
+    vox = await voxConfig("library", req, res);
+    if (!vox) return;
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), VOX_TIMEOUT_MS);
   try {
     const reply = await fetch(`${vox.url}/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
       method: "POST",
-      headers: { "X-API-Key": vox.key, "Content-Type": "application/json" },
+      redirect: "error", headers: { ...(vox.key ? { "X-API-Key": vox.key } : {}), "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
       signal: controller.signal,
     });
@@ -1489,11 +1513,11 @@ app.post("/api/trace/voice", async (req, res) => {
       audio = pcm ? pcmWav(pcm) : Buffer.alloc(0);
     } else if (provider === "vox") {
       if (!VOX_VOICE_ID.test(voice)) return res.status(400).json({ error: { code: "bad_voice", message: "Choose a Vox voice." } });
-      const vox = await voxConfig(req, res);
+      const vox = await voxConfig("trace", req, res);
       if (!vox) return;
       const reply = await fetch(`${vox.url}/v1/text-to-speech/${encodeURIComponent(voice)}`, {
         method: "POST",
-        headers: { "X-API-Key": vox.key, "Content-Type": "application/json" },
+        redirect: "error", headers: { "X-API-Key": vox.key, "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
         signal: controller.signal,
       });
@@ -1536,10 +1560,10 @@ app.get("/api/trace/voices", async (req, res) => {
   const authorization = req.headers.authorization;
   if (!authorization) return res.status(401).json({ error: { code: "sign_in", message: "Sign in to use the AI voice." } });
   if (!(await traceAiAllowed(authorization, res, "AI voices"))) return;
-  const vox = await voxConfig(req, res);
+  const vox = await voxConfig("trace", req, res);
   if (!vox) return;
   try {
-    const reply = await fetch(`${vox.url}/v1/voices`, { headers: { "X-API-Key": vox.key }, signal: AbortSignal.timeout(20_000) });
+    const reply = await fetch(`${vox.url}/v1/voices`, { redirect: "error", headers: { "X-API-Key": vox.key }, signal: AbortSignal.timeout(20_000) });
     if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Vox answered ${reply.status}.` } });
     const body = (await reply.json()) as { voices?: Array<Record<string, unknown>> };
     res.json({

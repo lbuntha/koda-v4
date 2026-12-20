@@ -1,6 +1,6 @@
 """A person's own AI keys: Settings → My AI keys.
 
-Content makers (`content:write`) can save a Gemini, OpenAI or Claude key of
+Content makers (`content:write`) can save a Gemini, OpenAI, Claude or VoxCPM key of
 their own; the Studio's AI then calls with it instead of Koda's, so their
 books, quizzes, Trace and art are paid from their account. Without one, only
 the Koda owner (`ai:shared`) falls back to the key in Admin → API keys;
@@ -29,7 +29,7 @@ from app.services import key_box
 
 router = APIRouter(prefix="/me/ai-keys", tags=["my ai keys"], dependencies=[AUTHENTICATED])
 
-Provider = Literal["gemini", "openai", "anthropic"]
+Provider = Literal["gemini", "openai", "anthropic", "vox"]
 CanMake = Annotated[Principal, Depends(require("content:write"))]
 
 
@@ -103,6 +103,8 @@ async def resolve_key(
     value = key_box.unseal(row["sealed"]) if row else None
     if value:
         return {"value": value}
+    if provider == "vox" and row is not None:
+        raise Forbidden("Save your VoxCPM key again in Settings → My AI keys.", "unreadable_vox_key")
     if principal_can(p, "ai:shared"):
         # The Koda owner: the app server uses Koda's own key instead.
         raise NotFound("No personal key for this provider.", "no_personal_key")

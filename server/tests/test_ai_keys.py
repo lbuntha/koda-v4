@@ -100,3 +100,28 @@ async def test_only_the_koda_owner_falls_back_to_kodas_key(client, db):
     # The owner, with no key of their own, is told to use Koda's (404); an admin is refused.
     assert (await _resolve(client, owner)).status_code == 404
     assert (await _resolve(client, admin)).json()["error"]["code"] == "own_key_required"
+
+
+async def test_voxcpm_key_is_private_and_removable(client, db):
+    ana = await _login(client, db, "ana@example.com", platform_role="creator")
+    ben = await _login(client, db, "ben@example.com", platform_role="creator")
+    path = "/me/ai-keys/vox"
+    saved = await client.put(path, json={"key": KEY}, headers=ana)
+    assert saved.status_code == 200 and saved.json()["last4"] == "abcd"
+    listed = (await client.get("/me/ai-keys", headers=ana)).json()
+    assert listed["keys"][0]["provider"] == "vox" and KEY not in str(listed)
+    assert KEY not in str(await db.user_ai_keys.find_one({"provider": "vox"}))
+    assert (await _resolve(client, ben, "vox")).status_code == 403
+    assert (await _resolve(client, ana, "vox", "wrong-token")).status_code == 403
+    assert (await _resolve(client, ana, "vox")).json()["value"] == KEY
+    assert (await client.delete(path, headers=ana)).status_code == 204
+    assert (await _resolve(client, ana, "vox")).status_code == 403
+
+
+async def test_unreadable_personal_vox_key_does_not_enable_shared_fallback(client, db):
+    owner = await _login(client, db, "core@example.com", platform_role="core")
+    await client.put("/me/ai-keys/vox", json={"key": KEY}, headers=owner)
+    await db.user_ai_keys.update_one({"provider": "vox"}, {"$set": {"sealed": "unreadable"}})
+    result = await _resolve(client, owner, "vox")
+    assert result.status_code == 403
+    assert result.json()["error"]["code"] == "unreadable_vox_key"

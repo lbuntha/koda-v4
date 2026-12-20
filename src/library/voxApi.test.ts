@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { OPENAI_VOICES, fetchVoxVoices, openaiVoice, orderedFor, voiceLanguage, voxVoice, type VoxVoice } from "./voxApi";
+import { OPENAI_VOICES, fetchVoxVoices, mergeVoxVoices, openaiVoice, orderedFor, voiceLanguage, voxVoice, type VoxVoice } from "./voxApi";
 
 vi.mock("../lib/tutorApi", () => ({ tutorHeaders: async () => ({ Authorization: "Bearer t" }) }));
 
@@ -9,6 +9,16 @@ const v = (name: string): VoxVoice => ({ id: name, name, category: "", descripti
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Vox voices", () => {
+  it("prefers the hosted copy of a synced voice and preserves local-only actors and presets", () => {
+    const local = { ...v(" Pitou_kh "), id: "local:abc", group: "local" } as const;
+    const hosted = { ...v("Pitou_kh"), id: "hosted", group: "saved" } as const;
+    const other = { ...local, id: "local:def", name: "Sophea -kh" };
+    const preset = { ...v("Storyteller"), group: "ready" } as const;
+    expect(mergeVoxVoices([local, hosted, other, preset])).toEqual([{ ...hosted, localAlias: local.id }, other, preset]);
+    expect(mergeVoxVoices([hosted, { ...local, id: "local:hosted", name: "Renamed" }])).toEqual([{ ...hosted, localAlias: "local:hosted" }]);
+    expect(mergeVoxVoices([local, other])).toEqual([local, other]);
+  });
+
   it("reads a voice's language from its name, when its name says", () => {
     expect(voiceLanguage("Pitou_kh")).toBe("km");
     expect(voiceLanguage("Selana -kh")).toBe("km");
@@ -30,6 +40,7 @@ describe("Vox voices", () => {
     await fetchVoxVoices();
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("/api/library/voices");
+    expect(init.cache).toBe("no-store");
     expect(JSON.stringify(init.headers)).not.toMatch(/vox_live|X-API-Key/i);
   });
 
