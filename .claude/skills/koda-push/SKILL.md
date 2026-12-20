@@ -1,11 +1,13 @@
 ---
 name: koda-push
-description: Use when the owner says "push to github", "push to vps", "deploy", "ship it", or asks whether main, buntha, kakada and the VPS are up to date in koda-v4.
+description: Use when the owner says "push to github", "push to vps", "deploy", "ship it", or asks whether main, buntha, kakada, pitou and the VPS are up to date in koda-v4.
 ---
 
 # Koda push
 
-GitHub `main`, `buntha`, `kakada` and the VPS stay on **one tested commit**.
+GitHub `main`, `buntha`, `kakada`, `pitou` and the VPS stay on **one tested commit**.
+Friends push to `kakada` and `pitou`; GitHub tests every push to those
+branches (tests only, no deploy), so a break shows up for whoever pushed it.
 `deploy/ship.sh` does the whole job; run it, don't do the steps by hand.
 
 | Owner says | Run |
@@ -14,10 +16,10 @@ GitHub `main`, `buntha`, `kakada` and the VPS stay on **one tested commit**.
 | "push to vps" / "deploy" | `deploy/ship.sh vps` (does the GitHub push too) |
 | "are they up to date?" | `deploy/ship.sh status` |
 
-The script merges friends' work (origin/kakada, origin/buntha) into local main
+The script merges friends' work (origin/kakada, origin/pitou, origin/buntha) into local main
 in a clean worktree, runs quick checks on that exact commit (app type-check +
 vitest files beside the changed code; API ruff, start check + pytest files for
-changed modules, in the dev api image), pushes it to all three branches at
+changed modules, in the dev api image), pushes it to all four branches at
 once, and for `vps` starts GitHub's deploy run (full tests → images built on
 GitHub → the VPS pulls them via `deploy/vps/activate.sh`), waits for it
 and confirms the VPS really runs it. A passed commit is remembered, so `vps`
@@ -55,9 +57,9 @@ right after `github` skips the tests.
   deploy any way but through `deploy/ship.sh vps`.
 - `--build-on-mac` (build on this Mac) unless GitHub is down and the owner
   agrees: it is slow on 8 GB and stops if the internet drops.
-- Force-push, or push only one of the three branches.
+- Force-push, or push only some of the four branches.
 
 ## Report
 
-One short line per target, e.g. "GitHub main/buntha/kakada = 1a2b3c4d; VPS = 1a2b3c4d, healthy",
+One short line per target, e.g. "GitHub main/buntha/kakada/pitou = 1a2b3c4d; VPS = 1a2b3c4d, healthy",
 plus any uncommitted-files note the script printed.
