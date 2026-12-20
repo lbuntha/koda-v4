@@ -78,8 +78,8 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 
 | Phase | Scope | Complete when |
 | --- | --- | --- |
-| [ ] SC1 | Learning destinations and activities | Home and City Hall show the same plan. School and Library can launch an exact planned lesson or book. Direct and city starts produce the same progress. |
-| [ ] SC2 | Smart destinations and routes | A selected task survives a redirect, bridge closure or venue change. Direct start remains available without a viable route. |
+| [x] SC1 | Learning destinations and activities | Home and City Hall show the same plan. School and Library can launch an exact planned lesson or book. Direct and city starts produce the same progress. |
+| [x] SC2 | Smart destinations and routes | A selected task survives a redirect, bridge closure or venue change. Direct start remains available without a viable route. |
 | [ ] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
 | [ ] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
 | [ ] SC5 | Camera and destination UI | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
@@ -136,4 +136,10 @@ npm test -- --maxWorkers=2 src/lib/todayPlan.test.ts src/lib/todayPlanSync.test.
 2. Visit School and Library. Check Go in opens the usual catalog and Today’s Plan offers the matching work. Confirm Start here opens the correct lesson or book in both languages.
 3. Compare completion with direct study. Check interrupted work, two rapid taps, a second-device completion, reconnect, rewards and learner isolation. Record timing and device details.
 
-**Next** — Review and merge `sc1/01-plan`, `sc1/04-scenarios`, `sc1/02-destinations`, `sc1/03-activity-card` and `sc1/05-integration` in order. A takes SC1-06 acceptance. B can work on SC2-00 through SC2-04 independently from main. See the [team plan](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board). Travel integration waits for SC2-05. C4 and M3.2 stay paused. No VPS deployment or phone checks were performed.
+**SC2 check · 2026-12-21** — On a local copy of `84c0ec44` at phone width, City Hall showed the next step with Walk and Study times kept apart. Walk reached the Koda School door, Start here stayed available while walking, Choose another opened the plan list, and the coin count did not change. All 221 City tests passed and every travel label has Khmer. Open: the Run and zoom buttons cover the left edge of the plan card on phones. SC2 reached the VPS the same day.
+
+**SC3-01 handoff · 2026-12-21** — [doorWaiting](../src/world/city/doorWaiting.ts) gives each walker their own spot beside the door, keeps it while they stay, and frees it when they are redirected, leave or go in. It never hands out the doorway: with no safe spot left it returns none. Koda then reports the trip as blocked, so Start here stays the way in, and a friend's avatar waits where it is instead of in the entrance. The scene already reserved and released spots for Koda and online friends; the doorway fallback was the gap.
+
+**SC3-01 local checks** — Six new [door waiting tests](../src/world/city/doorWaiting.test.ts) cover two walkers at one door, a redirect, a departure, people already standing there, no safe spot and eight walkers at once. All 227 City tests passed in 22 files. `npm run lint` passed. A busy door with two real devices remains for SC3-04.
+
+**Next** — SC3-02: Start, Later, another place and Go home at the door, tested at a crowded door, with reduced motion and in both languages. Fold in the plan card overlap fix if B has not landed it. Then SC3-03 (return and progress) and SC3-04 (pilot with B). C4 and M3.2 stay paused.

@@ -7,7 +7,12 @@ type Point = Pick<Vec3, "x" | "z">;
 export function doorWaiting(frontOf: (id: CityPlaceId) => Vec3, valid: (spot: Point) => boolean = () => true, lookup = placeById) {
   const spots = new Map<string, { place: CityPlaceId; at: Vec3 }>();
 
-  function reserve(who: string, place: CityPlaceId, occupied: readonly Point[]) {
+  /**
+   * A free spot beside `place`'s door, kept for `who` until they go elsewhere or
+   * are released. Null when no safe spot is left: the doorway itself is never
+   * handed out, because someone standing in it blocks everyone going in or out.
+   */
+  function reserve(who: string, place: CityPlaceId, occupied: readonly Point[]): Vec3 | null {
     const current = spots.get(who);
     if (current?.place === place) return current.at;
     spots.delete(who);
@@ -25,7 +30,7 @@ export function doorWaiting(frontOf: (id: CityPlaceId) => Vec3, valid: (spot: Po
       spots.set(who, { place, at });
       return at;
     }
-    return front;
+    return null;
   }
 
   return { reserve, release: (who: string) => spots.delete(who) };

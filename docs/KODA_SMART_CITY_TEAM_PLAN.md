@@ -24,7 +24,7 @@ For an existing checkout, check `git status` first. Preserve outstanding work be
 
 | Stage | A · SC1 | B · SC2 |
 | --- | --- | --- |
-| Current | Review the local SC1-01 through SC1-05 branches, then run SC1-06. | Start SC2-00 on main using synthetic destinations. |
+| Current | SC3-01 ready for review on `sc3/01-waiting`. Next SC3-02. | SC2-00 through SC2-05 merged and on the VPS (`84c0ec44`). Fix the Run and zoom buttons covering the plan card on phones. |
 | Independent work | SC1-05 wiring and SC1-06 acceptance without travel | SC2-01 routing, SC2-02 controls, SC2-03 trip lifecycle, SC2-04 navigation tests |
 | SC2-05 joint integration | Bind the selected activity and revalidate it before launch | Connect travel controls and trip results, then verify with A |
 | After SC2 acceptance | SC3 arrival, queues and progress | Review navigation compatibility and assist with device checks |
@@ -104,7 +104,7 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC2-03 | B | SC2-02 | Cancel and supersede trips. Ignore stale results after redirects, reconnects or backgrounding. |
 | SC2-04 | B | SC2-03 | Test routing and controls with mocks, including blocked travel, cancellation, late arrival and direct fallback without WebGL. |
 | SC2-05 | B with A | SC2-04, SC1 accepted | Integrate both tracks. B verifies redirects preserve the task and blocked paths allow direct start. A rechecks learner, day, plan, content and completion after travel, reconnect, backgrounding or learner changes. Test stale selections independently of the scene. |
-| SC3-01 | A | SC2 accepted | Reserve and release waiting spots. Prove two walkers leave the entrance clear through redirects and departures. |
+| SC3-01 | A | SC2 accepted | Ready for review. Reserve and release waiting spots. Prove two walkers leave the entrance clear through redirects and departures. |
 | SC3-02 | A | SC3-01 | Present Start, Later, alternate venue and return choices. Test crowded doors, reduced motion and both languages. |
 | SC3-03 | A | SC2 accepted | Refresh verified progress on return. Preserve unfinished work, suppress duplicate celebrations and offer a break when done. |
 | SC3-04 | A | SC3-01, SC3-02, SC3-03 | Run the [full pilot checklist](KODA_SMART_CITY_LEARNING_PLAN.md#first-playable-milestone--sc1sc3) with B. Record remaining failures and device evidence before closing the pilot. |
@@ -153,4 +153,6 @@ For SC1-06, use the recorder to check that Later and unavailable work make zero 
 
 **SC1-05 handoff** — [PlanActivity](../src/world/city/learning/PlanActivity.tsx) reads the live provider, offers the next recommendation and uses the existing plan list for Choose another. The [launcher](../src/world/city/learning/launch.ts) checks identity, content, completion and study time at tap. [App targets](../src/world/stepTarget.ts) select the exact lesson level, book or collection. See [live provider tests](../src/world/city/learning/livePlan.test.tsx) and [screen tests](../src/world/city/learning/launcher.test.tsx).
 
-**Current handoff · 2026-12-19** — SC1-01 through SC1-05 are local. A takes SC1-06 after review and merge. B can continue SC2-00 through SC2-04 from main independently. Travel integration waits for SC2-05. Keep C4 and M3.2 paused. No release is scheduled.
+**Current handoff · 2026-12-21** — SC1 and SC2 (SC2-00 through SC2-05) are on main and the VPS at `84c0ec44`. SC3-01 is on `sc3/01-waiting` for review. A continues with SC3-02. B fixes the phone overlap of the Run and zoom buttons on the plan card.
+
+**Earlier handoff · 2026-12-19** — SC1-01 through SC1-05 are local. A takes SC1-06 after review and merge. B can continue SC2-00 through SC2-04 from main independently. Travel integration waits for SC2-05. Keep C4 and M3.2 paused. No release is scheduled.
