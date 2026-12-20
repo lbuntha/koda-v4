@@ -16,6 +16,12 @@ import {
   playChrome,
   guideSetup,
   useGuide,
+  useTogether,
+  TogetherCue,
+  TOGETHER_RING,
+  TOGETHER_WAITING,
+  adaptRange,
+  type Pace,
 } from "../../kit";
 import { SvgAsset } from "../../../assets/svg";
 import { SCENE } from "../internal/data/countingLayout";
@@ -73,7 +79,10 @@ const rangeOr = (range: [number, number] | undefined, lo: number, hi: number) =>
   randomInt(range?.[0] ?? lo, range?.[1] ?? hi);
 const sample = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
 
-export const buildQuestion = (setup: FroggySetup, index: number): LineQuestion => {
+export const buildQuestion = (setup: FroggySetup & { pace?: Pace }, index: number): LineQuestion => {
+  /** How the round is going (kit `roundPace`), passed in by the round; never set by a lesson. */
+  const pace = setup.pace;
+  const locked = Boolean((setup as { seed?: string }).seed);
   const mode = modeAt<NumberLineMode>(
     { mode: setup.mode, modes: (setup as { modes?: NumberLineMode[] }).modes },
     index,
@@ -155,9 +164,9 @@ export const buildQuestion = (setup: FroggySetup, index: number): LineQuestion =
 
   const perStep = setup.hopRangeByStep?.[String(step)];
   const hops = perStep
-    ? randomInt(perStep[0], perStep[1])
+    ? randomInt(...adaptRange(perStep, pace, locked))
     : setup.hopRange
-      ? rangeOr(setup.hopRange, 4, 6)
+      ? rangeOr(adaptRange(setup.hopRange, pace, locked), 4, 6)
       : step === 2
         ? randomInt(4, 6)
         : randomInt(3, 5);
@@ -334,7 +343,7 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
     // The lesson's own spoken instruction, said once as the round opens.
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number) => buildQuestion(setup, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);
@@ -342,6 +351,35 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
   });
 
   const question = round.question as LineQuestion;
+
+  /*
+   * "Count together" for the missing number, after a second wrong answer. The
+   * child taps each number in the sequence as Koda reads it, left to right;
+   * then Koda names the rule ("It goes up by 5 each time") and the child finds
+   * the gap themselves. Koda never says the missing number: finding it is the
+   * last step, and it stays the child's.
+   *
+   * Hops have no wrong answer (one button, always forward), so nothing here
+   * for them.
+   */
+  const sequence = question.sequence ?? [];
+  const togetherOrder = question.mode === "missing"
+    ? sequence.flatMap((v, i) => (v === null ? [] : [i]))
+    : [];
+  const goingDown = sequence.length > 1 && (sequence.find((v) => v !== null) ?? 0) > (sequence.filter((v) => v !== null).at(-1) ?? 0);
+  const together = useTogether({
+    questionId: question.id,
+    order: togetherOrder,
+    useSupport: round.useSupport,
+    sayStart: () => koda.speech.say(tc("numberline.together.start")),
+    sayStep: (n) => koda.speech.say(String(sequence[togetherOrder[n - 1]] ?? "")),
+    sayDone: () => koda.speech.say(tc(goingDown ? "numberline.together.doneDown" : "numberline.together.doneUp", { step: Math.abs(question.step) })),
+    onStep: () => {
+      playChrome(koda, "clink");
+      koda.haptics.tap();
+    },
+  });
+  const answerWaits = together.active && !together.done;
 
   // This preference controls automatic coaching. The worked example is available on request.
   const guideCfg = guideSetup(params);
@@ -362,7 +400,7 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
     target: question.mode === "missing" ? -1 : hop + 1,
     progress: hop,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || together.active,
     useSupport: round.useSupport,
   });
 
@@ -485,6 +523,13 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
       guideExample={countingExample(question.mode, Math.abs(question.step) || 2)}
+      together={practising || question.mode !== "missing" ? undefined : {
+        label: tc("together.label"),
+        start: () => {
+          restart();
+          together.start();
+        },
+      }}
       onStartOver={
         !round.feedback && (hop > 0 || guess !== null) ? restart : undefined
       }
@@ -585,27 +630,39 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
           {/* Same centred-overflow trap as the hop strip above, and the same
               fix: a six-tile sequence is wider than a phone, and the tile the
               child has to fill can be the one clipped off the left. */}
+          {answerWaits && <TogetherCue text={tc("numberline.together.tap")} />}
           <div
             className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-3 sm:gap-3 px-4 py-7 ${SCENE}`}
           >
-            {(question.sequence ?? []).map((val, idx) => (
-              <motion.div
+            {(question.sequence ?? []).map((val, idx) => {
+              const walking = together.active && val !== null;
+              const glowing = together.glowing === idx;
+              const read = together.counted.includes(idx);
+              return (
+              <motion.button
+                type="button"
                 key={idx}
+                disabled={!walking}
+                onClick={walking ? () => together.tap(idx) : undefined}
+                aria-label={walking && glowing ? `${val}, ${tc("numberline.together.tap")}` : undefined}
                 animate={val === null ? { scale: [1, 1.04, 1] } : {}}
                 transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl border-2 flex flex-col items-center justify-center font-black text-lg shrink-0 ${
+                className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl border-2 flex flex-col items-center justify-center font-black text-lg shrink-0 disabled:cursor-default ${
                   val === null
                     ? "bg-violet-400/20 border-violet-500 text-slate-800 dark:text-violet-200"
-                    : "bg-surface border-line text-ink"
-                }`}
+                    : read
+                      ? "bg-violet-50 border-violet-400 text-violet-900 dark:bg-violet-500/20 dark:text-violet-100"
+                      : "bg-surface border-line text-ink"
+                } ${glowing ? `${TOGETHER_RING} animate-pulse` : walking && !read ? TOGETHER_WAITING : ""}`}
               >
                 {/* The number is the answer here, so it is the whole tile —
                     a decorative glyph above it only competed for the eye. */}
                 <span className="text-2xl tabular-nums">
                   {val === null ? (guess ?? "?") : val}
                 </span>
-              </motion.div>
-            ))}
+              </motion.button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -613,6 +670,7 @@ export const FroggySkip: React.FC<ActivityProps<FroggySkipParams>> = ({
               <motion.button
                 key={opt}
                 onClick={() => answerMissing(opt)}
+                disabled={answerWaits}
                 whileHover={{ scale: 1.08, y: -2 }}
                 whileTap={{ scale: 0.88, y: 2 }}
                 transition={SPRING.tap}

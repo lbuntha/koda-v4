@@ -2,7 +2,10 @@ name: CI & Deployment
 
 on:
   push:
-    branches: [main]
+    # Friends' branches are tested on every push too, so a break shows up
+    # for whoever pushed it, not later at ship time. Tests only: images and
+    # the deploy run on main's manual run alone.
+    branches: [main, kakada, pitou]
   pull_request:
     branches: [main]
   # A push or a pull request runs the tests only. Deploying is separate:
@@ -18,6 +21,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # ship.sh pushes one commit to main and the friends' branches together.
+  # That commit is tested by main's run, so a friend branch that only
+  # received it skips the tests rather than run the same suite twice.
+  gate:
+    name: New work?
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=true
+          if [ "${{ github.event_name }}" = push ] && [ "${{ github.ref_name }}" != main ]; then
+            status="$(gh api "repos/${{ github.repository }}/compare/main...${{ github.sha }}" -q .status || echo unknown)"
+            # identical / behind: every commit here is already on main.
+            if [ "$status" = identical ] || [ "$status" = behind ]; then run=false; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "branch ${{ github.ref_name }}: run tests = $run"
+
   # The tests are split across machines that run at the same time: one job
   # type-checks and builds the app, three share the app's tests, four share
   # the API's. A full run takes ~7 minutes instead of ~25. On a manual run the
@@ -27,6 +52,8 @@ jobs:
   web:
     name: App type-check & build
     runs-on: ubuntu-latest
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -48,6 +75,8 @@ jobs:
   web-test:
     name: App tests ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -70,6 +99,8 @@ jobs:
   api:
     name: API tests ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:

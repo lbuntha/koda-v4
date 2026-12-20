@@ -253,6 +253,13 @@ export interface ActivityLesson {
   /** Only available for guided solo play. The host owns network access. */
   loadGuidance?: (taskKind: string, language: TeachingUse["language"]) => Promise<import("../lib/teachingLibrary").PublishedStrategy[]>;
   teachingBand?: TeachingBand;
+  /**
+   * "Let's do it together" has already helped this child in this lesson, so
+   * the round offers it after the first wrong answer rather than the second.
+   */
+  togetherSooner?: boolean;
+  /** The concept this lesson teaches, for the finish card's mastery meter (display only). */
+  conceptKey?: string;
   id: string;
   title: string;
   concept?: string;

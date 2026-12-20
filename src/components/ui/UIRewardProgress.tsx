@@ -12,6 +12,12 @@ export interface UIRewardProgressProps {
   tone?: RewardProgressTone;
   /** On a dark surface (the round-complete card): a see-through track and a light count. */
   onDark?: boolean;
+  /**
+   * Leave the "66 / 100" off the bar. For a bar that is a feeling rather than
+   * a count — a child's mastery meter is "Getting good", not a score — the
+   * words beside it carry the meaning and the number would only invite a grade.
+   */
+  hideCount?: boolean;
   className?: string;
 }
 
@@ -74,6 +80,7 @@ export const UIRewardProgress: React.FC<UIRewardProgressProps> = ({
   reward,
   tone = "primary",
   onDark = false,
+  hideCount = false,
   className = "",
 }) => {
   const safeMax = Math.max(1, max);
@@ -93,25 +100,27 @@ export const UIRewardProgress: React.FC<UIRewardProgressProps> = ({
         aria-valuenow={shown}
         aria-valuemin={0}
         aria-valuemax={max}
-        aria-valuetext={count}
+        aria-valuetext={hideCount ? label : count}
         className={`relative h-5 min-w-0 flex-1 overflow-hidden rounded-full ${onDark ? "bg-white/15" : "bg-slate-200 dark:bg-slate-700"}`}
       >
-        <span className={`absolute inset-0 grid place-items-center text-xs font-black tabular-nums ${onDark ? "text-white/70" : "text-slate-500 dark:text-slate-300"}`}>
-          {count}
-        </span>
+        {!hideCount && (
+          <span className={`absolute inset-0 grid place-items-center text-xs font-black tabular-nums ${onDark ? "text-white/70" : "text-slate-500 dark:text-slate-300"}`}>
+            {count}
+          </span>
+        )}
         <span
           className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${FILL[tone]}`}
           style={{ width: fill }}
         />
         {/* The white copy is clipped to exactly the fill's width, so the two
             numbers line up and the colour change follows the fill's edge. */}
-        <span
+        {!hideCount && <span
           aria-hidden="true"
           className="absolute inset-0 grid place-items-center text-xs font-black tabular-nums text-white transition-[clip-path] duration-500 ease-out motion-reduce:transition-none"
           style={{ clipPath: `inset(0 calc(100% - ${fill}) 0 0)` }}
         >
           {count}
-        </span>
+        </span>}
       </div>
       {end && <span className="-ml-2.5 h-9 w-9 shrink-0 drop-shadow-sm">{end}</span>}
     </div>

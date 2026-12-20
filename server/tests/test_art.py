@@ -102,6 +102,22 @@ async def test_a_redrawn_file_does_not_overwrite_an_operator(db):
     assert row["category"] == "food"
 
 
+async def test_a_save_that_changed_nothing_follows_the_file_again(db):
+    """A bulk save marked untouched art as an operator's; a redraw must still land."""
+    apple = next(item for item in load_defaults() if item["id"] == "apple")
+    await art_repo.seed_default(db, apple)
+    # Saved by a person with the drawing unchanged.
+    await db.art_assets.update_one({"id": "apple"}, {"$set": {"updatedBy": "u_someone"}})
+
+    assert await art_repo.seed_default(db, apple) == "kept", "same file, nothing to do"
+
+    redrawn = {**apple, "markup": "<svg viewBox='0 0 10 10'><circle r='4' fill='#EC4899'/></svg>"}
+    assert await art_repo.seed_default(db, redrawn) == "updated"
+    row = await art_repo.get(db, "apple")
+    assert row and row["markup"] == redrawn["markup"]
+    assert row["updatedBy"] == "seed"
+
+
 async def test_a_row_seeded_before_hashes_existed_converges_on_its_file(db):
     """Every deployment already running is in this state: seed-owned, no hash."""
     apple = next(item for item in load_defaults() if item["id"] == "apple")

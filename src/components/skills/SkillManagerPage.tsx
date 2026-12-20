@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import { VoiceWorkbench } from "../../voiceStudio/VoiceWorkbench";
 import { voiceLanguages } from "../../voiceStudio/prefs";
 import { SkillSubjectEditor } from "./SkillSubjectEditor";
@@ -45,7 +45,6 @@ import {
   UIDataTable,
   type UIDataTableColumn,
   UILessonIcon,
-  UIPageLoader,
   UISectionHeader,
   UISkillThumbnail,
   UIStatGrid,
@@ -70,7 +69,6 @@ import { TranslationEditor } from "../account/TranslationsPage";
 import { PicturePanel } from "../../library/studio/PicturePanel";
 import { isPhoto } from "../../library/photos";
 
-const CountingAdventure = lazy(() => import("../../skills/counting/internal/universe/CountingAdventure"));
 
 const STATUS_TONE: Record<string, "success" | "warning" | "neutral"> = {
   published: "success",
@@ -883,7 +881,6 @@ const SkillDetail: React.FC<{
   const canPublish = Boolean(session && !session.familyId && can("content:all"));
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
-  const [adventurePreviewOpen, setAdventurePreviewOpen] = useState(false);
   const isEnabled = stored?.isEnabled ?? true;
   const features = stored?.features ?? skill.features;
   const settings = { ...skill.settings, ...(stored?.settings ?? {}) };
@@ -1012,11 +1009,6 @@ const SkillDetail: React.FC<{
         {publishError && <div className={themeSystem.flash("error")}>{publishError}</div>}
 
         <div className="flex flex-wrap items-center gap-2">
-          {manifest.id === "counting" && (
-            <UIButton size="sm" variant="primary" icon={<Play />} onClick={() => setAdventurePreviewOpen(true)}>
-              {translate("skills.counting.adventure.preview")}
-            </UIButton>
-          )}
           {canPublish && (
             <UIButton
               size="sm"
@@ -1067,11 +1059,6 @@ const SkillDetail: React.FC<{
         </div>
       </div>
 
-      {adventurePreviewOpen && (
-        <Suspense fallback={<UIPageLoader label={translate("round.gettingReady")} />}>
-          <CountingAdventure preview onExit={() => setAdventurePreviewOpen(false)} />
-        </Suspense>
-      )}
 
       <UITabs items={tabs} value={tab} onChange={setTab} label={translate("admin.skillManagerPage.nameSections", { name: manifest.name })} />
 

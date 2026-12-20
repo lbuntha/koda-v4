@@ -1,4 +1,4 @@
-import { preferProven } from "../../lib/learning/teachingMemory";
+import { preferProven, togetherHelped } from "../../lib/learning/teachingMemory";
 import { teachingLibrary } from "../../lib/teachingLibrary";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "../../context/ThemeContext";
@@ -160,6 +160,11 @@ export const SkillHost: React.FC<SkillHostProps> = ({
         { skillId: lessonOwner, lessonId, conceptKey, taskKind }, language);
     };
   }, [canGuide, lessonOwner, lessonId, conceptKey, session?.learnerId]);
+  // Read once per lesson and learner: whether "together" has helped this child here before.
+  const togetherSooner = useMemo(
+    () => Boolean(canGuide && lessonId && togetherHelped(LearningLog.profile().teaching, lessonOwner, lessonId) >= 2),
+    [canGuide, lessonOwner, lessonId, session?.learnerId],
+  );
   const ownerLoaded = useLoadedSkill(ownerId);
   const activity = resolveActivity(activityRef);
   const { language } = useT();
@@ -410,6 +415,8 @@ export const SkillHost: React.FC<SkillHostProps> = ({
           lesson && {
             id: lesson.lessonId,
             teachingBand,
+            togetherSooner,
+            conceptKey,
             loadGuidance,
             // The id is a poor title, but a visibly wrong one beats a blank bar.
             title: lesson.title ?? lesson.lessonId,

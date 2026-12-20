@@ -80,6 +80,26 @@ export function recordTeaching(memory: TeachingMemory, event: LearningEvent) {
   }
 }
 
+/** The strategy id "Let's do it together" (kit `useTogether`) is recorded under. */
+export const TOGETHER_STRATEGY = "together";
+
+/**
+ * How many times working a question through together has led this child to a
+ * right answer in this lesson. A child it has helped twice gets it offered
+ * after the first wrong answer instead of the second: they are the child who
+ * needs it, and waiting for a second miss only adds a failure first.
+ */
+export function togetherHelped(memory: TeachingMemory | undefined, skillId: string, lessonId: string): number {
+  let helped = 0;
+  for (const topic of Object.values(memory ?? {})) {
+    if (topic.skillId !== skillId || topic.lessonId !== lessonId) continue;
+    for (const row of Object.values(topic.methods)) {
+      if (row.strategyId === TOGETHER_STRATEGY) helped += row.helpedCorrect;
+    }
+  }
+  return helped;
+}
+
 /** Public summaries omit transient question IDs and never expose the mutable store. */
 export function teachingResults(memory: TeachingMemory = {}) {
   return Object.values(memory).flatMap(({ skillId, lessonId, conceptKey, taskKind, methods }) =>

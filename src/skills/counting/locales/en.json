@@ -1,57 +1,4 @@
 {
-  "adventure": {
-    "title": "Counting Adventure",
-    "open": "3D Adventure",
-    "preview": "Preview 3D Adventure",
-    "exit": "Exit Counting Adventure",
-    "levels": "Maze levels",
-    "read": "Read instructions",
-    "move": "Move Koda",
-    "up": "Move forward",
-    "down": "Move back",
-    "left": "Move left",
-    "right": "Move right",
-    "question": "How many {things} can you find?",
-    "instruction": "Guide Koda to each one. Count as you go, then choose the total.",
-    "foundCount": "Found",
-    "countAnnouncement": "{count} found",
-    "explore": "Explore more of the maze before you pick a number.",
-    "retry": "Try another number.",
-    "blocked": "A wall is in the way. Try another path.",
-    "answers": "Choose the total",
-    "correct": "You found {total} {things}!",
-    "next": "Next maze",
-    "finish": "Finish",
-    "things": {
-      "apple": "apples",
-      "flower": "flowers",
-      "shell": "seashells",
-      "ball": "balls",
-      "cup": "cups",
-      "book": "books",
-      "egg": "eggs",
-      "cone": "traffic cones",
-      "parcel": "parcels",
-      "leaf": "leaves"
-    },
-    "stops": {
-      "fruitStand": "Fruit Stand",
-      "flowerGarden": "Flower Garden",
-      "beach": "Sandy Beach",
-      "playground": "Playground",
-      "cafe": "Corner Café",
-      "library": "Library",
-      "farm": "Farmyard",
-      "crossing": "School Crossing",
-      "postOffice": "Post Office",
-      "park": "Autumn Park",
-      "pier": "Seaside Pier",
-      "sportsCourt": "Sports Court",
-      "bakery": "Bakery",
-      "classroom": "Classroom",
-      "orchard": "Orchard"
-    }
-  },
   "examples": {
     "row": {
       "question": "How many stars are in this row?",
@@ -195,8 +142,7 @@
     "compareSameRight": "Both groups have {a}. Moving things around does not change how many!",
     "compareLeftRight": "The left group has {a}. The right group has {b}. Left has more!",
     "compareRightRight": "The right group has {b}. The left group has {a}. Right has more!",
-    "compareSameWrong": "They look different, but count one by one. Left has {a} and right has {b}. The same!",
-    "compareWrong": "Count one by one. Left has {a} {thingsA} and right has {b} {thingsB}.",
+    "compareWrong": "Count each group one by one, then compare.",
     "countAgain": "Count them again",
     "countThisGroup": "Count this group next",
     "left": "Left",
@@ -204,7 +150,14 @@
     "leftMore": "Left has more",
     "same": "Same!",
     "rightMore": "Right has more",
-    "counted": "{count} counted"
+    "counted": "{count} counted",
+    "together": {
+      "start": "Let's count each side together. Tap the glowing one.",
+      "tap": "Tap the glowing one",
+      "left": "{a} on the left.",
+      "right": "{b} on the right.",
+      "choose": "Now choose."
+    }
   },
   "subitize": {
     "title": "Subitizing Rush",
@@ -226,12 +179,20 @@
     "soClose": "So close!",
     "rightParts": "{a} and {b} makes {total}.",
     "rightInstant": "Recognised instantly: {total}!",
+    "rightTogether": "We counted {total} together!",
     "wrong": "You said {choice}. There were {total}. Have another look!",
     "ready": "Ready? Watch closely!",
     "showMe": "Show me",
     "howManyDots": "How many dots did you see?",
     "showAgain": "Show me again",
-    "and": "and"
+    "and": "and",
+    "together": {
+      "start": "Let's count together. Tap each dot.",
+      "tap": "Tap the glowing dot",
+      "done": "There are {total} dots. Now choose {total}.",
+      "counted": "Dot {n}",
+      "notYet": "Not yet"
+    }
   },
   "numberline": {
     "title": "Froggy Skip",
@@ -266,7 +227,16 @@
     "frog": "Froggy",
     "lilyPad": "Lily pad",
     "hopHere": "Hop to this pad next",
-    "hopButton": "Hop Forward (+{step})"
+    "hopButton": "Hop Forward (+{step})",
+    "together": {
+      "start": "Let's read the numbers together. Tap the glowing number.",
+      "tap": "Tap the glowing number",
+      "doneUp": "It goes up by {step} each time. Which number is missing?",
+      "doneDown": "It goes down by {step} each time. Which number is missing?"
+    }
+  },
+  "together": {
+    "label": "Count together"
   },
   "tenframe": {
     "title": "Ten-Frame Rocket",
@@ -325,7 +295,16 @@
     "frame1": "Frame 1: 10 (Locked Full)",
     "frame2": "Frame 2: Extra Ones",
     "total": "Total: 10 + {filled} =",
-    "checkTeen": "Check Teen Number"
+    "checkTeen": "Check Teen Number",
+    "together": {
+      "fillStart": "Let's fill it together. Tap the glowing box.",
+      "tap": "Tap the glowing box",
+      "fillDone": "That is {target}. Now press Check.",
+      "complementStart": "Let's count the empty boxes. Tap the glowing box.",
+      "complementDone": "{count} empty boxes. Now choose {count}.",
+      "teenStart": "This frame has ten. Let's count on. Tap the glowing box.",
+      "teenDone": "Ten and {ones} make {target}. Now press Check."
+    }
   },
   "base10": {
     "title": "Base-10 Foundry",
@@ -388,7 +367,16 @@
     "summaryHundreds": "{hundreds} Hundreds + {tens} Tens + {ones} Ones =",
     "makeTen": "Make a Ten",
     "makeHundred": "Make a Hundred",
-    "check": "Check"
+    "check": "Check",
+    "together": {
+      "label": "Build together",
+      "start": "Let's build it together. Tap the glowing plus.",
+      "tap": "Tap the glowing plus",
+      "hundreds": { "one": "{count} hundred", "other": "{count} hundreds" },
+      "tens": { "one": "{count} ten", "other": "{count} tens" },
+      "doneOnes": "Now you add the ones, then press Check.",
+      "doneCheck": "Now press Check."
+    }
   },
   "reactions": {
     "correct": {

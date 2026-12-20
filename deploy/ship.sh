@@ -1,9 +1,9 @@
 #!/bin/bash
 # Ship from this Mac: GitHub and the VPS stay in step with one tested commit.
 #
-#   deploy/ship.sh github            merge, test, push main + buntha + kakada
+#   deploy/ship.sh github            merge, test, push main + buntha + kakada + pitou
 #   deploy/ship.sh vps               the same, then deploy that commit to the VPS
-#   deploy/ship.sh status            where main, buntha, kakada and the VPS are
+#   deploy/ship.sh status            where main, buntha, kakada, pitou and the VPS are
 #   deploy/ship.sh test              merge + test only; pushes nothing
 #   options: --skip-tests            only when the owner says so
 #            --build-on-mac          vps: build here instead of on GitHub
@@ -11,15 +11,15 @@
 #
 # Work happens in a clean worktree, so the working folder is never touched and
 # uncommitted edits never ship:
-#   1. fetch; start from local main and merge in origin/main, origin/buntha and
-#      origin/kakada (friends' work). A conflict stops here, nothing is pushed.
+#   1. fetch; start from local main and merge in origin/main, origin/buntha,
+#      origin/kakada and origin/pitou (friends' work). A conflict stops here, nothing is pushed.
 #   2. quick checks on that exact commit (a few minutes): app type-check and
 #      the vitest files related to what changed since origin/main; API ruff,
 #      "does it start" and the pytest files for what changed (in the dev api
 #      image: Python 3.12 + ffmpeg, like GitHub's runner). The full suite is
 #      GitHub's job after the push — this 8 GB Mac cannot run it in time.
 #      A commit that passed once is remembered, so `vps` after `github` is quick.
-#   3. push the one commit to main, buntha and kakada together (--atomic).
+#   3. push the one commit to main, buntha, kakada and pitou together (--atomic).
 #   4. bring local main forward to it (skipped, with a warning, if an
 #      uncommitted edit is in the way).
 #   vps only:
@@ -34,7 +34,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 VPS="${VPS:-root@37.44.244.129}"
-BRANCHES=(main buntha kakada)
+BRANCHES=(main buntha kakada pitou)
 PASSED="$REPO/.git/ship-passed"
 STATE="$REPO/.git/ship"
 mkdir -p "$STATE"
@@ -206,7 +206,10 @@ else
         done ;;
     esac
   done
-  TESTS="$(printf '%s\n' $TESTS | sort -u | tr '\n' ' ')"
+  # No matching test file must mean no tests: an empty list printed as " "
+  # made pytest run the whole server suite, which hangs on this Mac.
+  TESTS="$(printf '%s\n' $TESTS | grep . | sort -u | tr '\n' ' ' || true)"
+  TESTS="${TESTS%% }"
   if [ -n "$(printf '%s\n' "$CHANGED" | grep -E '^server/' || true)" ]; then
     echo "api: ruff + start check${TESTS:+ + $(printf '%s\n' $TESTS | wc -l | tr -d ' ') test file(s)} ..."
     if ! docker run --rm --name "$API_TEST" --network "$NET" -w /srv \

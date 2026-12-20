@@ -19,6 +19,8 @@ export interface UIAnswerFlashProps {
   onAction: () => void;
   /** Open the activity's worked example, when one is available. */
   exampleAction?: { label: string; onClick: () => void };
+  /** A second, quieter choice under the main button (e.g. "Try again myself"). */
+  secondaryAction?: { label: string; onClick: () => void };
 }
 
 /**
@@ -52,6 +54,7 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
   actionLabel,
   onAction,
   exampleAction,
+  secondaryAction,
 }) => {
   const s = themeSystem.answerFlash;
   const button = useRef<HTMLButtonElement>(null);
@@ -89,6 +92,15 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
         <button ref={button} type="button" onClick={onAction} className={s.action(tone)}>
           {actionLabel}
         </button>
+        {secondaryAction && (
+          <button
+            type="button"
+            onClick={secondaryAction.onClick}
+            className="mt-2 min-h-11 w-full rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-slate-400/15 focus-visible:ring-2 focus-visible:ring-violet-500 dark:text-slate-200"
+          >
+            {secondaryAction.label}
+          </button>
+        )}
         {exampleAction && (
           <button
             type="button"

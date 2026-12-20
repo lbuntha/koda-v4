@@ -30,8 +30,8 @@
 
   <circle cx="36" cy="42" r="6" fill="#FFFFFF" fill-opacity="0.55"/>
   <circle cx="92" cy="42" r="6" fill="#FFFFFF" fill-opacity="0.55"/>
-  <circle cx="45" cy="92" r="4" fill="#FDE68A" fill-opacity="0.8"/>
-  <circle cx="83" cy="92" r="4" fill="#FDE68A" fill-opacity="0.8"/>
+  <circle cx="45" cy="92" r="4" fill="#FBCFE8" fill-opacity="0.8"/>
+  <circle cx="83" cy="92" r="4" fill="#FBCFE8" fill-opacity="0.8"/>
 
   <ellipse cx="64" cy="70" rx="5.5" ry="23" fill="url(#bflyBody)"/>
   <circle cx="64" cy="45" r="6.5" fill="url(#bflyBody)"/>

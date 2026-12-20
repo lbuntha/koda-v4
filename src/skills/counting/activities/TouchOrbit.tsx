@@ -20,6 +20,13 @@ import {
   modeAt,
   playChrome,
   countInRange,
+  useTogether,
+  preferInterests,
+  TogetherCue,
+  TOGETHER_RING,
+  TOGETHER_WAITING,
+  adaptRange,
+  type Pace,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { PREDEFINED_ASSETS, type PredefinedAsset } from "../internal/data/countingAssets";
@@ -176,13 +183,18 @@ const scatterPlaces = (count: number, setup: OrbitSetup["scatter"]): Placement[]
   }));
 };
 
-export const buildQuestion = (setup: OrbitSetup, index: number): OrbitQuestion => {
+export const buildQuestion = (setup: OrbitSetup & { pace?: Pace }, index: number): OrbitQuestion => {
+  /** How the round is going (kit `roundPace`), passed in by the round; never set by a lesson. */
+  const pace = setup.pace;
+  const locked = Boolean((setup as { seed?: string }).seed);
   const mode = modeAt<OrbitMode>(
     { mode: setup.mode, modes: (setup as { modes?: OrbitMode[] }).modes },
     index,
     "row",
   );
-  const asset = sample(PREDEFINED_ASSETS);
+  // What the child likes comes up more often (kit `preferInterests`).
+  const assets = preferInterests(PREDEFINED_ASSETS, (a) => a.interests, { skillId: "counting" });
+  const asset = sample(assets);
   const base = { id: `q${index}-${Date.now().toString(36)}`, taskKind: `count_objects_${mode}`, asset };
 
   if (mode === "compare") {
@@ -202,7 +214,7 @@ export const buildQuestion = (setup: OrbitSetup, index: number): OrbitQuestion =
     // Different arrangements on purpose: conservation is the idea that moving
     // things around does not change how many there are.
     const [layoutA, layoutB] = [...LAYOUTS].sort(() => Math.random() - 0.5);
-    const assetB = Math.random() > 0.5 ? asset : sample(PREDEFINED_ASSETS);
+    const assetB = Math.random() > 0.5 ? asset : sample(assets);
     const answer = countA === countB ? "SAME" : countA > countB ? "A" : "B";
 
     return {
@@ -214,7 +226,7 @@ export const buildQuestion = (setup: OrbitSetup, index: number): OrbitQuestion =
     };
   }
 
-  const count = countInRange(setup.countRange, mode === "scatter" ? [5, 8] : [3, 7]);
+  const count = countInRange(setup.countRange && adaptRange(setup.countRange, pace, locked), mode === "scatter" ? [5, 8] : [3, 7]);
   return {
     ...base,
     mode,
@@ -242,8 +254,12 @@ const TapGroup: React.FC<{
   layout: Layout;
   tapped: number[];
   onTap: (index: number) => void;
-  tone: "orange" | "cyan";
-}> = ({ count, asset, layout, tapped, onTap, tone }) => (
+  tone: "pink" | "cyan";
+  /** "Together": the object to tap next here, or -1. */
+  glowing?: number;
+  /** "Together" is on: objects not yet reached are shown quietly. */
+  walking?: boolean;
+}> = ({ count, asset, layout, tapped, onTap, tone, glowing = -1, walking = false }) => (
   <div className={LAYOUT_CLASS[layout]}>
     {Array.from({ length: count }, (_, i) => {
       const on = tapped.includes(i);
@@ -256,11 +272,15 @@ const TapGroup: React.FC<{
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ ...SPRING.enter, delay: stagger(i) }}
-          aria-label={tc(on ? "orbit.objectCounted" : "orbit.object", { thing: singular(asset), n: i + 1 })}
+          aria-label={`${tc(on ? "orbit.objectCounted" : "orbit.object", { thing: singular(asset), n: i + 1 })}${
+            glowing === i ? `, ${tc("orbit.together.tap")}` : ""
+          }`}
           /* Same treatment as the scattered scene: the object is the target, not
              a chip around it, and 56px is what a small hand can hit reliably in
              a two-column comparison. */
-          className={`relative ${COUNTABLE_COMPACT} flex items-center justify-center`}
+          className={`relative ${COUNTABLE_COMPACT} flex items-center justify-center rounded-full ${
+            glowing === i ? `${TOGETHER_RING} animate-pulse` : walking && !on ? TOGETHER_WAITING : ""
+          }`}
         >
           <span
             className={`block w-full h-full transition-[filter,opacity] duration-200 ${
@@ -275,7 +295,7 @@ const TapGroup: React.FC<{
               animate={{ scale: 1, rotate: 0 }}
               transition={SPRING.celebrate}
               className={`${COUNT_BADGE} text-white ${
-                tone === "orange" ? "bg-orange-500" : "bg-cyan-600"
+                tone === "pink" ? "bg-pink-600" : "bg-cyan-600"
               }`}
             >
               {tapped.indexOf(i) + 1}
@@ -463,7 +483,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
     // The lesson's own spoken instruction, said once as the round opens.
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number) => buildQuestion(setup, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);
@@ -511,6 +531,43 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
   const counted =
     question.mode === "compare" ? tappedA.length + tappedB.length : tapped.length;
 
+  /*
+   * "Count together" for a comparison, after a second wrong answer. Counting
+   * the row or the scatter cannot go wrong (the last tap finishes it), so only
+   * here. Both groups are cleared; the child taps the left group with Koda,
+   * then the right, each counted from one, and Koda says both totals. Which
+   * side has more is still the child's to say.
+   */
+  const countA = question.compare?.countA ?? 0;
+  const countB = question.compare?.countB ?? 0;
+  const togetherOrder = question.mode === "compare" ? Array.from({ length: countA + countB }, (_, i) => i) : [];
+  const together = useTogether({
+    questionId: question.id,
+    order: togetherOrder,
+    useSupport: round.useSupport,
+    sayStart: () => koda.speech.say(tc("orbit.together.start")),
+    sayStep: (n) => koda.speech.say(numberWord(n <= countA ? n : n - countA)),
+    // Three short lines rather than one with two numbers in it: each is a
+    // fixed sentence the owner can record once in Voice Studio.
+    sayDone: async () => {
+      await koda.speech.say(tc("orbit.together.left", { a: countA }));
+      await koda.speech.say(tc("orbit.together.right", { b: countB }));
+      await koda.speech.say(tc("orbit.together.choose"));
+    },
+    onStep: () => {
+      playChrome(koda, "pop");
+      koda.haptics.tap();
+    },
+  });
+  const answerWaits = together.active && !together.done;
+  /** A tap during "together": only the glowing object counts. */
+  const tapTogether = (side: "A" | "B", i: number) => {
+    const overall = side === "A" ? i : countA + i;
+    if (!together.tap(overall)) return;
+    if (side === "A") setTappedA((prev) => [...prev, i]);
+    else setTappedB((prev) => [...prev, i]);
+  };
+
   const hints = practising
     ? []
     : orbitHints(question, {
@@ -532,7 +589,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
     /* A comparison is not finished by touching everything — the child still has
        to say which side has more — so only the counting modes are ever done. */
     done: question.mode === "compare" ? false : guideTarget < 0,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || together.active,
     useSupport: round.useSupport,
   });
 
@@ -688,9 +745,9 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
         : c.answer === "A"
           ? tc("orbit.compareLeftRight", { a: c.countA, b: c.countB })
           : tc("orbit.compareRightRight", { a: c.countA, b: c.countB })
-      : c.answer === "SAME"
-        ? tc("orbit.compareSameWrong", { a: c.countA, b: c.countB })
-        : tc("orbit.compareWrong", { a: c.countA, b: c.countB, thingsA: plural(c.assetA), thingsB: plural(c.assetB) });
+      /* A miss never gives the counts or the answer away: finding them is the
+         child's job, and "Count together" walks them through it if needed. */
+      : tc("orbit.compareWrong");
 
     submit({
       correct,
@@ -719,8 +776,15 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
       guideExample={countingExample(question.mode)}
+      together={practising || question.mode !== "compare" ? undefined : {
+        label: tc("together.label"),
+        start: () => {
+          restart();
+          together.start();
+        },
+      }}
       onStartOver={
-        !round.feedback && (tapped.length > 0 || tappedA.length > 0 || tappedB.length > 0) ? restart : undefined
+        !round.feedback && !together.active && (tapped.length > 0 || tappedA.length > 0 || tappedB.length > 0) ? restart : undefined
       }
       onExit={koda.ui.exit}
       onReadAloud={
@@ -735,6 +799,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
     >
       {question.mode === "compare" ? (
         <div className="space-y-4">
+          {answerWaits && <TogetherCue text={tc("orbit.together.tap")} />}
           <div className="grid grid-cols-2 gap-4">
             {(["A", "B"] as const).map((side) => {
               const c = question.compare!;
@@ -754,7 +819,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
                   className={`${SCENE} p-4 sm:p-5 min-h-[200px] sm:min-h-[230px] flex flex-col items-center justify-center gap-3 transition-shadow duration-300 ${
                     guide.target === (isA ? 0 : 1)
                       ? "ring-4 ring-indigo-500 shadow-[0_0_0_6px_rgba(99,102,241,0.15)]"
-                      : `ring-2 ${isA ? "ring-orange-300/70" : "ring-cyan-300/70"}`
+                      : `ring-2 ${isA ? "ring-pink-300/70" : "ring-cyan-300/70"}`
                   }`}
                 >
                   {guide.target === (isA ? 0 : 1) && (
@@ -768,8 +833,14 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
                     asset={isA ? c.assetA : c.assetB}
                     layout={isA ? c.layoutA : c.layoutB}
                     tapped={isA ? tappedA : tappedB}
-                    onTap={(i) => tapGroup(side, i)}
-                    tone={isA ? "orange" : "cyan"}
+                    onTap={(i) => (together.active ? tapTogether(side, i) : tapGroup(side, i))}
+                    tone={isA ? "pink" : "cyan"}
+                    walking={together.active}
+                    glowing={
+                      together.glowing < 0 ? -1
+                        : isA ? (together.glowing < countA ? together.glowing : -1)
+                          : together.glowing >= countA ? together.glowing - countA : -1
+                    }
                   />
                   {/* The running count, big enough to be the thing compared. */}
                   <span className="text-3xl font-black text-ink tabular-nums leading-none h-8">
@@ -791,6 +862,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
               <motion.button
                 key={choice}
                 onClick={() => answerCompare(choice)}
+                disabled={answerWaits}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.92 }}
                 transition={SPRING.tap}
@@ -963,7 +1035,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
                       initial={{ opacity: 0, scale: 0.3, y: 0 }}
                       animate={{ opacity: [0, 1, 1, 0], scale: [0.3, 1.5, 1.35, 1.2], y: [0, -52, -64, -76] }}
                       transition={{ duration: 1, times: [0, 0.22, 0.62, 1], ease: "easeOut" }}
-                      className="pointer-events-none absolute inset-x-0 top-0 text-center text-5xl font-black text-orange-500 drop-shadow-[0_2px_6px_rgba(255,255,255,0.9)] tabular-nums"
+                      className="pointer-events-none absolute inset-x-0 top-0 text-center text-5xl font-black text-pink-600 drop-shadow-[0_2px_6px_rgba(255,255,255,0.9)] tabular-nums"
                     >
                       {lastTap.n}
                     </motion.span>
@@ -980,7 +1052,7 @@ export const TouchOrbit: React.FC<ActivityProps<TouchOrbitParams>> = ({
                        * text and a white ring, which holds up over any part of
                        * the scene and over the artwork itself.
                        */
-                      className={`${COUNT_BADGE} bg-orange-500 text-white`}
+                      className={`${COUNT_BADGE} bg-pink-600 text-white`}
                     >
                       {tapped.indexOf(i) + 1}
                     </motion.span>

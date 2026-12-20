@@ -13,6 +13,11 @@ import {
   playChrome,
   guideSetup,
   useGuide,
+  useTogether,
+  TogetherCue,
+  TOGETHER_RING,
+  adaptRange,
+  type Pace,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { listAnd, tc } from "../internal/i18n";
@@ -59,8 +64,11 @@ export interface BuildQuestion extends RoundQuestion {
 
 const randomInt = (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1));
 
-export const buildQuestion = (setup: Base10Setup, index: number): BuildQuestion => {
-  const [lo, hi] = setup.targetRange ?? [11, 35];
+export const buildQuestion = (setup: Base10Setup & { pace?: Pace }, index: number): BuildQuestion => {
+  /** How the round is going (kit `roundPace`), passed in by the round; never set by a lesson. */
+  const pace = setup.pace;
+  const locked = Boolean((setup as { seed?: string }).seed);
+  const [lo, hi] = adaptRange(setup.targetRange ?? [11, 35], pace, locked);
   const target = randomInt(lo, hi);
   return {
     id: `q${index}-${Date.now().toString(36)}`,
@@ -366,7 +374,7 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
     // The lesson's own spoken instruction, said once as the round opens.
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number) => buildQuestion(setup, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);
@@ -374,6 +382,43 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
   });
 
   const question = round.question as BuildQuestion;
+
+  /*
+   * "Build together", after a second wrong answer — sized for ages 6–8: Koda
+   * does one part *with* the child and leaves the last part to them. The board
+   * is cleared; the glowing + adds the hundreds, then the tens, one block per
+   * tap ("1 hundred", "2 tens" …); then the child adds the ones and presses
+   * Check alone. Koda says place words only — a fixed, recordable set — never
+   * the big totals (see the spoken prompt below).
+   */
+  const wantPlaces = placesOf(question.target, Boolean(setup.hundreds));
+  const togetherOrder = [
+    ...Array<number>(setup.hundreds ? wantPlaces.hundreds : 0).fill(PLACE_INDEX.hundreds),
+    ...Array<number>(wantPlaces.tens).fill(PLACE_INDEX.tens),
+  ];
+  const together = useTogether({
+    questionId: question.id,
+    order: togetherOrder,
+    useSupport: round.useSupport,
+    sayStart: () => koda.speech.say(tc("base10.together.start")),
+    sayStep: (n) => {
+      const place = togetherOrder[n - 1];
+      const count = togetherOrder.slice(0, n).filter((p) => p === place).length;
+      return koda.speech.say(tc(place === PLACE_INDEX.hundreds ? "base10.together.hundreds" : "base10.together.tens", { count }));
+    },
+    sayDone: () => koda.speech.say(tc(wantPlaces.ones > 0 ? "base10.together.doneOnes" : "base10.together.doneCheck")),
+    onStep: () => {
+      playChrome(koda, "pop");
+      koda.haptics.tap();
+    },
+  });
+  /** Walking through it: only the glowing + works until the hundreds and tens are in. */
+  const answerWaits = together.active && !together.done;
+  const tapTogether = (key: PlaceKey) => {
+    if (!together.tap(PLACE_INDEX[key])) return;
+    setBuilt((prev) => ({ ...prev, [key]: prev[key] + 1 }));
+  };
+
 
   // This preference controls automatic coaching. The worked example is available on request.
   const guideCfg = guideSetup(params);
@@ -518,7 +563,7 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
     /* Built is not finished: every question here ends at Check, and the last
        rung's job is to say so once the columns are right. */
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || together.active,
     useSupport: round.useSupport,
   });
 
@@ -628,8 +673,15 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
       guideExample={countingExample(setup.bundleTens ? setup.bundleOnes ? "places" : "bundleHundred" : "bundleTen")}
+      together={practising || togetherOrder.length === 0 ? undefined : {
+        label: tc("base10.together.label"),
+        start: () => {
+          restart();
+          together.start();
+        },
+      }}
       onStartOver={
-        !round.feedback && (built.hundreds > 0 || built.tens > 0 || built.ones > 0) ? restart : undefined
+        !round.feedback && !together.active && (built.hundreds > 0 || built.tens > 0 || built.ones > 0) ? restart : undefined
       }
       onExit={koda.ui.exit}
       onReadAloud={
@@ -643,6 +695,7 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
       recommendation={nextStep}
     >
       <div className="space-y-5">
+        {answerWaits && <TogetherCue text={tc("base10.together.tap")} />}
         <div className="p-4 rounded-2xl bg-surface/80 border border-line flex items-center justify-between gap-4 flex-wrap">
           <div>
             <span className="text-xs font-bold text-teal-700 dark:text-teal-400">
@@ -688,7 +741,8 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
               {places.map((place) => (
                 <motion.button
                   key={place.key}
-                  onPointerDown={(e) => startDrag(e, { kind: place.key, from: "supply" })}
+                  onPointerDown={(e) => { if (!answerWaits) startDrag(e, { kind: place.key, from: "supply" }); }}
+                  disabled={answerWaits}
                   onClick={() => {
                     // A drag already placed (or discarded) the block; a plain tap
                     // has not, so it adds one. Dragging is the teaching, but a
@@ -744,7 +798,7 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
                   {Array.from({ length: blocksIn(place.key) }, (_, i) => (
                     <motion.span
                       key={i}
-                      onPointerDown={(e) => startDrag(e, { kind: place.key, from: place.key })}
+                      onPointerDown={(e) => { if (!answerWaits) startDrag(e, { kind: place.key, from: place.key }); }}
                       role="button"
                       tabIndex={-1}
                       whileHover={{ scale: 1.15 }}
@@ -770,7 +824,7 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
                 <div className="flex items-center justify-center gap-3">
                   <motion.button
                     onClick={() => adjust(place.key, -1, place.max)}
-                    disabled={built[place.key] === 0}
+                    disabled={built[place.key] === 0 || answerWaits}
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.85 }}
                     transition={SPRING.tap}
@@ -780,13 +834,17 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
                     −
                   </motion.button>
                   <motion.button
-                    onClick={() => adjust(place.key, 1, place.max)}
-                    disabled={built[place.key] >= place.max}
+                    onClick={() => (answerWaits ? tapTogether(place.key) : adjust(place.key, 1, place.max))}
+                    disabled={built[place.key] >= place.max || (answerWaits && together.glowing !== PLACE_INDEX[place.key])}
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.85 }}
                     transition={SPRING.tap}
-                    aria-label={tc("base10.oneMore", { column: place.label })}
-                    className={themeSystem.button("secondary", "step")}
+                    aria-label={`${tc("base10.oneMore", { column: place.label })}${
+                      together.glowing === PLACE_INDEX[place.key] ? `, ${tc("base10.together.tap")}` : ""
+                    }`}
+                    className={`${themeSystem.button("secondary", "step")} ${
+                      together.glowing === PLACE_INDEX[place.key] ? `${TOGETHER_RING} animate-pulse` : ""
+                    }`}
                   >
                     +
                   </motion.button>
@@ -822,7 +880,7 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
           {setup.bundleOnes && (
             <motion.button
               onClick={() => bundle("ones")}
-              disabled={built.ones < 10}
+              disabled={built.ones < 10 || answerWaits}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.92 }}
               transition={SPRING.tap}
@@ -834,7 +892,7 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
           {setup.bundleTens && (
             <motion.button
               onClick={() => bundle("tens")}
-              disabled={built.tens < 10}
+              disabled={built.tens < 10 || answerWaits}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.92 }}
               transition={SPRING.tap}
@@ -845,6 +903,7 @@ export const Base10Foundry: React.FC<ActivityProps<Base10FoundryParams>> = ({
           )}
           <motion.button
             onClick={check}
+            disabled={answerWaits}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.92 }}
             transition={SPRING.tap}

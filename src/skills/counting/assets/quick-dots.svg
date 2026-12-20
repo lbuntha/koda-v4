@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>How Many Dots?</title>
+  <rect x="6" y="6" width="88" height="88" rx="18" fill="#F4F2FF" stroke="#3B2F8F" stroke-width="4"/>
+  <circle cx="32" cy="40" r="7" fill="#7C4DFF"/><circle cx="50" cy="40" r="7" fill="#7C4DFF"/><circle cx="68" cy="40" r="7" fill="#7C4DFF"/><circle cx="41" cy="58" r="7" fill="#7C4DFF"/><circle cx="59" cy="58" r="7" fill="#7C4DFF"/><ellipse cx="50" cy="50" rx="34" ry="24" fill="none" stroke="#10B981" stroke-width="3.5" stroke-dasharray="7 6"/><text x="84" y="26" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#10B981">5</text>
+</svg>

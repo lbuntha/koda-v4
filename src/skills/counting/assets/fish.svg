@@ -7,11 +7,11 @@
     <linearGradient id="fishBody" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#FDBA74"/>
       <stop offset="45%" stop-color="#F97316"/>
-      <stop offset="100%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#9D174D"/>
     </linearGradient>
     <linearGradient id="fishFin" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FCD34D"/>
-      <stop offset="100%" stop-color="#D97706"/>
+      <stop offset="0%" stop-color="#F9A8D4"/>
+      <stop offset="100%" stop-color="#DB2777"/>
     </linearGradient>
   </defs>
 

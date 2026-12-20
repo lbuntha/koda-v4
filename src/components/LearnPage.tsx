@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, CheckCircle2, ChevronRight, Circle, CircleDot, Compass, Printer, Repeat } from "lucide-react";
 import { outcomeSummary } from "../lib/learnOutcomes";
 import {
@@ -22,9 +22,12 @@ import { SkillRegistryAPI } from "../lib/skillRegistryApi";
 import { PREMIUM_FEATURE, isPremiumLesson } from "../lib/premiumLessons";
 import { canPrint } from "../lib/worksheet";
 import { WorksheetDialog } from "./WorksheetDialog";
+import { PlacementCheck } from "./learn/PlacementCheck";
+import { usePlacement } from "../lib/learning/placement";
 import { useBilling } from "../lib/useBilling";
 import { useSkillRegistrations } from "../lib/skillRegistrationApi";
 import { skillTitle, useInstalledSkills } from "../lib/skillStore";
+import { findYourStartOn } from "../skills/kit/standard/switches";
 import { getSkill, useLoadedSkills } from "../skills/registry";
 import { useAudienceViewer } from "../skills/viewer";
 import { playSound } from "../utils/audio";
@@ -33,7 +36,6 @@ import { offlineMessage, useOfflineDownload } from "../lib/offlineSkill";
 import {
   UIBadge,
   UIButton,
-  UIPageLoader,
   UISkillCard,
   UISkillPath,
   UITabs,
@@ -45,7 +47,6 @@ import {
 import { useT } from "../lib/i18n";
 import type { SvgAssetId } from "../assets/svg";
 
-const CountingAdventure = lazy(() => import("../skills/counting/internal/universe/CountingAdventure"));
 
 export interface LearnPageProps {
   skillId: string;
@@ -129,7 +130,6 @@ export const LearnPage: React.FC<LearnPageProps> = ({
   const { registeredIds, register } = useSkillRegistrations();
   const [registering, setRegistering] = useState(false);
   const [printing, setPrinting] = useState(false);
-  const [adventureOpen, setAdventureOpen] = useState(false);
   const [registrationError, setRegistrationError] = useState<string | null>(null);
   /* Only the units a learner has opened or closed themselves. Everything else
      follows the page's default, so finishing a lesson moves the open unit along
@@ -207,6 +207,11 @@ export const LearnPage: React.FC<LearnPageProps> = ({
     return { teaching, practice };
   }, [units]);
 
+  /* "Where do I start?": offered to a child new to this skill, once. Read as a
+     hook so Continue moves the moment a start is chosen. */
+  const placement = usePlacement(skillId);
+  const [placing, setPlacing] = useState(false);
+
   if (!skill || !lessons.length) {
     return (
       <div className="min-h-[55vh] flex items-center justify-center text-center">
@@ -276,6 +281,9 @@ export const LearnPage: React.FC<LearnPageProps> = ({
     (lesson) => starsFor(lesson) === 0 && isUnlocked(lesson, completedLevels, viewer),
   );
   const registered = viewer.showAllSkills || registeredIds.has(skillId);
+  const offerPlacement = registered && taughtDone === 0 && placement === null && taught.length >= 4
+    // "Find your start" is a standard switch, per skill.
+    && findYourStartOn(skillId);
 
   /*
    * Nothing open, and nothing finished either — and what to do about it.
@@ -448,11 +456,6 @@ export const LearnPage: React.FC<LearnPageProps> = ({
 
   return (
     <div className={themeSystem.spacing.section}>
-      {skillId === "counting" && adventureOpen && (
-        <Suspense fallback={<UIPageLoader label={t("round.gettingReady")} />}>
-          <CountingAdventure onExit={() => setAdventureOpen(false)} />
-        </Suspense>
-      )}
       {/* The shared button, not a hand-rolled text link. It used to be an
           `inline-flex` with no padding at all: about 20px high, which is fine
           under a mouse and not a target a thumb can hit. `ghost` keeps the
@@ -466,14 +469,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({
         {/* Only where there is something to print. An engine whose question is
             a picture has nothing to put on paper, and a button that opens a
             dialog to say so is worse than no button. */}
-        {skillId === "counting" ? (
-          <div className="flex flex-wrap justify-end gap-2">
-            <UIButton variant="primary" size="sm" icon={<Compass />} onClick={() => setAdventureOpen(true)}>
-              {t("skills.counting.adventure.open")}
-            </UIButton>
-            {printButton}
-          </div>
-        ) : printButton}
+        {printButton}
       </div>
 
       {grade !== undefined && grades.length > 1 && (
@@ -568,6 +564,34 @@ export const LearnPage: React.FC<LearnPageProps> = ({
       />
 
       {registrationError && <p className={themeSystem.flash("error")}>{registrationError}</p>}
+
+      {offerPlacement && !blockedBy && (
+        <button
+          type="button"
+          onClick={() => setPlacing(true)}
+          className={themeSystem.card("interactive", "flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left")}
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-50 dark:bg-violet-950/50">
+            <Compass aria-hidden="true" className="h-6 w-6 text-violet-700 dark:text-violet-300" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-base font-black text-ink">{t("placement.cardTitle")}</span>
+            <span className="text-sm text-muted">{t("placement.cardText")}</span>
+          </span>
+          <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-muted" />
+        </button>
+      )}
+      {placing && (
+        <PlacementCheck
+          skillId={skillId}
+          lessons={taught}
+          onClose={() => setPlacing(false)}
+          onStart={(level) => {
+            setPlacing(false);
+            start(level);
+          }}
+        />
+      )}
 
       {/* Racing friends is a way to play these lessons, not a lesson: one
           row under the card, never in the way of Continue. */}

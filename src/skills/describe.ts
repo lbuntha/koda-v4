@@ -1,4 +1,6 @@
 import type { Lesson, SettingField, SkillFeature, SkillInfo, SkillManifest } from "./types";
+import { expandStandard } from "./kit/standard/expand.mjs";
+import standard from "./kit/standard/standard.json";
 
 interface ManifestJson {
   features: unknown;
@@ -18,7 +20,8 @@ interface ManifestJson {
  * audience to a [min, max] pair, which JSON alone would widen to `number[]`.
  */
 export function describeSkill(manifestJson: ManifestJson, lessonsJson: { lessons: unknown }): SkillInfo {
-  const { features, settings, settingsSchema, ...manifestFields } = manifestJson;
+  // The kit's shared switches and settings, filled in where the skill names them.
+  const { features, settings, settingsSchema, ...manifestFields } = expandStandard(manifestJson, standard) as ManifestJson;
   return {
     manifest: manifestFields as unknown as SkillManifest,
     features: features as SkillFeature[],

@@ -116,3 +116,34 @@ export const getConceptMastery = (conceptKey: string): ConceptMastery => {
 export const getAllMastery = (): ConceptMastery[] =>
   Object.values(LearningLog.profile().concepts).map(masteryFrom);
 
+
+/** The three words a child sees for where they are with a concept. */
+export type MeterStage = "learning" | "growing" | "mastered";
+
+/**
+ * Mastery as a child sees it: a bar that fills, never a score that punishes.
+ *
+ * IXL's SmartScore is a known motivation trap — one wrong answer near the top
+ * can take ten points away. This is read from the same judgement as everything
+ * else (`masteryFrom`), and the child's view adds two kindnesses:
+ *  - "struggling" is shown as "learning" — the grown-ups' report says it plainly;
+ *  - on the finish card the bar never goes down within a lesson
+ *    (`meterAfter`), so a hard round reads as "still learning", not "worse".
+ */
+export function masteryMeter(m: ConceptMastery): { value: number; stage: MeterStage } {
+  if (m.status === "mastered") return { value: 100, stage: "mastered" };
+  if (m.status === "not-started") return { value: 0, stage: "learning" };
+  const evidence = Math.min(m.questionsAnswered, MIN_EVIDENCE) / MIN_EVIDENCE;
+  if (m.status === "practising") {
+    const skill = Math.min(1, Math.max(0, (m.firstTryAccuracy - STRUGGLING_ACCURACY) / (MASTERY_ACCURACY - STRUGGLING_ACCURACY)));
+    return { value: Math.round(50 + 45 * skill), stage: "growing" };
+  }
+  return { value: Math.round(5 + 40 * evidence), stage: "learning" };
+}
+
+/** The finish card's bar: today's reading, but never lower than where the lesson began. */
+export function meterAfter(before: ConceptMastery | undefined, after: ConceptMastery): { from: number; value: number; stage: MeterStage } {
+  const start = before ? masteryMeter(before) : { value: 0, stage: "learning" as MeterStage };
+  const now = masteryMeter(after);
+  return now.value >= start.value ? { from: start.value, ...now } : { from: start.value, ...start };
+}

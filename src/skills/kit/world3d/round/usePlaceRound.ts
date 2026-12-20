@@ -60,12 +60,22 @@ export function usePlaceRound<Q extends RoundQuestion, H extends TalkingPlace>({
   const [bubble, setBubble] = useState<string | null>(null);
   const lineSeq = useRef(0);
   const talking = useRef(false);
+  /* Bubble timers, cleared when the lesson closes: one firing after unmount
+     set state on a screen that is gone (and failed CI once the test was over). */
+  const timers = useRef(new Set<number>());
+  const later = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timers.current.delete(id);
+      fn();
+    }, ms);
+    timers.current.add(id);
+  };
   const say = (line: string, options: { quiet?: boolean } = {}): Promise<void> => {
     if (!speaks) return Promise.resolve();
     const mine = ++lineSeq.current;
     setBubble(options.quiet ? null : line);
     // Even if the voice never reports its end, the bubble goes after a while.
-    window.setTimeout(() => lineSeq.current === mine && setBubble(null), 2200 + line.length * 60);
+    later(() => lineSeq.current === mine && setBubble(null), 2200 + line.length * 60);
     talking.current = true;
     scene.current?.talk(true);
     return koda.speech
@@ -75,11 +85,17 @@ export function usePlaceRound<Q extends RoundQuestion, H extends TalkingPlace>({
         if (lineSeq.current !== mine) return;
         talking.current = false;
         scene.current?.talk(false);
-        window.setTimeout(() => lineSeq.current === mine && setBubble(null), 500);
+        later(() => lineSeq.current === mine && setBubble(null), 500);
       });
   };
   // Leaving the lesson ends the line with it: nothing talks over the next screen.
-  useEffect(() => () => koda.speech.stop(), [koda]);
+  useEffect(() => () => {
+    koda.speech.stop();
+    // Nothing that was waiting may touch this screen once it is gone.
+    lineSeq.current += 1;
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current.clear();
+  }, [koda]);
   // A new question starts with a clean slate: no words left over from the last one.
   useEffect(() => setBubble(null), [round.question.id]);
 

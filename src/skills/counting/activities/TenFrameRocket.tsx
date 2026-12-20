@@ -15,6 +15,12 @@ import {
   playChrome,
   guideSetup,
   useGuide,
+  useTogether,
+  TogetherCue,
+  TOGETHER_RING,
+  TOGETHER_WAITING,
+  adaptRange,
+  type Pace,
 } from "../../kit";
 import { FRAME_CELL, SCENE } from "../internal/data/countingLayout";
 import { nextCell, numberWord, skippedTopRow } from "../internal/guide/countGuide";
@@ -61,7 +67,10 @@ const rangeOr = (range: [number, number] | undefined, lo: number, hi: number) =>
   return min + Math.floor(Math.random() * (max - min + 1));
 };
 
-export const buildQuestion = (setup: TenFrameSetup, index: number): FrameQuestion => {
+export const buildQuestion = (setup: TenFrameSetup & { pace?: Pace }, index: number): FrameQuestion => {
+  /** How the round is going (kit `roundPace`), passed in by the round; never set by a lesson. */
+  const pace = setup.pace;
+  const locked = Boolean((setup as { seed?: string }).seed);
   const mode = modeAt<TenFrameMode>(
     { mode: setup.mode, modes: (setup as { modes?: TenFrameMode[] }).modes },
     index,
@@ -74,10 +83,10 @@ export const buildQuestion = (setup: TenFrameSetup, index: number): FrameQuestio
     return { ...base, mode, initial, target: 10 - initial, expected: String(10 - initial) };
   }
   if (mode === "teen") {
-    const teen = rangeOr(setup.teenRange, 11, 19);
+    const teen = rangeOr(adaptRange(setup.teenRange ?? [11, 19], pace, locked), 11, 19);
     return { ...base, mode, target: teen, expected: String(teen), itemCount: teen };
   }
-  const target = rangeOr(setup.targetRange, 5, 9);
+  const target = rangeOr(adaptRange(setup.targetRange ?? [5, 9], pace, locked), 5, 9);
   return { ...base, mode, target, expected: String(target), itemCount: target };
 };
 
@@ -255,7 +264,13 @@ const Cell: React.FC<{
   position?: number;
   /** The one the coach is pointing at. */
   lit?: boolean;
-}> = ({ filled, tone, onClick, height = FRAME_CELL, position, lit = false }) => {
+  /** "Together": the box to tap next. */
+  glow?: boolean;
+  /** "Together": not reached yet, shown quietly. */
+  waiting?: boolean;
+  /** "Together": the count said when this box was tapped, shown on it. */
+  mark?: number;
+}> = ({ filled, tone, onClick, height = FRAME_CELL, position, lit = false, glow = false, waiting = false, mark }) => {
   const on =
     tone === "purple"
       ? "bg-purple-500 border-purple-300 shadow-[0_0_15px_rgba(168,85,247,0.5)] scale-95"
@@ -271,14 +286,22 @@ const Cell: React.FC<{
       /* The glow is nothing to a screen reader, so the cell the coach points
          at says so in words. */
       aria-label={tc(
-        filled ? (lit ? "tenframe.cellFilledNext" : "tenframe.cellFilled") : lit ? "tenframe.cellEmptyNext" : "tenframe.cellEmpty",
+        filled ? (lit || glow ? "tenframe.cellFilledNext" : "tenframe.cellFilled") : lit || glow ? "tenframe.cellEmptyNext" : "tenframe.cellEmpty",
         { position: position ?? "" },
       )}
       className={`${height} rounded-2xl border-2 flex items-center justify-center transition-all ${
         filled ? on : off
-      } ${lit ? "ring-4 ring-indigo-500 ring-offset-2 ring-offset-transparent animate-pulse" : ""}`}
+      } ${lit ? "ring-4 ring-indigo-500 ring-offset-2 ring-offset-transparent animate-pulse" : ""} ${
+        glow ? `${TOGETHER_RING} animate-pulse` : waiting ? TOGETHER_WAITING : ""
+      }`}
     >
-      {filled && (
+      {filled && mark !== undefined ? (
+        <span className="grid w-2/3 aspect-square place-items-center rounded-full bg-white/95 text-lg font-black text-violet-800 shadow-inner">
+          {mark}
+        </span>
+      ) : mark !== undefined ? (
+        <span className="text-lg font-black text-violet-700 dark:text-violet-300">{mark}</span>
+      ) : filled && (
         /*
          * A counter, not a lightning bolt.
          *
@@ -325,7 +348,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
     // The lesson's own spoken instruction, said once as the round opens.
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index: number) => buildQuestion(setup, index), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => buildQuestion({ ...setup, pace }, index), [params]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
       onComplete(result);
@@ -344,6 +367,53 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
   const report = (outcome: Parameters<typeof round.submit>[0]) =>
     round.submit(practising ? { ...outcome, message: undefined } : outcome);
   const filled = frame.filter(Boolean).length;
+
+  /*
+   * "Count together", after a second wrong answer. The frame is emptied and
+   * Koda walks it with the child, one glowing box at a time:
+   *  - fill: the boxes to fill, top row first; Koda counts 1, 2, 3 …
+   *  - complement: the empty boxes; Koda counts them, which is the answer.
+   *  - teen: the second frame's boxes; Koda counts on from ten: eleven, twelve …
+   * Then the child presses Check, or picks the number, themselves.
+   */
+  const ones = question.mode === "teen" ? question.target - 10 : question.target;
+  const togetherOrder =
+    question.mode === "complement"
+      ? Array.from({ length: 10 - (question.initial ?? 0) }, (_, i) => (question.initial ?? 0) + i)
+      : Array.from({ length: ones }, (_, i) => i);
+  const together = useTogether({
+    questionId: question.id,
+    order: togetherOrder,
+    useSupport: round.useSupport,
+    sayStart: () => koda.speech.say(tc(`tenframe.together.${question.mode}Start`)),
+    sayStep: (n) => koda.speech.say(numberWord(question.mode === "teen" ? 10 + n : n)),
+    sayDone: () => koda.speech.say(tc(`tenframe.together.${question.mode}Done`, {
+      target: question.target, count: togetherOrder.length, ones,
+    })),
+    onStep: () => {
+      playChrome(koda, "pop");
+      koda.haptics.tap();
+    },
+  });
+  /** While walking through it, the answer waits until every box is counted. */
+  const answerWaits = together.active && !together.done;
+  /** A tap during "together": only the glowing box moves on, and it fills (or, in complement, is counted). */
+  const tapTogether = (idx: number) => {
+    if (!together.tap(idx)) return;
+    if (question.mode !== "complement") setFrame((prev) => prev.map((v, i) => (i === idx ? true : v)));
+  };
+  /** What a box in the walk-through shows: glowing next, its count once tapped, quiet until then. */
+  const togetherCell = (idx: number) => {
+    if (!together.active) return {};
+    const n = together.counted.indexOf(idx) + 1;
+    const inWalk = togetherOrder.includes(idx);
+    return {
+      glow: together.glowing === idx,
+      waiting: inWalk && !n && together.glowing !== idx,
+      mark: n || undefined,
+      onClick: () => tapTogether(idx),
+    };
+  };
 
   // This preference controls automatic coaching. The worked example is available on request.
   const guideCfg = guideSetup(params);
@@ -367,7 +437,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
     /* Never done by building alone: every mode here ends with Check, and the
        last rung's job is to say so. */
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || together.active,
     useSupport: round.useSupport,
   });
 
@@ -494,8 +564,15 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
       guideExample={countingExample(question.mode)}
+      together={practising ? undefined : {
+        label: tc("together.label"),
+        start: () => {
+          restart();
+          together.start();
+        },
+      }}
       onStartOver={
-        !round.feedback && (frame.some(Boolean)) ? restart : undefined
+        !round.feedback && !together.active && frame.some(Boolean) ? restart : undefined
       }
       onExit={koda.ui.exit}
       onReadAloud={
@@ -508,6 +585,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
       }
       recommendation={nextStep}
     >
+      {answerWaits && <TogetherCue className="mb-3" text={tc("tenframe.together.tap")} />}
       {question.mode === "fill" && (
         <div className="space-y-4">
           {/* The frame gets the same warm ground the other activities use, and
@@ -516,12 +594,12 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
           <div className={`max-w-xl mx-auto ${SCENE} p-4 sm:p-6 space-y-3 sm:space-y-4`}>
             <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
               {frame.slice(0, 5).map((on, idx) => (
-                <Cell key={idx} filled={on} tone="purple" position={idx + 1} lit={guide.target === idx} onClick={() => toggle(idx)} />
+                <Cell key={idx} filled={on} tone="purple" position={idx + 1} lit={guide.target === idx} onClick={() => toggle(idx)} {...togetherCell(idx)} />
               ))}
             </div>
             <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
               {frame.slice(5).map((on, idx) => (
-                <Cell key={idx + 5} filled={on} tone="cyan" position={idx + 6} lit={guide.target === idx + 5} onClick={() => toggle(idx + 5)} />
+                <Cell key={idx + 5} filled={on} tone="cyan" position={idx + 6} lit={guide.target === idx + 5} onClick={() => toggle(idx + 5)} {...togetherCell(idx + 5)} />
               ))}
             </div>
           </div>
@@ -533,6 +611,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
             </span>
             <motion.button
               onClick={checkFill}
+              disabled={answerWaits}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.92 }}
               transition={SPRING.tap}
@@ -551,6 +630,9 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
             <div className="grid grid-cols-5 gap-2">
               {Array.from({ length: 10 }, (_, idx) => {
                 const loaded = idx < (question.initial ?? 0);
+                if (!loaded && together.active) {
+                  return <Cell key={idx} filled={false} tone="purple" position={idx + 1} {...togetherCell(idx)} />;
+                }
                 return (
                   <div
                     key={idx}
@@ -580,6 +662,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
                 <motion.button
                   key={num}
                   onClick={() => answerComplement(num)}
+                  disabled={answerWaits}
                   whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.88, y: 2 }}
                   transition={SPRING.enter}
@@ -626,6 +709,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
                     position={idx + 1}
                     lit={guide.target === idx}
                     onClick={() => toggle(idx)}
+                    {...togetherCell(idx)}
                   />
                 ))}
               </div>
@@ -638,6 +722,7 @@ export const TenFrameRocket: React.FC<ActivityProps<TenFrameRocketParams>> = ({
             </span>
             <motion.button
               onClick={checkTeen}
+              disabled={answerWaits}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.92 }}
               transition={SPRING.tap}

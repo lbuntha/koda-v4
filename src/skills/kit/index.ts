@@ -79,6 +79,15 @@ export {
   type SpokenFinishOptions,
 } from "./round/useSpokenFinish";
 /** Practice: the same engine with the hints, the voice and the explanation off. */
+export {
+  useTogether,
+  offersTogether,
+  type TogetherController,
+  type UseTogetherOptions,
+} from "./round/useTogether";
+export { TogetherCue, TOGETHER_RING, TOGETHER_WAITING } from "./round/TogetherCue";
+export { preferInterests } from "./round/interests";
+export { roundPace, adaptRange, type Pace } from "./round/pace";
 export { isPractice, modeAt, withoutPracticeLabel, type PracticeSetup } from "./practice";
 export {
   HowToPlay,

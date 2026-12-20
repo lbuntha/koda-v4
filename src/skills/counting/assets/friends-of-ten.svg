@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Friends of Ten</title>
+  <rect x="6" y="6" width="88" height="88" rx="18" fill="#F4F2FF" stroke="#3B2F8F" stroke-width="4"/>
+  <rect x="15" y="36" width="69" height="30" rx="4" fill="#FFFFFF" stroke="#231C5C" stroke-width="2.5"/><circle cx="23.5" cy="44.5" r="4.29" fill="#7C4DFF"/><circle cx="36.5" cy="44.5" r="4.29" fill="#7C4DFF"/><circle cx="49.5" cy="44.5" r="4.29" fill="#7C4DFF"/><circle cx="62.5" cy="44.5" r="4.29" fill="#7C4DFF"/><circle cx="75.5" cy="44.5" r="4.29" fill="#7C4DFF"/><circle cx="23.5" cy="57.5" r="4.29" fill="#7C4DFF"/><circle cx="36.5" cy="57.5" r="4.29" fill="#7C4DFF"/><circle cx="49.5" cy="57.5" r="4.29" fill="#F9A8D4"/><circle cx="62.5" cy="57.5" r="4.29" fill="#F9A8D4"/><circle cx="75.5" cy="57.5" r="4.29" fill="#F9A8D4"/><path d="M30 38 V64" stroke="#BAE6FD" stroke-width="1.5"/><path d="M43 38 V64" stroke="#BAE6FD" stroke-width="1.5"/><path d="M56 38 V64" stroke="#BAE6FD" stroke-width="1.5"/><path d="M69 38 V64" stroke="#BAE6FD" stroke-width="1.5"/><path d="M17 51 H82" stroke="#BAE6FD" stroke-width="1.5"/>
+</svg>

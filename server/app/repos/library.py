@@ -23,7 +23,10 @@ from typing import Any
 
 from bson import Binary
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError
 
+from app.errors import Conflict
 from app.models.common import now
 
 #: A book children can read. `live` is kept on the row by `refresh_summary`
@@ -130,7 +133,8 @@ async def refresh_summary(db: AsyncIOMotorDatabase, book_id: str) -> None:
         return
     live = row.get("deletedAt") is None and row.get("published") is not None
     await db.library_books.update_one(
-        {"id": book_id},
+        {"_id": row["_id"], "updatedAt": row.get("updatedAt"), "deletedAt": row.get("deletedAt"),
+         "rev": row.get("rev"), "draftVersion": row.get("draftVersion")},
         {"$set": {
             "summary": summary_of(row),
             "live": live,
@@ -315,6 +319,10 @@ async def get_any(db: AsyncIOMotorDatabase, book_id: str) -> dict[str, Any] | No
     return await db.library_books.find_one({"id": book_id})
 
 
+def draft_conflict() -> Conflict:
+    return Conflict("This book changed elsewhere. Copy your edits and reopen the book before saving.", "draft_conflict")
+
+
 async def save_draft(
     db: AsyncIOMotorDatabase,
     book_id: str,
@@ -322,40 +330,71 @@ async def save_draft(
     meta: dict[str, Any],
     updated_by: str | None,
     owner_id: str | None = None,
+    *,
+    expected_version: int | None = None,
 ) -> dict[str, Any]:
+    # -1 means create only. Existing books written before versioning start at zero.
+    query: dict[str, Any] = {"id": book_id}
+    if expected_version == -1:
+        query["_id"] = {"$exists": False}
+    elif expected_version is not None:
+        query["deletedAt"] = None
+        query["draftVersion"] = expected_version or {"$in": [None, 0]}
     timestamp = now()
-    await db.library_books.update_one(
-        {"id": book_id},
-        {
-            "$set": {"draft": draft, **meta, "updatedAt": timestamp, "updatedBy": updated_by, "deletedAt": None},
-            # The person who first saves a book owns it; later editors do not.
-            "$setOnInsert": {"id": book_id, "createdAt": timestamp, "rev": 0, "published": None, "ownerId": owner_id},
-        },
-        upsert=True,
-    )
+    try:
+        row = await db.library_books.find_one_and_update(
+            query,
+            {
+                "$set": {"draft": draft, **meta, "updatedAt": timestamp, "updatedBy": updated_by, "deletedAt": None},
+                "$inc": {"draftVersion": 1},
+                "$setOnInsert": {"id": book_id, "createdAt": timestamp, "rev": 0, "published": None, "ownerId": owner_id},
+            },
+            upsert=expected_version in (None, -1),
+            return_document=ReturnDocument.AFTER,
+        )
+    except DuplicateKeyError as exc:
+        raise draft_conflict() from exc
+    if row is None:
+        raise draft_conflict()
     await refresh_summary(db, book_id)
-    row = await get(db, book_id)
-    assert row is not None
     return row
 
 
-async def publish(db: AsyncIOMotorDatabase, book_id: str, passage: dict[str, Any], published_by: str | None) -> dict[str, Any]:
-    """Freeze `passage` as the next revision and make it the live one."""
-    row = await get(db, book_id)
-    assert row is not None
+async def publish(
+    db: AsyncIOMotorDatabase, book_id: str, passage: dict[str, Any], published_by: str | None,
+    *, validated_row: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Finish a previously interrupted revision or reserve a new immutable one."""
+    row = validated_row or await get(db, book_id)
+    if row is None:
+        raise draft_conflict()
     rev = int(row.get("rev") or 0) + 1
-    frozen = {**passage, "id": book_id, "rev": rev}
     timestamp = now()
-    await db.library_revisions.insert_one(
-        {"bookId": book_id, "rev": rev, "passage": frozen, "publishedAt": timestamp, "publishedBy": published_by}
+    while True:
+        frozen = {**passage, "id": book_id, "rev": rev}
+        key = {"bookId": book_id, "rev": rev}
+        try:
+            await db.library_revisions.insert_one(
+                {**key, "passage": frozen, "publishedAt": timestamp, "publishedBy": published_by}
+            )
+            break
+        except DuplicateKeyError:
+            previous = await db.library_revisions.find_one(key)
+            if previous and previous["passage"] == frozen:
+                break
+            # A different draft was staged before a crash. Never reuse its revision id.
+            rev += 1
+
+    fields = {"published": frozen, "rev": rev, "publishedAt": timestamp, "updatedAt": timestamp,
+              "updatedBy": published_by, "live": True, "liveRev": rev, "summaryAt": timestamp}
+    fields["summary"] = summary_of({**row, **fields})
+    out = await db.library_books.find_one_and_update(
+        {"_id": row["_id"], "deletedAt": None, "rev": row.get("rev"),
+         "draftVersion": row.get("draftVersion"), "updatedAt": row.get("updatedAt")},
+        {"$set": fields}, return_document=ReturnDocument.AFTER,
     )
-    await db.library_books.update_one(
-        {"id": book_id},
-        {"$set": {"published": frozen, "rev": rev, "publishedAt": timestamp, "updatedAt": timestamp, "updatedBy": published_by}},
-    )
-    await refresh_summary(db, book_id)
-    out = await get(db, book_id)
-    assert out is not None
+    if out is None:
+        raise draft_conflict()
     return out
 
 

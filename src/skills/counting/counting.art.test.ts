@@ -37,17 +37,40 @@ const tally = (markup: string): Record<string, number> => {
 describe("counting ships its own art", () => {
   it("registers everything it ships", () => {
     expect(skill.assets).toEqual([
+      "counting-big-hops",
       "counting-butterfly",
+      "counting-compare",
+      "counting-count-row",
+      "counting-count-scatter",
       "counting-crown",
+      "counting-dice",
       "counting-fish",
+      "counting-frame-five",
+      "counting-friends-of-ten",
       "counting-frog",
       "counting-gift",
+      "counting-hops",
+      "counting-hundred",
       "counting-leaf",
       "counting-lily-pad",
+      "counting-missing",
       "counting-pencil",
+      "counting-place-value",
+      "counting-quick-dots",
       "counting-rocket",
       "counting-sun",
+      "counting-teen",
+      "counting-ten-rod",
+      "counting-two-colours",
     ]);
+  });
+
+  /* Lesson icons are the skill's own art, never emoji. */
+  it.each(skill.lessons.map((l) => [l.id, l.icon]))("%s has an art icon that draws whole", (_id, icon) => {
+    expect(icon).toMatch(/^counting-[a-z0-9-]+$/);
+    const markup = getSkillArt(icon as string);
+    expect(markup).toBeTruthy();
+    expect(tally(sanitizeSvgMarkup(markup!))).toEqual(tally(markup!));
   });
 
   /*

@@ -817,3 +817,59 @@ async def test_the_shelf_index_and_batch_send_only_what_a_device_asks_for(client
 
     too_many = await client.post("/library/books/batch", json={"ids": [f"x{i}" for i in range(101)]}, headers=reader)
     assert too_many.status_code == 422
+
+
+def _review_book():
+    book = copy.deepcopy(MARKET)
+    book["questionCounts"] = {"understand": 2, "words": 2, "spell": 3}
+    return book
+
+
+@pytest.mark.parametrize("location", ["word", "choice"])
+async def test_missing_quiz_photo_blocks_publish(client, db, location):
+    dev = await _login(client, db, "dev@example.com", platform_role="developer")
+    book = _review_book()
+    photo = "photo-" + "a" * 64
+    if location == "word":
+        book["pictures"]["sweet"] = photo
+    else:
+        question = next(item for item in book["questions"] if item["kind"] == "vocab")
+        question["options"][(question["answer"] + 1) % 3] = photo
+    path = "/library/drafts/review"
+    assert (await client.put(path, json=_draft(book), headers=dev)).status_code == 200
+    result = await client.post(path + "/publish", headers=dev)
+    assert result.status_code == 422
+    assert result.json()["error"]["code"] == "missing_photo"
+
+
+@pytest.mark.parametrize("edited", [False, True])
+async def test_publish_after_interrupted_revision(client, db, edited):
+    dev = await _login(client, db, "dev@example.com", platform_role="developer")
+    path = "/library/drafts/review"
+    saved = await client.put(path, json=_draft(_review_book()), headers=dev)
+    frozen = {**saved.json()["draft"], "rev": 1}
+    if edited:
+        frozen["title"] = "Earlier draft"
+    await db.library_revisions.insert_one({"bookId": "review", "rev": 1, "passage": frozen})
+    result = await client.post(path + "/publish", headers=dev)
+    assert result.status_code == 200
+    assert result.json()["rev"] == (2 if edited else 1)
+    assert result.json()["published"]["title"] == MARKET["title"]
+    first = await db.library_revisions.find_one({"bookId": "review", "rev": 1})
+    assert first["passage"] == frozen
+
+
+async def test_versioned_saves_and_publish_preserve_other_edits(client, db):
+    dev = await _login(client, db, "dev@example.com", platform_role="developer")
+    path = "/library/drafts/review"
+    book = _review_book()
+    create = _draft(book, expectedVersion=-1)
+    first = await client.put(path, json=create, headers=dev)
+    assert first.json()["draftVersion"] == 1
+    assert (await client.put(path, json=create, headers=dev)).status_code == 409
+    second = await client.put(path, json=_draft({**book, "title": "Later"}, expectedVersion=1), headers=dev)
+    assert second.json()["draftVersion"] == 2
+    assert (await client.put(path, json=_draft(book, expectedVersion=1), headers=dev)).status_code == 409
+    assert (await client.post(path + "/publish?expectedVersion=1", headers=dev)).status_code == 409
+    assert (await client.get(path, headers=dev)).json()["draft"]["title"] == "Later"
+    assert (await client.post(path + "/publish?expectedVersion=2", headers=dev)).status_code == 200

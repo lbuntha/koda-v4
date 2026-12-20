@@ -21,11 +21,13 @@ import { NewWordFields, WordsFields } from "./questions/WordsFields";
 import { SpellFields } from "./questions/SpellFields";
 import { WordNotesFields } from "./questions/WordNotesFields";
 import { SectionEmpty, SectionHeader } from "./questions/SectionHeader";
-import { OPENAI_VOICES, fetchVoxVoices, openaiVoice, orderedFor, voxVoice, type VoxVoice } from "../voxApi";
+import { VOXCPM_URL } from "../voxProvider";
+import { OPENAI_VOICES, fetchVoxVoices, mergeVoxVoices, openaiVoice, orderedFor, voxVoice, type VoxVoice } from "../voxApi";
 import { PICTURE_KEYS } from "../Picture";
 import { BookStore } from "../bookStore";
 import { clipsOf, clipSizes, clipUrl, pcmToWav, uploadClip } from "../clips";
-import { isPhoto, photoSizes, photoDimensions } from "../photos";
+import { useSession } from "../../lib/sync/useSession";
+import { isPhoto, photoSizes, photoDimensions, wordPictures } from "../photos";
 import { joinPageToPrevious, layoutBook, pagePicture, paginate, withPageBreak, withPageChoice } from "../bookLayout";
 import { playBookRecording, say, stop } from "../voice";
 import { tutorHeaders } from "../../lib/tutorApi";
@@ -81,6 +83,12 @@ const slug = (s: string) =>
 const emptyInput = (): StoryInput => ({ id: "", title: "", language: "en", band: Object.keys(BANDS)[0] as Band, ages: BANDS.A.ages, questionCounts: { ...BANDS.A }, category: "", text: "" });
 
 export function LibraryStudio() {
+  const session = useSession();
+  const account = session?.userId || session?.email;
+  return <AccountStudio key={account} account={account} />;
+}
+
+function AccountStudio({ account }: { account?: string }) {
   const { t } = useT();
   const [meta, setMeta] = useState<StudioMeta | null>(null);
   const [open, setOpen] = useState<{ row: BookRow | null; reports: BookReport[] } | null>(null);
@@ -110,6 +118,7 @@ export function LibraryStudio() {
   if (open) {
     return (
       <Editor
+        account={account}
         row={open.row}
         categories={meta?.categories ?? []}
         reports={open.reports}
@@ -185,7 +194,7 @@ function spokenQuestion(q: Question, section: VoiceSection, draft: Draft): strin
   ];
 }
 
-function Editor({ row, categories, reports = [], onResolved, onClose }: { row: BookRow | null; categories: readonly string[]; reports?: BookReport[]; onResolved?(id: string): void; onClose(): void }) {
+function Editor({ account, row, categories, reports = [], onResolved, onClose }: { account?: string; row: BookRow | null; categories: readonly string[]; reports?: BookReport[]; onResolved?(id: string): void; onClose(): void }) {
   const { t } = useT();
   const start = row?.draft;
   const [step, setStep] = useState<Step>(start ? 2 : 1);
@@ -206,10 +215,18 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState<"" | "save" | "publish">("");
   const [note, setNote] = useState<{ kind: "ok" | "bad" | "info"; text: string } | null>(null);
-  const isNew = !row;
-  const id = row?.id ?? (input.id || draft?.id || slug(input.title));
+  const [savedId, setSavedId] = useState(row?.id);
+  const version = useRef(row ? row.draftVersion ?? 0 : -1);
+  const changes = useRef(0);
+  const markEdited = () => {
+    changes.current += 1;
+    setDirty(true);
+  };
+  const isNew = !savedId;
+  const id = savedId ?? (input.id || draft?.id || slug(input.title));
   const km = (draft?.language ?? input.language) === "km";
-  const recoveryKey = `koda-studio-recovery-${row?.id ?? "new"}`;
+  // Unscoped legacy entries cannot safely be attributed to the current author.
+  const recoveryKey = account ? `koda-studio-recovery:${account}:${savedId ? "book:" + savedId : "new"}` : null;
   // The server draft the unsaved work started from. If the draft changed on the
   // server since (someone else saved it, or it was re-seeded), the old work is
   // stale and must not cover the newer draft.
@@ -217,6 +234,7 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
   const [recovered, setRecovered] = useState(false);
   useEffect(() => {
     try {
+      if (!recoveryKey) return;
       const raw = localStorage.getItem(recoveryKey);
       const saved = JSON.parse(raw ?? "null");
       if (raw && saved?.dirty && (saved.base ?? "") !== base) {
@@ -240,7 +258,7 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
     setRecovered(true);
   }, [recoveryKey]);
   useEffect(() => {
-    if (!recovered) return;
+    if (!recovered || !recoveryKey) return;
     try {
       if (dirty) localStorage.setItem(recoveryKey, JSON.stringify({ input, draft, confirmed, dirty, base }));
       else localStorage.removeItem(recoveryKey);
@@ -268,7 +286,7 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
       };
     });
     setInput((current) => ({ ...current, title: next.title, category: next.category ?? "", language: next.language, band: next.band, ages: next.ages, topics: next.topics, text: next.sentences.map((sentence) => sentence.text).join("\n"), questionCounts: next.questionCounts }));
-    setDirty(true);
+    markEdited();
     setPreviewed(false);
   };
 
@@ -286,19 +304,26 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
       return { ...current, questions: current.questions.map((q) =>
         q.id === question.id && sameQuestionVoice(question, q, sourceDraft, current) ? { ...q, audio } : q) };
     });
-    setDirty(true);
+    markEdited();
     setPreviewed(false);
   };
 
   const save = async (): Promise<boolean> => {
     if (!input.text.trim() || !input.title.trim()) return false;
+    const saving = changes.current;
     setBusy("save");
     try {
       const { id: _i, ...passage } = { ...(draft ?? baseOf({ ...input, id })), id };
-      const saved = await saveDraft(id, passage, confirmed, source === "offline" ? "offline" : source);
+      const saved = await saveDraft(id, passage, confirmed, source, version.current);
+      version.current = saved.draftVersion ?? 0;
+      if (!savedId && recoveryKey) {
+        try { localStorage.removeItem(recoveryKey); } catch { /* Best effort. */ }
+      }
+      setSavedId(id);
       setInput((current) => ({ ...current, id }));
       setStatus({ rev: saved.rev, published: saved.status === "published" });
       setBase(draftFingerprint(saved.draft ?? { ...passage, id }));
+      if (saving !== changes.current) return false;
       setDirty(false);
       setNote({ kind: "ok", text: t("studio.saved") });
       return true;
@@ -314,7 +339,7 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
     if (!(await save())) return;
     setBusy("publish");
     try {
-      const out = await publishBook(id);
+      const out = await publishBook(id, version.current);
       setStatus({ rev: out.rev, published: true });
       setNote({ kind: "ok", text: t("studio.published", { rev: out.rev }) });
       void BookStore.refresh();
@@ -397,7 +422,7 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
                 setNote({ kind: "info", text: t("studio.storyChanged") });
               }
               if (draft && !storyChanged) setDraft({ ...draft, title: next.title, category: next.category, ages: next.ages, topics: next.topics?.length ? next.topics : undefined, questionCounts: next.questionCounts });
-              setDirty(true);
+              markEdited();
               setPreviewed(false);
               // Changing only the requested counts is safe: keep the existing
               // questions and update the validation target without regenerating.
@@ -408,7 +433,7 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
                 next.questionCounts.match !== input.questionCounts?.match
               )) {
                 setDraft({ ...draft, title: next.title, category: next.category, questionCounts: next.questionCounts });
-                setDirty(true);
+                markEdited();
               }
               setInput(next);
             }}
@@ -417,16 +442,16 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
               if (!draft) {
                 setDraft(withStoryPictures(baseOf({ ...input, id }), PICTURE_KEYS));
                 setConfirmed(input.language !== "km");
-                setDirty(true);
+                markEdited();
               }
               setStep(2);
             }}
           />
         )}
-        {step === 2 && draft && verdict && <ReviewStep source={source} target={reviewTarget} draft={draft} verdict={verdict} confirmed={confirmed} onConfirmed={(c) => { setConfirmed(c); setDirty(true); }} onEdit={edit} onVoice={(id) => { setVoiceTarget(id); setStep(4); }} />}
+        {step === 2 && draft && verdict && <ReviewStep source={source} target={reviewTarget} draft={draft} verdict={verdict} confirmed={confirmed} onConfirmed={(c) => { setConfirmed(c); markEdited(); }} onEdit={edit} onVoice={(id) => { setVoiceTarget(id); setStep(4); }} />}
         {step === 3 && draft && <PagesStep draft={draft} onEdit={edit} />}
         {step === 4 && draft && <VoiceStep draft={draft} onEdit={edit} onQuestionAudio={setQuestionAudio} target={voiceTarget} />}
-        {undoStory && <UIButton type="button" variant="secondary" onClick={() => { setInput(undoStory.input); setDraft(undoStory.draft); setConfirmed(undoStory.confirmed); setUndoStory(null); setDirty(true); }}>{t("studio.storyAi.undo")}</UIButton>}
+        {undoStory && <UIButton type="button" variant="secondary" onClick={() => { setInput(undoStory.input); setDraft(undoStory.draft); setConfirmed(undoStory.confirmed); setUndoStory(null); markEdited(); }}>{t("studio.storyAi.undo")}</UIButton>}
         {step === 5 && draft && (
           <BookPreview
             book={{ ...draft, id, rev: status.rev || 1 }}
@@ -442,6 +467,7 @@ function Editor({ row, categories, reports = [], onResolved, onClose }: { row: B
             ages={draft.ages}
             counts={draft.questionCounts}
             km={km}
+            reviewAudio={km && clipsOf(draft).length > 0}
             confirmed={confirmed}
             status={status}
             busy={busy}
@@ -950,6 +976,7 @@ function ReviewStep({ draft, verdict, confirmed, onConfirmed, onEdit, target, so
                           const words = x.words.map((word, wi) => (wi === i ? withSpaceAfter(word, !hasSpaceAfter(word)) : word));
                           return { ...x, words, text: words.join(""), audioCues: undefined };
                         }) });
+                        onConfirmed(false);
                       }}
                       className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${hasSpaceAfter(w) ? "bg-indigo-600 text-white" : "text-muted hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950 dark:hover:text-indigo-300"}`}>
                       <Space className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1231,7 +1258,7 @@ type VoiceSource = "gemini" | "vox" | "openai";
 const SOURCE_NAME: Record<VoiceSource, string> = { gemini: "Gemini", vox: "Vox", openai: "ChatGPT" };
 const OPENAI_VOICE_KEY = "koda_library_openai_voice_v1";
 const VOICE_SOURCE_KEY = "koda_library_voice_source_v1";
-const VOX_VOICE_KEY = "koda_library_vox_voice_v1";
+const VOX_VOICE_KEY = "koda_library_voxcpm_hosted_voice_v1";
 const remembered = (key: string): string | null => {
   try {
     return localStorage.getItem(key);
@@ -1305,6 +1332,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
     return OPENAI_VOICES.some((v) => v.id === saved) ? (saved as string) : OPENAI_VOICES[0].id;
   });
   const [voxVoices, setVoxVoices] = useState<VoxVoice[] | null>(null);
+  const [voxRefresh, setVoxRefresh] = useState(0);
   const [voxProblem, setVoxProblem] = useState("");
   const [voxVoiceId, setVoxVoiceIdState] = useState(() => remembered(VOX_VOICE_KEY) ?? "");
   const canRecord = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
@@ -1337,21 +1365,25 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
   // Vox's voices are fetched when they are first wanted, not for every author who
   // opens this step: it is another service, and it may be down or not set up.
   useEffect(() => {
-    if (source !== "vox" || voxVoices !== null) return;
+    if (source !== "vox") return;
+    setVoxVoices(null);
+    setVoxProblem("");
     let live = true;
-    fetchVoxVoices()
-      .then((got) => {
-        if (!live) return;
-        setVoxVoices(got);
-        setVoxProblem("");
-      })
-      .catch((e: unknown) => {
-        if (live) setVoxProblem(e instanceof Error ? e.message : t("studio.voice.voxLoadFailed"));
-      });
+    Promise.allSettled([fetchVoxVoices(), fetchVoxVoices(true)]).then((lists) => {
+      if (!live) return;
+      const all = lists.flatMap((r) => r.status === "fulfilled" ? r.value : []);
+      setVoxVoices(mergeVoxVoices(all));
+      setVoxProblem(lists.flatMap((r) => r.status === "rejected"
+        ? [r.reason instanceof Error ? r.reason.message : t("studio.voice.voxLoadFailed")] : []).join(" "));
+    });
     return () => { live = false; };
-  }, [source, voxVoices]);
+  }, [source, voxRefresh]);
   const orderedVox = useMemo(() => orderedFor(voxVoices ?? [], draft.language), [voxVoices, draft.language]);
-  const chosenVox = orderedVox.find((v) => v.id === voxVoiceId) ?? orderedVox[0] ?? null;
+  const savedVoices = orderedVox.filter((v) => v.group === "saved" || v.group === "local");
+  const readyVoices = orderedVox.filter((v) => !v.group || v.group === "ready");
+  const chosenVox = voxVoiceId ? orderedVox.find((v) => v.id === voxVoiceId || v.localAlias === voxVoiceId) : readyVoices[0] ?? savedVoices[0];
+  const showSaved = !!chosenVox && savedVoices.includes(chosenVox);
+  const visibleVoices = showSaved ? savedVoices : readyVoices;
   const usingVox = source === "vox";
   const usingOpenai = source === "openai";
   /** The name on the buttons: whoever is going to read. */
@@ -1501,20 +1533,42 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
       {usingVox && (
         <fieldset className="rounded-2xl border border-line bg-surface p-3">
           <legend className="koda-admin-card-title px-1">{t("studio.voice.chooseNamed", { name: "Vox" })}</legend>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-muted">VoxCPM · {chosenVox?.group === "local" ? t("studio.voice.localVox") : new URL(VOXCPM_URL).host}</span>
+            <UIButton type="button" variant="ghost" size="sm" icon={<RefreshCw className="h-4 w-4" />}
+              disabled={busy !== null || (!voxProblem && voxVoices === null)} onClick={() => setVoxRefresh((n) => n + 1)}>
+              {t("studio.voice.refreshVox")}
+            </UIButton>
+          </div>
           {voxProblem ? (
             <p role="alert" className="rounded-2xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-200">{voxProblem}</p>
-          ) : voxVoices === null ? (
+          ) : null}
+          {voxVoices === null ? (
             <p className="text-sm text-muted">{t("studio.voice.loading")}</p>
           ) : orderedVox.length === 0 ? (
             <p className="text-sm text-muted">{t("studio.voice.voxEmpty")}</p>
           ) : (
             <>
+              <div className="mb-3 flex flex-wrap gap-2">
+                {[false, true].map((saved) => {
+                  const group = saved ? savedVoices : readyVoices;
+                  return (
+                    <button key={String(saved)} type="button" aria-pressed={showSaved === saved}
+                      className={`${quiet} ${showSaved === saved ? "border-[#534AB7] bg-[#F1EFFF] text-[#0E0B55]" : ""}`}
+                      disabled={busy !== null || group.length === 0}
+                      onClick={() => { if (showSaved !== saved || !chosenVox) chooseVoxVoice(group[0].id); }}>
+                      {t(saved ? "studio.voice.savedVox" : "studio.voice.readyVox")} ({group.length})
+                    </button>
+                  );
+                })}
+              </div>
               <label className="grid gap-1.5">
                 <span className="koda-admin-label px-1">{t("studio.voice.voxOrder")}</span>
                 <select value={chosenVox?.id ?? ""} disabled={busy !== null} onChange={(e) => chooseVoxVoice(e.target.value)}
                   className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-ink">
-                  {orderedVox.map((v) => (
-                    <option key={v.id} value={v.id}>{v.name}{v.category ? ` — ${v.category}` : ""}</option>
+                  {!chosenVox && <option value="" disabled>{t("studio.voice.chooseVoxFirst")}</option>}
+                  {visibleVoices.map((v) => (
+                    <option key={v.id} value={v.id}>{v.name} — {showSaved ? (v.group === "local" ? t("studio.voice.localVox") : "tts.learnwithkoda.tech") : v.category}</option>
                   ))}
                 </select>
               </label>
@@ -1734,7 +1788,7 @@ function SummaryStep({ draft, verdict, confirmed, onEdit, onNavigate, onQuestion
   const pageImages = pages.map((page) => pagePicture(page, draft).key).filter((picture): picture is string => Boolean(picture));
   const [imageDetails, setImageDetails] = useState<Record<string, number>>({});
   const [dimensions, setDimensions] = useState<Record<string, string>>({});
-  const imageIds = [...new Set([draft.picture, ...pageImages, ...Object.values(draft.pictures ?? {})].filter(Boolean))];
+  const imageIds = [...new Set([draft.picture, ...pageImages, ...wordPictures(draft)].filter(Boolean))];
   const uploadedImages = imageIds.filter(isPhoto);
   const vocabWords = [...new Set(draft.questions.filter((q) => q.kind === "vocab").map((q) => q.word))];
   const spellWords = [...new Set(draft.questions.filter((q) => q.kind === "spell").map((q) => q.word))];
@@ -1896,8 +1950,8 @@ function SummaryCard({ label: cardLabel, value, detail }: { label: string; value
 
 /* -------------------------------------------------------------------------- */
 
-function PublishStep({ verdict, band, ages, counts, km, confirmed, status, busy, onPublish, onUnpublish, onDelete }: {
-  verdict: Verdict; band: Band; ages?: AgeRange; counts?: QuestionCounts; km: boolean; confirmed: boolean; status: { rev: number; published: boolean }; busy: string;
+function PublishStep({ verdict, band, ages, counts, km, reviewAudio, confirmed, status, busy, onPublish, onUnpublish, onDelete }: {
+  verdict: Verdict; band: Band; ages?: AgeRange; counts?: QuestionCounts; km: boolean; reviewAudio: boolean; confirmed: boolean; status: { rev: number; published: boolean }; busy: string;
   onPublish(): void; onUnpublish(): void; onDelete?: () => void;
 }) {
   /*
@@ -1917,7 +1971,9 @@ function PublishStep({ verdict, band, ages, counts, km, confirmed, status, busy,
       `${t(`library.part.${part}`)} ${has}/${wants} — ${has > wants ? t("studio.publish.deleteN", { count: has - wants }) : t("studio.publish.addN", { count: minimumQuestions(wants) - has })}`,
     );
 
+  const [audioChecked, setAudioChecked] = useState(false);
   const reasons = [
+    reviewAudio && !audioChecked ? t("studio.publish.audioPending") : "",
     verdict.failures > 0 ? t("studio.publish.failing", { count: verdict.failures }) : "",
     off.length ? t("studio.publish.bandNeeds", { band, list: off.join(", ") }) : "",
     km && !confirmed ? t("studio.publish.splitsUnconfirmed") : "",
@@ -1931,6 +1987,12 @@ function PublishStep({ verdict, band, ages, counts, km, confirmed, status, busy,
         <h2 className="text-lg font-extrabold text-ink">{t("studio.publish.title", { rev: status.rev + 1 })}</h2>
         <p className="mt-1 text-sm leading-6 text-muted">{t("studio.publish.note")}</p>
       </div>
+      {reviewAudio && (
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={audioChecked} onChange={(e) => setAudioChecked(e.target.checked)} />
+          {t("studio.publish.audioChecked")}
+        </label>
+      )}
       {!ready && <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-200">{t("studio.publish.notReady", { reasons: reasons.join(" · ") })}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <UIButton type="button" variant="success" size="sm" icon={<BookOpen className="h-4 w-4" aria-hidden="true" />} disabled={!ready || busy !== ""} isLoading={busy === "publish"} onClick={onPublish}>

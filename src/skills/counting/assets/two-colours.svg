@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Two Colours, One Total</title>
+  <rect x="6" y="6" width="88" height="88" rx="18" fill="#F4F2FF" stroke="#3B2F8F" stroke-width="4"/>
+  <circle cx="24" cy="42" r="8" fill="#7C4DFF"/><circle cx="42" cy="42" r="8" fill="#7C4DFF"/><circle cx="60" cy="42" r="8" fill="#7C4DFF"/><circle cx="33" cy="64" r="8" fill="#F9A8D4"/><circle cx="51" cy="64" r="8" fill="#F9A8D4"/><text x="78" y="60" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="18" fill="#231C5C">5</text>
+</svg>

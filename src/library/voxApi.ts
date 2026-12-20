@@ -12,10 +12,28 @@ import { translate } from "../lib/i18n";
  */
 
 export interface VoxVoice {
+  localAlias?: string;
+  group?: "ready" | "saved" | "local";
   id: string;
   name: string;
   category: string;
   description: string;
+}
+
+/** A synced actor may have a different profile ID on each installation. */
+export function mergeVoxVoices(voices: VoxVoice[]): VoxVoice[] {
+  const normalize = (v: VoxVoice) => v.name.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+  const hosted = voices.filter((v) => v.group === "saved");
+  const aliases = new Map<string, string>();
+  const unique = voices.filter((v) => {
+    if (v.group !== "local") return true;
+    const match = hosted.find((h) => h.id === v.id.slice("local:".length))
+      ?? hosted.find((h) => normalize(h) === normalize(v));
+    if (!match) return true;
+    aliases.set(match.id, v.id);
+    return false;
+  });
+  return unique.map((v) => aliases.has(v.id) ? { ...v, localAlias: aliases.get(v.id) } : v);
 }
 
 /** What the browser is told when the server cannot help, in the server's own words. */
@@ -24,8 +42,8 @@ async function reasonFrom(res: Response, fallback: string): Promise<string> {
   return body?.error?.message ?? fallback;
 }
 
-export async function fetchVoxVoices(): Promise<VoxVoice[]> {
-  const res = await fetch("/api/library/voices", { headers: await tutorHeaders() });
+export async function fetchVoxVoices(local = false): Promise<VoxVoice[]> {
+  const res = await fetch(local ? "/api/library/voices?source=local" : "/api/library/voices", { cache: "no-store", headers: await tutorHeaders() });
   if (!res.ok) throw new Error(await reasonFrom(res, "The Vox voices could not be loaded."));
   const body = (await res.json()) as { voices?: VoxVoice[] };
   return body.voices ?? [];

@@ -1,4 +1,5 @@
 import { skillArtId } from "../../../../assets/svg/skillArt";
+import type { Interest } from "../../../../lib/interests";
 
 /**
  * Counting's visual palette: the objects and colour pairs its activities draw
@@ -11,6 +12,8 @@ export interface PredefinedAsset {
   /** Plural English name. On-screen wording reads `key` through the catalog. */
   name: string;
   category: "objects" | "nature" | "space" | "creatures";
+  /** The child interests (Profile → "What I like") this object belongs to: they come up more often for that child. */
+  interests?: Interest[];
 }
 
 /*
@@ -42,14 +45,14 @@ export interface PredefinedAsset {
 const art = (name: string) => skillArtId("counting", name);
 
 export const PREDEFINED_ASSETS: PredefinedAsset[] = [
-  { id: art("rocket"), key: "rocket", name: "Rockets", category: "space" },
-  { id: art("butterfly"), key: "butterfly", name: "Butterflies", category: "creatures" },
-  { id: art("fish"), key: "fish", name: "Fish", category: "creatures" },
-  { id: art("sun"), key: "sun", name: "Suns", category: "nature" },
-  { id: art("leaf"), key: "leaf", name: "Leaves", category: "nature" },
-  { id: art("gift"), key: "gift", name: "Gifts", category: "objects" },
-  { id: art("pencil"), key: "pencil", name: "Pencils", category: "objects" },
-  { id: art("crown"), key: "crown", name: "Crowns", category: "objects" },
+  { id: art("rocket"), key: "rocket", name: "Rockets", category: "space", interests: ["places"] },
+  { id: art("butterfly"), key: "butterfly", name: "Butterflies", category: "creatures", interests: ["animals", "nature"] },
+  { id: art("fish"), key: "fish", name: "Fish", category: "creatures", interests: ["animals"] },
+  { id: art("sun"), key: "sun", name: "Suns", category: "nature", interests: ["nature"] },
+  { id: art("leaf"), key: "leaf", name: "Leaves", category: "nature", interests: ["nature"] },
+  { id: art("gift"), key: "gift", name: "Gifts", category: "objects", interests: ["family"] },
+  { id: art("pencil"), key: "pencil", name: "Pencils", category: "objects", interests: ["drawing"] },
+  { id: art("crown"), key: "crown", name: "Crowns", category: "objects", interests: ["shapes"] },
 ];
 
 export interface DualColorPair {

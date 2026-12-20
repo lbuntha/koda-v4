@@ -3,7 +3,7 @@
 from dataclasses import asdict, dataclass
 from typing import Any
 
-METHODS = ("hint", "context", "explanation", "correction", "demonstration", "alternative")
+METHODS = ("hint", "context", "explanation", "correction", "demonstration", "alternative", "together")
 
 
 @dataclass

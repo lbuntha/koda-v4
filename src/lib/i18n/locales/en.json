@@ -512,10 +512,10 @@
       "required": "Add at least one key to use AI in the Studio. Koda's shared key is only for the Koda owner.",
       "privacy": "Your key is encrypted and never shown again, not even to admins. Only the last 4 characters are kept visible.",
       "title": "My AI keys",
-      "subtitle": "Use your own Gemini, OpenAI or Claude key for AI in the Studio: books, quizzes, Trace and art.",
+      "subtitle": "Use your own Gemini, OpenAI, Claude or VoxCPM key for Studio content and narration.",
       "unavailable": "This Koda cannot keep personal keys yet. Ask an admin.",
       "saved": "Key saved. Studio AI now uses it.",
-      "removed": "Key removed. Studio AI uses Koda's key again.",
+      "removed": "Key removed.",
       "inUse": "Your key ····{last4} is in use",
       "usingKoda": "Using Koda's key",
       "replace": "Paste a new key to replace it",
@@ -1695,6 +1695,10 @@
       "chatgptKhmer": "ChatGPT's Khmer is not as steady as its English. Generate one sentence and listen before you do the whole book.",
       "loading": "Loading voices…",
       "voxEmpty": "Vox has no voices yet.",
+      "readyVox": "Ready-made",
+      "savedVox": "Saved",
+      "localVox": "This Mac · 8020",
+      "refreshVox": "Refresh voices",
       "voxOrder": "Voice — those named for this book's language come first",
       "listenFirst": "Listen to a line before you keep the whole book: generate one sentence, press play, then do the rest.",
       "chooseGemini": "Choose a Gemini reader",
@@ -1812,6 +1816,8 @@
         "other": "{count} checks failing — see Review"
       },
       "bandNeeds": "band {band} needs at least 85% in each section: {list}",
+      "audioChecked": "I listened to the Khmer recordings and checked pronunciation against the text.",
+      "audioPending": "review Khmer pronunciation in Voice",
       "splitsUnconfirmed": "the Khmer word splits are not confirmed",
       "title": "Publish revision {rev}",
       "note": "This saves the story, questions, and recordings as a new revision. Children already reading finish the revision they started. Missing recordings use the device voice.",
@@ -2088,10 +2094,10 @@
     },
     "hideHint": "Hide hint",
     "step": {
-      "warmup": "Warm-up 🌱",
-      "activity": "Let's play 🚀",
-      "guided": "Try it 🌟",
-      "milestone": "Final challenge 🏆"
+      "warmup": "Warm-up",
+      "activity": "Let's play",
+      "guided": "Try it",
+      "milestone": "Final challenge"
     },
     "backToLessons": "Back to lessons",
     "tryPractice": "Try a practice round",
@@ -2125,7 +2131,19 @@
       "ready": "Now you try!",
       "step": "Step {n} of {total}"
     },
-    "playIn3D": "Play in 3D"
+    "playIn3D": "Play in 3D",
+    "mastery": {
+      "title": "This skill",
+      "learning": "Learning",
+      "growing": "Getting good",
+      "mastered": "Mastered!",
+      "label": "Skill progress: {stage}"
+    },
+    "together": {
+      "label": "Let's do it together",
+      "tap": "Tap the glowing one",
+      "myself": "Try on my own"
+    }
   },
   "praise": {
     "practiceComplete": {
@@ -4918,6 +4936,8 @@
     "worksheetDialog": {
       "howItWorks": "How it works",
       "example": "Example:",
+      "together": "Do this one together:",
+      "togetherNote": "Grown-ups: work this example with your child, then let them do the rest on their own.",
       "answers": "Answers",
       "printAWorksheet": "Print a worksheet",
       "close": "Close",
@@ -8572,5 +8592,20 @@
       "again": "Dance again"
     },
     "run": "Run"
+  },
+  "placement": {
+    "cardTitle": "New here? Find your start",
+    "cardText": "A few quick questions, then Koda picks your first lesson.",
+    "title": "Find your start",
+    "progress": "Part {n} of {total}",
+    "close": "Close",
+    "introTitle": "Let's find your start",
+    "introBody": "Answer a few quick questions on your own. No hints this time.",
+    "begin": "Begin",
+    "fromStart": "Start from the first lesson",
+    "resultEyebrow": "Your start",
+    "resultFirst": "This is the best place to begin.",
+    "resultLater": "You already know the lessons before this one. They stay open if you want them.",
+    "startHere": "Start here"
   }
 }
