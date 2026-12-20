@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLessonByLevel } from "../../../curriculum";
 import { worldStepTarget } from "../../stepTarget";
@@ -50,12 +50,13 @@ function open(steps: TodayPlan["steps"], journey?: import("./PlanActivity").Plan
   localStorage.setItem(key, JSON.stringify(plan));
   const onStep = fakeLauncher();
   const onClose = vi.fn();
+  const onOpenHome = vi.fn();
   render(
     <WorldPlanProvider completedLevels={{}}>
-      <PlanPanel journey={journey} onStep={onStep} onClose={onClose} onOpenHome={vi.fn()} />
+      <PlanPanel journey={journey} onStep={onStep} onClose={onClose} onOpenHome={onOpenHome} />
     </WorldPlanProvider>,
   );
-  return { plan, onStep, onClose };
+  return { plan, onStep, onClose, onOpenHome };
 }
 
 const start = () => screen.getByRole("button", { name: "Start here" });
@@ -72,6 +73,28 @@ describe("live world plan", () => {
     expect(onStep).not.toHaveBeenCalled();
     fireEvent.click(start());
     expect(onStep.mock.calls).toEqual([[review]]);
+  });
+
+  it("at the door says where Koda is and offers Start, Later, another task and Go home (SC3-02)", () => {
+    let arrive = () => {};
+    const { onStep, onClose, onOpenHome } = open([review, read], {
+      revision: 0, onArrival: vi.fn(),
+      travel: { seconds: () => 5, walk: (request, report) => { arrive = () => report({ ...request, status: "arrived" }); } },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Walk to Koda School" }));
+    // Still walking: no Go home yet, Start here is always there.
+    expect(screen.queryByRole("button", { name: "Go home" })).toBeNull();
+    expect(start()).toBeTruthy();
+    act(() => arrive());
+    expect(screen.getByText("You're at Koda School.")).toBeTruthy();
+    for (const name of ["Start here", "Later", "Choose another", "Go home"]) {
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Go home" }));
+    expect(onOpenHome).toHaveBeenCalledOnce();
+    // Arriving and going home start nothing and close nothing else.
+    expect(onStep).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("keeps a chosen book when walking is blocked", () => {

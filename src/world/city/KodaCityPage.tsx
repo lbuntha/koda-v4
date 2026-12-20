@@ -288,7 +288,8 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
                 {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
               </div>
             )}
-            <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
+            {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
+            {!missionsOpen && !friendsOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
             {!missionsOpen && !friendsOpen && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>}

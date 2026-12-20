@@ -75,3 +75,20 @@ it("offers Khmer controls without a venue switch for a single library", () => {
   fireEvent.click(button("ដើរទៅបណ្ណាល័យ"));
   expect(props.onWalk).toHaveBeenCalledExactlyOnceWith("library");
 });
+
+it("says where Koda is on arrival and shows no walk time with reduced motion", () => {
+  const props = example();
+  const { rerender } = render(<TravelControls {...props} walkSeconds={0} />);
+  expect(screen.queryByText(/Walk · /)).toBeNull();
+  expect(button("Walk to Koda School")).toBeTruthy();
+  rerender(<TravelControls {...props} tripStatus="arrived" />);
+  expect(screen.getByText("You're at Koda School.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /Walk to/ })).toBeNull();
+  expect(button("Start here")).toBeTruthy();
+});
+
+it("reads in Khmer at the door", () => {
+  PreferencesAPI.update({ language: "km" });
+  render(<TravelControls {...example()} tripStatus="arrived" />);
+  expect(screen.getByRole("status").textContent).toMatch(/^អ្នកមកដល់.+ហើយ។$/);
+});

@@ -30,14 +30,17 @@ interface Props {
   lessonLabel(ref: string): PlanLessonLabel | null;
   onStep(step: PlanStep): void;
   onClose(): void;
+  /** Leave the City for Home: offered at the door once Koda has arrived. */
+  onHome?(): void;
 }
 
-export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClose }: Props) {
+export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClose, onHome }: Props) {
   const { t } = useT();
   const gate = useStudyGate();
   const [choice, setChoice] = useState<LearningActivity | null>(null);
   const [showPlan, setShowPlan] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  const [arrived, setArrived] = useState(false);
   const launched = useRef(false);
   const { learner, plan, done } = live;
   if (!plan || learner !== activeLearnerId()) return null;
@@ -100,10 +103,13 @@ export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClos
         label={t("todayPlan.progress", { done: finished, total: plan.steps.length })} />
       {journey ? <>
         <CityTravelControls {...journey} activity={selected} destination={destinationFor(step)}
-          title={title || t(`todayPlan.kind.${step.kind}`)} onStart={start} />
+          title={title || t(`todayPlan.kind.${step.kind}`)} onStart={start}
+          onArrival={(arrival, place) => { setArrived(true); journey.onArrival(arrival, place); }} />
         <div className="grid grid-cols-2 gap-1">
           <GlassButton quiet onClick={onClose}>{t("world.city.activity.later")}</GlassButton>
           <GlassButton quiet onClick={() => setShowPlan(true)}>{t("world.city.activity.chooseAnother")}</GlassButton>
+          {/* At the door the child can also stop for today and walk home. */}
+          {arrived && onHome && <GlassButton quiet wide className="col-span-2" onClick={onHome}>{t("world.city.travel.home")}</GlassButton>}
         </div>
       </> : <ActivityCard
         key={JSON.stringify([selected.id, step.kind, step.collectionId])}

@@ -91,7 +91,7 @@ function PlanContents({ state, onStep, onOpenHome, onClose, venue, journey }: Pa
     );
   }
   if ("latestPlan" in state) {
-    return <PlanActivity journey={journey} live={state} venue={venue} lessonLabel={label} onStep={onStep} onClose={onClose} />;
+    return <PlanActivity journey={journey} live={state} venue={venue} lessonLabel={label} onStep={onStep} onClose={onClose} onHome={onOpenHome} />;
   }
   return <MissionPlanCard learner={learner} plan={plan} done={done} lessonLabel={label} onStart={onStep} look="glass" />;
 }

@@ -8521,6 +8521,8 @@
         "walking": "Walk · {count} sec",
         "study": "Study · {count} min",
         "blocked": "You can’t walk there right now. You can start here.",
+        "arrived": "You're at {place}.",
+        "home": "Go home",
         "unavailable": "This activity is unavailable right now."
       },
       "activity": {
