@@ -8,13 +8,23 @@ import { useStudyGate } from "../../../lib/sessionTime";
 import { GlassProgress } from "../../../skills/kit/world3d/ui/GlassProgress";
 import type { PlanStep } from "../../../lib/todayPlan";
 import { visitablePlaces, type CityPlaceId } from "../places";
+import { CityTravelControls } from "./CityTravelControls";
+import type { CityTravel } from "../cityScene";
+import { GlassButton } from "../../../skills/kit/world3d/ui/GlassButton";
 import { ActivityCard } from "./ActivityCard";
 import { resolveDestinations } from "./destinations";
 import { launchActivity } from "./launch";
 import { recommendActivity, selectActivity } from "./plan";
 import type { LearningActivity } from "./types";
 
+export interface PlanJourney {
+  travel: CityTravel;
+  revision: number;
+  onArrival(activity: LearningActivity, place: CityPlaceId): void;
+}
+
 interface Props {
+  journey?: PlanJourney;
   live: ReturnType<typeof useTodayPlan>;
   venue?: CityPlaceId;
   lessonLabel(ref: string): PlanLessonLabel | null;
@@ -22,9 +32,10 @@ interface Props {
   onClose(): void;
 }
 
-export function PlanActivity({ live, venue, lessonLabel, onStep, onClose }: Props) {
+export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClose }: Props) {
   const { t } = useT();
   const gate = useStudyGate();
+  const [choice, setChoice] = useState<LearningActivity | null>(null);
   const [showPlan, setShowPlan] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const launched = useRef(false);
@@ -36,6 +47,11 @@ export function PlanActivity({ live, venue, lessonLabel, onStep, onClose }: Prop
     resolveDestinations({ step, availablePlaces, contentAvailable: live.contentAvailable(step) });
   const recommendation = recommendActivity(live);
   let activity = recommendation.status === "next" ? recommendation.activity : null;
+  if (journey && choice && choice.id.learner === learner && choice.id.day === plan.day &&
+      choice.id.createdAt === plan.createdAt && plan.steps.some((step, i) =>
+        !done[i] && selectActivity(learner, plan, step).id.stepKey === choice.id.stepKey)) {
+    activity = choice;
+  }
   // At a door, prefer the first unfinished step for this venue without reordering the plan.
   if (venue && activity) {
     const step = plan.steps.find((step, index) => {
@@ -54,6 +70,7 @@ export function PlanActivity({ live, venue, lessonLabel, onStep, onClose }: Prop
       onClose();
       return;
     }
+    setChoice(null);
     setUnavailable(result.reason === "unavailable");
     live.refresh();
   }
@@ -63,7 +80,12 @@ export function PlanActivity({ live, venue, lessonLabel, onStep, onClose }: Prop
       <>
         {unavailable && <p role="status">{t("world.city.activity.unavailable")}</p>}
         <MissionPlanCard learner={learner} plan={plan} done={done} lessonLabel={lessonLabel} look="glass"
-          onStart={step => start(selectActivity(learner, plan, step))} />
+          onStart={step => {
+            const next = selectActivity(learner, plan, step);
+            if (!journey || gate.closed || gate.left === 0) return start(next);
+            setChoice(next);
+            setShowPlan(false);
+          }} />
       </>
     );
   }
@@ -76,7 +98,14 @@ export function PlanActivity({ live, venue, lessonLabel, onStep, onClose }: Prop
     <div className="space-y-3">
       <GlassProgress done={finished} total={plan.steps.length}
         label={t("todayPlan.progress", { done: finished, total: plan.steps.length })} />
-      <ActivityCard
+      {journey ? <>
+        <CityTravelControls {...journey} activity={selected} destination={destinationFor(step)}
+          title={title || t(`todayPlan.kind.${step.kind}`)} onStart={start} />
+        <div className="grid grid-cols-2 gap-1">
+          <GlassButton quiet onClick={onClose}>{t("world.city.activity.later")}</GlassButton>
+          <GlassButton quiet onClick={() => setShowPlan(true)}>{t("world.city.activity.chooseAnother")}</GlassButton>
+        </div>
+      </> : <ActivityCard
         key={JSON.stringify([selected.id, step.kind, step.collectionId])}
         title={title || t(`todayPlan.kind.${step.kind}`)}
         reason={plan.welcomeBack ? t("todayPlan.welcomeBack") : t(`world.city.activity.reason.${step.kind}`)}
@@ -87,7 +116,7 @@ export function PlanActivity({ live, venue, lessonLabel, onStep, onClose }: Prop
           else if (action === "choose-another") setShowPlan(true);
           else start(selected);
         }}
-      />
+      />}
     </div>
   );
 }

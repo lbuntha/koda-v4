@@ -8514,6 +8514,15 @@
       "friendsOnline": "{count} online"
     },
     "city": {
+      "travel": {
+        "walk": "Walk to {place}",
+        "start": "Start here",
+        "change": "Change venue",
+        "walking": "Walk · {count} sec",
+        "study": "Study · {count} min",
+        "blocked": "You can’t walk there right now. You can start here.",
+        "unavailable": "This activity is unavailable right now."
+      },
       "activity": {
         "reason": {
           "review": "Review this to help you remember it.",

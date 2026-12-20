@@ -1,3 +1,5 @@
+import { tripRouter } from "./learning/tripRoute";
+import type { TripRequest, TripResult } from "./learning/types";
 import type { CityLayout } from "./cityLayout";
 import { cityKit, seeded } from "./cityKit";
 import { cityBuildings } from "./cityBuildings";
@@ -34,7 +36,13 @@ import { neighbours, type CityVisitor } from "./visitors";
 /** Just above Koda's head (and hat), in scene units. */
 const KODA_HEAD = 1.75;
 
+export interface CityTravel {
+  seconds(destination: CityPlaceId): number | null;
+  walk(request: TripRequest, report: (result: TripResult) => void, signal: AbortSignal): void;
+}
+
 export interface CityHandle extends PlaceHandle {
+  readonly travel?: CityTravel;
   setRunning(on: boolean): void;
   setFriends(friends: readonly CityFriend[], label: string): void;
   /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
@@ -378,6 +386,75 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const doorSpots = CITY_PLACES.map((place) => ({ id: place.id, at: frontOf(place.id) }));
     const nearby = createNearby(() => doorSpots, 2.2, (id) => options.onNear?.(id));
 
+    async function walkToDoor(id: CityPlaceId, mine: number): Promise<TripResult["status"]> {
+      const place = placeById(id);
+      // A new choice supersedes the destination, never the step through Home's door.
+      if (exiting) await exitComplete;
+      if (mine !== trip || disposed) return "superseded";
+      /* This trip only: if the child taps somewhere else, it stops where it is. */
+      const go: ActivityEnv = { ...env, live: () => mine === trip };
+      koda.restFacing(null);
+      const destination = waitingSpot("koda", id);
+      await walkAround(go, destination);
+      const here = koda.pose();
+      if (mine !== trip) return "superseded";
+      if (Math.hypot(here.x - destination.x, here.z - destination.z) > 0.65) {
+        waiting.release("koda");
+        return "blocked";
+      }
+      /* Frame Koda and the building together: Koda low on the screen, the "Go in?" bubble above. */
+      if (motion) {
+        /* From behind Koda, looking at the door the way Koda does. */
+        const k = koda.pose();
+        const toward = Math.atan2(place.at.x - k.x, place.at.z - k.z);
+        view.flyTo({ x: (k.x * 2 + place.at.x) / 3, y: 1.6, z: (k.z * 2 + place.at.z) / 3 }, framing?.arrivalZoom ?? 1.15, toward + Math.PI);
+      }
+      await koda.lookAt({ x: place.at.x, y: 0, z: place.at.z });
+      if (mine !== trip) return "superseded";
+      if (motion) {
+        if (place.opens.kind === "soon") koda.think(1.4);
+        else void koda.waveHello(1.2);
+      }
+      return "arrived";
+    }
+
+    const planTrip = tripRouter(kit.CITY, roads);
+    const travel: CityTravel = {
+      seconds(destination) {
+        if (disposed) return null;
+        const from = koda.pose();
+        const route = planTrip({ tripId: 0, destination }, from);
+        if (route.status === "blocked") return null;
+        let distance = 0;
+        route.path.reduce((a, b) => {
+          distance += Math.hypot(a.x - b.x, a.z - b.z);
+          return b;
+        }, { x: from.x, z: from.z });
+        return motion ? Math.ceil(distance / walkPace(distance)) : 0;
+      },
+      walk({ destination, tripId }, report, signal) {
+        if (disposed || signal.aborted) return;
+        const mine = ++trip;
+        const stop = () => {
+          if (disposed || mine !== trip) return;
+          ++trip;
+          waiting.release("koda");
+          if (!exiting) {
+            const pose = koda.pose();
+            koda.place({ x: pose.x, y: surface.height(pose), z: pose.z }, pose.yaw);
+          }
+        };
+        signal.addEventListener("abort", stop, { once: true });
+        const finish = (status: TripResult["status"]) => {
+          signal.removeEventListener("abort", stop);
+          if (!disposed && !signal.aborted) {
+            report({ tripId, destination, status: mine === trip ? status : "superseded" });
+          }
+        };
+        void walkToDoor(destination, mine).then(finish, () => finish("blocked"));
+      },
+    };
+
     const handle: CityHandle = {
       setFriends,
       setRunning: on => koda.setRunning(motion && on),
@@ -401,37 +478,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       ],
       pickables: () => pickables,
       arrived,
+      travel,
       async walkTo(id) {
-        const place = placeById(id);
-        const mine = ++trip;
-        // A new choice supersedes the destination, never the step through Home's door.
-        if (exiting) await exitComplete;
-        if (mine !== trip || disposed) return "changed";
-        /* This trip only: if the child taps somewhere else, it stops where it is. */
-        const go: ActivityEnv = { ...env, live: () => mine === trip };
-        koda.restFacing(null);
-        const destination = waitingSpot("koda", id);
-        await walkAround(go, destination);
-        const here = koda.pose();
-        if (mine !== trip) return "changed";
-        if (Math.hypot(here.x - destination.x, here.z - destination.z) > 0.65) {
-          waiting.release("koda");
-          return "changed";
-        }
-        /* Frame Koda and the building together: Koda low on the screen, the "Go in?" bubble above. */
-        if (motion) {
-          /* From behind Koda, looking at the door the way Koda does. */
-          const k = koda.pose();
-          const toward = Math.atan2(place.at.x - k.x, place.at.z - k.z);
-          view.flyTo({ x: (k.x * 2 + place.at.x) / 3, y: 1.6, z: (k.z * 2 + place.at.z) / 3 }, framing?.arrivalZoom ?? 1.15, toward + Math.PI);
-        }
-        await koda.lookAt({ x: place.at.x, y: 0, z: place.at.z });
-        if (mine !== trip) return "changed";
-        if (motion) {
-          if (place.opens.kind === "soon") koda.think(1.4);
-          else void koda.waveHello(1.2);
-        }
-        return "there";
+        return await walkToDoor(id, ++trip) === "arrived" ? "there" : "changed";
       },
       kodaHead() {
         const k = koda.pose();

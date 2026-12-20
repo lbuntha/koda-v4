@@ -42,7 +42,7 @@ afterEach(() => {
   localStorage.removeItem(key);
 });
 
-function open(steps: TodayPlan["steps"]) {
+function open(steps: TodayPlan["steps"], journey?: import("./PlanActivity").PlanJourney) {
   const plan: TodayPlan = {
     day: localDayOf(new Date()), createdAt: new Date().toISOString(),
     reviewOn: ChildSettingsAPI.for(learner).reviewEnabled, steps,
@@ -52,7 +52,7 @@ function open(steps: TodayPlan["steps"]) {
   const onClose = vi.fn();
   render(
     <WorldPlanProvider completedLevels={{}}>
-      <PlanPanel onStep={onStep} onClose={onClose} onOpenHome={vi.fn()} />
+      <PlanPanel journey={journey} onStep={onStep} onClose={onClose} onOpenHome={vi.fn()} />
     </WorldPlanProvider>,
   );
   return { plan, onStep, onClose };
@@ -61,6 +61,47 @@ function open(steps: TodayPlan["steps"]) {
 const start = () => screen.getByRole("button", { name: "Start here" });
 
 describe("live world plan", () => {
+  it("walks from the live plan and requires confirmation before launching the original lesson", () => {
+    const onArrival = vi.fn();
+    const { onStep } = open([review, read], {
+      revision: 0, onArrival,
+      travel: { seconds: () => 5, walk: (request, report) => report({ ...request, status: "arrived" }) },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Walk to Koda School" }));
+    expect(onArrival).toHaveBeenCalledWith(expect.objectContaining({ step: review }), "school");
+    expect(onStep).not.toHaveBeenCalled();
+    fireEvent.click(start());
+    expect(onStep.mock.calls).toEqual([[review]]);
+  });
+
+  it("keeps a chosen book when walking is blocked", () => {
+    const walk = vi.fn();
+    const { onStep } = open([review, read], {
+      revision: 0, onArrival: vi.fn(), travel: { seconds: () => null, walk },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Choose another" }));
+    fireEvent.click(screen.getByText(read.title));
+    expect(onStep).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Walk to/ })).toBeNull();
+    fireEvent.click(start());
+    expect(walk).not.toHaveBeenCalled();
+    expect(onStep.mock.calls).toEqual([[read]]);
+  });
+
+  it("rechecks remote completion between departure and confirmation", () => {
+    const { plan, onStep } = open([review, read], {
+      revision: 0, onArrival: vi.fn(),
+      travel: { seconds: () => 5, walk: (request, report) => {
+        localStorage.setItem(key, JSON.stringify({ ...plan, done: { [stepKey(review)]: new Date().toISOString() } }));
+        report({ ...request, status: "arrived" });
+      } },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Walk to Koda School" }));
+    fireEvent.click(start());
+    expect(onStep).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: read.title })).toBeTruthy();
+  });
+
   it("uses the registered lesson and blocks duplicate taps", () => {
     const { onStep, onClose } = open([review, read]);
     expect(screen.getByText("Koda School")).toBeTruthy();

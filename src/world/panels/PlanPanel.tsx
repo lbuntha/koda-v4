@@ -1,4 +1,4 @@
-import { PlanActivity } from "../city/learning/PlanActivity";
+import { PlanActivity, type PlanJourney } from "../city/learning/PlanActivity";
 import type { CityPlaceId } from "../city/activities";
 import { useTodayPlan } from "../../components/learn/useTodayPlan";
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
@@ -43,6 +43,7 @@ export function useWorldPlanSummary(): { done: number; total: number; minutesLef
 }
 
 interface PanelProps {
+  journey?: PlanJourney;
   onStep(step: PlanStep): void;
   onOpenHome(): void;
   onClose(): void;
@@ -66,7 +67,7 @@ function StoredPlanPanel(props: PanelProps) {
 
 type PlanState = LiveState | Pick<LiveState, "plan" | "done" | "learner">;
 
-function PlanContents({ state, onStep, onOpenHome, onClose, venue }: PanelProps & { state: PlanState }) {
+function PlanContents({ state, onStep, onOpenHome, onClose, venue, journey }: PanelProps & { state: PlanState }) {
   const { learner, plan, done } = state;
   const { t } = useT();
   const { skills, viewer } = useSkillCatalog({});
@@ -90,7 +91,7 @@ function PlanContents({ state, onStep, onOpenHome, onClose, venue }: PanelProps 
     );
   }
   if ("latestPlan" in state) {
-    return <PlanActivity live={state} venue={venue} lessonLabel={label} onStep={onStep} onClose={onClose} />;
+    return <PlanActivity journey={journey} live={state} venue={venue} lessonLabel={label} onStep={onStep} onClose={onClose} />;
   }
   return <MissionPlanCard learner={learner} plan={plan} done={done} lessonLabel={label} onStart={onStep} look="glass" />;
 }

@@ -85,9 +85,23 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   /** The door Koda is standing by, asking "Go in?". */
   const [at, setAt] = useState<CityPlaceId | null>(null);
   const [planPlace, setPlanPlace] = useState<CityPlaceId | null>(null);
+  const [travel, setTravel] = useState<CityHandle["travel"]>();
+  const [arrival, setArrival] = useState<CityPlaceId | null>(null);
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const invalidate = () => setRevision(n => n + 1);
+    invalidate();
+    window.addEventListener("online", invalidate);
+    document.addEventListener("visibilitychange", invalidate);
+    return () => {
+      window.removeEventListener("online", invalidate);
+      document.removeEventListener("visibilitychange", invalidate);
+    };
+  }, [online?.connection, learner]);
   const missionsOpen = planPlace !== null;
   const closeMissions = () => {
-    if (planPlace) publish({ state: "arrived", place: planPlace });
+    if (planPlace) publish({ state: "arrived", place: arrival ?? planPlace });
+    setArrival(null);
     setPlanPlace(null);
   };
   const [friendsOpen, setFriendsOpen] = useState(false);
@@ -181,6 +195,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
   const started = useRef(false);
   const ready = useCallback((handle: CityHandle) => {
     city.current = handle;
+    setTravel(handle.travel);
     handle.setFriends(roster.current.friends, roster.current.label);
     bindRun(handle);
     if (started.current || !to) return;
@@ -244,7 +259,7 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
               fallback={still}
               onReady={ready}
               /* 3D gave up on this phone: ask about the chosen place straight away, as without 3D. */
-              onLost={() => { if (to) setAt((now) => now ?? to); }}
+              onLost={() => { setTravel(undefined); if (to) setAt((now) => now ?? to); }}
               onPick={(id) => {
                 if (missionsOpen || friendsOpen) return;
                 setWondering(false);
@@ -291,7 +306,15 @@ export function KodaCityPage({ learner = "", from, to, onBack, onOpen, completed
             {missionsOpen && onPlanStep && (
               <GlassPanel title={t("todayPlan.title")} closeLabel={t("world.city.notNow")} onClose={closeMissions}>
                 <WorldPlanProvider completedLevels={completedLevels}>
-                  <PlanPanel onStep={step => onPlanStep(step, planPlace ?? "cityhall")} onOpenHome={onBack} onClose={closeMissions}
+                  <PlanPanel onStep={step => onPlanStep(step, arrival ?? planPlace ?? "cityhall")} onOpenHome={onBack} onClose={closeMissions}
+                    journey={travel && planPlace === "cityhall" ? {
+                      travel, revision,
+                      onArrival: (_, place) => {
+                        setArrival(place);
+                        dismissed.current = place;
+                        publish({ state: "arrived", place });
+                      },
+                    } : undefined}
                     venue={planPlace === "cityhall" ? undefined : planPlace} />
                 </WorldPlanProvider>
               </GlassPanel>

@@ -3,12 +3,12 @@ import { useId } from "react";
 import { useT } from "../../../lib/i18n";
 import { GlassButton } from "../../../skills/kit/world3d/ui/GlassButton";
 import { CITY_ACTIVITIES, type CityPlaceId } from "../activities";
-import type { ActivityCardProps } from "./types";
-import "./travelMessages";
+import type { ActivityCardProps, TripResult } from "./types";
 
 export interface TravelControlsProps extends Pick<ActivityCardProps, "title" | "minutes" | "destination"> {
   /** Estimate for the selected venue. Null means no walk is available. */
   walkSeconds: number | null;
+  tripStatus?: TripResult["status"] | "walking" | null;
   selected?: CityPlaceId;
   onWalk: (place: CityPlaceId) => void;
   onStartHere: () => void;
@@ -19,7 +19,7 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 /** Only the caller changes the selection, starts the activity or moves the actor. */
 export function TravelControls({
-  title, minutes, destination, selected, walkSeconds, onWalk, onStartHere, onChangeVenue,
+  title, minutes, destination, selected, walkSeconds, tripStatus, onWalk, onStartHere, onChangeVenue,
 }: TravelControlsProps) {
   const { t } = useT();
   const heading = useId();
@@ -29,6 +29,7 @@ export function TravelControls({
   const label = eligible ? t(CITY_ACTIVITIES[place].label) : null;
   const canWalk = eligible && walkSeconds !== null && Number.isFinite(walkSeconds) && walkSeconds >= 0;
 
+  const showWalk = canWalk && tripStatus !== "walking" && tripStatus !== "arrived";
   return (
     <section aria-labelledby={heading} className="min-w-0 space-y-3 text-slate-900 [overflow-wrap:anywhere]">
       <h2 id={heading} className="text-xl font-black leading-snug">{title}</h2>
@@ -41,7 +42,7 @@ export function TravelControls({
               <MapPin aria-hidden className="size-4 shrink-0" />{label}
             </p>}
             <div className="flex flex-wrap gap-2">
-              {canWalk && <span className="inline-flex items-center gap-1 rounded-xl bg-violet-100 px-2 py-1 text-violet-900">
+              {showWalk && <span className="inline-flex items-center gap-1 rounded-xl bg-violet-100 px-2 py-1 text-violet-900">
                 <Footprints aria-hidden className="size-4 shrink-0" />
                 {t("world.city.travel.walking", { count: Math.ceil(walkSeconds) })}
               </span>}
@@ -50,13 +51,13 @@ export function TravelControls({
                 {t("world.city.travel.study", { count: minutes })}
               </span>
             </div>
-            {destination.status === "mapped" && !canWalk && <p>{t("world.city.travel.blocked")}</p>}
+            {destination.status === "mapped" && !canWalk && tripStatus !== "arrived" && tripStatus !== "walking" && <p>{t("world.city.travel.blocked")}</p>}
           </div>
           <div className="grid min-w-0 gap-2">
-            {canWalk && label && <GlassButton primary wide big className={focus} icon={<Footprints />} onClick={() => onWalk(place)}>
+            {showWalk && label && <GlassButton primary wide big className={focus} icon={<Footprints />} onClick={() => onWalk(place)}>
               {t("world.city.travel.walk", { place: label })}
             </GlassButton>}
-            <GlassButton primary={!canWalk} wide big className={focus} icon={<Play />} onClick={() => onStartHere()}>
+            <GlassButton primary={!showWalk} wide big className={focus} icon={<Play />} onClick={() => onStartHere()}>
               {t("world.city.travel.start")}
             </GlassButton>
             {places.some(id => id !== place) && <GlassButton quiet wide className={focus} icon={<Repeat2 />} onClick={() => onChangeVenue()}>

@@ -1,3 +1,8 @@
+import { createElement } from "react";
+import { act, fireEvent, render } from "@testing-library/react";
+import { CityTravelControls } from "./learning/CityTravelControls";
+import { exampleSnapshot } from "./learning/fixtures";
+import { selectActivity } from "./learning/plan";
 import { classic } from "./classic";
 import { classicV2 } from "./classicV2";
 import * as three from "three";
@@ -463,4 +468,85 @@ it("links Home and Shop to the fountain promenade and the far garden", async () 
   expect(await play(c, home)).toBe(true);
   expect(await home).toBe("there");
   c.dispose();
+});
+
+describe("learning trips in the City scene", () => {
+  it.each([true, false])("walks to School without entering, motion=%s", async motion => {
+    const { city: c, avatar } = city(motion, { visitors: [] });
+    await play(c, c.arrived);
+    const seconds = c.travel!.seconds("school");
+    if (motion) expect(seconds).toBeGreaterThan(0);
+    else expect(seconds).toBe(0);
+    const request = { tripId: 21, destination: "school" } as const;
+    const result = new Promise(resolve => c.travel!.walk(request, resolve, new AbortController().signal));
+    expect(await play(c, result)).toBe(true);
+    expect(await result).toEqual({ ...request, status: "arrived" });
+    const place = CITY_PLACES.find(p => p.id === "school")!;
+    const front = doorFront(place, place.entrance.stop);
+    expect(Math.hypot(avatar.root.position.x - front.x, avatar.root.position.z - front.z)).toBeLessThan(2.2);
+    c.dispose();
+  });
+
+  it("stops the actor on cancel and ignores its late completion", async () => {
+    const { city: c, avatar } = city(true, { visitors: [] });
+    await play(c, c.arrived);
+    const controller = new AbortController();
+    const report = vi.fn();
+    c.travel!.walk({ tripId: 1, destination: "school" }, report, controller.signal);
+    for (let i = 0; i < 30; i++) c.update(1 / 60, i / 60);
+    controller.abort();
+    const stopped = avatar.root.position.clone();
+    for (let i = 30; i < 180; i++) c.update(1 / 60, i / 60);
+    await Promise.resolve();
+    expect(avatar.root.position.x).toBeCloseTo(stopped.x);
+    expect(avatar.root.position.z).toBeCloseTo(stopped.z);
+    expect(report).not.toHaveBeenCalled();
+    c.dispose();
+  });
+
+  it("distinguishes a redirect from an impassable route", async () => {
+    const { city: c } = city(true, { visitors: [] });
+    await play(c, c.arrived);
+    const trip = { tripId: 4, destination: "school" } as const;
+    const walk = () => new Promise(resolve => c.travel!.walk(trip, resolve, new AbortController().signal));
+    const first = walk();
+    const redirect = c.walkTo("library");
+    expect(await play(c, redirect)).toBe(true);
+    expect(await first).toEqual({ ...trip, status: "superseded" });
+    c.roads.allows = () => false;
+    expect(c.travel!.seconds("school")).toBeNull();
+    const blocked = walk();
+    expect(await play(c, blocked)).toBe(true);
+    expect(await blocked).toEqual({ ...trip, status: "blocked" });
+    c.dispose();
+  });
+});
+
+it("walks from the controls through the real scene and waits for explicit study", async () => {
+  const { city: c } = city(true, { visitors: [] });
+  const { learner, plan } = exampleSnapshot();
+  const activity = selectActivity(learner, plan!, plan!.steps[0]);
+  const onStart = vi.fn();
+  const onArrival = vi.fn();
+  await play(c, c.arrived);
+  const view = render(createElement(CityTravelControls, {
+    activity, title: "Count on", travel: c.travel, revision: 0, onStart, onArrival,
+    destination: { status: "mapped", places: ["school"] },
+  }));
+  try {
+    fireEvent.click(view.getByRole("button", { name: "Walk to Koda School" }));
+    await act(async () => {
+      for (let i = 0; i < 3000 && !onArrival.mock.calls.length; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+    });
+    expect(onArrival).toHaveBeenCalledExactlyOnceWith(activity, "school");
+    expect(onStart).not.toHaveBeenCalled();
+    fireEvent.click(view.getByRole("button", { name: "Start here" }));
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(activity);
+  } finally {
+    view.unmount();
+    c.dispose();
+  }
 });
