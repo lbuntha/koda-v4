@@ -64,3 +64,4 @@ export { SLOW_FPS, createFrameMeter, lowMemoryDevice } from "./perf";
 export { PHASE_RULES, dayPhase, type DayPhase, type PhaseRules } from "./time/clock";
 export { CITY_EVENTS, easter, eventsOn, repeats, spanIn, type CityEvent, type Day, type EventDate } from "./time/events";
 export { SKY_LOOKS, createSkyLight, type SkyLight, type SkyLightOptions, type SkyLook } from "./time/skyLight";
+export { openNow, opensAt, type OpenHours } from "./time/hours";

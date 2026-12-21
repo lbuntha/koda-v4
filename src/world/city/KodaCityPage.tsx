@@ -4,7 +4,8 @@ import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Moon, Users } from "lucide-react";
-import { useT } from "../../lib/i18n";
+import { formatDate, useT } from "../../lib/i18n";
+import { openNow, opensAt } from "../../skills/kit/world3d/time/hours";
 import { GardenPractice } from "./GardenPractice";
 import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
 import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, signArt, type SignCard } from "./signCards";
@@ -187,6 +188,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const goIn = useCallback(async (id: CityPlaceId, study = false) => {
     const place = placeById(id);
     if (place.opens.kind === "soon") return;
+    /* SC10-02: a fun place closed for the night stays shut; learning places have no hours. */
+    if (!openNow(place.hours, new Date())) return;
     if (place.opens.kind === "missions" && onPlanStep) {
       dismissed.current = id;
       stop();
@@ -268,6 +271,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   /* The trail ends just above the head; never so high the bubble leaves the top of the screen. */
   const bubbleBottom = head === null ? "max(4.5rem, 15%)" : `max(4.5rem, min(calc(${((1 - head) * 100).toFixed(1)}% + 0.5rem), calc(100% - 19rem - env(safe-area-inset-top))))`;
   const soon = here?.opens.kind === "soon";
+  /* SC10-02: a fun place after hours says when it opens; read on every render, and a phase change re-renders. */
+  const closedAt = here?.hours && !soon && !openNow(here.hours, new Date()) ? opensAt(here.hours, new Date()) : null;
   const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground);
   const focusOpen = hidePlaces || Boolean(here || thinking.mounted);
   const canShowNudge = onStudy && online?.enabled && !focusOpen && !going && !entering;
@@ -438,14 +443,19 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             )}
             {here && !missionsOpen && !friendsOpen && (
               <GlassBubble leaving={asking.leaving} bottom={bubbleBottom}
-                title={soon ? t("world.city.soonHere", { place: t(here.label) }) : t("world.city.goInto", { place: t(here.label) })}
-                actions={soon
+                title={soon ? t("world.city.soonHere", { place: t(here.label) })
+                  : closedAt ? t("world.city.time.closed", { place: t(here.label) })
+                  : t("world.city.goInto", { place: t(here.label) })}
+                actions={soon || closedAt
                   ? [{ label: t("world.city.ok"), onClick: () => { dismissed.current = here.id; setAt(null); } }]
                   : [
                       { label: t("world.city.goIn"), primary: true, disabled: entering, onClick: () => void goIn(here.id) },
                       { label: t("world.city.notNow"), onClick: () => { dismissed.current = here.id; setAt(null); } },
                     ]}>
-                {onPlanStep && completedLevels && !soon && (here.id === "school" || here.id === "library") && (
+                {closedAt && <p className="mt-1 text-sm font-medium text-slate-700">
+                  {t("world.city.time.opensAt", { time: formatDate(closedAt, { hour: "numeric", minute: "2-digit" }, language) })}
+                </p>}
+                {onPlanStep && completedLevels && !soon && !closedAt && (here.id === "school" || here.id === "library") && (
                   <GlassButton className="mt-2" disabled={entering} onClick={() => setPlanPlace(here.id)}>
                     {t("todayPlan.title")}
                   </GlassButton>

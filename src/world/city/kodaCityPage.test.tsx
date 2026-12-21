@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PreferencesAPI } from "../../lib/preferences";
+import { CITY_ACTIVITIES } from "./activities";
 import { KodaCityPage } from "./KodaCityPage";
 import { CoinLedger } from "../../lib/coinLedger";
 import { XpLedger } from "../../lib/xpLedger";
@@ -176,5 +178,57 @@ describe("Koda City", () => {
     const { onBack } = open();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(onBack).toHaveBeenCalled();
+  });
+});
+
+describe("opening hours (SC10-02)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    PreferencesAPI.update({ language: "en" });
+  });
+  const at = (h: number) => vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date(2027, 0, 10, h, 0) });
+  const choose = (places: string, name: string) => {
+    fireEvent.click(screen.getByRole("button", { name: places }));
+    fireEvent.click(screen.getByRole("menuitem", { name: new RegExp(`^${name}`) }));
+  };
+
+  it("shuts the Shop at night, says when it opens, and never goes in", async () => {
+    at(21);
+    const { onOpen } = open();
+    choose("Places", "Shop");
+    expect(await screen.findByText("Shop is closed now")).toBeTruthy();
+    expect(screen.getByText(/^It opens at 7:00/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Go in" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("keeps Koda School open at night", async () => {
+    at(21);
+    const { onOpen } = open();
+    choose("Places", "Koda School");
+    fireEvent.click(await screen.findByRole("button", { name: "Go in" }));
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "learn" }, "school"));
+  });
+
+  it("opens the Shop by day", async () => {
+    at(12);
+    open();
+    choose("Places", "Shop");
+    expect(await screen.findByRole("button", { name: "Go in" })).toBeTruthy();
+  });
+
+  it("says it in Khmer", async () => {
+    at(21);
+    PreferencesAPI.update({ language: "km" });
+    open();
+    choose("កន្លែង", "ហាង(?!កាហ្វេ)");
+    expect(await screen.findByText("ហាង បិទហើយ")).toBeTruthy();
+    expect(screen.getByText(/^នឹងបើកវិញម៉ោង /)).toBeTruthy();
+  });
+
+  it("gives hours only to fun places, never to a learning place", () => {
+    const withHours = Object.entries(CITY_ACTIVITIES).filter(([, a]) => a.hours).map(([id]) => id).sort();
+    expect(withHours).toEqual(["funpark", "shop", "sports"]);
   });
 });
