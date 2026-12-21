@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { WeekGrowth } from "./WeekGrowth";
 import { Check, ChevronRight, Copy, Printer } from "lucide-react";
 import { formatDate, formatNumber, translate, useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
@@ -303,6 +304,18 @@ export const LearningJournal: React.FC<{
           ))}
         </ol>
       </div>
+
+      {/* SC9-03: a grown-up's view adds the week's growth; the child sees it on the door card instead. */}
+      {learnerName && (
+        <WeekGrowth
+          learnerId={learnerId}
+          daysPractised={thisWeek}
+          lessonName={(skillId, lessonId) => {
+            const name = lessonNameOf({ skillId, lessonId });
+            return name.lesson ?? name.skill;
+          }}
+        />
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         <Stat icon={<UIArtIcon id="menu-library" className="h-9 w-9" />} value={formatNumber(summary.booksFinished, language)} label={t("journal.stat.books")} />

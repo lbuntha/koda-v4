@@ -7388,7 +7388,26 @@
       "open": "Open"
     },
     "pagesShort": "{read}/{total} pages",
-    "right": "{right}/{total} right"
+    "right": "{right}/{total} right",
+    "growth": {
+      "title": "This week's growth",
+      "intro": "Practice, fixing mistakes and remembering are counted separately.",
+      "days": {
+        "one": "day practised",
+        "other": "days practised"
+      },
+      "fixed": {
+        "one": "mistake fixed",
+        "other": "mistakes fixed"
+      },
+      "remembered": {
+        "one": "review remembered",
+        "other": "reviews remembered"
+      },
+      "fixedLine": "Fixed",
+      "rememberedLine": "Remembered",
+      "empty": "Fixes and remembered reviews show up after practice on later days."
+    }
   },
   "voiceStudio": {
     "gradeCap": "Make voice for",
