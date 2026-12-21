@@ -1,6 +1,6 @@
 # SC9-00 Growth fold Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** One pure function answers, for one child over N days: what was practised, what got easier (fixed / remembered) and what's next (with why).
 
@@ -33,28 +33,28 @@
 - `ReviewStore.remembered?: RememberedTopic[]`
 - `rememberedSince(store, since): RememberedTopic[]`
 
-- [ ] Write the failing tests:
+- [x] Write the failing tests:
   - "a due review passed adds a remembered line": complete on d0, then complete at accuracy 1 on d0+1 → `remembered = [{conceptKey, step:1, day:d0+1, …}]`.
   - "a same-day replay adds none": complete twice on d0 → `remembered` is empty.
   - "merge unions remembered by conceptKey@day, capped 200, sorted by day".
   - "a store without remembered reads as []".
-- [ ] Run `npx vitest run src/lib/learning/review.test.ts`: the new tests fail.
-- [ ] Implement:
+- [x] Run `npx vitest run src/lib/learning/review.test.ts`: the new tests fail.
+- [x] Implement:
   - In `onCompleted`, append a line when `current && step > current.step`.
   - `mergeStores` unions `remembered`.
   - `readReview` defaults it to `[]`.
-- [ ] Run the review tests again, plus `src/lib/todayPlan.test.ts`: all pass.
-- [ ] Commit.
+- [x] Run the review tests again, plus `src/lib/todayPlan.test.ts`: all pass.
+- [x] Commit.
 
 ### Task 2: server merge keeps `remembered`
 
 **Files:** Modify `server/app/services/sync.py` (`merge_review_progress`). Test: `server/tests/test_review_progress_sync.py`.
 
-- [ ] Write the failing test `test_remembered_is_a_capped_union`: two lists overlap on one `conceptKey@day`, and the union is sorted by day, capped at `REVIEW_FIXED_CAP`, with junk ignored. Also assert that a doc without the key merges to `remembered == []`.
-- [ ] Run pytest in the api container: FAIL.
-- [ ] Implement the same union as `fixed`, keyed by `conceptKey@day`. The returned dict gains `"remembered"`.
-- [ ] Run the test file plus `server/tests/test_sync*.py`: all pass.
-- [ ] Commit.
+- [x] Write the failing test `test_remembered_is_a_capped_union`: two lists overlap on one `conceptKey@day`, and the union is sorted by day, capped at `REVIEW_FIXED_CAP`, with junk ignored. Also assert that a doc without the key merges to `remembered == []`.
+- [x] Run pytest in the api container: FAIL.
+- [x] Implement the same union as `fixed`, keyed by `conceptKey@day`. The returned dict gains `"remembered"`.
+- [x] Run the test file plus `server/tests/test_sync*.py`: all pass.
+- [x] Commit.
 
 ### Task 3: `growth.ts`
 
@@ -77,8 +77,8 @@
                      recommendation?: Recommendation; now?: Date; days: number }): Growth
   ```
   The window is the `days` local days ending today.
-- [ ] Write the failing tests: no data → empty lists and next none; practised sums rounds and minutes across days per lesson; another learner's events and previews are ignored; fixed and remembered are filtered to the window; a review step whose topic is due → "due-review", not due → "warm-up"; complete → done.
-- [ ] Run `npx vitest run src/world/city/learning/growth.test.ts`: FAIL.
-- [ ] Implement it.
-- [ ] Run the city learning tests and review tests, then lint (`npm run lint`): all pass.
-- [ ] Commit, then tick SC9-00 in the team plan.
+- [x] Write the failing tests: no data → empty lists and next none; practised sums rounds and minutes across days per lesson; another learner's events and previews are ignored; fixed and remembered are filtered to the window; a review step whose topic is due → "due-review", not due → "warm-up"; complete → done.
+- [x] Run `npx vitest run src/world/city/learning/growth.test.ts`: FAIL.
+- [x] Implement it.
+- [x] Run the city learning tests and review tests, then lint (`npm run lint`): all pass.
+- [x] Commit, then tick SC9-00 in the team plan.
