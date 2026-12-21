@@ -1,3 +1,6 @@
+import * as residents from "./residents";
+import * as routing from "./residentRoutes";
+import * as doors from "./doorWaiting";
 import { createElement } from "react";
 import { act, fireEvent, render } from "@testing-library/react";
 import { CityTravelControls } from "./learning/CityTravelControls";
@@ -32,6 +35,15 @@ function city(motion = true, options: CityOptions = {}) {
     reactions: createReactions(three, motions, motion),
   } as unknown as PlaceContext;
   return { city: buildCity(options)(ctx), avatar, ctx };
+}
+
+// Keep the entire map in view for tests that follow a resident across town.
+function overview(camera: PlaceContext["camera"]) {
+  camera.position.set(0, 90, 0);
+  camera.lookAt(0, 0, 0);
+  camera.aspect = 1.5;
+  camera.fov = 90;
+  camera.updateProjectionMatrix();
 }
 
 async function play(handle: ReturnType<typeof city>["city"], done: Promise<unknown>) {
@@ -322,6 +334,197 @@ describe("Koda City scene", () => {
     const { city: c, avatar } = city(true, { from: "home" });
     c.update(1 / 60, 0);
     expect(avatar.root.position.x).toBeLessThan(-3);
+  });
+
+  it("pauses distant actors outside the camera and resumes without catching up", async () => {
+    const { city: c, ctx, avatar } = city();
+    const people = () => c.others().filter(p => p.radius === 0.35);
+    overview(ctx.camera);
+    for (let i = 0; i < 240; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    const before = people();
+    ctx.camera.position.set(0, 100, 0);
+    ctx.camera.lookAt(0, 200, 0);
+    for (let i = 240; i < 420; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(people().length).toBeLessThan(before.length);
+    const near = avatar.root.position;
+    overview(ctx.camera);
+    c.update(1 / 60, 7);
+    const resumed = people();
+    expect(resumed).toHaveLength(before.length);
+    const far = before.map((p, i) => ({ p, i })).filter(({ p }) => Math.hypot(p.x - near.x, p.z - near.z) > 16);
+    expect(far.length).toBeGreaterThan(0);
+    for (const { p, i } of far) {
+      expect(Math.hypot(resumed[i].x - p.x, resumed[i].z - p.z)).toBeLessThan(0.1);
+    }
+    for (let i = 421; i < 541; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    const after = people();
+    expect(far.some(({ p, i }) => Math.hypot(after[i].x - p.x, after[i].z - p.z) > 0.5)).toBe(true);
+    c.dispose();
+  });
+
+  it("keeps residents moving more slowly with reduced motion", async () => {
+    async function distance(motion: boolean) {
+      const { city: c, ctx } = city(motion);
+      overview(ctx.camera);
+      let total = 0;
+      let previous = c.others().filter(p => p.radius === 0.35);
+      for (let i = 0; i < 480; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+        const current = c.others().filter(p => p.radius === 0.35);
+        current.forEach((p, j) => { total += Math.hypot(p.x - previous[j].x, p.z - previous[j].z); });
+        previous = current;
+      }
+      c.dispose();
+      return total;
+    }
+    const reduced = await distance(false);
+    expect(reduced).toBeGreaterThan(0);
+    expect(reduced).toBeLessThan(await distance(true) * 0.6);
+  });
+
+  it("follows the scheduled stops in order and returns to the first one", async () => {
+    const schedule = vi.spyOn(residents, "residentSchedules").mockReturnValueOnce([{
+      id: "neighbour-0", tone: "#38bdf8",
+      day: [{ place: "school", waitSeconds: 4 }, { place: "library", waitSeconds: 4 }],
+    }]);
+    const { city: c, ctx } = city();
+    schedule.mockRestore();
+    overview(ctx.camera);
+    const stops: string[] = [];
+    let still = 0;
+    let previous = c.others()[0];
+    try {
+      for (let frame = 0; frame < 4500 && stops.length < 3; frame++) {
+        c.update(1 / 30, frame / 30);
+        await Promise.resolve();
+        const person = c.others()[0];
+        const moved = Math.hypot(previous.x - person.x, previous.z - person.z);
+        previous = person;
+        if (moved > 0.001) {
+          still = 0;
+          continue;
+        }
+        if (++still !== 100) continue;
+        const place = CITY_PLACES.find(p => {
+          const front = doorFront(p, 0);
+          return Math.hypot(front.x - person.x, front.z - person.z) < 6.5;
+        });
+        stops.push(place?.id ?? "off route");
+      }
+      expect(stops).toEqual(["school", "library", "school"]);
+    } finally {
+      c.dispose();
+    }
+  });
+
+  it("includes both travelling learners' reserved spots in resident destination checks", async () => {
+    const reservations = vi.spyOn(doors, "doorWaiting");
+    const routes = vi.spyOn(routing, "residentRoutes");
+    const { city: c, ctx } = city(true, { to: "school" });
+    const waiting = reservations.mock.results[0].value as ReturnType<typeof doors.doorWaiting>;
+    const planner = routes.mock.results[0].value as ReturnType<typeof routing.residentRoutes>;
+    const route = vi.spyOn(planner, "route");
+    try {
+      overview(ctx.camera);
+      c.setFriends([{ id: "one", generation: "a", revision: 1, state: "walking", place: "school" }], "Friend");
+      void c.walkTo("school");
+      const spots = waiting.reserved();
+      expect(spots).toHaveLength(2);
+      expect(spots[0]).not.toEqual(spots[1]);
+      for (let i = 0; i < 180; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+      expect(route).toHaveBeenCalled();
+      for (const [, , occupied] of route.mock.calls) {
+        expect(occupied).toEqual(expect.arrayContaining(spots));
+      }
+      c.setFriends([], "Friend");
+      expect(waiting.reserved()).toEqual([spots[1]]);
+    } finally {
+      c.dispose();
+      route.mockRestore();
+      routes.mockRestore();
+      reservations.mockRestore();
+    }
+  });
+
+  it("hands a resident bench to Koda and resumes the route without a learner prompt", async () => {
+    const onNear = vi.fn();
+    const { city: c, ctx } = city(true, { layout: classic, onNear });
+    overview(ctx.camera);
+    try {
+      const seats = c.objects.filter(o => o.seat);
+      const tick = async (frame: number) => {
+        c.update(1 / 30, frame / 30);
+        await Promise.resolve();
+      };
+      for (let frame = 0; frame < 5400; frame++) {
+        await tick(frame);
+        if (frame % 10) continue;
+        const walkers = c.others().filter(w => w.radius === 0.35);
+        const bench = seats.find(b => walkers.some(w => Math.hypot(w.x - b.at.x, w.z - b.at.z) < 0.1));
+        if (!bench) continue;
+        const index = walkers.findIndex(w => Math.hypot(w.x - bench.at.x, w.z - bench.at.z) < 0.1);
+        expect(onNear.mock.calls.filter(([place]) => place != null)).toEqual([]);
+        const sat = c.sit(`object:${bench.id}`);
+        for (let j = 1; j <= 60; j++) await tick(frame + j);
+        const resident = c.others()[index];
+        expect(Math.hypot(resident.x - bench.at.x, resident.z - bench.at.z)).toBeGreaterThan(0.7);
+        expect(await play(c, sat)).toBe(true);
+        expect(await sat).toBe(true);
+        const departed = c.others()[index];
+        expect(Math.hypot(departed.x - bench.at.x, departed.z - bench.at.z)).toBeGreaterThan(2);
+        return;
+      }
+      throw new Error("No resident reached a bench");
+    } finally {
+      c.dispose();
+    }
+  });
+
+  it("keeps a matching resident anonymous when a friend joins and leaves", () => {
+    vi.spyOn(residents, "residentSchedules").mockReturnValueOnce([{
+      id: "neighbour-0", tone: "#7c3aed", day: [{ place: "school", waitSeconds: 4 }],
+    }]);
+    const { city: c, ctx } = city();
+    try {
+      overview(ctx.camera);
+      const labels = () => Array.from(ctx.host!.querySelectorAll(".city-label.koda-glass"), el => el.textContent);
+      const places = labels();
+      expect(places).toHaveLength(CITY_PLACES.length);
+      c.setFriends([{ id: "neighbour-0", generation: "a", revision: 1, nickname: "Dara", state: "arrived", place: "school" }], "Friend");
+      c.update(1 / 60, 0);
+      expect(c.others().filter(p => p.radius === 0.35)).toHaveLength(2);
+      expect(labels()).toEqual([...places, "Dara · Waiting"]);
+      c.setFriends([], "Friend");
+      c.update(1 / 60, 1 / 60);
+      expect(c.others().filter(p => p.radius === 0.35)).toHaveLength(1);
+      expect(labels()).toEqual(places);
+      expect(ctx.scene.getObjectByName("city-friend-a")).toBeUndefined();
+    } finally {
+      c.dispose();
+    }
+  });
+
+  it("keeps scheduled residents out of the friend labels and learner prompts", () => {
+    const onNear = vi.fn();
+    const { city: c, ctx } = city(true, { residentSeed: 0, onNear });
+    for (let i = 0; i < 180; i++) c.update(1 / 30, i / 30);
+    expect(ctx.host!.querySelectorAll(".city-label.koda-glass")).toHaveLength(CITY_PLACES.length);
+    expect(ctx.host!.textContent).not.toContain("neighbour-");
+    expect(onNear.mock.calls.filter(([place]) => place != null)).toEqual([]);
+    c.dispose();
   });
 
   it("fills the city with other Kodas, and real friends show their nickname", () => {

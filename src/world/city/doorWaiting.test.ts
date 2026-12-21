@@ -71,3 +71,13 @@ describe("door waiting (SC3-01)", () => {
     }
   });
 });
+
+it("protects a spot while the learner is still travelling and frees it on redirect", () => {
+  const waiting = doorWaiting(frontOf);
+  const school = waiting.reserve("koda", "school", [])!;
+  expect(waiting.reserved()).toEqual([{ x: school.x, z: school.z }]);
+  const library = waiting.reserve("koda", "library", [])!;
+  expect(waiting.reserved()).toEqual([{ x: library.x, z: library.z }]);
+  waiting.release("koda");
+  expect(waiting.reserved()).toEqual([]);
+});

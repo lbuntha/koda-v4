@@ -33,5 +33,10 @@ export function doorWaiting(frontOf: (id: CityPlaceId) => Vec3, valid: (spot: Po
     return null;
   }
 
-  return { reserve, release: (who: string) => spots.delete(who) };
+  return {
+    reserve,
+    release: (who: string) => spots.delete(who),
+    // A walker can still be across town when their spot is assigned.
+    reserved: () => Array.from(spots.values(), ({ at }) => ({ x: at.x, z: at.z })),
+  };
 }

@@ -1,3 +1,5 @@
+import { residentCount } from "./residentBudget";
+import { residentBenches } from "./residentBenches";
 import { doorFrame, routePreview } from "./tripCamera";
 import { tripRouter } from "./learning/tripRoute";
 import type { TripRequest, TripResult } from "./learning/types";
@@ -13,7 +15,7 @@ import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
 import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import { createDust } from "../../skills/kit/world3d/effects/dust";
 import type { Door } from "../../skills/kit/world3d/props/door";
-import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv } from "../../skills/kit/world3d/activities/activities";
+import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv, type Seat } from "../../skills/kit/world3d/activities/activities";
 import { objectPickId, type PlayMove, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
 import { cityObjects } from "./cityObjects";
 import { createSkyLight } from "../../skills/kit/world3d/time/skyLight";
@@ -22,7 +24,7 @@ import type { CityEvent } from "../../skills/kit/world3d/time/events";
 import type { DayPhase, PhaseRules } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
-import { roadRoute, type Roads } from "../../skills/kit/world3d/activities/roads";
+import { roadRoute, type RoadPoint, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { createNearby } from "../../skills/kit/world3d/activities/nearby";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
@@ -32,7 +34,9 @@ import type { CityFriend } from "../../lib/presence/types";
 import { CITY, doorFront, facingOf, type CityPlaceId } from "./places";
 import { doorWaiting } from "./doorWaiting";
 import { friendAvatar } from "./friendAvatar";
-import { neighbours, type CityVisitor } from "./visitors";
+import type { CityVisitor } from "./visitors";
+import { residentRoutes } from "./residentRoutes";
+import { residentSchedules, visitLoop, type ResidentVisit } from "./residents";
 
 /**
  * Koda City in 3D: Koda Plaza with its Koda statue in the middle, every
@@ -102,6 +106,8 @@ export interface CityOptions {
   rules?: PhaseRules;
   /** SC10-03: today's holidays and events for this child; each hangs its look round the plaza. */
   events?: readonly CityEvent[];
+  /** Local schedule seed, independent of the learner and online presence. */
+  residentSeed?: number;
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
@@ -225,7 +231,21 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     for (const y of [-0.5, 0.5]) add(airship, new BoxGeometry(0.6, 0.06, 0.5), "#8b5cf6", -2.3, y, 0, { shadow: false });
 
     /* Other Koda users: little Kodas strolling from place to place. */
-    const people: { id: string; g: Group; actor: Actor; rest: number; next: () => Vec3; visiting?: boolean; away?: { left: number; done: () => void } }[] = [];
+    type Walker = {
+      id: string;
+      g: Group;
+      actor: Actor;
+      rest: number;
+      next: () => Vec3;
+      nextVisit: () => ResidentVisit | undefined;
+      scheduled: boolean;
+      visitsUntilRest: number;
+      legs: Mesh[];
+      target?: RoadPoint;
+      visiting?: boolean;
+      away?: { left: number; done: () => void };
+    };
+    const people: Walker[] = [];
     /* Spots to stroll to: beside each door (never on the path in), and round the plaza. */
     const beside = (p: (typeof CITY_PLACES)[number], i: number) => {
       const f = doorFront(p, 2.6);
@@ -242,23 +262,41 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       for (const x of [-0.2, 0.2]) add(g, new SphereGeometry(0.1, 8, 6), tone, x, 1.17, 0);
       add(g, new SphereGeometry(0.14, 10, 8), "#fdf2f8", 0, 0.86, 0.22).scale.set(1, 0.75, 0.6);
       for (const x of [-0.09, 0.09]) add(g, new SphereGeometry(0.035, 6, 5), "#1e1b4b", x, 0.98, 0.25);
-      for (const x of [-0.12, 0.12]) add(g, new CylinderGeometry(0.07, 0.07, 0.22, 8), tone, x, 0.11, 0);
-      return g;
+      const legs = [-0.12, 0.12].map(x => add(g, new CylinderGeometry(0.07, 0.07, 0.22, 8), tone, x, 0.11, 0));
+      return { g, legs };
     };
-    (options.visitors ?? neighbours(14)).forEach((visitor) => {
-      const g = visitorBody(visitor.tone);
+    const openDoors = visitablePlaces().filter(p => doors.has(p.id)).map(p => p.id);
+    const residents = options.visitors ? [] : residentSchedules(options.residentSeed ?? 99, residentCount(), openDoors);
+    const residentView = new three.Frustum();
+    const projection = new three.Matrix4();
+    // Start simulating a few metres before a resident enters the picture.
+    const margin = new three.Sphere(new three.Vector3(), 6);
+    const routes = residentRoutes(roads, CITY_PLACES, obstacles);
+    const benches = residentBenches(objects.flatMap(o => o.seat ? [o.seat] : []), routes.pathTo);
+    let learnerBench: { seat: Seat; trip: number } | undefined;
+    const starts = Array.from(routes.spots.values()).flat();
+    (options.visitors ?? residents).forEach((visitor, index) => {
+      const { g, legs } = visitorBody(visitor.tone);
       if (visitor.name) {
         const tag = labels.add(visitor.name, visitor.tone, 1.6);
         g.add(tag);
       }
       const spots = strollSpots();
-      const start = spots[Math.floor(wander() * spots.length)];
+      const scheduled = Boolean(residents[index]?.day.length);
+      const start = scheduled && starts.length
+        ? starts.splice(Math.floor(wander() * starts.length), 1)[0]
+        : spots[Math.floor(wander() * spots.length)];
       const actor = createActor(surface.recover(start, ENTRANCE), wander() * 6, "standard", { surface: surface.step });
       crowd.add({ id: visitor.id, at: () => actor.pose(), radius: 0.35 });
       actor.steer(crowd.steerFor(visitor.id));
       /* Neighbours keep out of buildings, the fountain, trees and lamps too. */
       actor.solids(solids, { radius: 0.3 });
-      people.push({ id: visitor.id, g, actor, rest: wander() * 3, next: () => {
+      // Explicit visitors keep their existing unscheduled behaviour.
+      const nextVisit = residents[index] ? visitLoop(residents[index].day) : () => {
+        if (!openDoors.length) return undefined;
+        return { place: openDoors[Math.floor(wander() * openDoors.length)], waitSeconds: 4 + wander() * 8 };
+      };
+      people.push({ id: visitor.id, g, legs, actor, scheduled, visitsUntilRest: 3 - index % 3, nextVisit, rest: wander() * 3, next: () => {
         const s = spots[Math.floor(wander() * spots.length)];
         return { x: s.x + (wander() - 0.5) * 0.6, y: 0, z: s.z + (wander() - 0.5) * 0.6 };
       } });
@@ -270,7 +308,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
      */
     /** Set on dispose: visits in progress stop where they are. */
     let disposed = false;
-    const visit = async (person: (typeof people)[number], door: Door) => {
+    const visit = async (person: (typeof people)[number], door: Door, waitSeconds: number) => {
       person.visiting = true;
       const theirs: ActivityEnv = { actor: person.actor, motion, space: root, obstacles, roads, live: () => !disposed, who: person.id };
       await goThroughDoor(theirs, door, {
@@ -286,7 +324,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         return;
       }
       await new Promise<void>((done) => {
-        person.away = { left: 4 + wander() * 8, done };
+        person.away = { left: waitSeconds, done };
       });
       if (disposed) return;
       await comeOutOfDoor(theirs, door, {
@@ -349,9 +387,64 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       dressed: boolean;
     };
     const friends = new Map<string, FriendActor>();
+    function residentActive(person: Walker) {
+      const p = person.actor.pose();
+      const learner = koda.pose();
+      margin.center.set(p.x, p.y + 0.6, p.z);
+      const active = Math.hypot(p.x - learner.x, p.z - learner.z) < 10 ||
+        residentView.intersectsSphere(margin);
+      if (active !== person.g.visible) {
+        person.g.visible = active;
+        if (active) crowd.add({ id: person.id, at: () => person.actor.pose(), radius: 0.35 });
+        else crowd.remove(person.id);
+      }
+      return active;
+    }
+
     const waiting = doorWaiting(frontOf, spot => roads.allows!(spot, spot), placeById);
+    function walkResident(person: Walker) {
+      const occupied: RoadPoint[] = [koda.pose(), ...waiting.reserved()];
+      for (const friend of friends.values()) occupied.push(friend.actor.pose());
+      for (const other of people) {
+        if (other === person) continue;
+        occupied.push(other.actor.pose());
+        if (other.target) occupied.push(other.target);
+      }
+      // Stagger breaks between visits. A full bench never delays the schedule.
+      if (person.visitsUntilRest === 0) {
+        person.visitsUntilRest = 3;
+        const reserved = learnerBench?.trip === trip ? learnerBench.seat : undefined;
+        if (benches.tryRest(person.actor, reserved, occupied, 6)) return;
+      }
+      const stop = person.nextVisit();
+      if (!stop) return;
+      const leg = routes.route(person.actor.pose(), stop.place, occupied);
+      if (!leg) {
+        // Closed crossing or full frontage. Stay put before trying the next stop.
+        person.rest = 2;
+        return;
+      }
+      // Steering can bring speed to zero. Only walkPath completion ends a leg.
+      person.target = leg.at;
+      void person.actor.walkPath(leg.path, 1.3).then(() => {
+        if (disposed) return;
+        person.target = undefined;
+        const here = person.actor.pose();
+        const arrived = Math.hypot(here.x - leg.at.x, here.z - leg.at.z) < 0.4;
+        if (arrived) {
+          person.visitsUntilRest--;
+          void person.actor.lookAt({ ...placeById(stop.place).at, y: 0 });
+        }
+        person.rest = arrived ? stop.waitSeconds : 0.2;
+      });
+    }
+
     const waitingSpot = (who: string, place: CityPlaceId) => {
-      const occupied = people.filter((person) => person.g.visible).map((person) => person.actor.pose());
+      const occupied: RoadPoint[] = [];
+      for (const person of people) {
+        if (person.g.visible) occupied.push(person.actor.pose());
+        if (person.target) occupied.push(person.target);
+      }
       if (who !== "koda") occupied.push(koda.pose());
       for (const other of friends.values()) {
         if (other.crowdId !== who) occupied.push(other.actor.pose());
@@ -393,7 +486,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           const start = value.state === "arrived" ? frontOf(value.place) : { ...kit.CITY.spawns.friend, y: 0 };
           const actor = createActor(surface.recover(start, ENTRANCE), Math.PI, "standard", { surface: surface.step });
           const g = group(0, 0, 0);
-          const fallback = visitorBody(friendTone);
+          const fallback = visitorBody(friendTone).g;
           g.add(fallback);
           const visual = friendAvatar(three, root, fallback);
           g.position.set(start.x, start.y, start.z);
@@ -592,6 +685,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (!seat || disposed || exiting) return false;
         const mine = ++trip;
         waiting.release("koda");
+        learnerBench = { seat, trip: mine };
+        benches.yieldToLearner(seat);
         await sitOn({ ...env, live: () => mine === trip && !disposed }, seat);
         return mine === trip && !disposed;
       },
@@ -757,18 +852,30 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           airship.position.x += dt * 1.2;
           if (airship.position.x > 80) airship.position.x = -80;
         }
+        if (residents.length) {
+          camera.updateMatrixWorld();
+          residentView.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        }
         for (const person of people) {
-          if (motion && !person.visiting && !person.actor.pose().speed && person.rest <= 0) {
+          // Slow the whole resident clock together, including steps, waits and seats.
+          const elapsed = person.scheduled && !motion ? dt * 0.4 : dt;
+          if (person.scheduled) {
+            if (!residentActive(person)) continue;
+            if (!person.target && !benches.update(person.actor, elapsed)) {
+              person.rest -= elapsed;
+              if (person.rest <= 0) walkResident(person);
+            }
+          } else if (motion && !person.visiting && !person.actor.pose().speed && person.rest <= 0) {
             /* Now and then a neighbour visits a place, in through its door; otherwise a stroll. */
-            const open = visitablePlaces().filter((p) => doors.has(p.id));
-            if (open.length && wander() < 0.35) void visit(person, doors.get(open[Math.floor(wander() * open.length)].id)!);
+            const stop = wander() < 0.35 ? person.nextVisit() : undefined;
+            if (stop) void visit(person, doors.get(stop.place)!, stop.waitSeconds);
             else {
               const here = person.actor.pose();
               void person.actor.walkPath(roadRoute(roads, here, person.next()).map((p) => ({ x: p.x, y: surface.height(p), z: p.z })), 1.3);
               person.rest = 2 + wander() * 5;
             }
           }
-          if (!person.actor.pose().speed) person.rest -= dt;
+          if (!person.scheduled && !person.actor.pose().speed) person.rest -= dt;
           if (person.away) {
             person.away.left -= dt;
             if (person.away.left <= 0) {
@@ -777,8 +884,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
               done();
             }
           }
-          const pose = person.actor.step(dt);
-          person.g.position.set(pose.x, pose.y + pose.bob, pose.z);
+          const pose = person.actor.step(elapsed);
+          // The small visitor model has lower hips than the learner avatar.
+          person.g.position.set(pose.x, pose.y + pose.bob + pose.sit * 0.3, pose.z);
+          for (const leg of person.legs) {
+            leg.rotation.x = -pose.sit * Math.PI / 2;
+            leg.position.z = pose.sit * 0.24;
+          }
           person.g.rotation.y = pose.yaw;
         }
         for (const { actor, g, visual } of friends.values()) {
@@ -804,6 +916,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       dispose() {
         disposed = true;
+        benches.dispose();
         for (const texture of signTextures) texture.dispose();
         for (const friend of friends.values()) removeFriend(friend);
         trip += 1;
