@@ -8617,7 +8617,32 @@
       "justWalk": "Just walk around",
       "goInto": "Go into {place}?",
       "soonHere": "{place} opens soon!",
-      "ok": "OK"
+      "ok": "OK",
+      "recap": {
+        "title": "How did it go?",
+        "from": "Back from {place}",
+        "practised": "You practised",
+        "easier": "Got easier",
+        "today": "Today",
+        "next": "Next",
+        "fixed": "Fixed",
+        "remembered": "Remembered",
+        "rounds": {
+          "one": "{count} round",
+          "other": "{count} rounds"
+        },
+        "minutes": "{count} min",
+        "pages": {
+          "one": "{count} page",
+          "other": "{count} pages"
+        },
+        "effort": {
+          "one": "You learnt for {count} minute today. Keep going!",
+          "other": "You learnt for {count} minutes today. Keep going!"
+        },
+        "done": "Done for now",
+        "nextStep": "Next step"
+      }
     },
     "dance": {
       "intro": "A quick dance break! Koda shows a move, you do it for real.",

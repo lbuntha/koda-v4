@@ -200,6 +200,24 @@ describe("live world plan", () => {
       expect(screen.queryByText("Well done! That one counts.")).toBeNull();
     });
 
+    it("asks how it went, once, then Next step shows the next card (SC9-02)", () => {
+      open([review, read], undefined, { back: review, finished: [review] });
+      expect(screen.getByRole("heading", { name: "How did it go?" })).toBeTruthy();
+      expect(screen.getByRole("region", { name: "Next" })).toBeTruthy();
+      expect(screen.getByRole("region", { name: "Next" }).textContent).not.toContain("All done");
+      fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+      expect(screen.queryByRole("heading", { name: "How did it go?" })).toBeNull();
+      cleanup();
+      open([review, read], undefined, { back: review, finished: [review] });
+      expect(screen.queryByRole("heading", { name: "How did it go?" })).toBeNull();
+    });
+
+    it("Done for now closes the card", () => {
+      const { onClose } = open([review, read], undefined, { back: review, finished: [review] });
+      fireEvent.click(screen.getByRole("button", { name: "Done for now" }));
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
     it("offers a break when today's plan is all done", () => {
       const { onStep } = open([review, read], undefined, { back: read, finished: [review, read] });
       expect(screen.getByText("All done for today. Time for a break!")).toBeTruthy();
