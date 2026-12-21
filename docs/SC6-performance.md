@@ -28,8 +28,8 @@ Headless Chrome 159.0.8154.113 loaded KodaCityPage with a local learner in
 Vite at 390 × 844 with navigator.deviceMemory set to 2 GB and SwiftShader
 enabled. After the canvas appeared, the test skipped 30 animation frame
 intervals and sampled the next 120 without input. These are single runs.
-Startup and shader compilation can affect the results. The real-phone check
-with A in English and Khmer remains part of SC6-04.
+Startup and shader compilation can affect the results. The SC6-04 phone
+review below covered functionality. Frame times were measured in Chrome.
 
 ## Scene update time
 
@@ -51,9 +51,12 @@ loaded the 3D canvas, walked to school through Places and dismissed the
 entry prompt. With a simulated friend present, the page contained
 “Dara · Waiting” in English and “Dara · កំពុងរង់ចាំ” in Khmer.
 
-Kakada and A should repeat these steps in English and Khmer on a physical
-phone. Use a friend waiting at Koda School or a local preview with a demo
-friend there.
+Kakada confirmed that the real-phone review with A passed in English and
+Khmer, including Dara's waiting label and the bench hand-back. This closes
+SC6. The phone model and browser were not recorded.
+
+To repeat the review, use a friend waiting at Koda School or a local
+preview with a demo friend there.
 
 1. Open Places and choose Koda School. Check that Koda stops beside the
    friend, the doorway stays clear and only Koda's arrival opens a prompt.
@@ -64,7 +67,7 @@ friend there.
 4. Leave the bench and walk to another place. Check that Koda can still
    reach the door and that a resident can use the bench again.
 
-| Language | Phone and browser | Result with A |
-| --- | --- | --- |
-| English | Pending | Pending |
-| Khmer | Pending | Pending |
+| Language | Real-phone result with A |
+| --- | --- |
+| English | Passed |
+| Khmer | Passed |
