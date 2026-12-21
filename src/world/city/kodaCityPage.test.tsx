@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PreferencesAPI } from "../../lib/preferences";
 import { CITY_ACTIVITIES } from "./activities";
@@ -24,6 +24,11 @@ vi.mock("../../skills/kit/world3d/supportsWebGL", () => ({ supportsWebGL: () => 
 beforeEach(() => {
   localStorage.clear();
   webgl.on = false;
+  /* SC10: the City follows the clock (fun places close at night), so every test starts at noon on an ordinary day. */
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date(2027, 0, 10, 12, 0) });
+});
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const open = () => {
@@ -221,6 +226,26 @@ describe("opening hours (SC10-02)", () => {
     choose("Places", "Koda School");
     fireEvent.click(await screen.findByRole("button", { name: "Go in" }));
     await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "learn" }, "school"));
+  });
+
+  it("follows the admin's fun-place hours", async () => {
+    const { cacheSystemSetting } = await import("../../lib/sync/system");
+    cacheSystemSetting("world.funPlaces.close", "22:00");
+    cacheSystemSetting("world.funPlaces.open", "8:30");
+    try {
+      at(21);
+      open();
+      choose("Places", "Shop");
+      expect(await screen.findByRole("button", { name: "Go in" })).toBeTruthy();
+      cleanup();
+      at(23);
+      open();
+      choose("Places", "Shop");
+      expect(await screen.findByText(/^It opens at 8:30/)).toBeTruthy();
+    } finally {
+      cacheSystemSetting("world.funPlaces.close", "19:30");
+      cacheSystemSetting("world.funPlaces.open", "7:00");
+    }
   });
 
   it("opens the Shop by day", async () => {

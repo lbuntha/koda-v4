@@ -19,7 +19,7 @@ import { cityObjects } from "./cityObjects";
 import { createSkyLight } from "../../skills/kit/world3d/time/skyLight";
 import { buildDecoration } from "../../skills/kit/world3d/time/decorations";
 import type { CityEvent } from "../../skills/kit/world3d/time/events";
-import type { DayPhase } from "../../skills/kit/world3d/time/clock";
+import type { DayPhase, PhaseRules } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { roadRoute, type Roads } from "../../skills/kit/world3d/activities/roads";
@@ -98,6 +98,8 @@ export interface CityOptions {
   phase?: DayPhase;
   /** SC10: told the time of day when the City opens and whenever it changes. */
   onPhase?(phase: DayPhase): void;
+  /** The phase hours (admin settings); default PHASE_RULES. */
+  rules?: PhaseRules;
   /** SC10-03: today's holidays and events for this child; each hangs its look round the plaza. */
   events?: readonly CityEvent[];
 }
@@ -138,7 +140,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     /* SC10-01: sky, light, lamps and stars follow the phone's clock (kit tool). */
     const bulbs = root.getObjectByName("city-lamp-bulb") as Mesh | undefined;
     const sky = createSkyLight(three, {
-      scene, hemi, sun, motion, starsParent: root, fixed: options.phase, onPhase: options.onPhase,
+      scene, hemi, sun, motion, starsParent: root, fixed: options.phase, onPhase: options.onPhase, rules: options.rules,
       lamps: bulbs ? [bulbs.material as InstanceType<typeof three.MeshStandardMaterial>] : [],
     });
     /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */

@@ -586,3 +586,14 @@ async def test_invalid_city_events_are_rejected(client, admin, change):
     change(events["events"])
     result = await client.patch("/system/settings/world.events", json={"value": json.dumps(events)}, headers=admin)
     assert result.status_code == 400
+
+
+async def test_city_time_is_a_choice_of_half_hours(client, admin, owner):
+    """SC10: the City's phase and fun-place hours are admin settings, one of the listed times."""
+    effective = (await client.get("/system", headers=owner)).json()
+    assert effective["world.time.night"] == "19:30" and effective["world.funPlaces.open"] == "7:00"
+    ok = await client.patch("/system/settings/world.time.night", json={"value": "20:00"}, headers=admin)
+    assert ok.status_code == 200
+    assert (await client.get("/system", headers=owner)).json()["world.time.night"] == "20:00"
+    bad = await client.patch("/system/settings/world.time.night", json={"value": "3:15"}, headers=admin)
+    assert bad.status_code == 400

@@ -27,7 +27,8 @@ export interface CityActivity {
 }
 
 /** Fun places close for the night (owner's SC10 plan): 7:00 to 19:30. */
-const FUN_HOURS: OpenHours = { open: 7, close: 19.5 };
+/** The fun places' hours when the admin has set none (Admin → Koda World). */
+export const FUN_HOURS: OpenHours = { open: 7, close: 19.5 };
 
 export const CITY_ACTIVITIES: Record<CityPlaceId, CityActivity> = {
   school: { label: "world.city.place.school", opens: { kind: "learn" } },

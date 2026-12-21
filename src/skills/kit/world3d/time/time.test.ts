@@ -105,3 +105,15 @@ describe("the admin's saved list (SC10-05)", () => {
     expect(needsDate([lunar], 2027)).toEqual([]);
   });
 });
+
+describe("City time from settings", () => {
+  it("reads 'H:MM' times and falls back when unreadable or out of order", async () => {
+    const { parseClock, phaseRulesFrom, PHASE_RULES, dayPhase } = await import("./clock");
+    expect(parseClock("17:30")).toBe(17.5);
+    expect(parseClock("bad")).toBeNull();
+    const rules = phaseRulesFrom({ evening: "18:00", night: "20:00" });
+    expect(rules).toEqual({ ...PHASE_RULES, evening: 18, night: 20 });
+    expect(dayPhase(new Date(2027, 0, 1, 19, 45), rules)).toBe("evening");
+    expect(phaseRulesFrom({ evening: "21:00", night: "19:00" })).toEqual(PHASE_RULES);
+  });
+});

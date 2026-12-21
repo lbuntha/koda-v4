@@ -5,11 +5,12 @@ import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Moon, PartyPopper, Users } from "lucide-react";
 import { formatDate, useT } from "../../lib/i18n";
-import { openNow, opensAt } from "../../skills/kit/world3d/time/hours";
+import { openNow, opensAt, type OpenHours } from "../../skills/kit/world3d/time/hours";
 import { eventsOn, type CityEvent } from "../../skills/kit/world3d/time/events";
 import { localDayOf } from "../../lib/learning/learningLog";
 import { useSession } from "../../lib/sync";
 import { useCityEvents } from "./useCityEvents";
+import { useCityTime } from "./useCityTime";
 import { GardenPractice } from "./GardenPractice";
 import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
 import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, signArt, type SignCard } from "./signCards";
@@ -159,8 +160,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const events = useMemo(() => eventsOn(today, country, table), [today, country, table]);
   const eventKey = events.map((e) => e.id).join(",");
   const [festival, setFestival] = useState<CityEvent | null>(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey stands for events
-  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events }), [from, to, eventKey]);
+  const { rules, funHours } = useCityTime();
+  const ruleKey = `${rules.morning},${rules.day},${rules.evening},${rules.night}`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey and ruleKey stand for events and rules
+  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules }), [from, to, eventKey, ruleKey]);
+  /* A fun place keeps the admin's hours; a learning place has none and never closes. */
+  const hoursOf = (place: { hours?: OpenHours }) => (place.hours ? funHours : undefined);
 
   const stop = () => {
     trip.current += 1;
@@ -201,7 +206,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     const place = placeById(id);
     if (place.opens.kind === "soon") return;
     /* SC10-02: a fun place closed for the night stays shut; learning places have no hours. */
-    if (!openNow(place.hours, new Date())) return;
+    if (!openNow(hoursOf(place), new Date())) return;
     if (place.opens.kind === "missions" && onPlanStep) {
       dismissed.current = id;
       stop();
@@ -284,7 +289,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const bubbleBottom = head === null ? "max(4.5rem, 15%)" : `max(4.5rem, min(calc(${((1 - head) * 100).toFixed(1)}% + 0.5rem), calc(100% - 19rem - env(safe-area-inset-top))))`;
   const soon = here?.opens.kind === "soon";
   /* SC10-02: a fun place after hours says when it opens; read on every render, and a phase change re-renders. */
-  const closedAt = here?.hours && !soon && !openNow(here.hours, new Date()) ? opensAt(here.hours, new Date()) : null;
+  const hereHours = here ? hoursOf(here) : undefined;
+  const closedAt = hereHours && !soon && !openNow(hereHours, new Date()) ? opensAt(hereHours, new Date()) : null;
   const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground || festival);
   const focusOpen = hidePlaces || Boolean(here || thinking.mounted);
   const canShowNudge = onStudy && online?.enabled && !focusOpen && !going && !entering;

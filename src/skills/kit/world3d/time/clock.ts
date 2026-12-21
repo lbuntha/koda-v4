@@ -25,3 +25,23 @@ export function dayPhase(now: Date, rules: PhaseRules = PHASE_RULES): DayPhase {
   if (hour >= rules.day) return "day";
   return "morning";
 }
+
+/** "17:30" → 17.5; anything else → null. */
+export function parseClock(raw: unknown): number | null {
+  if (typeof raw !== "string") return null;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(raw.trim());
+  if (!m) return null;
+  const h = Number(m[1]) + Number(m[2]) / 60;
+  return Number(m[2]) < 60 && h < 24 ? h : null;
+}
+
+/**
+ * Phase hours from settings ("5:00", "10:00", "17:30", "19:30"). A missing or
+ * unreadable value keeps its default; if the four end up out of order, all
+ * four fall back, so the sky can never skip a phase.
+ */
+export function phaseRulesFrom(raw: Partial<Record<keyof PhaseRules, unknown>>, fallback: PhaseRules = PHASE_RULES): PhaseRules {
+  const pick = (k: keyof PhaseRules) => parseClock(raw[k]) ?? fallback[k];
+  const rules = { morning: pick("morning"), day: pick("day"), evening: pick("evening"), night: pick("night") };
+  return rules.morning < rules.day && rules.day < rules.evening && rules.evening < rules.night ? rules : fallback;
+}
