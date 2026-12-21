@@ -1,3 +1,4 @@
+import { doorFrame, routePreview } from "./tripCamera";
 import { tripRouter } from "./learning/tripRoute";
 import type { TripRequest, TripResult } from "./learning/types";
 import type { CityLayout } from "./cityLayout";
@@ -476,6 +477,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       const destination = waitingSpot("koda", id);
       // Every spot taken or unsafe: report it blocked, so Start here stays the way in.
       if (!destination) return "blocked";
+      if (motion) {
+        const from = koda.pose();
+        const preview = routePreview(from, roadRoute(roads, from, destination));
+        if (preview) view.flyTo(preview.target, 0.88, preview.yaw);
+      }
       await walkAround(go, destination);
       const here = koda.pose();
       if (mine !== trip) return "superseded";
@@ -483,13 +489,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         waiting.release("koda");
         return "blocked";
       }
-      /* Frame Koda and the building together: Koda low on the screen, the "Go in?" bubble above. */
-      if (motion) {
-        /* From behind Koda, looking at the door the way Koda does. */
-        const k = koda.pose();
-        const toward = Math.atan2(place.at.x - k.x, place.at.z - k.z);
-        view.flyTo({ x: (k.x * 2 + place.at.x) / 3, y: 1.6, z: (k.z * 2 + place.at.z) / 3 }, framing?.arrivalZoom ?? 1.15, toward + Math.PI);
-      }
+      const frame = doorFrame(here, doorFront(place, 0), obstacles, framing?.arrivalZoom ?? 1.15);
+      // World3D cuts directly to this frame for reduced motion.
+      view.flyTo(frame.target, frame.zoom, frame.yaw);
       await koda.lookAt({ x: place.at.x, y: 0, z: place.at.z });
       if (mine !== trip) return "superseded";
       if (motion) {
@@ -545,7 +547,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       /* The camera keeps up with Koda while Koda walks; standing still, the child's own view stays put. */
       follow: () => {
         const p = koda.pose();
-        if (exiting || !p.speed) return null;
+        if (!motion || exiting || !p.speed) return null;
         /* Look a little past Koda, the way Koda is heading. */
         const ahead = 1.92;
         return { x: p.x + Math.sin(p.yaw) * ahead, y: surface.height(p) + 1.1, z: p.z + Math.cos(p.yaw) * ahead };

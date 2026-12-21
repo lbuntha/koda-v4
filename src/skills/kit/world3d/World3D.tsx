@@ -418,6 +418,14 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         /* Swing the short way round. */
         const toYaw = yaw === undefined ? view.yaw : view.yaw + Math.atan2(Math.sin(yaw - view.yaw), Math.cos(yaw - view.yaw));
         if (yaw !== undefined) view.yaw0 = toYaw;
+        if (!prefersMotion()) {
+          fly = undefined;
+          Object.assign(view.target, target);
+          view.distance = d;
+          view.yaw = toYaw;
+          placeCamera();
+          return;
+        }
         fly = { from: { ...view.target, d: view.distance, yaw: view.yaw }, to: { x: target.x, y: target.y, z: target.z, d, yaw: toYaw }, t: 0 };
       };
       const flyStep = (dt: number) => {
