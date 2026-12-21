@@ -80,7 +80,7 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | --- | --- | --- |
 | [x] SC1 | Learning destinations and activities | Home and City Hall show the same plan. School and Library can launch an exact planned lesson or book. Direct and city starts produce the same progress. |
 | [x] SC2 | Smart destinations and routes | A selected task survives a redirect, bridge closure or venue change. Direct start remains available without a viable route. |
-| [ ] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
+| [x] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
 | [ ] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
 | [ ] SC5 | Camera and destination UI | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
 | [ ] SC6 | Resident schedules | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
@@ -180,4 +180,4 @@ npm test -- --maxWorkers=2 src/lib/todayPlan.test.ts src/lib/todayPlanSync.test.
 
 **Next (SC4)** — The owner tries the bench, a sign, a garden and the playground on a phone, and reviews the 20 sign facts in `signCards.ts`. Then merge `sc4/01-bench` and tick SC4.
 
-**Next** — SC3-04 with B: run the [pilot checklist](#first-playable-milestone--sc1sc3) on real phones, including a completed step, two devices at one door, offline and midnight. Then merge `sc3/01-waiting` and tick SC3. C4 and M3.2 stay paused.
+**SC3-04 pilot · 2026-12-21** — The owner and B ran the pilot on real phones. It found the City Hall friend-avatar bug, fixed and shipped as fd6cc354 and confirmed on two phones. On the owner's word, SC3 passes on real phones and is closed. C4 and M3.2 stay paused.

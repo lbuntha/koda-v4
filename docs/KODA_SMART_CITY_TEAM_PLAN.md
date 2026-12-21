@@ -24,7 +24,7 @@ For an existing checkout, check `git status` first. Preserve outstanding work be
 
 | Stage | A · SC1 | B · SC2 |
 | --- | --- | --- |
-| Current | SC3-01, SC3-02 and SC3-03 ready for review on `sc3/01-waiting`. Next SC3-04 pilot with B. | SC2-00 through SC2-05 merged and on the VPS (`84c0ec44`). The plan card overlap is fixed in SC3-02. |
+| Current | SC3 closed: the pilot passed on real phones (2026-12-21). SC4-00..05 built on `sc4/01-bench`; next is the owner's phone check. | SC3 on the VPS (dfd7d14c, then fd6cc354 for the friend-avatar fix). SC4 is not deployed yet. |
 | Independent work | SC1-05 wiring and SC1-06 acceptance without travel | SC2-01 routing, SC2-02 controls, SC2-03 trip lifecycle, SC2-04 navigation tests |
 | SC2-05 joint integration | Bind the selected activity and revalidate it before launch | Connect travel controls and trip results, then verify with A |
 | After SC2 acceptance | SC3 arrival, queues and progress | Review navigation compatibility and assist with device checks |
@@ -107,7 +107,7 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC3-01 | A | SC2 accepted | Ready for review. Reserve and release waiting spots. Prove two walkers leave the entrance clear through redirects and departures. |
 | SC3-02 | A | SC3-01 | Ready for review. Present Start, Later, alternate venue and return choices. Test crowded doors, reduced motion and both languages. |
 | SC3-03 | A | SC2 accepted | Ready for review. Refresh verified progress on return. Preserve unfinished work, suppress duplicate celebrations and offer a break when done. |
-| SC3-04 | A | SC3-01, SC3-02, SC3-03 | Run the [full pilot checklist](KODA_SMART_CITY_LEARNING_PLAN.md#first-playable-milestone--sc1sc3) with B. Record remaining failures and device evidence before closing the pilot. |
+| SC3-04 | A | SC3-01, SC3-02, SC3-03 | Done 2026-12-21: passed on real phones; the friend-avatar bug it found is fixed (fd6cc354). Run the [full pilot checklist](KODA_SMART_CITY_LEARNING_PLAN.md#first-playable-milestone--sc1sc3) with B. Record remaining failures and device evidence before closing the pilot. |
 | SC4-00 | A | SC3-03 | Done on `sc4/01-bench`. Objects as kit data (`kit/world3d/objects`): kind, place, action and credit. No object can give coins, XP, minutes or a plan step. |
 | SC4-01 | A | SC4-00 | Done on `sc4/01-bench`. Tap a bench: Koda walks over and sits; "Koda is having a rest." with Get up. Counts for nothing. |
 | SC4-02 | A | SC4-00 | Done on `sc4/01-bench`. Signs: a short word or fact card in English and Khmer; a private "discovered" mark only. Owner reviews the text and records voices. |
