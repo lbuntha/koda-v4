@@ -1,4 +1,4 @@
-import { benchSeat, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
+import { PLAYGROUND_STONES, STONE_HEIGHT, benchSeat, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
 import type { CityLayout } from "./cityLayout";
 
 /**
@@ -35,5 +35,15 @@ export function cityObjects(city: CityLayout): PublicObject[] {
     facing: Math.PI,
     reach: 5.6,
   }));
-  return [...benches, ...signs, ...gardens];
+  /* A playground pad is 6 × 4.5 m: Koda waits at its edge, then hops on. */
+  const playgrounds = (town.playgrounds ?? []).map(([x, z], i): PublicObject => ({
+    id: `playground-${i}`,
+    kind: "playground",
+    at: { x, z },
+    stand: { x, y: 0, z: z + 3.4 },
+    facing: Math.PI,
+    reach: 3.4,
+    stones: PLAYGROUND_STONES.map(([dx, dz]) => ({ x: x + dx, y: STONE_HEIGHT, z: z + dz })),
+  }));
+  return [...benches, ...signs, ...gardens, ...playgrounds];
 }

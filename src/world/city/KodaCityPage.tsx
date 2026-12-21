@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Users } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { GardenPractice } from "./GardenPractice";
+import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
 import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, type SignCard } from "./signCards";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { World3D } from "../../skills/kit/world3d/World3D";
@@ -120,6 +121,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   /** SC4-02: the sign card Koda is reading. Reading leaves only a private mark on this device. */
   /** SC4-03: practising at a flower bed. Practice only: nothing is paid or counted. */
   const [practising, setPractising] = useState(false);
+  /** SC4-04: Koda is at a playground (its pick id). Fun only. */
+  const [playground, setPlayground] = useState<string | null>(null);
   const [reading, setReading] = useState<{ card: SignCard; fresh: boolean; found: number } | null>(null);
   /** Koda has stopped to think where to go. */
   const [wondering, setWondering] = useState(false);
@@ -145,6 +148,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     setResting(false);
     setReading(null);
     setPractising(false);
+    setPlayground(null);
     publish({ state: "idle" });
     setGoing(null);
     setAt(null);
@@ -286,6 +290,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 if (id.startsWith("object:")) {
                   stop();
                   const mine = trip.current;
+                  if (id.startsWith("object:playground-")) {
+                    void city.current?.lookAt(id).then((there) => {
+                      if (there && mounted.current && mine === trip.current) setPlayground(id);
+                    });
+                    return;
+                  }
                   if (id.startsWith("object:garden-")) {
                     void city.current?.lookAt(id).then((there) => {
                       if (there && mounted.current && mine === trip.current) setPractising(true);
@@ -365,6 +375,11 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             {thinking.mounted && !friendsOpen && (
               <ChoiceBubble leaving={thinking.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t)} current={going}
                 onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
+            )}
+            {playground && !missionsOpen && !friendsOpen && (
+              <ChoiceBubble title={t("world.city.play.title")} closeLabel={t("world.city.objects.close")} onClose={() => setPlayground(null)}
+                choices={PLAY_MOVES.map((move) => ({ id: move, label: t(`world.city.play.${move}`) }))}
+                onPick={(move) => void city.current?.play(playground, move)} />
             )}
             {practising && !missionsOpen && !friendsOpen && <GardenPractice onClose={() => setPractising(false)} />}
             {reading && !missionsOpen && !friendsOpen && (

@@ -13,7 +13,7 @@ import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import { createDust } from "../../skills/kit/world3d/effects/dust";
 import type { Door } from "../../skills/kit/world3d/props/door";
 import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv } from "../../skills/kit/world3d/activities/activities";
-import { objectPickId, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
+import { objectPickId, type PlayMove, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
 import { cityObjects } from "./cityObjects";
 import { roadRoute, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
@@ -71,6 +71,8 @@ export interface CityHandle extends PlaceHandle {
   sit(pickId: string): Promise<boolean>;
   /** Koda walks up to a sign or a flower bed and faces it. False when another tap took over first. */
   lookAt(pickId: string): Promise<boolean>;
+  /** At a playground Koda is already beside: hop the stones, dance or spin. Fun only. */
+  play(pickId: string, move: PlayMove): Promise<boolean>;
   /** Koda gets up from a seat. Any later walk gets up first anyway. */
   getUp(): void;
 }
@@ -118,7 +120,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const objects = cityObjects(kit.CITY);
     for (const object of objects) {
       const sign = object.kind === "sign", garden = object.kind === "garden";
-      const [w, h, d] = sign ? [1.5, 2.2, 0.9] : garden ? [10, 1, 7] : [2.2, 1.2, 1.1];
+      const [w, h, d] = sign ? [1.5, 2.2, 0.9] : garden ? [10, 1, 7] : object.kind === "playground" ? [6, 2.4, 4.5] : [2.2, 1.2, 1.1];
       const hit = new three.Mesh(new three.BoxGeometry(w, h, d), new three.MeshBasicMaterial({ visible: false }));
       hit.position.set(object.at.x, h / 2, object.at.z);
       hit.name = objectPickId(object);
@@ -539,10 +541,43 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (motion) {
           await walkAround({ ...env, live }, spot);
           if (!live()) return false;
+          /* Frame Koda and the thing together, from behind Koda, like arriving at a door. */
+          const toward = Math.atan2(board.x - spot.x, board.z - spot.z);
+          view.flyTo({ x: (spot.x * 2 + board.x) / 3, y: 1.2, z: (spot.z * 2 + board.z) / 3 }, framing?.arrivalZoom ?? 1.15, toward + Math.PI);
           await koda.lookAt(board);
         } else {
           koda.place(spot, Math.atan2(board.x - spot.x, board.z - spot.z));
         }
+        return live();
+      },
+      async play(pickId, move) {
+        const object = objects.find((o) => objectPickId(o) === pickId);
+        if (!object || object.kind !== "playground" || disposed || exiting) return false;
+        const mine = ++trip;
+        const live = () => mine === trip && !disposed;
+        if (move === "hop" && object.stones?.length) {
+          const stones = object.stones;
+          const here = koda.pose();
+          /* Start from the nearer end, and step off beyond the last stone. */
+          const first = stones[0], last = stones[stones.length - 1];
+          const order = Math.hypot(here.x - first.x, here.z - first.z) <= Math.hypot(here.x - last.x, here.z - last.z) ? stones : [...stones].reverse();
+          const end = order[order.length - 1], before = order[order.length - 2] ?? here;
+          const off = { x: end.x + (end.x - before.x) * 0.8, y: 0, z: end.z + (end.z - before.z) * 0.8 };
+          if (!motion) {
+            koda.place(off, koda.pose().yaw);
+            return live();
+          }
+          await walkAround({ ...env, live }, { x: order[0].x + (order[0].x - order[1].x) * 0.8, y: 0, z: order[0].z + (order[0].z - order[1].z) * 0.8 });
+          for (const stone of [...order, off]) {
+            if (!live()) return false;
+            await koda.hopTo(stone, 0.5);
+          }
+          if (live()) void koda.cheer(1);
+          return live();
+        }
+        if (!motion) return live();
+        if (move === "dance") await koda.dance(2.4);
+        else if (move === "spin") await koda.spin();
         return live();
       },
       getUp() {

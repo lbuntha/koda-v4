@@ -29,3 +29,12 @@ it("makes each flower bed a practice spot (SC4-03)", () => {
   expect(gardens.map((g) => g.at)).toEqual(classic.scenery.town!.gardens);
   for (const garden of gardens) expect(garden.reach).toBeGreaterThan(5);
 });
+
+it("gives each playground four stepping stones on its pad (SC4-04)", () => {
+  const parks = cityObjects(classic).filter((o) => o.kind === "playground");
+  expect(parks).toHaveLength(classic.scenery.town!.playgrounds!.length);
+  for (const park of parks) {
+    expect(park.stones).toHaveLength(4);
+    for (const stone of park.stones!) expect(Math.hypot(stone.x - park.at.x, stone.z - park.at.z)).toBeLessThan(3);
+  }
+});

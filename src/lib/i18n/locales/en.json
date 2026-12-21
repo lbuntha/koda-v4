@@ -8530,6 +8530,12 @@
         "wrong": "Not quite. Count again.",
         "done": "Well done! Come back to practise any time."
       },
+      "play": {
+        "title": "What shall Koda play?",
+        "hop": "Hop the stones",
+        "dance": "Dance",
+        "spin": "Spin"
+      },
       "objects": {
         "resting": "Koda is having a rest.",
         "getUp": "Get up",

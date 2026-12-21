@@ -1,3 +1,4 @@
+import { PLAYGROUND_STONES, STONE_HEIGHT } from "../../skills/kit/world3d/objects/publicObjects";
 import type { CityKit } from "./cityKit";
 import type { cityBuildings } from "./cityBuildings";
 import type { cityStreets } from "./cityStreets";
@@ -93,6 +94,21 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
     box(cream, x, 1.55, z, 1.08, 0.66, 0.14);
     solids.push({ x, z, r: 0.3 });
     obstacles.push({ x, z, r: 0.45 });
+  }
+
+  /* SC4-04: a playground, a soft pad with stepping stones and a little arch. Koda hops on the
+     stones, so they are not solid; walkers keep off the pad. */
+  for (const [x, z] of town.playgrounds ?? []) {
+    box("#f5e1dc", x, 0.015, z, 6, 0.03, 4.5);
+    PLAYGROUND_STONES.forEach(([dx, dz], i) => {
+      box(["#8b5cf6", "#0ea5e9", "#f43f5e", "#10b981"][i % 4], x + dx, STONE_HEIGHT / 2, z + dz, 0.9, STONE_HEIGHT, 0.9);
+    });
+    for (const side of [-1, 1]) {
+      box("#7c3aed", x + side * 1.3, 1.1, z - 1.9, 0.18, 2.2, 0.18);
+      solids.push({ x: x + side * 1.3, z: z - 1.9, r: 0.15 });
+    }
+    box("#7c3aed", x, 2.25, z - 1.9, 2.8, 0.2, 0.2);
+    obstacles.push({ x, z, r: 2.6 });
   }
 
   // A planted park beside the promenade and a shaded viewing terrace.

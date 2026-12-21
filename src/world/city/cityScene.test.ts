@@ -80,6 +80,53 @@ describe("Koda City scene", () => {
     c.dispose();
   });
 
+  it("takes Koda to the playground to hop the stones, dance and spin, just for fun (SC4-04)", async () => {
+    const { city: c, avatar } = city(true, { visitors: [] });
+    const park = c.objects.find((o) => o.kind === "playground")!;
+    const id = `object:${park.id}`;
+    const there = c.lookAt(id);
+    expect(await play(c, there)).toBe(true);
+    expect(await there).toBe(true);
+    const tops: number[] = [];
+    const hop = c.play(id, "hop");
+    let settled = false;
+    void hop.then(() => (settled = true));
+    for (let i = 0; i < 3000 && !settled; i++) {
+      c.update(1 / 60, i / 60);
+      tops.push(avatar.setPose.mock.calls.at(-1)?.[0]?.jump ?? 0);
+      await Promise.resolve();
+    }
+    expect(await hop).toBe(true);
+    // Up on the stones on the way, and off the pad's far side at the end.
+    expect(Math.max(...tops)).toBeGreaterThan(0.2);
+    const stones = park.stones!;
+    const nearest = Math.min(...stones.map((s) => Math.hypot(avatar.root.position.x - s.x, avatar.root.position.z - s.z)));
+    expect(nearest).toBeGreaterThan(0.6);
+    expect(nearest).toBeLessThan(2);
+    for (const move of ["dance", "spin"] as const) {
+      const done = c.play(id, move);
+      expect(await play(c, done), move).toBe(true);
+      expect(await done).toBe(true);
+    }
+    expect(await c.play("object:bench-0", "dance")).toBe(false);
+    c.dispose();
+  });
+
+  it("keeps the playground pad clear of every path (SC4-04)", () => {
+    const { city: c } = city(false, { visitors: [] });
+    const { points, links } = c.roads;
+    for (const park of c.objects.filter((o) => o.kind === "playground")) {
+      const { x, z } = park.at;
+      const gap = Math.min(...links.map(([a, b]) => {
+        const p = points[a], q = points[b], dx = q.x - p.x, dz = q.z - p.z;
+        const t = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - p.x - t * dx, z - p.z - t * dz);
+      }));
+      expect(gap, park.id).toBeGreaterThanOrEqual(3.5);
+    }
+    c.dispose();
+  });
+
   it("walks Koda up to a tapped sign and turns to read it (SC4-02)", async () => {
     const { city: c, avatar } = city(true, { visitors: [] });
     for (const sign of c.objects.filter((o) => o.kind === "sign")) {

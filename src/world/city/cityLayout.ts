@@ -60,6 +60,8 @@ export interface CityLayout {
       benches: readonly [x: number, z: number][];
       /** SC4-02: signposts a child can read, from whichever side the path reaches them. */
       signs?: readonly [x: number, z: number][];
+      /** SC4-04: small playgrounds, a soft pad with stepping stones to hop across. */
+      playgrounds?: readonly [x: number, z: number][];
       blocks: readonly [x: number, z: number, width: number, depth: number, height: number][];
     };
   };

@@ -39,7 +39,17 @@ export interface PublicObject {
   facing?: number;
   /** How far from its middle Koda stops to use it: a signpost is close, a flower bed wide. */
   reach?: number;
+  /** For a playground: stepping stones to hop across, in order (`y` = the stone's top). */
+  stones?: readonly { x: number; y: number; z: number }[];
 }
+
+/** What Koda can do at a playground. Fun only: OBJECT_RULES.playground pays nothing. */
+export type PlayMove = "hop" | "dance" | "spin";
+export const PLAY_MOVES: readonly PlayMove[] = ["hop", "dance", "spin"];
+
+/** Stepping stones for a playground, in an easy zig-zag across its pad. */
+export const PLAYGROUND_STONES: readonly [dx: number, dz: number][] = [[-2, 0.9], [-0.7, -0.5], [0.7, 0.5], [2, -0.9]];
+export const STONE_HEIGHT = 0.22;
 
 /** The pick id a world uses for an object, so a tap can tell objects from places. */
 export const objectPickId = (object: Pick<PublicObject, "id">) => `object:${object.id}`;
