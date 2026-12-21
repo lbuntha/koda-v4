@@ -359,6 +359,39 @@ describe("Koda City scene", () => {
     }
   });
 
+  it("hands a resident bench to Koda and resumes the route without a learner prompt", async () => {
+    const onNear = vi.fn();
+    const { city: c } = city(true, { layout: classic, onNear });
+    try {
+      const seats = c.objects.filter(o => o.seat);
+      const tick = async (frame: number) => {
+        c.update(1 / 30, frame / 30);
+        await Promise.resolve();
+      };
+      for (let frame = 0; frame < 5400; frame++) {
+        await tick(frame);
+        if (frame % 10) continue;
+        const walkers = c.others().slice(0, 14);
+        const bench = seats.find(b => walkers.some(w => Math.hypot(w.x - b.at.x, w.z - b.at.z) < 0.1));
+        if (!bench) continue;
+        const index = walkers.findIndex(w => Math.hypot(w.x - bench.at.x, w.z - bench.at.z) < 0.1);
+        expect(onNear.mock.calls.filter(([place]) => place != null)).toEqual([]);
+        const sat = c.sit(`object:${bench.id}`);
+        for (let j = 1; j <= 60; j++) await tick(frame + j);
+        const resident = c.others()[index];
+        expect(Math.hypot(resident.x - bench.at.x, resident.z - bench.at.z)).toBeGreaterThan(0.7);
+        expect(await play(c, sat)).toBe(true);
+        expect(await sat).toBe(true);
+        const departed = c.others()[index];
+        expect(Math.hypot(departed.x - bench.at.x, departed.z - bench.at.z)).toBeGreaterThan(2);
+        return;
+      }
+      throw new Error("No resident reached a bench");
+    } finally {
+      c.dispose();
+    }
+  });
+
   it("keeps scheduled residents out of the friend labels and learner prompts", () => {
     const onNear = vi.fn();
     const { city: c, ctx } = city(true, { residentSeed: 0, onNear });

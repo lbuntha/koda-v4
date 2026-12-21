@@ -1,3 +1,4 @@
+import { residentBenches } from "./residentBenches";
 import { doorFrame, routePreview } from "./tripCamera";
 import { tripRouter } from "./learning/tripRoute";
 import type { TripRequest, TripResult } from "./learning/types";
@@ -13,7 +14,7 @@ import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
 import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import { createDust } from "../../skills/kit/world3d/effects/dust";
 import type { Door } from "../../skills/kit/world3d/props/door";
-import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv } from "../../skills/kit/world3d/activities/activities";
+import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv, type Seat } from "../../skills/kit/world3d/activities/activities";
 import { objectPickId, type PlayMove, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
 import { cityObjects } from "./cityObjects";
 import { cardFor, signArt } from "./signCards";
@@ -213,6 +214,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       next: () => Vec3;
       nextVisit: () => ResidentVisit | undefined;
       scheduled: boolean;
+      visitsUntilRest: number;
+      legs: Mesh[];
       target?: RoadPoint;
       visiting?: boolean;
       away?: { left: number; done: () => void };
@@ -234,15 +237,17 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       for (const x of [-0.2, 0.2]) add(g, new SphereGeometry(0.1, 8, 6), tone, x, 1.17, 0);
       add(g, new SphereGeometry(0.14, 10, 8), "#fdf2f8", 0, 0.86, 0.22).scale.set(1, 0.75, 0.6);
       for (const x of [-0.09, 0.09]) add(g, new SphereGeometry(0.035, 6, 5), "#1e1b4b", x, 0.98, 0.25);
-      for (const x of [-0.12, 0.12]) add(g, new CylinderGeometry(0.07, 0.07, 0.22, 8), tone, x, 0.11, 0);
-      return g;
+      const legs = [-0.12, 0.12].map(x => add(g, new CylinderGeometry(0.07, 0.07, 0.22, 8), tone, x, 0.11, 0));
+      return { g, legs };
     };
     const openDoors = visitablePlaces().filter(p => doors.has(p.id)).map(p => p.id);
     const residents = options.visitors ? [] : residentSchedules(options.residentSeed ?? 99, 14, openDoors);
     const routes = residentRoutes(roads, CITY_PLACES, obstacles);
+    const benches = residentBenches(objects.flatMap(o => o.seat ? [o.seat] : []), routes.pathTo);
+    let learnerBench: { seat: Seat; trip: number } | undefined;
     const starts = Array.from(routes.spots.values()).flat();
     (options.visitors ?? residents).forEach((visitor, index) => {
-      const g = visitorBody(visitor.tone);
+      const { g, legs } = visitorBody(visitor.tone);
       if (visitor.name) {
         const tag = labels.add(visitor.name, visitor.tone, 1.6);
         g.add(tag);
@@ -262,7 +267,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (!openDoors.length) return undefined;
         return { place: openDoors[Math.floor(wander() * openDoors.length)], waitSeconds: 4 + wander() * 8 };
       };
-      people.push({ id: visitor.id, g, actor, scheduled, nextVisit, rest: wander() * 3, next: () => {
+      people.push({ id: visitor.id, g, legs, actor, scheduled, visitsUntilRest: 3 - index % 3, nextVisit, rest: wander() * 3, next: () => {
         const s = spots[Math.floor(wander() * spots.length)];
         return { x: s.x + (wander() - 0.5) * 0.6, y: 0, z: s.z + (wander() - 0.5) * 0.6 };
       } });
@@ -355,8 +360,6 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const friends = new Map<string, FriendActor>();
     const waiting = doorWaiting(frontOf, spot => roads.allows!(spot, spot), placeById);
     function walkResident(person: Walker) {
-      const stop = person.nextVisit();
-      if (!stop) return;
       const occupied: RoadPoint[] = [koda.pose(), ...waiting.reserved()];
       for (const friend of friends.values()) occupied.push(friend.actor.pose());
       for (const other of people) {
@@ -364,6 +367,14 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         occupied.push(other.actor.pose());
         if (other.target) occupied.push(other.target);
       }
+      // Stagger breaks between visits. A full bench never delays the schedule.
+      if (person.visitsUntilRest === 0) {
+        person.visitsUntilRest = 3;
+        const reserved = learnerBench?.trip === trip ? learnerBench.seat : undefined;
+        if (benches.tryRest(person.actor, reserved, occupied, 6)) return;
+      }
+      const stop = person.nextVisit();
+      if (!stop) return;
       const leg = routes.route(person.actor.pose(), stop.place, occupied);
       if (!leg) {
         // Closed crossing or full frontage. Stay put before trying the next stop.
@@ -377,6 +388,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         person.target = undefined;
         const here = person.actor.pose();
         const arrived = Math.hypot(here.x - leg.at.x, here.z - leg.at.z) < 0.4;
+        if (arrived) {
+          person.visitsUntilRest--;
+          void person.actor.lookAt({ ...placeById(stop.place).at, y: 0 });
+        }
         person.rest = arrived ? stop.waitSeconds : 0.2;
       });
     }
@@ -428,7 +443,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           const start = value.state === "arrived" ? frontOf(value.place) : { ...kit.CITY.spawns.friend, y: 0 };
           const actor = createActor(surface.recover(start, ENTRANCE), Math.PI, "standard", { surface: surface.step });
           const g = group(0, 0, 0);
-          const fallback = visitorBody(friendTone);
+          const fallback = visitorBody(friendTone).g;
           g.add(fallback);
           const visual = friendAvatar(three, root, fallback);
           g.position.set(start.x, start.y, start.z);
@@ -627,6 +642,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (!seat || disposed || exiting) return false;
         const mine = ++trip;
         waiting.release("koda");
+        learnerBench = { seat, trip: mine };
+        benches.yieldToLearner(seat);
         await sitOn({ ...env, live: () => mine === trip && !disposed }, seat);
         return mine === trip && !disposed;
       },
@@ -793,7 +810,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         }
         for (const person of people) {
           if (person.scheduled) {
-            if (motion && !person.target) {
+            if (motion && !person.target && !benches.update(person.actor, dt)) {
               person.rest -= dt;
               if (person.rest <= 0) walkResident(person);
             }
@@ -817,7 +834,12 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
             }
           }
           const pose = person.actor.step(dt);
-          person.g.position.set(pose.x, pose.y + pose.bob, pose.z);
+          // The small visitor model has lower hips than the learner avatar.
+          person.g.position.set(pose.x, pose.y + pose.bob + pose.sit * 0.3, pose.z);
+          for (const leg of person.legs) {
+            leg.rotation.x = -pose.sit * Math.PI / 2;
+            leg.position.z = pose.sit * 0.24;
+          }
           person.g.rotation.y = pose.yaw;
         }
         for (const { actor, g, visual } of friends.values()) {
@@ -843,6 +865,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       dispose() {
         disposed = true;
+        benches.dispose();
         for (const texture of signTextures) texture.dispose();
         for (const friend of friends.values()) removeFriend(friend);
         trip += 1;

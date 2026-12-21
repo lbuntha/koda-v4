@@ -38,14 +38,19 @@ export function residentRoutes(roads: Roads, places: readonly CityPlace[], obsta
   }
   const free = (at: RoadPoint, occupied: readonly RoadPoint[]) => occupied.every(p => gap(p, at) >= 1.15);
 
+  function pathTo(from: RoadPoint, at: RoadPoint) {
+    const path = roadRoute(streets, from, at);
+    if (!validPath(from, path, allows)) return [];
+    return path.map(p => ({ ...p, y: roads.height?.(p) ?? 0 }));
+  }
+
   function route(from: RoadPoint, place: CityPlaceId, occupied: readonly RoadPoint[]) {
     for (const at of spots.get(place) ?? []) {
       if (!free(at, occupied)) continue;
-      const path = roadRoute(streets, from, at);
-      if (!validPath(from, path, allows)) continue;
-      return { at, path: path.map(p => ({ ...p, y: roads.height?.(p) ?? 0 })) };
+      const path = pathTo(from, at);
+      if (path.length) return { at, path };
     }
     return null;
   }
-  return { route, spots };
+  return { route, spots, pathTo };
 }
