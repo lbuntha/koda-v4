@@ -81,7 +81,7 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [x] SC1 | Learning destinations and activities | Home and City Hall show the same plan. School and Library can launch an exact planned lesson or book. Direct and city starts produce the same progress. |
 | [x] SC2 | Smart destinations and routes | A selected task survives a redirect, bridge closure or venue change. Direct start remains available without a viable route. |
 | [x] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
-| [ ] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
+| [x] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
 | [ ] SC5 | Camera and destination UI (Kakada; tickets SC5-00..05 in the team plan) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
 | [ ] SC6 | Resident schedules | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
 | [ ] SC7 | Optional study together | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
@@ -169,6 +169,8 @@ npm test -- --maxWorkers=2 src/lib/todayPlan.test.ts src/lib/todayPlanSync.test.
 **SC4-04 local checks** — Tests cover four stones on the pad, the pad kept 3.5 m or more from paths, Koda reaching it, rising onto the stones and stepping off, Dance and Spin finishing, and play refused anywhere but a playground. 527 City, 3D kit and i18n tests passed in 73 files, and `npm run lint` passed. In Chrome at 500 px, the pad showed clearly after arrival; Hop, Dance and close all worked.
 
 **SC4-05 checks · 2026-12-21** — A page test drives the real City page through a stand-in 3D view, so taps on a bench, sign, garden and playground run the same code a phone does. It would have caught the missing-import crash found in SC4-04.
+
+**SC4 closed · 2026-12-21** — The owner checked benches, signs, gardens and the playground on a real phone and accepted SC4 at `8e23bd75` (VPS + GitHub). Follow-ups that do not block: the owner reviews the 20 facts (mainly the Khmer) and their pictures, and records voices for the facts, garden and playground lines.
 
 **SC4-06 sign pictures + fixes · 2026-12-21** — Each of the 20 facts has its own picture, `sign-<fact>` in `src/assets/svg/city-signs`. It is shared art, so the Art page can retouch or replace any of them with no release, and it ships in the app for offline use. Every signboard shows today's fact picture on both faces, and the fact card shows it beside the words. Also fixed: the fact bubbles follow Koda's head; the post no longer flickers through the board; Koda edges past neighbours who stand in the way instead of waiting forever (the crowd now has patience). The fact card is the shared kit piece `GlassFactCard` (kit/world3d/ui): the picture in a glass frame, the fact, the other language, a "New fact!" badge and a found-count bar; any place in the world can show one. Idea for later, from the owner: facts and activities as content an admin builds in a Studio, chosen by what each child likes.
 - **Credit:** none of the four changes coins or XP.

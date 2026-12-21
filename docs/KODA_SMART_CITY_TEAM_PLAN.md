@@ -113,7 +113,7 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC4-02 | A | SC4-00 | Done on `sc4/01-bench`. Signs: a short word or fact card in English and Khmer; a private "discovered" mark only. Owner reviews the text and records voices. |
 | SC4-03 | A | SC4-00 | Done on `sc4/01-bench`. Gardens: a one-minute practice such as counting flowers. No XP or coins for now; small XP can be added later. |
 | SC4-04 | A | SC4-00 | Done on `sc4/01-bench`. Playground: Koda plays (spin, dance, cheer). Counts for nothing. |
-| SC4-05 | A | SC4-01..04 | Done on `sc4/01-bench`; the owner's phone check closes SC4. Both languages, phone width, reduced motion, no 3D, friends nearby; nothing private in presence. |
+| SC4-05 | A | SC4-01..04 | Done; the owner's phone check passed 2026-12-21 at `8e23bd75`. SC4 closed. Both languages, phone width, reduced motion, no 3D, friends nearby; nothing private in presence. |
 | SC4-06 | A | SC4-02 | Done on `sc4/01-bench`: 20 fact pictures as shared art on boards and cards; bubbles follow Koda; flicker fixed; crowd patience. |
 | SC5-00 | Kakada | SC4 on main | Screen check, no code. List every trip and arrival screen and fill the SC5 checklist below with pass/fail and a screenshot for each. |
 | SC5-01 | Kakada | SC5-00 | Fix text and layout: Khmer never clipped, nothing under the title, Back, zoom or places buttons or the phone's notch, long cards scroll. Shared glass parts only. |
