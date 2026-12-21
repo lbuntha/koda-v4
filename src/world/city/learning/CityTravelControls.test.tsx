@@ -100,3 +100,17 @@ it.each(["learner", "day", "plan", "content", "completion"])("rechecks %s on exp
   expect(onStart).toHaveReturnedWith(expect.objectContaining({ status: "refresh" }));
   expect(launch).not.toHaveBeenCalled();
 });
+
+it("refreshes the walking estimate without replacing the trip on rotation", () => {
+  vi.useFakeTimers();
+  const { walks, launch, activity } = setup();
+  click("Walk to Koda School");
+  expect(screen.getByText("About 8 sec left")).toBeTruthy();
+  fireEvent(window, new Event("resize"));
+  act(() => { vi.advanceTimersByTime(1000); });
+  expect(walks).toHaveLength(1);
+  expect(walks[0].signal.aborted).toBe(false);
+  click("Start here");
+  expect(walks[0].signal.aborted).toBe(true);
+  expect(launch).toHaveBeenCalledExactlyOnceWith(activity.step);
+});

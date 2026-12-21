@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "../../../lib/i18n";
 import type { CityTravel } from "../cityScene";
 import type { CityPlaceId } from "../places";
@@ -52,9 +52,16 @@ function Journey({ activity, title, destination, travel, onStart, onArrival }: P
     };
   }, [travel]); // The keyed parent owns the selection's lifetime.
 
+  // Sample the route from Koda's current position. Pauses and detours change the ETA.
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    if (status !== "walking") return;
+    const timer = window.setInterval(() => refresh(n => n + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [status]);
   const seconds = selected && travel && status !== "blocked" ? travel.seconds(selected) : null;
   return <>
-    {status === "walking" && <p role="status">{t("world.city.walking")}</p>}
+    {status === "walking" && <p className="sr-only" role="status">{t("world.city.walking")}</p>}
     <TravelControls title={title} minutes={activity.minutes} destination={destination}
       selected={selected} walkSeconds={seconds} tripStatus={status}
       onWalk={place => trips.current?.start(place)}

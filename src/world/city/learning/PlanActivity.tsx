@@ -135,10 +135,10 @@ export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClos
   const { step } = selected;
   const title = step.ref ? lessonLabel(step.ref)?.title : step.kind === "puzzle" ? t("wordGuess.title") : step.title;
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 city-plan">
       {note}
-      <GlassProgress done={finished} total={plan.steps.length}
-        label={t("todayPlan.progress", { done: finished, total: plan.steps.length })} />
+      <div className="city-plan-progress"><GlassProgress done={finished} total={plan.steps.length}
+        label={t("todayPlan.progress", { done: finished, total: plan.steps.length })} /></div>
       {journey ? <>
         <CityTravelControls {...journey} activity={selected} destination={destinationFor(step)}
           title={title || t(`todayPlan.kind.${step.kind}`)} onStart={start}

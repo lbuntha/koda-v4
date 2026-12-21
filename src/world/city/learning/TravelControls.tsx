@@ -29,23 +29,24 @@ export function TravelControls({
   const label = eligible ? t(CITY_ACTIVITIES[place].label) : null;
   const canWalk = eligible && walkSeconds !== null && Number.isFinite(walkSeconds) && walkSeconds >= 0;
 
+  const walking = tripStatus === "walking";
   const showWalk = canWalk && tripStatus !== "walking" && tripStatus !== "arrived";
   return (
-    <section aria-labelledby={heading} className="min-w-0 space-y-3 text-slate-900 [overflow-wrap:anywhere]">
-      <h2 id={heading} className="text-xl font-black leading-snug">{title}</h2>
+    <section data-walking={walking || undefined} aria-labelledby={heading} className="min-w-0 space-y-3 text-slate-900 [overflow-wrap:anywhere]">
+      <h2 id={heading} className={walking ? "text-base font-black" : "text-xl font-black leading-snug"}>{title}</h2>
       {destination.status === "unavailable" ? (
         <p role="status">{t("world.city.travel.unavailable")}</p>
       ) : (
         <>
-          <div aria-live="polite" className="space-y-2 text-sm font-bold">
+          <div aria-live={walking ? "off" : "polite"} className="space-y-2 text-sm font-bold">
             {label && <p className="flex items-center gap-1 text-violet-800">
               <MapPin aria-hidden className="size-4 shrink-0" />{label}
             </p>}
             <div className="flex flex-wrap gap-2">
               {/* Reduced motion moves Koda at once: no "0 sec" chip. */}
-              {showWalk && walkSeconds > 0 && <span className="inline-flex items-center gap-1 rounded-xl bg-violet-100 px-2 py-1 text-violet-900">
+              {(showWalk || walking) && walkSeconds !== null && walkSeconds > 0 && <span className="inline-flex items-center gap-1 rounded-xl bg-violet-100 px-2 py-1 text-violet-900">
                 <Footprints aria-hidden className="size-4 shrink-0" />
-                {t("world.city.travel.walking", { count: Math.ceil(walkSeconds) })}
+                {t(walking ? "world.city.travel.remaining" : "world.city.travel.walking", { count: Math.ceil(walkSeconds) })}
               </span>}
               <span className="inline-flex items-center gap-1 rounded-xl bg-teal-100 px-2 py-1 text-teal-900">
                 <BookOpen aria-hidden className="size-4 shrink-0" />
@@ -55,14 +56,14 @@ export function TravelControls({
             {tripStatus === "arrived" && label && <p role="status">{t("world.city.travel.arrived", { place: label })}</p>}
             {destination.status === "mapped" && !canWalk && tripStatus !== "arrived" && tripStatus !== "walking" && <p>{t("world.city.travel.blocked")}</p>}
           </div>
-          <div className="grid min-w-0 gap-2">
+          <div className={walking ? "flex flex-wrap gap-2" : "grid min-w-0 gap-2"}>
             {showWalk && label && <GlassButton primary wide big className={focus} icon={<Footprints />} onClick={() => onWalk(place)}>
               {t("world.city.travel.walk", { place: label })}
             </GlassButton>}
-            <GlassButton primary={!showWalk} wide big className={focus} icon={<Play />} onClick={() => onStartHere()}>
+            <GlassButton primary={!showWalk} wide={!walking} big={!walking} className={focus} icon={<Play />} onClick={() => onStartHere()}>
               {t("world.city.travel.start")}
             </GlassButton>
-            {places.some(id => id !== place) && <GlassButton quiet wide className={focus} icon={<Repeat2 />} onClick={() => onChangeVenue()}>
+            {places.some(id => id !== place) && <GlassButton quiet wide={!walking} className={focus} icon={<Repeat2 />} onClick={() => onChangeVenue()}>
               {t("world.city.travel.change")}
             </GlassButton>}
           </div>

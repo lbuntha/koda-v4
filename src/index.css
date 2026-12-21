@@ -1466,3 +1466,15 @@ img.child-home-hero-art {
     max-height: calc(100% - 5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 }
+
+/* During travel the task and route take precedence over the plan summary. */
+.city-plan:has([data-walking]) > .city-plan-progress,
+.city-plan:has([data-walking]) > .grid {
+  display: none;
+}
+.koda-screen-panel:has([data-walking]) {
+  max-width: 24rem;
+  padding-block: .5rem;
+}
+.koda-screen-panel [data-walking] { margin-block: 0; }
+.koda-screen-panel [data-walking] > * { margin-block: .25rem; }

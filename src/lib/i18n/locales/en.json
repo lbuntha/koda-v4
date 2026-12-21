@@ -8547,6 +8547,7 @@
         "walk": "Walk to {place}",
         "start": "Start here",
         "change": "Change venue",
+        "remaining": "About {count} sec left",
         "walking": "Walk · {count} sec",
         "study": "Study · {count} min",
         "blocked": "You can’t walk there right now. You can start here.",
