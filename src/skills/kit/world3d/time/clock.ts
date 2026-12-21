@@ -1,5 +1,6 @@
 /**
- * SC10-00 · Time of day in the City, from the phone's own clock.
+ * SC10-00 · Time of day, from the phone's own clock. A kit tool shared by
+ * every 3D place (the City first; Home can use it for its own night).
  *
  * Rule-based and local: no internet, no API. The phase hours live in one table
  * so they can be tuned (or later set by an admin) without touching the scene.

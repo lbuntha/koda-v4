@@ -1,5 +1,6 @@
 /**
- * SC10-00 · Holidays and events, by country.
+ * SC10-00 · Holidays and events, by country. A kit tool: the City decorates
+ * from it now, and Home or a future Activity Studio can read the same table.
  *
  * One table, rule-based and offline: a row's day comes from a fixed date, a
  * rule (Easter, "4th Thursday of November"), a date typed in each year (lunar

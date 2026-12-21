@@ -59,3 +59,5 @@ export { styled, styleOf, type PieceStyle } from "./house/style";
 export { DECLINE_MS, EMPTY_MEMORY, MAX_PER_VISIT, decline, remember, suggest, type Need, type Offer, type Suggestion, type SuggestContext, type SuggestMemory, took } from "./brain/suggest";
 export { actFor, type ActStep } from "./brain/acts";
 export { SLOW_FPS, createFrameMeter, lowMemoryDevice } from "./perf";
+export { PHASE_RULES, dayPhase, type DayPhase, type PhaseRules } from "./time/clock";
+export { CITY_EVENTS, easter, eventsOn, repeats, spanIn, type CityEvent, type Day, type EventDate } from "./time/events";
