@@ -8662,6 +8662,9 @@
         },
         "done": "Done for now",
         "nextStep": "Next step"
+      },
+      "time": {
+        "rest": "It's getting late. Time to rest soon."
       }
     },
     "dance": {

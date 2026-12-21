@@ -16,6 +16,8 @@ import type { Door } from "../../skills/kit/world3d/props/door";
 import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv } from "../../skills/kit/world3d/activities/activities";
 import { objectPickId, type PlayMove, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
 import { cityObjects } from "./cityObjects";
+import { createSkyLight } from "../../skills/kit/world3d/time/skyLight";
+import type { DayPhase } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { roadRoute, type Roads } from "../../skills/kit/world3d/activities/roads";
@@ -90,6 +92,10 @@ export interface CityOptions {
   onNear?(place: CityPlaceId | null): void;
   /** Other Koda users in the city; default the city's own neighbours. */
   visitors?: readonly CityVisitor[];
+  /** SC10: hold one time of day (a preview or a test); none = the phone's clock. */
+  phase?: DayPhase;
+  /** SC10: told the time of day when the City opens and whenever it changes. */
+  onPhase?(phase: DayPhase): void;
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
@@ -104,7 +110,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     scene.fog = new three.Fog("#d6ecfb", 72, 210);
 
     /* Light. */
-    root.add(new three.HemisphereLight("#fffbf5", "#dfe9cf", 1.65));
+    const hemi = new three.HemisphereLight("#fffbf5", "#dfe9cf", 1.65);
+    root.add(hemi);
     const sun = new three.DirectionalLight("#fff4e2", 2);
     /* The sun's shadows cover the streets round Koda, and move with Koda. */
     const SUN = { x: 10, y: 18, z: 12 };
@@ -119,6 +126,12 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const buildings = cityBuildings(kit);
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
     const { roads, surface, ROAD, RIVER } = cityScenery(kit, buildings);
+    /* SC10-01: sky, light, lamps and stars follow the phone's clock (kit tool). */
+    const bulbs = root.getObjectByName("city-lamp-bulb") as Mesh | undefined;
+    const sky = createSkyLight(three, {
+      scene, hemi, sun, motion, starsParent: root, fixed: options.phase, onPhase: options.onPhase,
+      lamps: bulbs ? [bulbs.material as InstanceType<typeof three.MeshStandardMaterial>] : [],
+    });
     /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */
     const objects = cityObjects(kit.CITY);
     for (const object of objects) {
@@ -708,6 +721,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         return true;
       },
       update(dt) {
+        sky.update(dt);
         for (const d of doors.values()) d.update(dt);
         for (const p of portals.values()) p.update(dt);
         cars.forEach((car, i) => {
@@ -785,6 +799,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         show(true);
         labels.dispose();
         dust.dispose();
+        sky.dispose();
         root.remove(avatar.root);
         scene.remove(root);
         scene.fog = null;

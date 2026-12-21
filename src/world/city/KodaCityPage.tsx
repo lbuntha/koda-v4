@@ -3,7 +3,7 @@ import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Users } from "lucide-react";
+import { MapPin, Moon, Users } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { GardenPractice } from "./GardenPractice";
 import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
@@ -28,6 +28,8 @@ import { cityVisitors, type OnlinePresenceView } from "../../lib/presence/useOnl
 import type { CityActivity } from "../../lib/presence/types";
 import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { GlassNotice } from "../../skills/kit/world3d/ui/GlassNotice";
+import type { DayPhase } from "../../skills/kit/world3d/time/clock";
 
 interface CityOnlinePresence extends OnlinePresenceView {
   publish(activity: CityActivity): void;
@@ -143,7 +145,9 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
       if (!going && !entering) publish({ state: "arrived", place: id });
     }
   };
-  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id) }), [from, to]);
+  /* SC10-01: the City tells the time of day (phone clock); night adds a quiet "rest soon". */
+  const [phase, setPhase] = useState<DayPhase | null>(null);
+  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p) }), [from, to]);
 
   const stop = () => {
     trip.current += 1;
@@ -363,6 +367,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
               </div>
             ))}
+            {phase === "night" && !focusOpen && <GlassNotice icon={<Moon />}>{t("world.city.time.rest")}</GlassNotice>}
             {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
             {!focusOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
             {!hidePlaces && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>

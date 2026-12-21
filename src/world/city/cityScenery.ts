@@ -210,7 +210,7 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
     const posts = kit.instances(new CylinderGeometry(0.07, 0.1, 2.4, 8), "#312e81", positions(1.2));
     posts.name = "city-lamp";
     posts.castShadow = true;
-    kit.instances(new SphereGeometry(0.2, 8, 6), "#fff1bc", positions(2.5), true);
+    kit.instances(new SphereGeometry(0.2, 8, 6), "#f5f3ff", positions(2.5), true).name = "city-lamp-bulb";
   }
 
   return { roads, surface, ROAD, RIVER };

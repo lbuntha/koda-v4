@@ -737,3 +737,25 @@ it("walks from the controls through the real scene and waits for explicit study"
     c.dispose();
   }
 });
+
+describe("time of day in the City (SC10-01)", () => {
+  it("lights the lamps and the stars at night, and says the phase", () => {
+    const onPhase = vi.fn();
+    const { city: c, ctx } = city(false, { phase: "night", onPhase, visitors: [] });
+    c.update(0.1, 0);
+    const bulbs = ctx.scene.getObjectByName("city-lamp-bulb") as three.Mesh;
+    expect((bulbs.material as three.MeshStandardMaterial).emissiveIntensity).toBeGreaterThan(1.5);
+    expect(ctx.scene.getObjectByName("sky-stars")!.visible).toBe(true);
+    expect(onPhase).toHaveBeenCalledWith("night");
+    c.dispose();
+    expect(ctx.scene.getObjectByName("sky-stars")).toBeUndefined();
+  });
+
+  it("keeps the day sky by day, with lamps at rest", () => {
+    const { city: c, ctx } = city(false, { phase: "day", visitors: [] });
+    c.update(0.1, 0);
+    expect(ctx.scene.getObjectByName("sky-stars")!.visible).toBe(false);
+    expect(`#${(ctx.scene.background as three.Color).getHexString()}`).toBe("#bde4fb");
+    c.dispose();
+  });
+});
