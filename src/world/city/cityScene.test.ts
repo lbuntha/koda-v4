@@ -1,3 +1,4 @@
+import * as residents from "./residents";
 import { createElement } from "react";
 import { act, fireEvent, render } from "@testing-library/react";
 import { CityTravelControls } from "./learning/CityTravelControls";
@@ -322,6 +323,40 @@ describe("Koda City scene", () => {
     const { city: c, avatar } = city(true, { from: "home" });
     c.update(1 / 60, 0);
     expect(avatar.root.position.x).toBeLessThan(-3);
+  });
+
+  it("follows the scheduled stops in order and returns to the first one", async () => {
+    const schedule = vi.spyOn(residents, "residentSchedules").mockReturnValueOnce([{
+      id: "neighbour-0", tone: "#38bdf8",
+      day: [{ place: "school", waitSeconds: 4 }, { place: "library", waitSeconds: 4 }],
+    }]);
+    const { city: c } = city();
+    schedule.mockRestore();
+    const stops: string[] = [];
+    let still = 0;
+    let previous = c.others()[0];
+    try {
+      for (let frame = 0; frame < 4500 && stops.length < 3; frame++) {
+        c.update(1 / 30, frame / 30);
+        await Promise.resolve();
+        const person = c.others()[0];
+        const moved = Math.hypot(previous.x - person.x, previous.z - person.z);
+        previous = person;
+        if (moved > 0.001) {
+          still = 0;
+          continue;
+        }
+        if (++still !== 100) continue;
+        const place = CITY_PLACES.find(p => {
+          const front = doorFront(p, 0);
+          return Math.hypot(front.x - person.x, front.z - person.z) < 6.5;
+        });
+        stops.push(place?.id ?? "off route");
+      }
+      expect(stops).toEqual(["school", "library", "school"]);
+    } finally {
+      c.dispose();
+    }
   });
 
   it("keeps scheduled residents out of the friend labels and learner prompts", () => {
