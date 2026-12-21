@@ -5,6 +5,7 @@ import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Users } from "lucide-react";
 import { useT } from "../../lib/i18n";
+import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, type SignCard } from "./signCards";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { World3D } from "../../skills/kit/world3d/World3D";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
@@ -55,7 +56,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   onBack(): void;
   onOpen(opens: PlaceOpens, destination: CityPlaceId): void;
 }) {
-  const { t } = useT();
+  const { t, language } = useT();
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
   const { bindRun, runButton } = useRunMode();
@@ -115,6 +116,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const [entering, setEntering] = useState(false);
   /** SC4-01: Koda is sitting on a bench. Rest counts for nothing: no coins, XP or minutes. */
   const [resting, setResting] = useState(false);
+  /** SC4-02: the sign card Koda is reading. Reading leaves only a private mark on this device. */
+  const [reading, setReading] = useState<{ card: SignCard; fresh: boolean; found: number } | null>(null);
   /** Koda has stopped to think where to go. */
   const [wondering, setWondering] = useState(false);
   const thinking = usePresence(wondering);
@@ -137,6 +140,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const stop = () => {
     trip.current += 1;
     setResting(false);
+    setReading(null);
     publish({ state: "idle" });
     setGoing(null);
     setAt(null);
@@ -278,6 +282,16 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 if (id.startsWith("object:")) {
                   stop();
                   const mine = trip.current;
+                  const sign = /^object:sign-(\d+)$/.exec(id);
+                  if (sign) {
+                    void city.current?.lookAt(id).then((there) => {
+                      if (!there || !mounted.current || mine !== trip.current) return;
+                      const card = cardFor(Number(sign[1]));
+                      const fresh = discoverCard(learner, card.id);
+                      setReading({ card, fresh, found: discoveredCards(learner).size });
+                    });
+                    return;
+                  }
                   void city.current?.sit(id).then((sat) => {
                     if (sat && mounted.current && mine === trip.current) setResting(true);
                   });
@@ -341,6 +355,19 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             {thinking.mounted && !friendsOpen && (
               <ChoiceBubble leaving={thinking.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t)} current={going}
                 onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
+            )}
+            {reading && !missionsOpen && !friendsOpen && (
+              <GlassBubble title={language === "km" ? reading.card.km : reading.card.en} actions={[
+                { label: t("world.city.objects.close"), primary: true, onClick: () => setReading(null) },
+              ]}>
+                <p lang={language === "km" ? "en" : "km"} className="mt-1 text-sm font-semibold text-ink/70">
+                  {language === "km" ? reading.card.en : reading.card.km}
+                </p>
+                <p className="mt-2 text-xs font-bold text-violet-700">
+                  {reading.fresh ? `${t("world.city.objects.signNew")} ` : ""}
+                  {t("world.city.objects.signFound", { count: reading.found, total: SIGN_CARDS.length })}
+                </p>
+              </GlassBubble>
             )}
             {resting && !missionsOpen && !friendsOpen && (
               <GlassBubble title={t("world.city.objects.resting")} actions={[

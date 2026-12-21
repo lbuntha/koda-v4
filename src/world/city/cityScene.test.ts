@@ -48,19 +48,54 @@ describe("Koda City scene", () => {
   it("lets the child tap every place, and nothing else", () => {
     const { city: c } = city();
     const places = CITY_PLACES.map((p) => `place:${p.id}`);
-    const benches = c.objects.filter((o) => o.kind === "bench").map((o) => `object:${o.id}`);
-    expect([...c.pickables().keys()].sort()).toEqual([...places, ...benches].sort());
+    const objects = c.objects.map((o) => `object:${o.id}`);
+    expect([...c.pickables().keys()].sort()).toEqual([...places, ...objects].sort());
+  });
+
+  it("keeps every sign off the paths, so no walk runs through one (SC4-02)", () => {
+    const { city: c } = city(false, { visitors: [] });
+    const { points, links } = c.roads;
+    for (const sign of c.objects.filter((o) => o.kind === "sign")) {
+      const { x, z } = sign.at;
+      const gap = Math.min(...links.map(([a, b]) => {
+        const p = points[a], q = points[b], dx = q.x - p.x, dz = q.z - p.z;
+        const t = Math.max(0, Math.min(1, ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - p.x - t * dx, z - p.z - t * dz);
+      }));
+      expect(gap, sign.id).toBeGreaterThanOrEqual(1.5);
+    }
+    c.dispose();
+  });
+
+  it("walks Koda up to a tapped sign and turns to read it (SC4-02)", async () => {
+    const { city: c, avatar } = city(true, { visitors: [] });
+    for (const sign of c.objects.filter((o) => o.kind === "sign")) {
+      const there = c.lookAt(`object:${sign.id}`);
+      const done = await play(c, there);
+      expect(done, `${sign.id} stuck at ${avatar.root.position.x.toFixed(2)},${avatar.root.position.z.toFixed(2)}`).toBe(true);
+      expect(await there, sign.id).toBe(true);
+      for (let i = 0; i < 30; i++) c.update(1 / 60, i / 60);
+      // Beside the board, close enough to read it.
+      const off = Math.hypot(avatar.root.position.x - sign.at.x, avatar.root.position.z - sign.at.z);
+      expect(off, `${sign.id} at ${avatar.root.position.x.toFixed(1)},${avatar.root.position.z.toFixed(1)}`).toBeGreaterThan(0.7);
+      expect(off, sign.id).toBeLessThan(1.5);
+    }
+    expect(await c.lookAt("object:bench-0")).toBe(false);
+    c.dispose();
   });
 
   it("walks Koda to a tapped bench and sits there; another tap takes over (SC4-01)", async () => {
-    const { city: c, avatar } = city(true);
-    const bench = c.objects.find((o) => o.kind === "bench")!;
-    const sat = c.sit(`object:${bench.id}`);
-    expect(await play(c, sat)).toBe(true);
-    expect(await sat).toBe(true);
-    for (let i = 0; i < 60; i++) c.update(1 / 60, i / 60);
-    // On the seat, not merely in front of it.
-    expect(Math.hypot(avatar.root.position.x - bench.at.x, avatar.root.position.z - bench.at.z)).toBeLessThan(0.3);
+    const { city: c, avatar } = city(true, { visitors: [] });
+    const benches = c.objects.filter((o) => o.kind === "bench");
+    for (const seat of benches) {
+      const sat = c.sit(`object:${seat.id}`);
+      expect(await play(c, sat), seat.id).toBe(true);
+      expect(await sat, seat.id).toBe(true);
+      for (let i = 0; i < 60; i++) c.update(1 / 60, i / 60);
+      // On the seat, not merely in front of it.
+      expect(Math.hypot(avatar.root.position.x - seat.at.x, avatar.root.position.z - seat.at.z), seat.id).toBeLessThan(0.3);
+    }
+    const bench = benches[0];
     expect(await c.sit("object:nowhere")).toBe(false);
     const again = c.sit(`object:${bench.id}`);
     c.wonder();

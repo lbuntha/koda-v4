@@ -12,10 +12,19 @@ import type { CityLayout } from "./cityLayout";
 export function cityObjects(city: CityLayout): PublicObject[] {
   const town = city.scenery.town;
   if (!town) return [];
-  return town.benches.map(([x, z], i) => ({
+  const benches = town.benches.map(([x, z], i): PublicObject => ({
     id: `bench-${i}`,
-    kind: "bench" as const,
+    kind: "bench",
     at: { x, z },
     seat: benchSeat(x, z, { height: 0.54, back: 0.26 }),
   }));
+  /* The usual reading spot, 1.1 m in front; the scene reads from the path's side when that differs. */
+  const signs = (town.signs ?? []).map(([x, z], i): PublicObject => ({
+    id: `sign-${i}`,
+    kind: "sign",
+    at: { x, z },
+    stand: { x, y: 0, z: z + 1.1 },
+    facing: Math.PI,
+  }));
+  return [...benches, ...signs];
 }

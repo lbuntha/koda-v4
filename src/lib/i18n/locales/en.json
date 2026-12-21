@@ -8521,7 +8521,10 @@
       },
       "objects": {
         "resting": "Koda is having a rest.",
-        "getUp": "Get up"
+        "getUp": "Get up",
+        "signNew": "New fact!",
+        "signFound": "You've found {count} of {total}.",
+        "close": "Done"
       },
       "travel": {
         "walk": "Walk to {place}",

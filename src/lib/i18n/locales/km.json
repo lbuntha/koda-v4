@@ -8282,7 +8282,10 @@
       },
       "objects": {
         "resting": "Koda កំពុងសម្រាក។",
-        "getUp": "ក្រោកឡើង"
+        "getUp": "ក្រោកឡើង",
+        "signNew": "ចំណេះដឹងថ្មី!",
+        "signFound": "អ្នករកឃើញ {count} ក្នុងចំណោម {total}។",
+        "close": "រួចហើយ"
       },
       "travel": {
         "walk": "ដើរទៅ{place}",

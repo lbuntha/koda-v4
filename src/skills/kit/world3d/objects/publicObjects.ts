@@ -34,6 +34,9 @@ export interface PublicObject {
   at: { x: number; z: number };
   /** For a bench: where Koda sits and which way a seated Koda faces. */
   seat?: Seat;
+  /** For anything Koda looks at (a sign): where Koda stands, and the way Koda then faces. */
+  stand?: { x: number; y: number; z: number };
+  facing?: number;
 }
 
 /** The pick id a world uses for an object, so a tap can tell objects from places. */

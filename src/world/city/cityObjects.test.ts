@@ -3,7 +3,7 @@ import { cityObjects } from "./cityObjects";
 import { classic } from "./classic";
 
 it("makes every bench on the map a seat a child can use (SC4-01)", () => {
-  const objects = cityObjects(classic);
+  const objects = cityObjects(classic).filter((o) => o.kind === "bench");
   const benches = classic.scenery.town!.benches;
   expect(objects).toHaveLength(benches.length);
   expect(new Set(objects.map((o) => o.id)).size).toBe(objects.length);
@@ -12,5 +12,14 @@ it("makes every bench on the map a seat a child can use (SC4-01)", () => {
     expect(bench).toMatchObject({ kind: "bench", at: { x, z } });
     expect(bench.seat!.at).toMatchObject({ x, z });
     expect(bench.seat!.approach!.z).toBeLessThan(z);
+  }
+});
+
+it("puts a reading spot in front of every sign, facing the board (SC4-02)", () => {
+  const signs = cityObjects(classic).filter((o) => o.kind === "sign");
+  expect(signs).toHaveLength(classic.scenery.town!.signs!.length);
+  for (const sign of signs) {
+    expect(sign.stand!.z).toBeCloseTo(sign.at.z + 1.1);
+    expect(sign.facing).toBeCloseTo(Math.PI);
   }
 });

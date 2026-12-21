@@ -58,6 +58,8 @@ export interface CityLayout {
       treeRows: readonly { x: number; levels: readonly number[] }[];
       skyline: { north: Point; east: Point };
       benches: readonly [x: number, z: number][];
+      /** SC4-02: signposts a child can read, from whichever side the path reaches them. */
+      signs?: readonly [x: number, z: number][];
       blocks: readonly [x: number, z: number, width: number, depth: number, height: number][];
     };
   };

@@ -86,6 +86,15 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
     obstacles.push({ x, z, r: 1.2 });
   }
 
+  /* SC4-02: signposts, a post and a framed board readable from both sides. */
+  for (const [x, z] of town.signs ?? []) {
+    box(slate, x, 0.75, z, 0.14, 1.5, 0.14);
+    box("#7c3aed", x, 1.55, z, 1.24, 0.82, 0.1);
+    box(cream, x, 1.55, z, 1.08, 0.66, 0.14);
+    solids.push({ x, z, r: 0.3 });
+    obstacles.push({ x, z, r: 0.45 });
+  }
+
   // A planted park beside the promenade and a shaded viewing terrace.
   for (const { x, z } of town.gardens) {
     box("#76b477", x, 0.012, z, 10, 0.02, 7);
