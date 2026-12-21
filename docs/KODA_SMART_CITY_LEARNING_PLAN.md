@@ -89,7 +89,7 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [ ] SC7 | Optional study together (A; waits for the owner to resume M3.2) | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
 | [ ] SC8 | Traffic and transport (B · Kakada, after SC6) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
 | [x] SC9 | Recommendations, reflection and growth (A; closed 2026-12-21, live `4e910cad`) | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
-| [ ] SC10 | Time, weather and events (A, next) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
+| [ ] SC10 | Time and events, rule-based; weather skipped by the owner (A, next; tickets SC10-00..04) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
 | [ ] SC11 | District loading and simulation at scale (A + B, after SC6 and SC8) | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
 | [ ] SC12a | City Studio: place content (A, after SC10) | Authors add facts and short tasks per place in English and Khmer, with a topic, age range and Art picture. They preview and publish without changing learner records. The 20 sign facts move here, and the SC4 credit rule holds. |
 | [ ] SC12b | City Studio: maps and activities (A + B, last) | Authors can assign approved activities, preview routes, validate content and publish or roll back a revision without changing learner records. Coordinate with C10. |
