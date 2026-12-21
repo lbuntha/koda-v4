@@ -3,9 +3,12 @@ import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Moon, Users } from "lucide-react";
+import { MapPin, Moon, PartyPopper, Users } from "lucide-react";
 import { formatDate, useT } from "../../lib/i18n";
 import { openNow, opensAt } from "../../skills/kit/world3d/time/hours";
+import { eventsOn, type CityEvent } from "../../skills/kit/world3d/time/events";
+import { localDayOf } from "../../lib/learning/learningLog";
+import { useSession } from "../../lib/sync";
 import { GardenPractice } from "./GardenPractice";
 import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
 import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, signArt, type SignCard } from "./signCards";
@@ -148,7 +151,14 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   };
   /* SC10-01: the City tells the time of day (phone clock); night adds a quiet "rest soon". */
   const [phase, setPhase] = useState<DayPhase | null>(null);
-  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p) }), [from, to]);
+  /* SC10-03: today's holidays and events for this child's country (rule-based, offline). */
+  const country = useSession()?.country;
+  const today = localDayOf(new Date());
+  const events = useMemo(() => eventsOn(today, country), [today, country]);
+  const eventKey = events.map((e) => e.id).join(",");
+  const [festival, setFestival] = useState<CityEvent | null>(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey stands for events
+  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events }), [from, to, eventKey]);
 
   const stop = () => {
     trip.current += 1;
@@ -273,7 +283,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const soon = here?.opens.kind === "soon";
   /* SC10-02: a fun place after hours says when it opens; read on every render, and a phase change re-renders. */
   const closedAt = here?.hours && !soon && !openNow(here.hours, new Date()) ? opensAt(here.hours, new Date()) : null;
-  const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground);
+  const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground || festival);
   const focusOpen = hidePlaces || Boolean(here || thinking.mounted);
   const canShowNudge = onStudy && online?.enabled && !focusOpen && !going && !entering;
   const nudge = canShowNudge && online.friends.find((friend) =>
@@ -372,7 +382,29 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
               </div>
             ))}
-            {phase === "night" && !focusOpen && <GlassNotice icon={<Moon />}>{t("world.city.time.rest")}</GlassNotice>}
+            {!focusOpen && (events.some((e) => e.fact) || phase === "night") && (
+              /* SC10: one top-right corner for the day's quiet lines; a holiday button opens its optional fact. */
+              <div className="absolute right-3 z-10 flex max-w-[55%] flex-col items-end gap-2" style={{ top: "calc(4rem + env(safe-area-inset-top))" }}>
+                {events.filter((e) => e.fact).map((e) => (
+                  <GlassButton key={e.id} icon={<PartyPopper />} onClick={() => setFestival(e)}>
+                    {language === "km" ? e.name.km : e.name.en}
+                  </GlassButton>
+                ))}
+                {phase === "night" && <GlassNotice placed={false} icon={<Moon />}>{t("world.city.time.rest")}</GlassNotice>}
+              </div>
+            )}
+            {festival?.fact && !missionsOpen && !friendsOpen && (
+              <GlassFactCard
+                bottom={bubbleBottom}
+                fact={language === "km" ? festival.fact.km : festival.fact.en}
+                other={language === "km" ? festival.fact.en : festival.fact.km}
+                otherLang={language === "km" ? "en" : "km"}
+                badge={t("world.city.time.holiday")}
+                closeLabel={t("world.city.objects.close")}
+                onClose={() => setFestival(null)}
+                picture={<PartyPopper aria-hidden className="size-14 text-violet-600" />}
+              />
+            )}
             {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
             {!focusOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
             {!hidePlaces && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>

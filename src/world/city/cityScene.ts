@@ -17,6 +17,8 @@ import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type Acti
 import { objectPickId, type PlayMove, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
 import { cityObjects } from "./cityObjects";
 import { createSkyLight } from "../../skills/kit/world3d/time/skyLight";
+import { buildDecoration } from "../../skills/kit/world3d/time/decorations";
+import type { CityEvent } from "../../skills/kit/world3d/time/events";
 import type { DayPhase } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
@@ -96,6 +98,8 @@ export interface CityOptions {
   phase?: DayPhase;
   /** SC10: told the time of day when the City opens and whenever it changes. */
   onPhase?(phase: DayPhase): void;
+  /** SC10-03: today's holidays and events for this child; each hangs its look round the plaza. */
+  events?: readonly CityEvent[];
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
@@ -126,6 +130,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const buildings = cityBuildings(kit);
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
     const { roads, surface, ROAD, RIVER } = cityScenery(kit, buildings);
+    /* SC10-03: holiday decorations round the plaza, one per look (kit recipes). */
+    for (const look of new Set((options.events ?? []).map((e) => e.look))) {
+      const decor = buildDecoration(three, look, kit.PLAZA);
+      if (decor) root.add(decor);
+    }
     /* SC10-01: sky, light, lamps and stars follow the phone's clock (kit tool). */
     const bulbs = root.getObjectByName("city-lamp-bulb") as Mesh | undefined;
     const sky = createSkyLight(three, {

@@ -8666,7 +8666,8 @@
       "time": {
         "rest": "It's getting late. Time to rest soon.",
         "closed": "{place} is closed now",
-        "opensAt": "It opens at {time}."
+        "opensAt": "It opens at {time}.",
+        "holiday": "Holiday today"
       }
     },
     "dance": {

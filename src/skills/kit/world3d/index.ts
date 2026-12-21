@@ -65,3 +65,4 @@ export { PHASE_RULES, dayPhase, type DayPhase, type PhaseRules } from "./time/cl
 export { CITY_EVENTS, easter, eventsOn, repeats, spanIn, type CityEvent, type Day, type EventDate } from "./time/events";
 export { SKY_LOOKS, createSkyLight, type SkyLight, type SkyLightOptions, type SkyLook } from "./time/skyLight";
 export { openNow, opensAt, type OpenHours } from "./time/hours";
+export { DECORATIONS, buildDecoration } from "./time/decorations";

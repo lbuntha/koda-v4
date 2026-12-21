@@ -759,3 +759,17 @@ describe("time of day in the City (SC10-01)", () => {
     c.dispose();
   });
 });
+
+describe("holidays in the City (SC10-03)", () => {
+  it("hangs each event's look round the plaza once, and nothing on an ordinary day", async () => {
+    const { CITY_EVENTS } = await import("../../skills/kit/world3d/time/events");
+    const xmas = CITY_EVENTS.filter((e) => e.look === "tree");
+    const { city: c, ctx } = city(false, { events: [...xmas, CITY_EVENTS.find((e) => e.id === "khmer-new-year")!], visitors: [] });
+    expect(ctx.scene.getObjectsByProperty("name", "decor-tree")).toHaveLength(1);
+    expect(ctx.scene.getObjectByName("decor-flags")).toBeTruthy();
+    c.dispose();
+    const plain = city(false, { visitors: [] });
+    expect(plain.ctx.scene.getObjectByName("decor-flags")).toBeUndefined();
+    plain.city.dispose();
+  });
+});

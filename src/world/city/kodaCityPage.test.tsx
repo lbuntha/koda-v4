@@ -7,6 +7,18 @@ import { CoinLedger } from "../../lib/coinLedger";
 import { XpLedger } from "../../lib/xpLedger";
 
 const webgl = vi.hoisted(() => ({ on: false }));
+/* SC10-03: the child's sign-up country, laid over the real session hook. */
+const who = vi.hoisted(() => ({ country: undefined as string | undefined }));
+vi.mock("../../lib/sync", async (load) => {
+  const actual = await load<typeof import("../../lib/sync")>();
+  return {
+    ...actual,
+    useSession: () => {
+      const session = actual.useSession();
+      return who.country ? ({ ...(session ?? {}), country: who.country } as typeof session) : session;
+    },
+  };
+});
 vi.mock("../../skills/kit/world3d/supportsWebGL", () => ({ supportsWebGL: () => webgl.on }));
 
 beforeEach(() => {
@@ -230,5 +242,49 @@ describe("opening hours (SC10-02)", () => {
   it("gives hours only to fun places, never to a learning place", () => {
     const withHours = Object.entries(CITY_ACTIVITIES).filter(([, a]) => a.hours).map(([id]) => id).sort();
     expect(withHours).toEqual(["funpark", "shop", "sports"]);
+  });
+});
+
+describe("holidays in the City (SC10-03)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    who.country = undefined;
+    PreferencesAPI.update({ language: "en" });
+  });
+  const on = async (day: Date, country: string | undefined) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: day });
+    who.country = country;
+  };
+
+  it("offers the day's holiday for the child's country, and its fact card is optional", async () => {
+    await on(new Date(2027, 10, 9, 12), "KH");
+    const { onOpen } = open();
+    fireEvent.click(screen.getByRole("button", { name: "Independence Day" }));
+    expect(screen.getByText("Cambodia became independent on 9 November 1953.")).toBeTruthy();
+    expect(screen.getByText("Holiday today")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByText("Cambodia became independent on 9 November 1953.")).toBeNull());
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("shows another country's holiday only to that country", async () => {
+    await on(new Date(2027, 10, 9, 12), "US");
+    open();
+    expect(screen.queryByRole("button", { name: "Independence Day" })).toBeNull();
+  });
+
+  it("says it in Khmer", async () => {
+    await on(new Date(2027, 3, 15, 12), "KH");
+    PreferencesAPI.update({ language: "km" });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "ចូលឆ្នាំខ្មែរ" }));
+    expect(screen.getByText(/^ចូលឆ្នាំខ្មែរ មានបីថ្ងៃ/)).toBeTruthy();
+    expect(screen.getByText("ថ្ងៃនេះជាថ្ងៃបុណ្យ")).toBeTruthy();
+  });
+
+  it("shows nothing extra on an ordinary day", async () => {
+    await on(new Date(2027, 2, 3, 12), "KH");
+    open();
+    expect(screen.queryByRole("button", { name: /Independence|New Year/ })).toBeNull();
   });
 });

@@ -37,6 +37,8 @@ export interface CityEvent {
   look: string;
   /** An optional fact card or short task; never required. */
   activity?: string;
+  /** The fact card's words, in both languages (the optional activity). */
+  fact?: { en: string; km: string };
   on: boolean;
 }
 
@@ -106,18 +108,18 @@ export function eventsOn(day: Day, country: string | null | undefined, rows: rea
  * left out shows nothing until the owner adds it on the Events page.
  */
 export const CITY_EVENTS: readonly CityEvent[] = [
-  { id: "khmer-new-year", country: "KH", name: { en: "Khmer New Year", km: "ចូលឆ្នាំខ្មែរ" }, date: { kind: "yearly", starts: { "2027": "2027-04-14" } }, days: 3, look: "flags", activity: "fact", on: true },
-  { id: "pchum-ben", country: "KH", name: { en: "Pchum Ben", km: "ភ្ជុំបិណ្ឌ" }, date: { kind: "yearly", starts: {} }, days: 3, look: "lanterns", activity: "fact", on: true },
-  { id: "water-festival", country: "KH", name: { en: "Water Festival", km: "បុណ្យអុំទូក" }, date: { kind: "yearly", starts: {} }, days: 3, look: "boats", activity: "count-boats", on: true },
-  { id: "visak-bochea", country: "KH", name: { en: "Visak Bochea", km: "វិសាខបូជា" }, date: { kind: "yearly", starts: {} }, days: 1, look: "candles", activity: "fact", on: true },
-  { id: "kh-childrens-day", country: "KH", name: { en: "Children's Day", km: "ទិវាកុមារអន្តរជាតិ" }, date: { kind: "fixed", month: 6, day: 1 }, days: 1, look: "balloons", activity: "fact", on: true },
-  { id: "kh-independence-day", country: "KH", name: { en: "Independence Day", km: "ទិវាឯករាជ្យ" }, date: { kind: "fixed", month: 11, day: 9 }, days: 1, look: "flags", activity: "fact", on: true },
-  { id: "gb-easter", country: "GB", name: { en: "Easter", km: "បុណ្យអ៊ីស្ទ័រ" }, date: { kind: "easter" }, days: 2, look: "eggs", activity: "find-eggs", on: true },
-  { id: "gb-bonfire-night", country: "GB", name: { en: "Bonfire Night", km: "យប់ភ្លើងបុណ្យ" }, date: { kind: "fixed", month: 11, day: 5 }, days: 1, look: "fireworks", activity: "fact", on: true },
-  { id: "gb-christmas", country: "GB", name: { en: "Christmas", km: "បុណ្យណូអែល" }, date: { kind: "fixed", month: 12, day: 25 }, days: 2, look: "tree", activity: "fact", on: true },
-  { id: "us-independence-day", country: "US", name: { en: "Independence Day", km: "ទិវាឯករាជ្យអាមេរិក" }, date: { kind: "fixed", month: 7, day: 4 }, days: 1, look: "fireworks", activity: "fact", on: true },
-  { id: "us-halloween", country: "US", name: { en: "Halloween", km: "ហាឡូវីន" }, date: { kind: "fixed", month: 10, day: 31 }, days: 1, look: "pumpkins", activity: "count-pumpkins", on: true },
-  { id: "us-thanksgiving", country: "US", name: { en: "Thanksgiving", km: "បុណ្យអរព្រះគុណ" }, date: { kind: "nthWeekday", month: 11, weekday: 4, n: 4 }, days: 1, look: "harvest", activity: "fact", on: true },
-  { id: "us-christmas", country: "US", name: { en: "Christmas", km: "បុណ្យណូអែល" }, date: { kind: "fixed", month: 12, day: 25 }, days: 2, look: "tree", activity: "fact", on: true },
-  { id: "new-year", country: "all", name: { en: "New Year's Day", km: "ចូលឆ្នាំសកល" }, date: { kind: "fixed", month: 1, day: 1 }, days: 1, look: "fireworks", activity: "fact", on: true },
+  { id: "khmer-new-year", country: "KH", name: { en: "Khmer New Year", km: "ចូលឆ្នាំខ្មែរ" }, date: { kind: "yearly", starts: { "2027": "2027-04-14" } }, days: 3, look: "flags", activity: "fact", fact: { en: "Khmer New Year lasts three days in April. Families visit the pagoda, play games and splash water.", km: "ចូលឆ្នាំខ្មែរ មានបីថ្ងៃ នៅខែមេសា។ ក្រុមគ្រួសារទៅវត្ត លេងល្បែងប្រជាប្រិយ និងបាចទឹកលេង។" }, on: true },
+  { id: "pchum-ben", country: "KH", name: { en: "Pchum Ben", km: "ភ្ជុំបិណ្ឌ" }, date: { kind: "yearly", starts: {} }, days: 3, look: "lanterns", activity: "fact", fact: { en: "During Pchum Ben, families bring food to the pagoda to remember their grandparents and ancestors.", km: "ក្នុងពិធីភ្ជុំបិណ្ឌ ក្រុមគ្រួសារយកម្ហូបទៅវត្ត ដើម្បីរំលឹកគុណដូនតា។" }, on: true },
+  { id: "water-festival", country: "KH", name: { en: "Water Festival", km: "បុណ្យអុំទូក" }, date: { kind: "yearly", starts: {} }, days: 3, look: "boats", activity: "fact", fact: { en: "At the Water Festival, long boats race on the river in Phnom Penh.", km: "នៅបុណ្យអុំទូក ទូកងប្រណាំងគ្នានៅលើទន្លេ ក្នុងរាជធានីភ្នំពេញ។" }, on: true },
+  { id: "visak-bochea", country: "KH", name: { en: "Visak Bochea", km: "វិសាខបូជា" }, date: { kind: "yearly", starts: {} }, days: 1, look: "candles", activity: "fact", fact: { en: "On Visak Bochea, people remember the Buddha and light candles at the pagoda.", km: "នៅថ្ងៃវិសាខបូជា មនុស្សរំលឹកដល់ព្រះពុទ្ធ ហើយអុជទៀននៅវត្ត។" }, on: true },
+  { id: "kh-childrens-day", country: "KH", name: { en: "Children's Day", km: "ទិវាកុមារអន្តរជាតិ" }, date: { kind: "fixed", month: 6, day: 1 }, days: 1, look: "balloons", activity: "fact", fact: { en: "On 1 June, many countries celebrate children.", km: "នៅថ្ងៃទី 1 មិថុនា ប្រទេសជាច្រើនអបអរកុមារ។" }, on: true },
+  { id: "kh-independence-day", country: "KH", name: { en: "Independence Day", km: "ទិវាឯករាជ្យ" }, date: { kind: "fixed", month: 11, day: 9 }, days: 1, look: "flags", activity: "fact", fact: { en: "Cambodia became independent on 9 November 1953.", km: "កម្ពុជាទទួលបានឯករាជ្យ នៅថ្ងៃទី 9 ខែវិច្ឆិកា ឆ្នាំ 1953។" }, on: true },
+  { id: "gb-easter", country: "GB", name: { en: "Easter", km: "បុណ្យអ៊ីស្ទ័រ" }, date: { kind: "easter" }, days: 2, look: "eggs", activity: "fact", fact: { en: "At Easter, children in the UK hunt for chocolate eggs.", km: "នៅបុណ្យអ៊ីស្ទ័រ ក្មេងៗនៅចក្រភពអង់គ្លេស ដើររកស៊ុតសូកូឡា។" }, on: true },
+  { id: "gb-bonfire-night", country: "GB", name: { en: "Bonfire Night", km: "យប់ភ្លើងបុណ្យ" }, date: { kind: "fixed", month: 11, day: 5 }, days: 1, look: "fireworks", activity: "fact", fact: { en: "On 5 November, people in the UK watch bonfires and fireworks.", km: "នៅថ្ងៃទី 5 វិច្ឆិកា មនុស្សនៅចក្រភពអង់គ្លេស មើលភ្លើងបុណ្យ និងកាំជ្រួច។" }, on: true },
+  { id: "gb-christmas", country: "GB", name: { en: "Christmas", km: "បុណ្យណូអែល" }, date: { kind: "fixed", month: 12, day: 25 }, days: 2, look: "tree", activity: "fact", fact: { en: "Christmas is on 25 December. Families decorate a tree with lights.", km: "បុណ្យណូអែល គឺនៅថ្ងៃទី 25 ធ្នូ។ ក្រុមគ្រួសារតុបតែងដើមឈើដោយអំពូលភ្លើង។" }, on: true },
+  { id: "us-independence-day", country: "US", name: { en: "Independence Day", km: "ទិវាឯករាជ្យអាមេរិក" }, date: { kind: "fixed", month: 7, day: 4 }, days: 1, look: "fireworks", activity: "fact", fact: { en: "The United States celebrates its birthday on 4 July with fireworks.", km: "សហរដ្ឋអាមេរិក អបអរខួបកំណើតប្រទេស នៅថ្ងៃទី 4 កក្កដា ដោយបាញ់កាំជ្រួច។" }, on: true },
+  { id: "us-halloween", country: "US", name: { en: "Halloween", km: "ហាឡូវីន" }, date: { kind: "fixed", month: 10, day: 31 }, days: 1, look: "pumpkins", activity: "fact", fact: { en: "On Halloween, children dress up and carve pumpkins.", km: "នៅថ្ងៃហាឡូវីន ក្មេងៗស្លៀកពាក់តុបតែងខ្លួន និងឆ្លាក់ផ្លែល្ពៅ។" }, on: true },
+  { id: "us-thanksgiving", country: "US", name: { en: "Thanksgiving", km: "បុណ្យអរព្រះគុណ" }, date: { kind: "nthWeekday", month: 11, weekday: 4, n: 4 }, days: 1, look: "harvest", activity: "fact", fact: { en: "On Thanksgiving, families share a big meal and say thank you.", km: "នៅបុណ្យអរព្រះគុណ ក្រុមគ្រួសារញ៉ាំអាហាររួមគ្នា ហើយនិយាយពាក្យអរគុណ។" }, on: true },
+  { id: "us-christmas", country: "US", name: { en: "Christmas", km: "បុណ្យណូអែល" }, date: { kind: "fixed", month: 12, day: 25 }, days: 2, look: "tree", activity: "fact", fact: { en: "Christmas is on 25 December. Families decorate a tree with lights.", km: "បុណ្យណូអែល គឺនៅថ្ងៃទី 25 ធ្នូ។ ក្រុមគ្រួសារតុបតែងដើមឈើដោយអំពូលភ្លើង។" }, on: true },
+  { id: "new-year", country: "all", name: { en: "New Year's Day", km: "ចូលឆ្នាំសកល" }, date: { kind: "fixed", month: 1, day: 1 }, days: 1, look: "fireworks", activity: "fact", fact: { en: "1 January is the first day of the new year on the calendar.", km: "ថ្ងៃទី 1 មករា ជាថ្ងៃដំបូងនៃឆ្នាំថ្មី តាមប្រតិទិន។" }, on: true },
 ];
