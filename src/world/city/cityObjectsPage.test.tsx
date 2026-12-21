@@ -1,0 +1,113 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CoinLedger } from "../../lib/coinLedger";
+import { PreferencesAPI } from "../../lib/preferences";
+import { XpLedger } from "../../lib/xpLedger";
+import { KodaCityPage } from "./KodaCityPage";
+import { discoveredCards } from "./signCards";
+
+/* SC4-05: the page's object flows, with a stand-in 3D view (the test browser cannot draw 3D). */
+const scene = vi.hoisted(() => ({
+  lost: undefined as undefined | (() => void),
+  handle: {
+    objects: [],
+    arrived: Promise.resolve(),
+    travel: undefined,
+    setFriends: vi.fn(),
+    setRunning: vi.fn(),
+    sit: vi.fn(async () => true),
+    lookAt: vi.fn(async () => true),
+    play: vi.fn(async () => true),
+    getUp: vi.fn(),
+    zoom: vi.fn(),
+    kodaHead: () => null,
+    wonder: vi.fn(),
+  },
+}));
+vi.mock("../../skills/kit/world3d/World3D", () => ({
+  World3D: ({ onReady, onPick, onLost }: { onReady(h: unknown): void; onPick(id: string): void; onLost(): void }) => {
+    useEffect(() => { onReady(scene.handle); scene.lost = onLost; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    return (
+      <div>
+        {["object:bench-0", "object:sign-1", "object:garden-0", "object:playground-0"].map((id) => (
+          <button key={id} type="button" onClick={() => onPick(id)}>{`tap ${id}`}</button>
+        ))}
+      </div>
+    );
+  },
+}));
+
+const learner = "objects-child";
+function open() {
+  const online = {
+    enabled: true, connection: "ready" as const, friends: [] as const, publish: vi.fn(),
+    alreadyOffered: () => false, dismiss: vi.fn(),
+  };
+  render(<KodaCityPage learner={learner} onBack={vi.fn()} onOpen={vi.fn()} online={online} />);
+  return online;
+}
+const tap = (id: string) => act(async () => { fireEvent.click(screen.getByRole("button", { name: `tap object:${id}` })); });
+
+beforeEach(() => {
+  localStorage.clear();
+  PreferencesAPI.update({ language: "en" });
+  vi.clearAllMocks();
+});
+
+describe("City objects on the page (SC4-05)", () => {
+  it("runs bench, sign, garden and playground, paying nothing and telling friends nothing private", async () => {
+    const coins = CoinLedger.balance(learner), xp = XpLedger.total(learner);
+    const online = open();
+
+    await tap("bench-0");
+    expect(await screen.findByText("Koda is having a rest.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Get up" }));
+    expect(scene.handle.getUp).toHaveBeenCalled();
+
+    await tap("sign-1");
+    expect(await screen.findByText(/You've found 1 of 20/)).toBeTruthy();
+    expect(discoveredCards(learner).size).toBe(1);
+    fireEvent.click(screen.getAllByRole("button", { name: "Done" })[0]);
+
+    await tap("garden-0");
+    expect(await screen.findByRole("heading", { name: "How many flowers?" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    await tap("playground-0");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Spin" }));
+    expect(scene.handle.play).toHaveBeenCalledWith("object:playground-0", "spin");
+
+    // Friends only ever hear "in the city": no object, card or practice goes out.
+    for (const [activity] of online.publish.mock.calls) {
+      expect(Object.keys(activity).sort()).toEqual(["state"]);
+      expect(activity.state).toBe("idle");
+    }
+    expect(CoinLedger.balance(learner)).toBe(coins);
+    expect(XpLedger.total(learner)).toBe(xp);
+  });
+
+  it("speaks Khmer on every object card", async () => {
+    PreferencesAPI.update({ language: "km" });
+    open();
+    await tap("bench-0");
+    expect(await screen.findByText("Koda កំពុងសម្រាក។")).toBeTruthy();
+    await tap("sign-1");
+    expect(await screen.findByText(/អ្នករកឃើញ 1 ក្នុងចំណោម 20/)).toBeTruthy();
+    await tap("garden-0");
+    expect(await screen.findByRole("heading", { name: "មានផ្កាប៉ុន្មាន?" })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/world\.city\./);
+  });
+
+  it("closes the bench and playground when 3D stops, since no Koda is left to use them", async () => {
+    open();
+    await tap("bench-0");
+    expect(await screen.findByText("Koda is having a rest.")).toBeTruthy();
+    act(() => scene.lost?.());
+    await waitFor(() => expect(screen.queryByText("Koda is having a rest.")).toBeNull());
+    await tap("playground-0");
+    expect(await screen.findByRole("menuitem", { name: "Dance" })).toBeTruthy();
+    act(() => scene.lost?.());
+    await waitFor(() => expect(screen.queryByRole("menuitem", { name: "Dance" })).toBeNull());
+  });
+});

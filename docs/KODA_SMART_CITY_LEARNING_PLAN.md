@@ -168,4 +168,16 @@ npm test -- --maxWorkers=2 src/lib/todayPlan.test.ts src/lib/todayPlanSync.test.
 
 **SC4-04 local checks** — Tests cover four stones on the pad, the pad kept 3.5 m or more from paths, Koda reaching it, rising onto the stones and stepping off, Dance and Spin finishing, and play refused anywhere but a playground. 527 City, 3D kit and i18n tests passed in 73 files, and `npm run lint` passed. In Chrome at 500 px, the pad showed clearly after arrival; Hop, Dance and close all worked.
 
+**SC4-05 checks · 2026-12-21** — A page test drives the real City page through a stand-in 3D view, so taps on a bench, sign, garden and playground run the same code a phone does. It would have caught the missing-import crash found in SC4-04.
+- **Credit:** none of the four changes coins or XP.
+- **Friends:** they only ever hear `{state: "idle"}`. No object, card or practice result goes into presence. The sign's discovered mark stays on the device.
+- **Khmer:** every object card shows Khmer, with no raw keys, and the catalogue test confirms every key has a Khmer translation.
+- **No 3D:** if 3D stops mid-way, the bench and playground bubbles close, since there is no Koda left to use them. A sign card or a garden practice may stay open.
+- **Reduced motion:** a scene test places Koda at every object in under two seconds of frames with no walking, and Hop, Dance and Spin finish.
+- **Phone width:** checked in Chrome at 500–606 px during SC4-02..04; Chrome cannot go narrower here.
+
+542 City, 3D kit, i18n, presence and friends tests passed in 76 files, and `npm run lint` passed. SC4 stays unticked until the owner tries it on a real phone.
+
+**Next (SC4)** — The owner tries the bench, a sign, a garden and the playground on a phone, and reviews the 20 sign facts in `signCards.ts`. Then merge `sc4/01-bench` and tick SC4.
+
 **Next** — SC3-04 with B: run the [pilot checklist](#first-playable-milestone--sc1sc3) on real phones, including a completed step, two devices at one door, offline and midnight. Then merge `sc3/01-waiting` and tick SC3. C4 and M3.2 stay paused.

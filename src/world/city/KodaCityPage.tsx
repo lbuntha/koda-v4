@@ -281,7 +281,13 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               fallback={still}
               onReady={ready}
               /* 3D gave up on this phone: ask about the chosen place straight away, as without 3D. */
-              onLost={() => { setTravel(undefined); if (to) setAt((now) => now ?? to); }}
+              onLost={() => {
+                setTravel(undefined);
+                /* No Koda left to sit or play: close what needs the scene (a sign card or a practice can stay). */
+                setResting(false);
+                setPlayground(null);
+                if (to) setAt((now) => now ?? to);
+              }}
               onPick={(id) => {
                 if (missionsOpen || friendsOpen) return;
                 setWondering(false);

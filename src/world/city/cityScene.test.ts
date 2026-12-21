@@ -112,6 +112,34 @@ describe("Koda City scene", () => {
     c.dispose();
   });
 
+  it("with reduced motion, places Koda at every object at once, no walking or hopping (SC4-05)", async () => {
+    const { city: c, avatar } = city(false, { visitors: [] });
+    for (const object of c.objects) {
+      const id = `object:${object.id}`;
+      const done = object.kind === "bench" ? c.sit(id) : c.lookAt(id);
+      // Settles in a moment (sitting down still takes its short beat), with no walk in between.
+      let frames = 0;
+      let settled = false;
+      void done.then(() => (settled = true));
+      while (!settled && frames < 600) {
+        c.update(1 / 60, frames++ / 60);
+        await Promise.resolve();
+      }
+      expect(frames, object.id).toBeLessThan(120);
+      expect(await done, object.id).toBe(true);
+      c.update(1 / 60, 0);
+      const off = Math.hypot(avatar.root.position.x - object.at.x, avatar.root.position.z - object.at.z);
+      expect(off, object.id).toBeLessThan((object.reach ?? 1.1) + 0.6);
+    }
+    const park = c.objects.find((o) => o.kind === "playground")!;
+    for (const move of ["hop", "dance", "spin"] as const) {
+      const done = c.play(`object:${park.id}`, move);
+      expect(await play(c, done), move).toBe(true);
+      expect(await done, move).toBe(true);
+    }
+    c.dispose();
+  });
+
   it("keeps the playground pad clear of every path (SC4-04)", () => {
     const { city: c } = city(false, { visitors: [] });
     const { points, links } = c.roads;
