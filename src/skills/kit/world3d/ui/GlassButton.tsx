@@ -20,7 +20,7 @@ export function GlassButton({ primary = false, quiet = false, icon, wide = false
     <button type="button" {...rest} className={`${primary ? GLASS_PRIMARY : quiet ? GLASS_QUIET : GLASS_SECONDARY} ${wide ? "w-full" : ""} ${big ? "min-h-12 text-base font-black" : ""} ${className}`}>
       {primary && <span aria-hidden className="pointer-events-none absolute inset-x-3 top-0 h-1/2 rounded-full bg-gradient-to-b from-white/35 to-transparent" />}
       {icon && <span aria-hidden className={`relative grid place-items-center [&>svg]:size-4 ${primary ? "size-7 rounded-full bg-white/25" : ""}`}>{icon}</span>}
-      <span className="relative">{children}</span>
+      <span className="relative min-w-0 [overflow-wrap:anywhere]">{children}</span>
     </button>
   );
 }

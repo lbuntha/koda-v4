@@ -252,7 +252,9 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   /* The trail ends just above the head; never so high the bubble leaves the top of the screen. */
   const bubbleBottom = head === null ? undefined : `min(calc(${((1 - head) * 100).toFixed(1)}% + 0.5rem), calc(100% - 12rem))`;
   const soon = here?.opens.kind === "soon";
-  const canShowNudge = onStudy && online?.enabled && !friendsOpen && !missionsOpen && !wondering && !going && !here && !entering;
+  const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground);
+  const focusOpen = hidePlaces || Boolean(here || thinking.mounted);
+  const canShowNudge = onStudy && online?.enabled && !focusOpen && !going && !entering;
   const nudge = canShowNudge && online.friends.find((friend) =>
     !friend.away && friend.state === "entered" && friend.place === "school"
       && (friend.id === presentedNudge || !online.alreadyOffered(friend.id))
@@ -331,7 +333,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               }}
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
-            {online?.enabled ? (
+            {!focusOpen && (online?.enabled ? (
               <div className="absolute left-3 z-20" style={{ top: "calc(4rem + env(safe-area-inset-top))" }}>
                 <GlassButton
                   icon={<Users className="size-5" aria-hidden />}
@@ -344,14 +346,14 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 </GlassButton>
               </div>
             ) : visitor && (
-              <div role="status" className="koda-glass pointer-events-none absolute left-3 top-3 z-10 rounded-2xl px-3 py-2 text-sm font-semibold text-slate-800">
+              <div role="status" className="koda-glass pointer-events-none absolute left-3 top-[calc(4rem+env(safe-area-inset-top))] z-10 rounded-2xl px-3 py-2 text-sm font-semibold text-slate-800">
                 <p>{t("world.city.friendInTown")}</p>
                 {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
               </div>
-            )}
+            ))}
             {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
-            {!missionsOpen && !friendsOpen && !practising && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
-            {!missionsOpen && !friendsOpen && !practising && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+            {!focusOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
+            {!hidePlaces && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>}
             {friendsOpen && online?.enabled && (

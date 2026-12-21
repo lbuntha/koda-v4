@@ -24,7 +24,7 @@ export function GlassPanel({ title, closeLabel, onClose, leaving = false, childr
   }, [onClose, leaving]);
   return (
     <section aria-hidden={leaving || undefined} aria-labelledby={id}
-      className={`${leaving ? "koda-pop-out" : "koda-thought"} koda-glass absolute inset-x-3 z-10 mx-auto max-h-[58%] max-w-md overflow-y-auto rounded-[1.75rem] p-3.5 md:max-w-lg`}
+      className={`${leaving ? "koda-pop-out" : "koda-thought"} koda-glass koda-screen-panel absolute inset-x-3 z-10 mx-auto max-h-[58%] max-w-md overflow-y-auto rounded-[1.75rem] p-3.5 md:max-w-lg`}
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
       <div className="mb-2.5 flex items-center justify-between gap-2 pl-1">
         <h2 id={id} className="text-base font-black text-ink">{title}</h2>

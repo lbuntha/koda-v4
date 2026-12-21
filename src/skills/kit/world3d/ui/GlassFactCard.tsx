@@ -1,3 +1,4 @@
+import { bubbleRoom } from "./glass";
 import type { ReactNode } from "react";
 import { BubbleTrail } from "./GlassBubble";
 import { GlassButton } from "./GlassButton";
@@ -31,10 +32,10 @@ export function GlassFactCard({ picture, fact, other, otherLang, badge, found, o
 }) {
   const pop = leaving ? "koda-pop-out" : "koda-thought";
   return (
-    <div aria-hidden={leaving || undefined} className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center px-6" style={bottom ? { bottom } : { top }}>
+    <div aria-hidden={leaving || undefined} className="pointer-events-none koda-bubble-frame absolute inset-x-0 z-20 flex flex-col items-center px-6" style={bottom ? { bottom, maxHeight: bubbleRoom(bottom) } : { top, maxHeight: `calc(100% - ${top} - env(safe-area-inset-bottom))` }}>
       <section role="dialog" aria-label={fact} className={`${pop} koda-glass pointer-events-auto relative w-full max-w-xs rounded-[2rem] p-3`}>
         {badge && (
-          <span className="absolute -top-2.5 left-5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide text-white shadow-[0_4px_12px_rgba(109,40,217,0.35)] ring-1 ring-white/50">
+          <span className="mb-1 inline-block rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide text-white shadow-[0_4px_12px_rgba(109,40,217,0.35)] ring-1 ring-white/50">
             {badge}
           </span>
         )}

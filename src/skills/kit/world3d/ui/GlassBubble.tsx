@@ -1,3 +1,4 @@
+import { bubbleRoom } from "./glass";
 import type { ReactNode } from "react";
 import { GlassButton } from "./GlassButton";
 
@@ -27,12 +28,12 @@ export function GlassBubble({ title, actions = [], children, leaving = false, to
 }) {
   const pop = leaving ? "koda-pop-out" : "koda-thought";
   return (
-    <div aria-hidden={leaving || undefined} className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center px-6" style={bottom ? { bottom } : { top }}>
+    <div aria-hidden={leaving || undefined} className="pointer-events-none koda-bubble-frame absolute inset-x-0 z-20 flex flex-col items-center px-6" style={bottom ? { bottom, maxHeight: bubbleRoom(bottom) } : { top, maxHeight: `calc(100% - ${top} - env(safe-area-inset-bottom))` }}>
       <section role="dialog" aria-label={typeof title === "string" ? title : undefined} className={`${pop} koda-glass pointer-events-auto w-full max-w-xs rounded-[2rem] px-4 py-3 text-center`}>
         <h2 className="text-lg font-black leading-snug text-ink">{title}</h2>
         {children}
         {actions.length > 0 && (
-          <div className="mt-3 flex justify-center gap-2">
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
             {actions.map((action) => (
               <GlassButton key={action.label} primary={action.primary} disabled={action.disabled} onClick={action.onClick}>
                 {action.label}

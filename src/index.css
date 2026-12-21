@@ -1441,3 +1441,28 @@ img.child-home-hero-art {
 .city-labels button.city-label:active {
   background: #ede9fe;
 }
+
+/* Keep world overlays inside the safe area when a phone turns sideways. */
+.koda-screen-panel, .koda-bubble-frame {
+  left: max(.75rem, env(safe-area-inset-left));
+  right: max(.75rem, env(safe-area-inset-right));
+  overflow-wrap: anywhere;
+}
+.koda-bubble-frame {
+  padding-inline: .25rem;
+  max-height: calc(100% - 5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.koda-bubble-frame > section {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.koda-bubble-frame > span { flex-shrink: 0; }
+:lang(km):is(.koda-bubble-frame, .koda-screen-panel) :is(button, h2, p, span) {
+  line-height: 1.75;
+}
+@media (max-height: 480px) {
+  .koda-screen-panel {
+    max-height: calc(100% - 5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
