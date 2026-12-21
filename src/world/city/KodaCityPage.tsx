@@ -239,18 +239,30 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const [head, setHead] = useState<number | null>(null);
   const overKoda = Boolean(here || resting || reading || playground);
   useEffect(() => {
-    if (!overKoda) return;
+    if (!overKoda) {
+      setHead(null);
+      return;
+    }
     let frame = 0;
     const follow = () => {
       const next = city.current?.kodaHead?.() ?? null;
       setHead((was) => (next === null || was === null ? next : Math.abs(next - was) > 0.004 ? next : was));
       frame = requestAnimationFrame(follow);
     };
+    // A resized canvas changes the projection even if the actor stays still.
+    const resize = () => {
+      cancelAnimationFrame(frame);
+      follow();
+    };
+    window.addEventListener("resize", resize);
     follow();
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(frame);
+    };
   }, [overKoda]);
   /* The trail ends just above the head; never so high the bubble leaves the top of the screen. */
-  const bubbleBottom = head === null ? undefined : `min(calc(${((1 - head) * 100).toFixed(1)}% + 0.5rem), calc(100% - 12rem))`;
+  const bubbleBottom = head === null ? "max(4.5rem, 15%)" : `max(4.5rem, min(calc(${((1 - head) * 100).toFixed(1)}% + 0.5rem), calc(100% - 19rem - env(safe-area-inset-top))))`;
   const soon = here?.opens.kind === "soon";
   const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground);
   const focusOpen = hidePlaces || Boolean(here || thinking.mounted);
