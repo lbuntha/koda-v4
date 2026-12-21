@@ -82,7 +82,7 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [x] SC2 | Smart destinations and routes | A selected task survives a redirect, bridge closure or venue change. Direct start remains available without a viable route. |
 | [x] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
 | [ ] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
-| [ ] SC5 | Camera and destination UI | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
+| [ ] SC5 | Camera and destination UI (Kakada; tickets SC5-00..05 in the team plan) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
 | [ ] SC6 | Resident schedules | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
 | [ ] SC7 | Optional study together | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
 | [ ] SC8 | Traffic and transport | Safe crossings, buses and other travel choices preserve the selected task and direct start. |

@@ -115,6 +115,12 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC4-04 | A | SC4-00 | Done on `sc4/01-bench`. Playground: Koda plays (spin, dance, cheer). Counts for nothing. |
 | SC4-05 | A | SC4-01..04 | Done on `sc4/01-bench`; the owner's phone check closes SC4. Both languages, phone width, reduced motion, no 3D, friends nearby; nothing private in presence. |
 | SC4-06 | A | SC4-02 | Done on `sc4/01-bench`: 20 fact pictures as shared art on boards and cards; bubbles follow Koda; flicker fixed; crowd patience. |
+| SC5-00 | Kakada | SC4 on main | Screen check, no code. List every trip and arrival screen and fill the SC5 checklist below with pass/fail and a screenshot for each. |
+| SC5-01 | Kakada | SC5-00 | Fix text and layout: Khmer never clipped, nothing under the title, Back, zoom or places buttons or the phone's notch, long cards scroll. Shared glass parts only. |
+| SC5-02 | Kakada | SC5-01 | Trip status while walking: a small glass chip with the task, study minutes and how far is left, plus Start here. Travel time stays apart from study time. |
+| SC5-03 | Kakada | SC5-01 | Camera: a short look along the route at the start, follow while walking, and arrival framing that shows Koda and the door, never hidden by a building. With reduced motion the camera cuts and never flies. |
+| SC5-04 | Kakada | SC5-02, SC5-03 | Turning the phone mid-trip keeps the task and moves the bubbles to the right place. Every button has a label for screen readers. |
+| SC5-05 | Kakada with A | SC5-04 | Page tests for each state in both languages, then a real-phone check with A, upright and sideways. Closes SC5. |
 
 ## Review and handoff
 
@@ -141,7 +147,7 @@ Privacy and duplicate-credit checks / rollback
 | Phase | Lead (other developer reviews) | Dependency to resolve before implementation |
 | --- | --- | --- |
 | SC4 objects | A (taken over from B on 2026-12-21) | Reuse the SC3 interaction and completion rules |
-| SC5 camera and UI | B | Validate the SC3 arrival states across devices |
+| SC5 camera and UI | Kakada (B) | Validate the SC3 arrival states across devices |
 | SC6 resident schedules | B | Preserve SC3 doorway and pedestrian clearance |
 | SC7 study together | A | Explicit M3.2 resumption and approved buddy safeguards |
 | SC8 transport | B | Reuse SC2 routing and SC3 waiting behavior |
@@ -159,6 +165,35 @@ For SC1-06, use the recorder to check that Later and unavailable work make zero 
 **SC1-03 handoff** — [ActivityCard](../src/world/city/learning/ActivityCard.tsx) accepts localized title and reason, study minutes, the resolver result and an action callback. [Card tests](../src/world/city/learning/ActivityCard.test.tsx) exercise all 12 destination examples and a Khmer book that becomes unavailable. Run `npm test -- src/world/city/learning src/lib/i18n`.
 
 **SC1-05 handoff** — [PlanActivity](../src/world/city/learning/PlanActivity.tsx) reads the live provider, offers the next recommendation and uses the existing plan list for Choose another. The [launcher](../src/world/city/learning/launch.ts) checks identity, content, completion and study time at tap. [App targets](../src/world/stepTarget.ts) select the exact lesson level, book or collection. See [live provider tests](../src/world/city/learning/livePlan.test.tsx) and [screen tests](../src/world/city/learning/launcher.test.tsx).
+
+## SC5 handoff · Kakada · 2026-12-21
+
+**Start.** SC4 and the shared fact card are on main at `3e9735f3` (or later). Start each ticket from updated main and open one pull request per ticket for A to review. Do not deploy; the owner ships.
+
+```sh
+git switch main
+git pull --ff-only origin main
+git merge-base --is-ancestor 3e9735f3 HEAD && echo ok
+git switch -c sc5/00-screen-check
+npm test -- src/world/city src/skills/kit/world3d
+```
+
+**Screens in scope** — the plan card and [ActivityCard](../src/world/city/learning/ActivityCard.tsx); [TravelControls](../src/world/city/learning/TravelControls.tsx) and [CityTravelControls](../src/world/city/learning/CityTravelControls.tsx) (Walk, Start here, Change venue); walking to School or Library; waiting at the door ([doorWaiting](../src/world/city/doorWaiting.ts)); the door choices (Start, Later, another venue, go home); return and progress; the object bubbles (bench, [GlassFactCard](../src/skills/kit/world3d/ui/GlassFactCard.tsx) for signs, garden practice, playground). All are on [KodaCityPage](../src/world/city/KodaCityPage.tsx); the camera lives in [cityScene](../src/world/city/cityScene.ts) (`view.flyTo`, `CITY.camera` framing).
+
+**SC5 checklist** — check every screen in each of these and record pass/fail with a screenshot:
+
+| Check | English | Khmer |
+| --- | --- | --- |
+| Phone upright, 390 × 844 | [ ] | [ ] |
+| Phone sideways, 844 × 390 | [ ] | [ ] |
+| Small phone, 360 × 640 | [ ] | [ ] |
+| Reduced motion on | [ ] | [ ] |
+| No 3D (plain view): direct start still works | [ ] | [ ] |
+| Friends nearby and a crowded door | [ ] | [ ] |
+
+**Rules** — Use the shared glass parts only: `GlassBubble`, `GlassFactCard`, `GlassPanel`, `GlassButton`, `GlassProgress`, `ChoiceBubble` and the styles in `kit/world3d/ui/glass.ts`. If a new piece is needed, add it to `kit/world3d/ui` with a test, never inline glass on a page. No yellow or amber, no emoji (art ids only). Every new string needs a key in both `en.json` and `km.json`; Khmer should sound natural to a child, not word for word. Bubbles over Koda use `bubbleBottom` so they follow Koda's head. The page test [cityObjectsPage.test.tsx](../src/world/city/cityObjectsPage.test.tsx) shows how to drive the page with a stand-in 3D view; copy that pattern. Run `NODE_OPTIONS=--max-old-space-size=4096 npm run lint` before each pull request. The owner records all voices; do not generate any.
+
+**Done when** the SC5 row in the [learning plan](KODA_SMART_CITY_LEARNING_PLAN.md) holds: task, duration, route, arrival choices and progress stay readable in Khmer and English on upright and sideways phones.
 
 **Current handoff · 2026-12-21** — SC1 and SC2 (SC2-00 through SC2-05) are on main and the VPS at `84c0ec44`. SC3-01 is on `sc3/01-waiting` for review. SC3-02 (door choices) followed on the same branch and also hides the Run and zoom buttons under the plan card. SC3-03 (return and progress) followed. Next is the SC3-04 pilot run together.
 
