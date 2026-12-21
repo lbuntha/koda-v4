@@ -10,6 +10,7 @@ import {
   mergeStores,
   readReview,
   recordForReview,
+  rememberedSince,
   REVIEW_LADDER,
   type ReviewStore,
 } from "./review";
@@ -161,5 +162,38 @@ describe("two devices", () => {
     expect(merged.fixed).toHaveLength(1);
     const slippedAgain = fold([answer("2026-11-25", false, { ts: "2026-11-25T03:00:00Z" })], phone);
     expect(Object.keys(mergeStores(tablet, slippedAgain).mistakes)).toEqual(["subtraction/take-away"]);
+  });
+});
+
+describe("remembered", () => {
+  it("adds a line when a due review is passed, and none for a same-day replay", () => {
+    const sameDay = fold([completed("2026-11-20", 1), completed("2026-11-20", 1)]);
+    expect(sameDay.remembered ?? []).toEqual([]);
+    const passed = fold([completed("2026-11-20", 1), completed("2026-11-21", 1)]);
+    expect(passed.remembered).toEqual([
+      { conceptKey: "sub-take-away", skillId: "subtraction", lessonId: "take-away", step: 1, day: "2026-11-21" },
+    ]);
+    expect(rememberedSince(passed, "2026-11-21")).toHaveLength(1);
+    expect(rememberedSince(passed, "2026-11-22")).toHaveLength(0);
+  });
+
+  it("adds none when the review goes badly or is only half right", () => {
+    const store = fold([completed("2026-11-20", 1), completed("2026-11-21", 0.7), completed("2026-11-22", 0.4)]);
+    expect(store.remembered ?? []).toEqual([]);
+  });
+
+  it("is a sorted union across two devices, capped like fixed", () => {
+    const line = (conceptKey: string, day: string) => ({ conceptKey, skillId: "s", lessonId: "l", step: 1, day });
+    const a: ReviewStore = { ...emptyStore(), remembered: [line("x", "2026-11-22"), line("y", "2026-11-20")] };
+    const b: ReviewStore = { ...emptyStore(), remembered: [line("x", "2026-11-22"), line("z", "2026-11-21")] };
+    expect(mergeStores(a, b).remembered!.map((r) => r.conceptKey)).toEqual(["y", "z", "x"]);
+    const many: ReviewStore = { ...emptyStore(), remembered: Array.from({ length: 250 }, (_, i) => line(`c${i}`, addDays("2026-01-01", i))) };
+    expect(mergeStores(many, emptyStore()).remembered).toHaveLength(200);
+  });
+
+  it("reads an older store without the list as empty", () => {
+    localStorage.setItem("koda_review_v1__old", JSON.stringify({ version: 1, mistakes: {}, topics: {}, fixed: [] }));
+    expect(readReview("old").remembered).toEqual([]);
+    expect(rememberedSince(emptyStore(), "2026-01-01")).toEqual([]);
   });
 });

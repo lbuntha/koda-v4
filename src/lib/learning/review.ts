@@ -88,12 +88,25 @@ export interface FixedMistake {
   day: string;
 }
 
+/** A topic that moved up the ladder on a review taken when it was due: proof it stuck. */
+export interface RememberedTopic {
+  conceptKey: string;
+  skillId: string;
+  lessonId: string;
+  /** The ladder step it reached. */
+  step: number;
+  day: string;
+}
+
 export interface ReviewStore {
   version: 1;
   mistakes: Record<string, Mistake>;
   topics: Record<string, TopicReview>;
   /** Fixed mistakes, newest last, for the parent's "fixed this week". */
   fixed: FixedMistake[];
+  /** Reviews remembered, newest last, for "what got easier" (SC9). Absent in stores
+   *  written before it existed, which read as none. */
+  remembered?: RememberedTopic[];
 }
 
 /** How many fixed mistakes are remembered; a report looks back weeks, not years. */
@@ -206,6 +219,9 @@ function onCompleted(store: ReviewStore, e: LessonCompletedEvent): ReviewStore {
   const dueDay = current && step === current.step && day < current.dueDay
     ? current.dueDay
     : addDays(day, REVIEW_LADDER[step]);
+  const remembered = current && step > current.step
+    ? [...(store.remembered ?? []), { conceptKey: e.conceptKey, skillId: e.skillId, lessonId: e.lessonId, step, day }].slice(-MAX_FIXED)
+    : store.remembered;
   const topic: TopicReview = {
     conceptKey: e.conceptKey,
     skillId: e.skillId,
@@ -216,7 +232,7 @@ function onCompleted(store: ReviewStore, e: LessonCompletedEvent): ReviewStore {
     lastDay: day,
     dueDay,
   };
-  return { ...store, topics: { ...store.topics, [e.conceptKey]: topic } };
+  return { ...store, topics: { ...store.topics, [e.conceptKey]: topic }, ...(remembered ? { remembered } : {}) };
 }
 
 /** Fold one learning event into a learner's review store. */
@@ -261,6 +277,16 @@ export function mergeStores(a: ReviewStore, b: ReviewStore): ReviewStore {
     })
     .sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0))
     .slice(-MAX_FIXED);
+  const once = new Set<string>();
+  const remembered = [...(a.remembered ?? []), ...(b.remembered ?? [])]
+    .filter((r) => {
+      const id = `${r.conceptKey}@${r.day}`;
+      if (once.has(id)) return false;
+      once.add(id);
+      return true;
+    })
+    .sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0))
+    .slice(-MAX_FIXED);
   const mistakes: Record<string, Mistake> = {};
   for (const key of new Set([...Object.keys(a.mistakes), ...Object.keys(b.mistakes)])) {
     const m = newer(a.mistakes[key], b.mistakes[key])!;
@@ -271,7 +297,7 @@ export function mergeStores(a: ReviewStore, b: ReviewStore): ReviewStore {
   for (const key of new Set([...Object.keys(a.topics), ...Object.keys(b.topics)])) {
     topics[key] = newer(a.topics[key], b.topics[key])!;
   }
-  return { version: 1, mistakes, topics, fixed };
+  return { version: 1, mistakes, topics, fixed, remembered };
 }
 
 /* ---------- what is due ---------- */
@@ -295,6 +321,10 @@ export const dueTopics = (store: ReviewStore, day: string): TopicReview[] => {
 export const fixedSince = (store: ReviewStore, since: string): FixedMistake[] =>
   store.fixed.filter((f) => f.day >= since);
 
+/** Reviews remembered on or after `since`. */
+export const rememberedSince = (store: ReviewStore, since: string): RememberedTopic[] =>
+  (store.remembered ?? []).filter((r) => r.day >= since);
+
 /* ---------- storage ---------- */
 
 /** `koda_review_v1__<learnerId>`, the key the sync engine writes pulled copies to. */
@@ -314,6 +344,7 @@ export function readReview(learnerId: string): ReviewStore {
       mistakes: parsed.mistakes && typeof parsed.mistakes === "object" ? parsed.mistakes : {},
       topics: parsed.topics && typeof parsed.topics === "object" ? parsed.topics : {},
       fixed: Array.isArray(parsed.fixed) ? parsed.fixed : [],
+      remembered: Array.isArray(parsed.remembered) ? parsed.remembered : [],
     };
   } catch {
     return emptyStore();
