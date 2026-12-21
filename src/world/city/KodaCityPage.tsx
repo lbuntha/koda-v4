@@ -9,6 +9,7 @@ import { openNow, opensAt } from "../../skills/kit/world3d/time/hours";
 import { eventsOn, type CityEvent } from "../../skills/kit/world3d/time/events";
 import { localDayOf } from "../../lib/learning/learningLog";
 import { useSession } from "../../lib/sync";
+import { useCityEvents } from "./useCityEvents";
 import { GardenPractice } from "./GardenPractice";
 import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
 import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, signArt, type SignCard } from "./signCards";
@@ -154,7 +155,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   /* SC10-03: today's holidays and events for this child's country (rule-based, offline). */
   const country = useSession()?.country;
   const today = localDayOf(new Date());
-  const events = useMemo(() => eventsOn(today, country), [today, country]);
+  const table = useCityEvents();
+  const events = useMemo(() => eventsOn(today, country, table), [today, country, table]);
   const eventKey = events.map((e) => e.id).join(",");
   const [festival, setFestival] = useState<CityEvent | null>(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey stands for events

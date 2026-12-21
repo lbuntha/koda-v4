@@ -123,3 +123,45 @@ export const CITY_EVENTS: readonly CityEvent[] = [
   { id: "us-christmas", country: "US", name: { en: "Christmas", km: "បុណ្យណូអែល" }, date: { kind: "fixed", month: 12, day: 25 }, days: 2, look: "tree", activity: "fact", fact: { en: "Christmas is on 25 December. Families decorate a tree with lights.", km: "បុណ្យណូអែល គឺនៅថ្ងៃទី 25 ធ្នូ។ ក្រុមគ្រួសារតុបតែងដើមឈើដោយអំពូលភ្លើង។" }, on: true },
   { id: "new-year", country: "all", name: { en: "New Year's Day", km: "ចូលឆ្នាំសកល" }, date: { kind: "fixed", month: 1, day: 1 }, days: 1, look: "fireworks", activity: "fact", fact: { en: "1 January is the first day of the new year on the calendar.", km: "ថ្ងៃទី 1 មករា ជាថ្ងៃដំបូងនៃឆ្នាំថ្មី តាមប្រតិទិន។" }, on: true },
 ];
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const words = (w: unknown): w is { en: string; km: string } =>
+  typeof w === "object" && w !== null && typeof (w as { en?: unknown }).en === "string" && typeof (w as { km?: unknown }).km === "string";
+function goodDate(d: unknown): d is EventDate {
+  if (typeof d !== "object" || d === null) return false;
+  const x = d as Record<string, unknown>;
+  const int = (v: unknown, lo: number, hi: number) => Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi;
+  switch (x.kind) {
+    case "fixed": return int(x.month, 1, 12) && int(x.day, 1, 31);
+    case "easter": return x.offset === undefined || int(x.offset, -60, 60);
+    case "nthWeekday": return int(x.month, 1, 12) && int(x.weekday, 0, 6) && int(x.n, -1, 5) && x.n !== 0;
+    case "yearly": return typeof x.starts === "object" && x.starts !== null && Object.values(x.starts).every((v) => typeof v === "string" && DAY_RE.test(v));
+    case "once": return typeof x.start === "string" && typeof x.end === "string" && DAY_RE.test(x.start) && DAY_RE.test(x.end) && x.end >= x.start;
+    default: return false;
+  }
+}
+
+/**
+ * The admin's saved list (the `world.events` setting), checked row by row. A
+ * row that doesn't fit is left out rather than breaking the City. Empty or
+ * unreadable → null, meaning "use the list the app ships with".
+ */
+export function parseEvents(raw: unknown): CityEvent[] | null {
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  try {
+    const parsed = JSON.parse(raw) as { events?: unknown };
+    if (!Array.isArray(parsed?.events)) return null;
+    return parsed.events.filter((e): e is CityEvent => {
+      const x = e as Record<string, unknown>;
+      return typeof x?.id === "string" && typeof x.country === "string" && words(x.name) && goodDate(x.date)
+        && Number.isInteger(x.days) && (x.days as number) >= 1 && typeof x.look === "string" && typeof x.on === "boolean"
+        && (x.fact === undefined || words(x.fact));
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** Rows of a list with no date in `year` though they repeat by typed-in dates (lunar days still to enter). */
+export const needsDate = (rows: readonly CityEvent[], year: number): CityEvent[] =>
+  rows.filter((e) => e.on && e.date.kind === "yearly" && !e.date.starts[String(year)]);

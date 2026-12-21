@@ -372,7 +372,8 @@
     "cleanup": "Data Cleanup",
     "puzzle-studio": "Puzzle Studio",
     "khmer-path-studio": "Language Studio",
-    "shop-studio": "Shop Studio"
+    "shop-studio": "Shop Studio",
+    "city-events": "Events"
   },
   "learnHub": {
     "categories": "What to do",
@@ -4780,6 +4781,113 @@
       "cost": "Cost (est.)",
       "none": "No Koda talk or writing yet.",
       "noPrices": "Add Gemini token prices in Settings → Ask Koda to see a cost estimate."
+    },
+    "cityEvents": {
+      "title": "Events",
+      "who": "Admins set Koda City's holidays and events.",
+      "intro": "Holidays and one-time events in Koda City. Each child sees their own country's rows plus \"Every country\". Phones keep a copy, so the City decorates offline.",
+      "newEvent": "New event",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "removeTitle": "Remove {name}?",
+      "removeText": "Children won't see it any more. To hide it for a while, turn it off instead.",
+      "saved": "Saved {name}.",
+      "removed": "Removed {name}.",
+      "turnedOn": "{name} is on.",
+      "turnedOff": "{name} is off.",
+      "loadFailed": "Connect to the internet to load the events.",
+      "saveFailed": "Could not save. Check the connection and try again.",
+      "startingList": "This is the list Koda ships with. Your first save makes it yours.",
+      "empty": "No events for this country yet.",
+      "missing": {
+        "one": "{count} holiday needs a date for {year}: {names}.",
+        "other": "{count} holidays need a date for {year}: {names}."
+      },
+      "colName": "Name",
+      "colRepeats": "Repeats",
+      "colDate": "Date",
+      "colOn": "On",
+      "onFor": "{name} on",
+      "everyYear": "Every year",
+      "once": "Once",
+      "needsDate": "Needs a date",
+      "noDate": "No date",
+      "noDateFor": "No date for {year}",
+      "dateDays": {
+        "one": "{date} · {count} day",
+        "other": "{date} · {count} days"
+      },
+      "nameEn": "Name (English)",
+      "nameKm": "Name (Khmer)",
+      "country": "Country",
+      "dateMode": "Date",
+      "yearlyHint": "Lunar holidays move each year. Type the first day once a year.",
+      "month": "Month",
+      "day": "Day",
+      "which": "Which",
+      "weekday": "Weekday",
+      "easter": "Easter Sunday",
+      "firstDay": "First day in {year}",
+      "needed": "Needed",
+      "addYear": "Add a year",
+      "start": "Starts",
+      "end": "Ends",
+      "days": "Days",
+      "look": "Look",
+      "factEn": "Fact (English)",
+      "factKm": "Fact (Khmer)",
+      "factHint": "Optional. Children can tap the holiday to read it. Write both languages or neither.",
+      "on": "On",
+      "onHint": "Children see it on its days.",
+      "countries": {
+        "KH": "Cambodia",
+        "GB": "United Kingdom",
+        "US": "United States",
+        "all": "Every country"
+      },
+      "filters": {
+        "any": "All",
+        "KH": "Cambodia",
+        "GB": "United Kingdom",
+        "US": "United States",
+        "all": "Every country"
+      },
+      "modes": {
+        "fixed": "Same date every year",
+        "rule": "A rule (like the 4th Thursday)",
+        "yearly": "Typed in each year",
+        "once": "Once (start to end)"
+      },
+      "nth": {
+        "1": "1st",
+        "2": "2nd",
+        "3": "3rd",
+        "4": "4th",
+        "5": "5th",
+        "last": "Last"
+      },
+      "looks": {
+        "flags": "Flags",
+        "lanterns": "Lanterns",
+        "candles": "Candles",
+        "fireworks": "Fireworks",
+        "boats": "Boats",
+        "pumpkins": "Pumpkins",
+        "eggs": "Eggs",
+        "harvest": "Harvest",
+        "balloons": "Balloons",
+        "tree": "Tree"
+      },
+      "problem": {
+        "names": "Give the event a name in English and Khmer.",
+        "country": "Pick a country.",
+        "days": "Days must be 1 to 31.",
+        "date": "Fill in every date.",
+        "order": "The end must be on or after the start.",
+        "fact": "Write the fact in both languages, or leave both empty."
+      }
     }
   },
   "app": {

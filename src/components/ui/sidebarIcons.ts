@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   Award,
   Baby,
   Bell,
@@ -52,6 +53,7 @@ export const sidebarIcons = {
   key: Key,
   languages: Languages,
   list: ListOrdered,
+  calendar: CalendarDays,
   mic: Mic,
   pen: PenTool,
   pencil: Pencil,

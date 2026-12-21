@@ -24,6 +24,7 @@ from app.models.common import Model
 from app.models.discovery import DiscoveryLayout
 from app.models.rebus import RebusSettings
 from app.models.subjects import SubjectCatalog
+from app.models.world_events import CityEvents
 from app.push_defaults import (
     BODY_MAX,
     BY_KIND,
@@ -229,6 +230,16 @@ async def update(setting_id: str, body: ValueIn, db: Db, p: CanOperate) -> Setti
             raise AppError(
                 400, "bad_value", "Each tile once, names up to 40 characters, a picture from Art or an upload, one of the five colours."
             ) from exc
+    elif setting_id == "world.events":
+        if not isinstance(value, str) or len(value) > 200_000:
+            raise AppError(400, "bad_value", "Invalid City events.")
+        if value.strip():
+            try:
+                value = CityEvents.model_validate_json(value).model_dump_json(exclude_none=True)
+            except ValidationError as exc:
+                raise AppError(
+                    400, "bad_value", "Each event needs its own id, names in English and Khmer, a country, a valid date and 1 to 31 days."
+                ) from exc
     elif setting_id == "rebus.settings":
         if not isinstance(value, str) or len(value) > 2_000:
             raise AppError(400, "bad_value", "Invalid Rebus Rush settings.")

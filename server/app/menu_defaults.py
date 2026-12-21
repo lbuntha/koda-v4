@@ -108,6 +108,10 @@ DEFAULT_MENU: list[dict] = [
     # family's children can buy.
     {"itemId": "shop-studio", "label": "Shop Studio", "icon": "shop", "badge": "Shop",
      "requires": "system:write", "order": 56},
+    # SC10-05: Koda City's holidays and one-time events, by country. Same right
+    # as Admin: it changes what every family's City shows.
+    {"itemId": "city-events", "label": "Events", "icon": "calendar",
+     "requires": "system:write", "order": 57},
     {"itemId": "admin", "label": "Admin", "icon": "art:menu-admin", "badge": "Manage",
      "requires": "system:write", "order": 58},
     # Permanent deletes of accounts, XP and studio content. The page and its

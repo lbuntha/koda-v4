@@ -91,3 +91,17 @@ describe("by country", () => {
     for (const e of CITY_EVENTS) expect(e.name.en && e.name.km).toBeTruthy();
   });
 });
+
+describe("the admin's saved list (SC10-05)", () => {
+  it("reads a saved list, drops rows that don't fit, and falls back when empty", async () => {
+    const { parseEvents, needsDate } = await import("./events");
+    expect(parseEvents("")).toBeNull();
+    expect(parseEvents("not json")).toBeNull();
+    const good = row({ id: "a" });
+    const rows = parseEvents(JSON.stringify({ events: [good, { ...good, id: "b", date: { kind: "moon" } }, { ...good, id: "c", name: { en: "C" } }] }));
+    expect(rows!.map((e) => e.id)).toEqual(["a"]);
+    const lunar = row({ id: "lunar", date: { kind: "yearly", starts: { "2027": "2027-10-05" } } });
+    expect(needsDate([lunar, good], 2028).map((e) => e.id)).toEqual(["lunar"]);
+    expect(needsDate([lunar], 2027)).toEqual([]);
+  });
+});

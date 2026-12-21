@@ -547,3 +547,42 @@ def test_furniture_preview_ships_switched_off():
     row = next(r for r in DEFAULT_SETTINGS if r["settingId"] == "world.furniturePreview")
     assert row["type"] == "bool"
     assert row["value"] is False
+
+
+# SC10-05 · City events, edited on the admin Events page.
+CITY_EVENTS = {"events": [
+    {"id": "pchum-ben", "country": "KH", "name": {"en": "Pchum Ben", "km": "ភ្ជុំបិណ្ឌ"},
+     "date": {"kind": "yearly", "starts": {"2027": "2027-10-05"}}, "days": 3, "look": "lanterns",
+     "fact": {"en": "A fact.", "km": "ការពិត។"}, "on": True},
+    {"id": "reading-week", "country": "all", "name": {"en": "Reading Week", "km": "សប្ដាហ៍អាន"},
+     "date": {"kind": "once", "start": "2027-03-01", "end": "2027-03-07"}, "days": 1, "look": "flags", "on": False},
+]}
+
+
+async def test_city_events_start_empty_and_are_an_operators_to_change(client, admin, owner):
+    """Empty means the app's own list; an operator saves a checked list that every device then reads."""
+    assert (await client.get("/system", headers=owner)).json()["world.events"] == ""
+    body = {"value": json.dumps(CITY_EVENTS)}
+    assert (await client.patch("/system/settings/world.events", json=body, headers=owner)).status_code == 403
+    assert (await client.patch("/system/settings/world.events", json=body, headers=admin)).status_code == 200
+    saved = json.loads((await client.get("/system", headers=owner)).json()["world.events"])
+    assert [e["id"] for e in saved["events"]] == ["pchum-ben", "reading-week"]
+    assert saved["events"][0]["date"] == {"kind": "yearly", "starts": {"2027": "2027-10-05"}}
+    assert "fact" not in saved["events"][1]
+
+
+@pytest.mark.parametrize("change", [
+    lambda e: e[0].update(id="Bad Id"),
+    lambda e: e[1].update(id="pchum-ben"),
+    lambda e: e[0].update(country="Cambodia"),
+    lambda e: e[0].update(days=0),
+    lambda e: e[0]["name"].update(km=""),
+    lambda e: e[1]["date"].update(end="2027-02-01"),
+    lambda e: e[0].update(date={"kind": "nthWeekday", "month": 11, "weekday": 4, "n": 0}),
+    lambda e: e[0].update(date={"kind": "moon"}),
+])
+async def test_invalid_city_events_are_rejected(client, admin, change):
+    events = json.loads(json.dumps(CITY_EVENTS))
+    change(events["events"])
+    result = await client.patch("/system/settings/world.events", json={"value": json.dumps(events)}, headers=admin)
+    assert result.status_code == 400

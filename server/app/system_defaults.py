@@ -699,6 +699,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 120,
     },
     {
+        "settingId": "world.events",
+        "group": "Koda World",
+        "label": "City events",
+        "description": "Holidays and one-time events in Koda City, by country. Edited on the Events page; empty means the app's own list.",
+        "type": "text",
+        "value": "",
+        "order": 125,
+    },
+    {
         "settingId": "system.notice",
         "group": "Accounts & sync",
         "label": "Notice to everyone",
