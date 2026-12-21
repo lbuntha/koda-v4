@@ -1,6 +1,6 @@
 # Koda Smart City learning plan
 
-**Status · 2026-12-21** — SC1–SC4 are closed and live. SC9 is closed and live: the owner passed the phone check on 2026-12-21. SC5 (Kakada, `d4e039fb`) is live and waits only for its real-phone check. The next tickets are SC6 for B and SC10 for A. Classic revision 3 is the first map. C4 Phnom Penh and M3.2 are still on hold. See the [Classic handoff and device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**Status · 2026-12-22** — SC1–SC4 and SC9 are closed and live. SC5 (Kakada) is live and waits only for its real-phone check. **SC6 is closed** (Kakada, bilingual phone review recorded); it ships with SC10 in `9f73dc54`. **SC10 is built:** SC10-00..03 and 05, plus the City time settings (SC10-06). Left are SC10-04 (tests in both languages + a phone check with Kakada), SC10-07 (Home follows the clock) and SC10-08 (residents skip closed places). Next: SC10-04, then SC12a for A, and SC8 for B. Classic revision 3 is the first map. C4 Phnom Penh and M3.2 are still on hold. See the [Classic handoff and device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
 **Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). Two tracks run side by side. **A (owner)** builds the learning track: SC9, SC10, SC12a, and SC7 once M3.2 resumes. **B (Kakada)** builds the street track: SC5, SC6 and SC8. Both build SC11 and SC12b. Each reviews the other's pull requests.
 
@@ -85,11 +85,11 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [x] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
 | [x] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
 | [ ] SC5 | Camera and destination UI (B · Kakada; SC5-00..05 built, phone check left) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
-| [ ] SC6 | Resident schedules (B · Kakada, next; tickets SC6-00..04) | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
+| [x] SC6 | Resident schedules (B · Kakada, closed 2026-12-22; tickets SC6-00..04) | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
 | [ ] SC7 | Optional study together (A; waits for the owner to resume M3.2) | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
-| [ ] SC8 | Traffic and transport (B · Kakada, after SC6) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
+| [ ] SC8 | Traffic and transport (B · Kakada, next) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
 | [x] SC9 | Recommendations, reflection and growth (A; closed 2026-12-21, live `4e910cad`) | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
-| [ ] SC10 | Time and events, rule-based; weather skipped by the owner (A, next; tickets SC10-00..04) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
+| [ ] SC10 | Time and events, rule-based; weather skipped by the owner (A, built 2026-12-22; SC10-04 phone check, SC10-07 and SC10-08 left) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
 | [ ] SC11 | District loading and simulation at scale (A + B, after SC6 and SC8) | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
 | [ ] SC12a | City Studio: place content (A, after SC10) | Authors add facts and short tasks per place in English and Khmer, with a topic, age range and Art picture. They preview and publish without changing learner records. The 20 sign facts move here, and the SC4 credit rule holds. |
 | [ ] SC12b | City Studio: maps and activities (A + B, last) | Authors can assign approved activities, preview routes, validate content and publish or roll back a revision without changing learner records. Coordinate with C10. |
