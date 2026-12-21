@@ -1,8 +1,8 @@
 # Koda Smart City learning plan
 
-**SC1-05 · Activity card connected to Today’s Plan locally.** Classic revision 3 is the first map. C4 Phnom Penh and M3.2 remain on hold. This plan proposes SC1–SC12. SC1 acceptance remains open. The new behavior is on the local integration branch. See the [Classic handoff and outstanding device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**Status · 2026-12-21** — SC1–SC4 are closed and live (`8e23bd75`). Kakada is building SC5. Classic revision 3 is the first map. C4 Phnom Penh and M3.2 are still on hold. See the [Classic handoff and device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
-**Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). A owns SC1 learning activities and SC3 arrivals. B owns SC2 travel and navigation. Each reviews the other’s pull requests.
+**Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). Two tracks run side by side. **A (owner)** builds the learning track: SC9, SC10, SC12a, and SC7 once M3.2 resumes. **B (Kakada)** builds the street track: SC5, SC6 and SC8. Both build SC11 and SC12b. Each reviews the other's pull requests.
 
 ## Purpose
 
@@ -76,30 +76,35 @@ Before rollout, compare a Classic pilot with the existing direct learning flow o
 
 Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trips. Join the two tracks at SC2-05 after SC1 acceptance and SC2-04. Start SC3 after SC2 acceptance. Start with the current Classic map, both languages, direct navigation, learner isolation and phone performance checks.
 
+**Revised order · 2026-12-21** — After SC4 the work splits into two tracks that don't wait on each other. Learning track (A): SC9, then SC10, then SC12a. Street track (B): SC5, then SC6, then SC8. SC11 follows once SC6 and SC8 add crowds and traffic. SC12b (map authoring) comes last. SC7 starts only when the owner resumes M3.2. SC12 was split because place content doesn't depend on map editing.
+
 | Phase | Scope | Complete when |
 | --- | --- | --- |
 | [x] SC1 | Learning destinations and activities | Home and City Hall show the same plan. School and Library can launch an exact planned lesson or book. Direct and city starts produce the same progress. |
 | [x] SC2 | Smart destinations and routes | A selected task survives a redirect, bridge closure or venue change. Direct start remains available without a viable route. |
 | [x] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
 | [x] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
-| [ ] SC5 | Camera and destination UI (Kakada; tickets SC5-00..05 in the team plan) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
-| [ ] SC6 | Resident schedules | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
-| [ ] SC7 | Optional study together | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
-| [ ] SC8 | Traffic and transport | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
-| [ ] SC9 | Recommendations, reflection and growth | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
-| [ ] SC10 | Time, weather and events | Seasonal activities are optional. Required work stays available outside events and opening hours. |
-| [ ] SC11 | District loading and simulation at scale | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
-| [ ] SC12 | City Studio and learning configuration | Authors can assign approved activities, preview routes, validate content and publish or roll back a revision without changing learner records. Coordinate with C10. |
+| [ ] SC5 | Camera and destination UI (B · Kakada; tickets SC5-00..05) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
+| [ ] SC6 | Resident schedules (B · Kakada, after SC5; tickets SC6-00..04) | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
+| [ ] SC7 | Optional study together (A; waits for the owner to resume M3.2) | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
+| [ ] SC8 | Traffic and transport (B · Kakada, after SC6) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
+| [ ] SC9 | Recommendations, reflection and growth (A · next; tickets SC9-00..04) | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
+| [ ] SC10 | Time, weather and events (A, after SC9) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
+| [ ] SC11 | District loading and simulation at scale (A + B, after SC6 and SC8) | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
+| [ ] SC12a | City Studio: place content (A, after SC10) | Authors add facts and short tasks per place in English and Khmer, with a topic, age range and Art picture. They preview and publish without changing learner records. The 20 sign facts move here, and the SC4 credit rule holds. |
+| [ ] SC12b | City Studio: maps and activities (A + B, last) | Authors can assign approved activities, preview routes, validate content and publish or roll back a revision without changing learner records. Coordinate with C10. |
 
 **Owner idea for later steps · 2026-12-21** — Each place teaches its own things: the Library has reading facts and finds, the Shop has money tasks. Each child gets a few a day, picked by their interests and age. The idea came from focus apps that have a quiet library room. Mock: [Koda goes to the Library](https://claude.ai/artifact/23JhXFdkyGuzvKUw1a7iJ2). It adds no new step and changes no order:
 - **SC7:** quiet reading time inside the Library. Koda sits at a table, a 10-minute timer runs, and approved friends read nearby with chat off. Progress stays individual, and the time counts as normal Books reading.
 - **SC9:** "Today at the Library" door card, with each child's items picked by interests and age. The parent journal shows what was read.
-- **SC12:** authors add facts and tasks per place, with a picture from the Art page, and publish them. The 20 sign facts move here.
+- **SC12a:** authors add facts and tasks per place, with a picture from the Art page, and publish them. The 20 sign facts move here.
 - **SC4's rule holds:** place facts and signs pay no coins, XP or plan credit.
 
 **Provisional scale targets** — Test toward 100+ destinations, 20+ districts, 1,000+ objects, 500+ activities and 200+ simulated residents per city, with 20+ layouts in the catalog. These are design targets. Start measuring from SC1. Load nearby districts and simplify distant residents before increasing counts. Reuse the same activity catalog, learning records and permissions across maps.
 
 ## First playable milestone · SC1–SC3
+
+**Pilot result** — The owner accepted the pilot on real phones at SC3-04 (2026-12-21). The boxes below were not ticked one by one. Recheck any of them still in doubt during SC11.
 
 **Pilot** — Home → choose a due lesson or book → walk to School or Library → wait or redirect → start the exact activity → complete it → review progress → return Home. Compare with starting the same task directly.
 

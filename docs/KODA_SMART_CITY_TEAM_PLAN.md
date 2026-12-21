@@ -1,6 +1,6 @@
 # Koda Smart City · Two-developer plan
 
-**A (repository owner) owns SC1 learning and SC3 arrivals. B (brother) owns SC2 navigation.** Work in parallel from the SC1-00 contracts on main. Each developer reviews the other’s pull requests. Only the joint SC2-05 integration needs the accepted SC1 journey.
+**A (repository owner) owns the learning track: SC1, SC3, SC4, SC9, SC10, SC12a, and SC7 once M3.2 resumes. B (Kakada) owns the street track: SC2, SC5, SC6 and SC8. Both build SC11 and SC12b.** Work in parallel from the SC1-00 contracts on main. Each developer reviews the other’s pull requests. Only the joint SC2-05 integration needs the accepted SC1 journey.
 
 Read the [learning goals and pilot](KODA_SMART_CITY_LEARNING_PLAN.md) before starting. The [Classic handoff](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md) tracks phone checks and deployment separately. C4 and M3.2 remain paused.
 
@@ -24,7 +24,7 @@ For an existing checkout, check `git status` first. Preserve outstanding work be
 
 | Stage | A · SC1 | B · SC2 |
 | --- | --- | --- |
-| Current | SC3 closed: the pilot passed on real phones (2026-12-21). SC4-00..05 built on `sc4/01-bench`; next is the owner's phone check. | SC3 on the VPS (dfd7d14c, then fd6cc354 for the friend-avatar fix). SC4 is not deployed yet. |
+| Current (2026-12-21) | SC4 closed and live at `8e23bd75`. A starts SC9 (tickets below). | Kakada builds SC5, then SC6, then SC8. |
 | Independent work | SC1-05 wiring and SC1-06 acceptance without travel | SC2-01 routing, SC2-02 controls, SC2-03 trip lifecycle, SC2-04 navigation tests |
 | SC2-05 joint integration | Bind the selected activity and revalidate it before launch | Connect travel controls and trip results, then verify with A |
 | After SC2 acceptance | SC3 arrival, queues and progress | Review navigation compatibility and assist with device checks |
@@ -121,6 +121,16 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC5-03 | Kakada | SC5-01 | Camera: a short look along the route at the start, follow while walking, and arrival framing that shows Koda and the door, never hidden by a building. With reduced motion the camera cuts and never flies. |
 | SC5-04 | Kakada | SC5-02, SC5-03 | Turning the phone mid-trip keeps the task and moves the bubbles to the right place. Every button has a label for screen readers. |
 | SC5-05 | Kakada with A | SC5-04 | Page tests for each state in both languages, then a real-phone check with A, upright and sideways. Closes SC5. |
+| SC9-00 | A | SC4 on main | One growth fold, a pure function in `src/world/city/learning/`. From the active learner's [journal](../src/lib/learning/journal.ts), [review store](../src/lib/learning/review.ts) and [mastery](../src/lib/learning/mastery.ts) it returns three things: what was practised, what got easier and what's next. It keeps practice, a fixed mistake and a later review remembered separate from an immediate retry. Tests cover no data, a synced device and learner isolation. |
+| SC9-01 | A | SC9-00 | The suggestion says why, in one sentence in English and Khmer, from real evidence: due review, fixing yesterday's mistake, continuing a book or a new lesson. It shows on the ActivityCard reason line at Home, City Hall and the doors. There is no reason without evidence. |
+| SC9-02 | A | SC9-00 | A reflection card on return, after a City study visit at Home or City Hall: the three answers on a shared glass card, optional, dismissed in one tap and shown once per visit. No ranking, no streak, no penalty for missed days. |
+| SC9-03 | A | SC9-00 | A private parent summary. The parent's journal week shows days practised, mistakes fixed and reviews remembered, folded from the same rows `GET /sync/journal` returns. If review data doesn't reach the parent's phone, write down the gap before adding any new collection. |
+| SC9-04 | A with Kakada | SC9-01..03 | Page tests in both languages, then a real-phone check with Kakada reviewing. Closes SC9. |
+| SC6-00 | Kakada | SC5 merged | Resident schedules as kit data next to [visitors](../src/world/city/visitors.ts): each resident has a look and a day loop of place visits with wait times, generated from a seed with no network. Residents never show a name or a friend badge, so they can't be mistaken for an online friend. |
+| SC6-01 | Kakada | SC6-00 | Residents walk their loop on existing streets and crossings, using the crowd steering and its patience rule. They never take a learner's SC3 waiting spot and always leave doorways clear. |
+| SC6-02 | Kakada | SC6-01 | Visit, wait and leave at places. A resident may sit on an SC4 bench and gets up when a learner taps it. Residents never open a door panel or trigger learner prompts. |
+| SC6-03 | Kakada | SC6-01 | Phone budget: a resident count per phone tier, residents far off-screen pause, reduced motion slows them, and the plain no-3D view shows none. Record frame time before and after. |
+| SC6-04 | Kakada with A | SC6-02, SC6-03 | Tests for spot reservations, bench hand-back and the friend look-alike rule, then a real-phone check with A in both languages. Closes SC6. |
 
 ## Review and handoff
 
@@ -147,14 +157,15 @@ Privacy and duplicate-credit checks / rollback
 | Phase | Lead (other developer reviews) | Dependency to resolve before implementation |
 | --- | --- | --- |
 | SC4 objects | A (taken over from B on 2026-12-21) | Reuse the SC3 interaction and completion rules |
-| SC5 camera and UI | Kakada (B) | Validate the SC3 arrival states across devices |
-| SC6 resident schedules | B | Preserve SC3 doorway and pedestrian clearance |
-| SC7 study together | A | Explicit M3.2 resumption and approved buddy safeguards |
-| SC8 transport | B | Reuse SC2 routing and SC3 waiting behavior |
-| SC9 growth feedback | A | Use verified SC1 progress and later review evidence |
-| SC10 events | A | Preserve access to SC1 work and SC4 activities |
-| SC11 scale | A + B | Compare with baselines captured from SC1 onward |
-| SC12 authoring | A + B | Stable activity and map contracts, validation and coordination with C10 |
+| SC5 camera and UI · now | Kakada (B) | Validate the SC3 arrival states across devices |
+| SC6 resident schedules · after SC5 | Kakada (B) | Preserve SC3 doorway and pedestrian clearance |
+| SC7 study together · when the owner resumes M3.2 | A | Explicit M3.2 resumption and approved buddy safeguards |
+| SC8 transport · after SC6 | Kakada (B) | Reuse SC2 routing and SC3 waiting behavior |
+| SC9 growth feedback · now | A | Use verified SC1 progress and later review evidence |
+| SC10 events · after SC9 | A | Preserve access to SC1 work and SC4 activities |
+| SC11 scale · after SC6 and SC8 | A + B | Compare with baselines captured from SC1 onward |
+| SC12a place content · after SC10 | A | Keep the SC4 credit rule; reuse the Puzzle Studio pattern and the Art page |
+| SC12b map authoring · last | A + B | Stable activity and map contracts, validation and coordination with C10 |
 
 **SC1-00 local checks** — All 98 tests in the focused pilot baseline passed across 13 files. Vitest emitted two canvas warnings. The shared types and examples passed focused strict TypeScript checks. If a full type check exhausts Node’s default 2 GB heap, use `NODE_OPTIONS=--max-old-space-size=6144 npm run lint` in a POSIX shell.
 
