@@ -428,3 +428,11 @@ it("releases the yawn when a child interrupts", async () => {
   await done;
   expect(actor.step(STEP)).toMatchObject({ yawn: 0, blink: 0 });
 });
+
+it("reports an instant placement before the next frame without mutating prior poses", () => {
+  const actor = createActor();
+  const before = actor.pose();
+  actor.place({ x: 12, y: 1, z: -5 }, Math.PI);
+  expect(actor.pose()).toMatchObject({ x: 12, y: 1, z: -5, yaw: Math.PI, speed: 0 });
+  expect(before.x).not.toBe(12);
+});

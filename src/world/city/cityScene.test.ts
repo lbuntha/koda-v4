@@ -661,6 +661,19 @@ describe("learning trips in the City scene", () => {
     c.dispose();
   });
 
+  it.each(["school", "library"] as const)("frames %s before a reduced-motion render tick", async id => {
+    const { city: c, ctx } = city(false, { to: id, visitors: [] });
+    await c.arrived;
+    const done = c.walkTo(id);
+    // No animation tick between placement and the distance check in a browser.
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(ctx.view.flyTo).toHaveBeenCalledOnce();
+    await play(c, done);
+    expect(await done).toBe("there");
+    c.dispose();
+  });
+
   it("stops the actor on cancel and ignores its late completion", async () => {
     const { city: c, avatar } = city(true, { visitors: [] });
     await play(c, c.arrived);

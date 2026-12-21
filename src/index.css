@@ -1478,3 +1478,31 @@ img.child-home-hero-art {
 }
 .koda-screen-panel [data-walking] { margin-block: 0; }
 .koda-screen-panel [data-walking] > * { margin-block: .25rem; }
+
+/* On a short screen the actor and door occupy the middle of the stage.
+   Dock the prompt beside them and keep the bottom right free for Places. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .city-stage .koda-bubble-frame,
+  .city-stage .koda-screen-panel {
+    right: 54%;
+    margin-inline: 0;
+  }
+  .city-stage .koda-bubble-frame {
+    bottom: max(.75rem, env(safe-area-inset-bottom)) !important;
+    top: auto !important;
+    max-height: calc(100% - 5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  }
+  .city-stage .koda-bubble-frame > span { display: none; }
+}
+
+@media (orientation: portrait) {
+  .city-stage .koda-screen-panel:has(.city-plan) {
+    max-height: 40%;
+    padding-block: .5rem;
+    overscroll-behavior: contain;
+  }
+  .city-stage .city-plan > *,
+  .city-stage .city-plan section > * {
+    margin-block: .25rem;
+  }
+}

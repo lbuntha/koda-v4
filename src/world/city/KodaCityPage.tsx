@@ -290,7 +290,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
       {(leave) => {
         fade.current = leave;
         return (
-          <div className="relative min-h-0 flex-1">
+          <div className="city-stage relative min-h-0 flex-1">
             <World3D
               build={build}
               label={t("world.city.title")}

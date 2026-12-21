@@ -1,3 +1,4 @@
+import { PreferencesAPI } from "../../../lib/preferences";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLessonByLevel } from "../../../curriculum";
@@ -38,6 +39,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  PreferencesAPI.update({ language: null });
   setActiveLearner(null);
   localStorage.removeItem(key);
 });
@@ -196,6 +198,7 @@ describe("live world plan", () => {
       open([review, read], undefined, { back: review, finished: [review] });
       expect(screen.getByText("Well done! That one counts.")).toBeTruthy();
       cleanup();
+  PreferencesAPI.update({ language: null });
       open([review, read], undefined, { back: review, finished: [review] });
       expect(screen.queryByText("Well done! That one counts.")).toBeNull();
     });
@@ -213,4 +216,46 @@ describe("live world plan", () => {
       expect(screen.queryByRole("button", { name: "Go home" })).toBeNull();
     });
   });
+});
+
+it.each(["en", "km"])("SC5 preserves the selected school task across rotation in %s", language => {
+  PreferencesAPI.update({ language });
+  const km = language === "km";
+  let arrive = () => {};
+  let seconds = 8;
+  vi.useFakeTimers();
+  try {
+    const onArrival = vi.fn();
+    const { onStep } = open([review, read], {
+      revision: 0, onArrival,
+      travel: {
+        seconds: () => seconds,
+        walk(request, report) {
+          arrive = () => report({ ...request, status: "arrived" });
+        },
+      },
+    });
+    const checkLabels = () => {
+      for (const button of screen.getAllByRole("button")) {
+        expect(button.getAttribute("aria-label") || button.textContent?.trim()).toBeTruthy();
+      }
+      expect(document.body.textContent).not.toContain("world.city.");
+    };
+    checkLabels();
+    fireEvent.click(screen.getByRole("button", { name: km ? /ដើរទៅ/ : /Walk to/ }));
+    seconds = 4;
+    fireEvent(window, new Event("resize"));
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByText(km ? "នៅសល់ប្រហែល 4 វិនាទី" : "About 4 sec left")).toBeTruthy();
+    checkLabels();
+    act(arrive);
+    expect(onArrival).toHaveBeenCalledWith(expect.objectContaining({ step: review }), "school");
+    expect(onStep).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: km ? "ត្រឡប់ទៅផ្ទះ" : "Go home" })).toBeTruthy();
+    checkLabels();
+    fireEvent.click(screen.getByRole("button", { name: km ? "ចាប់ផ្ដើមនៅទីនេះ" : "Start here" }));
+    expect(onStep.mock.calls).toEqual([[review]]);
+  } finally {
+    vi.useRealTimers();
+  }
 });

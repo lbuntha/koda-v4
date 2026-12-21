@@ -357,6 +357,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       grounded = true;
       yaw = newYaw;
       speed = runSpeed = 0;
+      // An instant trip can check arrival before the next animation frame.
+      // Replace the snapshot so callers holding the previous pose keep it.
+      current = { ...current, x, y, z, yaw, speed, footfall: 0, landed: 0 };
       fallen = false;
       rising?.done();
       rising = undefined;
