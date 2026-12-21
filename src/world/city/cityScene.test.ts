@@ -47,7 +47,26 @@ async function play(handle: ReturnType<typeof city>["city"], done: Promise<unkno
 describe("Koda City scene", () => {
   it("lets the child tap every place, and nothing else", () => {
     const { city: c } = city();
-    expect([...c.pickables().keys()].sort()).toEqual(CITY_PLACES.map((p) => `place:${p.id}`).sort());
+    const places = CITY_PLACES.map((p) => `place:${p.id}`);
+    const benches = c.objects.filter((o) => o.kind === "bench").map((o) => `object:${o.id}`);
+    expect([...c.pickables().keys()].sort()).toEqual([...places, ...benches].sort());
+  });
+
+  it("walks Koda to a tapped bench and sits there; another tap takes over (SC4-01)", async () => {
+    const { city: c, avatar } = city(true);
+    const bench = c.objects.find((o) => o.kind === "bench")!;
+    const sat = c.sit(`object:${bench.id}`);
+    expect(await play(c, sat)).toBe(true);
+    expect(await sat).toBe(true);
+    for (let i = 0; i < 60; i++) c.update(1 / 60, i / 60);
+    // On the seat, not merely in front of it.
+    expect(Math.hypot(avatar.root.position.x - bench.at.x, avatar.root.position.z - bench.at.z)).toBeLessThan(0.3);
+    expect(await c.sit("object:nowhere")).toBe(false);
+    const again = c.sit(`object:${bench.id}`);
+    c.wonder();
+    expect(await play(c, again)).toBe(true);
+    expect(await again).toBe(false);
+    c.dispose();
   });
 
   it("routes every place label through the scene picker and leaves friend names passive", () => {

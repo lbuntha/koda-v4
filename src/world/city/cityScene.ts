@@ -12,7 +12,9 @@ import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
 import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import { createDust } from "../../skills/kit/world3d/effects/dust";
 import type { Door } from "../../skills/kit/world3d/props/door";
-import { comeOutOfDoor, enterPortal, goThroughDoor, walkAround, type ActivityEnv } from "../../skills/kit/world3d/activities/activities";
+import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv } from "../../skills/kit/world3d/activities/activities";
+import { objectPickId, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
+import { cityObjects } from "./cityObjects";
 import { roadRoute, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { createNearby } from "../../skills/kit/world3d/activities/nearby";
@@ -63,6 +65,12 @@ export interface CityHandle extends PlaceHandle {
   others(): { x: number; z: number; radius: number }[];
   /** Zoom the view (above 1 = closer): the page's + / − buttons. */
   zoom(factor: number): void;
+  /** Benches and other things a child can use (SC4). Their pick ids are `object:<id>`. */
+  readonly objects: readonly PublicObject[];
+  /** Koda walks to a bench and sits. False when another tap took over first. */
+  sit(pickId: string): Promise<boolean>;
+  /** Koda gets up from a seat. Any later walk gets up first anyway. */
+  getUp(): void;
 }
 
 export interface CityOptions {
@@ -104,6 +112,16 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const buildings = cityBuildings(kit);
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
     const { roads, surface, ROAD, RIVER } = cityScenery(kit, buildings);
+    /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */
+    const objects = cityObjects(kit.CITY);
+    for (const object of objects) {
+      if (object.kind !== "bench") continue;
+      const hit = new three.Mesh(new three.BoxGeometry(2.2, 1.2, 1.1), new three.MeshBasicMaterial({ visible: false }));
+      hit.position.set(object.at.x, 0.6, object.at.z);
+      hit.name = objectPickId(object);
+      root.add(hit);
+      pickables.set(hit.name, hit);
+    }
 
     /* City life: cars round the plaza road, a boat on the river, an airship in the sky. */
     /* Everyone moving about: walkers step round each other, cars stop for people. */
@@ -490,6 +508,19 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       pickables: () => pickables,
       arrived,
       travel,
+      objects,
+      async sit(pickId) {
+        const seat = objects.find((object) => objectPickId(object) === pickId)?.seat;
+        if (!seat || disposed || exiting) return false;
+        const mine = ++trip;
+        waiting.release("koda");
+        await sitOn({ ...env, live: () => mine === trip && !disposed }, seat);
+        return mine === trip && !disposed;
+      },
+      getUp() {
+        ++trip;
+        void koda.standUp();
+      },
       async walkTo(id) {
         return await walkToDoor(id, ++trip) === "arrived" ? "there" : "changed";
       },

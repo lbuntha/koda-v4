@@ -8519,6 +8519,10 @@
         "notYet": "Not finished yet. You can carry on.",
         "allDone": "All done for today. Time for a break!"
       },
+      "objects": {
+        "resting": "Koda is having a rest.",
+        "getUp": "Get up"
+      },
       "travel": {
         "walk": "Walk to {place}",
         "start": "Start here",

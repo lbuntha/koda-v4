@@ -113,6 +113,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [presentedNudge, setPresentedNudge] = useState<string>();
   const [entering, setEntering] = useState(false);
+  /** SC4-01: Koda is sitting on a bench. Rest counts for nothing: no coins, XP or minutes. */
+  const [resting, setResting] = useState(false);
   /** Koda has stopped to think where to go. */
   const [wondering, setWondering] = useState(false);
   const thinking = usePresence(wondering);
@@ -134,6 +136,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
 
   const stop = () => {
     trip.current += 1;
+    setResting(false);
     publish({ state: "idle" });
     setGoing(null);
     setAt(null);
@@ -272,6 +275,14 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 setWondering(false);
                 /* Tapped somewhere else: the trip changes, nothing opens. */
                 if (id === "ground") return stop();
+                if (id.startsWith("object:")) {
+                  stop();
+                  const mine = trip.current;
+                  void city.current?.sit(id).then((sat) => {
+                    if (sat && mounted.current && mine === trip.current) setResting(true);
+                  });
+                  return;
+                }
                 const place = CITY_PLACES.find((p) => `place:${p.id}` === id);
                 if (place) void go(place.id);
               }}
@@ -330,6 +341,11 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             {thinking.mounted && !friendsOpen && (
               <ChoiceBubble leaving={thinking.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t)} current={going}
                 onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
+            )}
+            {resting && !missionsOpen && !friendsOpen && (
+              <GlassBubble title={t("world.city.objects.resting")} actions={[
+                { label: t("world.city.objects.getUp"), primary: true, onClick: () => { city.current?.getUp(); setResting(false); } },
+              ]} />
             )}
             {here && !missionsOpen && !friendsOpen && (
               <GlassBubble leaving={asking.leaving} bottom={bubbleBottom}

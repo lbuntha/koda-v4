@@ -108,6 +108,12 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC3-02 | A | SC3-01 | Ready for review. Present Start, Later, alternate venue and return choices. Test crowded doors, reduced motion and both languages. |
 | SC3-03 | A | SC2 accepted | Ready for review. Refresh verified progress on return. Preserve unfinished work, suppress duplicate celebrations and offer a break when done. |
 | SC3-04 | A | SC3-01, SC3-02, SC3-03 | Run the [full pilot checklist](KODA_SMART_CITY_LEARNING_PLAN.md#first-playable-milestone--sc1sc3) with B. Record remaining failures and device evidence before closing the pilot. |
+| SC4-00 | A | SC3-03 | Done on `sc4/01-bench`. Objects as kit data (`kit/world3d/objects`): kind, place, action and credit. No object can give coins, XP, minutes or a plan step. |
+| SC4-01 | A | SC4-00 | Done on `sc4/01-bench`. Tap a bench: Koda walks over and sits; "Koda is having a rest." with Get up. Counts for nothing. |
+| SC4-02 | A | SC4-00 | Signs: a short word or fact card in English and Khmer; a private "discovered" mark only. Owner reviews the text and records voices. |
+| SC4-03 | A | SC4-00 | Gardens: a one-minute practice such as counting flowers. No XP or coins for now; small XP can be added later. |
+| SC4-04 | A | SC4-00 | Playground: Koda plays (spin, dance, cheer). Counts for nothing. |
+| SC4-05 | A | SC4-01..04 | Both languages, phone width, reduced motion, no 3D, friends nearby; nothing private in presence. |
 
 ## Review and handoff
 
@@ -133,7 +139,7 @@ Privacy and duplicate-credit checks / rollback
 
 | Phase | Lead (other developer reviews) | Dependency to resolve before implementation |
 | --- | --- | --- |
-| SC4 objects | B | Reuse the SC3 interaction and completion rules |
+| SC4 objects | A (taken over from B on 2026-12-21) | Reuse the SC3 interaction and completion rules |
 | SC5 camera and UI | B | Validate the SC3 arrival states across devices |
 | SC6 resident schedules | B | Preserve SC3 doorway and pedestrian clearance |
 | SC7 study together | A | Explicit M3.2 resumption and approved buddy safeguards |
