@@ -89,6 +89,41 @@ describe("Koda's Home room", () => {
     expect((ctx.scene.background as three.Color).getHex()).toBe(day);
   });
 
+  it("follows the time of day: the window's sky and a dimmer room, never as dark as sleep (SC10-07)", () => {
+    const { home, ctx } = room(false);
+    const light = () => ctx.scene.getObjectsByProperty("type", "HemisphereLight")[0] as three.HemisphereLight;
+    const run = () => { for (let i = 0; i < 3; i++) home.update(1 / 60, i / 60); };
+    run();
+    const day = light().intensity;
+    home.setPhase("evening");
+    run();
+    const evening = light().intensity;
+    home.setPhase("night");
+    run();
+    const night = light().intensity;
+    expect(evening).toBeLessThan(day);
+    expect(night).toBeLessThan(evening);
+    home.sleep(true);
+    run();
+    expect(light().intensity).toBeLessThan(night);
+    home.sleep(false);
+    run();
+    expect(light().intensity).toBeCloseTo(night, 5);
+    home.setPhase("day");
+    run();
+    expect(light().intensity).toBeCloseTo(day, 5);
+  });
+
+  it("eases between times of day without flickering round the target", () => {
+    const { home, ctx } = room(true);
+    const light = () => ctx.scene.getObjectsByProperty("type", "HemisphereLight")[0] as three.HemisphereLight;
+    home.setPhase("night");
+    for (let i = 0; i < 240; i++) home.update(1 / 60, i / 60);
+    const settled = light().intensity;
+    for (let i = 0; i < 30; i++) home.update(1 / 60, 4 + i / 60);
+    expect(light().intensity).toBe(settled);
+  });
+
   it("takes the glasses off onto the desk before bed, and puts them back on after the morning stretch", async () => {
     const { home, avatar } = room();
     /* A pair of glasses on Koda's head, as the outfit would build them. */

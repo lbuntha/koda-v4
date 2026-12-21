@@ -66,3 +66,4 @@ export { CITY_EVENTS, easter, eventsOn, needsDate, parseEvents, repeats, spanIn,
 export { SKY_LOOKS, createSkyLight, type SkyLight, type SkyLightOptions, type SkyLook } from "./time/skyLight";
 export { openNow, opensAt, type OpenHours } from "./time/hours";
 export { DECORATIONS, buildDecoration } from "./time/decorations";
+export { useDayPhase } from "./time/useDayPhase";

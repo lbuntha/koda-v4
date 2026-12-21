@@ -3,7 +3,10 @@ import { companionLine } from "../../lib/companion";
 import { bonusFor, useRoomRewards, type BonusGame } from "../../lib/roomRewards";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { DoorOpen, LayoutList } from "lucide-react";
+import { DoorOpen, LayoutList, Moon } from "lucide-react";
+import { useCityTime } from "../city/useCityTime";
+import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
+import { GlassNotice } from "../../skills/kit/world3d/ui/GlassNotice";
 import { ArrangeBar } from "../../skills/kit/world3d/ui/ArrangeBar";
 import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/kit/world3d/house/furniture";
 import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, layoutInSet } from "./homeFurniture";
@@ -148,6 +151,12 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
   const { bindRun, runButton } = useRunMode();
   const room = useRef<HomeHandle | null>(null);
   const where = useRef<SpotId>(startSpot ?? "play");
+  /* SC10-07: the room follows the same clock and admin hours as the City (window sky, dimmer evenings). */
+  const { rules: timeRules } = useCityTime();
+  const phase = useDayPhase(timeRules);
+  const phaseNow = useRef(phase);
+  phaseNow.current = phase;
+  useEffect(() => room.current?.setPhase?.(phase), [phase]);
 
   /* Moving the furniture: the room as this child has it, and the piece chosen to move. */
   const [layout, setLayoutState] = useState<Layout>(() => loadHomeLayout(learner));
@@ -648,6 +657,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
                 onReady={(handle) => {
                   const first = room.current === null;
                   room.current = handle;
+                  handle.setPhase?.(phaseNow.current);
                   bindRun(handle);
                   handle.onQuiet = () => quiet.current();
                   handle.setPastimes?.(pastimesOn.current);
@@ -691,6 +701,9 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
                   if (spot) go(spot.id);
                 }}
               />
+              {phase === "night" && !choosing && !open && !arranging && !trying && (
+                <GlassNotice icon={<Moon />}>{t("world.city.time.rest")}</GlassNotice>
+              )}
               {!choosing && !open && !arranging && !trying && (
                 <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
               )}
