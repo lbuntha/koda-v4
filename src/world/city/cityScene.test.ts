@@ -57,6 +57,25 @@ async function play(handle: ReturnType<typeof city>["city"], done: Promise<unkno
 }
 
 describe("Koda City scene", () => {
+  it("turns the plaza signals red for Koda and reopens the road after the walk", async () => {
+    const { city: c, ctx } = city(true, { layout: classic, visitors: [] });
+    try {
+      const stripes = ctx.scene.getObjectByName("city-crosswalks") as three.InstancedMesh;
+      const lights = ctx.scene.getObjectByName("city-traffic-lights") as three.InstancedMesh;
+      expect(stripes.count).toBeGreaterThan(0);
+      const initial = lights.instanceColor!.array.slice();
+      const version = lights.instanceColor!.version;
+      const trip = c.walkTo("school");
+      expect(await play(c, trip)).toBe(true);
+      expect(await trip).toBe("there");
+      expect(lights.instanceColor!.version).toBeGreaterThan(version);
+      for (let i = 0; i < 180; i++) c.update(1 / 60, i / 60);
+      expect(lights.instanceColor!.array).toEqual(initial);
+    } finally {
+      c.dispose();
+    }
+  });
+
   it.each([classic, classicV2])("keeps the plaza bus stops clear of lamps on revision $revision", layout => {
     const { city: c } = city(true, { layout });
     try {

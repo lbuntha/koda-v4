@@ -1,3 +1,5 @@
+import { crossingSignals } from "./crossingSignals";
+import { crossingView } from "./crossingView";
 import { cityTraffic, vehicleLookAhead } from "./cityTraffic";
 import { residentCount } from "./residentBudget";
 import { residentBenches } from "./residentBenches";
@@ -128,6 +130,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
     const { roads, surface, RIVER } = cityScenery(kit, buildings);
     const traffic = cityTraffic(kit.CITY, roads);
+    const signals = crossingSignals(traffic.crossings, kit.CITY.paths.ring.r);
+    const drawSignals = crossingView(kit, roads, signals.lights);
     /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */
     const objects = cityObjects(kit.CITY);
     for (const object of objects) {
@@ -182,6 +186,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       for (const [x, z] of [[-0.3, -0.32], [0.3, -0.32], [-0.3, 0.32], [0.3, 0.32]] as const) add(car, new CylinderGeometry(0.12, 0.12, 0.08, 10), "#1f2937", x, 0.13, z).rotation.z = Math.PI / 2;
       car.scale.setScalar(0.85);
       const entry = { g: car, angle: (i / 4) * Math.PI * 2, speed: 0.22 + i * 0.03, pace: 1 };
+      // Stationary cars in reduced motion must leave the crossings clear.
+      if (!motion) entry.angle = traffic.bus?.stops[i]?.angle ?? entry.angle;
       const start = traffic.position(entry.angle);
       car.position.set(start.x, 0, start.z);
       car.rotation.y = -entry.angle;
@@ -270,7 +276,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         : spots[Math.floor(wander() * spots.length)];
       const actor = createActor(surface.recover(start, ENTRANCE), wander() * 6, "standard", { surface: surface.step });
       crowd.add({ id: visitor.id, at: () => actor.pose(), radius: 0.35 });
-      actor.steer(crowd.steerFor(visitor.id));
+      actor.steer(signals.steer(crowd.steerFor(visitor.id)));
       /* Neighbours keep out of buildings, the fountain, trees and lamps too. */
       actor.solids(solids, { radius: 0.3 });
       // Explicit visitors keep their existing unscheduled behaviour.
@@ -324,7 +330,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const koda = createActor({ x: ENTRANCE.x, y: 0, z: ENTRANCE.z }, Math.PI, "planted", { expressive: motion, surface: surface.step });
     koda.restFacing(Math.PI);
     crowd.add({ id: "koda", at: () => koda.pose(), radius: 0.4 });
-    koda.steer(crowd.steerFor("koda"));
+    koda.steer(signals.steer(crowd.steerFor("koda")));
     koda.solids(solids, { radius: 0.3 });
     const dust = createDust(three, root, "#e7dccb");
     /** Where a drag on Koda has turned Koda to (null once Koda walks). */
@@ -475,7 +481,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           const crowdId = `city-friend-${value.generation}`;
           g.name = crowdId;
           actor.solids(solids, { radius: 0.3 });
-          actor.steer(crowd.steerFor(crowdId));
+          actor.steer(signals.steer(crowd.steerFor(crowdId)));
           crowd.add({ id: crowdId, at: () => actor.pose(), radius: 0.35 });
           friend = { id: value.id, crowdId, generation: value.generation, revision: -1, g, actor, visual, label: "", dressed: false };
           friends.set(value.id, friend);
@@ -812,12 +818,17 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       update(dt) {
         for (const d of doors.values()) d.update(dt);
         for (const p of portals.values()) p.update(dt);
+        const walkers: RoadPoint[] = [koda.pose()];
+        for (const p of people) if (p.g.visible) walkers.push(p.actor.pose());
+        for (const friend of friends.values()) walkers.push(friend.actor.pose());
+        signals.update(dt, walkers, motion ? cars.map(car => car.g.position) : []);
+        drawSignals();
         cars.forEach((car, i) => {
           /* Someone crossing the road ahead: the car slows and waits. */
           const heading = { x: -Math.sin(car.angle), z: Math.cos(car.angle) };
           const stop = crowd.blocked(`car-${i}`, car.g.position, heading, vehicleLookAhead);
           car.pace += ((stop ? 0 : 1) - car.pace) * Math.min(1, dt * 4);
-          car.angle += car.speed * car.pace * dt * (motion ? 1 : 0);
+          if (motion) car.angle = signals.advance(car.angle, car.speed * car.pace * dt);
           const at = traffic.position(car.angle);
           car.g.position.set(at.x, 0, at.z);
           car.g.rotation.y = -car.angle;

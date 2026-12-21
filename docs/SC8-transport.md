@@ -30,9 +30,21 @@ are metres. Cars and the future bus use the same `position(angle)`.
 | Vehicle already crossing | clear | No new entrants until the vehicle exits |
 | Both already crossing | hold | No new entrants while the conflict clears |
 
-The signal controller should retain a pedestrian request until it can grant
-the walk phase. SC8-00 defines the decision function. Signal timing, visible
-crossings, boarding and ride controls are follow-up work.
+## SC8-01 · Plaza signals
+
+The upper red light tells approaching vehicles to stop. The lower green
+light lets cars proceed subject to the existing crowd check. Nearby paths
+within 1.7 metres share a signal. The stripes mark the plaza crossings.
+
+Koda, friends and residents request a crossing automatically when heading
+towards it within 2.8 metres. They renew the request while waiting so a
+redirect or departure can release it. A car already within 1.55 metres of
+the crossing clears it first. Approaching cars stop 1.85 metres before
+the centre. The walk phase lasts at least two seconds and stays active
+while pedestrians occupy the crossing.
+
+Reduced motion parks the cars beside the plaza stops and excludes them
+from the signal controller. Boarding and ride controls remain future work.
 
 ## Learning journey
 
