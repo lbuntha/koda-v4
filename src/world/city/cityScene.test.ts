@@ -57,6 +57,21 @@ async function play(handle: ReturnType<typeof city>["city"], done: Promise<unkno
 }
 
 describe("Koda City scene", () => {
+  it.each([classic, classicV2])("keeps the plaza bus stops clear of lamps on revision $revision", layout => {
+    const { city: c } = city(true, { layout });
+    try {
+      const stops = c.traffic.bus?.stops;
+      expect(stops?.map(s => s.id)).toEqual(["east", "south", "west", "north"]);
+      for (const stop of stops!) {
+        for (const lamp of c.roads.hazards!) {
+          expect(closest(stop.at, stop.wait, lamp).d, stop.id).toBeGreaterThan(lamp.r + 0.35);
+        }
+      }
+    } finally {
+      c.dispose();
+    }
+  });
+
   it("lets the child tap every place, and nothing else", () => {
     const { city: c } = city();
     const places = CITY_PLACES.map((p) => `place:${p.id}`);

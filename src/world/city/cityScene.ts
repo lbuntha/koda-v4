@@ -1,3 +1,4 @@
+import { cityTraffic, vehicleLookAhead } from "./cityTraffic";
 import { residentCount } from "./residentBudget";
 import { residentBenches } from "./residentBenches";
 import { doorFrame, routePreview } from "./tripCamera";
@@ -68,6 +69,7 @@ export interface CityHandle extends PlaceHandle {
   readonly arrived: Promise<void>;
   /** The city's paths (where everyone walks), for a map. */
   readonly roads: Roads;
+  readonly traffic: ReturnType<typeof cityTraffic>;
   /** Where everyone else is now: other Kodas and cars. */
   others(): { x: number; z: number; radius: number }[];
   /** Zoom the view (above 1 = closer): the page's + / − buttons. */
@@ -124,7 +126,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const framing = kit.CITY.camera;
     const buildings = cityBuildings(kit);
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
-    const { roads, surface, ROAD, RIVER } = cityScenery(kit, buildings);
+    const { roads, surface, RIVER } = cityScenery(kit, buildings);
+    const traffic = cityTraffic(kit.CITY, roads);
     /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */
     const objects = cityObjects(kit.CITY);
     for (const object of objects) {
@@ -179,6 +182,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       for (const [x, z] of [[-0.3, -0.32], [0.3, -0.32], [-0.3, 0.32], [0.3, 0.32]] as const) add(car, new CylinderGeometry(0.12, 0.12, 0.08, 10), "#1f2937", x, 0.13, z).rotation.z = Math.PI / 2;
       car.scale.setScalar(0.85);
       const entry = { g: car, angle: (i / 4) * Math.PI * 2, speed: 0.22 + i * 0.03, pace: 1 };
+      const start = traffic.position(entry.angle);
+      car.position.set(start.x, 0, start.z);
+      car.rotation.y = -entry.angle;
       cars.push(entry);
       crowd.add({ id: `car-${i}`, at: () => ({ x: car.position.x, z: car.position.z }), radius: 0.6 });
     });
@@ -647,6 +653,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       zoom: (factor) => view.zoomBy(factor),
       roads,
+      traffic,
       others: () => [
         ...people.filter((p) => p.g.visible).map((p) => ({ ...p.actor.pose(), radius: 0.35 })),
         ...Array.from(friends.values(), ({ actor }) => ({ ...actor.pose(), radius: 0.35 })),
@@ -808,11 +815,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         cars.forEach((car, i) => {
           /* Someone crossing the road ahead: the car slows and waits. */
           const heading = { x: -Math.sin(car.angle), z: Math.cos(car.angle) };
-          const stop = crowd.blocked(`car-${i}`, { x: car.g.position.x, z: car.g.position.z }, heading, 2.6);
+          const stop = crowd.blocked(`car-${i}`, car.g.position, heading, vehicleLookAhead);
           car.pace += ((stop ? 0 : 1) - car.pace) * Math.min(1, dt * 4);
           car.angle += car.speed * car.pace * dt * (motion ? 1 : 0);
-          const r = ROAD.r;
-          car.g.position.set(Math.cos(car.angle) * r, 0, Math.sin(car.angle) * r);
+          const at = traffic.position(car.angle);
+          car.g.position.set(at.x, 0, at.z);
           car.g.rotation.y = -car.angle;
         });
         if (motion) {
