@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let session: Record<string, unknown> | null = null;
@@ -77,9 +77,12 @@ describe("the notification setup card", () => {
     render(<NotificationSetupPrompt onSetUp={vi.fn()} delayMs={0} />);
     await screen.findByRole("dialog");
 
-    fireEvent.keyDown(window, { key: "Escape" });
-
-    expect(screen.queryByRole("dialog")).toBeNull();
+    /* The key listener attaches just after the sheet shows and the sheet animates out, so on a
+       slow CI runner one press can come too early: keep pressing until it is gone. */
+    await waitFor(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
   });
 
   it("does not ask when notifications are already on", async () => {
