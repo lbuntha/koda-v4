@@ -7388,7 +7388,26 @@
       "open": "Open"
     },
     "pagesShort": "{read}/{total} pages",
-    "right": "{right}/{total} right"
+    "right": "{right}/{total} right",
+    "growth": {
+      "title": "This week's growth",
+      "intro": "Practice, fixing mistakes and remembering are counted separately.",
+      "days": {
+        "one": "day practised",
+        "other": "days practised"
+      },
+      "fixed": {
+        "one": "mistake fixed",
+        "other": "mistakes fixed"
+      },
+      "remembered": {
+        "one": "review remembered",
+        "other": "reviews remembered"
+      },
+      "fixedLine": "Fixed",
+      "rememberedLine": "Remembered",
+      "empty": "Fixes and remembered reviews show up after practice on later days."
+    }
   },
   "voiceStudio": {
     "gradeCap": "Make voice for",
@@ -8569,7 +8588,19 @@
         "start": "Start here",
         "later": "Later",
         "chooseAnother": "Choose another",
-        "unavailable": "This activity is unavailable right now."
+        "unavailable": "This activity is unavailable right now.",
+        "why": {
+          "dueReview": "You learnt this {when}. A quick review helps it stick.",
+          "warmUp": "A quick warm-up to start.",
+          "fix": "You missed a question here {when}. Try a new one.",
+          "read": "You’ve read {pages} pages. Keep going!"
+        },
+        "when": {
+          "today": "today",
+          "yesterday": "yesterday",
+          "days": "{n} days ago",
+          "earlier": "a while ago"
+        }
       },
       "classic": "Koda City Classic",
       "friend": "Friend",
@@ -8606,7 +8637,32 @@
       "justWalk": "Just walk around",
       "goInto": "Go into {place}?",
       "soonHere": "{place} opens soon!",
-      "ok": "OK"
+      "ok": "OK",
+      "recap": {
+        "title": "How did it go?",
+        "from": "Back from {place}",
+        "practised": "You practised",
+        "easier": "Got easier",
+        "today": "Today",
+        "next": "Next",
+        "fixed": "Fixed",
+        "remembered": "Remembered",
+        "rounds": {
+          "one": "{count} round",
+          "other": "{count} rounds"
+        },
+        "minutes": "{count} min",
+        "pages": {
+          "one": "{count} page",
+          "other": "{count} pages"
+        },
+        "effort": {
+          "one": "You learnt for {count} minute today. Keep going!",
+          "other": "You learnt for {count} minutes today. Keep going!"
+        },
+        "done": "Done for now",
+        "nextStep": "Next step"
+      }
     },
     "dance": {
       "intro": "A quick dance break! Koda shows a move, you do it for real.",

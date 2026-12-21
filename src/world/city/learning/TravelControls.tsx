@@ -13,13 +13,15 @@ export interface TravelControlsProps extends Pick<ActivityCardProps, "title" | "
   onWalk: (place: CityPlaceId) => void;
   onStartHere: () => void;
   onChangeVenue: () => void;
+  /** Why this step, under the title (SC9-01). */
+  reason?: string;
 }
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-800";
 
 /** Only the caller changes the selection, starts the activity or moves the actor. */
 export function TravelControls({
-  title, minutes, destination, selected, walkSeconds, tripStatus, onWalk, onStartHere, onChangeVenue,
+  title, minutes, destination, selected, walkSeconds, tripStatus, onWalk, onStartHere, onChangeVenue, reason,
 }: TravelControlsProps) {
   const { t } = useT();
   const heading = useId();
@@ -34,6 +36,7 @@ export function TravelControls({
   return (
     <section data-walking={walking || undefined} aria-labelledby={heading} className="min-w-0 space-y-3 text-slate-900 [overflow-wrap:anywhere]">
       <h2 id={heading} className={walking ? "text-base font-black" : "text-xl font-black leading-snug"}>{title}</h2>
+      {reason && destination.status !== "unavailable" && <p className="text-sm font-medium leading-relaxed text-slate-600">{reason}</p>}
       {destination.status === "unavailable" ? (
         <p role="status">{t("world.city.travel.unavailable")}</p>
       ) : (

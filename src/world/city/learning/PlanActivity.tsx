@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { MissionPlanCard } from "../../../components/learn/MissionPlanCard";
 import type { PlanLessonLabel } from "../../../components/learn/TodayPlanCard";
 import type { useTodayPlan } from "../../../components/learn/useTodayPlan";
-import { useT } from "../../../lib/i18n";
-import { activeLearnerId } from "../../../lib/learning/learningLog";
+import { formatNumber, useT } from "../../../lib/i18n";
+import { activeLearnerId, LearningLog, localDayOf } from "../../../lib/learning/learningLog";
+import { readReview } from "../../../lib/learning/review";
 import { useStudyGate } from "../../../lib/sessionTime";
 import { GlassProgress } from "../../../skills/kit/world3d/ui/GlassProgress";
 import { stepKey, type PlanStep } from "../../../lib/todayPlan";
@@ -16,6 +17,9 @@ import { resolveDestinations } from "./destinations";
 import { launchActivity } from "./launch";
 import { recommendActivity, selectActivity } from "./plan";
 import type { LearningActivity } from "./types";
+import { growthFor } from "./growth";
+import { whyFor, type Why } from "./why";
+import { CityRecap } from "./CityRecap";
 
 export interface PlanJourney {
   travel: CityTravel;
@@ -52,8 +56,28 @@ function markCheered(key: string) {
   } catch { /* private mode: the line may show again, nothing else changes */ }
 }
 
+/** "yesterday", "3 days ago": how long since, in the child's words. */
+function whenText(t: ReturnType<typeof useT>["t"], language: string, days: number): string {
+  if (days <= 0) return t("world.city.activity.when.today");
+  if (days === 1) return t("world.city.activity.when.yesterday");
+  if (days < 14) return t("world.city.activity.when.days", { n: formatNumber(days, language) });
+  return t("world.city.activity.when.earlier");
+}
+
+function whyText(t: ReturnType<typeof useT>["t"], language: string, why: Why): string {
+  switch (why.id) {
+    case "dueReview":
+    case "fix":
+      return t(`world.city.activity.why.${why.id}`, { when: whenText(t, language, why.daysAgo) });
+    case "read":
+      return t("world.city.activity.why.read", { pages: formatNumber(why.pages, language) });
+    case "warmUp":
+      return t("world.city.activity.why.warmUp");
+  }
+}
+
 export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClose, onHome, back }: Props) {
-  const { t } = useT();
+  const { t, language } = useT();
   const gate = useStudyGate();
   const [choice, setChoice] = useState<LearningActivity | null>(null);
   const [showPlan, setShowPlan] = useState(false);
@@ -67,6 +91,9 @@ export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClos
   // Read once on arrival back; remembered after the line has been shown.
   const [cheer] = useState(() => cheerFor !== null && !cheered(cheerFor));
   useEffect(() => { if (cheer && cheerFor) markCheered(cheerFor); }, [cheer, cheerFor]);
+  /* SC9-02: the first time back after finishing a step, "How did it go?"
+     comes first; Next step or Done for now leaves it. */
+  const [recap, setRecap] = useState(cheer);
   if (!plan || learner !== activeLearnerId()) return null;
 
   const availablePlaces = visitablePlaces().map(place => place.id);
@@ -102,11 +129,36 @@ export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClos
     live.refresh();
   }
 
+  const titleFor = (step: PlanStep) =>
+    (step.ref ? lessonLabel(step.ref)?.title : step.kind === "puzzle" ? t("wordGuess.title") : step.title) || t(`todayPlan.kind.${step.kind}`);
+  /* SC9-01: the reason from this child's own records, read on the device so it
+     works offline; the plain sentence when they show nothing. After a break,
+     the welcome-back line comes first. */
+  const reasonFor = (step: PlanStep) => {
+    if (plan.welcomeBack) return t("todayPlan.welcomeBack");
+    const review = readReview(learner);
+    const books = growthFor({ learner, events: LearningLog.all(), review, days: 7 }).practised.books;
+    const why = whyFor({ step, review, books, today: localDayOf(new Date()) });
+    return why ? whyText(t, language, why) : t(`world.city.activity.reason.${step.kind}`);
+  };
+
+  /* "Next" follows the whole plan, not only this door: a book still waiting at
+     the Library is next even when the School has nothing more. */
+  if (recap) {
+    return (
+      <CityRecap growth={growthFor({ learner, events: LearningLog.all(), review: readReview(learner), days: 1 })}
+        place={venue} steps={plan.steps} lessonLabel={lessonLabel}
+        next={recommendation.status === "next"
+          ? { title: titleFor(recommendation.activity.step), reason: reasonFor(recommendation.activity.step) } : null}
+        onNext={() => setRecap(false)} onDone={onClose} onHome={onHome} />
+    );
+  }
+
   const allDone = plan.steps.length > 0 && plan.steps.every((_, i) => done[i]);
   /* One plain line about the step just studied, or the whole day. */
   const backLine = allDone
     ? t("world.city.return.allDone")
-    : cheer ? t("world.city.return.done")
+    /* A finished step was already celebrated on the recap card (SC9-02). */
     : backIndex >= 0 && !backDone ? t("world.city.return.notYet")
     : null;
   const note = backLine && <p role="status" className="text-sm font-bold text-violet-900">{backLine}</p>;
@@ -133,15 +185,16 @@ export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClos
   const selected = activity;
   const finished = done.filter(Boolean).length;
   const { step } = selected;
-  const title = step.ref ? lessonLabel(step.ref)?.title : step.kind === "puzzle" ? t("wordGuess.title") : step.title;
+  const title = titleFor(step);
+  const reason = reasonFor(step);
   return (
     <div className="space-y-3 city-plan">
       {note}
       <div className="city-plan-progress"><GlassProgress done={finished} total={plan.steps.length}
         label={t("todayPlan.progress", { done: finished, total: plan.steps.length })} /></div>
       {journey ? <>
-        <CityTravelControls {...journey} activity={selected} destination={destinationFor(step)}
-          title={title || t(`todayPlan.kind.${step.kind}`)} onStart={start}
+        <CityTravelControls {...journey} activity={selected} destination={destinationFor(step)} reason={reason}
+          title={title} onStart={start}
           onArrival={(arrival, place) => { setArrived(true); journey.onArrival(arrival, place); }} />
         <div className="grid grid-cols-2 gap-1">
           <GlassButton quiet onClick={onClose}>{t("world.city.activity.later")}</GlassButton>
@@ -151,8 +204,8 @@ export function PlanActivity({ live, venue, journey, lessonLabel, onStep, onClos
         </div>
       </> : <ActivityCard
         key={JSON.stringify([selected.id, step.kind, step.collectionId])}
-        title={title || t(`todayPlan.kind.${step.kind}`)}
-        reason={plan.welcomeBack ? t("todayPlan.welcomeBack") : t(`world.city.activity.reason.${step.kind}`)}
+        title={title}
+        reason={reason}
         minutes={selected.minutes}
         destination={destinationFor(step)}
         onAction={action => {

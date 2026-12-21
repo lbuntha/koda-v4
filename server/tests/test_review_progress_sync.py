@@ -36,3 +36,21 @@ def test_fixed_is_a_capped_union_and_junk_is_ignored():
     assert len(merged["fixed"]) == REVIEW_FIXED_CAP
     assert merged["fixed"][-1]["key"] == "late"
     assert merged["mistakes"] == {}
+
+
+def remembered(concept, day):
+    return {"conceptKey": concept, "skillId": "s", "lessonId": "l", "step": 1, "day": day}
+
+
+def test_remembered_is_a_capped_sorted_union():
+    tablet = {"remembered": [remembered("x", "2026-11-22"), remembered("y", "2026-11-20"), "junk", {"conceptKey": 3}]}
+    phone = {"remembered": [remembered("x", "2026-11-22"), remembered("z", "2026-11-21")]}
+    merged = merge_review_progress(tablet, phone)
+    assert [r["conceptKey"] for r in merged["remembered"]] == ["y", "z", "x"]
+    many = {"remembered": [remembered(f"c{i}", f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}") for i in range(REVIEW_FIXED_CAP + 20)]}
+    assert len(merge_review_progress(many, {})["remembered"]) == REVIEW_FIXED_CAP
+
+
+def test_a_store_from_an_older_app_has_no_remembered_and_still_merges():
+    merged = merge_review_progress({"fixed": []}, {"mistakes": {}})
+    assert merged["remembered"] == []

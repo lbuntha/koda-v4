@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MissionPlanCard } from "../../../components/learn/MissionPlanCard";
 import { setActiveLearner } from "../../../lib/learning/learningLog";
+import { addDays } from "../../../lib/learning/review";
+import { PreferencesAPI } from "../../../lib/preferences";
 import { KodaHomePage } from "../../home/KodaHomePage";
 import { KodaCityPage } from "../KodaCityPage";
 import { exampleSteps } from "./fixtures";
@@ -126,5 +128,44 @@ describe("world activity choices", () => {
     fireEvent.click(screen.getByRole("button", { name: "Go in" }));
     await vi.waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: opens }, id));
     expect(launch).toHaveBeenCalledOnce();
+  });
+});
+
+describe("why this step (SC9-01)", () => {
+  afterEach(() => PreferencesAPI.update({ language: "en" }));
+
+  const missedYesterday = () => {
+    const day = addDays(live.plan.day, -1);
+    localStorage.setItem(`koda_review_v1__${live.learner}`, JSON.stringify({
+      version: 1, topics: {}, fixed: [],
+      mistakes: { [exampleSteps.fix.ref]: {
+        key: exampleSteps.fix.ref, skillId: "addition", lessonId: "doubles", activityId: "a", conceptKey: "add-doubles",
+        examples: [], firstDay: day, lastWrongDay: day, misses: 1, rightDays: [], dueDay: live.plan.day,
+      } },
+    }));
+  };
+
+  it("says when the mistake to fix was made, at Home and in Khmer", async () => {
+    live.plan.steps = [{ ...exampleSteps.fix }];
+    live.done = [false];
+    missedYesterday();
+    await openPlan("Home");
+    expect(screen.getByText("You missed a question here yesterday. Try a new one.")).toBeTruthy();
+    PreferencesAPI.update({ language: "km" });
+    expect(await screen.findByText("អ្នកឆ្លើយខុសនៅមេរៀននេះកាលពីម្សិលមិញ។ សាកសំណួរថ្មីមួយ។")).toBeTruthy();
+  });
+
+  it("calls a review that is not due a warm-up, at City Hall too", async () => {
+    live.plan.steps = [{ ...exampleSteps.review }];
+    live.done = [false];
+    await openPlan("City Hall");
+    expect(screen.getByText("A quick warm-up to start.")).toBeTruthy();
+  });
+
+  it("keeps the plain sentence when the records show nothing", async () => {
+    live.plan.steps = [{ ...exampleSteps.fix }];
+    live.done = [false];
+    await openPlan("Home");
+    expect(screen.getByText("Try a question you missed earlier.")).toBeTruthy();
   });
 });

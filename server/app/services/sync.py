@@ -193,7 +193,7 @@ def merge_review_progress(existing: dict[str, Any], incoming: dict[str, Any]) ->
     """Two devices' review records for one child, joined.
 
     Each mistake and topic keeps the copy with the later `updatedAt` (the
-    incoming one on a tie). `fixed` is the union of both lists. A mistake that
+    incoming one on a tie). `fixed` and `remembered` are unions of both lists. A mistake that
     either device has fixed since its last slip stays fixed rather than being
     brought back by the other device's older copy. Mirrors `mergeStores` in
     `src/lib/learning/review.ts`.
@@ -237,7 +237,22 @@ def merge_review_progress(existing: dict[str, Any], incoming: dict[str, Any]) ->
     old_t, new_t = entries(existing, "topics"), entries(incoming, "topics")
     topics = {key: newer(old_t.get(key), new_t.get(key)) for key in {*old_t, *new_t}}
 
-    return {"version": 1, "mistakes": mistakes, "topics": topics, "fixed": fixed}
+    # Reviews remembered on their due day (SC9): a union like `fixed`, one line
+    # per topic and day. A store from before the list existed has none.
+    once: set[str] = set()
+    remembered: list[dict[str, Any]] = []
+    for item in [*(existing.get("remembered") or []), *(incoming.get("remembered") or [])]:
+        if not isinstance(item, dict) or not isinstance(item.get("conceptKey"), str) or not isinstance(item.get("day"), str):
+            continue
+        ident = f"{item['conceptKey']}@{item['day']}"
+        if ident in once:
+            continue
+        once.add(ident)
+        remembered.append(item)
+    remembered.sort(key=lambda r: r["day"])
+    remembered = remembered[-REVIEW_FIXED_CAP:]
+
+    return {"version": 1, "mistakes": mistakes, "topics": topics, "fixed": fixed, "remembered": remembered}
 
 
 def merge_progress(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:

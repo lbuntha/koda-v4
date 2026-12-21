@@ -71,4 +71,13 @@ describe("LearningJournal", () => {
     render(<LearningJournal learnerId="l_1" learnerName="Dara" />);
     expect(screen.queryByRole("button", { name: /The Little Cat/ })).toBeNull();
   });
+
+  it("adds the week's growth for a grown-up only (SC9-03)", async () => {
+    const { LearningJournal } = await import("./LearningJournal");
+    const { unmount } = render(<LearningJournal learnerId="l_1" learnerName="Dara" />);
+    expect(screen.getByRole("region", { name: "This week's growth" })).toBeTruthy();
+    unmount();
+    render(<LearningJournal learnerId="l_1" />);
+    expect(screen.queryByRole("region", { name: "This week's growth" })).toBeNull();
+  });
 });
