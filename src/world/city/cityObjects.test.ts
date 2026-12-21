@@ -23,3 +23,9 @@ it("puts a reading spot in front of every sign, facing the board (SC4-02)", () =
     expect(sign.facing).toBeCloseTo(Math.PI);
   }
 });
+
+it("makes each flower bed a practice spot (SC4-03)", () => {
+  const gardens = cityObjects(classic).filter((o) => o.kind === "garden");
+  expect(gardens.map((g) => g.at)).toEqual(classic.scenery.town!.gardens);
+  for (const garden of gardens) expect(garden.reach).toBeGreaterThan(5);
+});

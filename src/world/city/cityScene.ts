@@ -69,7 +69,7 @@ export interface CityHandle extends PlaceHandle {
   readonly objects: readonly PublicObject[];
   /** Koda walks to a bench and sits. False when another tap took over first. */
   sit(pickId: string): Promise<boolean>;
-  /** Koda walks up to a sign and faces it, ready to read. False when another tap took over first. */
+  /** Koda walks up to a sign or a flower bed and faces it. False when another tap took over first. */
   lookAt(pickId: string): Promise<boolean>;
   /** Koda gets up from a seat. Any later walk gets up first anyway. */
   getUp(): void;
@@ -117,11 +117,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */
     const objects = cityObjects(kit.CITY);
     for (const object of objects) {
-      const sign = object.kind === "sign";
-      const hit = sign
-        ? new three.Mesh(new three.BoxGeometry(1.5, 2.2, 0.9), new three.MeshBasicMaterial({ visible: false }))
-        : new three.Mesh(new three.BoxGeometry(2.2, 1.2, 1.1), new three.MeshBasicMaterial({ visible: false }));
-      hit.position.set(object.at.x, sign ? 1.1 : 0.6, object.at.z);
+      const sign = object.kind === "sign", garden = object.kind === "garden";
+      const [w, h, d] = sign ? [1.5, 2.2, 0.9] : garden ? [10, 1, 7] : [2.2, 1.2, 1.1];
+      const hit = new three.Mesh(new three.BoxGeometry(w, h, d), new three.MeshBasicMaterial({ visible: false }));
+      hit.position.set(object.at.x, h / 2, object.at.z);
       hit.name = objectPickId(object);
       root.add(hit);
       pickables.set(hit.name, hit);
@@ -534,7 +533,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         let dx = from.x - object.at.x, dz = from.z - object.at.z;
         const far = Math.hypot(dx, dz);
         if (far < 0.2) [dx, dz] = [object.stand.x - object.at.x, object.stand.z - object.at.z];
-        const scale = 1.1 / (Math.hypot(dx, dz) || 1);
+        const scale = (object.reach ?? 1.1) / (Math.hypot(dx, dz) || 1);
         const spot = { x: object.at.x + dx * scale, y: 0, z: object.at.z + dz * scale };
         const board = { x: object.at.x, y: 0, z: object.at.z };
         if (motion) {

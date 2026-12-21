@@ -67,6 +67,19 @@ describe("Koda City scene", () => {
     c.dispose();
   });
 
+  it("walks Koda to the edge of each flower bed, facing it (SC4-03)", async () => {
+    const { city: c, avatar } = city(true, { visitors: [] });
+    for (const bed of c.objects.filter((o) => o.kind === "garden")) {
+      const there = c.lookAt(`object:${bed.id}`);
+      expect(await play(c, there), bed.id).toBe(true);
+      expect(await there, bed.id).toBe(true);
+      const off = Math.hypot(avatar.root.position.x - bed.at.x, avatar.root.position.z - bed.at.z);
+      expect(off, bed.id).toBeGreaterThan(4.5);
+      expect(off, bed.id).toBeLessThan(6.5);
+    }
+    c.dispose();
+  });
+
   it("walks Koda up to a tapped sign and turns to read it (SC4-02)", async () => {
     const { city: c, avatar } = city(true, { visitors: [] });
     for (const sign of c.objects.filter((o) => o.kind === "sign")) {

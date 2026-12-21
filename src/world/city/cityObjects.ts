@@ -26,5 +26,14 @@ export function cityObjects(city: CityLayout): PublicObject[] {
     stand: { x, y: 0, z: z + 1.1 },
     facing: Math.PI,
   }));
-  return [...benches, ...signs];
+  /* A flower bed is 10 × 7 m: Koda stops at its edge, clear of the planters. */
+  const gardens = town.gardens.map(({ x, z }, i): PublicObject => ({
+    id: `garden-${i}`,
+    kind: "garden",
+    at: { x, z },
+    stand: { x, y: 0, z: z + 4.6 },
+    facing: Math.PI,
+    reach: 5.6,
+  }));
+  return [...benches, ...signs, ...gardens];
 }

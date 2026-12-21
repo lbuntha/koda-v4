@@ -5,6 +5,7 @@ import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Users } from "lucide-react";
 import { useT } from "../../lib/i18n";
+import { GardenPractice } from "./GardenPractice";
 import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, type SignCard } from "./signCards";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { World3D } from "../../skills/kit/world3d/World3D";
@@ -117,6 +118,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   /** SC4-01: Koda is sitting on a bench. Rest counts for nothing: no coins, XP or minutes. */
   const [resting, setResting] = useState(false);
   /** SC4-02: the sign card Koda is reading. Reading leaves only a private mark on this device. */
+  /** SC4-03: practising at a flower bed. Practice only: nothing is paid or counted. */
+  const [practising, setPractising] = useState(false);
   const [reading, setReading] = useState<{ card: SignCard; fresh: boolean; found: number } | null>(null);
   /** Koda has stopped to think where to go. */
   const [wondering, setWondering] = useState(false);
@@ -141,6 +144,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     trip.current += 1;
     setResting(false);
     setReading(null);
+    setPractising(false);
     publish({ state: "idle" });
     setGoing(null);
     setAt(null);
@@ -282,6 +286,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 if (id.startsWith("object:")) {
                   stop();
                   const mine = trip.current;
+                  if (id.startsWith("object:garden-")) {
+                    void city.current?.lookAt(id).then((there) => {
+                      if (there && mounted.current && mine === trip.current) setPractising(true);
+                    });
+                    return;
+                  }
                   const sign = /^object:sign-(\d+)$/.exec(id);
                   if (sign) {
                     void city.current?.lookAt(id).then((there) => {
@@ -321,8 +331,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               </div>
             )}
             {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
-            {!missionsOpen && !friendsOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
-            {!missionsOpen && !friendsOpen && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+            {!missionsOpen && !friendsOpen && !practising && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
+            {!missionsOpen && !friendsOpen && !practising && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>}
             {friendsOpen && online?.enabled && (
@@ -356,6 +366,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               <ChoiceBubble leaving={thinking.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t)} current={going}
                 onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
             )}
+            {practising && !missionsOpen && !friendsOpen && <GardenPractice onClose={() => setPractising(false)} />}
             {reading && !missionsOpen && !friendsOpen && (
               <GlassBubble title={language === "km" ? reading.card.km : reading.card.en} actions={[
                 { label: t("world.city.objects.close"), primary: true, onClick: () => setReading(null) },

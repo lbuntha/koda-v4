@@ -111,7 +111,7 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC4-00 | A | SC3-03 | Done on `sc4/01-bench`. Objects as kit data (`kit/world3d/objects`): kind, place, action and credit. No object can give coins, XP, minutes or a plan step. |
 | SC4-01 | A | SC4-00 | Done on `sc4/01-bench`. Tap a bench: Koda walks over and sits; "Koda is having a rest." with Get up. Counts for nothing. |
 | SC4-02 | A | SC4-00 | Done on `sc4/01-bench`. Signs: a short word or fact card in English and Khmer; a private "discovered" mark only. Owner reviews the text and records voices. |
-| SC4-03 | A | SC4-00 | Gardens: a one-minute practice such as counting flowers. No XP or coins for now; small XP can be added later. |
+| SC4-03 | A | SC4-00 | Done on `sc4/01-bench`. Gardens: a one-minute practice such as counting flowers. No XP or coins for now; small XP can be added later. |
 | SC4-04 | A | SC4-00 | Playground: Koda plays (spin, dance, cheer). Counts for nothing. |
 | SC4-05 | A | SC4-01..04 | Both languages, phone width, reduced motion, no 3D, friends nearby; nothing private in presence. |
 

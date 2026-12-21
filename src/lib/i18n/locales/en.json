@@ -8519,6 +8519,17 @@
         "notYet": "Not finished yet. You can carry on.",
         "allDone": "All done for today. Time for a break!"
       },
+      "garden": {
+        "title": "Garden practice",
+        "step": "{n} of {total}",
+        "picture": "Flowers in the garden",
+        "count": "How many flowers?",
+        "add": "How many flowers in both beds?",
+        "rows": "How many flowers in all?",
+        "right": "Yes!",
+        "wrong": "Not quite. Count again.",
+        "done": "Well done! Come back to practise any time."
+      },
       "objects": {
         "resting": "Koda is having a rest.",
         "getUp": "Get up",

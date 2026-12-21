@@ -37,6 +37,8 @@ export interface PublicObject {
   /** For anything Koda looks at (a sign): where Koda stands, and the way Koda then faces. */
   stand?: { x: number; y: number; z: number };
   facing?: number;
+  /** How far from its middle Koda stops to use it: a signpost is close, a flower bed wide. */
+  reach?: number;
 }
 
 /** The pick id a world uses for an object, so a tap can tell objects from places. */
