@@ -15,6 +15,8 @@ import type { Door } from "../../skills/kit/world3d/props/door";
 import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv } from "../../skills/kit/world3d/activities/activities";
 import { objectPickId, type PlayMove, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
 import { cityObjects } from "./cityObjects";
+import { cardFor, signArt } from "./signCards";
+import { svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { roadRoute, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { createNearby } from "../../skills/kit/world3d/activities/nearby";
@@ -127,6 +129,37 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       root.add(hit);
       pickables.set(hit.name, hit);
     }
+    /* SC4-02: each board shows the picture of the fact it carries today, on both faces, so
+       signs differ from afar. The picture is shared art: the Art page can replace it. */
+    const signTextures: import("three").Texture[] = [];
+    objects.filter((o) => o.kind === "sign").forEach((sign, i) => {
+      const markup = svgMarkupFor(signArt(cardFor(i)));
+      if (!markup || typeof Image === "undefined" || typeof document === "undefined") return;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 256;
+      const texture = new three.CanvasTexture(canvas);
+      texture.colorSpace = three.SRGBColorSpace;
+      signTextures.push(texture);
+      const picture = new Image();
+      picture.onload = () => {
+        const g = canvas.getContext("2d");
+        if (!g || disposed) return;
+        g.fillStyle = "#fff2d9";
+        g.fillRect(0, 0, 256, 256);
+        g.drawImage(picture, 8, 8, 240, 240);
+        texture.needsUpdate = true;
+      };
+      picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+      const material = new three.MeshStandardMaterial({ map: texture, roughness: 0.9 });
+      for (const side of [1, -1]) {
+        const face = new three.Mesh(new three.PlaneGeometry(0.62, 0.62), material);
+        face.position.set(sign.at.x, 1.55, sign.at.z + side * 0.072);
+        if (side < 0) face.rotation.y = Math.PI;
+        face.name = `city-sign-picture-${i}`;
+        root.add(face);
+      }
+    });
+
 
     /* City life: cars round the plaza road, a boat on the river, an airship in the sky. */
     /* Everyone moving about: walkers step round each other, cars stop for people. */
@@ -744,6 +777,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       dispose() {
         disposed = true;
+        for (const texture of signTextures) texture.dispose();
         for (const friend of friends.values()) removeFriend(friend);
         trip += 1;
         show(true);

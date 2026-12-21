@@ -169,6 +169,8 @@ npm test -- --maxWorkers=2 src/lib/todayPlan.test.ts src/lib/todayPlanSync.test.
 **SC4-04 local checks** — Tests cover four stones on the pad, the pad kept 3.5 m or more from paths, Koda reaching it, rising onto the stones and stepping off, Dance and Spin finishing, and play refused anywhere but a playground. 527 City, 3D kit and i18n tests passed in 73 files, and `npm run lint` passed. In Chrome at 500 px, the pad showed clearly after arrival; Hop, Dance and close all worked.
 
 **SC4-05 checks · 2026-12-21** — A page test drives the real City page through a stand-in 3D view, so taps on a bench, sign, garden and playground run the same code a phone does. It would have caught the missing-import crash found in SC4-04.
+
+**SC4-06 sign pictures + fixes · 2026-12-21** — Each of the 20 facts has its own picture, `sign-<fact>` in `src/assets/svg/city-signs`. It is shared art, so the Art page can retouch or replace any of them with no release, and it ships in the app for offline use. Every signboard shows today's fact picture on both faces, and the fact card shows it beside the words. Also fixed: the fact bubbles follow Koda's head; the post no longer flickers through the board; Koda edges past neighbours who stand in the way instead of waiting forever (the crowd now has patience). Idea for later, from the owner: facts and activities as content an admin builds in a Studio, chosen by what each child likes.
 - **Credit:** none of the four changes coins or XP.
 - **Friends:** they only ever hear `{state: "idle"}`. No object, card or practice result goes into presence. The sign's discovered mark stays on the device.
 - **Khmer:** every object card shows Khmer, with no raw keys, and the catalogue test confirms every key has a Khmer translation.

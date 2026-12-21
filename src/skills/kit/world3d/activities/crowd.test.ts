@@ -58,3 +58,22 @@ describe("crowd", () => {
     expect(crowd.blocked("car", { x: 3, z: 0 }, { x: 0, z: 1 }, 3)).toBe(false);
   });
 });
+
+describe("crowd patience", () => {
+  it("lets a walker held still by others squeeze past for a moment, then steer again", () => {
+    const crowd = createCrowd();
+    const me = { x: 0, z: 0 };
+    crowd.add({ id: "me", at: () => me, radius: 0.35 });
+    crowd.add({ id: "wall", at: () => ({ x: 0.8, z: 0 }), radius: 0.6 });
+    const steer = crowd.steerFor("me");
+    const heading = { x: 1, z: 0 };
+    let free = -1;
+    for (let i = 0; i < 400 && free < 0; i++) if (steer(me, heading) === null) free = i;
+    expect(free).toBeGreaterThan(100);
+    expect(free).toBeLessThan(200);
+    /* Squeezing ends: once the walker has stood still again, steering resumes. */
+    let resumed = false;
+    for (let i = 0; i < 200 && !resumed; i++) resumed = steer(me, heading) !== null;
+    expect(resumed).toBe(true);
+  });
+});

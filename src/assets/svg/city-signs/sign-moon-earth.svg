@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+<defs><radialGradient id="me-e" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/></radialGradient><radialGradient id="me-m" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#94a3b8"/></radialGradient></defs>
+<circle cx="100" cy="100" r="92" fill="#1e1b4b"/>
+<ellipse cx="100" cy="104" rx="76" ry="34" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-dasharray="8 7" transform="rotate(-14 100 104)"/>
+<circle cx="100" cy="104" r="36" fill="url(#me-e)"/>
+<path d="M78 92 q10-12 22-6 q6 10-6 16 q-10 2-16-10z M104 112 q14-4 20 6 q-6 12-18 8z" fill="#22c55e"/>
+<circle cx="168" cy="76" r="14" fill="url(#me-m)"/><circle cx="164" cy="72" r="3" fill="#94a3b8"/><circle cx="172" cy="82" r="2" fill="#94a3b8"/>
+<g fill="#e0e7ff"><circle cx="40" cy="46" r="2"/><circle cx="62" cy="160" r="2"/><circle cx="150" cy="160" r="1.5"/><circle cx="120" cy="30" r="1.5"/></g>
+</svg>

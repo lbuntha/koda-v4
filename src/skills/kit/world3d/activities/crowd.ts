@@ -30,10 +30,20 @@ const LOOK = 2.4;
 const SPACE = 0.25;
 /** Fastest sideways step, metres a second. */
 const SIDE = 1.3;
+/**
+ * Patience, in steering calls (about one a frame): a walker held almost still this long
+ * squeezes past for a moment, as a person edges by. Without it a car waiting for a walker,
+ * and walkers waiting beside it, could all wait for each other forever.
+ */
+const PATIENCE = 150;
+const SQUEEZE = 90;
+const PROGRESS = 0.3;
 
 export function createCrowd(lookAhead: (at: { x: number; z: number }) => number = () => LOOK): Crowd {
   const members = new Map<string, CrowdMember>();
   const others = (id: string) => [...members.values()].filter((m) => m.id !== id);
+  /** Per walker: where it was when its patience started, how long it has waited, how long it may squeeze by. */
+  const waits = new Map<string, { x: number; z: number; held: number; squeeze: number }>();
 
   return {
     add(member) {
@@ -41,6 +51,7 @@ export function createCrowd(lookAhead: (at: { x: number; z: number }) => number 
     },
     remove(id) {
       members.delete(id);
+      waits.delete(id);
     },
     blocked(id, at, heading, room) {
       for (const o of others(id)) {
@@ -58,6 +69,18 @@ export function createCrowd(lookAhead: (at: { x: number; z: number }) => number 
         const me = members.get(id);
         const look = lookAhead(at);
         if (!me) return null;
+        const wait = waits.get(id) ?? { x: at.x, z: at.z, held: 0, squeeze: 0 };
+        waits.set(id, wait);
+        if (wait.squeeze > 0) {
+          wait.squeeze -= 1;
+          if (wait.squeeze === 0) Object.assign(wait, { x: at.x, z: at.z, held: 0 });
+          return null;
+        }
+        if (Math.hypot(at.x - wait.x, at.z - wait.z) > PROGRESS) Object.assign(wait, { x: at.x, z: at.z, held: 0 });
+        else if (++wait.held > PATIENCE) {
+          wait.squeeze = SQUEEZE;
+          return null;
+        }
         let sideX = 0;
         let sideZ = 0;
         let keep = 1;

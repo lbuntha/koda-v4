@@ -114,6 +114,7 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC4-03 | A | SC4-00 | Done on `sc4/01-bench`. Gardens: a one-minute practice such as counting flowers. No XP or coins for now; small XP can be added later. |
 | SC4-04 | A | SC4-00 | Done on `sc4/01-bench`. Playground: Koda plays (spin, dance, cheer). Counts for nothing. |
 | SC4-05 | A | SC4-01..04 | Done on `sc4/01-bench`; the owner's phone check closes SC4. Both languages, phone width, reduced motion, no 3D, friends nearby; nothing private in presence. |
+| SC4-06 | A | SC4-02 | Done on `sc4/01-bench`: 20 fact pictures as shared art on boards and cards; bubbles follow Koda; flicker fixed; crowd patience. |
 
 ## Review and handoff
 

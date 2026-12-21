@@ -7,7 +7,8 @@ import { MapPin, Users } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { GardenPractice } from "./GardenPractice";
 import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
-import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, type SignCard } from "./signCards";
+import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, signArt, type SignCard } from "./signCards";
+import { SvgAsset, SvgMarkup, svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { World3D } from "../../skills/kit/world3d/World3D";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
@@ -393,13 +394,26 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               <GlassBubble bottom={bubbleBottom} title={language === "km" ? reading.card.km : reading.card.en} actions={[
                 { label: t("world.city.objects.close"), primary: true, onClick: () => setReading(null) },
               ]}>
-                <p lang={language === "km" ? "en" : "km"} className="mt-1 text-sm font-semibold text-ink/70">
-                  {language === "km" ? reading.card.en : reading.card.km}
-                </p>
-                <p className="mt-2 text-xs font-bold text-violet-700">
-                  {reading.fresh ? `${t("world.city.objects.signNew")} ` : ""}
-                  {t("world.city.objects.signFound", { count: reading.found, total: SIGN_CARDS.length })}
-                </p>
+                {/* The picture sits beside the words, so the card stays short enough to clear the title. */}
+                <div className="mt-2 flex items-center gap-3 text-left">
+                  <SvgAsset
+                    id={signArt(reading.card)}
+                    size={60}
+                    className="shrink-0"
+                    title=""
+                    /* Before the shared library has this picture (a new deploy), draw the shipped one. */
+                    fallback={<SvgMarkup markup={svgMarkupFor(signArt(reading.card)) ?? ""} size={60} className="shrink-0" />}
+                  />
+                  <div>
+                    <p lang={language === "km" ? "en" : "km"} className="text-sm font-semibold text-ink/70">
+                      {language === "km" ? reading.card.en : reading.card.km}
+                    </p>
+                    <p className="mt-1 text-xs font-bold text-violet-700">
+                      {reading.fresh ? `${t("world.city.objects.signNew")} ` : ""}
+                      {t("world.city.objects.signFound", { count: reading.found, total: SIGN_CARDS.length })}
+                    </p>
+                  </div>
+                </div>
               </GlassBubble>
             )}
             {resting && !missionsOpen && !friendsOpen && (

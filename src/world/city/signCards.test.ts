@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { SIGN_CARDS, cardFor, discoverCard, discoveredCards } from "./signCards";
+import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, signArt } from "./signCards";
+import { SVG_ASSET_IDS } from "../../assets/svg/ids";
 
 beforeEach(() => localStorage.clear());
 
@@ -12,6 +13,11 @@ describe("City sign cards (SC4-02)", () => {
       expect(card.km, card.id).toMatch(/[\u1780-\u17FF]/);
       expect(card.km, `${card.id}: Khmer digits`).not.toMatch(/[0-9]/);
     }
+  });
+
+  it("gives every card its own shipped picture, so a sign never shows a blank board", () => {
+    const shipped = new Set<string>(SVG_ASSET_IDS);
+    for (const card of SIGN_CARDS) expect(shipped.has(signArt(card)), card.id).toBe(true);
   });
 
   it("shows different cards on different signs, and changes them each day", () => {

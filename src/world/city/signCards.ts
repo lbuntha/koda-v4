@@ -36,6 +36,12 @@ export const SIGN_CARDS: readonly SignCard[] = [
   { id: "earth-round", en: "The Earth is round, like a ball.", km: "ផែនដីមានរាងមូល ដូចបាល់។" },
 ];
 
+/**
+ * A card's picture: shared art `sign-<id>` (src/assets/svg/city-signs), so it can be
+ * retouched or replaced on the Art page without a release, and still works offline.
+ */
+export const signArt = (card: Pick<SignCard, "id">) => `sign-${card.id}`;
+
 /** Which card a sign shows today: each sign differs, and they all change each day. */
 export function cardFor(sign: number, day: Date = new Date(), cards: readonly SignCard[] = SIGN_CARDS): SignCard {
   const days = Math.floor(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86_400_000);
