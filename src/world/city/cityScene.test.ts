@@ -324,6 +324,16 @@ describe("Koda City scene", () => {
     expect(avatar.root.position.x).toBeLessThan(-3);
   });
 
+  it("keeps scheduled residents out of the friend labels and learner prompts", () => {
+    const onNear = vi.fn();
+    const { city: c, ctx } = city(true, { residentSeed: 0, onNear });
+    for (let i = 0; i < 180; i++) c.update(1 / 30, i / 30);
+    expect(ctx.host!.querySelectorAll(".city-label.koda-glass")).toHaveLength(CITY_PLACES.length);
+    expect(ctx.host!.textContent).not.toContain("neighbour-");
+    expect(onNear.mock.calls.filter(([place]) => place != null)).toEqual([]);
+    c.dispose();
+  });
+
   it("fills the city with other Kodas, and real friends show their nickname", () => {
     const { ctx } = city(true, { visitors: [{ id: "a", tone: "#38bdf8", name: "Dara" }, { id: "b", tone: "#f472b6" }] });
     expect(ctx.host!.querySelectorAll(".city-label.koda-glass")).toHaveLength(CITY_PLACES.length + 1);

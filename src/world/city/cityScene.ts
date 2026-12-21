@@ -28,7 +28,8 @@ import type { CityFriend } from "../../lib/presence/types";
 import { CITY, doorFront, facingOf, type CityPlaceId } from "./places";
 import { doorWaiting } from "./doorWaiting";
 import { friendAvatar } from "./friendAvatar";
-import { neighbours, type CityVisitor } from "./visitors";
+import type { CityVisitor } from "./visitors";
+import { residentSchedules, visitLoop, type ResidentVisit } from "./residents";
 
 /**
  * Koda City in 3D: Koda Plaza with its Koda statue in the middle, every
@@ -90,6 +91,8 @@ export interface CityOptions {
   onNear?(place: CityPlaceId | null): void;
   /** Other Koda users in the city; default the city's own neighbours. */
   visitors?: readonly CityVisitor[];
+  /** Local schedule seed, independent of the learner and online presence. */
+  residentSeed?: number;
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
@@ -201,7 +204,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     for (const y of [-0.5, 0.5]) add(airship, new BoxGeometry(0.6, 0.06, 0.5), "#8b5cf6", -2.3, y, 0, { shadow: false });
 
     /* Other Koda users: little Kodas strolling from place to place. */
-    const people: { id: string; g: Group; actor: Actor; rest: number; next: () => Vec3; visiting?: boolean; away?: { left: number; done: () => void } }[] = [];
+    const people: { id: string; g: Group; actor: Actor; rest: number; next: () => Vec3; nextVisit: () => ResidentVisit | undefined; visiting?: boolean; away?: { left: number; done: () => void } }[] = [];
     /* Spots to stroll to: beside each door (never on the path in), and round the plaza. */
     const beside = (p: (typeof CITY_PLACES)[number], i: number) => {
       const f = doorFront(p, 2.6);
@@ -221,7 +224,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       for (const x of [-0.12, 0.12]) add(g, new CylinderGeometry(0.07, 0.07, 0.22, 8), tone, x, 0.11, 0);
       return g;
     };
-    (options.visitors ?? neighbours(14)).forEach((visitor) => {
+    const openDoors = visitablePlaces().filter(p => doors.has(p.id)).map(p => p.id);
+    const residents = options.visitors ? [] : residentSchedules(options.residentSeed ?? 99, 14, openDoors);
+    (options.visitors ?? residents).forEach((visitor, index) => {
       const g = visitorBody(visitor.tone);
       if (visitor.name) {
         const tag = labels.add(visitor.name, visitor.tone, 1.6);
@@ -234,7 +239,12 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       actor.steer(crowd.steerFor(visitor.id));
       /* Neighbours keep out of buildings, the fountain, trees and lamps too. */
       actor.solids(solids, { radius: 0.3 });
-      people.push({ id: visitor.id, g, actor, rest: wander() * 3, next: () => {
+      // Explicit visitors keep their existing unscheduled behaviour.
+      const nextVisit = residents[index] ? visitLoop(residents[index].day) : () => {
+        if (!openDoors.length) return undefined;
+        return { place: openDoors[Math.floor(wander() * openDoors.length)], waitSeconds: 4 + wander() * 8 };
+      };
+      people.push({ id: visitor.id, g, actor, nextVisit, rest: wander() * 3, next: () => {
         const s = spots[Math.floor(wander() * spots.length)];
         return { x: s.x + (wander() - 0.5) * 0.6, y: 0, z: s.z + (wander() - 0.5) * 0.6 };
       } });
@@ -246,7 +256,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
      */
     /** Set on dispose: visits in progress stop where they are. */
     let disposed = false;
-    const visit = async (person: (typeof people)[number], door: Door) => {
+    const visit = async (person: (typeof people)[number], door: Door, waitSeconds: number) => {
       person.visiting = true;
       const theirs: ActivityEnv = { actor: person.actor, motion, space: root, obstacles, roads, live: () => !disposed, who: person.id };
       await goThroughDoor(theirs, door, {
@@ -262,7 +272,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         return;
       }
       await new Promise<void>((done) => {
-        person.away = { left: 4 + wander() * 8, done };
+        person.away = { left: waitSeconds, done };
       });
       if (disposed) return;
       await comeOutOfDoor(theirs, door, {
@@ -735,8 +745,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         for (const person of people) {
           if (motion && !person.visiting && !person.actor.pose().speed && person.rest <= 0) {
             /* Now and then a neighbour visits a place, in through its door; otherwise a stroll. */
-            const open = visitablePlaces().filter((p) => doors.has(p.id));
-            if (open.length && wander() < 0.35) void visit(person, doors.get(open[Math.floor(wander() * open.length)].id)!);
+            const stop = wander() < 0.35 ? person.nextVisit() : undefined;
+            if (stop) void visit(person, doors.get(stop.place)!, stop.waitSeconds);
             else {
               const here = person.actor.pose();
               void person.actor.walkPath(roadRoute(roads, here, person.next()).map((p) => ({ x: p.x, y: surface.height(p), z: p.z })), 1.3);
