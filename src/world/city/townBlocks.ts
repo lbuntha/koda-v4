@@ -89,7 +89,9 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
 
   /* SC4-02: signposts, a post and a framed board readable from both sides. */
   for (const [x, z] of town.signs ?? []) {
-    box(slate, x, 0.75, z, 0.14, 1.5, 0.14);
+    /* The post ends under the board: running up inside it, its face sat level with the board's
+       and the two flickered. */
+    box(slate, x, 0.58, z, 0.14, 1.16, 0.14);
     box("#7c3aed", x, 1.55, z, 1.24, 0.82, 0.1);
     box(cream, x, 1.55, z, 1.08, 0.66, 0.14);
     solids.push({ x, z, r: 0.3 });
