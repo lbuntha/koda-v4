@@ -13,7 +13,7 @@ import { createMotions } from "../../skills/kit/world3d/motion/motions";
 import { createReactions } from "../../skills/kit/world3d/motion/reactions";
 import type { PlaceContext } from "../../skills/kit/world3d/World3D";
 import { buildCity, type CityOptions } from "./cityScene";
-import { CITY_PLACES, doorFront } from "./places";
+import { CITY, CITY_PLACES, doorFront } from "./places";
 
 function city(motion = true, options: CityOptions = {}) {
   const avatar = { root: new three.Group(), setPose: vi.fn(), dispose: vi.fn() };
@@ -137,6 +137,23 @@ describe("Koda City scene", () => {
       expect(await play(c, done), move).toBe(true);
       expect(await done, move).toBe(true);
     }
+    c.dispose();
+  });
+
+  it("sails the boat up and down without ever going through a bridge", () => {
+    const { city: c, ctx } = city(true, { visitors: [] });
+    const boat = ctx.scene.getObjectByName("city-boat")!;
+    const decks = CITY.terrain.bridges.map((b) => ({ minZ: b.z - b.width / 2, maxZ: b.z + b.width / 2 }));
+    const seen: number[] = [];
+    for (let i = 0; i < 60 * 240; i++) {
+      c.update(1 / 60, i / 60);
+      const z = boat.position.z;
+      seen.push(z);
+      // The hull is 2.4 m long: no part of it under a deck.
+      for (const deck of decks) expect(z + 1.2 < deck.minZ || z - 1.2 > deck.maxZ, `boat at ${z.toFixed(2)}`).toBe(true);
+    }
+    // It really moves, both ways.
+    expect(Math.max(...seen) - Math.min(...seen)).toBeGreaterThan(20);
     c.dispose();
   });
 

@@ -142,7 +142,21 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       cars.push(entry);
       crowd.add({ id: `car-${i}`, at: () => ({ x: car.position.x, z: car.position.z }), radius: 0.6 });
     });
-    const boat = group(RIVER.x, 0.05, 0);
+    /* The boat sails up and down one stretch of river between bridges, turning round before
+       each one: a bridge deck sits just above the water, so there is no sailing under it. */
+    const reach = (() => {
+      const gap = 3.5;
+      let stretches: [number, number][] = [[-90, 60]];
+      for (const { deck } of surface.crossings) {
+        stretches = stretches.flatMap(([from, to]): [number, number][] =>
+          deck.maxZ + gap <= from || deck.minZ - gap >= to ? [[from, to]] : [[from, deck.minZ - gap], [deck.maxZ + gap, to]]);
+      }
+      stretches = stretches.filter(([from, to]) => to - from > 8);
+      return stretches.find(([from, to]) => from <= 0 && 0 <= to) ?? stretches.sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0] ?? [-90, 60];
+    })();
+    let heading = 1;
+    const boat = group(RIVER.x, 0.05, Math.min(Math.max(0, reach[0]), reach[1]));
+    boat.name = "city-boat";
     add(boat, new BoxGeometry(1.2, 0.4, 2.4), "#ffffff", 0, 0.2, 0);
     add(boat, new BoxGeometry(1.24, 0.12, 2.44), "#e11d48", 0, 0.05, 0);
     add(boat, new BoxGeometry(0.8, 0.45, 0.9), "#bae6fd", 0, 0.6, 0.2);
@@ -672,8 +686,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           car.g.rotation.y = -car.angle;
         });
         if (motion) {
-          boat.position.z += dt * 1.2;
-          if (boat.position.z > 60) boat.position.z = -90;
+          boat.position.z += dt * 1.2 * heading;
+          if (boat.position.z > reach[1]) heading = -1;
+          if (boat.position.z < reach[0]) heading = 1;
+          boat.position.z = Math.min(Math.max(boat.position.z, reach[0] - 0.5), reach[1] + 0.5);
+          /* Turn round gently at each end. */
+          const want = heading > 0 ? 0 : Math.PI;
+          boat.rotation.y += (want - boat.rotation.y) * Math.min(1, dt * 1.5);
           boat.position.x = RIVER.x + surface.offset(boat.position.z);
           airship.position.x += dt * 1.2;
           if (airship.position.x > 80) airship.position.x = -80;
