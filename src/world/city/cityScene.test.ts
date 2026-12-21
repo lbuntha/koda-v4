@@ -229,6 +229,21 @@ describe("Koda City scene", () => {
     c.dispose();
   });
 
+  it("keeps a friend's own avatar when they go in, since going in carries no outfit", async () => {
+    const { city: c, ctx } = city(true, { visitors: [] });
+    const { KODA_AVATAR_IDS } = await import("../../lib/kodaAvatarIds");
+    const state = { id: "pair", generation: "visit", nickname: "Nita" };
+    const appearance = { avatar: KODA_AVATAR_IDS[0], items: [] };
+    c.setFriends([{ ...state, revision: 1, state: "arrived", place: "shop", appearance }], "Friend");
+    const friend = ctx.scene.getObjectByName("city-friend-visit")!;
+    const nameHeight = () => Math.max(...friend.children.map((child) => child.position.y));
+    expect(nameHeight()).toBeCloseTo(2.45);
+    c.setFriends([{ ...state, revision: 2, state: "entered", place: "shop" }], "Friend");
+    // Still dressed: the name stays above their avatar, not on a stand-in figure.
+    expect(nameHeight()).toBeCloseTo(2.45);
+    c.dispose();
+  });
+
   it("reuses a friend's actor on redirect, stops it, and finishes only a confirmed entry", async () => {
     const { city: c, ctx, avatar } = city(true, { visitors: [] });
     const state = { id: "pair", generation: "visit" };

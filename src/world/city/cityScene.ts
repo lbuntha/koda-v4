@@ -250,6 +250,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       label: string;
       tag?: Object3D;
       door?: Door;
+      /** Wearing their own avatar: the name sits above its head. */
+      dressed: boolean;
     };
     const friends = new Map<string, FriendActor>();
     const waiting = doorWaiting(frontOf, spot => roads.allows!(spot, spot), placeById);
@@ -305,10 +307,15 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           actor.solids(solids, { radius: 0.3 });
           actor.steer(crowd.steerFor(crowdId));
           crowd.add({ id: crowdId, at: () => actor.pose(), radius: 0.35 });
-          friend = { id: value.id, crowdId, generation: value.generation, revision: -1, g, actor, visual, label: "" };
+          friend = { id: value.id, crowdId, generation: value.generation, revision: -1, g, actor, visual, label: "", dressed: false };
           friends.set(value.id, friend);
         }
-        friend.visual.dress(value.appearance);
+        /* "entered" never carries an outfit (the phone leaves it out to save data), so it must
+           not undress a friend: they'd turn into the stand-in figure under their own name. */
+        if (value.state !== "entered") {
+          friend.visual.dress(value.appearance);
+          friend.dressed = Boolean(value.appearance);
+        }
         const nickname = value.nickname || label;
         const name = value.state === "arrived" ? translate("world.city.friendWaiting", { name: nickname }) : nickname;
         if (friend.label !== name) {
@@ -317,7 +324,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           friend.tag = labels.add(name, friendTone, 1.6);
           friend.g.add(friend.tag);
         }
-        if (friend.tag) friend.tag.position.y = value.appearance ? 2.45 : 1.6;
+        if (friend.tag) friend.tag.position.y = friend.dressed ? 2.45 : 1.6;
         if (friend.revision >= value.revision) continue;
         friend.revision = value.revision;
         stopFriend(friend);

@@ -131,6 +131,20 @@ describe("Koda City", () => {
     expect(screen.queryByText("Mango is at School. Go too?")).toBeNull();
   });
 
+  it("tells friends Koda waits at City Hall, never that Koda went inside", async () => {
+    const online = {
+      enabled: true, connection: "ready" as const, friends: [] as const, publish: vi.fn(),
+      alreadyOffered: () => false, dismiss: vi.fn(),
+    };
+    render(<KodaCityPage learner="hall-visitor" onBack={vi.fn()} onOpen={vi.fn()} onPlanStep={vi.fn()} online={online} />);
+    pick("City Hall");
+    fireEvent.click(await screen.findByRole("button", { name: "Go in" }));
+    expect(await screen.findByRole("heading", { name: /today.s plan/i })).toBeTruthy();
+    const states = online.publish.mock.calls.map(([activity]) => activity);
+    expect(states).not.toContainEqual(expect.objectContaining({ state: "entered" }));
+    expect(states.at(-1)).toEqual({ state: "arrived", place: "cityhall" });
+  });
+
   it("explains disabled sharing instead of reporting zero friends", () => {
     render(<KodaCityPage onBack={vi.fn()} onOpen={vi.fn()} online={{
       enabled: true, connection: "sharingOff", friends: [],

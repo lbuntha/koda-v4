@@ -169,7 +169,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     if (place.opens.kind === "missions" && onPlanStep) {
       dismissed.current = id;
       stop();
-      publish({ state: "entered", place: id });
+      /* City Hall only opens the plan: Koda stays outside, so friends see them waiting there. */
+      publish({ state: "arrived", place: id });
       setPlanPlace(id);
       return;
     }
