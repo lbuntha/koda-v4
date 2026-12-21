@@ -976,3 +976,13 @@ describe("holidays in the City (SC10-03)", () => {
     plain.city.dispose();
   });
 });
+
+describe("residents and opening hours (SC10-08)", () => {
+  it("asks whether each stop is open, so residents can skip closed places", () => {
+    const asked: string[] = [];
+    const { city: c } = city(true, { residentSeed: 7, isOpen: (place) => { asked.push(place); return true; } });
+    for (let i = 0; i < 1800; i++) c.update(1 / 30, i / 30);
+    expect(asked.length).toBeGreaterThan(0);
+    c.dispose();
+  });
+});

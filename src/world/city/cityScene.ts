@@ -36,7 +36,7 @@ import { doorWaiting } from "./doorWaiting";
 import { friendAvatar } from "./friendAvatar";
 import type { CityVisitor } from "./visitors";
 import { residentRoutes } from "./residentRoutes";
-import { residentSchedules, visitLoop, type ResidentVisit } from "./residents";
+import { openStop, residentSchedules, visitLoop, type ResidentVisit } from "./residents";
 
 /**
  * Koda City in 3D: Koda Plaza with its Koda statue in the middle, every
@@ -108,6 +108,8 @@ export interface CityOptions {
   events?: readonly CityEvent[];
   /** Local schedule seed, independent of the learner and online presence. */
   residentSeed?: number;
+  /** SC10-08: whether a place is open now (opening hours). Residents skip closed places; none = all open. */
+  isOpen?(place: CityPlaceId): boolean;
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
@@ -292,10 +294,12 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       /* Neighbours keep out of buildings, the fountain, trees and lamps too. */
       actor.solids(solids, { radius: 0.3 });
       // Explicit visitors keep their existing unscheduled behaviour.
-      const nextVisit = residents[index] ? visitLoop(residents[index].day) : () => {
+      const anyVisit = residents[index] ? visitLoop(residents[index].day) : () => {
         if (!openDoors.length) return undefined;
         return { place: openDoors[Math.floor(wander() * openDoors.length)], waitSeconds: 4 + wander() * 8 };
       };
+      /* SC10-08: a closed place (the Shop at night) is skipped for the next stop; all closed = no visit, just a stroll. */
+      const nextVisit = openStop(anyVisit, options.isOpen, residents[index]?.day.length ?? 3);
       people.push({ id: visitor.id, g, legs, actor, scheduled, visitsUntilRest: 3 - index % 3, nextVisit, rest: wander() * 3, next: () => {
         const s = spots[Math.floor(wander() * spots.length)];
         return { x: s.x + (wander() - 0.5) * 0.6, y: 0, z: s.z + (wander() - 0.5) * 0.6 };

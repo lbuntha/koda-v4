@@ -161,9 +161,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const eventKey = events.map((e) => e.id).join(",");
   const [festival, setFestival] = useState<CityEvent | null>(null);
   const { rules, funHours } = useCityTime();
+  /* Read at visit time through a ref, so a new admin hour applies without rebuilding the City. */
+  const funNow = useRef(funHours);
+  funNow.current = funHours;
   const ruleKey = `${rules.morning},${rules.day},${rules.evening},${rules.night}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey and ruleKey stand for events and rules
-  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules }), [from, to, eventKey, ruleKey]);
+  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules, isOpen: (place) => !placeById(place)?.hours || openNow(funNow.current, new Date()) }), [from, to, eventKey, ruleKey]);
   /* A fun place keeps the admin's hours; a learning place has none and never closes. */
   const hoursOf = (place: { hours?: OpenHours }) => (place.hours ? funHours : undefined);
 
