@@ -8301,7 +8301,7 @@
         "resting": "Koda កំពុងសម្រាក។",
         "getUp": "ក្រោកឡើង",
         "signNew": "ចំណេះដឹងថ្មី!",
-        "signFound": "អ្នករកឃើញ {count} ក្នុងចំណោម {total}។",
+        "signFound": "រកឃើញ {count}/{total}",
         "close": "រួចហើយ"
       },
       "travel": {

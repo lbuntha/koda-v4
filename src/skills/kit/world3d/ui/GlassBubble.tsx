@@ -41,8 +41,18 @@ export function GlassBubble({ title, actions = [], children, leaving = false, to
           </div>
         )}
       </section>
+      <BubbleTrail leaving={leaving} />
+    </div>
+  );
+}
+
+/** The two little glass dots from a bubble down to Koda's head, shared by every bubble. */
+export function BubbleTrail({ leaving = false }: { leaving?: boolean }) {
+  const pop = leaving ? "koda-pop-out" : "koda-thought";
+  return (
+    <>
       <span aria-hidden className={`${pop} koda-glass mt-1.5 block size-4 rounded-full`} style={{ animationDelay: "40ms" }} />
       <span aria-hidden className={`${pop} koda-glass mt-1 block size-2.5 rounded-full`} style={{ animationDelay: "80ms" }} />
-    </div>
+    </>
   );
 }

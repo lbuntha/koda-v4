@@ -8540,7 +8540,7 @@
         "resting": "Koda is having a rest.",
         "getUp": "Get up",
         "signNew": "New fact!",
-        "signFound": "You've found {count} of {total}.",
+        "signFound": "{count}/{total} found",
         "close": "Done"
       },
       "travel": {

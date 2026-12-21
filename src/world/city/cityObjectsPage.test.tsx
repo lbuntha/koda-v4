@@ -66,7 +66,7 @@ describe("City objects on the page (SC4-05)", () => {
     expect(scene.handle.getUp).toHaveBeenCalled();
 
     await tap("sign-1");
-    expect(await screen.findByText(/You've found 1 of 20/)).toBeTruthy();
+    expect(await screen.findByText(/1\/20 found/)).toBeTruthy();
     expect(discoveredCards(learner).size).toBe(1);
     fireEvent.click(screen.getAllByRole("button", { name: "Done" })[0]);
 
@@ -93,7 +93,7 @@ describe("City objects on the page (SC4-05)", () => {
     await tap("bench-0");
     expect(await screen.findByText("Koda កំពុងសម្រាក។")).toBeTruthy();
     await tap("sign-1");
-    expect(await screen.findByText(/អ្នករកឃើញ 1 ក្នុងចំណោម 20/)).toBeTruthy();
+    expect(await screen.findByText(/រកឃើញ 1\/20/)).toBeTruthy();
     await tap("garden-0");
     expect(await screen.findByRole("heading", { name: "មានផ្កាប៉ុន្មាន?" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/world\.city\./);
