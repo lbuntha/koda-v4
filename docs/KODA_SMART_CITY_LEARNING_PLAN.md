@@ -91,6 +91,12 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [ ] SC11 | District loading and simulation at scale | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
 | [ ] SC12 | City Studio and learning configuration | Authors can assign approved activities, preview routes, validate content and publish or roll back a revision without changing learner records. Coordinate with C10. |
 
+**Owner idea for later steps · 2026-12-21** — Each place teaches its own things: the Library has reading facts and finds, the Shop has money tasks. Each child gets a few a day, picked by their interests and age. The idea came from focus apps that have a quiet library room. Mock: [Koda goes to the Library](https://claude.ai/artifact/23JhXFdkyGuzvKUw1a7iJ2). It adds no new step and changes no order:
+- **SC7:** quiet reading time inside the Library. Koda sits at a table, a 10-minute timer runs, and approved friends read nearby with chat off. Progress stays individual, and the time counts as normal Books reading.
+- **SC9:** "Today at the Library" door card, with each child's items picked by interests and age. The parent journal shows what was read.
+- **SC12:** authors add facts and tasks per place, with a picture from the Art page, and publish them. The 20 sign facts move here.
+- **SC4's rule holds:** place facts and signs pay no coins, XP or plan credit.
+
 **Provisional scale targets** — Test toward 100+ destinations, 20+ districts, 1,000+ objects, 500+ activities and 200+ simulated residents per city, with 20+ layouts in the catalog. These are design targets. Start measuring from SC1. Load nearby districts and simplify distant residents before increasing counts. Reuse the same activity catalog, learning records and permissions across maps.
 
 ## First playable milestone · SC1–SC3
