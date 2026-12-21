@@ -233,10 +233,11 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
 
   const still = <div className="grid h-full place-items-center"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>;
   const here = asking.mounted ? placeById(asking.mounted) : null;
-  // Keep the "Go in?" bubble on Koda's head while the camera settles.
+  // Keep a bubble on Koda's head ("Go in?", resting, a sign, the playground) while the camera settles.
   const [head, setHead] = useState<number | null>(null);
+  const overKoda = Boolean(here || resting || reading || playground);
   useEffect(() => {
-    if (!here) return;
+    if (!overKoda) return;
     let frame = 0;
     const follow = () => {
       const next = city.current?.kodaHead?.() ?? null;
@@ -245,7 +246,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     };
     follow();
     return () => cancelAnimationFrame(frame);
-  }, [here]);
+  }, [overKoda]);
   /* The trail ends just above the head; never so high the bubble leaves the top of the screen. */
   const bubbleBottom = head === null ? undefined : `min(calc(${((1 - head) * 100).toFixed(1)}% + 0.5rem), calc(100% - 12rem))`;
   const soon = here?.opens.kind === "soon";
@@ -383,13 +384,13 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
             )}
             {playground && !missionsOpen && !friendsOpen && (
-              <ChoiceBubble title={t("world.city.play.title")} closeLabel={t("world.city.objects.close")} onClose={() => setPlayground(null)}
+              <ChoiceBubble bottom={bubbleBottom} title={t("world.city.play.title")} closeLabel={t("world.city.objects.close")} onClose={() => setPlayground(null)}
                 choices={PLAY_MOVES.map((move) => ({ id: move, label: t(`world.city.play.${move}`) }))}
                 onPick={(move) => void city.current?.play(playground, move)} />
             )}
             {practising && !missionsOpen && !friendsOpen && <GardenPractice onClose={() => setPractising(false)} />}
             {reading && !missionsOpen && !friendsOpen && (
-              <GlassBubble title={language === "km" ? reading.card.km : reading.card.en} actions={[
+              <GlassBubble bottom={bubbleBottom} title={language === "km" ? reading.card.km : reading.card.en} actions={[
                 { label: t("world.city.objects.close"), primary: true, onClick: () => setReading(null) },
               ]}>
                 <p lang={language === "km" ? "en" : "km"} className="mt-1 text-sm font-semibold text-ink/70">
@@ -402,7 +403,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               </GlassBubble>
             )}
             {resting && !missionsOpen && !friendsOpen && (
-              <GlassBubble title={t("world.city.objects.resting")} actions={[
+              <GlassBubble bottom={bubbleBottom} title={t("world.city.objects.resting")} actions={[
                 { label: t("world.city.objects.getUp"), primary: true, onClick: () => { city.current?.getUp(); setResting(false); } },
               ]} />
             )}

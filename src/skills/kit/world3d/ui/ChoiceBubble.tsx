@@ -18,7 +18,7 @@ export interface BubbleChoice<I extends string = string> {
  * choices inside as chips, little circles trailing down to Koda. Chips arrive
  * one after another; `leaving` plays it out (see usePresence). Escape closes.
  */
-export function ChoiceBubble<I extends string>({ title, choices, current, onPick, onClose, closeLabel, footer, leaving = false, columns = 3 }: {
+export function ChoiceBubble<I extends string>({ title, choices, current, onPick, onClose, closeLabel, footer, leaving = false, columns = 3, bottom }: {
   title: string;
   choices: readonly BubbleChoice<I>[];
   current?: I | null;
@@ -28,6 +28,8 @@ export function ChoiceBubble<I extends string>({ title, choices, current, onPick
   footer?: ReactNode;
   leaving?: boolean;
   columns?: 2 | 3;
+  /** Instead of under the top bar: how far up from the stage's bottom the trail ends (just over Koda's head). */
+  bottom?: string;
 }) {
   useEffect(() => {
     const close = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -36,7 +38,7 @@ export function ChoiceBubble<I extends string>({ title, choices, current, onPick
   }, [onClose]);
   const pop = leaving ? "koda-pop-out" : "koda-thought";
   return (
-    <div aria-hidden={leaving || undefined} className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center px-3" style={{ top: "calc(3.75rem + env(safe-area-inset-top))" }}>
+    <div aria-hidden={leaving || undefined} className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center px-3" style={bottom ? { bottom } : { top: "calc(3.75rem + env(safe-area-inset-top))" }}>
       <section role="dialog" aria-label={title} className={`${pop} koda-glass pointer-events-auto relative w-full max-w-md rounded-[1.75rem] p-2.5`}>
         <div className="mb-2 flex items-center justify-between gap-2 pl-1">
           <h2 className="text-base font-black text-ink">{title}</h2>
