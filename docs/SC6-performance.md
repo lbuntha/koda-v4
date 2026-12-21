@@ -1,0 +1,45 @@
+# SC6-03 · Koda City resident performance
+
+The 3D city uses the first matching row. Browsers may omit either hardware hint.
+
+| Reported device capabilities | Simulated residents |
+| --- | ---: |
+| At most 2 GB of memory or 2 logical processors | 4 |
+| At most 4 GB of memory or 4 logical processors | 8 |
+| At least 8 GB of memory or 8 logical processors | 14 |
+| Other or unknown | 8 |
+
+Residents stay active within 10 metres of Koda or within a 6-metre margin of
+the camera view. Others pause and leave the collision crowd until they resume.
+Reduced motion runs walking, waiting and bench time at 40% speed. The plain
+view creates no residents.
+
+## Frame timing
+
+The baseline was commit `8dd7902c`, with 14 residents on every tier.
+Lower times are better. All measurements used the same development machine.
+
+| Browser frame interval | Before | After |
+| --- | ---: | ---: |
+| Mean | 27.36 ms | 16.67 ms |
+| 95th percentile | 83.30 ms | 16.80 ms |
+
+Headless Chrome 159.0.8154.113 loaded KodaCityPage with a local learner in
+Vite at 390 × 844 with navigator.deviceMemory set to 2 GB and SwiftShader
+enabled. After the canvas appeared, the test skipped 30 animation frame
+intervals and sampled the next 120 without input. These are single runs.
+Startup and shader compilation can affect the results. The real-phone check
+with A in English and Khmer remains part of SC6-04.
+
+## Scene update time
+
+| Simulated memory | Residents after | Mean before → after | 95th percentile before → after |
+| --- | ---: | ---: | ---: |
+| 2 GB | 4 | 0.252 → 0.048 ms | 0.370 → 0.070 ms |
+| 4 GB | 8 | 0.244 → 0.074 ms | 0.350 → 0.101 ms |
+| 8 GB | 14 | 0.235 → 0.097 ms | 0.317 → 0.134 ms |
+
+Vitest used the Classic layout, default seed, normal motion and a fixed
+48-degree camera at 390/844 aspect. Each sample timed one city update at
+a 1/60-second simulation step and one microtask yield, excluding rendering.
+Each tier pooled three runs of 1,800 samples after 300 warm-up steps per run.

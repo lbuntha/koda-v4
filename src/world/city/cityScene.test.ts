@@ -35,6 +35,15 @@ function city(motion = true, options: CityOptions = {}) {
   return { city: buildCity(options)(ctx), avatar, ctx };
 }
 
+// Keep the entire map in view for tests that follow a resident across town.
+function overview(camera: PlaceContext["camera"]) {
+  camera.position.set(0, 90, 0);
+  camera.lookAt(0, 0, 0);
+  camera.aspect = 1.5;
+  camera.fov = 90;
+  camera.updateProjectionMatrix();
+}
+
 async function play(handle: ReturnType<typeof city>["city"], done: Promise<unknown>) {
   let settled = false;
   void done.then(() => (settled = true));
@@ -325,13 +334,70 @@ describe("Koda City scene", () => {
     expect(avatar.root.position.x).toBeLessThan(-3);
   });
 
+  it("pauses distant actors outside the camera and resumes without catching up", async () => {
+    const { city: c, ctx, avatar } = city();
+    const people = () => c.others().filter(p => p.radius === 0.35);
+    overview(ctx.camera);
+    for (let i = 0; i < 240; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    const before = people();
+    ctx.camera.position.set(0, 100, 0);
+    ctx.camera.lookAt(0, 200, 0);
+    for (let i = 240; i < 420; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    expect(people().length).toBeLessThan(before.length);
+    const near = avatar.root.position;
+    overview(ctx.camera);
+    c.update(1 / 60, 7);
+    const resumed = people();
+    expect(resumed).toHaveLength(before.length);
+    const far = before.map((p, i) => ({ p, i })).filter(({ p }) => Math.hypot(p.x - near.x, p.z - near.z) > 16);
+    expect(far.length).toBeGreaterThan(0);
+    for (const { p, i } of far) {
+      expect(Math.hypot(resumed[i].x - p.x, resumed[i].z - p.z)).toBeLessThan(0.1);
+    }
+    for (let i = 421; i < 541; i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+    const after = people();
+    expect(far.some(({ p, i }) => Math.hypot(after[i].x - p.x, after[i].z - p.z) > 0.5)).toBe(true);
+    c.dispose();
+  });
+
+  it("keeps residents moving more slowly with reduced motion", async () => {
+    async function distance(motion: boolean) {
+      const { city: c, ctx } = city(motion);
+      overview(ctx.camera);
+      let total = 0;
+      let previous = c.others().filter(p => p.radius === 0.35);
+      for (let i = 0; i < 480; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+        const current = c.others().filter(p => p.radius === 0.35);
+        current.forEach((p, j) => { total += Math.hypot(p.x - previous[j].x, p.z - previous[j].z); });
+        previous = current;
+      }
+      c.dispose();
+      return total;
+    }
+    const reduced = await distance(false);
+    expect(reduced).toBeGreaterThan(0);
+    expect(reduced).toBeLessThan(await distance(true) * 0.6);
+  });
+
   it("follows the scheduled stops in order and returns to the first one", async () => {
     const schedule = vi.spyOn(residents, "residentSchedules").mockReturnValueOnce([{
       id: "neighbour-0", tone: "#38bdf8",
       day: [{ place: "school", waitSeconds: 4 }, { place: "library", waitSeconds: 4 }],
     }]);
-    const { city: c } = city();
+    const { city: c, ctx } = city();
     schedule.mockRestore();
+    overview(ctx.camera);
     const stops: string[] = [];
     let still = 0;
     let previous = c.others()[0];
@@ -361,7 +427,8 @@ describe("Koda City scene", () => {
 
   it("hands a resident bench to Koda and resumes the route without a learner prompt", async () => {
     const onNear = vi.fn();
-    const { city: c } = city(true, { layout: classic, onNear });
+    const { city: c, ctx } = city(true, { layout: classic, onNear });
+    overview(ctx.camera);
     try {
       const seats = c.objects.filter(o => o.seat);
       const tick = async (frame: number) => {
@@ -371,7 +438,7 @@ describe("Koda City scene", () => {
       for (let frame = 0; frame < 5400; frame++) {
         await tick(frame);
         if (frame % 10) continue;
-        const walkers = c.others().slice(0, 14);
+        const walkers = c.others().filter(w => w.radius === 0.35);
         const bench = seats.find(b => walkers.some(w => Math.hypot(w.x - b.at.x, w.z - b.at.z) < 0.1));
         if (!bench) continue;
         const index = walkers.findIndex(w => Math.hypot(w.x - bench.at.x, w.z - bench.at.z) < 0.1);

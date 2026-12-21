@@ -1,3 +1,4 @@
+import * as residents from "./residents";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { KodaCityPage } from "./KodaCityPage";
@@ -25,6 +26,17 @@ const pick = (name: string) => {
 };
 
 describe("Koda City", () => {
+  it("does not build a resident population in the plain view", () => {
+    const schedules = vi.spyOn(residents, "residentSchedules");
+    try {
+      open();
+      expect(screen.getByRole("button", { name: "Places" })).toBeTruthy();
+      expect(schedules).not.toHaveBeenCalled();
+    } finally {
+      schedules.mockRestore();
+    }
+  });
+
   it("keeps the places behind one button, and lists every place there, also without 3D", () => {
     open();
     expect(screen.queryByRole("menu")).toBeNull();

@@ -1,3 +1,4 @@
+import { residentCount } from "./residentBudget";
 import { residentBenches } from "./residentBenches";
 import { doorFrame, routePreview } from "./tripCamera";
 import { tripRouter } from "./learning/tripRoute";
@@ -241,7 +242,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       return { g, legs };
     };
     const openDoors = visitablePlaces().filter(p => doors.has(p.id)).map(p => p.id);
-    const residents = options.visitors ? [] : residentSchedules(options.residentSeed ?? 99, 14, openDoors);
+    const residents = options.visitors ? [] : residentSchedules(options.residentSeed ?? 99, residentCount(), openDoors);
+    const residentView = new three.Frustum();
+    const projection = new three.Matrix4();
+    // Start simulating a few metres before a resident enters the picture.
+    const margin = new three.Sphere(new three.Vector3(), 6);
     const routes = residentRoutes(roads, CITY_PLACES, obstacles);
     const benches = residentBenches(objects.flatMap(o => o.seat ? [o.seat] : []), routes.pathTo);
     let learnerBench: { seat: Seat; trip: number } | undefined;
@@ -358,6 +363,20 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       dressed: boolean;
     };
     const friends = new Map<string, FriendActor>();
+    function residentActive(person: Walker) {
+      const p = person.actor.pose();
+      const learner = koda.pose();
+      margin.center.set(p.x, p.y + 0.6, p.z);
+      const active = Math.hypot(p.x - learner.x, p.z - learner.z) < 10 ||
+        residentView.intersectsSphere(margin);
+      if (active !== person.g.visible) {
+        person.g.visible = active;
+        if (active) crowd.add({ id: person.id, at: () => person.actor.pose(), radius: 0.35 });
+        else crowd.remove(person.id);
+      }
+      return active;
+    }
+
     const waiting = doorWaiting(frontOf, spot => roads.allows!(spot, spot), placeById);
     function walkResident(person: Walker) {
       const occupied: RoadPoint[] = [koda.pose(), ...waiting.reserved()];
@@ -808,10 +827,17 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           airship.position.x += dt * 1.2;
           if (airship.position.x > 80) airship.position.x = -80;
         }
+        if (residents.length) {
+          camera.updateMatrixWorld();
+          residentView.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        }
         for (const person of people) {
+          // Slow the whole resident clock together, including steps, waits and seats.
+          const elapsed = person.scheduled && !motion ? dt * 0.4 : dt;
           if (person.scheduled) {
-            if (motion && !person.target && !benches.update(person.actor, dt)) {
-              person.rest -= dt;
+            if (!residentActive(person)) continue;
+            if (!person.target && !benches.update(person.actor, elapsed)) {
+              person.rest -= elapsed;
               if (person.rest <= 0) walkResident(person);
             }
           } else if (motion && !person.visiting && !person.actor.pose().speed && person.rest <= 0) {
@@ -833,7 +859,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
               done();
             }
           }
-          const pose = person.actor.step(dt);
+          const pose = person.actor.step(elapsed);
           // The small visitor model has lower hips than the learner avatar.
           person.g.position.set(pose.x, pose.y + pose.bob + pose.sit * 0.3, pose.z);
           for (const leg of person.legs) {
