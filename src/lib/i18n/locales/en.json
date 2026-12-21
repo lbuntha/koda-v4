@@ -8568,7 +8568,19 @@
         "start": "Start here",
         "later": "Later",
         "chooseAnother": "Choose another",
-        "unavailable": "This activity is unavailable right now."
+        "unavailable": "This activity is unavailable right now.",
+        "why": {
+          "dueReview": "You learnt this {when}. A quick review helps it stick.",
+          "warmUp": "A quick warm-up to start.",
+          "fix": "You missed a question here {when}. Try a new one.",
+          "read": "You’ve read {pages} pages. Keep going!"
+        },
+        "when": {
+          "today": "today",
+          "yesterday": "yesterday",
+          "days": "{n} days ago",
+          "earlier": "a while ago"
+        }
       },
       "classic": "Koda City Classic",
       "friend": "Friend",

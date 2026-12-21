@@ -9,6 +9,8 @@ import type { DestinationChoice, LearningActivity, TripResult } from "./types";
 interface Props {
   activity: LearningActivity;
   title: string;
+  /** Why this step (SC9-01), shown under the title. */
+  reason?: string;
   destination: DestinationChoice;
   travel?: CityTravel;
   /** Increment on a session reconnect, including those without a browser online event. */
@@ -24,7 +26,7 @@ export function CityTravelControls(props: Props) {
   return <Journey key={JSON.stringify([activity.id, activity.step, revision, destination])} {...props} />;
 }
 
-function Journey({ activity, title, destination, travel, onStart, onArrival }: Props) {
+function Journey({ activity, title, reason, destination, travel, onStart, onArrival }: Props) {
   const { t } = useT();
   const places = destination.status === "mapped" ? destination.places : [];
   const [index, setIndex] = useState(0);
@@ -55,7 +57,7 @@ function Journey({ activity, title, destination, travel, onStart, onArrival }: P
   const seconds = selected && travel && status !== "blocked" ? travel.seconds(selected) : null;
   return <>
     {status === "walking" && <p role="status">{t("world.city.walking")}</p>}
-    <TravelControls title={title} minutes={activity.minutes} destination={destination}
+    <TravelControls title={title} reason={reason} minutes={activity.minutes} destination={destination}
       selected={selected} walkSeconds={seconds} tripStatus={status}
       onWalk={place => trips.current?.start(place)}
       onStartHere={() => { trips.current?.cancel(); onStart(activity); }}
