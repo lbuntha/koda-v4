@@ -43,3 +43,28 @@ Vitest used the Classic layout, default seed, normal motion and a fixed
 48-degree camera at 390/844 aspect. Each sample timed one city update at
 a 1/60-second simulation step and one microtask yield, excluding rendering.
 Each tier pooled three runs of 1,800 samples after 300 warm-up steps per run.
+
+## SC6-04 phone review
+
+In mobile-sized Chrome (390 × 844), the English and Khmer previews both
+loaded the 3D canvas, walked to school through Places and dismissed the
+entry prompt. With a simulated friend present, the page contained
+“Dara · Waiting” in English and “Dara · កំពុងរង់ចាំ” in Khmer.
+
+Kakada and A should repeat these steps in English and Khmer on a physical
+phone. Use a friend waiting at Koda School or a local preview with a demo
+friend there.
+
+1. Open Places and choose Koda School. Check that Koda stops beside the
+   friend, the doorway stays clear and only Koda's arrival opens a prompt.
+2. Check the friend's waiting label in each language. Residents should have
+   neither names nor friend badges. Dismiss the entry prompt.
+3. Tap a bench occupied by a resident. Check that the resident stands up,
+   Koda sits down and the resident moves on without opening another panel.
+4. Leave the bench and walk to another place. Check that Koda can still
+   reach the door and that a resident can use the bench again.
+
+| Language | Phone and browser | Result with A |
+| --- | --- | --- |
+| English | Pending | Pending |
+| Khmer | Pending | Pending |

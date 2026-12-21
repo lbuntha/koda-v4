@@ -1,4 +1,6 @@
 import * as residents from "./residents";
+import * as routing from "./residentRoutes";
+import * as doors from "./doorWaiting";
 import { createElement } from "react";
 import { act, fireEvent, render } from "@testing-library/react";
 import { CityTravelControls } from "./learning/CityTravelControls";
@@ -425,6 +427,38 @@ describe("Koda City scene", () => {
     }
   });
 
+  it("includes both travelling learners' reserved spots in resident destination checks", async () => {
+    const reservations = vi.spyOn(doors, "doorWaiting");
+    const routes = vi.spyOn(routing, "residentRoutes");
+    const { city: c, ctx } = city(true, { to: "school" });
+    const waiting = reservations.mock.results[0].value as ReturnType<typeof doors.doorWaiting>;
+    const planner = routes.mock.results[0].value as ReturnType<typeof routing.residentRoutes>;
+    const route = vi.spyOn(planner, "route");
+    try {
+      overview(ctx.camera);
+      c.setFriends([{ id: "one", generation: "a", revision: 1, state: "walking", place: "school" }], "Friend");
+      void c.walkTo("school");
+      const spots = waiting.reserved();
+      expect(spots).toHaveLength(2);
+      expect(spots[0]).not.toEqual(spots[1]);
+      for (let i = 0; i < 180; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+      expect(route).toHaveBeenCalled();
+      for (const [, , occupied] of route.mock.calls) {
+        expect(occupied).toEqual(expect.arrayContaining(spots));
+      }
+      c.setFriends([], "Friend");
+      expect(waiting.reserved()).toEqual([spots[1]]);
+    } finally {
+      c.dispose();
+      route.mockRestore();
+      routes.mockRestore();
+      reservations.mockRestore();
+    }
+  });
+
   it("hands a resident bench to Koda and resumes the route without a learner prompt", async () => {
     const onNear = vi.fn();
     const { city: c, ctx } = city(true, { layout: classic, onNear });
@@ -454,6 +488,30 @@ describe("Koda City scene", () => {
         return;
       }
       throw new Error("No resident reached a bench");
+    } finally {
+      c.dispose();
+    }
+  });
+
+  it("keeps a matching resident anonymous when a friend joins and leaves", () => {
+    vi.spyOn(residents, "residentSchedules").mockReturnValueOnce([{
+      id: "neighbour-0", tone: "#7c3aed", day: [{ place: "school", waitSeconds: 4 }],
+    }]);
+    const { city: c, ctx } = city();
+    try {
+      overview(ctx.camera);
+      const labels = () => Array.from(ctx.host!.querySelectorAll(".city-label.koda-glass"), el => el.textContent);
+      const places = labels();
+      expect(places).toHaveLength(CITY_PLACES.length);
+      c.setFriends([{ id: "neighbour-0", generation: "a", revision: 1, nickname: "Dara", state: "arrived", place: "school" }], "Friend");
+      c.update(1 / 60, 0);
+      expect(c.others().filter(p => p.radius === 0.35)).toHaveLength(2);
+      expect(labels()).toEqual([...places, "Dara · Waiting"]);
+      c.setFriends([], "Friend");
+      c.update(1 / 60, 1 / 60);
+      expect(c.others().filter(p => p.radius === 0.35)).toHaveLength(1);
+      expect(labels()).toEqual(places);
+      expect(ctx.scene.getObjectByName("city-friend-a")).toBeUndefined();
     } finally {
       c.dispose();
     }
