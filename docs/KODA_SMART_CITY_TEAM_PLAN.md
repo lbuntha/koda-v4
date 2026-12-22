@@ -152,6 +152,8 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC13-05 | A with Kakada | SC13-01..04 | Local English and Khmer regression coverage added; tsc, 358 City app tests and 226 server tests passed 2026-12-22. Owner phone check pending. See the [checklist](city/sc13/README.md). |
 | SC13-06 | A | SC13-01 | Planned (owner, 2026-12-22): the "missed you" look. After a few days without learning at a place, it looks thirsty (drooping leaves, a dry garden). It never loses a stage and shows no message. The first new lesson there perks it up with a small animation. The number of days comes from a Koda World setting. Tests: no stage loss, it perks up once, reduced motion is respected. |
 | SC13-07 | A | SC13-01 | Planned (owner, 2026-12-22): the "My growing things" card. One kit glass card lists every growing object with its picture and % grown (stage ÷ final stage), marks "grows tonight", and tapping an object walks to its place. English and Khmer, 390px phone, offline. |
+| SC13-08 | A | SC13-01 | Planned (owner, 2026-12-22): the shared City sound kit `kit/world3d/sound`, with short sounds made on the phone (no files, offline). It follows `sound_chimes` and stays quiet while Koda speaks. SC13 sounds: a sparkle for the mint outline, a chime for the morning reveal, a perk-up sound and a visitor welcome. Tests: the sound switch is off means silence, and nothing plays while speaking. |
+| SC8-05 | Kakada | SC13-08 | Planned (owner, 2026-12-22): street sounds through the shared City sound kit: a crossing tick while the walk light is on, a bus bell on arrival, doors, and a low engine hum only while riding. Only sounds near Koda play, and none loop forever. |
 
 ## Review and handoff
 
