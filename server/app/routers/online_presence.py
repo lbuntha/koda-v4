@@ -24,7 +24,7 @@ router = APIRouter(prefix="/online-presence", tags=["presence"])
 
 class Appearance(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    avatar: Literal["bear", "bunny", "fox", "penguin", "owl", "piko"]
+    avatar: Literal["bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet"]
     items: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(max_length=5)
 
 

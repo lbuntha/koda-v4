@@ -1,7 +1,7 @@
 import type { Outfit } from "../../../../lib/wardrobe";
 import type { Group, Material, Mesh, Object3D } from "three";
 import { KODA_MODEL_URLS } from "../../../../assets/models/kodaModelUrls";
-import type { KodaAvatarId } from "../../../../lib/kodaAvatarIds";
+import { usesPikoRig, type KodaAvatarId } from "../../../../lib/kodaAvatarIds";
 import { squash as squashAt } from "../physics";
 import { AVATAR_CLOTHES } from "./clothes";
 import type { AvatarPose } from "./rig";
@@ -59,7 +59,7 @@ export async function loadKodaAvatar(
   const body = new GroupCtor();
   root.add(body);
   const { buildLowerBody, fitUpperBody } = await import("./body");
-  const walk = buildLowerBody(body, clothes, avatar === "piko");
+  const walk = buildLowerBody(body, clothes, usesPikoRig(avatar));
   const standIn = new GroupCtor();
   shape(standIn, new SphereGeometry(0.37, 18, 12), clothes.suit, 0, 1.28);
   shape(standIn, new SphereGeometry(0.34, 18, 12), clothes.suit, 0, 0.72);

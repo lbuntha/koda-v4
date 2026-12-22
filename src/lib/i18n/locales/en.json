@@ -2324,7 +2324,9 @@
       "fox": "Fox",
       "penguin": "Penguin",
       "owl": "Owl",
-      "piko": "PIKO"
+      "piko": "PIKO",
+      "lime": "Lime",
+      "violet": "Violet"
     },
     "teacher": {
       "title": "Teacher",

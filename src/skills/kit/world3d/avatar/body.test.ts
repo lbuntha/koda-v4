@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { Box3, Group, type Mesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { describe, expect, it } from "vitest";
-import { KODA_AVATAR_IDS } from "../../../../lib/kodaAvatarIds";
+import { KODA_AVATAR_IDS, PIKO_AVATARS, usesPikoRig } from "../../../../lib/kodaAvatarIds";
 import { SAMPLE_OUTFIT } from "../../../../lib/wardrobe";
 import { dressModel } from "./accessories";
 import { buildLowerBody, fitUpperBody } from "./body";
@@ -18,7 +18,7 @@ describe("Koda body proportions", () => {
     const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, "");
     const body = new Group();
     const colors = AVATAR_CLOTHES[avatar];
-    const walk = buildLowerBody(body, { ...colors, ...SAMPLE_OUTFIT }, avatar === "piko");
+    const walk = buildLowerBody(body, { ...colors, ...SAMPLE_OUTFIT }, usesPikoRig(avatar));
     fitUpperBody(scene, SAMPLE_OUTFIT);
     dressModel(scene, SAMPLE_OUTFIT);
     const pose = bindAvatarRig(scene, colors.suit, colors.sole);
@@ -77,12 +77,20 @@ it.each(["sneakers", "boots", "sandals"] as const)("keeps both %s on the walking
   }
 });
 
-it("keeps PIKO's magnetic gloves and switches the display for speech, ideas and cheers", async () => {
-  const bytes = await readFile("src/assets/models/koda-piko.glb");
+it.each(PIKO_AVATARS)("keeps %s magnetic gloves and switches the display for speech, ideas and cheers", async avatar => {
+  const bytes = await readFile(`src/assets/models/koda-${avatar}.glb`);
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, "");
   fitUpperBody(scene, {});
-  const pose = bindAvatarRig(scene, AVATAR_CLOTHES.piko.suit, AVATAR_CLOTHES.piko.sole);
+  const pose = bindAvatarRig(scene, AVATAR_CLOTHES[avatar].suit, AVATAR_CLOTHES[avatar].sole);
   const part = (name: string) => scene.getObjectByName(name)!;
+  if (avatar !== "piko") {
+    expect(part("Shell")).toBeDefined();
+    expect(part("Canopy")).toBeUndefined();
+    expect(part("PixelL").getObjectByName("PupilL")).toBeDefined();
+    expect(part(avatar === "lime" ? "Button0" : "Audio0")).toBeDefined();
+    expect(scene.getObjectByName("Head")!.children.map(node => node.name).filter(name =>
+      /Cap|Headband|Headphone|Boom|Mic|Receiver|Signal/.test(name))).toEqual([]);
+  }
   expect(part("ArmL").children).toEqual([part("GloveL")]);
   const rest = { stride: 0, blink: 0, delight: 0, wave: 0, landing: 0 };
   pose({ ...rest, talk: 1 });
@@ -102,7 +110,7 @@ it("keeps PIKO's magnetic gloves and switches the display for speech, ideas and 
 
 it.each(["bear", "piko"] as const)("anchors both %s hips to the waist while each knee bends", avatar => {
   const body = new Group();
-  const walk = buildLowerBody(body, AVATAR_CLOTHES[avatar], avatar === "piko");
+  const walk = buildLowerBody(body, AVATAR_CLOTHES[avatar], usesPikoRig(avatar));
   const waist = new Box3().setFromObject(body.getObjectByName("waist")!);
   for (const side of ["left", "right"]) {
     const hip = body.getObjectByName("hip-" + side)!;
@@ -119,5 +127,23 @@ it.each(["bear", "piko"] as const)("anchors both %s hips to the waist while each
     expect(peak).toBeGreaterThan(0.5);
     walk(0);
     expect(knee.rotation.x).toBe(0);
+  }
+});
+
+it.each(["lime", "violet"] as const)("blinks and speaks with the %s robot rig", async avatar => {
+  const bytes = await readFile(`src/assets/models/koda-${avatar}.glb`);
+  const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, "");
+  const colors = AVATAR_CLOTHES[avatar];
+  const pose = bindAvatarRig(scene, colors.suit, colors.sole);
+  const rest = { stride: 0, blink: 0, delight: 0, wave: 0, landing: 0 };
+  for (const active of [true, false]) {
+    pose({ ...rest, blink: Number(active), talk: Number(active) });
+    for (const eye of ["EyeL", "EyeR"]) {
+      expect(scene.getObjectByName(eye)!.scale.y).toBeCloseTo(active ? 0.07 : 1);
+    }
+    for (const name of ["Mouth", "Tongue"]) {
+      const mesh = scene.getObjectByName(name) as Mesh;
+      expect(mesh.morphTargetInfluences?.[0]).toBeCloseTo(active ? 0.8 : 0);
+    }
   }
 });

@@ -476,7 +476,7 @@ async def _apply_mutation(
         if (
             mutation.deleted
             or set(mutation.body) != {"avatar", "intro"}
-            or mutation.body["avatar"] not in ("bear", "bunny", "fox", "penguin", "owl", "piko")
+            or mutation.body["avatar"] not in ("bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet")
             or mutation.body["intro"] not in ("completed", "skipped", "returning")
         ):
             raise AppError(400, "invalid_companion", "Choose a companion and introduction status.")

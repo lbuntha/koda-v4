@@ -453,15 +453,19 @@ describe("the parent's controls, mounted", () => {
     }
   });
 
-  it("offers six avatars and patches only the selected appearance", () => {
+  it("offers eight avatars and patches only the selected appearance", () => {
     const onChange = draw({ personaId: "vega" });
     const picker = screen.getByRole("group", { name: "Koda avatar" });
-    expect(within(picker).getAllByRole("radio")).toHaveLength(6);
+    expect(within(picker).getAllByRole("radio")).toHaveLength(8);
     expect((within(picker).getByRole("radio", { name: "Bear" }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(within(picker).getByRole("radio", { name: "Penguin" }));
     expect(onChange).toHaveBeenCalledWith({ kodaAvatar: "penguin" });
     fireEvent.click(within(picker).getByRole("radio", { name: "PIKO" }));
     expect(onChange).toHaveBeenLastCalledWith({ kodaAvatar: "piko" });
+    for (const name of ["Lime", "Violet"]) {
+      fireEvent.click(within(picker).getByRole("radio", { name }));
+      expect(onChange).toHaveBeenLastCalledWith({ kodaAvatar: name.toLowerCase() });
+    }
   });
 
   it("keeps the time hint short", () => {
