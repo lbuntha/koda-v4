@@ -1,12 +1,24 @@
 """Parent rewards: a child meets a goal, Koda tells the parent, the parent gives a reward."""
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
+
+import pytest
 
 from app.models.common import now
 from app.services import rewards
 from tests.test_coin_ledger import auth, family_with_child, push
 
 TODAY = now().date()
+
+
+@pytest.fixture(autouse=True)
+def _same_day(monkeypatch):
+    """Rewards judge "today" on the server clock. A run that crossed midnight UTC
+    (7:00 in Cambodia) used to see a different today than TODAY above, and the
+    careful goal judged a day as over too soon. Here the rewards clock starts at
+    noon on TODAY and runs on, so a test run can never cross midnight."""
+    start, noon = now(), datetime.combine(TODAY, time(12), tzinfo=UTC)
+    monkeypatch.setattr(rewards, "now", lambda: noon + (now() - start))
 
 
 def day(n: int = 0) -> str:
