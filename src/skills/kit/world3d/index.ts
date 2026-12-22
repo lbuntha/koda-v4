@@ -18,6 +18,7 @@ export { createDust } from "./effects/dust";
 export * from "./motion";
 export { createLeaves, type Leaves } from "./effects/leaves";
 export { buildFruitTree, buildLeafClump, crownFront, type TreeSpec } from "./props/fruitTree";
+export { stagedProp, type Contour, type PropStage } from "./props/stagedProp";
 export { buildMango } from "./props/mango";
 export { buildBasket, type Basket } from "./props/basket";
 export { buildCritter, CRITTER_HEIGHT, type Critter, type CritterSpec } from "./props/critter";

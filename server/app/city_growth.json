@@ -1,0 +1,6 @@
+{
+  "library": { "art": "mangoTree", "learning": ["reading"], "stages": ["seedling", "sapling", "tree", "mangoes"] },
+  "school": { "art": "lotusGarden", "learning": ["maths", "tracing"], "stages": ["basin", "lotus", "pair", "garden"] },
+  "shop": { "art": "fruitCart", "learning": ["maths", "money"], "stages": ["cart", "mango", "pink", "market"] },
+  "science": { "art": "weatherStation", "learning": ["science"], "stages": ["base", "solar", "wind", "dish"] }
+}

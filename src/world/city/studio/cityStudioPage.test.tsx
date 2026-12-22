@@ -90,3 +90,29 @@ describe("City Studio page (SC12a)", () => {
     expect(await screen.findByText(/Published\. Children's phones get it/)).toBeTruthy();
   });
 });
+
+it("edits a visit and a growth stage in one owner draft and previews without launching a lesson", async () => {
+  const { initialProgram } = await import("../program/program");
+  const { LearningLog } = await import("../../../lib/learning/learningLog");
+  const before = LearningLog.version();
+  request.mockImplementation(async (path: string) => {
+    if (path === "/city-cards/studio") return { cards:[],canPublish:true };
+    if (path === "/city-cards/program/drafts") return { live:initialProgram, drafts:[] };
+    if (path === "/city-cards/program/draft") return initialProgram;
+    throw new Error(path);
+  });
+  render(<CityStudioPage />);
+  fireEvent.click(await screen.findByRole("button",{ name:"Visits and growth" }));
+  fireEvent.change(await screen.findByRole("textbox",{name:"Visit name"}), {target:{value:"Evening stories"}});
+  fireEvent.click(screen.getByRole("tab",{name:"Growth stages"}));
+  fireEvent.change(await screen.findByDisplayValue("Ripe mangoes"), {target:{value:"Mango harvest"}});
+  fireEvent.click(screen.getByRole("button",{name:"Preview"}));
+  expect(screen.getByText(/Mango harvest/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button",{name:"Save draft"}));
+  await screen.findByText("Draft saved");
+  const body = request.mock.calls.find(([path]) => path === "/city-cards/program/draft")![1].body;
+  expect(body.visits[0].name.en).toBe("Evening stories");
+  expect(body.growth.library.stages[3].en).toBe("Mango harvest");
+  expect(body.growth.library.stages[3].km).toBe(initialProgram.growth.library.stages[3].km);
+  expect(LearningLog.version()).toBe(before);
+});

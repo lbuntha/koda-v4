@@ -152,3 +152,35 @@ async def test_a_live_card_must_stay_ready(client, owner):
 async def test_bad_cards_are_refused(client, owner, change):
     result = await client.post("/city-cards/studio", json={**QUESTION, **change}, headers=owner)
     assert result.status_code in (400, 422)
+
+
+async def test_city_program_permissions_and_publish_checks(client, owner, teacher, family):
+    path = "/city-cards/program"
+    live = (await client.get(path, headers=family)).json()
+    assert len(live["visits"]) == 7
+    assert (await client.get(path + "/drafts", headers=family)).status_code == 403
+    assert (await client.put(path + "/publish", headers=teacher, json=live)).status_code == 403
+    visit = live["visits"][0]
+    visit["name"] = {"en": "Story time"}
+    assert (await client.put(path + "/draft", headers=teacher, json=live)).status_code == 200
+    drafts = (await client.get(path + "/drafts", headers=owner)).json()
+    assert drafts["drafts"][0]["body"] == live
+    assert drafts["live"] != live
+    assert (await client.put(path + "/publish", headers=owner, json=live)).status_code == 422
+    visit["name"]["km"] = "ពេលនិទានរឿង"
+    assert (await client.put(path + "/publish", headers=owner, json=live)).status_code == 200
+    assert (await client.get(path, headers=family)).json() == live
+    visit["questions"].pop()
+    assert (await client.put(path + "/publish", headers=owner, json=live)).status_code == 422
+
+
+def test_city_week_ahead_uses_local_family_hours():
+    from datetime import date
+
+    from app.models.city_program import DEFAULT, week_ahead
+
+    sunday = date(2026, 12, 20)
+    week = week_ahead(DEFAULT, sunday, {}, "km")
+    assert "រាត្រី" in week and "Star night" not in week
+    restricted = week_ahead(DEFAULT, sunday, {"allowedHours": {"from": 8, "to": 16}}, "en")
+    assert "Market Day" in restricted and "Star night" not in restricted and "Sophea" not in restricted

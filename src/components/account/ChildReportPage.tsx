@@ -1,3 +1,4 @@
+import { CityWeek } from "../../world/city/program/CityWeek";
 import React, { useEffect, useMemo, useState } from "react";
 import { LIBRARY_CONCEPT_NAMES } from "../../library/session";
 import { TRACE_CONCEPT_NAMES } from "../../trace/learning";
@@ -555,6 +556,7 @@ export const ChildReportPage: React.FC<ChildReportPageProps> = ({
           onChange={setView}
         />
 
+        {ready && view === "overview" && <CityWeek learnerId={learnerId} />}
         {view === "rewards" && <ChildRewardsCard learnerId={learnerId} learnerName={learnerName} />}
         {view === "work" && (
           <>

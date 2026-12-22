@@ -106,19 +106,19 @@ export function cityBuildings(kit: CityKit) {
         }
       }
       if (place.style === "library") {
-        // Stepped eaves, gilded tips and an open book over the entrance.
-        const gold = "#ffc34a";
+        // Stepped eaves, jade tips and an open book over the entrance.
+        const jade = "#79e6d6";
         const front = d / 2 + .24;
         for (const [y, span, z] of [[h, w+.72, front], [h+.8, w+.34, front-.8]]) {
           add(g, new BoxGeometry(span,.2,.38), "#57299a", 0,y,z);
-          add(g, new BoxGeometry(span,.075,.41), gold, 0,y-.1,z);
+          add(g, new BoxGeometry(span,.075,.41), jade, 0,y-.1,z);
           for (const side of [-1,1]) {
-            add(g, new ConeGeometry(.15,.68,6), gold, side*span/2,y+.21,z).rotation.z = -side*.55;
+            add(g, new ConeGeometry(.15,.68,6), jade, side*span/2,y+.21,z).rotation.z = -side*.55;
           }
         }
         for (const side of [-1,1]) {
-          add(g, new BoxGeometry(.68,.42,.1), gold, side*.34,h-.46,front).rotation.z = side*.19;
-          add(g, new BoxGeometry(.59,.36,.1), "#fff3cd", side*.31,h-.4,front+.06).rotation.z = side*.19;
+          add(g, new BoxGeometry(.68,.42,.1), jade, side*.34,h-.46,front).rotation.z = side*.19;
+          add(g, new BoxGeometry(.59,.36,.1), "#f8f5ff", side*.31,h-.4,front+.06).rotation.z = side*.19;
         }
       }
       if (place.style === "market") {

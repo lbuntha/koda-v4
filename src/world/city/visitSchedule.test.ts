@@ -1,3 +1,4 @@
+import { schoolHours } from "./schoolHours";
 import { expect, it } from "vitest";
 import { CHILD_SETTINGS_DEFAULTS } from "../../lib/childSettings";
 import { earnedDays, growthAt, mergeGrowth } from "../../lib/cityGrowth";
@@ -20,11 +21,21 @@ it("only counts relevant finished work", () => {
   }
 });
 const visit: Visit = { id:"story", kind:"visitor", place:"library", firstDay:"2026-12-22", repeatDays:7,
-  startMinute:360, endMinute:1260, lesson:{ skillId:"science", lessonId:"sky", questions:3 } };
+  startMinute:360, endMinute:1260 };
 const settings = { ...CHILD_SETTINGS_DEFAULTS, allowedHours:{from:7,to:19} };
 it("returns on the next cycle with school and bedtime excluded", () => {
   for (const day of [15, 23]) expect(visitWindows(visit, new Date(2026,11,day), settings)).toEqual([]);
   for (const day of [22,29]) expect(visitWindows(visit, new Date(2026,11,day), settings))
     .toEqual([{ day:"2026-12-"+day, start:1020, end:1140 }]);
   expect(visitWindows(visit, new Date(2026,11,22), {...settings, allowedHours:{from:8,to:16}})).toEqual([]);
+});
+
+it("uses the configured days, half-day split and minute boundaries", () => {
+  const school = schoolHours({ "world.school.start":"07:30", "world.school.split":"11:45", "world.school.end":"16:15" });
+  const date = new Date(2026,11,22);
+  const day = "2026-12-22";
+  expect(visitWindows(visit, date, settings, school)).toEqual([{day,start:420,end:450},{day,start:975,end:1140}]);
+  expect(visitWindows(visit, date, {...settings,schoolShift:"morning"}, school)[1].start).toBe(705);
+  expect(visitWindows(visit, date, {...settings,schoolShift:"afternoon"}, school)[0].end).toBe(705);
+  expect(visitWindows(visit, date, settings, schoolHours({"world.school.tuesday":false}))).toEqual([{day,start:420,end:1140}]);
 });

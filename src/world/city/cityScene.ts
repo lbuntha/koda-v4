@@ -1,4 +1,6 @@
-import { readingTree } from "./readingTree";
+import { growthCatalog, growingPlaces, type GrowingPlace } from "../../lib/cityGrowth";
+import { growthArt } from "./growthProps";
+import type { stagedProp } from "../../skills/kit/world3d/props/stagedProp";
 import { residentCount } from "./residentBudget";
 import { residentBenches } from "./residentBenches";
 import { doorFrame, routePreview } from "./tripCamera";
@@ -57,7 +59,8 @@ export interface CityTravel {
 
 export interface CityHandle extends PlaceHandle {
   readonly travel?: CityTravel;
-  showReadingTree?(stage: number, pending: boolean): void;
+  showVisit?(place?: CityPlaceId, kind?: "visitor" | "event"): void;
+  showGrowth?(place: GrowingPlace, stage: number, pending: boolean): void;
   setRunning(on: boolean): void;
   setFriends(friends: readonly CityFriend[], label: string): void;
   /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
@@ -141,13 +144,19 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const framing = kit.CITY.camera;
     const buildings = cityBuildings(kit);
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
-    const library = pickables.get("place:library");
-    const size = CITY_PLACES.find(place => place.id === "library")?.size;
-    const tree = library && size ? readingTree(kit, library, size.w, size.d) : undefined;
-    if (tree) {
-      const { x, z } = tree.base;
-      solids.push({ x, z, r: .71 });
-      obstacles.push({ x, z, r: .85 });
+    const displays = new Map<GrowingPlace, ReturnType<typeof stagedProp>>();
+    for (const id of growingPlaces) {
+      const building = pickables.get("place:" + id);
+      const size = CITY_PLACES.find(place => place.id === id)?.size;
+      if (!building || !size) continue;
+      const art = growthArt[growthCatalog[id].art];
+      if (!art) continue;
+      const display = art.build(kit, building, size.w, size.d);
+      displays.set(id, display);
+      const { x, z } = display.base;
+      const r = art.radius;
+      solids.push({ x, z, r });
+      obstacles.push({ x, z, r: r + .14 });
     }
     const { roads, surface, ROAD, RIVER } = cityScenery(kit, buildings);
     /* SC10-03: holiday decorations round the plaza, one per look (kit recipes). */
@@ -277,6 +286,35 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       const legs = [-0.12, 0.12].map(x => add(g, new CylinderGeometry(0.07, 0.07, 0.22, 8), tone, x, 0.11, 0));
       return { g, legs };
     };
+    // One reusable resident with a folded krama. It stands off the entry path.
+    let guest: Group | undefined;
+    function showVisit(id?: CityPlaceId, kind?: "visitor" | "event") {
+      const place = CITY_PLACES.find(p => p.id === id);
+      if (!place) {
+        if (guest) guest.visible = false;
+        pickables.delete("city-guest");
+        return;
+      }
+      if (!guest) {
+        guest = visitorBody("#397cbd").g;
+        guest.name = "city-guest";
+        add(guest, new CylinderGeometry(.37,.39,.09,16), "#e74665", 0,.69,0);
+        for (let i = 0; i < 4; i++) {
+          add(guest, new BoxGeometry(.16,.085,.07), i % 2 ? "#f8faff" : "#e74665", .14,.61-i*.08,.27);
+        }
+        add(guest, new three.ConeGeometry(.46,.29,12), "#bc7144", 0,1.32,0);
+        guest.scale.setScalar(1.16);
+      }
+      const yaw = facingOf(place);
+      const side = Math.min(2.15, place.size.w / 2 - .4);
+      const front = place.size.d / 2 + 1.1;
+      guest.position.set(place.at.x + side*Math.cos(yaw) + front*Math.sin(yaw), 0,
+        place.at.z + front*Math.cos(yaw) - side*Math.sin(yaw));
+      guest.rotation.y = yaw - .4;
+      guest.visible = true;
+      guest.scale.setScalar(kind === "event" ? 1.28 : 1.16);
+      pickables.set("city-guest", guest);
+    }
     const openDoors = visitablePlaces().filter(p => doors.has(p.id)).map(p => p.id);
     const residents = options.visitors ? [] : residentSchedules(options.residentSeed ?? 99, residentCount(), openDoors);
     const residentView = new three.Frustum();
@@ -671,7 +709,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
 
     const handle: CityHandle = {
       setFriends,
-      showReadingTree: tree?.show,
+      showVisit,
+      showGrowth: (id, stage, pending) => displays.get(id)?.show(stage, pending),
       setRunning: on => koda.setRunning(motion && on),
       frame: 1,
       /* Zoom far out to see the whole city as a map, or in close; the view may wander the city. */

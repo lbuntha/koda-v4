@@ -144,12 +144,12 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC6-02 | Kakada | SC6-01 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Visit, wait and leave at places. A resident may sit on an SC4 bench and gets up when a learner taps it. Residents never open a door panel or trigger learner prompts. |
 | SC6-03 | Kakada | SC6-01 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Phone budget: a resident count per phone tier, residents far off-screen pause, reduced motion slows them, and the plain no-3D view shows none. Record frame time before and after. |
 | SC6-04 | Kakada with A | SC6-02, SC6-03 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Tests for spot reservations, bench hand-back and the friend look-alike rule, then a real-phone check with A in both languages. Closes SC6. |
-| SC13-00 | A | SC12a phone check | Planned: contracts. A growth record per place for each learner: the stage and the night it last grew, built from verified lesson, book and trace progress, local first and synced. Visit content is a schedule of a visitor or event, place, time window, lesson and repeat cycle. The rules for growing once a night and visits coming back are pure functions with tests. |
-| SC13-01 | A | SC13-00 | Planned: growth in the City, built in real 3D with real Cambodian places and objects. First the Library reading tree goes to the owner for a phone-screenshot OK. Stage art for the reading tree, stalls, gadgets and garden comes from the kit and Art. The next stage shows dotted at the door, plus the morning "your city grew" reveal and the My city view. Nothing ever shrinks. |
-| SC13-02 | A | SC13-00 | Planned: today's visitor and weekly events on the street, each with a timer chip and a real lesson of 2–5 questions. They keep out of school hours and bedtime. A missed visit comes back in a later cycle. |
-| SC13-03 | A | SC13-02 | Planned: the evening "coming tomorrow" card and the Visitors book (met, today, soon, comes back). Parents see the week ahead through the existing parent notifications. |
-| SC13-04 | A | SC13-01, SC12a | Planned: City Studio authors visitors, events and growth stages in every content language, and the owner publishes. |
-| SC13-05 | A with Kakada | SC13-01..04 | Planned: tests in English and Khmer (no streak, nothing lost, coins only from lessons), then a real-phone check with the owner. |
+| SC13-00 | A | SC12a phone check | Local rules and sync are in place. Each learner earns at most one stage per place per local day. Koda World sets school days, times and the half-day split. Parent hours further limit visits. |
+| SC13-01 | A | SC13-00 | The owner accepted the Library tree for now. The 3D kit also draws the lotus garden, fruit cart and weather station. My City shows the next stage, a mint outline for completed work and the overnight reveal. |
+| SC13-02 | A | SC13-00 | The local program includes five weekday visitors, Star Night and Market Day. Each opens a timed visit with a lesson of two to five questions. Only lesson completion can pay. |
+| SC13-03 | A | SC13-02 | The evening card opens the Visitors book. The parent report and weekly email show the week ahead. |
+| SC13-04 | A | SC13-01, SC12a | City Studio drafts include visit schedules, questions and growth text in every configured language. Only the owner can publish. |
+| SC13-05 | A with Kakada | SC13-01..04 | Local English and Khmer regression coverage added. Owner phone check pending. See the [checklist](city/sc13/README.md). |
 
 ## Review and handoff
 

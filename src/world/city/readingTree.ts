@@ -1,3 +1,5 @@
+import { stagedProp, type Contour } from "../../skills/kit/world3d/props/stagedProp";
+import { buildMango } from "../../skills/kit/world3d/props/mango";
 import type { Object3D } from "three";
 import type { CityKit } from "./cityKit";
 
@@ -5,7 +7,7 @@ export function readingTree(kit: CityKit, library: Object3D, width: number, dept
   const { group, add, three, mat } = kit;
   const root = group(-width / 2 + 0.7, 0, depth / 2 + 0.83, library);
   root.name = "reading-tree";
-  const { CylinderGeometry, SphereGeometry, BoxGeometry, DodecahedronGeometry } = three;
+  const { CylinderGeometry, BoxGeometry, DodecahedronGeometry } = three;
   // Terracotta planter and an open book on its front.
   add(root, new CylinderGeometry(.66,.49,.53,12), "#b54b32", 0,.29);
   add(root, new CylinderGeometry(.71,.71,.13,12), "#ee8654", 0,.56);
@@ -14,7 +16,7 @@ export function readingTree(kit: CityKit, library: Object3D, width: number, dept
     const book = group(.16*side,.34,.67,root);
     book.rotation.z = side*.17;
     add(book,new BoxGeometry(.34,.32,.05),"#244e75");
-    add(book,new BoxGeometry(.29,.26,.05),"#fff2be",0,.02,.04);
+    add(book,new BoxGeometry(.29,.26,.05),"#f8f5ff",0,.02,.04);
   }
   const plant = group(0,.64,0,root);
   add(plant,new CylinderGeometry(.09,.19,1.8,9),"#86452b",0,.9);
@@ -26,29 +28,24 @@ export function readingTree(kit: CityKit, library: Object3D, width: number, dept
   }
   add(plant,leaves,"#79b935",-.08,2.34,-.04).scale.set(1,.83,.85);
   add(plant,leaves,"#52aa39",-.13,1.91,.47).scale.set(.79,.6,.65);
-  const mango = new SphereGeometry(.14,10,8);
+  const mango = buildMango(three, .16, { flesh: "#f27556", blush: "#db4161", leaf: "#176740", stem: "#86452b" });
   for (const [x,y,z] of [[-.96,1.53,.67],[-.47,1.46,.9],[.34,1.61,1],[.93,1.75,.76],[-.4,2.32,.93],[.48,2.4,.72]]) {
-    add(fruit,mango,"#ffad19",x,y,z).scale.set(1,1.55,.92);
-    add(fruit,leaves,"#176740",x+.09,y+.21,z).scale.set(.15,.05,.08);
+    const ripe = mango.clone();
+    ripe.position.set(x,y,z);
+    fruit.add(ripe);
   }
-  const dots = new three.InstancedMesh(new SphereGeometry(.038,6,5),mat("#ffdd72",true),32);
-  root.add(dots);
+  const contour: Contour = [
+    [-.14,0],[-.17,1.03],[-.85,1.08],[-1.42,1.52],[-1.36,2.11],[-.98,2.4],
+    [-.73,2.98],[0,3.22],[.73,2.98],[.98,2.4],[1.36,2.11],[1.42,1.52],
+    [.85,1.08],[.17,1.03],[.14,0],
+  ];
   const sizes = [.28,.53,.83,1];
-  function show(stage: number, pending: boolean) {
-    const index = Math.min(3, Math.max(0, stage));
+  const stages = sizes.slice(1).map(scale => ({
+    contour: contour.map(([x, y]): [number, number] => [x * scale, .64 + y * scale]),
+    z: scale * .38,
+  }));
+  return stagedProp(three, root, stages, { next: mat("#f7faff", true), pending: mat("#37f0c3", true) }, index => {
     plant.scale.setScalar(sizes[index]);
-    fruit.visible = index === 3;
-    dots.visible = index < 3;
-    if (!dots.visible) return;
-    const next = sizes[index+1];
-    dots.material = mat(pending ? "#ffcf38" : "#fffde3", true);
-    for (let i=0; i<dots.count; i++) {
-      const a = i*Math.PI*2/dots.count;
-      dots.setMatrixAt(i,new three.Matrix4().makeTranslation(1.5*next*Math.cos(a),.64+next*(2.1+1.16*Math.sin(a)),next*.34));
-    }
-    dots.instanceMatrix.needsUpdate = true;
-    dots.computeBoundingSphere();
-  }
-  show(0,false);
-  return { show, base: root.getWorldPosition(new three.Vector3()) };
+    fruit.visible = index === stages.length;
+  });
 }

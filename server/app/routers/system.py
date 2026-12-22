@@ -17,7 +17,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Header
 from pydantic import Field, ValidationError
 
-from app import notify_i18n
+from app import notify_i18n, system_defaults
 from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import AppError, NotFound
 from app.models import content_languages
@@ -301,6 +301,11 @@ async def update(setting_id: str, body: ValueIn, db: Db, p: CanOperate) -> Setti
         if definition.get("options") and value not in definition["options"]:
             raise AppError(400, "bad_value", f"'{setting_id}' is one of: {', '.join(definition['options'])}.")
 
+    if setting_id in system_defaults.SCHOOL_CLOCKS:
+        times = [value if key == setting_id else await system_repo.value_of(db, key, system_defaults.SCHOOL[key])
+                 for key in system_defaults.SCHOOL_CLOCKS]
+        if not times[0] < times[1] < times[2]:
+            raise AppError(400, "bad_value", "School start must precede the half-day split and school end.")
     row = await system_repo.set_value(db, setting_id, value, p.subject_id)
     if not row:
         raise NotFound(f"'{setting_id}' has not been seeded yet.")

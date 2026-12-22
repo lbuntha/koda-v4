@@ -986,3 +986,21 @@ describe("residents and opening hours (SC10-08)", () => {
     c.dispose();
   });
 });
+
+it("updates all stage outlines and removes the visit without rebuilding or replacing the door", () => {
+  const { city: c, ctx } = city(false, { visitors: [] });
+  for (const id of ["library", "school", "science", "shop"] as const) {
+    const door = ctx.scene.getObjectByName("place:" + id)!;
+    const outlines = () => door.getObjectsByProperty("name", "next-stage").filter(o => o.visible);
+    for (const stage of [0,1,2,3]) {
+      c.showGrowth!(id,stage,false);
+      expect(outlines()).toHaveLength(stage === 3 ? 0 : 1);
+      expect(c.pickables().get("place:"+id)).toBe(door);
+    }
+  }
+  c.showVisit!("shop", "event");
+  expect(c.pickables().get("city-guest")?.visible).toBe(true);
+  c.showVisit!();
+  expect(c.pickables().has("city-guest")).toBe(false);
+  c.dispose?.();
+});

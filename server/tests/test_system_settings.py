@@ -640,3 +640,21 @@ async def test_a_newly_needed_language_is_checked_on_events(client, admin):
     result = await client.patch("/system/settings/world.events", json={"value": json.dumps(CITY_EVENTS)}, headers=admin)
     assert result.status_code == 400
     assert "th" in result.json()["error"]["message"]
+
+
+async def test_world_school_hours(client, admin, owner, db):
+    from datetime import date
+
+    from app.models.city_program import DEFAULT, school_hours, week_ahead
+
+    base = "/system/settings/world.school."
+    values = (await client.get("/system", headers=owner)).json()
+    assert [values["world.school." + key] for key in ["start", "split", "end"]] == ["07:00", "12:00", "17:00"]
+    assert values["world.school.saturday"] and not values["world.school.sunday"]
+    assert (await client.patch(base + "split", headers=owner, json={"value": "11:30"})).status_code == 403
+    assert (await client.patch(base + "split", headers=admin, json={"value": "18:00"})).status_code == 400
+    for key, value in [("start", "07:30"), ("split", "11:30"), ("end", "17:30"), ("sunday", True)]:
+        assert (await client.patch(base + key, headers=admin, json={"value": value})).status_code == 200
+    school = await school_hours(db)
+    assert "Market Day" not in week_ahead(DEFAULT, date(2026, 12, 20), {}, "en", school)
+    assert "Market Day" in week_ahead(DEFAULT, date(2026, 12, 20), {"schoolShift": "morning"}, "en", school)

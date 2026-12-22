@@ -114,6 +114,8 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
   - Visits and growth stages are content. Authors add them in City Studio in every content language, as in SC12a.
 - **Real-life places and design (owner, 2026-12-22):** SC13 is built in the real 3D City, not as flat pictures. Places and objects look like real Cambodian places, for example a pagoda-style library, a fresh market with real fruit, mango trees and a tuk-tuk. Growth stages are 3D kit pieces in the existing City style, and visitors are 3D people like the residents. The mock's drawings are placeholders. Before SC13-01, build one place (the Library reading tree, stage by stage) in the real City and get the owner's OK on phone screenshots.
 
+**SC13 local handoff · 2026-12-22** — Built from `eb23c2c8` on `sc13/00-growth`. The owner accepted the Library tree for now. [Screenshots and phone checklist](city/sc13/README.md) cover the mint outline, four growing places, visiting lessons, Visitors book and Studio. The physical phone check is open. No deployment or real parent messages were sent.
+
 **Provisional scale targets** — Test toward 100+ destinations, 20+ districts, 1,000+ objects, 500+ activities and 200+ simulated residents per city, with 20+ layouts in the catalog. These are design targets. Start measuring from SC1. Load nearby districts and simplify distant residents before increasing counts. Reuse the same activity catalog, learning records and permissions across maps.
 
 ## First playable milestone · SC1–SC3

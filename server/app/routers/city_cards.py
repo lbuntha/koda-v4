@@ -19,6 +19,7 @@ from fastapi import APIRouter, Depends
 from app.ages import clean_ages, is_age_range
 from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import AppError, Forbidden, NotFound
+from app.models import city_program
 from app.models import content_languages as langs
 from app.models.auth import Principal
 from app.models.city_cards import CardStatusIn, CityCardIn, CityCardPatch
@@ -178,3 +179,34 @@ async def studio_delete(card_id: str, db: Db, p: CanWrite) -> None:
     if row["status"] != "draft" or row.get("publishedAt") or row.get("seeded"):
         raise AppError(409, "not_deletable", "Turn off a card children may have seen instead; it can be put back.")
     await repo.delete(db, card_id)
+
+
+@router.get("/program")
+async def read_program(db: Db, p: CanRead) -> dict:
+    return await city_program.published(db)
+
+
+@router.get("/program/drafts")
+async def program_drafts(db: Db, p: CanWrite) -> dict:
+    query = {"_id": {"$ne": "published"}} if ownership.sees_all(p) else {"_id": p.subject_id}
+    rows = [{"author": row["_id"], "body": row["body"]} async for row in db.city_program.find(query)]
+    return {"drafts": rows, "live": await city_program.published(db)}
+
+
+@router.put("/program/draft")
+async def save_program(db: Db, p: CanWrite, body: city_program.Program) -> dict:
+    data = body.model_dump(mode="json")
+    await db.city_program.replace_one({"_id": p.subject_id}, {"_id": p.subject_id, "body": data}, upsert=True)
+    return data
+
+
+@router.put("/program/publish")
+async def publish_program(db: Db, p: CanWrite, body: city_program.Program) -> dict:
+    if not ownership.sees_all(p):
+        raise Forbidden("Only the owner can publish.", "not_an_operator")
+    codes = [language["code"] for language in await langs.load(db)]
+    if not body.ready(codes):
+        raise AppError(422, "incomplete_program", "Check languages, stages and lesson questions.")
+    data = body.model_dump(mode="json")
+    await db.city_program.replace_one({"_id": "published"}, {"_id": "published", "body": data}, upsert=True)
+    return data

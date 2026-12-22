@@ -1,0 +1,12 @@
+{
+  "world.school.start": "07:00",
+  "world.school.split": "12:00",
+  "world.school.end": "17:00",
+  "world.school.monday": true,
+  "world.school.tuesday": true,
+  "world.school.wednesday": true,
+  "world.school.thursday": true,
+  "world.school.friday": true,
+  "world.school.saturday": true,
+  "world.school.sunday": false
+}

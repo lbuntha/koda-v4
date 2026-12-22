@@ -1,5 +1,7 @@
-import { growthAt } from "../../lib/cityGrowth";
-import { readGrowth } from "../../lib/cityGrowthStore";
+import { useCityProgram } from "./program/useCityProgram";
+import { GrowthHint, MyCity } from "./program/MyCity";
+import { CityControls } from "./program/CityControls";
+import { VisitLesson } from "./program/VisitLesson";
 import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
 import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
@@ -9,7 +11,6 @@ import { MapPin, Moon, PartyPopper, Users } from "lucide-react";
 import { formatDate, useT } from "../../lib/i18n";
 import { openNow, opensAt, type OpenHours } from "../../skills/kit/world3d/time/hours";
 import { eventsOn, type CityEvent } from "../../skills/kit/world3d/time/events";
-import { localDayOf } from "../../lib/learning/learningLog";
 import { useSession } from "../../lib/sync";
 import { useCityEvents } from "./useCityEvents";
 import { useCityTime } from "./useCityTime";
@@ -133,6 +134,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     setArrival(null);
     setPlanPlace(null);
   };
+  const [panel, setPanel] = useState("");
+  const closePanel = () => setPanel("");
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [presentedNudge, setPresentedNudge] = useState<string>();
   const [entering, setEntering] = useState(false);
@@ -156,7 +159,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     if (!id) {
       dismissed.current = null;
       setAt(null);
-    } else if (id !== dismissed.current && !wondering && !missionsOpen && !friendsOpen) {
+    } else if (id !== dismissed.current && !wondering && !missionsOpen && !friendsOpen && !panel) {
       setAt(id);
       if (!going && !entering) publish({ state: "arrived", place: id });
     }
@@ -172,13 +175,19 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const interests = useInterests(learner);
   useEffect(() => { void refreshCityCards(); }, []);
   const signTotal = cards.filter((c) => c.place === "signs").length;
-  const today = localDayOf(new Date());
+  const { rules, funHours } = useCityTime();
+  const program = useCityProgram(learner, language, rules);
+  const { today } = program;
+  const active = program.visits.find(v => v.active && program.met[v.visit.id] !== today);
+  const selected = program.visits.find(v => panel === "visit:" + v.visit.id);
+  useEffect(() => {
+    if (panel.startsWith("visit:") && !selected?.active) setPanel("");
+  }, [panel, selected]);
   const table = useCityEvents();
   const languages = useContentLanguages();
   const events = useMemo(() => eventsOn(today, country, table), [today, country, table]);
   const eventKey = events.map((e) => e.id).join(",");
   const [festival, setFestival] = useState<CityEvent | null>(null);
-  const { rules, funHours } = useCityTime();
   /* Read at visit time through a ref, so a new admin hour applies without rebuilding the City. */
   const funNow = useRef(funHours);
   funNow.current = funHours;
@@ -262,24 +271,18 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
 
   /* Chose a place before coming out: once Koda is outside, off Koda goes. */
   const started = useRef(false);
-  const refreshTree = useCallback(() => {
-    const tree = growthAt(readGrowth(learner), "library", localDayOf(new Date()));
-    city.current?.showReadingTree?.(tree.stage, tree.growingTonight);
-  }, [learner]);
-  useEffect(() => {
-    refreshTree();
-    const timer = window.setInterval(refreshTree, 60000);
-    window.addEventListener("storage", refreshTree);
-    window.addEventListener("focus", refreshTree);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("storage", refreshTree);
-      window.removeEventListener("focus", refreshTree);
-    };
-  }, [refreshTree]);
+  const programRef = useRef(program);
+  programRef.current = program;
+  const updateScene = useCallback((handle: CityHandle) => {
+    const data = programRef.current;
+    for (const g of data.growth) handle.showGrowth?.(g.id, g.stage, g.growingTonight);
+    const guest = data.visits.find(v => v.active && data.met[v.visit.id] !== data.today);
+    handle.showVisit?.(guest?.visit.place, guest?.visit.kind);
+  }, []);
+  useEffect(() => { if (city.current) updateScene(city.current); }, [program, updateScene]);
   const ready = useCallback((handle: CityHandle) => {
     city.current = handle;
-    refreshTree();
+    updateScene(handle);
     setTravel(handle.travel);
     handle.setFriends(roster.current.friends, roster.current.label);
     bindRun(handle);
@@ -288,7 +291,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     void handle.arrived.then(() => {
       if (trip.current === 0) void go(to);
     });
-  }, [bindRun, go, to, refreshTree]);
+  }, [bindRun, go, to, updateScene]);
   useEffect(() => {
     /* No 3D (old phone): the chosen place asks at once. With 3D, Koda walks there first and the scene asks. */
     if (to && !city.current && !supportsWebGL()) setAt((now) => now ?? to);
@@ -337,7 +340,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     // One pick per arrival at a door, not one per render.
   }, [here?.id, cards]);
   useEffect(() => { if (doorCard) discoverCard(learner, doorCard.id); }, [doorCard, learner]);
-  const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground || festival);
+  const growthHere = program.growth.find(g => g.id === here?.id);
+  const hidePlaces = Boolean(panel) || missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground || festival);
   const focusOpen = hidePlaces || Boolean(here || thinking.mounted);
   const canShowNudge = onStudy && online?.enabled && !focusOpen && !going && !entering;
   const nudge = canShowNudge && online.friends.find((friend) =>
@@ -359,7 +363,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     : null;
 
   return (
-    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? closeMissions : onBack} tint="#e0f2fe" testId="koda-city">
+    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={panel ? closePanel : friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? closeMissions : onBack} tint="#e0f2fe" testId="koda-city">
       {(leave) => {
         fade.current = leave;
         return (
@@ -379,7 +383,11 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 if (to) setAt((now) => now ?? to);
               }}
               onPick={(id) => {
-                if (missionsOpen || friendsOpen) return;
+                if (missionsOpen || friendsOpen || panel) return;
+                if (id === "city-guest") {
+                  if (active && !focusOpen && !going) setPanel("visit:" + active.visit.id);
+                  return;
+                }
                 setWondering(false);
                 /* Tapped somewhere else: the trip changes, nothing opens. */
                 if (id === "ground") return stop();
@@ -421,6 +429,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               }}
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
+            {!focusOpen && !going && !entering && !nudge && <CityControls city={program} open={setPanel} />}
+            {(panel === "growth" || panel === "book") && <MyCity city={program} book={panel === "book"}
+              close={closePanel} toggle={() => setPanel(panel === "book" ? "growth" : "book")}
+              go={id => { closePanel(); void go(id); }} start={id => setPanel("visit:" + id)} />}
+            {selected?.active && <VisitLesson key={learner + panel + today + language}
+              learner={learner} city={program} visit={selected.visit} close={closePanel} />}
             {!focusOpen && (online?.enabled ? (
               <div className="absolute left-3 z-20" style={{ top: "calc(4rem + env(safe-area-inset-top))" }}>
                 <GlassButton
@@ -537,6 +551,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                       { label: t("world.city.goIn"), primary: true, disabled: entering, onClick: () => void goIn(here.id) },
                       { label: t("world.city.notNow"), onClick: () => { dismissed.current = here.id; setAt(null); } },
                     ]}>
+                {growthHere && <p className="mt-1 text-sm text-emerald-800"><GrowthHint item={growthHere} /></p>}
                 {closedAt && <p className="mt-1 text-sm font-medium text-slate-700">
                   {t("world.city.time.opensAt", { time: formatDate(closedAt, { hour: "numeric", minute: "2-digit" }, language) })}
                 </p>}

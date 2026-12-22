@@ -1,3 +1,4 @@
+import { ProgramEditor } from "./ProgramEditor";
 import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { translate as t } from "../../../lib/i18n";
@@ -137,6 +138,7 @@ export function CityStudioPage() {
       {cards && <>
         {signs > 0 && <UIBanner tone="primary" role="status">{t("admin.cityStudio.signsMoved", { count: signs })}</UIBanner>}
         <LanguagesPanel languages={languages} canEdit={canPublish} saving={saving} onSave={(next) => void saveLanguages(next)} />
+        <ProgramEditor canPublish={canPublish} />
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
             {t("admin.cityStudio.colPlace")}

@@ -11,6 +11,9 @@ setting needs something behind it, which is a release, not a row. The database
 holds the *values*; this holds what a value means.
 """
 
+import json
+from pathlib import Path
+
 from app.models.rebus import DEFAULT_REBUS_SETTINGS
 
 #: Types a setting's value may take.
@@ -23,7 +26,28 @@ from app.models.rebus import DEFAULT_REBUS_SETTINGS
 #: in a second one.
 SETTING_TYPES = ("bool", "text", "secret")
 
+SCHOOL = json.loads((Path(__file__).with_name("school_hours.json")).read_text())
+SCHOOL_CLOCKS = {
+    "world.school.start": "School starts",
+    "world.school.split": "Half-day split",
+    "world.school.end": "School ends",
+}
+
+
+def _school_row(key: str, value: bool | str, order: int) -> dict:
+    row = {
+        "settingId": key, "group": "Koda World", "order": order, "value": value,
+        "type": "text" if key in SCHOOL_CLOCKS else "bool",
+        "label": SCHOOL_CLOCKS.get(key, "School on " + key.split(".")[-1].title()),
+        "description": "City visits pause during school in the child's local time. The split separates morning and afternoon shifts.",
+    }
+    if key in SCHOOL_CLOCKS:
+        row["options"] = [f"{h:02}:{m:02}" for h in range(24) for m in (0, 15, 30, 45)]
+    return row
+
+
 DEFAULT_SETTINGS: list[dict] = [
+    *[_school_row(key, value, 132 + i) for i, (key, value) in enumerate(SCHOOL.items())],
     {
         "settingId": "learning.subjects",
         "group": "Learning",

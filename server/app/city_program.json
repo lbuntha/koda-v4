@@ -1,0 +1,445 @@
+{
+  "growth": {
+    "library": {
+      "need": {
+        "en": "Finish a book",
+        "km": "អានសៀវភៅមួយក្បាលឱ្យចប់"
+      },
+      "stages": [
+        {
+          "en": "Seedling",
+          "km": "កូនឈើតូច"
+        },
+        {
+          "en": "Sapling",
+          "km": "កូនស្វាយ"
+        },
+        {
+          "en": "Mango tree",
+          "km": "ដើមស្វាយ"
+        },
+        {
+          "en": "Ripe mangoes",
+          "km": "ផ្លែស្វាយទុំ"
+        }
+      ]
+    },
+    "school": {
+      "need": {
+        "en": "Finish maths or tracing",
+        "km": "បញ្ចប់លំហាត់គណិតវិទ្យា ឬសរសេរតាមគំនូស"
+      },
+      "stages": [
+        {
+          "en": "Lotus pond",
+          "km": "ស្រះឈូក"
+        },
+        {
+          "en": "First lotus",
+          "km": "ផ្កាឈូកទីមួយ"
+        },
+        {
+          "en": "Two lotuses",
+          "km": "ផ្កាឈូកពីរទង"
+        },
+        {
+          "en": "Lotus garden",
+          "km": "សួនផ្កាឈូក"
+        }
+      ]
+    },
+    "shop": {
+      "need": {
+        "en": "Finish a maths or money lesson",
+        "km": "បញ្ចប់មេរៀនគណិតវិទ្យា ឬការប្រើប្រាស់ប្រាក់"
+      },
+      "stages": [
+        {
+          "en": "Fruit cart",
+          "km": "រទេះផ្លែឈើ"
+        },
+        {
+          "en": "Mangoes",
+          "km": "ផ្លែស្វាយ"
+        },
+        {
+          "en": "Dragon fruit",
+          "km": "ផ្លែស្រកានាគ"
+        },
+        {
+          "en": "Full fruit cart",
+          "km": "រទេះពេញដោយផ្លែឈើ"
+        }
+      ]
+    },
+    "science": {
+      "need": {
+        "en": "Finish a science lesson",
+        "km": "បញ្ចប់មេរៀនវិទ្យាសាស្ត្រ"
+      },
+      "stages": [
+        {
+          "en": "Weather station",
+          "km": "ស្ថានីយអាកាសធាតុ"
+        },
+        {
+          "en": "Solar panel",
+          "km": "ផ្ទាំងស្រូបពន្លឺព្រះអាទិត្យ"
+        },
+        {
+          "en": "Wind turbine",
+          "km": "ទួរប៊ីនខ្យល់"
+        },
+        {
+          "en": "Radio dish",
+          "km": "អង់តែនផ្កាយរណប"
+        }
+      ]
+    }
+  },
+  "visits": [
+    {
+      "id": "story",
+      "place": "library",
+      "name": {
+        "en": "Sophea the storyteller",
+        "km": "សុភា អ្នកនិទានរឿង"
+      },
+      "kind": "visitor",
+      "firstDay": "2026-01-05",
+      "repeatDays": 7,
+      "startMinute": 360,
+      "endMinute": 1080,
+      "questions": [
+        {
+          "prompt": {
+            "en": "Sophea opens a book and then reads. What happens first?",
+            "km": "សុភាបើកសៀវភៅ រួចអាន។ តើសុភាធ្វើអ្វីមុន?"
+          },
+          "choices": [
+            {
+              "en": "Opens the book",
+              "km": "បើកសៀវភៅ"
+            },
+            {
+              "en": "Reads",
+              "km": "អាន"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": {
+            "en": "She reads about a frog in a lotus pond. Where is the frog?",
+            "km": "សុភាអានរឿងកង្កែបនៅក្នុងស្រះឈូក។ តើកង្កែបនៅឯណា?"
+          },
+          "choices": [
+            {
+              "en": "In a tree",
+              "km": "លើដើមឈើ"
+            },
+            {
+              "en": "In the pond",
+              "km": "ក្នុងស្រះ"
+            }
+          ],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "id": "boat",
+      "place": "science",
+      "name": {
+        "en": "Mekong boat builder",
+        "km": "អ្នកធ្វើទូកនៅមាត់ទន្លេមេគង្គ"
+      },
+      "kind": "visitor",
+      "firstDay": "2026-01-06",
+      "repeatDays": 7,
+      "startMinute": 360,
+      "endMinute": 1110,
+      "questions": [
+        {
+          "prompt": {
+            "en": "What keeps a boat dry inside?",
+            "km": "តើអ្វីជួយការពារទឹកមិនឱ្យចូលទូក?"
+          },
+          "choices": [
+            {
+              "en": "A hole",
+              "km": "រន្ធមួយ"
+            },
+            {
+              "en": "A sealed hull",
+              "km": "តួទូកជិតល្អ"
+            }
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": {
+            "en": "What catches wind to move a boat?",
+            "km": "តើអ្វីទទួលកម្លាំងខ្យល់ដើម្បីឱ្យទូកទៅមុខ?"
+          },
+          "choices": [
+            {
+              "en": "A sail",
+              "km": "ក្ដោង"
+            },
+            {
+              "en": "An anchor",
+              "km": "យុថ្កា"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "place": "school",
+      "name": {
+        "en": "Lotus gardener",
+        "km": "អ្នកថែសួនឈូក"
+      },
+      "kind": "visitor",
+      "firstDay": "2026-01-07",
+      "repeatDays": 7,
+      "startMinute": 360,
+      "endMinute": 1080,
+      "questions": [
+        {
+          "prompt": {
+            "en": "Two pink lotuses and one white lotus. How many flowers?",
+            "km": "ផ្កាឈូកពណ៌ផ្កាឈូកពីរទង និងពណ៌សមួយទង។ តើសរុបប៉ុន្មានទង?"
+          },
+          "choices": [
+            {
+              "en": "3",
+              "km": "៣"
+            },
+            {
+              "en": "4",
+              "km": "៤"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": {
+            "en": "One of three flowers closes. How many are open?",
+            "km": "ក្នុងចំណោមផ្កាបីទង មានមួយទងបិទ។ តើនៅសល់ផ្ការីកប៉ុន្មានទង?"
+          },
+          "choices": [
+            {
+              "en": "1",
+              "km": "១"
+            },
+            {
+              "en": "2",
+              "km": "២"
+            }
+          ],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "id": "weaver",
+      "place": "art",
+      "name": {
+        "en": "Krama weaver",
+        "km": "អ្នកត្បាញក្រមា"
+      },
+      "kind": "visitor",
+      "firstDay": "2026-01-08",
+      "repeatDays": 7,
+      "startMinute": 360,
+      "endMinute": 1110,
+      "questions": [
+        {
+          "prompt": {
+            "en": "Red, blue, red, blue. Which colour comes next?",
+            "km": "ក្រហម ខៀវ ក្រហម ខៀវ។ តើបន្ទាប់មកពណ៌អ្វី?"
+          },
+          "choices": [
+            {
+              "en": "Blue",
+              "km": "ខៀវ"
+            },
+            {
+              "en": "Red",
+              "km": "ក្រហម"
+            }
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": {
+            "en": "Which tool weaves a krama?",
+            "km": "តើឧបករណ៍អ្វីប្រើសម្រាប់ត្បាញក្រមា?"
+          },
+          "choices": [
+            {
+              "en": "Loom",
+              "km": "កីតម្បាញ"
+            },
+            {
+              "en": "Spoon",
+              "km": "ស្លាបព្រា"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "id": "rice",
+      "place": "science",
+      "name": {
+        "en": "Rice farmer",
+        "km": "កសិករដាំស្រូវ"
+      },
+      "kind": "visitor",
+      "firstDay": "2026-01-09",
+      "repeatDays": 7,
+      "startMinute": 360,
+      "endMinute": 1080,
+      "questions": [
+        {
+          "prompt": {
+            "en": "Which part of rice takes up water from soil?",
+            "km": "តើផ្នែកណានៃដើមស្រូវស្រូបទឹកពីដី?"
+          },
+          "choices": [
+            {
+              "en": "Roots",
+              "km": "ឫស"
+            },
+            {
+              "en": "Flowers",
+              "km": "ផ្កា"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": {
+            "en": "What helps rice leaves make food?",
+            "km": "តើអ្វីជួយស្លឹកស្រូវបង្កើតអាហារ?"
+          },
+          "choices": [
+            {
+              "en": "Darkness",
+              "km": "ភាពងងឹត"
+            },
+            {
+              "en": "Sunlight",
+              "km": "ពន្លឺព្រះអាទិត្យ"
+            }
+          ],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "id": "stars",
+      "place": "funpark",
+      "name": {
+        "en": "Star night",
+        "km": "រាត្រីមើលផ្កាយ"
+      },
+      "kind": "event",
+      "firstDay": "2026-01-10",
+      "repeatDays": 7,
+      "startMinute": 1080,
+      "endMinute": 1170,
+      "questions": [
+        {
+          "prompt": {
+            "en": "Which is a star?",
+            "km": "តើមួយណាជាផ្កាយ?"
+          },
+          "choices": [
+            {
+              "en": "The Moon",
+              "km": "ព្រះចន្ទ"
+            },
+            {
+              "en": "The Sun",
+              "km": "ព្រះអាទិត្យ"
+            }
+          ],
+          "answer": 1
+        },
+        {
+          "prompt": {
+            "en": "What helps you see faraway stars?",
+            "km": "តើអ្វីជួយអ្នកមើលផ្កាយនៅឆ្ងាយ?"
+          },
+          "choices": [
+            {
+              "en": "A telescope",
+              "km": "តេឡេទស្សន៍"
+            },
+            {
+              "en": "A mirror alone",
+              "km": "កញ្ចក់ធម្មតា"
+            }
+          ],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "place": "shop",
+      "name": {
+        "en": "Market Day",
+        "km": "ថ្ងៃផ្សារ"
+      },
+      "kind": "event",
+      "firstDay": "2026-01-11",
+      "repeatDays": 7,
+      "startMinute": 480,
+      "endMinute": 1020,
+      "questions": [
+        {
+          "prompt": {
+            "en": "Two mangoes cost 500 riel each. How much altogether?",
+            "km": "ស្វាយពីរផ្លែ មួយផ្លែថ្លៃ ៥០០ រៀល។ តើសរុបប៉ុន្មាន?"
+          },
+          "choices": [
+            {
+              "en": "1,000 riel",
+              "km": "១ ០០០ រៀល"
+            },
+            {
+              "en": "500 riel",
+              "km": "៥០០ រៀល"
+            }
+          ],
+          "answer": 0
+        },
+        {
+          "prompt": {
+            "en": "You pay 2,000 riel for fruit worth 1,500. What is your change?",
+            "km": "អ្នកទិញផ្លែឈើថ្លៃ ១ ៥០០ រៀល ហើយឱ្យប្រាក់ ២ ០០០ រៀល។ តើអ្នកបានប្រាក់អាប់ប៉ុន្មាន?"
+          },
+          "choices": [
+            {
+              "en": "1,000 riel",
+              "km": "១ ០០០ រៀល"
+            },
+            {
+              "en": "500 riel",
+              "km": "៥០០ រៀល"
+            }
+          ],
+          "answer": 1
+        }
+      ]
+    }
+  ]
+}

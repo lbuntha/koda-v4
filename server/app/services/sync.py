@@ -20,6 +20,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app.errors import AppError, Forbidden
 from app.models.auth import Principal
+from app.models.city_program import CATALOG
 from app.models.events import PushIn, PushOut, Rejected
 from app.models.sync import (
     DAY_SCOPED_PROGRESS_FIELDS,
@@ -143,9 +144,9 @@ def merge_play_time(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[
 
 
 def merge_city_growth(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, list[str]]:
-    """First three distinct learning nights per place, as in cityGrowth.ts."""
+    """First distinct learning nights per place, as in cityGrowth.ts."""
     result = {}
-    for place in ("library", "school", "shop", "science"):
+    for place, spec in CATALOG.items():
         days = set()
         for doc in (existing, incoming):
             values = doc.get(place)
@@ -159,7 +160,7 @@ def merge_city_growth(existing: dict[str, Any], incoming: dict[str, Any]) -> dic
                     except ValueError:
                         continue
         if days:
-            result[place] = sorted(days)[:3]
+            result[place] = sorted(days)[: len(spec["stages"]) - 1]
     return result
 
 
