@@ -905,6 +905,30 @@ it("links Home and Shop to the fountain promenade and the far garden", async () 
 });
 
 describe("learning trips in the City scene", () => {
+  it.each(["school", "library"] as const)("rides from City Hall to %s with residents present", async destination => {
+    const { city: c, avatar, ctx } = city(true, { to: "cityhall", residentSeed: 42 });
+    try {
+      await play(c, c.arrived);
+      const hall = c.walkTo("cityhall");
+      expect(await play(c, hall)).toBe(true);
+      expect(await hall).toBe("there");
+      const request = { tripId: 1, destination };
+      const phases: string[] = [];
+      const report = vi.fn();
+      c.travel!.ride!(request, report, new AbortController().signal, phase => phases.push(phase));
+      for (let i = 0; i < 14000 && !report.mock.calls.length; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+      expect(phases).toEqual(["toStop", "waitingBus", "riding", "toDoor"]);
+      expect(report).toHaveBeenCalledExactlyOnceWith({ ...request, status: "arrived" });
+      expect(avatar.root.visible).toBe(true);
+      expect(ctx.scene.getObjectByName("plaza-bus-target")!.visible).toBe(false);
+    } finally {
+      c.dispose();
+    }
+  });
+
   it("omits bus rides when vehicles are parked", () => {
     const { city: c, ctx } = city(false);
     expect(ctx.scene.getObjectByName("plaza-bus-stops")).toBeUndefined();

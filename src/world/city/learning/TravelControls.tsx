@@ -34,18 +34,19 @@ export function TravelControls({
   const label = eligible ? t(CITY_ACTIVITIES[place].label) : null;
   const canWalk = eligible && walkSeconds !== null && Number.isFinite(walkSeconds) && walkSeconds >= 0;
 
+  const arrived = tripStatus === "arrived";
   const walking = tripStatus === "walking";
-  const showWalk = canWalk && tripStatus !== "walking" && tripStatus !== "arrived";
+  const showWalk = canWalk && !walking && !arrived;
   return (
-    <section data-bus-choice={showWalk && !!onBus || undefined} data-walking={walking || undefined} aria-labelledby={heading} className="min-w-0 space-y-3 text-slate-900 [overflow-wrap:anywhere]">
+    <section data-travel-actions={arrived || (showWalk && !!onBus) || undefined} data-walking={walking || undefined} aria-labelledby={heading} className="min-w-0 space-y-3 text-slate-900 [overflow-wrap:anywhere]">
       <h2 id={heading} className={walking ? "text-base font-black" : "text-xl font-black leading-snug"}>{title}</h2>
-      {!busPhase && reason && destination.status !== "unavailable" && <p className="text-sm font-medium leading-relaxed text-slate-600">{reason}</p>}
+      {!arrived && !busPhase && reason && destination.status !== "unavailable" && <p className="text-sm font-medium leading-relaxed text-slate-600">{reason}</p>}
       {destination.status === "unavailable" ? (
         <p role="status">{t("world.city.travel.unavailable")}</p>
       ) : (
         <>
           <div aria-live={walking ? "off" : "polite"} className="space-y-2 text-sm font-bold">
-            {label && <p className="flex items-center gap-1 text-violet-800">
+            {!arrived && label && <p className="flex items-center gap-1 text-violet-800">
               <MapPin aria-hidden className="size-4 shrink-0" />{label}
             </p>}
             {!busPhase && <div className="flex flex-wrap gap-2">
@@ -63,7 +64,7 @@ export function TravelControls({
               {busPhase === "toStop" || busPhase === "toDoor" ? <Footprints aria-hidden className="size-4 shrink-0" /> : <Bus aria-hidden className="size-4 shrink-0" />}
               {t(`world.city.travel.${busPhase}`)}
             </p>}
-            {tripStatus === "arrived" && label && <p role="status">{t("world.city.travel.arrived", { place: label })}</p>}
+            {arrived && label && <p role="status">{t("world.city.travel.arrived", { place: label })}</p>}
             {destination.status === "mapped" && !canWalk && tripStatus !== "arrived" && tripStatus !== "walking" && <p>{t("world.city.travel.blocked")}</p>}
           </div>
           <div className="grid min-w-0 gap-2">

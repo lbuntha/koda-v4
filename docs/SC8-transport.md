@@ -94,3 +94,23 @@ waiting and riding panels used 206 px. Desktop was checked at 1200 × 800.
 The preview advanced six simulation steps per rendered frame and paused
 for screenshots. This checks layout, not phone performance. The full
 City Hall plan with longer lesson titles still needs a device check.
+
+## City Hall journey review · 2026-12-22
+
+Chrome ran KodaCityPage with its 3D scene, City Hall plan panel and a
+sample learner plan. The preview accelerated scene updates and recorded
+the lesson callback. In English (390 × 844) and Khmer (360 × 640),
+**Start here** stayed fully visible before boarding, during the ride
+and at school. Arrival did not launch anything. Tapping Start handed
+off `addition/count-on` at `school` exactly once in each run.
+
+The arrival panel now drops the duplicate place name and reason. Short
+portrait screens also hide the progress bar when travel choices or arrival
+actions are shown. The Khmer arrival panel fit in 323 px. Secondary
+actions on the initial Khmer plan still require scrolling. Scene tests
+cover trips from City Hall to School and Library with residents present.
+
+Physical phone review remains open. On a phone, open City Hall with a
+long lesson title, take the bus, rotate during the ride, then confirm
+the correct lesson opens once and returns to the right venue. Repeat
+with Start here during travel and check for a delayed second launch.

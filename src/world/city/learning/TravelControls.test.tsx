@@ -81,7 +81,10 @@ it("says where Koda is on arrival and shows no walk time with reduced motion", (
   const { rerender } = render(<TravelControls {...props} walkSeconds={0} />);
   expect(screen.queryByText(/Walk · /)).toBeNull();
   expect(button("Walk to Koda School")).toBeTruthy();
-  rerender(<TravelControls {...props} tripStatus="arrived" />);
+  rerender(<TravelControls {...props} tripStatus="arrived" reason="A warm-up" />);
+  expect(screen.queryByText("A warm-up")).toBeNull();
+  expect(screen.queryByText("Koda School")).toBeNull();
+  expect(button("Start here").closest("[data-travel-actions]")).toBeTruthy();
   expect(screen.getByText("You're at Koda School.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: /Walk to/ })).toBeNull();
   expect(button("Start here")).toBeTruthy();

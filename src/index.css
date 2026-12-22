@@ -1495,15 +1495,21 @@ img.child-home-hero-art {
   .city-stage .koda-bubble-frame > span { display: none; }
 }
 
+@media (orientation: portrait) and (max-height: 700px) {
+  .city-plan:has([data-travel-actions]) > .city-plan-progress {
+    display: none;
+  }
+}
+
 @media (orientation: portrait) {
   .city-stage .koda-screen-panel:has(.city-plan) {
     max-height: 40%;
     padding-block: .5rem;
     overscroll-behavior: contain;
   }
-  /* The extra bus choice needs room before departure. Keep the smaller
+  /* Leave room for Start here at departure and arrival. Keep the smaller
      panel during the trip so the stop and Koda stay in view. */
-  .city-stage .koda-screen-panel:has(.city-plan [data-bus-choice]) {
+  .city-stage .koda-screen-panel:has(.city-plan [data-travel-actions]) {
     max-height: 58%;
   }
   .city-stage .city-plan > *,
