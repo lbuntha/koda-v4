@@ -144,6 +144,12 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC6-02 | Kakada | SC6-01 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Visit, wait and leave at places. A resident may sit on an SC4 bench and gets up when a learner taps it. Residents never open a door panel or trigger learner prompts. |
 | SC6-03 | Kakada | SC6-01 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Phone budget: a resident count per phone tier, residents far off-screen pause, reduced motion slows them, and the plain no-3D view shows none. Record frame time before and after. |
 | SC6-04 | Kakada with A | SC6-02, SC6-03 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Tests for spot reservations, bench hand-back and the friend look-alike rule, then a real-phone check with A in both languages. Closes SC6. |
+| SC13-00 | A | SC12a phone check | Planned: contracts. A growth record per place for each learner: the stage and the night it last grew, built from verified lesson, book and trace progress, local first and synced. Visit content is a schedule of a visitor or event, place, time window, lesson and repeat cycle. The rules for growing once a night and visits coming back are pure functions with tests. |
+| SC13-01 | A | SC13-00 | Planned: growth in the City. Stage art for the reading tree, stalls, gadgets and garden comes from the kit and Art. The next stage shows dotted at the door, plus the morning "your city grew" reveal and the My city view. Nothing ever shrinks. |
+| SC13-02 | A | SC13-00 | Planned: today's visitor and weekly events on the street, each with a timer chip and a real lesson of 2–5 questions. They keep out of school hours and bedtime. A missed visit comes back in a later cycle. |
+| SC13-03 | A | SC13-02 | Planned: the evening "coming tomorrow" card and the Visitors book (met, today, soon, comes back). Parents see the week ahead through the existing parent notifications. |
+| SC13-04 | A | SC13-01, SC12a | Planned: City Studio authors visitors, events and growth stages in every content language, and the owner publishes. |
+| SC13-05 | A with Kakada | SC13-01..04 | Planned: tests in English and Khmer (no streak, nothing lost, coins only from lessons), then a real-phone check with the owner. |
 
 ## Review and handoff
 
@@ -178,6 +184,7 @@ Privacy and duplicate-credit checks / rollback
 | SC10 events · after SC9 | A | Preserve access to SC1 work and SC4 activities |
 | SC11 scale · after SC6 and SC8 | A + B | Compare with baselines captured from SC1 onward |
 | SC12a place content · after SC10 | A | Keep the SC4 credit rule; reuse the Puzzle Studio pattern and the Art page |
+| SC13 city that grows + visits · after SC12a | A | Coins only from lessons; no streak; a missed visit comes back; content through City Studio |
 | SC12b map authoring · last | A + B | Stable activity and map contracts, validation and coordination with C10 |
 
 **SC1-00 local checks** — All 98 tests in the focused pilot baseline passed across 13 files. Vitest emitted two canvas warnings. The shared types and examples passed focused strict TypeScript checks. If a full type check exhausts Node’s default 2 GB heap, use `NODE_OPTIONS=--max-old-space-size=6144 npm run lint` in a POSIX shell.
