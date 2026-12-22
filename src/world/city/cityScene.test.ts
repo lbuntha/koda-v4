@@ -897,6 +897,40 @@ it("links Home and Shop to the fountain promenade and the far garden", async () 
 });
 
 describe("learning trips in the City scene", () => {
+  it("omits bus rides when vehicles are parked", () => {
+    const { city: c } = city(false);
+    expect(c.travel!.ride).toBeUndefined();
+    c.dispose();
+  });
+
+  it("restores Koda when cancelling aboard and suppresses late arrival", async () => {
+    const { city: c, avatar } = city(true, { visitors: [] });
+    const controller = new AbortController();
+    const report = vi.fn();
+    const phases: string[] = [];
+    try {
+      await play(c, c.arrived);
+      c.travel!.ride!({ destination: "school", tripId: 1 }, report, controller.signal, phase => phases.push(phase));
+      for (let i = 0; i < 6000 && avatar.root.visible; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+      expect(phases).toEqual(["toStop", "waitingBus", "riding"]);
+      expect(avatar.root.visible).toBe(false);
+      expect(c.follow?.()).not.toBeNull();
+      controller.abort();
+      expect(avatar.root.visible).toBe(true);
+      for (let i = 0; i < 1800; i++) {
+        c.update(1 / 30, i / 30);
+        await Promise.resolve();
+      }
+      expect(report).not.toHaveBeenCalled();
+      expect(phases).not.toContain("toDoor");
+    } finally {
+      c.dispose();
+    }
+  });
+
   it.each([true, false])("walks to School without entering, motion=%s", async motion => {
     const { city: c, avatar } = city(motion, { visitors: [] });
     await play(c, c.arrived);
@@ -961,7 +995,7 @@ describe("learning trips in the City scene", () => {
   });
 });
 
-it("walks from the controls through the real scene and waits for explicit study", async () => {
+it.each(["Walk", "Take the bus"])("%s from the controls through the real scene and wait for explicit study", async mode => {
   const { city: c } = city(true, { visitors: [] });
   const { learner, plan } = exampleSnapshot();
   const activity = selectActivity(learner, plan!, plan!.steps[0]);
@@ -973,9 +1007,9 @@ it("walks from the controls through the real scene and waits for explicit study"
     destination: { status: "mapped", places: ["school"] },
   }));
   try {
-    fireEvent.click(view.getByRole("button", { name: "Walk to Koda School" }));
+    fireEvent.click(view.getByRole("button", { name: mode + " to Koda School" }));
     await act(async () => {
-      for (let i = 0; i < 3000 && !onArrival.mock.calls.length; i++) {
+      for (let i = 0; i < 10000 && !onArrival.mock.calls.length; i++) {
         c.update(1 / 60, i / 60);
         await Promise.resolve();
       }

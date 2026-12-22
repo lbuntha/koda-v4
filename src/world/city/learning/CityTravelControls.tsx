@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "../../../lib/i18n";
-import type { CityTravel } from "../cityScene";
+import type { BusPhase, CityTravel } from "../cityScene";
 import type { CityPlaceId } from "../places";
 import { TravelControls } from "./TravelControls";
 import { createTripLifecycle } from "./tripLifecycle";
@@ -32,6 +32,7 @@ function Journey({ activity, title, reason, destination, travel, onStart, onArri
   const [index, setIndex] = useState(0);
   const selected = places[index];
   const [status, setStatus] = useState<TripResult["status"] | "walking" | null>(null);
+  const [phase, setPhase] = useState<BusPhase>();
   const trips = useRef<ReturnType<typeof createTripLifecycle> | null>(null);
   const arrival = useRef(onArrival);
   useLayoutEffect(() => { arrival.current = onArrival; }, [onArrival]);
@@ -39,10 +40,12 @@ function Journey({ activity, title, reason, destination, travel, onStart, onArri
   useLayoutEffect(() => {
     setStatus(null);
     if (!travel) return;
-    const session = createTripLifecycle((request, report, signal) => {
+    const session = createTripLifecycle((request, report, signal, mode) => {
       setStatus("walking");
       signal.addEventListener("abort", () => setStatus(null), { once: true });
-      travel.walk(request, report, signal);
+      setPhase(mode === "bus" ? "toStop" : undefined);
+      if (mode === "bus" && travel.ride) travel.ride(request, report, signal, setPhase);
+      else travel.walk(request, report, signal);
     }, result => {
       setStatus(result.status);
       if (result.status === "arrived") arrival.current(activity, result.destination);
@@ -57,15 +60,18 @@ function Journey({ activity, title, reason, destination, travel, onStart, onArri
   // Sample the route from Koda's current position. Pauses and detours change the ETA.
   const [, refresh] = useState(0);
   useEffect(() => {
-    if (status !== "walking") return;
+    if (status !== "walking" || phase) return;
     const timer = window.setInterval(() => refresh(n => n + 1), 1000);
     return () => window.clearInterval(timer);
-  }, [status]);
-  const seconds = selected && travel && status !== "blocked" ? travel.seconds(selected) : null;
+  }, [status, phase]);
+  const riding = status === "walking" && phase;
+  const seconds = !riding && selected && travel && status !== "blocked" ? travel.seconds(selected) : null;
   return <>
-    {status === "walking" && <p className="sr-only" role="status">{t("world.city.walking")}</p>}
+    {status === "walking" && !phase && <p className="sr-only" role="status">{t("world.city.walking")}</p>}
     <TravelControls title={title} reason={reason} minutes={activity.minutes} destination={destination}
       selected={selected} walkSeconds={seconds} tripStatus={status}
+      busPhase={riding || undefined}
+      onBus={travel?.ride ? place => trips.current?.start(place, "bus") : undefined}
       onWalk={place => trips.current?.start(place)}
       onStartHere={() => { trips.current?.cancel(); onStart(activity); }}
       onChangeVenue={() => {

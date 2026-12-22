@@ -52,7 +52,21 @@ checks as the cars. It stops at the exact stop angle even when a frame
 would carry it past the stop. After the last stop it returns to the first.
 
 Reduced motion parks the vehicles beside the plaza stops and excludes
-them from the signal controller. Boarding and ride controls remain future work.
+them from the signal controller.
+
+## SC8-03 · Learning trips by bus
+
+In the City Hall plan, choose **Take the bus** for a mapped activity with
+a walking route. The option is hidden when motion is reduced or the line
+is unavailable. Koda walks to the closest reachable stop, waits for the
+yellow bus to halt, and boards automatically. The camera follows the bus.
+Koda gets off at the closest distinct stop with a route to the destination
+and walks to a free doorway spot. Arrival leaves the activity selected.
+
+**Start here** cancels the journey before launching the selected activity.
+Changing venues or leaving the plan also cancels the trip. Cancelling
+aboard restores Koda at the boarding point. Each wait for a bus stop is
+limited to 90 seconds of scene time so a stalled bus cannot trap a trip.
 
 ## Learning journey
 

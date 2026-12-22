@@ -1,7 +1,7 @@
 import type { TripRequest, TripResult } from "./types";
 
 type Report = (result: TripResult) => void;
-type Walk = (request: TripRequest, report: Report, signal: AbortSignal) => void;
+type Walk = (request: TripRequest, report: Report, signal: AbortSignal, mode: "walk" | "bus") => void;
 
 /**
  * One coordinator per mounted scene. Only the current walk can publish a result.
@@ -20,7 +20,7 @@ export function createTripLifecycle(walk: Walk, onResult: Report) {
     previous?.abort();
   }
 
-  function start(destination: TripRequest["destination"]) {
+  function start(destination: TripRequest["destination"], mode: "walk" | "bus" = "walk") {
     if (disposed || document.hidden) return;
     const tripId = ++sequence;
     cancel();
@@ -33,7 +33,7 @@ export function createTripLifecycle(walk: Walk, onResult: Report) {
       onResult({ tripId, destination, status: result.status });
     };
     try {
-      walk({ tripId, destination }, report, controller.signal);
+      walk({ tripId, destination }, report, controller.signal, mode);
     } catch (error) {
       if (active === controller) cancel();
       throw error;

@@ -9,6 +9,7 @@ export function plazaBus(line: Line) {
   let angle = line.stops[0].angle;
   let remaining = 3;
   return {
+    get stoppedAt() { return remaining > 0 ? line.stops[index] : null; },
     get angle() { return angle; },
     advance(dt: number, clearedAngle: number) {
       if (remaining > 0) {

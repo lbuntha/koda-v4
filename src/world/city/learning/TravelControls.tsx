@@ -1,4 +1,5 @@
-import { BookOpen, Footprints, MapPin, Play, Repeat2 } from "lucide-react";
+import type { BusPhase } from "../cityScene";
+import { Bus, BookOpen, Footprints, MapPin, Play, Repeat2 } from "lucide-react";
 import { useId } from "react";
 import { useT } from "../../../lib/i18n";
 import { GlassButton } from "../../../skills/kit/world3d/ui/GlassButton";
@@ -10,6 +11,8 @@ export interface TravelControlsProps extends Pick<ActivityCardProps, "title" | "
   walkSeconds: number | null;
   tripStatus?: TripResult["status"] | "walking" | null;
   selected?: CityPlaceId;
+  busPhase?: BusPhase;
+  onBus?: (place: CityPlaceId) => void;
   onWalk: (place: CityPlaceId) => void;
   onStartHere: () => void;
   onChangeVenue: () => void;
@@ -21,7 +24,7 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 /** Only the caller changes the selection, starts the activity or moves the actor. */
 export function TravelControls({
-  title, minutes, destination, selected, walkSeconds, tripStatus, onWalk, onStartHere, onChangeVenue, reason,
+  title, minutes, destination, selected, walkSeconds, tripStatus, busPhase, onBus, onWalk, onStartHere, onChangeVenue, reason,
 }: TravelControlsProps) {
   const { t } = useT();
   const heading = useId();
@@ -56,12 +59,16 @@ export function TravelControls({
                 {t("world.city.travel.study", { count: minutes })}
               </span>
             </div>
+            {busPhase && <p role="status">{t(`world.city.travel.${busPhase}`)}</p>}
             {tripStatus === "arrived" && label && <p role="status">{t("world.city.travel.arrived", { place: label })}</p>}
             {destination.status === "mapped" && !canWalk && tripStatus !== "arrived" && tripStatus !== "walking" && <p>{t("world.city.travel.blocked")}</p>}
           </div>
           <div className={walking ? "flex flex-wrap gap-2" : "grid min-w-0 gap-2"}>
             {showWalk && label && <GlassButton primary wide big className={focus} icon={<Footprints />} onClick={() => onWalk(place)}>
               {t("world.city.travel.walk", { place: label })}
+            </GlassButton>}
+            {showWalk && label && onBus && <GlassButton wide className={focus} icon={<Bus />} onClick={() => onBus(place)}>
+              {t("world.city.travel.bus", { place: label })}
             </GlassButton>}
             <GlassButton primary={!showWalk} wide={!walking} big={!walking} className={focus} icon={<Play />} onClick={() => onStartHere()}>
               {t("world.city.travel.start")}

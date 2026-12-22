@@ -8813,6 +8813,11 @@
         "close": "Done"
       },
       "travel": {
+        "bus": "Take the bus to {place}",
+        "toStop": "Walking to the bus stop",
+        "waitingBus": "Waiting for the bus",
+        "riding": "Riding the bus",
+        "toDoor": "Walking from the stop",
         "walk": "Walk to {place}",
         "start": "Start here",
         "change": "Change venue",

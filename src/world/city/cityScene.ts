@@ -31,7 +31,7 @@ import type { CityEvent } from "../../skills/kit/world3d/time/events";
 import type { DayPhase, PhaseRules } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
-import { roadRoute, type RoadPoint, type Roads } from "../../skills/kit/world3d/activities/roads";
+import { roadRoute, validPath, type RoadPoint, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { createNearby } from "../../skills/kit/world3d/activities/nearby";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
@@ -56,7 +56,9 @@ import { openStop, residentSchedules, visitLoop, type ResidentVisit } from "./re
 /** Just above Koda's head (and hat), in scene units. */
 const KODA_HEAD = 1.75;
 
+export type BusPhase = "toStop" | "waitingBus" | "riding" | "toDoor";
 export interface CityTravel {
+  ride?(request: TripRequest, report: (result: TripResult) => void, signal: AbortSignal, phase: (value: BusPhase) => void): void;
   seconds(destination: CityPlaceId): number | null;
   walk(request: TripRequest, report: (result: TripResult) => void, signal: AbortSignal): void;
 }
@@ -411,7 +413,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     root.add(avatar.root);
     const koda = createActor({ x: ENTRANCE.x, y: 0, z: ENTRANCE.z }, Math.PI, "planted", { expressive: motion, surface: surface.step });
     koda.restFacing(Math.PI);
-    crowd.add({ id: "koda", at: () => koda.pose(), radius: 0.4 });
+    const pedestrian = { id: "koda", at: () => koda.pose(), radius: 0.4 };
+    crowd.add(pedestrian);
     koda.steer(signals.steer(crowd.steerFor("koda")));
     koda.solids(solids, { radius: 0.3 });
     const dust = createDust(three, root, "#e7dccb");
@@ -421,6 +424,34 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const AVENUE = kit.CITY.spawns.avenue;
     const show = (on: boolean) => void (avatar.root.visible = on);
     let trip = 0;
+    let passenger = false;
+    let checkStop: ((dt: number) => void) | undefined;
+    function leaveBus() {
+      if (!passenger) return;
+      passenger = false;
+      crowd.add(pedestrian);
+      show(true);
+    }
+    function nextTrip() {
+      trip++;
+      checkStop?.(0);
+      leaveBus();
+      return trip;
+    }
+
+    function waitForBus(id: string, mine: number) {
+      let elapsed = 0;
+      return new Promise<boolean>(resolve => {
+        checkStop = dt => {
+          elapsed += dt;
+          const arrived = bus?.stoppedAt?.id === id;
+          if (mine === trip && !arrived && elapsed < 90) return;
+          checkStop = undefined;
+          resolve(mine === trip && arrived);
+        };
+        checkStop(0);
+      });
+    }
 
     /* Start outside the actual door. Keep the camera on the plaza side until Koda clears the roof. */
     const origin = options.from && doors.has(options.from) ? placeById(options.from) : undefined;
@@ -623,7 +654,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         }
       }
     };
-    const openingTrip = ++trip;
+    const openingTrip = nextTrip();
     const exitDoor = async () => {
       if (!origin) return;
       const out = doorFront(origin, 4.2);
@@ -689,7 +720,72 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     }
 
     const planTrip = tripRouter(kit.CITY, roads);
+    async function rideToDoor(id: CityPlaceId, mine: number, phase: (value: BusPhase) => void): Promise<TripResult["status"]> {
+      if (exiting) await exitComplete;
+      if (mine !== trip || disposed) return "superseded";
+      const { bus: line } = traffic;
+      const { allows } = roads;
+      if (!motion || !line || !allows) return "blocked";
+      const from = koda.pose();
+      const place = placeById(id);
+      const goal = doorFront(place, place.entrance.stop);
+      const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.z - b.z);
+      const reachableStop = (a: RoadPoint, b: RoadPoint) => validPath(a, roadRoute(roads, a, b), allows);
+      const nearest = (point: RoadPoint) => [...line.stops].sort((a, b) => distance(a.wait, point) - distance(b.wait, point));
+      const board = nearest(from).find(stop => reachableStop(from, stop.wait));
+      const exit = nearest(goal).find(stop => stop !== board && reachableStop(stop.wait, goal));
+      if (!board || !exit) return "blocked";
+      waiting.release("koda");
+      koda.restFacing(null);
+      phase("toStop");
+      await walkAround({ ...env, live: () => mine === trip }, { ...board.wait, y: surface.height(board.wait) });
+      if (mine !== trip) return "superseded";
+      if (distance(koda.pose(), board.wait) > .65) return "blocked";
+      phase("waitingBus");
+      if (!await waitForBus(board.id, mine) || mine !== trip) return "blocked";
+      passenger = true;
+      crowd.remove("koda");
+      show(false);
+      phase("riding");
+      const arrived = await waitForBus(exit.id, mine);
+      if (mine !== trip) return "superseded";
+      leaveBus();
+      if (!arrived) return "blocked";
+      koda.place({ ...exit.wait, y: surface.height(exit.wait) }, exit.angle);
+      phase("toDoor");
+      return walkToDoor(id, mine);
+    }
+
+    function startTrip(
+      { destination, tripId }: TripRequest, report: (result: TripResult) => void,
+      signal: AbortSignal, onBus?: (phase: BusPhase) => void,
+    ) {
+      if (disposed || signal.aborted) return;
+      const mine = nextTrip();
+      const stop = () => {
+        if (disposed || mine !== trip) return;
+        nextTrip();
+        waiting.release("koda");
+        if (!exiting) {
+          const pose = koda.pose();
+          koda.place({ x: pose.x, y: surface.height(pose), z: pose.z }, pose.yaw);
+        }
+      };
+      signal.addEventListener("abort", stop, { once: true });
+      const finish = (status: TripResult["status"]) => {
+        signal.removeEventListener("abort", stop);
+        if (mine === trip) leaveBus();
+        if (!disposed && !signal.aborted) {
+          report({ tripId, destination, status: mine === trip ? status : "superseded" });
+        }
+      };
+      const journey = onBus ? rideToDoor(destination, mine, onBus) : walkToDoor(destination, mine);
+      void journey.then(finish, () => finish("blocked"));
+    }
+
     const travel: CityTravel = {
+      walk: startTrip,
+      ride: motion && bus ? startTrip : undefined,
       seconds(destination) {
         if (disposed) return null;
         const from = koda.pose();
@@ -701,27 +797,6 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           return b;
         }, { x: from.x, z: from.z });
         return motion ? Math.ceil(distance / walkPace(distance)) : 0;
-      },
-      walk({ destination, tripId }, report, signal) {
-        if (disposed || signal.aborted) return;
-        const mine = ++trip;
-        const stop = () => {
-          if (disposed || mine !== trip) return;
-          ++trip;
-          waiting.release("koda");
-          if (!exiting) {
-            const pose = koda.pose();
-            koda.place({ x: pose.x, y: surface.height(pose), z: pose.z }, pose.yaw);
-          }
-        };
-        signal.addEventListener("abort", stop, { once: true });
-        const finish = (status: TripResult["status"]) => {
-          signal.removeEventListener("abort", stop);
-          if (!disposed && !signal.aborted) {
-            report({ tripId, destination, status: mine === trip ? status : "superseded" });
-          }
-        };
-        void walkToDoor(destination, mine).then(finish, () => finish("blocked"));
       },
     };
 
@@ -735,6 +810,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       orbit: { target: at, yawLimit: 0.7, minPitch: -0.15, maxPitch: 0.35, zoom: { min: 0.22, max: 1.8 }, lift: 0.95, bounds: kit.CITY.cameraBounds },
       /* The camera keeps up with Koda while Koda walks; standing still, the child's own view stays put. */
       follow: () => {
+        if (passenger && bus) return { ...traffic.position(bus.angle), y: 1.1 };
         const p = koda.pose();
         if (!motion || exiting || !p.speed) return null;
         /* Look a little past Koda, the way Koda is heading. */
@@ -756,7 +832,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       async sit(pickId) {
         const seat = objects.find((object) => objectPickId(object) === pickId)?.seat;
         if (!seat || disposed || exiting) return false;
-        const mine = ++trip;
+        const mine = nextTrip();
         waiting.release("koda");
         learnerBench = { seat, trip: mine };
         benches.yieldToLearner(seat);
@@ -766,7 +842,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       async lookAt(pickId) {
         const object = objects.find((o) => objectPickId(o) === pickId);
         if (!object?.stand || disposed || exiting) return false;
-        const mine = ++trip;
+        const mine = nextTrip();
         waiting.release("koda");
         const live = () => mine === trip && !disposed;
         /* Read from the side the path arrives on, so the last steps never cut through the post. */
@@ -794,7 +870,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       async play(pickId, move) {
         const object = objects.find((o) => objectPickId(o) === pickId);
         if (!object || object.kind !== "playground" || disposed || exiting) return false;
-        const mine = ++trip;
+        const mine = nextTrip();
         const live = () => mine === trip && !disposed;
         if (move === "hop" && object.stones?.length) {
           const stones = object.stones;
@@ -822,11 +898,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         return live();
       },
       getUp() {
-        ++trip;
+        nextTrip();
         void koda.standUp();
       },
       async walkTo(id) {
-        return await walkToDoor(id, ++trip) === "arrived" ? "there" : "changed";
+        return await walkToDoor(id, nextTrip()) === "arrived" ? "there" : "changed";
       },
       kodaHead() {
         const k = koda.pose();
@@ -836,7 +912,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         return (1 - point.y) / 2;
       },
       wonder() {
-        const mine = ++trip;
+        const mine = nextTrip();
         waiting.release("koda");
         if (exiting) return;
         const here = koda.pose();
@@ -846,7 +922,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (motion) void koda.face(0).then(() => mine === trip && koda.think(2.4));
       },
       async goIn(id) {
-        const mine = ++trip;
+        const mine = nextTrip();
         const go: ActivityEnv = { ...env, live: () => mine === trip };
         const portal = portals.get(id);
         const door = doors.get(id);
@@ -879,7 +955,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         /* Tap anywhere: Koda changes course and walks there, along the paths. */
         const { minX, maxX, minZ, maxZ } = kit.CITY.bounds;
         if (spot.x < minX || spot.x > maxX || spot.z < minZ || spot.z > maxZ) return false;
-        const mine = ++trip;
+        const mine = nextTrip();
         koda.restFacing(null);
         cityTurned = null;
         /* Not into a building, a tree or the fountain: beside it, then look at it. */
@@ -903,7 +979,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         sky.update(dt);
         for (const d of doors.values()) d.update(dt);
         for (const p of portals.values()) p.update(dt);
-        const walkers: RoadPoint[] = [koda.pose()];
+        const walkers: RoadPoint[] = passenger ? [] : [koda.pose()];
         for (const p of people) if (p.g.visible) walkers.push(p.actor.pose());
         for (const friend of friends.values()) walkers.push(friend.actor.pose());
         signals.update(dt, walkers, motion ? cars.map(car => car.g.position) : []);
@@ -921,6 +997,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           car.g.position.set(at.x, 0, at.z);
           car.g.rotation.y = -car.angle;
         });
+        checkStop?.(dt);
         if (motion) {
           boat.position.z += dt * 1.2 * heading;
           if (boat.position.z > reach[1]) heading = -1;
@@ -1000,7 +1077,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         benches.dispose();
         for (const texture of signTextures) texture.dispose();
         for (const friend of friends.values()) removeFriend(friend);
-        trip += 1;
+        nextTrip();
         show(true);
         labels.dispose();
         dust.dispose();
