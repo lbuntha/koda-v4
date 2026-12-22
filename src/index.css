@@ -1501,6 +1501,11 @@ img.child-home-hero-art {
     padding-block: .5rem;
     overscroll-behavior: contain;
   }
+  /* The extra bus choice needs room before departure. Keep the smaller
+     panel during the trip so the stop and Koda stay in view. */
+  .city-stage .koda-screen-panel:has(.city-plan [data-bus-choice]) {
+    max-height: 58%;
+  }
   .city-stage .city-plan > *,
   .city-stage .city-plan section > * {
     margin-block: .25rem;

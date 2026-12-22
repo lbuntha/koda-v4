@@ -75,3 +75,22 @@ routes to reach the stop and SC3 waiting spots for the final door approach.
 Keep **Start here** available during travel and when transport is unavailable.
 Cancel pending travel on direct start so a late arrival cannot launch the
 activity a second time.
+
+## SC8-04 · Stop markers and small screens
+
+A yellow bus on a blue circle marks each waiting point when buses run.
+A yellow ring marks the boarding point until Koda boards, then the exit
+until Koda gets off. Cancelling or changing trips clears the ring.
+The markers sit on the ground and add no obstacles or tap targets.
+
+In portrait mode the choices can use up to 58% of the stage. During the
+ride the panel returns to the 40% limit and shows the journey phase in
+place of the study estimate and reason.
+
+Chrome viewport checks used World3D and CityTravelControls in a GlassPanel
+with a sample activity. At 360 × 640 the Khmer controls fit in 330 px
+before departure and 219 px during travel. At 390 × 844 the English
+waiting and riding panels used 206 px. Desktop was checked at 1200 × 800.
+The preview advanced six simulation steps per rendered frame and paused
+for screenshots. This checks layout, not phone performance. The full
+City Hall plan with longer lesson titles still needs a device check.

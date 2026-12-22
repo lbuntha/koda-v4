@@ -1,4 +1,4 @@
-import { buildBus, plazaBus } from "./plazaBus";
+import { buildBus, paintBusStops, plazaBus } from "./plazaBus";
 import { crossingSignals } from "./crossingSignals";
 import { crossingView } from "./crossingView";
 import { cityTraffic, vehicleLookAhead } from "./cityTraffic";
@@ -227,6 +227,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     /* Everyone moving about: walkers step round each other, cars stop for people. */
     const crowd = createCrowd(surface.lookAhead);
     const bus = traffic.bus && plazaBus(traffic.bus);
+    const markStop = motion && traffic.bus ? paintBusStops(kit, traffic.bus) : undefined;
     const cars: { g: Group; angle: number; speed: number; pace: number }[] = [];
     ["#ef4444", "#3b82f6", "#10b981", "#8b5cf6"].forEach((color, i) => {
       const isBus = i === 0 && bus !== null;
@@ -434,6 +435,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     }
     function nextTrip() {
       trip++;
+      markStop?.();
       checkStop?.(0);
       leaveBus();
       return trip;
@@ -737,6 +739,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       if (!board || !exit) return "blocked";
       waiting.release("koda");
       koda.restFacing(null);
+      markStop?.(board);
       phase("toStop");
       await walkAround({ ...env, live: () => mine === trip }, { ...board.wait, y: surface.height(board.wait) });
       if (mine !== trip) return "superseded";
@@ -746,12 +749,14 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       passenger = true;
       crowd.remove("koda");
       show(false);
+      markStop?.(exit);
       phase("riding");
       const arrived = await waitForBus(exit.id, mine);
       if (mine !== trip) return "superseded";
       leaveBus();
       if (!arrived) return "blocked";
       koda.place({ ...exit.wait, y: surface.height(exit.wait) }, exit.angle);
+      markStop?.();
       phase("toDoor");
       return walkToDoor(id, mine);
     }
@@ -774,7 +779,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       signal.addEventListener("abort", stop, { once: true });
       const finish = (status: TripResult["status"]) => {
         signal.removeEventListener("abort", stop);
-        if (mine === trip) leaveBus();
+        if (mine === trip) {
+          markStop?.();
+          leaveBus();
+        }
         if (!disposed && !signal.aborted) {
           report({ tripId, destination, status: mine === trip ? status : "superseded" });
         }

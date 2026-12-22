@@ -92,9 +92,17 @@ describe("Koda City scene", () => {
   });
 
   it.each([classic, classicV2])("keeps the plaza bus stops clear of lamps on revision $revision", layout => {
-    const { city: c } = city(true, { layout });
+    const { city: c, ctx } = city(true, { layout });
     try {
       const stops = c.traffic.bus?.stops;
+      const pads = ctx.scene.getObjectByName("plaza-bus-stops") as three.InstancedMesh;
+      expect(pads.count).toBe(stops?.length);
+      stops!.forEach(({ wait }, i) => {
+        const matrix = new three.Matrix4();
+        pads.getMatrixAt(i, matrix);
+        expect(matrix.elements[12]).toBeCloseTo(wait.x);
+        expect(matrix.elements[14]).toBeCloseTo(wait.z);
+      });
       expect(stops?.map(s => s.id)).toEqual(["east", "south", "west", "north"]);
       for (const stop of stops!) {
         for (const lamp of c.roads.hazards!) {
@@ -898,27 +906,40 @@ it("links Home and Shop to the fountain promenade and the far garden", async () 
 
 describe("learning trips in the City scene", () => {
   it("omits bus rides when vehicles are parked", () => {
-    const { city: c } = city(false);
+    const { city: c, ctx } = city(false);
+    expect(ctx.scene.getObjectByName("plaza-bus-stops")).toBeUndefined();
     expect(c.travel!.ride).toBeUndefined();
     c.dispose();
   });
 
   it("restores Koda when cancelling aboard and suppresses late arrival", async () => {
-    const { city: c, avatar } = city(true, { visitors: [] });
+    const { city: c, avatar, ctx } = city(true, { visitors: [] });
     const controller = new AbortController();
     const report = vi.fn();
     const phases: string[] = [];
     try {
       await play(c, c.arrived);
-      c.travel!.ride!({ destination: "school", tripId: 1 }, report, controller.signal, phase => phases.push(phase));
+      const halo = ctx.scene.getObjectByName("plaza-bus-target")!;
+      expect(halo.visible).toBe(false);
+      const board = new three.Vector3();
+      c.travel!.ride!({ destination: "school", tripId: 1 }, report, controller.signal, phase => {
+        phases.push(phase);
+        if (phase === "waitingBus") board.copy(halo.position);
+      });
       for (let i = 0; i < 6000 && avatar.root.visible; i++) {
         c.update(1 / 60, i / 60);
         await Promise.resolve();
       }
       expect(phases).toEqual(["toStop", "waitingBus", "riding"]);
+      expect(halo.visible).toBe(true);
+      expect(halo.position.equals(board)).toBe(false);
+      for (const point of [board, halo.position]) {
+        expect(c.traffic.bus!.stops.some(s => s.wait.x === point.x && s.wait.z === point.z)).toBe(true);
+      }
       expect(avatar.root.visible).toBe(false);
       expect(c.follow?.()).not.toBeNull();
       controller.abort();
+      expect(halo.visible).toBe(false);
       expect(avatar.root.visible).toBe(true);
       for (let i = 0; i < 1800; i++) {
         c.update(1 / 30, i / 30);

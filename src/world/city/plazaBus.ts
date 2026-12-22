@@ -48,3 +48,30 @@ export function buildBus({ group, add }: CityKit, three: typeof import("three"))
   }
   return bus;
 }
+
+/** Painted stops leave the kerb clear for walkers. One shared halo marks the
+ * boarding point, then the exit, without adding a mesh per frame. */
+export function paintBusStops({ three, instances, root, mat }: CityKit, line: Line) {
+  const pads = line.stops.map(({ wait }) =>
+    new three.Matrix4().makeTranslation(wait.x, .12, wait.z));
+  instances(new three.CylinderGeometry(.69, .69, .02, 32), "#143560", pads).name = "plaza-bus-stops";
+  const paint = (x: number, z: number, w: number, h: number) =>
+    new three.Matrix4().makeScale(w, .01, h).setPosition(x, 0, z);
+  const tiles = (parts: ReturnType<typeof paint>[], y: number) =>
+    pads.flatMap(p => parts.map(part => p.clone().multiply(new three.Matrix4().makeTranslation(0, y, 0)).multiply(part)));
+  instances(new three.BoxGeometry(), "#ffbf30", tiles([
+    paint(0, -.04, .73, .72), paint(-.23, .37, .14, .14), paint(.23, .37, .14, .14),
+  ], .02));
+  instances(new three.BoxGeometry(), "#143560", tiles([
+    paint(0, -.14, .58, .31), paint(-.22, .17, .1, .1), paint(.22, .17, .1, .1),
+  ], .033));
+  const halo = new three.Mesh(new three.RingGeometry(.72, .9, 40), mat("#ffdc54", true));
+  halo.name = "plaza-bus-target";
+  halo.rotation.x = -Math.PI / 2;
+  halo.visible = false;
+  root.add(halo);
+  return (stop?: Line["stops"][number]) => {
+    halo.visible = !!stop;
+    if (stop) halo.position.set(stop.wait.x, .145, stop.wait.z);
+  };
+}
