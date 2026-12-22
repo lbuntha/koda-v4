@@ -20,7 +20,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, CHANGE, TOTAL } from "../internal/data/additionPalette";
 import { CHIP, SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import { NumberPad } from "../internal/ui/NumberPad";
@@ -291,7 +290,6 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
   const practising = isPractice(setup);
   const seen = useRef(new Set<string>());
-  const nudge = useNudge(koda);
 
   const [chips, setChips] = useState<Chip[]>([]);
   const [held, setHeld] = useState<string | null>(null);
@@ -340,8 +338,6 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
     setStep(0);
     setActive(0);
     setEntries(Array(Math.max(0, question.values.length - 1)).fill(""));
-    nudge.clear();
-    // `nudge` is stable per mount; listing it would reset the board on a refusal.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id, question.values]);
 
@@ -359,7 +355,6 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
     setStep(0);
     setActive(0);
     setEntries(Array(Math.max(0, question.values.length - 1)).fill(""));
-    nudge.clear();
   };
 
 
@@ -417,10 +412,7 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
   const checkBoard = () => {
     if (round.feedback) return;
     if (chips.length > 1) {
-      guide.stumbled();
-      nudge.refuse(
-        ta("chain.refuseBoard", { count: chips.length }),
-      );
+      playChrome(koda, "error");
       return;
     }
     submitTotal(chips[0]?.value ?? 0);
@@ -431,8 +423,7 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
     if (round.feedback) return;
     const missing = entries.findIndex((e) => e === "");
     if (missing !== -1) {
-      guide.stumbled();
-      nudge.refuse(ta("chain.refuseStep", { step: missing + 1 }));
+      playChrome(koda, "error");
       return;
     }
     const wanted = question.values
@@ -508,7 +499,6 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
       iconName="waves"
       iconTone="cyan"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

@@ -19,7 +19,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_B, CHANGE } from "../internal/data/additionPalette";
 import { SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import { NumberPad } from "../internal/ui/NumberPad";
@@ -517,7 +516,6 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
   const [at, setAt] = useState(0);
   const [made, setMade] = useState<number[]>([]);
   const [entry, setEntry] = useState("");
-  const nudge = useNudge(koda);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
 
   const round = useSkillRound({
@@ -557,7 +555,6 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
     setAt(question.from);
     setMade([]);
     setEntry("");
-    nudge.clear();
   }, [question.id, question.from]);
 
   /*
@@ -572,7 +569,6 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
     setAt(question.from);
     setMade([]);
     setEntry("");
-    nudge.clear();
   };
 
 
@@ -658,17 +654,11 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
   const check = () => {
     if (round.feedback) return;
     if (made.length < question.required.length) {
-      guide.stumbled();
-      nudge.refuse(
-        made.length === 0
-          ? ta("jump.refuseJumpFirst")
-          : ta("jump.refuseOneMore"),
-      );
+      playChrome(koda, "error");
       return;
     }
     if (entry === "") {
-      guide.stumbled();
-      nudge.refuse(ta("jump.refuseType"));
+      playChrome(koda, "error");
       return;
     }
     submitTotal(Number(entry));
@@ -736,7 +726,6 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
       iconName="footprints"
       iconTone="cyan"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

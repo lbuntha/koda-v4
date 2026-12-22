@@ -46,6 +46,11 @@ const countEverything = async (h: ActivityHarness) => {
   await h.settle();
 };
 
+/** A refused move shows no "Not yet" message (the counting kit's quiet help). */
+function expectQuiet(h: { text(): string }) {
+  expect(h.text(), "a refused move showed a message").not.toContain("Not yet");
+}
+
 describe("the tray plays a standard round", () => {
   it("count all: touching every object in both groups", async () => {
     await expectStandardRound(tray, countEverything, {
@@ -96,7 +101,7 @@ describe("the tray plays a standard round", () => {
         await h.press(`Start from ${Math.min(...starts)}`);
         expect(h.koda.count("learning.answered"), "a refused route was scored").toBe(answers);
         expect(h.koda.count("learning.supportUsed"), "a refusal was logged as a hint").toBe(supports);
-        expect(h.text(), "a refused move said nothing").toContain("Start at");
+        expectQuiet(h);
 
         await h.press(`Start from ${Math.max(...starts)}`);
         await countEverything(h);
@@ -244,7 +249,7 @@ describe("the frame plays a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press("Check");
     expect(h.koda.count("learning.answered"), "an empty check was scored").toBe(before);
-    expect(h.text()).toContain("empty spaces");
+    expectQuiet(h);
     h.unmount();
   });
 });
@@ -284,7 +289,7 @@ describe("the bond plays a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(before);
-    expect(h.text()).toContain("Tap a box");
+    expectQuiet(h);
     h.unmount();
   });
 });
@@ -332,7 +337,7 @@ describe("the number line plays a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(before);
-    expect(h.text()).toContain("Take the jumps first");
+    expectQuiet(h);
     h.unmount();
   });
 
@@ -394,7 +399,7 @@ describe("the block yard plays a standard round", () => {
         const answers = h.koda.count("learning.answered");
         await h.press("Check");
         expect(h.koda.count("learning.answered"), "an unfinished exchange was scored").toBe(answers);
-        expect(h.text()).toContain("Bundle ten");
+        expectQuiet(h);
 
         await h.press("Bundle ten ones");
         await h.press("Check");
@@ -434,7 +439,7 @@ describe("the place-value chart plays a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(before);
-    expect(h.text()).toContain("Fill in the boxes");
+    expectQuiet(h);
     h.unmount();
   });
 });
@@ -517,7 +522,7 @@ describe("the fact deck plays a standard round", () => {
     const answers = h.koda.count("learning.answered");
     await h.press("Helper fact 7 plus 7");
     expect(h.koda.count("learning.answered"), "a wrong route was scored").toBe(answers);
-    expect(h.text()).toContain("Look for a double");
+    expectQuiet(h);
     h.unmount();
   });
 });
@@ -552,7 +557,7 @@ describe("the chain board plays a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(before);
-    expect(h.text()).toContain("still on the board");
+    expectQuiet(h);
     h.unmount();
   });
 
@@ -660,7 +665,7 @@ describe("the column pad plays a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press("Check");
     expect(h.koda.count("learning.answered"), "a missing carry was scored").toBe(before);
-    expect(h.text()).toContain("Write its carry");
+    expectQuiet(h);
     h.unmount();
   });
 });
@@ -697,7 +702,7 @@ describe("estimating plays a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press(wrong);
     expect(h.koda.count("learning.answered"), "a wrong rounding was scored").toBe(before);
-    expect(h.text()).toContain("nearer to");
+    expectQuiet(h);
     h.unmount();
   });
 
@@ -784,7 +789,7 @@ describe("story problems play a standard round", () => {
     const wrong = h.buttons().find((b) => /^Bar box for what was added/.test(b));
     if (wrong) await h.press(wrong);
     expect(h.koda.count("learning.answered"), "a misplaced number was scored").toBe(before);
-    expect(h.text()).toContain("is not");
+    expectQuiet(h);
     h.unmount();
   });
 
@@ -793,7 +798,7 @@ describe("story problems play a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(before);
-    expect(h.text()).toContain("Build the bar first");
+    expectQuiet(h);
     h.unmount();
   });
 
@@ -875,49 +880,15 @@ describe("choosing a strategy plays a standard round", () => {
   });
 });
 
-describe("what Koda says about a move that was not allowed", () => {
-  it("is the shared message, in the strip along the bottom", async () => {
-    // Not drawn by the activity any more, and not a bare line of text in the
-    // middle of the screen: it is the same component and the same place as the
-    // answer feedback, so a child learns one place to look.
-    // The addend is pinned: unpinned, this drew a random one and the message
-    // it asserts changed with the draw.
+describe("a move that is not allowed", () => {
+  it("stays quiet like counting: no message, and nothing is scored", async () => {
+    // Counting is the reference: a refused move gets a soft sound and the
+    // child tries again. Koda only speaks when the child is stuck or asks.
     const h = renderActivity(frames, { params: { mode: "ten", addendRange: [3, 3] }, level: 9 });
+    const answers = h.koda.count("learning.answered");
     await h.press("Check");
-
-    const strip = h.screen.getByRole("status");
-    expect(strip.textContent).toContain("Not yet");
-    expect(strip.textContent).toContain("Tap 3 empty spaces");
-    // Announced rather than only drawn — a child using a screen reader is told.
-    expect(strip.getAttribute("aria-live")).toBe("polite");
-    h.unmount();
-  });
-
-  it("counts one space as a space", async () => {
-    const h = renderActivity(frames, { params: { mode: "ten", addendRange: [1, 1] }, level: 9 });
-    await h.press("Check");
-    expect(h.screen.getByRole("status").textContent).toContain("Tap 1 empty space to add it");
-    h.unmount();
-  });
-
-  it("gives way to the answer once one is given", async () => {
-    // A refusal says "you have not finished". The moment an answer arrives that
-    // is no longer true, so the feedback takes the strip.
-    const h = renderActivity(frames, { params: { mode: "ten", addendRange: [2, 2] }, level: 9 });
-    await h.press("Check");
-    expect(h.screen.getByRole("status").textContent).toContain("Not yet");
-
-    const total = Number(
-      (h.koda.only("learning.present").at(-1)!.args[0] as { expected: string }).expected,
-    );
-    for (let i = 0; i < 20 && filledSpaces(h) < total; i += 1) {
-      const next = emptySpaces(h)[0];
-      if (!next) break;
-      await h.press(next);
-    }
-    await h.press("Check");
-
-    expect(h.screen.getByRole("status").textContent).not.toContain("Not yet");
+    expectQuiet(h);
+    expect(h.koda.count("learning.answered")).toBe(answers);
     h.unmount();
   });
 });

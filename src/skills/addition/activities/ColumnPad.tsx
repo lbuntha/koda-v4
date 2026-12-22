@@ -19,7 +19,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B, CHANGE } from "../internal/data/additionPalette";
 import { SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import {
@@ -274,7 +273,6 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
   const practising = isPractice(setup);
   const seen = useRef(new Set<string>());
-  const nudge = useNudge(koda);
 
   const [digits, setDigits] = useState<Record<string, string>>({});
   const [carries, setCarries] = useState<Record<string, string>>({});
@@ -316,7 +314,6 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
   useEffect(() => {
     setDigits({});
     setCarries({});
-    nudge.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id]);
 
@@ -331,7 +328,6 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
   const restart = (): void => {
     setDigits({});
     setCarries({});
-    nudge.clear();
   };
 
 
@@ -343,8 +339,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
 
     const emptyDigit = question.places.find((p) => (digits[p] ?? "") === "");
     if (emptyDigit) {
-      guide.stumbled();
-      nudge.refuse(ta("column.refuseEmpty"));
+      playChrome(koda, "error");
       return;
     }
 
@@ -357,10 +352,8 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
      */
     const emptyCarry = question.carryInto.find((p) => (carries[p] ?? "") === "");
     if (emptyCarry) {
+      playChrome(koda, "error");
       guide.stumbled();
-      nudge.refuse(
-        ta("column.refuseCarry", { place: placeName(emptyCarry) }),
-      );
       return;
     }
 
@@ -458,7 +451,6 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
       iconName="layers"
       iconTone="indigo"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

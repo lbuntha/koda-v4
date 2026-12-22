@@ -18,7 +18,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B, TOTAL } from "../internal/data/additionPalette";
 import { SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, type PracticeSetup } from "../../kit";
 import { STRATEGIES, byId, fittingFor, type Strategy } from "../internal/data/strategyCards";
@@ -245,7 +244,6 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
   const practising = isPractice(setup);
   const seen = useRef(new Set<string>());
   const memory = useRef<ProblemMemory | null>(null);
-  const nudge = useNudge(koda);
 
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
 
@@ -283,7 +281,6 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
     });
 
   useEffect(() => {
-    nudge.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id]);
 
@@ -394,7 +391,6 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
       iconName="sparkles"
       iconTone="purple"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

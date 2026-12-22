@@ -19,7 +19,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B, CHANGE, TOTAL } from "../internal/data/additionPalette";
 import { SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import { NumberPad } from "../internal/ui/NumberPad";
@@ -451,7 +450,6 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
 
   const [entries, setEntries] = useState<Record<string, string>>({});
   const [active, setActive] = useState<string | null>(null);
-  const nudge = useNudge(koda);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
 
   const round = useSkillRound({
@@ -492,7 +490,6 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
   useEffect(() => {
     setEntries({});
     setActive(question.blanks[0] ?? null);
-    nudge.clear();
   }, [question.id, question.blanks]);
 
   /*
@@ -506,7 +503,6 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
   const restart = (): void => {
     setEntries({});
     setActive(question.blanks[0] ?? null);
-    nudge.clear();
   };
 
 
@@ -533,12 +529,7 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
     if (round.feedback) return;
     const missing = question.blanks.filter((id) => (entries[id] ?? "") === "");
     if (missing.length > 0) {
-      guide.stumbled();
-      nudge.refuse(
-        missing.length === question.blanks.length
-          ? ta("bond.refuseStart")
-          : ta("bond.refuseEmpty", { count: missing.length }),
-      );
+      playChrome(koda, "error");
       return;
     }
 
@@ -621,7 +612,6 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
       iconName="gem"
       iconTone="emerald"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

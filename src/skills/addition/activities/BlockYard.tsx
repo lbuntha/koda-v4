@@ -19,7 +19,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B, CHANGE, TOTAL } from "../internal/data/additionPalette";
 import { BLOCK_FLAT, BLOCK_ROD, BLOCK_UNIT, SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import {
@@ -400,7 +399,6 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
   const seen = useRef(new Set<string>());
 
   const [built, setBuilt] = useState<Built>(EMPTY);
-  const nudge = useNudge(koda);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
 
   const round = useSkillRound({
@@ -438,7 +436,6 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
 
   useEffect(() => {
     setBuilt(question.start);
-    nudge.clear();
   }, [question.id, question.start]);
 
   /*
@@ -451,7 +448,6 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
    */
   const restart = (): void => {
     setBuilt(question.start);
-    nudge.clear();
   };
 
 
@@ -503,19 +499,14 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
        * the thing the lesson is about, and scoring it would say they got the
        * arithmetic wrong when they got the exchange unfinished.
        */
+      playChrome(koda, "error");
       guide.stumbled();
-      nudge.refuse(
-        ready === "ones"
-          ? ta("blocks.refuseOnes", { ones: built.ones })
-          : ta("blocks.refuseTens", { tens: built.tens }),
-      );
       return;
     }
 
     const have = valueOf(built);
     if (have === 0) {
-      guide.stumbled();
-      nudge.refuse(ta("blocks.refuseEmpty"));
+      playChrome(koda, "error");
       return;
     }
 
@@ -616,7 +607,6 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
       iconName="boxes"
       iconTone="purple"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}
