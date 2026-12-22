@@ -1,3 +1,5 @@
+import { growthAt } from "../../lib/cityGrowth";
+import { readGrowth } from "../../lib/cityGrowthStore";
 import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
 import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
@@ -260,8 +262,24 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
 
   /* Chose a place before coming out: once Koda is outside, off Koda goes. */
   const started = useRef(false);
+  const refreshTree = useCallback(() => {
+    const tree = growthAt(readGrowth(learner), "library", localDayOf(new Date()));
+    city.current?.showReadingTree?.(tree.stage, tree.growingTonight);
+  }, [learner]);
+  useEffect(() => {
+    refreshTree();
+    const timer = window.setInterval(refreshTree, 60000);
+    window.addEventListener("storage", refreshTree);
+    window.addEventListener("focus", refreshTree);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("storage", refreshTree);
+      window.removeEventListener("focus", refreshTree);
+    };
+  }, [refreshTree]);
   const ready = useCallback((handle: CityHandle) => {
     city.current = handle;
+    refreshTree();
     setTravel(handle.travel);
     handle.setFriends(roster.current.friends, roster.current.label);
     bindRun(handle);
@@ -270,7 +288,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     void handle.arrived.then(() => {
       if (trip.current === 0) void go(to);
     });
-  }, [bindRun, go, to]);
+  }, [bindRun, go, to, refreshTree]);
   useEffect(() => {
     /* No 3D (old phone): the chosen place asks at once. With 3D, Koda walks there first and the scene asks. */
     if (to && !city.current && !supportsWebGL()) setAt((now) => now ?? to);

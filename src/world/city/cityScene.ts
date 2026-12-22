@@ -1,3 +1,4 @@
+import { readingTree } from "./readingTree";
 import { residentCount } from "./residentBudget";
 import { residentBenches } from "./residentBenches";
 import { doorFrame, routePreview } from "./tripCamera";
@@ -56,6 +57,7 @@ export interface CityTravel {
 
 export interface CityHandle extends PlaceHandle {
   readonly travel?: CityTravel;
+  showReadingTree?(stage: number, pending: boolean): void;
   setRunning(on: boolean): void;
   setFriends(friends: readonly CityFriend[], label: string): void;
   /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
@@ -139,6 +141,14 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const framing = kit.CITY.camera;
     const buildings = cityBuildings(kit);
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
+    const library = pickables.get("place:library");
+    const size = CITY_PLACES.find(place => place.id === "library")?.size;
+    const tree = library && size ? readingTree(kit, library, size.w, size.d) : undefined;
+    if (tree) {
+      const { x, z } = tree.base;
+      solids.push({ x, z, r: .71 });
+      obstacles.push({ x, z, r: .85 });
+    }
     const { roads, surface, ROAD, RIVER } = cityScenery(kit, buildings);
     /* SC10-03: holiday decorations round the plaza, one per look (kit recipes). */
     for (const look of new Set((options.events ?? []).map((e) => e.look))) {
@@ -661,6 +671,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
 
     const handle: CityHandle = {
       setFriends,
+      showReadingTree: tree?.show,
       setRunning: on => koda.setRunning(motion && on),
       frame: 1,
       /* Zoom far out to see the whole city as a map, or in close; the view may wander the city. */
