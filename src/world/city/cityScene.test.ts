@@ -428,6 +428,30 @@ describe("Koda City scene", () => {
     c.dispose();
   });
 
+  it("restores resident facial details when the camera returns from the overview", () => {
+    const { city: c, ctx } = city();
+    try {
+      overview(ctx.camera);
+      c.update(1 / 60, 0);
+      const face = ctx.scene.getObjectByName("city-neighbour-face")!;
+      expect(face.parent!.visible).toBe(true);
+      expect(face.visible).toBe(false);
+      const at = face.parent!.position;
+      function view(distance: number) {
+        ctx.camera.position.set(at.x, at.y, at.z + distance);
+        ctx.camera.lookAt(at);
+        c.update(1 / 60, 0);
+        return face.visible;
+      }
+      expect(view(33)).toBe(false);
+      expect(view(15)).toBe(true);
+      expect(view(33)).toBe(true);
+      expect(view(42)).toBe(false);
+    } finally {
+      c.dispose();
+    }
+  });
+
   it("keeps residents moving more slowly with reduced motion", async () => {
     async function distance(motion: boolean) {
       const { city: c, ctx } = city(motion);

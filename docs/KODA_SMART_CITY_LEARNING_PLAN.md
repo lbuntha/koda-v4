@@ -1,6 +1,6 @@
 # Koda Smart City learning plan
 
-**Status · 2026-12-22** — SC1–SC6, SC9 and SC10 are closed and live. SC5 passed the owner's phone check on 2026-12-22. SC6 (Kakada) closed with its bilingual phone review. SC10 closed: time of day, opening hours, holidays, the admin Events page, the City time settings, Home following the clock, and residents skipping closed places. SC12a (City Studio) is built (2026-12-22) and waits for the owner's phone check. SC8 passed Kakada’s local iPhone review and awaits integration. Classic revision 3 is the first map. C4 Phnom Penh and M3.2 are still on hold. See the [Classic handoff and device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**Status · 2026-12-22** — SC1–SC6, SC9 and SC10 are closed and live. SC5 passed the owner's phone check on 2026-12-22. SC6 (Kakada) closed with its bilingual phone review. SC10 closed: time of day, opening hours, holidays, the admin Events page, the City time settings, Home following the clock, and residents skipping closed places. SC12a (City Studio) is built (2026-12-22) and waits for the owner's phone check. SC8 is in main. SC11 district loading is in local review. Classic revision 3 is the first map. C4 Phnom Penh and M3.2 are still on hold. See the [Classic handoff and device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
 **Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). Two tracks run side by side. **A (owner)** builds the learning track: SC9, SC10, SC12a, and SC7 once M3.2 resumes. **B (Kakada)** builds the street track: SC5, SC6 and SC8. Both build SC11 and SC12b. Each reviews the other's pull requests.
 
@@ -76,7 +76,9 @@ Before rollout, compare a Classic pilot with the existing direct learning flow o
 
 Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trips. Join the two tracks at SC2-05 after SC1 acceptance and SC2-04. Start SC3 after SC2 acceptance. Start with the current Classic map, both languages, direct navigation, learner isolation and phone performance checks.
 
-**SC8 handoff · 2026-12-22** — Kakada reported a good iPhone result on local `bb2e02b0` with no defects reported. [Transport review](SC8-transport.md) covers the English and Khmer browser checks. The city suite passed 381 tests and lint passed before the latest main sync. SC8-00 through SC8-04 are on `sc8/04-bus-stops`, pending merge to main. Kakada owns the handoff to A for review. Integrated checks and deployment remain open. SC11 is next for A and B after integration.
+**SC8 handoff · 2026-12-22** — Kakada reported a good iPhone result on local `bb2e02b0` with no defects reported. [Transport review](SC8-transport.md) covers the English and Khmer browser checks. The city suite passed 381 tests and lint passed before the latest main sync. SC8-00 through SC8-04 are included in main at `9ed2322a`. Integrated checks and deployment remain open. SC11 is next for A and B after integration.
+
+**SC11 local review · 2026-12-23** — Kakada added a [map transition benchmark and district loading](SC11-performance.md) on `sc11/00-district-loading`. Baseline checkout `ebe8f3a7` includes the benchmark. The first Chrome comparison reduced town instance buffers but showed mixed load times. A and B still need reference-phone comparisons and larger simulation checks.
 
 **Revised order · 2026-12-21** — After SC4 the work splits into two tracks that don't wait on each other. Learning track (A): SC9, then SC10, then SC12a, then SC13, then SC14 learning music (added 2026-12-22). Street track (B): SC5, then SC6, then SC8. SC11 follows once SC6 and SC8 add crowds and traffic. SC12b (map authoring) comes last. SC7 starts only when the owner resumes M3.2. SC12 was split because place content doesn't depend on map editing.
 
@@ -89,7 +91,7 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [x] SC5 | Camera and destination UI (B · Kakada; closed 2026-12-22, owner phone check passed) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
 | [x] SC6 | Resident schedules (B · Kakada, closed 2026-12-22; tickets SC6-00..04) | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
 | [ ] SC7 | Optional study together (A; waits for the owner to resume M3.2) | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
-| [ ] SC8 | Traffic and transport (B · Kakada, phone reviewed, merge pending) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
+| [ ] SC8 | Traffic and transport (B · Kakada, phone reviewed, integrated) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
 | [x] SC9 | Recommendations, reflection and growth (A; closed 2026-12-21, live `4e910cad`) | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
 | [x] SC10 | Time and events, rule-based; weather skipped by the owner (A, closed 2026-12-22) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
 | [ ] SC11 | District loading and simulation at scale (A + B, after SC6 and SC8) | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |

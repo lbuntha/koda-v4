@@ -13,7 +13,7 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
   const { ground, river: RIVER } = CITY.terrain;
   const streets = cityStreets(CITY);
   const { surface, roads, paving, waterfront } = streets;
-  townBlocks(kit, buildings, streets);
+  const updateDistricts = townBlocks(kit, buildings, streets);
   const { banks, crossings } = surface;
   const { avenue, spokes: paths, ring: ROAD } = CITY.paths;
   add(root, new BoxGeometry(ground.w, 0.2, ground.length), ground.color, ground.x, -0.1, ground.z, { shadow: false });
@@ -213,5 +213,5 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
     kit.instances(new SphereGeometry(0.2, 8, 6), "#f5f3ff", positions(2.5), true).name = "city-lamp-bulb";
   }
 
-  return { roads, surface, ROAD, RIVER };
+  return { roads, surface, ROAD, RIVER, updateDistricts };
 }

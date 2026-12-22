@@ -167,7 +167,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       solids.push({ x, z, r });
       obstacles.push({ x, z, r: r + .14 });
     }
-    const { roads, surface, RIVER } = cityScenery(kit, buildings);
+    const { roads, surface, RIVER, updateDistricts } = cityScenery(kit, buildings);
     const traffic = cityTraffic(kit.CITY, roads);
     const signals = crossingSignals(traffic.crossings, kit.CITY.paths.ring.r);
     const drawSignals = crossingView(kit, roads, signals.lights);
@@ -285,6 +285,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       scheduled: boolean;
       visitsUntilRest: number;
       legs: Mesh[];
+      face: Group;
       target?: RoadPoint;
       visiting?: boolean;
       away?: { left: number; done: () => void };
@@ -304,10 +305,12 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       add(g, new SphereGeometry(0.3, 14, 10), tone, 0, 0.42, 0).scale.set(1, 1.12, 0.9);
       add(g, new SphereGeometry(0.28, 14, 10), tone, 0, 0.92, 0);
       for (const x of [-0.2, 0.2]) add(g, new SphereGeometry(0.1, 8, 6), tone, x, 1.17, 0);
-      add(g, new SphereGeometry(0.14, 10, 8), "#fdf2f8", 0, 0.86, 0.22).scale.set(1, 0.75, 0.6);
-      for (const x of [-0.09, 0.09]) add(g, new SphereGeometry(0.035, 6, 5), "#1e1b4b", x, 0.98, 0.25);
+      const face = group(0, 0, 0, g);
+      face.name = "city-neighbour-face";
+      add(face, new SphereGeometry(0.14, 10, 8), "#fdf2f8", 0, 0.86, 0.22).scale.set(1, 0.75, 0.6);
+      for (const x of [-0.09, 0.09]) add(face, new SphereGeometry(0.035, 6, 5), "#1e1b4b", x, 0.98, 0.25);
       const legs = [-0.12, 0.12].map(x => add(g, new CylinderGeometry(0.07, 0.07, 0.22, 8), tone, x, 0.11, 0));
-      return { g, legs };
+      return { g, legs, face };
     };
     // One reusable resident with a folded krama. It stands off the entry path.
     let guest: Group | undefined;
@@ -349,7 +352,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     let learnerBench: { seat: Seat; trip: number } | undefined;
     const starts = Array.from(routes.spots.values()).flat();
     (options.visitors ?? residents).forEach((visitor, index) => {
-      const { g, legs } = visitorBody(visitor.tone);
+      const { g, legs, face } = visitorBody(visitor.tone);
       if (visitor.name) {
         const tag = labels.add(visitor.name, visitor.tone, 1.6);
         g.add(tag);
@@ -371,7 +374,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       };
       /* SC10-08: a closed place (the Shop at night) is skipped for the next stop; all closed = no visit, just a stroll. */
       const nextVisit = openStop(anyVisit, options.isOpen, residents[index]?.day.length ?? 3);
-      people.push({ id: visitor.id, g, legs, actor, scheduled, visitsUntilRest: 3 - index % 3, nextVisit, rest: wander() * 3, next: () => {
+      people.push({ id: visitor.id, g, legs, face, actor, scheduled, visitsUntilRest: 3 - index % 3, nextVisit, rest: wander() * 3, next: () => {
         const s = spots[Math.floor(wander() * spots.length)];
         return { x: s.x + (wander() - 0.5) * 0.6, y: 0, z: s.z + (wander() - 0.5) * 0.6 };
       } });
@@ -502,6 +505,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         person.g.visible = active;
         if (active) crowd.add({ id: person.id, at: () => person.actor.pose(), radius: 0.35 });
         else crowd.remove(person.id);
+      }
+      if (active) {
+        // Keep the silhouette and schedule at distance. The face is only a few pixels wide.
+        const limit = person.face.visible ? 36 : 30;
+        person.face.visible = camera.position.distanceToSquared(margin.center) < limit * limit;
       }
       return active;
     }
@@ -1022,9 +1030,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           airship.position.x += dt * 1.2;
           if (airship.position.x > 80) airship.position.x = -80;
         }
-        if (residents.length) {
+        if (residents.length || updateDistricts) {
           camera.updateMatrixWorld();
           residentView.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+          updateDistricts?.(residentView, koda.pose());
         }
         for (const person of people) {
           // Slow the whole resident clock together, including steps, waits and seats.

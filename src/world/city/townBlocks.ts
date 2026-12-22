@@ -1,20 +1,16 @@
+import { districtBlocks } from "./districtBlocks";
 import { PLAYGROUND_STONES, STONE_HEIGHT } from "../../skills/kit/world3d/objects/publicObjects";
 import type { CityKit } from "./cityKit";
 import type { cityBuildings } from "./cityBuildings";
 import type { cityStreets } from "./cityStreets";
 
-/** Batch static architecture by material. Only playable buildings get doors or labels. */
+/** Batch static architecture by district. Only playable buildings get doors or labels. */
 export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildings>, streets: ReturnType<typeof cityStreets>) {
-  const { three, CITY } = kit;
+  const { CITY } = kit;
   const town = CITY.scenery.town;
   if (!town) return;
   const { obstacles, solids } = buildings;
-  const batches = new Map<string, import("three").Matrix4[]>();
-  function box(color: string, x: number, y: number, z: number, w: number, h: number, d: number) {
-    const batch = batches.get(color) ?? [];
-    batch.push(new three.Matrix4().makeScale(w, h, d).setPosition(x, y, z));
-    batches.set(color, batch);
-  }
+  const { box, update } = districtBlocks(kit);
 
   const cream = "#fff2d9", slate = "#52687a", glass = "#497790", teal = "#227e78";
   const timber = "#b56d44", leaf = "#4d9960", stone = "#e5d7c1";
@@ -150,9 +146,5 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
     solids.push({ x, z: z + side * 4, w: 8, d: 1 });
     for (let j = -3; j <= 3; j++) box("#ffb66e", x + j, 1.15, z + side * 4, 0.4, 0.25, 0.38);
   }
-  for (const [color, transforms] of batches) {
-    const mesh = kit.instances(new three.BoxGeometry(), color, transforms);
-    mesh.name = "city-block";
-    mesh.castShadow = true;
-  }
+  return update;
 }
