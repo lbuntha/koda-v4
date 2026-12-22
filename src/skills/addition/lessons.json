@@ -2815,7 +2815,7 @@
             "Add the extra to find the bigger amount."
           ],
           "kidTip": "Two bars, lined up. The longer one is the smaller amount plus the difference.",
-          "audioPrompt": "How many altogether? One has more than the other — how many is that?",
+          "audioPrompt": "One person has more. How many does that person have?",
           "prompts": {
             "default": "{text}"
           }
@@ -2860,7 +2860,7 @@
             "{name} had {a} {thing}. {other} gave {name} {b} more, and then {c} more. How many now?",
             "There were {a} {thing} in the jar. {name} added {b}, then {other} added {c}. How many now?"
           ],
-          "questionsPerRound": 6
+          "questionsPerRound": 4
         },
         "guide": {
           "enabled": true
@@ -2915,7 +2915,7 @@
             6,
             48
           ],
-          "questionsPerRound": 6
+          "questionsPerRound": 4
         },
         "guide": {
           "enabled": true
@@ -3455,6 +3455,11 @@
             "ppw",
             "change_unknown",
             "start_unknown",
+            "compare",
+            "join",
+            "multi_step",
+            "multi_step",
+            "ppw",
             "compare"
           ],
           "questionsPerRound": 10

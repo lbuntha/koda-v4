@@ -1,3 +1,7 @@
+import { usePracticeSetup } from "../internal/practice";
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -174,6 +178,8 @@ export const buildQuestion = (
     );
     return {
       ...base,
+      b: needed,
+      sum: target,
       from: a,
       min: Math.max(0, a - (a % unit) - unit),
       max: target + unit,
@@ -182,7 +188,7 @@ export const buildQuestion = (
       required: [needed],
       answerKind: "jump",
       expected: String(needed),
-      itemCount: sum,
+      itemCount: target,
     };
   }
 
@@ -501,7 +507,7 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
 }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: JumpSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<JumpSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const copy = playCopy(params);
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
@@ -522,8 +528,9 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
-      [params],
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        used => buildQuestion(setup, index, used)),
+      [params, setup],
     ),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
@@ -541,7 +548,10 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     setAt(question.from);
@@ -697,16 +707,21 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    question.mode.startsWith("bridge_") ? [question.a, question.sum] : [question.a, question.b],
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     target: -1,
     progress: made.length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -724,6 +739,9 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (made.length > 0 || entry !== "" || at !== question.from) ? restart : undefined
@@ -739,6 +757,7 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-4 sm:p-6`}>
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Number line">
@@ -779,6 +798,8 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
             })}
 
             <motion.circle
+              initial={false}
+              cx={x(question.from)}
               animate={{ cx: x(at) }}
               transition={SPRING.enter}
               cy={BASE}
@@ -870,6 +891,7 @@ export const JumpLine: React.FC<ActivityProps<JumpLineParams>> = ({
           </div>
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };

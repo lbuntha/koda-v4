@@ -253,22 +253,20 @@ describe("every engine coaches, and coaches the same way", () => {
       h.unmount();
     });
 
-    it(`${engine}: the Hint button opens that same panel`, () => {
+    it(`${engine}: the example button opens a worked solution`, () => {
       const activity = skill.activities[engine];
       const h = renderActivity(activity, {
         params: lesson.params as Record<string, unknown>,
         level: 1,
       });
 
-      const hint = h.buttons().find((b) => /^Hint$/.test(b));
-      expect(hint, `${engine} offers no Hint button`).toBeTruthy();
+      const hint = h.buttons().find((b) => /^Learn with an example$/.test(b));
+      expect(hint, `${engine} offers no example button`).toBeTruthy();
       act(() => {
-        h.screen.getByRole("button", { name: /^Hint$/ }).click();
+        h.screen.getByRole("button", { name: /^Learn with an example$/ }).click();
       });
 
-      expect(h.text(), `${engine} answered Hint with something other than the coach`).toContain(
-        "Koda is helping",
-      );
+      expect(h.screen.getByRole("dialog").textContent).toContain("Solution");
       // Asked for, not offered: the log has to tell them apart.
       const asked = h.koda.only("learning.supportUsed").filter((c) => c.args[0] === "hint");
       expect(asked.map((c) => c.args[1])).toEqual([1]);
@@ -369,3 +367,7 @@ describe("left to right plays the way it is described", () => {
     wrong.unmount();
   });
 });
+
+// jsdom lacks the native modal methods used by the kit.
+HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+HTMLDialogElement.prototype.close ??= function () { this.open = false; };

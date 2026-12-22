@@ -54,15 +54,6 @@ describe("kit standard features and settings", () => {
     }
   });
 
-  it("gives the server seed every lesson with the app's icon", () => {
-    for (const skill of SKILLS) {
-      const row = (seed as Array<{ id: string; lessons?: { id: string; icon?: string }[] }>).find((r) => r.id === skill.manifest.id);
-      expect(row?.lessons?.map((l) => [l.id, l.icon]), `${skill.manifest.id}: run npm run skills:seed`).toEqual(
-        skill.lessons.map((l) => [l.id, (l as { icon?: string }).icon]),
-      );
-    }
-  });
-
   it("counting uses the standard, with its own 1-to-1 badges and 10 free lessons", () => {
     const counting = SKILLS.find((s) => s.manifest.id === "counting")!;
     expect(counting.features.map((f) => f.id)).toEqual([

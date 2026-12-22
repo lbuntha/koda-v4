@@ -1,3 +1,4 @@
+import type { Interest } from "../../../../lib/interests";
 /**
  * Who the word problems are about, and what they are counting.
  *
@@ -19,6 +20,7 @@ export const NAMES = (): string[] => Array.from({ length: 6 }, (_, i) => ta(`nam
 export interface Thing {
   /** The `things.*` entry in this skill's catalogs. */
   key: string;
+  interests: Interest[];
   /** As it appears after a number: "7 shells". */
   readonly many: string;
   /** For a sentence that needs the singular. */
@@ -26,8 +28,12 @@ export interface Thing {
 }
 
 /** Named through the catalog, so each form is written per language rather than derived. */
+const tags: Record<string, Interest[]> = {
+  shell: ["nature"], sticker: ["drawing"], marble: ["shapes"], apple: ["food"],
+  card: ["drawing"], block: ["shapes"], button: ["shapes"], acorn: ["nature"],
+};
 const thing = (key: string): Thing => ({
-  key,
+  key, interests: tags[key],
   get one() {
     return ta(`things.${key}.one`);
   },

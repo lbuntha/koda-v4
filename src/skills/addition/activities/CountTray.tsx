@@ -1,8 +1,13 @@
+import { usePracticeSetup } from "../internal/practice";
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound,
+  preferInterests,
   SPRING,
   composeHints,
   playCopy,
@@ -178,7 +183,7 @@ export const buildQuestion = (
     a: drawn.a,
     b: drawn.b,
     sum: drawn.sum,
-    asset: pick(COUNTABLES),
+    asset: pick(preferInterests(COUNTABLES, item => item.interests, { skillId: "addition" })),
     expected: String(drawn.sum),
     itemCount: drawn.sum,
   };
@@ -210,30 +215,23 @@ export const promptFor = (q: TrayQuestion, template?: string): string => {
   }
 };
 
-/**
- * This engine's questions on paper. The reference implementation — see
- * `PrintedQuestion` and `lib/worksheet.ts`.
- *
- * Each mode is decided on its own, because each one keeps its question in a
- * different place:
- *
- *  - `count_all` and `combine` keep it in the objects. Two bins of things to
- *    touch is the question, and there is nothing to write down — the round's
- *    prompt ("Count them all. How many altogether?") is a caption for a picture
- *    that will not be printed. `null`, and the lesson stays out of the printer.
- *  - `count_on` keeps *half* of it in the objects: the round says "Start at 6
- *    and count on" because the three things to count on are on the screen. On
- *    paper the 3 has to be said, or the question has no answer. This is the case
- *    that started all of this.
- *  - `count_on_larger` is a choice, and the choice has to survive: the paper
- *    version names both numbers and asks for the bigger one to be found, which
- *    is the technique.
- *  - `add_zero` and `add_one` are already written arithmetic. They print as the
- *    sum they are, because dressing a rule up in a sentence is how a worksheet
- *    stops looking like the maths it is teaching.
- *  - `fingers` is an instruction the child carries out with their own hands, and
- *    those come with them. It prints as it is said.
- */
+/** The picture carries the quantities for the two counting lessons. */
+export function figureFor(q: TrayQuestion) {
+  if (q.mode !== "count_all" && q.mode !== "combine") return null;
+  return (
+    <svg role="img" aria-label={ta("aPlusB", { a: q.a, b: q.b })} width={196} height={40} className="text-slate-900">
+      {[q.a,q.b].map((n,group) => (
+        <g key={group} transform={`translate(${group*100},0)`}>
+          <rect x="1" y="1" width="94" height="38" rx="8" stroke="currentColor" fill="none" />
+          {Array.from({length:n},(_,i) => (
+            <circle key={i} cx={48+(i-(n-1)/2)*16} cy={20} r="6" fill="currentColor" />
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export const printedFor = (q: TrayQuestion): PrintedQuestion | null => {
   const answer = String(q.sum);
   switch (q.mode) {
@@ -247,7 +245,7 @@ export const printedFor = (q: TrayQuestion): PrintedQuestion | null => {
     case "fingers":
       return { text: ta("tray.promptFingers", { a: q.a, b: q.b }), answer };
     default:
-      return null;
+      return { text: ta("worked.countPaper"), answer };
   }
 };
 
@@ -271,7 +269,7 @@ export const methodFor = (q: TrayQuestion): string[] | null => {
     case "fingers":
       return [ta("tray.methodFingers1"), ta("tray.methodFingers2"), ta("tray.methodFingers3")];
     default:
-      return null;
+      return [ta("worked.count.first"), ta("worked.count.next"), ta("worked.count.finish")];
   }
 };
 
@@ -549,7 +547,7 @@ const Hand: React.FC<{
   onSet: (n: number) => void;
 }> = ({ side, up, onSet }) => (
   <div className="flex flex-col items-center gap-2">
-    <div className="flex items-end gap-1.5">
+    <div className="flex items-end gap-1">
       {[1, 2, 3, 4, 5].map((n) => {
         const raised = n <= up;
         return (
@@ -561,7 +559,7 @@ const Hand: React.FC<{
             transition={SPRING.tap}
             aria-label={ta(side === "Left" ? "tray.leftFinger" : "tray.rightFinger", { n })}
             aria-pressed={raised}
-            className={`w-7 sm:w-8 rounded-t-full border-2 transition-all ${
+            className={`w-12 min-h-12 rounded-t-full border-2 transition-all ${
               raised
                 ? `h-16 sm:h-20 ${TOTAL.solid} border-emerald-300 shadow-lg`
                 : "h-8 sm:h-10 bg-surface border-line"
@@ -589,7 +587,7 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
 }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: TraySetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<TraySetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   /** The lesson's own child-facing copy: the spoken intro, and hint rung one. */
   const copy = playCopy(params);
@@ -628,8 +626,9 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
-      [params],
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        used => buildQuestion(setup, index, used)),
+      [params, setup],
     ),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
@@ -647,7 +646,10 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     finishing.cancel();
@@ -899,18 +901,23 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    question.mode === "count_on_larger" ? [Math.max(question.a, question.b), Math.min(question.a, question.b)] : [question.a, question.b],
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     /* The next object to touch, so the light walks the count along the row —
        the same promise counting's tray makes. */
     target: counted.length,
     progress: counted.length + (merged ? 1 : 0) + fingers.left + fingers.right,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -928,6 +935,9 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (counted.length > 0 || merged || startSide !== null || fingers.left > 0 || fingers.right > 0) ? restart : undefined
@@ -943,10 +953,11 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-4 sm:p-6 min-h-[210px] flex flex-col items-center justify-center gap-4`}>
           {question.mode === "fingers" ? (
-            <div className="flex items-end gap-6 sm:gap-12">
+            <div className="flex flex-col items-center gap-5 lg:flex-row lg:items-end lg:gap-12">
               <Hand side="Left" up={fingers.left} onSet={(n) => setFingers((f) => ({ ...f, left: n }))} />
               <Hand side="Right" up={fingers.right} onSet={(n) => setFingers((f) => ({ ...f, right: n }))} />
             </div>
@@ -1083,6 +1094,7 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
           </div>
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };

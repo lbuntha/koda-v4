@@ -69,6 +69,7 @@ export interface SkillRoundProps {
   /** Pages behind the cue — the lesson's `stepByStep`. With `guide` only. */
   guideMethod?: string[];
   guideExample?: WorkedExample;
+  retryVisual?: React.ReactNode;
   /**
    * "Let's do it together" (`useTogether`). When given, a second wrong answer
    * on one question offers it as the card's main button, with "Try again
@@ -160,6 +161,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   guide,
   guideMethod,
   guideExample,
+  retryVisual,
   together,
   children,
   iconName,
@@ -520,6 +522,7 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
             reaction={reaction}
             title={view.title}
             message={view.message}
+            retryVisual={correctFeedback ? undefined : retryVisual}
             actionLabel={view.actionLabel}
             onAction={view.onAction}
             exampleAction={view.example}

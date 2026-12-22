@@ -1,3 +1,7 @@
+import { usePracticeSetup } from "../internal/practice";
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -438,7 +442,7 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
 }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: BondSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<BondSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const copy = playCopy(params);
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
@@ -458,8 +462,9 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
-      [params],
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        used => buildQuestion(setup, index, used)),
+      [params, setup],
     ),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
@@ -477,7 +482,10 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   // A new question starts blank, with its first box already chosen so the pad
   // has somewhere to type without a child having to discover that it needs one.
@@ -583,17 +591,22 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    question.mode === "part_unknown" ? [question.sum - Number(question.expected), question.sum] : [question.a, question.b],
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     /* The next empty box, in the order the diagram reads. */
     target: question.blanks.findIndex((id) => (entries[id] ?? "") === ""),
     progress: Object.values(entries).filter(Boolean).length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -611,6 +624,9 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (Object.values(entries).some((v) => v !== "")) ? restart : undefined
@@ -626,6 +642,7 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-5 sm:p-7 flex flex-wrap items-start justify-center gap-8`}>
           {question.bonds.map((spec, i) => (
@@ -658,6 +675,7 @@ export const BondTree: React.FC<ActivityProps<BondTreeParams>> = ({
           </motion.button>
         </div>
       </div>
+      </>}
     </SkillRound>
   );
 };

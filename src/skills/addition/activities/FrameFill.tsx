@@ -1,3 +1,6 @@
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -346,7 +349,8 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        used => buildQuestion(setup, index, used)),
       [params],
     ),
     onComplete: (result) => {
@@ -365,7 +369,10 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   // Each question arrives with its given counters already in the frame.
   useEffect(() => {
@@ -485,12 +492,17 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    question.asks === "added" ? [question.given, question.size] : [question.given, question.added],
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     /* The next empty space, in reading order — top row first, which is the
        structure the frame exists to make visible. */
     target: filled < question.size ? filled : -1,
@@ -500,7 +512,7 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
        five seconds instead of seven. */
     progress: filled - question.given,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -518,6 +530,9 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (filled !== question.given) ? restart : undefined
@@ -533,6 +548,7 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-5 sm:p-7 flex flex-col items-center justify-center gap-4`}>
           {/* The frame itself is the one container on this screen, and it is
@@ -615,6 +631,7 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
           )}
         </div>
       </div>
+      </>}
     </SkillRound>
   );
 };

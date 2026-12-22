@@ -114,7 +114,15 @@ export const SkillGuide: React.FC<SkillGuideProps> = ({ cue, method, onDismiss, 
                       <li key={index} className="flex items-start gap-2.5">
                         <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-violet-100 text-sm font-bold text-violet-800 dark:bg-violet-950 dark:text-violet-200">{index + 1}</span>
                         <div className="min-w-0 flex-1">
-                          <p className="break-words text-base leading-relaxed">{step.text}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="min-w-0 flex-1 break-words text-base leading-relaxed">{step.text}</p>
+                            {example.readSteps && onReadExample && (
+                              <UIButton type="button" variant="secondary" size="icon"
+                                className="min-h-12 min-w-12" icon={<Volume2 aria-hidden />}
+                                aria-label={`${t("round.readAloud")} ${index + 1}`}
+                                onClick={() => onReadExample(step.text)} />
+                            )}
+                          </div>
                           {step.visual && <p aria-hidden="true" dir="ltr" className="mt-1 whitespace-pre-wrap break-words rounded-lg bg-surface px-2.5 py-1.5 text-lg font-bold leading-relaxed text-violet-800 dark:text-violet-200">{step.visual}</p>}
                         </div>
                       </li>
@@ -132,7 +140,7 @@ export const SkillGuide: React.FC<SkillGuideProps> = ({ cue, method, onDismiss, 
           </div>
         </div>
         <div className="flex shrink-0 justify-end border-t border-line px-4 py-3 sm:px-6">
-          <UIButton type="button" icon={<ArrowLeft aria-hidden />} onClick={onClosePopup}>{t("round.example.back")}</UIButton>
+          <UIButton type="button" icon={<ArrowLeft aria-hidden />} onClick={onClosePopup}>{example.returnLabel ?? t("round.example.back")}</UIButton>
         </div>
       </div>
     </dialog>

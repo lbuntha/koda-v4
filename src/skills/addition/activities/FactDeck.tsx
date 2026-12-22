@@ -1,3 +1,7 @@
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { DoubleRows } from "../internal/ui/DoubleRows";
+import { adaptRange, type Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -122,7 +126,7 @@ export const specFor = (mode: FactMode, setup: FactSetup): PairSpec => {
 };
 
 export const buildQuestion = (
-  setup: FactSetup,
+  setup: FactSetup & { pace?: Pace; seed?: string },
   index: number,
   seen: Set<string>,
 ): FactQuestion => {
@@ -131,7 +135,7 @@ export const buildQuestion = (
   const base = { id: `q${index}-${Date.now().toString(36)}`, taskKind: `fact_${mode}`, mode };
 
   if (mode === "doubles") {
-    const { a, b, sum } = withoutRepeat(() => drawDouble(nRange), pairKey, seen);
+    const { a, b, sum } = withoutRepeat(() => drawDouble(adaptRange(nRange, setup.pace, Boolean(setup.seed))), pairKey, seen);
     return { ...base, a, b, sum, answerShape: "number", expected: String(sum), itemCount: sum };
   }
 
@@ -163,7 +167,8 @@ export const buildQuestion = (
      * child choose correctly without thinking about which fact helps.
      */
     const helper = factOf(a, a);
-    const others = [factOf(b, b), factOf(a + 1, a + 1)].filter((f) => !sameFact(f, helper));
+    const others = [factOf(b, b), factOf(a + 1, a + 1), factOf(a - 1, a - 1)]
+      .filter((f,i,all) => !sameFact(f, helper) && all.findIndex(other => sameFact(f,other)) === i);
     return {
       ...base,
       a,
@@ -287,7 +292,7 @@ export const methodFor = (q: FactQuestion): string[] => {
     case "commute":
       return [ta("fact.methodCommute1"), ta("fact.methodCommute2")];
     default:
-      return [ta("fact.hintDoubleTip"), ta("fact.methodDouble2")];
+      return [ta("fact.hintDoubleTip"), ta("doubleLesson.retry")];
   }
 };
 
@@ -336,9 +341,9 @@ export function factHints(
       );
     default:
       return composeHints(
-        state.kidTip ?? ta("fact.hintDoubleTip"),
-        ta("fact.hintTwoRows", { a: q.a }),
-        ta("fact.hintTwoRowsMake", { a: q.a, sum: q.sum }),
+        ta("doubleLesson.tip"),
+        ta("doubleLesson.retry"),
+        ta("doubleLesson.check"),
       );
   }
 }
@@ -347,14 +352,18 @@ export function factHints(
 /** Four near misses, ordered by the question so they cannot be learned by position. */
 export const choicesFor = (answer: number, seed: string): number[] => answerChoices(answer, seed);
 
-/** A row of dots, so a double can be seen as two of the same thing. */
-const DotRow: React.FC<{ count: number; tone: string; label: string }> = ({ count, tone, label }) => (
-  <div className="flex flex-wrap gap-1.5 justify-center max-w-[15rem]" role="img" aria-label={label}>
-    {Array.from({ length: count }, (_, i) => (
-      <span key={i} className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full ${tone}`} />
-    ))}
-  </div>
-);
+export function figureFor(q: FactQuestion) {
+  if (q.mode !== "doubles") return null;
+  return (
+    <svg role="img" aria-label={ta("doubleLesson.label", { n: q.a })}
+      width={q.a * 16} height={34} className="text-slate-900">
+      {Array.from({ length: q.sum }, (_, i) => (
+        <circle key={i} cx={8 + (i % q.a) * 16} cy={i < q.a ? 8 : 25} r={5}
+          stroke="currentColor" strokeWidth={1.5} fill={i < q.a ? "currentColor" : "none"} />
+      ))}
+    </svg>
+  );
+}
 
 export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
   params,
@@ -385,7 +394,9 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
+      (index: number, pace?: Pace) => modeAt<FactMode>(setup, index, "doubles") === "doubles"
+        ? buildQuestion({ ...setup, pace }, index, seen.current)
+        : pacedQuestion(setup, pace, seen.current, used => buildQuestion(setup, index, used)),
       [params],
     ),
     onComplete: (result) => {
@@ -404,7 +415,10 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     setRevealed(false);
@@ -469,16 +483,19 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
   const submitNumber = (value: number) => {
     if (round.feedback) return;
     const correct = value === question.sum;
+    if (!correct) setEntry("");
     playChrome(koda, correct ? "success" : "error");
     correct ? koda.haptics.success() : koda.haptics.tap();
     submit({
       correct,
       given: String(value),
       errorKind: correct ? undefined : Math.abs(value - question.sum) === 1 ? "off_by_one" : "off_by_more",
-      title: correct ? ta("fact.rightTitle") : ta("notQuite"),
-      message: correct && question.helper
-        ? ta("fact.rightNear", { h: question.helper.a, double: question.helper.sum, a: question.a, b: question.b, sum: question.sum })
-        : ta("aAndBIs", { a: question.a, b: question.b, sum: question.sum }),
+      title: correct ? ta("fact.rightTitle") : question.mode === "doubles" && !practising ? ta("countAgain") : ta("notQuite"),
+      message: !correct && question.mode === "doubles"
+        ? ta("doubleLesson.retry")
+        : correct && question.helper
+          ? ta("fact.rightNear", { h: question.helper.a, double: question.helper.sum, a: question.a, b: question.b, sum: question.sum })
+          : ta("aAndBIs", { a: question.a, b: question.b, sum: question.sum }),
     });
   };
 
@@ -550,16 +567,21 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    [question.a, question.b],
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     target: -1,
     progress: revealed ? 1 : 0,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -577,6 +599,9 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (revealed || entry !== "" || Object.values(members).some((v) => v !== "")) ? restart : undefined
@@ -592,6 +617,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-5 sm:p-7 flex flex-col items-center justify-center gap-4 min-h-[190px]`}>
           {/* The fact itself, big enough to be the thing on the screen. */}
@@ -603,10 +629,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
           </p>
 
           {question.mode === "doubles" && scaffold && (
-            <div className="flex flex-col gap-2 items-center">
-              <DotRow count={question.a} tone={ADDEND_A.solid} label={ta("fact.firstRow", { a: question.a })} />
-              <DotRow count={question.b} tone={ADDEND_B.solid} label={ta("fact.secondRow", { b: question.b })} />
-            </div>
+            <DoubleRows n={question.a} />
           )}
 
           {needsHelper &&
@@ -767,6 +790,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
           )
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };

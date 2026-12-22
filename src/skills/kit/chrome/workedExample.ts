@@ -1,5 +1,7 @@
 export interface WorkedExample {
   question: string;
+  returnLabel?: string;
+  readSteps?: boolean;
   questionVisual?: string;
   steps?: readonly { text: string; visual?: string }[];
   /** The short answer after the steps. */
