@@ -275,7 +275,10 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   programRef.current = program;
   const updateScene = useCallback((handle: CityHandle) => {
     const data = programRef.current;
-    for (const g of data.growth) handle.showGrowth?.(g.id, g.stage, g.growingTonight);
+    for (const g of data.growth) {
+      handle.showGrowth?.(g.id, g.stage, g.growingTonight);
+      handle.showThirst?.(g.id, g.thirsty);
+    }
     const guest = data.visits.find(v => v.active && data.met[v.visit.id] !== data.today);
     handle.showVisit?.(guest?.visit.place, guest?.visit.kind);
   }, []);

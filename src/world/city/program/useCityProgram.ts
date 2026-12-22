@@ -2,8 +2,8 @@ import { System } from "../../../lib/sync/system";
 import { schoolHours } from "../schoolHours";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ChildSettingsAPI, type ChildSettings } from "../../../lib/childSettings";
-import { growingPlaces, growthAt } from "../../../lib/cityGrowth";
-import { readGrowth } from "../../../lib/cityGrowthStore";
+import { growingPlaces, growthAt, isThirsty, lastLearned, percentGrown, thirstyDays } from "../../../lib/cityGrowth";
+import { readGrowth, readLastDays } from "../../../lib/cityGrowthStore";
 import { localDayOf } from "../../../lib/learning/learningLog";
 import { shiftDay } from "../../../lib/learning/journal";
 import { dayPhase, type PhaseRules } from "../../../skills/kit/world3d/time/clock";
@@ -55,7 +55,13 @@ export function useCityProgram(learner: string, language: string, rules: PhaseRu
     const visits = program.visits.filter(v => hasLesson(v, language)).map(v => schedule(v, now, settings))
       .sort((a,b) => (a.next?.day ?? "z").localeCompare(b.next?.day ?? "z") || (a.next?.start ?? 0) - (b.next?.start ?? 0));
     const record = readGrowth(learner);
-    const growth = growingPlaces.map(id => ({ id, ...growthAt(record, id, today), ...program.growth[id] }));
+    const local = readLastDays(learner);
+    const after = thirstyDays(system["world.city.thirstyDays"]);
+    const growth = growingPlaces.map(id => {
+      const at = growthAt(record, id, today);
+      const thirsty = !at.growingTonight && isThirsty(lastLearned(record, local, id), today, after);
+      return { id, ...at, percent: percentGrown(at.stage, id), thirsty, ...program.growth[id] };
+    });
     const key = "koda_city_seen_v1__" + learner;
     const metKey = "koda_city_met_v1__" + learner;
     let seen = "";

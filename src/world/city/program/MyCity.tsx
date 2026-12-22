@@ -1,7 +1,11 @@
-import { BookOpen, ChevronRight, Sprout } from "lucide-react";
+import { BookOpen, Sprout } from "lucide-react";
 import { formatDate, useT } from "../../../lib/i18n";
 import { GlassButton } from "../../../skills/kit/world3d/ui/GlassButton";
 import { GlassPanel } from "../../../skills/kit/world3d/ui/GlassPanel";
+import { GlassRing } from "../../../skills/kit/world3d/ui/GlassRing";
+import { GLASS_NOTE } from "../../../skills/kit/world3d/ui/glass";
+import { growthCatalog } from "../../../lib/cityGrowth";
+import { GrowthIcon } from "./GrowthIcon";
 import { placeById } from "../places";
 import type { GrowingPlace } from "../../../lib/cityGrowth";
 import { words } from "./program";
@@ -45,18 +49,38 @@ export function MyCity({ city, book, close, toggle, go, start }: {
           {available && <GlassButton primary onClick={() => start(visit.id)}>{t("world.city.grow.visit")}</GlassButton>}
         </div>;
       })}
-    </> : city.growth.map(item => (
-      <button type="button" key={item.id} onClick={() => go(item.id)}
-        className="koda-press mt-2 flex w-full items-center gap-2 rounded-2xl bg-white/80 p-3 text-left text-ink">
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{t(placeById(item.id).label)} · {words(item.stages[item.stage], language)}</span>
-          <span className="my-1 flex gap-1" role="img" aria-label={t("world.city.grow.stage", { n:item.stage, total:item.stages.length-1 })}>
-            {item.stages.slice(1).map((_,i) => <span key={i} className={"h-1.5 flex-1 rounded-full " +
-              (i < item.stage ? "bg-emerald-600" : i === item.stage && item.growingTonight ? "bg-teal-300" : "bg-violet-100")} />)}
-          </span>
-          <span className="block text-sm"><GrowthHint item={item} /></span>
-        </span><ChevronRight aria-hidden className="size-4" />
-      </button>
-    ))}
+    </> : <GrowingThings city={city} go={go} />}
   </GlassPanel>;
+}
+
+/** SC13-07: every growing object on one card, with its picture and % grown. */
+function GrowingThings({ city, go }: { city: CityProgram; go(id: GrowingPlace): void }) {
+  const { t, language } = useT();
+  const items = city.growth;
+  const whole = items.length ? Math.round(items.reduce((sum, g) => sum + g.percent, 0) / items.length) : 0;
+  return <>
+    <div className="mt-2 flex items-center gap-3 rounded-2xl bg-white/75 p-3 text-ink">
+      <GlassRing percent={whole} size={64} tone="violet" label={t("world.city.grow.cityPercent", { pct: whole })} />
+      <p className="text-sm font-semibold">{t("world.city.grow.cityPercent", { pct: whole })}</p>
+    </div>
+    <div className="mt-2 grid grid-cols-2 gap-2">
+      {items.map(item => (
+        <button type="button" key={item.id} onClick={() => go(item.id)}
+          className="koda-press flex flex-col gap-1 rounded-2xl bg-white/80 p-2.5 text-left text-ink">
+          <span className="flex items-center justify-between gap-1">
+            <GrowthIcon art={growthCatalog[item.id].art} stage={item.stage} thirsty={item.thirsty} />
+            <GlassRing percent={item.percent} tone={item.thirsty ? "slate" : "emerald"}
+              label={t("world.city.grow.percent", { pct: item.percent, n: item.stage, total: item.stages.length - 1 })} />
+          </span>
+          <span className="font-semibold leading-tight">{words(item.stages[item.stage], language)}</span>
+          <span className="text-xs text-slate-600">{t(placeById(item.id).label)}</span>
+          <span className={"rounded-xl px-2 py-1 text-xs font-semibold " + (item.thirsty ? "bg-violet-100 text-violet-900"
+            : item.growingTonight ? "bg-teal-100 text-teal-900" : "bg-white/70 text-slate-700")}>
+            {item.thirsty ? t("world.city.grow.missed") : <GrowthHint item={item} />}
+          </span>
+        </button>
+      ))}
+    </div>
+    <p className={GLASS_NOTE + " mt-2"}>{t("world.city.grow.walk")}</p>
+  </>;
 }

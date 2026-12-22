@@ -744,6 +744,19 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 125,
     },
     {
+        "settingId": "world.city.thirstyDays",
+        "group": "Koda World",
+        "label": "City: days before a place looks thirsty",
+        "description": (
+            "After this many days with no learning at a place, its tree, garden, cart or station looks thirsty. "
+            "It never loses a stage; one lesson there perks it up."
+        ),
+        "type": "text",
+        "value": "3",
+        "options": ["2", "3", "4", "5", "7", "10", "14"],
+        "order": 143,
+    },
+    {
         "settingId": "world.time.morning",
         "group": "Koda World",
         "label": "City time: morning starts",

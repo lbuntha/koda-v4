@@ -109,3 +109,11 @@ it("responds to a school hours change while the City is open and shows tomorrow 
   open();
   expect(screen.getByText(/Tomorrow · Mekong boat builder/)).toBeTruthy();
 });
+
+it("My City shows every growing thing with its picture and % grown", () => {
+  open();
+  fireEvent.click(screen.getByRole("button",{name:"My City"}));
+  expect(screen.getByText("Your city is 0% grown")).toBeTruthy();
+  expect(screen.getAllByRole("img",{name:/0% grown, stage 0 of/})).toHaveLength(growingPlaces.length);
+  expect(screen.getByText("Tap a picture to walk there.")).toBeTruthy();
+});

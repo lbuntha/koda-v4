@@ -150,10 +150,14 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC13-03 | A | SC13-02 | Done (2026-12-22). The evening card opens the Visitors book. The parent report and weekly email show the week ahead. |
 | SC13-04 | A | SC13-01, SC12a | Done (2026-12-22). City Studio drafts include visit schedules, questions and growth text in every configured language. Only the owner can publish. |
 | SC13-05 | A with Kakada | SC13-01..04 | Local English and Khmer regression coverage added; tsc, 358 City app tests and 226 server tests passed 2026-12-22. Owner phone check pending. See the [checklist](city/sc13/README.md). |
-| SC13-06 | A | SC13-01 | Planned (owner, 2026-12-22): the "missed you" look. After a few days without learning at a place, it looks thirsty (drooping leaves, a dry garden). It never loses a stage and shows no message. The first new lesson there perks it up with a small animation. The number of days comes from a Koda World setting. Tests: no stage loss, it perks up once, reduced motion is respected. |
-| SC13-07 | A | SC13-01 | Planned (owner, 2026-12-22): the "My growing things" card. One kit glass card lists every growing object with its picture and % grown (stage ÷ final stage), marks "grows tonight", and tapping an object walks to its place. English and Khmer, 390px phone, offline. |
+| SC13-06 | A | SC13-01 | Done (2026-12-22), phone check pending. Owner idea 2026-12-22: the "missed you" look. After a few days without learning at a place, it looks thirsty (drooping leaves, a dry garden). It never loses a stage and shows no message. The first new lesson there perks it up with a small animation. The number of days comes from a Koda World setting. Tests: no stage loss, it perks up once, reduced motion is respected. |
+| SC13-07 | A | SC13-01 | Done (2026-12-22), phone check pending. Owner idea 2026-12-22: the "My growing things" card. One kit glass card lists every growing object with its picture and % grown (stage ÷ final stage), marks "grows tonight", and tapping an object walks to its place. English and Khmer, 390px phone, offline. |
 | SC13-08 | A | SC13-01 | Planned (owner, 2026-12-22): the shared City sound kit `kit/world3d/sound`, with short sounds made on the phone (no files, offline). It follows `sound_chimes` and stays quiet while Koda speaks. SC13 sounds: a sparkle for the mint outline, a chime for the morning reveal, a perk-up sound and a visitor welcome. Tests: the sound switch is off means silence, and nothing plays while speaking. |
 | SC8-05 | Kakada | SC13-08 | Planned (owner, 2026-12-22): street sounds through the shared City sound kit: a crossing tick while the walk light is on, a bus bell on arrival, doors, and a low engine hum only while riding. Only sounds near Koda play, and none loop forever. |
+| SC14-00 | A | SC13 | Planned: learning music server (MU-0 in [Learning music](LEARNING_MUSIC_PLAN.md)). `music_tracks` stores uploads in music quality with a licence field, drafts, published and off. Only the owner publishes. |
+| SC14-01 | A | SC14-00 | Planned: Music Studio (MU-1). Upload, details, phone-sized preview, publish, and mood assignment per place, Read and lesson subject. |
+| SC14-02 | A | SC14-01 | Planned: the shared music player (MU-2). Offline cache with a cap, Wi-Fi by default, dips under speech, voice clips, book audio and SC13-08 sounds, plus family and child on/off. |
+| SC14-03 | A with Kakada | SC14-02 | Planned: music in City places, Read, lessons (not practice) and the morning reveal (MU-3), then an owner phone check. |
 
 ## Review and handoff
 
@@ -189,6 +193,7 @@ Privacy and duplicate-credit checks / rollback
 | SC11 scale · after SC6 and SC8 | A + B | Compare with baselines captured from SC1 onward |
 | SC12a place content · after SC10 | A | Keep the SC4 credit rule; reuse the Puzzle Studio pattern and the Art page |
 | SC13 city that grows + visits · after SC12a | A | Coins only from lessons; no streak; a missed visit comes back; content through City Studio |
+| SC14 learning music · after SC13 | A | Owner uploads licensed tracks; offline cache; dips under voice; families can turn it off |
 | SC12b map authoring · last | A + B | Stable activity and map contracts, validation and coordination with C10 |
 
 **SC1-00 local checks** — All 98 tests in the focused pilot baseline passed across 13 files. Vitest emitted two canvas warnings. The shared types and examples passed focused strict TypeScript checks. If a full type check exhausts Node’s default 2 GB heap, use `NODE_OPTIONS=--max-old-space-size=6144 npm run lint` in a POSIX shell.

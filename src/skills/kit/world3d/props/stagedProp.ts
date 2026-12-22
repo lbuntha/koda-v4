@@ -1,4 +1,4 @@
-import type { Material, Object3D } from "three";
+import type { Color, Material, Mesh, Object3D } from "three";
 
 export type Contour = [number, number][];
 export interface PropStage {
@@ -37,5 +37,47 @@ export function stagedProp(
     });
   }
   show(0, false);
-  return { show, base: root.getWorldPosition(new three.Vector3()), count: stages.length };
+
+  /* SC13-06: a place nobody has learned at for a while looks thirsty: it
+     droops a little and its colours fade. It never loses a stage. Learning
+     there again perks it up with one small bounce. */
+  const grey = new three.Color("#9ca3af");
+  let tinted: { mesh: Mesh; base: Color }[] | null = null;
+  let dry = 0, target = 0, bounce = 0;
+  function paint() {
+    const lift = 1 + .1 * Math.sin(Math.PI * bounce);
+    root.scale.set(1 + .04 * dry, (1 - .12 * dry) * lift, 1 + .04 * dry);
+    root.rotation.z = -.07 * dry;
+    if (!tinted && dry > 0) {
+      tinted = [];
+      root.traverse(o => {
+        const mesh = o as Mesh;
+        if (!mesh.isMesh || o.name === "next-stage") return;
+        const own = (mesh.material as Material & { color?: Color }).clone() as Material & { color?: Color };
+        if (!own.color) return;
+        mesh.material = own;
+        tinted!.push({ mesh, base: own.color.clone() });
+      });
+    }
+    for (const { mesh, base } of tinted ?? []) {
+      (mesh.material as Material & { color: Color }).color.copy(base).lerp(grey, .55 * dry);
+    }
+  }
+  /** Thirsty on or off. `animate` false (reduced motion) jumps straight there. */
+  function thirst(on: boolean, animate: boolean) {
+    const next = on ? 1 : 0;
+    if (next === target && (animate || dry === next)) return;
+    if (!on && target === 1 && animate) bounce = 1;
+    target = next;
+    if (!animate) { dry = target; bounce = 0; paint(); }
+  }
+  /** Call every frame; cheap when nothing is changing. */
+  function update(dt: number) {
+    if (dry === target && bounce === 0) return;
+    const step = Math.min(Math.abs(target - dry), dt * 2.5);
+    dry += Math.sign(target - dry) * step;
+    bounce = Math.max(0, bounce - dt * 1.6);
+    paint();
+  }
+  return { show, thirst, update, base: root.getWorldPosition(new three.Vector3()), count: stages.length };
 }

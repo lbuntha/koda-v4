@@ -67,6 +67,8 @@ export interface CityHandle extends PlaceHandle {
   readonly travel?: CityTravel;
   showVisit?(place?: CityPlaceId, kind?: "visitor" | "event"): void;
   showGrowth?(place: GrowingPlace, stage: number, pending: boolean): void;
+  /** SC13-06: droop a place nobody has learned at for a while; false perks it up. */
+  showThirst?(place: GrowingPlace, thirsty: boolean): void;
   setRunning(on: boolean): void;
   setFriends(friends: readonly CityFriend[], label: string): void;
   /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
@@ -812,6 +814,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       setFriends,
       showVisit,
       showGrowth: (id, stage, pending) => displays.get(id)?.show(stage, pending),
+      showThirst: (id, thirsty) => displays.get(id)?.thirst(thirsty, motion),
       setRunning: on => koda.setRunning(motion && on),
       frame: 1,
       /* Zoom far out to see the whole city as a map, or in close; the view may wander the city. */
@@ -985,6 +988,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       update(dt) {
         sky.update(dt);
+        for (const d of displays.values()) d.update(dt);
         for (const d of doors.values()) d.update(dt);
         for (const p of portals.values()) p.update(dt);
         const walkers: RoadPoint[] = passenger ? [] : [koda.pose()];
