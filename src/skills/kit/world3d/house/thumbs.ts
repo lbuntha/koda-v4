@@ -59,7 +59,19 @@ export function createThumbnailer(three: typeof import("three"), size = 160): Th
       scene.add(holder);
       try {
         make(holder);
-        const box = new three.Box3().setFromObject(holder);
+        holder.updateMatrixWorld(true);
+        const box = new three.Box3();
+        const worldBounds = new three.Box3();
+        holder.traverseVisible(part => {
+          const mesh = part as import("three").Mesh;
+          if (!mesh.isMesh) return;
+          const instanced = mesh as import("three").InstancedMesh;
+          const shape = instanced.isInstancedMesh ? instanced : mesh.geometry;
+          if (!shape.boundingBox) shape.computeBoundingBox();
+          if (shape.boundingBox && !shape.boundingBox.isEmpty()) {
+            box.union(worldBounds.copy(shape.boundingBox).applyMatrix4(mesh.matrixWorld));
+          }
+        });
         if (box.isEmpty()) return null;
         const sphere = box.getBoundingSphere(new three.Sphere());
         const at = frameFor(sphere.center, sphere.radius);
