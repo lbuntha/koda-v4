@@ -25,7 +25,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function setup() {
+function setup(withBus = false) {
   const snapshot = journey();
   setActiveLearner({ id: snapshot.learner });
   const live = { ...snapshot, latestPlan: () => snapshot.plan, refresh: vi.fn(),
@@ -41,6 +41,10 @@ function setup() {
       expect(Object.keys(request).sort()).toEqual(["destination", "tripId"]);
       walks.push({ signal, finish: fakeTripScene(request, report) });
     },
+  };
+  if (withBus) travel.ride = (request, report, signal, phase) => {
+    travel.walk(request, report, signal);
+    phase("riding");
   };
   const props = { activity, travel, title: "Count on", onStart, onArrival,
     destination: { status: "mapped", places: ["school", "library"] } as const };
@@ -113,4 +117,15 @@ it("refreshes the walking estimate without replacing the trip on rotation", () =
   click("Start here");
   expect(walks[0].signal.aborted).toBe(true);
   expect(launch).toHaveBeenCalledExactlyOnceWith(activity.step);
+});
+
+it("starts the selected activity once when leaving a bus before arrival", () => {
+  const { walks, activity, onArrival, onStart } = setup(true);
+  click("Take the bus to Koda School");
+  expect(screen.getByText("Riding the bus")).toBeTruthy();
+  click("Start here");
+  expect(walks[0].signal.aborted).toBe(true);
+  act(() => walks[0].finish("arrived"));
+  expect(onArrival).not.toHaveBeenCalled();
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(activity);
 });

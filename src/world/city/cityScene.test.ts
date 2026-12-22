@@ -57,6 +57,63 @@ async function play(handle: ReturnType<typeof city>["city"], done: Promise<unkno
 }
 
 describe("Koda City scene", () => {
+  it.each([true, false])("parks the bus at the first stop before departure, motion=%s", motion => {
+    const { city: c, ctx } = city(motion, { visitors: [] });
+    try {
+      const bus = ctx.scene.getObjectByName("plaza-bus")!;
+      const start = bus.position.clone();
+      expect(start).toMatchObject(c.traffic.bus!.stops[0].at);
+      for (let i = 0; i < 150; i++) c.update(1 / 60, i / 60);
+      expect(bus.position.equals(start)).toBe(true);
+      for (let i = 150; i < 270; i++) c.update(1 / 60, i / 60);
+      expect(bus.position.equals(start)).toBe(!motion);
+    } finally {
+      c.dispose();
+    }
+  });
+
+  it("turns the plaza signals red for Koda and reopens the road after the walk", async () => {
+    const { city: c, ctx } = city(true, { layout: classic, visitors: [] });
+    try {
+      const stripes = ctx.scene.getObjectByName("city-crosswalks") as three.InstancedMesh;
+      const lights = ctx.scene.getObjectByName("city-traffic-lights") as three.InstancedMesh;
+      expect(stripes.count).toBeGreaterThan(0);
+      const initial = lights.instanceColor!.array.slice();
+      const version = lights.instanceColor!.version;
+      const trip = c.walkTo("school");
+      expect(await play(c, trip)).toBe(true);
+      expect(await trip).toBe("there");
+      expect(lights.instanceColor!.version).toBeGreaterThan(version);
+      for (let i = 0; i < 180; i++) c.update(1 / 60, i / 60);
+      expect(lights.instanceColor!.array).toEqual(initial);
+    } finally {
+      c.dispose();
+    }
+  });
+
+  it.each([classic, classicV2])("keeps the plaza bus stops clear of lamps on revision $revision", layout => {
+    const { city: c, ctx } = city(true, { layout });
+    try {
+      const stops = c.traffic.bus?.stops;
+      const pads = ctx.scene.getObjectByName("plaza-bus-stops") as three.InstancedMesh;
+      expect(pads.count).toBe(stops?.length);
+      stops!.forEach(({ wait }, i) => {
+        const matrix = new three.Matrix4();
+        pads.getMatrixAt(i, matrix);
+        expect(matrix.elements[12]).toBeCloseTo(wait.x);
+        expect(matrix.elements[14]).toBeCloseTo(wait.z);
+      });
+      expect(stops?.map(s => s.id)).toEqual(["east", "south", "west", "north"]);
+      for (const stop of stops!) {
+        for (const lamp of c.roads.hazards!) {
+          expect(closest(stop.at, stop.wait, lamp).d, stop.id).toBeGreaterThan(lamp.r + 0.35);
+        }
+      }
+    } finally {
+      c.dispose();
+    }
+  });
+
   it("lets the child tap every place, and nothing else", () => {
     const { city: c } = city();
     const places = CITY_PLACES.map((p) => `place:${p.id}`);
@@ -848,6 +905,77 @@ it("links Home and Shop to the fountain promenade and the far garden", async () 
 });
 
 describe("learning trips in the City scene", () => {
+  it.each(["school", "library"] as const)("rides from City Hall to %s with residents present", async destination => {
+    const { city: c, avatar, ctx } = city(true, { to: "cityhall", residentSeed: 42 });
+    try {
+      await play(c, c.arrived);
+      const hall = c.walkTo("cityhall");
+      expect(await play(c, hall)).toBe(true);
+      expect(await hall).toBe("there");
+      const request = { tripId: 1, destination };
+      const phases: string[] = [];
+      const report = vi.fn();
+      c.travel!.ride!(request, report, new AbortController().signal, phase => phases.push(phase));
+      for (let i = 0; i < 14000 && !report.mock.calls.length; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+      expect(phases).toEqual(["toStop", "waitingBus", "riding", "toDoor"]);
+      expect(report).toHaveBeenCalledExactlyOnceWith({ ...request, status: "arrived" });
+      expect(avatar.root.visible).toBe(true);
+      expect(ctx.scene.getObjectByName("plaza-bus-target")!.visible).toBe(false);
+    } finally {
+      c.dispose();
+    }
+  });
+
+  it("omits bus rides when vehicles are parked", () => {
+    const { city: c, ctx } = city(false);
+    expect(ctx.scene.getObjectByName("plaza-bus-stops")).toBeUndefined();
+    expect(c.travel!.ride).toBeUndefined();
+    c.dispose();
+  });
+
+  it("restores Koda when cancelling aboard and suppresses late arrival", async () => {
+    const { city: c, avatar, ctx } = city(true, { visitors: [] });
+    const controller = new AbortController();
+    const report = vi.fn();
+    const phases: string[] = [];
+    try {
+      await play(c, c.arrived);
+      const halo = ctx.scene.getObjectByName("plaza-bus-target")!;
+      expect(halo.visible).toBe(false);
+      const board = new three.Vector3();
+      c.travel!.ride!({ destination: "school", tripId: 1 }, report, controller.signal, phase => {
+        phases.push(phase);
+        if (phase === "waitingBus") board.copy(halo.position);
+      });
+      for (let i = 0; i < 6000 && avatar.root.visible; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
+      expect(phases).toEqual(["toStop", "waitingBus", "riding"]);
+      expect(halo.visible).toBe(true);
+      expect(halo.position.equals(board)).toBe(false);
+      for (const point of [board, halo.position]) {
+        expect(c.traffic.bus!.stops.some(s => s.wait.x === point.x && s.wait.z === point.z)).toBe(true);
+      }
+      expect(avatar.root.visible).toBe(false);
+      expect(c.follow?.()).not.toBeNull();
+      controller.abort();
+      expect(halo.visible).toBe(false);
+      expect(avatar.root.visible).toBe(true);
+      for (let i = 0; i < 1800; i++) {
+        c.update(1 / 30, i / 30);
+        await Promise.resolve();
+      }
+      expect(report).not.toHaveBeenCalled();
+      expect(phases).not.toContain("toDoor");
+    } finally {
+      c.dispose();
+    }
+  });
+
   it.each([true, false])("walks to School without entering, motion=%s", async motion => {
     const { city: c, avatar } = city(motion, { visitors: [] });
     await play(c, c.arrived);
@@ -912,7 +1040,7 @@ describe("learning trips in the City scene", () => {
   });
 });
 
-it("walks from the controls through the real scene and waits for explicit study", async () => {
+it.each(["Walk", "Take the bus"])("%s from the controls through the real scene and wait for explicit study", async mode => {
   const { city: c } = city(true, { visitors: [] });
   const { learner, plan } = exampleSnapshot();
   const activity = selectActivity(learner, plan!, plan!.steps[0]);
@@ -924,9 +1052,9 @@ it("walks from the controls through the real scene and waits for explicit study"
     destination: { status: "mapped", places: ["school"] },
   }));
   try {
-    fireEvent.click(view.getByRole("button", { name: "Walk to Koda School" }));
+    fireEvent.click(view.getByRole("button", { name: mode + " to Koda School" }));
     await act(async () => {
-      for (let i = 0; i < 3000 && !onArrival.mock.calls.length; i++) {
+      for (let i = 0; i < 10000 && !onArrival.mock.calls.length; i++) {
         c.update(1 / 60, i / 60);
         await Promise.resolve();
       }
