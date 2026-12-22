@@ -117,3 +117,9 @@ it("My City shows every growing thing with its picture and % grown", () => {
   expect(screen.getAllByRole("img",{name:/0% grown, stage 0 of/})).toHaveLength(growingPlaces.length);
   expect(screen.getByText("Tap a picture to walk there.")).toBeTruthy();
 });
+
+it("a stage with an owner picture shows that picture on the card", () => {
+  open();
+  fireEvent.click(screen.getByRole("button",{name:"My City"}));
+  expect(document.querySelectorAll(".koda-bob").length).toBe(growingPlaces.length);
+});

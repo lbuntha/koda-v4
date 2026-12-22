@@ -9,7 +9,7 @@ export interface Question { prompt: Texts; choices: Texts[]; answer: number }
 export type CityVisit = Omit<Visit, "lesson"> & { name: Texts; questions: Question[] };
 export interface Program {
   visits: CityVisit[];
-  growth: Record<GrowingPlace, { need: Texts; stages: Texts[] }>;
+  growth: Record<GrowingPlace, { need: Texts; stages: Texts[]; /** Optional Art picture per stage; "" or missing = the 3D model. */ pictures?: string[] }>;
 }
 export const initialProgram = defaults as Program;
 export const programPath = "/city-cards/program";

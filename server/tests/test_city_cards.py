@@ -184,3 +184,15 @@ def test_city_week_ahead_uses_local_family_hours():
     assert "រាត្រី" in week and "Star night" not in week
     restricted = week_ahead(DEFAULT, sunday, {"allowedHours": {"from": 8, "to": 16}}, "en")
     assert "Market Day" in restricted and "Star night" not in restricted and "Sophea" not in restricted
+
+
+async def test_city_program_keeps_an_optional_picture_per_growth_stage(client, owner):
+    path = "/city-cards/program"
+    live = (await client.get(path, headers=owner)).json()
+    stages = len(live["growth"]["library"]["stages"])
+    live["growth"]["library"]["pictures"] = ["", "kit-tree"] + [""] * (stages - 2)
+    saved = (await client.put(path + "/draft", headers=owner, json=live)).json()
+    assert saved["growth"]["library"]["pictures"][1] == "kit-tree"
+    assert "pictures" not in saved["growth"]["school"]
+    live["growth"]["library"]["pictures"] = ["no spaces allowed"]
+    assert (await client.put(path + "/draft", headers=owner, json=live)).status_code == 422

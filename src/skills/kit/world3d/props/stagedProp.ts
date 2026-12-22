@@ -60,7 +60,7 @@ export function stagedProp(
       });
     }
     for (const { mesh, base } of tinted ?? []) {
-      (mesh.material as Material & { color: Color }).color.copy(base).lerp(grey, .55 * dry);
+      (mesh.material as Material & { color: Color }).color.copy(base).lerp(grey, .4 * dry);
     }
   }
   /** Thirsty on or off. `animate` false (reduced motion) jumps straight there. */

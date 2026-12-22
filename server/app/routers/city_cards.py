@@ -195,7 +195,7 @@ async def program_drafts(db: Db, p: CanWrite) -> dict:
 
 @router.put("/program/draft")
 async def save_program(db: Db, p: CanWrite, body: city_program.Program) -> dict:
-    data = body.model_dump(mode="json")
+    data = city_program.dump(body)
     await db.city_program.replace_one({"_id": p.subject_id}, {"_id": p.subject_id, "body": data}, upsert=True)
     return data
 
@@ -207,6 +207,6 @@ async def publish_program(db: Db, p: CanWrite, body: city_program.Program) -> di
     codes = [language["code"] for language in await langs.load(db)]
     if not body.ready(codes):
         raise AppError(422, "incomplete_program", "Check languages, stages and lesson questions.")
-    data = body.model_dump(mode="json")
+    data = city_program.dump(body)
     await db.city_program.replace_one({"_id": "published"}, {"_id": "published", "body": data}, upsert=True)
     return data

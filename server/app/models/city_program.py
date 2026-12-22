@@ -2,13 +2,14 @@
 import json
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field
 
 from app.models.city_cards import Place, Short, Text
 from app.models.common import Model
 from app.models.content_languages import missing
+from app.models.daily_puzzle import PICTURE
 from app.services.study_schedule import study_day
 from app.system_defaults import SCHOOL, SCHOOL_CLOCKS
 
@@ -38,6 +39,10 @@ class Visit(Model):
 class Growth(Model):
     need: Text
     stages: list[Short] = Field(min_length=2, max_length=20)
+    # Optional Art picture per stage ("" = use the 3D model). Shown on the My City card.
+    pictures: list[Annotated[str, Field(max_length=80, pattern=PICTURE)]] = Field(
+        default_factory=list, max_length=20
+    )
 
 
 class Program(Model):
@@ -50,6 +55,8 @@ class Program(Model):
         for place, growth in self.growth.items():
             if len(growth.stages) != len(CATALOG[place]["stages"]):
                 return False
+            if len(growth.pictures) > len(growth.stages):
+                return False
             if any(missing(t, codes) for t in [growth.need, *growth.stages]):
                 return False
         for visit in self.visits:
@@ -61,6 +68,15 @@ class Program(Model):
                 if any(len({c[code].strip() for c in q.choices}) < len(q.choices) for code in codes):
                     return False
         return True
+
+
+def dump(program: Program) -> dict:
+    """JSON for storage: a stage list with no pictures is left out, as before pictures existed."""
+    data = program.model_dump(mode="json")
+    for growth in data["growth"].values():
+        if not any(growth.get("pictures") or []):
+            growth.pop("pictures", None)
+    return data
 
 
 async def published(db):

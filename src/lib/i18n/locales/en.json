@@ -8785,7 +8785,8 @@
         "cityPercent": "Your city is {pct}% grown",
         "percent": "{pct}% grown, stage {n} of {total}",
         "missed": "Missed you! Learn here and it perks up.",
-        "walk": "Tap a picture to walk there."
+        "walk": "Tap a picture to walk there.",
+        "stagePicture": "Picture on the My City card (optional; none = the 3D model)"
       },
       "return": {
         "done": "Well done! That one counts.",

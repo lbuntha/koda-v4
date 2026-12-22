@@ -8,6 +8,7 @@ import { localDayOf } from "../../../lib/learning/learningLog";
 import { accessToken, request } from "../../../lib/sync";
 import { hasLesson, programPath, words, type CityVisit, type Program, type Question } from "../program/program";
 import { CARD_PLACES } from "./cityCards";
+import { PicturePicker } from "../../../puzzles/studio/PicturePicker";
 
 type Drafts = { live: Program; drafts: { author: string; body: Program }[] };
 const question = (): Question => ({ prompt: {}, choices: [{}, {}], answer: 0 });
@@ -91,6 +92,15 @@ export function ProgramEditor({ canPublish }: { canPublish: boolean }) {
             {input(label("instruction"),program.growth[id].need,(p,_,value) => p.growth[id].need[lang] = value,300)}
             {program.growth[id].stages.map((stage,i) => <div key={i}>
               {input(t("world.city.grow.stage",{ n:i,total:program.growth[id].stages.length-1 }),stage,(p,_,value) => p.growth[id].stages[i][lang] = value)}
+              <div className="mt-1">
+                <span className="koda-admin-label block">{label("stagePicture")}</span>
+                <PicturePicker value={program.growth[id].pictures?.[i] ?? ""} onChange={picture => edit(p => {
+                  const list = [...(p.growth[id].pictures ?? [])];
+                  while (list.length < p.growth[id].stages.length) list.push("");
+                  list[i] = picture;
+                  p.growth[id].pictures = list;
+                })} />
+              </div>
             </div>)}
           </>}
         </UICard>)}

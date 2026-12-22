@@ -5,7 +5,7 @@ import { GlassPanel } from "../../../skills/kit/world3d/ui/GlassPanel";
 import { GlassRing } from "../../../skills/kit/world3d/ui/GlassRing";
 import { GLASS_NOTE } from "../../../skills/kit/world3d/ui/glass";
 import { growthCatalog } from "../../../lib/cityGrowth";
-import { GrowthIcon } from "./GrowthIcon";
+import { GrowthPicture } from "./GrowthIcon";
 import { placeById } from "../places";
 import type { GrowingPlace } from "../../../lib/cityGrowth";
 import { words } from "./program";
@@ -64,12 +64,13 @@ function GrowingThings({ city, go }: { city: CityProgram; go(id: GrowingPlace): 
       <p className="text-sm font-semibold">{t("world.city.grow.cityPercent", { pct: whole })}</p>
     </div>
     <div className="mt-2 grid grid-cols-2 gap-2">
-      {items.map(item => (
+      {items.map((item, i) => (
         <button type="button" key={item.id} onClick={() => go(item.id)}
           className="koda-press flex flex-col gap-1 rounded-2xl bg-white/80 p-2.5 text-left text-ink">
           <span className="flex items-center justify-between gap-1">
-            <GrowthIcon art={growthCatalog[item.id].art} stage={item.stage} thirsty={item.thirsty} />
-            <GlassRing percent={item.percent} tone={item.thirsty ? "slate" : "emerald"}
+            <GrowthPicture art={growthCatalog[item.id].art} stage={item.stage} thirsty={item.thirsty}
+              picture={item.pictures?.[item.stage] || undefined} delay={i * 0.35} />
+            <GlassRing percent={item.percent} size={50} tone={item.thirsty ? "slate" : "emerald"}
               label={t("world.city.grow.percent", { pct: item.percent, n: item.stage, total: item.stages.length - 1 })} />
           </span>
           <span className="font-semibold leading-tight">{words(item.stages[item.stage], language)}</span>
