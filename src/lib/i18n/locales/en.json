@@ -379,7 +379,8 @@
     "puzzle-studio": "Puzzle Studio",
     "khmer-path-studio": "Language Studio",
     "shop-studio": "Shop Studio",
-    "city-events": "Events"
+    "city-events": "Events",
+    "city-studio": "City Studio"
   },
   "learnHub": {
     "categories": "What to do",
@@ -4892,6 +4893,95 @@
         "order": "The end must be on or after the start.",
         "fact": "Write the fact in every needed language, or leave it empty."
       }
+    },
+    "cityStudio": {
+      "title": "City Studio",
+      "who": "Koda's content team",
+      "intro": "Facts, questions and small tasks for each Koda City place, in every content language. Children see the published ones for their age, interests first, in the one language they chose. Never coins: these are for curiosity.",
+      "newCard": "New card",
+      "editCard": "Edit card",
+      "edit": "Edit",
+      "loadFailed": "Could not load City Studio. Check the connection and try again.",
+      "saveFailed": "Could not save. Check the connection and try again.",
+      "signs": "Street signs",
+      "signsMoved": "The {count} street-sign facts now live here, under Street signs. Children keep what they have already read.",
+      "allPlaces": "All places · {count}",
+      "allKinds": "All kinds",
+      "allStatus": "All",
+      "empty": "No cards here yet.",
+      "notReady": "not ready",
+      "colPicture": "Picture",
+      "colCard": "Card",
+      "colKind": "Kind",
+      "colPlace": "Place",
+      "colAges": "Ages",
+      "colLanguages": "Languages",
+      "colStatus": "Status",
+      "agesRange": "{min}–{max}",
+      "kinds": {
+        "fact": "Fact",
+        "question": "Question",
+        "try": "Try this"
+      },
+      "kindHint": {
+        "fact": "Did you know? A short true thing a child reads in a few seconds.",
+        "question": "2 to 4 choices, one right. A wrong tap says try again; a second shows the answer.",
+        "try": "A small thing to do, such as counting windows. Nothing to check."
+      },
+      "status": {
+        "published": "Published",
+        "draft": "Draft",
+        "off": "Off"
+      },
+      "cardIn": "Card ({language})",
+      "forReference": "First language, for reference: {text}",
+      "choicesIn": "Choices ({language}): pick the right one",
+      "choiceN": "Choice {n}",
+      "rightAnswer": "Choice {n} is the right answer",
+      "removeChoice": "Remove choice {n}",
+      "addChoice": "Add a choice",
+      "choicesHint": "The right answer is the same in every language.",
+      "afterIn": "After a right answer ({language})",
+      "afterHint": "Optional: why it is right, in a few words.",
+      "picture": "Picture",
+      "preview": "Preview on a phone",
+      "previewEmpty": "Write the card to see it here.",
+      "previewNote": "Children see one language: the one they chose. Preview never saves anything to a child's record.",
+      "problem": {
+        "text": "Write the card in every needed language.",
+        "choices": "A question needs 2 to 4 choices, each in every needed language.",
+        "answer": "Choose the right answer.",
+        "after": "Write the line after the answer in every needed language, or leave it empty.",
+        "ages": "Choose the grades this card is for."
+      },
+      "cancel": "Cancel",
+      "save": "Save",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "turnOff": "Turn off",
+      "backToDraft": "Back to draft",
+      "remove": "Delete",
+      "removeTitle": "Delete this draft?",
+      "removeText": "It was never shown to children, so nothing is lost for them. This cannot be undone.",
+      "saved": "Saved.",
+      "published": "Published. Children's phones get it the next time they are online.",
+      "removed": "Draft deleted.",
+      "moved": {
+        "off": "Turned off. Children no longer see it; their seen marks stay.",
+        "published": "Published again.",
+        "draft": "Moved back to drafts."
+      },
+      "languages": {
+        "title": "Content languages",
+        "intro": "The languages cards and holidays are written in. Needed languages must be written before publishing.",
+        "neededFor": "{name} is needed to publish",
+        "remove": "Remove {name}",
+        "code": "Code",
+        "name": "Name",
+        "add": "Add a language",
+        "saved": "Languages saved.",
+        "note": "A child who chose a language that is not written yet sees the first needed language. App buttons and menus are translated separately."
+      }
     }
   },
   "app": {
@@ -8780,6 +8870,17 @@
         "closed": "{place} is closed now",
         "opensAt": "It opens at {time}.",
         "holiday": "Holiday today"
+      },
+      "card": {
+        "badge": {
+          "fact": "Did you know?",
+          "question": "Question",
+          "try": "Try this"
+        },
+        "tryAgain": "Not quite. Try again!",
+        "right": "Yes, that's right!",
+        "answerIs": "The answer is {choice}.",
+        "done": "Done"
       }
     },
     "dance": {

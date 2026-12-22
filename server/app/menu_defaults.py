@@ -70,6 +70,10 @@ DEFAULT_MENU: list[dict] = [
     # as Rebus Studio: a Content creator (a teacher) drafts, the owner publishes.
     {"itemId": "puzzle-studio", "label": "Puzzle Studio", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 44},
+    # SC12a: City Studio, facts, questions and small tasks for each Koda City place.
+    # Same gate as Puzzle Studio: a Content creator drafts, the owner publishes.
+    {"itemId": "city-studio", "label": "City Studio", "icon": "art:menu-library-studio",
+     "requires": "content:write", "order": 44},
     # The Language Studio: language courses, their units and stops, checked
     # item by item. Editors (`content:write`) check; only the owner publishes.
     {"itemId": "khmer-path-studio", "label": "Language Studio", "icon": "art:menu-library-studio",
@@ -138,6 +142,7 @@ LEGACY_ICONS: dict[str, str] = {
     "library-studio": "pen",
     "rebus-studio": "pen",
     "puzzle-studio": "pen",
+    "city-studio": "pen",
     "khmer-path-studio": "pen",
     "trace-studio": "pencil",
     "users": "users",

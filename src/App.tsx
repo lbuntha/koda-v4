@@ -164,6 +164,7 @@ import {
   SkillManagerPage,
   SubjectsPage,
   CityEventsPage,
+  CityStudioPage,
   SvgAssetsPage,
   TraceStudio,
   VoiceStudioPage,
@@ -484,6 +485,7 @@ export default function App() {
     if (activeTab === "koda" && !canOperate) setActiveTab("home");
     if (activeTab === "shop-studio" && !canOperate) setActiveTab("home");
     if (activeTab === "city-events" && !canOperate) setActiveTab("home");
+    if (activeTab === "city-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "cleanup" && !canClean) setActiveTab("home");
   }, [
     permissionsKnown,
@@ -1673,6 +1675,13 @@ export default function App() {
           {activeTab === "shop-studio" && canOperate && (
             <Deferred label="Loading Shop Studio">
               <ShopStudioPage />
+            </Deferred>
+          )}
+
+          {/* TAB: CITY STUDIO — facts, questions and tasks per City place (SC12a, content:write) */}
+          {activeTab === "city-studio" && canEditArt && (
+            <Deferred label="Loading City Studio">
+              <CityStudioPage />
             </Deferred>
           )}
 
