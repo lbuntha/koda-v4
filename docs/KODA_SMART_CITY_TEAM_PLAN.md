@@ -144,12 +144,12 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC6-02 | Kakada | SC6-01 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Visit, wait and leave at places. A resident may sit on an SC4 bench and gets up when a learner taps it. Residents never open a door panel or trigger learner prompts. |
 | SC6-03 | Kakada | SC6-01 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Phone budget: a resident count per phone tier, residents far off-screen pause, reduced motion slows them, and the plain no-3D view shows none. Record frame time before and after. |
 | SC6-04 | Kakada with A | SC6-02, SC6-03 | Done (Kakada, 2026-12-22, merged in 9f73dc54). Tests for spot reservations, bench hand-back and the friend look-alike rule, then a real-phone check with A in both languages. Closes SC6. |
-| SC13-00 | A | SC12a phone check | Local rules and sync are in place. Each learner earns at most one stage per place per local day. Koda World sets school days, times and the half-day split. Parent hours further limit visits. |
-| SC13-01 | A | SC13-00 | The owner accepted the Library tree for now. The 3D kit also draws the lotus garden, fruit cart and weather station. My City shows the next stage, a mint outline for completed work and the overnight reveal. |
-| SC13-02 | A | SC13-00 | The local program includes five weekday visitors, Star Night and Market Day. Each opens a timed visit with a lesson of two to five questions. Only lesson completion can pay. |
-| SC13-03 | A | SC13-02 | The evening card opens the Visitors book. The parent report and weekly email show the week ahead. |
-| SC13-04 | A | SC13-01, SC12a | City Studio drafts include visit schedules, questions and growth text in every configured language. Only the owner can publish. |
-| SC13-05 | A with Kakada | SC13-01..04 | Local English and Khmer regression coverage added. Owner phone check pending. See the [checklist](city/sc13/README.md). |
+| SC13-00 | A | SC12a phone check | Done (2026-12-22). Local rules and sync are in place. Each learner earns at most one stage per place per local day. Koda World sets school days, times and the half-day split. Parent hours further limit visits. |
+| SC13-01 | A | SC13-00 | Done (2026-12-22). The owner accepted the Library tree for now. The 3D kit also draws the lotus garden, fruit cart and weather station. My City shows the next stage, a mint outline for completed work and the overnight reveal. |
+| SC13-02 | A | SC13-00 | Done (2026-12-22). The local program includes five weekday visitors, Star Night and Market Day. Each opens a timed visit with a lesson of two to five questions. Only lesson completion can pay. |
+| SC13-03 | A | SC13-02 | Done (2026-12-22). The evening card opens the Visitors book. The parent report and weekly email show the week ahead. |
+| SC13-04 | A | SC13-01, SC12a | Done (2026-12-22). City Studio drafts include visit schedules, questions and growth text in every configured language. Only the owner can publish. |
+| SC13-05 | A with Kakada | SC13-01..04 | Local English and Khmer regression coverage added; tsc, 358 City app tests and 226 server tests passed 2026-12-22. Owner phone check pending. See the [checklist](city/sc13/README.md). |
 
 ## Review and handoff
 
