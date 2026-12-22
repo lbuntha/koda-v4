@@ -112,6 +112,7 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
   - Visits never fall during school hours or after the parent's bedtime setting (SC10's clock and the plan's quiet times). Parents can see the week ahead.
   - A child's city is private. A buddy visit later is parent-controlled, under the SC7 and friends rules.
   - Visits and growth stages are content. Authors add them in City Studio in every content language, as in SC12a.
+- **Real-life places and design (owner, 2026-12-22):** SC13 is built in the real 3D City, not as flat pictures. Places and objects look like real Cambodian places, for example a pagoda-style library, a fresh market with real fruit, mango trees and a tuk-tuk. Growth stages are 3D kit pieces in the existing City style, and visitors are 3D people like the residents. The mock's drawings are placeholders. Before SC13-01, build one place (the Library reading tree, stage by stage) in the real City and get the owner's OK on phone screenshots.
 
 **Provisional scale targets** — Test toward 100+ destinations, 20+ districts, 1,000+ objects, 500+ activities and 200+ simulated residents per city, with 20+ layouts in the catalog. These are design targets. Start measuring from SC1. Load nearby districts and simplify distant residents before increasing counts. Reuse the same activity catalog, learning records and permissions across maps.
 
