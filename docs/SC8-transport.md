@@ -110,7 +110,11 @@ actions are shown. The Khmer arrival panel fit in 323 px. Secondary
 actions on the initial Khmer plan still require scrolling. Scene tests
 cover trips from City Hall to School and Library with residents present.
 
-Physical phone review remains open. On a phone, open City Hall with a
+Kakada reported a good result on iPhone on 2026-12-22 using the local
+development server at `bb2e02b0`. No defect was reported. Individual
+scenarios were not separately confirmed.
+
+For a repeat check, open City Hall with a
 long lesson title, take the bus, rotate during the ride, then confirm
 the correct lesson opens once and returns to the right venue. Repeat
 with Start here during travel and check for a delayed second launch.
