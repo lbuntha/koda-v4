@@ -13,7 +13,14 @@ import { useCityEvents } from "./useCityEvents";
 import { useCityTime } from "./useCityTime";
 import { GardenPractice } from "./GardenPractice";
 import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
-import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, signArt, type SignCard } from "./signCards";
+import { cardFor, discoverCard, discoveredCards } from "./signCards";
+import { pickCard, refreshCityCards, useCityCards } from "./cityCardsStore";
+import type { CardPlace, CityCard } from "./studio/cityCards";
+import { placeCardBadge, placeCardLabels } from "./studio/placeCardText";
+import { GlassPlaceCard } from "../../skills/kit/world3d/ui/GlassPlaceCard";
+import { WordPicture } from "../../puzzles/ui/WordPicture";
+import { learnerAge } from "../../lib/childProfile";
+import { useInterests } from "../../lib/interests";
 import { SvgAsset, SvgMarkup, svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { World3D } from "../../skills/kit/world3d/World3D";
@@ -36,7 +43,7 @@ import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GlassNotice } from "../../skills/kit/world3d/ui/GlassNotice";
 import type { DayPhase } from "../../skills/kit/world3d/time/clock";
-import { textFor, useContentLanguages } from "../../lib/contentLanguages";
+import { languageFor, textFor, useContentLanguages } from "../../lib/contentLanguages";
 
 interface CityOnlinePresence extends OnlinePresenceView {
   publish(activity: CityActivity): void;
@@ -134,7 +141,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const [practising, setPractising] = useState(false);
   /** SC4-04: Koda is at a playground (its pick id). Fun only. */
   const [playground, setPlayground] = useState<string | null>(null);
-  const [reading, setReading] = useState<{ card: SignCard; fresh: boolean; found: number } | null>(null);
+  const [reading, setReading] = useState<{ card: CityCard; fresh: boolean; found: number } | null>(null);
   /** Koda has stopped to think where to go. */
   const [wondering, setWondering] = useState(false);
   const thinking = usePresence(wondering);
@@ -155,7 +162,14 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   /* SC10-01: the City tells the time of day (phone clock); night adds a quiet "rest soon". */
   const [phase, setPhase] = useState<DayPhase | null>(null);
   /* SC10-03: today's holidays and events for this child's country (rule-based, offline). */
-  const country = useSession()?.country;
+  const session = useSession();
+  const country = session?.country;
+  /* SC12a: City Studio cards, kept offline; picked by place, the child's age and interests. */
+  const cards = useCityCards();
+  const age = learnerAge(session, learner);
+  const interests = useInterests(learner);
+  useEffect(() => { void refreshCityCards(); }, []);
+  const signTotal = cards.filter((c) => c.place === "signs").length;
   const today = localDayOf(new Date());
   const table = useCityEvents();
   const languages = useContentLanguages();
@@ -296,6 +310,15 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   /* SC10-02: a fun place after hours says when it opens; read on every render, and a phase change re-renders. */
   const hereHours = here ? hoursOf(here) : undefined;
   const closedAt = hereHours && !soon && !openNow(hereHours, new Date()) ? opensAt(hereHours, new Date()) : null;
+  /* SC12a: one optional City Studio card at the door; never in the way of Go in, never paid. */
+  const visits = useRef(0);
+  const doorCard = useMemo(() => {
+    if (!here) return null;
+    visits.current += 1;
+    return pickCard(cards, { place: here.id as CardPlace, age, interests: interests ?? [], seen: discoveredCards(learner), slot: visits.current });
+    // One pick per arrival at a door, not one per render.
+  }, [here?.id, cards]);
+  useEffect(() => { if (doorCard) discoverCard(learner, doorCard.id); }, [doorCard, learner]);
   const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground || festival);
   const focusOpen = hidePlaces || Boolean(here || thinking.mounted);
   const canShowNudge = onStudy && online?.enabled && !focusOpen && !going && !entering;
@@ -361,9 +384,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                   if (sign) {
                     void city.current?.lookAt(id).then((there) => {
                       if (!there || !mounted.current || mine !== trip.current) return;
-                      const card = cardFor(Number(sign[1]));
+                      const slot = Number(sign[1]);
+                      const card = pickCard(cards, { place: "signs", age, interests: interests ?? [], seen: discoveredCards(learner), slot, prefer: cardFor(slot).id });
+                      if (!card) return;
                       const fresh = discoverCard(learner, card.id);
-                      setReading({ card, fresh, found: discoveredCards(learner).size });
+                      const read = discoveredCards(learner);
+                      setReading({ card, fresh, found: cards.filter((c) => c.place === "signs" && read.has(c.id)).length });
                     });
                     return;
                   }
@@ -461,20 +487,20 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             {reading && !missionsOpen && !friendsOpen && (
               <GlassFactCard
                 bottom={bubbleBottom}
-                fact={textFor({ en: reading.card.en, km: reading.card.km }, language, languages)}
+                fact={textFor(reading.card.text, language, languages)}
                 badge={reading.fresh ? t("world.city.objects.signNew") : undefined}
-                found={{ done: reading.found, total: SIGN_CARDS.length, label: t("world.city.objects.signFound", { count: reading.found, total: SIGN_CARDS.length }) }}
+                found={{ done: reading.found, total: signTotal, label: t("world.city.objects.signFound", { count: reading.found, total: signTotal }) }}
                 closeLabel={t("world.city.objects.close")}
                 onClose={() => setReading(null)}
-                picture={
+                picture={reading.card.picture.startsWith("sign-") ? (
                   <SvgAsset
-                    id={signArt(reading.card)}
+                    id={reading.card.picture}
                     size={64}
                     title=""
                     /* Before the shared library has this picture (a new deploy), draw the shipped one. */
-                    fallback={<SvgMarkup markup={svgMarkupFor(signArt(reading.card)) ?? ""} size={64} />}
+                    fallback={<SvgMarkup markup={svgMarkupFor(reading.card.picture) ?? ""} size={64} />}
                   />
-                }
+                ) : reading.card.picture ? <WordPicture id={reading.card.picture} label="" size={64} /> : undefined}
               />
             )}
             {resting && !missionsOpen && !friendsOpen && (
@@ -496,6 +522,15 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 {closedAt && <p className="mt-1 text-sm font-medium text-slate-700">
                   {t("world.city.time.opensAt", { time: formatDate(closedAt, { hour: "numeric", minute: "2-digit" }, language) })}
                 </p>}
+                {doorCard && !soon && !closedAt && (
+                  <GlassPlaceCard key={doorCard.id} lang={languageFor(doorCard.text, language, languages)}
+                    picture={doorCard.picture ? <WordPicture id={doorCard.picture} label="" size={52} /> : undefined}
+                    badge={placeCardBadge(doorCard)} text={textFor(doorCard.text, language, languages)}
+                    choices={doorCard.kind === "question" ? doorCard.choices.map((c) => textFor(c.text, language, languages)) : undefined}
+                    answer={doorCard.kind === "question" ? doorCard.answer : null}
+                    after={doorCard.kind === "question" ? textFor(doorCard.after, language, languages) : undefined}
+                    labels={placeCardLabels()} />
+                )}
                 {onPlanStep && completedLevels && !soon && !closedAt && (here.id === "school" || here.id === "library") && (
                   <GlassButton className="mt-2" disabled={entering} onClick={() => setPlanPlace(here.id)}>
                     {t("todayPlan.title")}

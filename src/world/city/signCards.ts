@@ -4,8 +4,10 @@
  * (not translated app labels): the child sees their own language first and the
  * other one beneath it.
  *
- * Starter set written 2026-12-21 for the owner to review. Add cards at the end
- * and never reuse an id: a child's "discovered" marks are kept by id.
+ * Starter set written 2026-12-21 for the owner to review. Since SC12a these
+ * live in City Studio (server/app/city_card_seed.json holds the same 20); this
+ * copy is what a phone shows before it has ever reached the server. Never reuse
+ * an id: a child's "discovered" marks are kept by id.
  */
 export interface SignCard {
   id: string;
@@ -15,23 +17,23 @@ export interface SignCard {
 
 export const SIGN_CARDS: readonly SignCard[] = [
   { id: "sun-star", en: "The Sun is a star.", km: "ព្រះអាទិត្យជាផ្កាយមួយ។" },
-  { id: "spider-legs", en: "A spider has 8 legs.", km: "សត្វពីងពាងមានជើង ៨។" },
+  { id: "spider-legs", en: "A spider has 8 legs.", km: "សត្វពីងពាងមានជើង 8។" },
   { id: "plants-grow", en: "Plants need water and sunlight to grow.", km: "រុក្ខជាតិត្រូវការទឹក និងពន្លឺថ្ងៃ ដើម្បីលូតលាស់។" },
   { id: "mekong", en: "The Mekong is one of the longest rivers in Asia.", km: "ទន្លេមេគង្គ ជាទន្លេវែងជាងគេមួយនៅអាស៊ី។" },
   { id: "flag-angkor", en: "Angkor Wat is on Cambodia's flag.", km: "ប្រាសាទអង្គរវត្ត មាននៅលើទង់ជាតិកម្ពុជា។" },
-  { id: "week-days", en: "A week has 7 days.", km: "មួយសប្តាហ៍មាន ៧ ថ្ងៃ។" },
+  { id: "week-days", en: "A week has 7 days.", km: "មួយសប្តាហ៍មាន 7 ថ្ងៃ។" },
   { id: "bees-honey", en: "Bees make honey.", km: "ឃ្មុំធ្វើទឹកឃ្មុំ។" },
   { id: "cross-road", en: "Look left and right before you cross the road.", km: "មើលឆ្វេង មើលស្តាំ មុនពេលឆ្លងផ្លូវ។" },
   { id: "heart-muscle", en: "Your heart is a muscle.", km: "បេះដូងរបស់យើងជាសាច់ដុំ។" },
-  { id: "ice-zero", en: "Water turns to ice at 0 °C.", km: "ទឹកក្លាយជាទឹកកក នៅ ០ អង្សាសេ។" },
+  { id: "ice-zero", en: "Water turns to ice at 0 °C.", km: "ទឹកក្លាយជាទឹកកក នៅ 0 អង្សាសេ។" },
   { id: "tonle-sap", en: "Tonle Sap is the biggest lake in Cambodia.", km: "បឹងទន្លេសាប ជាបឹងធំជាងគេនៅកម្ពុជា។" },
   { id: "moon-earth", en: "The Moon goes round the Earth.", km: "ព្រះច័ន្ទវិលជុំវិញផែនដី។" },
   { id: "fish-gills", en: "Fish breathe with gills.", km: "ត្រីដកដង្ហើមតាមស្រកី។" },
   { id: "read-daily", en: "Reading a little every day helps you learn fast.", km: "អានបន្តិចរៀងរាល់ថ្ងៃ ជួយឲ្យរៀនបានលឿន។" },
-  { id: "rainbow", en: "A rainbow has 7 colours.", km: "ឥន្ទធនូមាន ៧ ពណ៌។" },
+  { id: "rainbow", en: "A rainbow has 7 colours.", km: "ឥន្ទធនូមាន 7 ពណ៌។" },
   { id: "elephant", en: "Elephants are the biggest animals on land.", km: "ដំរីជាសត្វធំជាងគេនៅលើគោក។" },
   { id: "wash-hands", en: "Wash your hands before you eat.", km: "លាងដៃមុនពេលញ៉ាំបាយ។" },
-  { id: "year-months", en: "A year has 12 months.", km: "មួយឆ្នាំមាន ១២ ខែ។" },
+  { id: "year-months", en: "A year has 12 months.", km: "មួយឆ្នាំមាន 12 ខែ។" },
   { id: "trees-air", en: "Trees help keep the air clean.", km: "ដើមឈើជួយឲ្យខ្យល់បរិសុទ្ធ។" },
   { id: "earth-round", en: "The Earth is round, like a ball.", km: "ផែនដីមានរាងមូល ដូចបាល់។" },
 ];

@@ -8,6 +8,7 @@ import { WordPicture } from "../../../puzzles/ui/WordPicture";
 import { GlassPlaceCard } from "../../../skills/kit/world3d/ui/GlassPlaceCard";
 import { CARD_KINDS, CARD_PLACES, issuesOf, type CardKind, type CardPlace, type CityCard, type StudioCard } from "./cityCards";
 import { CityStudioAPI } from "./cityStudioApi";
+import { placeCardBadge, placeCardLabels } from "./placeCardText";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -23,15 +24,6 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 const placeName = (place: CardPlace) => (place === "signs" ? t("admin.cityStudio.signs") : t(`world.city.place.${place}`));
 const failure = (e: unknown) => (e instanceof Error && e.message ? e.message : t("admin.cityStudio.saveFailed"));
-
-/** The labels a child's card uses, in the preview's language. */
-export const placeCardLabels = (lang?: string) => ({
-  tryAgain: t("world.city.card.tryAgain", undefined, lang),
-  right: t("world.city.card.right", undefined, lang),
-  answerIs: (choice: string) => t("world.city.card.answerIs", { choice }, lang),
-});
-export const placeCardBadge = (card: Pick<CityCard, "kind" | "place">, lang?: string) =>
-  t(`world.city.card.badge.${card.kind}`, undefined, lang);
 
 /**
  * SC12a · One card: kind, place, who it is for, its words one language at a

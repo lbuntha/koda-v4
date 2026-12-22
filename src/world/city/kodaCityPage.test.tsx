@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PreferencesAPI } from "../../lib/preferences";
 import { CITY_ACTIVITIES } from "./activities";
 import { KodaCityPage } from "./KodaCityPage";
+import { resetCityCards } from "./cityCardsStore";
 import { CoinLedger } from "../../lib/coinLedger";
 import { XpLedger } from "../../lib/xpLedger";
 
@@ -24,6 +25,8 @@ vi.mock("../../skills/kit/world3d/supportsWebGL", () => ({ supportsWebGL: () => 
 
 beforeEach(() => {
   localStorage.clear();
+  resetCityCards();
+  PreferencesAPI.update({ language: "en" });
   webgl.on = false;
   /* SC10: the City follows the clock (fun places close at night), so every test starts at noon on an ordinary day. */
   vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date(2027, 0, 10, 12, 0) });
@@ -110,6 +113,27 @@ describe("Koda City", () => {
   it("shows the place the child chose at home, ready to go in", async () => {
     render(<KodaCityPage to="library" onBack={vi.fn()} onOpen={vi.fn()} />);
     expect(await screen.findByRole("heading", { name: "Go into Library?" })).toBeTruthy();
+  });
+
+  it("shows one optional City Studio card at the door, in the child's language only (SC12a)", async () => {
+    PreferencesAPI.update({ language: "km" });
+    localStorage.setItem("koda_city_cards_v1", JSON.stringify([{
+      id: "library-free", kind: "question", place: "library", topics: [], ages: null,
+      text: { en: "Does a library lend books for free?", km: "តើបណ្ណាល័យឱ្យខ្ចីសៀវភៅដោយមិនគិតថ្លៃទេ?" },
+      choices: [{ text: { en: "Yes", km: "បាទ/ចាស" } }, { text: { en: "No", km: "ទេ" } }], answer: 0, after: {}, picture: "",
+    }]));
+    resetCityCards();
+    render(<KodaCityPage to="library" onBack={vi.fn()} onOpen={vi.fn()} />);
+    expect(await screen.findByText("តើបណ្ណាល័យឱ្យខ្ចីសៀវភៅដោយមិនគិតថ្លៃទេ?")).toBeTruthy();
+    expect(screen.queryByText("Does a library lend books for free?")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "ទេ" }));
+    expect(screen.getByText("មិនទាន់ត្រូវទេ។ សាកម្ដងទៀត!")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "បាទ/ចាស" }));
+    expect(screen.getByText("ត្រូវហើយ!")).toBeTruthy();
+    // Optional and unpaid: Go in is still there, and no coins or XP moved.
+    expect(screen.getByRole("button", { name: "ចូល" })).toBeTruthy();
+    expect(CoinLedger.balance("")).toBe(0);
+    PreferencesAPI.update({ language: "en" });
   });
 
   it("with 3D, waits while the City loads, and asks at once only if 3D then fails", async () => {

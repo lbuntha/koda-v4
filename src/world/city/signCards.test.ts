@@ -11,7 +11,8 @@ describe("City sign cards (SC4-02)", () => {
     for (const card of SIGN_CARDS) {
       expect(card.en.length, card.id).toBeLessThanOrEqual(60);
       expect(card.km, card.id).toMatch(/[\u1780-\u17FF]/);
-      expect(card.km, `${card.id}: Khmer digits`).not.toMatch(/[0-9]/);
+      // SC12a: numbers are 0–9 in Khmer too, the app's rule.
+      expect(card.km, `${card.id}: digits 0-9`).not.toMatch(/[\u17E0-\u17E9]/);
     }
   });
 
