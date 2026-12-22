@@ -10,6 +10,7 @@
  * updates the UI by the path the app uses anyway.
  */
 
+import { mergeGrowth } from "../cityGrowth";
 import { mergeTodayPlans } from "../todayPlanMerge";
 import { mergePlayTime } from "../playTimeMerge";
 import { mergeCoinCounters } from "../coinCounter";
@@ -32,6 +33,7 @@ export type DocKind =
   | "khmerPath"
   | "rebusPlay"
   | "reviewProgress"
+  | "cityGrowth"
   | "todayPlan"
   | "playTime"
   | "xpDevice"
@@ -313,6 +315,13 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: nudge("koda_review_v1"),
+  },
+  cityGrowth: {
+    storageKey: "koda_city_growth_v1",
+    scope: "learner",
+    shape: "whole",
+    merge: mergeGrowth,
+    notify: nudge("koda_city_growth_v1"),
   },
   /*
    * Today's plan for one child (`lib/todayPlan.ts`), so the phone and the

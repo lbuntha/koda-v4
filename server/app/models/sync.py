@@ -45,6 +45,7 @@ DOC_KINDS = {
     # Review: one child's mistakes still to fix, when each topic is due again,
     # and what has been fixed. Merged entry by entry, newer wins.
     "reviewProgress",
+    "cityGrowth",  # Learning nights per place, merged across devices.
     # Today's plan for one child, so their phone and tablet show the same steps
     # and tick what either finished. Same day: the plan made first wins and the
     # `done` maps are joined. See `merge_today_plan`.
@@ -104,6 +105,7 @@ LEARNER_OWNED_KINDS = {
     "khmerPath",
     "rebusPlay",
     "reviewProgress",
+    "cityGrowth",
     "todayPlan",
     "playTime",
     "roomLayout",

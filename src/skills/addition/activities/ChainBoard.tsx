@@ -1,3 +1,7 @@
+import { usePracticeSetup } from "../internal/practice";
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -281,7 +285,7 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
 }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: ChainSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<ChainSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const copy = playCopy(params);
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
@@ -305,8 +309,9 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
-      [params],
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        used => buildQuestion(setup, index, used)),
+      [params, setup],
     ),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
@@ -324,7 +329,10 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     setChips(chipsFrom(question.values));
@@ -471,16 +479,21 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    question.values, question.target,
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     target: -1,
     progress: step + (question.values?.length ?? 0) - chips.length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -498,6 +511,9 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (step > 0 || held !== null || entries.some((e) => e !== "")) ? restart : undefined
@@ -513,6 +529,7 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-5 sm:p-7 space-y-4`}>
           {running ? (
@@ -612,6 +629,13 @@ export const ChainBoard: React.FC<ActivityProps<ChainBoardParams>> = ({
           </motion.button>
         </div>
       </div>
+      </>}
     </SkillRound>
   );
 };
+
+export const figureFor = (q: ChainQuestion) => (
+  <div className="flex flex-wrap gap-2" dir="ltr">
+    {q.values.map((n,i) => <span key={i} className="rounded-md border border-current px-2 py-1">{n}</span>)}
+  </div>
+);

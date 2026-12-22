@@ -195,6 +195,11 @@ describe("every feature toggle changes the round", () => {
          lessons the app *offers*, before a round exists. Its switch, its count
          and the plan behind it are covered in `lib/premiumLessons.test.ts`. */
       "premium_lessons",
+      // Shared switches exercised by the kit, placement and addition teaching tests.
+      "learn_together",
+      "adaptive_questions",
+      "find_your_start",
+      "follow_interests",
     ]);
     for (const feature of skill.features) {
       expect(covered.has(feature.id), `${feature.id} has no toggle test`).toBe(true);

@@ -43,6 +43,7 @@ const sourceText = (() => {
      seventeen engines each reading it is seventeen chances to forget. Named,
      like the line above, so a stray mention elsewhere cannot pass for a read. */
   parts.push(fromRoot("src/skills/kit/round/useGuide.ts"));
+  parts.push(fromRoot("src/skills/sdk/createKodaSDK.ts"));
   return parts.join("\n");
 })();
 

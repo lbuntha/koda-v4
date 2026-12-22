@@ -1,3 +1,7 @@
+import { usePracticeSetup } from "../internal/practice";
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -264,7 +268,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
 }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: ColumnSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<ColumnSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const copy = playCopy(params);
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
@@ -284,8 +288,9 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
-      [params],
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        used => buildQuestion(setup, index, used)),
+      [params, setup],
     ),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
@@ -303,7 +308,10 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     setDigits({});
@@ -411,12 +419,17 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    [question.a, question.b],
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     /*
      * The box to write in: an owed carry first, then the next answer digit.
      *
@@ -430,7 +443,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
     })(),
     progress: Object.values(digits).filter(Boolean).length + Object.values(carries).filter(Boolean).length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -448,6 +461,9 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (Object.values(digits).some((v) => v !== "") || Object.values(carries).some((v) => v !== "")) ? restart : undefined
@@ -463,6 +479,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-5 sm:p-7 flex justify-center overflow-x-auto`}>
           <div
@@ -554,6 +571,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({
           </motion.button>
         </div>
       </div>
+      </>}
     </SkillRound>
   );
 };

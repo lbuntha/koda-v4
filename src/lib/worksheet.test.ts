@@ -37,23 +37,15 @@ describe("which lessons can be printed", () => {
     expect(addition.filter(canPrint).length).toBeGreaterThan(addition.length * 0.7);
   });
 
-  it("refuses the ones whose question is a picture", () => {
-    /* Counting the things in two bins is not a sentence. The engine says so —
-       `printedFor` returns null for those modes — and the lesson stays out of
-       the printer rather than printing a caption with nothing under it. The
-       last three are engines that have not declared a paper form yet and whose
-       prompt does not carry the question either; they leave the same way. */
-    const mute = [
-      /* Two bins of objects to touch. */
-      "count-all",
-      "put-groups-together",
-      /* Four strategy cards to choose between, each showing its own working.
-         Reduced to a sentence it becomes "47 + 8. Which strategy?" — no
-         options, nothing to mark. */
-      "explain-and-compare",
-    ];
-    for (const id of mute) {
-      expect(canPrint(byId(id)), id).toBe(false);
+  it("prints the two groups and the strategy choices alongside the question", () => {
+    for (const id of ["count-all", "put-groups-together", "explain-and-compare"]) {
+      const sheet = buildWorksheet(byId(id), 6);
+      expect(sheet.items.length, id).toBeGreaterThanOrEqual(5);
+      expect(sheet.example?.figure, id).toBeTruthy();
+      for (const item of sheet.items) {
+        expect(item.figure, id).toBeTruthy();
+        expect(item.answer.trim(), id).not.toBe("");
+      }
     }
   });
 

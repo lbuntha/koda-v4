@@ -60,3 +60,17 @@ describe("SC6-00 local resident schedules", () => {
     expect(visitLoop(residentSchedules(7, 1, [])[0].day)()).toBeUndefined();
   });
 });
+
+describe("open stops (SC10-08)", () => {
+  it("skips closed places, keeps open ones, and gives up when every stop is closed", async () => {
+    const { openStop, visitLoop } = await import("./residents");
+    const day = [{ place: "shop", waitSeconds: 4 }, { place: "library", waitSeconds: 5 }, { place: "funpark", waitSeconds: 6 }] as const;
+    const funClosed = (p: string) => p !== "shop" && p !== "funpark";
+    const next = openStop(visitLoop(day), funClosed, day.length);
+    expect([next(), next(), next()].map((s) => s?.place)).toEqual(["library", "library", "library"]);
+    const allClosed = openStop(visitLoop(day), () => false, day.length);
+    expect(allClosed()).toBeUndefined();
+    const always = openStop(visitLoop(day), undefined, day.length);
+    expect([always(), always()].map((s) => s?.place)).toEqual(["shop", "library"]);
+  });
+});

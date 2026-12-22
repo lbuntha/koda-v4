@@ -1,13 +1,29 @@
+import { useCityProgram } from "./program/useCityProgram";
+import { GrowthHint, MyCity } from "./program/MyCity";
+import { CityControls } from "./program/CityControls";
+import { VisitLesson } from "./program/VisitLesson";
 import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
 import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Users } from "lucide-react";
-import { useT } from "../../lib/i18n";
+import { MapPin, Moon, PartyPopper, Users } from "lucide-react";
+import { formatDate, useT } from "../../lib/i18n";
+import { openNow, opensAt, type OpenHours } from "../../skills/kit/world3d/time/hours";
+import { eventsOn, type CityEvent } from "../../skills/kit/world3d/time/events";
+import { useSession } from "../../lib/sync";
+import { useCityEvents } from "./useCityEvents";
+import { useCityTime } from "./useCityTime";
 import { GardenPractice } from "./GardenPractice";
 import { PLAY_MOVES } from "../../skills/kit/world3d/objects/publicObjects";
-import { SIGN_CARDS, cardFor, discoverCard, discoveredCards, signArt, type SignCard } from "./signCards";
+import { cardFor, discoverCard, discoveredCards } from "./signCards";
+import { pickCard, refreshCityCards, useCityCards } from "./cityCardsStore";
+import type { CardPlace, CityCard } from "./studio/cityCards";
+import { placeCardBadge, placeCardLabels } from "./studio/placeCardText";
+import { GlassPlaceCard } from "../../skills/kit/world3d/ui/GlassPlaceCard";
+import { WordPicture } from "../../puzzles/ui/WordPicture";
+import { learnerAge } from "../../lib/childProfile";
+import { useInterests } from "../../lib/interests";
 import { SvgAsset, SvgMarkup, svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { World3D } from "../../skills/kit/world3d/World3D";
@@ -28,6 +44,9 @@ import { cityVisitors, type OnlinePresenceView } from "../../lib/presence/useOnl
 import type { CityActivity } from "../../lib/presence/types";
 import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { GlassNotice } from "../../skills/kit/world3d/ui/GlassNotice";
+import type { DayPhase } from "../../skills/kit/world3d/time/clock";
+import { languageFor, textFor, useContentLanguages } from "../../lib/contentLanguages";
 
 interface CityOnlinePresence extends OnlinePresenceView {
   publish(activity: CityActivity): void;
@@ -115,6 +134,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     setArrival(null);
     setPlanPlace(null);
   };
+  const [panel, setPanel] = useState("");
+  const closePanel = () => setPanel("");
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [presentedNudge, setPresentedNudge] = useState<string>();
   const [entering, setEntering] = useState(false);
@@ -125,7 +146,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const [practising, setPractising] = useState(false);
   /** SC4-04: Koda is at a playground (its pick id). Fun only. */
   const [playground, setPlayground] = useState<string | null>(null);
-  const [reading, setReading] = useState<{ card: SignCard; fresh: boolean; found: number } | null>(null);
+  const [reading, setReading] = useState<{ card: CityCard; fresh: boolean; found: number } | null>(null);
   /** Koda has stopped to think where to go. */
   const [wondering, setWondering] = useState(false);
   const thinking = usePresence(wondering);
@@ -138,12 +159,43 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     if (!id) {
       dismissed.current = null;
       setAt(null);
-    } else if (id !== dismissed.current && !wondering && !missionsOpen && !friendsOpen) {
+    } else if (id !== dismissed.current && !wondering && !missionsOpen && !friendsOpen && !panel) {
       setAt(id);
       if (!going && !entering) publish({ state: "arrived", place: id });
     }
   };
-  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id) }), [from, to]);
+  /* SC10-01: the City tells the time of day (phone clock); night adds a quiet "rest soon". */
+  const [phase, setPhase] = useState<DayPhase | null>(null);
+  /* SC10-03: today's holidays and events for this child's country (rule-based, offline). */
+  const session = useSession();
+  const country = session?.country;
+  /* SC12a: City Studio cards, kept offline; picked by place, the child's age and interests. */
+  const cards = useCityCards();
+  const age = learnerAge(session, learner);
+  const interests = useInterests(learner);
+  useEffect(() => { void refreshCityCards(); }, []);
+  const signTotal = cards.filter((c) => c.place === "signs").length;
+  const { rules, funHours } = useCityTime();
+  const program = useCityProgram(learner, language, rules);
+  const { today } = program;
+  const active = program.visits.find(v => v.active && program.met[v.visit.id] !== today);
+  const selected = program.visits.find(v => panel === "visit:" + v.visit.id);
+  useEffect(() => {
+    if (panel.startsWith("visit:") && !selected?.active) setPanel("");
+  }, [panel, selected]);
+  const table = useCityEvents();
+  const languages = useContentLanguages();
+  const events = useMemo(() => eventsOn(today, country, table), [today, country, table]);
+  const eventKey = events.map((e) => e.id).join(",");
+  const [festival, setFestival] = useState<CityEvent | null>(null);
+  /* Read at visit time through a ref, so a new admin hour applies without rebuilding the City. */
+  const funNow = useRef(funHours);
+  funNow.current = funHours;
+  const ruleKey = `${rules.morning},${rules.day},${rules.evening},${rules.night}`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey and ruleKey stand for events and rules
+  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules, isOpen: (place) => !placeById(place)?.hours || openNow(funNow.current, new Date()) }), [from, to, eventKey, ruleKey]);
+  /* A fun place keeps the admin's hours; a learning place has none and never closes. */
+  const hoursOf = (place: { hours?: OpenHours }) => (place.hours ? funHours : undefined);
 
   const stop = () => {
     trip.current += 1;
@@ -183,6 +235,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const goIn = useCallback(async (id: CityPlaceId, study = false) => {
     const place = placeById(id);
     if (place.opens.kind === "soon") return;
+    /* SC10-02: a fun place closed for the night stays shut; learning places have no hours. */
+    if (!openNow(hoursOf(place), new Date())) return;
     if (place.opens.kind === "missions" && onPlanStep) {
       dismissed.current = id;
       stop();
@@ -217,8 +271,18 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
 
   /* Chose a place before coming out: once Koda is outside, off Koda goes. */
   const started = useRef(false);
+  const programRef = useRef(program);
+  programRef.current = program;
+  const updateScene = useCallback((handle: CityHandle) => {
+    const data = programRef.current;
+    for (const g of data.growth) handle.showGrowth?.(g.id, g.stage, g.growingTonight);
+    const guest = data.visits.find(v => v.active && data.met[v.visit.id] !== data.today);
+    handle.showVisit?.(guest?.visit.place, guest?.visit.kind);
+  }, []);
+  useEffect(() => { if (city.current) updateScene(city.current); }, [program, updateScene]);
   const ready = useCallback((handle: CityHandle) => {
     city.current = handle;
+    updateScene(handle);
     setTravel(handle.travel);
     handle.setFriends(roster.current.friends, roster.current.label);
     bindRun(handle);
@@ -227,7 +291,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     void handle.arrived.then(() => {
       if (trip.current === 0) void go(to);
     });
-  }, [bindRun, go, to]);
+  }, [bindRun, go, to, updateScene]);
   useEffect(() => {
     /* No 3D (old phone): the chosen place asks at once. With 3D, Koda walks there first and the scene asks. */
     if (to && !city.current && !supportsWebGL()) setAt((now) => now ?? to);
@@ -264,7 +328,20 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   /* The trail ends just above the head; never so high the bubble leaves the top of the screen. */
   const bubbleBottom = head === null ? "max(4.5rem, 15%)" : `max(4.5rem, min(calc(${((1 - head) * 100).toFixed(1)}% + 0.5rem), calc(100% - 19rem - env(safe-area-inset-top))))`;
   const soon = here?.opens.kind === "soon";
-  const hidePlaces = missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground);
+  /* SC10-02: a fun place after hours says when it opens; read on every render, and a phase change re-renders. */
+  const hereHours = here ? hoursOf(here) : undefined;
+  const closedAt = hereHours && !soon && !openNow(hereHours, new Date()) ? opensAt(hereHours, new Date()) : null;
+  /* SC12a: one optional City Studio card at the door; never in the way of Go in, never paid. */
+  const visits = useRef(0);
+  const doorCard = useMemo(() => {
+    if (!here) return null;
+    visits.current += 1;
+    return pickCard(cards, { place: here.id as CardPlace, age, interests: interests ?? [], seen: discoveredCards(learner), slot: visits.current });
+    // One pick per arrival at a door, not one per render.
+  }, [here?.id, cards]);
+  useEffect(() => { if (doorCard) discoverCard(learner, doorCard.id); }, [doorCard, learner]);
+  const growthHere = program.growth.find(g => g.id === here?.id);
+  const hidePlaces = Boolean(panel) || missionsOpen || friendsOpen || practising || Boolean(reading || resting || playground || festival);
   const focusOpen = hidePlaces || Boolean(here || thinking.mounted);
   const canShowNudge = onStudy && online?.enabled && !focusOpen && !going && !entering;
   const nudge = canShowNudge && online.friends.find((friend) =>
@@ -286,7 +363,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     : null;
 
   return (
-    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? closeMissions : onBack} tint="#e0f2fe" testId="koda-city">
+    <WorldScreen title={t("world.city.title")} backLabel={t("world.city.back")} onBack={panel ? closePanel : friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? closeMissions : onBack} tint="#e0f2fe" testId="koda-city">
       {(leave) => {
         fade.current = leave;
         return (
@@ -306,7 +383,11 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 if (to) setAt((now) => now ?? to);
               }}
               onPick={(id) => {
-                if (missionsOpen || friendsOpen) return;
+                if (missionsOpen || friendsOpen || panel) return;
+                if (id === "city-guest") {
+                  if (active && !focusOpen && !going) setPanel("visit:" + active.visit.id);
+                  return;
+                }
                 setWondering(false);
                 /* Tapped somewhere else: the trip changes, nothing opens. */
                 if (id === "ground") return stop();
@@ -329,9 +410,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                   if (sign) {
                     void city.current?.lookAt(id).then((there) => {
                       if (!there || !mounted.current || mine !== trip.current) return;
-                      const card = cardFor(Number(sign[1]));
+                      const slot = Number(sign[1]);
+                      const card = pickCard(cards, { place: "signs", age, interests: interests ?? [], seen: discoveredCards(learner), slot, prefer: cardFor(slot).id });
+                      if (!card) return;
                       const fresh = discoverCard(learner, card.id);
-                      setReading({ card, fresh, found: discoveredCards(learner).size });
+                      const read = discoveredCards(learner);
+                      setReading({ card, fresh, found: cards.filter((c) => c.place === "signs" && read.has(c.id)).length });
                     });
                     return;
                   }
@@ -345,6 +429,12 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               }}
             />
             <p aria-live="polite" className="sr-only">{going ? t("world.city.walking") : ""}</p>
+            {!focusOpen && !going && !entering && !nudge && <CityControls city={program} open={setPanel} />}
+            {(panel === "growth" || panel === "book") && <MyCity city={program} book={panel === "book"}
+              close={closePanel} toggle={() => setPanel(panel === "book" ? "growth" : "book")}
+              go={id => { closePanel(); void go(id); }} start={id => setPanel("visit:" + id)} />}
+            {selected?.active && <VisitLesson key={learner + panel + today + language}
+              learner={learner} city={program} visit={selected.visit} close={closePanel} />}
             {!focusOpen && (online?.enabled ? (
               <div className="absolute left-3 z-20" style={{ top: "calc(4rem + env(safe-area-inset-top))" }}>
                 <GlassButton
@@ -363,6 +453,27 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 {visitorStatus && <p className="text-xs font-medium">{visitorStatus}</p>}
               </div>
             ))}
+            {!focusOpen && (events.some((e) => e.fact) || phase === "night") && (
+              /* SC10: one top-right corner for the day's quiet lines; a holiday button opens its optional fact. */
+              <div className="absolute right-3 z-10 flex max-w-[55%] flex-col items-end gap-2" style={{ top: "calc(4rem + env(safe-area-inset-top))" }}>
+                {events.filter((e) => e.fact).map((e) => (
+                  <GlassButton key={e.id} icon={<PartyPopper />} onClick={() => setFestival(e)}>
+                    {textFor(e.name, language, languages)}
+                  </GlassButton>
+                ))}
+                {phase === "night" && <GlassNotice placed={false} icon={<Moon />}>{t("world.city.time.rest")}</GlassNotice>}
+              </div>
+            )}
+            {festival?.fact && !missionsOpen && !friendsOpen && (
+              <GlassFactCard
+                bottom={bubbleBottom}
+                fact={textFor(festival.fact, language, languages)}
+                badge={t("world.city.time.holiday")}
+                closeLabel={t("world.city.objects.close")}
+                onClose={() => setFestival(null)}
+                picture={<PartyPopper aria-hidden className="size-14 text-violet-600" />}
+              />
+            )}
             {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
             {!focusOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
             {!hidePlaces && <div className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
@@ -408,22 +519,20 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             {reading && !missionsOpen && !friendsOpen && (
               <GlassFactCard
                 bottom={bubbleBottom}
-                fact={language === "km" ? reading.card.km : reading.card.en}
-                other={language === "km" ? reading.card.en : reading.card.km}
-                otherLang={language === "km" ? "en" : "km"}
+                fact={textFor(reading.card.text, language, languages)}
                 badge={reading.fresh ? t("world.city.objects.signNew") : undefined}
-                found={{ done: reading.found, total: SIGN_CARDS.length, label: t("world.city.objects.signFound", { count: reading.found, total: SIGN_CARDS.length }) }}
+                found={{ done: reading.found, total: signTotal, label: t("world.city.objects.signFound", { count: reading.found, total: signTotal }) }}
                 closeLabel={t("world.city.objects.close")}
                 onClose={() => setReading(null)}
-                picture={
+                picture={reading.card.picture.startsWith("sign-") ? (
                   <SvgAsset
-                    id={signArt(reading.card)}
+                    id={reading.card.picture}
                     size={64}
                     title=""
                     /* Before the shared library has this picture (a new deploy), draw the shipped one. */
-                    fallback={<SvgMarkup markup={svgMarkupFor(signArt(reading.card)) ?? ""} size={64} />}
+                    fallback={<SvgMarkup markup={svgMarkupFor(reading.card.picture) ?? ""} size={64} />}
                   />
-                }
+                ) : reading.card.picture ? <WordPicture id={reading.card.picture} label="" size={64} /> : undefined}
               />
             )}
             {resting && !missionsOpen && !friendsOpen && (
@@ -433,14 +542,29 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             )}
             {here && !missionsOpen && !friendsOpen && (
               <GlassBubble leaving={asking.leaving} bottom={bubbleBottom}
-                title={soon ? t("world.city.soonHere", { place: t(here.label) }) : t("world.city.goInto", { place: t(here.label) })}
-                actions={soon
+                title={soon ? t("world.city.soonHere", { place: t(here.label) })
+                  : closedAt ? t("world.city.time.closed", { place: t(here.label) })
+                  : t("world.city.goInto", { place: t(here.label) })}
+                actions={soon || closedAt
                   ? [{ label: t("world.city.ok"), onClick: () => { dismissed.current = here.id; setAt(null); } }]
                   : [
                       { label: t("world.city.goIn"), primary: true, disabled: entering, onClick: () => void goIn(here.id) },
                       { label: t("world.city.notNow"), onClick: () => { dismissed.current = here.id; setAt(null); } },
                     ]}>
-                {onPlanStep && completedLevels && !soon && (here.id === "school" || here.id === "library") && (
+                {growthHere && <p className="mt-1 text-sm text-emerald-800"><GrowthHint item={growthHere} /></p>}
+                {closedAt && <p className="mt-1 text-sm font-medium text-slate-700">
+                  {t("world.city.time.opensAt", { time: formatDate(closedAt, { hour: "numeric", minute: "2-digit" }, language) })}
+                </p>}
+                {doorCard && !soon && !closedAt && (
+                  <GlassPlaceCard key={doorCard.id} lang={languageFor(doorCard.text, language, languages)}
+                    picture={doorCard.picture ? <WordPicture id={doorCard.picture} label="" size={52} /> : undefined}
+                    badge={placeCardBadge(doorCard)} text={textFor(doorCard.text, language, languages)}
+                    choices={doorCard.kind === "question" ? doorCard.choices.map((c) => textFor(c.text, language, languages)) : undefined}
+                    answer={doorCard.kind === "question" ? doorCard.answer : null}
+                    after={doorCard.kind === "question" ? textFor(doorCard.after, language, languages) : undefined}
+                    labels={placeCardLabels()} />
+                )}
+                {onPlanStep && completedLevels && !soon && !closedAt && (here.id === "school" || here.id === "library") && (
                   <GlassButton className="mt-2" disabled={entering} onClick={() => setPlanPlace(here.id)}>
                     {t("todayPlan.title")}
                   </GlassButton>

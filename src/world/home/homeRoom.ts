@@ -1,3 +1,4 @@
+import type { DayPhase } from "../../skills/kit/world3d/time/clock";
 import type { Routine } from "../../skills/kit/world3d/brain/routine";
 import { walkPace } from "../../skills/kit/world3d/avatar/walk";
 import type { Group, Mesh, Object3D } from "three";
@@ -61,6 +62,8 @@ export interface HomeHandle extends PlaceHandle {
   zoom(factor: number): void;
   /** Bedtime: Koda lies down in bed and sleeps, the room goes dark but for the lamp; or wakes and gets up. */
   sleep(on: boolean): void;
+  /** SC10-07: the time of day outside (phone clock): the window's sky and how dim the room is. Sleep still darkens it fully. */
+  setPhase(phase: DayPhase): void;
   /** Put Koda at a spot at once (the room was rebuilt, e.g. new clothes). */
   standAt(spot: SpotId): void;
   /**
@@ -223,7 +226,18 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
 
   /* Window on the left wall: sky, frame and curtains that move a little. */
   const pane = group(FLOOR.left + 0.02, 1.6, 0.9);
-  add(pane, new BoxGeometry(0.04, 1.0, 1.2), "#bfe6ff", 0.01, 0, 0, { glow: "#a5dcff", shadow: false });
+  const glass = add(pane, new BoxGeometry(0.04, 1.0, 1.2), "#bfe6ff", 0.01, 0, 0, { glow: "#a5dcff", shadow: false });
+  /* SC10-07: the window shows the sky outside; its own material, so nothing else changes colour with it. */
+  glass.material = (glass.material as InstanceType<typeof Standard>).clone();
+  const WINDOW_SKY: Record<DayPhase, { color: string; glow: string }> = {
+    morning: { color: "#e0e7ff", glow: "#c7d2fe" },
+    day: { color: "#bfe6ff", glow: "#a5dcff" },
+    evening: { color: "#fbcfe8", glow: "#f472b6" },
+    night: { color: "#1e1b4b", glow: "#312e81" },
+  };
+  /** How dim the room is at each time of day (0 bright … 1 asleep); never so dim a child can't play. */
+  const PHASE_DUSK: Record<DayPhase, number> = { morning: 0.1, day: 0, evening: 0.3, night: 0.55 };
+  let phaseDusk = 0;
   for (const [y, h, w] of [[0.52, 0.08, 1.3], [-0.52, 0.08, 1.3]] as const) add(pane, new BoxGeometry(0.08, h, w), "#ffffff", 0.03, y, 0);
   for (const z of [-0.62, 0, 0.62]) add(pane, new BoxGeometry(0.08, 1.04, 0.06), "#ffffff", 0.03, 0, z);
   for (const z of [-0.78, 0.78]) {
@@ -677,6 +691,13 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
         void koda.yay();
       }
     },
+    setPhase(phase) {
+      phaseDusk = PHASE_DUSK[phase];
+      const look = WINDOW_SKY[phase];
+      const m = glass.material as InstanceType<typeof Standard>;
+      m.color.set(look.color);
+      m.emissive.set(look.glow);
+    },
     sleep(on) {
       interruptRoutine();
       /* Waking when Koda is not asleep (a tap sent Koda off already): leave Koda be. */
@@ -1001,9 +1022,10 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
       }
       door.update(dt);
       /* Night falls (or the morning comes) softly. */
-      const wantDusk = night ? 1 : 0;
+      const wantDusk = night ? 1 : phaseDusk;
       if (dusk !== wantDusk) {
-        dusk = motion ? Math.max(0, Math.min(1, dusk + Math.sign(wantDusk - dusk) * dt / 1.2)) : wantDusk;
+        const stepped = dusk + Math.sign(wantDusk - dusk) * dt / 1.2;
+        dusk = motion && Math.abs(wantDusk - dusk) > dt / 1.2 ? Math.max(0, Math.min(1, stepped)) : wantDusk;
         sky.intensity = 1.35 - dusk * 0.95;
         sun.intensity = 1.9 - dusk * 1.75;
         for (const d of drawn.values()) d.built.dusk?.(dusk);

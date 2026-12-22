@@ -1,3 +1,7 @@
+import { usePracticeSetup } from "../internal/practice";
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -388,7 +392,7 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
 }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: BlockSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<BlockSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const copy = playCopy(params);
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
@@ -407,8 +411,9 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
-      [params],
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        used => buildQuestion(setup, index, used)),
+      [params, setup],
     ),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
@@ -426,7 +431,10 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     setBuilt(question.start);
@@ -555,12 +563,17 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    [question.a, question.b],
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     /*
      * The block to reach for next: the biggest place still short of the target.
      *
@@ -588,7 +601,7 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
       Math.abs(built.tens - question.start.tens) +
       Math.abs(built.ones - question.start.ones),
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -606,6 +619,9 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (JSON.stringify(built) !== JSON.stringify(question.start)) ? restart : undefined
@@ -621,6 +637,7 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         {scaffold && !question.trades && (
           <p className="text-center text-sm font-bold text-ink/60 tabular-nums">
@@ -731,6 +748,7 @@ export const BlockYard: React.FC<ActivityProps<BlockYardParams>> = ({
           </motion.button>
         </div>
       </div>
+      </>}
     </SkillRound>
   );
 };

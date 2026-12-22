@@ -1,6 +1,6 @@
 # Koda Smart City learning plan
 
-**Status · 2026-12-21** — SC1–SC4 are closed and live (`8e23bd75`). Kakada is building SC5. Classic revision 3 is the first map. C4 Phnom Penh and M3.2 are still on hold. See the [Classic handoff and device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
+**Status · 2026-12-22** — SC1–SC6, SC9 and SC10 are closed and live. SC5 passed the owner's phone check on 2026-12-22. SC6 (Kakada) closed with its bilingual phone review. SC10 closed: time of day, opening hours, holidays, the admin Events page, the City time settings, Home following the clock, and residents skipping closed places. SC12a (City Studio) is built (2026-12-22) and waits for the owner's phone check. Next: SC8 for B. Classic revision 3 is the first map. C4 Phnom Penh and M3.2 are still on hold. See the [Classic handoff and device checks](KODA_CITY_ONLINE_FRIENDS_BUILD_PLAN.md).
 
 **Team delivery** — Follow the [two-developer GitHub handoff](KODA_SMART_CITY_TEAM_PLAN.md#github-handoff). Two tracks run side by side. **A (owner)** builds the learning track: SC9, SC10, SC12a, and SC7 once M3.2 resumes. **B (Kakada)** builds the street track: SC5, SC6 and SC8. Both build SC11 and SC12b. Each reviews the other's pull requests.
 
@@ -76,7 +76,7 @@ Before rollout, compare a Classic pilot with the existing direct learning flow o
 
 Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trips. Join the two tracks at SC2-05 after SC1 acceptance and SC2-04. Start SC3 after SC2 acceptance. Start with the current Classic map, both languages, direct navigation, learner isolation and phone performance checks.
 
-**Revised order · 2026-12-21** — After SC4 the work splits into two tracks that don't wait on each other. Learning track (A): SC9, then SC10, then SC12a. Street track (B): SC5, then SC6, then SC8. SC11 follows once SC6 and SC8 add crowds and traffic. SC12b (map authoring) comes last. SC7 starts only when the owner resumes M3.2. SC12 was split because place content doesn't depend on map editing.
+**Revised order · 2026-12-21** — After SC4 the work splits into two tracks that don't wait on each other. Learning track (A): SC9, then SC10, then SC12a, then SC13 (added 2026-12-22). Street track (B): SC5, then SC6, then SC8. SC11 follows once SC6 and SC8 add crowds and traffic. SC12b (map authoring) comes last. SC7 starts only when the owner resumes M3.2. SC12 was split because place content doesn't depend on map editing.
 
 | Phase | Scope | Complete when |
 | --- | --- | --- |
@@ -84,21 +84,37 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [x] SC2 | Smart destinations and routes | A selected task survives a redirect, bridge closure or venue change. Direct start remains available without a viable route. |
 | [x] SC3 | Arrival, queues and return | Two learners can share a doorway without pushing. Start, defer, interrupt, resume and return Home all preserve correct progress. |
 | [x] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
-| [ ] SC5 | Camera and destination UI (B · Kakada; tickets SC5-00..05) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
-| [ ] SC6 | Resident schedules (B · Kakada, after SC5; tickets SC6-00..04) | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
+| [x] SC5 | Camera and destination UI (B · Kakada; closed 2026-12-22, owner phone check passed) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
+| [x] SC6 | Resident schedules (B · Kakada, closed 2026-12-22; tickets SC6-00..04) | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
 | [ ] SC7 | Optional study together (A; waits for the owner to resume M3.2) | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
-| [ ] SC8 | Traffic and transport (B · Kakada, after SC6) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
-| [ ] SC9 | Recommendations, reflection and growth (A · next; tickets SC9-00..04) | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
-| [ ] SC10 | Time, weather and events (A, after SC9) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
+| [ ] SC8 | Traffic and transport (B · Kakada, next) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
+| [x] SC9 | Recommendations, reflection and growth (A; closed 2026-12-21, live `4e910cad`) | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
+| [x] SC10 | Time and events, rule-based; weather skipped by the owner (A, closed 2026-12-22) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
 | [ ] SC11 | District loading and simulation at scale (A + B, after SC6 and SC8) | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
-| [ ] SC12a | City Studio: place content (A, after SC10) | Authors add facts and short tasks per place in English and Khmer, with a topic, age range and Art picture. They preview and publish without changing learner records. The 20 sign facts move here, and the SC4 credit rule holds. |
+| [ ] SC12a | City Studio: place content (A, after SC10) | Built 2026-12-22, phone check pending. Authors add facts and short tasks per place in every content language (a list the admin grows; a child sees only their chosen language), with a topic, age range and Art picture. They preview and publish without changing learner records. The 20 sign facts move here, and the SC4 credit rule holds. |
 | [ ] SC12b | City Studio: maps and activities (A + B, last) | Authors can assign approved activities, preview routes, validate content and publish or roll back a revision without changing learner records. Coordinate with C10. |
+| [ ] SC13 | A city that grows and visits that come and go (A; added and built 2026-12-22, SC13-00..04 done, owner phone check pending) | A child has a reason to return each day. What they learned today grows a place overnight, a visitor or event is in the city for today only, and the evening shows what is coming tomorrow. A missed visit comes back later, nothing shrinks, and there is no streak. Each visit is a real lesson with 2–5 questions. Coins come only from that lesson. |
 
 **Owner idea for later steps · 2026-12-21** — Each place teaches its own things: the Library has reading facts and finds, the Shop has money tasks. Each child gets a few a day, picked by their interests and age. The idea came from focus apps that have a quiet library room. Mock: [Koda goes to the Library](https://claude.ai/artifact/23JhXFdkyGuzvKUw1a7iJ2). It adds no new step and changes no order:
 - **SC7:** quiet reading time inside the Library. Koda sits at a table, a 10-minute timer runs, and approved friends read nearby with chat off. Progress stays individual, and the time counts as normal Books reading.
 - **SC9:** "Today at the Library" door card, with each child's items picked by interests and age. The parent journal shows what was read.
 - **SC12a:** authors add facts and tasks per place, with a picture from the Art page, and publish them. The 20 sign facts move here.
 - **SC4's rule holds:** place facts and signs pay no coins, XP or plan credit.
+
+**SC13 · A city that grows, and visits that come and go · 2026-12-22** — The owner found the City pleasant but not engaging enough: the child gets little reason to come back tomorrow. SC13 gives three daily reasons to come back. It doesn't wait on SC8 and changes no other step. Mock: [City that grows](https://claude.ai/artifact/LxwZEwKFATyiqsGHNJ2F2L).
+- **It grows overnight.** Each place grows from learning in its subject: the Library's reading tree from books, the Shop's stalls from money and maths, the Science Lab's gadgets from science, and the School garden from maths. A place grows at most once a night, and the child sees it the next morning ("While you slept, your city grew"). The next stage shows as a dotted shape at the door, so the child knows what one more lesson brings. A My city view shows each place's stage and what it needs next.
+- **Visits are for today only.** One visitor or event is in the city each day, for example a storyteller at the Library until 18:00 or a hot-air balloon at the Park until noon. Each week also has one day event (Market Day at the Shop) and one night event (Star night at the Park). Every visit is a real lesson with 2–5 questions.
+- **The evening shows tomorrow.** In the evening the City shows what arrives tomorrow and this week. A parent can be reminded through the existing parent notifications.
+- **A Visitors book.** It lists each visitor or event as met, today, coming soon or comes back later (for example "5 of 12 met this month").
+- **Rules:**
+  - Missing a day costs nothing. A missed visit comes back in a later cycle, nothing shrinks or dies, there is no streak, and the City never says "you missed it".
+  - Growth and Visitors book pages are free. Coins come only from the lesson itself, which keeps the SC4 credit rule.
+  - Visits never fall during school hours or after the parent's bedtime setting (SC10's clock and the plan's quiet times). Parents can see the week ahead.
+  - A child's city is private. A buddy visit later is parent-controlled, under the SC7 and friends rules.
+  - Visits and growth stages are content. Authors add them in City Studio in every content language, as in SC12a.
+- **Real-life places and design (owner, 2026-12-22):** SC13 is built in the real 3D City, not as flat pictures. Places and objects look like real Cambodian places, for example a pagoda-style library, a fresh market with real fruit, mango trees and a tuk-tuk. Growth stages are 3D kit pieces in the existing City style, and visitors are 3D people like the residents. The mock's drawings are placeholders. Before SC13-01, build one place (the Library reading tree, stage by stage) in the real City and get the owner's OK on phone screenshots.
+
+**SC13 local handoff · 2026-12-22** — Built from `eb23c2c8` on `sc13/00-growth`. The owner accepted the Library tree for now. [Screenshots and phone checklist](city/sc13/README.md) cover the mint outline, four growing places, visiting lessons, Visitors book and Studio. The physical phone check is open. No deployment or real parent messages were sent.
 
 **Provisional scale targets** — Test toward 100+ destinations, 20+ districts, 1,000+ objects, 500+ activities and 200+ simulated residents per city, with 20+ layouts in the catalog. These are design targets. Start measuring from SC1. Load nearby districts and simplify distant residents before increasing counts. Reuse the same activity catalog, learning records and permissions across maps.
 

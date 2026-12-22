@@ -12,6 +12,7 @@ export interface UIAnswerFlashProps {
   title: string;
   /** One short sentence. */
   message?: string;
+  retryVisual?: React.ReactNode;
   /** Shown as a reward chip, e.g. 20 for "+20 XP". */
   xpEarned?: number;
   /** The primary action. */
@@ -50,6 +51,7 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
   reaction,
   title,
   message,
+  retryVisual,
   xpEarned,
   actionLabel,
   onAction,
@@ -70,7 +72,7 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
     <div className={s.layer}>
       <div className={s.scrim} aria-hidden="true" />
       <div
-        className={`${s.card(tone)}${showMascot ? " koda-ask-glass max-h-[calc(100dvh-2rem-env(safe-area-inset-bottom))] overflow-y-auto" : ""}`}
+        className={`${s.card(tone)}${showMascot ? " koda-ask-glass max-h-[calc(100dvh-2rem-env(safe-area-inset-bottom))] overflow-y-auto" : retryVisual ? "max-h-[90dvh] overflow-y-auto" : ""}`}
         role="status"
         aria-live="polite"
       >
@@ -81,6 +83,7 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
           </span>
         )}
         <p className={s.title}>{title}</p>
+        {retryVisual}
         {message && (
           <p className={showMascot ? "koda-ask-frost mt-3 rounded-2xl border px-4 py-3 text-base leading-relaxed text-ink" : s.message}>
             {message}

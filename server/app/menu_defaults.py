@@ -70,6 +70,10 @@ DEFAULT_MENU: list[dict] = [
     # as Rebus Studio: a Content creator (a teacher) drafts, the owner publishes.
     {"itemId": "puzzle-studio", "label": "Puzzle Studio", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 44},
+    # SC12a: City Studio, facts, questions and small tasks for each Koda City place.
+    # Same gate as Puzzle Studio: a Content creator drafts, the owner publishes.
+    {"itemId": "city-studio", "label": "City Studio", "icon": "art:menu-library-studio",
+     "requires": "content:write", "order": 44},
     # The Language Studio: language courses, their units and stops, checked
     # item by item. Editors (`content:write`) check; only the owner publishes.
     {"itemId": "khmer-path-studio", "label": "Language Studio", "icon": "art:menu-library-studio",
@@ -108,6 +112,10 @@ DEFAULT_MENU: list[dict] = [
     # family's children can buy.
     {"itemId": "shop-studio", "label": "Shop Studio", "icon": "shop", "badge": "Shop",
      "requires": "system:write", "order": 56},
+    # SC10-05: Koda City's holidays and one-time events, by country. Same right
+    # as Admin: it changes what every family's City shows.
+    {"itemId": "city-events", "label": "Events", "icon": "calendar",
+     "requires": "system:write", "order": 57},
     {"itemId": "admin", "label": "Admin", "icon": "art:menu-admin", "badge": "Manage",
      "requires": "system:write", "order": 58},
     # Permanent deletes of accounts, XP and studio content. The page and its
@@ -134,6 +142,7 @@ LEGACY_ICONS: dict[str, str] = {
     "library-studio": "pen",
     "rebus-studio": "pen",
     "puzzle-studio": "pen",
+    "city-studio": "pen",
     "khmer-path-studio": "pen",
     "trace-studio": "pencil",
     "users": "users",

@@ -1,3 +1,4 @@
+import { installCityGrowth } from "./lib/cityGrowthStore";
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {MotionConfig} from 'motion/react';
@@ -25,6 +26,7 @@ blockPinchZoom();
 installChunkRecovery();
 /* Every finished round and book pays coins through one place (`lib/coinEarner.ts`). */
 installCoinEarner();
+installCityGrowth();
 
 /* `<html lang dir>` follows the chosen language from the first paint, so the
    right font and the right screen-reader voice are picked before React runs. */

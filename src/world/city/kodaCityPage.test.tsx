@@ -1,16 +1,38 @@
 import * as residents from "./residents";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PreferencesAPI } from "../../lib/preferences";
+import { CITY_ACTIVITIES } from "./activities";
 import { KodaCityPage } from "./KodaCityPage";
+import { resetCityCards } from "./cityCardsStore";
 import { CoinLedger } from "../../lib/coinLedger";
 import { XpLedger } from "../../lib/xpLedger";
 
 const webgl = vi.hoisted(() => ({ on: false }));
+/* SC10-03: the child's sign-up country, laid over the real session hook. */
+const who = vi.hoisted(() => ({ country: undefined as string | undefined }));
+vi.mock("../../lib/sync", async (load) => {
+  const actual = await load<typeof import("../../lib/sync")>();
+  return {
+    ...actual,
+    useSession: () => {
+      const session = actual.useSession();
+      return who.country ? ({ ...(session ?? {}), country: who.country } as typeof session) : session;
+    },
+  };
+});
 vi.mock("../../skills/kit/world3d/supportsWebGL", () => ({ supportsWebGL: () => webgl.on }));
 
 beforeEach(() => {
   localStorage.clear();
+  resetCityCards();
+  PreferencesAPI.update({ language: "en" });
   webgl.on = false;
+  /* SC10: the City follows the clock (fun places close at night), so every test starts at noon on an ordinary day. */
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date(2027, 0, 10, 12, 0) });
+});
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const open = () => {
@@ -91,6 +113,27 @@ describe("Koda City", () => {
   it("shows the place the child chose at home, ready to go in", async () => {
     render(<KodaCityPage to="library" onBack={vi.fn()} onOpen={vi.fn()} />);
     expect(await screen.findByRole("heading", { name: "Go into Library?" })).toBeTruthy();
+  });
+
+  it("shows one optional City Studio card at the door, in the child's language only (SC12a)", async () => {
+    PreferencesAPI.update({ language: "km" });
+    localStorage.setItem("koda_city_cards_v1", JSON.stringify([{
+      id: "library-free", kind: "question", place: "library", topics: [], ages: null,
+      text: { en: "Does a library lend books for free?", km: "តើបណ្ណាល័យឱ្យខ្ចីសៀវភៅដោយមិនគិតថ្លៃទេ?" },
+      choices: [{ text: { en: "Yes", km: "បាទ/ចាស" } }, { text: { en: "No", km: "ទេ" } }], answer: 0, after: {}, picture: "",
+    }]));
+    resetCityCards();
+    render(<KodaCityPage to="library" onBack={vi.fn()} onOpen={vi.fn()} />);
+    expect(await screen.findByText("តើបណ្ណាល័យឱ្យខ្ចីសៀវភៅដោយមិនគិតថ្លៃទេ?")).toBeTruthy();
+    expect(screen.queryByText("Does a library lend books for free?")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "ទេ" }));
+    expect(screen.getByText("មិនទាន់ត្រូវទេ។ សាកម្ដងទៀត!")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "បាទ/ចាស" }));
+    expect(screen.getByText("ត្រូវហើយ!")).toBeTruthy();
+    // Optional and unpaid: Go in is still there, and no coins or XP moved.
+    expect(screen.getByRole("button", { name: "ចូល" })).toBeTruthy();
+    expect(CoinLedger.balance("")).toBe(0);
+    PreferencesAPI.update({ language: "en" });
   });
 
   it("with 3D, waits while the City loads, and asks at once only if 3D then fails", async () => {
@@ -188,5 +231,121 @@ describe("Koda City", () => {
     const { onBack } = open();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(onBack).toHaveBeenCalled();
+  });
+});
+
+describe("opening hours (SC10-02)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    PreferencesAPI.update({ language: "en" });
+  });
+  const at = (h: number) => vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date(2027, 0, 10, h, 0) });
+  const choose = (places: string, name: string) => {
+    fireEvent.click(screen.getByRole("button", { name: places }));
+    fireEvent.click(screen.getByRole("menuitem", { name: new RegExp(`^${name}`) }));
+  };
+
+  it("shuts the Shop at night, says when it opens, and never goes in", async () => {
+    at(21);
+    const { onOpen } = open();
+    choose("Places", "Shop");
+    expect(await screen.findByText("Shop is closed now")).toBeTruthy();
+    expect(screen.getByText(/^It opens at 7:00/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Go in" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "OK" }));
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("keeps Koda School open at night", async () => {
+    at(21);
+    const { onOpen } = open();
+    choose("Places", "Koda School");
+    fireEvent.click(await screen.findByRole("button", { name: "Go in" }));
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "learn" }, "school"));
+  });
+
+  it("follows the admin's fun-place hours", async () => {
+    const { cacheSystemSetting } = await import("../../lib/sync/system");
+    cacheSystemSetting("world.funPlaces.close", "22:00");
+    cacheSystemSetting("world.funPlaces.open", "8:30");
+    try {
+      at(21);
+      open();
+      choose("Places", "Shop");
+      expect(await screen.findByRole("button", { name: "Go in" })).toBeTruthy();
+      cleanup();
+      at(23);
+      open();
+      choose("Places", "Shop");
+      expect(await screen.findByText(/^It opens at 8:30/)).toBeTruthy();
+    } finally {
+      cacheSystemSetting("world.funPlaces.close", "19:30");
+      cacheSystemSetting("world.funPlaces.open", "7:00");
+    }
+  });
+
+  it("opens the Shop by day", async () => {
+    at(12);
+    open();
+    choose("Places", "Shop");
+    expect(await screen.findByRole("button", { name: "Go in" })).toBeTruthy();
+  });
+
+  it("says it in Khmer", async () => {
+    at(21);
+    PreferencesAPI.update({ language: "km" });
+    open();
+    choose("កន្លែង", "ហាង(?!កាហ្វេ)");
+    expect(await screen.findByText("ហាង បិទហើយ")).toBeTruthy();
+    expect(screen.getByText(/^នឹងបើកវិញម៉ោង /)).toBeTruthy();
+  });
+
+  it("gives hours only to fun places, never to a learning place", () => {
+    const withHours = Object.entries(CITY_ACTIVITIES).filter(([, a]) => a.hours).map(([id]) => id).sort();
+    expect(withHours).toEqual(["funpark", "shop", "sports"]);
+  });
+});
+
+describe("holidays in the City (SC10-03)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    who.country = undefined;
+    PreferencesAPI.update({ language: "en" });
+  });
+  const on = async (day: Date, country: string | undefined) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: day });
+    who.country = country;
+  };
+
+  it("offers the day's holiday for the child's country, and its fact card is optional", async () => {
+    await on(new Date(2027, 10, 9, 12), "KH");
+    const { onOpen } = open();
+    fireEvent.click(screen.getByRole("button", { name: "Independence Day" }));
+    expect(screen.getByText("Cambodia became independent on 9 November 1953.")).toBeTruthy();
+    expect(screen.getByText("Holiday today")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.queryByText("Cambodia became independent on 9 November 1953.")).toBeNull());
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("shows another country's holiday only to that country", async () => {
+    await on(new Date(2027, 10, 9, 12), "US");
+    open();
+    expect(screen.queryByRole("button", { name: "Independence Day" })).toBeNull();
+  });
+
+  it("says it in Khmer", async () => {
+    await on(new Date(2027, 3, 15, 12), "KH");
+    PreferencesAPI.update({ language: "km" });
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "ចូលឆ្នាំខ្មែរ" }));
+    expect(screen.getByText(/^ចូលឆ្នាំខ្មែរ មានបីថ្ងៃ/)).toBeTruthy();
+    expect(screen.getByText("ថ្ងៃនេះជាថ្ងៃបុណ្យ")).toBeTruthy();
+  });
+
+  it("shows nothing extra on an ordinary day", async () => {
+    await on(new Date(2027, 2, 3, 12), "KH");
+    open();
+    expect(screen.queryByRole("button", { name: /Independence|New Year/ })).toBeNull();
   });
 });

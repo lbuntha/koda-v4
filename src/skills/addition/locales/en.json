@@ -1,4 +1,254 @@
 {
+  "worked": {
+    "moves": "Moves: {count}",
+    "equalPaths": "Both methods use the same number of steps.",
+    "sum": "What is {a} plus {b}?",
+    "more": "How many more does {a} need to reach {total}?",
+    "total": "The total is {total}.",
+    "missing": "The missing number is {b}.",
+    "switch": "How can we switch {a} and {b}?",
+    "familyQ": "What four facts use {a}, {b} and {total}?",
+    "familyA": "Two addition facts and two subtraction facts use the same three numbers.",
+    "estimateQ": "About how much is {a} plus {b}?",
+    "estimateA": "About {total}.",
+    "claim": "Could {a} plus {b} be {claim}?",
+    "high": "That is too high. We expect about {total}.",
+    "chainQ": "Find the total of {list}.",
+    "joinQ": "Dara has {a} mangoes. He gets {b} more. How many now?",
+    "ppwQ": "There are {a} red balls and {b} blue balls. How many balls in all?",
+    "change_unknownQ": "Dara had {a} shells. Now he has {total}. How many did he get?",
+    "start_unknownQ": "Sokha got {b} more stars. Now she has {total}. How many did she have at first?",
+    "startA": "She started with {a}.",
+    "compareQ": "Dara has {a} books. Sokha has {b} more than Dara. How many books does Sokha have?",
+    "multi_stepQ": "Dara had {a} marbles. He got {b} more, then {c} more. How many now?",
+    "routesQ": "Which way takes fewer steps for {a} plus {b}?",
+    "routesA": "Making ten takes fewer steps.",
+    "paper": "Choose a method that fits these numbers.",
+    "paperCompare": "Which method has fewer steps?",
+    "countPaper": "How many dots are there altogether?",
+    "count": {
+      "first": "Count the first group.",
+      "next": "Keep counting in the second group.",
+      "finish": "The last number tells how many in all."
+    },
+    "combine": {
+      "first": "Look at both groups.",
+      "next": "Bring the groups together.",
+      "finish": "Count each dot once."
+    },
+    "on": {
+      "first": "Start with the first number.",
+      "next": "Count one more for each dot.",
+      "finish": "Stop after the last dot."
+    },
+    "larger": {
+      "first": "Find the bigger number.",
+      "next": "Start there and count on.",
+      "finish": "Use the smaller number to count the hops."
+    },
+    "zero": {
+      "first": "Find the group with dots.",
+      "next": "The other group is empty.",
+      "finish": "Adding zero keeps the number the same."
+    },
+    "one": {
+      "first": "Find the starting number.",
+      "next": "Add one dot.",
+      "finish": "Say the next number."
+    },
+    "fingers": {
+      "first": "Show the first number on one hand.",
+      "next": "Show the other number on your other hand.",
+      "finish": "Count all the raised fingers."
+    },
+    "frame": {
+      "first": "Count the dots already in the frame.",
+      "next": "Fill the next spaces from the left.",
+      "finish": "Count only the filled spaces."
+    },
+    "fill": {
+      "first": "Look for empty spaces.",
+      "next": "Put one dot in each gap.",
+      "finish": "Count only the new dots."
+    },
+    "whole": {
+      "first": "Find the two parts.",
+      "next": "Join them to make a whole.",
+      "finish": "Check that both parts are included."
+    },
+    "hop": {
+      "first": "Start at the first number.",
+      "next": "Move to the right by the second number.",
+      "finish": "Read the number where you land."
+    },
+    "blocks": {
+      "first": "Build the first number with tens and ones.",
+      "next": "Bring in the second set of blocks.",
+      "finish": "Count rods as tens and small blocks as ones."
+    },
+    "columns": {
+      "first": "Add the ones first.",
+      "next": "Add the tens next.",
+      "finish": "Keep each digit in its own column."
+    },
+    "up": {
+      "first": "Find two equal groups.",
+      "next": "Double the smaller number.",
+      "finish": "Add the one left over."
+    },
+    "down": {
+      "first": "Notice which group has one less.",
+      "next": "Double the bigger number.",
+      "finish": "Take away the extra one."
+    },
+    "bridge": {
+      "first": "Find the next round number.",
+      "next": "Count the distance up to it.",
+      "finish": "Check that the jump lands exactly there."
+    },
+    "split": {
+      "first": "How many more make ten?",
+      "next": "Take that many from the second group.",
+      "finish": "Add what is left to ten."
+    },
+    "parts": {
+      "first": "Split the first number by place.",
+      "next": "Split the second number the same way.",
+      "finish": "Match the parts with the same place value."
+    },
+    "known": {
+      "first": "Find a double close to this sum.",
+      "next": "See how much the second number changed.",
+      "finish": "Adjust the double by that much."
+    },
+    "family": {
+      "first": "Add the two smaller numbers.",
+      "next": "Switch their order and add again.",
+      "finish": "Subtract each part from the whole."
+    },
+    "swap": {
+      "first": "Look at the two numbers.",
+      "next": "Switch their places.",
+      "finish": "The total stays the same."
+    },
+    "pair": {
+      "first": "Look for two numbers that make ten.",
+      "next": "Put those two together first.",
+      "finish": "Add the numbers left over."
+    },
+    "adjust": {
+      "first": "Round the second number up.",
+      "next": "Add that round number.",
+      "finish": "Subtract the extra amount."
+    },
+    "tens": {
+      "first": "Count the tens in each group.",
+      "next": "Add the counts of tens.",
+      "finish": "Each ten is worth ten ones."
+    },
+    "hundreds": {
+      "first": "Count the hundreds in each group.",
+      "next": "Add the counts of hundreds.",
+      "finish": "Each hundred is worth ten tens."
+    },
+    "jump": {
+      "first": "Split the second number into tens and ones.",
+      "next": "Jump by the tens first.",
+      "finish": "Jump by the ones next."
+    },
+    "three": {
+      "first": "Add the ones.",
+      "next": "Add the tens.",
+      "finish": "Finish with the hundreds."
+    },
+    "partial": {
+      "first": "Add the tens together.",
+      "next": "Add the ones together.",
+      "finish": "Combine the two sums."
+    },
+    "trade": {
+      "first": "Count the ones in both groups.",
+      "next": "Trade ten ones for one ten.",
+      "finish": "Add that ten to the other tens."
+    },
+    "tradeTen": {
+      "first": "Count the tens.",
+      "next": "Trade ten rods for one hundred.",
+      "finish": "Keep the remaining tens."
+    },
+    "carry": {
+      "first": "Add the ones.",
+      "next": "Carry a ten when you have ten ones.",
+      "finish": "Include the carry when adding tens."
+    },
+    "cascade": {
+      "first": "Carry from ones to tens.",
+      "next": "Include that carry in the tens.",
+      "finish": "Carry again into the hundreds."
+    },
+    "chain": {
+      "first": "Start with the first number.",
+      "next": "Add the next number.",
+      "finish": "Use each new total as your next start."
+    },
+    "estimate": {
+      "first": "Round the first number.",
+      "next": "Round the second number.",
+      "finish": "Add the rounded numbers."
+    },
+    "reasonable": {
+      "first": "Round both numbers.",
+      "next": "Add to find a nearby total.",
+      "finish": "Compare the given answer with your estimate."
+    },
+    "missingPart": {
+      "first": "Find the whole and the part you know.",
+      "next": "Count up from the known part.",
+      "finish": "How many steps did you take?"
+    },
+    "join": {
+      "first": "Find how many there were at first.",
+      "next": "Find how many came next.",
+      "finish": "Add both groups."
+    },
+    "start": {
+      "first": "Find the final amount.",
+      "next": "Take away what was added.",
+      "finish": "Check by adding it back."
+    },
+    "compare": {
+      "first": "Start with the smaller group.",
+      "next": "Match it in the larger group.",
+      "finish": "Add only the extra part."
+    },
+    "multi": {
+      "first": "Find the starting amount.",
+      "next": "Add the first change.",
+      "finish": "Use that new total for the next change."
+    },
+    "routes": {
+      "first": "Look for a number near ten or a double.",
+      "next": "Compare the moves in each method.",
+      "finish": "Count which uses fewer steps."
+    }
+  },
+  "doubleLesson": {
+    "retry": "Count the top row. Keep counting on the bottom row.",
+    "first": "Tap each dot in the top row.",
+    "next": "Keep counting on the bottom row.",
+    "finish": "What number comes next? Give the total.",
+    "dot": "Tap the glowing dot",
+    "tip": "Both rows have the same number of dots.",
+    "check": "Count each dot once. Keep going when you change rows.",
+    "label": "Two rows of {n} dots",
+    "question": "What is {n} plus {n}?",
+    "top": "Start with {n} dots.",
+    "bottom": "Add another row of {n}. The rows match.",
+    "count3": "Keep counting from three. Four, five, six.",
+    "count4": "Keep counting from four. Five, six, seven, eight.",
+    "solution": "Double {n} is {total}.",
+    "back": "Now you try"
+  },
   "listAnd": "{a} and {b}",
   "greatAdding": "Great adding!",
   "strategy": {
@@ -150,6 +400,7 @@
     "slotFirstLot": "the first lot added",
     "slotSoFar": "what there was after the first lot",
     "slotSecondLot": "the second lot added",
+    "firstStep": "{text} First, how many were there after the first change?",
     "secondStep": "{text} — and after the second lot?",
     "moveJoin": "It grows. Add what arrived to what there was.",
     "movePpw": "Two parts, one whole. Put the parts together.",

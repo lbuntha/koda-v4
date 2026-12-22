@@ -974,3 +974,67 @@ it("walks from the controls through the real scene and waits for explicit study"
     c.dispose();
   }
 });
+
+describe("time of day in the City (SC10-01)", () => {
+  it("lights the lamps and the stars at night, and says the phase", () => {
+    const onPhase = vi.fn();
+    const { city: c, ctx } = city(false, { phase: "night", onPhase, visitors: [] });
+    c.update(0.1, 0);
+    const bulbs = ctx.scene.getObjectByName("city-lamp-bulb") as three.Mesh;
+    expect((bulbs.material as three.MeshStandardMaterial).emissiveIntensity).toBeGreaterThan(1.5);
+    expect(ctx.scene.getObjectByName("sky-stars")!.visible).toBe(true);
+    expect(onPhase).toHaveBeenCalledWith("night");
+    c.dispose();
+    expect(ctx.scene.getObjectByName("sky-stars")).toBeUndefined();
+  });
+
+  it("keeps the day sky by day, with lamps at rest", () => {
+    const { city: c, ctx } = city(false, { phase: "day", visitors: [] });
+    c.update(0.1, 0);
+    expect(ctx.scene.getObjectByName("sky-stars")!.visible).toBe(false);
+    expect(`#${(ctx.scene.background as three.Color).getHexString()}`).toBe("#bde4fb");
+    c.dispose();
+  });
+});
+
+describe("holidays in the City (SC10-03)", () => {
+  it("hangs each event's look round the plaza once, and nothing on an ordinary day", async () => {
+    const { CITY_EVENTS } = await import("../../skills/kit/world3d/time/events");
+    const xmas = CITY_EVENTS.filter((e) => e.look === "tree");
+    const { city: c, ctx } = city(false, { events: [...xmas, CITY_EVENTS.find((e) => e.id === "khmer-new-year")!], visitors: [] });
+    expect(ctx.scene.getObjectsByProperty("name", "decor-tree")).toHaveLength(1);
+    expect(ctx.scene.getObjectByName("decor-flags")).toBeTruthy();
+    c.dispose();
+    const plain = city(false, { visitors: [] });
+    expect(plain.ctx.scene.getObjectByName("decor-flags")).toBeUndefined();
+    plain.city.dispose();
+  });
+});
+
+describe("residents and opening hours (SC10-08)", () => {
+  it("asks whether each stop is open, so residents can skip closed places", () => {
+    const asked: string[] = [];
+    const { city: c } = city(true, { residentSeed: 7, isOpen: (place) => { asked.push(place); return true; } });
+    for (let i = 0; i < 1800; i++) c.update(1 / 30, i / 30);
+    expect(asked.length).toBeGreaterThan(0);
+    c.dispose();
+  });
+});
+
+it("updates all stage outlines and removes the visit without rebuilding or replacing the door", () => {
+  const { city: c, ctx } = city(false, { visitors: [] });
+  for (const id of ["library", "school", "science", "shop"] as const) {
+    const door = ctx.scene.getObjectByName("place:" + id)!;
+    const outlines = () => door.getObjectsByProperty("name", "next-stage").filter(o => o.visible);
+    for (const stage of [0,1,2,3]) {
+      c.showGrowth!(id,stage,false);
+      expect(outlines()).toHaveLength(stage === 3 ? 0 : 1);
+      expect(c.pickables().get("place:"+id)).toBe(door);
+    }
+  }
+  c.showVisit!("shop", "event");
+  expect(c.pickables().get("city-guest")?.visible).toBe(true);
+  c.showVisit!();
+  expect(c.pickables().has("city-guest")).toBe(false);
+  c.dispose?.();
+});

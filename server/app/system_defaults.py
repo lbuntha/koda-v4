@@ -11,6 +11,9 @@ setting needs something behind it, which is a release, not a row. The database
 holds the *values*; this holds what a value means.
 """
 
+import json
+from pathlib import Path
+
 from app.models.rebus import DEFAULT_REBUS_SETTINGS
 
 #: Types a setting's value may take.
@@ -23,7 +26,28 @@ from app.models.rebus import DEFAULT_REBUS_SETTINGS
 #: in a second one.
 SETTING_TYPES = ("bool", "text", "secret")
 
+SCHOOL = json.loads((Path(__file__).with_name("school_hours.json")).read_text())
+SCHOOL_CLOCKS = {
+    "world.school.start": "School starts",
+    "world.school.split": "Half-day split",
+    "world.school.end": "School ends",
+}
+
+
+def _school_row(key: str, value: bool | str, order: int) -> dict:
+    row = {
+        "settingId": key, "group": "Koda World", "order": order, "value": value,
+        "type": "text" if key in SCHOOL_CLOCKS else "bool",
+        "label": SCHOOL_CLOCKS.get(key, "School on " + key.split(".")[-1].title()),
+        "description": "City visits pause during school in the child's local time. The split separates morning and afternoon shifts.",
+    }
+    if key in SCHOOL_CLOCKS:
+        row["options"] = [f"{h:02}:{m:02}" for h in range(24) for m in (0, 15, 30, 45)]
+    return row
+
+
 DEFAULT_SETTINGS: list[dict] = [
+    *[_school_row(key, value, 132 + i) for i, (key, value) in enumerate(SCHOOL.items())],
     {
         "settingId": "learning.subjects",
         "group": "Learning",
@@ -697,6 +721,87 @@ DEFAULT_SETTINGS: list[dict] = [
         "type": "text",
         "value": DEFAULT_REBUS_SETTINGS.model_dump_json(),
         "order": 120,
+    },
+    {
+        "settingId": "content.languages",
+        "group": "Koda World",
+        "label": "Content languages",
+        "description": (
+            "The languages City cards and holidays are written in, and which are needed to publish. "
+            "Edited in City Studio; empty means English and Khmer."
+        ),
+        "type": "text",
+        "value": "",
+        "order": 124,
+    },
+    {
+        "settingId": "world.events",
+        "group": "Koda World",
+        "label": "City events",
+        "description": "Holidays and one-time events in Koda City, by country. Edited on the Events page; empty means the app's own list.",
+        "type": "text",
+        "value": "",
+        "order": 125,
+    },
+    {
+        "settingId": "world.time.morning",
+        "group": "Koda World",
+        "label": "City time: morning starts",
+        "description": "When Koda City’s sky turns to morning, on each child’s phone clock. Night ends here.",
+        "type": "text",
+        "value": "5:00",
+        "options": ["4:00", "4:30", "5:00", "5:30", "6:00", "6:30", "7:00", "7:30", "8:00"],
+        "order": 126,
+    },
+    {
+        "settingId": "world.time.day",
+        "group": "Koda World",
+        "label": "City time: day starts",
+        "description": "When the City’s full daylight starts.",
+        "type": "text",
+        "value": "10:00",
+        "options": ["8:00", "8:30", "9:00", "9:30", "10:00", "10:30", "11:00", "11:30", "12:00"],
+        "order": 127,
+    },
+    {
+        "settingId": "world.time.evening",
+        "group": "Koda World",
+        "label": "City time: evening starts",
+        "description": "When the sky turns pink and the street lamps come on.",
+        "type": "text",
+        "value": "17:30",
+        "options": ["16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"],
+        "order": 128,
+    },
+    {
+        "settingId": "world.time.night",
+        "group": "Koda World",
+        "label": "City time: night starts",
+        "description": "When the City turns dark, stars come out and Koda says it is time to rest soon.",
+        "type": "text",
+        "value": "19:30",
+        "options": ["18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00"],
+        "order": 129,
+    },
+    {
+        "settingId": "world.funPlaces.open",
+        "group": "Koda World",
+        "label": "Fun places open at",
+        "description": "When the Shop, Fun Park and Sports Center open. Learning places never close.",
+        "type": "text",
+        "value": "7:00",
+        "options": ["5:00", "5:30", "6:00", "6:30", "7:00", "7:30", "8:00", "8:30", "9:00", "9:30", "10:00"],
+        "order": 130,
+    },
+    {
+        "settingId": "world.funPlaces.close",
+        "group": "Koda World",
+        "label": "Fun places close at",
+        "description": "When the Shop, Fun Park and Sports Center close for the day.",
+        "type": "text",
+        "value": "19:30",
+        "options": ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00"],
+        "order": 131,
     },
     {
         "settingId": "system.notice",

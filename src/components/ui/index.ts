@@ -31,6 +31,7 @@ export * from "./UISubjectLessonCard";
 export * from "./UISpinner";
 export * from "./UIStatTile";
 export * from "./UITabs";
+export * from "./UILanguageTabs";
 export * from "./UIToggle";
 export * from "./UIForm";
 export * from "./UIPagination";

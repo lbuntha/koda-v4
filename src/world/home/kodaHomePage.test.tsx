@@ -104,6 +104,20 @@ describe("Koda's Home", () => {
     expect(screen.getByText(/^Moving: Bed\./)).toBeTruthy();
   });
 
+  it("says it is getting late at night, by the phone's clock and the admin's hours (SC10-07)", () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date(2027, 0, 10, 21, 0) });
+    try {
+      open();
+      expect(screen.getByText("It's getting late. Time to rest soon.")).toBeTruthy();
+      cleanup();
+      vi.setSystemTime(new Date(2027, 0, 10, 12, 0));
+      open();
+      expect(screen.queryByText("It's getting late. Time to rest soon.")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("opens a spot's panel, closes it, then Back leaves the home", () => {
     const { onBack } = open();
     fireEvent.click(screen.getByRole("button", { name: "My room" }));

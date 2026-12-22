@@ -1,3 +1,6 @@
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -188,20 +191,22 @@ export const promptFor = (q: StrategyQuestion, template?: string): string => {
 };
 
 
-/**
- * Not on paper.
- *
- * The question is four strategy cards, each showing its own working, and the
- * child picks between them — then the second step lays their choice beside
- * another and asks which was shorter. Printing that means printing the cards,
- * which is a worksheet somebody should design rather than one this can
- * approximate: reduced to a sentence it becomes "47 + 8. Which strategy?", a
- * question with no options and no markable answer.
- *
- * `null` keeps the lesson out of the printer and says why here, which is the
- * point of every technique declaring its own paper form.
- */
-export const printedFor = (): PrintedQuestion | null => null;
+export const printedFor = (q: StrategyQuestion): PrintedQuestion => ({
+  text: `${q.a} + ${q.b}. ${ta(q.paths ? "worked.paperCompare" : "worked.paper")}`,
+  answer: q.paths
+    ? q.paths.filter(p => p.lines.length === Math.min(...q.paths!.map(path => path.lines.length))).map(p=>p.name).join(" / ")
+    : q.options.filter(option=>q.fitting.includes(option.id)).map(option=>option.name).join(" / "),
+});
+
+export const methodFor = () => [ta("worked.routes.first"), ta("worked.routes.next"), ta("worked.routes.finish")];
+
+export const figureFor = (q: StrategyQuestion) => (
+  <ol className="list-decimal pl-5 text-sm">
+    {q.paths ? q.paths.map(path => (
+      <li key={path.id}>{path.name} · {path.lines.length}</li>
+    )) : q.options.map(option => <li key={option.id}>{option.name}</li>)}
+  </ol>
+);
 
 export function strategyHints(
   q: StrategyQuestion,
@@ -252,7 +257,8 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current, memory),
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        (used, memo) => buildQuestion(setup, index, used, memo), memory),
       [params],
     ),
     onComplete: (result) => {
@@ -271,7 +277,10 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     nudge.clear();
@@ -312,7 +321,7 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
 
   const judgePath = (id: string) => {
     if (round.feedback) return;
-    const correct = id === question.shorter;
+    const correct = question.paths!.find(path => path.id === id)?.lines.length === Math.min(...question.paths!.map(path => path.lines.length));
     const short = question.paths!.find((p) => p.id === question.shorter)!;
     const long = question.paths!.find((p) => p.id !== question.shorter)!;
     playChrome(koda, correct ? "success" : "error");
@@ -321,8 +330,8 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
       correct,
       given: id,
       errorKind: correct ? undefined : "unknown",
-      title: correct ? ta("strategyPicker.fewer") : ta("countAgain"),
-      message: ta("strategyPicker.pathsMessage", {
+      title: short.lines.length === long.lines.length ? ta("thatIsRight") : correct ? ta("strategyPicker.fewer") : ta("countAgain"),
+      message: short.lines.length === long.lines.length ? ta("worked.equalPaths") : ta("strategyPicker.pathsMessage", {
         count: short.lines.length,
         short: short.name,
         long: long.name,
@@ -356,16 +365,21 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    "compare_paths", question.id, practising, koda, round.useSupport,
+    [question.a, question.b], undefined, undefined, question.paths?.map(p => p.name + " · " + p.lines.length),
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     target: -1,
     progress: 0,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -383,6 +397,9 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onExit={koda.ui.exit}
       onReadAloud={
@@ -395,6 +412,7 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-5 sm:p-7 space-y-4`}>
           <p className="text-center text-4xl sm:text-5xl font-black tabular-nums text-ink">
@@ -435,7 +453,7 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
                   </ol>
                   {scaffold && (
                     <span className="block text-xs font-bold text-ink/45">
-                      {path.lines.length} {path.lines.length === 1 ? "step" : "steps"}
+                      {ta("worked.moves", { count: path.lines.length })}
                     </span>
                   )}
                 </motion.button>
@@ -470,6 +488,7 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({
           </div>
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };

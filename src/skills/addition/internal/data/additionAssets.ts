@@ -1,3 +1,4 @@
+import type { Interest } from "../../../../lib/interests";
 import { ta } from "../i18n";
 import { skillArtId } from "../../../../assets/svg/skillArt";
 
@@ -19,6 +20,7 @@ const art = (name: string) => skillArtId("addition", name);
 
 export interface Countable {
   id: string;
+  interests: Interest[];
   /** Plural, for prompts: "Touch each apple." In the language on screen. */
   readonly name: string;
   /** Singular, for a hint that names one: "one more apple". */
@@ -30,8 +32,9 @@ export interface Countable {
 }
 
 /** Names come from the catalog (`objects.*`), so each language writes its own. */
-const countable = (key: string, shape: Countable["shape"]): Countable => ({
+const countable = (key: string, shape: Countable["shape"], ...interests: Interest[]): Countable => ({
   id: art(key),
+  interests,
   get name() {
     return ta(`objects.${key}.many`);
   },
@@ -45,10 +48,10 @@ const countable = (key: string, shape: Countable["shape"]): Countable => ({
 });
 
 export const COUNTABLES: Countable[] = [
-  countable("apple", "round"),
-  countable("bead", "sphere"),
-  countable("block", "blocky"),
-  countable("balloon", "tall"),
-  countable("shell", "radial"),
-  countable("star", "peaked"),
+  countable("apple", "round", "food"),
+  countable("bead", "sphere", "shapes"),
+  countable("block", "blocky", "shapes"),
+  countable("balloon", "tall", "drawing"),
+  countable("shell", "radial", "nature"),
+  countable("star", "peaked", "shapes"),
 ];

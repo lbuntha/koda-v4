@@ -547,3 +547,114 @@ def test_furniture_preview_ships_switched_off():
     row = next(r for r in DEFAULT_SETTINGS if r["settingId"] == "world.furniturePreview")
     assert row["type"] == "bool"
     assert row["value"] is False
+
+
+# SC10-05 · City events, edited on the admin Events page.
+CITY_EVENTS = {"events": [
+    {"id": "pchum-ben", "country": "KH", "name": {"en": "Pchum Ben", "km": "ភ្ជុំបិណ្ឌ"},
+     "date": {"kind": "yearly", "starts": {"2027": "2027-10-05"}}, "days": 3, "look": "lanterns",
+     "fact": {"en": "A fact.", "km": "ការពិត។"}, "on": True},
+    {"id": "reading-week", "country": "all", "name": {"en": "Reading Week", "km": "សប្ដាហ៍អាន"},
+     "date": {"kind": "once", "start": "2027-03-01", "end": "2027-03-07"}, "days": 1, "look": "flags", "on": False},
+]}
+
+
+async def test_city_events_start_empty_and_are_an_operators_to_change(client, admin, owner):
+    """Empty means the app's own list; an operator saves a checked list that every device then reads."""
+    assert (await client.get("/system", headers=owner)).json()["world.events"] == ""
+    body = {"value": json.dumps(CITY_EVENTS)}
+    assert (await client.patch("/system/settings/world.events", json=body, headers=owner)).status_code == 403
+    assert (await client.patch("/system/settings/world.events", json=body, headers=admin)).status_code == 200
+    saved = json.loads((await client.get("/system", headers=owner)).json()["world.events"])
+    assert [e["id"] for e in saved["events"]] == ["pchum-ben", "reading-week"]
+    assert saved["events"][0]["date"] == {"kind": "yearly", "starts": {"2027": "2027-10-05"}}
+    assert "fact" not in saved["events"][1]
+
+
+@pytest.mark.parametrize("change", [
+    lambda e: e[0].update(id="Bad Id"),
+    lambda e: e[1].update(id="pchum-ben"),
+    lambda e: e[0].update(country="Cambodia"),
+    lambda e: e[0].update(days=0),
+    lambda e: e[0]["name"].update(km=""),
+    lambda e: e[1]["date"].update(end="2027-02-01"),
+    lambda e: e[0].update(date={"kind": "nthWeekday", "month": 11, "weekday": 4, "n": 0}),
+    lambda e: e[0].update(date={"kind": "moon"}),
+])
+async def test_invalid_city_events_are_rejected(client, admin, change):
+    events = json.loads(json.dumps(CITY_EVENTS))
+    change(events["events"])
+    result = await client.patch("/system/settings/world.events", json={"value": json.dumps(events)}, headers=admin)
+    assert result.status_code == 400
+
+
+async def test_city_time_is_a_choice_of_half_hours(client, admin, owner):
+    """SC10: the City's phase and fun-place hours are admin settings, one of the listed times."""
+    effective = (await client.get("/system", headers=owner)).json()
+    assert effective["world.time.night"] == "19:30" and effective["world.funPlaces.open"] == "7:00"
+    ok = await client.patch("/system/settings/world.time.night", json={"value": "20:00"}, headers=admin)
+    assert ok.status_code == 200
+    assert (await client.get("/system", headers=owner)).json()["world.time.night"] == "20:00"
+    bad = await client.patch("/system/settings/world.time.night", json={"value": "3:15"}, headers=admin)
+    assert bad.status_code == 400
+
+
+# SC12a · Content languages: a list the admin grows; events need each needed language.
+async def test_content_languages_default_to_english_and_khmer_and_can_grow(client, admin, owner):
+    assert (await client.get("/system", headers=owner)).json()["content.languages"] == ""
+    grown = {"languages": [
+        {"code": "en", "name": "English", "required": True},
+        {"code": "km", "name": "Khmer", "required": True},
+        {"code": "th", "name": "Thai", "required": False},
+    ]}
+    assert (await client.patch("/system/settings/content.languages", json={"value": json.dumps(grown)}, headers=owner)).status_code == 403
+    assert (await client.patch("/system/settings/content.languages", json={"value": json.dumps(grown)}, headers=admin)).status_code == 200
+    saved = json.loads((await client.get("/system", headers=owner)).json()["content.languages"])
+    assert [lang["code"] for lang in saved["languages"]] == ["en", "km", "th"]
+    # An event may now carry Thai too, and still needs only the needed languages.
+    events = json.loads(json.dumps(CITY_EVENTS))
+    events["events"][0]["name"]["th"] = "ภชุมบิณฑ์"
+    assert (await client.patch("/system/settings/world.events", json={"value": json.dumps(events)}, headers=admin)).status_code == 200
+    saved_events = json.loads((await client.get("/system", headers=owner)).json()["world.events"])
+    assert saved_events["events"][0]["name"]["th"] == "ภชุมบิณฑ์"
+
+
+@pytest.mark.parametrize("languages", [
+    [],
+    [{"code": "en", "name": "English", "required": False}],
+    [{"code": "en", "name": "English", "required": True}, {"code": "en", "name": "Again", "required": False}],
+    [{"code": "English", "name": "English", "required": True}],
+])
+async def test_bad_content_languages_are_rejected(client, admin, languages):
+    result = await client.patch("/system/settings/content.languages", json={"value": json.dumps({"languages": languages})}, headers=admin)
+    assert result.status_code == 400
+
+
+async def test_a_newly_needed_language_is_checked_on_events(client, admin):
+    needed = {"languages": [
+        {"code": "en", "name": "English", "required": True},
+        {"code": "km", "name": "Khmer", "required": True},
+        {"code": "th", "name": "Thai", "required": True},
+    ]}
+    assert (await client.patch("/system/settings/content.languages", json={"value": json.dumps(needed)}, headers=admin)).status_code == 200
+    result = await client.patch("/system/settings/world.events", json={"value": json.dumps(CITY_EVENTS)}, headers=admin)
+    assert result.status_code == 400
+    assert "th" in result.json()["error"]["message"]
+
+
+async def test_world_school_hours(client, admin, owner, db):
+    from datetime import date
+
+    from app.models.city_program import DEFAULT, school_hours, week_ahead
+
+    base = "/system/settings/world.school."
+    values = (await client.get("/system", headers=owner)).json()
+    assert [values["world.school." + key] for key in ["start", "split", "end"]] == ["07:00", "12:00", "17:00"]
+    assert values["world.school.saturday"] and not values["world.school.sunday"]
+    assert (await client.patch(base + "split", headers=owner, json={"value": "11:30"})).status_code == 403
+    assert (await client.patch(base + "split", headers=admin, json={"value": "18:00"})).status_code == 400
+    for key, value in [("start", "07:30"), ("split", "11:30"), ("end", "17:30"), ("sunday", True)]:
+        assert (await client.patch(base + key, headers=admin, json={"value": value})).status_code == 200
+    school = await school_hours(db)
+    assert "Market Day" not in week_ahead(DEFAULT, date(2026, 12, 20), {}, "en", school)
+    assert "Market Day" in week_ahead(DEFAULT, date(2026, 12, 20), {"schoolShift": "morning"}, "en", school)

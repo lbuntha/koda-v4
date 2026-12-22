@@ -41,3 +41,17 @@ export function visitLoop(day: readonly ResidentVisit[]) {
     return stop;
   };
 }
+
+/**
+ * SC10-08 · The next stop that is open now: a closed place (the Shop at night)
+ * is skipped; when every stop is closed there is no visit, just a stroll.
+ */
+export function openStop(next: () => ResidentVisit | undefined, isOpen: ((place: CityPlaceId) => boolean) | undefined, tries: number) {
+  return (): ResidentVisit | undefined => {
+    for (let i = 0; i < Math.max(1, tries); i++) {
+      const stop = next();
+      if (!stop || (isOpen?.(stop.place) ?? true)) return stop;
+    }
+    return undefined;
+  };
+}

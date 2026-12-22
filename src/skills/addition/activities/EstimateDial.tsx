@@ -1,3 +1,6 @@
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -292,7 +295,8 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current),
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        used => buildQuestion(setup, index, used)),
       [params],
     ),
     onComplete: (result) => {
@@ -311,7 +315,10 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     setRounded([null, null]);
@@ -429,16 +436,21 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    [question.a, question.b], question.unit, question.claim,
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     target: -1,
     progress: rounded.filter((v) => v !== null).length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -456,6 +468,9 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (rounded.some((r) => r !== null)) ? restart : undefined
@@ -471,6 +486,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         <div className={`${SCENE} p-5 sm:p-7 space-y-5`}>
           {estimating ? (
@@ -551,6 +567,16 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
           </p>
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };
+
+export const figureFor = (q: EstimateQuestion) => (
+  <div dir="ltr" className="space-y-1">
+    {[q.a,q.b].map((value,i) => {
+      const { below, above } = neighbours(value,q.unit);
+      return <p key={i} className="font-bold tabular-nums">{below} ← {value} → {above}</p>;
+    })}
+  </div>
+);

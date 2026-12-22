@@ -1,3 +1,7 @@
+import { usePracticeSetup } from "../internal/practice";
+import { useAdditionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import type { Pace } from "../../kit";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { ActivityProps , PrintedQuestion } from "../../types";
@@ -17,7 +21,7 @@ import { ADDEND_A, ADDEND_B, CHANGE, TOTAL } from "../internal/data/additionPale
 import { SCENE } from "../internal/data/additionLayout";
 import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
-import { isPractice, modeAt, type PracticeSetup } from "../../kit";
+import { isPractice, preferInterests, modeAt, type PracticeSetup } from "../../kit";
 import { NumberPad } from "../internal/ui/NumberPad";
 import { THINGS, twoNames, type Thing } from "../internal/data/storyCast";
 import { drawStory, pick, type StoryKind, type StoryNumbers } from "../internal/data/additionNumbers";
@@ -263,7 +267,7 @@ export const buildQuestion = (
       differenceRange: setup.differenceRange,
     });
     const names = twoNames(pick);
-    const thing = pick(THINGS);
+    const thing = pick(preferInterests(THINGS, item => item.interests, { skillId: "addition" }));
     const template = setup.stories?.length ? pick(setup.stories) : ta(FALLBACK_KEY[mode]);
     memo = {
       mode,
@@ -294,7 +298,7 @@ export const buildQuestion = (
 };
 
 export const promptFor = (q: StoryQuestion): string =>
-  q.step === 2 ? ta("story.secondStep", { text: q.text }) : q.text;
+  q.step ? ta(q.step === 1 ? "story.firstStep" : "story.secondStep", { text: q.text }) : q.text;
 
 /**
  * What the child is being asked to work out, per story type.
@@ -407,7 +411,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
 }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: StorySetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<StorySetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const copy = playCopy(params);
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
@@ -430,8 +434,9 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
     intro: practising ? undefined : copy.audioPrompt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     nextQuestion: useCallback(
-      (index: number) => buildQuestion(setup, index, seen.current, memory),
-      [params],
+      (index: number, pace?: Pace) => pacedQuestion(setup, pace, seen.current,
+        (used, memo) => buildQuestion(setup, index, used, memo), memory),
+      [params, setup],
     ),
     onComplete: (result) => {
       void koda.progress.nextStep().then((r) => setNextStep(r ?? undefined));
@@ -449,7 +454,10 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
    * would put the scaffolding back one sentence at a time.
    */
   const submit = (outcome: Parameters<typeof round.submit>[0]) =>
-    round.submit(practising ? { ...outcome, message: undefined } : outcome);
+    round.submit({
+      ...outcome,
+      message: practising ? undefined : outcome.correct ? outcome.message : teaching.retry,
+    });
 
   useEffect(() => {
     setPlaced({});
@@ -528,6 +536,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
     }
     const given = Number(entry);
     const correct = given === question.answer;
+    if (!correct) setEntry("");
     playChrome(koda, correct ? "success" : "error");
     correct ? koda.haptics.success() : koda.haptics.tap();
     submit({
@@ -565,16 +574,23 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
+  const teaching = useAdditionTeaching(
+    question.mode, question.id, practising, koda, round.useSupport,
+    question.mode === "compare" ? [question.chips[0], question.chips[2]]
+      : question.rows[0].whole !== undefined ? [question.chips[0], question.rows[0].whole]
+      : question.chips,
+  );
   const guide = useGuide({
+    hintPopup: true,
     koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    rungs: round.attempt > 1 && teaching.safeHints ? teaching.safeHints : hints,
     target: -1,
     progress: Object.keys(placed).length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -592,6 +608,9 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
       nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       guideMethod={copy.stepByStep}
       onStartOver={
         !round.feedback && (usedChips.length > 0 || held !== null || entry !== "" || Object.keys(placed).length > 0) ? restart : undefined
@@ -609,6 +628,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
       }
       recommendation={nextStep}
     >
+      {teaching.walkthrough || <>
       <div className="space-y-4">
         {/* The story is the prompt above; the scene is the bar it turns into,
             and printing the words twice only makes the child read them twice. */}
@@ -711,6 +731,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
           </motion.button>
         </div>
       </div>
+      </>}
     </SkillRound>
   );
 };
@@ -723,3 +744,22 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
  * `WorksheetSource` for why this is not the lesson's own `stepByStep`.
  */
 export const methodFor = (): string[] => [ta("story.method1"), ta("story.method2"), ta("story.method3")];
+
+export const figureFor = (q: StoryQuestion) => (
+  <div className="space-y-1">
+    {q.rows.map((row,i) => (
+      <div key={i}>
+        {row.label && <span>{row.label}</span>}
+        {row.whole !== undefined && <strong>{row.whole}</strong>}
+        <div className="flex" dir="ltr">
+          {row.slots.map(slot => (
+            <span key={slot.id} className="min-w-10 border border-current px-2 text-center"
+              style={{width:q.mode === "compare" && slot.id !== "more" ? "60%" : "40%"}}>
+              {slot.value ?? "?"}
+            </span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+);

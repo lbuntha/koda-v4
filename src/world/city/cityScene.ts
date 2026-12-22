@@ -1,6 +1,9 @@
 import { crossingSignals } from "./crossingSignals";
 import { crossingView } from "./crossingView";
 import { cityTraffic, vehicleLookAhead } from "./cityTraffic";
+import { growthCatalog, growingPlaces, type GrowingPlace } from "../../lib/cityGrowth";
+import { growthArt } from "./growthProps";
+import type { stagedProp } from "../../skills/kit/world3d/props/stagedProp";
 import { residentCount } from "./residentBudget";
 import { residentBenches } from "./residentBenches";
 import { doorFrame, routePreview } from "./tripCamera";
@@ -21,6 +24,10 @@ import type { Door } from "../../skills/kit/world3d/props/door";
 import { comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv, type Seat } from "../../skills/kit/world3d/activities/activities";
 import { objectPickId, type PlayMove, type PublicObject } from "../../skills/kit/world3d/objects/publicObjects";
 import { cityObjects } from "./cityObjects";
+import { createSkyLight } from "../../skills/kit/world3d/time/skyLight";
+import { buildDecoration } from "../../skills/kit/world3d/time/decorations";
+import type { CityEvent } from "../../skills/kit/world3d/time/events";
+import type { DayPhase, PhaseRules } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { roadRoute, type RoadPoint, type Roads } from "../../skills/kit/world3d/activities/roads";
@@ -35,7 +42,7 @@ import { doorWaiting } from "./doorWaiting";
 import { friendAvatar } from "./friendAvatar";
 import type { CityVisitor } from "./visitors";
 import { residentRoutes } from "./residentRoutes";
-import { residentSchedules, visitLoop, type ResidentVisit } from "./residents";
+import { openStop, residentSchedules, visitLoop, type ResidentVisit } from "./residents";
 
 /**
  * Koda City in 3D: Koda Plaza with its Koda statue in the middle, every
@@ -55,6 +62,8 @@ export interface CityTravel {
 
 export interface CityHandle extends PlaceHandle {
   readonly travel?: CityTravel;
+  showVisit?(place?: CityPlaceId, kind?: "visitor" | "event"): void;
+  showGrowth?(place: GrowingPlace, stage: number, pending: boolean): void;
   setRunning(on: boolean): void;
   setFriends(friends: readonly CityFriend[], label: string): void;
   /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
@@ -98,8 +107,18 @@ export interface CityOptions {
   onNear?(place: CityPlaceId | null): void;
   /** Other Koda users in the city; default the city's own neighbours. */
   visitors?: readonly CityVisitor[];
+  /** SC10: hold one time of day (a preview or a test); none = the phone's clock. */
+  phase?: DayPhase;
+  /** SC10: told the time of day when the City opens and whenever it changes. */
+  onPhase?(phase: DayPhase): void;
+  /** The phase hours (admin settings); default PHASE_RULES. */
+  rules?: PhaseRules;
+  /** SC10-03: today's holidays and events for this child; each hangs its look round the plaza. */
+  events?: readonly CityEvent[];
   /** Local schedule seed, independent of the learner and online presence. */
   residentSeed?: number;
+  /** SC10-08: whether a place is open now (opening hours). Residents skip closed places; none = all open. */
+  isOpen?(place: CityPlaceId): boolean;
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
@@ -114,7 +133,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     scene.fog = new three.Fog("#d6ecfb", 72, 210);
 
     /* Light. */
-    root.add(new three.HemisphereLight("#fffbf5", "#dfe9cf", 1.65));
+    const hemi = new three.HemisphereLight("#fffbf5", "#dfe9cf", 1.65);
+    root.add(hemi);
     const sun = new three.DirectionalLight("#fff4e2", 2);
     /* The sun's shadows cover the streets round Koda, and move with Koda. */
     const SUN = { x: 10, y: 18, z: 12 };
@@ -128,10 +148,35 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const framing = kit.CITY.camera;
     const buildings = cityBuildings(kit);
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
+    const displays = new Map<GrowingPlace, ReturnType<typeof stagedProp>>();
+    for (const id of growingPlaces) {
+      const building = pickables.get("place:" + id);
+      const size = CITY_PLACES.find(place => place.id === id)?.size;
+      if (!building || !size) continue;
+      const art = growthArt[growthCatalog[id].art];
+      if (!art) continue;
+      const display = art.build(kit, building, size.w, size.d);
+      displays.set(id, display);
+      const { x, z } = display.base;
+      const r = art.radius;
+      solids.push({ x, z, r });
+      obstacles.push({ x, z, r: r + .14 });
+    }
     const { roads, surface, RIVER } = cityScenery(kit, buildings);
     const traffic = cityTraffic(kit.CITY, roads);
     const signals = crossingSignals(traffic.crossings, kit.CITY.paths.ring.r);
     const drawSignals = crossingView(kit, roads, signals.lights);
+    /* SC10-03: holiday decorations round the plaza, one per look (kit recipes). */
+    for (const look of new Set((options.events ?? []).map((e) => e.look))) {
+      const decor = buildDecoration(three, look, kit.PLAZA);
+      if (decor) root.add(decor);
+    }
+    /* SC10-01: sky, light, lamps and stars follow the phone's clock (kit tool). */
+    const bulbs = root.getObjectByName("city-lamp-bulb") as Mesh | undefined;
+    const sky = createSkyLight(three, {
+      scene, hemi, sun, motion, starsParent: root, fixed: options.phase, onPhase: options.onPhase, rules: options.rules,
+      lamps: bulbs ? [bulbs.material as InstanceType<typeof three.MeshStandardMaterial>] : [],
+    });
     /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */
     const objects = cityObjects(kit.CITY);
     for (const object of objects) {
@@ -253,6 +298,35 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       const legs = [-0.12, 0.12].map(x => add(g, new CylinderGeometry(0.07, 0.07, 0.22, 8), tone, x, 0.11, 0));
       return { g, legs };
     };
+    // One reusable resident with a folded krama. It stands off the entry path.
+    let guest: Group | undefined;
+    function showVisit(id?: CityPlaceId, kind?: "visitor" | "event") {
+      const place = CITY_PLACES.find(p => p.id === id);
+      if (!place) {
+        if (guest) guest.visible = false;
+        pickables.delete("city-guest");
+        return;
+      }
+      if (!guest) {
+        guest = visitorBody("#397cbd").g;
+        guest.name = "city-guest";
+        add(guest, new CylinderGeometry(.37,.39,.09,16), "#e74665", 0,.69,0);
+        for (let i = 0; i < 4; i++) {
+          add(guest, new BoxGeometry(.16,.085,.07), i % 2 ? "#f8faff" : "#e74665", .14,.61-i*.08,.27);
+        }
+        add(guest, new three.ConeGeometry(.46,.29,12), "#bc7144", 0,1.32,0);
+        guest.scale.setScalar(1.16);
+      }
+      const yaw = facingOf(place);
+      const side = Math.min(2.15, place.size.w / 2 - .4);
+      const front = place.size.d / 2 + 1.1;
+      guest.position.set(place.at.x + side*Math.cos(yaw) + front*Math.sin(yaw), 0,
+        place.at.z + front*Math.cos(yaw) - side*Math.sin(yaw));
+      guest.rotation.y = yaw - .4;
+      guest.visible = true;
+      guest.scale.setScalar(kind === "event" ? 1.28 : 1.16);
+      pickables.set("city-guest", guest);
+    }
     const openDoors = visitablePlaces().filter(p => doors.has(p.id)).map(p => p.id);
     const residents = options.visitors ? [] : residentSchedules(options.residentSeed ?? 99, residentCount(), openDoors);
     const residentView = new three.Frustum();
@@ -280,10 +354,12 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       /* Neighbours keep out of buildings, the fountain, trees and lamps too. */
       actor.solids(solids, { radius: 0.3 });
       // Explicit visitors keep their existing unscheduled behaviour.
-      const nextVisit = residents[index] ? visitLoop(residents[index].day) : () => {
+      const anyVisit = residents[index] ? visitLoop(residents[index].day) : () => {
         if (!openDoors.length) return undefined;
         return { place: openDoors[Math.floor(wander() * openDoors.length)], waitSeconds: 4 + wander() * 8 };
       };
+      /* SC10-08: a closed place (the Shop at night) is skipped for the next stop; all closed = no visit, just a stroll. */
+      const nextVisit = openStop(anyVisit, options.isOpen, residents[index]?.day.length ?? 3);
       people.push({ id: visitor.id, g, legs, actor, scheduled, visitsUntilRest: 3 - index % 3, nextVisit, rest: wander() * 3, next: () => {
         const s = spots[Math.floor(wander() * spots.length)];
         return { x: s.x + (wander() - 0.5) * 0.6, y: 0, z: s.z + (wander() - 0.5) * 0.6 };
@@ -645,6 +721,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
 
     const handle: CityHandle = {
       setFriends,
+      showVisit,
+      showGrowth: (id, stage, pending) => displays.get(id)?.show(stage, pending),
       setRunning: on => koda.setRunning(motion && on),
       frame: 1,
       /* Zoom far out to see the whole city as a map, or in close; the view may wander the city. */
@@ -816,6 +894,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         return true;
       },
       update(dt) {
+        sky.update(dt);
         for (const d of doors.values()) d.update(dt);
         for (const p of portals.values()) p.update(dt);
         const walkers: RoadPoint[] = [koda.pose()];
@@ -916,6 +995,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         show(true);
         labels.dispose();
         dust.dispose();
+        sky.dispose();
         root.remove(avatar.root);
         scene.remove(root);
         scene.fog = null;

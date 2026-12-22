@@ -29,6 +29,7 @@ from uuid import uuid4
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app import notify_i18n
+from app.models import city_program
 from app.models.common import now as utc_now
 from app.repos import events as events_repo
 from app.repos import learners as learners_repo
@@ -232,6 +233,8 @@ async def weekly_summary(
         return report
     report["emailed"] = 0
 
+    program = await city_program.published(db)
+    school = await city_program.school_hours(db)
     # Every family, not only the ones with a browser: the summary also goes by
     # email and into the bell, and a family that never turned push on is still
     # a family that wants to know how the week went.
@@ -329,6 +332,11 @@ async def weekly_summary(
                     "days": practised,
                 },
             )
+            settings = await db.docs.find_one({
+                "familyId": family_id, "key": learner_id, "kind": "childSettings", "deleted": {"$ne": True},
+            })
+            ahead = city_program.week_ahead(program, local.date(), (settings or {}).get("body") or {}, language, school)
+            lines[-1] += ahead
             if preview:
                 report["summaries"] += 1
                 # `was_claimed` and never `claim`: a preview must not take the
