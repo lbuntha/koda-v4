@@ -150,6 +150,8 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC13-03 | A | SC13-02 | Done (2026-12-22). The evening card opens the Visitors book. The parent report and weekly email show the week ahead. |
 | SC13-04 | A | SC13-01, SC12a | Done (2026-12-22). City Studio drafts include visit schedules, questions and growth text in every configured language. Only the owner can publish. |
 | SC13-05 | A with Kakada | SC13-01..04 | Local English and Khmer regression coverage added; tsc, 358 City app tests and 226 server tests passed 2026-12-22. Owner phone check pending. See the [checklist](city/sc13/README.md). |
+| SC13-06 | A | SC13-01 | Planned (owner, 2026-12-22): the "missed you" look. After a few days without learning at a place, it looks thirsty (drooping leaves, a dry garden). It never loses a stage and shows no message. The first new lesson there perks it up with a small animation. The number of days comes from a Koda World setting. Tests: no stage loss, it perks up once, reduced motion is respected. |
+| SC13-07 | A | SC13-01 | Planned (owner, 2026-12-22): the "My growing things" card. One kit glass card lists every growing object with its picture and % grown (stage ÷ final stage), marks "grows tonight", and tapping an object walks to its place. English and Khmer, 390px phone, offline. |
 
 ## Review and handoff
 
