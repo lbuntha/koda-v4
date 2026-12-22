@@ -335,7 +335,13 @@
     "showLess": "Show less",
     "scrollBack": "Scroll back",
     "scrollOn": "Scroll on",
-    "ok": "OK"
+    "ok": "OK",
+    "languages": {
+      "label": "Languages",
+      "needed": "needed",
+      "optional": "optional",
+      "hint": "Write one language at a time. Needed languages must be written before you save; a child who chose a language that is still empty sees the first needed one."
+    }
   },
   "nav": {
     "home": "Home",
@@ -4819,8 +4825,7 @@
         "one": "{date} · {count} day",
         "other": "{date} · {count} days"
       },
-      "nameEn": "Name (English)",
-      "nameKm": "Name (Khmer)",
+      "nameIn": "Name ({language})",
       "country": "Country",
       "dateMode": "Date",
       "yearlyHint": "Lunar holidays move each year. Type the first day once a year.",
@@ -4836,8 +4841,7 @@
       "end": "Ends",
       "days": "Days",
       "look": "Look",
-      "factEn": "Fact (English)",
-      "factKm": "Fact (Khmer)",
+      "factIn": "Fact ({language})",
       "factHint": "Optional. Children can tap the holiday to read it. Write both languages or neither.",
       "on": "On",
       "onHint": "Children see it on its days.",
@@ -4881,12 +4885,12 @@
         "tree": "Tree"
       },
       "problem": {
-        "names": "Give the event a name in English and Khmer.",
+        "names": "Give the event a name in every needed language.",
         "country": "Pick a country.",
         "days": "Days must be 1 to 31.",
         "date": "Fill in every date.",
         "order": "The end must be on or after the start.",
-        "fact": "Write the fact in both languages, or leave both empty."
+        "fact": "Write the fact in every needed language, or leave it empty."
       }
     }
   },

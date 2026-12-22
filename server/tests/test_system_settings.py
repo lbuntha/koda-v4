@@ -597,3 +597,46 @@ async def test_city_time_is_a_choice_of_half_hours(client, admin, owner):
     assert (await client.get("/system", headers=owner)).json()["world.time.night"] == "20:00"
     bad = await client.patch("/system/settings/world.time.night", json={"value": "3:15"}, headers=admin)
     assert bad.status_code == 400
+
+
+# SC12a · Content languages: a list the admin grows; events need each needed language.
+async def test_content_languages_default_to_english_and_khmer_and_can_grow(client, admin, owner):
+    assert (await client.get("/system", headers=owner)).json()["content.languages"] == ""
+    grown = {"languages": [
+        {"code": "en", "name": "English", "required": True},
+        {"code": "km", "name": "Khmer", "required": True},
+        {"code": "th", "name": "Thai", "required": False},
+    ]}
+    assert (await client.patch("/system/settings/content.languages", json={"value": json.dumps(grown)}, headers=owner)).status_code == 403
+    assert (await client.patch("/system/settings/content.languages", json={"value": json.dumps(grown)}, headers=admin)).status_code == 200
+    saved = json.loads((await client.get("/system", headers=owner)).json()["content.languages"])
+    assert [lang["code"] for lang in saved["languages"]] == ["en", "km", "th"]
+    # An event may now carry Thai too, and still needs only the needed languages.
+    events = json.loads(json.dumps(CITY_EVENTS))
+    events["events"][0]["name"]["th"] = "ภชุมบิณฑ์"
+    assert (await client.patch("/system/settings/world.events", json={"value": json.dumps(events)}, headers=admin)).status_code == 200
+    saved_events = json.loads((await client.get("/system", headers=owner)).json()["world.events"])
+    assert saved_events["events"][0]["name"]["th"] == "ภชุมบิณฑ์"
+
+
+@pytest.mark.parametrize("languages", [
+    [],
+    [{"code": "en", "name": "English", "required": False}],
+    [{"code": "en", "name": "English", "required": True}, {"code": "en", "name": "Again", "required": False}],
+    [{"code": "English", "name": "English", "required": True}],
+])
+async def test_bad_content_languages_are_rejected(client, admin, languages):
+    result = await client.patch("/system/settings/content.languages", json={"value": json.dumps({"languages": languages})}, headers=admin)
+    assert result.status_code == 400
+
+
+async def test_a_newly_needed_language_is_checked_on_events(client, admin):
+    needed = {"languages": [
+        {"code": "en", "name": "English", "required": True},
+        {"code": "km", "name": "Khmer", "required": True},
+        {"code": "th", "name": "Thai", "required": True},
+    ]}
+    assert (await client.patch("/system/settings/content.languages", json={"value": json.dumps(needed)}, headers=admin)).status_code == 200
+    result = await client.patch("/system/settings/world.events", json={"value": json.dumps(CITY_EVENTS)}, headers=admin)
+    assert result.status_code == 400
+    assert "th" in result.json()["error"]["message"]

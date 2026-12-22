@@ -5,6 +5,7 @@
  */
 import { CITY_EVENTS, parseEvents, type CityEvent, type EventDate } from "../../../skills/kit/world3d/time/events";
 import { EVENTS_SETTING } from "../useCityEvents";
+import { cleanTexts, DEFAULT_CONTENT_LANGUAGES, isBlank, missingIn, neededCodes } from "../../../lib/contentLanguages";
 
 export { EVENTS_SETTING };
 
@@ -37,7 +38,7 @@ export function eventId(nameEn: string, taken: readonly string[]): string {
 export const blankEvent = (): CityEvent => ({
   id: "",
   country: "KH",
-  name: { en: "", km: "" },
+  name: {},
   date: { kind: "fixed", month: 1, day: 1 },
   days: 1,
   look: "flags",
@@ -58,8 +59,8 @@ export function dateFor(mode: DateMode, year: number): EventDate {
  * What is wrong with a row, as an i18n key under admin.cityEvents.problem, or
  * null when it can be saved. Same rules as the server.
  */
-export function problemWith(e: CityEvent): string | null {
-  if (!e.name.en.trim() || !e.name.km.trim()) return "names";
+export function problemWith(e: CityEvent, needed: readonly string[] = neededCodes(DEFAULT_CONTENT_LANGUAGES)): string | null {
+  if (missingIn(e.name, needed).length) return "names";
   if (!(EVENT_COUNTRIES as readonly string[]).includes(e.country)) return "country";
   if (!Number.isInteger(e.days) || e.days < 1 || e.days > 31) return "days";
   const d = e.date;
@@ -67,17 +68,17 @@ export function problemWith(e: CityEvent): string | null {
   if (d.kind === "yearly" && Object.values(d.starts).some((v) => !DAY_RE.test(v))) return "date";
   if (d.kind === "once" && (!DAY_RE.test(d.start) || !DAY_RE.test(d.end))) return "date";
   if (d.kind === "once" && d.end < d.start) return "order";
-  if (e.fact && (!e.fact.en.trim() || !e.fact.km.trim())) return "fact";
+  if (e.fact && missingIn(e.fact, needed).length) return "fact";
   return null;
 }
 
 /** A row ready to store: trimmed, empty years dropped, no half-written fact. */
 export function cleanEvent(e: CityEvent): CityEvent {
-  const fact = e.fact && (e.fact.en.trim() || e.fact.km.trim()) ? { en: e.fact.en.trim(), km: e.fact.km.trim() } : undefined;
+  const fact = e.fact && !isBlank(e.fact) ? cleanTexts(e.fact) : undefined;
   const date: EventDate = e.date.kind === "yearly"
     ? { kind: "yearly", starts: Object.fromEntries(Object.entries(e.date.starts).filter(([, v]) => v)) }
     : e.date;
-  const out: CityEvent = { ...e, name: { en: e.name.en.trim(), km: e.name.km.trim() }, date, days: e.date.kind === "once" ? 1 : e.days };
+  const out: CityEvent = { ...e, name: cleanTexts(e.name), date, days: e.date.kind === "once" ? 1 : e.days };
   if (fact) out.fact = fact; else delete out.fact;
   if (fact && !out.activity) out.activity = "fact";
   return out;

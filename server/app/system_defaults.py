@@ -699,6 +699,18 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 120,
     },
     {
+        "settingId": "content.languages",
+        "group": "Koda World",
+        "label": "Content languages",
+        "description": (
+            "The languages City cards and holidays are written in, and which are needed to publish. "
+            "Edited in City Studio; empty means English and Khmer."
+        ),
+        "type": "text",
+        "value": "",
+        "order": 124,
+    },
+    {
         "settingId": "world.events",
         "group": "Koda World",
         "label": "City events",

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Plus } from "lucide-react";
 import { formatDate, translate as t } from "../../../lib/i18n";
+import { textFor, useContentLanguages } from "../../../lib/contentLanguages";
 import { accessToken, request, usePermissions } from "../../../lib/sync";
 import { cacheSystemSetting } from "../../../lib/sync/system";
 import { needsDate, spanIn, type CityEvent } from "../../../skills/kit/world3d/time/events";
@@ -39,6 +40,9 @@ export function CityEventsPage() {
   const [filter, setFilter] = useState<Filter>("any");
   const [editing, setEditing] = useState<{ row: CityEvent; isNew: boolean } | null>(null);
   const allowed = can("system:write");
+  const languages = useContentLanguages();
+  /** The admin reads names in the first content language (English by default). */
+  const nameOf = (e: CityEvent) => textFor(e.name, languages[0]?.code ?? "en", languages) || e.id;
 
   useEffect(() => {
     if (!allowed) return;
@@ -91,20 +95,25 @@ export function CityEventsPage() {
         saving={saving}
         onCancel={() => setEditing(null)}
         onSave={async (changed) => {
-          const withId = isNew ? { ...changed, id: eventId(changed.name.en, rows.map((r) => r.id)) } : changed;
+          const withId = isNew ? { ...changed, id: eventId(textFor(changed.name, "en", languages), rows.map((r) => r.id)) } : changed;
           const next = isNew ? [...rows, withId] : rows.map((r) => (r.id === row.id ? withId : r));
-          if (await store(next, t("admin.cityEvents.saved", { name: withId.name.en }))) setEditing(null);
+          if (await store(next, t("admin.cityEvents.saved", { name: nameOf(withId) }))) setEditing(null);
         }}
         onRemove={isNew ? undefined : async () => {
-          if (await store(rows.filter((r) => r.id !== row.id), t("admin.cityEvents.removed", { name: row.name.en }))) setEditing(null);
+          if (await store(rows.filter((r) => r.id !== row.id), t("admin.cityEvents.removed", { name: nameOf(row) }))) setEditing(null);
         }}
       />
     );
   }
 
   const columns: UIDataTableColumn<CityEvent>[] = [
-    { key: "name", header: t("admin.cityEvents.colName"), sortValue: (e) => e.name.en,
-      render: (e) => <div><div className="font-semibold text-ink">{e.name.en}</div><div lang="km" className="text-sm text-muted">{e.name.km}</div></div> },
+    { key: "name", header: t("admin.cityEvents.colName"), sortValue: (e) => nameOf(e),
+      render: (e) => (
+        <div>
+          <div className="font-semibold text-ink">{nameOf(e)}</div>
+          <div className="text-sm text-muted">{languages.slice(1).map((l) => e.name[l.code]).filter(Boolean).join(" · ")}</div>
+        </div>
+      ) },
     { key: "country", header: t("admin.cityEvents.country"), nowrap: true, sortValue: (e) => e.country,
       render: (e) => <UIBadge variant={e.country === "all" ? "success" : "info"}>{e.country === "all" ? t("admin.cityEvents.countries.all") : e.country}</UIBadge> },
     { key: "repeats", header: t("admin.cityEvents.colRepeats"), nowrap: true,
@@ -118,8 +127,8 @@ export function CityEventsPage() {
     { key: "on", header: t("admin.cityEvents.colOn"), nowrap: true,
       render: (e) => (
         <span onClick={(x) => x.stopPropagation()}>
-          <UIToggle checked={e.on} label={t("admin.cityEvents.onFor", { name: e.name.en })} disabled={saving}
-            onChange={() => void store((rows ?? []).map((r) => (r.id === e.id ? { ...r, on: !r.on } : r)), t(e.on ? "admin.cityEvents.turnedOff" : "admin.cityEvents.turnedOn", { name: e.name.en }))} />
+          <UIToggle checked={e.on} label={t("admin.cityEvents.onFor", { name: nameOf(e) })} disabled={saving}
+            onChange={() => void store((rows ?? []).map((r) => (r.id === e.id ? { ...r, on: !r.on } : r)), t(e.on ? "admin.cityEvents.turnedOff" : "admin.cityEvents.turnedOn", { name: nameOf(e) }))} />
         </span>
       ) },
     { key: "edit", header: "", nowrap: true, align: "right",
@@ -144,7 +153,7 @@ export function CityEventsPage() {
       {rows && <>
         {missing.length > 0 && (
           <UIBanner tone="danger" icon={<CalendarDays />} role="status">
-            {t("admin.cityEvents.missing", { count: missing.length, year: String(year), names: missing.map((e) => e.name.en).join(", ") })}
+            {t("admin.cityEvents.missing", { count: missing.length, year: String(year), names: missing.map(nameOf).join(", ") })}
           </UIBanner>
         )}
         {!saved && <p className="text-sm text-muted">{t("admin.cityEvents.startingList")}</p>}

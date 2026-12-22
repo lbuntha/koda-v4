@@ -11,6 +11,7 @@ it can stop offering the thing, and the routes that spend money or take writes
 check it again — because a hidden button is a hint, not a rule.
 """
 
+import json
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header
@@ -19,8 +20,10 @@ from pydantic import Field, ValidationError
 from app import notify_i18n
 from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import AppError, NotFound
+from app.models import content_languages
 from app.models.auth import Principal
 from app.models.common import Model
+from app.models.content_languages import ContentLanguages
 from app.models.discovery import DiscoveryLayout
 from app.models.rebus import RebusSettings
 from app.models.subjects import SubjectCatalog
@@ -235,10 +238,27 @@ async def update(setting_id: str, body: ValueIn, db: Db, p: CanOperate) -> Setti
             raise AppError(400, "bad_value", "Invalid City events.")
         if value.strip():
             try:
-                value = CityEvents.model_validate_json(value).model_dump_json(exclude_none=True)
+                events = CityEvents.model_validate(json.loads(value))
+            except (ValidationError, ValueError) as exc:
+                raise AppError(
+                    400, "bad_value", "Each event needs its own id, a name, a country, a valid date and 1 to 31 days."
+                ) from exc
+            needed = content_languages.required_codes(await content_languages.load(db))
+            for event in events.events:
+                gaps = content_languages.missing(event.name, needed) or (event.fact and content_languages.missing(event.fact, needed))
+                if gaps:
+                    name = next(iter(event.name.values()), event.id)
+                    raise AppError(400, "bad_value", f"“{name}” needs its words in: {', '.join(gaps)}.")
+            value = events.model_dump_json(exclude_none=True)
+    elif setting_id == content_languages.SETTING:
+        if not isinstance(value, str) or len(value) > 4_000:
+            raise AppError(400, "bad_value", "Invalid content languages.")
+        if value.strip():
+            try:
+                value = ContentLanguages.model_validate_json(value).model_dump_json()
             except ValidationError as exc:
                 raise AppError(
-                    400, "bad_value", "Each event needs its own id, names in English and Khmer, a country, a valid date and 1 to 31 days."
+                    400, "bad_value", "Each language once, with a 2- or 3-letter code and a name; at least one needed to publish."
                 ) from exc
     elif setting_id == "rebus.settings":
         if not isinstance(value, str) or len(value) > 2_000:

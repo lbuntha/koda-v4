@@ -29,7 +29,8 @@ export interface CityEvent {
   id: string;
   /** ISO two-letter code (KH, GB, US), or "all". */
   country: string;
-  name: { en: string; km: string };
+  /** One name per language code (SC12a): `{ en, km, th … }`. A child sees only their own language. */
+  name: Record<string, string>;
   date: EventDate;
   /** How many days the City stays decorated, from the first day. A "once" row uses its own end. */
   days: number;
@@ -37,8 +38,8 @@ export interface CityEvent {
   look: string;
   /** An optional fact card or short task; never required. */
   activity?: string;
-  /** The fact card's words, in both languages (the optional activity). */
-  fact?: { en: string; km: string };
+  /** The fact card's words, one per language code (the optional activity). */
+  fact?: Record<string, string>;
   on: boolean;
 }
 
@@ -125,8 +126,10 @@ export const CITY_EVENTS: readonly CityEvent[] = [
 ];
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const words = (w: unknown): w is { en: string; km: string } =>
-  typeof w === "object" && w !== null && typeof (w as { en?: unknown }).en === "string" && typeof (w as { km?: unknown }).km === "string";
+/** One text per language code, at least one written. */
+const words = (w: unknown): w is Record<string, string> =>
+  typeof w === "object" && w !== null && !Array.isArray(w)
+  && Object.values(w).every((v) => typeof v === "string") && Object.values(w).some((v) => (v as string).trim() !== "");
 function goodDate(d: unknown): d is EventDate {
   if (typeof d !== "object" || d === null) return false;
   const x = d as Record<string, unknown>;

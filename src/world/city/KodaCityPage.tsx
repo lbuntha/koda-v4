@@ -36,6 +36,7 @@ import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GlassNotice } from "../../skills/kit/world3d/ui/GlassNotice";
 import type { DayPhase } from "../../skills/kit/world3d/time/clock";
+import { textFor, useContentLanguages } from "../../lib/contentLanguages";
 
 interface CityOnlinePresence extends OnlinePresenceView {
   publish(activity: CityActivity): void;
@@ -157,6 +158,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const country = useSession()?.country;
   const today = localDayOf(new Date());
   const table = useCityEvents();
+  const languages = useContentLanguages();
   const events = useMemo(() => eventsOn(today, country, table), [today, country, table]);
   const eventKey = events.map((e) => e.id).join(",");
   const [festival, setFestival] = useState<CityEvent | null>(null);
@@ -398,7 +400,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               <div className="absolute right-3 z-10 flex max-w-[55%] flex-col items-end gap-2" style={{ top: "calc(4rem + env(safe-area-inset-top))" }}>
                 {events.filter((e) => e.fact).map((e) => (
                   <GlassButton key={e.id} icon={<PartyPopper />} onClick={() => setFestival(e)}>
-                    {language === "km" ? e.name.km : e.name.en}
+                    {textFor(e.name, language, languages)}
                   </GlassButton>
                 ))}
                 {phase === "night" && <GlassNotice placed={false} icon={<Moon />}>{t("world.city.time.rest")}</GlassNotice>}
@@ -407,9 +409,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             {festival?.fact && !missionsOpen && !friendsOpen && (
               <GlassFactCard
                 bottom={bubbleBottom}
-                fact={language === "km" ? festival.fact.km : festival.fact.en}
-                other={language === "km" ? festival.fact.en : festival.fact.km}
-                otherLang={language === "km" ? "en" : "km"}
+                fact={textFor(festival.fact, language, languages)}
                 badge={t("world.city.time.holiday")}
                 closeLabel={t("world.city.objects.close")}
                 onClose={() => setFestival(null)}
@@ -461,9 +461,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             {reading && !missionsOpen && !friendsOpen && (
               <GlassFactCard
                 bottom={bubbleBottom}
-                fact={language === "km" ? reading.card.km : reading.card.en}
-                other={language === "km" ? reading.card.en : reading.card.km}
-                otherLang={language === "km" ? "en" : "km"}
+                fact={textFor({ en: reading.card.en, km: reading.card.km }, language, languages)}
                 badge={reading.fresh ? t("world.city.objects.signNew") : undefined}
                 found={{ done: reading.found, total: SIGN_CARDS.length, label: t("world.city.objects.signFound", { count: reading.found, total: SIGN_CARDS.length }) }}
                 closeLabel={t("world.city.objects.close")}

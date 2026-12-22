@@ -3,7 +3,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { translate as t } from "../../../lib/i18n";
 import { DECORATIONS } from "../../../skills/kit/world3d/time/decorations";
 import type { CityEvent } from "../../../skills/kit/world3d/time/events";
-import { UIButton, UIDialog, UIFlashMessage, UIInput, UISelect, UITextarea, UIToggleRow } from "../../../components/ui";
+import { UIButton, UIDialog, UIFlashMessage, UIInput, UILanguageTabs, UISelect, UITextarea, UIToggleRow } from "../../../components/ui";
+import { missingIn, neededCodes, textFor, useContentLanguages } from "../../../lib/contentLanguages";
 import { cleanEvent, dateFor, EVENT_COUNTRIES, modeOf, problemWith, type DateMode } from "./cityEventsAdmin";
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -37,11 +38,16 @@ export function CityEventForm({ initial, isNew, saving, onSave, onCancel, onRemo
   const set = (patch: Partial<CityEvent>) => setE((old) => ({ ...old, ...patch }));
   const mode = modeOf(e.date);
   const d = e.date;
-  const fact = e.fact ?? { en: "", km: "" };
+  const fact = e.fact ?? {};
+  const languages = useContentLanguages();
+  const [lang, setLang] = useState(languages[0]?.code ?? "en");
+  const current = languages.find((l) => l.code === lang) ?? languages[0];
+  const writes = (code: string) => !missingIn(e.name, [code]).length && (!e.fact || Object.values(e.fact).every((v) => !v.trim()) || !missingIn(e.fact, [code]).length);
+  const title = textFor(e.name, languages[0]?.code ?? "en", languages);
 
   const save = () => {
     const row = cleanEvent(e);
-    const wrong = problemWith(row);
+    const wrong = problemWith(row, neededCodes(languages));
     setProblem(wrong);
     if (!wrong) onSave(row);
   };
@@ -52,14 +58,14 @@ export function CityEventForm({ initial, isNew, saving, onSave, onCancel, onRemo
         <button type="button" onClick={onCancel} className="koda-admin-label font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
           ← {t("admin.cityEvents.title")}
         </button>
-        <h1 className="koda-admin-page-title mt-1">{isNew ? t("admin.cityEvents.newEvent") : e.name.en || t("admin.cityEvents.newEvent")}</h1>
+        <h1 className="koda-admin-page-title mt-1">{isNew ? t("admin.cityEvents.newEvent") : title || t("admin.cityEvents.newEvent")}</h1>
       </div>
 
       <div className="space-y-4 rounded-2xl border border-line bg-surface p-5">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("admin.cityEvents.nameEn")}><UIInput value={e.name.en} onChange={(x) => set({ name: { ...e.name, en: x.target.value } })} /></Field>
-          <Field label={t("admin.cityEvents.nameKm")}><UIInput value={e.name.km} lang="km" onChange={(x) => set({ name: { ...e.name, km: x.target.value } })} /></Field>
-        </div>
+        <UILanguageTabs languages={languages} value={lang} onChange={setLang} filled={writes} />
+        <Field label={t("admin.cityEvents.nameIn", { language: current?.name ?? lang })}>
+          <UIInput value={e.name[lang] ?? ""} lang={lang} onChange={(x) => set({ name: { ...e.name, [lang]: x.target.value } })} />
+        </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("admin.cityEvents.country")}>
@@ -147,11 +153,8 @@ export function CityEventForm({ initial, isNew, saving, onSave, onCancel, onRemo
           </Field>
         </div>
 
-        <Field label={t("admin.cityEvents.factEn")} hint={t("admin.cityEvents.factHint")}>
-          <UITextarea rows={3} value={fact.en} onChange={(x) => set({ fact: { ...fact, en: x.target.value } })} />
-        </Field>
-        <Field label={t("admin.cityEvents.factKm")}>
-          <UITextarea rows={3} lang="km" value={fact.km} onChange={(x) => set({ fact: { ...fact, km: x.target.value } })} />
+        <Field label={t("admin.cityEvents.factIn", { language: current?.name ?? lang })} hint={t("admin.cityEvents.factHint")}>
+          <UITextarea rows={3} lang={lang} value={fact[lang] ?? ""} onChange={(x) => set({ fact: { ...fact, [lang]: x.target.value } })} />
         </Field>
 
         <UIToggleRow title={t("admin.cityEvents.on")} description={t("admin.cityEvents.onHint")} checked={e.on} onChange={() => set({ on: !e.on })} />
@@ -169,7 +172,7 @@ export function CityEventForm({ initial, isNew, saving, onSave, onCancel, onRemo
 
       {onRemove && (
         <UIDialog isOpen={confirmRemove} onClose={() => setConfirmRemove(false)} variant="danger"
-          title={t("admin.cityEvents.removeTitle", { name: e.name.en })} description={t("admin.cityEvents.removeText")}
+          title={t("admin.cityEvents.removeTitle", { name: title })} description={t("admin.cityEvents.removeText")}
           confirmText={t("admin.cityEvents.remove")} cancelText={t("admin.cityEvents.cancel")}
           onConfirm={() => { setConfirmRemove(false); onRemove(); }} />
       )}

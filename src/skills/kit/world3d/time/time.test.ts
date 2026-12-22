@@ -98,8 +98,9 @@ describe("the admin's saved list (SC10-05)", () => {
     expect(parseEvents("")).toBeNull();
     expect(parseEvents("not json")).toBeNull();
     const good = row({ id: "a" });
-    const rows = parseEvents(JSON.stringify({ events: [good, { ...good, id: "b", date: { kind: "moon" } }, { ...good, id: "c", name: { en: "C" } }] }));
-    expect(rows!.map((e) => e.id)).toEqual(["a"]);
+    const rows = parseEvents(JSON.stringify({ events: [good, { ...good, id: "b", date: { kind: "moon" } }, { ...good, id: "c", name: {} }, { ...good, id: "d", name: { th: "ดี" } }] }));
+    // SC12a: a name may be in any one language; a row with none is dropped.
+    expect(rows!.map((e) => e.id)).toEqual(["a", "d"]);
     const lunar = row({ id: "lunar", date: { kind: "yearly", starts: { "2027": "2027-10-05" } } });
     expect(needsDate([lunar, good], 2028).map((e) => e.id)).toEqual(["lunar"]);
     expect(needsDate([lunar], 2027)).toEqual([]);

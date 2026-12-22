@@ -91,16 +91,21 @@ describe("Events page (SC10-05)", () => {
     render(<CityEventsPage />);
     fireEvent.click(await screen.findByRole("button", { name: "New event" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(screen.getByText("Give the event a name in English and Khmer.")).toBeTruthy();
+    expect(screen.getByText("Give the event a name in every needed language.")).toBeTruthy();
+    // SC12a: one tab per content language; each says what is still needed.
+    expect(screen.getByRole("tab", { name: /Khmer\s*needed/ })).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Name (English)"), { target: { value: "Reading Week" } });
+    fireEvent.click(screen.getByRole("tab", { name: /Khmer/ }));
     fireEvent.change(screen.getByLabelText("Name (Khmer)"), { target: { value: "សប្ដាហ៍អាន" } });
+    expect(screen.getByRole("tab", { name: "Khmer" })).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Country"), { target: { value: "all" } });
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "once" } });
     fireEvent.change(screen.getByLabelText("Starts"), { target: { value: "2027-03-01" } });
     fireEvent.change(screen.getByLabelText("Ends"), { target: { value: "2027-03-07" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(lastSaved().events[2]).toMatchObject({
-      id: "reading-week", country: "all", date: { kind: "once", start: "2027-03-01", end: "2027-03-07" }, on: true,
+      id: "reading-week", country: "all", name: { en: "Reading Week", km: "សប្ដាហ៍អាន" },
+      date: { kind: "once", start: "2027-03-01", end: "2027-03-07" }, on: true,
     }));
   });
 

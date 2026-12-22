@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator, model_validator
 
 from app.models.common import Model
+from app.models.content_languages import texts_of
 
 DAY = r"^\d{4}-\d{2}-\d{2}$"
 
@@ -56,9 +57,9 @@ class OnceDate(Model):
         return self
 
 
-class Words(Model):
-    en: str = Field(min_length=1, max_length=300)
-    km: str = Field(min_length=1, max_length=300)
+#: One text per language code (SC12a): `{"en": "…", "km": "…", "th": "…"}`. Which ones are
+#: needed comes from the `content.languages` setting, checked in the settings route.
+Words = texts_of(300)
 
 
 class CityEvent(Model):
