@@ -57,6 +57,21 @@ async function play(handle: ReturnType<typeof city>["city"], done: Promise<unkno
 }
 
 describe("Koda City scene", () => {
+  it.each([true, false])("parks the bus at the first stop before departure, motion=%s", motion => {
+    const { city: c, ctx } = city(motion, { visitors: [] });
+    try {
+      const bus = ctx.scene.getObjectByName("plaza-bus")!;
+      const start = bus.position.clone();
+      expect(start).toMatchObject(c.traffic.bus!.stops[0].at);
+      for (let i = 0; i < 150; i++) c.update(1 / 60, i / 60);
+      expect(bus.position.equals(start)).toBe(true);
+      for (let i = 150; i < 270; i++) c.update(1 / 60, i / 60);
+      expect(bus.position.equals(start)).toBe(!motion);
+    } finally {
+      c.dispose();
+    }
+  });
+
   it("turns the plaza signals red for Koda and reopens the road after the walk", async () => {
     const { city: c, ctx } = city(true, { layout: classic, visitors: [] });
     try {

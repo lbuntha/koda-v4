@@ -1,3 +1,4 @@
+import { buildBus, plazaBus } from "./plazaBus";
 import { crossingSignals } from "./crossingSignals";
 import { crossingView } from "./crossingView";
 import { cityTraffic, vehicleLookAhead } from "./cityTraffic";
@@ -223,21 +224,26 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     /* City life: cars round the plaza road, a boat on the river, an airship in the sky. */
     /* Everyone moving about: walkers step round each other, cars stop for people. */
     const crowd = createCrowd(surface.lookAhead);
+    const bus = traffic.bus && plazaBus(traffic.bus);
     const cars: { g: Group; angle: number; speed: number; pace: number }[] = [];
     ["#ef4444", "#3b82f6", "#10b981", "#8b5cf6"].forEach((color, i) => {
-      const car = group(0, 0, 0);
-      add(car, new BoxGeometry(0.62, 0.3, 1.0), color, 0, 0.28, 0);
-      add(car, new BoxGeometry(0.52, 0.26, 0.55), "#e0f2fe", 0, 0.55, -0.05);
-      for (const [x, z] of [[-0.3, -0.32], [0.3, -0.32], [-0.3, 0.32], [0.3, 0.32]] as const) add(car, new CylinderGeometry(0.12, 0.12, 0.08, 10), "#1f2937", x, 0.13, z).rotation.z = Math.PI / 2;
-      car.scale.setScalar(0.85);
+      const isBus = i === 0 && bus !== null;
+      const car = isBus ? buildBus(kit, three) : group(0, 0, 0);
+      if (!isBus) {
+        add(car, new BoxGeometry(0.62, 0.3, 1.0), color, 0, 0.28, 0);
+        add(car, new BoxGeometry(0.52, 0.26, 0.55), "#e0f2fe", 0, 0.55, -0.05);
+        for (const [x, z] of [[-0.3, -0.32], [0.3, -0.32], [-0.3, 0.32], [0.3, 0.32]] as const) add(car, new CylinderGeometry(0.12, 0.12, 0.08, 10), "#1f2937", x, 0.13, z).rotation.z = Math.PI / 2;
+        car.scale.setScalar(0.85);
+      }
       const entry = { g: car, angle: (i / 4) * Math.PI * 2, speed: 0.22 + i * 0.03, pace: 1 };
       // Stationary cars in reduced motion must leave the crossings clear.
-      if (!motion) entry.angle = traffic.bus?.stops[i]?.angle ?? entry.angle;
+      if (isBus) entry.angle = bus.angle;
+      else if (!motion) entry.angle = traffic.bus?.stops[i]?.angle ?? entry.angle;
       const start = traffic.position(entry.angle);
       car.position.set(start.x, 0, start.z);
       car.rotation.y = -entry.angle;
       cars.push(entry);
-      crowd.add({ id: `car-${i}`, at: () => ({ x: car.position.x, z: car.position.z }), radius: 0.6 });
+      crowd.add({ id: `car-${i}`, at: () => ({ x: car.position.x, z: car.position.z }), radius: isBus ? 0.9 : 0.6 });
     });
     /* The boat sails up and down one stretch of river between bridges, turning round before
        each one: a bridge deck sits just above the water, so there is no sailing under it. */
@@ -907,7 +913,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           const heading = { x: -Math.sin(car.angle), z: Math.cos(car.angle) };
           const stop = crowd.blocked(`car-${i}`, car.g.position, heading, vehicleLookAhead);
           car.pace += ((stop ? 0 : 1) - car.pace) * Math.min(1, dt * 4);
-          if (motion) car.angle = signals.advance(car.angle, car.speed * car.pace * dt);
+          if (motion) {
+            const cleared = signals.advance(car.angle, car.speed * car.pace * dt);
+            car.angle = i === 0 && bus ? bus.advance(dt, cleared) : cleared;
+          }
           const at = traffic.position(car.angle);
           car.g.position.set(at.x, 0, at.z);
           car.g.rotation.y = -car.angle;

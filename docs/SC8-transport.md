@@ -9,7 +9,7 @@ building or reserve a place in a doorway queue.
 
 `CityHandle.traffic` comes from [cityTraffic.ts](../src/world/city/cityTraffic.ts).
 Angles are radians from the positive X axis towards positive Z. Distances
-are metres. Cars and the future bus use the same `position(angle)`.
+are metres. Cars and the bus use the same `position(angle)`.
 
 - `crossings` lists the intersections of walking links with the lane centre
   in travel order. Keep the existing crowd check for walkers taking shortcuts.
@@ -43,8 +43,16 @@ the crossing clears it first. Approaching cars stop 1.85 metres before
 the centre. The walk phase lasts at least two seconds and stays active
 while pedestrians occupy the crossing.
 
-Reduced motion parks the cars beside the plaza stops and excludes them
-from the signal controller. Boarding and ride controls remain future work.
+## SC8-02 · Plaza bus
+
+The yellow bus takes the first car's place when the line has at least two
+usable stops. It starts at the first stop and waits three seconds there
+and at each subsequent stop. The bus follows the same signals and crowd
+checks as the cars. It stops at the exact stop angle even when a frame
+would carry it past the stop. After the last stop it returns to the first.
+
+Reduced motion parks the vehicles beside the plaza stops and excludes
+them from the signal controller. Boarding and ride controls remain future work.
 
 ## Learning journey
 
