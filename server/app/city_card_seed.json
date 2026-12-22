@@ -1,0 +1,402 @@
+[
+ {
+  "id": "sun-star",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "nature"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "The Sun is a star.",
+   "km": "ព្រះអាទិត្យជាផ្កាយមួយ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-sun-star"
+ },
+ {
+  "id": "spider-legs",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "animals"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "A spider has 8 legs.",
+   "km": "សត្វពីងពាងមានជើង 8។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-spider-legs"
+ },
+ {
+  "id": "plants-grow",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "nature"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Plants need water and sunlight to grow.",
+   "km": "រុក្ខជាតិត្រូវការទឹក និងពន្លឺថ្ងៃ ដើម្បីលូតលាស់។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-plants-grow"
+ },
+ {
+  "id": "mekong",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "places"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "The Mekong is one of the longest rivers in Asia.",
+   "km": "ទន្លេមេគង្គ ជាទន្លេវែងជាងគេមួយនៅអាស៊ី។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-mekong"
+ },
+ {
+  "id": "flag-angkor",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "culture"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Angkor Wat is on Cambodia's flag.",
+   "km": "ប្រាសាទអង្គរវត្ត មាននៅលើទង់ជាតិកម្ពុជា។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-flag-angkor"
+ },
+ {
+  "id": "week-days",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "time"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "A week has 7 days.",
+   "km": "មួយសប្តាហ៍មាន 7 ថ្ងៃ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-week-days"
+ },
+ {
+  "id": "bees-honey",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "animals"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Bees make honey.",
+   "km": "ឃ្មុំធ្វើទឹកឃ្មុំ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-bees-honey"
+ },
+ {
+  "id": "cross-road",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "health"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Look left and right before you cross the road.",
+   "km": "មើលឆ្វេង មើលស្តាំ មុនពេលឆ្លងផ្លូវ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-cross-road"
+ },
+ {
+  "id": "heart-muscle",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "health"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Your heart is a muscle.",
+   "km": "បេះដូងរបស់យើងជាសាច់ដុំ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-heart-muscle"
+ },
+ {
+  "id": "ice-zero",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "nature"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Water turns to ice at 0 °C.",
+   "km": "ទឹកក្លាយជាទឹកកក នៅ 0 អង្សាសេ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-ice-zero"
+ },
+ {
+  "id": "tonle-sap",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "places"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Tonle Sap is the biggest lake in Cambodia.",
+   "km": "បឹងទន្លេសាប ជាបឹងធំជាងគេនៅកម្ពុជា។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-tonle-sap"
+ },
+ {
+  "id": "moon-earth",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "nature"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "The Moon goes round the Earth.",
+   "km": "ព្រះច័ន្ទវិលជុំវិញផែនដី។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-moon-earth"
+ },
+ {
+  "id": "fish-gills",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "animals"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Fish breathe with gills.",
+   "km": "ត្រីដកដង្ហើមតាមស្រកី។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-fish-gills"
+ },
+ {
+  "id": "read-daily",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "reading"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Reading a little every day helps you learn fast.",
+   "km": "អានបន្តិចរៀងរាល់ថ្ងៃ ជួយឲ្យរៀនបានលឿន។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-read-daily"
+ },
+ {
+  "id": "rainbow",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "colours"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "A rainbow has 7 colours.",
+   "km": "ឥន្ទធនូមាន 7 ពណ៌។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-rainbow"
+ },
+ {
+  "id": "elephant",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "animals"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Elephants are the biggest animals on land.",
+   "km": "ដំរីជាសត្វធំជាងគេនៅលើគោក។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-elephant"
+ },
+ {
+  "id": "wash-hands",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "health"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Wash your hands before you eat.",
+   "km": "លាងដៃមុនពេលញ៉ាំបាយ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-wash-hands"
+ },
+ {
+  "id": "year-months",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "time"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "A year has 12 months.",
+   "km": "មួយឆ្នាំមាន 12 ខែ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-year-months"
+ },
+ {
+  "id": "trees-air",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "nature"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "Trees help keep the air clean.",
+   "km": "ដើមឈើជួយឲ្យខ្យល់បរិសុទ្ធ។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-trees-air"
+ },
+ {
+  "id": "earth-round",
+  "kind": "fact",
+  "place": "signs",
+  "topics": [
+   "nature"
+  ],
+  "ages": [
+   5,
+   12
+  ],
+  "text": {
+   "en": "The Earth is round, like a ball.",
+   "km": "ផែនដីមានរាងមូល ដូចបាល់។"
+  },
+  "choices": [],
+  "answer": null,
+  "after": {},
+  "picture": "sign-earth-round"
+ }
+]

@@ -235,6 +235,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], unique=True, name="daily_puzzle_id_unique"),
         IndexModel([("lang", ASCENDING), ("level", ASCENDING), ("status", ASCENDING)], name="daily_puzzle_by_line"),
     ],
+    # SC12a · City Studio cards: facts, questions and small tasks per City place.
+    "city_cards": [
+        IndexModel([("id", ASCENDING)], unique=True, name="city_card_id_unique"),
+        IndexModel([("status", ASCENDING), ("place", ASCENDING)], name="city_card_by_status"),
+    ],
     "daily_puzzle_calendar": [
         IndexModel([("slot", ASCENDING), ("day", ASCENDING)], name="daily_puzzle_calendar_by_line"),
     ],

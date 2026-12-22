@@ -23,6 +23,7 @@ from app.middleware.requests import RequestContextMiddleware
 from app.persona_defaults import DEFAULT_PERSONAS
 from app.plan_defaults import DEFAULT_PLANS
 from app.repos import art as art_repo
+from app.repos import city_cards as city_cards_repo
 from app.repos import daily_puzzles as daily_puzzles_repo
 from app.repos import defaults as defaults_repo
 from app.repos import khmer_path as khmer_path_repo
@@ -47,6 +48,7 @@ from app.routers import (
     art_images,
     auth,
     billing,
+    city_cards,
     daily_puzzles,
     defaults,
     devices,
@@ -294,6 +296,12 @@ async def _prepare(db) -> None:
     if daily_new:
         log.info("seeded %s daily puzzles", daily_new)
 
+    # SC12a: the 20 street-sign facts, City Studio's starter cards. Create-if-absent.
+    card_seed = json.loads((Path(__file__).parent / "city_card_seed.json").read_text())
+    cards_new = await city_cards_repo.ensure_seed(db, card_seed)
+    if cards_new:
+        log.info("seeded %s City cards", cards_new)
+
     roles = sum(await _each(DEFAULT_PLATFORM_ROLES, lambda role: platform_roles_repo.seed_default(db, role)))
     if roles:
         log.info("seeded %s platform roles", roles)
@@ -417,6 +425,7 @@ def create_app() -> FastAPI:
         presence.router,
         profile.router,
         push.router,
+        city_cards.router,
         daily_puzzles.router,
         rebus.router,
         rebus_images.router,
