@@ -12,6 +12,7 @@ Two halves with different rules, which is the whole design:
 """
 
 import logging
+from datetime import date
 from typing import Any
 
 from fastapi import BackgroundTasks
@@ -139,6 +140,27 @@ def merge_play_time(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[
     for key, seconds in devices_of(incoming).items():
         devices[key] = max(devices.get(key, 0), seconds)
     return {"day": ed, "devices": devices}
+
+
+def merge_city_growth(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, list[str]]:
+    """First three distinct learning nights per place, as in cityGrowth.ts."""
+    result = {}
+    for place in ("library", "school", "shop", "science"):
+        days = set()
+        for doc in (existing, incoming):
+            values = doc.get(place)
+            if not isinstance(values, list):
+                continue
+            for value in values:
+                if isinstance(value, str) and len(value) == 10:
+                    try:
+                        if date.fromisoformat(value).isoformat() == value:
+                            days.add(value)
+                    except ValueError:
+                        continue
+        if days:
+            result[place] = sorted(days)[:3]
+    return result
 
 
 def merge_today_plan(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
@@ -503,7 +525,9 @@ async def _apply_mutation(
     current_rev = existing.get("rev", 0) if existing else 0
 
     body = mutation.body
-    if mutation.kind == "xpDevice" and not mutation.deleted:
+    if mutation.kind == "cityGrowth" and not mutation.deleted:
+        body = merge_city_growth((existing or {}).get("body") or {}, mutation.body)
+    elif mutation.kind == "xpDevice" and not mutation.deleted:
         # One device's grow-only counter: always the larger of each figure, so a
         # resend, a stale revision or a crossed upload can never lose or double XP.
         body = xp_ledger.merge_counter((existing or {}).get("body") or {}, mutation.body)
