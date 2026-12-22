@@ -20,7 +20,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B, CHANGE, TOTAL } from "../internal/data/additionPalette";
 import { SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import { NumberPad } from "../internal/ui/NumberPad";
@@ -383,7 +382,6 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
   const [revealed, setRevealed] = useState(false);
   const [entry, setEntry] = useState("");
   const [members, setMembers] = useState<Record<number, string>>({});
-  const nudge = useNudge(koda);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
 
   const round = useSkillRound({
@@ -424,7 +422,6 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
     setRevealed(false);
     setEntry("");
     setMembers({});
-    nudge.clear();
   }, [question.id]);
 
   /*
@@ -439,7 +436,6 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
     setRevealed(false);
     setEntry("");
     setMembers({});
-    nudge.clear();
   };
 
 
@@ -469,10 +465,8 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
     if (!sameFact(fact, question.helper!)) {
       // A wrong route, not a wrong answer: the child has not said what the
       // total is, so nothing may be filed against them for it.
+      playChrome(koda, "error");
       guide.stumbled();
-      nudge.refuse(
-        ta("fact.refuseNotClose", { fa: fact.a, fb: fact.b, a: question.a, b: question.b }),
-      );
       return;
     }
     setRevealed(true);
@@ -524,8 +518,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
     if (round.feedback) return;
     const missing = question.members!.filter((_, i) => (members[i] ?? "") === "");
     if (missing.length > 0) {
-      guide.stumbled();
-      nudge.refuse(ta("fact.refuseEmpty", { count: missing.length }));
+      playChrome(koda, "error");
       return;
     }
     const given = question.members!.map((_, i) => members[i] ?? "");
@@ -596,7 +589,6 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
       iconName={question.mode === "family" ? "gem" : "zap"}
       iconTone="pink"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}
@@ -777,7 +769,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({
               <div className="flex justify-center">
                 <motion.button
                   type="button"
-                  onClick={() => (entry === "" ? nudge.refuse(ta("typeFirst")) : submitNumber(Number(entry)))}
+                  onClick={() => (entry === "" ? playChrome(koda, "error") : submitNumber(Number(entry)))}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.94 }}
                   transition={SPRING.tap}

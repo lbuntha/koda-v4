@@ -18,7 +18,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B, CHANGE, TOTAL } from "../internal/data/additionPalette";
 import { SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import {
@@ -282,7 +281,6 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
   /** Practice takes the scaffolding away: no hints, no explanation, no voice. */
   const practising = isPractice(setup);
   const seen = useRef(new Set<string>());
-  const nudge = useNudge(koda);
 
   const [rounded, setRounded] = useState<(number | null)[]>([null, null]);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
@@ -322,7 +320,6 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
 
   useEffect(() => {
     setRounded([null, null]);
-    nudge.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id]);
 
@@ -336,7 +333,6 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
    */
   const restart = (): void => {
     setRounded([null, null]);
-    nudge.clear();
   };
 
 
@@ -349,9 +345,8 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
     if (to !== roundTo(value, question.unit)) {
       // A wrong rounding is a wrong route, not a wrong answer — the child has
       // not said what the estimate is yet.
-      const nearer = roundTo(value, question.unit);
+      playChrome(koda, "error");
       guide.stumbled();
-      nudge.refuse(ta("estimate.refuseNearer", { value, nearer, to }));
       return;
     }
     setRounded((prev) => prev.map((v, i) => (i === index ? to : v)));
@@ -362,8 +357,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
   const chooseEstimate = (value: number) => {
     if (round.feedback) return;
     if (rounded.some((r) => r === null)) {
-      guide.stumbled();
-      nudge.refuse(ta("estimate.refuseRoundFirst"));
+      playChrome(koda, "error");
       return;
     }
     const correct = String(value) === question.expected;
@@ -465,7 +459,6 @@ export const EstimateDial: React.FC<ActivityProps<EstimateDialParams>> = ({
       iconName="scale"
       iconTone="emerald"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

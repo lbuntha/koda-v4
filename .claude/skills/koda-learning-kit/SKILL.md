@@ -31,6 +31,7 @@ Plan before building (share the plan, wait for OK). Full background:
 | 11 | **Worksheet.** Activity exports `printedFor`, `methodFor`, `figureFor` and registers `worksheet: { build, prompt, printed, method, figure }`. The worked example prints as "Do this one together" automatically. | skill `index.ts` |
 | 12 | **Art, not emoji.** SVG art ids; no yellow; shared UI + theme tokens. | — |
 | 13 | **Placement** works with no extra code: the skill page offers "Find your start" when the path has 4+ teaching lessons. | `components/learn/PlacementCheck` |
+| 14 | **Help stays quiet, like counting.** Koda speaks only when the child is stuck (the idle clock) or taps Hint. At most one `guide.stumbled()` per activity, for its main mistake. A move that isn't allowed gets `playChrome(koda, "error")` and nothing else: no "Not yet" message box, no `useNudge`. | activity |
 
 ## Adding "together" to an activity
 

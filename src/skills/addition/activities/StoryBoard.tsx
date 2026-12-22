@@ -19,7 +19,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B, CHANGE, TOTAL } from "../internal/data/additionPalette";
 import { SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, preferInterests, modeAt, type PracticeSetup } from "../../kit";
 import { NumberPad } from "../internal/ui/NumberPad";
@@ -418,7 +417,6 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
   const practising = isPractice(setup);
   const seen = useRef(new Set<string>());
   const memory = useRef<StoryMemory | null>(null);
-  const nudge = useNudge(koda);
 
   const [placed, setPlaced] = useState<Record<string, number>>({});
   const [usedChips, setUsedChips] = useState<number[]>([]);
@@ -464,7 +462,6 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
     setUsedChips([]);
     setHeld(null);
     setEntry("");
-    nudge.clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id]);
 
@@ -481,7 +478,6 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
     setUsedChips([]);
     setHeld(null);
     setEntry("");
-    nudge.clear();
   };
 
 
@@ -504,15 +500,14 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
     if (round.feedback || held === null) return;
     const value = question.chips[held];
     if (slot.value === undefined) {
-      guide.stumbled();
-      nudge.refuse(ta("story.refuseUnknown"));
+      playChrome(koda, "error");
       return;
     }
     if (slot.value !== value) {
       // Putting a number where it does not belong is the mistake the model
       // exists to prevent, so it is answered rather than silently accepted.
+      playChrome(koda, "error");
       guide.stumbled();
-      nudge.refuse(ta("story.refuseWrong", { value, label: slot.label }));
       return;
     }
     setPlaced((prev) => ({ ...prev, [slot.id]: value }));
@@ -525,13 +520,11 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
   const check = () => {
     if (round.feedback) return;
     if (!built) {
-      guide.stumbled();
-      nudge.refuse(ta("story.refuseBuild"));
+      playChrome(koda, "error");
       return;
     }
     if (entry === "") {
-      guide.stumbled();
-      nudge.refuse(ta("story.refuseType"));
+      playChrome(koda, "error");
       return;
     }
     const given = Number(entry);
@@ -605,7 +598,6 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({
       iconName="search"
       iconTone="pink"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

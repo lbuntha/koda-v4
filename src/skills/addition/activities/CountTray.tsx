@@ -25,7 +25,6 @@ import { SvgAsset } from "../../../assets/svg";
 import { COUNTABLES, type Countable } from "../internal/data/additionAssets";
 import { ADDEND_A, ADDEND_B, TOTAL } from "../internal/data/additionPalette";
 import { BIN, COUNT_BADGE, SCENE, TOKEN_COMPACT } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import {
@@ -610,7 +609,6 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
    * lesson's generic tip — rather than at the sentence that explains this
    * particular no. So it is its own line, and the log stays honest.
    */
-  const nudge = useNudge(koda);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
 
   /* The last number has to be *heard* before the round reacts to it — the
@@ -657,7 +655,6 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
     setMerged(false);
     setStartSide(null);
     setFingers({ left: 0, right: 0 });
-    nudge.clear();
   }, [question.id, finishing]);
 
   /*
@@ -674,11 +671,8 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
     setMerged(false);
     setStartSide(null);
     setFingers({ left: 0, right: 0 });
-    nudge.clear();
   };
 
-
-  // A pending nudge must not outlive the activity.
 
   /* Every feature the manifest declares is read here. A flag nothing checks is
      a lie in the Skill Manager. */
@@ -761,10 +755,8 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
     if (value < bigger) {
       /* Not a wrong answer — a wrong *route*. The child has not said what the
          total is yet, so scoring this would file an answer they never gave. */
+      playChrome(koda, "error");
       guide.stumbled();
-      nudge.refuse(
-        ta("tray.refuseSmaller", { value, bigger }),
-      );
       return;
     }
     setStartSide(side);
@@ -796,8 +788,7 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
     if (round.feedback) return;
     const raised = fingers.left + fingers.right;
     if (raised === 0) {
-      guide.stumbled();
-      nudge.refuse(ta("tray.refuseNoFingers", { a: question.a, b: question.b }));
+      playChrome(koda, "error");
       return;
     }
     const correct = raised === question.sum;
@@ -932,7 +923,6 @@ export const CountTray: React.FC<ActivityProps<CountTrayParams>> = ({
       iconName={ICONS[question.mode]}
       iconTone="purple"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

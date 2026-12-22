@@ -19,7 +19,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B } from "../internal/data/additionPalette";
 import { FRAME_CELL, SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import {
@@ -338,7 +337,6 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
   const seen = useRef(new Set<string>());
 
   const [filled, setFilled] = useState(0);
-  const nudge = useNudge(koda);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
 
   const round = useSkillRound({
@@ -377,7 +375,6 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
   // Each question arrives with its given counters already in the frame.
   useEffect(() => {
     setFilled(question.given);
-    nudge.clear();
   }, [question.id, question.given]);
 
   /*
@@ -390,7 +387,6 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
    */
   const restart = (): void => {
     setFilled(question.given);
-    nudge.clear();
   };
 
 
@@ -405,7 +401,6 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
   /** Say where the frame stands now — the point of every tap, either way. */
   const settle = (next: number, sound: Parameters<typeof koda.sound.play>[0]) => {
     setFilled(next);
-    nudge.clear();
     koda.haptics.tap();
     playChrome(koda, sound);
     if (speaks) void koda.speech.say(numberWord(next), speechRate(koda));
@@ -433,12 +428,7 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
     if (round.feedback) return;
     const added = filled - question.given;
     if (added <= 0) {
-      guide.stumbled();
-      nudge.refuse(
-        question.asks === "added"
-          ? ta("frame.refuseNothing")
-          : ta("frame.refuseTap", { count: question.added }),
-      );
+      playChrome(koda, "error");
       return;
     }
 
@@ -527,7 +517,6 @@ export const FrameFill: React.FC<ActivityProps<FrameFillParams>> = ({
       iconName={question.size === 5 ? "layers" : "boxes"}
       iconTone="purple"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}

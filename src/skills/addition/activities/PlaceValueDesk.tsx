@@ -19,7 +19,6 @@ import {
 import { themeSystem } from "../../../lib/themeSystem";
 import { ADDEND_A, ADDEND_B, TOTAL } from "../internal/data/additionPalette";
 import { SCENE } from "../internal/data/additionLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { speechRate, tagLabelsFrom } from "../internal/data/additionChrome";
 import { isPractice, modeAt, type PracticeSetup } from "../../kit";
 import {
@@ -541,7 +540,6 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({
   const seen = useRef(new Set<string>());
 
   const [entries, setEntries] = useState<Record<string, string>>({});
-  const nudge = useNudge(koda);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string } | undefined>();
 
   const round = useSkillRound({
@@ -579,7 +577,6 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({
 
   useEffect(() => {
     setEntries({});
-    nudge.clear();
   }, [question.id]);
 
   /*
@@ -592,7 +589,6 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({
    */
   const restart = (): void => {
     setEntries({});
-    nudge.clear();
   };
 
 
@@ -603,12 +599,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({
     if (round.feedback) return;
     const missing = question.blanks.filter((id) => (entries[id] ?? "") === "");
     if (missing.length > 0) {
-      guide.stumbled();
-      nudge.refuse(
-        missing.length === question.blanks.length
-          ? ta("desk.refuseStart")
-          : ta("bond.refuseEmpty", { count: missing.length }),
-      );
+      playChrome(koda, "error");
       return;
     }
 
@@ -715,7 +706,6 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({
       iconName="layers"
       iconTone="indigo"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message}
       hints={hints}
       guide={practising ? undefined : guide}
       guideExample={teaching.example}
