@@ -15,20 +15,21 @@
  * 2026-12-08-coin-shop.md.
  */
 
-import { isWearable, wearableStyle, type WearableStyle, wardrobeDefaults, type WardrobeCoins, type Wearable } from "./wardrobe";
+import { KODA_AVATAR_IDS, type KodaAvatarId } from "./kodaAvatarIds";
+import { WEARABLES, isWearable, wearableStyle, type WearableStyle, wardrobeDefaults, type WardrobeCoins, type Wearable } from "./wardrobe";
 import { REWARDS_DEFAULTS, sanitiseRewards, type RewardsRule } from "./rewards";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CoinLedger, type BuyRefusal } from "./coinLedger";
 import { SyncEngine } from "./sync";
 import { ApiError, request } from "./sync/api";
-import { applyDoc } from "./sync/apply";
-import { withFreshToken } from "./sync/session";
+import { applyDoc, revisionOf } from "./sync/apply";
+import { SessionAPI, withFreshToken } from "./sync/session";
 import { CoinsAPI } from "./coins";
 import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank, streakOn } from "./streak";
 import { artLibrarySnapshot, useArtLibrary } from "../assets/svg/useArt";
 
-export type ShopKind = "freeze" | "banner" | "frame" | "avatar" | "furniture" | Wearable;
+export type ShopKind = "companion" | "freeze" | "banner" | "frame" | "avatar" | "furniture" | Wearable;
 
 type WearSlot = Exclude<ShopKind, "freeze" | "furniture">;
 
@@ -40,6 +41,7 @@ export interface KindRule {
 }
 
 export const KINDS: Record<ShopKind, KindRule> = {
+  companion: { keep: true, slot: "companion" },
   hat: { keep: true, slot: "hat" },
   glasses: { keep: true, slot: "glasses" },
   top: { keep: true, slot: "top" },
@@ -72,6 +74,9 @@ export type FrameColour = (typeof FRAME_COLOURS)[number];
 export const BANNER_THEMES = ["storybook", "fishing", "exploring", "stargazing"] as const;
 
 export interface ShopItem {
+  access?: "free" | "paid";
+  archived?: boolean;
+  wardrobeCollection?: string;
   style?: WearableStyle;
   id: string;
   kind: ShopKind;
@@ -121,7 +126,35 @@ export interface ShopCollection {
   gift?: { coins: number; percent?: number };
 }
 
+export type WardrobeCollection = { id: string; names: { en: string; km: string }; hidden?: boolean };
+export const ROOM_THEMES = ["cozy", "forest"] as const;
+export type RoomTheme = typeof ROOM_THEMES[number];
+export const dressDefaults = { enabled: true, purchases: true, characters: true, testOnly: false, maintenance: false, testers: [] as string[] };
+export type DressControls = typeof dressDefaults;
+
+export async function testerKey(learner: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(learner));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function useDressAccess(learner: string) {
+  const flags = useShop().dressUp ?? dressDefaults;
+  const [tester, setTester] = useState<{ learner: string; key: string }>();
+  useEffect(() => {
+    if (!flags.testOnly || !learner) return;
+    let active = true;
+    testerKey(learner).then(key => { if (active) setTester({ learner, key }); }).catch(() => {});
+    return () => { active = false; };
+  }, [learner, flags.testOnly]);
+  return flags.enabled && !flags.maintenance &&
+    (!flags.testOnly || (tester?.learner === learner && flags.testers.includes(tester.key)));
+}
+
 export interface ShopConfig {
+  dressUp?: DressControls;
+  roomTheme?: RoomTheme;
+  wardrobeCollections?: WardrobeCollection[];
+  starter?: { version: number; slots: Record<"companion" | "top" | "pants" | "shoes", string> & Partial<Record<"hat" | "glasses", string>> };
   wardrobeCoins: WardrobeCoins;
   /** The shop at all. Off: no Shop button, nothing to buy; owned things stay worn. */
   enabled: boolean;
@@ -134,7 +167,7 @@ export interface ShopConfig {
 }
 
 /** Wardrobe manages wearables, and the Room Studio furniture, separately from the Single Items list. */
-export const isSingleItem = (item: ShopItem) => !isWearable(item.kind) && item.kind !== "furniture";
+export const isSingleItem = (item: ShopItem) => !isWearable(item.kind) && item.kind !== "furniture" && item.kind !== "companion";
 
 export const SHOP_DEFAULTS: ShopConfig = {
   wardrobeCoins: wardrobeDefaults(),
@@ -152,6 +185,7 @@ export const SHOP_DEFAULTS: ShopConfig = {
     { id: "banner-fishing", kind: "banner", price: 300, value: "fishing" },
     { id: "banner-exploring", kind: "banner", price: 300, value: "exploring" },
     { id: "banner-stargazing", kind: "banner", price: 300, value: "stargazing" },
+    { id: "cozy-hat", kind: "hat", value: "#2575cf", style: "cap", price: 150, names: { en: "Sky cap", km: "មួកពណ៌ផ្ទៃមេឃ" } },
     ...FURNITURE_ITEMS,
   ],
 };
@@ -173,7 +207,10 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   if (typeof r.id !== "string" || !ID.test(r.id)) return null;
   if (!r.kind || !(r.kind in KINDS)) return null;
   const price = Math.round(Number(r.price));
-  if (!Number.isFinite(price) || price < 1 || price > 5000) return null;
+  const dress = isWearable(r.kind) || r.kind === "companion";
+  if (r.access !== undefined && (!dress || !["paid", "free"].includes(r.access))) return null;
+  if (r.access === "free" ? r.price !== 0 : !Number.isFinite(price) || price < 1 || price > 5000) return null;
+  if (r.kind === "companion" && !KODA_AVATAR_IDS.includes(r.value as KodaAvatarId)) return null;
   const value = typeof r.value === "string" ? r.value.trim().slice(0, 80) : "";
   if (isWearable(r.kind) && !/^#[0-9a-f]{6}$/i.test(value)) return null;
   if (r.kind === "frame" && !(FRAME_COLOURS as readonly string[]).includes(value)) return null;
@@ -188,6 +225,9 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   return {
     id: r.id,
     kind: r.kind,
+    ...(r.access ? { access: r.access } : {}),
+    ...(dress && r.archived ? { archived: true } : {}),
+    ...(dress && text(r.wardrobeCollection) ? { wardrobeCollection: text(r.wardrobeCollection) } : {}),
     ...(style ? { style } : {}),
     price,
     value,
@@ -257,6 +297,18 @@ export const sanitiseCollection = (raw: unknown): ShopCollection | null => {
   };
 };
 
+export const builtin: ShopItem[] = [
+  { id: "starter-companion", kind: "companion", value: "bear", price: 0, access: "free", names: { en: "Koda Bear", km: "ខ្លាឃ្មុំ" } },
+  { id: "starter-top", kind: "top", value: "#8d55d4", price: 0, access: "free", names: { en: "Classic shirt", km: "អាវ" } },
+  { id: "starter-pants", kind: "pants", value: "#433389", price: 0, access: "free", names: { en: "Classic pants", km: "ខោ" } },
+  { id: "starter-shoes", kind: "shoes", value: "#6836a7", price: 0, access: "free", names: { en: "Classic shoes", km: "ស្បែកជើង" } },
+];
+
+export function listed(item: ShopItem, groups: WardrobeCollection[] = []) {
+  return !item.hidden && !item.archived && (!item.wardrobeCollection ||
+    groups.some(group => group.id === item.wardrobeCollection && !group.hidden));
+}
+
 /** Keeps a hand-edited or half-pulled catalogue from showing anything broken. */
 export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopConfig => {
   const seen = new Set<string>();
@@ -285,7 +337,17 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     collections.push(col);
     if (collections.length >= 50) break;
   }
-  return { wardrobeCoins: wardrobeDefaults(raw?.wardrobeCoins), enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false }, rewards: sanitiseRewards(raw?.rewards) };
+  const wardrobeCollections = Array.isArray(raw?.wardrobeCollections)
+    ? raw.wardrobeCollections.filter(c => c && typeof c.id === "string" && typeof c.names?.en === "string" && typeof c.names?.km === "string")
+    : [];
+  const roomTheme = ROOM_THEMES.find(theme => theme === raw?.roomTheme) ?? "cozy";
+  const starter = raw?.starter;
+  const slots = starter?.slots;
+  const valid = starter && Number.isSafeInteger(starter.version) && starter.version > 0 && slots &&
+    slots.companion && slots.top && slots.pants && slots.shoes &&
+    Object.entries(slots).every(([kind, id]) => [...builtin, ...items].some(it =>
+      it.id === id && it.kind === kind && it.access === "free" && listed(it, wardrobeCollections) && !it.ages));
+  return { ...(raw?.dressUp ? { dressUp: { ...dressDefaults, ...raw.dressUp } } : {}), wardrobeCollections, roomTheme, ...(valid ? { starter } : {}), wardrobeCoins: wardrobeDefaults(raw?.wardrobeCoins), enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false }, rewards: sanitiseRewards(raw?.rewards) };
 };
 
 /** The shop's id for a picture from an Art collection: by picture, so moving it keeps it bought. */
@@ -364,15 +426,16 @@ export const ShopAPI = {
     persist();
   },
   /** Only report a wardrobe release after the deployment accepted the catalogue. */
-  async saveWardrobe(items: ShopItem[], wardrobeCoins = config.wardrobeCoins): Promise<void> {
+  async saveWardrobe(items: ShopItem[], wardrobeCoins = config.wardrobeCoins,
+    settings: Partial<Pick<ShopConfig, "starter" | "roomTheme" | "wardrobeCollections" | "dressUp">> = {}): Promise<void> {
     const before = config;
-    const next = sanitiseShop({ ...before, items, wardrobeCoins });
+    const next = sanitiseShop({ ...before, ...settings, items, wardrobeCoins });
     if (next.items.length !== items.length) throw new Error("Invalid wardrobe");
-    await withFreshToken(async (token) => {
-      await request("/defaults/shop", { method: "PUT", token, body: { value: next } });
-    });
+    if ((settings.starter || before.starter) && !next.starter) throw new Error("Replace the starter before retiring this item");
+    const saved = await withFreshToken(token =>
+      request<{ value: ShopConfig }>("/defaults/shop", { method: "PUT", token, body: { value: next } }));
     if (config !== before) throw new Error("Catalogue changed during save");
-    config = next;
+    config = saved?.value ? sanitiseShop(saved.value) : next;
     persist(false);
   },
   /** Change one item (by id), keeping its place. */
@@ -500,8 +563,16 @@ export function ownedFurniture(learner: string): string[] {
 export const priceOf = (item: ShopItem): number => (item.kind === "freeze" ? CoinsAPI.current().freezePrice : item.price);
 
 /** For sale to a child of this age (unknown age: everything not age-limited, and the rest too). */
-export const offeredTo = (item: ShopItem, age?: number): boolean =>
-  !item.hidden &&
+function dressSale(item: ShopItem, access?: boolean) {
+  if (!isWearable(item.kind) && item.kind !== "companion") return true;
+  const flags = config.dressUp ?? dressDefaults;
+  return flags.enabled && !flags.maintenance && (!flags.testOnly || access === true) &&
+    (item.access === "free" || (flags.purchases && (item.kind !== "companion" || flags.characters)));
+}
+
+export const offeredTo = (item: ShopItem, age?: number, access?: boolean): boolean =>
+  dressSale(item, access) &&
+  listed(item, config.wardrobeCollections) &&
   // A streak freeze only means something while streaks are counted.
   (item.kind !== "freeze" || streakOn()) && (!item.ages || age === undefined || (age >= item.ages[0] && age <= item.ages[1]));
 
@@ -514,13 +585,68 @@ export const freezesHeld = (learner: string, items: readonly ShopItem[] = ShopAP
 /** Whether the child paid coins for it: only those can be shared, and only those finish a set. */
 export const paidFor = (learner: string, itemId: string): boolean => CoinLedger.paidFor(learner, itemId);
 
+export function starterItems(learner: string): ShopItem[] {
+  const grant = CoinLedger.starter(learner);
+  if (grant) return grant.items;
+  if (!learner || SessionAPI.current()?.learnerId !== learner) return [];
+  return builtin;
+}
+
+export function withStarter(learner: string, items: ShopItem[]): ShopItem[] {
+  const starter = starterItems(learner);
+  return [...items.filter(it => !starter.some(piece => piece.id === it.id)), ...starter];
+}
+
+export function availableCharacters(learner: string) {
+  if (!config.items.some(it => it.kind === "companion") || CoinLedger.starter(learner)?.legacy)
+    return KODA_AVATAR_IDS;
+  const starter = starterItems(learner);
+  const owned = CoinLedger.ownedIds(learner);
+  return KODA_AVATAR_IDS.filter(model => {
+    const listing = config.items.find(it => it.kind === "companion" && it.value === model);
+    return !listing || owned.has(listing.id) || starter.some(it => it.kind === "companion" && it.value === model);
+  });
+}
+
+/** Keep preview defaults out of the ledger. The server snapshot wins on reconnect. */
+export function installStarter(learner: string) {
+  let stopped = false;
+  const sync = async () => {
+    if (CoinLedger.starter(learner)) return;
+    try {
+      const result = await withFreshToken(token => request<{ key: string; rev: number; body: Record<string, unknown> }>(
+        "/shop/starter", { method: "POST", token, body: { learnerId: learner } }));
+      if (!stopped && result.key === learner + ":shop" && result.rev >= revisionOf("coinDevice", result.key))
+        applyDoc({ kind: "coinDevice", serverSeq: 0, ...result });
+    } catch { /* The next connection or sign-in retries without spending. */ }
+  };
+  void sync();
+  window.addEventListener("online", sync);
+  return () => { stopped = true; window.removeEventListener("online", sync); };
+}
+
+export function resetStarterClothes(learner: string) {
+  const starter = starterItems(learner);
+  if (!starter.length) return;
+  for (const slot of WEARABLES) wearItem(learner, slot, starter.find(it => it.kind === slot) ?? null);
+}
+
+export function inventory(learner: string) {
+  const owned = CoinLedger.ownedIds(learner);
+  const starter = starterItems(learner);
+  const legacy = CoinLedger.starter(learner)?.legacy;
+  return (item: ShopItem) => owned.has(item.id) ||
+    (item.kind === "companion" && (!!legacy || starter.some(it => it.kind === "companion" && it.value === item.value))) ||
+    starter.some(it => it.id === item.id && it.kind === item.kind);
+}
+
 export const ownsItem = (learner: string, item: ShopItem): boolean =>
-  KINDS[item.kind].keep ? CoinLedger.bought(learner, item.id) > 0 : freezesHeld(learner) > 0;
+  KINDS[item.kind].keep ? inventory(learner)(item) : freezesHeld(learner) > 0;
 
 /** Why a buy would be refused on what this device knows, before asking the server. */
 export function buyRefusal(learner: string, item: ShopItem, shareId?: string): BuyRefusal | null {
   if (!ShopAPI.current().enabled || item.hidden) return "free";
-  if (KINDS[item.kind].keep && CoinLedger.bought(learner, item.id) > 0) return "owned";
+  if (KINDS[item.kind].keep && ownsItem(learner, item)) return "owned";
   if (item.kind === "freeze" && freezesHeld(learner) >= CoinsAPI.current().freezeHold) return "full";
   // Through a share the server knows the discount; the price check is its.
   if (!shareId && CoinLedger.balance(learner) < priceOf(item)) return "short";
@@ -528,6 +654,7 @@ export function buyRefusal(learner: string, item: ShopItem, shareId?: string): B
 }
 
 const SERVER_REFUSALS: Record<string, BuyRefusal> = {
+  price_changed: "price_changed",
   short: "short",
   owned: "owned",
   full: "full",
@@ -564,7 +691,10 @@ export async function buyItem(learner: string, item: ShopItem, shareId?: string)
       request<{ key: string; rev: number; body: Record<string, unknown>; gifts?: ShopGift[] }>("/shop/buy", {
         method: "POST",
         token,
-        body: { learnerId: learner, itemId: item.id, ...(shareId ? { shareId } : {}) },
+        body: {
+          learnerId: learner, itemId: item.id, ...(shareId ? { shareId } : {}),
+          ...(isWearable(item.kind) || item.kind === "companion" ? { expectedPrice: item.price } : {}),
+        },
         timeoutMs: 12_000,
       }),
     );
@@ -580,7 +710,8 @@ export async function buyItem(learner: string, item: ShopItem, shareId?: string)
 
 /** Wear a kept item the child owns (or `null` to take that slot off). False when not theirs. */
 export function wearItem(learner: string, slot: WearSlot, item: ShopItem | null): boolean {
-  if (item && (KINDS[item.kind].slot !== slot || CoinLedger.bought(learner, item.id) === 0)) return false;
+  if (slot === "companion") return false; // Companions are saved in the learner profile.
+  if (item && (KINDS[item.kind].slot !== slot || !ownsItem(learner, item))) return false;
   CoinLedger.equip(learner, slot, item?.id ?? "");
   return true;
 }
@@ -588,9 +719,11 @@ export function wearItem(learner: string, slot: WearSlot, item: ShopItem | null)
 /** The item worn in a slot, if the child still owns it and it still exists. */
 export function wornItem(learner: string, slot: WearSlot): ShopItem | undefined {
   const id = CoinLedger.equipped(learner)[slot]?.id;
+  const starter = starterItems(learner).find(it => it.kind === slot);
+  if (id === undefined || id === starter?.id) return starter;
   if (!id) return undefined;
   const item = ShopAPI.item(id);
-  return item && KINDS[item.kind].slot === slot && CoinLedger.bought(learner, id) > 0 ? item : undefined;
+  return item && KINDS[item.kind].slot === slot && ownsItem(learner, item) ? item : starter;
 }
 
 /**
@@ -623,8 +756,8 @@ export const subscribeShopAndCoins = (fn: () => void): (() => void) => {
 
 /** The item a child wears in a slot, live across devices and catalogue edits. */
 export function useWornItem(learner: string | null | undefined, slot: WearSlot): ShopItem | undefined {
-  const id = useSyncExternalStore(subscribeShopAndCoins, () => (learner ? (wornItem(learner, slot)?.id ?? "") : ""), () => "");
-  return id ? ShopAPI.item(id) : undefined;
+  useShopTick();
+  return learner ? wornItem(learner, slot) : undefined;
 }
 
 /** A number that changes whenever the shop or this device's coin records do: repaint on it. */

@@ -24,9 +24,10 @@ from app.errors import AppError
 from app.models.common import now
 from app.repos import counters
 from app.services.coin_ledger import HISTORY_KEPT, num
+from app.services.dress_up import SLOTS, available, sale_allowed
 
 SHOP_DEVICE = "shop"
-KEPT_KINDS = {"hat", "glasses", "top", "pants", "shoes", "frame", "banner", "avatar", "furniture"}
+KEPT_KINDS = {"companion", "hat", "glasses", "top", "pants", "shoes", "frame", "banner", "avatar", "furniture"}
 
 #: Room furniture: one item per styled piece (value `shape:style`), priced by size.
 #: The same list as the app's `FURNITURE_ITEMS`. Sold even from a catalogue the
@@ -49,6 +50,7 @@ SHIPPED_ITEMS: list[dict[str, Any]] = [
     {"id": "banner-fishing", "kind": "banner", "price": 300, "value": "fishing"},
     {"id": "banner-exploring", "kind": "banner", "price": 300, "value": "exploring"},
     {"id": "banner-stargazing", "kind": "banner", "price": 300, "value": "stargazing"},
+    {"id": "cozy-hat", "kind": "hat", "price": 150, "value": "#2575cf", "style": "cap"},
     *FURNITURE_ITEMS,
 ]
 
@@ -78,7 +80,7 @@ async def _art_category(db: AsyncIOMotorDatabase, art_id: str) -> str | None:
     return (row or {}).get("category")
 
 
-async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
+async def find_item(db: AsyncIOMotorDatabase, item_id: str, learner: str = "") -> dict[str, Any]:
     """The item as the shop sells it now, with its price; a 404-style refusal if not for sale."""
     found = await rules(db, "shop", "coins", "streak")
     shop, coins = found["shop"], found["coins"]
@@ -102,14 +104,20 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str) -> dict[str, Any]:
     saved = {it.get("id") for it in items if isinstance(it, dict)}
     items = [*items, *(it for it in FURNITURE_ITEMS if it["id"] not in saved)]
     item = next((it for it in items if isinstance(it, dict) and it.get("id") == item_id), None)
-    if item is None or item.get("hidden"):
+    if item is None or not available(shop, item):
         raise Refused("not_for_sale", "That is not in the shop.")
     kind = item.get("kind")
+    if kind in SLOTS and not sale_allowed(shop, item, learner):
+        raise Refused("not_for_sale", "That is not in the shop right now.")
+    if item.get("access") == "free" and kind in SLOTS and item.get("price") == 0:
+        return {"id": item_id, "kind": kind, "price": 0, "free": True}
     if kind == "freeze" and found["streak"].get("enabled") is False:
         # A streak freeze means nothing while streaks are switched off.
         raise Refused("not_for_sale", "That is not in the shop right now.")
     price = (num(coins.get("freezePrice")) or 50) if kind == "freeze" else num(item.get("price"))
     out = {"id": item_id, "kind": kind, "price": price}
+    if kind == "companion":
+        out["value"] = item.get("value")
     if kind == "freeze":
         out["hold"] = num(coins.get("freezeHold")) or 2
     return out
@@ -176,13 +184,28 @@ async def _share_for(db: AsyncIOMotorDatabase, share_id: str, learner: str, item
     return row
 
 
-async def buy(db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: str, share_id: str | None = None) -> dict[str, Any]:
+async def buy(
+    db: AsyncIOMotorDatabase, family_id: str, learner: str, item_id: str,
+    share_id: str | None = None, expected_price: int | None = None,
+) -> dict[str, Any]:
     """Spend for one item, or raise ``Refused``. Returns the learner's server record (key, rev, body).
 
     With ``share_id`` the price is a buddy's discount off today's price; at 100 % it
     is a gift: recorded as owned, 0 coins, and not "paid for" (it cannot be shared on).
     """
-    item = await find_item(db, item_id)
+    item = await find_item(db, item_id, learner)
+    if not share_id and expected_price is not None and expected_price != item["price"]:
+        raise Refused("price_changed", "The price changed. Review it before buying.")
+    if item.get("free") and not share_id:
+        return await grant(db, family_id, learner, item)
+    if item["kind"] in SLOTS:
+        profile = await db.learners.find_one({"_id": learner, "familyId": family_id}, {"starter": 1})
+        starter = (profile or {}).get("starter")
+        if (not starter and item["kind"] == "companion") or any(
+            it["id"] == item_id or (item["kind"] == it["kind"] == "companion" and item["value"] == it["value"])
+            for it in (starter or {}).get("items", [])
+        ):
+            raise Refused("owned", "Already yours.")
     if item["price"] <= 0:
         raise Refused("free", "That is not for sale.")
     share = await _share_for(db, share_id, learner, item_id) if share_id else None
@@ -354,3 +377,34 @@ async def claim_gifts(db: AsyncIOMotorDatabase, family_id: str, learner: str) ->
         if rev is not None:
             return {"key": shop_key(learner), "rev": rev, "body": body, "gifts": gifts}
     raise AppError(503, "busy", "The shop is busy. Try again.")
+
+
+async def grant(db, family_id: str, learner: str, item: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Initialize once, or claim a free piece. Never create a purchase or a debit."""
+    profile = await db.learners.find_one({"_id": learner, "familyId": family_id}, {"starter": 1})
+    if not profile:
+        raise Refused("missing", "Unknown learner.")
+    starter = profile.get("starter") or {"version": 0, "items": [], "legacy": True}
+    key = shop_key(learner)
+    for _ in range(4):
+        rows = await records(db, family_id, learner)
+        mine = next((r for r in rows if r["key"] == key), None)
+        body = dict((mine or {}).get("body") or {})
+        if item is None and mine and "starter" in body:
+            return {"key": key, "rev": mine["rev"], "body": body}
+        body["starter"] = starter
+        items = dict(body.get("items") or {})
+        for piece in starter["items"]:
+            items.setdefault(piece["id"], 1)
+        if item:
+            items.setdefault(item["id"], 1)
+        body["items"] = items
+        body.setdefault("spent", 0)
+        body.setdefault("earned", 0)
+        if mine and mine["body"] == body:
+            rev = mine["rev"]
+        else:
+            rev = await _save(db, family_id, learner, mine, body)
+        if rev is not None:
+            return {"key": key, "rev": rev, "body": body, "item": item, "gifts": []}
+    raise Refused("busy", "Try again.")

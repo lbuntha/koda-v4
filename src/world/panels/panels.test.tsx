@@ -31,7 +31,7 @@ beforeEach(() => {
 describe("Wardrobe panel", () => {
   it("sends a child with no clothes to the Market", () => {
     const onShop = vi.fn();
-    render(<WardrobePanel learner="mia" onShop={onShop} />);
+    render(<WardrobePanel onClose={vi.fn()} learner="mia" onShop={onShop} />);
     fireEvent.click(screen.getByRole("button", { name: "Go to the Market" }));
     expect(onShop).toHaveBeenCalled();
   });
@@ -39,14 +39,15 @@ describe("Wardrobe panel", () => {
   it("lists only the clothes the child owns, and puts them on and takes them off", async () => {
     await own({ id: "mango-cap", kind: "hat", price: 30, value: "#534ab7", names: { en: "Mango cap" } });
     ShopAPI.addItem({ id: "not-mine", kind: "hat", price: 30, value: "#e11d48", names: { en: "Rose cap" } } as never);
-    render(<WardrobePanel learner="mia" onShop={vi.fn()} />);
+    render(<WardrobePanel onClose={vi.fn()} learner="mia" onShop={vi.fn()} />);
     expect(screen.queryByText("Rose cap")).toBeNull();
     const cap = screen.getByRole("button", { name: /Mango cap/ });
     expect(cap.getAttribute("aria-pressed")).toBe("false");
     act(() => fireEvent.click(cap));
+    fireEvent.click(screen.getByRole("button", { name: "Wear" }));
     expect(wornItem("mia", "hat")?.id).toBe("mango-cap");
     expect(screen.getByRole("button", { name: /Mango cap/ }).getAttribute("aria-pressed")).toBe("true");
-    act(() => fireEvent.click(screen.getByRole("button", { name: /Mango cap/ })));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(wornItem("mia", "hat")).toBeUndefined();
   });
 });

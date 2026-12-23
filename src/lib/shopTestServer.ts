@@ -7,6 +7,7 @@ import type { ApiError as ApiErrorType } from "./sync/api";
 export const shopServer = {
   offline: false,
   calls: 0,
+  purchases: 0,
   /** Shares sent with `/shop/shares`. */
   sent: [] as unknown[],
   /** What `GET /shop/shares/…` answers as offers. */
@@ -24,6 +25,7 @@ export function fakeShopRequest(real: { ApiError: typeof ApiErrorType; request: 
   return async (path: string, opts: { body?: unknown; method?: string } = {}) => {
     if (!path.startsWith("/shop/")) return (real.request as (...a: unknown[]) => unknown)(path, opts);
     shopServer.calls += 1;
+    if (path === "/shop/buy") shopServer.purchases += 1;
     if (shopServer.offline) throw new real.ApiError(0, "api_unreachable", "offline");
     const takeGifts = () => {
       const g = shopServer.gifts;

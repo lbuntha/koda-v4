@@ -27,7 +27,7 @@ import {
 } from "./lib/learnerProgress";
 import { ActivityDone, periodKey, recordPractice, useStreak } from "./lib/streak";
 import { earnBadgePrizes, earnStreakPrize } from "./lib/coinEarner";
-import { installFreezeBank } from "./lib/shop";
+import { installFreezeBank, installStarter } from "./lib/shop";
 import { nextOpeningHour, screenTimePolicy, studyGateNow, useSessionClock, useStudyGate } from "./lib/sessionTime";
 import { levelFromXp } from "./lib/level";
 import { publishLearnerFigures } from "./lib/profileStats";
@@ -851,6 +851,7 @@ export default function App() {
     .join(",");
   const progressIsTheirs = progressOwner === signedInLearner;
   // The child's streak freezes (bought in the shop) carry their flame over a missed day.
+  useEffect(() => signedInLearner ? installStarter(signedInLearner) : undefined, [signedInLearner]);
   useEffect(() => (signedInLearner ? installFreezeBank(signedInLearner) : undefined), [signedInLearner]);
   // Coin prizes for a new badge and for a streak reaching 3, 7 or 30. Only for
   // the signed-in child's own record, the same guard as publishing figures.

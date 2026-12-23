@@ -1,3 +1,4 @@
+import { WardrobeCatalog } from "./WardrobeCatalog";
 import { useState } from "react";
 import { formatNumber, translate, useT } from "../../../lib/i18n";
 import { MAX_ITEMS, ShopAPI, useShop, type ShopItem } from "../../../lib/shop";
@@ -15,6 +16,7 @@ const labels = {
 export function WardrobeStudio() {
   const { t, language } = useT();
   const w = (key: string, vars?: Record<string, string>) => t(`shop.wardrobe.${key}`, vars);
+  const [pageName, setPageName] = useState("sets");
   const { items, wardrobeCoins } = useShop();
   const [name, setName] = useState("");
   const [colors, setColors] = useState<Outfit>(SAMPLE_OUTFIT);
@@ -33,7 +35,7 @@ export function WardrobeStudio() {
   const [preview, setPreview] = useState<ShopItem[]>([]);
   const sets = new Map<string, ShopItem[]>();
   for (const item of items) {
-    if (!isWearable(item.kind)) continue;
+    if (!isWearable(item.kind) || item.archived || item.access === "free") continue;
     const id = item.id.endsWith("-" + item.kind) ? item.id.slice(0, -item.kind.length - 1) : item.id;
     if (!sets.has(id)) sets.set(id, []);
     sets.get(id)!.push(item);
@@ -81,6 +83,12 @@ export function WardrobeStudio() {
     [p.names?.km, p.names?.en, p.id].join(" ").toLowerCase().includes(query.trim().toLowerCase())));
   return <section className="space-y-4 rounded-2xl border border-line bg-surface p-4">
     <h2 className="koda-admin-section-title">{w("title")}</h2>
+    <div className="flex flex-wrap gap-2">
+      {["sets", "items", "defaults", "groups"].map(key => <UIButton key={key} size="sm" disabled={busy}
+        aria-pressed={pageName === key} variant={pageName === key ? "primary" : "secondary"}
+        onClick={() => { setPageName(key); setPreview([]); setStatus(""); }}>{t(`shop.studio.${key}`)}</UIButton>)}
+    </div>
+    {pageName !== "sets" ? <WardrobeCatalog key={pageName} page={pageName} /> : <>
     <p className="koda-admin-label">{w("help")}</p>
     <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
       <OutfitEditor colors={preview.length ? outfitFromItems(preview) : colors} onChange={setColors} readOnly={!!preview.length} />
@@ -138,5 +146,6 @@ export function WardrobeStudio() {
         </UIButton>
       </div>;
     })}
+    </>}
   </section>;
 }

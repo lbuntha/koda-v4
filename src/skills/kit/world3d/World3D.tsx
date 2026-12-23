@@ -132,6 +132,8 @@ export type PlaceBuilder<H extends PlaceHandle> = (ctx: PlaceContext) => H;
 export interface World3DProps<H extends PlaceHandle> {
   outfit?: Outfit;
   previewAvatar?: KodaAvatarId;
+  /** Outfit previews need accurate clothing even if a model asset fails to load. */
+  requireModel?: boolean;
   build: PlaceBuilder<H>;
   /** Accessible name of the scene. */
   label: string;
@@ -173,7 +175,7 @@ export function prefersMotion(): boolean {
  * here, on demand; until it is ready, and forever when it cannot run, the
  * `fallback` is the game.
  */
-export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false, onSlow }: World3DProps<H>) {
+export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireModel = false, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false, onSlow }: World3DProps<H>) {
   const resting = useRef(paused);
   resting.current = paused;
   const speechLayer = useRef<SpeechLayer | null>(null);
@@ -246,9 +248,10 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
       const camera = new three.PerspectiveCamera(40, 1, 0.1, 100);
       const builtKey = wanted.current.key;
       const first = await loadKodaAvatar(three, wanted.current.avatarId, signal, wanted.current.outfit ?? currentOutfit());
-      if (signal.aborted) {
+      if (signal.aborted || (requireModel && first.standIn)) {
         first.dispose();
         renderer.dispose();
+        if (!signal.aborted) lose();
         return;
       }
       /*
@@ -280,6 +283,10 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         const mine = ++swapping;
         const next = await loadKodaAvatar(three, id, signal, clothes ?? currentOutfit());
         if (signal.aborted || mine !== swapping) return next.dispose();
+        if (requireModel && next.standIn) {
+          next.dispose();
+          return lose();
+        }
         popper.remove(body.root);
         body.dispose();
         body = next;
@@ -651,7 +658,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
     };
     // The scene is built once per mount; callbacks are read through a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [label, mode === "flat"]);
+  }, [label, mode === "flat", requireModel]);
 
   /* A new character or outfit: swap Koda's body in place (the first build already used the current one). */
   const built = useRef(`${avatarId}|${outfitKey}`);

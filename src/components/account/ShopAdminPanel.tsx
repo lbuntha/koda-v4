@@ -1,3 +1,4 @@
+import { DressUpSettings } from "./shopAdmin/DressUpSettings";
 import { WardrobeCoinSettings } from "./shopAdmin/WardrobeCoins";
 import { WardrobeStudio } from "./shopAdmin/WardrobeStudio";
 import { RoomStudio } from "./shopAdmin/RoomStudio";
@@ -228,6 +229,7 @@ function ShopSettings() {
         checked={shop.share.enabled}
         onChange={() => ShopAPI.update({ share: { enabled: !shop.share.enabled } })}
       />
+      <DressUpSettings />
       <WardrobeCoinSettings />
       <RewardsCard />
       <details className="rounded-2xl border border-red-200 p-4 dark:border-red-900">

@@ -34,6 +34,8 @@ export interface Worn {
 }
 
 export interface CoinCounter {
+  /** Immutable server grant. Only read from the learner's :shop record. */
+  starter?: { version: number; legacy?: boolean; items: import("./shop").ShopItem[] };
   earned: number;
   spent: number;
   days: Record<string, number>;
@@ -76,6 +78,7 @@ export const cleanCounter = (raw: Partial<CoinCounter> | null | undefined): Coin
   const gifts: Record<string, string> = {};
   for (const [k, v] of Object.entries(raw?.gifts ?? {})) if (typeof v === "string") gifts[k] = v;
   return {
+    ...(Array.isArray(raw?.starter?.items) ? { starter: raw.starter } : {}),
     earned: num(raw?.earned),
     spent: num(raw?.spent),
     days,
@@ -126,6 +129,7 @@ export const mergeCoinCounters = (a: Partial<CoinCounter>, b: Partial<CoinCounte
   for (const [k, v] of Object.entries(y.bought ?? {})) bought[k] = Math.max(bought[k] ?? 0, v);
   const gifts = { ...x.gifts, ...y.gifts };
   return trimCounter({
+    ...(y.starter || x.starter ? { starter: y.starter ?? x.starter } : {}),
     ...(Object.keys(bought).length ? { bought } : {}),
     ...(Object.keys(gifts).length ? { gifts } : {}),
     items,

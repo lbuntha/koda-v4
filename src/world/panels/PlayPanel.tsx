@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Bot, Flower2, Lock, Music } from "lucide-react";
+import { ArrowLeft, Bot, Flower2, Lock, Music, Shirt } from "lucide-react";
 import { CoinLedger } from "../../lib/coinLedger";
 import { useT } from "../../lib/i18n";
 import type { MascotState } from "../../lib/kodaFace";
@@ -16,9 +16,10 @@ const ICON: Record<DanceStyleId, typeof Music> = { koda: Music, robot: Bot, romv
  * a toy box from the room's Shop unlocks another dance, on every device that
  * has received the purchase. A locked dance takes the child to its toy box.
  */
-export function PlayPanel({ learner, initialDance, onShopItem, onDance, onPose, onPlan, onBreak }: {
+export function PlayPanel({ learner, initialDance, onDressUp, onShopItem, onDance, onPose, onPlan, onBreak }: {
   learner: string;
   initialDance?: BonusGame;
+  onDressUp?(): void;
   onShopItem(id: string): void;
   onDance(move: DanceMove): void;
   onPose(pose: MascotState): void;
@@ -63,6 +64,9 @@ export function PlayPanel({ learner, initialDance, onShopItem, onDance, onPose, 
   const rows: { style: DanceStyleId; id?: string; locked: boolean }[] = [{ style: "koda", locked: false }, ...prizes];
   return (
     <div className="flex flex-col gap-3">
+      {onDressUp && <button type="button" onClick={onDressUp} className={`${glassTile()} flex min-h-14 items-center gap-3 px-3 text-left font-bold text-violet-900`}>
+        <Shirt aria-hidden className="size-6" />{t("world.home.do.wardrobe")}
+      </button>}
       <p className="text-sm font-semibold text-slate-700">{t("world.dance.intro")}</p>
       <ul className="flex flex-col gap-2">
         {rows.map(({ style, id, locked }) => {

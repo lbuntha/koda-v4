@@ -15,6 +15,7 @@ from app.errors import NotFound
 from app.models.auth import Principal
 from app.models.common import Model
 from app.repos import defaults as defaults_repo
+from app.services.dress_up import prepare_catalog
 
 router = APIRouter(prefix="/defaults", tags=["defaults"], dependencies=[AUTHENTICATED])
 
@@ -41,4 +42,6 @@ async def listing(db: Db, p: CurrentPrincipal) -> dict[str, Any]:
 async def save(kind: str, body: RuleIn, db: Db, p: CanOperate) -> dict[str, Any]:
     if kind not in defaults_repo.DEFAULT_KINDS:
         raise NotFound(f"No such rule: {kind}.")
+    if kind == "shop":
+        await prepare_catalog(db, body.value)
     return {"kind": kind, "value": await defaults_repo.put(db, kind, body.value, p.subject_id)}

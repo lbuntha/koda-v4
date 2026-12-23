@@ -7,6 +7,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
 from app.models.common import now
+from app.services.dress_up import for_new_learner
 
 
 async def create(
@@ -15,12 +16,14 @@ async def create(
     display_name: str,
     birth_year: int | None = None,
 ) -> dict[str, Any]:
+    learner = f"l_{uuid4().hex[:20]}"
     row = {
-        "_id": f"l_{uuid4().hex[:20]}",
+        "_id": learner,
         "familyId": family_id,
         "displayName": display_name.strip(),
         "avatarSeed": f"a_{uuid4().hex[:20]}",
         "birthYear": birth_year,
+        "starter": await for_new_learner(db, learner),
         "createdAt": now(),
         "updatedAt": now(),
     }

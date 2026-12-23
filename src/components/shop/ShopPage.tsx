@@ -1,7 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { KodaFace } from "../KodaFace";
+import { chooseKodaAvatar, useKodaAvatar } from "../../lib/useKodaAvatar";
+import { kodaAvatarId } from "../../lib/kodaAvatarIds";
 import { outfitFromItems, WEARABLES, isWearable } from "../../lib/wardrobe";
 import { OutfitPreview, WearableIcon } from "./OutfitPreview";
-import { Check, ChevronLeft, Gift, Ticket } from "lucide-react";
+import { TryOnRoom } from "./TryOnRoom";
+import { canTryOn } from "./useDressUp";
+import { Check, ChevronLeft, Gift, Shirt, Ticket } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
 import { useSession, SessionAPI } from "../../lib/sync";
@@ -10,10 +15,12 @@ import { useCoins } from "../../lib/coins";
 import { artAvatarSeed } from "../../lib/avatar";
 import {
   KINDS,
+  withStarter,
+  inventory,
   artName,
   buyItem,
   freezesHeld,
-  offeredTo,
+  offeredTo, useDressAccess,
   paidFor,
   priceOf,
   ShopAPI,
@@ -45,7 +52,7 @@ import { useStreakOn } from "../../lib/streak";
  * Phone first: one column of sections, the balance always at the top.
  */
 
-const SECTIONS: ShopKind[] = ["freeze", "frame", "banner", "avatar", ...WEARABLES];
+const SECTIONS: ShopKind[] = ["freeze", "frame", "banner", "avatar", "companion", ...WEARABLES];
 
 /** What an item looks like, on its own. */
 /** A collection's name in the child's language, or its Art category made readable. */
@@ -56,6 +63,7 @@ export function useCollectionName(): (col: ShopCollection) => string {
 }
 
 export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; avatarSeed?: string; name: string }) {
+  if (item.kind === "companion") return <KodaFace avatar={kodaAvatarId(item.value)} size={96} />;
   if (isWearable(item.kind)) return <WearableIcon kind={item.kind} color={item.value} style={item.style} />;
   if (item.kind === "freeze") {
     return (
@@ -136,6 +144,7 @@ export function ShopPage({
   const learner = session?.learnerId ?? "";
   const shop = useShop();
   const allItems = useShopItems();
+  const character = useKodaAvatar();
   const collectionName = useCollectionName();
   const coins = useCoins();
   const shopTick = useShopTick();
@@ -150,7 +159,11 @@ export function ShopPage({
   const [refused, setRefused] = useState<BuyRefusal | null>(null);
   const [paying, setPaying] = useState(false);
   const [sharing, setSharing] = useState<ShopItem | null>(null);
-  const publicView = tab === "shop" && !buying && !bought && !refused && !sharing;
+  const [tryingFor, setTryingFor] = useState<{ learner: string; item?: string }>();
+  const access = useDressAccess(learner);
+  const trying = access && !!learner && tryingFor?.learner === learner && (tab === "mine" || tab === "shop");
+  useEffect(() => { setTryingFor(undefined); }, [learner, tab, shop.enabled, access]);
+  const publicView = tab === "shop" && !trying && !buying && !bought && !refused && !sharing;
   useEffect(() => { onPublicViewChange?.(publicView); }, [onPublicViewChange, publicView]);
   const offers = useShareOffers(learner || null);
   const rewardsView = useRewards(learner || null);
@@ -173,9 +186,8 @@ export function ShopPage({
   if (!learner) return null;
   const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
   const held = freezesHeld(learner, shop.items);
-  const ownedIds = CoinLedger.ownedIds(learner);
-  const owns = (item: ShopItem) => ownedIds.has(item.id);
-  const forSale = shop.enabled ? allItems.filter((it) => offeredTo(it, age)) : [];
+  const owns = inventory(learner);
+  const forSale = shop.enabled ? allItems.filter((it) => offeredTo(it, age, access)) : [];
   const avatarSeed = session?.avatarSeed;
   /** A buddy's best offer on this item, while the child does not have it yet. */
   const offerOn = (item: ShopItem): ShareOffer | undefined => (owns(item) ? undefined : offers.get(item.id));
@@ -211,6 +223,7 @@ export function ShopPage({
     if (!slot) return;
     // An avatar is the profile picture itself (it says "Using" from that), not a slot here.
     if (item.kind === "avatar") void SessionAPI.updateAvatar(artAvatarSeed(item.value)).catch(() => {});
+    else if (item.kind === "companion") chooseKodaAvatar(kodaAvatarId(item.value));
     else wearItem(learner, slot, item);
   };
 
@@ -266,10 +279,11 @@ export function ShopPage({
             size="sm"
             fullWidth={!row}
             className={row ? "shrink-0" : "mt-auto"}
-            disabled={Boolean(blocked)}
+            disabled={Boolean(blocked) && !canTryOn(item)}
             icon={offer?.discount === 100 ? <Gift aria-hidden="true" /> : <UIRewardIcon kind="coins" size={16} />}
             aria-label={offer?.discount === 100 ? t("shop.share.take") : t("shop.buyFor", { name: name(item), price: formatNumber(price) })}
             onClick={() => {
+              if (canTryOn(item)) return setTryingFor({ learner, item: item.id });
               setRefused(null);
               setBuying(item);
             }}
@@ -290,7 +304,7 @@ export function ShopPage({
     );
   };
 
-  const mine = allItems.filter((it) => KINDS[it.kind].keep && owns(it));
+  const mine = withStarter(learner, allItems).filter((it) => KINDS[it.kind].keep && owns(it));
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 px-3 pb-24 pt-3 sm:px-6" data-testid="shop-page">
@@ -319,6 +333,12 @@ export function ShopPage({
         label={t("shop.title")}
       />
 
+      {access && ((tab === "shop" && shop.enabled) || tab === "mine") &&
+        <UIButton fullWidth variant="secondary" icon={<Shirt />} onClick={() => setTryingFor({ learner })}>
+          {t("shop.tryOn.title")}
+        </UIButton>}
+      {trying && <TryOnRoom learner={learner} start={tab === "mine" ? "mine" : "shop"}
+        initialId={tryingFor?.item} onClose={() => setTryingFor(undefined)} />}
       {tab === "shop" ? (
         !shop.enabled || forSale.length === 0 ? (
           <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">{t("shop.closed")}</p>
@@ -406,11 +426,11 @@ export function ShopPage({
               </div>
             </div>
           ) : null}
-          {mine.some((item) => isWearable(item.kind)) && <OutfitPreview label={t("shop.wardrobe.title")} />}
+          {!trying && mine.some((item) => isWearable(item.kind)) && <OutfitPreview label={t("shop.wardrobe.title")} />}
           {mine.length === 0 && held === 0 ? (
             <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">{t("shop.nothingYet")}</p>
           ) : null}
-          {(["frame", "banner", "avatar", ...WEARABLES] as const).map((slot) => {
+          {(["frame", "banner", "avatar", "companion", ...WEARABLES] as const).map((slot) => {
             const items = mine.filter((it) => KINDS[it.kind].slot === slot);
             if (!items.length) return null;
             const worn = wornItem(learner, slot);
@@ -423,7 +443,7 @@ export function ShopPage({
                   render={(item) => {
                     // An avatar is "in use" only while it is the child's profile picture:
                     // picking another picture outside the shop frees it again.
-                    const wearing = slot === "avatar" ? avatarSeed === artAvatarSeed(item.value) : worn?.id === item.id;
+                    const wearing = slot === "avatar" ? avatarSeed === artAvatarSeed(item.value) : slot === "companion" ? character === item.value : worn?.id === item.id;
                     return (
                       <li key={item.id} className={`flex flex-col gap-2 rounded-2xl border bg-surface p-2.5 ${wearing ? "border-violet-500" : "border-line"} ${slot === "banner" ? "col-span-full" : ""}`} data-testid={`mine-item-${item.id}`}>
                         <ShopItemPicture item={item} avatarSeed={avatarSeed} name={name(item)} />
@@ -439,8 +459,8 @@ export function ShopPage({
                           </UIButton>
                         ) : null}
                         {wearing ? (
-                          <UIButton size="sm" variant="secondary" fullWidth disabled={slot === "avatar"} onClick={() => wearItem(learner, slot, null)}>
-                            {slot === "avatar" ? t("shop.wearing") : t("shop.takeOff")}
+                          <UIButton size="sm" variant="secondary" fullWidth disabled={slot === "avatar" || slot === "companion"} onClick={() => wearItem(learner, slot, null)}>
+                            {slot === "avatar" || slot === "companion" ? t("shop.wearing") : t("shop.takeOff")}
                           </UIButton>
                         ) : (
                           <UIButton size="sm" fullWidth onClick={() => wear(item)}>
@@ -476,8 +496,9 @@ export function ShopPage({
       >
         {buying ? (
           <div className="space-y-3">
-            {isWearable(buying.kind) ? (
-              <OutfitPreview label={name(buying)} outfit={outfitFromItems([buying])} />
+            {canTryOn(buying) ? (
+              <OutfitPreview label={name(buying)} outfit={outfitFromItems([buying])}
+                avatar={buying.kind === "companion" ? kodaAvatarId(buying.value) : undefined} />
             ) : <div className={buying.kind === "banner" ? "" : "mx-auto w-32"}>
               <ShopItemPicture item={buying} avatarSeed={avatarSeed} name={name(buying)} />
             </div>}

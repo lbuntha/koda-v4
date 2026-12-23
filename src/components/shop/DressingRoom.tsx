@@ -1,3 +1,5 @@
+import type { RoomTheme } from "../../lib/shop";
+import { cozyRoom } from "./cozyRoom";
 import { RUN, WALK, runCycle } from "../../skills/kit/world3d/avatar/walk";
 import { useRef, type ReactNode } from "react";
 import { World3D, type PlaceBuilder, type PlaceHandle } from "../../skills/kit/world3d/World3D";
@@ -7,20 +9,17 @@ import type { KodaAvatarId } from "../../lib/kodaAvatarIds";
 import type { MascotState } from "../../lib/kodaFace";
 
 type Actions = { pose?: MascotState; move?: KodaMove | null };
-const room = (actions: { current: Actions }): PlaceBuilder<PlaceHandle> => ({ scene, camera, avatar, three, motion }) => {
-  const light = new three.DirectionalLight(0xfff2dd, 2);
-  light.position.set(3, 5, 4);
-  scene.add(avatar.root, light, new three.HemisphereLight(0xffffff, 0xdad4ff, 1.8));
-  const platform = new three.Mesh(new three.CylinderGeometry(0.66, 0.69, 0.06, 48), new three.MeshStandardMaterial({ color: "#c3b9f8" }));
-  platform.position.y = -0.03;
-  scene.add(platform);
-  camera.position.set(0, 1.31, 3.54);
-  camera.lookAt(0, 0.95, 0);
+export const room = (actions: { current: Actions }, theme?: RoomTheme): PlaceBuilder<PlaceHandle> => context => {
+  const { scene, avatar, motion } = context;
+  const { targets, dispose } = cozyRoom(context, theme);
+  scene.add(avatar.root);
   let lastMove: KodaMove | null | undefined;
   let started = 0;
-  const targets = new Map();
+  let cheering = false;
+  let cheerStart = 0;
   return {
-    orbit: { target: { x: 0, y: 0.95, z: 0 }, yawLimit: Math.PI, minPitch: 0, maxPitch: 0.5 },
+    frame: 1.16,
+    turnKoda(by) { avatar.root.rotation.y += by; },
     pickables: () => targets,
     update(_, now) {
       const { pose, move } = actions.current;
@@ -29,7 +28,10 @@ const room = (actions: { current: Actions }): PlaceBuilder<PlaceHandle> => ({ sc
         started = now;
       }
       const elapsed = (now - started) / 1000;
-      const jump = move === "jump" && motion ? Math.max(0, 1.65 * elapsed - 3.1 * elapsed ** 2) : 0;
+      if (pose === "celebrating" && !cheering) cheerStart = now;
+      cheering = pose === "celebrating";
+      const hop = cheering ? (now - cheerStart) / 1000 : elapsed;
+      const jump = (move === "jump" || cheering) && motion ? Math.max(0, 1.65 * hop - 3.1 * hop ** 2) : 0;
       const phase = motion ? now * WALK.rate / 1000 : 0;
       const run = move === "run";
       const walk = move === "walk";
@@ -46,17 +48,17 @@ const room = (actions: { current: Actions }): PlaceBuilder<PlaceHandle> => ({ sc
         wave: Math.sin(phase * 2),
       });
     },
-    dispose() {
-      platform.geometry.dispose();
-      platform.material.dispose();
-    },
+    dispose,
   };
 };
 
-export default function DressingRoom({ pose, move, ...props }: Actions & {
+export default function DressingRoom({ theme, pose, move, ...props }: Actions & {
+  theme?: RoomTheme;
+  onPick?(id: string): void;
+  onReady(handle: PlaceHandle): void; onLost(): void;
   label: string; outfit: Outfit; previewAvatar: KodaAvatarId; fallback: ReactNode;
 }) {
   const actions = useRef({ pose, move });
   actions.current = { pose, move };
-  return <World3D build={room(actions)} {...props} />;
+  return <World3D requireModel build={room(actions, theme)} {...props} />;
 }

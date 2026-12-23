@@ -17,6 +17,9 @@ vi.mock("../../lib/sync/api", async (orig) => {
 
 import { ShopPage } from "./ShopPage";
 import { CoinLedger } from "../../lib/coinLedger";
+import { SyncEngine } from "../../lib/sync";
+import { applyDoc } from "../../lib/sync/apply";
+import { shopServer } from "../../lib/shopTestServer";
 import { CoinsAPI } from "../../lib/coins";
 import { ShopAPI, freezesHeld, wornItem } from "../../lib/shop";
 import { artAvatarSeed } from "../../lib/avatar";
@@ -26,6 +29,8 @@ beforeEach(() => {
   CoinsAPI.reset();
   ShopAPI.reset();
   updateAvatar.mockClear();
+  shopServer.offline = false;
+  shopServer.lastBuy = null;
 });
 
 /** Let the (fake) server answer a confirm. */
@@ -150,4 +155,166 @@ describe("an avatar in My things", () => {
     expect(within(card()).getByRole("button", { name: "Use" })).toBeTruthy();
     session.avatarSeed = "s";
   });
+});
+
+it("lets a child with zero coins mix and undo previews without saving or spending", () => {
+  ShopAPI.addItem({ id: "mint-top", kind: "top", value: "#45bda0", price: 100, names: { en: "Mint" } });
+  render(<ShopPage />);
+  const open = () => {
+    fireEvent.click(screen.getByRole("button", { name: "Try on outfits" }));
+    return within(screen.getByRole("dialog", { name: "Try on outfits" }));
+  };
+  const preview = open();
+  fireEvent.click(preview.getByRole("button", { name: /Sky cap/ }));
+  expect(preview.getByText("Need 150 more")).toBeTruthy();
+  fireEvent.click(preview.getByRole("button", { name: "Tops" }));
+  fireEvent.click(preview.getByRole("button", { name: /Mint/ }));
+  const outfit = () => preview.getByRole("img", { name: "Try on outfits" }).querySelectorAll("radialGradient").length;
+  const count = outfit();
+  fireEvent.click(preview.getByRole("button", { name: "Undo preview" }));
+  expect(outfit()).toBe(count - 1);
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(open().getByRole("button", { name: /Sky cap/ }).getAttribute("aria-pressed")).toBe("false");
+  expect(CoinLedger.balance("mia")).toBe(0);
+  expect(CoinLedger.ownedIds("mia").size).toBe(0);
+  expect(CoinLedger.equipped("mia")).toEqual({});
+});
+
+it("sends only the selected preview to checkout and waits for confirmation", async () => {
+  CoinLedger.earn("mia", { coins: 200, why: "test" });
+  ShopAPI.addItem({ id: "mint-top", kind: "top", value: "#45bda0", price: 100, names: { en: "Mint" } });
+  render(<ShopPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Try on outfits" }));
+  const preview = within(screen.getByRole("dialog"));
+  for (const name of [/Sky cap/, /Tops/, /Mint/, /Review Mint/]) {
+    fireEvent.click(preview.getByRole("button", { name }));
+  }
+  expect(CoinLedger.balance("mia")).toBe(200);
+  fireEvent.click(screen.getByTestId("shop-confirm"));
+  await settle();
+  expect(CoinLedger.balance("mia")).toBe(100);
+  expect(CoinLedger.bought("mia", "mint-top")).toBe(1);
+  expect(CoinLedger.bought("mia", "cozy-hat")).toBe(0);
+  expect(wornItem("mia", "top")?.id).toBe("mint-top");
+  expect(preview.getByRole("button", { name: "Undo preview" }).hasAttribute("disabled")).toBe(true);
+  expect(wornItem("mia", "hat")).toBeUndefined();
+});
+
+it("clears the try-on draft when the active learner changes", () => {
+  const page = render(<ShopPage />);
+  const open = () => fireEvent.click(screen.getByRole("button", { name: "Try on outfits" }));
+  open();
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Sky cap/ }));
+  try {
+    session.learnerId = "sam";
+    page.rerender(<ShopPage />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    open();
+    const cap = within(screen.getByRole("dialog")).getByRole("button", { name: /Sky cap/ });
+    expect(cap.getAttribute("aria-pressed")).toBe("false");
+  } finally {
+    session.learnerId = "mia";
+  }
+});
+
+function reviewSkyCap() {
+  CoinLedger.earn("mia", { coins: 200, why: "test" });
+  render(<ShopPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Try on outfits" }));
+  const room = within(screen.getByRole("dialog"));
+  fireEvent.click(room.getByRole("button", { name: /Sky cap/ }));
+  fireEvent.click(room.getByRole("button", { name: "Review Sky cap" }));
+  return room;
+}
+
+it("spends exactly 150 once on a double tap and keeps the cap after reopening", async () => {
+  const room = reviewSkyCap();
+  expect(room.getByText("You will have 50 coins left.")).toBeTruthy();
+  const click = room.getByRole("button", { name: "Buy & wear" });
+  const calls = shopServer.purchases;
+  fireEvent.click(click);
+  fireEvent.click(click);
+  await settle();
+  expect(shopServer.purchases - calls).toBe(1);
+  expect(shopServer.lastBuy).toMatchObject({ itemId: "cozy-hat", expectedPrice: 150 });
+  expect(CoinLedger.balance("mia")).toBe(50);
+  expect(room.getByRole("status").textContent).toContain("Sky cap");
+  fireEvent.keyDown(window, { key: "Escape" });
+  act(() => ShopAPI.updateItem("cozy-hat", { archived: true, hidden: true }));
+  expect(wornItem("mia", "hat")?.id).toBe("cozy-hat");
+  fireEvent.click(screen.getByRole("button", { name: "Try on outfits" }));
+  const reopened = within(screen.getByRole("dialog"));
+  fireEvent.click(reopened.getByRole("button", { name: "My Items" }));
+  expect(reopened.getByRole("button", { name: /Sky cap.*Wearing/ })).toBeTruthy();
+});
+
+it("cancels the old confirmation when the catalog price changes or a piece is hidden", () => {
+  const room = reviewSkyCap();
+  act(() => ShopAPI.updateItem("cozy-hat", { price: 190 }));
+  expect(room.queryByTestId("shop-confirm")).toBeNull();
+  expect(room.getByRole("alert").textContent).toContain("price changed");
+  fireEvent.click(room.getByRole("button", { name: "Review Sky cap" }));
+  expect(room.getByText("Buy it for 190 coins?")).toBeTruthy();
+  act(() => ShopAPI.updateItem("cozy-hat", { hidden: true }));
+  expect(room.queryByTestId("shop-confirm")).toBeNull();
+  expect(shopServer.lastBuy).toBeNull();
+  expect(CoinLedger.balance("mia")).toBe(200);
+});
+
+it("keeps an offline preview but disables spending until reconnect", () => {
+  const room = reviewSkyCap();
+  const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  fireEvent(window, new Event("offline"));
+  expect(room.getByTestId("shop-confirm").hasAttribute("disabled")).toBe(true);
+  expect(room.getByText(/Buying needs the internet/)).toBeTruthy();
+  online.mockReturnValue(true);
+  fireEvent(window, new Event("online"));
+  expect(room.getByTestId("shop-confirm").hasAttribute("disabled")).toBe(false);
+  expect(shopServer.lastBuy).toBeNull();
+});
+
+it("checks the server record after a lost response and equips the committed purchase", async () => {
+  const room = reviewSkyCap();
+  shopServer.offline = true;
+  const pull = vi.spyOn(SyncEngine, "pull").mockImplementationOnce(async () => {
+    applyDoc({ kind: "coinDevice", key: "mia:shop", rev: 2, serverSeq: 1,
+      body: { spent: 150, items: { "cozy-hat": 1 } } });
+    return 1;
+  });
+  try {
+    fireEvent.click(room.getByTestId("shop-confirm"));
+    await settle();
+    expect(pull).toHaveBeenCalledOnce();
+    expect(CoinLedger.balance("mia")).toBe(50);
+    expect(wornItem("mia", "hat")?.id).toBe("cozy-hat");
+  } finally {
+    shopServer.offline = false;
+  }
+});
+
+it("browses a named wardrobe collection and stops offering it when hidden", () => {
+  const group = { id: "spring", names: { en: "Spring", km: "និទាឃរដូវ" } };
+  ShopAPI.update({ wardrobeCollections: [group] });
+  ShopAPI.addItem({ id: "fresh-top", kind: "top", value: "#45bda0", price: 100,
+    names: { en: "Fresh shirt" }, wardrobeCollection: group.id });
+  render(<ShopPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Try on outfits" }));
+  const room = within(screen.getByRole("dialog"));
+  fireEvent.click(room.getByRole("button", { name: "Spring" }));
+  expect(room.queryByRole("button", { name: /Sky cap/ })).toBeNull();
+  expect(room.getByRole("button", { name: /Fresh shirt/ })).toBeTruthy();
+  act(() => ShopAPI.update({ wardrobeCollections: [{ ...group, hidden: true }] }));
+  expect(room.queryByRole("button", { name: /Fresh shirt|Spring/ })).toBeNull();
+  expect(room.getByRole("button", { name: /Sky cap/ })).toBeTruthy();
+});
+
+it("closes an open review during maintenance and keeps other shop items available", async () => {
+  const { dressDefaults } = await import("../../lib/shop");
+  reviewSkyCap();
+  act(() => ShopAPI.update({ dressUp: { ...dressDefaults, maintenance: true } }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByTestId("shop-item-cozy-hat")).toBeNull();
+  expect(screen.getByTestId("shop-item-frame-sky")).toBeTruthy();
+  expect(CoinLedger.balance("mia")).toBe(200);
 });

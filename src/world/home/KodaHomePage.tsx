@@ -15,7 +15,7 @@ import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, layoutInSet } from "./homeFurniture"
 import { FURNITURE_SETS, type FurnitureSet } from "./homeStyles";
 import { System } from "../../lib/sync/system";
 import { loadHomeLayout, ownedPieces, saveHomeLayout, storedPieces, subscribeHomeLayout, tryPlace } from "./homeLayout";
-import { ShopAPI, buyItem } from "../../lib/shop";
+import { ShopAPI, buyItem, useDressAccess } from "../../lib/shop";
 import { playSound } from "../../utils/audio";
 import { PieceThumb } from "./PieceThumb";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
@@ -152,6 +152,13 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
   const [open, setOpen] = useState<SpotId | "plan" | "shop" | "things" | "online" | AppPanelKey | null>(startSpot ?? null);
   /** The open panel, kept a moment while it animates away. */
   const shown = usePresence(open);
+  const [dressFromPlay, setDressFromPlay] = useState(false);
+  const dressAccess = useDressAccess(learner);
+  const dressing = dressAccess && (open === "wardrobe" || (open === "play" && dressFromPlay));
+  useEffect(() => {
+    if (!dressAccess && open === "wardrobe") setOpen(null);
+  }, [dressAccess, open]);
+  useEffect(() => { if (open !== "play") setDressFromPlay(false); }, [open]);
   const { bindRun, runButton, toggleRun, runSpeech } = useRunMode();
   const room = useRef<HomeHandle | null>(null);
   const where = useRef<SpotId>(startSpot ?? "play");
@@ -582,13 +589,13 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
       case "plan":
         return onPlanStep ? <PlanPanel onClose={closePanel} onStep={onPlanStep} onOpenHome={() => onOpenPlan?.()} /> : null;
       case "wardrobe":
-        return <WardrobePanel learner={learner} onShop={onShop} />;
+        return null; // The dressing room uses the whole screen.
       case "characters":
         return <CharactersPanel />;
       case "shelf":
         return <ShelfPanel learner={learner} />;
       case "play":
-        return <PlayPanel learner={learner} initialDance={dance} onShopItem={showItem} onPose={(p) => room.current?.pose(p)} onDance={(m) => room.current?.dance(m)}
+        return <PlayPanel learner={learner} onDressUp={dressAccess ? () => setDressFromPlay(true) : undefined} initialDance={dance} onShopItem={showItem} onPose={(p) => room.current?.pose(p)} onDance={(m) => room.current?.dance(m)}
           onPlan={onPlanStep ? () => go("plan") : undefined}
           /* A whole dance is a real break: study minutes count again from here. */
           onBreak={() => markBreak(learner, SessionTimeAPI.spentToday(learner))} />;
@@ -657,6 +664,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
                 )} />}
               <World3D
                 build={buildHomeRoom}
+                paused={dressing}
                 onSlow={onPlainView ? askSlow : undefined}
                 label={t("world.home.title")}
                 outfit={outfit}
@@ -825,7 +833,9 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
                 footer={<GlassButton wide onClick={() => void goOutside()} className="mt-1.5">{t("world.city.justWalk")}</GlassButton>} />
             )}
 
-            {shown.mounted && (
+            {dressing && <WardrobePanel learner={learner} onShop={onShop}
+              onClose={open === "play" ? () => setDressFromPlay(false) : closePanel} />}
+            {!dressing && shown.mounted && shown.mounted !== "wardrobe" && (
               /* A glass pop-up over the room (never a full-width sheet): Koda and the room stay in view round it. */
               <GlassPanel leaving={shown.leaving} title={panelTitle(shown.mounted)} closeLabel={t("world.home.close")} onClose={closePanel}>
                 {panel(shown.mounted)}

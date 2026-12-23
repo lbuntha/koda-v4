@@ -21,6 +21,7 @@ CanRead = Annotated[Principal, Depends(require("learner:read"))]
 class BuyIn(Model):
     learner_id: str = Field(alias="learnerId", min_length=1, max_length=80)
     item_id: str = Field(alias="itemId", min_length=1, max_length=120)
+    expected_price: int | None = Field(default=None, alias="expectedPrice", ge=0)
     share_id: str | None = Field(default=None, alias="shareId", max_length=40)
 
 
@@ -50,7 +51,7 @@ async def _child(db: Db, p: Principal, learner_id: str) -> str:
 async def buy(body: BuyIn, db: Db, p: CanRead) -> BuyOut:
     """Buy one item for a child of this family (a child signed in may only buy for themselves)."""
     await _child(db, p, body.learner_id)
-    done = await shop_service.buy(db, p.family_id, body.learner_id, body.item_id, body.share_id)
+    done = await shop_service.buy(db, p.family_id, body.learner_id, body.item_id, body.share_id, body.expected_price)
     return BuyOut(key=done["key"], rev=done["rev"], body=done["body"], price=done["item"]["price"], gifts=done["gifts"])
 
 
@@ -95,3 +96,10 @@ async def cancel_share(learner_id: str, share_id: str, db: Db, p: CanRead) -> Re
     if not await shop_shares.cancel(db, learner_id, share_id):
         raise NotFound("No such share.")
     return Response(status_code=204)
+
+
+@router.post("/starter")
+async def starter(body: ClaimIn, db: Db, p: CanRead) -> dict[str, Any]:
+    family = await _child(db, p, body.learner_id)
+    result = await shop_service.grant(db, family, body.learner_id)
+    return {k: result[k] for k in ("key", "rev", "body")}

@@ -147,6 +147,16 @@ describe("Koda's Home", () => {
     expect(screen.queryByRole("menuitem", { name: /^Today's plan/ })).toBeNull();
   });
 
+  it("returns to the play mat after dressing Koda from the companion launcher", () => {
+    open({ startSpot: "play" });
+    fireEvent.click(screen.getByRole("button", { name: "Dress up" }));
+    expect(screen.getByRole("dialog", { name: "Try on outfits" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "My Items" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Try on outfits" })).toBeNull();
+    expect(screen.getByText("Koda's dance")).toBeTruthy();
+  });
+
   it("can open straight on a spot, and the wardrobe can send the child to the Market", () => {
     const { onShop } = open({ startSpot: "wardrobe" });
     fireEvent.click(screen.getByRole("button", { name: "Go to the Market" }));

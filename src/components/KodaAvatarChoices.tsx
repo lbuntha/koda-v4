@@ -16,7 +16,8 @@ export const KODA_AVATAR_TINTS: Record<KodaAvatarId, string> = {
   owl: "bg-teal-100 dark:bg-teal-500/20",
 };
 
-export function KodaAvatarChoices({ value, onChange }: {
+export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS }: {
+  choices?: readonly KodaAvatarId[];
   value: KodaAvatarId;
   onChange: (avatar: KodaAvatarId) => void;
 }) {
@@ -26,7 +27,7 @@ export function KodaAvatarChoices({ value, onChange }: {
   return (
     <fieldset className="grid min-w-0 grid-cols-4 gap-2 sm:grid-cols-8">
       <legend className="sr-only">{t("app.kodaAvatar.collection")}</legend>
-      {KODA_AVATAR_IDS.map((avatar) => (
+      {choices.map((avatar) => (
         <label key={avatar} className="relative min-w-0 cursor-pointer">
           <input
             type="radio"

@@ -38,7 +38,7 @@ from app.repos import counters, learners, rollups
 from app.repos import docs as docs_repo
 from app.repos import events as events_repo
 from app.security.permissions import principal_can
-from app.services import coin_ledger, milestones, progress, rewards, xp_ledger
+from app.services import coin_ledger, dress_up, milestones, progress, rewards, xp_ledger
 from app.services import shop as shop_service
 from app.services.rollup import baseline_increments, increments_for
 from app.topics import clean_topics
@@ -505,10 +505,13 @@ async def _apply_mutation(
         if (
             mutation.deleted
             or set(mutation.body) != {"avatar", "intro"}
-            or mutation.body["avatar"] not in ("bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet")
+            or mutation.body["avatar"] not in dress_up.MODELS
             or mutation.body["intro"] not in ("completed", "skipped", "returning")
         ):
             raise AppError(400, "invalid_companion", "Choose a companion and introduction status.")
+
+        if not await dress_up.can_choose(db, family_id, mutation.key, mutation.body["avatar"]):
+            raise Forbidden("Choose a companion you own.")
 
     if mutation.kind == "interests":
         if principal.learner_id != mutation.key:

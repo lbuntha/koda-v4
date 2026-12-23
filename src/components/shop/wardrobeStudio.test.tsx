@@ -18,6 +18,7 @@ it("publishes the selected pieces only after confirmation, and withdraws them to
   fireEvent.change(screen.getByLabelText("Set name"), { target: { value: "Library" } });
   fireEvent.click(screen.getByText("Save draft"));
   await screen.findByText("Draft saved");
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Library" } });
   const pieces = () => ShopAPI.current().items.filter(p => p.id.startsWith("wear-"));
   expect(pieces().map(p => p.hidden)).toEqual([true, true, true, true, true]);
   expect(put).toHaveBeenCalledWith("/defaults/shop", expect.objectContaining({ method: "PUT", token: "operator" }));
@@ -64,8 +65,9 @@ it("uses category defaults for new pieces and preserves published coins until ex
   fireEvent.click(screen.getByText("Save draft"));
   await screen.findByText("Draft saved");
   fireEvent.click(screen.getByText("Release"));
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "City" } });
   await screen.findByText("Withdraw");
-  const item = (kind: string) => ShopAPI.current().items.find(p => p.kind === kind);
+  const item = (kind: string) => ShopAPI.current().items.find(p => p.id.startsWith("wear-") && p.kind === kind);
   expect(item("hat")?.price).toBe(150);
   expect(item("pants")?.price).toBe(25);
   open("Settings");
@@ -75,6 +77,7 @@ it("uses category defaults for new pieces and preserves published coins until ex
   open("Wardrobe");
   expect(item("hat")?.price).toBe(150);
   const id = item("hat")?.id;
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "City" } });
   fireEvent.click(screen.getByText("Edit coins"));
   change("Coins for City · Cap", "175");
   put.mockRejectedValueOnce(new Error("offline"));
@@ -112,6 +115,73 @@ it("saves the selected designs with their own thumbnails and coins", async () =>
   expect(pieces.find(p => p.kind === "pants")).toMatchObject({ style: "cargo", price: 40 });
   expect(screen.getByText(/Trail · Beanie/).querySelector('[data-style="beanie"]')).toBeTruthy();
   expect(screen.getByText(/Trail · Cargo pants/).querySelector('[data-style="cargo"]')).toBeTruthy();
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Trail" } });
   fireEvent.click(screen.getByText("Try on"));
   expect(screen.queryByRole("button", { name: "Cap" })).toBeNull();
+});
+
+it("publishes a collection, a paid cap and a mixed starter only after confirmation", async () => {
+  localStorage.clear();
+  ShopAPI.reset();
+  render(<ShopStudioPage />);
+  fireEvent.click(screen.getByRole("tab", { name: "Wardrobe" }));
+  const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  const fill = (name: string, value: string) => fireEvent.change(screen.getByLabelText(name), { target: { value } });
+  async function publish() {
+    click("Publish changes");
+    await screen.findByText("Changes published");
+  }
+  click("Collections");
+  click("New collection");
+  fill("English name", "Forest");
+  fill("Khmer name", "ព្រៃ");
+  await publish();
+  click("Items");
+  click("New item");
+  fill("English name", "Pine cap");
+  fill("Khmer name", "មួក");
+  const group = ShopAPI.current().wardrobeCollections![0].id;
+  fill("Collection", group);
+  put.mockRejectedValueOnce(new Error("offline"));
+  click("Publish changes");
+  await screen.findByText(/Save unconfirmed/);
+  expect(ShopAPI.current().items.some(i => i.wardrobeCollection === group)).toBe(false);
+  await publish();
+  expect(ShopAPI.current().items.at(-1)).toMatchObject({ price: 150, kind: "hat", wardrobeCollection: group });
+  click("New item");
+  fill("English name", "First shirt");
+  fill("Khmer name", "អាវ");
+  fill("Category", "top");
+  fill("Access", "free");
+  await publish();
+  const top = ShopAPI.current().items.at(-1)!.id;
+  click("Default appearance");
+  fill("Tops", top);
+  fill("Dressing room", "forest");
+  await publish();
+  expect(ShopAPI.current()).toMatchObject({ roomTheme: "forest", starter: {
+    version: 2, slots: { top, companion: "starter-companion", pants: "starter-pants", shoes: "starter-shoes" },
+  } });
+});
+
+it("saves maintenance only on confirmation and keeps test IDs out of the public catalog", async () => {
+  localStorage.clear();
+  ShopAPI.reset();
+  render(<ShopStudioPage />);
+  fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Maintenance mode" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Test accounts only" }));
+  const learner = "l_0123456789abcdef1234";
+  fireEvent.change(screen.getByLabelText("Add learner IDs separated by commas"), { target: { value: learner } });
+  const save = screen.getByRole("button", { name: "Save access settings" });
+  put.mockRejectedValueOnce(new Error("offline"));
+  fireEvent.click(save);
+  await screen.findByText(/Save unconfirmed/);
+  expect(ShopAPI.current().dressUp).toBeUndefined();
+  fireEvent.click(save);
+  await screen.findByText("Changes published");
+  const flags = ShopAPI.current().dressUp!;
+  expect(flags.maintenance && flags.testOnly).toBe(true);
+  expect(flags.testers[0]).toMatch(/^[a-f0-9]{64}$/);
+  expect(JSON.stringify(ShopAPI.current())).not.toContain(learner);
 });
