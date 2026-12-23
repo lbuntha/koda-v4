@@ -82,6 +82,11 @@ export const WORLD_SOUNDS = {
     A: { notes: [soft(660, 0.02, 0.1, 0.08, 880), warm(196, 0.3, 0.12, 0.14, 150)], hiss: [hiss(900, 0, 0.22, 0.05, 1700), hiss(600, 0.3, 0.08, 0.12, 300)] },
     B: { notes: [soft(1175, 0, 0.5, 0.09), soft(1568, 0.1, 0.7, 0.07)], hiss: [hiss(1400, 0, 0.3, 0.04, 2400)] },
   },
+  /** A door swings back and the latch clicks. */
+  doorClose: {
+    A: { notes: [warm(180, 0.12, 0.16, 0.13, 105)], hiss: [hiss(680, 0, 0.17, 0.05, 380), hiss(1500, 0.12, 0.07, 0.12, 550)] },
+    B: { notes: [soft(880, 0, 0.16, 0.07, 660), warm(260, 0.14, 0.18, 0.1, 170)], hiss: [hiss(1050, 0.14, 0.07, 0.08, 400)] },
+  },
 } as const satisfies Record<string, WorldSound>;
 
 export type WorldSoundId = keyof typeof WORLD_SOUNDS;

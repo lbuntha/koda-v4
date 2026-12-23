@@ -546,7 +546,7 @@
     "citySounds": {
       "group": "Koda City sounds",
       "all": "City sounds",
-      "note": "A small sound when something happens in the City",
+      "note": "Hear doors, crossings, the bus and other City sounds",
       "needsSound": "Turn on Sound effects first",
       "loudness": "Loudness",
       "soft": "Soft",
@@ -558,7 +558,12 @@
         "morning": "Your city grew",
         "tonight": "Grows tonight",
         "perk": "A thirsty plant feels better",
-        "visitor": "A visitor is here"
+        "visitor": "A visitor is here",
+        "door": "Door opens",
+        "doorClose": "Door closes",
+        "crossing": "Pedestrian crossing",
+        "bell": "Bus arrives",
+        "ride": "Bus engine"
       }
     },
     "sound": {

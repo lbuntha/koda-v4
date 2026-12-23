@@ -12,8 +12,8 @@ import { System } from "./sync/system";
  * sound switch in Settings still silences everything (the player checks it).
  */
 
-/** The sounds the City really plays today: only these are offered. Add a street sound here when the street plays it (SC8-05). */
-export const CITY_SOUNDS = ["morning", "tonight", "perk", "visitor"] as const satisfies readonly WorldSoundId[];
+/** Only sounds played in the City are offered in its settings. */
+export const CITY_SOUNDS = ["morning", "tonight", "perk", "visitor", "door", "doorClose", "crossing", "bell", "ride"] as const satisfies readonly WorldSoundId[];
 export type CitySoundId = (typeof CITY_SOUNDS)[number];
 
 export const CITY_SOUNDS_SETTING = "world.city.sounds";

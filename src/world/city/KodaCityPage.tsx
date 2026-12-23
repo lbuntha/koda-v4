@@ -90,6 +90,17 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const outfit = useOutfit(learner, avatar);
   const { bindRun, runButton, toggleRun, runSpeech } = useRunMode();
   const city = useRef<CityHandle | null>(null);
+  useEffect(() => {
+    const wake = () => {
+      if (city.current) objectSounds.unlock();
+    };
+    window.addEventListener("pointerup", wake, true);
+    window.addEventListener("keydown", wake, true);
+    return () => {
+      window.removeEventListener("pointerup", wake, true);
+      window.removeEventListener("keydown", wake, true);
+    };
+  }, []);
   const demo = useCityFriends(online?.enabled ? "" : learner);
   const friends = useMemo(() => online?.enabled ? cityVisitors(online.friends) : demo.friends, [online?.enabled, online?.friends, demo.friends]);
   const publish = useCallback((activity: CityActivity) => {

@@ -154,7 +154,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     root.add(sun, sun.target);
 
     const framing = kit.CITY.camera;
-    const buildings = cityBuildings(kit);
+    const sounds = options.sounds;
+    const buildings = cityBuildings(kit, sounds && ((open, at) => sounds.play(open ? "door" : "doorClose", at)));
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
     const displays = new Map<GrowingPlace, ReturnType<typeof stagedProp>>();
     for (const id of growingPlaces) {
@@ -174,6 +175,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const traffic = cityTraffic(kit.CITY, roads);
     const signals = crossingSignals(traffic.crossings, kit.CITY.paths.ring.r);
     const drawSignals = crossingView(kit, roads, signals.lights);
+    let crossingCooldown = 0;
     /* SC10-03: holiday decorations round the plaza, one per look (kit recipes). */
     for (const look of new Set((options.events ?? []).map((e) => e.look))) {
       const decor = buildDecoration(three, look, kit.PLAZA);
@@ -434,10 +436,12 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const show = (on: boolean) => void (avatar.root.visible = on);
     let trip = 0;
     let passenger = false;
+    let rideCooldown = 0;
     let checkStop: ((dt: number) => void) | undefined;
     function leaveBus() {
       if (!passenger) return;
       passenger = false;
+      sounds?.stop("ride");
       crowd.add(pedestrian);
       show(true);
     }
@@ -466,6 +470,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     /* Start outside the actual door. Keep the camera on the plaza side until Koda clears the roof. */
     const origin = options.from && doors.has(options.from) ? placeById(options.from) : undefined;
     const opening = origin ? doorFront(origin, 1.2) : { x: ENTRANCE.x, z: ENTRANCE.z - 3.2 };
+    sounds?.update(opening);
     const at = { ...opening, y: 1.1 };
     const openingYaw = origin ? facingOf(origin) + 0.42 : 0;
     let exiting = Boolean(origin);
@@ -760,6 +765,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       phase("waitingBus");
       if (!await waitForBus(board.id, mine) || mine !== trip) return "blocked";
       passenger = true;
+      rideCooldown = 0;
       crowd.remove("koda");
       show(false);
       markStop?.(exit);
@@ -1009,6 +1015,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         for (const friend of friends.values()) walkers.push(friend.actor.pose());
         signals.update(dt, walkers, motion ? cars.map(car => car.g.position) : []);
         drawSignals();
+        const previousBusStop = bus?.stoppedAt;
         cars.forEach((car, i) => {
           /* Someone crossing the road ahead: the car slows and waits. */
           const heading = { x: -Math.sin(car.angle), z: Math.cos(car.angle) };
@@ -1084,8 +1091,33 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           g.rotation.y = pose.yaw;
         }
         const pose = koda.step(dt);
+        if (sounds) {
+          const busPosition = cars[0].g.position;
+          sounds.update(passenger ? busPosition : pose);
+          const stop = bus?.stoppedAt;
+          if (stop && stop !== previousBusStop) {
+            if (passenger) sounds.stop("ride");
+            sounds.play("bell", stop.at);
+          }
+          if (passenger && !stop) {
+            rideCooldown -= dt;
+            if (rideCooldown <= 0) {
+              sounds.play("ride", busPosition);
+              rideCooldown = 2.4;
+            }
+          }
+          /* Only the nearest walk light ticks: several at once would leave no room for a bell or a door. */
+          crossingCooldown = Math.max(0, crossingCooldown - dt);
+          if (crossingCooldown === 0) {
+            const far = (light: (typeof signals.lights)[number]) => Math.hypot(light.at.x - pose.x, light.at.z - pose.z);
+            const walk = signals.lights.filter(light => light.phase === "walk").sort((a, b) => far(a) - far(b))[0];
+            if (walk && !passenger) {
+              sounds.play("crossing", walk.at);
+              crossingCooldown = 1.6;
+            }
+          }
+        }
         /* Standing still by a door or gate? Say which (once per change). */
-        options.sounds?.update(pose);
         nearby.check(pose, !exiting && !pose.speed && avatar.root.visible);
         if (pose.footfall && motion) dust.puff(pose.x, pose.y + 0.04, pose.z, 0.18);
         sun.position.set(pose.x + SUN.x, SUN.y, pose.z + SUN.z);
@@ -1101,7 +1133,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       dispose() {
         disposed = true;
-        options.sounds?.stop();
+        sounds?.stop();
         benches.dispose();
         for (const texture of signTextures) texture.dispose();
         for (const friend of friends.values()) removeFriend(friend);

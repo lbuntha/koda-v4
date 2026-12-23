@@ -76,7 +76,7 @@ it("survives broken data, and fits the server's 500 letters", () => {
     expect(parseMyCitySounds(bad)).toEqual({ on: true, loudness: null, styles: {} });
   }
   expect(parseMyCitySounds('{"on":true,"loudness":"huge","styles":{"perk":"Z","visitor":"B"}}')).toEqual({ on: true, loudness: null, styles: { visitor: "B" } });
-  const all = Object.fromEntries(["tonight", "morning", "perk", "visitor", "crossing", "bell", "ride", "door"].map((id) => [id, { on: false, style: "B", loudness: "medium" } as const]));
+  const all = Object.fromEntries(CITY_SOUNDS.map((id) => [id, { on: false, style: "B", loudness: "medium" } as const]));
   expect(adminSoundsText(all).length).toBeLessThan(500);
 });
 

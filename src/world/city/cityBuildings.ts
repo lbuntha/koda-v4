@@ -9,8 +9,8 @@ import { facingOf, type CityPlaceId } from "./places";
 import { cityLabels } from "./cityLabels";
 import type { CityKit } from "./cityKit";
 
-export function cityBuildings(kit: CityKit) {
-  const { three, camera, host, pick, avatar, motion, motions, CITY_PLACES, group, add } = kit;
+export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { x: number; z: number }) => void) {
+  const { three, camera, host, pick, avatar, motion, motions, CITY_PLACES, group, add, root } = kit;
   const { BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry } = three;
   /* Signs over the buildings, in the child's language. */
   const labels = cityLabels(three, camera, host, pick);
@@ -177,7 +177,10 @@ export function cityBuildings(kit: CityKit) {
       }
     }
     if (withDoor) {
-      const door = buildDoor(three, { width: DOOR.w, height: DOOR.h, color: "#c08a55", frame: "#ffffff", hinge: "left" }, motion);
+      const door = buildDoor(three, {
+        width: DOOR.w, height: DOOR.h, color: "#c08a55", frame: "#ffffff", hinge: "left",
+        onSwing: onDoorSwing && ((open) => onDoorSwing(open, door.approach(0, root))),
+      }, motion);
       door.root.position.set(0, 0, d / 2 + 0.02);
       g.add(door.root);
       add(g, new BoxGeometry(DOOR.w, DOOR.h, 0.02), "#4c1d95", 0, DOOR.h / 2, d / 2 + 0.005, { shadow: false });

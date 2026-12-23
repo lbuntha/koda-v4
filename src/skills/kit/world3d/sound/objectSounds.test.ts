@@ -57,6 +57,15 @@ describe("a thing's sound", () => {
     expect(gains[1].gain.setTargetAtTime.mock.lastCall![0]).toBeCloseTo(LOUDNESS.soft * heardFrom(HERE, { x: 10, z: 0 }));
   });
 
+  it("can stop the bus engine while another street sound keeps playing", () => {
+    const { sounds, tones } = setup();
+    sounds.play("ride", HERE);
+    sounds.play("bell", HERE);
+    sounds.stop("ride");
+    expect(tones[0].stop).toHaveBeenCalledTimes(2);
+    expect(tones[WORLD_SOUNDS.ride.A.notes.length].stop).toHaveBeenCalledTimes(1);
+  });
+
   it("is silent when sound is off, the app is hidden, or somebody speaks", () => {
     const { sounds, is } = setup();
     is.on = false;

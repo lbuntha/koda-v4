@@ -218,7 +218,7 @@ Each person works down their own list and never waits for the other inside a lis
 
 | Order | Task | Can start | Works in | Done alone when |
 | --- | --- | --- | --- | --- |
-| K1 | SC8-05 · Street sounds | Now | `cityScene.ts`, `plazaBus.ts`, `crossingView.ts`, `CITY_SOUNDS` | Tick, bell, doors and engine play near Koda, are silent under voice, and appear in Settings |
+| ✔ K1 | SC8-05 · Street sounds (built 2026-12-24, finished by Buntha; owner phone check open) | Done | `cityScene.ts`, `plazaBus.ts`, `crossingView.ts`, `CITY_SOUNDS` | Tick, bell, doors and engine play near Koda, are silent under voice, and appear in Settings |
 | K2 | SC16-00 · The shape and three samples | Now | `endless/types.ts`, `endless/samples.ts` | On main after Buntha's review (**meeting point 1**) |
 | K3 | SC17-00 · One real-looking street | Now, on its own test page | `kit/world3d`, `previews/` | Day and night screenshots at 390px ready for the owner |
 | K4 | SC16-01 · Make neighbourhoods | After K2 | `endless/generate.ts` | 1,000 neighbourhoods pass the tests, with no 3D needed |
@@ -251,7 +251,7 @@ Each person works down their own list and never waits for the other inside a lis
 | 3 | K6, B5 and B6 ready | Replace the samples with real neighbourhoods. SC14-03, SC16-08 and SC17-04 checks |
 | 4 | K8, B7 and B8 ready | SC18-02 and SC18-06: two phones, two test children |
 
-**If someone is stuck:** Kakada moves to K3 or K1, which need nobody. Buntha moves to B2 or B3, which need nobody. Launch work (Khmer, parents, grade 1–6 maths and reading) comes before K6 to K8 and B5 to B9 if one person has both.
+**If someone is stuck:** Kakada moves to K3, which needs nobody. Buntha moves to B2 or B3, which need nobody. Launch work (Khmer, parents, grade 1–6 maths and reading) comes before K6 to K8 and B5 to B9 if one person has both.
 
 ### SC16 · A city without an end
 
@@ -326,7 +326,7 @@ Kakada works on the `kakada` branch and merges main often. Pushing there runs th
 
 ### First steps
 
-- **Kakada:** merge main into `kakada` and read this section. SC11 is no longer yours. Start with K1 (street sounds), then K2 (the shape and three samples), which lets Buntha's B5 to B7 begin. Then K3 (one real-looking street) and K4 (make neighbourhoods).
+- **Kakada:** merge main into `kakada` and read this section. SC11 is no longer yours. K1 (street sounds) is built. Start with K2 (the shape and three samples), which lets Buntha's B5 to B7 begin. Then K3 (one real-looking street) and K4 (make neighbourhoods).
 - **Buntha:** finish B0, start B1 and B2, and answer D1 to D4.
 
 ## First playable milestone · SC1–SC3

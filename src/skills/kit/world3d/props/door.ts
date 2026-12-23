@@ -11,6 +11,8 @@ export interface DoorSpec {
   knob?: string;
   /** Which side the hinge is on, seen from the front (the side Koda comes from). */
   hinge?: "left" | "right";
+  /** A new opening or closing swing has begun. */
+  onSwing?(open: boolean): void;
 }
 
 /**
@@ -61,7 +63,7 @@ export function doorSizeFor(three: typeof import("three"), body: Object3D, least
 }
 
 export function buildDoor(three: typeof import("three"), spec: DoorSpec = {}, motion = true): Door {
-  const { width = 0.9, height = 1.8, color = "#c08a55", frame = "#ffffff", knob = "#f9a8c9", hinge = "left" } = spec;
+  const { width = 0.9, height = 1.8, color = "#c08a55", frame = "#ffffff", knob = "#f9a8c9", hinge = "left", onSwing } = spec;
   const material = (c: string) => new three.MeshStandardMaterial({ color: c, roughness: 0.7 });
   const box = (parent: Object3D, w: number, h: number, d: number, c: string, x: number, y: number, z: number) => {
     const mesh = new three.Mesh(new three.BoxGeometry(w, h, d), material(c));
@@ -99,8 +101,11 @@ export function buildDoor(three: typeof import("three"), spec: DoorSpec = {}, mo
   };
   const move = (to: number, until: (x: number) => boolean) => {
     /* A newer move settles the older ones: nobody waits for a swing that was turned round. */
-    if (to !== target) waiting.splice(0).forEach((w) => w.done());
-    target = to;
+    if (to !== target) {
+      waiting.splice(0).forEach((w) => w.done());
+      target = to;
+      onSwing?.(to === 1);
+    }
     if (!motion) {
       swing = { x: to, v: 0 };
       settle();

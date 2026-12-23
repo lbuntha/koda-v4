@@ -37,6 +37,10 @@ function city(motion = true, options: CityOptions = {}) {
   return { city: buildCity(options)(ctx), avatar, ctx };
 }
 
+function citySounds() {
+  return { unlock: vi.fn(), choose: vi.fn(), play: vi.fn(), moment: vi.fn(), sample: vi.fn(), update: vi.fn(), stop: vi.fn() };
+}
+
 // Keep the entire map in view for tests that follow a resident across town.
 function overview(camera: PlaceContext["camera"]) {
   camera.position.set(0, 90, 0);
@@ -58,13 +62,31 @@ async function play(handle: ReturnType<typeof city>["city"], done: Promise<unkno
 
 describe("Koda City scene", () => {
   it("lets the sounds follow Koda, and silences them on leaving", () => {
-    const sounds = { choose: vi.fn(), play: vi.fn(), moment: vi.fn(), sample: vi.fn(), update: vi.fn(), stop: vi.fn() };
+    const sounds = citySounds();
     const { city: c } = city(true, { visitors: [], sounds });
     c.update(1 / 60, 0);
     expect(sounds.update).toHaveBeenCalledWith(expect.objectContaining({ x: expect.any(Number), z: expect.any(Number) }));
     expect(sounds.stop).not.toHaveBeenCalled();
     c.dispose();
     expect(sounds.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, false])("plays the shop door opening and closing as Koda goes in, motion=%s", async motion => {
+    const sounds = citySounds();
+    const { city: c } = city(motion, { layout: classic, visitors: [], sounds });
+    try {
+      await play(c, c.arrived);
+      await play(c, c.walkTo("shop"));
+      sounds.play.mockClear();
+      const entering = c.goIn("shop");
+      expect(await play(c, entering)).toBe(true);
+      expect(await entering).toBe("in");
+      const swings = sounds.play.mock.calls.filter(([id]) => id === "door" || id === "doorClose");
+      expect(swings.map(([id]) => id)).toEqual(["door", "doorClose"]);
+      expect(swings[0][1]).toEqual(swings[1][1]);
+    } finally {
+      c.dispose();
+    }
   });
 
   it.each([true, false])("parks the bus at the first stop before departure, motion=%s", motion => {
@@ -83,7 +105,8 @@ describe("Koda City scene", () => {
   });
 
   it("turns the plaza signals red for Koda and reopens the road after the walk", async () => {
-    const { city: c, ctx } = city(true, { layout: classic, visitors: [] });
+    const sounds = citySounds();
+    const { city: c, ctx } = city(true, { layout: classic, visitors: [], sounds });
     try {
       const stripes = ctx.scene.getObjectByName("city-crosswalks") as three.InstancedMesh;
       const lights = ctx.scene.getObjectByName("city-traffic-lights") as three.InstancedMesh;
@@ -93,6 +116,13 @@ describe("Koda City scene", () => {
       const trip = c.walkTo("school");
       expect(await play(c, trip)).toBe(true);
       expect(await trip).toBe("there");
+      expect(sounds.play).toHaveBeenCalledWith("crossing", expect.objectContaining({ x: expect.any(Number), z: expect.any(Number) }));
+      /* One walk light at a time, a breath apart: never so many that a bell or door goes unheard. */
+      for (let i = 0; i < 20; i++) {
+        sounds.play.mockClear();
+        for (let f = 0; f < 90; f++) c.update(1 / 60, f / 60);
+        expect(sounds.play.mock.calls.filter(([id]) => id === "crossing").length).toBeLessThanOrEqual(1);
+      }
       expect(lights.instanceColor!.version).toBeGreaterThan(version);
       for (let i = 0; i < 180; i++) c.update(1 / 60, i / 60);
       expect(lights.instanceColor!.array).toEqual(initial);
@@ -940,7 +970,8 @@ it("links Home and Shop to the fountain promenade and the far garden", async () 
 
 describe("learning trips in the City scene", () => {
   it.each(["school", "library"] as const)("rides from City Hall to %s with residents present", async destination => {
-    const { city: c, avatar, ctx } = city(true, { to: "cityhall", residentSeed: 42 });
+    const sounds = citySounds();
+    const { city: c, avatar, ctx } = city(true, { to: "cityhall", residentSeed: 42, sounds });
     try {
       await play(c, c.arrived);
       const hall = c.walkTo("cityhall");
@@ -949,6 +980,7 @@ describe("learning trips in the City scene", () => {
       const request = { tripId: 1, destination };
       const phases: string[] = [];
       const report = vi.fn();
+      expect(sounds.play.mock.calls.some(([id]) => id === "ride")).toBe(false);
       c.travel!.ride!(request, report, new AbortController().signal, phase => phases.push(phase));
       for (let i = 0; i < 14000 && !report.mock.calls.length; i++) {
         c.update(1 / 60, i / 60);
@@ -956,6 +988,9 @@ describe("learning trips in the City scene", () => {
       }
       expect(phases).toEqual(["toStop", "waitingBus", "riding", "toDoor"]);
       expect(report).toHaveBeenCalledExactlyOnceWith({ ...request, status: "arrived" });
+      expect(sounds.play).toHaveBeenCalledWith("bell", expect.objectContaining({ x: expect.any(Number), z: expect.any(Number) }));
+      expect(sounds.play).toHaveBeenCalledWith("ride", expect.objectContaining({ x: expect.any(Number), z: expect.any(Number) }));
+      expect(sounds.stop).toHaveBeenCalledWith("ride");
       expect(avatar.root.visible).toBe(true);
       expect(ctx.scene.getObjectByName("plaza-bus-target")!.visible).toBe(false);
     } finally {

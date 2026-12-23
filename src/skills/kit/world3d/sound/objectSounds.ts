@@ -41,6 +41,8 @@ export interface ObjectSoundsDeps {
 }
 
 export interface ObjectSounds {
+  /** Wake browser audio from a user gesture. */
+  unlock(): void;
   /** What this family chose for each sound; none = the default. */
   choose(choice: (id: WorldSoundId) => SoundChoice): void;
   /** A thing makes its sound where it stands: louder as the listener comes near. Too far, or somebody speaking: nothing. */
@@ -51,11 +53,12 @@ export interface ObjectSounds {
   sample(id: WorldSoundId, choice: SoundChoice): void;
   /** Every frame, with where the listener stands. */
   update(ear: Spot): void;
-  /** Leaving: silence, nothing left waiting. */
-  stop(): void;
+  /** Stop one sound, or silence the player and clear its queue on leaving. */
+  stop(id?: WorldSoundId): void;
 }
 
 interface Playing {
+  id: WorldSoundId;
   gain: GainNode;
   loud: number;
   at?: Spot;
@@ -150,7 +153,7 @@ export function createObjectSounds(deps: ObjectSoundsDeps): ObjectSounds {
       sources.push(source);
     }
     const ends = start + lengthOf(recipe);
-    playing.push({ gain, loud, at, ends, sources });
+    playing.push({ id, gain, loud, at, ends, sources });
     return ends;
   };
 
@@ -163,6 +166,9 @@ export function createObjectSounds(deps: ObjectSoundsDeps): ObjectSounds {
   };
 
   return {
+    unlock() {
+      if (deps.soundOn() && !document.hidden) ready();
+    },
     choose(choice) {
       chosen = choice;
     },
@@ -200,7 +206,7 @@ export function createObjectSounds(deps: ObjectSoundsDeps): ObjectSounds {
       }
       const voice = deps.speaking();
       if (voice) quietAll();
-      waiting = waiting.filter((w) => Date.now() - w.since < HEARING.wait * 1000);
+      waiting = waiting.filter((w) => Date.now() - w.since < HEARING.wait * 1000 && chosen(w.id).on);
       if (ctx) {
         const now = ctx.currentTime;
         tidy(now);
@@ -211,9 +217,16 @@ export function createObjectSounds(deps: ObjectSoundsDeps): ObjectSounds {
       if (!c || c.currentTime < freeAt) return;
       freeAt = sound(c, waiting.shift()!.id) + HEARING.gap;
     },
-    stop() {
+    stop(id) {
+      if (id !== undefined) {
+        for (const p of playing) if (p.id === id) quiet(p);
+        playing = playing.filter((p) => p.id !== id);
+        waiting = waiting.filter((w) => w.id !== id);
+        return;
+      }
       if (ctx) quietAll();
       waiting = [];
+      freeAt = 0;
     },
   };
 }

@@ -24,7 +24,7 @@ For an existing checkout, check `git status` first. Preserve outstanding work be
 
 | Stage | A · SC1 | B · SC2 |
 | --- | --- | --- |
-| Current (2026-12-23) | SC13 and SC15 are live; the owner's phone checks are open. SC14 learning music is next. | SC5, SC6 and SC8-00..04 are done. A finishes SC11. Kakada does SC8-05 street sounds, then K2 to K4 of the [Endless city](KODA_SMART_CITY_LEARNING_PLAN.md#endless-city--sc16sc18--buntha-and-kakada) lists. |
+| Current (2026-12-23) | SC13 and SC15 are live; the owner's phone checks are open. SC14 learning music is next. | SC5, SC6 and SC8-00..04 are done. A finishes SC11. SC8-05 street sounds are built. Kakada does K2 to K4 of the [Endless city](KODA_SMART_CITY_LEARNING_PLAN.md#endless-city--sc16sc18--buntha-and-kakada) lists. |
 | Independent work | SC1-05 wiring and SC1-06 acceptance without travel | SC2-01 routing, SC2-02 controls, SC2-03 trip lifecycle, SC2-04 navigation tests |
 | SC2-05 joint integration | Bind the selected activity and revalidate it before launch | Connect travel controls and trip results, then verify with A |
 | After SC2 acceptance | SC3 arrival, queues and progress | Review navigation compatibility and assist with device checks |
@@ -162,7 +162,7 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC11-02 | A (from Kakada, 2026-12-23) | SC11-01 | ✔ Done (2026-12-23): four runs per version show no real slowdown (1206 ms before, 1268 ms after, overlapping ranges). The earlier gap was noise. See [SC11 results](SC11-performance.md). |
 | SC11-03 | A (from Kakada, 2026-12-23) | SC11-02 | ✔ Done (2026-12-23): the benchmark's **Busy city** plan. A crowd of 28 costs the most (25 ms a frame on a slowed M1). Bus, fast camera, far view and night stay near 17 ms. Buildings cannot be missing in fast moves. Reduced motion and direct start are covered by the City tests (400 passed). |
 | SC11-04 | A (from Kakada, 2026-12-23) | SC11-03 | In progress: the owner runs **Busy city** three times on each phone, one of them a low-cost Android. Then the owner's phone check closes SC11. |
-| SC8-05 | Kakada | SC13-08a..c (done, live) | **Kakada's next task.** Street sounds through the shared City sound kit. The sounds already exist in [worldSounds.ts](../src/skills/kit/world3d/sound/worldSounds.ts); the street only has to play them with `options.sounds?.play(id, position)`. A crossing tick while the walk light is on, a bus bell on arrival, doors, and a low engine hum only while riding. Add each played id to `CITY_SOUNDS` in [citySounds.ts](../src/lib/citySounds.ts), with its English and Khmer name, so Admin and users can set it. Only sounds near Koda play, and none loop forever. |
+| SC8-05 | Kakada | SC13-08a..c (done, live) | ✔ Built 2026-12-24 (finished by Buntha at the owner's request; owner phone check open): door opens, door closes, crossing, bus bell and bus engine; only the nearest walk light ticks, so a bell or door is always heard. Street sounds through the shared City sound kit. The sounds already exist in [worldSounds.ts](../src/skills/kit/world3d/sound/worldSounds.ts); the street only has to play them with `options.sounds?.play(id, position)`. A crossing tick while the walk light is on, a bus bell on arrival, doors, and a low engine hum only while riding. Add each played id to `CITY_SOUNDS` in [citySounds.ts](../src/lib/citySounds.ts), with its English and Khmer name, so Admin and users can set it. Only sounds near Koda play, and none loop forever. |
 | SC14-00 | A | SC13 | Planned: learning music server (MU-0 in [Learning music](LEARNING_MUSIC_PLAN.md)). `music_tracks` stores uploads in music quality with a licence field, drafts, published and off. Only the owner publishes. |
 | SC14-01 | A | SC14-00 | Planned: Music Studio (MU-1). Upload, details, phone-sized preview, publish, and mood assignment per place, Read and lesson subject. |
 | SC14-02 | A | SC14-01 | Planned: the shared music player (MU-2). Offline cache with a cap, Wi-Fi by default, dips under speech, voice clips, book audio and SC13-08 sounds, plus family and child on/off. |
@@ -205,7 +205,7 @@ Privacy and duplicate-credit checks / rollback
 | SC5 camera and UI · done | Kakada (B) | Validate the SC3 arrival states across devices |
 | SC6 resident schedules · done | Kakada (B) | Preserve SC3 doorway and pedestrian clearance |
 | SC7 study together · when the owner resumes M3.2 | A | Explicit M3.2 resumption and approved buddy safeguards |
-| SC8 transport · SC8-05 sounds left, now | Kakada (B) | Reuse SC2 routing and SC3 waiting behavior |
+| SC8 transport · SC8-05 sounds built, phone check open | Kakada (B) | Reuse SC2 routing and SC3 waiting behavior |
 | SC9 growth feedback · done | A | Use verified SC1 progress and later review evidence |
 | SC10 events · done | A | Preserve access to SC1 work and SC4 activities |
 | SC11 scale · now | A | Compare with baselines captured from SC1 onward |
