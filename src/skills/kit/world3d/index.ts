@@ -58,6 +58,8 @@ export { createMover, MOVE_TIME, type Mover } from "./house/mover";
 export { createSlotMarks, type SlotMarks } from "./house/marks";
 export { createPlacer, type Placer, type PlacerPlace } from "./house/placer";
 export { createFloorGrid, type FloorGrid } from "./house/grid";
+export { createRoomKit, type RoomKit } from "./house/roomKit";
+export { ARMCHAIR_SEAT, buildArmchair, buildBookcase, buildFloorLamp, buildOpenBook, buildPottedPlant, buildRainyWindow, type FloorLamp, type OpenBook, type RainyWindow } from "./props/readingNook";
 export { styled, styleOf, type PieceStyle } from "./house/style";
 export { DECLINE_MS, EMPTY_MEMORY, MAX_PER_VISIT, decline, remember, suggest, type Need, type Offer, type Suggestion, type SuggestContext, type SuggestMemory, took } from "./brain/suggest";
 export { actFor, type ActStep } from "./brain/acts";

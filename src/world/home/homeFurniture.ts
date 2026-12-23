@@ -1,5 +1,4 @@
-import type { BufferGeometry, Group, Mesh, Object3D } from "three";
-import type { Motions } from "../../skills/kit/world3d/motion/motions";
+import type { RoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { BuiltPiece, Layout, PieceDef, RoomPlan, Slot } from "../../skills/kit/world3d/house/furniture";
 import { buildStar } from "../../skills/kit/world3d/props/star";
 import { buildMango } from "../../skills/kit/world3d/props/mango";
@@ -15,14 +14,7 @@ import { HOME_STYLES, type FurnitureSet } from "./homeStyles";
  * the bed, the desk top) is in that frame too, so it moves with the piece.
  */
 
-/** What the room lends a piece to draw itself with. */
-export interface RoomKit {
-  three: typeof import("three");
-  motion: boolean;
-  motions: Motions;
-  add(parent: Object3D, geometry: BufferGeometry, color: string, x?: number, y?: number, z?: number, opts?: { rough?: number; metal?: number; glow?: string; shadow?: boolean }): Mesh;
-  group(x: number, y: number, z: number, parent?: Object3D): Group;
-}
+export type { RoomKit };
 
 export type HomePiece = PieceDef<RoomKit, BuiltPiece>;
 

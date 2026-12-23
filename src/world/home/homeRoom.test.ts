@@ -193,7 +193,10 @@ describe("Koda's Home room", () => {
   });
 
   it("speaks up after standing quietly 5–10 seconds, but never while asleep", async () => {
+    /* 7.5 s each time: two short waits in a row would speak up twice below. */
+    const chance = vi.spyOn(Math, "random").mockReturnValue(0.5);
     const { home } = room();
+    chance.mockRestore();
     const quiet = vi.fn();
     home.onQuiet = quiet;
     for (let i = 0; i < 60 * 4.5; i++) home.update(1 / 60, i / 60);

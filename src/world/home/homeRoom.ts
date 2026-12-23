@@ -1,7 +1,7 @@
 import type { DayPhase } from "../../skills/kit/world3d/time/clock";
 import type { Routine } from "../../skills/kit/world3d/brain/routine";
 import { walkPace } from "../../skills/kit/world3d/avatar/walk";
-import type { Group, Mesh, Object3D } from "three";
+import type { Object3D } from "three";
 import type { ActStep } from "../../skills/kit/world3d/brain/acts";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
@@ -22,7 +22,8 @@ import { createSlotMarks } from "../../skills/kit/world3d/house/marks";
 import { createPlacer } from "../../skills/kit/world3d/house/placer";
 import { createFloorGrid } from "../../skills/kit/world3d/house/grid";
 import { placesFor, slotOf } from "../../skills/kit/world3d/house/furniture";
-import { DEFAULT_HOME_LAYOUT, DESK_TOPS, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, HOME_SLOTS, type HomePiece, type RoomKit } from "./homeFurniture";
+import { DEFAULT_HOME_LAYOUT, DESK_TOPS, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, HOME_SLOTS, type HomePiece } from "./homeFurniture";
+import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import type { DanceMove } from "../../skills/kit/world3d/activities/dance";
 import type { MascotState } from "../../lib/kodaFace";
@@ -131,32 +132,13 @@ const BEDTIME_OFF = [
 ];
 
 export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, motion, avatar, motions, view }) => {
-  const { Group: GroupCtor, Mesh: MeshCtor, MeshStandardMaterial: Standard, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry } = three;
+  const { Group: GroupCtor, MeshStandardMaterial: Standard, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry } = three;
   const root = new GroupCtor();
   scene.add(root);
   scene.background = new three.Color("#efe9ff");
 
-  const materials = new Map<string, InstanceType<typeof Standard>>();
-  const add = (parent: Object3D, geometry: import("three").BufferGeometry, color: string, x = 0, y = 0, z = 0, opts: { rough?: number; metal?: number; glow?: string; shadow?: boolean } = {}): Mesh => {
-    const key = `${color}|${opts.rough ?? 0.78}|${opts.metal ?? 0}|${opts.glow ?? ""}`;
-    let material = materials.get(key);
-    if (!material) {
-      material = new Standard({ color, roughness: opts.rough ?? 0.78, metalness: opts.metal ?? 0, ...(opts.glow ? { emissive: opts.glow, emissiveIntensity: 0.9 } : {}) });
-      materials.set(key, material);
-    }
-    const mesh = new MeshCtor(geometry, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = opts.shadow ?? true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-    return mesh;
-  };
-  const group = (x: number, y: number, z: number, parent: Object3D = root): Group => {
-    const g = new GroupCtor();
-    g.position.set(x, y, z);
-    parent.add(g);
-    return g;
-  };
+  const kit = createRoomKit(three, root, motion, motions);
+  const { add, group } = kit;
 
   /* Light: soft daylight from the window, warm fill, and the desk lamp. */
   const sky = new three.HemisphereLight("#fff8f0", "#c9b8f5", 1.35);
@@ -300,7 +282,6 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
    * as the layout says. Each carries where Koda stands, sits, sleeps and puts
    * things down, so moving a piece moves all of that with it.
    */
-  const kit: RoomKit = { three, motion, motions, add, group };
   let layout: Layout = {};
   /** Drawn pieces, by piece id. */
   const drawn = new Map<string, { piece: HomePiece; built: BuiltPiece }>();
