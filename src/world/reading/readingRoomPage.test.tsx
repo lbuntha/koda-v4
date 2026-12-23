@@ -37,9 +37,9 @@ beforeEach(() => {
   shelf.books = [book("a"), book("b"), book("k", { language: "km", title: "រឿង" })];
 });
 
-const setup = () => {
-  const on = { onBack: vi.fn(), onAllBooks: vi.fn() };
-  render(<ReadingRoomPage learner="mia" {...on} />);
+const setup = (online?: React.ComponentProps<typeof ReadingRoomPage>["online"]) => {
+  const on = { onBack: vi.fn(), onAllBooks: vi.fn(), onSpot: vi.fn() };
+  render(<ReadingRoomPage learner="mia" online={online} {...on} />);
   return on;
 };
 const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
@@ -191,4 +191,19 @@ it("a closed book waits: Keep reading opens it with the same clock, Put it back 
   tap("close the book");
   fireEvent.click(await screen.findByRole("button", { name: "Put it back" }));
   expect(await screen.findByRole("button", { name: "Read" })).toBeTruthy();
+});
+
+it("sits me beside a buddy who is here, and tells my buddies my seat only while I sit", async () => {
+  const dara = { id: "d", generation: "g", revision: 1, away: false, state: "entered", place: "library", spot: "sofa", nickname: "Dara" };
+  const on = setup({ enabled: true, connection: "ready", friends: [dara, { ...dara, id: "m", nickname: "Mia", spot: undefined }] } as never);
+  tap("Friends in the library");
+  expect(screen.getByText("On the sofa · First floor")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Sit with Mia" })).toBeNull();
+  tap("Sit with Dara");
+  fireEvent.click(await screen.findByRole("button", { name: /Book b/ }));
+  expect(on.onSpot).not.toHaveBeenCalledWith("sofa");
+  fireEvent.click(await screen.findByRole("button", { name: "Start reading" }));
+  expect(on.onSpot).toHaveBeenLastCalledWith("sofa");
+  tap("leave the book");
+  expect(on.onSpot).toHaveBeenLastCalledWith(null);
 });

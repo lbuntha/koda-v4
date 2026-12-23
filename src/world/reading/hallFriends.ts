@@ -1,0 +1,100 @@
+import type { Object3D, PerspectiveCamera } from "three";
+import { outfitFromItems } from "../../lib/wardrobe";
+import { ShopAPI } from "../../lib/shop";
+import type { RoomKit } from "../../skills/kit/world3d/house/roomKit";
+import { createReader, type Reader } from "../../skills/kit/world3d/avatar/reader";
+import { cityLabels } from "../city/cityLabels";
+import { seatFriends, type LibraryFriend } from "./libraryFriends";
+import { BROWSING, LEVEL, type Seat } from "./libraryPlan";
+
+const TONE = "#7c3aed";
+const POP_SECONDS = 0.4;
+
+interface Guest { friend: LibraryFriend; key: string; spot: string; floor: number; reader?: Reader; load: AbortController; age: number; tag?: Object3D; x: number; z: number }
+
+/**
+ * Real buddies in the library, each as their own Koda with their name above.
+ * They sit in the company's seats (`onSeats` says which, so nobody shares one),
+ * or stand by the shelves while they look around.
+ */
+export function createHallFriends(kit: RoomKit, { root, camera, host, seats, most, size, onSeats, onCome, onGo }: {
+  root: Object3D;
+  camera: PerspectiveCamera;
+  host?: HTMLElement;
+  seats: readonly Seat[];
+  /** At most this many are drawn. */
+  most: number;
+  size: number;
+  onSeats(taken: ReadonlySet<number>): void;
+  onCome(id: string, object: Object3D, at: { x: number; z: number; floor: number }): void;
+  onGo(id: string, object: Object3D): void;
+}) {
+  const guests = new Map<string, Guest>();
+  const labels = cityLabels(kit.three, camera, host);
+  let sat = new Map<string, number>();
+
+  const leave = (g: Guest) => {
+    g.load.abort();
+    if (g.tag) labels.remove(g.tag);
+    if (g.reader) {
+      onGo(g.friend.id, g.reader.root);
+      g.reader.dispose();
+    }
+    guests.delete(g.friend.id);
+  };
+
+  return {
+    set(friends: readonly LibraryFriend[]) {
+      const shown = friends.slice(0, most);
+      sat = seatFriends(shown, seats, sat);
+      onSeats(new Set(sat.values()));
+      for (const g of [...guests.values()]) if (!shown.some((f) => f.id === g.friend.id)) leave(g);
+      let standing = 0;
+      for (const friend of shown) {
+        const n = sat.get(friend.id);
+        const at = n === undefined ? { ...BROWSING[standing++ % BROWSING.length], y: 0, floor: 0 } : seats[n];
+        const spot = n === undefined ? `by:${at.x}` : `seat:${n}`;
+        const key = JSON.stringify([friend.avatar, friend.items, friend.name, spot]);
+        const old = guests.get(friend.id);
+        if (old?.key === key) continue;
+        if (old) leave(old);
+        const guest: Guest = { friend, key, spot, floor: at.floor, load: new AbortController(), age: 0, x: at.x, z: at.z };
+        guests.set(friend.id, guest);
+        const outfit = outfitFromItems(friend.items.map((id) => ShopAPI.item(id)));
+        void createReader(kit, { avatar: friend.avatar, outfit, standing: n === undefined, book: TONE }, guest.load.signal, guests.size).catch(() => null).then((reader) => {
+          if (guest.load.signal.aborted) return reader?.dispose();
+          if (!reader) return;
+          guest.reader = reader;
+          reader.root.position.set(at.x, at.y + LEVEL[at.floor], at.z);
+          reader.root.rotation.y = at.yaw;
+          reader.root.scale.setScalar(kit.motion ? 0.01 : size);
+          root.add(reader.root);
+          guest.tag = labels.add(friend.name, TONE, n === undefined ? 1.75 : 1.4);
+          reader.root.add(guest.tag);
+          onCome(friend.id, reader.root, at);
+        });
+      }
+    },
+    lookUp(id: string) {
+      guests.get(id)?.reader?.lookUp();
+    },
+    /** `level`: the floor in view (names on the others wait), or null for all. */
+    update(dt: number, level: number | null) {
+      for (const g of guests.values()) {
+        if (!g.reader) continue;
+        g.reader.update(dt);
+        if (g.age < POP_SECONDS) {
+          g.age += dt;
+          const t = Math.min(1, g.age / POP_SECONDS) - 1;
+          if (kit.motion) g.reader.root.scale.setScalar(size * Math.max(0.01, 1 + 2.4 * t * t * t + 1.4 * t * t));
+        }
+        if (g.tag) g.tag.visible = (level === null || g.floor === level) && g.reader.root.visible;
+      }
+      if (guests.size) labels.update();
+    },
+    dispose() {
+      for (const g of [...guests.values()]) leave(g);
+      labels.dispose();
+    },
+  };
+}

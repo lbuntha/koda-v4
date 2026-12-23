@@ -144,6 +144,46 @@ describe("the library hall", () => {
     expect(book()!.visible).toBe(true);
   });
 
+  it("a real buddy takes a seat from the company beside mine, stands while looking around, and gives it back", async () => {
+    const { place, run } = hall({ readers: 9 });
+    await run(1);
+    const company = () => [...place.pickables().keys()].filter((id) => id.startsWith("reader:")).length;
+    const all = company();
+    const dara = { id: "dara", name: "Dara", avatar: "fox" as const, items: [], place: "tree" as const };
+    place.setFriends([dara]);
+    await run(1);
+    const at = () => place.pickables().get("friend:dara")!.getWorldPosition(new three.Vector3());
+    const tree = corners.find((c) => c.id === "tree")!;
+    expect(Math.hypot(at().x - tree.x, at().z - tree.z)).toBeLessThan(1);
+    expect(company()).toBe(all - 1);
+    expect(readers.at(-1)).toMatchObject({ avatar: "fox", standing: false });
+    place.setFriends([{ ...dara, place: null as never }]);
+    await run(1);
+    expect(company()).toBe(all);
+    expect(readers.at(-1)).toMatchObject({ standing: true });
+    place.setFriends([]);
+    await run(0.2);
+    expect(place.pickables().has("friend:dara")).toBe(false);
+  });
+
+  it("steps back to the whole library, stays there while Koda changes floor, and says so to the page", async () => {
+    const { place, run, flyTo } = hall();
+    await run(2);
+    place.onWhole = vi.fn();
+    place.seeAll(true);
+    const out = flyTo.mock.lastCall![1];
+    expect(out).toBeLessThan(0.5);
+    place.onView!({ zoom: out, target: { x: 0, y: 0, z: 0 } });
+    expect(place.onWhole).toHaveBeenLastCalledWith(true);
+    const looks = flyTo.mock.calls.length;
+    place.goFloor(1);
+    expect(flyTo.mock.calls.length).toBe(looks);
+    place.seeAll(false);
+    expect(flyTo.mock.lastCall![1]).toBe(1);
+    place.onView!({ zoom: 1, target: { x: 0, y: 0, z: 0 } });
+    expect(place.onWhole).toHaveBeenLastCalledWith(false);
+  });
+
   it("turns Koda's page only with the child's while they read together", async () => {
     const { place, run, pose } = hall();
     place.readAlong(true);

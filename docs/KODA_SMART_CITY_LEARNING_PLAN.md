@@ -90,7 +90,7 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [x] SC4 | Interactive objects and public spaces | Benches, signs, gardens and playgrounds support reusable rest, discovery or practice actions with clear credit rules. |
 | [x] SC5 | Camera and destination UI (B · Kakada; closed 2026-12-22, owner phone check passed) | Task, duration, route, arrival choices and progress remain legible in Khmer and English on portrait and landscape phones. |
 | [x] SC6 | Resident schedules (B · Kakada, closed 2026-12-22; tickets SC6-00..04) | Simulated residents visit, wait and leave naturally without blocking learners or impersonating online friends. |
-| [ ] SC7 | Optional study together (A; waits for the owner to resume M3.2) | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
+| [ ] SC7 | Optional study together (A; the Library part started 2026-12-24, the rest waits for the owner to resume M3.2) | Approved friends can invite, decline and leave. Progress stays individual. Coordinate with M3.2 only after it is resumed. |
 | [ ] SC8 | Traffic and transport (B · Kakada, phone reviewed, integrated) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
 | [x] SC9 | Recommendations, reflection and growth (A; closed 2026-12-21, live `4e910cad`) | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
 | [x] SC10 | Time and events, rule-based; weather skipped by the owner (A, closed 2026-12-22) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
@@ -143,6 +143,17 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 - **Rules:** no coins for time in the room; coins come from reading, as today. It counts in the parent's daily time limit. No visitors, traffic or pop-ups inside. The room follows the time of day.
 - **Confirmed by the owner (2026-12-23):** keep all 12 sounds, keep Rest, and open the room from both the City Library and Koda's room. Tickets SC15-00 to SC15-07 are on the [ticket board](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board).
 - **Open:** the app's sound switch starts off, so calm and City sounds would be silent until a family turns it on. The owner decides whether it starts on.
+
+**SC7 in the Library: read with a buddy · 2026-12-24** — The owner asked how friends come to read together, and agreed to these three steps. They cover SC7's "approved friends read nearby with chat off" for the 3D library only; the rest of SC7 and M3.2 still wait for the owner. Each step is tested by the owner on two phones before the next.
+
+| Ticket | Scope | State |
+| --- | --- | --- |
+| SC7-L1 | Real buddies in the library: their own Koda and name, in the place they sit, or standing while they look around. "Sit together" puts Koda beside them; each child reads their own book. | [ ] Built, two-phone check open |
+| SC7-L2 | Read together: invite a buddy to a book (Join / Not now), the same book on both phones, a small face for the friend's page. Each child turns their own pages. | [ ] Not started |
+| SC7-L3 | Wave and stars, ready-made messages only. Build once with SC18-03 and use it in the City too. | [ ] Not started |
+
+- **Rules:** approved buddies only, both with online sharing and activity on (off at the start). No typing, no voice, no extra coins for inviting. The book's name is not shared in L1. If the connection drops, the child keeps reading and the friend's seat empties after 20 seconds.
+- **How:** the phone tells the server "library" and the seat (`spot`) through today's online presence, every 3 seconds, only while the library is open. Same consent, buddy and block checks. No new service.
 
 ## Endless city · SC16–SC18 · Buntha and Kakada
 

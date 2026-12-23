@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from app.deps import CurrentPrincipal, Db
 from app.errors import BadRequest, Conflict, Forbidden, NotFound
+from app.models.library_hall import ReadingPlace
 from app.repos import buddies, learners
 from app.repos import system as system_repo
 from app.routers.presence import Command, active_device, read_command
@@ -31,6 +32,7 @@ class Appearance(BaseModel):
 class OnlineCommand(Command):
     place: Place | None = None
     appearance: Appearance | None = None
+    spot: ReadingPlace | None = None
 
 
 async def public_appearance(db: Db, viewer: "Viewer", appearance: Appearance) -> dict:
@@ -165,8 +167,11 @@ async def publish(viewer: ActiveViewer, request: Request, db: Db):
     body = await read_command(request, OnlineCommand)
     if body.state == "entered" and body.place in ("ai", "sports", "cafe"):
         raise BadRequest("This City destination is closed.")
-    if body.appearance and (body.action != "update" or body.state not in ("idle", "walking", "arrived")):
-        raise BadRequest("Appearance is only available on the street.")
+    in_library = body.action == "update" and body.state == "entered" and body.place == "library"
+    if body.appearance and not in_library and (body.action != "update" or body.state not in ("idle", "walking", "arrived")):
+        raise BadRequest("Appearance is only available on the street and in the library.")
+    if body.spot and not in_library:
+        raise BadRequest("A seat is only available in the library.")
     store: CityPresence = request.app.state.online_presence
     ttl = settings().city_presence_ttl_seconds
     if body.action == "join":
@@ -195,6 +200,7 @@ async def publish(viewer: ActiveViewer, request: Request, db: Db):
             if body.sequence > lease.sequence:
                 store.update(lease, body.sequence, body.state, body.place, ttl)
                 lease.appearance = appearance
+                lease.spot = body.spot
         else:
             store.update(lease, body.sequence, "online", None, ttl)
     return Response(status_code=204)
@@ -255,6 +261,7 @@ async def snapshot(
                 "away": away,
                 "state": lease.state if visible_activity else "online",
                 **({"place": lease.place} if visible_activity and lease.place else {}),
+                **({"spot": lease.spot} if visible_activity and lease.spot else {}),
                 **({"appearance": lease.appearance} if approved and visible_activity and lease.appearance else {}),
                 **({"nickname": identity.get("nickname"), "avatarSeed": row.get("avatarSeed")} if approved else {}),
             })

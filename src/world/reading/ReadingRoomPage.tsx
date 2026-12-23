@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Armchair, BookOpen, Ear, Egg, Leaf, Library, Music2, Sofa, Table2, Tent, TreeDeciduous, VolumeX, Wind } from "lucide-react";
+import { Armchair, BookOpen, Ear, Egg, Leaf, Library, Music2, Sofa, Table2, Tent, TreeDeciduous, VolumeX, Wind, ZoomIn, ZoomOut } from "lucide-react";
 import { useTodayContext } from "../../components/learn/useToday";
 import { KodaFullBody } from "../../components/KodaFullBody";
-import { UIButton } from "../../components/ui";
+import { UIAvatar, UIButton } from "../../components/ui";
 import { useCalmSound } from "../../lib/calmSounds";
 import { LIBRARY_FLOORS, NO_CATEGORY, standShelves, useLibraryDesign, type LibraryFloor, type ReadingPlace } from "../../lib/libraryDesign";
 import { formatNumber, useT } from "../../lib/i18n";
+import type { OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { useShelf } from "../../library/bookStore";
 import type { Language } from "../../library/data/passage";
@@ -16,6 +17,8 @@ import { minutesToRead } from "../../library/session";
 import { World3D } from "../../skills/kit/world3d/World3D";
 import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { GlassFlashButton } from "../../skills/kit/world3d/ui/GlassFlashButton";
+import { GlassOnlineChip } from "../../skills/kit/world3d/ui/GlassOnlineChip";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { GLASS_NOTE, glassChip, glassTile } from "../../skills/kit/world3d/ui/glass";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
@@ -27,10 +30,11 @@ import { WorldScreen } from "../WorldScreen";
 import { ReadingSession, type ReadingLeft } from "./ReadingSession";
 import { REST_MINUTES, RestSession, type RestKind } from "./RestSession";
 import { readingShelf } from "./readingBooks";
+import { useLibraryFriends, type LibraryFriend } from "./libraryFriends";
 import { cornersOf } from "./libraryPlan";
 import { buildLibraryHall, type HallShelf, type LibraryHallHandle } from "./libraryHall";
 
-type Panel = "books" | "shelf" | "time" | "rest" | "sound";
+type Panel = "friends" | "books" | "shelf" | "time" | "rest" | "sound";
 
 const PLACE_ICONS: Record<ReadingPlace, typeof Armchair> = { table: Table2, tree: TreeDeciduous, window: Armchair, sofa: Sofa, cushions: Tent, pod: Egg };
 /** A walk never keeps a child from the book for longer than this. */
@@ -49,7 +53,7 @@ const FIRST_TIME: FocusMinutes = 10;
  * there and it opens (ReadingSession). Rest → RestSession. Nothing pops up by
  * itself; it is a place to be calm.
  */
-export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusyChange }: {
+export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusyChange, online, onSpot }: {
   learner: string;
   onBack(): void;
   /** The full Library. */
@@ -58,6 +62,10 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   onAwardXp?(amount: number): void;
   /** A book is open or a rest is on: like any lesson, it is finished before the daily limit closes the room. */
   onBusyChange?(busy: boolean): void;
+  /** Approved buddies who share with this child: the ones in the library sit here too. */
+  online?: OnlinePresenceView;
+  /** Where this child sits, for those buddies to see; null: not sitting. */
+  onSpot?(place: ReadingPlace | null): void;
 }) {
   const { t, language } = useT();
   const avatar = useKodaAvatar();
@@ -87,6 +95,12 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
     breath.current = fullness;
     room.current?.setRest(fullness);
   }, []);
+
+  const friends = useLibraryFriends(online, t("world.city.friend"));
+  useEffect(() => room.current?.setFriends(friends), [friends]);
+
+  /** The child is looking at all three floors at once. */
+  const [whole, setWhole] = useState(false);
 
   const shelf = useShelf();
   const today = useTodayContext();
@@ -118,6 +132,11 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   const [floor, setFloor] = useState<LibraryFloor>(0);
   /** Where the child chose to sit; until then, somewhere on this floor. */
   const spot = (places.find((p) => p.id === place) ?? places.find((p) => p.floor === floor) ?? places[0]).id;
+  /** Beside a buddy: their place is mine for the next book. */
+  const sitWith = (friend: LibraryFriend) => {
+    setPlace(friend.place);
+    setOpen("books");
+  };
   const [shelfId, setShelfId] = useState<string | null>(null);
   const cases = useMemo<(HallShelf & { all: typeof books })[]>(() => {
     const mine = shelf.filter((b) => b.language === lang);
@@ -187,6 +206,12 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   /** The book closed part-way: it waits in Koda's paws. */
   const [closed, setClosed] = useState<ReadingLeft | null>(null);
   const [left, setLeft] = useState<ReadingLeft | null>(null);
+  /* Buddies see me in my seat while I read, and looking around otherwise. */
+  const sitting = going || reading || closed !== null ? spot : null;
+  useEffect(() => {
+    onSpot?.(sitting);
+    return () => { onSpot?.(null); };
+  }, [sitting, onSpot]);
   const closeBook = (part?: ReadingLeft) => {
     setReading(false);
     setShelfId(null);
@@ -337,6 +362,27 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
         </div>
       ),
     },
+    friends: {
+      title: t("world.reading.friendsHere"),
+      body: () => (
+        <ul className="space-y-2">
+          {friends.map((f) => {
+            const its = places.find((p) => p.id === f.place);
+            return (
+              <li key={f.id} className={`${GLASS_NOTE} flex items-center gap-3`}>
+                <UIAvatar name={f.name} seed={f.seed} size="sm" decorative />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-black text-ink">{f.name}</p>
+                  <p className="text-xs font-semibold text-slate-700">{its ? `${t(`world.reading.places.${its.id}`)} · ${t(`world.reading.floors.${its.floor}`)}` : t("world.reading.choosing")}</p>
+                </div>
+                {its && <GlassButton primary aria-label={t("world.reading.sitWith", { name: f.name })} onClick={() => sitWith(f)}>{t("world.reading.sitTogether")}</GlassButton>}
+              </li>
+            );
+          })}
+          {!friends.length && <li className={GLASS_NOTE}>{t("world.reading.friendsLeft")}</li>}
+        </ul>
+      ),
+    },
     sound: { title: t("world.reading.chooseSound"), body: () => <CalmSoundPanel calm={calm} /> },
   };
   const panel = shown.mounted && panels[shown.mounted];
@@ -344,6 +390,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   const onPick = (id: string) => {
     if (reading || going || rest || closed || taking || open === "time") return;
     if (id.startsWith("shelf:")) return visit(id.slice(6));
+    if (id.startsWith("friend:")) return setOpen("friends");
     if (id === "stairs" || id === "lift") return goFloor(id);
     if (id.startsWith("place:")) {
       setPlace(id.slice(6) as ReadingPlace);
@@ -360,6 +407,10 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
 
   return (
     <WorldScreen title={t("world.reading.title")} hideTitle onBack={reading ? undefined : back} backLabel={t("world.home.back")} tint="#d9cdfb" testId="reading-room"
+      lead={friends.length > 0 && !reading && (
+        <span className="pointer-events-auto"><GlassOnlineChip testId="library-friends" text={t("world.reading.friendsCount", { count: formatNumber(friends.length, language) })} label={t("world.reading.friendsHere")}
+          expanded={open === "friends"} onClick={() => !going && !taking && !rest && !closed && setOpen(open === "friends" ? null : "friends")} /></span>
+      )}
       action={!reading && (
         <UIButton variant="secondary" size="sm" icon={silent ? <VolumeX aria-hidden /> : <Music2 aria-hidden />}
           aria-label={t("world.reading.soundNow", { sound: calm.allowed ? soundName : t("world.reading.soundIsOff") })}
@@ -374,9 +425,12 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
               fallback={<div className="grid h-full place-items-center bg-gradient-to-b from-violet-200 to-violet-100 pb-36 pt-16"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>}
               onReady={(handle) => {
                 room.current = handle;
+                setWhole(false);
+                handle.onWhole = setWhole;
                 handle.holdPhase(phaseNow.current);
                 handle.setRaining(raining);
                 handle.setShelves(cases);
+                handle.setFriends(friends);
                 handle.makeRoom(lower);
                 handle.setRest(breath.current);
                 handle.readAlong(reading);
@@ -390,6 +444,9 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
           )}
           {!shown.mounted && !reading && !going && !taking && !closed && !rest && (
             <div data-world-hud className="koda-thought absolute inset-x-3 z-10 mx-auto max-w-md space-y-2" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+              <div className="flex justify-end">
+                <GlassFlashButton icon={whole ? <ZoomIn /> : <ZoomOut />} label={t(whole ? "world.reading.toKoda" : "world.reading.seeAll")} onClick={() => room.current?.seeAll(!whole)} />
+              </div>
               <nav aria-label={t("world.reading.shelves")} className="koda-glass-strong space-y-2 rounded-[1.5rem] p-2">
                 <div role="group" aria-label={t("world.reading.floor")} className="grid grid-cols-3 gap-1.5">
                   {LIBRARY_FLOORS.map((f) => (

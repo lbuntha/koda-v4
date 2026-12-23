@@ -9238,7 +9238,15 @@
         "1": "First floor",
         "2": "Second floor"
       },
-      "putAway": "Put it back"
+      "putAway": "Put it back",
+      "friendsHere": "Friends in the library",
+      "friendsCount": "{count} here",
+      "sitTogether": "Sit together",
+      "sitWith": "Sit with {name}",
+      "choosing": "Looking around",
+      "friendsLeft": "Your friends have gone home.",
+      "seeAll": "Whole library",
+      "toKoda": "Back to Koda"
     },
     "run": "Run",
     "letsRun": "Let's run!",

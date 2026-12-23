@@ -11,6 +11,7 @@ from pydantic import Field, model_validator
 from app.models.common import Model
 
 Floor = Literal[0, 1, 2]
+ReadingPlace = Literal["table", "tree", "window", "sofa", "cushions", "pod"]
 
 
 class LibraryShelf(Model):
@@ -21,7 +22,7 @@ class LibraryShelf(Model):
 
 
 class LibraryPlace(Model):
-    id: Literal["table", "tree", "window", "sofa", "cushions", "pod"]
+    id: ReadingPlace
     floor: Floor
     hidden: bool = False
 

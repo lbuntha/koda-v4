@@ -189,6 +189,33 @@ async def test_street_appearance_requires_identity_activity_and_owned_cosmetics(
     assert "appearance" not in (await guests(client, b, bg))[0]
 
 
+async def test_a_library_seat_and_look_reach_only_buddies_who_share_activity(client, db, signup_body, monkeypatch):
+    monkeypatch.setattr(settings(), "online_presence_enabled", True)
+    first, second = await two_learners(client, signup_body)
+    await connect(client, first, second)
+    await share(client, first)
+    await share(client, second)
+    a, b = first[2], second[2]
+    ag, bg = await join(client, a), await join(client, b)
+    learner, family = first[1]["id"], first[0]["familyId"]
+    await db.leaderboard_privacy.insert_one({"_id": learner, "familyId": family, "sharingEnabled": True})
+    look = {"avatar": "fox", "items": []}
+    here = {"generation": ag, "state": "entered", "place": "library"}
+    for wrong in ({**here, "place": "school", "spot": "tree"}, {**here, "spot": "roof"}, {**here, "place": "school", "appearance": look}):
+        assert (await post(client, a, "update", sequence=1, **wrong)).status_code == 400
+    assert (await post(client, a, "update", sequence=1, **here, spot="tree", appearance=look)).status_code == 204
+    seen = (await guests(client, b, bg))[0]
+    assert (seen["place"], seen["spot"], seen["appearance"]) == ("library", "tree", look)
+    # Standing up again, then going home, leaves no seat behind.
+    await post(client, a, "update", sequence=2, **here, appearance=look)
+    assert "spot" not in (await guests(client, b, bg))[0]
+    await post(client, a, "update", sequence=3, **here, spot="sofa")
+    await share(client, second, activity=False)
+    bg = await join(client, b)
+    hidden = (await guests(client, b, bg))[0]
+    assert hidden["state"] == "online" and not {"place", "spot", "appearance"} & set(hidden)
+
+
 async def test_availability_gives_admin_set_check_gaps(client, db, monkeypatch):
     monkeypatch.setattr(settings(), "online_presence_enabled", True)
     assert (await client.get(f"{PATH}/availability")).json() == {

@@ -61,6 +61,9 @@ export interface PlacedCorner { id: ReadingPlace; floor: LibraryFloor; x: number
 export const cornersOf = (design: Pick<LibraryDesign, "places">): PlacedCorner[] =>
   byFloor(design.places, PLACES_PER_FLOOR).map(({ id, floor, spot }) => ({ id, floor, ...CORNERS[floor][spot] }));
 
+/** Where a buddy stands who is still choosing a book: by the shelves, off everyone's way. */
+export const BROWSING = [{ x: 0.95, z: -1.75, yaw: -0.2 }, { x: -1.15, z: -1.75, yaw: 0.25 }, { x: 3.2, z: -5.1, yaw: -0.3 }, { x: -3.3, z: -5.1, yaw: 0.2 }] as const;
+
 /** A seat in the building (`y` from its own floor). */
 export interface Seat extends LocalSeat { place: ReadingPlace; floor: LibraryFloor; from: { x: number; z: number } }
 const seatIn = (corner: PlacedCorner, s: LocalSeat): Seat => {

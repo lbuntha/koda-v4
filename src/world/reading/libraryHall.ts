@@ -21,6 +21,8 @@ import { createSkyLight, type SkyLook } from "../../skills/kit/world3d/time/skyL
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import { LOOKS } from "../shop/departments";
 import { coverImage } from "./covers";
+import { createHallFriends } from "./hallFriends";
+import type { LibraryFriend } from "./libraryFriends";
 import { CASE, CASES, DECK, DESK, DOOR, HALL, LEVEL, LIFT, MIDDLE, STAIRS, STAIR_FOOT, STAIR_HEAD, STAIR_PATH, STOREY, cornersOf, kodaSeat, liftDoor, readerSeats, stairHeight, type Seat } from "./libraryPlan";
 import { PLACES } from "./readingPlaces";
 
@@ -44,6 +46,12 @@ export interface LibraryHallHandle extends PlaceHandle {
   setShelves(shelves: readonly HallShelf[]): void;
   /** Koda walks to a shelf and the view comes close; null: back to the hall. */
   visit(shelf: string | null): void;
+  /** The buddies here now: they take seats from the company. A tap on one gives `friend:<id>`. */
+  setFriends(friends: readonly LibraryFriend[]): void;
+  /** Step back to see all three floors at once, or come back to Koda. */
+  seeAll(on: boolean): void;
+  /** Told when the child has zoomed out to the whole library, and when not. */
+  onWhole?(whole: boolean): void;
   /** The child is reading the same book: the view is close on Koda in a small window, and pages turn only when the child turns theirs. */
   readAlong(on: boolean): void;
   turnPage(): void;
@@ -67,6 +75,10 @@ const KODA = 0.85;
 const LOOK_UP = 1.15;
 const PANEL_DROP = 0.95;
 const VIEW = { at: { x: DOOR.x, y: LOOK_UP, z: DOOR.z - 1.2 }, from: { x: DOOR.x, y: 3.1, z: DOOR.z + 7.4 }, fov: 38 };
+/** All the way out: the whole building, all three floors. */
+const WHOLE_ZOOM = 0.4;
+/** Out past this it is the whole library the child is looking at. */
+const WHOLE_FROM = 0.66;
 const SHELF_ZOOM = 1.9;
 const SEAT_ZOOM = 1.45;
 /** Books with their covers out: this many to a row, on the middle two shelves. */
@@ -102,7 +114,7 @@ const CLIMB = 2.7;
 /** Seconds the lift takes for each floor. */
 const LIFT_SECONDS = 0.95;
 
-export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" | "places">): PlaceBuilder<LibraryHallHandle> => ({ three, scene, camera, motion, avatar, motions, view }) => {
+export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" | "places">): PlaceBuilder<LibraryHallHandle> => ({ three, scene, camera, motion, avatar, motions, view, host }) => {
   const { BoxGeometry, CylinderGeometry, PlaneGeometry } = three;
   const look = LOOKS[design.look];
   const root = new three.Group();
@@ -613,6 +625,38 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
   /* Company: others come in one at a time once the hall is up, each with their own look and book. */
   const company: Reader[] = [];
   const seats = readerSeats(corners, lowMemoryDevice() ? Math.min(3, design.readers) : design.readers);
+  /* Real buddies come first: whoever of the company sits in their seat makes room. */
+  let friendSeats: ReadonlySet<number> = new Set();
+  const companyAt = new Map<number, { one: Reader; way: (typeof inTheWay)[number]; id: string }>();
+  const makeRoom = (seat: number) => {
+    const c = companyAt.get(seat);
+    if (!c) return;
+    const gone = friendSeats.has(seat);
+    const i = inTheWay.indexOf(c.way);
+    if (gone === i < 0) return;
+    c.one.root.visible = !gone;
+    if (gone) inTheWay.splice(i, 1);
+    else inTheWay.push(c.way);
+    if (gone) targets.delete(c.id);
+    else targets.set(c.id, c.one.root);
+  };
+  const allSeats = readerSeats(corners, Infinity);
+  const friends = createHallFriends(kit, {
+    root, camera, host, seats: allSeats, most: lowMemoryDevice() ? 4 : 8, size: KODA,
+    onSeats(taken) {
+      friendSeats = taken;
+      for (const seat of companyAt.keys()) makeRoom(seat);
+    },
+    onCome(id, object, at) {
+      inTheWay.push({ object, x: at.x, z: at.z, r: 0.45, floor: at.floor });
+      targets.set(`friend:${id}`, object);
+    },
+    onGo(id, object) {
+      const i = inTheWay.findIndex((t) => t.object === object);
+      if (i >= 0) inTheWay.splice(i, 1);
+      targets.delete(`friend:${id}`);
+    },
+  });
   const wearing = (i: number) => outfitFromItems(CLOTHES[i % CLOTHES.length].pieces.filter((_, n) => n !== 0 || i % 2 === 0).filter((_, n) => n !== 1 || i % 3 === 0)
     .map(([kind, style, value]) => ({ id: "", kind, style, value, price: 0 }) as unknown as ShopItem));
   const invite = async () => {
@@ -629,8 +673,13 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       one.root.scale.setScalar(p.standing ? 0.95 : KODA);
       root.add(one.root);
       company.push(one);
-      inTheWay.push({ object: one.root, x: p.x, z: p.z, r: 0.45, floor: p.floor });
+      const way = { object: one.root, x: p.x, z: p.z, r: 0.45, floor: p.floor };
+      inTheWay.push(way);
       targets.set(`reader:${i}`, one.root);
+      if (i > 0) {
+        companyAt.set(i - 1, { one, way, id: `reader:${i}` });
+        makeRoom(i - 1);
+      }
     }
   };
   void invite();
@@ -708,15 +757,32 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
     view.flyTo({ x: seat.x * 0.9, y: LEVEL[seat.floor] + 1 - (lower ? 0.55 : 0), z: seat.z }, SEAT_ZOOM, 0);
   };
 
-  return {
+  let whole = false;
+  /** Back to Koda, unless the child is watching the whole library. */
+  const toKoda = () => {
+    withKoda = true;
+    if (!whole) view.flyTo(eye(), 1, 0);
+  };
+
+  const handle: LibraryHallHandle = {
     pickables: () => targets,
     backdrops: () => backdrops,
     frame: 0.86,
     orbit: {
       target: VIEW.at, yawLimit: 0.7, minPitch: 0.04, maxPitch: 0.42,
-      zoom: { min: 0.8, max: 3 }, bounds: { minX: -5.6, maxX: 3.6, minZ: -6, maxZ: 4.2 }, ceiling: HALL.height - 0.3,
+      zoom: { min: WHOLE_ZOOM, max: 3 }, whole: { x: cx, y: 3, z: -1.5 }, bounds: { minX: -5.6, maxX: 3.6, minZ: -6, maxZ: 4.2 }, ceiling: HALL.height - 0.3,
     },
     floorHeight: () => LEVEL[level],
+    onView({ zoom }) {
+      if (whole === zoom < WHOLE_FROM) return;
+      whole = !whole;
+      handle.onWhole?.(whole);
+    },
+    seeAll(on) {
+      here = null;
+      withKoda = true;
+      view.flyTo(eye(), on ? WHOLE_ZOOM : 1, 0);
+    },
     follow: () => (withKoda ? eye() : null),
     setShelves(next) {
       cases.forEach((c, i) => {
@@ -737,9 +803,8 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       const by = typeof to === "string" ? to : undefined;
       const floor = typeof to !== "string" ? to : to === "lift" ? (((level + 1) % 3) as LibraryFloor) : level === 2 ? 1 : ((level + 1) as LibraryFloor);
       here = null;
-      withKoda = true;
       putBack();
-      view.flyTo(eye(), 1, 0);
+      toKoda();
       void goTo(floor ? { x: -0.5, z: -2.6 } : MIDDLE, floor, 0, undefined, by);
       return floor;
     },
@@ -810,6 +875,7 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       koda.restFacing(c.yaw);
       if (motion) await koda.face(c.yaw);
     },
+    setFriends: (next) => friends.set(next),
     readAlong(on) {
       along = on;
       if (seated && !withKoda) watchSeat(seated);
@@ -859,7 +925,7 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       withKoda = true;
       if (seated) {
         putBack();
-        view.flyTo(eye(), 1, 0);
+        toKoda();
       }
       void goTo(at, level, 0);
       return true;
@@ -876,6 +942,7 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       for (const one of company) one.update(dt);
       if (along && seated && !withKoda && wide !== camera.aspect > 1.1) watchSeat(seated);
       clearTheView();
+      friends.update(dt, whole ? null : level);
 
       if (ride) {
         ride.t = Math.min(1, ride.t + dt / ride.seconds);
@@ -920,6 +987,7 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
     dispose() {
       gone.abort();
       sky.dispose();
+      friends.dispose();
       for (const one of company) one.dispose();
       for (const thing of [...standing.values()]) drop(thing);
       for (const c of cases) clearSign(c.sign);
@@ -928,4 +996,5 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       disposeTree(root);
     },
   };
+  return handle;
 };

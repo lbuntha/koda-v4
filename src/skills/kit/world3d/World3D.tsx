@@ -100,6 +100,8 @@ export interface PlaceHandle {
     zoom?: { min: number; max: number };
     /** Zooming out also tilts the view up by this much (radians at zoom 0): far out reads like a map. */
     lift?: number;
+    /** Zoomed all the way out, look at this point (the middle of a tall building), wherever Koda is. Glides there from the starting zoom. */
+    whole?: Vec3;
     /** Where a zoomed-in view may wander (the look-at point stays inside). */
     bounds?: { minX: number; maxX: number; minZ: number; maxZ: number };
     /** The highest the camera may go (a room's ceiling): above it the view would show only the roof. */
@@ -386,7 +388,14 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
       const placeCamera = () => {
         if (!orbit || !view) return;
         clampView();
-        const { yaw, distance, target } = view;
+        const { yaw, distance } = view;
+        let { target } = view;
+        const far = view.distance0 / (orbit.zoom?.min ?? 1);
+        if (orbit.whole && distance > view.distance0 && far > view.distance0) {
+          const t = Math.min(1, (distance - view.distance0) / (far - view.distance0));
+          const k = t * t * (3 - 2 * t);
+          target = { x: target.x + (orbit.whole.x - target.x) * k, y: target.y + (orbit.whole.y - target.y) * k, z: target.z + (orbit.whole.z - target.z) * k };
+        }
         const pitch = Math.min(1.35, view.pitch + (orbit.lift ?? 0) * Math.max(0, 1 - view.distance0 / distance));
         camera.position.set(
           target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
@@ -587,7 +596,8 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
       const onWheel = (event: WheelEvent) => {
         if (!orbit?.zoom) return;
         event.preventDefault();
-        zoomBy(Math.exp(-event.deltaY * 0.0015), event.clientX, event.clientY);
+        /* A pinch on a trackpad comes as a wheel with ctrl, in far smaller steps. */
+        zoomBy(Math.exp(-event.deltaY * (event.ctrlKey ? 0.012 : 0.0022)), event.clientX, event.clientY);
       };
       canvas.addEventListener("wheel", onWheel, { passive: false });
       canvas.addEventListener("webglcontextlost", lose);

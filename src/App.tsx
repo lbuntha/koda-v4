@@ -1,5 +1,6 @@
 import { worldStepTarget } from "./world/stepTarget";
 import type { PlanStep } from "./lib/todayPlan";
+import type { ReadingPlace } from "./lib/libraryDesign";
 import type { PresencePlace } from "./lib/presence/types";
 import { useOnlinePresence } from "./lib/presence/useOnlinePresence";
 import { lessonStarsByRef, visualTwin } from "./curriculum/visualTwin";
@@ -585,7 +586,10 @@ export default function App() {
 
   const learner = session?.learnerId;
   const publicCity = inCity && !appClosed && !profileSheetOpen;
-  const online = useOnlinePresence(learner, session?.deviceId, publicCity);
+  const publicLibrary = inReadingRoom && !appClosed && !profileSheetOpen;
+  /** Where this child sits in the 3D library, so a buddy can come and sit beside them. */
+  const [librarySpot, setLibrarySpot] = useState<ReadingPlace | null>(null);
+  const online = useOnlinePresence(learner, session?.deviceId, publicCity, publicLibrary);
   const publishPresence = online.publish;
   const [publicVisit, setPublicVisit] = useState<{ learner: string; place: PresencePlace }>();
   const [shopPublic, setShopPublic] = useState(true);
@@ -606,9 +610,10 @@ export default function App() {
     && !appClosed && !profileSheetOpen ? publicVisit.place : undefined;
   useEffect(() => {
     if (publicCity) publishPresence({ state: "idle" });
+    else if (publicLibrary) publishPresence({ state: "entered", place: "library", ...(librarySpot ? { spot: librarySpot } : {}) });
     else if (publicPlace) publishPresence({ state: "entered", place: publicPlace });
     else publishPresence({ state: "online" });
-  }, [learner, publicCity, publicPlace, publishPresence]);
+  }, [learner, publicCity, publicLibrary, librarySpot, publicPlace, publishPresence]);
 
   useEffect(() => {
     if (publicVisit && !publicPlace) setPublicVisit(undefined);
@@ -1742,6 +1747,8 @@ export default function App() {
                 }}
                 onAwardXp={(earnedXp) => awardXp(earnedXp)}
                 onBusyChange={setReadingBusy}
+                online={online}
+                onSpot={setLibrarySpot}
               />
             </Deferred>
           )}

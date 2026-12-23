@@ -103,7 +103,9 @@ export function openCityPresence<Friend extends CityFriend | OnlineFriend = City
       pending = undefined;
       if (activity) {
         try {
-          const appearance = activity.state === "online" || activity.state === "entered"
+          // The street shows a buddy as they look, and so does the 3D library.
+          const indoors = activity.state === "entered" && !(options?.online && activity.place === "library");
+          const appearance = activity.state === "online" || indoors
             ? undefined : options?.appearance?.();
           await send({
             method: "POST",

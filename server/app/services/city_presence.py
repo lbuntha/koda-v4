@@ -32,6 +32,8 @@ class Lease:
     consent: str | None = None
     away: bool = False
     appearance: dict | None = None
+    #: The corner of the 3D library they sit in.
+    spot: str | None = None
 
 
 class CityPresence:
@@ -100,6 +102,7 @@ class CityPresence:
         lease.sequence = sequence
         lease.revision += 1
         lease.appearance = None
+        lease.spot = None
         lease.state = state
         lease.away = False
         lease.place = place
