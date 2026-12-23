@@ -66,6 +66,9 @@ DOC_KINDS = {
     # Where one child's furniture stands, per room: `{rooms: {home: {slot: piece}}}`,
     # key = the learner. The newest arrangement wins; it follows them to a new phone.
     "roomLayout",
+    # One child's calm sound and loudness in the Reading Room: `{sound, volume}`,
+    # key = the learner. The newest choice wins.
+    "calmSound",
 }
 
 #: Kinds that take more than being signed in to write.
@@ -109,6 +112,7 @@ LEARNER_OWNED_KINDS = {
     "todayPlan",
     "playTime",
     "roomLayout",
+    "calmSound",
 }
 
 #: Art bodies are markup rather than settings, so they need a ceiling the other

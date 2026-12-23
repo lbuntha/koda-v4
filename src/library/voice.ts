@@ -1,5 +1,6 @@
 /** Play prepared recordings first, then the matching device voice. */
 import { playClip, stopClip, voiceFloorHeld } from "../lib/voiceClips";
+import { registerVoiceProbe } from "../lib/voiceActivity";
 import { isVoiceEnabled, speakWebSpeech } from "../utils/audio";
 import type { Language, Passage, Sentence } from "./data/passage";
 import { cachedClipUrl, clipUrl } from "./clips";
@@ -33,6 +34,9 @@ let audioElement: HTMLAudioElement | null = null;
 let finishPlaying: ((played: boolean) => void) | null = null;
 let cancelDeviceSpeech: (() => void) | null = null;
 let recordingRun = 0;
+
+/* A background sound gets quiet while a book recording plays. */
+registerVoiceProbe(() => playing !== null);
 
 /** One configured media element is reused so iOS keeps playback permission between sentences. */
 function recordingPlayer(): HTMLAudioElement {

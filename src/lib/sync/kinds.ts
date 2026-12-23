@@ -39,7 +39,8 @@ export type DocKind =
   | "xpDevice"
   | "xpBaseline"
   | "coinDevice"
-  | "roomLayout";
+  | "roomLayout"
+  | "calmSound";
 
 export interface KindSpec {
   /**
@@ -239,6 +240,13 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: nudge("koda_room_layout_v1"),
+  },
+  /* One child's calm sound and loudness (`lib/calmSounds`): the newest choice wins. */
+  calmSound: {
+    storageKey: "koda_calm_sound_v1",
+    scope: "learner",
+    shape: "whole",
+    notify: nudge("koda_calm_sound_v1"),
   },
   interests: {
     storageKey: "koda_interests_v1",

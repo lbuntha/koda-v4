@@ -439,6 +439,15 @@ def _room_layout_ok(body: object) -> bool:
                 return False
     return True
 
+
+def _calm_sound_ok(body: object) -> bool:
+    """`{sound, volume}`: a short name (any, so a newer phone's sound is kept) and 0 to 1."""
+    if not isinstance(body, dict) or set(body) != {"sound", "volume"}:
+        return False
+    sound, volume = body["sound"], body["volume"]
+    return isinstance(sound, str) and 0 < len(sound) <= 40 and type(volume) in (int, float) and 0 <= volume <= 1
+
+
 async def _apply_mutation(
     db: AsyncIOMotorDatabase, principal: Principal, mutation: Mutation
 ) -> Conflict | None:
@@ -469,6 +478,9 @@ async def _apply_mutation(
 
     if mutation.kind == "roomLayout" and not mutation.deleted and not _room_layout_ok(mutation.body):
         raise AppError(400, "invalid_room_layout", "A room layout is up to 8 rooms of place → piece names.")
+
+    if mutation.kind == "calmSound" and not mutation.deleted and not _calm_sound_ok(mutation.body):
+        raise AppError(400, "invalid_calm_sound", "A calm sound is a name and a loudness from 0 to 1.")
 
     if mutation.kind == "companion":
         if principal.learner_id != mutation.key:

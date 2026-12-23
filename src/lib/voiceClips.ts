@@ -1,4 +1,5 @@
 import { BASE_LANGUAGE, currentLanguage } from "./i18n";
+import { registerVoiceProbe } from "./voiceActivity";
 
 /**
  * Pre-recorded voice lines, played from disk instead of generated per utterance.
@@ -479,6 +480,9 @@ export const holdVoiceFloor = (owner: string): (() => void) => {
 
 /** Whether something other than a skill currently owns the speaker. */
 export const voiceFloorHeld = (): boolean => registry.floor !== null;
+
+/* A background sound gets quiet under a clip, and while Koda is being talked to. */
+registerVoiceProbe(() => playing !== null || voiceFloorHeld());
 
 const { lastPlayed } = registry;
 
