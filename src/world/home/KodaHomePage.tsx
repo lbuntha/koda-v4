@@ -6,7 +6,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { DoorOpen, LayoutList, Moon } from "lucide-react";
 import { useCityTime } from "../city/useCityTime";
 import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
-import { GlassNotice } from "../../skills/kit/world3d/ui/GlassNotice";
+import { GlassFoldingNotice } from "../../skills/kit/world3d/ui/GlassFoldingNotice";
+import { GlassOnlineChip } from "../../skills/kit/world3d/ui/GlassOnlineChip";
+import { GlassStatusRow } from "../../skills/kit/world3d/ui/GlassStatusRow";
 import { ArrangeBar } from "../../skills/kit/world3d/ui/ArrangeBar";
 import { moveTo, placesFor, putAway, slotOf, type Layout } from "../../skills/kit/world3d/house/furniture";
 import { HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, layoutInSet } from "./homeFurniture";
@@ -148,7 +150,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
   const [open, setOpen] = useState<SpotId | "plan" | "shop" | "things" | "online" | AppPanelKey | null>(startSpot ?? null);
   /** The open panel, kept a moment while it animates away. */
   const shown = usePresence(open);
-  const { bindRun, runButton } = useRunMode();
+  const { bindRun, runButton, toggleRun, runSpeech } = useRunMode();
   const room = useRef<HomeHandle | null>(null);
   const where = useRef<SpotId>(startSpot ?? "play");
   /* SC10-07: the room follows the same clock and admin hours as the City (window sky, dimmer evenings). */
@@ -607,6 +609,9 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
     }
   };
 
+  /** Koda is saying something in a bubble at the top. */
+  const talking = Boolean(tryingShown.mounted || slowShown.mounted || (!pauseSuggestions && (unlocked || ideaShown.mounted)));
+
   const still = <div className="grid h-full place-items-center"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>;
 
   return (
@@ -639,20 +644,21 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
         return (
           <WorldPlanProvider completedLevels={onPlanStep ? completedLevels : undefined}>
             <div className="relative min-h-0 flex-1">
-              {onlineNow > 0 && !open && (
-                /* Under the top-right buttons, so the bar still fits a 390px phone. A tap lists who. */
-                <button type="button" data-testid="room-online" style={{ top: "calc(env(safe-area-inset-top, 0px) + 3.5rem)" }}
-                  onClick={() => { setIdea(null); setOpen("online"); }}
-                  className="koda-glass koda-press absolute right-3 z-10 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-slate-900">
-                  <span aria-hidden className="size-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-                  {t("world.home.friendsOnline", { count: onlineNow })}
-                </button>
-              )}
+              {/* Under the header, so the bar still fits a 390px phone. */}
+              {!talking && !choosing && <GlassStatusRow
+                left={onlineNow > 0 && !open && (
+                  <GlassOnlineChip testId="room-online" text={t("world.home.friendsOnline", { count: onlineNow })}
+                    onClick={() => { setIdea(null); setOpen("online"); }} />
+                )}
+                right={phase === "night" && !open && !arranging && !trying && (
+                  <GlassFoldingNotice id="rest" icon={<Moon />} text={t("world.city.time.rest")} />
+                )} />}
               <World3D
                 build={buildHomeRoom}
                 onSlow={onPlainView ? askSlow : undefined}
                 label={t("world.home.title")}
                 outfit={outfit}
+                speech={talking || choosing || open || arranging ? null : runSpeech}
                 fallback={still}
                 onReady={(handle) => {
                   const first = room.current === null;
@@ -670,6 +676,11 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
                   if (open && !isAppPanel(open)) handle.look(open === "plan" ? "focus" : open === "shop" || open === "things" ? "box" : open === "online" ? null : open);
                 }}
                 onPick={(id) => {
+                  /* A tap on Koda: run, or walk again; only while the rabbit button is there to show it. */
+                  if (id === "koda") {
+                    if (!choosing && !open && !arranging && !trying) toggleRun();
+                    return;
+                  }
                   if (arranging) {
                     /* Arranging: a piece to move, then a glowing place for it. */
                     let slot = id.startsWith("slot:") ? id.slice("slot:".length) : null;
@@ -701,9 +712,6 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
                   if (spot) go(spot.id);
                 }}
               />
-              {phase === "night" && !choosing && !open && !arranging && !trying && (
-                <GlassNotice icon={<Moon />}>{t("world.city.time.rest")}</GlassNotice>
-              )}
               {!choosing && !open && !arranging && !trying && (
                 <ZoomButtons onZoom={(f) => room.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>
               )}

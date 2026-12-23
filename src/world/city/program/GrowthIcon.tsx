@@ -10,34 +10,36 @@ const DRY = "grayscale-[60%] opacity-80";
 
 /** The real 3D object on a soft glass disc; the drawing below stands in while it
  *  is drawn, or on a phone that cannot draw 3D. */
-export function GrowthPicture({ art, stage, thirsty, picture, delay = 0 }: {
+export function GrowthPicture({ art, stage, thirsty, picture, delay = 0, small = false }: {
   art: string; stage: number; thirsty?: boolean;
   /** The owner's Art picture for this stage (City Studio); none = the 3D model. */
   picture?: string;
   /** Seconds, so the tiles don't all bob together. */
   delay?: number;
+  /** Beside a line of text. */
+  small?: boolean;
 }) {
   const model = useGrowthThumb(art, Math.max(0, Math.min(3, stage)), Boolean(thirsty));
   return (
-    <span className={"grid size-[4.5rem] shrink-0 place-items-center rounded-full ring-1 ring-white/80 " +
+    <span className={(small ? "size-12" : "size-[4.5rem]") + " grid shrink-0 place-items-center rounded-full ring-1 ring-white/80 " +
       "bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#f5f3ff_45%,#e0e7ff_100%)] " +
       "shadow-[inset_0_2px_0_rgba(255,255,255,0.95),0_6px_14px_rgba(109,40,217,0.18)]"}>
       <span className="koda-bob grid place-items-center" style={{ animationDelay: `${delay}s` }}>
         {/* The 3D model is already faded when thirsty; an owner's picture and the drawing fade here. */}
         {picture
-          ? <span className={thirsty ? DRY : ""}><WordPicture id={picture} label="" size={60} /></span>
+          ? <span className={thirsty ? DRY : ""}><WordPicture id={picture} label="" size={small ? 40 : 60} /></span>
           : model
-            ? <img src={model} alt="" aria-hidden className="size-[3.75rem] object-contain drop-shadow-[0_3px_3px_rgba(76,29,149,0.18)]" draggable={false} />
-            : <GrowthIcon art={art} stage={stage} thirsty={thirsty} />}
+            ? <img src={model} alt="" aria-hidden className={(small ? "size-10" : "size-[3.75rem]") + " object-contain drop-shadow-[0_3px_3px_rgba(76,29,149,0.18)]"} draggable={false} />
+            : <GrowthIcon art={art} stage={stage} thirsty={thirsty} small={small} />}
       </span>
     </span>
   );
 }
 
-export function GrowthIcon({ art, stage, thirsty }: { art: string; stage: number; thirsty?: boolean }) {
+export function GrowthIcon({ art, stage, thirsty, small }: { art: string; stage: number; thirsty?: boolean; small?: boolean }) {
   const s = Math.max(0, Math.min(3, stage));
   return (
-    <svg aria-hidden viewBox="0 0 64 64" className={"size-14 shrink-0 " + (thirsty ? DRY : "")}>
+    <svg aria-hidden viewBox="0 0 64 64" className={(small ? "size-9" : "size-14") + " shrink-0 " + (thirsty ? DRY : "")}>
       <ellipse cx="32" cy="58" rx="22" ry="4" fill="#cbd5e1" opacity=".6" />
       {art === "mangoTree" && <MangoTree s={s} droop={thirsty} />}
       {art === "lotusGarden" && <Lotus s={s} />}

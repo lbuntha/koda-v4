@@ -40,7 +40,7 @@ export function ChoiceBubble<I extends string>({ title, choices, current, onPick
   const pop = leaving ? "koda-pop-out" : "koda-thought";
   return (
     <div aria-hidden={leaving || undefined} className="pointer-events-none koda-bubble-frame absolute inset-x-0 z-20 flex flex-col items-center px-3" style={bottom ? { bottom, maxHeight: bubbleRoom(bottom) } : { top: "calc(3.75rem + env(safe-area-inset-top))" }}>
-      <section role="dialog" aria-label={title} className={`${pop} koda-glass pointer-events-auto relative w-full max-w-md rounded-[1.75rem] p-2.5`}>
+      <section data-world-hud role="dialog" aria-label={title} className={`${pop} koda-glass pointer-events-auto relative w-full max-w-md rounded-[1.75rem] p-2.5`}>
         <div className="mb-2 flex items-center justify-between gap-2 pl-1">
           <h2 className="text-base font-black text-ink">{title}</h2>
           <button type="button" aria-label={closeLabel} onClick={onClose} className={GLASS_CLOSE}>

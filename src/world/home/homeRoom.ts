@@ -682,14 +682,17 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     },
     tapKoda() {
       interruptRoutine();
-      if (!motion) return;
-      /* Asleep, Koda only stirs; seated, a happy face; standing, a happy little jump. */
+      if (!motion) return false;
+      /* Asleep, Koda only stirs; seated, a happy face; standing, a happy little jump (the page then changes between walking and running). */
       const now = koda.pose();
-      if (night || now.lie > 0) void koda.nod();
-      else {
-        if (now.sit === 0) koda.jump();
-        void koda.yay();
+      if (night || now.lie > 0) {
+        void koda.nod();
+        return false;
       }
+      void koda.yay();
+      if (now.sit > 0) return false;
+      koda.jump();
+      return true;
     },
     setPhase(phase) {
       phaseDusk = PHASE_DUSK[phase];

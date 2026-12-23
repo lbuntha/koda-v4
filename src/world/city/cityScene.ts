@@ -962,13 +962,15 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       void koda.face(cityTurned);
     },
     tapKoda() {
-      if (!motion) return;
-      /* Standing still, Koda waves hello; walking, a happy hop on the way. */
-      if (koda.pose().speed < 0.2) void koda.waveHello(1.1);
-      else {
-        koda.jump();
-        void koda.yay();
+      if (!motion || exiting) return false;
+      /* On a bench Koda waves hello; on foot, a happy hop (the page then changes between walking and running). */
+      if (koda.pose().sit > 0) {
+        void koda.waveHello(1.1);
+        return false;
       }
+      koda.jump();
+      void koda.yay();
+      return true;
     },
     tapGround(spot) {
         /* Tap anywhere: Koda changes course and walks there, along the paths. */

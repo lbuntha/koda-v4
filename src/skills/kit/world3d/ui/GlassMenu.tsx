@@ -231,7 +231,7 @@ export function GlassMenu<I extends string>({ label, title, icon, sections, onPi
 /** + / − buttons in the bottom-left corner, for children who do not pinch. */
 export function ZoomButtons({ onZoom, inLabel, outLabel, children }: { children?: ReactNode; onZoom(factor: number): void; inLabel: string; outLabel: string }) {
   return (
-    <div className="absolute left-3 z-20 flex flex-col items-start gap-2" style={corner}>
+    <div data-world-hud className="absolute left-3 z-20 flex flex-col items-start gap-2" style={corner}>
       {children}
       <button type="button" aria-label={inLabel} onClick={() => onZoom(1.4)} className="koda-glass grid size-11 place-items-center rounded-full text-xl font-black text-violet-800 koda-press">+</button>
       <button type="button" aria-label={outLabel} onClick={() => onZoom(1 / 1.4)} className="koda-glass grid size-11 place-items-center rounded-full text-xl font-black text-violet-800 koda-press">−</button>

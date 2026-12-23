@@ -30,7 +30,7 @@ vi.mock("../../skills/kit/world3d/World3D", () => ({
     useEffect(() => { onReady(scene.handle); scene.lost = onLost; }, []); // eslint-disable-line react-hooks/exhaustive-deps
     return (
       <div>
-        {["object:bench-0", "object:sign-1", "object:garden-0", "object:playground-0"].map((id) => (
+        {["object:bench-0", "object:sign-1", "object:garden-0", "object:playground-0", "koda"].map((id) => (
           <button key={id} type="button" onClick={() => onPick(id)}>{`tap ${id}`}</button>
         ))}
       </div>
@@ -109,5 +109,21 @@ describe("City objects on the page (SC4-05)", () => {
     expect(await screen.findByRole("menuitem", { name: "Dance" })).toBeTruthy();
     act(() => scene.lost?.());
     await waitFor(() => expect(screen.queryByRole("menuitem", { name: "Dance" })).toBeNull());
+  });
+
+  it("a tap on Koda runs, a second tap walks, and the rabbit button shows which", async () => {
+    scene.handle.setRunning.mockClear();
+    open();
+    const rabbit = await screen.findByRole("button", { name: "Run" });
+    expect(rabbit.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByText("tap koda"));
+    expect(scene.handle.setRunning).toHaveBeenLastCalledWith(true);
+    expect(screen.getByRole("button", { name: "Run" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByText("tap koda"));
+    expect(scene.handle.setRunning).toHaveBeenLastCalledWith(false);
+    // Behind an open card the tap is only a hello.
+    fireEvent.click(screen.getByRole("button", { name: "My City" }));
+    fireEvent.click(screen.getByText("tap koda"));
+    expect(scene.handle.setRunning).toHaveBeenLastCalledWith(false);
   });
 });

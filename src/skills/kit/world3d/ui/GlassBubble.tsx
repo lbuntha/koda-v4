@@ -1,4 +1,5 @@
-import { bubbleRoom } from "./glass";
+import { X } from "lucide-react";
+import { bubbleRoom, GLASS_CLOSE } from "./glass";
 import type { ReactNode } from "react";
 import { GlassButton } from "./GlassButton";
 
@@ -7,6 +8,9 @@ export interface BubbleAction {
   onClick(): void;
   /** The main choice (filled); others are plain. */
   primary?: boolean;
+  /** The one thing this bubble is about: larger, and takes the width that is left. */
+  big?: boolean;
+  icon?: ReactNode;
   disabled?: boolean;
 }
 
@@ -14,11 +18,14 @@ export interface BubbleAction {
  * Koda says something over its head, in a frosted-glass speech bubble with a
  * little trail down to Koda: "Go into Koda School?" with buttons. Nothing
  * covers the scene; the world shows through. Pops in; `leaving` plays it out
- * (see usePresence). Needs the `koda-glass` / `koda-thought` styles.
+ * (see usePresence). `close` puts "Not now" in the corner as an X, so the real
+ * choices stand alone; `beside` holds a different kind of way on, next to them. Needs the `koda-glass` / `koda-thought` styles.
  */
-export function GlassBubble({ title, actions = [], children, leaving = false, top = "14%", bottom }: {
+export function GlassBubble({ title, actions = [], close, beside, children, leaving = false, top = "14%", bottom }: {
   title: ReactNode;
   actions?: BubbleAction[];
+  close?: { label: string; onClick(): void };
+  beside?: ReactNode;
   children?: ReactNode;
   leaving?: boolean;
   /** How far down the stage the bubble sits (Koda stands below it). */
@@ -29,16 +36,23 @@ export function GlassBubble({ title, actions = [], children, leaving = false, to
   const pop = leaving ? "koda-pop-out" : "koda-thought";
   return (
     <div aria-hidden={leaving || undefined} className="pointer-events-none koda-bubble-frame absolute inset-x-0 z-20 flex flex-col items-center px-6" style={bottom ? { bottom, maxHeight: bubbleRoom(bottom) } : { top, maxHeight: `calc(100% - ${top} - env(safe-area-inset-bottom))` }}>
-      <section role="dialog" aria-label={typeof title === "string" ? title : undefined} className={`${pop} koda-glass pointer-events-auto w-full max-w-xs rounded-[2rem] px-4 py-3 text-center`}>
-        <h2 className="text-lg font-black leading-snug text-ink">{title}</h2>
+      <section data-world-hud role="dialog" aria-label={typeof title === "string" ? title : undefined} className={`${pop} koda-glass pointer-events-auto relative w-full max-w-xs rounded-[2rem] px-4 py-3 text-center`}>
+        {/* Room on both sides of the X, so the title stays in the middle. */}
+        <h2 className={`text-lg font-black leading-snug text-ink ${close ? "px-8" : ""}`}>{title}</h2>
+        {close && (
+          <button type="button" aria-label={close.label} onClick={close.onClick} className={`${GLASS_CLOSE} absolute right-2 top-2`}>
+            <X className="size-5" aria-hidden />
+          </button>
+        )}
         {children}
-        {actions.length > 0 && (
+        {(actions.length > 0 || beside) && (
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {actions.map((action) => (
-              <GlassButton key={action.label} primary={action.primary} disabled={action.disabled} onClick={action.onClick}>
+              <GlassButton key={action.label} primary={action.primary} big={action.big} className={action.big ? "flex-1" : ""} icon={action.icon} disabled={action.disabled} onClick={action.onClick}>
                 {action.label}
               </GlassButton>
             ))}
+            {beside}
           </div>
         )}
       </section>

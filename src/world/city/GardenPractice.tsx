@@ -3,6 +3,8 @@ import { useT } from "../../lib/i18n";
 import { gardenQuestions, type GardenQuestion } from "../../skills/kit/world3d/objects/gardenPractice";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
+import { GlassVerdict, type Verdict } from "../../skills/kit/world3d/ui/GlassVerdict";
+import { playSound } from "../../utils/audio";
 
 const PETALS = ["#e11d48", "#7c3aed", "#0284c7"];
 
@@ -46,25 +48,37 @@ export function GardenPractice({ onClose, random }: { onClose(): void; random?: 
   const [at, setAt] = useState(0);
   const [wrong, setWrong] = useState<number[]>([]);
   const [right, setRight] = useState(false);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const react = (mood: Verdict["mood"]) => {
+    setVerdict((v) => ({ mood, n: (v?.n ?? 0) + 1 }));
+    playSound(mood === "wrong" ? "hint" : "success");
+  };
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const q = questions[at];
 
   const pick = (n: number) => {
     if (right || !q) return;
-    if (n !== q.answer) return setWrong((w) => [...w, n]);
+    if (n !== q.answer) {
+      react("wrong");
+      return setWrong((w) => [...w, n]);
+    }
+    react("right");
     setRight(true);
     timer.current = setTimeout(() => {
       setAt((i) => i + 1);
       setWrong([]);
       setRight(false);
+      if (at + 1 === questions.length) react("done");
+      else setVerdict(null);
     }, 900);
   };
 
   return (
-    <GlassPanel title={t("world.city.garden.title")} closeLabel={t("world.city.objects.close")} onClose={onClose}>
+    <GlassPanel title={t("world.city.garden.title")} closeLabel={t("world.city.objects.close")} onClose={onClose} verdict={verdict}>
       {q ? (
         <div className="flex flex-col items-center gap-3 pb-1 text-center">
+          {verdict && <GlassVerdict verdict={verdict}>{t(right ? "world.city.garden.right" : "world.city.garden.wrong")}</GlassVerdict>}
           <p className="text-xs font-bold text-ink/70">{t("world.city.garden.step", { n: at + 1, total: questions.length })}</p>
           <Picture q={q} label={t("world.city.garden.picture")} />
           <h3 className="text-lg font-black text-ink">{t(`world.city.garden.${q.kind}`)}</h3>
@@ -76,13 +90,10 @@ export function GardenPractice({ onClose, random }: { onClose(): void; random?: 
               </GlassButton>
             ))}
           </div>
-          <p role="status" className="min-h-5 text-sm font-bold text-violet-700">
-            {right ? t("world.city.garden.right") : wrong.length ? t("world.city.garden.wrong") : ""}
-          </p>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3 pb-1 text-center">
-          <p role="status" className="text-base font-black text-ink">{t("world.city.garden.done")}</p>
+          {verdict && <GlassVerdict verdict={verdict}>{t("world.city.garden.done")}</GlassVerdict>}
           <GlassButton primary wide big onClick={onClose}>{t("world.city.objects.close")}</GlassButton>
         </div>
       )}

@@ -298,7 +298,7 @@ describe("Koda's Home room", () => {
   it("answers a tap on Koda with a little jump", () => {
     const { home, avatar } = room();
     for (let i = 0; i < 30; i++) home.update(1 / 60, i / 60);
-    home.tapKoda?.();
+    expect(home.tapKoda?.()).toBe(true);
     let highest = 0;
     for (let i = 0; i < 40; i++) {
       home.update(1 / 60, 1 + i / 60);

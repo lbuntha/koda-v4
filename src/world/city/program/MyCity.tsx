@@ -11,13 +11,31 @@ import type { GrowingPlace } from "../../../lib/cityGrowth";
 import { words } from "./program";
 import type { CityProgram } from "./useCityProgram";
 
-export function GrowthHint({ item }: { item: CityProgram["growth"][number] }) {
-  const { language, t } = useT();
+type Growing = CityProgram["growth"][number];
+
+/** What makes it grow next, or null when there is nothing to say. */
+function growthHint(item: Growing, { language, t }: Pick<ReturnType<typeof useT>, "language" | "t">) {
   const next = words(item.stages[item.stage + 1], language);
   const need = words(item.need, language);
   if (!next) return item.stage === item.stages.length - 1 ? t("world.city.grow.full") : null;
   if (!need) return null;
   return item.growingTonight ? t("world.city.grow.tonight", { next }) : t("world.city.grow.need", { need, next });
+}
+
+function GrowthHint({ item }: { item: Growing }) {
+  return growthHint(item, useT());
+}
+
+/** At a place's door: what is growing here, as a small prize to work towards. */
+export function GrowthAtDoor({ item }: { item: Growing }) {
+  const hint = growthHint(item, useT());
+  if (!hint) return null;
+  return (
+    <div className="mt-2 flex items-center gap-2.5 rounded-2xl bg-white/55 p-1.5 pr-3 text-left">
+      <GrowthPicture small art={growthCatalog[item.id].art} stage={item.stage} thirsty={item.thirsty} picture={item.pictures?.[item.stage] || undefined} />
+      <p className="min-w-0 text-sm font-bold leading-snug text-emerald-900">{hint}</p>
+    </div>
+  );
 }
 
 export function MyCity({ city, book, close, toggle, go, start }: {

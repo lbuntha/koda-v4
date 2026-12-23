@@ -1,6 +1,6 @@
 import { CoinLedger } from "../../../lib/coinLedger";
 import { installCoinEarner } from "../../../lib/coinEarner";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PreferencesAPI } from "../../../lib/preferences";
 import { CHILD_SETTINGS_DEFAULTS } from "../../../lib/childSettings";
@@ -57,7 +57,10 @@ it.each(["en", "km"])("opens free pages and records just one finished lesson in 
   for (const q of v.questions) {
     expect(screen.getByText(q.prompt[language])).toBeTruthy();
     fireEvent.click(screen.getByText(q.choices[q.answer][language]));
+    expect(document.querySelector("[data-reaction=nod]")).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(1200); });
   }
+  expect(document.querySelector("[data-reaction=cheer]")).toBeTruthy();
   const completions = LearningLog.all().filter(e => e.type === "lesson_completed");
   expect(completions).toHaveLength(1);
   expect(completions[0]).toMatchObject({ questionsAnswered:2, stars:3, skillId:"city-visit" });
@@ -97,7 +100,6 @@ it("reveals overnight work once and keeps the next preview private", () => {
 
 it("responds to a school hours change while the City is open and shows tomorrow in the evening", async () => {
   const { cacheSystemSetting } = await import("../../../lib/sync/system");
-  const { act } = await import("@testing-library/react");
   open();
   expect(screen.getByText(/Sophea/)).toBeTruthy();
   act(() => cacheSystemSetting("world.school.end","18:00"));
@@ -122,4 +124,28 @@ it("a stage with an owner picture shows that picture on the card", () => {
   open();
   fireEvent.click(screen.getByRole("button",{name:"My City"}));
   expect(document.querySelectorAll(".koda-bob").length).toBe(growingPlaces.length);
+});
+
+it("a wrong answer thinks again on the same question, and closing during the last cheer keeps the lesson", () => {
+  open();
+  const v = initialProgram.visits[0];
+  fireEvent.click(screen.getByText(/Sophea/));
+  fireEvent.click(screen.getByText(/Start/));
+  const first = v.questions[0];
+  const miss = first.choices.find((_, i) => i !== first.answer)!;
+  fireEvent.click(screen.getByText(miss.en));
+  expect(document.querySelector("[data-reaction=think]")).toBeTruthy();
+  expect(screen.getByText("Try another answer.")).toBeTruthy();
+  expect((screen.getByText(miss.en).closest("button") as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByText(first.prompt.en)).toBeTruthy();
+  v.questions.forEach((q, i) => {
+    fireEvent.click(screen.getByText(q.choices[q.answer].en));
+    // A second tap during the cheer is not a second answer.
+    fireEvent.click(screen.getByText(q.choices[q.answer].en));
+    if (i < v.questions.length - 1) act(() => { vi.advanceTimersByTime(1200); });
+  });
+  cleanup();
+  const log = LearningLog.all();
+  expect(log.filter(e => e.type === "lesson_completed")).toHaveLength(1);
+  expect(log.filter(e => e.type === "lesson_abandoned")).toHaveLength(0);
 });

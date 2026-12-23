@@ -60,9 +60,10 @@ export interface PlaceHandle {
   tapGround?(at: Vec3): boolean;
   /**
    * The child tapped Koda: a happy answer (a hop, a wave). Without it, Koda
-   * gets a squash-and-bounce from World3D.
+   * gets a squash-and-bounce from World3D. Then World3D calls
+   * onPick("koda"), unless this returns false (Koda is asleep, or busy).
    */
-  tapKoda?(): void;
+  tapKoda?(): boolean | void;
   /**
    * The child is dragging on Koda: turn Koda by `by` radians (a drag elsewhere
    * still turns the camera). Without it, a drag on Koda turns the camera too.
@@ -155,6 +156,8 @@ export interface World3DProps<H extends PlaceHandle> {
 const TAP_SLOP_PX = 22;
 /** A tap this close to a thing on screen picks it, so small things are easy to hit. */
 const PICK_RADIUS_PX = 44;
+/** …and this close to Koda is a tap on Koda. */
+const KODA_REACH_PX = 18;
 /** Closer than that when the tap is on a backdrop: the rest of the tree stays free to be tapped itself. */
 const PICK_OVER_BACKDROP_PX = 24;
 const MAX_DPR = 1.5;
@@ -511,6 +514,17 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         down.lastY = event.clientY;
         placeCamera();
       };
+      /* Small fingers: a tap just beside Koda counts as Koda, unless it is right on something else. Leaves `ray` on the tap. */
+      const nearKoda = (event: PointerEvent, rect: DOMRect) => {
+        if (!handle.tapKoda) return false;
+        const aim = (dx: number, dy: number) => ray.setFromCamera(new three.Vector2(((event.clientX + dx - rect.left) / rect.width) * 2 - 1, -((event.clientY + dy - rect.top) / rect.height) * 2 + 1), camera);
+        const near = !ray.intersectObjects([...handle.pickables().values()], true).length && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => {
+          aim(Math.cos((i * Math.PI) / 4) * KODA_REACH_PX, Math.sin((i * Math.PI) / 4) * KODA_REACH_PX);
+          return ray.intersectObject(holder, true).length > 0;
+        });
+        aim(0, 0);
+        return near;
+      };
       const onUp = (event: PointerEvent) => {
         fingers.delete(event.pointerId);
         if (pinch !== undefined) {
@@ -528,9 +542,10 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, build, l
         const rect = canvas.getBoundingClientRect();
         /* Koda first: a tap on Koda is a hello, not a tap on what stands behind. */
         ray.setFromCamera(new three.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1), camera);
-        if (holder.visible && ray.intersectObject(holder, true).length) {
-          if (handle.tapKoda) handle.tapKoda();
-          else if (!reactions.busy(popper)) void reactions.react(popper, { move: "squash" });
+        if (holder.visible && (ray.intersectObject(holder, true).length || nearKoda(event, rect))) {
+          if (handle.tapKoda) {
+            if (handle.tapKoda() !== false) callbacks.current.onPick?.("koda");
+          } else if (!reactions.busy(popper)) void reactions.react(popper, { move: "squash" });
           return;
         }
         const id = pick(three, camera, ray, rect, event.clientX, event.clientY, handle.pickables(), handle.backdrops?.());
