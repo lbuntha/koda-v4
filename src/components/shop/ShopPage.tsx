@@ -6,7 +6,7 @@ import { outfitFromItems, WEARABLES, isWearable } from "../../lib/wardrobe";
 import { OutfitPreview, WearableIcon } from "./OutfitPreview";
 import { TryOnRoom } from "./TryOnRoom";
 import { canTryOn } from "./useDressUp";
-import { Check, ChevronLeft, Gift, Shirt, Ticket } from "lucide-react";
+import { Check, ChevronRight, Store, ChevronLeft, Gift, Shirt, Ticket } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
 import { useSession, SessionAPI } from "../../lib/sync";
@@ -131,8 +131,11 @@ export function ShopPage({
   startTab,
   startKey,
   onPublicViewChange,
+  onWalkIn,
 }: {
   onBack?: () => void;
+  /** Into the 3D mall. */
+  onWalkIn?(): void;
   onPublicViewChange?(visible: boolean): void;
   /** Open on this tab (a tapped notice); `startKey` changes on each tap so a second tap opens it again. */
   startTab?: Tab;
@@ -320,6 +323,16 @@ export function ShopPage({
           {formatNumber(balance)}
         </span>
       </div>
+
+      {onWalkIn && shop.enabled && tab === "shop" && (
+        <button type="button" onClick={onWalkIn} data-testid="shop-walk-in"
+          className="flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 p-3 text-left text-white shadow-lg transition active:scale-[.99]">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/20"><Store aria-hidden className="size-7" /></span>
+          <span className="min-w-0 flex-1"><span className="block text-lg font-black leading-tight">{t("shop.room.walkIn")}</span>
+            <span className="block text-sm font-semibold text-violet-100">{t("shop.room.walkInHelp")}</span></span>
+          <ChevronRight aria-hidden className="size-6 shrink-0" />
+        </button>
+      )}
 
       <UITabs
         items={[

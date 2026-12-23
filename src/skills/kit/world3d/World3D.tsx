@@ -58,6 +58,8 @@ export interface PlaceHandle {
    * onPick("ground").
    */
   tapGround?(at: Vec3): boolean;
+  /** How high the floor Koda stands on is (upstairs in a building): taps and drags land on it. Default 0. */
+  floorHeight?(): number;
   /**
    * The child tapped Koda: a happy answer (a hop, a wave). Without it, Koda
    * gets a squash-and-bounce from World3D. Then World3D calls
@@ -206,7 +208,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
   const [mode, setMode] = useState<"loading" | "3d" | "flat">(() => (supportsWebGL() ? "loading" : "flat"));
   const selectedAvatar = useKodaAvatar();
   const avatarId = previewAvatar ?? selectedAvatar;
-  const outfitKey = [outfit?.hatStyle, outfit?.pantsStyle, outfit?.shoesStyle, outfit?.hat, outfit?.glasses, outfit?.top, outfit?.pants, outfit?.shoes].join("|");
+  const outfitKey = [outfit?.hatStyle, outfit?.glassesStyle, outfit?.topStyle, outfit?.pantsStyle, outfit?.shoesStyle, outfit?.hat, outfit?.glasses, outfit?.top, outfit?.pants, outfit?.shoes].join("|");
   /** Swaps Koda's body in the live scene; set while the scene is up. */
   const swapBody = useRef<((id: typeof avatarId, clothes?: Outfit) => Promise<void>) | undefined>(undefined);
   /** The character and clothes asked for now (a change during loading is caught up once the scene is up). */
@@ -456,7 +458,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
       const floorAt = (clientX: number, clientY: number) => {
         const rect = canvas.getBoundingClientRect();
         ray.setFromCamera(new three.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1), camera);
-        return ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), 0), new three.Vector3()) ?? undefined;
+        return ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), -(handle.floorHeight?.() ?? 0)), new three.Vector3()) ?? undefined;
       };
       /* Two fingers on the screen = pinch to zoom (never a tap, never a turn). */
       const fingers = new Map<number, { x: number; y: number }>();
@@ -556,22 +558,23 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
           return;
         }
         const id = pick(three, camera, ray, rect, event.clientX, event.clientY, handle.pickables(), handle.backdrops?.());
-        const floor = ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), 0), new three.Vector3());
+        const level = handle.floorHeight?.() ?? 0;
+        const floor = ray.ray.intersectPlane(new three.Plane(new three.Vector3(0, 1, 0), -level), new three.Vector3());
         if (id) {
           /* The tapped thing answers: a squash and bounce, and a ring at its foot. */
           const thing = handle.pickables().get(id);
           if (thing && !reactions.busy(thing)) void reactions.react(thing, { move: "squash" });
           if (thing) {
             const foot = thing.getWorldPosition(new three.Vector3());
-            touch.ripple({ x: foot.x, y: 0, z: foot.z });
+            touch.ripple({ x: foot.x, y: level, z: foot.z });
           }
           callbacks.current.onPick?.(id);
         } else if (handle.tapGround) {
           const spot = floor;
-          const went = Boolean(spot && handle.tapGround({ x: spot.x, y: 0, z: spot.z }));
-          if (spot) touch.ripple({ x: spot.x, y: 0, z: spot.z }, went);
+          const went = Boolean(spot && handle.tapGround({ x: spot.x, y: level, z: spot.z }));
+          if (spot) touch.ripple({ x: spot.x, y: level, z: spot.z }, went);
           if (went) callbacks.current.onPick?.("ground");
-        } else if (floor) touch.ripple({ x: floor.x, y: 0, z: floor.z }, false);
+        } else if (floor) touch.ripple({ x: floor.x, y: level, z: floor.z }, false);
       };
       canvas.addEventListener("pointerdown", onDown);
       canvas.addEventListener("pointermove", onMove);

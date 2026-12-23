@@ -1,6 +1,6 @@
 import { PreferencesAPI } from "../preferences";
 import { voiceSpeaking } from "../voiceActivity";
-import { CALM_SOUNDS, type Calls, type CalmPick, type CalmSound, type Tune, type Wash } from "./sounds";
+import { CALM_SOUNDS, SHOP_TUNES, type Calls, type CalmPick, type CalmSound, type ShopTuneId, type Tune, type Wash } from "./sounds";
 
 /** How the player behaves, in one place. */
 export const CALM_MIX = {
@@ -35,13 +35,13 @@ export interface CalmPlayerDeps {
 
 export interface CalmPlayer {
   /** Play this sound (one at a time; the last one fades out), or "off". */
-  play(pick: CalmPick): void;
+  play(pick: CalmPick | ShopTuneId): void;
   /** Loudness, 0–1. */
   setVolume(volume: number): void;
   /** Leaving: fade out and let everything go. */
   stop(): void;
   /** What is really sounding now ("off" when the family's sound is off). */
-  sounding(): CalmPick;
+  sounding(): CalmPick | ShopTuneId;
 }
 
 interface Layer {
@@ -73,8 +73,8 @@ export function createCalmPlayer(deps: CalmPlayerDeps): CalmPlayer {
   let out: GainNode;
   let noise: AudioBuffer;
   let layer: Layer | null = null;
-  let wanted: CalmPick = "off";
-  let current: CalmPick = "off";
+  let wanted: CalmPick | ShopTuneId = "off";
+  let current: CalmPick | ShopTuneId = "off";
   let volume = 0.6;
   let dipped = false;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -253,7 +253,7 @@ export function createCalmPlayer(deps: CalmPlayerDeps): CalmPlayer {
     wake();
     dipped = deps.speaking();
     mix(0.05);
-    begin(CALM_SOUNDS[next]);
+    begin({ ...CALM_SOUNDS, ...SHOP_TUNES }[next]);
     tick();
     timer ??= setInterval(tick, TICK_MS);
   }

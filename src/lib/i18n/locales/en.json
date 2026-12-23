@@ -4677,6 +4677,39 @@
       "resetConfirm": "This removes all collections and custom items from the shop, restores default items, prices and parent rewards, and turns on the shop and buddy sharing. You can’t undo this reset.",
       "freezeHold": "Children can hold up to {hold}.",
       "collectionsTitle": "Picture Collections",
+      "store": {
+        "title": "3D mall",
+        "help": "Set out the mall children walk around in. What is for sale and the prices stay in the other tabs.",
+        "look": "Look",
+        "looks": {
+          "violet": "Violet",
+          "garden": "Garden",
+          "wood": "Wood",
+          "sea": "Sea"
+        },
+        "music": "Music",
+        "tunes": {
+          "stroll": "Stroll",
+          "sunny": "Sunny",
+          "jazz": "Jazz",
+          "off": "No music"
+        },
+        "listen": "Listen",
+        "stop": "Stop",
+        "stands": "Stands",
+        "floor": "Floor",
+        "colour": "Sign colour {n}",
+        "show": "Show {name}",
+        "preview": "Preview",
+        "previewHelp": "Tap a stand or the floor. Changes show here before you publish.",
+        "up": "Move {name} earlier",
+        "down": "Move {name} later",
+        "publish": "Publish",
+        "undo": "Undo changes",
+        "published": "Published. Children see it next time they open the shop.",
+        "error": "Not saved. Check the internet and try again.",
+        "one": "Keep at least one stand open."
+      },
       "wardrobeTitle": "Wardrobe",
       "room": {
         "title": "Room furniture",
@@ -8297,10 +8330,23 @@
       "help": "Pick a character, drag to rotate and select the pieces to include. Save a draft before releasing it to the shop.",
       "name": "Set name",
       "coins": "Coins per piece",
+      "glassesStyles": "Glasses styles",
+      "topStyles": "Top styles",
       "hatStyles": "Hat styles",
       "pantsStyles": "Pants styles",
       "shoesStyles": "Shoe styles",
       "styles": {
+        "crown": "Crown",
+        "party": "Party hat",
+        "bow": "Bow",
+        "round": "Round glasses",
+        "square": "Square glasses",
+        "star": "Star glasses",
+        "jacket": "Jacket",
+        "stripes": "Striped shirt",
+        "hoodie": "Hoodie",
+        "shorts": "Shorts",
+        "hightops": "High-tops",
         "cap": "Cap",
         "beanie": "Beanie",
         "sunhat": "Sun hat",
@@ -8415,6 +8461,21 @@
       "undo": "Undo preview",
       "review": "Review {name}",
       "hint": "Tap an item to try it on for free."
+    },
+    "room": {
+      "music": "Shop music",
+      "walk": "Tap the floor to walk around.",
+      "floors": {
+        "0": "Ground floor",
+        "1": "First floor"
+      },
+      "title": "Koda's shop",
+      "ask": "What would you like to look at?",
+      "more": "More things",
+      "walkInHelp": "Walk around, try things on and buy.",
+      "walkIn": "Walk into the shop",
+      "empty": "Nothing here yet. Come back soon!",
+      "yours": "Yours"
     },
     "resetStarter": "Restore starter outfit",
     "kinds": {

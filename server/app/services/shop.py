@@ -39,6 +39,47 @@ FURNITURE_ITEMS: list[dict[str, Any]] = [
     for shape, price in _FURNITURE_PRICE.items()
 ]
 
+#: Clothes that ship with the shop: (look, slot, style, colour, price). The same rows
+#: as the app's `LOOKS` (lib/wearGoods.ts), sold from older catalogues too.
+WEAR_GOODS = (
+    ("royal", "hat", "crown", "#7c3aed", 180),
+    ("royal", "glasses", "round", "#6d28d9", 60),
+    ("royal", "top", "jacket", "#5b21b6", 110),
+    ("royal", "pants", "classic", "#4c1d95", 60),
+    ("royal", "shoes", "boots", "#6d28d9", 90),
+    ("party", "hat", "party", "#db2777", 120),
+    ("party", "glasses", "star", "#be185d", 90),
+    ("party", "top", "stripes", "#ec4899", 90),
+    ("party", "pants", "shorts", "#0891b2", 50),
+    ("party", "shoes", "sneakers", "#db2777", 70),
+    ("sport", "hat", "cap", "#dc2626", 100),
+    ("sport", "glasses", "square", "#1e293b", 60),
+    ("sport", "top", "stripes", "#2563eb", 90),
+    ("sport", "pants", "track", "#1d4ed8", 60),
+    ("sport", "shoes", "hightops", "#dc2626", 100),
+    ("cozy", "hat", "beanie", "#0f766e", 110),
+    ("cozy", "glasses", "round", "#334155", 50),
+    ("cozy", "top", "hoodie", "#0d9488", 120),
+    ("cozy", "pants", "cargo", "#475569", 70),
+    ("cozy", "shoes", "boots", "#115e59", 90),
+    ("beach", "hat", "sunhat", "#0284c7", 110),
+    ("beach", "glasses", "star", "#0369a1", 90),
+    ("beach", "top", "stripes", "#0ea5e9", 90),
+    ("beach", "pants", "shorts", "#e11d48", 50),
+    ("beach", "shoes", "sandals", "#0369a1", 60),
+    ("garden", "hat", "bow", "#e11d48", 90),
+    ("garden", "glasses", "square", "#059669", 60),
+    ("garden", "top", "hoodie", "#f472b6", 120),
+    ("garden", "pants", "shorts", "#059669", 50),
+    ("garden", "shoes", "hightops", "#059669", 100),
+)
+WEAR_ITEMS: list[dict[str, Any]] = [
+    {"id": f"look-{look}-{kind}", "kind": kind, "style": style, "value": colour, "price": price}
+    for look, kind, style, colour, price in WEAR_GOODS
+]
+#: Sold even when missing from a catalogue saved before they existed.
+ALWAYS_SOLD = [*FURNITURE_ITEMS, *WEAR_ITEMS]
+
 #: The shop a deployment starts with: the same list as the app's `SHOP_DEFAULTS`.
 SHIPPED_ITEMS: list[dict[str, Any]] = [
     {"id": "streak-freeze", "kind": "freeze", "price": 50, "value": ""},
@@ -51,7 +92,7 @@ SHIPPED_ITEMS: list[dict[str, Any]] = [
     {"id": "banner-exploring", "kind": "banner", "price": 300, "value": "exploring"},
     {"id": "banner-stargazing", "kind": "banner", "price": 300, "value": "stargazing"},
     {"id": "cozy-hat", "kind": "hat", "price": 150, "value": "#2575cf", "style": "cap"},
-    *FURNITURE_ITEMS,
+    *ALWAYS_SOLD,
 ]
 
 
@@ -100,9 +141,9 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str, learner: str = "") -
         return {"id": item_id, "kind": col["kind"], "price": price}
 
     items = shop.get("items") if isinstance(shop.get("items"), list) else SHIPPED_ITEMS
-    # Furniture came after many owners saved their shop: a shipped piece missing from the saved list is still for sale.
+    # Furniture and looks came after many owners saved their shop: a shipped piece missing from the saved list is still for sale.
     saved = {it.get("id") for it in items if isinstance(it, dict)}
-    items = [*items, *(it for it in FURNITURE_ITEMS if it["id"] not in saved)]
+    items = [*items, *(it for it in ALWAYS_SOLD if it["id"] not in saved)]
     item = next((it for it in items if isinstance(it, dict) and it.get("id") == item_id), None)
     if item is None or not available(shop, item):
         raise Refused("not_for_sale", "That is not in the shop.")

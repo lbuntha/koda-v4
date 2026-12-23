@@ -46,9 +46,9 @@ describe("room furniture", () => {
 });
 
 describe("the shop catalogue", () => {
-  it("ships a freeze, frames, banners, furniture and a cap", () => {
+  it("ships a freeze, frames, banners, furniture and clothes", () => {
     const kinds = new Set(ShopAPI.current().items.map((it) => it.kind));
-    expect([...kinds].sort()).toEqual(["banner", "frame", "freeze", "furniture", "hat"]);
+    expect([...kinds].sort()).toEqual(["banner", "frame", "freeze", "furniture", "glasses", "hat", "pants", "shoes", "top"]);
   });
 
   it("drops items it could not sell or draw, and repeats", () => {
@@ -63,7 +63,7 @@ describe("the shop catalogue", () => {
         { id: "card", kind: "card", price: 100, value: "x" },
       ] as never,
     });
-    expect(shop.items.filter((it) => it.kind !== "furniture").map((it) => it.id)).toEqual(["ok-frame"]);
+    expect(shop.items.filter((it) => it.kind !== "furniture" && !it.id.startsWith("look-")).map((it) => it.id)).toEqual(["ok-frame"]);
   });
 
   it("lets the owner add, rename, hide, move and delete their own items, but only hide shipped ones", () => {
@@ -236,5 +236,5 @@ it("keeps a large city wardrobe intact beyond the original 200 item limit", () =
   const items = Array.from({ length: 1000 }, (_, index) => ({
     id: "district-" + index, kind: "shoes" as const, value: "#534ab7", price: 30,
   }));
-  expect(sanitiseShop({ items }).items.filter((it) => it.kind !== "furniture")).toEqual(items);
+  expect(sanitiseShop({ items }).items.filter((it) => it.kind !== "furniture" && !it.id.startsWith("look-"))).toEqual(items);
 });

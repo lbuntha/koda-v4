@@ -15,6 +15,8 @@
  * 2026-12-08-coin-shop.md.
  */
 
+import { WEAR_ITEMS } from "./wearGoods";
+import { sanitiseStore, type StoreDesign } from "./storeDesign";
 import { KODA_AVATAR_IDS, type KodaAvatarId } from "./kodaAvatarIds";
 import { WEARABLES, isWearable, wearableStyle, type WearableStyle, wardrobeDefaults, type WardrobeCoins, type Wearable } from "./wardrobe";
 import { REWARDS_DEFAULTS, sanitiseRewards, type RewardsRule } from "./rewards";
@@ -153,6 +155,8 @@ export function useDressAccess(learner: string) {
 export interface ShopConfig {
   dressUp?: DressControls;
   roomTheme?: RoomTheme;
+  /** How the 3D shop is set out (Shop Studio → 3D shop). */
+  store?: StoreDesign;
   wardrobeCollections?: WardrobeCollection[];
   starter?: { version: number; slots: Record<"companion" | "top" | "pants" | "shoes", string> & Partial<Record<"hat" | "glasses", string>> };
   wardrobeCoins: WardrobeCoins;
@@ -187,6 +191,7 @@ export const SHOP_DEFAULTS: ShopConfig = {
     { id: "banner-stargazing", kind: "banner", price: 300, value: "stargazing" },
     { id: "cozy-hat", kind: "hat", value: "#2575cf", style: "cap", price: 150, names: { en: "Sky cap", km: "មួកពណ៌ផ្ទៃមេឃ" } },
     ...FURNITURE_ITEMS,
+    ...WEAR_ITEMS,
   ],
 };
 
@@ -320,8 +325,8 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     items.push(item);
     if (items.length >= MAX_ITEMS) break;
   }
-  /* Furniture came after many owners saved their shop: a shipped piece missing from the saved list is still for sale. */
-  for (const it of FURNITURE_ITEMS) {
+  /* Furniture and looks came after many owners saved their shop: a shipped piece missing from the saved list is still for sale. */
+  for (const it of [...FURNITURE_ITEMS, ...WEAR_ITEMS]) {
     if (seen.has(it.id) || items.length >= MAX_ITEMS) continue;
     seen.add(it.id);
     items.push(it);
@@ -347,7 +352,7 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     slots.companion && slots.top && slots.pants && slots.shoes &&
     Object.entries(slots).every(([kind, id]) => [...builtin, ...items].some(it =>
       it.id === id && it.kind === kind && it.access === "free" && listed(it, wardrobeCollections) && !it.ages));
-  return { ...(raw?.dressUp ? { dressUp: { ...dressDefaults, ...raw.dressUp } } : {}), wardrobeCollections, roomTheme, ...(valid ? { starter } : {}), wardrobeCoins: wardrobeDefaults(raw?.wardrobeCoins), enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false }, rewards: sanitiseRewards(raw?.rewards) };
+  return { ...(raw?.dressUp ? { dressUp: { ...dressDefaults, ...raw.dressUp } } : {}), wardrobeCollections, roomTheme, ...(raw?.store ? { store: sanitiseStore(raw.store) } : {}), ...(valid ? { starter } : {}), wardrobeCoins: wardrobeDefaults(raw?.wardrobeCoins), enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false }, rewards: sanitiseRewards(raw?.rewards) };
 };
 
 /** The shop's id for a picture from an Art collection: by picture, so moving it keeps it bought. */
@@ -427,7 +432,7 @@ export const ShopAPI = {
   },
   /** Only report a wardrobe release after the deployment accepted the catalogue. */
   async saveWardrobe(items: ShopItem[], wardrobeCoins = config.wardrobeCoins,
-    settings: Partial<Pick<ShopConfig, "starter" | "roomTheme" | "wardrobeCollections" | "dressUp">> = {}): Promise<void> {
+    settings: Partial<Pick<ShopConfig, "starter" | "roomTheme" | "wardrobeCollections" | "dressUp" | "store">> = {}): Promise<void> {
     const before = config;
     const next = sanitiseShop({ ...before, ...settings, items, wardrobeCoins });
     if (next.items.length !== items.length) throw new Error("Invalid wardrobe");

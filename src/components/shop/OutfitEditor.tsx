@@ -32,7 +32,7 @@ export function OutfitEditor({ colors, onChange, readOnly = false }: {
         </div>;
       })}
     </div>}
-    {!readOnly && (["hat", "pants", "shoes"] as const).map(kind => {
+    {!readOnly && WEARABLES.map(kind => {
       const color = colors[kind];
       if (!color) return null;
       const styles = STYLE_OPTIONS[kind];

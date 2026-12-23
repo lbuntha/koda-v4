@@ -21,7 +21,7 @@ export function KodaVoiceAvatar({ avatar = "bear", state, energy, size }: KodaVo
   const learner = useSession()?.learnerId;
   const tick = useShopTick();
   // A balance change should not restart lip sync. Only rebuild on a visual change.
-  const { hat, glasses, top, pants, shoes, hatStyle, pantsStyle, shoesStyle } = useMemo(() => currentOutfit(learner), [learner, tick]);
+  const { hat, glasses, top, pants, shoes, hatStyle, glassesStyle, topStyle, pantsStyle, shoesStyle } = useMemo(() => currentOutfit(learner), [learner, tick]);
   const [readyAvatar, setReadyAvatar] = useState<KodaAvatarId | null>(null);
   const ready = readyAvatar === avatar;
 
@@ -45,7 +45,7 @@ export function KodaVoiceAvatar({ avatar = "bear", state, energy, size }: KodaVo
     void import("./kodaVoiceAvatarScene")
       .then(({ mountKodaVoiceAvatar }) =>
         mountKodaVoiceAvatar(target, signals, controller.signal, () => setReadyAvatar(avatar), avatar,
-          { hat, glasses, top, pants, shoes, hatStyle, pantsStyle, shoesStyle }, reducedMotion),
+          { hat, glasses, top, pants, shoes, hatStyle, glassesStyle, topStyle, pantsStyle, shoesStyle }, reducedMotion),
       )
       .catch(() => {
         if (!controller.signal.aborted) setReadyAvatar(null);
@@ -55,11 +55,11 @@ export function KodaVoiceAvatar({ avatar = "bear", state, energy, size }: KodaVo
       target.removeEventListener("webglcontextlost", showStill);
       controller.abort();
     };
-  }, [avatar, reducedMotion, hat, glasses, top, pants, shoes, hatStyle, pantsStyle, shoesStyle]);
+  }, [avatar, reducedMotion, hat, glasses, top, pants, shoes, hatStyle, glassesStyle, topStyle, pantsStyle, shoesStyle]);
 
   return (
     <span aria-hidden="true" className="relative block shrink-0" style={{ width: size, height: size }}>
-      {!ready && <KodaFullBody avatar={avatar} outfit={{ hat, glasses, top, pants, shoes, hatStyle, pantsStyle, shoesStyle }} />}
+      {!ready && <KodaFullBody avatar={avatar} outfit={{ hat, glasses, top, pants, shoes, hatStyle, glassesStyle, topStyle, pantsStyle, shoesStyle }} />}
       <canvas
         key={avatar}
         ref={canvas}

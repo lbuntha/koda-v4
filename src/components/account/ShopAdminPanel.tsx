@@ -1,6 +1,7 @@
 import { DressUpSettings } from "./shopAdmin/DressUpSettings";
 import { WardrobeCoinSettings } from "./shopAdmin/WardrobeCoins";
 import { WardrobeStudio } from "./shopAdmin/WardrobeStudio";
+import { StoreStudio } from "./shopAdmin/StoreStudio";
 import { RoomStudio } from "./shopAdmin/RoomStudio";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react";
@@ -175,7 +176,7 @@ function NewItemPage({ onBack }: { onBack: () => void }) {
 }
 
 type View = { page: "list" } | { page: "newCollection" } | { page: "collection"; id: string } | { page: "newItem" };
-type ShopTab = "collections" | "wardrobe" | "room" | "items" | "settings";
+type ShopTab = "collections" | "wardrobe" | "store" | "room" | "items" | "settings";
 
 /** One collection as a short row: three pictures, name, count and price, on/off, and the way into its page. */
 function CollectionRow({ col, first, last, movable, onOpen }: { col: ShopCollection; first: boolean; last: boolean; movable: boolean; onOpen: () => void }) {
@@ -301,6 +302,7 @@ export function ShopAdminPanel() {
         items={[
           { id: "collections", label: k("collectionsTitle"), count: shop.collections.length || undefined },
           { id: "wardrobe", label: k("wardrobeTitle") },
+          { id: "store", label: k("store.title") },
           { id: "room", label: k("room.title") },
           { id: "items", label: k("itemsTitle"), count: singleItems.length || undefined },
           { id: "settings", label: k("settings") },
@@ -312,6 +314,7 @@ export function ShopAdminPanel() {
 
       {tab === "settings" && <ShopSettings />}
       {tab === "wardrobe" && <WardrobeStudio />}
+      {tab === "store" && <StoreStudio />}
       {tab === "room" && <RoomStudio />}
       {tab === "collections" && (
         <section className="space-y-3">

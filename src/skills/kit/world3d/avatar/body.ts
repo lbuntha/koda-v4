@@ -32,6 +32,10 @@ export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
   const shoe = fabric(clothes.shoes ?? clothes.shoe);
   const boots = clothes.shoesStyle === "boots";
   const sandals = clothes.shoesStyle === "sandals";
+  const hightops = clothes.shoesStyle === "hightops";
+  const shorts = !(hover && !clothes.pants) && clothes.pantsStyle === "shorts";
+  /* Below short trousers the legs are Koda's own. */
+  const leg = shorts ? fabric(clothes.suit) : cloth;
   const sole = fabric(boots ? "#49364b" : sandals ? clothes.shoes ?? clothes.shoe : clothes.sole);
   const trim = boots ? fabric("#fff2cd") : sandals ? fabric("#ffebcd") : sole;
   const robot = hover && !clothes.pants;
@@ -52,7 +56,7 @@ export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
       [0, -half - 0.123], [0.078, -half - 0.101], [0.12, -half - 0.06],
       [0.136, -half], [0.146, -0.05], [0.145, 0.015], [0.13, 0.06], [0, 0.10],
     ]);
-    const shin = section(knee, cloth, 1.09, [
+    const shin = section(knee, leg, 1.09, [
       [0, -0.145], [0.102, -0.145], [0.12, -0.113], [0.136, 0],
       [0.122, 0.06], [0.08, 0.10], [0, 0.124],
     ]);
@@ -61,7 +65,8 @@ export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
       shin.scale.set(0.76, 1, 0.83);
       oval(knee, sole, side * 0.103, 0, 0, 0.018, 0.053, 0.053);
     } else {
-      section(knee, cuff, 1.09, [[0.11, -0.108], [0.13, -0.105], [0.134, -0.056], [0.119, -0.051]]);
+      if (shorts) section(hip, cuff, 1.09, [[0.13, -half - 0.03], [0.158, -half - 0.024], [0.156, -half + 0.045], [0.136, -half + 0.05]]);
+      else section(knee, cuff, 1.09, [[0.11, -0.108], [0.13, -0.105], [0.134, -0.056], [0.119, -0.051]]);
     }
     // Pockets follow the thigh. Trim below the knee follows the shin.
     if (!robot && clothes.pantsStyle === "cargo") {
@@ -99,6 +104,11 @@ export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
       // The shaft follows the shin while the toe flexes with the foot.
       section(knee, shoe, 1.09, [[0.11, -0.188], [0.143, -0.138], [0.15, 0.017], [0.12, 0.022]]);
       section(knee, trim, 1.09, [[0.14, -0.018], [0.157, -0.014], [0.157, 0.032], [0.13, 0.037]]);
+    }
+    if (hightops) {
+      section(knee, shoe, 1.09, [[0.11, -0.188], [0.138, -0.142], [0.143, -0.06], [0.118, -0.054]]);
+      section(knee, trim, 1.09, [[0.138, -0.082], [0.148, -0.079], [0.147, -0.056], [0.13, -0.052]]);
+      oval(foot, trim, 0, 0.0, 0.17, 0.1, 0.075, 0.093);
     }
     if (hover && !clothes.shoes) {
       const pod = new Mesh(new RoundedBoxGeometry(0.31, 0.224, 0.43, 3, 0.09), shoe);
@@ -184,6 +194,27 @@ export function fitUpperBody(model: Group, outfit: Outfit) {
   if (outfit.top) {
     const trim = fabric(outfit.top, 0.73);
     section(torso, trim, 0.73, [[0.60, -0.945], [0.662, -0.936], [0.681, -0.848], [0.655, -0.84]]).scale.x = 0.91;
+    if (outfit.topStyle === "stripes") {
+      const white = fabric("#ffffff");
+      /* Two white hoops round the chest, just proud of the cloth. */
+      section(torso, white, 0.73, [[0.6, -0.74], [0.688, -0.735], [0.678, -0.62], [0.6, -0.615]]).scale.x = 0.91;
+      section(torso, white, 0.73, [[0.6, -0.47], [0.667, -0.46], [0.645, -0.35], [0.56, -0.345]]).scale.x = 0.91;
+    } else if (outfit.topStyle === "hoodie") {
+      const string = fabric("#ffffff");
+      /* The hood lies on the back, a soft roll round the neck; one big pocket in front. */
+      oval(torso, material, 0, -0.03, -0.27, 0.46, 0.27, 0.26);
+      const roll = new Mesh(new TorusGeometry(0.4, 0.085, 12, 36), trim);
+      roll.position.set(0, -0.02, 0);
+      roll.rotation.x = Math.PI / 2 + 0.12;
+      roll.scale.y = 0.84;
+      torso.add(roll);
+      const pocket = oval(torso, trim, 0, -0.72, 0.4, 0.31, 0.155, 0.1);
+      pocket.rotation.x = 0.1;
+      for (const side of [-1, 1]) {
+        oval(torso, string, side * 0.13, -0.24, 0.425, 0.019, 0.13, 0.02).rotation.x = -0.32;
+        oval(torso, string, side * 0.13, -0.37, 0.466, 0.032, 0.032, 0.032);
+      }
+    } else {
     const zip = fabric("#fff4db");
     oval(torso, zip, 0, -0.535, 0.478, 0.019, 0.412, 0.032).rotation.x = -0.11;
     oval(torso, fabric("#ffc04f"), 0, -0.28, 0.493, 0.046, 0.074, 0.027);
@@ -191,6 +222,7 @@ export function fitUpperBody(model: Group, outfit: Outfit) {
       const pocket = oval(torso, trim, side * 0.355, -0.643, 0.398, 0.027, 0.154, 0.027);
       pocket.rotation.z = side * 0.61;
       pocket.rotation.y = side * 0.48;
+    }
     }
   }
   for (const side of [-1, 1]) {

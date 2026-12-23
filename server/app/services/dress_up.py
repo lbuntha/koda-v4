@@ -8,12 +8,41 @@ from app.errors import BadRequest
 
 MODELS = ("bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet")
 STYLES = {
-    "hat": ("cap", "beanie", "sunhat"),
-    "pants": ("classic", "cargo", "track"),
-    "shoes": ("sneakers", "boots", "sandals"),
+    "hat": ("cap", "beanie", "sunhat", "crown", "party", "bow"),
+    "glasses": ("round", "square", "star"),
+    "top": ("jacket", "stripes", "hoodie"),
+    "pants": ("classic", "cargo", "track", "shorts"),
+    "shoes": ("sneakers", "boots", "sandals", "hightops"),
 }
 REQUIRED = {"companion", "top", "pants", "shoes"}
 SLOTS = REQUIRED | {"hat", "glasses"}
+STORE_LOOKS = ("violet", "garden", "wood", "sea")
+STORE_MUSIC = ("stroll", "sunny", "jazz", "off")
+
+
+def check_store(store):
+    """The 3D shop's layout: a known look, and each department once with a hex colour."""
+    if not isinstance(store, dict) or store.keys() - {"look", "music", "stands"} or store.get("look") not in STORE_LOOKS:
+        raise BadRequest("Invalid 3D shop design.")
+    if store.get("music", "off") not in STORE_MUSIC:
+        raise BadRequest("Unknown shop music.")
+    stands = store.get("stands")
+    if not isinstance(stands, list) or not all(
+        isinstance(s, dict)
+        and isinstance(s.get("id"), str)
+        and s["id"] in SLOTS
+        and isinstance(s.get("colour"), str)
+        and re.fullmatch("#[0-9a-f]{6}", s["colour"])
+        and type(s.get("floor")) is int
+        and s["floor"] in (0, 1)
+        and type(s.get("hidden", False)) is bool
+        for s in stands
+    ):
+        raise BadRequest("Invalid 3D shop stand.")
+    if len({s["id"] for s in stands}) != len(stands) or all(s.get("hidden") for s in stands):
+        raise BadRequest("Show at least one stand, and each department once.")
+
+
 BUILTIN = [
     {"id": f"starter-{kind}", "kind": kind, "value": value, "access": "free", "price": 0, "names": {"en": en, "km": km}}
     for kind, value, en, km in (
@@ -68,6 +97,8 @@ def validate(shop: dict[str, Any]) -> dict[str, Any]:
     seen = {it["id"] for it in BUILTIN}
     if shop.get("roomTheme", "cozy") not in ("cozy", "forest"):
         raise BadRequest("Unknown room theme.")
+    if "store" in shop:
+        check_store(shop["store"])
     groups = shop.get("wardrobeCollections", [])
     if not isinstance(groups, list) or len(groups) > 50:
         raise BadRequest("Invalid collections.")
@@ -153,6 +184,8 @@ async def prepare_catalog(db, shop: dict[str, Any]) -> None:
     # Older catalog editors must not reopen a paused rollout.
     if "dressUp" in old and "dressUp" not in shop:
         shop["dressUp"] = old["dressUp"]
+    if "store" in old and "store" not in shop:
+        shop["store"] = old["store"]
     if old.get("starter") and "starter" not in shop:
         raise BadRequest("Select a replacement starter before removing the current one.")
     current = {it["id"]: it for it in shop.get("items", [])}

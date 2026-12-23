@@ -192,3 +192,37 @@ async def test_rollout_enforced_at_checkout(client, signup_body, db):
 def test_invalid_rollout_controls(flags):
     with pytest.raises(BadRequest):
         validate({"dressUp": flags})
+
+
+STORE = {"look": "sea", "music": "jazz", "stands": [{"id": "hat", "floor": 1, "colour": "#2563eb"}]}
+
+
+@pytest.mark.parametrize("patch", [
+    {"look": "neon"}, {"music": "metal"}, {"stands": []}, {"extra": 1},
+    {"stands": [{"id": "hat", "floor": 2, "colour": "#2563eb"}]},
+    {"stands": [{"id": "cars", "floor": 0, "colour": "#2563eb"}]},
+    {"stands": [{"id": "hat", "floor": 0, "colour": "red"}]},
+    {"stands": [{"id": "hat", "floor": 0, "colour": "#2563eb", "hidden": True}]},
+    {"stands": STORE["stands"] * 2},
+])
+def test_bad_store_design(patch):
+    validate({"store": STORE})
+    with pytest.raises(BadRequest):
+        validate({"store": {**STORE, **patch}})
+
+
+async def test_store_design_survives_an_older_editor(client, db):
+    from tests.test_menu import _admin_auth
+
+    admin = await _admin_auth(client, db)
+    assert (await client.put("/defaults/shop", headers=admin, json={"value": {"items": [], "store": STORE}})).status_code == 200
+    assert (await client.put("/defaults/shop", headers=admin, json={"value": {"items": []}})).status_code == 200
+    assert (await db.defaults.find_one({"_id": "shop"}))["value"]["store"] == STORE
+
+
+async def test_shipped_looks_are_sold_from_an_older_catalogue(client, signup_body, db):
+    _, learner, child = await family_with_child(client, signup_body)
+    await rich(client, child, learner)
+    await db.defaults.insert_one({"_id": "shop", "value": {"items": []}})
+    result = await buy(client, auth(child), learner, "look-party-hat")
+    assert result.status_code == 200 and result.json()["price"] == 120

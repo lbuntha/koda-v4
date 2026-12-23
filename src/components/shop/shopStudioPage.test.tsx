@@ -15,7 +15,7 @@ describe("Shop Studio", () => {
   it("opens on Picture Collections and keeps shop controls in Settings", () => {
     render(<ShopStudioPage />);
     const tabs = screen.getAllByRole("tab");
-    expect(tabs.map(tab => tab.textContent)).toEqual(["Picture Collections", "Wardrobe", "Room furniture", expect.stringMatching(/^Single Items/), "Settings"]);
+    expect(tabs.map(tab => tab.textContent)).toEqual(["Picture Collections", "Wardrobe", "3D mall", "Room furniture", expect.stringMatching(/^Single Items/), "Settings"]);
     expect(tabs[0].getAttribute("aria-selected")).toBe("true");
     expect(screen.queryByText("Danger Zone")).toBeNull();
     expect(screen.queryByTestId("admin-rewards")).toBeNull();

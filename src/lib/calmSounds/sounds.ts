@@ -43,7 +43,7 @@ export interface Tune {
 export type CalmGroup = "focus" | "relax" | "nature";
 
 export interface CalmSound {
-  group: CalmGroup;
+  group: CalmGroup | "shop";
   /** Evens the sounds out, so changing sound never surprises. */
   level: number;
   washes?: readonly Wash[];
@@ -98,6 +98,26 @@ export const CALM_SOUNDS = {
     calls: { everyMs: 1500, count: [5, 5], gapMs: 75, hz: [3300, 3300], slide: 1.06, seconds: 0.05, gain: 0.022 },
   },
 } as const satisfies Record<string, CalmSound>;
+
+/**
+ * Light music for the 3D shop. A place's own music, not a calm sound: it is not
+ * offered in the Reading Room and never saved as a child's calm choice.
+ */
+export const SHOP_TUNES = {
+  stroll: {
+    group: "shop", level: 1.5,
+    tune: { stepMs: 300, wave: "triangle", notes: [523, 0, 659, 587, 523, 0, 440, 0, 494, 0, 587, 523, 494, 0, 392, 0, 440, 0, 523, 494, 440, 0, 349, 0, 392, 440, 494, 0, 523, 0, 0, 0], low: [131, 131, 98, 98, 110, 110, 98, 131], seconds: 0.55, gain: 0.05, beat: true },
+  },
+  sunny: {
+    group: "shop", level: 1.5,
+    tune: { stepMs: 230, wave: "triangle", notes: [392, 494, 587, 0, 494, 587, 784, 0, 659, 0, 587, 494, 440, 0, 0, 0, 392, 494, 587, 0, 659, 587, 494, 0, 440, 494, 440, 392, 392, 0, 0, 0], low: [98, 98, 131, 147, 98, 131, 147, 98], seconds: 0.4, gain: 0.05, beat: true },
+  },
+  jazz: {
+    group: "shop", level: 1.5,
+    tune: { stepMs: 360, wave: "sine", notes: [587, 0, 523, 440, 0, 349, 392, 0, 494, 0, 440, 349, 0, 294, 330, 0, 392, 494, 0, 587, 659, 0, 587, 0, 523, 0, 0, 440, 392, 0, 0, 0], low: [147, 147, 98, 98, 131, 131, 110, 110], seconds: 0.8, gain: 0.07, beat: true },
+  },
+} as const satisfies Record<string, CalmSound>;
+export type ShopTuneId = keyof typeof SHOP_TUNES;
 
 export type CalmSoundId = keyof typeof CALM_SOUNDS;
 /** What a child can choose: a sound, or quiet. */

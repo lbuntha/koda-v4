@@ -96,7 +96,7 @@ export function WardrobeCatalog({ page }: { page: string }) {
   function editor(item: ShopItem) {
     const existing = items.some(it => it.id === item.id);
     const models = KODA_AVATAR_IDS.filter(id => !items.some(it => it.id !== item.id && it.kind === "companion" && it.value === id));
-    const styles = item.kind === "hat" || item.kind === "pants" || item.kind === "shoes" ? STYLE_OPTIONS[item.kind] : undefined;
+    const styles = isWearable(item.kind) ? STYLE_OPTIONS[item.kind] : undefined;
     const patch = (changes: Partial<ShopItem>) => setDraft({ ...item, ...changes });
     const companion = item.kind === "companion";
     const valid = !!item.names?.en?.trim() && !!item.names.km?.trim() &&

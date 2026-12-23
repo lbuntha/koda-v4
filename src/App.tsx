@@ -27,7 +27,7 @@ import {
 } from "./lib/learnerProgress";
 import { ActivityDone, periodKey, recordPractice, useStreak } from "./lib/streak";
 import { earnBadgePrizes, earnStreakPrize } from "./lib/coinEarner";
-import { installFreezeBank, installStarter } from "./lib/shop";
+import { ShopAPI, installFreezeBank, installStarter, useDressAccess } from "./lib/shop";
 import { nextOpeningHour, screenTimePolicy, studyGateNow, useSessionClock, useStudyGate } from "./lib/sessionTime";
 import { levelFromXp } from "./lib/level";
 import { publishLearnerFigures } from "./lib/profileStats";
@@ -150,6 +150,7 @@ import {
   KodaHomePage,
   KodaCityPage,
   ReadingRoomPage,
+  ShopRoomPage,
   ShopStudioPage,
   FriendsPage,
   LibraryStudio,
@@ -414,6 +415,26 @@ export default function App() {
     } else setHomeStart(null);
     setActiveTab(readingFrom);
   };
+  /** Where the 3D mall was entered from, and whether the Shop page was opened from inside it. */
+  const [mallFrom, setMallFrom] = useState<TabId>("home");
+  const [shopFromMall, setShopFromMall] = useState(false);
+  const dressAccess = useDressAccess(session?.learnerId ?? "");
+  /** The shop's door. The mall sells what Koda wears, so with Dress up switched off it is the Shop page. */
+  const enterShop = (from: TabId) => {
+    if (!dressAccess || !ShopAPI.current().enabled) return setActiveTab("shop");
+    setMallFrom(from);
+    setActiveTab("shop-room");
+  };
+  const leaveMall = () => {
+    if (mallFrom === "koda-city") {
+      setCityFrom("shop");
+      setCityTo(undefined);
+    } else if (mallFrom === "koda-home") setHomeStart(null);
+    setActiveTab(mallFrom);
+  };
+  useEffect(() => {
+    if (activeTab !== "shop" && activeTab !== "shop-room") setShopFromMall(false);
+  }, [activeTab]);
   /** Where a plan step from the room or the City came from (see startWorldStep). */
   const [worldReturn, setWorldReturn] = useState<WorldReturn | null>(null);
   /** SC3-03: the plan step a City lesson came from, shown at its door on the way back. */
@@ -436,7 +457,7 @@ export default function App() {
   }, [activeTab]);
   /* Koda World's full screen ends when the child leaves Koda World (Market, a lesson, Home). */
   useEffect(() => {
-    if (activeTab !== "koda-home" && activeTab !== "koda-city" && activeTab !== "reading-room") exitWorldFullscreen();
+    if (activeTab !== "koda-home" && activeTab !== "koda-city" && activeTab !== "reading-room" && activeTab !== "shop-room") exitWorldFullscreen();
   }, [activeTab]);
   useEffect(
     () =>
@@ -549,13 +570,14 @@ export default function App() {
   const accountTab = activeTab === "profile" || activeTab === "settings";
   const inCity = Boolean(session?.learnerId && activeTab === "koda-city");
   const inReadingRoom = Boolean(session?.learnerId && activeTab === "reading-room");
+  const inMall = Boolean(session?.learnerId && activeTab === "shop-room");
   const studying = inRound || race !== null || (activeTab === "game" && (
     (learnCategory === "lessons" && (wordGuessOpen || Boolean(khmerPathOpen) || (rebusOpen && rebusDeep))) ||
     (learnCategory === "books" && libraryBookOpen) ||
     (learnCategory === "trace" && traceDeep)
   ));
   const { closed: appClosed, counting } = screenTimePolicy({
-    wholeApp: appLimit, city: inCity || inReadingRoom, limitReached: capSpent || outsideHours,
+    wholeApp: appLimit, city: inCity || inReadingRoom || inMall, limitReached: capSpent || outsideHours,
     accountOpen: accountTab, profileOpen: profileSheetOpen, studying,
     finishing: inReadingRoom && readingBusy,
   });
@@ -572,7 +594,7 @@ export default function App() {
   const learnLobby = activeTab === "game" && !studying && !selectedLearnSkillId && !rebusOpen;
   const publicScreens: Partial<Record<CityPlaceId, boolean>> = {
     school: schoolLobby,
-    shop: activeTab === "shop" && shopPublic,
+    shop: (activeTab === "shop" && shopPublic) || inMall,
     library: (learnLobby && learnCategory === "books" && !libraryReaderOpen) || (inReadingRoom && !readingBusy),
     art: learnLobby && learnCategory === "trace" && !traceDeep,
     science: learnLobby && learnCategory === "lessons" && learnSubject === "science",
@@ -1605,7 +1627,7 @@ export default function App() {
 
           {activeTab === "shop" && session?.learnerId && (
             <Deferred label="Loading the shop">
-              <ShopPage onBack={() => setActiveTab("home")} startTab={shopStart?.tab} startKey={shopStart} onPublicViewChange={setShopPublic} />
+              <ShopPage onBack={() => setActiveTab(shopFromMall ? "shop-room" : "home")} onWalkIn={dressAccess && !shopFromMall ? () => enterShop("home") : undefined} startTab={shopStart?.tab} startKey={shopStart} onPublicViewChange={setShopPublic} />
             </Deferred>
           )}
 
@@ -1629,7 +1651,7 @@ export default function App() {
                 panels={homeView.room ? worldPanels : undefined}
                 appPlaces={homeView.room ? worldPlaces : undefined}
                 onPlace={(id) => setActiveTab(id as TabId)}
-                onShop={() => setActiveTab("shop")}
+                onShop={() => enterShop(activeTab)}
                 onPlanStep={(step) => startWorldStep(step, { tab: activeTab })}
                 onRead={() => enterReadingRoom(activeTab)}
                 onOpenPlan={() => (homeView.room ? chooseHomeView(session.learnerId!, "plain") : setActiveTab("home"))}
@@ -1668,7 +1690,7 @@ export default function App() {
                   if (opens.kind === "shop") {
                     setShopStart(null);
                     setShopPublic(true);
-                    return setActiveTab("shop");
+                    return enterShop("koda-city");
                   }
                   if (opens.kind === "books") return enterReadingRoom("koda-city");
                   if (opens.kind === "friends") return setActiveTab("friends");
@@ -1686,6 +1708,21 @@ export default function App() {
                   }
                   setLearnCategory(opens.kind === "trace" ? "trace" : "lessons");
                   setActiveTab("game");
+                }}
+              />
+            </Deferred>
+          )}
+
+          {inMall && session?.learnerId && (
+            <Deferred label="Loading the shop">
+              <ShopRoomPage
+                key={session.learnerId}
+                learner={session.learnerId}
+                onBack={leaveMall}
+                onMore={() => {
+                  setShopStart(null);
+                  setShopFromMall(true);
+                  setActiveTab("shop");
                 }}
               />
             </Deferred>

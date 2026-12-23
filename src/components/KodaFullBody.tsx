@@ -35,6 +35,7 @@ export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit:
           {[-1, 1].map(side => (
             <g key={side} transform={`translate(192 0) scale(${side} 1)`}>
               {pants && <path fill={fill("pants")} d="M5 291Q30 309 50 278L48 332Q29 338 6 332Z" />}
+              {pants && outfit.pantsStyle === "shorts" && <path d="M7 318Q29 324 49 318" fill="none" stroke="black" strokeOpacity=".25" strokeWidth="4" />}
               {pants && outfit.pantsStyle === "track" && <path d="M40 282L38 331" stroke="white" strokeWidth="5" />}
               {pants && outfit.pantsStyle === "cargo" && <rect x="24" y="294" width="28" height="23" rx="4" fill={pants} stroke="black" strokeOpacity=".25" />}
               {shoes && <>
@@ -52,15 +53,27 @@ export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit:
           ))}
           {top && <>
             <path fill={fill("top")} d="M145 275Q141 223 157 203Q192 197 227 203Q243 223 239 275Q192 291 145 275Z" />
-            <path d="M192 203V281" stroke="#fff4db" strokeWidth="3" />
-            <rect x="188" y="219" width="8" height="12" rx="4" fill="#ffc04f" />
-            <path d="M156 265L169 246M228 265L215 246" stroke="black" opacity=".22" strokeWidth="4" strokeLinecap="round" />
+            {outfit.topStyle === "stripes" ? <path d="M146 230Q192 240 238 230M145 255Q192 266 239 255" fill="none" stroke="white" strokeWidth="10" />
+              : outfit.topStyle === "hoodie" ? <>
+                <path d="M181 212V234M203 212V234" stroke="white" strokeWidth="3" strokeLinecap="round" />
+                <path d="M165 270L172 249H212L219 270Q192 276 165 270Z" fill="black" opacity=".2" />
+              </> : <>
+                <path d="M192 203V281" stroke="#fff4db" strokeWidth="3" />
+                <rect x="188" y="219" width="8" height="12" rx="4" fill="#ffc04f" />
+                <path d="M156 265L169 246M228 265L215 246" stroke="black" opacity=".22" strokeWidth="4" strokeLinecap="round" />
+              </>}
           </>}
           {glasses && <g fill="none" stroke={glasses} strokeWidth="5" strokeLinecap="round">
-            <circle cx="165" cy="137" r="22" /><circle cx="219" cy="137" r="22" />
+            {[165, 219].map(x => outfit.glassesStyle === "square" ? <rect key={x} x={x - 22} y="118" width="44" height="38" rx="7" />
+              : outfit.glassesStyle === "star" ? <path key={x} strokeLinejoin="round" transform={`translate(${x} 138) scale(1.5)`} strokeWidth="3.4" d="M0 -18L5.3 -7.3L17 -5.5L8.5 2.8L10.5 14.5L0 9L-10.5 14.5L-8.5 2.8L-17 -5.5L-5.3 -7.3Z" />
+              : <circle key={x} cx={x} cy="137" r="22" />)}
             <path d="M187 136H197M143 135L113 131M241 135L271 131" />
           </g>}
-          {hat && <>
+          {hat && outfit.hatStyle === "crown" && <path fill={fill("hat")} stroke="white" strokeOpacity=".7" strokeWidth="2" d="M142 92L134 46L163 66L192 36L221 66L250 46L242 92Q192 102 142 92Z" />}
+          {hat && outfit.hatStyle === "party" && <><path fill={fill("hat")} d="M192 14L232 88Q192 98 152 88Z" /><circle cx="192" cy="16" r="10" fill="white" />
+            <circle cx="183" cy="56" r="5" fill="white" /><circle cx="203" cy="72" r="5" fill="white" /></>}
+          {hat && outfit.hatStyle === "bow" && <g fill={fill("hat")}><path d="M190 62L146 38Q138 62 146 86ZM194 62L238 38Q246 62 238 86Z" /><circle cx="192" cy="62" r="12" /></g>}
+          {hat && !["crown", "party", "bow"].includes(outfit.hatStyle ?? "cap") && <>
             <path fill={fill("hat")} d="M126 91C128 39 256 39 258 91Z" />
             {outfit.hatStyle === "beanie" ? <>
               <rect x="126" y="79" width="132" height="18" rx="9" fill={fill("hat")} />

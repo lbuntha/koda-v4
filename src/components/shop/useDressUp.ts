@@ -129,6 +129,14 @@ export function useDressUp(learner: string, start: ClosetTab, initialId?: string
     setFocus(it.id);
     if (draft.get(it.kind)?.id !== it.id) setHistory([...history, it.id]);
   }
+  /** Try one thing on from anywhere (a stand in the 3D shop), the child's own or for sale. */
+  function choose(it: Piece) {
+    if (pending.current) return;
+    setGroup("");
+    setView(owns(it) ? "mine" : "shop");
+    setCategory(it.kind);
+    select(it);
+  }
   function undo() {
     if (!history.length || pending.current) return;
     const previous = history.slice(0, -1);
@@ -182,7 +190,7 @@ export function useDressUp(learner: string, start: ClosetTab, initialId?: string
     shopOpen: shop.enabled, canReset: starterItems(learner).length > 0, tab, category, items, visible,
     balance, online, avatar, outfit, draft, wearing, selected, reviewing, paying, error, success,
     groups, collection, browseGroup(id: string) { browse(tab); setGroup(id); },
-    browse, pick, select, undo, equip, reset, confirm,
+    sale, mine, choose, browse, pick, select, undo, equip, reset, confirm,
     review: () => { setError(undefined); setReview(selected); },
     cancel: () => { if (!pending.current) setReview(undefined); },
   };
