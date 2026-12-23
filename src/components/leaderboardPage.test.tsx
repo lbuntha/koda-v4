@@ -224,9 +224,9 @@ describe("Buddy Leaderboard page", () => {
 
   it("switches directly between a small set of learner cards", async () => {
     let resolveJuttaPrivacy!: (value: typeof privateChoice) => void;
-    privacy
-      .mockResolvedValueOnce(privateChoice)
-      .mockImplementationOnce(() => new Promise((resolve) => { resolveJuttaPrivacy = resolve; }));
+    // Answered by learner, not by turn: a slow computer may ask for Jutta first.
+    privacy.mockImplementation((id: string) =>
+      id === "l_jutta" ? new Promise((resolve) => { resolveJuttaPrivacy = resolve; }) : Promise.resolve(privateChoice));
     learnerRequest.mockResolvedValue({
       learners: [
         learner,
