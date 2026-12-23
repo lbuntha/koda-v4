@@ -1071,7 +1071,9 @@
     "quizCount": {
       "one": "{count} question",
       "other": "{count} questions"
-    }
+    },
+    "closeBook": "Close the book",
+    "look": "Letters and night page"
   },
   "library": {
     "tagline": "Read a story, answer questions, then spell words from it.",
@@ -1974,6 +1976,37 @@
         "words": "A story word and three pictures — the child picks the one the word names.",
         "spell": "A story sentence with one word missing — the child spells it.",
         "match": "Optional. Questions and answers the child joins in pairs."
+      }
+    },
+    "hall": {
+      "tabBooks": "Books",
+      "tab": "3D library",
+      "title": "3D library",
+      "help": "Set out the library children walk around in. Books come from here by themselves: each shelf name (category) gets its own bookcase.",
+      "look": "Look",
+      "readers": "Readers sitting around",
+      "readersHelp": "Koda characters who sit and read. They are not real children.",
+      "places": "Places to read",
+      "onePlace": "Keep at least one place.",
+      "shelves": "Shelves",
+      "shelvesHelp": "Each floor has 7 bookcases, 21 in all. When a floor is full, the next category goes to a floor with room. After 21, the last bookcase holds the rest.",
+      "noShelves": "No published books yet.",
+      "up": "Move {name} earlier",
+      "down": "Move {name} later",
+      "show": "Show {name}",
+      "colour": "Sign colour {n}",
+      "preview": "Preview",
+      "previewHelp": "Tap a shelf to look closer, or the stairs or lift to change floor. Changes show here before you publish.",
+      "publish": "Publish",
+      "undo": "Undo changes",
+      "published": "Published. Children see it next time they open the library.",
+      "error": "Not saved. Check the internet and try again.",
+      "placesHelp": "Two places fit on each floor. A third goes to the next floor with room.",
+      "floorOf": "Floor for {name}",
+      "floorShort": {
+        "0": "G",
+        "1": "1",
+        "2": "2"
       }
     }
   },
@@ -9128,7 +9161,7 @@
       "again": "Dance again"
     },
     "reading": {
-      "title": "Reading Room",
+      "title": "Koda's library",
       "whichBook": "Which book today?",
       "noBooks": "No books in this language yet.",
       "again": "Read again",
@@ -9158,7 +9191,7 @@
       "keepReading": "Keep reading",
       "finish": "Finish",
       "finished": "You finished the book!",
-      "toRoom": "Back to the room",
+      "toRoom": "Back to the library",
       "breatheIn": "Breathe in",
       "breatheOut": "Breathe out",
       "breathOf": "Breath {n} of {total}",
@@ -9186,7 +9219,26 @@
         "river": "River",
         "birds": "Morning birds",
         "night": "Night crickets"
-      }
+      },
+      "where": "Where shall we sit?",
+      "shelves": "Shelves",
+      "moreShelves": "More books",
+      "openNow": "Open the book now",
+      "places": {
+        "window": "By the window",
+        "table": "At the table",
+        "cushions": "In the tent",
+        "tree": "Under the tree",
+        "sofa": "On the sofa",
+        "pod": "In an egg chair"
+      },
+      "floor": "Floor",
+      "floors": {
+        "0": "Ground floor",
+        "1": "First floor",
+        "2": "Second floor"
+      },
+      "putAway": "Put it back"
     },
     "run": "Run",
     "letsRun": "Let's run!",

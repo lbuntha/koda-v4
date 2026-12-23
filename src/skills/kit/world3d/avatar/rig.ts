@@ -1,6 +1,9 @@
 import { GRAVITY } from "../physics";
 import { Group, MathUtils, Mesh, MeshStandardMaterial, Object3D, SphereGeometry } from "three";
 
+/** How an arm is turned at the shoulder: x raises it forward (−), z swings it sideways. */
+export interface ArmAim { x: number; z: number }
+
 export interface AvatarPose {
   stride: number;
   blink: number;
@@ -15,6 +18,9 @@ export interface AvatarPose {
   point?: number;
   /** 0..1 both paws forward and in: holding a book or a cup in the lap. */
   hold?: number;
+  /** Both arms turned exactly so (left, right), over everything else by `armsBy` 0..1: paws on a real thing. */
+  arms?: readonly ArmAim[];
+  armsBy?: number;
 }
 
 const mesh = (geometry: SphereGeometry, color: string) =>
@@ -22,6 +28,7 @@ const mesh = (geometry: SphereGeometry, color: string) =>
 
 function addPaw(arm: Object3D, side: number, suit: string, pad: string) {
   const paw = mesh(new SphereGeometry(0.189, 18, 12), suit);
+  paw.name = side < 0 ? "PawL" : "PawR";
   paw.scale.set(0.89, 1.05, 0.8);
   paw.position.set(side * 0.148, -0.707, 0.047);
   const palm = mesh(new SphereGeometry(0.082, 14, 10), pad);
@@ -86,7 +93,7 @@ export function bindAvatarRig(model: Group, sleeveColor: string, padColor: strin
     return [{ arm, side }];
   });
 
-  return ({ stride, blink, delight, wave, landing, talk = 0, yawn = 0, point = 0, hold = 0 }: AvatarPose) => {
+  return ({ stride, blink, delight, wave, landing, talk = 0, yawn = 0, point = 0, hold = 0, arms: aims, armsBy = 1 }: AvatarPose) => {
     piko?.(delight > 0.4, false, 0, delight * (1 - delight) * 4);
     for (const { eye, height } of eyes) eye.scale.y = height * (1 - blink * 0.93) * (1 - delight * 0.25);
     for (const { brow, height } of brows) {
@@ -100,6 +107,11 @@ export function bindAvatarRig(model: Group, sleeveColor: string, padColor: strin
     for (const { arm, side } of arms) {
       arm.rotation.x = -stride * side * 0.43 - delight * 0.26 - (side > 0 ? point * 1.25 : 0) - hold * 0.95;
       arm.rotation.z = side * (0.12 - hold * 0.3 + delight * (1.57 + wave * 0.24));
+      const own = aims?.[side < 0 ? 0 : 1];
+      if (own) {
+        arm.rotation.x += (own.x - arm.rotation.x) * armsBy;
+        arm.rotation.z += (own.z - arm.rotation.z) * armsBy;
+      }
     }
     if (head) {
       head.rotation.x = -delight * 0.18 + landing * 0.11 - talk * 0.06;

@@ -12,7 +12,6 @@ import { LibraryProgress } from "./progress";
 import { minutesToRead, quizOf } from "./session";
 import { canSpeak, say, stop } from "./voice";
 import { prefetchBook, prefetchClips, recordingAudioSupported } from "./clips";
-import { playSound } from "../utils/audio";
 import { UIArtIcon, UIReaderFrame, UIReaderPagination, UIReaderToolbar } from "../components/ui";
 import { useTheme } from "../context/ThemeContext";
 import { useT } from "../lib/i18n";
@@ -302,7 +301,7 @@ export interface ReaderPage {
   at: PicturePlace;
 }
 
-export function BookReader({ book, onBack, onReady, preview = false, pageControls, reread, startPage = 0, onPage, hold = false, leave = 0 }: {
+export function BookReader({ book, onBack, onReady, preview = false, pageControls, reread, startPage = 0, onPage, hold = false, leave = 0, asCard = false }: {
   book: Passage; onBack(): void; onReady(): void; preview?: boolean;
   reread?: { sentenceId: string | null; highlight: boolean };
   /** Open at this page (0 = the cover): where the child left off. */
@@ -313,6 +312,8 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   hold?: boolean;
   /** Raise it to leave the book from outside, as Back does: a voice note not sent yet is asked about first. */
   leave?: number;
+  /** A book held up in a scene: its controls are a close button and one "Aa". */
+  asCard?: boolean;
   /**
    * Controls for the page on screen, drawn under the toolbar — the studio's
    * preview sets each page's text there and sees it change in place. Called with
@@ -464,8 +465,8 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   // The one place a page actually changes, however the turn was made — a
   // button, the arrow keys, a completed swipe, or "read to me" advancing on
   // its own. Every call site already checked this is a real change before
-  // reaching it, so the sound plays once per page and never for a swipe let go
-  // of halfway through.
+  // reaching it, so a page counts once and never for a swipe let go of halfway
+  // through. It is silent: a child reads in quiet.
   const setPage = (p: number) => {
     pageRef.current = p;
     record.turnTo(p);
@@ -476,8 +477,6 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
     setOpened(true);
     setSilent(false);
     if (scrollEl.current) scrollEl.current.scrollTop = 0;
-    // Not into the child's recording.
-    if (!recordingRef.current) playSound("page");
   };
   const setTextStep = (n: number) => {
     const next = Math.max(0, Math.min(TEXT_STEPS.length - 1, n));
@@ -771,6 +770,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
       contentRef={scrollEl}
       progress={last > 0 ? page / last : 1}
       toolbar={<UIReaderToolbar
+        asCard={asCard}
         onBack={() => leaveBy(onBack)}
         backLabel={reread ? t("reader.backToQuiz") : undefined}
         onSmallerText={() => setTextStep(textStep - 1)}

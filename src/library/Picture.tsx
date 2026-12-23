@@ -135,6 +135,9 @@ export function drawingRatio(name: string): number | undefined {
   return (markup ? aspectOfViewBox(markup) : null) ?? undefined;
 }
 
+/** A drawing's own markup (never a photo's), the plain book when it has none: for a cover drawn outside React. */
+export const pictureMarkup = (name: string): string => svgMarkupFor(name) ?? LOCAL[name] ?? LOCAL.book;
+
 export function Picture({ name, label, className = "", cover = false, whole = false, fill = false, onRatio }: { name: string; label?: string; className?: string; cover?: boolean | number; whole?: boolean; fill?: boolean; onRatio?(ratio: number): void }) {
   if (isPhoto(name)) return <Photo name={name} label={label} className={className} whole={whole} fill={fill} onRatio={onRatio} />;
   const fallback = <SvgMarkup markup={LOCAL[name] ?? LOCAL.book} raw size="100%" cover={cover} onRatio={onRatio} />;

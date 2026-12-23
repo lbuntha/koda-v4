@@ -1,5 +1,5 @@
-import React from "react";
-import { ChevronsRight, Pause, Volume2 } from "lucide-react";
+import React, { useState } from "react";
+import { ChevronsRight, Pause, Volume2, X } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { UIArtIcon } from "./UIArtIcon";
 
@@ -17,6 +17,8 @@ export interface UIReaderToolbarProps {
   backLabel?: string;
   className?: string;
   children?: React.ReactNode;
+  /** For a book held up in a scene: one close button on the right, and letter size and night page behind "Aa". */
+  asCard?: boolean;
 }
 
 /**
@@ -53,50 +55,85 @@ export const UIReaderToolbar: React.FC<UIReaderToolbarProps> = ({
   backLabel,
   className = "",
   children,
+  asCard = false,
 }) => {
   const { t } = useT();
+  const [looks, setLooks] = useState(false);
+  const letters = (
+    <div role="group" aria-label={t("reader.textSize")} className="flex items-center">
+      <button type="button" onClick={onSmallerText} disabled={smallerDisabled} aria-label={t("reader.smaller")} title={t("reader.smaller")} className={tool}>
+        <UIArtIcon id="kit-reader-small-text" className="h-7 w-7" />
+      </button>
+      <button type="button" onClick={onLargerText} disabled={largerDisabled} aria-label={t("reader.larger")} title={t("reader.larger")} className={tool}>
+        <UIArtIcon id="kit-reader-large-text" className="h-7 w-7" />
+      </button>
+    </div>
+  );
+  const listen = audio && (
+    <button
+      type="button"
+      onClick={audio.onToggle}
+      disabled={audio.disabled}
+      aria-label={audio.playing ? t("reader.stop") : t("reader.play")}
+      title={audio.disabled ? audio.disabledTitle ?? t("reader.preparingAudio") : audio.retryTitle ?? (audio.playing ? t("reader.stop") : t("reader.play"))}
+      aria-pressed={audio.playing}
+      className={`${tool} ${audio.playing ? "!bg-indigo-600 !text-white" : ""}`}
+    >
+      {audio.playing ? <Pause aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+    </button>
+  );
+  const byItself = autoTurn && (
+    <button
+      type="button"
+      onClick={autoTurn.onToggle}
+      aria-pressed={autoTurn.on}
+      aria-label={t("reader.autoTurn")}
+      title={autoTurn.on ? t("reader.autoTurnOn") : t("reader.autoTurnOff")}
+      className={`${tool} ${autoTurn.on ? "!bg-indigo-100 !text-indigo-700 dark:!bg-indigo-950 dark:!text-indigo-200" : "text-muted"}`}
+    >
+      <ChevronsRight aria-hidden="true" />
+    </button>
+  );
+  const night = (
+    <button type="button" onClick={onToggleDark} aria-label={dark ? t("reader.lightMode") : t("reader.darkMode")} aria-pressed={dark} title={dark ? t("reader.lightMode") : t("reader.darkMode")} className={tool}>
+      <UIArtIcon id={dark ? "kit-reader-light-mode" : "kit-reader-dark-mode"} className="h-7 w-7" />
+    </button>
+  );
+  if (asCard) {
+    const round = `${tool} !h-11 !w-11 bg-surface-muted`;
+    return (
+      <div className={`relative flex items-center justify-between gap-2 p-1.5 ${className}`}>
+        <div className="flex items-center gap-1.5">
+          <button type="button" onClick={() => setLooks(!looks)} aria-expanded={looks} aria-label={t("reader.look")} title={t("reader.look")} className={`${round} text-base font-bold`}>Aa</button>
+          {listen}
+          {children}
+        </div>
+        <button type="button" onClick={onBack} aria-label={backLabel ?? t("reader.closeBook")} title={backLabel ?? t("reader.closeBook")} className={`${round} [&>svg]:!h-6 [&>svg]:!w-6`}>
+          <X aria-hidden="true" strokeWidth={2.6} />
+        </button>
+        {looks && (
+          <>
+            <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => setLooks(false)} className="fixed inset-0 z-20 cursor-default" />
+            <div className="absolute left-1.5 top-full z-30 flex items-center gap-1 rounded-full border border-line bg-surface p-1 shadow-xl">
+              {letters}
+              {byItself}
+              {night}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
   return (
   <div className={`mobile-reader-toolbar ${className}`}>
     <div className="mobile-reader-toolbar-row flex items-center justify-between gap-2 py-1">
       <UIReaderBackButton onBack={onBack} label={backLabel} ariaLabel={t("reader.backToBook")} />
       <div className="flex shrink-0 items-center gap-0.5 rounded-full bg-surface-muted/60 p-0.5 dark:bg-surface-muted/50">
-        <div role="group" aria-label={t("reader.textSize")} className="flex items-center">
-          <button type="button" onClick={onSmallerText} disabled={smallerDisabled} aria-label={t("reader.smaller")} title={t("reader.smaller")} className={tool}>
-            <UIArtIcon id="kit-reader-small-text" className="h-7 w-7" />
-          </button>
-          <button type="button" onClick={onLargerText} disabled={largerDisabled} aria-label={t("reader.larger")} title={t("reader.larger")} className={tool}>
-            <UIArtIcon id="kit-reader-large-text" className="h-7 w-7" />
-          </button>
-        </div>
+        {letters}
         <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line" />
-        {audio && (
-          <button
-            type="button"
-            onClick={audio.onToggle}
-            disabled={audio.disabled}
-            aria-label={audio.playing ? t("reader.stop") : t("reader.play")}
-            title={audio.disabled ? audio.disabledTitle ?? t("reader.preparingAudio") : audio.retryTitle ?? (audio.playing ? t("reader.stop") : t("reader.play"))}
-            aria-pressed={audio.playing}
-            className={`${tool} ${audio.playing ? "!bg-indigo-600 !text-white" : ""}`}
-          >
-            {audio.playing ? <Pause aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-          </button>
-        )}
-        {autoTurn && (
-          <button
-            type="button"
-            onClick={autoTurn.onToggle}
-            aria-pressed={autoTurn.on}
-            aria-label={t("reader.autoTurn")}
-            title={autoTurn.on ? t("reader.autoTurnOn") : t("reader.autoTurnOff")}
-            className={`${tool} ${autoTurn.on ? "!bg-indigo-100 !text-indigo-700 dark:!bg-indigo-950 dark:!text-indigo-200" : "text-muted"}`}
-          >
-            <ChevronsRight aria-hidden="true" />
-          </button>
-        )}
-        <button type="button" onClick={onToggleDark} aria-label={dark ? t("reader.lightMode") : t("reader.darkMode")} aria-pressed={dark} title={dark ? t("reader.lightMode") : t("reader.darkMode")} className={tool}>
-          <UIArtIcon id={dark ? "kit-reader-light-mode" : "kit-reader-dark-mode"} className="h-7 w-7" />
-        </button>
+        {listen}
+        {byItself}
+        {night}
         {children}
       </div>
     </div>

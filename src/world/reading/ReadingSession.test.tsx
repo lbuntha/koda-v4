@@ -16,7 +16,7 @@ const PLAIN = { ...BOOK, id: "plain", questions: [], spell: [], wordQuestions: [
 const calm = { sound: "rain", volume: 0.5, allowed: true, pick: vi.fn(), setVolume: vi.fn(), turnOn: vi.fn() } as never;
 const setup = (minutes: 5 | null = 5, book = BOOK) => {
   const on = { onExit: vi.fn(), onAwardXp: vi.fn() };
-  return { ...on, ...render(<ReadingSession book={book} minutes={minutes} avatar="bear" calm={calm} {...on} />) };
+  return { ...on, ...render(<ReadingSession book={book} minutes={minutes} calm={calm} {...on} />) };
 };
 const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
@@ -90,6 +90,27 @@ it("a book with no questions ends with a kind card, then the room", () => {
   expect(screen.getByText("You finished the book!")).toBeTruthy();
   expect(onExit).not.toHaveBeenCalled();
   expect(LibraryProgress.get("plain", BOOK.rev)?.stage).toBe("done");
-  fireEvent.click(screen.getAllByRole("button", { name: "Back to the room" }).at(-1)!);
+  fireEvent.click(screen.getAllByRole("button", { name: "Back to the library" }).at(-1)!);
   expect(onExit).toHaveBeenCalledTimes(1);
+});
+
+it("closing keeps the page and says how much of the clock is used; it goes on from there", () => {
+  const first = setup();
+  tap("Next page");
+  wait(60_000);
+  tap("Close the book");
+  expect(first.onExit).toHaveBeenCalledWith({ minutes: 5, read: 60_000 });
+  first.unmount();
+  render(<ReadingSession book={BOOK} minutes={5} before={60_000} calm={calm} onExit={vi.fn()} />);
+  wait(1000);
+  expect(screen.getByRole("timer").textContent).toBe("3:59");
+  expect(screen.getByText(/^Page 1 of/i)).toBeTruthy();
+});
+
+it("keeps the page calm: letter size and the night page are behind one button", () => {
+  setup();
+  expect(screen.queryByRole("button", { name: "Larger text" })).toBeNull();
+  tap("Letters and night page");
+  expect(screen.getByRole("button", { name: "Larger text" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Use dark mode" })).toBeTruthy();
 });

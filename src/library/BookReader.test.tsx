@@ -286,22 +286,12 @@ describe("a page's text size and alignment", () => {
 });
 
 describe("turning a page", () => {
-  it("plays a page sound each time the page actually changes, and only then", () => {
+  it("is silent", () => {
     playSound.mockClear();
     render(<BookReader book={MARKET} preview onBack={() => {}} onReady={() => {}} />);
-    // Mounting on the cover is not a turn.
-    expect(playSound).not.toHaveBeenCalled();
-
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-    expect(playSound).toHaveBeenCalledWith("page");
-    expect(playSound).toHaveBeenCalledTimes(1);
-
     fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
-    expect(playSound).toHaveBeenCalledTimes(2);
-
-    // The first page has nowhere further back to go: not a turn either.
-    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
-    expect(playSound).toHaveBeenCalledTimes(2);
+    expect(playSound).not.toHaveBeenCalled();
   });
 });
 

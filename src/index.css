@@ -284,6 +284,81 @@
   padding-inline: 0.75rem;
 }
 
+/* A book read in the 3D library: Koda reads in the upper part of a phone (the
+   left part of a wide screen) and the paper book, with the pages under it, is
+   held up in the rest. */
+[data-world-screen]:has(.koda-hall-scene) {
+  background: #d9cdfb;
+}
+.dark [data-world-screen]:has(.koda-hall-scene) {
+  background: #1c1436;
+}
+/* While a book is open the only button for leaving is its own. */
+[data-world-screen]:has(.koda-hall-scene) > div:first-child {
+  visibility: hidden;
+}
+.koda-hall-scene,
+.koda-hall-reader {
+  --hall-scene: clamp(9.5rem, 33dvh, 24rem);
+}
+.koda-hall-scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--hall-scene);
+}
+.koda-hall-card {
+  --koda-surface: #fffdfc;
+  --hall-edge: #e3d8ea;
+  inset: calc(var(--hall-scene) - 1.25rem) 1rem calc(0.9rem + env(safe-area-inset-bottom)) 0.5rem;
+  max-width: 48rem;
+  margin-inline: auto;
+  background: linear-gradient(to right, rgba(76, 29, 149, 0.09), transparent 0.9rem) var(--koda-surface);
+  border-radius: 0.6rem 1.25rem 1.25rem 0.6rem;
+  /* The pages still to read, and the cover behind them. */
+  box-shadow: 3px 3px 0 -0.5px var(--koda-surface), 3.5px 3.5px 0 0 var(--hall-edge), 6px 6px 0 -0.5px var(--koda-surface), 6.5px 6.5px 0 0 var(--hall-edge), 9px 9px 0 0 #7c3aed, 0 -8px 30px rgba(46, 16, 101, 0.22);
+}
+.dark .koda-hall-card {
+  --koda-surface: #171230;
+  --hall-edge: #3b3355;
+}
+/* Questions need more room than a page does. */
+.koda-hall-reader:not([data-step="read"]) .koda-hall-card {
+  top: calc(var(--hall-scene) - 4rem);
+}
+.koda-hall-reader .ui-reader-pagination {
+  min-height: 3.75rem;
+  padding: 0.25rem 0;
+}
+.koda-hall-reader :is(.ui-reader-frame-toolbar, .ui-reader-frame-controls, .ui-reader-frame-footer) {
+  background: transparent;
+}
+.koda-hall-reader .ui-reader-frame-toolbar {
+  z-index: 5;
+}
+.koda-hall-reader .ui-reader-frame-content {
+  scrollbar-gutter: auto;
+}
+.koda-hall-reader .ui-reader-frame-footer {
+  padding-bottom: 0;
+}
+@media (orientation: landscape) and (min-width: 40rem) {
+  .koda-hall-scene {
+    inset: 0 58% 0 0;
+    height: 100%;
+  }
+  .koda-hall-card,
+  .koda-hall-reader:not([data-step="read"]) .koda-hall-card {
+    inset: max(1rem, env(safe-area-inset-top)) calc(1.5rem + env(safe-area-inset-right)) 1.75rem calc(42% + 1rem);
+    max-width: 62rem;
+  }
+}
+
+@media (min-width: 45rem) {
+  .koda-hall-reader .ui-reader-frame {
+    height: 100%;
+  }
+}
+
 @media (min-width: 45rem) {
   .ui-reader-frame {
     height: calc(100dvh - 3rem);

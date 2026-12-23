@@ -666,3 +666,24 @@ async def test_world_school_hours(client, admin, owner, db):
     school = await school_hours(db)
     assert "Market Day" not in week_ahead(DEFAULT, date(2026, 12, 20), {}, "en", school)
     assert "Market Day" in week_ahead(DEFAULT, date(2026, 12, 20), {"schoolShift": "morning"}, "en", school)
+
+
+LIBRARY = {"look": "sea", "readers": 5, "places": [{"id": "window", "floor": 1}, {"id": "tree", "floor": 0}],
+           "shelves": [{"category": "Animals", "colour": "#2563eb", "floor": 2}]}
+
+
+async def test_the_3d_library_is_an_operators_to_set_out(client, admin, owner):
+    body = {"value": json.dumps(LIBRARY)}
+    assert (await client.patch("/system/settings/world.library", json=body, headers=owner)).status_code == 403
+    assert (await client.patch("/system/settings/world.library", json=body, headers=admin)).status_code == 200
+    assert json.loads((await client.get("/system", headers=owner)).json()["world.library"]) == LIBRARY
+
+
+@pytest.mark.parametrize("change", [
+    {"look": "gold"}, {"readers": 10}, {"places": []}, {"places": [{"id": "roof", "floor": 0}]},
+    {"places": LIBRARY["places"] * 2}, {"places": [{"id": "tree", "floor": 3}]}, {"places": [{"id": "tree", "floor": 0, "hidden": True}]},
+    {"shelves": LIBRARY["shelves"] * 2}, {"shelves": [{"category": "A", "colour": "red", "floor": 0}]},
+])
+async def test_an_invalid_library_is_rejected(client, admin, change):
+    body = {"value": json.dumps({**LIBRARY, **change})}
+    assert (await client.patch("/system/settings/world.library", json=body, headers=admin)).status_code == 400

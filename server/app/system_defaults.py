@@ -744,6 +744,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 125,
     },
     {
+        "settingId": "world.library",
+        "group": "Koda World",
+        "label": "3D library",
+        "description": "How the 3D library is set out. Edited in Library Studio; empty means the app's own design.",
+        "type": "text",
+        "value": "",
+        "order": 126,
+    },
+    {
         "settingId": "world.city.thirstyDays",
         "group": "Koda World",
         "label": "City: days before a place looks thirsty",

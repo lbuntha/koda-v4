@@ -1,10 +1,9 @@
-import { Box3, BufferAttribute, Color, Group, Mesh, MeshStandardMaterial, BoxGeometry, Vector3, type BufferGeometry, type Object3D } from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { Box3, Color, Group, Mesh, MeshStandardMaterial, BoxGeometry, Vector3, type Object3D } from "three";
 import type { Outfit, Wearable, WearableStyle } from "../../../../lib/wardrobe";
 import { dressModel } from "./accessories";
 import { buildLowerBody, fitUpperBody } from "./body";
 import { AVATAR_CLOTHES } from "./clothes";
-import { disposeTree } from "./loadAvatar";
+import { bake } from "../bake";
 
 /** A colour no child's clothes use: marks the parts of a half-dressed form to leave out. */
 const LEFT_OUT = "#01fe03";
@@ -31,36 +30,6 @@ function form() {
   suit.visible = false;
   model.add(suit);
   return model;
-}
-
-/**
- * Many small shapes → one mesh with its colours painted on, so a full shop is a
- * few dozen draws and not a thousand. The shapes given are used up.
- */
-export function bake(root: Object3D, keep: (mesh: Mesh) => boolean = () => true): Mesh {
-  root.updateMatrixWorld(true);
-  const back = root.matrixWorld.clone().invert();
-  const parts: BufferGeometry[] = [];
-  root.traverse((node) => {
-    const mesh = node as Mesh;
-    if (!mesh.isMesh || !mesh.visible || !keep(mesh)) return;
-    const part = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-    for (const name of Object.keys(part.attributes)) if (name !== "position" && name !== "normal") part.deleteAttribute(name);
-    part.applyMatrix4(back.clone().multiply(mesh.matrixWorld));
-    const { r, g, b } = (mesh.material as MeshStandardMaterial).color;
-    const count = part.attributes.position.count;
-    const paint = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) paint.set([r, g, b], i * 3);
-    part.setAttribute("color", new BufferAttribute(paint, 3));
-    parts.push(part);
-  });
-  const geometry = mergeGeometries(parts);
-  for (const part of parts) part.dispose();
-  root.removeFromParent();
-  disposeTree(root);
-  const mesh = new Mesh(geometry, new MeshStandardMaterial({ vertexColors: true, roughness: 0.74 }));
-  mesh.castShadow = true;
-  return mesh;
 }
 
 /**

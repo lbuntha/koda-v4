@@ -94,7 +94,7 @@ export async function loadKodaAvatar(
     standIn: !rig,
     setPose(pose) {
       const stride = pose.stride ?? 0;
-      rig?.({ stride, blink: pose.blink ?? 0, delight: pose.delight ?? 0, wave: pose.wave ?? 0, landing: pose.landing ?? 0, talk: pose.talk ?? 0, yawn: pose.yawn ?? 0, point: pose.point ?? 0, hold: pose.hold ?? 0 });
+      rig?.({ stride, blink: pose.blink ?? 0, delight: pose.delight ?? 0, wave: pose.wave ?? 0, landing: pose.landing ?? 0, talk: pose.talk ?? 0, yawn: pose.yawn ?? 0, point: pose.point ?? 0, hold: pose.hold ?? 0, arms: pose.arms, armsBy: pose.armsBy });
       root.position.y = (pose.jump ?? 0) + walk(stride, pose.swing, pose.sit ?? 0);
       /* Tip back about the feet; YXZ so a place's own turn (yaw) on this root still comes first. */
       root.rotation.order = "YXZ";

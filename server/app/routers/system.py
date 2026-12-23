@@ -25,6 +25,7 @@ from app.models.auth import Principal
 from app.models.common import Model
 from app.models.content_languages import ContentLanguages
 from app.models.discovery import DiscoveryLayout
+from app.models.library_hall import LibraryHall
 from app.models.rebus import RebusSettings
 from app.models.subjects import SubjectCatalog
 from app.models.world_events import CityEvents
@@ -250,6 +251,14 @@ async def update(setting_id: str, body: ValueIn, db: Db, p: CanOperate) -> Setti
                     name = next(iter(event.name.values()), event.id)
                     raise AppError(400, "bad_value", f"“{name}” needs its words in: {', '.join(gaps)}.")
             value = events.model_dump_json(exclude_none=True)
+    elif setting_id == "world.library":
+        if not isinstance(value, str) or len(value) > 20_000:
+            raise AppError(400, "bad_value", "Invalid library design.")
+        if value.strip():
+            try:
+                value = LibraryHall.model_validate_json(value).model_dump_json(exclude_defaults=True)
+            except ValidationError as exc:
+                raise AppError(400, "bad_value", "Pick a look, 0 to 9 readers, at least one place to read, and each shelf once.") from exc
     elif setting_id == content_languages.SETTING:
         if not isinstance(value, str) or len(value) > 4_000:
             raise AppError(400, "bad_value", "Invalid content languages.")

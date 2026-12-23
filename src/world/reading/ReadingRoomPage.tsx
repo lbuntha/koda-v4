@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { BookOpen, Ear, Leaf, Library, Music2, VolumeX, Wind } from "lucide-react";
+import { Armchair, BookOpen, Ear, Egg, Leaf, Library, Music2, Sofa, Table2, Tent, TreeDeciduous, VolumeX, Wind } from "lucide-react";
 import { useTodayContext } from "../../components/learn/useToday";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { UIButton } from "../../components/ui";
 import { useCalmSound } from "../../lib/calmSounds";
+import { LIBRARY_FLOORS, NO_CATEGORY, standShelves, useLibraryDesign, type LibraryFloor, type ReadingPlace } from "../../lib/libraryDesign";
 import { formatNumber, useT } from "../../lib/i18n";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { useShelf } from "../../library/bookStore";
@@ -23,21 +24,30 @@ import { FOCUS_CHOICES, type FocusMinutes } from "../focus";
 import { CalmSoundPanel } from "../panels/CalmSoundPanel";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
-import { ReadingSession } from "./ReadingSession";
+import { ReadingSession, type ReadingLeft } from "./ReadingSession";
 import { REST_MINUTES, RestSession, type RestKind } from "./RestSession";
 import { readingShelf } from "./readingBooks";
-import { buildReadingRoom, type ReadingRoomHandle } from "./readingRoom";
+import { cornersOf } from "./libraryPlan";
+import { buildLibraryHall, type HallShelf, type LibraryHallHandle } from "./libraryHall";
 
-type Panel = "books" | "time" | "rest" | "sound";
+type Panel = "books" | "shelf" | "time" | "rest" | "sound";
+
+const PLACE_ICONS: Record<ReadingPlace, typeof Armchair> = { table: Table2, tree: TreeDeciduous, window: Armchair, sofa: Sofa, cushions: Tent, pod: Egg };
+/** A walk never keeps a child from the book for longer than this. */
+const WALK_LIMIT_MS = 13_000;
+/** Nor does Koda fetching it keep the next card waiting longer than this. */
+const TAKE_LIMIT_MS = 3_500;
 
 const LANGUAGES: readonly { id: Language; name: string }[] = [{ id: "km", name: "ខ្មែរ" }, { id: "en", name: "English" }];
 const TIMES: readonly (FocusMinutes | null)[] = [...FOCUS_CHOICES, null];
 const FIRST_TIME: FocusMinutes = 10;
 
 /**
- * SC15-02 · The Reading Room's screen: Koda reading by the window, two choices
- * (Read, Rest) and the sound. Read → which book → how long → the book itself
- * (ReadingSession). Rest → RestSession. Nothing pops up by itself here; it is a place to be calm.
+ * SC15-02 · The library: three floors with a bookcase for each category and others
+ * reading. Two ways to a book: Read (the few best for this child), or a shelf.
+ * Koda takes the book down, the child says where and how long, Koda carries it
+ * there and it opens (ReadingSession). Rest → RestSession. Nothing pops up by
+ * itself; it is a place to be calm.
  */
 export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusyChange }: {
   learner: string;
@@ -53,7 +63,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
   const calm = useCalmSound(learner);
-  const room = useRef<ReadingRoomHandle | null>(null);
+  const room = useRef<LibraryHallHandle | null>(null);
 
   /* The same clock and admin hours as the City. */
   const { rules } = useCityTime();
@@ -97,17 +107,159 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   const [minutes, setMinutes] = useState<FocusMinutes | null>(FIRST_TIME);
   const [reading, setReading] = useState(false);
 
-  const busy = reading || rest !== null;
+  /* The bookcases: a category each, in the owner's order. */
+  const saved = useLibraryDesign();
+  const designKey = JSON.stringify([saved.look, saved.readers, saved.places]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const build = useMemo(() => buildLibraryHall(saved), [designKey]);
+  const [place, setPlace] = useState<ReadingPlace | null>(null);
+  const places = useMemo(() => cornersOf(saved), [saved]);
+  /** The floor Koda is on, or on the way to. */
+  const [floor, setFloor] = useState<LibraryFloor>(0);
+  /** Where the child chose to sit; until then, somewhere on this floor. */
+  const spot = (places.find((p) => p.id === place) ?? places.find((p) => p.floor === floor) ?? places[0]).id;
+  const [shelfId, setShelfId] = useState<string | null>(null);
+  const cases = useMemo<(HallShelf & { all: typeof books })[]>(() => {
+    const mine = shelf.filter((b) => b.language === lang);
+    return standShelves(saved, mine.map((b) => b.category ?? NO_CATEGORY)).map(({ category, holds, ...stand }) => {
+      const its = mine.filter((b) => holds.includes(b.category ?? NO_CATEGORY));
+      const all = readingShelf(its, lang, today, its.length);
+      return { ...stand, id: category ?? "…", name: category ?? t("world.reading.moreShelves"), all, books: all.map(({ book: b }) => ({ id: b.id, title: b.title, picture: b.picture })) };
+    });
+  }, [shelf, lang, today, read, saved, t]);
+  /* Only what is drawn: finishing a book must not put every cover out again. */
+  const casesKey = JSON.stringify(cases.map((c) => [c.id, c.name, c.colour, c.floor, c.spot, c.books.slice(0, 8)]));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => room.current?.setShelves(cases), [casesKey]);
+  const atShelf = cases.find((c) => c.id === shelfId);
+  const visit = (id: string | null) => {
+    setShelfId(id);
+    setOpen(id ? "shelf" : null);
+    const its = cases.find((c) => c.id === id);
+    if (its) setFloor(its.floor);
+    room.current?.visit(id);
+  };
+
+  const goFloor = (to: LibraryFloor | "stairs" | "lift") => {
+    setShelfId(null);
+    setOpen(null);
+    setFloor(room.current?.goFloor(to) ?? (typeof to === "number" ? to : floor));
+  };
+
+  /** Koda on the way to the seat: the book opens when they sit, or at once when the child says so. */
+  const [going, setGoing] = useState(false);
+  const picked = useRef<Promise<void>>(Promise.resolve());
+  const choose = (id: string) => {
+    setBookId(id);
+    const its = cases.find((c) => c.books.some((b) => b.id === id));
+    if (its) setFloor(its.floor);
+    if (!room.current) return setOpen("time");
+    /* The child sees the book come off the shelf, then the card. */
+    setOpen(null);
+    setTaking(id);
+    picked.current = room.current.take(id);
+  };
+  const [taking, setTaking] = useState<string | null>(null);
+  useEffect(() => {
+    if (!taking) return;
+    let live = true;
+    const next = () => {
+      if (!live) return;
+      setTaking(null);
+      setOpen("time");
+    };
+    void picked.current.then(next, next);
+    const limit = window.setTimeout(next, TAKE_LIMIT_MS);
+    return () => {
+      live = false;
+      window.clearTimeout(limit);
+    };
+  }, [taking]);
+  const change = () => {
+    setTaking(null);
+    if (shelfId) visit(shelfId);
+    else setOpen("books");
+  };
+  const openBook = useCallback(() => {
+    setGoing(false);
+    setReading(true);
+  }, []);
+  /** The book closed part-way: it waits in Koda's paws. */
+  const [closed, setClosed] = useState<ReadingLeft | null>(null);
+  const [left, setLeft] = useState<ReadingLeft | null>(null);
+  const closeBook = (part?: ReadingLeft) => {
+    setReading(false);
+    setShelfId(null);
+    setClosed(part ?? null);
+  };
+  const keepReading = () => {
+    setLeft(closed);
+    setClosed(null);
+    void room.current?.sitAt(spot);
+    setReading(true);
+  };
+  const putAway = () => {
+    setClosed(null);
+    const its = cases.find((c) => c.books.some((b) => b.id === bookId));
+    if (its) setFloor(its.floor);
+    void room.current?.returnBook();
+  };
+  useEffect(() => room.current?.readAlong(reading), [reading]);
+  const start = () => {
+    setOpen(null);
+    setLeft(null);
+    if (!room.current) return openBook();
+    setFloor(places.find((p) => p.id === spot)!.floor);
+    setGoing(true);
+  };
+  useEffect(() => {
+    if (!going) return;
+    let live = true;
+    const open = () => live && openBook();
+    void picked.current.then(() => (live ? room.current?.sitAt(spot) : undefined)).then(open, open);
+    const limit = window.setTimeout(open, WALK_LIMIT_MS);
+    return () => {
+      live = false;
+      window.clearTimeout(limit);
+    };
+  }, [going, spot, openBook]);
+
+  const busy = reading || going || rest !== null;
   const tell = useRef(onBusyChange);
   tell.current = onBusyChange;
   useEffect(() => tell.current?.(busy), [busy]);
   useEffect(() => () => tell.current?.(false), []);
 
-  const back = () => (open === "time" ? setOpen("books") : open ? setOpen(null) : rest ? setRest(null) : onBack());
+  const back = () => {
+    if (closed) return putAway();
+    if (going) return setGoing(false);
+    if (taking || open === "time") return change();
+    if (open) return visit(null);
+    if (rest) return setRest(null);
+    onBack();
+  };
   const n = (value: number) => formatNumber(value, language);
   const silent = !calm.allowed || calm.sound === "off";
   const soundName = t(calm.sound === "off" ? "world.reading.quiet" : `world.reading.sounds.${calm.sound}`);
 
+  const bookTiles = (list: typeof books) => (
+    <ul className="grid grid-cols-3 gap-2">
+      {list.map(({ book: b, state }) => (
+        <li key={b.id} className="min-w-0">
+          <button type="button" onClick={() => choose(b.id)}
+            className={`${glassTile(state === "reading")} flex h-full w-full flex-col overflow-hidden text-left`}>
+            <span className="relative block aspect-square w-full overflow-hidden bg-gradient-to-br from-slate-50 to-violet-100"><Picture name={b.picture} cover /></span>
+            <span className="block px-2 pb-2 pt-1.5">
+              <span lang={b.language} className="line-clamp-2 text-[13px] font-black leading-snug text-ink">{b.title}</span>
+              <span className={`mt-0.5 block text-xs font-bold ${state === "reading" ? "text-violet-800" : "text-slate-600"}`}>
+                {state === "reading" ? t("library.keepReading") : state === "done" ? t("world.reading.again") : t("world.reading.minutes", { n: n(minutesToRead(b)) })}
+              </span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
   const panels: Record<Panel, { title: string; body: () => React.ReactNode }> = {
     books: {
       title: t("world.reading.whichBook"),
@@ -121,25 +273,14 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
             </div>
           )}
           {books.length === 0 && <p className={GLASS_NOTE}>{t("world.reading.noBooks")}</p>}
-          <ul className="grid grid-cols-3 gap-2">
-            {books.map(({ book: b, state }) => (
-              <li key={b.id} className="min-w-0">
-                <button type="button" onClick={() => { setBookId(b.id); setOpen("time"); }}
-                  className={`${glassTile(state === "reading")} flex h-full w-full flex-col overflow-hidden text-left`}>
-                  <span className="relative block aspect-square w-full overflow-hidden bg-gradient-to-br from-slate-50 to-violet-100"><Picture name={b.picture} cover /></span>
-                  <span className="block px-2 pb-2 pt-1.5">
-                    <span lang={b.language} className="line-clamp-2 text-[13px] font-black leading-snug text-ink">{b.title}</span>
-                    <span className={`mt-0.5 block text-xs font-bold ${state === "reading" ? "text-violet-800" : "text-slate-600"}`}>
-                      {state === "reading" ? t("library.keepReading") : state === "done" ? t("world.reading.again") : t("world.reading.minutes", { n: n(minutesToRead(b)) })}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {bookTiles(books)}
           {onAllBooks && <GlassButton wide icon={<Library />} onClick={onAllBooks}>{t("world.reading.allBooks")}</GlassButton>}
         </div>
       ),
+    },
+    shelf: {
+      title: atShelf?.name ?? t("world.reading.whichBook"),
+      body: () => <div className="max-h-[38svh] overflow-y-auto overscroll-contain [scrollbar-width:none]">{bookTiles(atShelf?.all ?? [])}</div>,
     },
     time: {
       title: t("world.reading.howLong"),
@@ -149,7 +290,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
             <div className="flex items-center gap-3">
               <span className="relative block size-14 shrink-0 overflow-hidden rounded-2xl bg-violet-100"><Picture name={book.picture} cover /></span>
               <p lang={book.language} className="min-w-0 flex-1 text-base font-black leading-snug text-ink">{book.title}</p>
-              <GlassButton quiet onClick={() => setOpen("books")}>{t("world.reading.change")}</GlassButton>
+              <GlassButton quiet onClick={back}>{t("world.reading.change")}</GlassButton>
             </div>
           )}
           <div className="grid grid-cols-4 gap-2">
@@ -162,7 +303,23 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
               </button>
             ))}
           </div>
-          <GlassButton primary big wide icon={<BookOpen />} disabled={!book} onClick={() => { setOpen(null); setReading(true); }}>{t("world.reading.start")}</GlassButton>
+          {places.length > 1 && (
+            <div role="group" aria-label={t("world.reading.where")} className="space-y-1.5">
+              <p className="pl-1 text-sm font-black text-ink">{t("world.reading.where")}</p>
+              <div className="-mx-1 flex snap-x gap-2 overflow-x-auto p-1 [scrollbar-width:none]">
+                {[...places].sort((a, b) => Number(b.floor === floor) - Number(a.floor === floor)).map(({ id: p }) => {
+                  const Icon = PLACE_ICONS[p];
+                  return (
+                    <button key={p} type="button" aria-pressed={spot === p} onClick={() => setPlace(p)} className={`${glassTile(spot === p)} flex min-h-[4.25rem] w-[5.6rem] shrink-0 snap-start flex-col items-center justify-center gap-1 px-1 py-1.5 text-center`}>
+                      <Icon className="size-6 text-violet-700" aria-hidden />
+                      <span className="text-xs font-bold leading-tight text-ink">{t(`world.reading.places.${p}`)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          <GlassButton primary big wide icon={<BookOpen />} disabled={!book} onClick={start}>{t("world.reading.start")}</GlassButton>
         </div>
       ),
     },
@@ -183,44 +340,90 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
     sound: { title: t("world.reading.chooseSound"), body: () => <CalmSoundPanel calm={calm} /> },
   };
   const panel = shown.mounted && panels[shown.mounted];
+  /** Tapping the hall itself: a shelf, a book on it, or a place to sit (chosen for the next book). */
+  const onPick = (id: string) => {
+    if (reading || going || rest || closed || taking || open === "time") return;
+    if (id.startsWith("shelf:")) return visit(id.slice(6));
+    if (id === "stairs" || id === "lift") return goFloor(id);
+    if (id.startsWith("place:")) {
+      setPlace(id.slice(6) as ReadingPlace);
+      if (!open) setOpen("books");
+      return;
+    }
+    if (!id.startsWith("book:")) return;
+    const its = cases.find((c) => c.books.some((b) => b.id === id.slice(5)));
+    if (!its) return;
+    /* From the hall a tap goes to the shelf first; there, it takes the book. */
+    if (its.id === shelfId) choose(id.slice(5));
+    else visit(its.id);
+  };
 
   return (
-    <WorldScreen title={t("world.reading.title")} hideTitle onBack={back} backLabel={t("world.home.back")} tint="#d9cdfb" testId="reading-room"
-      action={
+    <WorldScreen title={t("world.reading.title")} hideTitle onBack={reading ? undefined : back} backLabel={t("world.home.back")} tint="#d9cdfb" testId="reading-room"
+      action={!reading && (
         <UIButton variant="secondary" size="sm" icon={silent ? <VolumeX aria-hidden /> : <Music2 aria-hidden />}
           aria-label={t("world.reading.soundNow", { sound: calm.allowed ? soundName : t("world.reading.soundIsOff") })}
           aria-expanded={open === "sound"} onClick={() => setOpen(open === "sound" ? null : "sound")} className="koda-glass rounded-full">
           <span className="max-w-32 truncate">{calm.allowed ? soundName : t("world.reading.soundOff")}</span>
         </UIButton>
-      }>
+      )}>
       {() => (
         <>
-          <div className="min-h-0 flex-1 [&>*]:h-full">
-            <World3D build={buildReadingRoom} paused={reading} label={t("world.reading.title")} outfit={outfit}
+          <div className={`min-h-0 flex-1 [&>*]:h-full ${reading ? "koda-hall-scene" : ""}`}>
+            <World3D key={designKey} build={build} quiet={reading} label={t("world.reading.title")} outfit={outfit} onPick={onPick}
               fallback={<div className="grid h-full place-items-center bg-gradient-to-b from-violet-200 to-violet-100 pb-36 pt-16"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>}
               onReady={(handle) => {
                 room.current = handle;
                 handle.holdPhase(phaseNow.current);
                 handle.setRaining(raining);
+                handle.setShelves(cases);
                 handle.makeRoom(lower);
                 handle.setRest(breath.current);
+                handle.readAlong(reading);
               }} />
           </div>
-          {!shown.mounted && !reading && !rest && (
+          {closed && !reading && !shown.mounted && (
+            <div data-world-hud className="koda-thought absolute inset-x-3 z-10 mx-auto flex max-w-md gap-2" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+              <GlassButton primary big className="flex-[2]" icon={<BookOpen />} onClick={keepReading}>{t("world.reading.keepReading")}</GlassButton>
+              <GlassButton big className="flex-1 whitespace-nowrap" onClick={putAway}>{t("world.reading.putAway")}</GlassButton>
+            </div>
+          )}
+          {!shown.mounted && !reading && !going && !taking && !closed && !rest && (
             <div data-world-hud className="koda-thought absolute inset-x-3 z-10 mx-auto max-w-md space-y-2" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
-              {!calm.allowed && calm.sound !== "off" && (
-                <div className="flex justify-center"><GlassButton icon={<Music2 />} onClick={calm.turnOn}>{t("world.reading.turnOn")}</GlassButton></div>
-              )}
+              <nav aria-label={t("world.reading.shelves")} className="koda-glass-strong space-y-2 rounded-[1.5rem] p-2">
+                <div role="group" aria-label={t("world.reading.floor")} className="grid grid-cols-3 gap-1.5">
+                  {LIBRARY_FLOORS.map((f) => (
+                    <button key={f} type="button" aria-pressed={floor === f} onClick={() => floor !== f && goFloor(f)} className={`${glassChip(floor === f)} justify-center`}>{t(`world.reading.floors.${f}`)}</button>
+                  ))}
+                </div>
+                {cases.some((c) => c.floor === floor) && (
+                  <ul className="flex snap-x gap-2 overflow-x-auto [scrollbar-width:none]">
+                    {cases.filter((c) => c.floor === floor).map((c) => (
+                      <li key={c.id} className="shrink-0 snap-start">
+                        <button type="button" onClick={() => visit(c.id)} className={`${glassTile()} flex min-h-12 items-center gap-2 px-3`}>
+                          <Library aria-hidden className="size-5 shrink-0" style={{ color: c.colour }} />
+                          <span className="whitespace-nowrap text-sm font-bold text-ink">{c.name}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </nav>
               <div className="flex gap-2">
                 <GlassButton primary big className="flex-[2]" icon={<BookOpen />} onClick={() => setOpen("books")}>{t("library.read")}</GlassButton>
                 <GlassButton big className="flex-1" icon={<Leaf />} onClick={() => setOpen("rest")}>{t("world.reading.rest")}</GlassButton>
               </div>
             </div>
           )}
-          {reading && book && <ReadingSession key={book.id} book={book} minutes={minutes} avatar={avatar} calm={calm} onAwardXp={onAwardXp} onExit={() => setReading(false)} />}
+          {going && (
+            <div data-world-hud className="koda-thought absolute inset-x-3 z-10 mx-auto max-w-md" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+              <GlassButton primary big wide icon={<BookOpen />} onClick={openBook}>{t("world.reading.openNow")}</GlassButton>
+            </div>
+          )}
+          {reading && book && <ReadingSession key={book.id} book={book} minutes={left ? left.minutes : minutes} before={left?.read} calm={calm} onAwardXp={onAwardXp} onTurn={() => room.current?.turnPage()} onExit={closeBook} />}
           {rest && <RestSession key={rest} kind={rest} calm={calm} covered={shown.mounted !== null} onBreath={onBreath}
             onSound={() => setOpen("sound")} onRead={() => { setRest(null); setOpen("books"); }} onExit={() => setRest(null)} />}
-          {panel && !reading && <GlassPanel key={shown.mounted} title={panel.title} closeLabel={t("common.close")} leaving={shown.leaving} onClose={() => setOpen(null)}>{panel.body()}</GlassPanel>}
+          {panel && !reading && <GlassPanel key={shown.mounted} title={panel.title} closeLabel={t("common.close")} leaving={shown.leaving} onClose={() => visit(null)}>{panel.body()}</GlassPanel>}
         </>
       )}
     </WorldScreen>

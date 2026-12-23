@@ -11,6 +11,7 @@ import { notesQuiz } from "../session";
 import { bookTopics } from "../tags";
 import { PagesStep } from "./PagesStep";
 import { PageTextBar } from "./PageTextBar";
+import { HallStudio } from "./HallStudio";
 import { StudioHome } from "./StudioHome";
 import { useRecorder } from "./recorder";
 import { WordVoicePanel } from "./WordVoicePanel";
@@ -26,6 +27,7 @@ import { OPENAI_VOICES, fetchVoxVoices, mergeVoxVoices, openaiVoice, orderedFor,
 import { PICTURE_KEYS } from "../Picture";
 import { BookStore } from "../bookStore";
 import { clipsOf, clipSizes, clipUrl, pcmToWav, uploadClip } from "../clips";
+import { usePermissions } from "../../lib/sync";
 import { useSession } from "../../lib/sync/useSession";
 import { isPhoto, photoSizes, photoDimensions, wordPictures } from "../photos";
 import { joinPageToPrevious, layoutBook, pagePicture, paginate, withPageBreak, withPageChoice } from "../bookLayout";
@@ -95,6 +97,9 @@ function AccountStudio({ account }: { account?: string }) {
   const [opening, setOpening] = useState<string | null>(null);
   const [openError, setOpenError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  /* The library children walk in is an operator's to set out, like the mall. */
+  const { can } = usePermissions();
+  const [view, setView] = useState<"books" | "hall">("books");
 
   useEffect(() => {
     fetchStudioMeta().then(setMeta).catch(() => setMeta(null));
@@ -135,13 +140,17 @@ function AccountStudio({ account }: { account?: string }) {
   return (
     <>
       {openError && <p role="alert" className="mx-auto mt-4 max-w-[100rem] px-4 sm:px-6"><span className="block rounded-2xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-200">{openError}</span></p>}
-      <StudioHome
+      {can("system:write") && (
+        <UITabs className="mx-auto max-w-[100rem] px-4 pt-4 sm:px-6" label={t("studio.hall.title")} value={view} onChange={setView}
+          items={[{ id: "books", label: t("studio.hall.tabBooks") }, { id: "hall", label: t("studio.hall.tab") }]} />
+      )}
+      {view === "hall" ? <HallStudio /> : <StudioHome
         meta={meta}
         opening={opening}
         refreshKey={refreshKey}
         onOpen={(b) => void openBook(b)}
         onNew={() => setOpen({ row: null, reports: [] })}
-      />
+      />}
     </>
   );
 }

@@ -152,6 +152,8 @@ export interface World3DProps<H extends PlaceHandle> {
   speech?: Speech3D | null;
   /** Stop drawing while something covers the scene (the results card), to spare the phone. */
   paused?: boolean;
+  /** Draw about 20 times a second instead of 60: something else has the child's eyes for long (a book), to spare the battery. */
+  quiet?: boolean;
   /** Called once if this phone draws the scene slowly (see perf.ts): offer a lighter view, don't force it. */
   onSlow?(): void;
 }
@@ -177,9 +179,11 @@ export function prefersMotion(): boolean {
  * here, on demand; until it is ready, and forever when it cannot run, the
  * `fallback` is the game.
  */
-export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireModel = false, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false, onSlow }: World3DProps<H>) {
+export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireModel = false, build, label, fallback, loading, onReady, onPick, onLost, verdict = null, speech = null, paused = false, quiet = false, onSlow }: World3DProps<H>) {
   const resting = useRef(paused);
   resting.current = paused;
+  const seldom = useRef(quiet);
+  seldom.current = quiet;
   const speechLayer = useRef<SpeechLayer | null>(null);
   const latestSpeech = useRef<Speech3D | null>(speech);
   // The verdict board speaks for Koda: no bubble beside it saying the same words.
@@ -592,11 +596,12 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
       const meter = createFrameMeter();
       const loop = (now: number) => {
         const gap = now - last;
+        frame = requestAnimationFrame(loop);
+        if (seldom.current && gap < 45) return;
         const dt = Math.min(0.05, gap / 1000);
         last = now;
-        frame = requestAnimationFrame(loop);
         if (resting.current) return;
-        if (callbacks.current.onSlow && meter.tick(gap) === "slow") callbacks.current.onSlow();
+        if (!seldom.current && callbacks.current.onSlow && meter.tick(gap) === "slow") callbacks.current.onSlow();
         flyStep(dt);
         const chase = handle.follow?.();
         if (chase && view && !fly && !down?.dragging) {

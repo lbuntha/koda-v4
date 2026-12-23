@@ -1,4 +1,6 @@
-import type { InstancedMesh, MeshStandardMaterial, Object3D } from "three";
+import type { InstancedMesh, MeshStandardMaterial, Object3D, Texture } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { bake } from "../bake";
 import type { RoomKit } from "../house/roomKit";
 import type { DayPhase } from "../time/clock";
 
@@ -70,35 +72,101 @@ const steady = (seed: number) => {
 
 const SPINES = ["#e11d74", "#7c3aed", "#0ea5e9", "#10b981", "#f472b6", "#4f46e5", "#0f766e"] as const;
 
-/** A bookcase `width` wide with `rows` full shelves. The books are one mesh, so a full wall costs one draw. */
-export function buildBookcase(kit: RoomKit, { width = 1.3, rows = 4, seed = 7 }: { width?: number; rows?: number; seed?: number } = {}): Object3D {
+/** One book, spine to +z, 1 × 1 × 1: its own colour on the cover, pale pages on top, and lines of print on the spine. */
+const bookBlock = ({ three }: RoomKit) => {
+  const box = (w: number, h: number, d: number, y: number, z: number, shade: number, pages = false) => {
+    const part = new three.BoxGeometry(w, h, d);
+    part.translate(0, y, z);
+    const up = part.attributes.normal;
+    const paint = new Float32Array(up.count * 3);
+    for (let i = 0; i < up.count; i++) paint.fill(pages && up.getY(i) > 0.5 ? 2.6 : shade, i * 3, i * 3 + 3);
+    part.setAttribute("color", new three.BufferAttribute(paint, 3));
+    return part;
+  };
+  return mergeGeometries([
+    box(1, 1, 1, 0, 0, 1, true),
+    box(1.01, 0.025, 0.02, 0.36, 0.495, 2.4),
+    box(1.01, 0.025, 0.02, 0.3, 0.495, 2.4),
+    box(0.5, 0.34, 0.02, 0.02, 0.495, 1.9),
+    box(1.01, 0.05, 0.02, -0.36, 0.495, 0.6),
+  ]);
+};
+
+/** A bookcase `width` wide with `rows` full shelves, its uprights making `bays`. The wood is one mesh and the books another, so a whole wall costs two draws. Rows in `clear` stay empty, for a room to fill. */
+export function buildBookcase(kit: RoomKit, { width = 1.3, rows = 4, seed = 7, bays = 1, clear = [] }: { width?: number; rows?: number; seed?: number; bays?: number; clear?: readonly number[] } = {}): Object3D {
   const { three, add, group } = kit;
   const { BoxGeometry } = three;
   const g = group(0, 0, 0);
   const ROW = 0.5;
   const height = rows * ROW + 0.14;
-  add(g, new BoxGeometry(width, height, 0.04), "#a16f43", 0, height / 2, -0.14, { shadow: false });
-  for (const x of [-width / 2, width / 2]) add(g, new BoxGeometry(0.06, height, 0.32), "#c08a55", x, height / 2, 0);
-  for (let r = 0; r <= rows; r++) add(g, new BoxGeometry(width + 0.06, 0.05, 0.32), "#c08a55", 0, 0.07 + r * ROW, 0);
+  const wood = new three.Group();
+  add(wood, new BoxGeometry(width, height, 0.04), "#8f5f39", 0, height / 2, -0.14, { shadow: false });
+  const bay = width / bays;
+  for (let b = 0; b <= bays; b++) {
+    const x = -width / 2 + b * bay;
+    add(wood, new BoxGeometry(0.06, height, 0.32), "#b9804d", x, height / 2, 0);
+    add(wood, new BoxGeometry(0.085, height - 0.12, 0.02), "#c98f5c", x, height / 2, 0.165);
+  }
+  for (let r = 0; r <= rows; r++) {
+    add(wood, new BoxGeometry(width + 0.06, 0.045, 0.32), "#b9804d", 0, 0.07 + r * ROW, 0);
+    add(wood, new BoxGeometry(width + 0.06, 0.055, 0.02), "#c98f5c", 0, 0.068 + r * ROW, 0.165);
+  }
+  /* A foot and a crown, as on a real one. */
+  add(wood, new BoxGeometry(width + 0.12, 0.09, 0.36), "#a16f43", 0, 0.045, 0.01);
+  add(wood, new BoxGeometry(width + 0.12, 0.05, 0.37), "#a16f43", 0, height - 0.02, 0.015);
+  add(wood, new BoxGeometry(width + 0.18, 0.045, 0.41), "#c98f5c", 0, height + 0.025, 0.02);
+  const frame = bake(wood);
+  frame.receiveShadow = true;
+  g.add(frame);
   const next = steady(seed);
-  const spots: { x: number; y: number; w: number; h: number; lean: number; c: string }[] = [];
-  for (let r = 0; r < rows; r++) {
-    const end = width / 2 - 0.08;
-    for (let x = -width / 2 + 0.07; x < end; ) {
-      const w = 0.05 + next() * 0.05;
-      if (x + w > end) break;
-      const h = 0.27 + next() * 0.13;
-      /* Now and then a gap, so the shelf looks used. */
-      if (next() > 0.08) spots.push({ x: x + w / 2, y: 0.095 + r * ROW + h / 2, w, h, lean: 0, c: SPINES[Math.floor(next() * SPINES.length)] });
-      x += w + 0.008;
+  /* Books as people leave them: sets of one colour, some leaning at the end of a run, some lying in a pile, a gap here and there. */
+  const spots: { x: number; y: number; w: number; h: number; d: number; turn: number; c: string }[] = [];
+  const pick = () => SPINES[Math.floor(next() * SPINES.length)];
+  for (let i = 0; i < rows * bays; i++) {
+    const r = Math.floor(i / bays);
+    if (clear.includes(r)) continue;
+    const from = -width / 2 + (i % bays) * bay;
+    const end = from + bay - 0.06;
+    const shelf = 0.095 + r * ROW;
+    for (let x = from + 0.06; x < end - 0.05; ) {
+      const kind = next();
+      if (kind < 0.16 && end - x > 0.36) {
+        for (let n = 0, y = shelf; n < 3; n++) {
+          const thick = 0.045 + next() * 0.025;
+          const long = 0.32 - n * 0.03;
+          spots.push({ x: x + 0.17 + (next() - 0.5) * 0.02, y: y + thick / 2, w: thick, h: long, d: 0.2, turn: Math.PI / 2, c: pick() });
+          y += thick + 0.002;
+        }
+        x += 0.36;
+        continue;
+      }
+      const set = kind < 0.45;
+      const colour = pick();
+      const tall = 0.27 + next() * 0.12;
+      const thick = 0.04 + next() * 0.035;
+      const count = set ? 4 : 2 + Math.floor(next() * 4);
+      for (let n = 0; n < count; n++) {
+        const w = set ? thick : 0.035 + next() * 0.045;
+        const h = set ? tall : 0.26 + next() * 0.14;
+        if (x + w > end) { x = end; break; }
+        spots.push({ x: x + w / 2, y: shelf + h / 2, w, h, d: 0.19 + next() * 0.05, turn: 0, c: set ? colour : pick() });
+        x += w + 0.004;
+      }
+      if (next() < 0.4 && end - x > 0.17) {
+        const h = 0.3;
+        spots.push({ x: x + 0.075, y: shelf + 0.158, w: 0.045, h, d: 0.2, turn: 0.24, c: pick() });
+        x += 0.16;
+      }
+      if (next() < 0.25) x += 0.05;
     }
   }
-  const books: InstancedMesh = new three.InstancedMesh(new BoxGeometry(1, 1, 1), new three.MeshStandardMaterial({ roughness: 0.7 }), spots.length);
+  const books: InstancedMesh = new three.InstancedMesh(bookBlock(kit), new three.MeshStandardMaterial({ roughness: 0.62, vertexColors: true }), spots.length);
   const at = new three.Object3D();
   const color = new three.Color();
   spots.forEach((s, i) => {
-    at.position.set(s.x, s.y, 0.02);
-    at.scale.set(s.w, s.h, 0.22);
+    at.position.set(s.x, s.y, 0.13 - s.d / 2);
+    at.rotation.z = s.turn;
+    at.scale.set(s.w, s.h, s.d);
     at.updateMatrix();
     books.setMatrixAt(i, at.matrix);
     books.setColorAt(i, color.set(s.c));
@@ -263,6 +331,12 @@ export function buildRainyWindow(kit: RoomKit, { width = 1.5, height = 1.3, drop
 
 export interface OpenBook {
   root: Object3D;
+  /** How wide one page is. */
+  size: number;
+  /** 0 = shut (its front cover toward +x, spine down at 0), 1 = open flat. */
+  setOpen(amount: number): void;
+  /** The cloth's colour and the picture on the front, or null for a plain one. The picture stays the caller's. */
+  setCover(color: string, picture: Texture | null): void;
   /** Turn one page over (at once under reduced motion). False while one is still turning. */
   turn(): boolean;
   /** How far the turning page is, 0–1, or null when none is. */
@@ -281,21 +355,33 @@ export function buildOpenBook(kit: RoomKit, { cover = "#7c3aed", size = 0.3 }: {
   const { three, add, group, motion } = kit;
   const g = group(0, 0, 0);
   const tall = size * 1.3;
-  for (const side of [-1, 1]) {
+  const cloth = new three.MeshStandardMaterial({ color: cover, roughness: 0.62 });
+  const halves = [-1, 1].map((side) => {
     const half = group(0, 0, 0, g);
-    half.rotation.z = side * 0.2;
-    add(half, new three.BoxGeometry(size + 0.02, 0.012, tall + 0.03), cover, (side * (size + 0.02)) / 2, 0, 0);
-    add(half, new three.BoxGeometry(size, 0.026, tall), "#fffdfb", (side * size) / 2, 0.018, 0, { shadow: false });
-    /* A picture on one page, lines of words on both. */
-    if (side < 0) add(half, new three.BoxGeometry(size * 0.72, 0.002, tall * 0.4), "#7cc4e8", (side * size) / 2, 0.032, tall * 0.2, { shadow: false });
-    for (let i = 0; i < (side < 0 ? 2 : 5); i++) add(half, new three.BoxGeometry(size * (i % 2 ? 0.55 : 0.72), 0.002, 0.014), "#a5a0c4", (side * size) / 2, 0.032, (side < 0 ? -tall * 0.1 : tall * 0.32) - i * tall * 0.15, { shadow: false });
-  }
-  /* A round picture on the front cover: what the child sees while Koda reads. */
-  const front = group(size * 0.52, -0.009, 0, g);
-  front.rotation.z = 0.2;
-  front.position.y += Math.sin(0.2) * size * 0.52;
-  add(front, new three.CylinderGeometry(size * 0.27, size * 0.27, 0.008, 24), "#f9a8d4", 0, 0, 0, { shadow: false });
-  add(front, new three.CylinderGeometry(size * 0.15, size * 0.15, 0.014, 5), "#ffffff", 0, 0, 0, { shadow: false });
+    /* The board, a block of pages with their edges showing, and what is printed on the top one. */
+    add(half, new three.BoxGeometry(size + 0.02, 0.012, tall + 0.03), cover, (side * (size + 0.02)) / 2, 0, 0).material = cloth;
+    add(half, new three.BoxGeometry(size, 0.026, tall), "#f1eaee", (side * size) / 2, 0.018, 0, { shadow: false });
+    add(half, new three.BoxGeometry(size - 0.008, 0.002, tall - 0.006), "#fffdfb", (side * (size - 0.008)) / 2, 0.032, 0, { shadow: false });
+    if (side < 0) add(half, new three.BoxGeometry(size * 0.72, 0.002, tall * 0.4), "#7cc4e8", (side * size) / 2, 0.034, tall * 0.2, { shadow: false });
+    for (let i = 0; i < (side < 0 ? 2 : 5); i++) add(half, new three.BoxGeometry(size * (i % 2 ? 0.55 : 0.72), 0.002, 0.014), "#a5a0c4", (side * size) / 2, 0.034, (side < 0 ? -tall * 0.1 : tall * 0.32) - i * tall * 0.15, { shadow: false });
+    return half;
+  });
+  const spine = add(g, new three.CylinderGeometry(0.016, 0.016, tall + 0.03, 10), cover, 0, 0.002, 0);
+  spine.material = cloth;
+  spine.rotation.x = Math.PI / 2;
+  /* The front cover: what the child sees while Koda reads. Its picture, or a plain round one. */
+  const art = add(halves[1], new three.PlaneGeometry(size - 0.02, tall - 0.01), "#ffffff", size / 2 + 0.008, -0.0075, 0, { shadow: false });
+  art.rotation.x = Math.PI / 2;
+  const face = new three.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6 });
+  art.material = face;
+  art.visible = false;
+  const badge = add(halves[1], new three.CylinderGeometry(size * 0.27, size * 0.27, 0.008, 24), "#f9a8d4", size * 0.52, -0.009, 0, { shadow: false });
+  const setOpen = (k: number) => halves.forEach((half, i) => {
+    half.rotation.z = (i ? 1 : -1) * (Math.PI / 2 - k * (Math.PI / 2 - 0.2));
+    /* Shut, the two blocks of pages lie one on the other. */
+    half.position.x = (i ? 1 : -1) * 0.036 * (1 - k);
+  });
+  setOpen(1);
   const leaf = group(0, 0.03, 0, g);
   const page = add(leaf, new three.PlaneGeometry(size, tall, 6, 1), "#fffdfb", 0, 0, 0, { shadow: false });
   page.geometry.rotateX(-Math.PI / 2);
@@ -308,6 +394,15 @@ export function buildOpenBook(kit: RoomKit, { cover = "#7c3aed", size = 0.3 }: {
   let t: number | null = null;
   return {
     root: g,
+    size,
+    setOpen,
+    setCover(color, map) {
+      cloth.color.set(color);
+      face.map = map;
+      face.needsUpdate = true;
+      art.visible = map !== null;
+      badge.visible = map === null;
+    },
     turn() {
       if (t !== null) return false;
       if (motion) t = 0;
