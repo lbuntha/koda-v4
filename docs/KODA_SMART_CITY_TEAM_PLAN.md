@@ -212,6 +212,7 @@ Privacy and duplicate-credit checks / rollback
 | SC12a place content · after SC10 | A | Keep the SC4 credit rule; reuse the Puzzle Studio pattern and the Art page |
 | SC13 city that grows + visits · after SC12a | A | Coins only from lessons; no streak; a missed visit comes back; content through City Studio |
 | SC14 learning music · after SC13 | A | Owner uploads licensed tracks; offline cache; dips under voice; families can turn it off |
+| SC16 endless city, SC17 looks real, SC18 real friends · after SC11 | Kakada (B) leads; A does learning, map card and server | Full tickets, owner decisions and stop points: [Endless Koda City](KODA_ENDLESS_CITY_PLAN.md) |
 | SC12b map authoring · last | A + B | Stable activity and map contracts, validation and coordination with C10 |
 
 **SC1-00 local checks** — All 98 tests in the focused pilot baseline passed across 13 files. Vitest emitted two canvas warnings. The shared types and examples passed focused strict TypeScript checks. If a full type check exhausts Node’s default 2 GB heap, use `NODE_OPTIONS=--max-old-space-size=6144 npm run lint` in a POSIX shell.
