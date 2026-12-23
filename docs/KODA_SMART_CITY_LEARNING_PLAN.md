@@ -140,7 +140,8 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 - **Rest:** one minute of slow breathing with Koda, or up to three minutes of listening.
 - **Sounds:** Focus, Relax and Nature groups, Quiet, and loudness. Sounds made on the phone come first; the owner's tracks join through SC14. Sound drops while a voice reads.
 - **Rules:** no coins for time in the room; coins come from reading, as today. It counts in the parent's daily time limit. No visitors, traffic or pop-ups inside. The room follows the time of day.
-- **Proposed, owner to confirm:** Rest beside Read, and opening it from Koda's room as well as the City Library.
+- **Confirmed by the owner (2026-12-23):** keep all 12 sounds, keep Rest, and open the room from both the City Library and Koda's room. Tickets SC15-00 to SC15-07 are on the [ticket board](KODA_SMART_CITY_TEAM_PLAN.md#ticket-board).
+- **Open:** the app's sound switch starts off, so calm and City sounds would be silent until a family turns it on. The owner decides whether it starts on.
 
 ## First playable milestone · SC1–SC3
 
