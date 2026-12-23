@@ -51,3 +51,12 @@ it("keeps each child's timer apart", () => {
   render(<FocusPanel learner="leo" onStudy={vi.fn()} />);
   expect(screen.getAllByRole("button", { name: "5 min" })).toHaveLength(1);
 });
+
+it("offers a book too, but not while a timer is running", () => {
+  const onRead = vi.fn();
+  render(<FocusPanel learner="mia" onStudy={vi.fn()} onRead={onRead} />);
+  fireEvent.click(screen.getByRole("button", { name: "Read a book" }));
+  expect(onRead).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "5 min" }));
+  expect(screen.queryByRole("button", { name: "Read a book" })).toBeNull();
+});

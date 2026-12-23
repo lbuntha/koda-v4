@@ -108,7 +108,7 @@ const FURNITURE_PREVIEW = "world.furniturePreview";
 type AppPanelKey = `app:${string}`;
 const isAppPanel = (open: string): open is AppPanelKey => open.startsWith("app:");
 
-export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace }: {
+export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace }: {
   learner: string;
   /** Buddies who share with this child: the room shows "2 online" only when some are, and a tap lists them. */
   online?: OnlinePresenceView;
@@ -133,6 +133,8 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
   onPlanStep?(step: PlanStep): void;
   /** Open Home's Today's plan (before Home has made today's plan). */
   onOpenPlan?(): void;
+  /** Read a book in the Reading Room, from the desk. */
+  onRead?(): void;
   startSpot?: SpotId;
   startGoal?: string;
   /** Back from Koda Town: Koda comes in through the front door. */
@@ -591,7 +593,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
           /* A whole dance is a real break: study minutes count again from here. */
           onBreak={() => markBreak(learner, SessionTimeAPI.spentToday(learner))} />;
       case "focus":
-        return <FocusPanel learner={learner} onStudy={(on) => room.current?.study(on)} />;
+        return <FocusPanel learner={learner} onStudy={(on) => room.current?.study(on)} onRead={onRead} />;
       case "box":
         return <BoxPanel stored={storedPieces(layout, learner).map((id) => ({ id, label: pieceName(id), picture: <PieceThumb id={id} size={64} /> }))} onTake={(id) => startArranging(id)}
           shopLabel={shopOn ? t("world.home.shop.menu") : undefined} onShop={() => { setShopTarget(undefined); setOpen("shop"); }} />;

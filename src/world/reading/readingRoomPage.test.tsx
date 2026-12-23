@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 const setup = () => {
-  const on = { onBack: vi.fn(), onAllBooks: vi.fn(), onRest: vi.fn() };
+  const on = { onBack: vi.fn(), onAllBooks: vi.fn() };
   render(<ReadingRoomPage learner="mia" {...on} />);
   return on;
 };
@@ -85,12 +85,15 @@ it("opens the full Library from the shelf", () => {
   expect(onAllBooks).toHaveBeenCalled();
 });
 
-it("starts a rest", () => {
-  const { onRest } = setup();
+it("rests from the Rest card, and Back ends the rest, not the room", async () => {
+  const { onBack } = setup();
   tap("Rest");
   tap(/Breathe with Koda/);
-  tap(/Just listen/);
-  expect(onRest.mock.calls).toEqual([["breathe"], ["listen"]]);
+  expect(await screen.findByText("Breathe in")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Read" })).toBeNull();
+  tap("Back");
+  expect(screen.queryByText("Breathe in")).toBeNull();
+  expect(onBack).not.toHaveBeenCalled();
 });
 
 it("offers to turn the family's sound on, only when it is off, and never by itself", () => {
@@ -116,7 +119,7 @@ it("plays and remembers the sound the child picks, and Quiet", () => {
 });
 
 it("stops the sound when the child leaves", () => {
-  const { unmount } = render(<ReadingRoomPage learner="mia" onBack={vi.fn()} onRest={vi.fn()} />);
+  const { unmount } = render(<ReadingRoomPage learner="mia" onBack={vi.fn()} />);
   unmount();
   expect(calmPlayer.stop).toHaveBeenCalled();
 });
@@ -127,4 +130,16 @@ it("puts the book being read first, then new ones near the child's age, finished
   LibraryProgress.set("mid", { stage: "read", rev: 1 });
   expect(readingShelf(books, "en", ctx()).map((b) => [b.book.id, b.state])).toEqual([["mid", "reading"], ["fit", "new"], ["old", "new"], ["done", "done"]]);
   expect(readingShelf(books, "en", ctx(null), 2)).toHaveLength(2);
+});
+
+it("tells the app while a book or a rest is on, so the daily limit waits for it", async () => {
+  const onBusyChange = vi.fn();
+  const { unmount } = render(<ReadingRoomPage learner="mia" onBack={vi.fn()} onBusyChange={onBusyChange} />);
+  tap("Read");
+  tap(/Book a/);
+  expect(onBusyChange).toHaveBeenLastCalledWith(false);
+  tap("Start reading");
+  expect(onBusyChange).toHaveBeenLastCalledWith(true);
+  unmount();
+  expect(onBusyChange).toHaveBeenLastCalledWith(false);
 });

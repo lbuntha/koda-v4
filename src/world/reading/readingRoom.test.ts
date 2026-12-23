@@ -65,6 +65,26 @@ describe("the Reading Room", () => {
     expect(reached).toBe(false);
   });
 
+  it("rests with eyes shut, breathing with the breath it is given, then reads again", () => {
+    const { place, run, pose } = room();
+    run(3);
+    let full = 0;
+    place.setRest(() => full);
+    run(2);
+    const empty = pose().stretch;
+    expect(pose().blink).toBeGreaterThan(0.9);
+    expect(pose().landing).toBeLessThan(0.5);
+    full = 1;
+    run(0.1);
+    expect(pose().stretch).toBeGreaterThan(empty + 0.04);
+    place.tapKoda!();
+    run(0.5);
+    expect(pose().delight).toBeGreaterThan(0.1);
+    place.setRest(null);
+    run(3);
+    expect(pose().landing).toBeGreaterThan(2);
+  });
+
   it("with less motion asked for: already sitting and reading, and quite still", () => {
     const { run, pose, scene } = room(false);
     run(1);

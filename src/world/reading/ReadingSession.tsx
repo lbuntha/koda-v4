@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, Clock3, Music2, VolumeX } from "lucide-react";
 import { KodaFace } from "../../components/KodaFace";
 import type { useCalmSound } from "../../lib/calmSounds";
@@ -14,7 +14,8 @@ import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import type { FocusMinutes } from "../focus";
 import { CalmSoundPanel } from "../panels/CalmSoundPanel";
-import { minutesOf, readFor, runWatch, startWatch, stopWatch, type Stopwatch } from "./stopwatch";
+import { clockText, minutesOf, readFor, type Stopwatch } from "./stopwatch";
+import { useStopwatch } from "./useStopwatch";
 
 const CHIP = "inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
 
@@ -35,8 +36,7 @@ function ReadingClock({ watch, minutes, onUp }: { watch: React.RefObject<Stopwat
       </button>
     );
   }
-  const n = (value: number) => formatNumber(value, language);
-  const time = `${n(Math.floor(seconds / 60))}:${n(seconds % 60).padStart(2, n(0))}`;
+  const time = clockText(seconds, (value) => formatNumber(value, language));
   return (
     <span role="timer" aria-live="off" aria-label={t("world.reading.clock", { time })} className="inline-flex min-h-10 items-center gap-1.5 px-1 text-sm font-bold tabular-nums text-muted">
       <Clock3 className="size-4" aria-hidden />{time}
@@ -68,27 +68,18 @@ export function ReadingSession({ book, minutes, avatar, calm, onAwardXp, onExit 
   const [sounds, setSounds] = useState(false);
 
   /* Time really spent reading: stops while the app is hidden. */
-  const watch = useRef<Stopwatch>(startWatch(Date.now()));
+  const watch = useStopwatch();
   const [limit, setLimit] = useState(minutes);
   /** The "time is up" card, with the minutes read. */
   const [upAt, setUpAt] = useState<number | null>(null);
   const [leave, setLeave] = useState(0);
   /** A book with no questions, read to its end: the same card, with nothing left to keep reading. */
   const [ended, setEnded] = useState(false);
-  useEffect(() => {
-    const seen = () => {
-      watch.current = document.hidden ? stopWatch(watch.current, Date.now()) : runWatch(watch.current, Date.now());
-    };
-    document.addEventListener("visibilitychange", seen);
-    return () => {
-      document.removeEventListener("visibilitychange", seen);
-      stop();
-    };
-  }, []);
-  const timeUp = useCallback(() => {
+  useEffect(() => stop, []);
+  const timeUp = () => {
     setSounds(false);
     setUpAt(minutesOf(readFor(watch.current, Date.now())));
-  }, []);
+  };
   /** On with the book, and no more clock. */
   const keepReading = () => {
     setLimit(null);

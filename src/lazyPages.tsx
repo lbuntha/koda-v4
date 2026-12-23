@@ -107,4 +107,5 @@ export const Deferred: React.FC<{ label: string; children: React.ReactNode }> = 
   </AppErrorBoundary>
 );
 export const KodaHomePage = lazy(() => import("./world/home/KodaHomePage").then((m) => ({ default: m.KodaHomePage })));
+export const ReadingRoomPage = lazy(() => import("./world/reading/ReadingRoomPage").then((m) => ({ default: m.ReadingRoomPage })));
 export const KodaCityPage = lazy(() => import("./world/city/KodaCityPage").then((m) => ({ default: m.KodaCityPage })));

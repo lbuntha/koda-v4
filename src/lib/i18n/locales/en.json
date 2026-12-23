@@ -8584,6 +8584,7 @@
       "focus": {
         "pick": "How long do you want to focus? Koda will study with you.",
         "minutes": "{n} min",
+        "read": "Read a book",
         "studying": "Koda is studying with you. If you leave the app, the timer waits.",
         "stop": "Stop",
         "done": "You focused for {n} minutes. Well done!"
@@ -8999,6 +9000,15 @@
       "finish": "Finish",
       "finished": "You finished the book!",
       "toRoom": "Back to the room",
+      "breatheIn": "Breathe in",
+      "breatheOut": "Breathe out",
+      "breathOf": "Breath {n} of {total}",
+      "closeEyes": "Close your eyes and listen.",
+      "noSoundNow": "No sound is playing.",
+      "stopRest": "Stop resting",
+      "readyToRead": "Ready to read?",
+      "goodRest": "That was a good rest!",
+      "stayHere": "Stay here",
       "groups": {
         "focus": "Focus",
         "relax": "Relax",

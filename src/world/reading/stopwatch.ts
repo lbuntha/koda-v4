@@ -17,3 +17,7 @@ export const runWatch = (w: Stopwatch, now: number): Stopwatch => (w.since === n
 
 /** Whole minutes to tell a child: never "0 minutes". */
 export const minutesOf = (ms: number): number => Math.max(1, Math.round(ms / 60_000));
+
+/** "4:59", with each language's own digits. */
+export const clockText = (seconds: number, digits: (value: number) => string): string =>
+  `${digits(Math.floor(seconds / 60))}:${digits(seconds % 60).padStart(2, digits(0))}`;

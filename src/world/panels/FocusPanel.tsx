@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BookOpen } from "lucide-react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GLASS_NOTE } from "../../skills/kit/world3d/ui/glass";
@@ -29,7 +30,12 @@ const save = (learner: string, s: FocusState | null) => {
  * (`onStudy`: at the desk at home, at a reading table in the Library). Leaving
  * the app pauses the timer. A calm note at the end, and no coins: learning pays.
  */
-export function FocusPanel({ learner, onStudy }: { learner: string; onStudy(on: boolean): void }) {
+export function FocusPanel({ learner, onStudy, onRead }: {
+  learner: string;
+  onStudy(on: boolean): void;
+  /** Another way to focus: a book in the Reading Room (SC15-05). */
+  onRead?(): void;
+}) {
   const { t, language } = useT();
   const [state, setState] = useState<FocusState | null>(() => load(learner));
   const [now, setNow] = useState(() => Date.now());
@@ -91,6 +97,7 @@ export function FocusPanel({ learner, onStudy }: { learner: string; onStudy(on: 
             </GlassButton>
           ))}
         </div>
+        {onRead && <GlassButton wide icon={<BookOpen />} onClick={onRead}>{t("world.home.focus.read")}</GlassButton>}
       </div>
     );
   }

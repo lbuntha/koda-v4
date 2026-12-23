@@ -149,6 +149,7 @@ import {
   ShopPage,
   KodaHomePage,
   KodaCityPage,
+  ReadingRoomPage,
   ShopStudioPage,
   FriendsPage,
   LibraryStudio,
@@ -399,6 +400,20 @@ export default function App() {
   const [cityFrom, setCityFrom] = useState<CityPlaceId | undefined>(undefined);
   /** Where the child chose to go when leaving home (Koda walks there first). */
   const [cityTo, setCityTo] = useState<CityPlaceId | undefined>(undefined);
+  /** Where the Reading Room was entered from, to come out there again; and whether a book or a rest is on. */
+  const [readingFrom, setReadingFrom] = useState<TabId>("home");
+  const [readingBusy, setReadingBusy] = useState(false);
+  const enterReadingRoom = (from: TabId) => {
+    setReadingFrom(from);
+    setActiveTab("reading-room");
+  };
+  const leaveReadingRoom = () => {
+    if (readingFrom === "koda-city") {
+      setCityFrom("library");
+      setCityTo(undefined);
+    } else setHomeStart(null);
+    setActiveTab(readingFrom);
+  };
   /** Where a plan step from the room or the City came from (see startWorldStep). */
   const [worldReturn, setWorldReturn] = useState<WorldReturn | null>(null);
   /** SC3-03: the plan step a City lesson came from, shown at its door on the way back. */
@@ -421,7 +436,7 @@ export default function App() {
   }, [activeTab]);
   /* Koda World's full screen ends when the child leaves Koda World (Market, a lesson, Home). */
   useEffect(() => {
-    if (activeTab !== "koda-home" && activeTab !== "koda-city") exitWorldFullscreen();
+    if (activeTab !== "koda-home" && activeTab !== "koda-city" && activeTab !== "reading-room") exitWorldFullscreen();
   }, [activeTab]);
   useEffect(
     () =>
@@ -533,13 +548,14 @@ export default function App() {
   const appLimit = Boolean(session?.learnerId && rules.countAppTime);
   const accountTab = activeTab === "profile" || activeTab === "settings";
   const inCity = Boolean(session?.learnerId && activeTab === "koda-city");
+  const inReadingRoom = Boolean(session?.learnerId && activeTab === "reading-room");
   const studying = inRound || race !== null || (activeTab === "game" && (
     (learnCategory === "lessons" && (wordGuessOpen || Boolean(khmerPathOpen) || (rebusOpen && rebusDeep))) ||
     (learnCategory === "books" && libraryBookOpen) ||
     (learnCategory === "trace" && traceDeep)
   ));
   const { closed: appClosed, counting } = screenTimePolicy({
-    wholeApp: appLimit, city: inCity, limitReached: capSpent || outsideHours,
+    wholeApp: appLimit, city: inCity || inReadingRoom, limitReached: capSpent || outsideHours,
     accountOpen: accountTab, profileOpen: profileSheetOpen, studying,
   });
   useSessionClock(counting);
@@ -556,7 +572,7 @@ export default function App() {
   const publicScreens: Partial<Record<CityPlaceId, boolean>> = {
     school: schoolLobby,
     shop: activeTab === "shop" && shopPublic,
-    library: learnLobby && learnCategory === "books" && !libraryReaderOpen,
+    library: (learnLobby && learnCategory === "books" && !libraryReaderOpen) || (inReadingRoom && !readingBusy),
     art: learnLobby && learnCategory === "trace" && !traceDeep,
     science: learnLobby && learnCategory === "lessons" && learnSubject === "science",
     funpark: learnLobby && learnCategory === "lessons" && playTogether,
@@ -1226,7 +1242,8 @@ export default function App() {
           </div>
         )}
 
-        {appClosed && !accountTab && activeTab !== "game" ? (
+        {/* A book or a rest already on in the Reading Room is finished first, as in Learn. */}
+        {appClosed && !accountTab && activeTab !== "game" && !(inReadingRoom && readingBusy) ? (
           outsideHours && studyHours
             ? <KodaAsleepScreen opensAt={opensAt} />
             : sessionCap !== null && <DayDoneScreen cap={sessionCap} reason={capReason ?? "parent"} />
@@ -1613,6 +1630,7 @@ export default function App() {
                 onPlace={(id) => setActiveTab(id as TabId)}
                 onShop={() => setActiveTab("shop")}
                 onPlanStep={(step) => startWorldStep(step, { tab: activeTab })}
+                onRead={() => enterReadingRoom(activeTab)}
                 onOpenPlan={() => (homeView.room ? chooseHomeView(session.learnerId!, "plain") : setActiveTab("home"))}
                 onOutside={(to) => {
                   setCityFrom("home");
@@ -1651,6 +1669,7 @@ export default function App() {
                     setShopPublic(true);
                     return setActiveTab("shop");
                   }
+                  if (opens.kind === "books") return enterReadingRoom("koda-city");
                   if (opens.kind === "friends") return setActiveTab("friends");
                   if (opens.kind === "missions" || opens.kind === "soon") return setActiveTab("home");
                   /* Everything else opens in Learn, the same way Home's tiles do: skills stay as they are. */
@@ -1664,9 +1683,27 @@ export default function App() {
                     setSelectedLearnSkillGrade(null);
                     setSelectedLearnSkillId(opens.skill);
                   }
-                  setLearnCategory(opens.kind === "books" ? "books" : opens.kind === "trace" ? "trace" : "lessons");
+                  setLearnCategory(opens.kind === "trace" ? "trace" : "lessons");
                   setActiveTab("game");
                 }}
+              />
+            </Deferred>
+          )}
+
+          {inReadingRoom && session?.learnerId && (
+            <Deferred label="Loading the Reading Room">
+              <ReadingRoomPage
+                key={session.learnerId}
+                learner={session.learnerId}
+                onBack={leaveReadingRoom}
+                onAllBooks={() => {
+                  setInRound(false);
+                  setRebusOpen(false);
+                  setLearnCategory("books");
+                  setActiveTab("game");
+                }}
+                onAwardXp={(earnedXp) => awardXp(earnedXp)}
+                onBusyChange={setReadingBusy}
               />
             </Deferred>
           )}

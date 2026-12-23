@@ -30,6 +30,8 @@ export type TabId =
   | "koda-home"
   /** Koda City: the city outside Koda's house (Koda World). */
   | "koda-city"
+  /** The Reading Room: read or rest with Koda. Entered from the City Library or Koda's desk (Koda World). */
+  | "reading-room"
   // The owner's page for the shop: collections, single items, pictures. system:write, like Admin.
   | "shop-studio"
   // SC10-05: Koda City holidays and events, by country. system:write, like Admin.

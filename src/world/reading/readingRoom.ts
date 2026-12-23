@@ -15,6 +15,11 @@ import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D
 export interface ReadingRoomHandle extends PlaceHandle {
   /** Koda reads (the book up, pages turning), or puts the book in the lap and looks at the child. */
   setReading(on: boolean): void;
+  /**
+   * Koda rests: book in the lap, eyes shut, breathing with `breath` (asked each
+   * frame, 0 empty … 1 full). null: back to the book.
+   */
+  setRest(breath: (() => number) | null): void;
   /** A panel covers the foot of the screen: look lower, so Koda sits above it. */
   makeRoom(on: boolean): void;
   /** Hold one time of day (a preview); null follows the clock again. */
@@ -128,6 +133,9 @@ export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene
   const book = buildOpenBook(kit);
   book.root.rotation.order = "YXZ";
   let reading = true;
+  let breath: (() => number) | null = null;
+  /** 0 awake … 1 resting: eyes shut, the breath deep enough to see. */
+  let calm = 0;
   /** 0 book in the lap, eyes on the child … 1 reading. */
   let held = motion ? 0 : 1;
   let pageTime = 0;
@@ -141,6 +149,11 @@ export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene
     orbit: { target: CAMERA.at, yawLimit: 0.32, minPitch: 0.06, maxPitch: 0.42, zoom: { min: 0.95, max: 1.7 }, bounds: { minX: -0.7, maxX: 0.7, minZ: -0.6, maxZ: 0.6 }, ceiling: ROOM.height - 0.5 },
     setReading(on) {
       reading = on;
+      pageTime = 0;
+      lookUp = 0;
+    },
+    setRest(next) {
+      breath = next;
       pageTime = 0;
       lookUp = 0;
     },
@@ -162,7 +175,8 @@ export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene
       lamp.light(light.lamp);
 
       const pose = koda.step(dt);
-      if (reading && lookUp === 0 && motion) {
+      const open = reading && !breath;
+      if (open && lookUp === 0 && motion) {
         pageTime += dt;
         if (pageTime >= PAGE_SECONDS[pages % PAGE_SECONDS.length] && book.turn()) {
           pageTime = 0;
@@ -173,15 +187,19 @@ export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene
       const page = book.turning();
       /* Every few pages, once the page has settled, a look up at the child. */
       if (page === null && pages > 0 && pages % LOOK_UP_EVERY === 0 && pageTime > 1 && pageTime - dt <= 1) lookUp = LOOK_UP_SECONDS;
-      const up = reading && lookUp === 0;
+      const up = open && lookUp === 0;
       if (lookUp > 0) lookUp = Math.max(0, lookUp - dt);
-      held = motion ? ease(held, up ? 1 : reading ? 0.55 : 0, dt / 0.6) : reading ? 1 : 0;
+      held = motion ? ease(held, up ? 1 : open ? 0.55 : 0, dt / 0.6) : open ? 1 : 0;
+      calm = motion ? ease(calm, breath ? 1 : 0, dt / 1.2) : breath ? 1 : 0;
+      const full = breath && motion ? breath() : 0;
+      /* Tapped while resting, Koda peeks for a moment. */
+      const shut = lookUp > 0 ? 0 : calm;
       const k = held * held * (3 - 2 * held);
 
       const mix = (a: number, b: number) => a + (b - a) * k;
       const forward = mix(LAP.z, HELD.z);
       book.root.visible = pose.sit > 0.6;
-      book.root.position.set(pose.x + Math.sin(pose.yaw) * forward, pose.y + mix(LAP.y, HELD.y), pose.z + Math.cos(pose.yaw) * forward);
+      book.root.position.set(pose.x + Math.sin(pose.yaw) * forward, pose.y + calm * full * 0.02 + mix(LAP.y, HELD.y), pose.z + Math.cos(pose.yaw) * forward);
       book.root.rotation.set(mix(LAP.tilt, HELD.tilt), pose.yaw, 0);
       driveAvatar(avatar, pose, {
         hold: pose.sit * mix(0.8, 1),
@@ -189,6 +207,8 @@ export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene
         landing: pose.nod + k * 3.4,
         headTurn: (pose.headTurn ?? 0) + (motion ? k * 0.07 * Math.sin(clock * 1.3) : 0),
         point: page === null ? pose.point : 0.16 * Math.sin(page * Math.PI),
+        stretch: pose.stretch * (1 + calm * (full * 0.07 - 0.015)),
+        blink: Math.max(pose.blink, shut * 0.94),
         delight: Math.max(pose.delight, lookUp > 0 ? 0.32 * Math.sin((lookUp / LOOK_UP_SECONDS) * Math.PI) : 0),
       });
     },

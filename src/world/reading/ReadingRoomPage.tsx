@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BookOpen, Ear, Leaf, Library, Music2, VolumeX, Wind } from "lucide-react";
 import { useTodayContext } from "../../components/learn/useToday";
 import { KodaFullBody } from "../../components/KodaFullBody";
@@ -24,11 +24,11 @@ import { CalmSoundPanel } from "../panels/CalmSoundPanel";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
 import { ReadingSession } from "./ReadingSession";
+import { REST_MINUTES, RestSession, type RestKind } from "./RestSession";
 import { readingShelf } from "./readingBooks";
 import { buildReadingRoom, type ReadingRoomHandle } from "./readingRoom";
 
 type Panel = "books" | "time" | "rest" | "sound";
-export type RestKind = "breathe" | "listen";
 
 const LANGUAGES: readonly { id: Language; name: string }[] = [{ id: "km", name: "ខ្មែរ" }, { id: "en", name: "English" }];
 const TIMES: readonly (FocusMinutes | null)[] = [...FOCUS_CHOICES, null];
@@ -37,16 +37,17 @@ const FIRST_TIME: FocusMinutes = 10;
 /**
  * SC15-02 · The Reading Room's screen: Koda reading by the window, two choices
  * (Read, Rest) and the sound. Read → which book → how long → the book itself
- * (ReadingSession). Nothing pops up by itself here; it is a place to be calm.
+ * (ReadingSession). Rest → RestSession. Nothing pops up by itself here; it is a place to be calm.
  */
-export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onRest }: {
+export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusyChange }: {
   learner: string;
   onBack(): void;
   /** The full Library. */
   onAllBooks?(): void;
   /** Paid once when a book is finished with its questions, as in the Library. Never for time here. */
   onAwardXp?(amount: number): void;
-  onRest(kind: RestKind): void;
+  /** A book is open or a rest is on: like any lesson, it is finished before the daily limit closes the room. */
+  onBusyChange?(busy: boolean): void;
 }) {
   const { t, language } = useT();
   const avatar = useKodaAvatar();
@@ -63,7 +64,15 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onRest
 
   const [open, setOpen] = useState<Panel | null>(null);
   const shown = usePresence(open);
-  useEffect(() => room.current?.makeRoom(open !== null), [open]);
+  const [rest, setRest] = useState<RestKind | null>(null);
+  const lower = open !== null || rest !== null;
+  useEffect(() => room.current?.makeRoom(lower), [lower]);
+  /* Kept too, for a scene that is still loading when the rest begins. */
+  const breath = useRef<(() => number) | null>(null);
+  const onBreath = useCallback((fullness: (() => number) | null) => {
+    breath.current = fullness;
+    room.current?.setRest(fullness);
+  }, []);
 
   const shelf = useShelf();
   const today = useTodayContext();
@@ -84,7 +93,13 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onRest
   const [minutes, setMinutes] = useState<FocusMinutes | null>(FIRST_TIME);
   const [reading, setReading] = useState(false);
 
-  const back = () => (open === "time" ? setOpen("books") : open ? setOpen(null) : onBack());
+  const busy = reading || rest !== null;
+  const tell = useRef(onBusyChange);
+  tell.current = onBusyChange;
+  useEffect(() => tell.current?.(busy), [busy]);
+  useEffect(() => () => tell.current?.(false), []);
+
+  const back = () => (open === "time" ? setOpen("books") : open ? setOpen(null) : rest ? setRest(null) : onBack());
   const n = (value: number) => formatNumber(value, language);
   const silent = !calm.allowed || calm.sound === "off";
   const soundName = t(calm.sound === "off" ? "world.reading.quiet" : `world.reading.sounds.${calm.sound}`);
@@ -151,11 +166,11 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onRest
       title: t("world.reading.restTitle"),
       body: () => (
         <div className="grid grid-cols-2 gap-2">
-          {([["breathe", Wind, 1], ["listen", Ear, 3]] as const).map(([kind, Icon, length]) => (
-            <button key={kind} type="button" onClick={() => onRest(kind)} className={`${glassTile()} flex min-h-28 flex-col items-center justify-center gap-1 p-3 text-center`}>
+          {([["breathe", Wind], ["listen", Ear]] as const).map(([kind, Icon]) => (
+            <button key={kind} type="button" onClick={() => { setOpen(null); setRest(kind); }} className={`${glassTile()} flex min-h-28 flex-col items-center justify-center gap-1 p-3 text-center`}>
               <Icon className="size-7 text-violet-700" aria-hidden />
               <span className="text-sm font-black leading-tight text-ink">{t(`world.reading.${kind}`)}</span>
-              <span className="text-xs font-bold text-slate-700">{t("world.reading.minutes", { n: n(length) })}</span>
+              <span className="text-xs font-bold text-slate-700">{t("world.reading.minutes", { n: n(REST_MINUTES[kind]) })}</span>
             </button>
           ))}
         </div>
@@ -182,10 +197,11 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onRest
               onReady={(handle) => {
                 room.current = handle;
                 handle.holdPhase(phaseNow.current);
-                handle.makeRoom(open !== null);
+                handle.makeRoom(lower);
+                handle.setRest(breath.current);
               }} />
           </div>
-          {!shown.mounted && !reading && (
+          {!shown.mounted && !reading && !rest && (
             <div data-world-hud className="koda-thought absolute inset-x-3 z-10 mx-auto max-w-md space-y-2" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               {!calm.allowed && calm.sound !== "off" && (
                 <div className="flex justify-center"><GlassButton icon={<Music2 />} onClick={calm.turnOn}>{t("world.reading.turnOn")}</GlassButton></div>
@@ -197,6 +213,8 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onRest
             </div>
           )}
           {reading && book && <ReadingSession key={book.id} book={book} minutes={minutes} avatar={avatar} calm={calm} onAwardXp={onAwardXp} onExit={() => setReading(false)} />}
+          {rest && <RestSession key={rest} kind={rest} calm={calm} covered={shown.mounted !== null} onBreath={onBreath}
+            onSound={() => setOpen("sound")} onRead={() => { setRest(null); setOpen("books"); }} onExit={() => setRest(null)} />}
           {panel && !reading && <GlassPanel key={shown.mounted} title={panel.title} closeLabel={t("common.close")} leaving={shown.leaving} onClose={() => setOpen(null)}>{panel.body()}</GlassPanel>}
         </>
       )}
