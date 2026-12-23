@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpen } from "lucide-react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
-import { GLASS_NOTE } from "../../skills/kit/world3d/ui/glass";
+import { GlassRing } from "../../skills/kit/world3d/ui/GlassRing";
+import { GLASS_TEXT, glassTile } from "../../skills/kit/world3d/ui/glass";
 import { FOCUS_CHOICES, focusDone, focusLeft, pauseFocus, resumeFocus, startFocus, type FocusState } from "../focus";
 
 const keyFor = (learner: string) => `koda.focus.${learner}`;
@@ -89,12 +90,15 @@ export function FocusPanel({ learner, onStudy, onRead }: {
             {t("world.home.focus.done", { n: formatNumber(doneMinutes, language) })}
           </p>
         )}
-        <p className={GLASS_NOTE}>{t("world.home.focus.pick")}</p>
+        <p className={GLASS_TEXT}>{t("world.home.focus.pick")}</p>
         <div className="grid grid-cols-3 gap-2">
           {FOCUS_CHOICES.map((m) => (
-            <GlassButton key={m} primary onClick={() => { setDoneMinutes(null); setNow(Date.now()); update(startFocus(m, Date.now())); }}>
-              {t("world.home.focus.minutes", { n: formatNumber(m, language) })}
-            </GlassButton>
+            <button key={m} type="button" aria-label={t("world.home.focus.minutes", { n: formatNumber(m, language) })}
+              onClick={() => { setDoneMinutes(null); setNow(Date.now()); update(startFocus(m, Date.now())); }}
+              className={`${glassTile()} flex min-h-20 flex-col items-center justify-center text-violet-800`}>
+              <span className="text-3xl font-black leading-none">{formatNumber(m, language)}</span>
+              <span className="mt-1 text-sm font-bold">{t("world.home.focus.minutes", { n: "" }).trim()}</span>
+            </button>
           ))}
         </div>
         {onRead && <GlassButton wide icon={<BookOpen />} onClick={onRead}>{t("world.home.focus.read")}</GlassButton>}
@@ -104,10 +108,12 @@ export function FocusPanel({ learner, onStudy, onRead }: {
   const left = Math.ceil(focusLeft(state, now) / 1000);
   const clock = `${formatNumber(Math.floor(left / 60), language)}:${formatNumber(left % 60, language).padStart(2, formatNumber(0, language))}`;
   return (
-    <div className="space-y-3 text-center">
-      <p className="text-4xl font-black tabular-nums text-violet-800" aria-live="off">{clock}</p>
-      <p className="text-sm font-semibold text-slate-700">{t("world.home.focus.studying")}</p>
-      <GlassButton onClick={() => update(null)}>{t("world.home.focus.stop")}</GlassButton>
+    <div className="flex flex-col items-center gap-3 text-center">
+      <GlassRing size={128} tone="violet" label={clock} percent={(focusLeft(state, now) / (state.minutes * 60_000)) * 100}>
+        <span className="text-3xl font-black tabular-nums text-violet-800">{clock}</span>
+      </GlassRing>
+      <p className={GLASS_TEXT}>{t("world.home.focus.studying")}</p>
+      <GlassButton wide onClick={() => update(null)}>{t("world.home.focus.stop")}</GlassButton>
     </div>
   );
 }

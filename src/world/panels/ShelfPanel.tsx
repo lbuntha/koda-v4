@@ -1,3 +1,5 @@
+import { Sparkles } from "lucide-react";
+import { GlassEmpty } from "../../skills/kit/world3d/ui/GlassEmpty";
 import { useT } from "../../lib/i18n";
 import { CoinLedger } from "../../lib/coinLedger";
 import { KINDS, useShopItems, useShopTick, wearItem, wornItem } from "../../lib/shop";
@@ -5,7 +7,7 @@ import { isWearable } from "../../lib/wardrobe";
 import { useSession } from "../../lib/sync";
 import { useItemName } from "../../components/shop/itemName";
 import { ShopItemPicture } from "../../components/shop/ShopPage";
-import { GLASS_NOTE, GLASS_PRIMARY, GLASS_SECONDARY, glassTile } from "../../skills/kit/world3d/ui/glass";
+import { GLASS_PRIMARY, GLASS_SECONDARY, glassTile } from "../../skills/kit/world3d/ui/glass";
 
 /**
  * The collection shelf: every kept thing the child owns that is not clothing
@@ -20,7 +22,7 @@ export function ShelfPanel({ learner }: { learner: string }) {
   const owned = CoinLedger.ownedIds(learner);
   const things = useShopItems().filter((item) => KINDS[item.kind].keep && !isWearable(item.kind) && owned.has(item.id));
 
-  if (!things.length) return <p className={`${GLASS_NOTE} text-center`}>{t("world.home.shelf.empty")}</p>;
+  if (!things.length) return <GlassEmpty icon={<Sparkles />} tint="pink" text={t("world.home.shelf.empty")} />;
   return (
     <ul className="grid grid-cols-3 gap-2">
       {things.map((item) => {

@@ -19,7 +19,7 @@ import { ShopAPI, buyItem, useDressAccess } from "../../lib/shop";
 import { playSound } from "../../utils/audio";
 import { PieceThumb } from "./PieceThumb";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
-import { RoomMenu } from "./RoomMenu";
+import { RoomMenu, roomBadge } from "./RoomMenu";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
@@ -837,7 +837,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
               onClose={open === "play" ? () => setDressFromPlay(false) : closePanel} />}
             {!dressing && shown.mounted && shown.mounted !== "wardrobe" && (
               /* A glass pop-up over the room (never a full-width sheet): Koda and the room stay in view round it. */
-              <GlassPanel leaving={shown.leaving} title={panelTitle(shown.mounted)} closeLabel={t("world.home.close")} onClose={closePanel}>
+              <GlassPanel leaving={shown.leaving} title={panelTitle(shown.mounted)} badge={roomBadge(shown.mounted)} closeLabel={t("world.home.close")} onClose={closePanel}>
                 {panel(shown.mounted)}
               </GlassPanel>
             )}

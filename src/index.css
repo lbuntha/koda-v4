@@ -525,6 +525,18 @@ html.theme-light,
   border: 1px solid rgba(255, 255, 255, 0.7);
 }
 
+/* A pop-up with a message to read: near-white, so words and buttons stay clear
+   over any room. Tiles and pills inside turn soft violet to stand out on it. */
+.koda-glass-clear {
+  background: rgba(255, 255, 255, 0.97);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.koda-glass-clear .koda-glass-chip {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+
 @keyframes haptic-pop {
   0% {
     transform: scale(1.0);

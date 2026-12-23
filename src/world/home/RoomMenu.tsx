@@ -1,4 +1,5 @@
 import { ArrowRight, LayoutGrid, Moon, Move, Shirt, ShoppingBag, Sparkles, Timer, ToyBrick, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { GlassMenu, type GlassMenuItem, type GlassMenuSection, type GlassTint } from "../../skills/kit/world3d/ui/GlassMenu";
 import { useWorldPlanSummary } from "../panels/PlanPanel";
@@ -18,6 +19,13 @@ const TO_DO: readonly { spot: SpotId; icon: typeof Shirt; tint: GlassTint }[] = 
   { spot: "bed", icon: Moon, tint: "sky" },
   { spot: "box", icon: ToyBrick, tint: "pink" },
 ];
+
+/** The picture beside the title of a message pop-up: the same one as its tile in the menu. */
+const WITH_BADGE: readonly string[] = ["focus", "bed", "shelf", "box"];
+export function roomBadge(id: string): { icon: ReactNode; tint: GlassTint } | undefined {
+  const item = WITH_BADGE.includes(id) ? TO_DO.find((x) => x.spot === id) : undefined;
+  return item && { icon: <item.icon className="size-6" />, tint: item.tint };
+}
 
 /** Places outside the room shown before the "+n" chip. */
 const PLACES_SHOWN = 2;

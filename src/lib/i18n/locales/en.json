@@ -8412,7 +8412,6 @@
       "noOwned": "No items here yet. Try the Shop.",
       "noSale": "No new items here. Try My Items.",
       "title": "Try on outfits",
-      "turn": "Turn Koda",
       "undo": "Undo preview",
       "review": "Review {name}",
       "hint": "Tap an item to try it on for free."
@@ -8695,7 +8694,7 @@
       "planNotYet": "Today's plan is made on Home. Have a look there first.",
       "openPlan": "Open Home",
       "bed": {
-        "note": "Koda can have a rest. Tap to put Koda to bed.",
+        "note": "Koda is ready for a rest.",
         "sleeping": "Shh… Koda is sleeping.",
         "sleep": "Go to sleep",
         "wake": "Wake up"

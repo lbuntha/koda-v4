@@ -1,7 +1,9 @@
 import React, { useEffect, useState, type ReactNode } from "react";
 import { MoreHorizontal, X } from "lucide-react";
 import { usePresence } from "./usePresence";
-import { GLASS_CLOSE } from "./glass";
+import { GLASS_CLOSE, GLASS_TINT, type GlassTint } from "./glass";
+
+export type { GlassTint };
 
 const corner = { bottom: "calc(0.75rem + env(safe-area-inset-bottom))" };
 
@@ -14,15 +16,6 @@ export function FloatingButton({ label, icon, open, onClick }: { label: string; 
     </button>
   );
 }
-
-/** The soft colour behind an item's icon. Never yellow: it is hard to read. */
-export type GlassTint = "violet" | "sky" | "pink" | "emerald";
-const TINT: Record<GlassTint, string> = {
-  violet: "bg-violet-100 text-violet-700",
-  sky: "bg-sky-100 text-sky-700",
-  pink: "bg-pink-100 text-pink-700",
-  emerald: "bg-emerald-100 text-emerald-700",
-};
 
 /** One thing the menu offers. Only `id` and `label` are needed; the rest is how it looks. */
 export interface GlassMenuItem<I extends string> {
@@ -104,7 +97,7 @@ export function GlassMenu<I extends string>({ label, title, icon, sections, onPi
   let n = 0;
   const stagger = () => ({ "--i": n++ }) as React.CSSProperties;
   const iconBox = (item: GlassMenuItem<I>, size = "size-11") =>
-    item.icon ? <span className={`grid ${size} shrink-0 place-items-center rounded-2xl ${TINT[item.tint ?? "violet"]}`}>{item.icon}</span> : null;
+    item.icon ? <span className={`grid ${size} shrink-0 place-items-center rounded-2xl ${GLASS_TINT[item.tint ?? "violet"]}`}>{item.icon}</span> : null;
   const dot = <span aria-hidden className="inline-block size-2 shrink-0 rounded-full bg-rose-500" />;
 
   const section = (group: GlassMenuSection<I>, g: number) => {
