@@ -94,7 +94,7 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | [ ] SC8 | Traffic and transport (B · Kakada, phone reviewed, integrated) | Safe crossings, buses and other travel choices preserve the selected task and direct start. |
 | [x] SC9 | Recommendations, reflection and growth (A; closed 2026-12-21, live `4e910cad`) | Suggestions explain why a step matters. Private summaries distinguish practice, correction and later retention. |
 | [x] SC10 | Time and events, rule-based; weather skipped by the owner (A, closed 2026-12-22) | Seasonal activities are optional. Required work stays available outside events and opening hours. |
-| [ ] SC11 | District loading and simulation at scale (A + B, after SC6 and SC8) | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
+| [ ] SC11 | District loading and simulation at scale (Kakada built SC11-00 and 01; A finishes 02 to 04 from 2026-12-23) | Profile crowded routes and map transitions on reference phones. Record frame time, load time and memory against baseline. |
 | [ ] SC12a | City Studio: place content (A, after SC10) | Built 2026-12-22, phone check pending. Authors add facts and short tasks per place in every content language (a list the admin grows; a child sees only their chosen language), with a topic, age range and Art picture. They preview and publish without changing learner records. The 20 sign facts move here, and the SC4 credit rule holds. |
 | [ ] SC12b | City Studio: maps and activities (A + B, last) | Authors can assign approved activities, preview routes, validate content and publish or roll back a revision without changing learner records. Coordinate with C10. |
 | [ ] SC13 | A city that grows and visits that come and go (A; added and built 2026-12-22, SC13-00..04 done, owner phone check pending) | A child has a reason to return each day. What they learned today grows a place overnight, a visitor or event is in the city for today only, and the evening shows what is coming tomorrow. A missed visit comes back later, nothing shrinks, and there is no streak. Each visit is a real lesson with 2–5 questions. Coins come only from that lesson. |
@@ -207,27 +207,27 @@ Each person works down their own list and never waits for the other inside a lis
 
 | Order | Task | Can start | Works in | Done alone when |
 | --- | --- | --- | --- | --- |
-| K1 | SC11-02 to SC11-04 · City speed | Now | `cityScene.ts`, `districtBlocks.ts`, `scripts/sc11/` | Three runs per version recorded, slow opening explained or fixed, phone numbers written down |
-| K2 | SC8-05 · Street sounds | Now | `cityScene.ts`, `plazaBus.ts`, `crossingView.ts`, `CITY_SOUNDS` | Tick, bell, doors and engine play near Koda, are silent under voice, and appear in Settings |
-| K3 | SC16-00 · The shape and three samples | Now | `endless/types.ts`, `endless/samples.ts` | On main after Buntha's review (**meeting point 1**) |
-| K4 | SC17-00 · One real-looking street | Now, on its own test page | `kit/world3d`, `previews/` | Day and night screenshots at 390px ready for the owner |
-| K5 | SC16-01 · Make neighbourhoods | After K3 | `endless/generate.ts` | 1,000 neighbourhoods pass the tests, with no 3D needed |
-| K6 | SC16-02, SC16-03 · Join and load them | After K1 and K5 | `cityScene.ts`, `endless/` | Koda walks out and back over 100 neighbourhoods and memory stays flat (**meeting point 2**) |
-| K7 | SC16-04, SC16-05 · Long trips, people, traffic | After the owner's go | `endless/`, `residents.ts`, `plazaBus.ts` | Home and the bus work from anywhere, and people stay within budget |
-| K8 | SC17-01 to SC17-03 · Buildings, light, people's activities | After the owner approves K4 | `kit/world3d` | Each piece shown on the test page, then used by the generator |
-| K9 | SC18-04 · Test page for 0, 2, 8 and many friends | After K6 | `previews/` | Made-up friends walk, meet at a door and disappear cleanly |
+| K1 | SC8-05 · Street sounds | Now | `cityScene.ts`, `plazaBus.ts`, `crossingView.ts`, `CITY_SOUNDS` | Tick, bell, doors and engine play near Koda, are silent under voice, and appear in Settings |
+| K2 | SC16-00 · The shape and three samples | Now | `endless/types.ts`, `endless/samples.ts` | On main after Buntha's review (**meeting point 1**) |
+| K3 | SC17-00 · One real-looking street | Now, on its own test page | `kit/world3d`, `previews/` | Day and night screenshots at 390px ready for the owner |
+| K4 | SC16-01 · Make neighbourhoods | After K2 | `endless/generate.ts` | 1,000 neighbourhoods pass the tests, with no 3D needed |
+| K5 | SC16-02, SC16-03 · Join and load them | After K4 and B0 | `cityScene.ts`, `endless/` | Koda walks out and back over 100 neighbourhoods and memory stays flat (**meeting point 2**) |
+| K6 | SC16-04, SC16-05 · Long trips, people, traffic | After the owner's go | `endless/`, `residents.ts`, `plazaBus.ts` | Home and the bus work from anywhere, and people stay within budget |
+| K7 | SC17-01 to SC17-03 · Buildings, light, people's activities | After the owner approves K3 | `kit/world3d` | Each piece shown on the test page, then used by the generator |
+| K8 | SC18-04 · Test page for 0, 2, 8 and many friends | After K5 | `previews/` | Made-up friends walk, meet at a door and disappear cleanly |
 
 **Buntha · learning side**
 
 | Order | Task | Can start | Works in | Done alone when |
 | --- | --- | --- | --- | --- |
+| B0 | SC11-02 to SC11-04 · City speed (taken over from Kakada, 2026-12-23) | Now | `districtBlocks.ts`, `scripts/sc11/`, `docs/SC11-performance.md` | Three runs per version recorded, the slow opening explained or fixed, phone numbers written down. Closes SC11 |
 | B1 | Phone checks: Shop, City sounds, Reading Room, SC12a, SC13 | When the Shop is live | none | Each one is passed or has a written problem |
 | B2 | SC14-00 · Music server | Now | `server/` | Upload, licence check and owner-only publish pass their tests |
 | B3 | SC14-01, SC14-02 · Music Studio and player | After B2 | `src/lib/music`, admin pages | The owner uploads a track and hears it on a phone, also offline |
 | B4 | Answer D1 to D4 | Now | this page | Four answers written in the table above |
-| B5 | SC16-06 · A lesson in each neighbourhood | After K3 and D1 | `learning/`, `program/`, `server/` | Works with the three samples: opens once a day, right on two devices, no pay for walking |
+| B5 | SC16-06 · A lesson in each neighbourhood | After K2 and D1 | `learning/`, `program/`, `server/` | Works with the three samples: opens once a day, right on two devices, no pay for walking |
 | B6 | SC16-07 · My map | After B5 | `program/`, `en.json`, `km.json` | The map card works with the samples in both languages, offline |
-| B7 | SC18-01 · Friends' neighbourhood on the server | After K3, D2 and D3 | `server/`, `src/lib/presence/` | Privacy tests pass, and older apps still work |
+| B7 | SC18-01 · Friends' neighbourhood on the server | After K2, D2 and D3 | `server/`, `src/lib/presence/` | Privacy tests pass, and older apps still work |
 | B8 | SC18-03 · Wave and Hello | After B7 | `server/`, `src/components/friends/` | Two test accounts wave on the City as it is today |
 | B9 | SC18-05 · Load test | After B7 | test copy only | 100 to 200 phones measured |
 
@@ -235,12 +235,12 @@ Each person works down their own list and never waits for the other inside a lis
 
 | # | When | What you do together |
 | --- | --- | --- |
-| 1 | K3 ready | Buntha reviews the shape. After this both lists run alone |
-| 2 | K4 and K6 ready | **The owner walks it on a phone: go or no-go** |
-| 3 | K7, B5 and B6 ready | Replace the samples with real neighbourhoods. SC14-03, SC16-08 and SC17-04 checks |
-| 4 | K9, B7 and B8 ready | SC18-02 and SC18-06: two phones, two test children |
+| 1 | K2 ready | Buntha reviews the shape. After this both lists run alone |
+| 2 | K3 and K5 ready | **The owner walks it on a phone: go or no-go** |
+| 3 | K6, B5 and B6 ready | Replace the samples with real neighbourhoods. SC14-03, SC16-08 and SC17-04 checks |
+| 4 | K8, B7 and B8 ready | SC18-02 and SC18-06: two phones, two test children |
 
-**If someone is stuck:** Kakada moves to K4 or K2, which need nobody. Buntha moves to B2 or B3, which need nobody. Launch work (Khmer, parents, grade 1–6 maths and reading) comes before K7 to K9 and B5 to B9 if one person has both.
+**If someone is stuck:** Kakada moves to K3 or K1, which need nobody. Buntha moves to B2 or B3, which need nobody. Launch work (Khmer, parents, grade 1–6 maths and reading) comes before K6 to K8 and B5 to B9 if one person has both.
 
 ### SC16 · A city without an end
 
@@ -297,7 +297,7 @@ Use the SC11 benchmark on the same phones each time, three runs, median kept. Th
 
 | Files | Owner |
 | --- | --- |
-| `src/world/city/endless/`, `cityScene.ts`, `districtBlocks.ts`, `townBlocks.ts`, `residents.ts`, `plazaBus.ts`, building parts in `kit/world3d` | Kakada |
+| `src/world/city/endless/`, `cityScene.ts`, `districtBlocks.ts` (Buntha's until B0 is done), `townBlocks.ts`, `residents.ts`, `plazaBus.ts`, building parts in `kit/world3d` | Kakada |
 | `src/world/city/learning/`, `program/`, `studio/`, `KodaCityPage.tsx`, `src/lib/presence/`, `server/` | Buntha |
 | `endless/types.ts`, `cityLayout.ts`, `cityRegistry.ts`, `en.json`, `km.json` | Tell the other first, then a small change on its own |
 
@@ -315,8 +315,8 @@ Kakada works on the `kakada` branch and merges main often. Pushing there runs th
 
 ### First steps
 
-- **Kakada:** merge main into `kakada`, read this section and [SC11 results](SC11-performance.md), then start K1. Write K3 early, because it lets Buntha's B5 to B7 begin.
-- **Buntha:** start B1 and B2, and answer D1 to D4.
+- **Kakada:** merge main into `kakada` and read this section. SC11 is no longer yours. Start with K1 (street sounds), then K2 (the shape and three samples), which lets Buntha's B5 to B7 begin. Then K3 (one real-looking street) and K4 (make neighbourhoods).
+- **Buntha:** finish B0, start B1 and B2, and answer D1 to D4.
 
 ## First playable milestone · SC1–SC3
 
