@@ -24,7 +24,7 @@ For an existing checkout, check `git status` first. Preserve outstanding work be
 
 | Stage | A · SC1 | B · SC2 |
 | --- | --- | --- |
-| Current (2026-12-21) | SC4 closed and live at `8e23bd75`. A starts SC9 (tickets below). | Kakada builds SC5, then SC6, then SC8. |
+| Current (2026-12-23) | SC13 and SC15 are live; the owner's phone checks are open. SC14 learning music is next. | SC5, SC6 and SC8-00..04 are done. Kakada finishes SC11 (SC11-02..04), then SC8-05 street sounds. |
 | Independent work | SC1-05 wiring and SC1-06 acceptance without travel | SC2-01 routing, SC2-02 controls, SC2-03 trip lifecycle, SC2-04 navigation tests |
 | SC2-05 joint integration | Bind the selected activity and revalidate it before launch | Connect travel controls and trip results, then verify with A |
 | After SC2 acceptance | SC3 arrival, queues and progress | Review navigation compatibility and assist with device checks |
@@ -153,11 +153,16 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC13-06 | A | SC13-01 | Done (2026-12-22), phone check pending. Owner idea 2026-12-22: the "missed you" look. After a few days without learning at a place, it looks thirsty (drooping leaves, a dry garden). It never loses a stage and shows no message. The first new lesson there perks it up with a small animation. The number of days comes from a Koda World setting. Tests: no stage loss, it perks up once, reduced motion is respected. |
 | SC13-07 | A | SC13-01 | Done (2026-12-22), phone check pending. Owner idea 2026-12-22: the "My growing things" card. One kit glass card lists every growing object with its picture and % grown (stage ÷ final stage), marks "grows tonight", and tapping an object walks to its place. English and Khmer, 390px phone, offline. |
 | SC13-08 | A | SC13-01 | Planned (owner, 2026-12-22): the shared City sound kit `kit/world3d/sound`, with short sounds made on the phone (no files, offline). It follows `sound_chimes` and stays quiet while Koda speaks. SC13 sounds: a sparkle for the mint outline, a chime for the morning reveal, a perk-up sound and a visitor welcome. Tests: the sound switch is off means silence, and nothing plays while speaking. |
-| SC13-08a | A | SC13-08 plan | ✔ Built 2026-12-23, local (`objectSounds.ts`, `worldSounds.ts`; street code calls `options.sounds?.play("bell", position)`): the kit part `kit/world3d/sound`. One data table (sound, style A and B, level), a player that takes an object's position and Koda's position and fades with distance, a limit on sounds at once, silent while Koda speaks, while the app is hidden, or when `soundEnabled` is off. Shares the voice-dip rule with `src/lib/calmSounds`. No city code in the kit. |
-| SC13-08b | A | SC13-08a | ✔ Built 2026-12-23, local (`program/growthSounds.ts`): connect the growing city in `cityScene.ts`: mint outline, morning reveal, a thirsty place perking up, a visitor arriving (`showVisit`). Each plays once per event, never on reload. |
-| SC13-08c | A | SC13-08a | ✔ Built 2026-12-23 (`src/lib/citySounds.ts`, `components/citySounds`; only sounds the City plays are listed, so SC8-05 adds its ids to `CITY_SOUNDS`): settings. Admin → Koda World: each sound on/off, starting style and loudness. User Settings: City sounds on/off, loudness, style; synced per child like `calmSound`. A sound Admin turned off is hidden. English and Khmer, 390px. |
+| SC13-08a | A | SC13-08 plan | ✔ Built 2026-12-23, live as `db307eda` (`objectSounds.ts`, `worldSounds.ts`; street code calls `options.sounds?.play("bell", position)`): the kit part `kit/world3d/sound`. One data table (sound, style A and B, level), a player that takes an object's position and Koda's position and fades with distance, a limit on sounds at once, silent while Koda speaks, while the app is hidden, or when `soundEnabled` is off. Shares the voice-dip rule with `src/lib/calmSounds`. No city code in the kit. |
+| SC13-08b | A | SC13-08a | ✔ Built 2026-12-23, live as `db307eda` (`program/growthSounds.ts`): connect the growing city in `cityScene.ts`: mint outline, morning reveal, a thirsty place perking up, a visitor arriving (`showVisit`). Each plays once per event, never on reload. |
+| SC13-08c | A | SC13-08a | ✔ Built 2026-12-23, live as `db307eda` (`src/lib/citySounds.ts`, `components/citySounds`; only sounds the City plays are listed, so SC8-05 adds its ids to `CITY_SOUNDS`): settings. Admin → Koda World: each sound on/off, starting style and loudness. User Settings: City sounds on/off, loudness, style; synced per child like `calmSound`. A sound Admin turned off is hidden. English and Khmer, 390px. |
 | SC13-08d | A | SC13-08b, SC13-08c, SC8-05 | Planned 2026-12-23: checks (sound off, voice, hidden app, far objects, offline, City speed), then the owner's phone check. |
-| SC8-05 | Kakada | SC13-08a | Planned (owner, 2026-12-22): street sounds through the shared City sound kit: a crossing tick while the walk light is on, a bus bell on arrival, doors, and a low engine hum only while riding. Only sounds near Koda play, and none loop forever. |
+| SC11-00 | Kakada | SC6, SC8-04 | Done by Kakada (`ebe8f3a7`, 2026-12-23): route and map transition benchmark, `/scripts/sc11/index.html`. |
+| SC11-01 | Kakada | SC11-00 | Done by Kakada (`ccb5d05b`, 2026-12-23), live on the VPS with `db307eda`: nearby town blocks load, far ones unload, and far residents are simpler. Results so far are one run in desktop Chrome: 14% less town buffer space, but mixed load times. See [SC11 results](SC11-performance.md). |
+| SC11-02 | Kakada | SC11-01 | Next: find why the first load and the switch to revision 2 were slower in that run (729.6 to 1123.7 ms, and 939.0 to 1338.3 ms). Run the benchmark at least three times per version and compare medians, so a real slowdown is told apart from noise. Fix it if it is real. |
+| SC11-03 | Kakada | SC11-02 | Planned: larger resident and activity workloads. Check shadows, fast camera moves, bus travel, map return, reduced motion and starting a lesson directly. |
+| SC11-04 | Kakada with A | SC11-03 | Planned: the benchmark on real phones against the baseline, three runs each, median kept. Include one low-cost Android phone, then the owner's phone check. Closes SC11. |
+| SC8-05 | Kakada | SC13-08a..c (done, live), after SC11 | Next after SC11: street sounds through the shared City sound kit. The sounds already exist in [worldSounds.ts](../src/skills/kit/world3d/sound/worldSounds.ts); the street only has to play them with `options.sounds?.play(id, position)`. A crossing tick while the walk light is on, a bus bell on arrival, doors, and a low engine hum only while riding. Add each played id to `CITY_SOUNDS` in [citySounds.ts](../src/lib/citySounds.ts), with its English and Khmer name, so Admin and users can set it. Only sounds near Koda play, and none loop forever. |
 | SC14-00 | A | SC13 | Planned: learning music server (MU-0 in [Learning music](LEARNING_MUSIC_PLAN.md)). `music_tracks` stores uploads in music quality with a licence field, drafts, published and off. Only the owner publishes. |
 | SC14-01 | A | SC14-00 | Planned: Music Studio (MU-1). Upload, details, phone-sized preview, publish, and mood assignment per place, Read and lesson subject. |
 | SC14-02 | A | SC14-01 | Planned: the shared music player (MU-2). Offline cache with a cap, Wi-Fi by default, dips under speech, voice clips, book audio and SC13-08 sounds, plus family and child on/off. |
@@ -170,7 +175,7 @@ Use **In progress → Review → Verified** in GitHub pull requests. Record bloc
 | SC15-05 | A | SC15-03 | ✔ Built 2026-12-23: the ways in. Go in at the City Library opens the Reading Room and Back returns to that door; All books opens the full Library. At Koda's desk, Focus time has Read a book and Back returns to the room. All time in the room counts once in the daily limit, like the City; a book or rest already on is finished first. |
 | SC15-06 | A | SC15-03..05 | In progress. Live on the VPS as 1d682469. Owner tried it on a phone 2026-12-23: "it look good". Checked 2026-12-23: a whole book to its stars with no internet, no 3D, Rest in Khmer (browser); limit reached while reading, each child's own page and sound (tests). Fixed: reward pop-ups now wait until the book is closed. Still open: an iPhone's silent switch (owner). |
 | SC15-07 | A | SC15-06, SC14-02 | Planned, later: Admin chooses which sounds are offered and the starting one, and the owner's own tracks join the list. |
-| SC15-08 | A | SC15-06 | ✔ Built 2026-12-23, local (owner agreed): the Reading Room window follows the chosen sound. Rain falls only with the rain sound; other sounds show a clear window. |
+| SC15-08 | A | SC15-06 | ✔ Built 2026-12-23, live as `db307eda` (owner agreed): the Reading Room window follows the chosen sound. Rain falls only with the rain sound; other sounds show a clear window. |
 
 ## Review and handoff
 
@@ -197,13 +202,13 @@ Privacy and duplicate-credit checks / rollback
 | Phase | Lead (other developer reviews) | Dependency to resolve before implementation |
 | --- | --- | --- |
 | SC4 objects | A (taken over from B on 2026-12-21) | Reuse the SC3 interaction and completion rules |
-| SC5 camera and UI · now | Kakada (B) | Validate the SC3 arrival states across devices |
-| SC6 resident schedules · after SC5 | Kakada (B) | Preserve SC3 doorway and pedestrian clearance |
+| SC5 camera and UI · done | Kakada (B) | Validate the SC3 arrival states across devices |
+| SC6 resident schedules · done | Kakada (B) | Preserve SC3 doorway and pedestrian clearance |
 | SC7 study together · when the owner resumes M3.2 | A | Explicit M3.2 resumption and approved buddy safeguards |
-| SC8 transport · after SC6 | Kakada (B) | Reuse SC2 routing and SC3 waiting behavior |
-| SC9 growth feedback · now | A | Use verified SC1 progress and later review evidence |
-| SC10 events · after SC9 | A | Preserve access to SC1 work and SC4 activities |
-| SC11 scale · after SC6 and SC8 | A + B | Compare with baselines captured from SC1 onward |
+| SC8 transport · SC8-05 sounds left, after SC11 | Kakada (B) | Reuse SC2 routing and SC3 waiting behavior |
+| SC9 growth feedback · done | A | Use verified SC1 progress and later review evidence |
+| SC10 events · done | A | Preserve access to SC1 work and SC4 activities |
+| SC11 scale · now | Kakada (B), phone checks with A | Compare with baselines captured from SC1 onward |
 | SC12a place content · after SC10 | A | Keep the SC4 credit rule; reuse the Puzzle Studio pattern and the Art page |
 | SC13 city that grows + visits · after SC12a | A | Coins only from lessons; no streak; a missed visit comes back; content through City Studio |
 | SC14 learning music · after SC13 | A | Owner uploads licensed tracks; offline cache; dips under voice; families can turn it off |
