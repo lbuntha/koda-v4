@@ -8412,8 +8412,7 @@
       "noOwned": "No items here yet. Try the Shop.",
       "noSale": "No new items here. Try My Items.",
       "title": "Try on outfits",
-      "left": "Turn Koda left",
-      "right": "Turn Koda right",
+      "turn": "Turn Koda",
       "undo": "Undo preview",
       "review": "Review {name}",
       "hint": "Tap an item to try it on for free."

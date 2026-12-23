@@ -1,7 +1,7 @@
 import { useShop, type RoomTheme } from "../../lib/shop";
 import type { KodaMove } from "../kodaMove";
 import { KodaFullBody } from "../KodaFullBody";
-import { Footprints, Rabbit, RotateCcw, RotateCw } from "lucide-react";
+import { Footprints, Rabbit, Rotate3d } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import type { Outfit } from "../../lib/wardrobe";
 import type { MascotState } from "../../lib/kodaFace";
@@ -47,14 +47,9 @@ export function OutfitPreview({ theme, label, outfit, avatar, pose, move, onPick
     <Suspense fallback={fallback}>
       <DressingRoom key={activeTheme} theme={activeTheme} onPick={onPick} onReady={setRoom} onLost={() => setRoom(null)} label={label} outfit={colors} previewAvatar={character} pose={pose} move={activity ? move : preview} fallback={fallback} />
     </Suspense>
-    {!activity && room?.turnKoda && <>
-      {([-1, 1] as const).map(sign => {
-        const Icon = sign === -1 ? RotateCcw : RotateCw;
-        return <button key={sign} type="button" aria-label={t(sign === -1 ? "shop.tryOn.left" : "shop.tryOn.right")}
-          className={`absolute ${onPick ? "top-2" : "top-1/2 -translate-y-1/2"} grid size-11 place-items-center rounded-full bg-white/95 text-violet-800 shadow-md active:scale-95 ${sign === -1 ? "left-2" : "right-2"}`}
-          onClick={() => room.turnKoda?.(sign * Math.PI / 4)}><Icon size={20} aria-hidden /></button>;
-      })}
-    </>}
+    {!activity && room?.turnKoda && <button type="button" title={t("shop.tryOn.turn")} aria-label={t("shop.tryOn.turn")}
+      className={`absolute right-2 ${onPick ? "top-2" : "top-1/2 -translate-y-1/2"} grid size-11 place-items-center rounded-full bg-white/95 text-violet-800 shadow-md active:scale-95`}
+      onClick={() => room.turnKoda?.(Math.PI / 4)}><Rotate3d size={22} aria-hidden /></button>}
     {!activity && room && <div className="absolute inset-x-2 bottom-2 flex justify-between">
       {(["walk", "run"] as const).map(action => {
         const Icon = action === "walk" ? Footprints : Rabbit;
