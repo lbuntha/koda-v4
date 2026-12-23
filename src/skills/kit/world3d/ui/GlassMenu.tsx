@@ -53,6 +53,9 @@ export interface GlassMenuSection<I extends string> {
   show?: number;
 }
 
+/** Tiles go three across; a last row of one or two fills the width, so there is never a gap. */
+const tileSpan = (i: number, n: number) => (i < n - (n % 3) ? "col-span-2" : n % 3 === 2 ? "col-span-3" : "col-span-6");
+
 const HEADING = "px-1 text-xs font-black uppercase tracking-wide text-violet-900/70";
 
 /**
@@ -171,15 +174,15 @@ export function GlassMenu<I extends string>({ label, title, icon, sections, onPi
       }
     };
     const list =
-      look === "tiles" ? "grid grid-cols-3 gap-2" :
+      look === "tiles" ? "grid grid-cols-6 gap-2" :
       look === "buttons" ? "grid grid-flow-col auto-cols-fr gap-2" :
       look === "chips" ? "flex flex-wrap gap-2" : "flex flex-col gap-1";
     return (
       <section key={g} className="flex flex-col gap-2.5">
         {group.title && <h3 className={HEADING}>{group.title}</h3>}
         <ul role="menu" aria-label={group.title ?? label} className={list}>
-          {items.map((item) => (
-            <li key={item.id} role="none" className="koda-item-in" style={stagger()}>{cell(item)}</li>
+          {items.map((item, i) => (
+            <li key={item.id} role="none" className={`koda-item-in ${look === "tiles" ? tileSpan(i, items.length) : ""}`} style={stagger()}>{cell(item)}</li>
           ))}
           {hidden > 0 && (
             <li role="none" className="koda-item-in" style={stagger()}>

@@ -77,7 +77,8 @@ describe("Koda's Home", () => {
     open();
     expect(screen.queryByRole("menuitem", { name: "Dress up" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "My room" }));
-    for (const name of ["Dress up", "My character", "My collection", "Focus time", "Bedtime", "Toy box"]) expect(screen.getByRole("menuitem", { name })).toBeTruthy();
+    for (const name of ["Dress up", "My character", "Focus time", "Bedtime", "Toy box"]) expect(screen.getByRole("menuitem", { name })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "My collection" })).toBeNull();
     expect(screen.getByRole("menuitem", { name: /^Move things/ })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Play mat" })).toBeNull();
   });

@@ -9,20 +9,21 @@ import type { SpotId } from "./spots";
 /**
  * The room's things to do, named by what the child does there (not by the
  * furniture: "Mirror" hides that it is where you change your character).
- * The play mat is left out on purpose: the room's own games reach it.
+ * The play mat and the shelf are left out on purpose: a tap on them in the
+ * room opens them.
  */
 const TO_DO: readonly { spot: SpotId; icon: typeof Shirt; tint: GlassTint }[] = [
   { spot: "wardrobe", icon: Shirt, tint: "violet" },
   { spot: "characters", icon: UserRound, tint: "sky" },
-  { spot: "shelf", icon: Sparkles, tint: "pink" },
   { spot: "focus", icon: Timer, tint: "violet" },
   { spot: "bed", icon: Moon, tint: "sky" },
   { spot: "box", icon: ToyBrick, tint: "pink" },
 ];
 
 /** The picture beside the title of a message pop-up: the same one as its tile in the menu. */
-const WITH_BADGE: readonly string[] = ["focus", "bed", "shelf", "box"];
+const WITH_BADGE: readonly string[] = ["focus", "bed", "box"];
 export function roomBadge(id: string): { icon: ReactNode; tint: GlassTint } | undefined {
+  if (id === "shelf") return { icon: <Sparkles className="size-6" />, tint: "pink" };
   const item = WITH_BADGE.includes(id) ? TO_DO.find((x) => x.spot === id) : undefined;
   return item && { icon: <item.icon className="size-6" />, tint: item.tint };
 }
