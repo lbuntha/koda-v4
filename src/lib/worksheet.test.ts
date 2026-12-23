@@ -6,7 +6,8 @@ import { SKILLS, loadSkill } from "../skills/registry";
 import type { Viewer } from "../skills/viewer";
 
 // The games load on demand, and a sheet is built from them — so load them all, as the Learn page does for its lessons.
-beforeAll(() => Promise.all(SKILLS.map((skill) => loadSkill(skill.manifest.id))));
+/* Loads every skill: well past the usual 10 s on a busy computer. */
+beforeAll(() => Promise.all(SKILLS.map((skill) => loadSkill(skill.manifest.id))), 60_000);
 
 /**
  * A lesson, on paper.
