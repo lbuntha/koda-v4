@@ -191,42 +191,77 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 | D1 | Is the whole city open at once, or does it open as the child learns? | **It opens with learning.** Each day with a finished plan step opens one new neighbourhood the next morning, like SC13. It never closes again. The centre is always open. | SC16-06 |
 | D2 | Can M3.2 (friends at larger scale) start again? It is on hold. | Yes, but only the parts listed in SC18. | SC18-01 |
 | D3 | Who counts as a real user on the street? | **Approved buddies only.** Showing other children, even without names, needs a separate safety review and parents' agreement. | SC18-01 |
-| D4 | Which neighbourhoods come first? | Market street, riverside and village. | SC17-00 |
+| D4 | Which neighbourhoods come first? | Market street, riverside and village. | SC17-01 |
 
-### Order of work
+### Independent tasks
 
-| Wave | Kakada | Buntha |
+Each person works down their own list and never waits for the other inside a list. The lists join only at the four meeting points below.
+
+**How we stay independent**
+
+- **Agree on the shape first, then split.** SC16-00 is one small file of types plus three sample neighbourhoods. After it is on main, Buntha builds with the samples and Kakada builds the real ones.
+- **Own files only.** Nobody edits the other's files. If you need a change there, ask for it in the pull request.
+- **Always mergeable.** Every task ends with its own tests passing, behind a switch that is off, so unfinished work never blocks a release.
+
+**Kakada · street side**
+
+| Order | Task | Can start | Works in | Done alone when |
+| --- | --- | --- | --- | --- |
+| K1 | SC11-02 to SC11-04 · City speed | Now | `cityScene.ts`, `districtBlocks.ts`, `scripts/sc11/` | Three runs per version recorded, slow opening explained or fixed, phone numbers written down |
+| K2 | SC8-05 · Street sounds | Now | `cityScene.ts`, `plazaBus.ts`, `crossingView.ts`, `CITY_SOUNDS` | Tick, bell, doors and engine play near Koda, are silent under voice, and appear in Settings |
+| K3 | SC16-00 · The shape and three samples | Now | `endless/types.ts`, `endless/samples.ts` | On main after Buntha's review (**meeting point 1**) |
+| K4 | SC17-00 · One real-looking street | Now, on its own test page | `kit/world3d`, `previews/` | Day and night screenshots at 390px ready for the owner |
+| K5 | SC16-01 · Make neighbourhoods | After K3 | `endless/generate.ts` | 1,000 neighbourhoods pass the tests, with no 3D needed |
+| K6 | SC16-02, SC16-03 · Join and load them | After K1 and K5 | `cityScene.ts`, `endless/` | Koda walks out and back over 100 neighbourhoods and memory stays flat (**meeting point 2**) |
+| K7 | SC16-04, SC16-05 · Long trips, people, traffic | After the owner's go | `endless/`, `residents.ts`, `plazaBus.ts` | Home and the bus work from anywhere, and people stay within budget |
+| K8 | SC17-01 to SC17-03 · Buildings, light, people's activities | After the owner approves K4 | `kit/world3d` | Each piece shown on the test page, then used by the generator |
+| K9 | SC18-04 · Test page for 0, 2, 8 and many friends | After K6 | `previews/` | Made-up friends walk, meet at a door and disappear cleanly |
+
+**Buntha · learning side**
+
+| Order | Task | Can start | Works in | Done alone when |
+| --- | --- | --- | --- | --- |
+| B1 | Phone checks: Shop, City sounds, Reading Room, SC12a, SC13 | When the Shop is live | none | Each one is passed or has a written problem |
+| B2 | SC14-00 · Music server | Now | `server/` | Upload, licence check and owner-only publish pass their tests |
+| B3 | SC14-01, SC14-02 · Music Studio and player | After B2 | `src/lib/music`, admin pages | The owner uploads a track and hears it on a phone, also offline |
+| B4 | Answer D1 to D4 | Now | this page | Four answers written in the table above |
+| B5 | SC16-06 · A lesson in each neighbourhood | After K3 and D1 | `learning/`, `program/`, `server/` | Works with the three samples: opens once a day, right on two devices, no pay for walking |
+| B6 | SC16-07 · My map | After B5 | `program/`, `en.json`, `km.json` | The map card works with the samples in both languages, offline |
+| B7 | SC18-01 · Friends' neighbourhood on the server | After K3, D2 and D3 | `server/`, `src/lib/presence/` | Privacy tests pass, and older apps still work |
+| B8 | SC18-03 · Wave and Hello | After B7 | `server/`, `src/components/friends/` | Two test accounts wave on the City as it is today |
+| B9 | SC18-05 · Load test | After B7 | test copy only | 100 to 200 phones measured |
+
+**Meeting points** (the only times one waits for the other)
+
+| # | When | What you do together |
 | --- | --- | --- |
-| 1 · Now | SC11-02 to SC11-04 (speed on real phones), then SC8-05 street sounds | Phone checks: Shop, City sounds, Reading Room, SC12a and SC13. Then SC14-00 and SC14-01 (Music Studio) |
-| 2 · Prove it | SC16-00 to SC16-03, a plain-looking endless city. SC17-00, one real-looking street | SC14-02 and SC14-03. Answer D1 to D4. Review SC16-00 |
-| **Stop and check** | **The owner walks it on a real phone and says go or no-go** | |
-| 3 · Make it useful | SC16-04, SC16-05, SC17-01 to SC17-03 | SC16-06 and SC16-07 (learning and the map) |
-| 4 · Friends | SC18-02 and SC18-04 | SC18-01, SC18-03 and SC18-05 |
-| 5 · Finish | SC16-08, SC17-04, SC18-06, with Buntha | The same checks, then rollout |
-| Later | SC12b map authoring, together | SC7 when M3.2 allows it, SC12b |
+| 1 | K3 ready | Buntha reviews the shape. After this both lists run alone |
+| 2 | K4 and K6 ready | **The owner walks it on a phone: go or no-go** |
+| 3 | K7, B5 and B6 ready | Replace the samples with real neighbourhoods. SC14-03, SC16-08 and SC17-04 checks |
+| 4 | K9, B7 and B8 ready | SC18-02 and SC18-06: two phones, two test children |
 
-Launch work (Khmer, parents, grade 1–6 maths and reading) comes before waves 3 to 5 if both need the same person.
+**If someone is stuck:** Kakada moves to K4 or K2, which need nobody. Buntha moves to B2 or B3, which need nobody. Launch work (Khmer, parents, grade 1–6 maths and reading) comes before K7 to K9 and B5 to B9 if one person has both.
 
 ### SC16 · A city without an end
 
 | Ticket | Owner | Depends on | Scope and completion check |
 | --- | --- | --- | --- |
-| SC16-00 | Kakada, Buntha reviews | SC11-04 | The contract, in `src/world/city/endless/types.ts`: the neighbourhood number (`x:z`), its size (start with 64 m, two SC11 cells), seed, generator version, streets, building lots, walls, trees, a bus stop and one learning spot. No drawing code. Done when both agree and it is on main. |
+| SC16-00 | Kakada, Buntha reviews | none | The contract and three sample neighbourhoods, in `src/world/city/endless/types.ts`: the neighbourhood number (`x:z`), its size (start with 64 m, two SC11 cells), seed, generator version, streets, building lots, walls, trees, a bus stop and one learning spot. No drawing code. Done when both agree and it is on main. |
 | SC16-01 | Kakada | SC16-00 | The generator: plain data in, plain data out, no three.js, no clock and no `Math.random`. Tests over 1,000 neighbourhoods: the same seed gives the same result, shared edges match, every street connects, no building stands on a street or doorway, and names exist in English and Khmer. |
-| SC16-02 | Kakada | SC16-01 | Join it to Classic as revision 4. The outer sidewalks continue into the first ring, the river continues with bridges where streets cross it, and the far skyline moves outwards. The existing 13 places and their routes stay the same. Revision 3 stays available for rollback. |
+| SC16-02 | Kakada | SC16-01, SC11-04 | Join it to Classic as revision 4. The outer sidewalks continue into the first ring, the river continues with bridges where streets cross it, and the far skyline moves outwards. The existing 13 places and their routes stay the same. Revision 3 stays available for rollback. |
 | SC16-03 | Kakada | SC16-02 | The loader. It extends SC11: build the next neighbourhood in small slices before Koda reaches it, and free the drawing, walls, routes and descriptions behind. Test: walk 100 neighbourhoods out and back, and the loaded counts return to where they started. |
 | SC16-04 | Kakada | go from the owner | Travel far without getting lost. Long routes go neighbourhood by neighbourhood, then street by street. The camera limits follow Koda. **Home** always works, and the SC8 bus goes back to the centre from every bus stop. The selected task survives the trip. |
 | SC16-05 | Kakada | SC16-04 | People and traffic around Koda anywhere, with the same 4, 8 and 14 budgets. They appear and leave out of sight. A shop street is busier than a village. |
-| SC16-06 | Buntha | SC16-01, D1 | Learning in each neighbourhood: one spot that offers an existing lesson of two to five questions, or a City Studio card, for the child's age and language. If D1 is yes, a synced record of opened neighbourhoods. Tests: opened once per day at most, never closed, correct on two devices, and no pay for walking. |
-| SC16-07 | Buntha | SC16-04, SC16-06 | My map: one kit glass card with the opened neighbourhoods, where Koda is, what opens next and a tap to walk or ride there. English and Khmer, 390px, offline. |
+| SC16-06 | Buntha | SC16-00, D1 | Built and tested with the samples. Learning in each neighbourhood: one spot that offers an existing lesson of two to five questions, or a City Studio card, for the child's age and language. If D1 is yes, a synced record of opened neighbourhoods. Tests: opened once per day at most, never closed, correct on two devices, and no pay for walking. |
+| SC16-07 | Buntha | SC16-06 | Built and tested with the samples. My map: one kit glass card with the opened neighbourhoods, where Koda is, what opens next and a tap to walk or ride there. English and Khmer, 390px, offline. |
 | SC16-08 | Both | SC16-05, SC16-07 | Tests, then real phones: long walks, fast camera, turning the phone, offline, reduced motion and the plain view. The owner's phone check closes SC16. |
 
 ### SC17 · It looks real
 
 | Ticket | Owner | Depends on | Scope and completion check |
 | --- | --- | --- | --- |
-| SC17-00 | Kakada | SC11-04, D4 | One street in the real 3D City, not a drawing: shophouses with balconies and signs, a market stall, a tuk-tuk, trees, kerbs and a street lamp. Screenshots by day and by night at 390px. **The owner approves this look before any more is built.** |
-| SC17-01 | Kakada | SC17-00 | The building kit in `kit/world3d`: fronts, roofs, balconies, doors, stalls and street furniture as data, combined by the generator. A building must not look the same as the one beside it. Shared materials and a few small textures kept offline. |
+| SC17-00 | Kakada | none | One street in real 3D on its own test page, not a drawing (a market street unless D4 says otherwise): shophouses with balconies and signs, a market stall, a tuk-tuk, trees, kerbs and a street lamp. Screenshots by day and by night at 390px. **The owner approves this look before any more is built.** |
+| SC17-01 | Kakada | SC17-00, owner's OK | The building kit in `kit/world3d`: fronts, roofs, balconies, doors, stalls and street furniture as data, combined by the generator. A building must not look the same as the one beside it. Shared materials and a few small textures kept offline. |
 | SC17-02 | Kakada | SC17-01 | Light and ground. Follow SC10's time of day: warm windows and street lamps in the evening, soft shadows under things, and real-looking pavement, grass and water. No weather, which the owner skipped in SC10. |
 | SC17-03 | Kakada | SC17-01, SC16-05 | People with something to do: buying, sweeping, chatting, waiting for the bus. More clothes and sizes. Residents still never look like a friend. |
 | SC17-04 | Both | SC17-02, SC17-03 | Detail by distance: full near Koda, simple further away, flat shapes at the horizon, with no visible jump. Phone check closes SC17. |
@@ -238,9 +273,9 @@ These take only the needed parts of M3.2, M4 and C7 from the [online friends pla
 | Ticket | Owner | Depends on | Scope and completion check |
 | --- | --- | --- | --- |
 | SC18-01 | Buntha | D2, D3, SC16-00 | The server accepts a neighbourhood number and map version beside today's place names, and checks both. The same consent, buddy and block rules apply. Older apps still work and see the friend as online. Tests for strangers, blocked buddies, sharing off and invalid numbers. |
-| SC18-02 | Kakada | SC18-01, SC16-04 | A friend walks in the same made-up streets on both phones. Joining halfway shows the friend partway along, not at the start. A friend on another map version shows as online only. |
+| SC18-02 | Both (meeting point 4) | SC18-01, SC16-04 | A friend walks in the same made-up streets on both phones. Joining halfway shows the friend partway along, not at the start. A friend on another map version shows as online only. |
 | SC18-03 | Buntha | SC18-01 | Wave and a ready-made Hello, with a pause between waves, a parent switch and nothing while the friend is in a lesson. No free text. |
-| SC18-04 | Kakada | SC18-02 | A test page, for developers only, with 0, 2, 8 and many friends: crossing paths, one doorway, reconnects and sharing turned off. |
+| SC18-04 | Kakada | SC16-03 | A test page, for developers only, with 0, 2, 8 and many friends: crossing paths, one doorway, reconnects and sharing turned off. |
 | SC18-05 | Buntha | SC18-01 | Load test on a test copy, not on live children: 100 to 200 phones asking once a second. Record delay and memory. Keep one API process and today's one-second asking unless the numbers say otherwise. |
 | SC18-06 | Both | SC18-02..05 | Two real phones, two test children: walk out together, wave, go to the same lesson spot, turn sharing off, and lose the internet. Closes SC18. |
 
@@ -278,13 +313,10 @@ Kakada works on the `kakada` branch and merges main often. Pushing there runs th
 | Two phones build different streets | The generator version is part of the friend message. Any mismatch falls back to online only |
 | Children's safety | Buddies only, no position, no chat. Any wider sharing needs its own review |
 
-### Kakada's first steps
+### First steps
 
-1. Merge main into `kakada` and read this section and [SC11 results](SC11-performance.md).
-2. Finish SC11-02, SC11-03 and SC11-04. The endless city depends on those phone numbers.
-3. Do SC8-05 street sounds.
-4. Write the SC16-00 contract and ask Buntha to review it.
-5. Build SC16-01 to SC16-03 and SC17-00, then stop for the owner's phone check.
+- **Kakada:** merge main into `kakada`, read this section and [SC11 results](SC11-performance.md), then start K1. Write K3 early, because it lets Buntha's B5 to B7 begin.
+- **Buntha:** start B1 and B2, and answer D1 to D4.
 
 ## First playable milestone · SC1–SC3
 
