@@ -3,8 +3,10 @@
 ## Run the route
 
 Open `/scripts/sc11/index.html` on the local Vite development server.
-Tap **Run benchmark**, keep the tab visible and leave the camera alone.
-It remounts Classic revisions 3 → 2 → 3. Each scene uses daytime, seed
+Tap **Maps** or **Busy city**, keep the tab visible and leave the camera alone.
+**Maps** remounts Classic revisions 3 → 2 → 3. **Busy city** measures a walk,
+a crowd (20 walkers and 8 friends, past today's budget on purpose), a bus ride,
+fast camera flights across the map, the far view and night. Each scene uses daytime, seed
 42 and the normal resident budget. Koda starts walking to school on
 frame one. The sample covers the start of the walk, not arrival.
 Run three times on each reference phone and keep the median for each
@@ -45,6 +47,53 @@ A separate Docker smoke test at 390 × 844 reproduced 761 → 0 → 761
 attached parts. Mean intervals were 135.13, 119.30 and 123.47 ms.
 Other checks ran concurrently, so keep this run separate from the table.
 
+## SC11-02 · Was the first load slower? · 2026-12-23
+
+No. Built pages of `ebe8f3a7` (before) and `ccb5d05b` (after), four runs each
+taken in turn, in headless Chrome on an Apple M1 with its real graphics chip,
+390 × 844 and the processor slowed six times. Each run used a new browser
+profile. Medians, with the lowest and highest run in brackets:
+
+| Map | Load before | Load after | Mean frame before | Mean frame after |
+| --- | ---: | ---: | ---: | ---: |
+| 3, first load | 1206 ms (1159–1354) | 1268 ms (1195–1379) | 17.9 ms | 17.4 ms |
+| 2 | 584 ms (576–654) | 585 ms (577–681) | 16.8 ms | 16.7 ms |
+| 3 again | 566 ms (550–593) | 581 ms (539–649) | 17.5 ms | 17.6 ms |
+
+The ranges overlap on every map. The 0.4 second gap in the first
+comparison was noise from single runs: it also showed on revision 2, which has
+no town blocks. No code change was needed. The gain is small on today's map
+too (745 parts instead of 929). It matters once the city grows (SC16).
+
+## SC11-03 · Busy city · 2026-12-23
+
+Three runs, same setup, on the SC11 branch from `7c5dccbc`. Medians:
+
+| Run | Mean frame | 95% of frames within | Longest frame, any run |
+| --- | ---: | ---: | ---: |
+| Walk | 17.8 ms | 33.3 ms | 49.9 ms |
+| Crowd of 28 | 25.1 ms | 33.4 ms | 50.1 ms |
+| Bus ride | 16.8 ms | 16.8 ms | 33.4 ms |
+| Fast camera | 16.8 ms | 16.8 ms | 33.5 ms |
+| Far view | 17.1 ms | 16.8 ms | 50.0 ms |
+| Night | 17.4 ms | 16.8 ms | 49.9 ms |
+
+People cost the most, so keep the 4, 8 and 14 budgets. Everything stayed
+above 30 frames a second on average here. A slowed computer is not a phone:
+its graphics chip is much stronger.
+
+Fast camera moves cannot show a missing building. The camera moves first, then
+the areas in view load, then the frame is drawn. Areas within 32 m of Koda stay
+loaded, past the 26 m the shadows reach.
+
+## SC11-04 · Real phones · open
+
+On the same Wi-Fi as the development computer, open
+`http://<computer address>:3001/scripts/sc11/index.html`. Run **Busy city**
+three times on each phone and note the phone, its system and the numbers.
+The development page loads slower than the real app, so compare frame times,
+not load times. Include one low-cost Android phone.
+
 ## Scope and checks
 
 Decorative boxes share one instanced mesh per loaded 32 m cell.
@@ -57,6 +106,5 @@ it inside 30 m. Friends, activity state and the 4/8/14 budgets are unchanged.
 
 Tests exercise 1,000 decorative parts in 20 synthetic cells, camera
 panning, returning, colour packing, eviction, and resident detail.
-Reference-phone comparisons, first-load investigation, and larger
-resident and activity workloads remain open. Check shadows, rapid pans,
-bus travel, map return, reduced motion and direct study on devices.
+Reference-phone results remain open (SC11-04). Check reduced motion and
+direct study on devices too.
