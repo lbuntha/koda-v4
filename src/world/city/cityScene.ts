@@ -42,6 +42,7 @@ import { CITY, doorFront, facingOf, type CityPlaceId } from "./places";
 import { doorWaiting } from "./doorWaiting";
 import { friendAvatar } from "./friendAvatar";
 import type { CityVisitor } from "./visitors";
+import type { ObjectSounds } from "../../skills/kit/world3d/sound/objectSounds";
 import { residentRoutes } from "./residentRoutes";
 import { openStop, residentSchedules, visitLoop, type ResidentVisit } from "./residents";
 
@@ -124,6 +125,8 @@ export interface CityOptions {
   residentSeed?: number;
   /** SC10-08: whether a place is open now (opening hours). Residents skip closed places; none = all open. */
   isOpen?(place: CityPlaceId): boolean;
+  /** SC13-08: how things here make sounds (`sounds.play("bell", bus.position)`); none = a silent city. */
+  sounds?: ObjectSounds;
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
@@ -1082,6 +1085,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         }
         const pose = koda.step(dt);
         /* Standing still by a door or gate? Say which (once per change). */
+        options.sounds?.update(pose);
         nearby.check(pose, !exiting && !pose.speed && avatar.root.visible);
         if (pose.footfall && motion) dust.puff(pose.x, pose.y + 0.04, pose.z, 0.18);
         sun.position.set(pose.x + SUN.x, SUN.y, pose.z + SUN.z);
@@ -1097,6 +1101,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       dispose() {
         disposed = true;
+        options.sounds?.stop();
         benches.dispose();
         for (const texture of signTextures) texture.dispose();
         for (const friend of friends.values()) removeFriend(friend);

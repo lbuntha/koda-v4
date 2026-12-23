@@ -213,6 +213,9 @@ describe("City screen time", () => {
       const { cap } = effectiveCap(parent, plan);
       expect(screenTimePolicy({ ...city, limitReached: cap !== null && 15 >= cap })).toEqual({ closed: true, counting: false });
     }
+    /* Limit reached mid-book: the book stays open, the clock stops, and the room closes once it is done. */
+    expect(screenTimePolicy({ ...city, limitReached: true, finishing: true })).toEqual({ closed: false, counting: false });
+    expect(screenTimePolicy({ ...city, limitReached: true, finishing: false }).closed).toBe(true);
     expect(screenTimePolicy({ ...city, profileOpen: true, limitReached: false }).counting).toBe(false);
     expect(screenTimePolicy({ ...city, city: false, limitReached: false }).counting).toBe(false);
   });

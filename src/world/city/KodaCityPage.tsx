@@ -2,6 +2,8 @@ import { useCityProgram } from "./program/useCityProgram";
 import { GrowthAtDoor, MyCity } from "./program/MyCity";
 import { CityControls } from "./program/CityControls";
 import { VisitLesson } from "./program/VisitLesson";
+import { playGrowth } from "./program/growthSounds";
+import { objectSounds } from "../../skills/kit/world3d/sound/objectSounds";
 import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
 import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
@@ -196,7 +198,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   funNow.current = funHours;
   const ruleKey = `${rules.morning},${rules.day},${rules.evening},${rules.night}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey and ruleKey stand for events and rules
-  const build = useMemo(() => buildCity({ from, to, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules, isOpen: (place) => !placeById(place)?.hours || openNow(funNow.current, new Date()) }), [from, to, eventKey, ruleKey]);
+  const build = useMemo(() => buildCity({ from, to, sounds: objectSounds, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules, isOpen: (place) => !placeById(place)?.hours || openNow(funNow.current, new Date()) }), [from, to, eventKey, ruleKey]);
   /* A fun place keeps the admin's hours; a learning place has none and never closes. */
   const hoursOf = (place: { hours?: OpenHours }) => (place.hours ? funHours : undefined);
 
@@ -284,7 +286,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     }
     const guest = data.visits.find(v => v.active && data.met[v.visit.id] !== data.today);
     handle.showVisit?.(guest?.visit.place, guest?.visit.kind);
-  }, []);
+    playGrowth(learner, data, objectSounds);
+  }, [learner]);
   useEffect(() => { if (city.current) updateScene(city.current); }, [program, updateScene]);
   const ready = useCallback((handle: CityHandle) => {
     city.current = handle;

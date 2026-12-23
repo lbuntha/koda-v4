@@ -62,6 +62,10 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   phaseNow.current = phase;
   useEffect(() => room.current?.holdPhase(phase), [phase]);
 
+  /* The window shows the weather the child hears. */
+  const raining = calm.sound === "rain";
+  useEffect(() => room.current?.setRaining(raining), [raining]);
+
   const [open, setOpen] = useState<Panel | null>(null);
   const shown = usePresence(open);
   const [rest, setRest] = useState<RestKind | null>(null);
@@ -197,6 +201,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
               onReady={(handle) => {
                 room.current = handle;
                 handle.holdPhase(phaseNow.current);
+                handle.setRaining(raining);
                 handle.makeRoom(lower);
                 handle.setRest(breath.current);
               }} />

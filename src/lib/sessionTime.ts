@@ -286,7 +286,7 @@ export const SessionTimeAPI = {
 
 /** City uses the same daily clock and closing screen as whole-app limits. */
 export function screenTimePolicy({
-  wholeApp, city, limitReached, accountOpen, profileOpen, studying,
+  wholeApp, city, limitReached, accountOpen, profileOpen, studying, finishing = false,
 }: {
   wholeApp: boolean;
   city: boolean;
@@ -294,9 +294,11 @@ export function screenTimePolicy({
   accountOpen: boolean;
   profileOpen: boolean;
   studying: boolean;
+  /** A book or a rest already on in the Reading Room: it is finished before the limit closes the room. */
+  finishing?: boolean;
 }): { closed: boolean; counting: boolean } {
   if (!wholeApp && !city) return { closed: false, counting: studying };
-  return { closed: limitReached, counting: !limitReached && !accountOpen && !profileOpen };
+  return { closed: limitReached && !finishing, counting: !limitReached && !accountOpen && !profileOpen };
 }
 
 /** How often the clock is written down while a round runs. */

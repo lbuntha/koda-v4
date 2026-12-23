@@ -557,6 +557,7 @@ export default function App() {
   const { closed: appClosed, counting } = screenTimePolicy({
     wholeApp: appLimit, city: inCity || inReadingRoom, limitReached: capSpent || outsideHours,
     accountOpen: accountTab, profileOpen: profileSheetOpen, studying,
+    finishing: inReadingRoom && readingBusy,
   });
   useSessionClock(counting);
 
@@ -1242,8 +1243,7 @@ export default function App() {
           </div>
         )}
 
-        {/* A book or a rest already on in the Reading Room is finished first, as in Learn. */}
-        {appClosed && !accountTab && activeTab !== "game" && !(inReadingRoom && readingBusy) ? (
+        {appClosed && !accountTab && activeTab !== "game" ? (
           outsideHours && studyHours
             ? <KodaAsleepScreen opensAt={opensAt} />
             : sessionCap !== null && <DayDoneScreen cap={sessionCap} reason={capReason ?? "parent"} />
@@ -1918,7 +1918,7 @@ export default function App() {
       {/* One level-up moment, whichever activity filled the level. */}
       <UILevelUp level={levelReached} onClose={closeLevelUp} />
       {session.learnerId ? (
-        <RewardMoments learnerId={session.learnerId} hold={inRound || appClosed || meetingOpen || ageOpen} />
+        <RewardMoments learnerId={session.learnerId} hold={inRound || readingBusy || appClosed || meetingOpen || ageOpen} />
       ) : canManageChildren ? (
         <RewardMoments parent hold={setupOpen || ageOpen} />
       ) : null}

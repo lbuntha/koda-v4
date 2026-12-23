@@ -20,6 +20,8 @@ export interface ReadingRoomHandle extends PlaceHandle {
    * frame, 0 empty … 1 full). null: back to the book.
    */
   setRest(breath: (() => number) | null): void;
+  /** Rain on the window, to match the sound chosen; dry and clear for any other. */
+  setRaining(on: boolean): void;
   /** A panel covers the foot of the screen: look lower, so Koda sits above it. */
   makeRoom(on: boolean): void;
   /** Hold one time of day (a preview); null follows the clock again. */
@@ -157,6 +159,7 @@ export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene
       pageTime = 0;
       lookUp = 0;
     },
+    setRaining: rain.setRaining,
     makeRoom(on) {
       view.flyTo(on ? { ...CAMERA.at, y: PANEL_LOOK } : CAMERA.at, 1);
     },

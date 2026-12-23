@@ -96,6 +96,19 @@ describe("the Reading Room", () => {
     expect(scene.children.length).toBeGreaterThan(0);
   });
 
+  it.each([true, false])("the window rains only with the rain sound, motion=%s", (motion) => {
+    const { place, run, scene } = room(motion);
+    const rain = scene.getObjectByName("window-rain");
+    run(1);
+    expect(rain!.visible).toBe(true);
+    place.setRaining(false);
+    run(2);
+    expect(rain!.visible).toBe(false);
+    place.setRaining(true);
+    run(2);
+    expect(rain!.visible).toBe(true);
+  });
+
   it("dims at night with the lamp lit, and leaves nothing behind", () => {
     const { place, run, scene, avatar } = room();
     const lights = () => {

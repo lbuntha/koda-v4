@@ -136,10 +136,15 @@ const RAIN_SKY: Record<DayPhase, { top: string; low: string; hill: string; glow:
   night: { top: "#1e1b4b", low: "#3a3478", hill: "#232052", glow: 0.45 },
 };
 
+/** Seconds for rain to start or stop. */
+const RAIN_FADE = 1.5;
+
 export interface RainyWindow {
   root: Object3D;
   /** The sky outside at this time of day. */
   setPhase(phase: DayPhase): void;
+  /** Rain outside, or a dry, clear view. It fades between the two. */
+  setRaining(on: boolean): void;
   update(dt: number): void;
 }
 
@@ -191,7 +196,10 @@ export function buildRainyWindow(kit: RoomKit, { width = 1.5, height = 1.3, drop
   add(g, new three.BoxGeometry(width + 0.24, 0.07, 0.26), "#ffffff", 0, 0, 0.1);
 
   /* Rain: thin streaks falling outside, and slow drops on the glass; one mesh for all of them. */
-  const rain = new three.InstancedMesh(new three.BoxGeometry(1, 1, 0.004), new three.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55, depthWrite: false }), drops);
+  const RAIN_OPACITY = 0.55;
+  const wet = new three.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: RAIN_OPACITY, depthWrite: false });
+  const rain = new three.InstancedMesh(new three.BoxGeometry(1, 1, 0.004), wet, drops);
+  rain.name = "window-rain";
   rain.frustumCulled = false;
   g.add(rain);
   const at = new three.Object3D();
@@ -221,11 +229,32 @@ export function buildRainyWindow(kit: RoomKit, { width = 1.5, height = 1.3, drop
     }
   };
   setPhase("day");
+  /** 0 dry … 1 raining. */
+  let raining = 1;
+  let amount = 1;
+  /** Just opened: the first choice shows at once, with no weather changing. */
+  let age = 0;
+  const showRain = () => {
+    wet.opacity = RAIN_OPACITY * amount;
+    rain.visible = amount > 0;
+  };
   return {
     root: g,
     setPhase,
+    setRaining(on) {
+      raining = on ? 1 : 0;
+      if (motion && age > 0.5) return;
+      amount = raining;
+      showRain();
+    },
     update(dt) {
       if (!motion) return;
+      age += dt;
+      if (amount !== raining) {
+        amount = raining > amount ? Math.min(1, amount + dt / RAIN_FADE) : Math.max(0, amount - dt / RAIN_FADE);
+        showRain();
+      }
+      if (!rain.visible) return;
       for (const d of list) d.t = (d.t + d.speed * dt) % 1;
       draw();
     },
