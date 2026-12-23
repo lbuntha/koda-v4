@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  */
 export function GlassRing({ percent, label, size = 56, tone = "emerald", children }: {
   percent: number; label: string; size?: number;
-  /** Shown in the middle instead of the percent (a clock); the ring then gets a track that shows on white. */
+  /** Shown in the middle instead of the percent (a clock); the ring then gets a track that shows on light glass. */
   children?: ReactNode;
   tone?: "emerald" | "violet" | "pink" | "sky" | "slate";
 }) {
@@ -21,7 +21,7 @@ export function GlassRing({ percent, label, size = 56, tone = "emerald", childre
     <span role="img" aria-label={label} className="relative inline-grid shrink-0 place-items-center"
       style={{ width: size, height: size }}>
       <svg aria-hidden width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={6} className={children ? "stroke-violet-100" : "stroke-white/70"} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={6} className={children ? "stroke-violet-900/10" : "stroke-white/70"} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={6} strokeLinecap="round"
           className={stroke + " transition-[stroke-dashoffset] duration-700 motion-reduce:transition-none"}
           strokeDasharray={around} strokeDashoffset={around * (1 - share / 100)} />

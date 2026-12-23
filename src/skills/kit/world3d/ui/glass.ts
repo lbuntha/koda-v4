@@ -36,7 +36,7 @@ export const GLASS_TINT: Record<GlassTint, string> = {
 };
 
 /** The one plain line that tells the child what a pop-up is for. */
-export const GLASS_TEXT = "text-[15px] font-semibold leading-snug text-slate-700";
+export const GLASS_TEXT = "text-[15px] font-semibold leading-snug text-slate-800";
 
 /** A filter pill (a kind, a set, a tab); `on` = the one shown. */
 export const glassChip = (on = false) =>

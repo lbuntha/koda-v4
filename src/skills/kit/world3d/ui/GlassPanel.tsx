@@ -9,7 +9,7 @@ import { useReactionMove, type AnswerResult } from "../../../../components/ui/UI
  * Never a full-width sheet: the world and Koda stay in view round it. Pops in;
  * `leaving` plays it out (see usePresence). Escape closes. `reaction`: the card
  * hops or shakes with the last answer (see useAnswerReaction). `badge`: a
- * picture of what it is beside the title, on a clear, near-white card, for a
+ * picture of what it is beside the title, on the menu's stronger glass, for a
  * short message or a few big choices.
  */
 export function GlassPanel({ title, closeLabel, onClose, leaving = false, reaction, badge, children }: {
@@ -32,7 +32,7 @@ export function GlassPanel({ title, closeLabel, onClose, leaving = false, reacti
   }, [onClose, leaving]);
   return (
     <section ref={card} data-world-hud aria-hidden={leaving || undefined} aria-labelledby={id}
-      className={`${leaving ? "koda-pop-out" : "koda-thought"} koda-glass koda-screen-panel absolute inset-x-3 z-10 mx-auto max-h-[58%] max-w-md overflow-y-auto rounded-[1.75rem] ${badge ? "koda-glass-clear p-4" : "p-3.5"} outline-4 transition-[outline-color] duration-300 md:max-w-lg ${edge}`}
+      className={`${leaving ? "koda-pop-out" : "koda-thought"} koda-screen-panel absolute inset-x-3 z-10 mx-auto max-h-[58%] max-w-md overflow-y-auto rounded-[1.75rem] ${badge ? "koda-glass-strong p-4" : "koda-glass p-3.5"} outline-4 transition-[outline-color] duration-300 md:max-w-lg ${edge}`}
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
       <div className={`flex items-center justify-between gap-2 ${badge ? "mb-3" : "mb-2.5 pl-1"}`}>
         <div className="flex min-w-0 items-center gap-3">

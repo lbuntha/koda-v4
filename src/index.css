@@ -511,30 +511,19 @@ html.theme-light,
   }
 }
 
-/* Glass that carries a lot of words (a menu panel): frosted harder, so text reads over any scene. */
+/* Glass that carries a lot of words (a menu panel): frosted harder, and the colour behind is calmed
+   (not boosted), so it stays clean and text reads over any scene, a wooden floor too. */
 .koda-glass-strong {
-  background: rgba(255, 255, 255, 0.62);
+  background: rgba(250, 248, 255, 0.74);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 18px 50px rgba(76, 29, 149, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(0.6);
+  backdrop-filter: blur(24px) saturate(0.6);
 }
 
 .koda-glass-chip {
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.7);
-}
-
-/* A pop-up with a message to read: near-white, so words and buttons stay clear
-   over any room. Tiles and pills inside turn soft violet to stand out on it. */
-.koda-glass-clear {
-  background: rgba(255, 255, 255, 0.97);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-.koda-glass-clear .koda-glass-chip {
-  background: #f5f3ff;
-  border-color: #ddd6fe;
 }
 
 @keyframes haptic-pop {
