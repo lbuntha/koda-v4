@@ -6,6 +6,14 @@ const { shelf } = vi.hoisted(() => ({ shelf: { books: [] as Passage[] } }));
 vi.mock("../../library/bookStore", () => ({ useShelf: () => shelf.books, BookStore: { shelf: () => shelf.books, subscribe: () => () => {}, version: () => 0, ready: () => true } }));
 vi.mock("../../lib/calmSounds/player", () => ({ calmPlayer: { play: vi.fn(), stop: vi.fn(), setVolume: vi.fn() } }));
 
+const session = vi.hoisted(() => ({ open: vi.fn() }));
+vi.mock("./ReadingSession", () => ({
+  ReadingSession: ({ book, minutes, onExit }: { book: Passage; minutes: number | null; onExit(): void }) => {
+    session.open(book.id, minutes);
+    return <button type="button" onClick={onExit}>leave the book</button>;
+  },
+}));
+
 import { loadCalmChoice } from "../../lib/calmSounds";
 import { calmPlayer } from "../../lib/calmSounds/player";
 import { PreferencesAPI } from "../../lib/preferences";
@@ -25,24 +33,26 @@ beforeEach(() => {
 });
 
 const setup = () => {
-  const on = { onBack: vi.fn(), onAllBooks: vi.fn(), onRead: vi.fn(), onRest: vi.fn() };
+  const on = { onBack: vi.fn(), onAllBooks: vi.fn(), onRest: vi.fn() };
   render(<ReadingRoomPage learner="mia" {...on} />);
   return on;
 };
 const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 
-it("goes Read → book → minutes → start", () => {
-  const { onRead } = setup();
+it("goes Read → book → minutes → start", async () => {
+  setup();
   tap("Read");
   tap(/Book b/);
   expect(screen.getByRole("button", { name: /^10/ }).getAttribute("aria-pressed")).toBe("true");
   tap(/^5/);
   tap("Start reading");
-  expect(onRead).toHaveBeenCalledWith("b", 5);
+  expect(session.open).toHaveBeenLastCalledWith("b", 5);
+  tap("leave the book");
+  expect(await screen.findByRole("button", { name: "Read" })).toBeTruthy();
 });
 
-it("can read with no timer, and Back steps back one card at a time", () => {
-  const { onRead, onBack } = setup();
+it("can read with no timer, and Back steps back one card at a time", async () => {
+  const { onBack } = setup();
   tap("Read");
   tap(/Book a/);
   tap("Back");
@@ -50,8 +60,9 @@ it("can read with no timer, and Back steps back one card at a time", () => {
   tap(/Book a/);
   tap("No timer");
   tap("Start reading");
-  expect(onRead).toHaveBeenCalledWith("a", null);
-  tap("Back");
+  expect(session.open).toHaveBeenLastCalledWith("a", null);
+  tap("leave the book");
+  fireEvent.click(await screen.findByRole("button", { name: "Read" }));
   tap("Back");
   expect(onBack).not.toHaveBeenCalled();
   tap("Back");
@@ -105,7 +116,7 @@ it("plays and remembers the sound the child picks, and Quiet", () => {
 });
 
 it("stops the sound when the child leaves", () => {
-  const { unmount } = render(<ReadingRoomPage learner="mia" onBack={vi.fn()} onRead={vi.fn()} onRest={vi.fn()} />);
+  const { unmount } = render(<ReadingRoomPage learner="mia" onBack={vi.fn()} onRest={vi.fn()} />);
   unmount();
   expect(calmPlayer.stop).toHaveBeenCalled();
 });

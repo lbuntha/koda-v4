@@ -1,0 +1,95 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+vi.mock("../../library/voice", () => ({ bookSpeaks: () => false, stop: vi.fn(), canSpeak: () => false, sentenceSpeaks: () => false, say: vi.fn(async () => true), voiceStatus: () => "no-voice" }));
+vi.mock("../../library/clips", () => ({ prefetchBook: vi.fn(async () => ({ ready: 0, total: 0 })), prefetchClips: vi.fn(async () => ({ ready: 0, total: 0 })), recordingAudioSupported: () => true }));
+vi.mock("../../assets/svg", () => ({ SvgAsset: ({ fallback }: { fallback?: React.ReactNode }) => <>{fallback}</>, SvgMarkup: () => null }));
+vi.mock("../../utils/audio", () => ({ playSound: vi.fn() }));
+
+import { STARTER_PASSAGES } from "../../library/data/starterPassages";
+import { finishBook } from "../../library/LibraryPage";
+import { LibraryProgress } from "../../library/progress";
+import { ReadingSession } from "./ReadingSession";
+
+const BOOK = STARTER_PASSAGES[0];
+const PLAIN = { ...BOOK, id: "plain", questions: [], spell: [], wordQuestions: [] } as unknown as typeof BOOK;
+const calm = { sound: "rain", volume: 0.5, allowed: true, pick: vi.fn(), setVolume: vi.fn(), turnOn: vi.fn() } as never;
+const setup = (minutes: 5 | null = 5, book = BOOK) => {
+  const on = { onExit: vi.fn(), onAwardXp: vi.fn() };
+  return { ...on, ...render(<ReadingSession book={book} minutes={minutes} avatar="bear" calm={calm} {...on} />) };
+};
+const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+const hidden = (value: boolean) => act(() => {
+  Object.defineProperty(document, "hidden", { configurable: true, value });
+  document.dispatchEvent(new Event("visibilitychange"));
+});
+
+beforeEach(() => { localStorage.clear(); LibraryProgress.clear(); vi.useFakeTimers(); });
+afterEach(() => { vi.useRealTimers(); Reflect.deleteProperty(document, "hidden"); });
+
+it("waits for the page turn when time is up, then lets the child keep reading with no clock", () => {
+  setup();
+  tap("Next page");
+  wait(5 * 60_000 + 1000);
+  expect(screen.getByRole("button", { name: "Time's up" })).toBeTruthy();
+  expect(screen.queryByText(/You read for/)).toBeNull();
+  tap("Next page");
+  expect(screen.getByText("You read for 5 min!")).toBeTruthy();
+  fireEvent.click(screen.getAllByRole("button", { name: "Keep reading" }).at(-1)!);
+  expect(screen.queryByText("You read for 5 min!")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Time's up" })).toBeNull();
+});
+
+it("stops the clock while the app is hidden", () => {
+  setup();
+  wait(60_000);
+  hidden(true);
+  wait(30 * 60_000);
+  hidden(false);
+  wait(1000);
+  expect(screen.getByRole("timer").textContent).toBe("3:59");
+});
+
+it("Finish goes back to the room, pays nothing, and the book opens at the same page next time", () => {
+  const first = setup();
+  wait(5 * 60_000 + 1000);
+  tap("Next page");
+  tap("Finish");
+  expect(first.onExit).toHaveBeenCalledTimes(1);
+  expect(first.onAwardXp).not.toHaveBeenCalled();
+  expect(LibraryProgress.get(BOOK.id, BOOK.rev)).toMatchObject({ stage: "read", page: 1 });
+  first.unmount();
+  setup();
+  expect(screen.getByText(/^Page 1 of/i)).toBeTruthy();
+});
+
+it("shows no clock when the child chose no timer", () => {
+  setup(null);
+  wait(60 * 60_000);
+  tap("Next page");
+  expect(screen.queryByRole("timer")).toBeNull();
+  expect(screen.queryByText(/You read for/)).toBeNull();
+});
+
+it("a finished book is paid as in the Library, and forgets the page", () => {
+  const xp = vi.fn();
+  LibraryProgress.set(BOOK.id, { stage: "read", rev: BOOK.rev });
+  LibraryProgress.keepPage(BOOK.id, BOOK.rev, 2);
+  const earned = finishBook(BOOK, [], xp);
+  if (earned.xp > 0) expect(xp).toHaveBeenCalledWith(earned.xp);
+  const kept = LibraryProgress.get(BOOK.id, BOOK.rev);
+  expect(kept?.stage).toBe("done");
+  expect(kept?.page).toBeUndefined();
+});
+
+it("a book with no questions ends with a kind card, then the room", () => {
+  const { onExit } = setup(null, PLAIN);
+  for (let next = screen.queryByRole("button", { name: "Next page" }); next; next = screen.queryByRole("button", { name: "Next page" })) fireEvent.click(next);
+  tap(/finished/i);
+  expect(screen.getByText("You finished the book!")).toBeTruthy();
+  expect(onExit).not.toHaveBeenCalled();
+  expect(LibraryProgress.get("plain", BOOK.rev)?.stage).toBe("done");
+  fireEvent.click(screen.getAllByRole("button", { name: "Back to the room" }).at(-1)!);
+  expect(onExit).toHaveBeenCalledTimes(1);
+});

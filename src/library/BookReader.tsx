@@ -302,9 +302,17 @@ export interface ReaderPage {
   at: PicturePlace;
 }
 
-export function BookReader({ book, onBack, onReady, preview = false, pageControls, reread }: {
+export function BookReader({ book, onBack, onReady, preview = false, pageControls, reread, startPage = 0, onPage, hold = false, leave = 0 }: {
   book: Passage; onBack(): void; onReady(): void; preview?: boolean;
   reread?: { sentenceId: string | null; highlight: boolean };
+  /** Open at this page (0 = the cover): where the child left off. */
+  startPage?: number;
+  /** Told each page the child turns to (not while they record their voice). */
+  onPage?(page: number): void;
+  /** Something covers the book: stop reading aloud. */
+  hold?: boolean;
+  /** Raise it to leave the book from outside, as Back does: a voice note not sent yet is asked about first. */
+  leave?: number;
   /**
    * Controls for the page on screen, drawn under the toolbar — the studio's
    * preview sets each page's text there and sees it change in place. Called with
@@ -329,7 +337,7 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   const km = book.language === "km";
   const sentenceId = reread?.sentenceId;
   const evidence = reread?.highlight ? sentenceId : undefined;
-  const firstPage = sentenceId ? pages.story.findIndex((story) => story.some(({ sentence }) => sentence.id === sentenceId)) + 1 : 0;
+  const firstPage = sentenceId ? pages.story.findIndex((story) => story.some(({ sentence }) => sentence.id === sentenceId)) + 1 : Math.max(0, Math.min(pages.count - 1, startPage));
   const [page, setPageState] = useState(firstPage);
   const [turning, setTurning] = useState<Turn | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -414,7 +422,10 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
   useEffect(() => {
     if (reread) return;
     record.start();
+    // Opened where they left off: the log counts from that page, not the cover.
+    if (startPage > 0) record.turnTo(pageRef.current);
     return () => record.close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the page it was opened at, once
   }, [record, reread]);
 
   useLayoutEffect(() => {
@@ -459,6 +470,8 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
     pageRef.current = p;
     record.turnTo(p);
     setPageState(p);
+    if (!preview && !reread) LibraryProgress.keepPage(book.id, book.rev, p);
+    if (!recordingRef.current) onPage?.(p);
     setHelpDetail(null);
     setOpened(true);
     setSilent(false);
@@ -530,6 +543,15 @@ export function BookReader({ book, onBack, onReady, preview = false, pageControl
     setPlaying(null);
     setPlayingWord(null);
   };
+
+  useEffect(() => {
+    if (hold) hush();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it is covered
+  }, [hold]);
+  useEffect(() => {
+    if (leave > 0) leaveBy(onBack);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once each time it is raised
+  }, [leave]);
 
   /** Put the sheet down: the turn is over, whichever way it went. */
   const land = (t: Turn) => {

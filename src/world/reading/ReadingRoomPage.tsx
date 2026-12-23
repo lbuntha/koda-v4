@@ -23,6 +23,7 @@ import { FOCUS_CHOICES, type FocusMinutes } from "../focus";
 import { CalmSoundPanel } from "../panels/CalmSoundPanel";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
+import { ReadingSession } from "./ReadingSession";
 import { readingShelf } from "./readingBooks";
 import { buildReadingRoom, type ReadingRoomHandle } from "./readingRoom";
 
@@ -35,16 +36,16 @@ const FIRST_TIME: FocusMinutes = 10;
 
 /**
  * SC15-02 · The Reading Room's screen: Koda reading by the window, two choices
- * (Read, Rest) and the sound. Read → which book → how long → `onRead`. Nothing
- * pops up by itself here; it is a place to be calm.
+ * (Read, Rest) and the sound. Read → which book → how long → the book itself
+ * (ReadingSession). Nothing pops up by itself here; it is a place to be calm.
  */
-export function ReadingRoomPage({ learner, onBack, onAllBooks, onRead, onRest }: {
+export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onRest }: {
   learner: string;
   onBack(): void;
   /** The full Library. */
   onAllBooks?(): void;
-  /** Read this book; `minutes` null = no timer. */
-  onRead(bookId: string, minutes: FocusMinutes | null): void;
+  /** Paid once when a book is finished with its questions, as in the Library. Never for time here. */
+  onAwardXp?(amount: number): void;
   onRest(kind: RestKind): void;
 }) {
   const { t, language } = useT();
@@ -81,6 +82,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onRead, onRest }:
   const [bookId, setBookId] = useState<string | null>(null);
   const book = shelf.find((b) => b.id === bookId) ?? null;
   const [minutes, setMinutes] = useState<FocusMinutes | null>(FIRST_TIME);
+  const [reading, setReading] = useState(false);
 
   const back = () => (open === "time" ? setOpen("books") : open ? setOpen(null) : onBack());
   const n = (value: number) => formatNumber(value, language);
@@ -141,7 +143,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onRead, onRest }:
               </button>
             ))}
           </div>
-          <GlassButton primary big wide icon={<BookOpen />} disabled={!book} onClick={() => book && onRead(book.id, minutes)}>{t("world.reading.start")}</GlassButton>
+          <GlassButton primary big wide icon={<BookOpen />} disabled={!book} onClick={() => { setOpen(null); setReading(true); }}>{t("world.reading.start")}</GlassButton>
         </div>
       ),
     },
@@ -175,7 +177,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onRead, onRest }:
       {() => (
         <>
           <div className="min-h-0 flex-1 [&>*]:h-full">
-            <World3D build={buildReadingRoom} label={t("world.reading.title")} outfit={outfit}
+            <World3D build={buildReadingRoom} paused={reading} label={t("world.reading.title")} outfit={outfit}
               fallback={<div className="grid h-full place-items-center bg-gradient-to-b from-violet-200 to-violet-100 pb-36 pt-16"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>}
               onReady={(handle) => {
                 room.current = handle;
@@ -183,7 +185,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onRead, onRest }:
                 handle.makeRoom(open !== null);
               }} />
           </div>
-          {!shown.mounted && (
+          {!shown.mounted && !reading && (
             <div data-world-hud className="koda-thought absolute inset-x-3 z-10 mx-auto max-w-md space-y-2" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               {!calm.allowed && calm.sound !== "off" && (
                 <div className="flex justify-center"><GlassButton icon={<Music2 />} onClick={calm.turnOn}>{t("world.reading.turnOn")}</GlassButton></div>
@@ -194,7 +196,8 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onRead, onRest }:
               </div>
             </div>
           )}
-          {panel && <GlassPanel key={shown.mounted} title={panel.title} closeLabel={t("common.close")} leaving={shown.leaving} onClose={() => setOpen(null)}>{panel.body()}</GlassPanel>}
+          {reading && book && <ReadingSession key={book.id} book={book} minutes={minutes} avatar={avatar} calm={calm} onAwardXp={onAwardXp} onExit={() => setReading(false)} />}
+          {panel && !reading && <GlassPanel key={shown.mounted} title={panel.title} closeLabel={t("common.close")} leaving={shown.leaving} onClose={() => setOpen(null)}>{panel.body()}</GlassPanel>}
         </>
       )}
     </WorldScreen>

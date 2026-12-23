@@ -20,6 +20,8 @@ export interface BookProgress {
   firstTry?: number;
   total?: number;
   stars?: number;
+  /** While reading: the page they were on (0 = the cover), to open there again. */
+  page?: number;
   updatedAt: number;
 }
 
@@ -68,8 +70,23 @@ export const LibraryProgress = {
     const prev = mine[bookId];
     // Never move a finished book backwards by opening it again.
     if (prev && prev.rev === patch.rev && prev.stage === "done" && patch.stage !== "done") return;
-    store[learner] = { ...mine, [bookId]: { ...patch, updatedAt: Date.now() } };
+    // Opening it again keeps their place; moving on to the questions, or finishing, lets it go.
+    const page = patch.stage === "read" && prev?.rev === patch.rev && prev.stage === "read" ? prev.page : undefined;
+    store[learner] = { ...mine, [bookId]: { ...(page ? { page } : {}), ...patch, updatedAt: Date.now() } };
     write(store);
+  },
+
+  /** Keep the page a child is on. Quiet: no screen redraws for a page turn. */
+  keepPage(bookId: string, rev: number, page: number, learner = activeLearnerId()) {
+    const store = read();
+    const now = store[learner]?.[bookId];
+    if (!now || now.rev !== rev || now.stage !== "read") return;
+    store[learner][bookId] = { ...now, page, updatedAt: Date.now() };
+    try {
+      localStorage.setItem(KEY, JSON.stringify(store));
+    } catch {
+      /* a kept page is a convenience */
+    }
   },
 
   clear() {

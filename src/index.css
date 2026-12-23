@@ -249,7 +249,7 @@
      then one 56px control row. The reader frame already starts inside the
      page's top padding, so it must not pull itself back out of that space. */
   .mobile-reader-toolbar {
-    padding-top: env(safe-area-inset-top);
+    padding-top: var(--reader-safe-top, env(safe-area-inset-top));
   }
 
   .mobile-reader-toolbar-row {
@@ -260,7 +260,7 @@
 
 .ui-reader-frame {
   /* The focused mobile page keeps 16px above and 24px below its content. */
-  height: calc(100dvh - 2.5rem);
+  height: var(--reader-height, calc(100dvh - 2.5rem));
 }
 
 .ui-reader-frame-content {

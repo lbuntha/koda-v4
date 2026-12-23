@@ -64,6 +64,24 @@ const kh = (p: { language: Language }) => (p.language === "km" ? KHMER : "");
 
 
 
+/** A book with no questions, read to the end: that is the activity, so it counts towards today's goal. */
+export function finishUnasked(book: Passage): void {
+  LibraryProgress.set(book.id, { stage: "done", rev: book.rev, firstTry: 0, total: 0 });
+  ActivityDone.announce();
+  playSound("pop");
+}
+
+/** A book finished with its questions: kept as done, and paid once. The same wherever it was read. */
+export function finishBook(book: Passage, outcomes: readonly Outcome[], onAwardXp?: (xp: number) => void): { stars: number; xp: number } {
+  const quiz = quizOf(book);
+  const r = reward(outcomes, quiz.length, ScoringAPI.current(), book.xp);
+  const firstTry = tally(outcomes, quiz).reduce((n, part) => n + part.firstTry, 0);
+  LibraryProgress.set(book.id, { stage: "done", rev: book.rev, firstTry, total: quiz.length, stars: r.stars });
+  if (r.xp > 0) onAwardXp?.(r.xp);
+  ActivityDone.announce();
+  return { stars: r.stars, xp: r.xp };
+}
+
 export interface LibraryPageProps {
   /** Paid once, when a book is finished. The host owns the total. */
   onAwardXp?(amount: number): void;
@@ -152,10 +170,7 @@ export function LibraryPage({ onAwardXp, onReaderChange, onBookChange, embedded 
             // No questions in this book: an empty quiz would be a blank screen
             // with nothing to press, so reading it to the end finishes it.
             if (quizOf(book).length === 0) {
-              LibraryProgress.set(book.id, { stage: "done", rev: book.rev, firstTry: 0, total: 0 });
-              // Reading it to the end is the activity, so it counts towards today's goal.
-              ActivityDone.announce();
-              playSound("pop");
+              finishUnasked(book);
               go("book");
               return;
             }
@@ -170,14 +185,8 @@ export function LibraryPage({ onAwardXp, onReaderChange, onBookChange, embedded 
           book={book}
           onLeave={() => go("book")}
           onFinish={(result) => {
-            const quiz = quizOf(book);
-            const r = reward(result, quiz.length, ScoringAPI.current(), book.xp);
-            const firstTry = tally(result, quiz).reduce((n, part) => n + part.firstTry, 0);
-            LibraryProgress.set(book.id, { stage: "done", rev: book.rev, firstTry, total: quiz.length, stars: r.stars });
-            if (r.xp > 0) onAwardXp?.(r.xp);
-            ActivityDone.announce();
             setOutcomes(result);
-            setEarned({ stars: r.stars, xp: r.xp });
+            setEarned(finishBook(book, result, onAwardXp));
             go("results");
           }}
         />
@@ -721,7 +730,7 @@ const PART_ART: Record<QuizItem["part"], SvgAssetId> = {
   reading: "kit-sound",
 };
 
-function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onLeave(): void; onFinish(o: Outcome[]): void; preview?: boolean }) {
+export function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passage; onLeave(): void; onFinish(o: Outcome[]): void; preview?: boolean }) {
   const { t: tr } = useT();
   const quiz = useMemo(() => quizOf(book), [book]);
   const recorder = useMemo(() => new BookRecorder(book), [book]);
@@ -1287,11 +1296,13 @@ function WordForming({ traced }: { traced: readonly string[] }) {
  * went, the words worth practising, and what to do next. The parent's summary
  * is there for a grown-up to open, not in the child's way.
  */
-function Results({ book, outcomes, earned, next, onNext, onShelf, onAgain }: {
+export function Results({ book, outcomes, earned, next, onNext, onShelf, onAgain, shelfLabel }: {
   book: Passage; outcomes: Outcome[]; earned: { stars: number; xp: number } | null;
   /** The next story in this language not yet finished, if there is one. */
   next?: Passage | null; onNext?(id: string): void;
   onShelf(): void; onAgain(): void;
+  /** Where `onShelf` goes, when it is not the Library. */
+  shelfLabel?: string;
 }) {
   const { t: tr, tNodes } = useT();
   const reduce = useReducedMotion();
@@ -1392,10 +1403,10 @@ function Results({ book, outcomes, earned, next, onNext, onShelf, onAgain }: {
             <UIButton type="button" variant="primary" size="lg" icon={<BookOpen />} onClick={() => onNext(next.id)} className="sm:w-auto">
               <span>{tr("library.results.nextStory")}: <span className={kh(next)}>{next.title}</span></span>
             </UIButton>
-            <UIButton type="button" variant="secondary" size="lg" onClick={onShelf}>{tr("library.results.backToLibrary")}</UIButton>
+            <UIButton type="button" variant="secondary" size="lg" onClick={onShelf}>{shelfLabel ?? tr("library.results.backToLibrary")}</UIButton>
           </>
         ) : (
-          <UIButton type="button" variant="primary" size="lg" onClick={onShelf}>{tr("library.results.backToLibrary")}</UIButton>
+          <UIButton type="button" variant="primary" size="lg" onClick={onShelf}>{shelfLabel ?? tr("library.results.backToLibrary")}</UIButton>
         )}
         <UIButton type="button" variant="ghost" size="lg" icon={<RotateCcw />} onClick={onAgain}>{tr("library.results.readItAgain")}</UIButton>
       </div>
