@@ -757,6 +757,18 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 143,
     },
     {
+        "settingId": "world.city.sounds",
+        "group": "Koda World",
+        "label": "City sounds",
+        "description": (
+            "The starting sounds for everyone: on or off, style A or B, and how loud. Users can choose their own "
+            "in Settings. A sound turned off here is hidden for them too. Empty means every sound on, style A, soft."
+        ),
+        "type": "text",
+        "value": "",
+        "order": 144,
+    },
+    {
         "settingId": "world.time.morning",
         "group": "Koda World",
         "label": "City time: morning starts",

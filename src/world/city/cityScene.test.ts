@@ -58,7 +58,7 @@ async function play(handle: ReturnType<typeof city>["city"], done: Promise<unkno
 
 describe("Koda City scene", () => {
   it("lets the sounds follow Koda, and silences them on leaving", () => {
-    const sounds = { choose: vi.fn(), play: vi.fn(), moment: vi.fn(), update: vi.fn(), stop: vi.fn() };
+    const sounds = { choose: vi.fn(), play: vi.fn(), moment: vi.fn(), sample: vi.fn(), update: vi.fn(), stop: vi.fn() };
     const { city: c } = city(true, { visitors: [], sounds });
     c.update(1 / 60, 0);
     expect(sounds.update).toHaveBeenCalledWith(expect.objectContaining({ x: expect.any(Number), z: expect.any(Number) }));

@@ -98,6 +98,22 @@ describe("a thing's sound", () => {
   });
 });
 
+describe("a sample on a settings page", () => {
+  it("plays the choice asked for, even where it is off, and replaces the one before", async () => {
+    const { sounds, tones, is, ctx } = setup();
+    is.on = false;
+    sounds.sample("bell", { on: false, style: "B", loudness: "loud" });
+    expect(pitches(tones)).toEqual([988, 784]);
+    sounds.sample("visitor", SOUND_DEFAULT);
+    expect(tones[0].stop).toHaveBeenCalledTimes(2);
+    ctx.state = "suspended";
+    const before = tones.length;
+    sounds.sample("bell", SOUND_DEFAULT);
+    await Promise.resolve();
+    expect(tones.length).toBeGreaterThan(before);
+  });
+});
+
 describe("moments", () => {
   it("take turns, wherever Koda is", () => {
     const { sounds, tones, ctx } = setup();

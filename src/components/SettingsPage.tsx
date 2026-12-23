@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { KodaFace } from "./KodaFace";
 import { useTheme } from "../context/ThemeContext";
 import { playSound } from "../utils/audio";
+import { CitySoundsSettings } from "./citySounds/CitySoundsSettings";
 import { UIPageHeader, UISettingGroup, UISettingRow, UIToggle, UIArtIcon } from "./ui";
 import { YourLearning } from "./account/YourLearning";
 import { MyAiKeysCard } from "./account/MyAiKeysCard";
@@ -208,6 +209,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           }
         />
       </UISettingGroup>
+
+      {session?.learnerId && <CitySoundsSettings key={session.learnerId} learner={session.learnerId} soundEnabled={soundEnabled} />}
 
       {/*
         * Everything about how Koda treats this learner, for the learner.

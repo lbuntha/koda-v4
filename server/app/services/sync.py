@@ -448,6 +448,20 @@ def _calm_sound_ok(body: object) -> bool:
     return isinstance(sound, str) and 0 < len(sound) <= 40 and type(volume) in (int, float) and 0 <= volume <= 1
 
 
+def _city_sounds_ok(body: object) -> bool:
+    """`{on, loudness, styles}`: a null loudness, or a sound with no style, follows Admin's choice."""
+    if not isinstance(body, dict) or set(body) != {"on", "loudness", "styles"}:
+        return False
+    styles = body["styles"]
+    return (
+        isinstance(body["on"], bool)
+        and body["loudness"] in (None, "soft", "medium", "loud")
+        and isinstance(styles, dict)
+        and len(styles) <= 40
+        and all(len(name) <= 40 and style in ("A", "B") for name, style in styles.items())
+    )
+
+
 async def _apply_mutation(
     db: AsyncIOMotorDatabase, principal: Principal, mutation: Mutation
 ) -> Conflict | None:
@@ -481,6 +495,9 @@ async def _apply_mutation(
 
     if mutation.kind == "calmSound" and not mutation.deleted and not _calm_sound_ok(mutation.body):
         raise AppError(400, "invalid_calm_sound", "A calm sound is a name and a loudness from 0 to 1.")
+
+    if mutation.kind == "citySounds" and not mutation.deleted and not _city_sounds_ok(mutation.body):
+        raise AppError(400, "invalid_city_sounds", "City sounds are on or off, a loudness, and a style for each.")
 
     if mutation.kind == "companion":
         if principal.learner_id != mutation.key:

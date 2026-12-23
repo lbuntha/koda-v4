@@ -2,6 +2,7 @@ import { useCityProgram } from "./program/useCityProgram";
 import { GrowthAtDoor, MyCity } from "./program/MyCity";
 import { CityControls } from "./program/CityControls";
 import { VisitLesson } from "./program/VisitLesson";
+import { citySoundNow } from "../../lib/citySounds";
 import { playGrowth } from "./program/growthSounds";
 import { objectSounds } from "../../skills/kit/world3d/sound/objectSounds";
 import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
@@ -291,6 +292,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   useEffect(() => { if (city.current) updateScene(city.current); }, [program, updateScene]);
   const ready = useCallback((handle: CityHandle) => {
     city.current = handle;
+    objectSounds.choose((id) => citySoundNow(learner, id));
     updateScene(handle);
     setTravel(handle.travel);
     handle.setFriends(roster.current.friends, roster.current.label);
@@ -300,7 +302,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     void handle.arrived.then(() => {
       if (trip.current === 0) void go(to);
     });
-  }, [bindRun, go, to, updateScene]);
+  }, [bindRun, go, learner, to, updateScene]);
   useEffect(() => {
     /* No 3D (old phone): the chosen place asks at once. With 3D, Koda walks there first and the scene asks. */
     if (to && !city.current && !supportsWebGL()) setAt((now) => now ?? to);

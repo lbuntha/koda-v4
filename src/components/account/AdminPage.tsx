@@ -9,6 +9,8 @@ import {
 } from "../../lib/maintenanceReset";
 import { playSound } from "../../utils/audio";
 import { UIBadge, UIButton, UIDialog, UISectionHeader, UISelect, UITabs, UIToggle } from "../ui";
+import { CitySoundsAdmin } from "../citySounds/CitySoundsAdmin";
+import { CITY_SOUNDS_SETTING } from "../../lib/citySounds";
 import { ApiKeysPanel } from "./ApiKeysPanel";
 import { BadgesPage } from "./BadgesPage";
 import { BillingPage } from "./BillingPage";
@@ -268,7 +270,10 @@ export const SystemPanel: React.FC<{
 
             <div className="space-y-3">
               {items.map((setting) =>
-                setting.type === "bool" ? (
+                setting.id === CITY_SOUNDS_SETTING ? (
+                  <CitySoundsAdmin key={setting.id} title={setting.label} description={setting.description}
+                    value={String(setting.value ?? "")} busy={busy === setting.id} onSave={(value) => void write(setting, value)} />
+                ) : setting.type === "bool" ? (
                   <div
                     key={setting.id}
                     className="bg-surface-muted border border-line rounded-2xl p-4 flex items-center justify-between gap-4"

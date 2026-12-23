@@ -487,6 +487,14 @@ async def test_a_default_model_is_one_of_its_options(client, admin):
 
 
 
+async def test_city_sounds_reach_every_device(client, admin):
+    assert (await client.get("/system", headers=admin)).json()["world.city.sounds"] == ""
+    value = '{"visitor":"B medium off"}'
+    saved = await client.patch("/system/settings/world.city.sounds", json={"value": value}, headers=admin)
+    assert saved.status_code == 200
+    assert (await client.get("/system", headers=admin)).json()["world.city.sounds"] == value
+
+
 async def test_subject_keeps_its_picture_and_colour(client, admin):
     catalog = {
         "subjects": [{"id": "math", "name": "Math", "icon": "subject-math", "tone": "indigo"}, {"id": "art", "name": "Art"}],

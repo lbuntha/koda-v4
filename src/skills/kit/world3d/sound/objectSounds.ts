@@ -47,6 +47,8 @@ export interface ObjectSounds {
   play(id: WorldSoundId, at: Spot): boolean;
   /** Something for the child to notice, wherever Koda is. Moments take turns, and wait for a voice to finish. */
   moment(id: WorldSoundId): void;
+  /** Hear one now, as a settings page's play button: whatever is chosen, and even with the sound switch off. Call it from a tap. */
+  sample(id: WorldSoundId, choice: SoundChoice): void;
   /** Every frame, with where the listener stands. */
   update(ear: Spot): void;
   /** Leaving: silence, nothing left waiting. */
@@ -114,8 +116,7 @@ export function createObjectSounds(deps: ObjectSoundsDeps): ObjectSounds {
     return env;
   };
 
-  const sound = (c: AudioContext, id: WorldSoundId, at?: Spot) => {
-    const { style, loudness } = chosen(id);
+  const sound = (c: AudioContext, id: WorldSoundId, at?: Spot, { style, loudness }: SoundChoice = chosen(id)) => {
     const recipe: Recipe = WORLD_SOUNDS[id][style];
     const start = c.currentTime + 0.03;
     const loud = LOUDNESS[loudness];
@@ -177,6 +178,17 @@ export function createObjectSounds(deps: ObjectSoundsDeps): ObjectSounds {
     moment(id) {
       if (!allowed(id) || waiting.some((w) => w.id === id)) return;
       waiting.push({ id, since: Date.now() });
+    },
+    sample(id, choice) {
+      ready();
+      const c = ctx;
+      if (!c) return;
+      const go = () => {
+        quietAll();
+        sound(c, id, undefined, choice);
+      };
+      if (c.state === "running") go();
+      else void c.resume().then(go).catch(() => undefined);
     },
     update(next) {
       ear = { x: next.x, z: next.z };

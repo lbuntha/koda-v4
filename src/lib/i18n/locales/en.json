@@ -543,6 +543,24 @@
       "group": "Appearance",
       "darkMode": "Dark mode"
     },
+    "citySounds": {
+      "group": "Koda City sounds",
+      "all": "City sounds",
+      "note": "A small sound when something happens in the City",
+      "needsSound": "Turn on Sound effects first",
+      "loudness": "Loudness",
+      "soft": "Soft",
+      "medium": "Medium",
+      "loud": "Loud",
+      "listen": "Listen: {name}",
+      "style": "Style of {name}",
+      "names": {
+        "morning": "Your city grew",
+        "tonight": "Grows tonight",
+        "perk": "A thirsty plant feels better",
+        "visitor": "A visitor is here"
+      }
+    },
     "sound": {
       "group": "Sound",
       "effects": "Sound effects",
