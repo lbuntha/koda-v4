@@ -56,5 +56,8 @@ export function useCalmSound(learner: string) {
     waiting.current = { save, timer: setTimeout(flush, SAVE_AFTER_MS) };
   }, [learner, flush]);
 
-  return { ...choice, allowed, pick, setVolume };
+  /** The family's sound switch, turned on from here (the same one as in Settings). */
+  const turnOn = useCallback(() => PreferencesAPI.update({ soundEnabled: true }), []);
+
+  return { ...choice, allowed, pick, setVolume, turnOn };
 }

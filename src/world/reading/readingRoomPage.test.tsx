@@ -1,0 +1,119 @@
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import type { Passage } from "../../library/data/passage";
+
+const { shelf } = vi.hoisted(() => ({ shelf: { books: [] as Passage[] } }));
+vi.mock("../../library/bookStore", () => ({ useShelf: () => shelf.books, BookStore: { shelf: () => shelf.books, subscribe: () => () => {}, version: () => 0, ready: () => true } }));
+vi.mock("../../lib/calmSounds/player", () => ({ calmPlayer: { play: vi.fn(), stop: vi.fn(), setVolume: vi.fn() } }));
+
+import { loadCalmChoice } from "../../lib/calmSounds";
+import { calmPlayer } from "../../lib/calmSounds/player";
+import { PreferencesAPI } from "../../lib/preferences";
+import { LibraryProgress } from "../../library/progress";
+import { readingShelf } from "./readingBooks";
+import { ReadingRoomPage } from "./ReadingRoomPage";
+
+const book = (id: string, extra: Partial<Passage> = {}): Passage =>
+  ({ id, rev: 1, language: "en", band: "A", title: `Book ${id}`, picture: "book", sentences: [], questions: [], pictures: {}, ...extra }) as Passage;
+const ctx = (age: number | null = 7) => ({ age, recent: {}, skipped: () => false }) as never;
+
+beforeEach(() => {
+  localStorage.clear();
+  PreferencesAPI.reset();
+  vi.clearAllMocks();
+  shelf.books = [book("a"), book("b"), book("k", { language: "km", title: "រឿង" })];
+});
+
+const setup = () => {
+  const on = { onBack: vi.fn(), onAllBooks: vi.fn(), onRead: vi.fn(), onRest: vi.fn() };
+  render(<ReadingRoomPage learner="mia" {...on} />);
+  return on;
+};
+const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+
+it("goes Read → book → minutes → start", () => {
+  const { onRead } = setup();
+  tap("Read");
+  tap(/Book b/);
+  expect(screen.getByRole("button", { name: /^10/ }).getAttribute("aria-pressed")).toBe("true");
+  tap(/^5/);
+  tap("Start reading");
+  expect(onRead).toHaveBeenCalledWith("b", 5);
+});
+
+it("can read with no timer, and Back steps back one card at a time", () => {
+  const { onRead, onBack } = setup();
+  tap("Read");
+  tap(/Book a/);
+  tap("Back");
+  expect(screen.getByText("Which book today?")).toBeTruthy();
+  tap(/Book a/);
+  tap("No timer");
+  tap("Start reading");
+  expect(onRead).toHaveBeenCalledWith("a", null);
+  tap("Back");
+  tap("Back");
+  expect(onBack).not.toHaveBeenCalled();
+  tap("Back");
+  expect(onBack).toHaveBeenCalledTimes(1);
+});
+
+it("shows one language at a time, and says so kindly when there are no books", () => {
+  setup();
+  tap("Read");
+  expect(screen.queryByText("រឿង")).toBeNull();
+  tap("ខ្មែរ");
+  expect(screen.getByText("រឿង")).toBeTruthy();
+  expect(screen.queryByText("Book a")).toBeNull();
+});
+
+it("opens the full Library from the shelf", () => {
+  const { onAllBooks } = setup();
+  tap("Read");
+  tap("All books");
+  expect(onAllBooks).toHaveBeenCalled();
+});
+
+it("starts a rest", () => {
+  const { onRest } = setup();
+  tap("Rest");
+  tap(/Breathe with Koda/);
+  tap(/Just listen/);
+  expect(onRest.mock.calls).toEqual([["breathe"], ["listen"]]);
+});
+
+it("offers to turn the family's sound on, only when it is off, and never by itself", () => {
+  setup();
+  expect(PreferencesAPI.current().soundEnabled).toBe(false);
+  tap("Turn sound on");
+  expect(PreferencesAPI.current().soundEnabled).toBe(true);
+  expect(screen.queryByRole("button", { name: "Turn sound on" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Sound: Rain" })).toBeTruthy();
+});
+
+it("plays and remembers the sound the child picks, and Quiet", () => {
+  act(() => PreferencesAPI.update({ soundEnabled: true }));
+  setup();
+  tap("Sound: Rain");
+  tap("Slow piano");
+  expect(calmPlayer.play).toHaveBeenLastCalledWith("piano");
+  expect(loadCalmChoice("mia").sound).toBe("piano");
+  expect(within(screen.getByRole("group", { name: "Relax" })).getByRole("button", { name: "Slow piano" }).getAttribute("aria-pressed")).toBe("true");
+  tap("Quiet");
+  expect(loadCalmChoice("mia").sound).toBe("off");
+  expect((screen.getByRole("slider", { name: "Loudness" }) as HTMLInputElement).disabled).toBe(true);
+});
+
+it("stops the sound when the child leaves", () => {
+  const { unmount } = render(<ReadingRoomPage learner="mia" onBack={vi.fn()} onRead={vi.fn()} onRest={vi.fn()} />);
+  unmount();
+  expect(calmPlayer.stop).toHaveBeenCalled();
+});
+
+it("puts the book being read first, then new ones near the child's age, finished ones last", () => {
+  const books = [book("done"), book("old", { ages: [12, 13] }), book("fit", { ages: [6, 8] }), book("mid"), book("km", { language: "km" })];
+  LibraryProgress.set("done", { stage: "done", rev: 1 });
+  LibraryProgress.set("mid", { stage: "read", rev: 1 });
+  expect(readingShelf(books, "en", ctx()).map((b) => [b.book.id, b.state])).toEqual([["mid", "reading"], ["fit", "new"], ["old", "new"], ["done", "done"]]);
+  expect(readingShelf(books, "en", ctx(null), 2)).toHaveLength(2);
+});

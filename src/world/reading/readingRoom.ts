@@ -15,6 +15,8 @@ import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D
 export interface ReadingRoomHandle extends PlaceHandle {
   /** Koda reads (the book up, pages turning), or puts the book in the lap and looks at the child. */
   setReading(on: boolean): void;
+  /** A panel covers the foot of the screen: look lower, so Koda sits above it. */
+  makeRoom(on: boolean): void;
   /** Hold one time of day (a preview); null follows the clock again. */
   holdPhase(phase: DayPhase | null): void;
 }
@@ -22,6 +24,9 @@ export interface ReadingRoomHandle extends PlaceHandle {
 const ROOM = { left: -2.3, right: 2.3, back: -1.35, front: 6.6, height: 3.9 };
 const CHAIR = { x: 0.1, z: -0.05, yaw: -0.16 };
 const CAMERA = { at: { x: 0, y: 1.16, z: -0.1 }, from: { x: 0.25, y: 2.15, z: 4.9 }, fov: 36 };
+
+/** Where the camera looks (height) while a panel is open. */
+const PANEL_LOOK = 0.25;
 
 /** The room's light at each time of day; never so dim that the room is gloomy. No yellow. */
 const LOOKS: Record<DayPhase, SkyLook> = {
@@ -43,7 +48,7 @@ const LAP = { y: 0.72, z: 0.5, tilt: -0.12 };
 
 const ease = (from: number, to: number, step: number) => from + Math.max(-step, Math.min(step, to - from));
 
-export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene, camera, motion, avatar, motions }) => {
+export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene, camera, motion, avatar, motions, view }) => {
   const { BoxGeometry, CylinderGeometry, TorusGeometry } = three;
   const root = new three.Group();
   scene.add(root);
@@ -138,6 +143,9 @@ export const buildReadingRoom: PlaceBuilder<ReadingRoomHandle> = ({ three, scene
       reading = on;
       pageTime = 0;
       lookUp = 0;
+    },
+    makeRoom(on) {
+      view.flyTo(on ? { ...CAMERA.at, y: PANEL_LOOK } : CAMERA.at, 1);
     },
     holdPhase(phase) {
       light.phase = phase ?? undefined;

@@ -9,7 +9,7 @@ import { buildReadingRoom } from "./readingRoom";
 function room(motion = true) {
   const avatar = { root: new three.Group(), setPose: vi.fn(), dispose: vi.fn() };
   const scene = new three.Scene();
-  const ctx = { three, scene, camera: new three.PerspectiveCamera(), motion, avatar, motions: createMotions(motion) } as unknown as PlaceContext;
+  const ctx = { three, scene, camera: new three.PerspectiveCamera(), motion, avatar, motions: createMotions(motion), view: { flyTo: vi.fn() } } as unknown as PlaceContext;
   const place = buildReadingRoom(ctx);
   let now = 0;
   const run = (seconds: number, each?: () => void) => {

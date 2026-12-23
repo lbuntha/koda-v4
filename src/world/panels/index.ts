@@ -10,6 +10,7 @@ export { WardrobePanel } from "./WardrobePanel";
 export { ShelfPanel } from "./ShelfPanel";
 export { CharactersPanel } from "./CharactersPanel";
 export { PlayPanel } from "./PlayPanel";
+export { CalmSoundPanel } from "./CalmSoundPanel";
 export { BedPanel } from "./BedPanel";
 export { BoxPanel } from "./BoxPanel";
 export { ThingsPanel, type Thing } from "./ThingsPanel";
