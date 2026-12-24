@@ -1,0 +1,103 @@
+# Koda's dream house · plan
+
+**Status · 2026-12-24** — Plan only, nothing built. The owner confirmed the model: study, earn, build. The owner's idea: **a new child studies hard, earns coins, and builds their own dream house**, up to three floors with different playgrounds and activities, and a room for guests. This is SC19 in the [City plan](KODA_SMART_CITY_LEARNING_PLAN.md).
+
+## The story
+
+1. **Day one:** a small house with one room, Koda's bedroom (today's room). Around it is an empty garden, and a light outline shows how big the house can become.
+2. **Study, earn, build:** the child picks what to build next. Every room is built in three parts, so the house changes every few days, not once a month.
+3. **Dream house:** three floors, eight rooms built, three playgrounds. Then the child furnishes it their own way and approved buddies can visit.
+
+## The house
+
+| Floor | Rooms | Playground |
+| --- | --- | --- |
+| 1 | **Bedroom** (day one), living room, kitchen | **Garden:** swing, slide, seesaw, hopscotch |
+| 2 | Study room, guest room | **Play room:** ball pit, trampoline, climbing blocks |
+| 3 | Art and music studio | **Roof terrace:** telescope, kite, star floor |
+
+The front is open like the library, so the child sees the whole house and Koda in it. Stairs come with floor 2, the lift with floor 3.
+
+## Building and coins
+
+Each room is built in three parts: **1 walls and floor → 2 paint, windows and door → 3 furniture and playthings.** Koda puts on a helmet, the part drops into place, and the house is a little bigger.
+
+| Build | Coins (3 parts) | Total so far |
+| --- | ---: | ---: |
+| Living room | 300 | 300 |
+| Garden playground | 400 | 700 |
+| Kitchen | 400 | 1,100 |
+| Floor 2 and stairs | 300 (one part) | 1,400 |
+| Study room | 400 | 1,800 |
+| Guest room | 500 | 2,300 |
+| Play room | 600 | 2,900 |
+| Floor 3 and lift | 500 (one part) | 3,400 |
+| Studio | 700 | 4,100 |
+| Roof terrace | 900 | **5,000** |
+
+That is 26 parts, 100 to 500 coins each. A child who earns the daily maximum (about 120) finishes in about 6 weeks; one who earns half of that, in about 12 weeks. These are first numbers: before H2 they are checked against what children really earn, and the owner can change each price.
+
+- The child chooses the order inside a floor. The next floor opens when two rooms below it are finished.
+- **My dream house** card: how much is built (for example 9 of 26), the next part, and how many coins are missing. One tap goes to today's plan.
+- The first part is cheap (100 coins), so a new child builds something within the first days.
+
+## Study hard, in a healthy way
+
+1. **Coins come only from learning,** with today's fair amounts and daily maximum. Play, walking and visits never pay, so nobody gains from staying up late.
+2. **Learning is never locked.** All lessons stay open from Learn and the plan. A room only adds a nice place to do them.
+3. **Nothing is ever lost.** What is built stays, also after days away or when a plan ends. No countdowns and no "your house is falling down".
+4. **Coins cannot be bought with money.**
+5. **Fair for every child.** Coins are already fair by level, so a child who finds maths hard builds as well as a strong one.
+6. **No comparing houses.** A buddy sees a friend's house only when visiting; there is no ranking.
+7. **Children who already use Koda** keep their room, layout, furniture and coins. Their room is the bedroom, and they build from there like everyone.
+
+## Two kinds of activity
+
+- **Play:** Koda swings, slides, bounces or cooks. Short, for fun, **no coins and no XP**. It counts in the parent's daily time.
+- **Learn:** one sign in a room opens an **existing** lesson of 2 to 5 questions, for the child's age, from today's plan first. It pays exactly as anywhere else.
+
+| Room | Learning it opens (all exist today) |
+| --- | --- |
+| Kitchen | Measurement, Market Day, Fractions |
+| Study room | Today's plan, Read |
+| Garden | Counting, Addition, Subtraction |
+| Play room | Tile Match, Tangram, Sudoku, Box Split |
+| Studio | Write (tracing and colouring), calm sounds |
+| Roof terrace | Wonder Lab (science), Observation |
+
+A lesson that is not published, or not for the child's age, is not shown.
+
+## How it is built
+
+- **Reuse:** stairs, lift and "see all floors" from the library; furniture, moving pieces and the saved layout per room (the server already takes 8 rooms, and 7 can be furnished); Shop buying; doors, seats, day and night.
+- **New:** the growing house, "house part" as a thing to buy, building moments, playthings and Koda's moves on them, House Studio for the owner (prices, on or off).
+- **Buying is online,** checked by the server: right order, enough coins, never charged twice. What is built works offline and shows on every device.
+- **Light on phones:** only Koda's floor is drawn in full. Never more than the City draws today (about 150,000 shapes). Plain Home stays for slow phones and parents.
+- Shared kit parts, English and Khmer, 390px, less motion, no emoji and no yellow.
+- **Where:** `src/world/house/` (floor plan and parts as data, one file per room), playthings in `kit/world3d/props`. `homeRoom.ts` is one large file; H1 first makes its bedroom a room of its own, with its tests unchanged.
+
+## Steps
+
+Everything stays behind an Admin switch, off, until the owner turns it on. Until then children keep today's room.
+
+| Step | What | Done when |
+| --- | --- | --- |
+| **H0** | **Mock:** the house on day one, half built and finished, on a phone and a computer | The owner says yes |
+| **H1** | **The growing house:** any mix of built and unbuilt rooms, stairs, lift, whole-house view. Today's room is the bedroom | Koda walks to every built room; an old layout is identical |
+| **H2** | **Building with coins:** parts, prices, server check, the building moment, dream house card, House Studio | Built once, shown on two devices, never charged twice |
+| **H3** | **Floor 1:** living room, garden playground, kitchen, learning signs | A new child can go from day one to a full floor 1 |
+| **H4** | **Floor 2:** study room, guest room, play room | Light on a phone; signs open the right lessons for ages 5 to 12 |
+| **H5** | **Floor 3:** studio, roof terrace | The full 26 parts work from start to finish |
+| **H6** | **Furnish it:** pieces and styles for the new rooms in the Shop and mall | A child buys and places one; the owner prices it |
+| **H7** | **Guests:** a real buddy visits | Two phones, two test children, only buddies parents approved |
+
+The house can open to children after H3: floor 1 already gives 9 parts to build, floors 2 and 3 show as "coming".
+
+## Questions for the owner
+
+| # | Question | Advice |
+| --- | --- | --- |
+| Q1 | How long should the whole house take? | About 6 to 12 weeks (5,000 coins) |
+| Q2 | Does the child choose the order? | Yes, inside each floor: it is their dream |
+| Q3 | Should clothes and furniture stay in the Shop beside it? | Yes. The child decides: build, or spend |
+| Q4 | Can a parent help, for example with a house part as a reward? | Later, through parent rewards, so the house stays the child's own work |
