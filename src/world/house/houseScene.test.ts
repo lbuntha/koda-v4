@@ -245,21 +245,22 @@ describe("the house", () => {
     expect(avatar.root.visible).toBe(true);
   });
 
-  it("frames the whole house above the page's panel, on a phone and on a computer", async () => {
-    for (const aspect of [0.46, 1.8]) for (const built of [["bedroom"], ["bedroom", "living", "bath"], ALL] as HouseRoomId[][]) {
-      const { place, camera, run } = stand(viewOf(built, { look: "villa" }), true, aspect);
-      place.setCover(0.42);
-      await run(2);
-      const orbit = place.orbit!;
-      const last = camera.position.clone();
-      camera.lookAt(orbit.target.x, orbit.target.y, orbit.target.z);
-      camera.updateMatrixWorld(true);
-      expect(last.y).toBeGreaterThan(0.6);
-      const right = built.includes("bath") ? 8.2 : built.includes("living") ? 4.4 : 0;
-      for (const x of [-4.4, right]) {
-        const p = new three.Vector3(x, 0.2, 0).project(camera);
-        expect(Math.abs(p.x)).toBeLessThan(1);
-      }
+  /* One house a test: six in one were too slow for GitHub's machine. */
+  const framed = (["phone", "computer"] as const).flatMap((screen) => ([["bedroom"], ["bedroom", "living", "bath"], ALL] as HouseRoomId[][]).map((built) => ({ screen, rooms: built.length, built })));
+  it.each(framed)("frames the whole house above the page's panel, on a $screen with $rooms rooms", async ({ screen, built }) => {
+    const aspect = screen === "phone" ? 0.46 : 1.8;
+    const { place, camera, run } = stand(viewOf(built, { look: "villa" }), true, aspect);
+    place.setCover(0.42);
+    await run(2);
+    const orbit = place.orbit!;
+    const last = camera.position.clone();
+    camera.lookAt(orbit.target.x, orbit.target.y, orbit.target.z);
+    camera.updateMatrixWorld(true);
+    expect(last.y).toBeGreaterThan(0.6);
+    const right = built.includes("bath") ? 8.2 : built.includes("living") ? 4.4 : 0;
+    for (const x of [-4.4, right]) {
+      const p = new three.Vector3(x, 0.2, 0).project(camera);
+      expect(Math.abs(p.x)).toBeLessThan(1);
     }
   });
 
