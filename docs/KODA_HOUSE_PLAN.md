@@ -12,7 +12,7 @@
 
 | Floor | Rooms | Playground |
 | --- | --- | --- |
-| 1 | **Bedroom** (day one), living room, kitchen | **Garden:** swing, slide, seesaw, hopscotch |
+| 1 | **Bedroom** (day one), living room, kitchen | **Garden:** swing, slide, seesaw, hopscotch, scooter |
 | 2 | Study room, guest room | **Play room:** ball pit, trampoline, climbing blocks |
 | 3 | Art and music studio | **Roof terrace:** telescope, kite, star floor |
 
@@ -54,6 +54,7 @@ That is 26 parts, 100 to 500 coins each. A child who earns the daily maximum (ab
 ## Two kinds of activity
 
 - **Play:** Koda swings, slides, bounces or cooks. Short, for fun, **no coins and no XP**. It counts in the parent's daily time.
+- **Scooter** (owner's idea, 2026-12-24): comes with the finished garden. Koda wears a helmet and rides on the pavement in front of the house. Later: colours in the Shop, and riding it in the City to get around faster than walking.
 - **Learn:** one sign in a room opens an **existing** lesson of 2 to 5 questions, for the child's age, from today's plan first. It pays exactly as anywhere else.
 
 | Room | Learning it opens (all exist today) |
