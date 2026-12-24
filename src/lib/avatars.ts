@@ -104,9 +104,9 @@ export const AVATARS = [
   },
   {
     id: "maya",
-    country: "IN",
+    country: "US",
     name: { en: "Sarita", km: "សារីតា" },
-    story: { en: "Sarita lives in India. She loves music, bright colours and science.", km: "សារីតារស់នៅប្រទេសឥណ្ឌា។ នាងចូលចិត្តតន្ត្រី ពណ៌ស្រស់ៗ និងវិទ្យាសាស្ត្រ។" },
+    story: { en: "Sarita lives in the United States. She loves music, bright colours and science.", km: "សារីតារស់នៅសហរដ្ឋអាមេរិក។ នាងចូលចិត្តតន្ត្រី ពណ៌ស្រស់ៗ និងវិទ្យាសាស្ត្រ។" },
     tint: "bg-fuchsia-100 dark:bg-fuchsia-500/20",
     clothes: { suit: "#384774", shoe: "#ba3978", sole: "#f9f7ef" },
   },

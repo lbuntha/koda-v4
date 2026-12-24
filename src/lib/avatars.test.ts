@@ -25,8 +25,8 @@ describe("The avatar list", () => {
 
   it("shows the child's own country first, then the Koda friends, then the rest", () => {
     const ids = AVATARS.map((a) => a.id);
-    expect(avatarGroups(ids, "KH").map((g) => g.country)).toEqual(["KH", undefined, "IN", "US", "DE"]);
-    expect(avatarGroups(ids, "FR").map((g) => g.country)).toEqual([undefined, "KH", "IN", "US", "DE"]);
+    expect(avatarGroups(ids, "KH").map((g) => g.country)).toEqual(["KH", undefined, "US", "DE"]);
+    expect(avatarGroups(ids, "FR").map((g) => g.country)).toEqual([undefined, "KH", "US", "DE"]);
     expect(avatarGroups(ids, "KH").flatMap((g) => g.avatars).sort()).toEqual([...ids].sort());
     expect(avatarName("srey", "km")).toBe("ថាណា");
   });
