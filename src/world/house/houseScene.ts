@@ -1,0 +1,703 @@
+import type { Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D } from "three";
+import type { HouseRoomId } from "../../lib/houseParts";
+import { createActor } from "../../skills/kit/world3d/avatar/actor";
+import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
+import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
+import type { Area, Solid } from "../../skills/kit/world3d/avatar/solids";
+import { walkPace } from "../../skills/kit/world3d/avatar/walk";
+import { comeOutOfDoor, lieOn, sitOn, walkAround, type ActivityEnv } from "../../skills/kit/world3d/activities/activities";
+import { reachable } from "../../skills/kit/world3d/activities/route";
+import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
+import { buildDoor, doorSizeFor, type Door } from "../../skills/kit/world3d/props/door";
+import type { DayPhase } from "../../skills/kit/world3d/time/clock";
+import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
+import { FURNITURE_SETS } from "../home/homeStyles";
+import { housePiece, pointIn, solidIn, type HousePiece } from "./housePieces";
+import type { HouseStyle } from "./houseState";
+import { inside, outside } from "./looks";
+import { ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape, roomAt, roomById, type HouseRoom } from "./rooms";
+import { createHouseKit, FRONT_DOOR_X, LEAF } from "./shell";
+
+/** Everything the scene draws from: what is built, how it is decorated, what the child owns. */
+export interface HouseView {
+  built: readonly HouseRoomId[];
+  style: HouseStyle;
+  /** Furniture the child owns ("bed:khmer"), shown when the house has that look. */
+  have: ReadonlySet<string>;
+  /** The words on the sign by the path: small, big, small. */
+  sign: readonly [string, string, string];
+}
+
+export interface HouseHandle extends PlaceHandle {
+  /** Show the house like this. `grown`: a room just built pops up, and Koda cheers. */
+  show(view: HouseView, grown?: HouseRoomId): void;
+  /** Look into a room (Koda comes in through its door), or back at the whole house (null). */
+  visit(room: HouseRoomId | null): void;
+  /** Swing the front of the house open, or shut. */
+  openFront(open: boolean): void;
+  /** What Koda does in the room it is in: sit on the sofa, study, nap, bath, dance. */
+  play(): void;
+  /** How much of the stage's foot is covered by the page's panel (0 to 1): the house stays above it. */
+  setCover(part: number): void;
+  setPhase(phase: DayPhase): void;
+  /** A picture of the whole house as it stands, for a card. */
+  photo(): string | null;
+}
+
+const SKY: Record<DayPhase, string> = { morning: "#d5e9fb", day: "#bfe3f7", evening: "#f7c5d8", night: "#171d4a" };
+/** 0 bright day … 1 night. */
+const DUSK: Record<DayPhase, number> = { morning: 0.06, day: 0, evening: 0.4, night: 1 };
+const BODY = 0.31;
+const DOOR_Z = 0.5;
+const HEAD_ROOM = 0.1;
+const PITCH = 0.09;
+const YAW = 0.06;
+/** Outside: in front of the house. */
+const YARD_BACK = D / 2 + 0.95;
+const YARD_FRONT = 5.6;
+
+/** The same door, used from its other side. */
+const fromBehind = (door: Door): Door => ({
+  root: door.root,
+  open: () => door.open(),
+  close: () => door.close(),
+  get openness() { return door.openness; },
+  approach: (d, space) => door.beyond(d, space),
+  beyond: (d, space) => door.approach(d, space),
+  get inward() { return door.inward + Math.PI; },
+  claim: (who) => door.claim(who),
+  release: (who) => door.release(who),
+  ahead: (who) => door.ahead(who),
+  update: (dt) => door.update(dt),
+});
+
+export const buildHouse = (first: HouseView, start: { cover: number; phase: DayPhase; room: HouseRoomId | null }): PlaceBuilder<HouseHandle> => ({ three: M, scene, camera, motion, avatar, motions, view: eye, host }) => {
+  const root = new M.Group();
+  scene.add(root);
+  /* The rooms are redrawn as the child decorates, so their things keep still: nothing is left swaying behind. */
+  const draw = createHouseKit(createRoomKit(M, root, false, motions));
+  const { kit, box, ball, rod, dress, settle } = draw;
+
+  /* Light. */
+  const sky = new M.HemisphereLight("#ffffff", "#d8d2ee", 1.9);
+  const sun = new M.DirectionalLight("#fff6ee", 1.7);
+  sun.position.set(-7, 15, 15);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.04;
+  Object.assign(sun.shadow.camera, { left: -9, right: 11, top: 12, bottom: -6, far: 50 });
+  sun.target.position.set(1, 3, 0);
+  const fill = new M.DirectionalLight("#ffffff", 1.15);
+  fill.position.set(2, 5, 16);
+  /** One lamp's glow, wherever Koda is: the other rooms are lit by their own paint (see `glow`). */
+  const lamp = new M.PointLight("#ffe4dc", 0, 7, 1.4);
+  root.add(sky, sun, sun.target, fill, lamp);
+  const background = new M.Color(SKY[start.phase]);
+  scene.background = background;
+  const wantSky = new M.Color(SKY[start.phase]);
+  let phase = start.phase;
+  let dusk = DUSK[phase];
+
+  /* The garden: grass, a path to the door, trees, flowers. Drawn once. */
+  {
+    const garden = new M.Group();
+    root.add(garden);
+    kit.add(garden, new M.CylinderGeometry(70, 70, 0.2, 40), "#8fd08a", 0, -0.1, 0, { shadow: false });
+    box(garden, "#efe6da", 1.7, 0.04, 9, FRONT_DOOR_X, 0.03, 6.9, { shadow: false });
+    for (let i = 0; i < 9; i++) box(garden, "#d9cabb", 1.5, 0.02, 0.06, FRONT_DOOR_X, 0.055, 3 + i, { shadow: false });
+    for (const [x, z, s] of [[-7.8, -1.6, 1.15], [12.8, -1.8, 1.3], [-10, 1.4, 0.8], [14.8, 1.6, 0.9]]) {
+      rod(garden, "#9a6a45", 0.16 * s, 0.22 * s, 1.6 * s, x, 0.8 * s, z);
+      for (const [a, b, r] of [[0, 2.3, 0.95], [-0.55, 1.85, 0.7], [0.6, 1.9, 0.72]]) ball(garden, LEAF, r * s, x + a * s, b * s, z);
+    }
+    for (let i = 0; i < 16; i++) ball(garden, ["#f472b6", "#ffffff", "#a78bfa"][i % 3], 0.1, (i % 2 ? 1 : -1.6) * (2.9 + ((i * 1.7) % 5)), 0.1, 3.2 + ((i * 0.9) % 3), { shadow: false });
+    settle(garden);
+  }
+
+  const house = new M.Group();
+  root.add(house);
+  let now = first;
+  let lift = 0;
+  const wipe = (g: Object3D) => {
+    disposeTree(g);
+    g.clear();
+  };
+
+  /* ---- the house itself ---- */
+  const shell = new M.Group();
+  /** The street side of each room, hung on the left edge: it swings open like a doll's house. */
+  const front = new M.Group();
+  front.position.x = -W;
+  house.add(shell, front);
+  const faces = new Map<HouseRoomId, Group>();
+  const rooms = new Map<HouseRoomId, { group: Group; still: Mesh | null; things: { piece: HousePiece; at: { x: number; z: number }; yaw: number; tuck?(t: number): void }[] }>();
+  /** A flat, unseen box over each room: a tap anywhere on the room, wall or inside, means that room. */
+  const taps = new Map<HouseRoomId, Mesh>();
+  const unseen = new M.MeshBasicMaterial({ visible: false });
+
+  /** The door between two rooms (or out to the terrace), by the room Koda comes into. */
+  const doors = new Map<string, Door>();
+  const doorKey = (r: HouseRoom) => `${r.col === 0 ? 0 : r.col - 1}|${r.floor}`;
+  const fit = doorSizeFor(M, avatar.root, { width: 0.9, height: 1.88 });
+  const DOOR = { width: Math.min(fit.width, 1.25), height: Math.min(fit.height, H - 0.3) };
+  const doorX = (key: string) => (key.startsWith("1") ? W : 0);
+
+  /** Is there a doorway in this side wall of the room? */
+  const doorway = (r: HouseRoom, side: -1 | 1) => {
+    const edge = side < 0 ? r.col - 1 : r.col;
+    return doors.has(`${edge}|${r.floor}`);
+  };
+
+  const litNow = (id: HouseRoomId) => phase !== "day" && phase !== "morning" && !now.style.off.includes(id);
+
+  const drawDoors = () => {
+    const want = new Set(houseShape(now.built).rooms.filter((r) => r.door).map(doorKey));
+    for (const [key, d] of doors) if (!want.has(key)) {
+      house.remove(d.root);
+      disposeTree(d.root);
+      doors.delete(key);
+    }
+    const L = outside(now.style.look, now.style.out);
+    for (const key of want) {
+      const was = doors.get(key);
+      if (was) {
+        house.remove(was.root);
+        disposeTree(was.root);
+      }
+      const door = buildDoor(M, { width: DOOR.width, height: DOOR.height, color: L.rug, frame: "#ffffff", hinge: "left" }, motion);
+      door.root.position.set(doorX(key), Number(key.split("|")[1]) * H + 0.02, DOOR_Z);
+      door.root.rotation.y = Math.PI / 2;
+      house.add(door.root);
+      doors.set(key, door);
+    }
+  };
+
+  const drawRoom = (id: HouseRoomId) => {
+    const r = roomById(id);
+    let room = rooms.get(id);
+    if (!now.built.includes(id)) {
+      if (room) {
+        wipe(room.group);
+        house.remove(room.group);
+        rooms.delete(id);
+      }
+      return;
+    }
+    const at = roomAt(r);
+    if (!room) {
+      room = { group: new M.Group(), still: null, things: [] };
+      room.group.position.set(at.x, at.y, 0);
+      house.add(room.group);
+      rooms.set(id, room);
+    }
+    const g = room.group;
+    wipe(g);
+    const { look, out, paint, off } = now.style;
+    const L = inside(look, paint[id] ?? r.paint, out);
+    const w = r.w;
+    box(g, L.floor, w, T, D, 0, -T / 2 + 0.01, 0);
+    for (let i = 1; i < 7; i++) box(g, L.base, 0.015, 0.004, D, -w / 2 + (i * w) / 7, 0.012, 0, { shadow: false });
+    box(g, L.back, w, H, 0.08, 0, H / 2, -D / 2);
+    box(g, "#ffffff", w, 0.14, 0.1, 0, 0.08, -D / 2 + 0.05);
+    for (const side of [-1, 1] as const) {
+      const x = side * (w / 2 - 0.05);
+      if (!doorway(r, side)) {
+        box(g, L.back, 0.1, H, D, x, H / 2, 0);
+        continue;
+      }
+      const from = DOOR_Z - DOOR.width / 2 - 0.08;
+      const to = DOOR_Z + DOOR.width / 2 + 0.08;
+      box(g, L.back, 0.1, H, from + D / 2, x, H / 2, (from - D / 2) / 2);
+      box(g, L.back, 0.1, H, D / 2 - to, x, H / 2, (to + D / 2) / 2);
+      box(g, L.back, 0.1, H - DOOR.height - 0.08, to - from, x, (H + DOOR.height + 0.08) / 2, (from + to) / 2);
+    }
+    box(g, L.trim, w + 0.02, T, 0.1, 0, H - 0.02, D / 2);
+    rod(g, L.rug, 0.85, 0.85, 0.02, -0.1, 0.03, 0.75, { shadow: false }).scale.z = 0.62;
+    const window = new M.Group();
+    window.position.set(r.window.x, r.window.y ?? 0, -D / 2 + 0.07);
+    window.scale.set(r.window.scale ?? 1, r.window.scale ?? 1, 1);
+    g.add(window);
+    draw.windows[L.window](window, { ...L, wall: outside(look, out).wall }, false);
+    if (r.tiled) for (let a = 0; a < 10; a++) for (let c = 0; c < 3; c++) box(g, (a + c) % 2 ? "#ffffff" : "#bfe6f2", w / 10 - 0.02, 0.27, 0.03, -w / 2 + w / 20 + (a * w) / 10, 0.3 + c * 0.29, -D / 2 + 0.06, { shadow: false });
+    /* The lamp on the ceiling. */
+    const on = !off.includes(id);
+    rod(g, L.trim, 0.015, 0.015, 0.22, 0, H - 0.16, 0.3);
+    kit.add(g, new M.ConeGeometry(0.3, 0.22, 24), L.rug, 0, H - 0.34, 0.3);
+    ball(g, on ? "#fff1e6" : "#d8dbe6", 0.11, 0, H - 0.47, 0.3, on ? { glow: "#ffd2ae", shadow: false } : { shadow: false });
+
+    /* A set the child has pieces of (Khmer, Space) shows when the house has that look. */
+    const set = FURNITURE_SETS.find((s) => s === look) ?? null;
+    room.things = r.things.map((thing) => {
+      const piece = housePiece(thing.shape, set, now.have);
+      const built = piece.build(kit);
+      const yaw = thing.yaw ?? 0;
+      built.root.position.set(thing.x, 0.02, thing.z);
+      built.root.rotation.y = yaw;
+      g.add(built.root);
+      return { piece, at: { x: thing.x, z: thing.z }, yaw, tuck: built.tuck };
+    });
+    room.still = settle(g);
+  };
+
+  const drawFront = () => {
+    wipe(front);
+    faces.clear();
+    const shape = houseShape(now.built);
+    const L = outside(now.style.look, now.style.out);
+    for (const r of shape.rooms) {
+      const face = new M.Group();
+      const at = roomAt(r);
+      /* The next wall laps a hair over this one: no crack, and no two faces in one place. */
+      face.position.set(at.x + W, at.y, D / 2 + 0.1 + r.col * 0.008);
+      front.add(face);
+      faces.set(r.id, face);
+      dress(box(face, L.wall, r.w + 0.03, H + 0.02, 0.1, 0, H / 2, 0), L.skin, L.wall, r.w, H);
+      const extras = new M.Group();
+      face.add(extras);
+      box(extras, L.trim, r.w + 0.1, 0.12, 0.16, 0, H - 0.04, 0.02);
+      if (!r.floor) box(extras, L.base, r.w + 0.06, 0.24, 0.16, 0, 0.12, 0.02);
+      const isDoor = r.id === "bedroom";
+      for (const x of r.col === 2 ? [0] : isDoor ? [-1.05] : [-1.08, 1.08]) {
+        const window = new M.Group();
+        window.position.set(x, r.floor ? -0.12 : -0.02, 0.06);
+        extras.add(window);
+        draw.windows[L.window](window, L, litNow(r.id));
+        if (L.window !== "lattice" && L.window !== "glass" && r.floor < 2) {
+          box(extras, L.trim, 1.15, 0.16, 0.26, x, 0.92, 0.14);
+          for (let i = 0; i < 6; i++) {
+            ball(extras, LEAF, 0.1, x - 0.45 + i * 0.18, 1.03, 0.16);
+            ball(extras, ["#fb7185", "#ffffff", "#c084fc"][i % 3], 0.07, x - 0.45 + i * 0.18, 1.11, 0.2);
+          }
+        }
+      }
+      if (isDoor) {
+        const g = new M.Group();
+        g.position.set(FRONT_DOOR_X + W / 2, 0, 0.06);
+        extras.add(g);
+        box(g, L.trim, 1.2, 2.12, 0.08, 0, 1.06, 0);
+        box(g, L.rug, 1, 1.98, 0.1, 0, 1, 0.02);
+        for (const y of [0.55, 1.35]) for (const x of [-0.23, 0.23]) box(g, L.trim, 0.34, 0.55, 0.03, x, y, 0.07);
+        ball(g, "#d9dde8", 0.06, 0.38, 0.98, 0.12);
+        box(g, L.top === "flat" ? L.trim : L.roof, 1.6, 0.1, 0.75, 0, 2.3, 0.35).rotation.x = 0.22;
+        for (const x of [-0.7, 0.7]) box(g, L.trim, 0.07, 0.5, 0.07, x, 2.05, 0.3);
+        const night = phase === "night" || phase === "evening";
+        ball(g, night ? "#fff1e6" : "#e6e9f3", 0.1, 0.78, 1.75, 0.14, night ? { glow: "#ffb777", shadow: false } : {});
+      }
+      settle(extras);
+    }
+    if (!L.stilts) {
+      const bushes = new M.Group();
+      front.add(bushes);
+      for (let x = -W + 0.3; x < shape.right; x += 0.62) if (Math.abs(x - FRONT_DOOR_X) > 1.05) ball(bushes, LEAF, 0.3, x + W, 0.1, D / 2 + 0.42).scale.y = 0.8;
+      settle(bushes);
+    }
+  };
+
+  /* The sign by the path: what the child did to build this. */
+  const sign = new M.Group();
+  root.add(sign);
+  let words = "";
+  const drawSign = () => {
+    /* Beside the path; smaller and nearer by a one-room house, so a phone shows all of it. */
+    const alone = now.built.length === 1;
+    sign.position.set(FRONT_DOOR_X + (alone ? 1.6 : 2.35), 0, alone ? 3.2 : 4);
+    sign.scale.setScalar(alone ? 0.78 : 1);
+    const next = now.sign.join("|");
+    if (next === words) return;
+    words = next;
+    sign.traverse((o) => ((o as Mesh).material as MeshBasicMaterial | undefined)?.map?.dispose());
+    wipe(sign);
+    for (const x of [-0.6, 0.6]) box(sign, "#7a5238", 0.1, 1.1, 0.1, x, 0.5, -0.1);
+    box(sign, "#7a5238", 1.9, 0.98, 0.08, 0, 1.15, 0);
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 256;
+    const x = canvas.getContext?.("2d") ?? null;
+    if (!x) return;
+    x.fillStyle = "#fffaf5";
+    x.fillRect(0, 0, 512, 256);
+    x.textAlign = "center";
+    const family = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
+    const line = (text: string, y: number, size: number, color: string) => {
+      x.fillStyle = color;
+      let px = size;
+      do x.font = `800 ${px}px ${family}`;
+      while (x.measureText(text).width > 470 && (px -= 3) > 14);
+      x.fillText(text, 256, y);
+    };
+    line(now.sign[0], 72, 44, "#574d7d");
+    line(now.sign[1], 168, 100, "#6d28d9");
+    line(now.sign[2], 226, 44, "#574d7d");
+    const map = new M.CanvasTexture(canvas);
+    map.colorSpace = M.SRGBColorSpace;
+    const board = new M.Mesh(new M.PlaneGeometry(1.74, 0.86), new M.MeshBasicMaterial({ map }));
+    board.position.set(0, 1.15, 0.05);
+    sign.add(board);
+  };
+
+  const drawTaps = () => {
+    for (const t of taps.values()) {
+      house.remove(t);
+      t.geometry.dispose();
+    }
+    taps.clear();
+    for (const r of houseShape(now.built).rooms) {
+      const at = roomAt(r);
+      const t = new M.Mesh(new M.BoxGeometry(r.w - 0.1, H - 0.1, D + 0.4), unseen);
+      t.position.set(at.x, at.y + H / 2, 0);
+      house.add(t);
+      taps.set(r.id, t);
+    }
+  };
+
+  const drawAll = () => {
+    const L = outside(now.style.look, now.style.out);
+    lift = L.stilts ? 0.95 : 0.18;
+    house.position.y = lift;
+    wipe(shell);
+    draw.drawShell(shell, L, houseShape(now.built), lift);
+    settle(shell);
+    drawDoors();
+    for (const id of new Set([...rooms.keys(), ...now.built])) drawRoom(id);
+    drawFront();
+    drawSign();
+    drawTaps();
+  };
+
+  /* ---- Koda ---- */
+  /** The floor Koda is on: a room's, or the garden. Koda always moves in its space. */
+  const stage = new M.Group();
+  root.add(stage);
+  stage.add(avatar.root);
+  const koda = createActor({ x: FRONT_DOOR_X - 1.5, y: 0, z: 3.4 }, 0, "planted", { expressive: motion });
+  koda.restFacing(0);
+  let where: HouseRoomId | null = null;
+  let trip = 0;
+  let solids: Solid[] = [];
+  let area: Area = { left: -7, right: 7, back: YARD_BACK, front: YARD_FRONT };
+  let obstacles: { x: number; z: number; r: number }[] = [];
+  const env = (mine: number): ActivityEnv => ({ actor: koda, motion, space: stage, obstacles, floor: { solids, radius: BODY, area }, pace: walkPace, live: () => mine === trip });
+  const enter = (id: HouseRoomId | null) => {
+    where = id;
+    if (id === null) {
+      stage.position.set(0, 0.02, 0);
+      const right = houseShape(now.built).right;
+      area = { left: -W - 1.6, right: Math.max(3, right + 1), back: YARD_BACK + (lift > 0.5 ? 1 : 0), front: YARD_FRONT };
+      solids = [{ x: sign.position.x, z: sign.position.z, w: 1.9, d: 0.35 }];
+    } else {
+      const r = roomById(id);
+      const at = roomAt(r);
+      stage.position.set(at.x, at.y + lift + 0.02, 0);
+      area = { left: -r.w / 2 + 0.1, right: r.w / 2 - 0.1, back: -D / 2 + 0.1, front: D / 2 - 0.05 };
+      solids = rooms.get(id)?.things.flatMap((t) => (t.piece.solids ?? []).filter(() => t.piece.id.split(":")[0] !== "shelf" && t.piece.id.split(":")[0] !== "mirror").map((s) => solidIn(s, t.at, t.yaw))) ?? [];
+    }
+    obstacles = solids.map((s) => ("r" in s ? { x: s.x, z: s.z, r: s.r + BODY } : { x: s.x, z: s.z, r: Math.max(s.w, s.d) / 2 + BODY }));
+    koda.solids(solids, { radius: BODY, area });
+  };
+  const show = (on: boolean) => void (avatar.root.visible = on);
+  const MIDDLE = { x: 0.1, y: 0, z: 0.75 };
+  const standIn = (id: HouseRoomId) => {
+    enter(id);
+    koda.place(MIDDLE, 0);
+    koda.restFacing(0);
+    show(true);
+  };
+  const standOutside = () => {
+    enter(null);
+    koda.place({ x: FRONT_DOOR_X - 1.5, y: 0, z: 3.4 + (lift > 0.5 ? 0.5 : 0) }, 0);
+    koda.restFacing(0);
+    show(true);
+  };
+  /** Koda comes in through the room's door and stands in the middle, facing the child. */
+  const comeIn = async (id: HouseRoomId) => {
+    const mine = ++trip;
+    const r = roomById(id);
+    const door = r.door && doors.get(doorKey(r));
+    koda.sleep(false);
+    if (!motion || !door) return standIn(id);
+    enter(id);
+    koda.restFacing(null);
+    show(false);
+    const side = r.door === "left" ? door : fromBehind(door);
+    await comeOutOfDoor(env(mine), side, { to: MIDDLE, show: () => mine === trip && show(true) });
+    if (mine !== trip) return;
+    show(true);
+    koda.restFacing(0);
+    await koda.face(0);
+    if (mine === trip) void koda.waveHello(1);
+  };
+
+  /* ---- the child's eye ---- */
+  let looking: HouseRoomId | null = start.room;
+  let cover = start.cover;
+  let slid = -1;
+  let opened = start.room !== null;
+  let swing = opened ? 1 : 0;
+  camera.fov = 30;
+  camera.far = 170;
+  /** How far back the eye must be for the whole house (or one room) to fit above the panel. */
+  const frameFor = (aspect: number) => {
+    const free = Math.max(0.28, 1 - cover - HEAD_ROOM);
+    const t = Math.tan(Math.PI / 12);
+    let w: number, h: number, x: number, y: number;
+    if (looking) {
+      const r = roomById(looking);
+      const at = roomAt(r);
+      [w, h, x, y] = [r.w + 0.35, H + 0.35, at.x, at.y + H / 2 + lift];
+    } else {
+      const s = houseShape(now.built);
+      const L = outside(now.style.look);
+      const room = L.beside && s.rooms.length > 2 ? 3 : 2.2;
+      const alone = s.rooms.length === 1 ? 1 : 0;
+      [w, h, x, y] = [W + s.right + room + alone, s.height + lift + 3, (s.right - W + alone) / 2, (s.height + lift + 2.4) / 2 - 0.1];
+    }
+    return { target: { x, y, z: 0 }, distance: Math.max(h / (2 * t * free), w / (2 * t * aspect)) + D / 2 };
+  };
+  const stageShape = () => {
+    const box3 = (host?.parentElement ?? host)?.getBoundingClientRect();
+    return box3 && box3.width > 1 && box3.height > 1 ? box3.width / box3.height : 0.5;
+  };
+  let aspect = stageShape();
+  const base = frameFor(aspect);
+  camera.position.set(
+    base.target.x + Math.sin(YAW) * Math.cos(PITCH) * base.distance,
+    base.target.y + Math.sin(PITCH) * base.distance,
+    base.target.z + Math.cos(YAW) * Math.cos(PITCH) * base.distance,
+  );
+  const zoom = { min: 0.96, max: 1.5 };
+  let zoomNow = 1;
+  let settling = 0;
+  const aim = () => {
+    const f = frameFor(aspect);
+    const next = base.distance / f.distance;
+    /* Room to fly from one view to the next; the limits close in on the new one after. */
+    zoom.min = Math.min(zoom.min, next * 0.96);
+    zoom.max = Math.max(zoom.max, next * 1.5);
+    zoomNow = next;
+    settling = 0.9;
+    eye.flyTo(f.target, next);
+  };
+  /** Slide the picture up above the page's panel, so the eye itself never goes under the grass. */
+  const slide = (part: number) => {
+    camera.view = { enabled: true, fullWidth: 1000, fullHeight: 1000, offsetX: 0, offsetY: ((part - HEAD_ROOM * 0.8) / 2) * 1000, width: 1000, height: 1000 };
+    camera.updateProjectionMatrix();
+  };
+
+  /** Night: a lit room's own paint shines, so no phone has to work out six lamps. */
+  const glow = () => {
+    for (const [id, room] of rooms) {
+      const m = room.still?.material as MeshStandardMaterial | undefined;
+      const on = !now.style.off.includes(id);
+      if (m) m.color.setRGB(on ? 1 + dusk * 1.05 : 1, on ? 1 + dusk * 0.9 : 1, on ? 1 + dusk * 0.95 : 1);
+    }
+    sky.intensity = 1.9 - 1.3 * dusk;
+    sun.intensity = 1.7 - 1.45 * dusk;
+    fill.intensity = 1.15 - 0.85 * dusk;
+    const on = where ? !now.style.off.includes(where) : true;
+    lamp.intensity = on ? dusk * 5 : 0;
+    lamp.position.set(stage.position.x, stage.position.y + (where ? 1.75 : 2.4), where ? 2.4 : 5.4);
+  };
+
+  const growing: { o: Object3D; t: number }[] = [];
+  drawAll();
+  if (start.room && start.room !== "bedroom") standIn(start.room);
+  else standOutside();
+  glow();
+
+  const spots = new Map<string, Object3D>();
+  const handle: HouseHandle = {
+    frame: 0.3,
+    orbit: { target: base.target, yawLimit: 0.42, minPitch: 0.02, maxPitch: 0.42, zoom },
+    pickables() {
+      spots.clear();
+      for (const [id, t] of taps) if (id !== looking) spots.set(`room:${id}`, t);
+      if (sign.visible) spots.set("sign", sign);
+      return spots;
+    },
+    floorHeight: () => stage.position.y,
+    focus() {
+      const p = koda.pose();
+      return { x: stage.position.x + p.x, y: stage.position.y + p.y, z: p.z };
+    },
+    show(next, grown) {
+      const was = now;
+      now = next;
+      const same = JSON.stringify([was.built, was.style.look, was.style.out, [...was.have]]) === JSON.stringify([next.built, next.style.look, next.style.out, [...next.have]]);
+      if (!same) drawAll();
+      else {
+        for (const id of next.built) if (was.style.paint[id] !== next.style.paint[id] || was.style.off.includes(id) !== next.style.off.includes(id)) drawRoom(id);
+        if (JSON.stringify(was.style.off) !== JSON.stringify(next.style.off)) drawFront();
+        drawSign();
+      }
+      if (looking && !next.built.includes(looking)) handle.visit(null);
+      else {
+        /* The floor under Koda may have moved (stilts), or its furniture changed. */
+        const at = koda.pose();
+        const old = area;
+        enter(where && next.built.includes(where) ? where : null);
+        if (at.z < area.back && old.back !== area.back) koda.place({ x: at.x, y: 0, z: area.back + 0.4 }, at.yaw);
+        if (!same) aim();
+      }
+      if (grown && motion) {
+        const room = rooms.get(grown)?.group;
+        const face = faces.get(grown);
+        for (const o of [room, face]) if (o) growing.push({ o, t: 0 });
+        trip += 1;
+        void koda.cheer(1.6);
+      }
+      glow();
+    },
+    visit(id) {
+      if (id === looking) return;
+      looking = id;
+      if (id) opened = true;
+      aim();
+      if (!id) {
+        if (!opened) {
+          trip += 1;
+          standOutside();
+        }
+        return;
+      }
+      if (id !== where && id !== "bedroom") void comeIn(id);
+    },
+    openFront(on) {
+      opened = on;
+      if (on) return;
+      looking = null;
+      trip += 1;
+      koda.sleep(false);
+      standOutside();
+      aim();
+    },
+    play() {
+      const id = where;
+      const r = id && roomById(id);
+      if (!r?.play) return;
+      const mine = ++trip;
+      const live = () => mine === trip;
+      const thing = (shape: string) => rooms.get(r.id)?.things.find((t) => t.piece.id.split(":")[0] === shape);
+      const sit = thing(r.play === "study" ? "study" : r.play === "bath" ? "tub" : "sofa");
+      const bed = thing("bed");
+      if (r.play === "nap" && bed?.piece.bed) {
+        koda.restFacing(null);
+        void lieOn(env(mine), { ...bed.piece.bed, foot: pointIn(bed.piece.bed.foot, bed.at, bed.yaw), facing: bed.piece.bed.facing + bed.yaw }, { sleep: true });
+        return;
+      }
+      if (sit?.piece.seat && r.play !== "dance") {
+        const facing = (sit.piece.facing ?? 0) + sit.yaw;
+        koda.restFacing(facing);
+        void sitOn(env(mine), { at: pointIn(sit.piece.seat, sit.at, sit.yaw), approach: pointIn({ ...sit.piece.stand, y: 0 }, sit.at, sit.yaw), facing }).then(() => {
+          if (!live()) return;
+          if (r.play === "study") koda.think(3);
+          else void koda.yay();
+        });
+        return;
+      }
+      koda.restFacing(0);
+      void walkAround(env(mine), MIDDLE).then(() => (live() ? koda.dance(3) : undefined));
+    },
+    tapGround(at) {
+      const p = { x: at.x - stage.position.x, z: at.z };
+      const mine = ++trip;
+      koda.sleep(false);
+      koda.restFacing(null);
+      const to = reachable(p, koda.pose(), obstacles, { left: area.left + BODY, right: area.right - BODY, back: area.back + BODY, front: area.front - BODY }).at;
+      void walkAround(env(mine), { x: to.x, y: 0, z: to.z }).then(() => {
+        if (mine === trip) koda.restFacing(0);
+      });
+      return true;
+    },
+    tapKoda() {
+      if (!motion) return;
+      const p = koda.pose();
+      if (p.lie > 0) return void koda.nod();
+      void koda.yay();
+      if (p.sit === 0) koda.jump();
+    },
+    setCover(part) {
+      const next = Math.max(0, Math.min(0.62, part));
+      if (Math.abs(next - cover) < 0.005) return;
+      cover = next;
+      aim();
+    },
+    setPhase(next) {
+      if (next === phase) return;
+      phase = next;
+      wantSky.set(SKY[next]);
+      drawFront();
+    },
+    photo() {
+      try {
+        const renderer = new M.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer.setSize(800, 600, false);
+        const s = houseShape(now.built);
+        const lens = new M.PerspectiveCamera(30, 4 / 3, 0.1, 170);
+        const tall = s.height + lift + 2.8;
+        const far = Math.max(tall, (W + s.right + 2.6) * 0.75) / (2 * Math.tan(Math.PI / 12)) + D;
+        lens.position.set((s.right - W) / 2 + 1.5, tall / 2 + 1, far);
+        lens.lookAt((s.right - W) / 2, tall / 2 - 0.1, 0);
+        const turned = [front.rotation.y, front.visible] as const;
+        [front.rotation.y, front.visible] = [0, true];
+        renderer.render(scene, lens);
+        [front.rotation.y, front.visible] = turned;
+        const picture = renderer.domElement.toDataURL("image/jpeg", 0.85);
+        renderer.dispose();
+        renderer.forceContextLoss();
+        return picture;
+      } catch {
+        return null;
+      }
+    },
+    update(dt) {
+      /* The screen turned or the panel changed: frame the house again. */
+      if (Math.abs(camera.aspect - aspect) > 0.01) {
+        aspect = camera.aspect;
+        aim();
+      }
+      if (settling > 0 && (settling -= dt) <= 0) {
+        zoom.min = zoomNow * 0.96;
+        zoom.max = zoomNow * 1.5;
+      }
+      const ease = motion ? 1 - Math.exp(-dt * 5) : 1;
+      if (Math.abs(slid - cover) > 0.001) {
+        slid = slid < 0 ? cover : slid + (cover - slid) * ease;
+        slide(slid);
+      }
+      const want = opened ? 1 : 0;
+      swing = motion ? swing + (want - swing) * Math.min(1, dt * 4) : want;
+      front.rotation.y = -swing * 1.9;
+      front.visible = swing < 0.97;
+      sign.visible = swing < 0.3;
+      const wantDusk = DUSK[phase];
+      if (dusk !== wantDusk || !background.equals(wantSky)) {
+        dusk = Math.abs(wantDusk - dusk) < 0.01 ? wantDusk : dusk + (wantDusk - dusk) * ease;
+        background.lerp(wantSky, dusk === wantDusk ? 1 : ease);
+      }
+      glow();
+      for (const d of doors.values()) d.update(dt);
+      for (const g of [...growing]) {
+        g.t = Math.min(1, g.t + dt / 0.9);
+        const k = g.t;
+        /* Drops in, a little over, and settles. */
+        g.o.scale.setScalar(k >= 1 ? 1 : Math.max(0.01, 1 - Math.pow(2, -9 * k) * Math.cos(k * 9)));
+        if (k >= 1) growing.splice(growing.indexOf(g), 1);
+      }
+      const pose = koda.step(dt);
+      driveAvatar(avatar, pose);
+      /* The duvet comes up over Koda in bed. */
+      if (where) for (const thing of rooms.get(where)?.things ?? []) thing.tuck?.(pose.lie);
+    },
+    dispose() {
+      trip += 1;
+      show(true);
+      stage.remove(avatar.root);
+      scene.remove(root);
+      sign.traverse((o) => ((o as Mesh).material as MeshBasicMaterial | undefined)?.map?.dispose());
+      disposeTree(root);
+      draw.dispose();
+      unseen.dispose();
+    },
+  };
+  return handle;
+};

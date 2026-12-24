@@ -154,3 +154,21 @@ Mock: "Koda's house looks" (second design). This replaces "all rooms from the st
 - **Effort, shown to friends.** A garden sign says "I built this with N lessons", and "Show friends" sends a picture of the house. Approved buddies only, through the same parent consent as buddy sharing. It shows lessons, never coins, and never ranks children.
 - **Short of coins** leads to a lesson, as in the Shop.
 - **To test in the app:** every look with every allowed set of built rooms, at 390 px (a wide, low house once pushed the mock's camera under the ground).
+
+## Step 1 built: My house (2026-12-24)
+
+One house only, the child's own, called **My house** (ផ្ទះរបស់ខ្ញុំ). The room children know is the **Bedroom** in it.
+Admin → System → Koda World → **The child's house (My house)** turns it on; off keeps today's room (`world.house`).
+
+| Part | Where |
+|---|---|
+| Rooms, prices, building order | `src/lib/houseParts.ts`, checked by the server in `services/shop.py` (`house-*` items); prices in Admin → Shop → Room Studio |
+| Nine looks, six colours | `src/world/house/looks.ts`: a new look is one entry |
+| What is in each room, what Koda does there | `src/world/house/rooms.ts`, `housePieces.ts` |
+| Walls, windows, roofs | `src/world/house/shell.ts` |
+| Style, colours, lamps kept on every device | `houseState.ts` (free, works offline, in the synced `roomLayout` record) |
+
+Shared UI made for it, for any place (`kit/world3d/ui`): `GlassDock` (the card at the foot, tells the camera how
+much it hides), `GlassTiles` (picture tiles), `GlassSwatches` (colour dots), `GlassCoins`; and `useSlowAsk`.
+
+Next: matching furniture bought per room, then Show friends (approved buddies, with the parent's yes).

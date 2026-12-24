@@ -634,6 +634,19 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 91,
     },
     {
+        "settingId": "world.house",
+        "group": "Koda World",
+        "label": "The child's house (My house)",
+        "description": (
+            "Koda's Home becomes a whole house: it starts as one small bedroom and grows room by room with coins "
+            "earned from lessons. Today's room is the bedroom inside it. Off keeps today's room; anything a child "
+            "built is kept and is there again when this is on."
+        ),
+        "type": "bool",
+        "value": False,
+        "order": 90,
+    },
+    {
         "settingId": "world.furniturePreview",
         "group": "Koda World",
         "label": "Preview furniture sets in Koda's room",

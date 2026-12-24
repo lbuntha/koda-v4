@@ -1,0 +1,370 @@
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
+import { BedDouble, BookOpen, DoorClosed, DoorOpen, Hammer, Lamp, LampDesk, LayoutGrid, LayoutList, NotebookPen, Paintbrush, Sparkles } from "lucide-react";
+import { KodaFullBody } from "../../components/KodaFullBody";
+import { useKodaAvatar } from "../../lib/useKodaAvatar";
+import { UIButton } from "../../components/ui";
+import { formatNumber, useT } from "../../lib/i18n";
+import { CoinLedger, useCoinBalance } from "../../lib/coinLedger";
+import { ShopAPI, buyItem, ownedFurniture, useShop } from "../../lib/shop";
+import { HOUSE_ROOM_IDS, builtRooms, houseItemId, missingFor, type HouseRoomId } from "../../lib/houseParts";
+import { playSound } from "../../utils/audio";
+import { World3D } from "../../skills/kit/world3d/World3D";
+import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
+import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
+import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { GlassCoins } from "../../skills/kit/world3d/ui/GlassCoins";
+import { GlassDock } from "../../skills/kit/world3d/ui/GlassDock";
+import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
+import { GlassProgress } from "../../skills/kit/world3d/ui/GlassProgress";
+import { GlassSwatches } from "../../skills/kit/world3d/ui/GlassSwatches";
+import { GlassTiles } from "../../skills/kit/world3d/ui/GlassTiles";
+import { GLASS_TEXT } from "../../skills/kit/world3d/ui/glass";
+import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
+import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
+import { placeChoices } from "../city/placeChoices";
+import { useCityTime } from "../city/useCityTime";
+import type { KodaHomePage } from "../home/KodaHomePage";
+import { PlanPanel } from "../panels";
+import { WorldPlanProvider, useWorldPlanSummary } from "../panels/PlanPanel";
+import { useOutfit } from "../useOutfit";
+import { useSlowAsk } from "../useSlowAsk";
+import { WorldScreen } from "../WorldScreen";
+import { HouseIcon, RoomIcon } from "./HouseIcon";
+import { buildHouse, type HouseHandle, type HouseView } from "./houseScene";
+import { useHouseStyle } from "./houseState";
+import { HOUSE_LOOK_IDS, PAINTS, PAINT_IDS, type PaintId } from "./looks";
+import { houseRank, roomById } from "./rooms";
+
+type Mode = "home" | "build" | "look" | "paint" | "room";
+
+/** The one big button: today's lessons, and how far they have got. */
+function PlanButton({ onClick }: { onClick(): void }) {
+  const { t, language } = useT();
+  const plan = useWorldPlanSummary();
+  return (
+    <GlassButton primary big wide icon={<BookOpen />} onClick={onClick}>
+      {t("world.home.plan")}{plan ? ` · ${formatNumber(plan.done, language)}/${formatNumber(plan.total, language)}` : ""}
+    </GlassButton>
+  );
+}
+
+/**
+ * My house: the child's own house from the street. It starts as one bedroom and
+ * grows a room at a time, paid with coins from lessons. Tap a room and the front
+ * swings open; the bedroom opens as the whole room (KodaHome). Colours and
+ * styles are free: only rooms cost coins, and the server sells those.
+ */
+export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack, onPlainView, onOutside, onPlanStep, onOpenPlan, onRead, completedLevels, pauseSuggestions, onBedroom }: ComponentProps<typeof KodaHomePage> & {
+  onBedroom(): void;
+}) {
+  const { t, language } = useT();
+  const num = (n: number) => formatNumber(n, language);
+  const avatar = useKodaAvatar();
+  const outfit = useOutfit(learner, avatar);
+  const balance = useCoinBalance(learner);
+  useShop();
+  const owned = useSyncExternalStore(CoinLedger.subscribe, () => [...CoinLedger.ownedIds(learner)].sort().join("|"), () => "");
+  const built = useMemo(() => builtRooms(new Set(owned.split("|"))), [owned]);
+  const furniture = useMemo(() => new Set(ownedFurniture(learner)), [learner, owned]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [style, change] = useHouseStyle(learner);
+  const phase = useDayPhase(useCityTime().rules);
+  const roomName = (id: HouseRoomId) => t(`world.house.room.${id}`);
+  const lessons = completedLevels ? Object.values(completedLevels).filter((stars) => stars > 0).length : null;
+  const total = HOUSE_ROOM_IDS.length;
+
+  const view = useMemo<HouseView>(() => ({
+    built, style, have: furniture,
+    sign: lessons ? [t("world.house.sign.top"), num(lessons), t("world.house.sign.lessons")] : [t("world.house.title"), `${num(built.length)}/${num(total)}`, t("world.house.sign.rooms")],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [built, style, furniture, lessons, language]);
+
+  const house = useRef<HouseHandle | null>(null);
+  const cover = useRef(0.32);
+  const now = useRef({ view, phase });
+  now.current = { view, phase };
+  const build = useMemo<ReturnType<typeof buildHouse>>(() => (ctx) => buildHouse(now.current.view, { cover: cover.current, phase: now.current.phase, room: null })(ctx), []);
+
+  const [mode, setMode] = useState<Mode>("home");
+  const [opened, setOpened] = useState(false);
+  const [room, setRoom] = useState<HouseRoomId | null>(null);
+  const [pick, setPick] = useState<HouseRoomId | null>(null);
+  const [target, setTarget] = useState<HouseRoomId | "out">("out");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [won, setWon] = useState<HouseRoomId | null>(null);
+  const [panel, setPanel] = useState<string | null>(null);
+  const [asking, setAsking] = useState<"outside" | "more" | null>(null);
+  const shownPanel = usePresence(panel);
+  const shownAsk = usePresence(asking);
+  const slow = useSlowAsk(Boolean(onPlainView));
+
+  const grown = useRef<HouseRoomId | undefined>(undefined);
+  useEffect(() => {
+    house.current?.show(view, grown.current);
+    grown.current = undefined;
+  }, [view]);
+  useEffect(() => house.current?.setPhase(phase), [phase]);
+
+  /* The next room to build: the first one not standing whose lower room stands. */
+  const next = HOUSE_ROOM_IDS.find((id) => !built.includes(id) && !missingFor(id, built)) ?? null;
+  const priceOf = (id: HouseRoomId) => ShopAPI.item(houseItemId(id))?.price ?? 0;
+
+  const toMode = (m: Mode) => {
+    setNote(null);
+    setWon(null);
+    setMode(m);
+  };
+  const goHome = () => {
+    toMode("home");
+    setRoom(null);
+    house.current?.visit(null);
+  };
+  const openRoom = (id: HouseRoomId) => {
+    if (id === "bedroom") return onBedroom();
+    toMode("room");
+    setOpened(true);
+    setRoom(id);
+    house.current?.visit(id);
+  };
+  const toggleFront = () => {
+    house.current?.openFront(!opened);
+    setOpened(!opened);
+  };
+  const startBuild = () => {
+    goHome();
+    setPick(next);
+    toMode("build");
+  };
+  const startPaint = (to: HouseRoomId | "out") => {
+    setTarget(to);
+    toMode("paint");
+  };
+  /** The outside is seen with the front shut, a room with it open. */
+  const showTarget = (to: HouseRoomId | "out") => {
+    setTarget(to);
+    if (to === "out" && opened) {
+      setOpened(false);
+      house.current?.openFront(false);
+    }
+    if (to !== "out" && !opened) {
+      setOpened(true);
+      house.current?.openFront(true);
+    }
+  };
+  const buy = async (id: HouseRoomId) => {
+    const item = ShopAPI.item(houseItemId(id));
+    if (!item || busy) return;
+    setBusy(true);
+    setNote(null);
+    grown.current = id;
+    const why = await buyItem(learner, item);
+    setBusy(false);
+    if (why) {
+      grown.current = undefined;
+      return setNote(t(`shop.refused.${why}`));
+    }
+    playSound("pop");
+    setWon(id);
+    setPick(null);
+  };
+  const paint = (id: PaintId) => {
+    if (target === "out") change({ out: id });
+    else change({ paint: { ...style.paint, [target]: id } });
+  };
+  const colours = PAINT_IDS.map((id) => ({ id, label: t(`world.house.colour.${id}`), color: PAINTS[id].rug }));
+
+  const back = panel ? () => setPanel(null) : asking ? () => setAsking(null) : mode !== "home" ? goHome : opened ? toggleFront : onBack;
+  const still = (
+    <div className="grid h-full place-items-center gap-2 bg-gradient-to-b from-sky-100 to-emerald-100 pb-72 pt-16">
+      <div className="flex items-end gap-2"><HouseIcon look={style.look} paint={style.out} size={170} /><div className="h-28 w-16"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>
+    </div>
+  );
+
+  const dock = () => {
+    if (mode === "build") {
+      const missing = pick && missingFor(pick, built);
+      const short = pick ? priceOf(pick) - balance : 0;
+      return (
+        <div className="space-y-3">
+          <GlassTiles label={t("world.house.build")} chosen={pick} disabled={busy} onPick={(id) => { setNote(null); setWon(null); if (built.includes(id)) openRoom(id); else setPick(id); }}
+            tiles={HOUSE_ROOM_IDS.map((id) => ({
+              id, label: roomName(id), picture: <RoomIcon id={id} />,
+              state: built.includes(id) ? "done" as const : missingFor(id, built) ? "locked" as const : undefined,
+              note: built.includes(id) ? undefined : <GlassCoins n={priceOf(id)} />,
+            }))} />
+          <div aria-live="polite" className="space-y-2">
+            {note && <p role="alert" className="text-center text-sm font-bold text-rose-700">{note}</p>}
+            {won ? (
+              <>
+                <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-100/80 p-3 text-sm font-bold text-emerald-900"><Sparkles aria-hidden className="size-4 shrink-0" />{t(next ? "world.house.won" : "world.house.wonAll", { room: roomName(won) })}</p>
+                <GlassButton primary big wide icon={<DoorOpen />} onClick={() => openRoom(won)}>{t("world.house.see")}</GlassButton>
+              </>
+            ) : !pick ? <p className={`${GLASS_TEXT} text-center`}>{t(next ? "world.house.pick" : "world.house.allBuilt")}</p>
+            : missing ? <p className={`${GLASS_TEXT} text-center`}>{t("world.house.first", { room: roomName(missing) })}</p>
+            : short > 0 ? (
+              <>
+                <p className={`${GLASS_TEXT} text-center`}>{t("world.house.more", { room: roomName(pick), count: num(short) })}</p>
+                <GlassButton primary big wide icon={<BookOpen />} onClick={() => setPanel("plan")}>{t("shop.learnToEarn")}</GlassButton>
+              </>
+            ) : (
+              <GlassButton primary big wide icon={<Hammer />} disabled={busy} aria-busy={busy} data-testid="house-build" onClick={() => void buy(pick)}>
+                {t("world.house.buildFor", { count: num(priceOf(pick)) })}
+              </GlassButton>
+            )}
+          </div>
+        </div>
+      );
+    }
+    if (mode === "look") {
+      return (
+        <GlassTiles label={t("world.house.look")} chosen={style.look} onPick={(look) => change({ look })}
+          tiles={HOUSE_LOOK_IDS.map((id) => ({ id, label: t(`world.house.looks.${id}`), picture: <HouseIcon look={id} paint={style.out} /> }))} />
+      );
+    }
+    if (mode === "paint") {
+      return (
+        <div className="space-y-3">
+          <GlassTiles<HouseRoomId | "out"> label={t("world.house.paintWhat")} chosen={target} onPick={showTarget}
+            tiles={[
+              { id: "out", label: t("world.house.outside"), picture: <HouseIcon look={style.look} paint={style.out} /> },
+              ...built.map((id) => ({ id, label: roomName(id), picture: <RoomIcon id={id} /> })),
+            ]} />
+          <GlassSwatches label={t("world.house.paint")} colors={colours} value={target === "out" ? style.out : style.paint[target] ?? roomById(target).paint} onPick={paint} />
+          {target === "out" && style.out && <div className="text-center"><GlassButton quiet onClick={() => change({ out: undefined })}>{t("world.house.ownColour")}</GlassButton></div>}
+        </div>
+      );
+    }
+    if (mode === "room" && room) {
+      const on = !style.off.includes(room);
+      const doing = roomById(room).play;
+      return (
+        <div className="space-y-3">
+          {room === "study" ? (
+            <div className="grid gap-2">
+              <PlanButton onClick={() => { house.current?.play(); setPanel("plan"); }} />
+              {onRead && <GlassButton big wide icon={<NotebookPen />} onClick={onRead}>{t("world.home.focus.read")}</GlassButton>}
+            </div>
+          ) : doing && (
+            <GlassButton primary big wide onClick={() => house.current?.play()}>{t(`world.house.do.${doing}`)}</GlassButton>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <GlassButton wide icon={on ? <LampDesk /> : <Lamp />} aria-pressed={on} onClick={() => change({ off: on ? [...style.off, room] : style.off.filter((x) => x !== room) })}>
+              {t(on ? "world.house.lightOff" : "world.house.lightOn")}
+            </GlassButton>
+            <GlassButton wide icon={<Paintbrush />} onClick={() => startPaint(room)}>{t("world.house.paint")}</GlassButton>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="space-y-2.5">
+        <div className="space-y-1 px-1">
+          <p className="text-base font-black text-ink">{t(`world.house.rank.${houseRank(built.length)}`)}</p>
+          <GlassProgress done={built.length} total={total} label={t("world.house.rooms", { done: num(built.length), total: num(total) })} />
+          {next && (
+            <p className="text-sm font-semibold text-slate-700">
+              {priceOf(next) > balance ? t("world.house.nextMore", { room: roomName(next), count: num(priceOf(next) - balance) }) : t("world.house.nextReady", { room: roomName(next) })}
+            </p>
+          )}
+        </div>
+        <PlanButton onClick={() => setPanel("plan")} />
+        <GlassTiles fit label={t("world.house.title")} onPick={(id) => {
+          if (id === "build") startBuild();
+          else if (id === "bedroom") onBedroom();
+          else if (id === "front") toggleFront();
+          else if (id === "look") {
+            if (opened) toggleFront();
+            toMode("look");
+          } else {
+            if (opened) toggleFront();
+            startPaint("out");
+          }
+        }} tiles={[
+          { id: "build", label: t("world.house.build"), picture: <Hammer className="text-violet-700" />, dot: Boolean(next && priceOf(next) <= balance) },
+          { id: "bedroom", label: roomName("bedroom"), picture: <BedDouble className="text-pink-600" /> },
+          { id: "front", label: t(opened ? "world.house.close" : "world.house.open"), picture: opened ? <DoorClosed className="text-sky-700" /> : <DoorOpen className="text-sky-700" /> },
+          { id: "look", label: t("world.house.look"), picture: <HouseIcon look={style.look} paint={style.out} /> },
+          { id: "paint", label: t("world.house.paint"), picture: <Paintbrush className="text-emerald-700" /> },
+        ]} />
+      </div>
+    );
+  };
+  const dockTitle = mode === "build" ? t("world.house.build") : mode === "look" ? t("world.house.look") : mode === "paint" ? t("world.house.paint") : mode === "room" && room ? roomName(room) : undefined;
+  const appPanel = panels?.find((p) => `app:${p.id}` === shownPanel.mounted);
+
+  return (
+    <WorldScreen title={t("world.house.title")} hideTitle onBack={back} backLabel={t("world.home.back")} tint="#e0f2fe" testId="my-house"
+      lead={status?.((id) => setPanel(`app:${id}`)) ?? <GlassCoins chip n={balance} label={t("world.home.shop.balance", { count: num(balance) })} testId="house-balance" />}
+      action={<>
+        {onPlainView && (
+          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<LayoutList aria-hidden />} aria-label={t("world.home.plainView")} onClick={onPlainView}>
+            <span className="hidden sm:inline">{t("world.home.plainView")}</span>
+          </UIButton>
+        )}
+        {appPlaces && onPlace && (
+          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<LayoutGrid aria-hidden />} aria-label={t("world.home.goTo")} onClick={() => setAsking("more")}>
+            <span className="hidden sm:inline">{t("world.home.goTo")}</span>
+          </UIButton>
+        )}
+        {onOutside && (
+          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<DoorOpen aria-hidden />} aria-label={t("world.home.outside")} onClick={() => setAsking("outside")}>
+            <span className="hidden sm:inline">{t("world.home.outside")}</span>
+          </UIButton>
+        )}
+      </>}>
+      {(leave) => (
+        <WorldPlanProvider completedLevels={onPlanStep ? completedLevels : undefined}>
+          <div className="relative min-h-0 flex-1 [&>*]:h-full">
+            <World3D build={build} label={t("world.house.title")} outfit={outfit} fallback={still} onSlow={onPlainView ? slow.ask : undefined}
+              onPick={(id) => {
+                if (busy || panel || asking) return;
+                if (id.startsWith("room:")) {
+                  const at = id.slice(5) as HouseRoomId;
+                  /* While choosing colours, a tap on a room is the room to paint. */
+                  if (mode === "paint") showTarget(at);
+                  else if (mode !== "look") openRoom(at);
+                } else if (id === "sign") startBuild();
+              }}
+              onReady={(handle) => {
+                house.current = handle;
+                handle.show(now.current.view);
+                handle.setPhase(now.current.phase);
+                handle.setCover(cover.current);
+                if (room) handle.visit(room);
+                else if (opened) handle.openFront(true);
+              }} />
+          </div>
+          {!shownPanel.mounted && (
+            <GlassDock key={mode} label={dockTitle ?? t("world.house.title")} title={dockTitle} closeLabel={t("common.close")}
+              onClose={mode === "home" || busy ? undefined : mode === "paint" && room ? () => toMode("room") : goHome}
+              onCover={(part) => { cover.current = part; house.current?.setCover(part); }}>
+              {dock()}
+            </GlassDock>
+          )}
+          {shownPanel.mounted && (
+            <GlassPanel leaving={shownPanel.leaving} closeLabel={t("world.home.close")} onClose={() => setPanel(null)} title={appPanel?.title ?? t("world.home.plan")}
+              badge={appPanel ? undefined : { icon: <BookOpen className="size-6" />, tint: "violet" }}>
+              {appPanel ? appPanel.render(() => setPanel(null))
+                : <PlanPanel onStep={(step) => onPlanStep?.(step)} onOpenHome={() => onOpenPlan?.()} onClose={() => setPanel(null)} />}
+            </GlassPanel>
+          )}
+          {slow.shown.mounted && !pauseSuggestions && (
+            <GlassBubble leaving={slow.shown.leaving} title={t("world.house.slow")} actions={[
+              { label: t("world.home.plainView"), primary: true, onClick: () => { slow.close(); onPlainView?.(); } },
+              { label: t("world.home.stay"), onClick: slow.close },
+            ]} />
+          )}
+          {shownAsk.mounted === "outside" && (
+            <ChoiceBubble leaving={shownAsk.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t, "home")}
+              onPick={(id) => { setAsking(null); leave(() => onOutside?.(id)); }} onClose={() => setAsking(null)}
+              footer={<GlassButton wide onClick={() => { setAsking(null); leave(() => onOutside?.()); }} className="mt-1.5">{t("world.city.justWalk")}</GlassButton>} />
+          )}
+          {shownAsk.mounted === "more" && appPlaces && (
+            <ChoiceBubble leaving={shownAsk.leaving} title={t("world.home.goTo")} closeLabel={t("common.close")} choices={appPlaces} columns={2}
+              onPick={(id) => { setAsking(null); onPlace?.(id); }} onClose={() => setAsking(null)} />
+          )}
+        </WorldPlanProvider>
+      )}
+    </WorldScreen>
+  );
+}

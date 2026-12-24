@@ -36,10 +36,9 @@ import { localDayOf } from "../../lib/learning/learningLog";
 import { useRewards, type RewardsView } from "../../lib/rewards";
 import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
 import { WorldPlanProvider } from "../panels/PlanPanel";
-import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
+import { useSlowAsk } from "../useSlowAsk";
 
 /** Asked once per phone: the slow-phone suggestion is a suggestion, not a nag. */
-const SLOW_ASKED_KEY = "koda.home.slowAsked";
 import { INTERESTS, useInterests } from "../../lib/interests";
 import { SessionTimeAPI, hourLabel, studyGateNow, useStudyGate } from "../../lib/sessionTime";
 import type { CityPlaceId } from "../city/places";
@@ -107,8 +106,11 @@ const FURNITURE_PREVIEW = "world.furniturePreview";
 type AppPanelKey = `app:${string}`;
 const isAppPanel = (open: string): open is AppPanelKey => open.startsWith("app:");
 
-export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace }: {
+export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace }: {
   learner: string;
+  /** What the place is called, and where Back goes (the house: "Bedroom", back to "My house"). */
+  title?: string;
+  backLabel?: string;
   /** Buddies who share with this child: the room shows "2 online" only when some are, and a tap lists them. */
   online?: OnlinePresenceView;
   lessonTitle?(ref: string): string | undefined;
@@ -346,22 +348,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
    * A slow phone: Koda suggests the plain view, once per phone, and the room
    * stays. Only when the room is the child's Home (there is a plain view to go to).
    */
-  const [slowAsk, setSlowAsk] = useState(false);
-  const slowShown = usePresence(slowAsk);
-  const askSlow = useCallback(() => {
-    if (!onPlainView) return;
-    try {
-      if (localStorage.getItem(SLOW_ASKED_KEY)) return;
-      localStorage.setItem(SLOW_ASKED_KEY, "1");
-    } catch {
-      return;
-    }
-    setIdea(null);
-    setSlowAsk(true);
-  }, [onPlainView]);
-  useEffect(() => {
-    if (lowMemoryDevice()) askSlow();
-  }, [askSlow]);
+  const { ask: askSlow, shown: slowShown, close: closeSlow } = useSlowAsk(Boolean(onPlainView), () => setIdea(null));
 
   const closePanel = useCallback(() => {
     setDance(undefined);
@@ -420,7 +407,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
   goals.current = rewards && rewards !== "offline" && rewards.enabled ? rewards.goals : null;
   /* Busy: a panel, a choice, the slow-phone question, arranging, leaving. Read after Koda's act. */
   const busy = useRef(false);
-  busy.current = Boolean(pauseSuggestions || unlocked || trying || open || choosing || slowAsk || arranging || leaving.current);
+  busy.current = Boolean(pauseSuggestions || unlocked || trying || open || choosing || slowShown.mounted || arranging || leaving.current);
   const acting = useRef(false);
   /** When Koda last made a suggestion (0: not yet this visit). */
   const lastIdeaAt = useRef(0);
@@ -622,9 +609,9 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
 
   return (
     <WorldScreen
-      title={t("world.home.title")}
+      title={title ?? t("world.home.title")}
       hideTitle
-      backLabel={t("world.home.back")}
+      backLabel={backLabel ?? t("world.home.back")}
       onBack={onBack || open || arranging || trying ? () => (trying ? stopTrying() : arranging ? stopArranging() : open ? setOpen(null) : onBack?.()) : undefined}
       lead={status?.((id) => {
         setIdea(null);
@@ -663,7 +650,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
                 build={buildHomeRoom}
                 paused={dressing}
                 onSlow={onPlainView ? askSlow : undefined}
-                label={t("world.home.title")}
+                label={title ?? t("world.home.title")}
                 outfit={outfit}
                 speech={talking || choosing || open || arranging ? null : runSpeech}
                 fallback={still}
@@ -802,10 +789,10 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
             {slowShown.mounted && (
               <GlassBubble leaving={slowShown.leaving} title={t("world.home.slow")} actions={[
                 { label: t("world.home.plainView"), primary: true, onClick: () => {
-                  setSlowAsk(false);
+                  closeSlow();
                   onPlainView?.();
                 } },
-                { label: t("world.home.stay"), onClick: () => setSlowAsk(false) },
+                { label: t("world.home.stay"), onClick: () => closeSlow() },
               ]} />
             )}
 

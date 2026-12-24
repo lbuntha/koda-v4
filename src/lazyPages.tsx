@@ -106,7 +106,7 @@ export const Deferred: React.FC<{ label: string; children: React.ReactNode }> = 
     <Suspense fallback={<UIPageLoader label={label} />}>{children}</Suspense>
   </AppErrorBoundary>
 );
-export const KodaHomePage = lazy(() => import("./world/home/KodaHomePage").then((m) => ({ default: m.KodaHomePage })));
+export const KodaHome = lazy(() => import("./world/house/KodaHome").then((m) => ({ default: m.KodaHome })));
 export const ShopRoomPage = lazy(() => import("./world/shop/ShopRoomPage").then((m) => ({ default: m.ShopRoomPage })));
 export const ReadingRoomPage = lazy(() => import("./world/reading/ReadingRoomPage").then((m) => ({ default: m.ReadingRoomPage })));
 export const KodaCityPage = lazy(() => import("./world/city/KodaCityPage").then((m) => ({ default: m.KodaCityPage })));

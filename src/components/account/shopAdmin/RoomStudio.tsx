@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useT } from "../../../lib/i18n";
 import { ShopAPI, useShop, type ShopItem } from "../../../lib/shop";
 import { FURNITURE_SETS } from "../../../world/home/homeStyles";
+import { RoomIcon } from "../../../world/house/HouseIcon";
+import type { HouseRoomId } from "../../../lib/houseParts";
 import { PieceThumb } from "../../../world/home/PieceThumb";
 import { useItemName } from "../../shop/itemName";
 import { UIButton, UIInput, UITabs, UIToggle } from "../../ui";
@@ -23,7 +25,6 @@ export function RoomStudio() {
   const { t } = useT();
   const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.room.${key}`, vars);
   const shop = useShop();
-  const name = useItemName();
   const [set, setSet] = useState<(typeof FURNITURE_SETS)[number]>(FURNITURE_SETS[0]);
   const [bulk, setBulk] = useState("");
 
@@ -77,31 +78,37 @@ export function RoomStudio() {
       {/* Re-keyed on each save so the price boxes show what was kept. */}
       <ul className="space-y-2" key={`${set}-${ShopAPI.version()}`}>
         {pieces.map((it) => (
-          <li
-            key={it.id}
-            className={`flex items-center gap-3 rounded-2xl border bg-surface p-2.5 ${it.hidden ? "border-dashed border-line opacity-70" : "border-line"}`}
-            data-testid={`admin-room-${it.id}`}
-          >
-            <span className="shrink-0 overflow-hidden rounded-xl bg-surface-muted">
-              <PieceThumb id={it.value ?? ""} size={56} />
-            </span>
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <p className="truncate text-sm font-bold text-ink">{name(it)}</p>
-              <div className="w-28">
-                <NumberField
-                  label={k("price")}
-                  value={it.price}
-                  min={1}
-                  max={MAX_PRICE}
-                  ariaLabel={k("priceOf", { name: name(it) })}
-                  onCommit={(v) => v && v !== it.price && ShopAPI.updateItem(it.id, { price: v })}
-                />
-              </div>
-            </div>
-            <UIToggle checked={!it.hidden} onChange={() => ShopAPI.updateItem(it.id, { hidden: !it.hidden })} label={k("forSale", { name: name(it) })} tone="emerald" />
-          </li>
+          <PricedRow key={it.id} item={it} picture={<PieceThumb id={it.value ?? ""} size={56} />} canHide />
+        ))}
+      </ul>
+
+      <h3 className="pt-2 text-base font-black text-ink">{k("house")}</h3>
+      <p className="text-sm text-muted">{k("houseHelp")}</p>
+      <ul className="space-y-2" key={`house-${ShopAPI.version()}`}>
+        {shop.items.filter((it) => it.kind === "house").map((it) => (
+          <PricedRow key={it.id} item={it} picture={<span className="grid size-14 place-items-center [&>svg]:size-8"><RoomIcon id={it.value as HouseRoomId} /></span>} />
         ))}
       </ul>
     </section>
+  );
+}
+
+/** One thing with its picture, its price to edit and, unless children must always be able to buy it, on or off. */
+function PricedRow({ item: it, picture, canHide = false }: { item: ShopItem; picture: ReactNode; canHide?: boolean }) {
+  const { t } = useT();
+  const name = useItemName()(it);
+  const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.room.${key}`, vars);
+  return (
+    <li className={`flex items-center gap-3 rounded-2xl border bg-surface p-2.5 ${it.hidden ? "border-dashed border-line opacity-70" : "border-line"}`} data-testid={`admin-room-${it.id}`}>
+      <span className="shrink-0 overflow-hidden rounded-xl bg-surface-muted">{picture}</span>
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <p className="truncate text-sm font-bold text-ink">{name}</p>
+        <div className="w-28">
+          <NumberField label={k("price")} value={it.price} min={1} max={MAX_PRICE} ariaLabel={k("priceOf", { name })}
+            onCommit={(v) => v && v !== it.price && ShopAPI.updateItem(it.id, { price: v })} />
+        </div>
+      </div>
+      {canHide && <UIToggle checked={!it.hidden} onChange={() => ShopAPI.updateItem(it.id, { hidden: !it.hidden })} label={k("forSale", { name })} tone="emerald" />}
+    </li>
   );
 }

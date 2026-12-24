@@ -4750,7 +4750,9 @@
         "testHint": "To test a purchase, price a set at 1 coin, buy a piece, then put the prices back.",
         "price": "Price (coins)",
         "priceOf": "Price of {name}",
-        "forSale": "{name} for sale"
+        "forSale": "{name} for sale",
+        "house": "House rooms",
+        "houseHelp": "What each room of My house costs. A new house starts with the bedroom, free."
       },
       "itemsTitle": "Single Items",
       "fromArt": "Image Studio: {category} · {count} pictures",
@@ -8583,7 +8585,8 @@
       "offline": "You're offline. Buying needs the internet, so your coins stay safe.",
       "failed": "Something went wrong. Try again.",
       "not_buddies": "You and this buddy are not connected any more.",
-      "offer_gone": "This offer has gone. It may be used or cancelled."
+      "offer_gone": "This offer has gone. It may be used or cancelled.",
+      "room_first": "Build the room below it first."
     },
     "collected": "{count}/{total} collected",
     "seeMore": "See more ({count})",
@@ -9257,7 +9260,83 @@
     },
     "run": "Run",
     "letsRun": "Let's run!",
-    "letsWalk": "Let's walk!"
+    "letsWalk": "Let's walk!",
+    "house": {
+      "title": "My house",
+      "room": {
+        "bedroom": "Bedroom",
+        "living": "Living room",
+        "bath": "Bathroom",
+        "study": "Study room",
+        "guest": "Guest room",
+        "studio": "Dance room"
+      },
+      "piece": {
+        "sofa": "Sofa",
+        "study": "Study desk",
+        "toilet": "Toilet",
+        "sink": "Sink",
+        "tub": "Bathtub"
+      },
+      "rank": {
+        "small": "My small house",
+        "family": "My family house",
+        "dream": "My dream house"
+      },
+      "rooms": "{done}/{total} rooms",
+      "nextReady": "You can build the {room} now!",
+      "nextMore": "{room}: {count} more coins",
+      "build": "Build",
+      "open": "Look inside",
+      "close": "Close it",
+      "look": "Style",
+      "paint": "Colours",
+      "paintWhat": "What to colour",
+      "outside": "Outside",
+      "ownColour": "Use the house's own colour",
+      "pick": "Tap a room to build it.",
+      "allBuilt": "Every room is built. What a house!",
+      "first": "Build the {room} first.",
+      "more": "{room}: you need {count} more coins.",
+      "buildFor": "Build for {count} coins",
+      "won": "The {room} is ready! You earned it.",
+      "wonAll": "The {room} is ready! Your dream house is finished!",
+      "see": "Go and see",
+      "lightOn": "Light on",
+      "lightOff": "Light off",
+      "slow": "This phone is a little slow for the 3D house. Try the plain view?",
+      "do": {
+        "sit": "Sit on the sofa",
+        "study": "Study",
+        "nap": "Take a nap",
+        "bath": "Take a bath",
+        "dance": "Dance!"
+      },
+      "sign": {
+        "top": "Built with",
+        "lessons": "lessons",
+        "rooms": "rooms"
+      },
+      "looks": {
+        "starter": "My first house",
+        "khmer": "Khmer house",
+        "villa": "Villa",
+        "cottage": "Cottage",
+        "farm": "Farmhouse",
+        "town": "Town house",
+        "castle": "Castle",
+        "sea": "Sea house",
+        "space": "Space house"
+      },
+      "colour": {
+        "pink": "Pink",
+        "red": "Red",
+        "green": "Green",
+        "sky": "Sky blue",
+        "blue": "Blue",
+        "violet": "Violet"
+      }
+    }
   },
   "placement": {
     "cardTitle": "New here? Find your start",

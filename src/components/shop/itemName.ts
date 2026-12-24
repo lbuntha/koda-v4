@@ -21,6 +21,7 @@ export function useItemName(): (item: ShopItem) => string {
       const col = ShopAPI.current().collections.find((c) => c.id === item.collection);
       return artName(item.value, col?.category);
     }
+    if (item.kind === "house") return t(`world.house.room.${item.value}`);
     // Room furniture: the piece's name in its set's look ("Khmer bed").
     if (item.kind === "furniture") {
       const [shape, style] = item.value.split(":");

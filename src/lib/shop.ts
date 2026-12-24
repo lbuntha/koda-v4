@@ -15,6 +15,7 @@
  * 2026-12-08-coin-shop.md.
  */
 
+import { HOUSE_ITEMS } from "./houseParts";
 import { WEAR_ITEMS } from "./wearGoods";
 import { sanitiseStore, type StoreDesign } from "./storeDesign";
 import { KODA_AVATAR_IDS, type KodaAvatarId } from "./kodaAvatarIds";
@@ -31,9 +32,9 @@ import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank, streakOn } from "./streak";
 import { artLibrarySnapshot, useArtLibrary } from "../assets/svg/useArt";
 
-export type ShopKind = "companion" | "freeze" | "banner" | "frame" | "avatar" | "furniture" | Wearable;
+export type ShopKind = "companion" | "freeze" | "banner" | "frame" | "avatar" | "furniture" | "house" | Wearable;
 
-type WearSlot = Exclude<ShopKind, "freeze" | "furniture">;
+type WearSlot = Exclude<ShopKind, "freeze" | "furniture" | "house">;
 
 export interface KindRule {
   /** Owned for good (worn from My things) rather than used up. */
@@ -57,6 +58,8 @@ export const KINDS: Record<ShopKind, KindRule> = {
   avatar: { keep: true, slot: "avatar" },
   /* Kept and placed in the child's room (the toy box first), not worn. */
   furniture: { keep: true },
+  /* A room of the child's house: built, not worn, and sold only at the house (never on a shop shelf). */
+  house: { keep: true },
 };
 
 /**
@@ -173,7 +176,7 @@ export interface ShopConfig {
 }
 
 /** Wardrobe manages wearables, and the Room Studio furniture, separately from the Single Items list. */
-export const isSingleItem = (item: ShopItem) => !isWearable(item.kind) && item.kind !== "furniture" && item.kind !== "companion";
+export const isSingleItem = (item: ShopItem) => !isWearable(item.kind) && item.kind !== "furniture" && item.kind !== "house" && item.kind !== "companion";
 
 export const SHOP_DEFAULTS: ShopConfig = {
   wardrobeCoins: wardrobeDefaults(),
@@ -193,6 +196,7 @@ export const SHOP_DEFAULTS: ShopConfig = {
     { id: "banner-stargazing", kind: "banner", price: 300, value: "stargazing" },
     { id: "cozy-hat", kind: "hat", value: "#2575cf", style: "cap", price: 150, names: { en: "Sky cap", km: "មួកពណ៌ផ្ទៃមេឃ" } },
     ...FURNITURE_ITEMS,
+    ...HOUSE_ITEMS,
     ...WEAR_ITEMS,
   ],
 };
@@ -222,6 +226,7 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   if (isWearable(r.kind) && !/^#[0-9a-f]{6}$/i.test(value)) return null;
   if (r.kind === "frame" && !(FRAME_COLOURS as readonly string[]).includes(value)) return null;
   if ((r.kind === "banner" || r.kind === "avatar") && !value) return null;
+  if (r.kind === "house" && !HOUSE_ITEMS.some((it) => it.id === r.id && it.value === value)) return null;
   if (r.kind === "furniture" && !/^[a-z]+(:[a-z]+)?$/.test(value)) return null;
   const style = wearableStyle(r.kind, r.style);
   const names = { en: text(r.names?.en), km: text(r.names?.km) };
@@ -328,7 +333,7 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     if (items.length >= MAX_ITEMS) break;
   }
   /* Furniture and looks came after many owners saved their shop: a shipped piece missing from the saved list is still for sale. */
-  for (const it of [...FURNITURE_ITEMS, ...WEAR_ITEMS]) {
+  for (const it of [...FURNITURE_ITEMS, ...HOUSE_ITEMS, ...WEAR_ITEMS]) {
     if (seen.has(it.id) || items.length >= MAX_ITEMS) continue;
     seen.add(it.id);
     items.push(it);
@@ -388,9 +393,9 @@ export const collectionItems = (col: ShopCollection, library: readonly { id: str
       };
     });
 
-/** Everything the shop sells or has sold: its own items, then every collection's pictures. */
+/** Everything the shop sells or has sold (house rooms are built at the house, not here): its own items, then every collection's pictures. */
 export const allItems = (config: ShopConfig, library: readonly { id: string; category: string }[]): ShopItem[] => [
-  ...config.items,
+  ...config.items.filter((it) => it.kind !== "house"),
   ...config.collections.flatMap((c) => collectionItems(c, library)),
 ];
 
@@ -670,6 +675,7 @@ const SERVER_REFUSALS: Record<string, BuyRefusal> = {
   shop_closed: "free",
   not_buddies: "not_buddies",
   offer_gone: "offer_gone",
+  room_first: "room_first",
 };
 
 /** Where a buy's finished-collection gifts go; set by `shopShares.ts` (kept apart to avoid an import cycle). */
@@ -700,7 +706,7 @@ export async function buyItem(learner: string, item: ShopItem, shareId?: string)
         token,
         body: {
           learnerId: learner, itemId: item.id, ...(shareId ? { shareId } : {}),
-          ...(isWearable(item.kind) || item.kind === "companion" ? { expectedPrice: item.price } : {}),
+          ...(isWearable(item.kind) || item.kind === "companion" || item.kind === "house" ? { expectedPrice: item.price } : {}),
         },
         timeoutMs: 12_000,
       }),

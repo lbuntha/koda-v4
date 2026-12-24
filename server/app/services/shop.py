@@ -27,7 +27,7 @@ from app.services.coin_ledger import HISTORY_KEPT, num
 from app.services.dress_up import SLOTS, available, sale_allowed
 
 SHOP_DEVICE = "shop"
-KEPT_KINDS = {"companion", "hat", "hair", "glasses", "bag", "top", "pants", "shoes", "frame", "banner", "avatar", "furniture"}
+KEPT_KINDS = {"companion", "hat", "hair", "glasses", "bag", "top", "pants", "shoes", "frame", "banner", "avatar", "furniture", "house"}
 
 #: Room furniture: one item per styled piece (value `shape:style`), priced by size.
 #: The same list as the app's `FURNITURE_ITEMS`. Sold even from a catalogue the
@@ -37,6 +37,19 @@ FURNITURE_ITEMS: list[dict[str, Any]] = [
     {"id": f"room-{shape}-{style}", "kind": "furniture", "price": price, "value": f"{shape}:{style}"}
     for style in ("khmer", "space")
     for shape, price in _FURNITURE_PRICE.items()
+]
+
+#: Rooms of a child's house: (price, rooms that must stand first). The same list as the
+#: app's `HOUSE_PARTS` (lib/houseParts.ts). The bedroom is free and always there.
+HOUSE_PARTS: dict[str, tuple[int, tuple[str, ...]]] = {
+    "living": (300, ()),
+    "bath": (350, ("living",)),
+    "study": (400, ("living",)),
+    "guest": (500, ("study",)),
+    "studio": (700, ("guest",)),
+}
+HOUSE_ITEMS: list[dict[str, Any]] = [
+    {"id": f"house-{room}", "kind": "house", "price": price, "value": room} for room, (price, _) in HOUSE_PARTS.items()
 ]
 
 #: Clothes that ship with the shop: (look, slot, style, colour, price). The same rows
@@ -90,7 +103,7 @@ WEAR_ITEMS: list[dict[str, Any]] = [
     for look, kind, style, colour, price in WEAR_GOODS
 ]
 #: Sold even when missing from a catalogue saved before they existed.
-ALWAYS_SOLD = [*FURNITURE_ITEMS, *WEAR_ITEMS]
+ALWAYS_SOLD = [*FURNITURE_ITEMS, *HOUSE_ITEMS, *WEAR_ITEMS]
 
 #: The shop a deployment starts with: the same list as the app's `SHOP_DEFAULTS`.
 SHIPPED_ITEMS: list[dict[str, Any]] = [
@@ -171,6 +184,9 @@ async def find_item(db: AsyncIOMotorDatabase, item_id: str, learner: str = "") -
     out = {"id": item_id, "kind": kind, "price": price}
     if kind == "companion":
         out["value"] = item.get("value")
+    if kind == "house":
+        # Upstairs needs the room below: checked against what the child owns, in `buy`.
+        out["needs"] = [f"house-{room}" for room in HOUSE_PARTS.get(item_id.removeprefix("house-"), (0, ()))[1]]
     if kind == "freeze":
         out["hold"] = num(coins.get("freezeHold")) or 2
     return out
@@ -273,6 +289,8 @@ async def buy(
         mine = next((r for r in rows if r.get("key") == shop_key(learner)), None)
         if item["kind"] in KEPT_KINDS and bought_of(bodies, item_id) > 0:
             raise Refused("owned", "Already yours.")
+        if any(not owns(bodies, need) for need in item.get("needs", ())):
+            raise Refused("room_first", "Build the room below first.")
         if item["kind"] == "freeze" and bought_of(bodies, item_id) - used_freezes(bodies) >= item["hold"]:
             raise Refused("full", "You already hold as many as you can.")
         if balance_of(bodies) < item["price"]:

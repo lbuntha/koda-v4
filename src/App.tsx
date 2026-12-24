@@ -148,7 +148,7 @@ import {
   LeaderboardPage,
   CollectionsPage,
   ShopPage,
-  KodaHomePage,
+  KodaHome,
   KodaCityPage,
   ReadingRoomPage,
   ShopRoomPage,
@@ -1638,7 +1638,7 @@ export default function App() {
 
           {(activeTab === "koda-home" || (activeTab === "home" && homeView.room)) && session?.learnerId && (
             <Deferred label="Loading Koda's room">
-              <KodaHomePage
+              <KodaHome
                 key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
                 learner={session.learnerId}
                 online={online.enabled ? online : undefined}

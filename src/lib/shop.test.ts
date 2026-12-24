@@ -48,7 +48,7 @@ describe("room furniture", () => {
 describe("the shop catalogue", () => {
   it("ships a freeze, frames, banners, furniture and clothes", () => {
     const kinds = new Set(ShopAPI.current().items.map((it) => it.kind));
-    expect([...kinds].sort()).toEqual(["bag", "banner", "frame", "freeze", "furniture", "glasses", "hair", "hat", "pants", "shoes", "top"]);
+    expect([...kinds].sort()).toEqual(["bag", "banner", "frame", "freeze", "furniture", "glasses", "hair", "hat", "house", "pants", "shoes", "top"]);
   });
 
   it("drops items it could not sell or draw, and repeats", () => {
@@ -63,7 +63,7 @@ describe("the shop catalogue", () => {
         { id: "card", kind: "card", price: 100, value: "x" },
       ] as never,
     });
-    expect(shop.items.filter((it) => it.kind !== "furniture" && !it.id.startsWith("look-")).map((it) => it.id)).toEqual(["ok-frame"]);
+    expect(shop.items.filter((it) => it.kind !== "furniture" && it.kind !== "house" && !it.id.startsWith("look-")).map((it) => it.id)).toEqual(["ok-frame"]);
   });
 
   it("lets the owner add, rename, hide, move and delete their own items, but only hide shipped ones", () => {
@@ -171,7 +171,7 @@ describe("a collection from Art", () => {
     expect(items[0]).toMatchObject({ kind: "avatar", price: 200, value: "animal-river-dolphin", collection: col.id });
     expect(artName("animal-river-dolphin", "animals-kh")).toBe("Animal River Dolphin");
     expect(artName("avatar-river-dolphin")).toBe("River Dolphin");
-    expect(allItems(ShopAPI.current(), library).length).toBe(ShopAPI.current().items.length + 2);
+    expect(allItems(ShopAPI.current(), library).length).toBe(ShopAPI.current().items.filter((it) => it.kind !== "house").length + 2);
   });
 
   it("picks up a picture added to the category later", async () => {
@@ -236,5 +236,5 @@ it("keeps a large city wardrobe intact beyond the original 200 item limit", () =
   const items = Array.from({ length: 1000 }, (_, index) => ({
     id: "district-" + index, kind: "shoes" as const, value: "#534ab7", price: 30,
   }));
-  expect(sanitiseShop({ items }).items.filter((it) => it.kind !== "furniture" && !it.id.startsWith("look-"))).toEqual(items);
+  expect(sanitiseShop({ items }).items.filter((it) => it.kind !== "furniture" && it.kind !== "house" && !it.id.startsWith("look-"))).toEqual(items);
 });

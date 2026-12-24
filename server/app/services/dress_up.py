@@ -128,7 +128,7 @@ def validate(shop: dict[str, Any]) -> dict[str, Any]:
         key = item["id"]
         seen.add(key)
         kind = item.get("kind")
-        if not isinstance(kind, str) or kind not in SLOTS | {"freeze", "avatar", "banner", "frame", "furniture"}:
+        if not isinstance(kind, str) or kind not in SLOTS | {"freeze", "avatar", "banner", "frame", "furniture", "house"}:
             raise BadRequest("Unknown shop item type.")
         if kind not in SLOTS:
             if any(field in item for field in ("access", "wardrobeCollection", "archived")):

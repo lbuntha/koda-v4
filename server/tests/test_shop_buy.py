@@ -142,3 +142,20 @@ async def test_the_owner_can_reprice_or_hide_a_piece(client, signup_body, db):
     )
     assert (await buy(client, auth(child), mia, "room-plant-space")).json()["price"] == 90
     assert (await buy(client, auth(child), mia, "room-bed-space")).json()["error"]["code"] == "not_for_sale"
+
+
+async def test_a_house_grows_in_order_once_each_and_at_the_owners_price(client, signup_body, db):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia, earned=1000)
+    # Saved before the house existed, with one room repriced since: every room is still for sale.
+    study = {"id": "house-study", "kind": "house", "price": 90, "value": "study"}
+    await db.defaults.insert_one({"_id": "shop", "value": {"items": [study]}})
+    assert (await buy(client, auth(child), mia, "house-study")).json()["error"]["code"] == "room_first"
+    r = await buy(client, auth(child), mia, "house-living")
+    assert r.status_code == 200, r.text
+    assert r.json()["price"] == 300
+    assert (await buy(client, auth(child), mia, "house-living")).json()["error"]["code"] == "owned"
+    assert (await buy(client, auth(child), mia, "house-guest")).json()["error"]["code"] == "room_first"
+    r = await buy(client, auth(child), mia, "house-study")
+    assert (r.json()["price"], r.json()["body"]["spent"]) == (90, 390)
+    assert (await buy(client, auth(child), mia, "house-bedroom")).json()["error"]["code"] == "not_for_sale"
