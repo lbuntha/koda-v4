@@ -1,4 +1,4 @@
-import { within, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, within, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let session: Record<string, unknown> | null = null;
@@ -247,6 +247,20 @@ describe("Buddy Leaderboard page", () => {
     await waitFor(() => expect(privacy).toHaveBeenCalledWith("l_jutta", expect.any(AbortSignal)));
     resolveJuttaPrivacy(privateChoice);
     expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("never shows one child's late answer under another child's name", async () => {
+    let answerMia!: (value: typeof privateChoice) => void;
+    privacy.mockImplementation((id: string) =>
+      new Promise((resolve) => { if (id === learner.id) answerMia = resolve; }));
+    learnerRequest.mockResolvedValue({ learners: [learner, { id: "l_jutta", displayName: "Jutta", avatarSeed: "a_jutta" }] });
+    render(<LeaderboardPage />);
+    const jutta = await screen.findByRole("radio", { name: "Jutta" });
+    await waitFor(() => expect(privacy).toHaveBeenCalledWith(learner.id, expect.any(AbortSignal)));
+    fireEvent.click(jutta);
+    expect(await screen.findByText("Loading Jutta…")).toBeTruthy();
+    await act(async () => { answerMia(privateChoice); });
+    expect(screen.getByText("Loading Jutta…")).toBeTruthy();
   });
 
   it("opens buddy management as a dedicated mobile view", async () => {

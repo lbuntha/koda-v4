@@ -222,6 +222,8 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
         LeaderboardAPI.publicWeekly(target, signal),
         LeaderboardAPI.buddies(target, signal),
       ]);
+      // Answered after the selector moved on: another child is on screen now.
+      if (signal?.aborted) return;
       setPrivacy(nextPrivacy);
       setBoard(nextBoard);
       setPublicBoard(nextPublicBoard);
