@@ -230,7 +230,7 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
               />
               <span className="flex h-full min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-1 py-2 text-center text-ink transition-colors hover:border-indigo-300 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 dark:peer-checked:bg-indigo-500/15">
                 <KodaFace avatar={avatar} size={52} />
-                <span className="koda-admin-chip">{t(`childSettings.assistantAvatar.${avatar}`)}</span>
+                <span className="koda-admin-chip">{(value.kodaAvatar === avatar && childName?.trim()) || t(`childSettings.assistantAvatar.${avatar}`)}</span>
               </span>
             </label>
           ))}

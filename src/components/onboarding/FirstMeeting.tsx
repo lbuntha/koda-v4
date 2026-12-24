@@ -67,7 +67,7 @@ export function FirstMeeting({ learner, name, seed, room, canStudy, onSavePictur
           <p className="text-lg font-semibold text-ink">{t("meeting.welcome")}</p>
           <UIButton variant="secondary" size="sm" onClick={() => show("picture")}>{t("meeting.picture")}</UIButton>
         </>}
-        {page === "choose" && <KodaAvatarChoices choices={choices} value={choice} onChange={choose} />}
+        {page === "choose" && <KodaAvatarChoices choices={choices} childName={name} value={choice} onChange={choose} />}
         {page === "tour" && <div className="space-y-3 text-left" aria-live="polite">
           <p className="flex items-center gap-3"><BookOpen className="size-6 shrink-0" aria-hidden />
             {t(room ? "meeting.desk" : "meeting.plan")}</p>

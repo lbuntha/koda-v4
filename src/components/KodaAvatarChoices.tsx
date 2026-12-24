@@ -22,10 +22,12 @@ export const KODA_AVATAR_TINTS: Record<KodaAvatarId, string> = {
   owl: "bg-teal-100 dark:bg-teal-500/20",
 };
 
-export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS }: {
+export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS, childName }: {
   choices?: readonly KodaAvatarId[];
   value: KodaAvatarId;
   onChange: (avatar: KodaAvatarId) => void;
+  /** The child's own name, shown on the avatar they chose. Only on this screen: it is never sent to other children. */
+  childName?: string | null;
 }) {
   const name = useId();
   const { t } = useT();
@@ -46,7 +48,7 @@ export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS }
             <span className={`grid w-full place-items-center rounded-xl ${KODA_AVATAR_TINTS[avatar]}`}>
               <KodaFace avatar={avatar} size={56} />
             </span>
-            <span className="koda-admin-chip break-words text-ink">{t(`childSettings.assistantAvatar.${avatar}`)}</span>
+            <span className="koda-admin-chip break-words text-ink">{(value === avatar && childName?.trim()) || t(`childSettings.assistantAvatar.${avatar}`)}</span>
           </span>
           {value === avatar && (
             <span aria-hidden="true" className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-violet-600 text-white">
