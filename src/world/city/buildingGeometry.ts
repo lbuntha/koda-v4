@@ -14,13 +14,13 @@ export function frontPoint(place: Building, yaw: number, distance: number) {
 }
 
 export function footprint(place: Building, yaw: number) {
-  if (place.style === "park") return null;
-  const castle = place.style === "castle";
-  const offset = castle ? -1.4 : 0;
-  const trim = castle ? 0 : 0.12;
+  /* The park and the forest have a gate in front, not a wall: Koda may stand in it. */
+  const gate = place.style === "park" || place.style === "forest" ? 1.6 : 0;
+  const offset = -gate / 2;
+  const trim = gate ? -gate : 0.12;
   return {
     x: place.at.x + offset * Math.sin(yaw), z: place.at.z + offset * Math.cos(yaw),
-    w: place.size.w + trim, d: place.size.d + trim, yaw,
+    w: place.size.w + (gate ? 0 : trim), d: place.size.d + trim, yaw,
   };
 }
 

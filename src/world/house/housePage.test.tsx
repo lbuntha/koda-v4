@@ -205,7 +205,7 @@ describe("a friend at the house", () => {
     expect(screen.queryByRole("button", { name: "Living room" })).toBeNull();
     sent.replies["/house-visits/visit"] = { state: "in", house: home, host: { nickname: "Dara", room: "living", act: null } };
     fireEvent.click(await screen.findByRole("button", { name: "Bedroom" }, { timeout: 4000 }));
-    await waitFor(() => expect(said("visit").at(-1)).toMatchObject({ friend: "link", room: "bedroom" }));
+    await waitFor(() => expect(said("visit").at(-1)).toMatchObject({ friend: "link", room: "bedroom" }), { timeout: 4000 });
     fireEvent.click(screen.getAllByRole("button", { name: "Go home" }).at(-1)!);
     expect(onVisitEnd).toHaveBeenCalled();
   }, 10_000);

@@ -59,7 +59,9 @@ function usePageBox(on: boolean): Box | null {
   }, [on]);
   return on ? box : null;
 }
-export function WorldScreen({ title, hideTitle = false, onBack, backLabel, action, lead, tint, testId, inPage = false, children }: {
+export function WorldScreen({ title, hideTitle = false, onBack, backLabel, action, lead, tint, testId, inPage = false, open = false, children }: {
+  /** Nothing to fade in from: the picture before it is still up. */
+  open?: boolean;
   title: string;
   /** Keep the title for screen readers only: the scene speaks for itself. */
   hideTitle?: boolean;
@@ -80,7 +82,7 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
   const { t } = useT();
   const full = useWorldFullscreen();
   const box = usePageBox(inPage && !full);
-  const [veil, setVeil] = useState(!reduced());
+  const [veil, setVeil] = useState(!open && !reduced());
   const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {

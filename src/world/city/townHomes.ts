@@ -5,8 +5,8 @@ import { createHouseKit } from "../house/shell";
 import type { cityBuildings } from "./cityBuildings";
 import type { CityKit } from "./cityKit";
 
-/** Next to the City's buildings a whole house would tower: this much of its size. */
-export const HOME_SCALE = 0.8;
+/** As big as the child's own house: they stand side by side. */
+export const HOME_SCALE = 1;
 /** The ground a neighbour's house stands on. */
 export const HOME_SIZE = { w: ROOM_W * 2 * HOME_SCALE + 0.4, d: ROOM_D * HOME_SCALE + 0.6 };
 

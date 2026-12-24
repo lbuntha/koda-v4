@@ -47,7 +47,7 @@ describe("city street networks", () => {
   });
 
   it("rejects streets crossing water or a building", () => {
-    for (const points of [[a, { x: 68, z: -10 }], [a, { x: -20, z: -21 }]]) {
+    for (const points of [[a, { x: classic.terrain.river.x + 8, z: -10 }], [a, { x: -20, z: -21 }]]) {
       const paths = { ...grid.paths, streets: { kind: "network" as const, lines: [{ kind: "sidewalk" as const, points }] } };
       expect(() => cityStreets({ ...grid, paths })).toThrow(/Unsafe street/);
     }

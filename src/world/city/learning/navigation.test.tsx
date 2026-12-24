@@ -63,9 +63,9 @@ function journey(webGL = true) {
   return { closed, plan, launch, results, walks };
 }
 
-it("rechecks a closed Classic bridge before walking and keeps the same task available here", () => {
+it("rechecks closed bridges before walking and keeps the same task available here", () => {
   const { closed, walks, results, launch } = journey();
-  closed.add(classic.terrain.bridges[0].id);
+  for (const bridge of classic.terrain.bridges) closed.add(bridge.id);
   click("Walk to Koda School");
   expect(walks).toHaveLength(0);
   expect(results).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ destination: "school", status: "blocked" }));

@@ -17,8 +17,11 @@ function network(z: number | null) {
   return { surface, roads };
 }
 
+/** The middle of the river: everything here is measured from it. */
+const R = classic.terrain.river.x;
+
 describe("river travel", () => {
-  const a = { x: 52, z: 13 }, b = { x: 68, z: -11 };
+  const a = { x: R - 8, z: 13 }, b = { x: R + 8, z: -11 };
   it.each([6, -19])("uses only the bridge at z=%i in both directions", z => {
     const { surface, roads } = network(z);
     for (const [start, end] of [[a, b], [b, a]]) {
@@ -27,11 +30,11 @@ describe("river travel", () => {
       expect(route.some(p => p.z === z && surface.height(p) > 0.5)).toBe(true);
       expect(route.at(-1)).toMatchObject(end);
     }
-    const turn = roadRoute(roads, { x: 61, z }, a);
-    expect(turn[0].x).toBeLessThan(61);
+    const turn = roadRoute(roads, { x: R + 1, z }, a);
+    expect(turn[0].x).toBeLessThan(R + 1);
     expect(surface.allows(a, b)).toBe(false);
-    expect(surface.recover({ x: 61, z: 3 }, a).x).toBe(surface.west);
-    expect(surface.recover({ x: 58, z: 3 }, b).x).toBe(surface.east);
+    expect(surface.recover({ x: R + 1, z: 3 }, a).x).toBe(surface.west);
+    expect(surface.recover({ x: R - 2, z: 3 }, b).x).toBe(surface.east);
   });
 
   it("rejects missing crossings, bad ramps and unsafe detours", () => {
@@ -42,19 +45,19 @@ describe("river travel", () => {
     const bridge = classic.terrain.bridges[0];
     expect(() => citySurface({ ...classic, terrain: { ...classic.terrain, bridges: [{ ...bridge, rampLength: 0 }] } })).toThrow(/bridge/);
     const open = network(6);
-    open.roads.hazards = [{ x: 60, z: 6, r: 2.5 }];
+    open.roads.hazards = [{ x: R, z: 6, r: 2.5 }];
     expect(roadRoute(open.roads, a, b)).toEqual([]);
   });
 
   it("keeps opposing walkers at both speeds on the ramp and deck under crowd steering", () => {
     const { surface } = network(6);
     const crowd = createCrowd(surface.lookAhead);
-    const walkers = [52, 68].map(x => {
-      const actor = createActor({ x, z: 6, y: 0 }, 0, x === 52 ? "planted" : "standard", { surface: surface.step });
+    const walkers = [R - 8, R + 8].map(x => {
+      const actor = createActor({ x, z: 6, y: 0 }, 0, x < R ? "planted" : "standard", { surface: surface.step });
       crowd.add({ id: String(x), radius: 0.4, at: actor.pose });
       actor.steer(crowd.steerFor(String(x)));
       actor.setRunning(true);
-      void actor.walkTo({ x: 120 - x, y: 0, z: 6 });
+      void actor.walkTo({ x: 2 * R - x, y: 0, z: 6 });
       return actor;
     });
     let minDistance = Infinity;
@@ -67,6 +70,6 @@ describe("river travel", () => {
       }
     }
     expect(minDistance).toBeGreaterThan(0.75);
-    expect(walkers.map(actor => actor.pose().x)).toEqual([68, 52]);
+    expect(walkers.map(actor => actor.pose().x)).toEqual([R + 8, R - 8]);
   });
 });

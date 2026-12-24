@@ -108,6 +108,7 @@ import type { TabId } from "./components/navTabs";
 import { exitWorldFullscreen } from "./world/worldFullscreen";
 import type { CityPlaceId } from "./world/city/places";
 import { onOpenKodaHome } from "./world/home/openKodaHome";
+import { OutdoorsProvider } from "./world/town/Outdoors";
 import { chooseHomeView, useHomeView } from "./world/homeView";
 import { WorldStatus, useWorldPanels, useWorldPlaces } from "./world/WorldStatus";
 import type { SpotId } from "./world/home/spots";
@@ -592,6 +593,9 @@ export default function App() {
   const [visiting, setVisiting] = useState<{ id: string; name: string } | null>(null);
   /** In their own house (Koda's Home with the house on), where a buddy may come and knock. Not while they are out visiting. */
   const houseOn = useHouseOn();
+  /* My house and Koda City are one 3D world, kept while the child is in either (a friend's house is somewhere else). */
+  const oneWorld = Boolean(learner) && houseOn && !visiting && !appClosed && (activeTab === "koda-home" || activeTab === "koda-city" || (activeTab === "home" && homeView.room));
+  useEffect(() => { if (oneWorld) KodaCityPage.preload(); }, [oneWorld]);
   const atHouse = Boolean(learner) && houseOn && !visiting && !appClosed && !profileSheetOpen && (activeTab === "koda-home" || (activeTab === "home" && homeView.room));
   /** Where this child sits in the 3D library, so a buddy can come and sit beside them. */
   const [librarySpot, setLibrarySpot] = useState<ReadingPlace | null>(null);
@@ -1650,6 +1654,7 @@ export default function App() {
             </Deferred>
           )}
 
+          <OutdoorsProvider on={oneWorld} learner={session?.learnerId ?? ""} from={activeTab === "koda-city" ? cityFrom : "home"}>
           {(activeTab === "koda-home" || (activeTab === "home" && homeView.room)) && session?.learnerId && (
             <Deferred world label="Loading Koda's room">
               <KodaHome
@@ -1678,6 +1683,7 @@ export default function App() {
                 onRead={() => enterReadingRoom(activeTab)}
                 onOpenPlan={() => (homeView.room ? chooseHomeView(session.learnerId!, "plain") : setActiveTab("home"))}
                 onOutside={(to) => {
+                  setHomeStart(null);
                   setCityFrom("home");
                   setCityTo(to);
                   setActiveTab("koda-city");
@@ -1735,6 +1741,7 @@ export default function App() {
               />
             </Deferred>
           )}
+          </OutdoorsProvider>
 
           {inMall && session?.learnerId && (
             <Deferred world label="Loading the shop">

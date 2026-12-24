@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from "react";
 
+import { lazyNow } from "./lib/lazyNow";
 import { WorldLoading } from "./world/WorldLoading";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { UIPageLoader } from "./components/ui";
@@ -107,7 +108,7 @@ export const Deferred: React.FC<{ label: string; /** A 3D place: Koda on the sky
     <Suspense fallback={world ? <WorldLoading screen /> : <UIPageLoader label={label} />}>{children}</Suspense>
   </AppErrorBoundary>
 );
-export const KodaHome = lazy(() => import("./world/house/KodaHome").then((m) => ({ default: m.KodaHome })));
+export const KodaHome = lazyNow(() => import("./world/house/KodaHome").then((m) => m.KodaHome));
 export const ShopRoomPage = lazy(() => import("./world/shop/ShopRoomPage").then((m) => ({ default: m.ShopRoomPage })));
 export const ReadingRoomPage = lazy(() => import("./world/reading/ReadingRoomPage").then((m) => ({ default: m.ReadingRoomPage })));
-export const KodaCityPage = lazy(() => import("./world/city/KodaCityPage").then((m) => ({ default: m.KodaCityPage })));
+export const KodaCityPage = lazyNow(() => import("./world/city/KodaCityPage").then((m) => m.KodaCityPage));

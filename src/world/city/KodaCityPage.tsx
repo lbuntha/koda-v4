@@ -9,7 +9,7 @@ import { objectSounds } from "../../skills/kit/world3d/sound/objectSounds";
 import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
 import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
-import { glassTile } from "../../skills/kit/world3d/ui/glass";
+import { GLASS_TEXT, glassTile } from "../../skills/kit/world3d/ui/glass";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DoorOpen, ListChecks, MapPin, Moon, PartyPopper } from "lucide-react";
@@ -31,7 +31,7 @@ import { learnerAge } from "../../lib/childProfile";
 import { useInterests } from "../../lib/interests";
 import { SvgAsset, SvgMarkup, svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
-import { World3D } from "../../skills/kit/world3d/World3D";
+import { OutdoorView, useOutdoors } from "../town/Outdoors";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
 import { GlassFactCard } from "../../skills/kit/world3d/ui/GlassFactCard";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
@@ -44,7 +44,7 @@ import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
 import { buildCity, type CityHandle } from "./cityScene";
 import { CITY_PLACES, placeById, type CityPlaceId, type PlaceOpens } from "./places";
-import { placeChoices } from "./placeChoices";
+import { CityMap } from "./CityMap";
 import { useCityFriends } from "./useCityFriends";
 import { cityVisitors, type OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
 import type { CityActivity } from "../../lib/presence/types";
@@ -113,6 +113,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     demo.publish(activity.state === "idle" || activity.place === "school" || activity.place === "shop"
       ? activity : { state: "idle" });
   }, [online?.enabled, online?.publish, demo.publish]);
+  /** One world with My house: nothing to fade in. */
+  const shared = Boolean(useOutdoors());
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -390,16 +392,18 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     : null;
 
   return (
-    <WorldScreen title={t("world.city.title")} hideTitle backLabel={t("world.city.back")} onBack={panel ? closePanel : friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? closeMissions : onBack} tint="#e0f2fe" testId="koda-city">
+    <WorldScreen title={t("world.city.title")} hideTitle open={shared} backLabel={t("world.city.back")} onBack={panel ? closePanel : friendsOpen ? () => setFriendsOpen(false) : missionsOpen ? closeMissions : onBack} tint="#e0f2fe" testId="koda-city">
       {(leave) => {
         fade.current = leave;
         return (
           <div className="city-stage relative min-h-0 flex-1">
-            <World3D
+            <OutdoorView place="city"
               build={build}
               label={t("world.city.title")}
               outfit={outfit}
               fallback={still} loading={<WorldLoading />}
+              onNear={(id) => onNear.current(id)}
+              onPhase={setPhase}
               onReady={ready}
               speech={focusOpen || nudge ? null : runSpeech}
               /* 3D gave up on this phone: ask about the chosen place straight away, as without 3D. */
@@ -536,8 +540,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               </GlassPanel>
             )}
             {thinking.mounted && !friendsOpen && (
-              <ChoiceBubble leaving={thinking.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t)} current={going}
-                onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
+              <CityMap learner={learner} leaving={thinking.leaving} at={city.current?.beside() ?? null} going={going} onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
             )}
             {playground && !missionsOpen && !friendsOpen && (
               <ChoiceBubble bottom={bubbleBottom} title={t("world.city.play.title")} closeLabel={t("world.city.objects.close")} onClose={() => setPlayground(null)}
@@ -588,6 +591,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                     <span className="min-w-0">{t("todayPlan.title")}</span>
                   </button>
                 )}>
+                {!soon && !closedAt && <p className={`${GLASS_TEXT} text-center`}>{t(`world.city.does.${here.id}`)}</p>}
                 {growthHere && <GrowthAtDoor item={growthHere} />}
                 {closedAt && <p className="mt-1 text-sm font-medium text-slate-700">
                   {t("world.city.time.opensAt", { time: formatDate(closedAt, { hour: "numeric", minute: "2-digit" }, language) })}

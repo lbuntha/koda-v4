@@ -97,7 +97,7 @@ export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, ch
   }
   return (
     <section ref={card} data-world-hud aria-label={label}
-      className="koda-thought koda-glass absolute inset-x-3 z-10 mx-auto max-h-[58%] max-w-md overflow-y-auto rounded-[1.75rem] p-3"
+      className="koda-thought koda-glass absolute inset-x-3 z-10 mx-auto max-h-[58%] max-w-md overflow-y-auto rounded-[1.75rem] p-2.5 sm:p-3"
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
       {(title || onClose) && (
         <div className="mb-2 flex min-h-9 items-center justify-between gap-2 pl-1">

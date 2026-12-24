@@ -1,5 +1,5 @@
 import { blinkAt, glanceAt, yawnAt } from "./expression";
-import { RUN, runCycle, runPace, walkRate } from "./walk";
+import { RUN, ridePace, runCycle, runPace, walkRate } from "./walk";
 import { GRAVITY, springStep, type Vec3 } from "../physics";
 import { pushOut, type Area, type Solid } from "./solids";
 
@@ -60,6 +60,8 @@ export interface ActorPose {
   yaw: number;
   /** Ground speed in units a second. */
   speed: number;
+  /** 0 on foot … 1 standing on the scooter. */
+  ride: number;
   /** Small up-down of each step, for drawing only. */
   bob: number;
   /** Leg and arm swing, up to a full stride for planted walking. */
@@ -134,6 +136,8 @@ export interface Actor {
   run(speed: number): void;
   /** Change pace on the current route and future trips. */
   setRunning(on: boolean): void;
+  /** On a scooter (props/scooter.ts): Koda stands and glides along every walk. */
+  setRiding(on: boolean): void;
   walkTo(at: Vec3, speed?: number): Promise<void>;
   /**
    * Walk through every point in turn without stopping at the corners (they are
@@ -238,6 +242,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
   let runSpeed = 0;
   let running = false;
   let runBlend = 0;
+  let riding = false;
+  let rideBlend = 0;
   let speed = 0;
   let goal: { at: Vec3; speed: number; fromY: number; total: number; done: Done; rest: Vec3[] } | undefined;
   let steering: Steering | null = null;
@@ -378,6 +384,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       runSpeed = 0;
       goal?.done();
       goal = undefined;
+    },
+    setRiding(on) {
+      riding = planted && on;
     },
     setRunning(on) {
       running = planted && on;
@@ -604,9 +613,10 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         /* Others in the way: step aside, slow down, or wait a moment. */
         /* In a doorway (its turn at the door) it has right of way: it never stops there for others. */
         const around = dist > 1e-9 && steering && !ghosting ? steering({ x, z }, { x: dx / dist, z: dz / dist }) : null;
-        const pace = running && !ghosting ? runPace(goal.speed) : goal.speed;
+        const pace = ghosting ? goal.speed : riding ? ridePace(goal.speed) : running ? runPace(goal.speed) : goal.speed;
         const want = Math.min(pace, left * 3.2) * (around ? Math.max(0, Math.min(1, around.keep)) : 1);
-        speed = approach(speed, want, 6, dt);
+        /* A scooter gathers speed; feet are quick. */
+        speed = approach(speed, want, riding && want > speed ? 2.2 : 6, dt);
         const move = Math.min(dist, speed * dt);
         if (dist > 1e-9) {
           x += (dx / dist) * move;
@@ -791,24 +801,26 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       const before = phase;
       // Shorten the last steps as Koda slows. Keep the feet moving through
       // the swing instead of freezing a shoe in midair near the destination.
-      const sprint = running && !ghosting && grounded && goal ? Math.min(1, speed / 1.6) : 0;
+      rideBlend = approach(rideBlend, riding ? 1 : 0, 9, dt);
+      const sprint = running && !riding && !ghosting && grounded && goal ? Math.min(1, speed / 1.6) : 0;
       runBlend = approach(runBlend, sprint, 12, dt);
       const walkingRate = walkRate(speed);
       const runningRate = Math.min(RUN.maxRate, RUN.rate + Math.max(0, speed - 2.5));
       const rate = planted ? walkingRate + (runningRate - walkingRate) * runBlend : Math.PI * 2 * CYCLES_PER_UNIT * speed;
       if (grounded && speed > 0) phase += dt * rate;
       // A foot lands every half cycle (each time the swing passes its end).
-      const footfall = Math.floor((before + Math.PI / 2) / Math.PI) !== Math.floor((phase + Math.PI / 2) / Math.PI) ? Math.min(1, speed / 3) : 0;
+      const footfall = Math.floor((before + Math.PI / 2) / Math.PI) !== Math.floor((phase + Math.PI / 2) / Math.PI) && !riding ? Math.min(1, speed / 3) : 0;
       airBlend = approach(airBlend, grounded ? 1 : 0, 16, dt);
       // Ease the feet into the last stop without changing navigation or crowd steering.
       const remaining = planted && goal && !goal.rest.length ? Math.hypot(goal.at.x - x, goal.at.z - z) : Infinity;
-      const walk = planted && grounded && speed > 0 && !sitAmount
+      const walk = planted && grounded && speed > 0 && !sitAmount && !riding
         ? runCycle(phase, runBlend, speed, remaining - ARRIVE)
         : undefined;
-      const stride = (walk?.stride ?? Math.sin(phase) * Math.min(0.52, 0.2 * speed)) * airBlend;
+      /* Riding: one foot a little before the other, and still. */
+      const stride = riding ? 0.3 * rideBlend : (walk?.stride ?? Math.sin(phase) * Math.min(0.52, 0.2 * speed)) * airBlend;
       const breathe = speed < 0.05 && grounded ? Math.sin(clock * 2.1) * 0.012 : 0;
       const stretchTarget = grounded
-        ? 1 - 0.025 * Math.abs(Math.cos(phase)) * Math.min(1, speed / 2) + breathe + showStretch
+        ? 1 - 0.025 * Math.abs(Math.cos(phase)) * Math.min(1, speed / 2) * (1 - rideBlend) + breathe + showStretch
         : 1 + Math.max(-0.06, Math.min(0.1, vy * 0.03));
       stretch = springStep(stretch, stretchTarget, dt, 260, 10);
       if (rising) {
@@ -856,6 +868,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         z: z - swayX * Math.sin(yaw),
         yaw,
         speed,
+        ride: rideBlend,
         bob: walk?.bob ?? (grounded && !planted ? Math.abs(Math.sin(phase)) * 0.05 * Math.min(1, speed / 2) : 0),
         stride: stride * (1 - sitAmount),
         // The planted rig lowers the hips itself. Leave seating and jumps alone.
@@ -871,8 +884,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         delight,
         wave,
         blink: asleep ? 1 : Math.max(lids, expressive ? blinkAt(clock) : clock % 3.7 < 0.12 ? 1 : 0),
-        twist: Math.sin(phase) * 0.07 * Math.min(1, speed / 2) * airBlend,
-        roll: Math.cos(phase) * (planted ? -0.04 : 0.04) * Math.min(1, speed / 2) * airBlend + showRoll,
+        twist: Math.sin(phase) * 0.07 * Math.min(1, speed / 2) * airBlend * (1 - rideBlend),
+        roll: Math.cos(phase) * (planted ? -0.04 : 0.04) * Math.min(1, speed / 2) * airBlend * (1 - rideBlend) + showRoll,
         footfall,
         landed: landedNow,
         sit: posture === "sit" ? sitAmount : 0,

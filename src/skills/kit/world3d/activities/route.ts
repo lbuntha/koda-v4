@@ -25,9 +25,10 @@ export function closest(a: P, b: P, c: P): { d: number; t: number } {
  * blocking obstacle on its nearer side, a little wider than its radius. An
  * obstacle that holds `from` or `to` (Koda starting at a desk, stopping at a
  * portal's mouth) is not in the way. Small and plain: rooms and squares have a
- * handful of things, not a maze.
+ * handful of things, not a maze. `farSide`: pass on the other side, when a wall
+ * stands on the nearer one.
  */
-export function planRoute(from: P, to: P, obstacles: readonly Obstacle[], depth = 0): Vec3[] {
+export function planRoute(from: P, to: P, obstacles: readonly Obstacle[], depth = 0, farSide = false): Vec3[] {
   const goal: Vec3 = { x: to.x, y: 0, z: to.z };
   if (depth > 5) return [goal];
   let worst: { o: Obstacle; t: number; d: number } | null = null;
@@ -46,7 +47,7 @@ export function planRoute(from: P, to: P, obstacles: readonly Obstacle[], depth 
   let nx = -dz / len;
   let nz = dx / len;
   const side = (from.x + dx * worst.t - o.x) * nx + (from.z + dz * worst.t - o.z) * nz;
-  if (side < 0) {
+  if (side < 0 !== farSide) {
     nx = -nx;
     nz = -nz;
   }
@@ -56,7 +57,7 @@ export function planRoute(from: P, to: P, obstacles: readonly Obstacle[], depth 
   const az = dz / len;
   const before = { x: o.x + nx * wide - ax * o.r * 0.7, z: o.z + nz * wide - az * o.r * 0.7 };
   const after = { x: o.x + nx * wide + ax * o.r * 0.7, z: o.z + nz * wide + az * o.r * 0.7 };
-  return [...planRoute(from, before, obstacles, depth + 1), ...planRoute(before, after, obstacles, depth + 1), ...planRoute(after, to, obstacles, depth + 1)];
+  return [...planRoute(from, before, obstacles, depth + 1, farSide), ...planRoute(before, after, obstacles, depth + 1, farSide), ...planRoute(after, to, obstacles, depth + 1, farSide)];
 }
 
 /**

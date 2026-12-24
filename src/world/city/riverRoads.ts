@@ -27,6 +27,13 @@ export function riverRoads(roads: ReturnType<typeof createRoads>, city: CityLayo
     roads.line(left[i], a, at(c.deck.minX), at(c.deck.maxX), b, right[i]);
     paths.push([roads.points[left[i]], roads.points[a]], [roads.points[b], roads.points[right[i]]]);
   }
+  /* Streets on the far bank begin at the foot of a bridge: join them to it. */
+  const farStreets = mainland.filter(p => p.x >= east + surface.offset(p.z));
+  for (const c of crossings) {
+    const foot = right[levels.indexOf(c.z)];
+    const start = farStreets.find(p => Math.hypot(p.x - roads.points[foot].x, p.z - roads.points[foot].z) < 1.5);
+    if (start) roads.link(mainland.indexOf(start), foot);
+  }
   // Provide a separate mainland connection for each crossing.
   const connections = crossings.length ? crossings.map(c => levels.indexOf(c.z)) : [Math.floor(levels.length / 2)];
   for (const i of connections) {

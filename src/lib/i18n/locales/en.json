@@ -9144,7 +9144,25 @@
         "right": "Yes, that's right!",
         "answerIs": "The answer is {choice}.",
         "done": "Done"
-      }
+      },
+      "does": {
+        "home": "Rest and play",
+        "school": "Learn a lesson",
+        "library": "Read books",
+        "shop": "Spend my coins",
+        "funpark": "Play games",
+        "art": "Write and draw",
+        "adventure": "Count and explore",
+        "science": "Find out why",
+        "community": "See my friends",
+        "cityhall": "Do today's plan"
+      },
+      "street": {
+        "home": "Home Street",
+        "city": "City Street",
+        "riverside": "Riverside"
+      },
+      "youAreHere": "You are here"
     },
     "dance": {
       "intro": "A quick dance break! Koda shows a move, you do it for real.",
@@ -9364,7 +9382,9 @@
         "friends": "Friends online"
       }
     },
-    "loading": "Loading"
+    "loading": "Loading",
+    "letsRide": "Let's ride!",
+    "scooter": "Scooter"
   },
   "placement": {
     "cardTitle": "New here? Find your start",

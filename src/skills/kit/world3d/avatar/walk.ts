@@ -25,6 +25,11 @@ export function runPace(speed: number) {
 const stepLength = 2 * WALK.legLength * Math.sin(WALK.hipAngle);
 const comfortableSpeed = stepLength * WALK.rate / Math.PI;
 
+/** On a scooter: a steady glide, brisker on a long street. */
+export function ridePace(speed: number) {
+  return Math.max(2.8, Math.min(7.4, speed * 1.75));
+}
+
 /** Short trips use the preview cadence. Long streets keep their faster travel times. */
 export function walkPace(distance: number) {
   if (distance > 16) return 4.4;

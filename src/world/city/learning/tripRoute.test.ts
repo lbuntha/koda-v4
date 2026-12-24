@@ -12,11 +12,11 @@ const plan = tripRouter(classic, roads);
 const { placeById } = cityPlaces(classic);
 const home = doorFront(placeById("home"), 1.3);
 const lookout = classic.scenery.town!.lookout;
-const [east] = classic.terrain.bridges;
-const closed = new Set([east.id]);
+const [east, south] = classic.terrain.bridges;
+const closed = new Set(classic.terrain.bridges.map((bridge) => bridge.id));
 
 describe.each(exampleTrips)("Classic travel to $destination", (trip) => {
-  it("walks to the door on the same bank even when the bridge closes", () => {
+  it("walks to the door on the same bank even when every bridge closes", () => {
     const route = plan(trip, home, closed);
     if (route.status !== "ready") throw new Error("Expected a mainland route");
     const place = placeById(trip.destination);
@@ -40,7 +40,7 @@ describe.each(exampleTrips)("Classic travel to $destination", (trip) => {
     expect(route.path.at(-1)).toEqual(open.path.at(-1));
   });
 
-  it("blocks the only crossing without changing other trips or the shared map", () => {
+  it("blocks a trip over the river when every bridge is closed, without changing other trips or the shared map", () => {
     const route = plan(trip, lookout);
     if (route.status !== "ready") throw new Error("Expected a bridge route");
     expect(route.path.some(p => surface.height(p) > 0)).toBe(true);
@@ -48,22 +48,18 @@ describe.each(exampleTrips)("Classic travel to $destination", (trip) => {
     expect(plan(trip, lookout)).toEqual(route);
   });
 
-  it("reroutes from the east approach via a second open bridge when available", () => {
-    const north = { ...east, id: "north", z: -19 };
-    const city = { ...classic, terrain: { ...classic.terrain, bridges: [east, north] } };
-    const network = cityStreets(city);
-    const replan = tripRouter(city, network.roads);
-    const from = { x: network.surface.east, z: east.z };
-    const initial = replan(trip, from);
+  it("goes round by the other bridge when one is closed", () => {
+    const from = { x: surface.east, z: east.z };
+    const initial = plan(trip, from);
     if (initial.status !== "ready") throw new Error("Expected an initial route");
-    expect(initial.path.some(p => p.z === east.z && network.surface.height(p) > 0)).toBe(true);
-    const route = replan(trip, from, closed);
+    expect(initial.path.some(p => p.z === east.z && surface.height(p) > 0)).toBe(true);
+    const route = plan(trip, from, new Set([east.id]));
     if (route.status !== "ready") throw new Error("Expected a detour");
     expect(route).toMatchObject(trip);
-    const open = citySurface({ ...city, terrain: { ...city.terrain, bridges: [north] } });
+    const open = citySurface({ ...classic, terrain: { ...classic.terrain, bridges: [south] } });
     expect(validPath(from, route.path, open.allows)).toBe(true);
-    expect(validPath(from, route.path, network.roads.allows!)).toBe(true);
-    expect(route.path.some(p => p.z === north.z && open.height(p) > 0)).toBe(true);
-    expect(replan(trip, from, new Set([east.id, north.id])).status).toBe("blocked");
+    expect(validPath(from, route.path, roads.allows!)).toBe(true);
+    expect(route.path.some(p => Math.abs(p.z - south.z) < 1.5 && open.height(p) > 0)).toBe(true);
+    expect(plan(trip, from, closed).status).toBe("blocked");
   });
 });

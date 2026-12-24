@@ -30,7 +30,7 @@ describe("city registry", () => {
 
   it("preserves the original water boundaries and deck", () => {
     const { water, crossings } = crossingGeometry(classic.terrain);
-    expect(water).toEqual({ minX: 56, maxX: 64, minZ: -110, maxZ: 90 });
+    expect(water).toEqual({ minX: classic.terrain.river.x - 4, maxX: classic.terrain.river.x + 4, minZ: -110, maxZ: 90 });
     expect(crossings[0]).toMatchObject({ z: 6, span: 9.2, width: 4.2, surfaceY: 0.51 });
   });
 

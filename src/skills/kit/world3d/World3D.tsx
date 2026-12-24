@@ -1,4 +1,5 @@
 import type { KodaAvatarId } from "../../../lib/kodaAvatarIds";
+import { createChase } from "./chase";
 import { createFrameMeter } from "./perf";
 import type { Outfit } from "../../../lib/wardrobe";
 import { currentOutfit } from "./avatar/outfit";
@@ -33,7 +34,7 @@ export interface PlaceContext {
   /** Move the child's view: fly the camera to look at `target`, `zoom` times closer than the start. Needs `orbit`. */
   view: {
     /** `yaw` (optional) also swings the view round to look from that side (0 = from +z); the child's drag then turns from there. */
-    flyTo(target: Vec3, zoom: number, yaw?: number): void;
+    flyTo(target: Vec3, zoom: number, yaw?: number, how?: FlyHow): void;
     /** Zoom the view by a factor (above 1 = closer), toward the middle of the screen: for + / − buttons. */
     zoomBy(factor: number): void;
   };
@@ -41,6 +42,14 @@ export interface PlaceContext {
   motions: Motions;
   /** One-off reactions (hop, pop, drop, flip…): `await ctx.reactions.react(obj, { move: "hop" })`. */
   reactions: Reactions;
+}
+
+/** How a flight goes: `pitch` also tilts the view (radians), `seconds` it takes, `now`: be there at once, `chase`: end on whatever the place follows, wherever it has walked to by then. */
+export interface FlyHow {
+  pitch?: number;
+  seconds?: number;
+  now?: boolean;
+  chase?: boolean;
 }
 
 /** Where the child is looking: how far zoomed in (1 = the starting view) and at what. */
@@ -304,7 +313,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
         if (prefersMotion()) pop = 0;
         handle.onBodyChanged?.();
       };
-      const viewApi = { flyTo: (_target: Vec3, _zoom: number, _yaw?: number) => {}, zoomBy: (_factor: number) => {} };
+      const viewApi = { flyTo: (_target: Vec3, _zoom: number, _yaw?: number, _how?: FlyHow) => {}, zoomBy: (_factor: number) => {} };
       const motions = createMotions(prefersMotion());
       const reactions = createReactions(three, motions, prefersMotion());
       /* Touch feedback: a ring where a finger lands (none for reduced motion: the squash alone answers). */
@@ -318,7 +327,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
         motion: prefersMotion(),
         avatar,
         signal,
-        view: { flyTo: (target, zoom, yaw) => viewApi.flyTo(target, zoom, yaw), zoomBy: (factor) => viewApi.zoomBy(factor) },
+        view: { flyTo: (target, zoom, yaw, how) => viewApi.flyTo(target, zoom, yaw, how), zoomBy: (factor) => viewApi.zoomBy(factor) },
         motions,
         reactions,
       });
@@ -436,32 +445,36 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
       };
 
       /* Fly: a smooth move of the look-at point and zoom, asked for by the place. */
-      let fly: { from: { x: number; y: number; z: number; d: number; yaw: number }; to: { x: number; y: number; z: number; d: number; yaw: number }; t: number } | undefined;
-      viewApi.flyTo = (target, zoom, yaw) => {
+      let fly: { from: { x: number; y: number; z: number; d: number; yaw: number; pitch: number }; to: { x: number; y: number; z: number; d: number; yaw: number; pitch: number }; t: number; seconds: number; chase?: boolean } | undefined;
+      viewApi.flyTo = (target, zoom, yaw, how) => {
         if (!orbit || !view) return;
         const d = view.distance0 / Math.max(orbit.zoom?.min ?? 1, Math.min(orbit.zoom?.max ?? 1, zoom));
         /* Swing the short way round. */
-        const toYaw = yaw === undefined ? view.yaw : view.yaw + Math.atan2(Math.sin(yaw - view.yaw), Math.cos(yaw - view.yaw));
+        /* Asked again in mid-flight: what is not named still ends where it was going. */
+        const toYaw = yaw === undefined ? fly?.to.yaw ?? view.yaw : view.yaw + Math.atan2(Math.sin(yaw - view.yaw), Math.cos(yaw - view.yaw));
         if (yaw !== undefined) view.yaw0 = toYaw;
-        if (!prefersMotion()) {
+        const pitch = how?.pitch ?? fly?.to.pitch ?? view.pitch;
+        if (how?.now || !prefersMotion()) {
           fly = undefined;
+          view.pitch = pitch;
           Object.assign(view.target, target);
           view.distance = d;
           view.yaw = toYaw;
           placeCamera();
           return;
         }
-        fly = { from: { ...view.target, d: view.distance, yaw: view.yaw }, to: { x: target.x, y: target.y, z: target.z, d, yaw: toYaw }, t: 0 };
+        fly = { from: { ...view.target, d: view.distance, yaw: view.yaw, pitch: view.pitch }, to: { x: target.x, y: target.y, z: target.z, d, yaw: toYaw, pitch }, t: 0, seconds: how?.seconds ?? Math.max(0.7, fly ? fly.seconds * (1 - fly.t) : 0), chase: how?.chase };
       };
       const flyStep = (dt: number) => {
         if (!fly || !view) return;
-        fly.t = Math.min(1, fly.t + dt / 0.7);
+        fly.t = Math.min(1, fly.t + dt / fly.seconds);
         const e = fly.t * fly.t * (3 - 2 * fly.t);
         view.target.x = fly.from.x + (fly.to.x - fly.from.x) * e;
         view.target.y = fly.from.y + (fly.to.y - fly.from.y) * e;
         view.target.z = fly.from.z + (fly.to.z - fly.from.z) * e;
         view.distance = fly.from.d + (fly.to.d - fly.from.d) * e;
         view.yaw = fly.from.yaw + (fly.to.yaw - fly.from.yaw) * e;
+        view.pitch = fly.from.pitch + (fly.to.pitch - fly.from.pitch) * e;
         if (fly.t >= 1) fly = undefined;
         placeCamera();
       };
@@ -604,6 +617,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
 
       let last = performance.now();
       const meter = createFrameMeter();
+      const chase = createChase();
       const loop = (now: number) => {
         const gap = now - last;
         frame = requestAnimationFrame(loop);
@@ -612,14 +626,17 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
         last = now;
         if (resting.current) return;
         if (!seldom.current && callbacks.current.onSlow && meter.tick(gap) === "slow") callbacks.current.onSlow();
+        const follow = handle.follow?.();
+        if (fly?.chase && follow) Object.assign(fly.to, { x: follow.x, y: follow.y, z: follow.z });
+        const flying = Boolean(fly);
         flyStep(dt);
-        const chase = handle.follow?.();
-        if (chase && view && !fly && !down?.dragging) {
-          const k = Math.min(1, dt * 2.4);
-          view.target.x += (chase.x - view.target.x) * k;
-          view.target.y += (chase.y - view.target.y) * k;
-          view.target.z += (chase.z - view.target.z) * k;
-          placeCamera();
+        if (view) {
+          if (flying || down?.dragging) chase.watch(view.target, dt);
+          else {
+            const moving = follow ? (chase.step(view.target, follow, dt), true) : prefersMotion() && chase.coast(view.target, dt);
+            if (moving) placeCamera();
+            chase.mark(view.target);
+          }
         }
         motions.update(dt);
         reactions.update(dt);

@@ -54,7 +54,7 @@ function overview(camera: PlaceContext["camera"]) {
 async function play(handle: ReturnType<typeof city>["city"], done: Promise<unknown>) {
   let settled = false;
   void done.then(() => (settled = true));
-  for (let i = 0; i < 3000 && !settled; i++) {
+  for (let i = 0; i < 6000 && !settled; i++) {
     handle.update(1 / 60, i / 60);
     await Promise.resolve();
   }
@@ -134,7 +134,12 @@ describe("Koda City scene", () => {
       expect(stripes.count).toBeGreaterThan(0);
       const initial = lights.instanceColor!.array.slice();
       const version = lights.instanceColor!.version;
-      /* Across the plaza. */
+      /* Into the plaza over its road, then across it. */
+      c.tapGround({ x: 0, y: 0, z: 5 });
+      for (let i = 0; i < 1200; i++) {
+        c.update(1 / 60, i / 60);
+        await Promise.resolve();
+      }
       const trip = c.walkTo("cityhall");
       expect(await play(c, trip)).toBe(true);
       expect(await trip).toBe("there");
@@ -222,7 +227,7 @@ describe("Koda City scene", () => {
     const hop = c.play(id, "hop");
     let settled = false;
     void hop.then(() => (settled = true));
-    for (let i = 0; i < 3000 && !settled; i++) {
+    for (let i = 0; i < 6000 && !settled; i++) {
       c.update(1 / 60, i / 60);
       tops.push(avatar.setPose.mock.calls.at(-1)?.[0]?.jump ?? 0);
       await Promise.resolve();
@@ -314,7 +319,7 @@ describe("Koda City scene", () => {
       // Beside the board, close enough to read it.
       const off = Math.hypot(avatar.root.position.x - sign.at.x, avatar.root.position.z - sign.at.z);
       expect(off, `${sign.id} at ${avatar.root.position.x.toFixed(1)},${avatar.root.position.z.toFixed(1)}`).toBeGreaterThan(0.7);
-      expect(off, sign.id).toBeLessThan(1.5);
+      expect(off, `${sign.id} at ${avatar.root.position.x.toFixed(1)},${avatar.root.position.z.toFixed(1)}`).toBeLessThan(1.5);
     }
     expect(await c.lookAt("object:bench-0")).toBe(false);
     c.dispose();
@@ -449,6 +454,20 @@ describe("Koda City scene", () => {
     c.dispose();
   });
 
+  it("carries on from where Koda already stands outside the house: no door opens, no walk back", async () => {
+    const start = { x: 0.4, z: 28.4, yaw: 0.4 };
+    const sounds = citySounds();
+    const { city: c, avatar } = city(true, { from: "home", start, visitors: [], sounds });
+    for (let i = 0; i < 90; i++) { await Promise.resolve(); c.update(1 / 60, i / 60); }
+    expect(avatar.root.position.x).toBeCloseTo(start.x, 1);
+    expect(avatar.root.position.z).toBeCloseTo(start.z, 1);
+    expect(sounds.play).not.toHaveBeenCalledWith("door", expect.anything());
+    const trip = c.walkTo("library");
+    expect(await play(c, trip)).toBe(true);
+    expect(await trip).toBe("there");
+    c.dispose();
+  });
+
   it("brings Koda out of the door Koda went in by", () => {
     const { city: c, avatar } = city(true, { from: "home" });
     c.update(1 / 60, 0);
@@ -549,7 +568,7 @@ describe("Koda City scene", () => {
     let still = 0;
     let previous = c.others()[0];
     try {
-      for (let frame = 0; frame < 4500 && stops.length < 3; frame++) {
+      for (let frame = 0; frame < 7000 && stops.length < 3; frame++) {
         c.update(1 / 30, frame / 30);
         await Promise.resolve();
         const person = c.others()[0];
@@ -830,7 +849,7 @@ describe("Koda City scene", () => {
       for (const o of c.others().filter((o) => o.radius < 0.5)) {
         worst = Math.min(worst, Math.hypot(o.x, o.z) - 1.85 * 1.6);
         for (const p of CITY_PLACES) {
-          if (p.style === "park" || p.style === "castle") continue;
+          if (p.style === "park" || p.style === "forest") continue;
           // Stepping through its doorway is allowed: the door is the way in.
           const door = doorFront(p, 0);
           if (Math.hypot(o.x - door.x, o.z - door.z) < 1.2) continue;
@@ -901,6 +920,9 @@ describe("Koda City scene", () => {
   });
 });
 
+/** The middle of the river: the bank tests are measured from it. */
+const R = classic.terrain.river.x;
+
 describe("Classic waterfront", () => {
   it("runs across the bridge, reverses midway, and returns from the far bank", async () => {
     const { city: c, avatar } = city(true, { visitors: [] });
@@ -911,15 +933,15 @@ describe("Classic waterfront", () => {
       for (let frame = 0; frame < 1800; frame++) {
         await Promise.resolve();
         c.update(1 / 30, frame / 30);
-        if (position.x > 56 && position.x < 64) expect(Math.abs(position.z - 6)).toBeLessThan(0.7);
+        if (position.x > R - 4 && position.x < R + 4) expect(Math.min(...classic.terrain.bridges.map((b) => Math.abs(position.z - b.z)))).toBeLessThan(0.7);
         if (until()) return;
       }
       throw new Error(`Stopped at ${position.x}, ${position.z} en route to ${x}, ${z}`);
     };
-    await travel(68, 15, () => position.x >= 60);
-    await travel(52, 6, () => position.x <= 52.1);
-    await travel(68, 15, () => Math.hypot(position.x - 68, position.z - 15) < 0.1);
-    await travel(59, 15, () => Math.abs(position.x - 66.1) < 0.1);
+    await travel(R + 8, 15, () => position.x >= R);
+    await travel(R - 8, 6, () => position.x <= R - 7.9);
+    await travel(R + 8, 15, () => Math.hypot(position.x - R - 8, position.z - 15) < 0.1);
+    await travel(R - 1, 15, () => Math.abs(position.x - R - 6.1) < 0.1);
     const home = c.walkTo("home");
     expect(await play(c, home)).toBe(true);
     expect(await home).toBe("there");
@@ -929,22 +951,22 @@ describe("Classic waterfront", () => {
   it("cancels a disconnected trip without an entry prompt or reduced-motion teleport", async () => {
     const onNear = vi.fn();
     const { city: c, avatar } = city(false, { visitors: [], onNear });
-    c.tapGround({ x: 68, y: 0, z: 15 });
+    c.tapGround({ x: R + 8, y: 0, z: 15 });
     await Promise.resolve();
     c.update(1 / 60, 0);
     c.roads.links = c.roads.links.filter(([i, j]) =>
-      (c.roads.points[i].x < 60) === (c.roads.points[j].x < 60));
+      (c.roads.points[i].x < R) === (c.roads.points[j].x < R));
     expect(await c.walkTo("shop")).toBe("changed");
     expect(await c.goIn("shop")).toBe("changed");
     c.update(1 / 60, 1);
-    expect(avatar.root.position.x).toBeCloseTo(68);
+    expect(avatar.root.position.x).toBeCloseTo(R + 8);
     expect(onNear).not.toHaveBeenCalled();
     c.dispose();
   });
 
   it("projects water taps to the current bank in reduced motion", async () => {
     const { city: c, avatar } = city(false, { visitors: [] });
-    for (const [x, expected] of [[60, 53.9], [68, 68], [60, 66.1]]) {
+    for (const [x, expected] of [[R, R - 6.1], [R + 8, R + 8], [R, R + 6.1]]) {
       c.tapGround({ x, y: 0, z: 15 });
       await Promise.resolve();
       c.update(1 / 60, 0);
@@ -971,6 +993,51 @@ describe("shared city kit", () => {
   });
 });
 
+it("crosses to Riverside and comes all the way back", async () => {
+  const { city: c, avatar } = city(true, { from: "home", visitors: [] });
+  for (const place of ["sports", "cityhall", "cafe", "home"] as const) {
+    const trip = c.walkTo(place);
+    expect(await play(c, trip), `${place}: at ${avatar.root.position.x.toFixed(1)}, ${avatar.root.position.z.toFixed(1)}`).toBe(true);
+    expect(await trip, `${place}: at ${avatar.root.position.x.toFixed(1)}, ${avatar.root.position.z.toFixed(1)}`).toBe("there");
+  }
+  c.dispose();
+});
+
+it("rides a scooter: quicker, standing still on the deck, and left outside at a door", async () => {
+  const time = async (ride: boolean) => {
+    const { city: c, avatar, ctx } = city(true, { from: "home", visitors: [] });
+    c.setRiding(ride);
+    let settled = false, frames = 0;
+    void c.walkTo("shop").then(() => (settled = true));
+    for (; frames < 6000 && !settled; frames++) {
+      c.update(1 / 60, frames / 60);
+      await Promise.resolve();
+    }
+    const scooter = ctx.scene.getObjectByName("scooter");
+    const poses = avatar.setPose.mock.calls.map(([pose]) => pose);
+    return { c, avatar, frames, scooter, poses };
+  };
+  const feet = await time(false);
+  expect(feet.scooter).toBeUndefined();
+  feet.c.dispose();
+  const wheels = await time(true);
+  expect(wheels.frames).toBeLessThan(feet.frames * 0.8);
+  expect(wheels.scooter!.position.distanceTo(wheels.avatar.root.position)).toBeLessThan(0.1);
+  /* Both paws on the bar on the way (one lets go to wave at the door). */
+  expect(Math.max(...wheels.poses.map((pose) => pose.armsBy ?? 0))).toBeGreaterThan(0.95);
+  const entering = wheels.c.goIn("shop");
+  expect(await play(wheels.c, entering)).toBe(true);
+  expect(await entering).toBe("in");
+  expect(wheels.avatar.root.visible).toBe(false);
+  expect(wheels.scooter!.visible).toBe(true);
+  const door = doorFront(CITY_PLACES.find((p) => p.id === "shop")!, 0);
+  expect(wheels.scooter!.position.z).toBeGreaterThan(door.z + 0.4);
+  wheels.c.setRiding(false);
+  for (let i = 0; i < 60; i++) wheels.c.update(1 / 60, i / 60);
+  expect(wheels.scooter!.visible).toBe(false);
+  wheels.c.dispose();
+});
+
 it("links Home and Shop to the fountain promenade and the far garden", async () => {
   const { city: c, avatar } = city(true, { from: "home", visitors: [] });
   c.setRunning(true);
@@ -978,7 +1045,7 @@ it("links Home and Shop to the fountain promenade and the far garden", async () 
   expect(await play(c, shop)).toBe(true);
   expect(await shop).toBe("there");
   const position = avatar.root.position;
-  for (const [x, z] of [[0, 6], [52.9, 6], [74, 6]]) {
+  for (const [x, z] of [[0, 6], [R - 7.1, 6], [classic.scenery.town!.lookout.x, 6]]) {
     c.tapGround({ x, y: 0, z });
     for (let frame = 0; frame < 1500; frame++) {
       await Promise.resolve();

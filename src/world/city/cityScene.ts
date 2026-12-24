@@ -9,7 +9,6 @@ import { cityPeople, farColour, looksFor } from "./cityPeople";
 import type { Walker as WalkingKoda } from "../../skills/kit/world3d/avatar/walker";
 import { residentCount } from "./residentBudget";
 import { residentBenches } from "./residentBenches";
-import { doorFrame, routePreview } from "./tripCamera";
 import { tripRouter } from "./learning/tripRoute";
 import type { TripRequest, TripResult } from "./learning/types";
 import type { CityLayout } from "./cityLayout";
@@ -20,7 +19,7 @@ import { cityScenery } from "./cityScenery";
 import { walkPace } from "../../skills/kit/world3d/avatar/walk";
 import { reachable } from "../../skills/kit/world3d/activities/route";
 import type { Group, Object3D, Mesh } from "three";
-import { createActor, type Actor } from "../../skills/kit/world3d/avatar/actor";
+import { createActor, type Actor, type ActorPose } from "../../skills/kit/world3d/avatar/actor";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
 import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import { createDust } from "../../skills/kit/world3d/effects/dust";
@@ -34,6 +33,7 @@ import type { CityEvent } from "../../skills/kit/world3d/time/events";
 import type { DayPhase, PhaseRules } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
+import { buildScooter, SCOOTER_ARMS, SCOOTER_DECK, type Scooter } from "../../skills/kit/world3d/props/scooter";
 import { roadRoute, validPath, type RoadPoint, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { createNearby } from "../../skills/kit/world3d/activities/nearby";
@@ -50,7 +50,7 @@ import { residentRoutes } from "./residentRoutes";
 import { openStop, residentSchedules, visitLoop, type ResidentVisit } from "./residents";
 
 /**
- * Koda City in 3D: Koda Plaza with its Koda statue in the middle, every
+ * Koda City in 3D: Koda Plaza with a turning world in the middle, every
  * building round it facing the plaza, paths, trees, a river with a boat, an
  * airship, and city life that keeps moving (cars on the plaza road, other
  * Kodas walking about). The child's Koda walks in from the front, the camera
@@ -74,6 +74,8 @@ export interface CityHandle extends PlaceHandle {
   /** SC13-06: droop a place nobody has learned at for a while; false perks it up. */
   showThirst?(place: GrowingPlace, thirsty: boolean): void;
   setRunning(on: boolean): void;
+  /** On the scooter, or on foot. Koda steps off by itself at a door, a bench or the bus. */
+  setRiding(on: boolean): void;
   setFriends(friends: readonly CityFriend[], label: string): void;
   /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
   kodaHead(): number | null;
@@ -104,12 +106,26 @@ export interface CityHandle extends PlaceHandle {
   play(pickId: string, move: PlayMove): Promise<boolean>;
   /** Koda gets up from a seat. Any later walk gets up first anyway. */
   getUp(): void;
+  /** Koda outdoors, for My house, which takes over once Koda steps through its door. */
+  pose(): { x: number; y: number; z: number; yaw: number };
+  /** Walk to this spot along the streets; false when something else came first. */
+  stroll(to: { x: number; z: number }): Promise<boolean>;
+  /** Koda is here now. `away`: gone inside, out of the City's hands. */
+  put(at: { x: number; z: number; yaw: number }, away: boolean): void;
+  act(kind: "wave" | "dance" | "cheer"): void;
+  /** The place Koda is by now, for "You are here" on the map. */
+  beside(): CityPlaceId | null;
+  growHome(rooms: OwnHouse["rooms"]): void;
+  /** The name over Home: not while the child looks at the house itself. */
+  nameHome(on: boolean): void;
 }
 
 export interface CityOptions {
   layout?: CityLayout;
   /** Koda comes out of this place's door (back from it); none = walks in from the city's entrance. */
   from?: CityPlaceId;
+  /** Koda is already outside, here: no door opens. */
+  start?: { x: number; z: number; yaw: number };
   /** Where the child chose to go before coming out: Koda walks there and stops in front (the page then asks to go in). */
   to?: CityPlaceId;
   /** Koda stopped near a place's door or gate (null = walked away): the page asks "Go in?". */
@@ -480,6 +496,26 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     let trip = 0;
     let passenger = false;
     let rideCooldown = 0;
+    /* The scooter: under Koda on the way, left standing where Koda goes in or sits down. */
+    let riding = false;
+    /** Koda is on the way through a door. */
+    let atDoor = false;
+    let scooter: Scooter | undefined;
+    const newScooter = () => {
+      const made = buildScooter(three);
+      root.add(made.root);
+      return made;
+    };
+    const rideStep = (dt: number, pose: ActorPose, before: number) => {
+      const up = riding && !atDoor && !exiting && !passenger && avatar.root.visible && !pose.sit && !pose.lie && pose.y - surface.height(pose) < 0.06;
+      koda.setRiding(up);
+      if (!scooter) return;
+      if (up) {
+        const turn = Math.atan2(Math.sin(pose.yaw - before), Math.cos(pose.yaw - before)) / Math.max(dt, 1e-3);
+        scooter.ride(pose, pose.speed, Math.max(-1, Math.min(1, turn / 3)), dt);
+      } else scooter.park();
+      scooter.show(riding, dt, !motion);
+    };
     let checkStop: ((dt: number) => void) | undefined;
     function leaveBus() {
       if (!passenger) return;
@@ -490,6 +526,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     }
     function nextTrip() {
       trip++;
+      atDoor = false;
       markStop?.();
       checkStop?.(0);
       leaveBus();
@@ -512,11 +549,14 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
 
     /* Start outside the actual door. Keep the camera on the plaza side until Koda clears the roof. */
     const origin = options.from && doors.has(options.from) ? placeById(options.from) : undefined;
-    const opening = origin ? doorFront(origin, 1.2) : { x: ENTRANCE.x, z: ENTRANCE.z - 3.2 };
+    const { start } = options;
+    const opening = start ? { x: start.x, z: start.z } : origin ? doorFront(origin, 1.2) : { x: ENTRANCE.x, z: ENTRANCE.z - 3.2 };
     sounds?.update(opening);
     const at = { ...opening, y: 1.1 };
-    const openingYaw = origin ? facingOf(origin) + 0.42 : 0;
-    let exiting = Boolean(origin);
+    const openingYaw = origin ? facingOf(origin) + (framing?.exitYaw ?? 0.42) : 0;
+    /** How near the child looks: 1 is the usual view, less is further off. */
+    let zoomedTo = 1;
+    let exiting = Boolean(origin) && !start;
     camera.position.set(at.x + Math.sin(openingYaw) * 11, at.y + 6.2, at.z + Math.cos(openingYaw) * 11);
     camera.lookAt(at.x, at.y, at.z);
     camera.fov = 48;
@@ -719,6 +759,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     };
     const openingTrip = nextTrip();
     const exitDoor = async () => {
+      if (start) return void koda.place({ ...opening, y: 0 }, start.yaw);
       if (!origin) return;
       const out = doorFront(origin, 4.2);
       const go: ActivityEnv = { ...env, live: () => !disposed };
@@ -734,7 +775,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const arrive = async () => {
       if (origin) {
         await exitComplete;
-        if (options.to || disposed || openingTrip !== trip) return;
+        if (start || options.to || disposed || openingTrip !== trip) return;
       } else if (options.to) {
         koda.place({ ...AVENUE, y: 0 }, Math.PI);
         return;
@@ -758,10 +799,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       const destination = waitingSpot("koda", id);
       // Every spot taken or unsafe: report it blocked, so Start here stays the way in.
       if (!destination) return "blocked";
-      if (motion) {
+      /* The eye only slides along with Koda: no turn and no zoom on the way (it makes a child dizzy). From the far map it first comes down to Koda. */
+      if (motion && zoomedTo < 0.6) {
         const from = koda.pose();
-        const preview = routePreview(from, roadRoute(roads, from, destination));
-        if (preview) view.flyTo(preview.target, 0.88, preview.yaw);
+        view.flyTo({ x: from.x, y: 1.1, z: from.z }, 0.92, undefined, { seconds: 1.4, chase: true });
       }
       await walkAround(go, destination);
       const here = koda.pose();
@@ -770,9 +811,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         waiting.release("koda");
         return "blocked";
       }
-      const frame = doorFrame(here, doorFront(place, 0), obstacles, framing?.arrivalZoom ?? 1.15);
-      // World3D cuts directly to this frame for reduced motion.
-      view.flyTo(frame.target, frame.zoom, frame.yaw);
+      // One slow step closer, from the same side. World3D cuts directly to this frame for reduced motion.
+      const door = doorFront(place, 0);
+      view.flyTo({ x: (here.x * 2 + door.x) / 3, y: 1.25, z: (here.z * 2 + door.z) / 3 }, framing?.arrivalZoom ?? 1.1, undefined, { seconds: 1.8 });
       await koda.lookAt({ x: place.at.x, y: 0, z: place.at.z });
       if (mine !== trip) return "superseded";
       if (motion) {
@@ -870,12 +911,46 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
     };
 
+    let homeNamed = true;
+    let faced = 0;
     const handle: CityHandle = {
+      pose: () => koda.pose(),
+      async stroll(to) {
+        const mine = nextTrip();
+        koda.restFacing(null);
+        waiting.release("koda");
+        await walkAround({ ...env, live: () => mine === trip }, { x: to.x, y: 0, z: to.z });
+        if (mine !== trip || disposed) return false;
+        koda.restFacing(0);
+        return true;
+      },
+      put(at, away) {
+        nextTrip();
+        waiting.release("koda");
+        koda.place({ x: at.x, y: 0, z: at.z }, at.yaw);
+        show(!away);
+        if (away) crowd.remove("koda");
+        else crowd.add(pedestrian);
+      },
+      act(kind) {
+        if (motion) void (kind === "dance" ? koda.dance(3) : kind === "cheer" ? koda.cheer(1.6) : koda.waveHello(1.8));
+      },
+      growHome: buildings.growHome,
+      beside() {
+        const p = koda.pose();
+        const near = doorSpots.map(({ id, at }) => ({ id, far: Math.hypot(at.x - p.x, at.z - p.z) })).sort((a, b) => a.far - b.far)[0];
+        return near.far < 9 ? near.id : null;
+      },
+      nameHome: (on) => void (homeNamed = on),
       setFriends,
       showVisit,
       showGrowth: (id, stage, pending) => displays.get(id)?.show(stage, pending),
       showThirst: (id, thirsty) => displays.get(id)?.thirst(thirsty, motion),
       setRunning: on => koda.setRunning(motion && on),
+      setRiding(on) {
+        riding = motion && on;
+        if (riding) scooter ??= newScooter();
+      },
       frame: 1,
       /* Zoom far out to see the whole city as a map, or in close; the view may wander the city. */
       orbit: { target: at, yawLimit: 0.7, minPitch: -0.15, maxPitch: 0.35, zoom: { min: 0.22, max: 1.8 }, lift: 0.95, bounds: kit.CITY.cameraBounds },
@@ -884,11 +959,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (passenger && bus) return { ...traffic.position(bus.angle), y: 1.1 };
         const p = koda.pose();
         if (!motion || exiting || !p.speed) return null;
-        /* Look a little past Koda, the way Koda is heading. */
-        const ahead = 1.92;
-        return { x: p.x + Math.sin(p.yaw) * ahead, y: surface.height(p) + 1.1, z: p.z + Math.cos(p.yaw) * ahead };
+        /* Koda itself, not a spot ahead: that one would swing about at every little turn. */
+        return { x: p.x, y: surface.height(p) + 1.1, z: p.z };
       },
       zoom: (factor) => view.zoomBy(factor),
+      onView: (v) => void (zoomedTo = v.zoom),
       roads,
       traffic,
       others: () => [
@@ -929,9 +1004,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (motion) {
           await walkAround({ ...env, live }, spot);
           if (!live()) return false;
-          /* Frame Koda and the thing together, from behind Koda, like arriving at a door. */
-          const toward = Math.atan2(board.x - spot.x, board.z - spot.z);
-          view.flyTo({ x: (spot.x * 2 + board.x) / 3, y: 1.2, z: (spot.z * 2 + board.z) / 3 }, framing?.arrivalZoom ?? 1.15, toward + Math.PI);
+          /* Frame Koda and the thing together, from the side the child already looks from. */
+          view.flyTo({ x: (spot.x * 2 + board.x) / 3, y: 1.2, z: (spot.z * 2 + board.z) / 3 }, framing?.arrivalZoom ?? 1.1, undefined, { seconds: 1.8 });
           await koda.lookAt(board);
         } else {
           koda.place(spot, Math.atan2(board.x - spot.x, board.z - spot.z));
@@ -994,6 +1068,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       async goIn(id) {
         const mine = nextTrip();
+        atDoor = true;
         const go: ActivityEnv = { ...env, live: () => mine === trip };
         const portal = portals.get(id);
         const door = doors.get(id);
@@ -1005,6 +1080,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           await walkAround(go, { ...gate, y: 0 });
           if (mine === trip && Math.hypot(koda.pose().x - gate.x, koda.pose().z - gate.z) < 0.6) show(false);
         }
+        if (mine === trip) atDoor = false;
         return mine === trip && !avatar.root.visible ? "in" : "changed";
       },
       turnKoda(by) {
@@ -1175,11 +1251,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         /* Only nearby places show their name, so the far ones never crowd the screen. */
         for (const [id, board] of signs) {
           const at = placeById(id).at;
-          board.visible = Math.hypot(at.x - pose.x, at.z - pose.z) < (framing?.labelRange ?? 42);
+          board.visible = (id !== "home" || homeNamed) && Math.hypot(at.x - pose.x, at.z - pose.z) < (framing?.labelRange ?? 42);
         }
         labels.update();
         dust.update(dt);
-        driveAvatar(avatar, pose);
+        rideStep(dt, pose, faced);
+        faced = pose.yaw;
+        driveAvatar(avatar, pose, pose.ride > 0 ? { jump: pose.y + pose.bob + SCOOTER_DECK * pose.ride, arms: SCOOTER_ARMS, armsBy: pose.ride * (1 - pose.delight) } : undefined);
       },
       dispose() {
         disposed = true;

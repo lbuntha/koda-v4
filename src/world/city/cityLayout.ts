@@ -5,8 +5,8 @@ type Point = { x: number; z: number };
 type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
 
 export type BuildingStyle =
-  | "market" | "house" | "school" | "library" | "studio" | "shop" | "pavilion" | "hall"
-  | "park" | "castle" | "cafe" | "dome" | "lab" | "tower";
+  | "market" | "house" | "school" | "library" | "studio" | "pavilion" | "hall"
+  | "park" | "forest" | "cafe" | "dome" | "lab" | "tower";
 
 export interface CityBuilding {
   id: string;

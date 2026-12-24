@@ -36,9 +36,9 @@ export function GlassTiles<I extends string>({ label, tiles, chosen, onPick, dis
       {tiles.map((x) => (
         <li key={x.id} className={`flex-1 snap-start ${fit ? "min-w-0 basis-0" : "min-w-[4.75rem]"}`}>
           <button type="button" disabled={disabled} aria-pressed={chosen === undefined ? undefined : chosen === x.id} onClick={() => onPick(x.id)}
-            className={`${glassTile(chosen === x.id)} relative flex h-full min-h-20 w-full flex-col items-center justify-center gap-1 px-1 py-2`}>
-            <span aria-hidden className={`grid size-10 place-items-center [&>svg]:size-8 ${x.state === "locked" ? "opacity-45 grayscale" : ""}`}>{x.picture}</span>
-            <span className={`text-center font-bold leading-tight text-ink ${fit ? "text-xs" : "text-[13px]"}`}>{x.label}</span>
+            className={`${glassTile(chosen === x.id)} relative flex h-full w-full flex-col items-center justify-center px-1 ${fit ? "min-h-16 gap-0.5 py-1.5 sm:min-h-20 sm:gap-1 sm:py-2" : "min-h-20 gap-1 py-2"}`}>
+            <span aria-hidden className={`grid place-items-center ${fit ? "size-7 sm:size-10 [&>svg]:size-6 sm:[&>svg]:size-8" : "size-10 [&>svg]:size-8"} ${x.state === "locked" ? "opacity-45 grayscale" : ""}`}>{x.picture}</span>
+            <span className={`text-center font-bold leading-tight text-ink ${fit ? "text-[11px] sm:text-xs" : "text-[13px]"}`}>{x.label}</span>
             {x.note && <span className="flex items-center gap-1 text-xs font-black tabular-nums text-slate-700">{x.note}</span>}
             {x.state && (
               <span aria-hidden className={`absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full text-white ${x.state === "done" ? "bg-emerald-600" : "bg-slate-500"}`}>

@@ -3,62 +3,83 @@ import type { CityPlaceId } from "./activities";
 import type { CityLayout } from "./cityLayout";
 
 /**
- * Koda City as one street that starts at Koda's house (owner's design,
- * 2026-12-24). Every place stands along a pavement, its door to the street:
+ * Koda City (owner's design, 2026-12-24): one street that starts at Koda's
+ * house, in districts. Every place stands along a street, its door to it:
  *
- *   far off   the tall city
- *   z -18     City Street: Art Studio, Adventure Zone, City Hall, Science Lab, AI Tower …
- *   z   0     Koda Plaza and its bus, gardens on both sides
- *   z  11     Neighbours' Street: family houses
- *   z  27     HOME STREET: Fun Park · Café · Library · a neighbour · KODA'S HOUSE · a neighbour · Shop · School
- *   z  36     the far pavement, with benches and a playground
+ *   far off   the tall city                                        |river|
+ *   z -18     CITY STREET: forest · Art · Community · City Hall    |     |
+ *             · Science Lab · AI Studio                            |     |
+ *   z   0     Koda Plaza and its bus, gardens on both sides       =bridge= the lookout
+ *   z  11     NEIGHBOURS' STREET: family houses                    |     |
+ *   z  29     HOME STREET: Fun Park · Library · KODA'S HOUSE       =bridge= RIVERSIDE: Café · Sports Center
+ *             · Shop · School                                      |     |
  *
- * To move a place, change its `x` below. To add one, add a row (and its
- * activity). `validateCity` refuses a map where a door cannot be reached.
+ * To move a place, change its `x` (or its `street`) in `sites`. To add one,
+ * add a row (and its activity). To add a district, add a street.
+ * `validateCity` refuses a map where a door cannot be reached.
  */
-const HOME_STREET = { pavement: 27.5, road: 32, across: 36, front: 24.2 };
+const HOME_STREET = { pavement: 28.8, road: 33.2, across: 37.2, front: 24.2 };
 const NEIGHBOURS = { pavement: 11.3, road: 14.8, houses: 7 };
 const CITY_STREET = { pavement: -17.8, road: -13.7, front: -21.8 };
-const WEST = -57, EAST = 48;
+const WEST = -82, EAST = 74;
+/** The river runs north to south; Riverside is Home Street on its far bank. */
+const RIVER = { x: 82.4, w: 8, setback: 2.1 };
+const FAR_BANK = RIVER.x + RIVER.w / 2 + RIVER.setback + 1;
+const RIVERSIDE = { ...HOME_STREET, end: 142 };
 
-const sites: Record<CityPlaceId, { x: number; front: number }> = {
-  funpark: { x: -48, front: HOME_STREET.front },
-  art: { x: -45, front: CITY_STREET.front },
-  library: { x: -26, front: HOME_STREET.front },
-  home: { x: 0, front: HOME_STREET.front },
-  shop: { x: 27, front: HOME_STREET.front },
-  school: { x: 40, front: HOME_STREET.front },
-  cafe: { x: -37, front: HOME_STREET.front },
-  adventure: { x: -30, front: CITY_STREET.front },
-  community: { x: -15, front: CITY_STREET.front },
-  cityhall: { x: 0, front: CITY_STREET.front },
-  science: { x: 17, front: CITY_STREET.front },
-  ai: { x: 29, front: CITY_STREET.front },
-  sports: { x: 41, front: CITY_STREET.front },
+const STREETS = { home: HOME_STREET.front, city: CITY_STREET.front, riverside: RIVERSIDE.front };
+
+/** Wide gaps: every place is a building of its own, with trees and lawn around it. */
+const sites: Record<CityPlaceId, { street: keyof typeof STREETS; x: number }> = {
+  /* Home: what a child uses every day, close by. */
+  funpark: { street: "home", x: -61 },
+  library: { street: "home", x: -35.5 },
+  home: { street: "home", x: 0 },
+  shop: { street: "home", x: 39 },
+  school: { street: "home", x: 62.5 },
+  /* Discover: places to make and find things out. */
+  adventure: { street: "city", x: -67 },
+  art: { street: "city", x: -44 },
+  community: { street: "city", x: -22 },
+  cityhall: { street: "city", x: 0 },
+  science: { street: "city", x: 24 },
+  ai: { street: "city", x: 49 },
+  /* Riverside: over the bridge, for free time. */
+  cafe: { street: "riverside", x: 103 },
+  sports: { street: "riverside", x: 125 },
 };
 
 /** What each place looks like. Where it stands is in `sites`. */
 const places: readonly (Omit<CityLayout["buildings"][number], "at" | "entrance"> & { waitingOffset?: number })[] = [
-  { id: "school", activity: "school", style: "school", size: { w: 10.5, h: 5.4, d: 5.1 }, wall: "#fde7c8", roof: "#8b5cf6" },
-  { id: "library", activity: "library", style: "library", size: { w: 6.9, h: 4.2, d: 4.5 }, wall: "#fde2c4", roof: "#7c3aed" },
-  { id: "art", activity: "art", style: "studio", size: { w: 4.5, h: 3.3, d: 3.9 }, wall: "#ffe4d6", roof: "#f97316" },
-  { id: "shop", activity: "shop", style: "market", size: { w: 7, h: 4.6, d: 4 }, wall: "#ffecd4", roof: "#137c79" },
+  { id: "school", activity: "school", style: "school", size: { w: 14, h: 5.4, d: 6 }, wall: "#fde7c8", roof: "#8b5cf6" },
+  { id: "library", activity: "library", style: "library", size: { w: 13.4, h: 8.4, d: 6 }, wall: "#fde2c4", roof: "#7c3aed" },
+  { id: "art", activity: "art", style: "studio", size: { w: 9.5, h: 4.6, d: 6.5 }, wall: "#ffe4d6", roof: "#f97316" },
+  { id: "shop", activity: "shop", style: "market", size: { w: 15, h: 7, d: 6 }, wall: "#ffecd4", roof: "#137c79" },
   { id: "home", activity: "home", style: "house", size: { w: 4.8, h: 3.45, d: 4.2 }, wall: "#fde9cf", roof: "#7c3aed", waitingOffset: 1.65 },
-  { id: "adventure", activity: "adventure", style: "castle", size: { w: 5.1, h: 4.5, d: 3.6 }, wall: "#f5f0ff", roof: "#8b5cf6" },
-  { id: "science", activity: "science", style: "lab", size: { w: 6, h: 3.9, d: 4.5 }, wall: "#e0f2fe", roof: "#0ea5e9" },
-  { id: "ai", activity: "ai", style: "tower", size: { w: 3.9, h: 7.5, d: 3.9 }, wall: "#dbeafe", roof: "#6366f1" },
-  { id: "sports", activity: "sports", style: "dome", size: { w: 6, h: 3.3, d: 4.5 }, wall: "#e0e7ff", roof: "#3b82f6" },
-  { id: "funpark", activity: "funpark", style: "park", size: { w: 6, h: 6.9, d: 3 }, wall: "#fce7f3", roof: "#ec4899" },
-  { id: "cafe", activity: "cafe", style: "cafe", size: { w: 4.5, h: 3.3, d: 3.9 }, wall: "#fff1e6", roof: "#ea580c" },
-  { id: "community", activity: "community", style: "pavilion", size: { w: 4.8, h: 3.3, d: 3.9 }, wall: "#ede9fe", roof: "#8b5cf6" },
-  { id: "cityhall", activity: "cityhall", style: "hall", size: { w: 6.6, h: 4.5, d: 4.5 }, wall: "#fdf4e3", roof: "#6d28d9" },
+  { id: "adventure", activity: "adventure", style: "forest", size: { w: 14, h: 8.5, d: 9 }, wall: "#7a5236", roof: "#3f9560" },
+  { id: "science", activity: "science", style: "lab", size: { w: 11.5, h: 5.6, d: 7 }, wall: "#e0f2fe", roof: "#0ea5e9" },
+  { id: "ai", activity: "ai", style: "tower", size: { w: 7, h: 17, d: 7 }, wall: "#dbeafe", roof: "#6366f1" },
+  { id: "sports", activity: "sports", style: "dome", size: { w: 16, h: 5.4, d: 10 }, wall: "#e0e7ff", roof: "#3b82f6" },
+  { id: "funpark", activity: "funpark", style: "park", size: { w: 12.5, h: 10, d: 6 }, wall: "#fce7f3", roof: "#ec4899" },
+  { id: "cafe", activity: "cafe", style: "cafe", size: { w: 7, h: 4.6, d: 5 }, wall: "#fff1e6", roof: "#ea580c" },
+  { id: "community", activity: "community", style: "pavilion", size: { w: 9.5, h: 4.4, d: 8 }, wall: "#ede9fe", roof: "#8b5cf6" },
+  { id: "cityhall", activity: "cityhall", style: "hall", size: { w: 12.5, h: 6.4, d: 8 }, wall: "#fdf4e3", roof: "#6d28d9" },
 ];
 
+const inOrder = (street: keyof typeof STREETS) =>
+  (Object.keys(sites) as CityPlaceId[]).filter((id) => sites[id].street === street).sort((a, b) => sites[a].x - sites[b].x);
+/** The places of each street, west to east: the picture map draws them so. */
+export const DISTRICTS = {
+  home: inOrder("home"),
+  city: inOrder("city"),
+  riverside: inOrder("riverside"),
+};
+
 /** Ways between the streets, in the gaps between the houses. */
-const LANES = [-31.5, -20.5, -6.5, 9, 32.6];
+const LANES = [-47.2, -24.6, -8, 11.8, 28, 51.2];
 const across = (z: number, xs: readonly number[]) => ({ kind: "sidewalk" as const, points: [...new Set(xs)].sort((a, b) => a - b).map((x) => ({ x, z })) });
 const along = (x: number, zs: readonly number[]) => ({ kind: "sidewalk" as const, points: zs.map((z) => ({ x, z })) });
-const on = (front: number) => Object.values(sites).filter((s) => s.front === front).map((s) => s.x);
+const on = (street: keyof typeof STREETS) => Object.values(sites).filter((s) => s.street === street).map((s) => s.x);
 
 export const kodaStreet: CityLayout = {
   id: "classic",
@@ -66,14 +87,17 @@ export const kodaStreet: CityLayout = {
   revision: 4,
   nameKey: "world.city.classic",
   thumbnail: "/city/classic-03.svg",
-  bounds: { minX: -70, maxX: 82, minZ: -70, maxZ: 50 },
-  camera: { exitYaw: 0.35, exitZoom: 0.95, arrivalZoom: 1.1, labelRange: 34 },
-  cameraBounds: { minX: -62, maxX: 82, minZ: -70, maxZ: 50 },
-  spawns: { entrance: { x: -6.5, z: HOME_STREET.across }, avenue: { x: -6.5, z: HOME_STREET.pavement }, friend: { x: -4.5, z: HOME_STREET.pavement } },
+  bounds: { minX: -92, maxX: 150, minZ: -70, maxZ: 50 },
+  camera: { exitYaw: 0.2, exitZoom: 0.92, arrivalZoom: 1.02, labelRange: 40 },
+  cameraBounds: { minX: -84, maxX: 144, minZ: -70, maxZ: 50 },
+  spawns: { entrance: { x: -8, z: HOME_STREET.across }, avenue: { x: -8, z: HOME_STREET.pavement }, friend: { x: -5, z: HOME_STREET.pavement } },
   terrain: {
-    ground: { x: 0, z: -10, w: 260, length: 260, color: OUTDOORS.grass },
-    river: { x: 60, z: -10, w: 8, length: 200, bankWidth: 0.4, setback: 2.1 },
-    bridges: [{ id: "east", z: 6, overhang: 0.6, width: 4.2, railInset: 0.1, deckY: 0.4, thickness: 0.22, rampLength: 1.5 }],
+    ground: { x: 30, z: -10, w: 380, length: 260, color: OUTDOORS.grass },
+    river: { ...RIVER, z: -10, length: 200, bankWidth: 0.4 },
+    bridges: [
+      { id: "east", z: 6, overhang: 0.6, width: 4.2, railInset: 0.1, deckY: 0.4, thickness: 0.22, rampLength: 1.5 },
+      { id: "riverside", z: RIVERSIDE.pavement, overhang: 0.6, width: 4.6, railInset: 0.1, deckY: 0.4, thickness: 0.22, rampLength: 1.5 },
+    ],
   },
   paths: {
     plaza: { x: 0, z: 0, r: 6 },
@@ -83,14 +107,18 @@ export const kodaStreet: CityLayout = {
     streets: {
       kind: "network",
       lines: [
-        across(HOME_STREET.pavement, [WEST, ...on(HOME_STREET.front), ...LANES, EAST]),
+        across(HOME_STREET.pavement, [WEST, ...on("home"), ...LANES, EAST]),
         across(HOME_STREET.across, [...LANES, EAST]),
         across(NEIGHBOURS.pavement, [WEST, ...LANES, -12, 0, 12, EAST]),
-        across(CITY_STREET.pavement, [WEST, ...on(CITY_STREET.front), -12, 12, EAST]),
+        across(CITY_STREET.pavement, [WEST, ...on("city"), -12, 12, EAST]),
         ...LANES.map((x) => along(x, [HOME_STREET.across, HOME_STREET.pavement, NEIGHBOURS.pavement])),
         along(WEST, [HOME_STREET.pavement, NEIGHBOURS.pavement, CITY_STREET.pavement]),
         along(EAST, [HOME_STREET.across, HOME_STREET.pavement, NEIGHBOURS.pavement, 6, 0, CITY_STREET.pavement]),
-        across(6, [EAST, 53]),
+        across(6, [EAST, 75.4]),
+        across(RIVERSIDE.pavement, [FAR_BANK, ...on("riverside"), 114, RIVERSIDE.end]),
+        across(RIVERSIDE.across, [114, 125, RIVERSIDE.end]),
+        along(114, [RIVERSIDE.pavement, RIVERSIDE.across]),
+        along(RIVERSIDE.end, [RIVERSIDE.pavement, RIVERSIDE.across]),
         /* Round the plaza. */
         along(-12, [NEIGHBOURS.pavement, 6, 0, CITY_STREET.pavement]),
         along(12, [NEIGHBOURS.pavement, 6, 0, CITY_STREET.pavement]),
@@ -101,13 +129,14 @@ export const kodaStreet: CityLayout = {
         across(5, [-5, 0, 5]),
         along(-5, [-5, 0, 5]),
         along(5, [-5, 0, 5]),
-        across(0, [12, 34, EAST]),
-        across(0, [-34, -12]),
+        across(0, [12, 34, 56, EAST]),
+        across(0, [WEST, -56, -34, -12]),
       ],
     },
   },
   buildings: places.map(({ waitingOffset = 0.95, ...building }) => {
-    const { x, front } = sites[building.activity];
+    const { x, street } = sites[building.activity];
+    const front = STREETS[street];
     return { ...building, at: { x, z: front - building.size.d / 2 }, entrance: { facing: 0, stop: 1.3, waitingOffset, rowSpacing: 1.45 } };
   }),
   scenery: {
@@ -117,31 +146,32 @@ export const kodaStreet: CityLayout = {
     treeSeed: 81,
     town: {
       avenues: [
-        { x: -5, z: HOME_STREET.road, w: 112, d: 5 },
-        { x: -5, z: NEIGHBOURS.road, w: 112, d: 4 },
-        { x: -5, z: CITY_STREET.road, w: 112, d: 5 },
+        { x: -4, z: HOME_STREET.road, w: 158, d: 5 },
+        { x: (FAR_BANK + RIVERSIDE.end) / 2 + 2, z: RIVERSIDE.road, w: RIVERSIDE.end - FAR_BANK + 4, d: 5 },
+        { x: -4, z: NEIGHBOURS.road, w: 158, d: 4 },
+        { x: -4, z: CITY_STREET.road, w: 158, d: 5 },
       ],
-      lookout: { x: 74, z: 6 },
+      lookout: { x: 96.4, z: 6 },
       gardens: [{ x: 34, z: -4.5 }, { x: -34, z: -4.5 }],
       /* The near side of Home Street stays open, so nothing stands between the child and the houses. */
-      open: [{ x: -5, z: 46, w: 140, d: 17 }],
+      open: [{ x: 28, z: 48, w: 250, d: 17 }, { x: 3, z: 25, w: 15, d: 5 }],
       treeRows: [
-        { x: -42, levels: [21] }, { x: 22, levels: [20] },
-        { x: 51.5, levels: [-24, -9, 20, 26] }, { x: 77, levels: [-28, -20, -10, 2, 12, 21, 28] },
+        { x: -73, levels: [20] }, { x: -50.5, levels: [20] }, { x: -26.8, levels: [20] }, { x: 26, levels: [20] }, { x: 49, levels: [20] },
+        { x: 72.6, levels: [-9, 20] }, { x: 92.5, levels: [-24, -10, 16, 21] }, { x: 113, levels: [-16, -4, 8, 19] }, { x: 136, levels: [-10, 4, 20] },
       ],
-      skyline: { north: { x: -67, z: -56 }, east: { x: 99, z: -58 } },
-      benches: [[-13, 38.4], [4, 38.4], [17, 38.4], [31, 38.4], [-7, -7], [7, 9], [51.4, 3], [74, 9]],
-      signs: [[-18.7, 25], [22, 25], [-33.4, 25], [-9.4, -20.4]],
-      playgrounds: [[-22, 41.4]],
+      skyline: { north: { x: -85, z: -58 }, east: { x: 158, z: -58 } },
+      benches: [[-13, 39.6], [4, 39.6], [17, 39.6], [31, 39.6], [-7, -7], [7, 9], [70.8, 3], [96.4, 9], [95.5, 25.6], [120, 39.6]],
+      signs: [[-26.4, 25.4], [29.6, 25.4], [111.5, 25.4], [-9.4, -20.4]],
+      playgrounds: [[-28, 42.8]],
       homes: [
         /* The two houses beside Koda's: the same two as in My house (house/street.ts). */
-        { x: -14, z: 22, look: "cottage" }, { x: 15.2, z: 22, look: "town" },
-        ...([[-51, "castle"], [-41, "farm"], [-21, "khmer"], [21, "sea"], [31, "starter"], [41, "villa"]] as const)
+        { x: -16.4, z: 22.4, look: "cottage" }, { x: 19.6, z: 22.4, look: "town" },
+        ...([[-66, "castle"], [-54, "farm"], [-34, "khmer"], [20, "sea"], [38, "starter"], [60, "villa"]] as const)
           .map(([x, look]) => ({ x, z: NEIGHBOURS.houses, look })),
       ],
       blocks: [
-        [-52, -39, 11, 9, 12], [-38, -40, 10, 9, 9], [-24, -39, 11, 10, 14], [-10, -40, 9, 9, 10],
-        [4, -39, 11, 10, 13], [18, -40, 10, 9, 9], [32, -39, 11, 10, 15], [45, -40, 9, 9, 10],
+        [-84, -43, 11, 9, 12], [-58, -42, 10, 9, 10], [-46, -43, 9, 9, 15], [-30, -42, 11, 10, 11], [-13, -42, 10, 9, 14],
+        [13, -42, 10, 9, 12], [31, -43, 11, 10, 15], [51, -43, 9, 9, 11],
       ],
     },
   },

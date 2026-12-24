@@ -62,8 +62,26 @@ export function roadRoute(roads: Roads, from: RoadPoint, to: RoadPoint): RoadPoi
   const route = shortestPath(roads, from, to);
   const { hazards, allows } = roads;
   if (!hazards?.length) return route;
-  const result = route.flatMap((point, i) => planRoute(i ? route[i - 1] : from, point, hazards));
-  return allows && !validPath(from, result, allows) ? [] : result;
+  const safe = (path: RoadPoint[]) => !allows || validPath(from, path, allows);
+  /* Each on its nearer side; on the other where a wall leaves no room there. */
+  const round = (steps: readonly RoadPoint[]) => steps.flatMap((point, i) => {
+    const at = i ? steps[i - 1] : from;
+    const near = planRoute(at, point, hazards);
+    return near.length < 2 || !allows || validPath(at, near, allows) ? near : planRoute(at, point, hazards, 0, true);
+  });
+  /* Right beside one and going across it: first a step clear of it (straight back, or out to a side where there is no room), then round. */
+  const beside = route.length ? hazards.find((h) => gap(from, h) < h.r && closest(from, route[0], h).d < gap(from, h) - 0.05) : undefined;
+  if (beside) {
+    const far = gap(from, beside) || 1, out = beside.r * 1.05;
+    const x = (from.x - beside.x) / far, z = (from.z - beside.z) / far;
+    const ways = [{ x, z }, { x: -z, z: x }, { x: z, z: -x }]
+      .map((to) => round([{ x: beside.x + to.x * out, z: beside.z + to.z * out }, ...route]))
+      .filter(safe);
+    const long = (path: RoadPoint[]) => path.reduce((sum, p, i) => sum + gap(p, i ? path[i - 1] : from), 0);
+    if (ways.length) return ways.sort((a, b) => long(a) - long(b))[0];
+  }
+  const result = round(route);
+  return safe(result) ? result : [];
 }
 
 export function validPath(from: RoadPoint, path: readonly RoadPoint[], allows: NonNullable<Roads["allows"]>) {

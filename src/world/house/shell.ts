@@ -17,6 +17,13 @@ export const LEAF = OUTDOORS.leaf;
 /** The front door: where on the street side. */
 export const FRONT_DOOR_X = -0.95;
 
+/** The sign by the path ("Built with 14 lessons"), on the house's own floor plan: the house draws it, the City walks round it. Smaller and nearer by a one-room house, so a phone shows all of it. */
+export const signSpot = (rooms: number) => {
+  const alone = rooms === 1;
+  const size = alone ? 0.78 : 1;
+  return { x: FRONT_DOOR_X + (alone ? 1.6 : 2.35), z: alone ? 3.2 : 4, size, w: 1.9 * size, d: 0.35 };
+};
+
 export type HouseKit = ReturnType<typeof createHouseKit>;
 
 export function createHouseKit(kit: RoomKit) {

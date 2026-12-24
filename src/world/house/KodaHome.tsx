@@ -1,6 +1,7 @@
-import { lazy, useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import type { HouseRoomId } from "../../lib/houseParts";
 import { useT } from "../../lib/i18n";
+import { lazyNow } from "../../lib/lazyNow";
 import { useHouseGuests } from "../../lib/presence/houseVisits";
 import { playSound } from "../../utils/audio";
 import type { CityPlaceId } from "../city/places";
@@ -11,8 +12,8 @@ import { WALKED } from "./streetRoutes";
 import { useHouseOn, useSwitch, VISITS_SWITCH } from "./houseSwitch";
 
 /* Their own downloads: a child without the house never fetches them. */
-const HousePage = lazy(() => import("./HousePage").then((m) => ({ default: m.HousePage })));
-const VisitPage = lazy(() => import("./VisitPage").then((m) => ({ default: m.VisitPage })));
+const HousePage = lazyNow(() => import("./HousePage").then((m) => m.HousePage));
+const VisitPage = lazyNow(() => import("./VisitPage").then((m) => m.VisitPage));
 
 type Props = ComponentProps<typeof KodaHomePage> & {
   /** A friend's house to go to instead of our own. */
@@ -35,10 +36,10 @@ export function KodaHome({ visiting, onVisitEnd, onVisit, ...props }: Props) {
 
 function OwnHouse(props: ComponentProps<typeof KodaHomePage>) {
   const { t } = useT();
-  /* Sent to something in the room (the desk, a piece from the Shop): straight to the bedroom. */
-  const [inBedroom, setInBedroom] = useState(Boolean(props.startSpot || props.startGoal));
+  /* Sent to something in the room (the desk, a piece from the Shop), or just in through the front door from the City: straight to the bedroom. */
+  const [inBedroom, setInBedroom] = useState(Boolean(props.startSpot || props.startGoal || props.fromOutside));
   const [visited, setVisited] = useState(false);
-  const [walkedIn, setWalkedIn] = useState(false);
+  const [walkedIn, setWalkedIn] = useState(Boolean(props.fromOutside));
   /** On the way out of the bedroom to somewhere: the house shows Koda walk there. */
   const [errand, setErrand] = useState<{ to?: CityPlaceId }>();
   const [room, setRoom] = useState<HouseRoomId | null>(null);
@@ -72,7 +73,7 @@ function OwnHouse(props: ComponentProps<typeof KodaHomePage>) {
   );
   return (
     <KodaHomePage {...props} onVisit={visit} notice={notice} title={t("world.house.room.bedroom")} backLabel={t("world.house.title")} onBack={() => toHouse()}
-      onOutside={props.onOutside && ((to) => toHouse({ to }))} onRead={props.onOutside ? () => toHouse({ to: "library" }) : props.onRead}
+      onOutside={props.onOutside && ((to) => toHouse(to && { to }))} onRead={props.onOutside ? () => toHouse({ to: "library" }) : props.onRead}
       onShop={props.onOutside ? () => toHouse({ to: "shop" }) : props.onShop}
       onPlace={props.onPlace && ((id) => (WALKED[id] && props.onOutside ? toHouse({ to: WALKED[id] }) : props.onPlace!(id)))} onPlainView={undefined}
       fromOutside={walkedIn} startSpot={visited ? undefined : props.startSpot} startGoal={visited ? undefined : props.startGoal} />

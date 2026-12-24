@@ -195,18 +195,25 @@ place waits on `WorldLoading` (Koda on the sky, no words, no flat picture).
 
 | Street | What stands there, from left to right |
 |---|---|
-| Home Street | Fun Park, Café, Library, a neighbour, **Koda's house**, a neighbour, Shop, School |
+| Home Street | Fun Park, Library, a neighbour, **Koda's house**, a neighbour, Shop, School |
 | Neighbours' Street | Six family houses, with Koda Plaza and its bus behind |
-| City Street | Art Studio, Adventure Zone, Community, City Hall, Science Lab, AI Tower, Sports |
+| City Street | Adventure Zone, Art Studio, Community, City Hall, Science Lab, AI Studio |
+| Riverside, over the bridge | Café, Sports Center |
 
-To move a place, change its `x` in `sites`. The app refuses a map where a door cannot be reached.
+**One world (2026-12-24, owner):** the house and the City are one 3D scene with one camera (`src/world/town/`). The pages change over it; the picture never leaves the screen. Koda walks on from where Koda stands: no second door, no fade, no loading. Tapping a door goes outside at once; "Go outside" asks where to.
+
+**A calm camera (owner: "like dizzy"):** while Koda walks the eye only slides along (`kit/world3d/chase.ts`). It does not turn or zoom on the way, and never jumps in speed. At a door it comes one slow step closer, from the same side.
+
+**Real buildings, wide apart (owner: "not like house"):** `src/world/city/placeLooks.ts`, one function a place, drawn with `buildParts.ts` (many bricks, few draws). The Library has three floors of books, the Shop two floors of glass and a corner tower, the School a clock tower, AI Studio a robot's face, the Science Lab a dome, a flask and a rocket, and Adventure Zone is a forest with a tree house. In the middle of the roundabout a world turns on an open book (`cityLandmark.ts`) instead of the bear.
+
+To move a place, change its `x` or its `street` in `sites`. A new district is a new street. The app refuses a map where a door cannot be reached.
 
 | Step | What the child sees | State |
 |---|---|---|
-| H1 | Out of the front door onto the City's street; no gates, no second street | Built. The house's own page (rooms, Build, Style, Colours) is still a separate view of the same house |
+| H1 | Out of the front door and on along the street: one scene, one camera | Built |
 | H2 | Home opens on the street itself, and a small map shows every place | Next |
-| H3 | The Library and the Shop look outside like they do inside: three floors, two floors | Next |
-| H5 | Koda rides a scooter or a bike to the library or anywhere else | Next (owner, 2026-12-24): along the same streets, bought with coins from lessons |
+| H3 | The Library and the Shop look outside like they do inside: three floors, two floors | Built, with every other place |
+| H5 | Koda rides a scooter or a bike to the library or anywhere else | Later, low priority (owner, 2026-12-24). The ride is built (`props/scooter.ts`, `setRiding` in the City); still to do: sell it in the Shop for coins (kind `ride`), then show the button (`rideButton` in `useRunMode`) to a child who owns one |
 | H4 | New neighbourhoods go on for ever around the centre | SC16 (Kakada, K2 to K6): the centre of that endless city is this map |
 
 Friends' visits, knocking and the front door stay as they are. Study is never behind a walk: the day's plan is one tap away everywhere.

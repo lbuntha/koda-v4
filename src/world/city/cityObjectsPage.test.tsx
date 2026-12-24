@@ -16,6 +16,7 @@ const scene = vi.hoisted(() => ({
     travel: undefined,
     setFriends: vi.fn(),
     setRunning: vi.fn(),
+    setRiding: vi.fn(),
     sit: vi.fn(async () => true),
     lookAt: vi.fn(async () => true),
     play: vi.fn(async () => true),

@@ -12,8 +12,7 @@ import type { HouseAct, HouseGuest } from "../../lib/presence/houseVisits";
 import { onlineCount } from "../../lib/presence/useOnlinePresence";
 import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { playSound } from "../../utils/audio";
-import { World3D } from "../../skills/kit/world3d/World3D";
-import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
+import { OutdoorView, useOutdoors } from "../town/Outdoors";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GlassChips } from "../../skills/kit/world3d/ui/GlassChips";
@@ -29,7 +28,7 @@ import { GlassTiles } from "../../skills/kit/world3d/ui/GlassTiles";
 import { GLASS_TEXT } from "../../skills/kit/world3d/ui/glass";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
-import { placeChoices } from "../city/placeChoices";
+import { CityMap } from "../city/CityMap";
 import { useCityTime } from "../city/useCityTime";
 import type { KodaHomePage } from "../home/KodaHomePage";
 import { PlanPanel } from "../panels";
@@ -99,6 +98,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   }), [built, style, furniture, lessons, language]);
 
   const house = useRef<HouseHandle | null>(null);
+  /** One world with Koda City: nothing to fade in. */
+  const shared = Boolean(useOutdoors());
   const cover = useRef(0.32);
   const now = useRef({ view, phase, avatar });
   now.current = { view, phase, avatar };
@@ -234,7 +235,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     const there = await house.current.leave();
     if (!here.current) return;
     setGoing(false);
-    if (there) leaving.current(() => onOutside(to));
+    /* No fade: it is the same world, and Koda just goes on. */
+    if (there) onOutside(to);
   };
   /** The street was tapped: out into the City. Not while the child builds or chooses. */
   const street = useRef(() => {});
@@ -340,12 +342,12 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
       );
     }
     return (
-      <div className="space-y-2.5">
-        <div className="space-y-1 px-1">
-          <p className="flex min-h-9 items-center pr-12 text-base font-black text-ink">{t(`world.house.rank.${houseRank(built.length)}`)}</p>
-          <GlassProgress done={built.length} total={total} label={t("world.house.rooms", { done: num(built.length), total: num(total) })} />
+      <div className="space-y-1.5 sm:space-y-2.5">
+        <div className="px-1 sm:space-y-1">
+          <p className="flex min-h-8 sm:min-h-9 items-center pr-12 text-base font-black text-ink">{t(`world.house.rank.${houseRank(built.length)}`)}</p>
+          <div className="pr-11 sm:pr-0"><GlassProgress done={built.length} total={total} label={t("world.house.rooms", { done: num(built.length), total: num(total) })} /></div>
           {next && (
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-[13px] font-semibold text-slate-900 sm:text-sm">
               {priceOf(next) > balance ? t("world.house.nextMore", { room: roomName(next), count: num(priceOf(next) - balance) }) : t("world.house.nextReady", { room: roomName(next) })}
             </p>
           )}
@@ -380,15 +382,15 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const appPanel = panels?.find((p) => `app:${p.id}` === shownPanel.mounted);
 
   return (
-    <WorldScreen title={t("world.house.title")} hideTitle onBack={back} backLabel={t("world.home.back")} tint="#e0f2fe" testId="my-house"
+    <WorldScreen title={t("world.house.title")} hideTitle open={shared} onBack={back} backLabel={t("world.home.back")} tint="#e0f2fe" testId="my-house"
       lead={status?.((id) => setPanel(`app:${id}`)) ?? <GlassCoins chip n={balance} label={t("world.home.shop.balance", { count: num(balance) })} testId="house-balance" />}
       action={<>
-        {onPlainView && (
+        {onPlainView && !asking && (
           <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<LayoutList aria-hidden />} aria-label={t("world.home.plainView")} onClick={onPlainView}>
             <span className="hidden sm:inline">{t("world.home.plainView")}</span>
           </UIButton>
         )}
-        {onOutside && (
+        {onOutside && !asking && (
           <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<DoorOpen aria-hidden />} aria-label={t("world.home.outside")} onClick={() => setAsking(true)}>
             <span className="hidden sm:inline">{t("world.home.outside")}</span>
           </UIButton>
@@ -397,7 +399,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
       {(leave) => (leaving.current = leave, (
         <WorldPlanProvider completedLevels={onPlanStep ? completedLevels : undefined}>
           <div className="relative min-h-0 flex-1 [&>*]:h-full">
-            <World3D build={build} label={t("world.house.title")} outfit={outfit} fallback={still} loading={<WorldLoading />} onSlow={onPlainView ? slow.ask : undefined}
+            <OutdoorView place="house" build={build} label={t("world.house.title")} outfit={outfit} fallback={still} loading={<WorldLoading />} onSlow={onPlainView ? slow.ask : undefined}
               onPick={(id) => {
                 if (busy || panel || asking) return;
                 if (id.startsWith("room:")) {
@@ -406,6 +408,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                   if (mode === "paint") showTarget(at);
                   else if (mode !== "look") openRoom(at);
                 } else if (id === "sign") startBuild();
+                /* A place seen from the garden: Koda walks there. */
+                else if (id.startsWith("place:") && mode === "home") void goTo(id.slice(6) as CityPlaceId);
               }}
               onReady={(handle) => {
                 house.current = handle;
@@ -417,6 +421,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                 handle.setCover(cover.current);
                 if (room) handle.visit(room);
                 else if (opened) handle.openFront(true);
+                if (!sent.current) handle.settle();
                 later.current();
               }} />
           </div>
@@ -431,7 +436,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             <ZoomButtons above={covered > 0.12 ? covered : 0} onZoom={(f) => house.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>
             </ZoomButtons>
           )}
-          {!shownPanel.mounted && (
+          {!shownPanel.mounted && !shownAsk.mounted && (
             <GlassDock key={mode} label={dockTitle ?? t("world.house.title")} title={dockTitle} closeLabel={t("common.close")}
               fold={mode === "home" ? { id: "house", icon: <House className="size-7" />, openLabel: t("world.house.showMenu"), foldLabel: t("world.house.hideMenu"), dot: Boolean(next && priceOf(next) <= balance) } : undefined}
               onClose={mode === "home" || busy ? undefined : mode === "paint" && room ? () => toMode("room") : goHome}
@@ -454,9 +459,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             ]} />
           )}
           {shownAsk.mounted && (
-            <ChoiceBubble leaving={shownAsk.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t, "home")}
-              onPick={(id) => void goTo(id)} onClose={() => setAsking(false)}
-              footer={<GlassButton wide onClick={() => void goTo()} className="mt-1.5">{t("world.city.justWalk")}</GlassButton>} />
+            <CityMap learner={learner} at="home" leaving={shownAsk.leaving} onPick={(id) => void goTo(id)} onClose={() => setAsking(false)}
+              footer={<GlassButton wide onClick={() => void goTo()}>{t("world.city.justWalk")}</GlassButton>} />
           )}
         </WorldPlanProvider>
       ))}

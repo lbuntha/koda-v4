@@ -18,7 +18,6 @@ import { loadHomeLayout, ownedPieces, saveHomeLayout, storedPieces, subscribeHom
 import { ShopAPI, buyItem, useDressAccess } from "../../lib/shop";
 import { playSound } from "../../utils/audio";
 import { PieceThumb } from "./PieceThumb";
-import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
 import { RoomMenu, roomBadge } from "./RoomMenu";
 import { GlassBubble } from "../../skills/kit/world3d/ui/GlassBubble";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
@@ -26,7 +25,7 @@ import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { onlineCount, type OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
-import { placeChoices } from "../city/placeChoices";
+import { CityMap } from "../city/CityMap";
 import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, PlayPanel, FocusPanel, BoxPanel, ThingsPanel, FurnitureShopPanel } from "../panels";
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
@@ -701,7 +700,8 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
                     }
                     return choose(null);
                   }
-                  if (id === "door") return askWhere();
+                  /* The door is the way out; "Go outside" asks where to. */
+                  if (id === "door") return void goOutside();
                   /* Koda is off to where the child tapped: whatever was open closes. */
                   if (id === "ground") {
                     setUnlocked(null);
@@ -826,12 +826,12 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
             )}
 
             {whereTo.mounted && (
-              <ChoiceBubble leaving={whereTo.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t, "home")} onPick={(id) => void goOutside(id)} onClose={() => {
+              <CityMap learner={learner} at="home" leaving={whereTo.leaving} onPick={(id) => void goOutside(id)} onClose={() => {
                 /* Not going out: the view glides back to the whole room. */
                 setChoosing(false);
                 room.current?.look(null);
               }}
-                footer={<GlassButton wide onClick={() => void goOutside()} className="mt-1.5">{t("world.city.justWalk")}</GlassButton>} />
+                footer={<GlassButton wide onClick={() => void goOutside()}>{t("world.city.justWalk")}</GlassButton>} />
             )}
 
             {dressing && <WardrobePanel learner={learner} onShop={onShop}
