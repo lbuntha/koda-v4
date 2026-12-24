@@ -60,8 +60,8 @@ export function ReadingSession({ book, minutes, before = 0, calm, onAwardXp, onT
   before?: number;
   calm: ReturnType<typeof useCalmSound>;
   onAwardXp?(amount: number): void;
-  /** The child turned a page: Koda does too. */
-  onTurn?(): void;
+  /** The child turned a page, or went `back` one: Koda does the same. */
+  onTurn?(back: boolean): void;
   /** Back to the room. `left`: the book was only closed part-way, and what is left of the clock. */
   onExit(left?: ReadingLeft): void;
 }) {
@@ -95,8 +95,10 @@ export function ReadingSession({ book, minutes, before = 0, calm, onAwardXp, onT
     setLimit(null);
     setUpAt(null);
   };
-  const turned = () => {
-    onTurn?.();
+  const at = useRef(startPage);
+  const turned = (page: number) => {
+    onTurn?.(page < at.current);
+    at.current = page;
     if (limit !== null && readFor(watch.current, Date.now()) >= limit * 60_000) timeUp();
   };
 
@@ -108,6 +110,7 @@ export function ReadingSession({ book, minutes, before = 0, calm, onAwardXp, onT
   };
   const readAgain = () => {
     setStartPage(0);
+    at.current = 0;
     setReadings(readings + 1);
     go("read");
   };

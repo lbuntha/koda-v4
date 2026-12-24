@@ -54,7 +54,7 @@ export interface LibraryHallHandle extends PlaceHandle {
   onWhole?(whole: boolean): void;
   /** The child is reading the same book: the view is close on Koda in a small window, and pages turn only when the child turns theirs. */
   readAlong(on: boolean): void;
-  turnPage(): void;
+  turnPage(back?: boolean): void;
   /** Koda takes the book back to its shelf. */
   returnBook(): Promise<void>;
   /** Koda goes to this floor, or to the next one by the way the child tapped. Says which floor that is. */
@@ -880,8 +880,8 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       along = on;
       if (seated && !withKoda) watchSeat(seated);
     },
-    turnPage() {
-      if (book.turn()) pages += 1;
+    turnPage(back) {
+      if (book.turn(back)) pages += 1;
       pageTime = 0;
       lookUp = 0;
     },

@@ -5,6 +5,8 @@ import { cityTraffic, vehicleLookAhead } from "./cityTraffic";
 import { growthCatalog, growingPlaces, type GrowingPlace } from "../../lib/cityGrowth";
 import { growthArt } from "./growthProps";
 import type { stagedProp } from "../../skills/kit/world3d/props/stagedProp";
+import { cityPeople, farColour, looksFor } from "./cityPeople";
+import type { Walker as WalkingKoda } from "../../skills/kit/world3d/avatar/walker";
 import { residentCount } from "./residentBudget";
 import { residentBenches } from "./residentBenches";
 import { doorFrame, routePreview } from "./tripCamera";
@@ -289,8 +291,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       nextVisit: () => ResidentVisit | undefined;
       scheduled: boolean;
       visitsUntilRest: number;
+      /** The plain figure, only when the real Koda cannot load. */
+      plain: Group;
       legs: Mesh[];
       face: Group;
+      koda?: WalkingKoda;
       target?: RoadPoint;
       visiting?: boolean;
       away?: { left: number; done: () => void };
@@ -305,6 +310,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     };
     const strollSpots = () => [...CITY_PLACES.filter((place) => place.id !== "home").map(beside), { x: 3.2, z: 3.2 }, { x: -3.2, z: 3.2 }, { x: 0, z: 14 }, { x: -3.2, z: -3.2 }, { x: 3.2, z: -3.2 }];
     const wander = seeded(99);
+    const crowdLooks = looksFor();
+    const wardrobe = cityPeople(three);
+    /** Passers-by are a little smaller than the child's own Koda, and the plain figure is as tall as they are. */
+    const PASSER = 0.92;
+    const PLAIN = 1.4;
+    /** Being smaller, their hips need this lift to rest on a seat. */
+    const SEATED = 0.44 * (1 - PASSER);
     const visitorBody = (tone: string) => {
       const g = group(0, 0, 0);
       add(g, new SphereGeometry(0.3, 14, 10), tone, 0, 0.42, 0).scale.set(1, 1.12, 0.9);
@@ -327,14 +339,25 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         return;
       }
       if (!guest) {
-        guest = visitorBody("#397cbd").g;
-        guest.name = "city-guest";
-        add(guest, new CylinderGeometry(.37,.39,.09,16), "#e74665", 0,.69,0);
-        for (let i = 0; i < 4; i++) {
-          add(guest, new BoxGeometry(.16,.085,.07), i % 2 ? "#f8faff" : "#e74665", .14,.61-i*.08,.27);
+        const host = guest = group(0, 0, 0);
+        host.name = "city-guest";
+        const plain = visitorBody("#397cbd").g;
+        plain.scale.setScalar(PLAIN);
+        plain.visible = false;
+        host.add(plain);
+        /* A red and white krama round the neck, one end hanging, and a palm hat. */
+        add(host, new CylinderGeometry(.33,.37,.12,20), "#e74665", 0,1.08,0);
+        for (let i = 0; i < 5; i++) {
+          add(host, new BoxGeometry(.16,.09,.05), i % 2 ? "#f8faff" : "#e74665", .16,1.02-i*.085,.32);
         }
-        add(guest, new three.ConeGeometry(.46,.29,12), "#bc7144", 0,1.32,0);
-        guest.scale.setScalar(1.16);
+        add(host, new three.ConeGeometry(.56,.34,20), "#bc7144", 0,1.98,0);
+        void wardrobe.dress({ avatar: "bear", outfit: { top: "#397cbd", topStyle: "jacket", pants: "#1e3a5f" } }).then((koda) => {
+          plain.visible = !koda;
+          if (!koda) return;
+          koda.detail(0);
+          host.remove(plain);
+          host.add(koda.root);
+        });
       }
       const yaw = facingOf(place);
       const side = Math.min(2.15, place.size.w / 2 - .4);
@@ -343,7 +366,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         place.at.z + front*Math.cos(yaw) - side*Math.sin(yaw));
       guest.rotation.y = yaw - .4;
       guest.visible = true;
-      guest.scale.setScalar(kind === "event" ? 1.28 : 1.16);
+      guest.scale.setScalar(kind === "event" ? 1.06 : 0.96);
       pickables.set("city-guest", guest);
     }
     const openDoors = visitablePlaces().filter(p => doors.has(p.id)).map(p => p.id);
@@ -357,9 +380,15 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     let learnerBench: { seat: Seat; trip: number } | undefined;
     const starts = Array.from(routes.spots.values()).flat();
     (options.visitors ?? residents).forEach((visitor, index) => {
-      const { g, legs, face } = visitorBody(visitor.tone);
+      const look = crowdLooks[index % crowdLooks.length];
+      const { g: plain, legs, face } = visitorBody(farColour(look));
+      const g = group(0, 0, 0);
+      g.name = "city-neighbour";
+      plain.scale.setScalar(PLAIN);
+      plain.visible = false;
+      g.add(plain);
       if (visitor.name) {
-        const tag = labels.add(visitor.name, visitor.tone, 1.6);
+        const tag = labels.add(visitor.name, visitor.tone, 2.3);
         g.add(tag);
       }
       const spots = strollSpots();
@@ -379,10 +408,20 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       };
       /* SC10-08: a closed place (the Shop at night) is skipped for the next stop; all closed = no visit, just a stroll. */
       const nextVisit = openStop(anyVisit, options.isOpen, residents[index]?.day.length ?? 3);
-      people.push({ id: visitor.id, g, legs, face, actor, scheduled, visitsUntilRest: 3 - index % 3, nextVisit, rest: wander() * 3, next: () => {
+      const person: Walker = { id: visitor.id, g, plain, legs, face, actor, scheduled, visitsUntilRest: 3 - index % 3, nextVisit, rest: wander() * 3, next: () => {
         const s = spots[Math.floor(wander() * spots.length)];
         return { x: s.x + (wander() - 0.5) * 0.6, y: 0, z: s.z + (wander() - 0.5) * 0.6 };
-      } });
+      } };
+      people.push(person);
+      void wardrobe.dress(look).then((koda) => {
+        /* Offline without the model: the plain figure walks instead. */
+        plain.visible = !koda;
+        if (!koda) return;
+        person.koda = koda;
+        koda.root.scale.setScalar(PASSER);
+        g.remove(plain);
+        g.add(koda.root);
+      });
     });
 
     /**
@@ -1076,11 +1115,18 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
             }
           }
           const pose = person.actor.step(elapsed);
-          // The small visitor model has lower hips than the learner avatar.
-          person.g.position.set(pose.x, pose.y + pose.bob + pose.sit * 0.3, pose.z);
-          for (const leg of person.legs) {
-            leg.rotation.x = -pose.sit * Math.PI / 2;
-            leg.position.z = pose.sit * 0.24;
+          person.g.position.set(pose.x, pose.y, pose.z);
+          if (person.koda) {
+            person.koda.detail(Math.hypot(camera.position.x - pose.x, camera.position.y - pose.y, camera.position.z - pose.z));
+            person.koda.draw(pose);
+            person.koda.root.position.y = pose.sit * SEATED;
+          } else {
+            // The plain figure has lower hips than a Koda.
+            person.plain.position.y = pose.bob + pose.sit * 0.24;
+            for (const leg of person.legs) {
+              leg.rotation.x = -pose.sit * Math.PI / 2;
+              leg.position.z = pose.sit * 0.24;
+            }
           }
           person.g.rotation.y = pose.yaw;
         }
@@ -1133,6 +1179,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       dispose() {
         disposed = true;
+        wardrobe.dispose();
         sounds?.stop();
         benches.dispose();
         for (const texture of signTextures) texture.dispose();

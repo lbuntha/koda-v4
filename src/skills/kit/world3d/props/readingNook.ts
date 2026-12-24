@@ -337,10 +337,12 @@ export interface OpenBook {
   setOpen(amount: number): void;
   /** The cloth's colour and the picture on the front, or null for a plain one. The picture stays the caller's. */
   setCover(color: string, picture: Texture | null): void;
-  /** Turn one page over (at once under reduced motion). False while one is still turning. */
-  turn(): boolean;
+  /** Turn one page over, or `back` to the one before (at once under reduced motion). False while one is already turning that way; the other way, it swings back. */
+  turn(back?: boolean): boolean;
   /** How far the turning page is, 0–1, or null when none is. */
   turning(): number | null;
+  /** The last page turned went back: from the reader's left to their right. */
+  turnedBack(): boolean;
   update(dt: number): void;
 }
 
@@ -349,7 +351,7 @@ const TURN_SECONDS = 0.95;
 /**
  * An open book, its spine along z and its pages facing up (+y); the top of the
  * page is toward +z, so whoever holds it from behind (facing +z) can read it,
- * and a page turns from their right to their left.
+ * and a page turns from their right to their left (going back, left to right).
  */
 export function buildOpenBook(kit: RoomKit, { cover = "#7c3aed", size = 0.3 }: { cover?: string; size?: number } = {}): OpenBook {
   const { three, add, group, motion } = kit;
@@ -392,6 +394,7 @@ export function buildOpenBook(kit: RoomKit, { cover = "#7c3aed", size = 0.3 }: {
   const points = page.geometry.getAttribute("position");
   leaf.visible = false;
   let t: number | null = null;
+  let backward = false;
   return {
     root: g,
     size,
@@ -403,12 +406,14 @@ export function buildOpenBook(kit: RoomKit, { cover = "#7c3aed", size = 0.3 }: {
       art.visible = map !== null;
       badge.visible = map === null;
     },
-    turn() {
-      if (t !== null) return false;
-      if (motion) t = 0;
+    turn(back = false) {
+      if (t !== null && back === backward) return false;
+      if (motion) t = t === null ? 0 : 1 - t;
+      backward = back;
       return true;
     },
     turning: () => t,
+    turnedBack: () => backward,
     update(dt) {
       if (t === null) return;
       t += dt / TURN_SECONDS;
@@ -418,10 +423,11 @@ export function buildOpenBook(kit: RoomKit, { cover = "#7c3aed", size = 0.3 }: {
         return;
       }
       leaf.visible = true;
-      const k = t * t * (3 - 2 * t);
+      const eased = t * t * (3 - 2 * t);
+      const k = backward ? 1 - eased : eased;
       leaf.rotation.z = -0.2 - k * (Math.PI - 0.4);
       /* The page bends as it lifts: its edge trails behind the fold. */
-      const bend = Math.sin(k * Math.PI) * 0.35;
+      const bend = Math.sin(k * Math.PI) * (backward ? -0.35 : 0.35);
       for (let i = 0; i < points.count; i++) points.setY(i, (-bend * points.getX(i) ** 2) / size);
       points.needsUpdate = true;
     },

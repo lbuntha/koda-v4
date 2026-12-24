@@ -15,7 +15,7 @@ const BOOK = STARTER_PASSAGES[0];
 const PLAIN = { ...BOOK, id: "plain", questions: [], spell: [], wordQuestions: [] } as unknown as typeof BOOK;
 const calm = { sound: "rain", volume: 0.5, allowed: true, pick: vi.fn(), setVolume: vi.fn(), turnOn: vi.fn() } as never;
 const setup = (minutes: 5 | null = 5, book = BOOK) => {
-  const on = { onExit: vi.fn(), onAwardXp: vi.fn() };
+  const on = { onExit: vi.fn(), onAwardXp: vi.fn(), onTurn: vi.fn() };
   return { ...on, ...render(<ReadingSession book={book} minutes={minutes} calm={calm} {...on} />) };
 };
 const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
@@ -39,6 +39,15 @@ it("waits for the page turn when time is up, then lets the child keep reading wi
   fireEvent.click(screen.getAllByRole("button", { name: "Keep reading" }).at(-1)!);
   expect(screen.queryByText("You read for 5 min!")).toBeNull();
   expect(screen.queryByRole("button", { name: "Time's up" })).toBeNull();
+});
+
+it("tells Koda which way each page turned", () => {
+  const { onTurn } = setup();
+  tap("Next page");
+  tap("Next page");
+  tap("Previous page");
+  tap("Next page");
+  expect(onTurn.mock.calls).toEqual([[false], [false], [true], [false]]);
 });
 
 it("stops the clock while the app is hidden", () => {

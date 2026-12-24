@@ -170,11 +170,12 @@ export function createBookHands(three: Three, avatar: Object3D, book: OpenBook, 
       book.setOpen(o);
       book.root.visible = held;
 
-      /* The reader's right paw leads the page to the fold, then goes back to its edge. */
+      /* The paw on the page's side leads it to the fold, then goes back to its edge: the reader's right, or the left when going back. */
       const page = book.turning();
       if (page !== null && o === 1) {
         const lead = Math.sin(Math.min(1, page * 1.25) * Math.PI);
-        arms[0] = { x: arms[0].x - lead * 0.52, z: arms[0].z + lead * 0.36 };
+        const i = book.turnedBack() ? 1 : 0;
+        arms[i] = { x: arms[i].x - lead * 0.52, z: arms[i].z + (i ? -1 : 1) * lead * 0.36 };
       }
 
       if (grab) {

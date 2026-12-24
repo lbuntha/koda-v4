@@ -284,4 +284,30 @@ describe("an open book", () => {
     book.update(0.6);
     expect(book.turning()).toBeNull();
   });
+
+  it("turns back from the reader's left to their right, also in the middle of a page", () => {
+    const book = buildOpenBook(createRoomKit(three, new three.Group(), true, createMotions(true)));
+    const edge = () => {
+      let page: three.Object3D | undefined;
+      book.root.traverse((o) => { if ((o as three.Mesh).geometry?.type === "PlaneGeometry" && o.parent !== book.root && o.parent!.children.length === 1) page = o; });
+      return page!.parent!.rotation.z;
+    };
+    const path = (back: boolean) => {
+      expect(book.turn(back)).toBe(true);
+      const seen = [0.2, 0.2, 0.2, 0.2].map((dt) => (book.update(dt), edge()));
+      book.update(1);
+      return seen;
+    };
+    const next = path(false), before = path(true);
+    expect(next).toEqual([...next].sort((a, b) => b - a));
+    expect(before).toEqual([...before].sort((a, b) => a - b));
+    book.turn();
+    book.update(0.3);
+    const at = edge();
+    expect(book.turn(true)).toBe(true);
+    book.update(0.0001);
+    expect(edge()).toBeCloseTo(at, 2);
+    book.update(0.31);
+    expect(book.turning()).toBeNull();
+  });
 });

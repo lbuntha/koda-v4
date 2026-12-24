@@ -477,7 +477,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
               <GlassButton primary big wide icon={<BookOpen />} onClick={openBook}>{t("world.reading.openNow")}</GlassButton>
             </div>
           )}
-          {reading && book && <ReadingSession key={book.id} book={book} minutes={left ? left.minutes : minutes} before={left?.read} calm={calm} onAwardXp={onAwardXp} onTurn={() => room.current?.turnPage()} onExit={closeBook} />}
+          {reading && book && <ReadingSession key={book.id} book={book} minutes={left ? left.minutes : minutes} before={left?.read} calm={calm} onAwardXp={onAwardXp} onTurn={(back) => room.current?.turnPage(back)} onExit={closeBook} />}
           {rest && <RestSession key={rest} kind={rest} calm={calm} covered={shown.mounted !== null} onBreath={onBreath}
             onSound={() => setOpen("sound")} onRead={() => { setRest(null); setOpen("books"); }} onExit={() => setRest(null)} />}
           {panel && !reading && <GlassPanel key={shown.mounted} title={panel.title} closeLabel={t("common.close")} leaving={shown.leaving} onClose={() => visit(null)}>{panel.body()}</GlassPanel>}

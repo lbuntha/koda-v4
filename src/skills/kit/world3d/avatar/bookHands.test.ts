@@ -86,6 +86,16 @@ it("turns the page with one paw while the other holds on", () => {
   expect(run(1, reading).arms[0]).toEqual(left);
 });
 
+it("goes back a page with the other paw", () => {
+  const { book, paws, run } = setup();
+  paws.give(true);
+  const [left, right] = run(3, reading).arms;
+  book.turn(true);
+  const mid = run(0.4, reading).arms;
+  expect(mid[1].z).toBeLessThan(right.z - 0.2);
+  expect(mid[0]).toEqual(left);
+});
+
 it("with less motion asked for the book is simply in the paws; given up, it is gone", async () => {
   const { book, paws, run } = setup(false);
   await paws.take(new three.Vector3(0, 1, 1), 0);

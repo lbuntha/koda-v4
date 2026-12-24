@@ -474,9 +474,10 @@ describe("Koda City scene", () => {
       overview(ctx.camera);
       c.update(1 / 60, 0);
       const face = ctx.scene.getObjectByName("city-neighbour-face")!;
-      expect(face.parent!.visible).toBe(true);
+      const person = face.parent!.parent!;
+      expect(person.visible).toBe(true);
       expect(face.visible).toBe(false);
-      const at = face.parent!.position;
+      const at = person.position;
       function view(distance: number) {
         ctx.camera.position.set(at.x, at.y, at.z + distance);
         ctx.camera.lookAt(at);
