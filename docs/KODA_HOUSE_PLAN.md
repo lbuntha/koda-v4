@@ -78,6 +78,42 @@ A lesson that is not published, or not for the child's age, is not shown.
 - Shared kit parts, English and Khmer, 390px, less motion, no emoji and no yellow.
 - **Where:** `src/world/house/` (floor plan and parts as data, one file per room), playthings in `kit/world3d/props`. `homeRoom.ts` is one large file; H1 first makes its bedroom a room of its own, with its tests unchanged.
 
+## One module: the house and the furniture sets
+
+Owner's request, 2026-12-24: join the house and today's **Furniture sets (preview)** into one flexible module. Design to look at: the "Koda's house looks" mock.
+
+**A look is one entry of data** and dresses everything together: walls, floor, windows, roof and base outside, the furniture inside, and the surprise a finished set brings.
+
+| Look | Outside | Furniture | Surprise |
+| --- | --- | --- | --- |
+| Starter | Violet roof, square windows | The free pieces | Flags |
+| Khmer house | On stilts, curved red roof, shutters | Today's `khmer` set | Red lanterns |
+| Space | Silver dome, portholes | Today's `space` set | A floating planet |
+| Sea (example) | Blue roof, round windows | Colours only, no new shapes | Flags |
+
+**For the child**
+
+- Pick a look for the whole house or for one room, so rooms can differ. **Painting is free**; it is part 2 of building a room.
+- Matching furniture is bought piece by piece with the same Shop items and prices as today. A piece not bought yet shows in its starter form, so a room is never empty.
+- All pieces of a room's set: the surprise appears. It pays no coins.
+- Changing the look never loses a bought piece; it is there when the child changes back. Short of coins: "Learn and earn".
+
+**How it stays flexible**
+
+| Data list | One entry holds | Adding one needs |
+| --- | --- | --- |
+| `looks` | Colours, roof, window, base, surprise, furniture set | One entry; new code only for a new roof or window shape |
+| `rooms` | Name, floor, size, places, price of each part, lessons it opens | One entry |
+| `pieces` | A furniture shape (exists: `HOME_PIECES`) | One entry |
+
+- Module: `src/world/house/` with `looks.ts`, `rooms.ts`, `shell.ts` (draws any look), `houseScene.ts` and `index.ts` as the only door in. Reuses `house/style.ts`, `furniture.ts`, `roomKit.ts` and `homeStyles.ts` as they are.
+- The Khmer and Space sets, the Shop's `room-<shape>-<style>` items and what children own keep their ids.
+- **House Studio** (Shop Studio) turns a look or a room on or off and sets prices. "Furniture sets (preview)" leaves the room menu when H1 is in.
+- The server checks look, room and piece ids against one list written from the app's data, as avatars do now.
+- A test builds every look with every room, so a new entry that does not fit fails before it ships.
+
+This is part of H1 (looks and shell) and H2 (buying); H6 becomes "more looks and pieces".
+
 ## Steps
 
 Everything stays behind an Admin switch, off, until the owner turns it on. Until then children keep today's room.
