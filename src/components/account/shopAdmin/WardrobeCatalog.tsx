@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useT, formatNumber } from "../../../lib/i18n";
 import { KODA_AVATAR_IDS, kodaAvatarId } from "../../../lib/kodaAvatarIds";
 import { builtin, listed, MAX_ITEMS, ROOM_THEMES, ShopAPI, useShop, type ShopConfig, type ShopItem, type WardrobeCollection } from "../../../lib/shop";
-import { isWearable, outfitFromItems, STYLE_OPTIONS, WEARABLES, wearableStyle } from "../../../lib/wardrobe";
+import { isExtra, isWearable, outfitFromItems, STYLE_OPTIONS, WEARABLES, wearableStyle } from "../../../lib/wardrobe";
 import { OutfitPreview, WearableIcon } from "../../shop/OutfitPreview";
 import { UIButton, UIDataTable, UIInput } from "../../ui";
 
@@ -150,11 +150,11 @@ export function WardrobeCatalog({ page }: { page: string }) {
         <p className="koda-admin-label">{w("starterHelp")}</p>
         <div className="grid gap-3 sm:grid-cols-2">{slots.map(slot => {
           const options = choices.filter(it => it.kind === slot).map(it => it.id);
-          if (slot === "hat" || slot === "glasses") options.unshift("");
+          if (isExtra(slot)) options.unshift("");
           return <Choice key={slot} label={kindName(slot)} value={selection[slot] ?? ""} options={options}
             title={id => id ? name(choices.find(it => it.id === id)!) : w("none")} onChange={id => {
               const next = { ...selection, [slot]: id };
-              if (!id && (slot === "hat" || slot === "glasses")) delete next[slot];
+              if (!id && (isExtra(slot))) delete next[slot];
               setSelection(next);
             }} />;
         })}</div>

@@ -6,7 +6,7 @@ import { AVATAR_CLOTHES } from "../skills/kit/world3d/avatar/clothes";
 export function useOutfit(learner: string | null, avatar: keyof typeof AVATAR_CLOTHES): Outfit {
   const base = AVATAR_CLOTHES[avatar];
   const worn = outfitFromItems([
-    useWornItem(learner, "hat"), useWornItem(learner, "glasses"), useWornItem(learner, "top"),
+    useWornItem(learner, "hat"), useWornItem(learner, "hair"), useWornItem(learner, "bag"), useWornItem(learner, "glasses"), useWornItem(learner, "top"),
     useWornItem(learner, "pants"), useWornItem(learner, "shoes"),
   ]);
   return { pants: base.suit, shoes: base.shoe, ...worn };

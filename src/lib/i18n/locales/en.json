@@ -8386,7 +8386,14 @@
         "track": "Track pants",
         "sneakers": "Sneakers",
         "boots": "Boots",
-        "sandals": "Sandals"
+        "sandals": "Sandals",
+        "bob": "Bob",
+        "pigtails": "Pigtails",
+        "ponytail": "Ponytail",
+        "curls": "Curls",
+        "spikes": "Spiky hair",
+        "backpack": "Backpack",
+        "satchel": "Satchel"
       },
       "coinsFor": "Coins for {name}",
       "amount": "{count} coins",
@@ -8410,7 +8417,9 @@
       "hide": "Withdraw",
       "release": "Release",
       "walk": "Walk",
-      "run": "Run"
+      "run": "Run",
+      "hairStyles": "Hairstyles",
+      "bagStyles": "Bag styles"
     },
     "furniture": {
       "khmer": "Khmer {piece}",
@@ -8520,7 +8529,9 @@
       "companion": "Characters",
       "hat": "Hats",
       "glasses": "Glasses",
-      "top": "Tops"
+      "top": "Tops",
+      "hair": "Hair",
+      "bag": "Bags"
     },
     "kindNotes": {
       "pants": "Wear these on Koda’s 3D adventures.",
@@ -8532,7 +8543,9 @@
       "companion": "Choose a companion for your adventures.",
       "hat": "Pick a cap for your next adventure.",
       "glasses": "Try a pair of round frames.",
-      "top": "Choose a jacket for Koda."
+      "top": "Choose a jacket for Koda.",
+      "hair": "A new hairstyle for Koda.",
+      "bag": "A bag for school and for adventures."
     },
     "items": {
       "streak-freeze": "Streak freeze",
@@ -8546,6 +8559,7 @@
     "freezeNote": "If you miss a day, it keeps your streak going.",
     "yours": "Yours",
     "full": "You have enough",
+    "learnToEarn": "Learn and earn",
     "needMore": "Need {count} more",
     "buyFor": "Buy {name} for {price} coins",
     "buy": "Buy",

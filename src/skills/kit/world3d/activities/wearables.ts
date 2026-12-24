@@ -6,6 +6,9 @@ export const GLASSES = "koda-glasses";
 /** Koda's cap: one group on the head (built in avatar/accessories). */
 export const CAP = "koda-cap";
 
+/** Koda's school bag: one group on the back (built in avatar/hairAndBags). */
+export const BAG = "koda-bag";
+
 /** Where a thing taken off is put down: a spot in `space` (its middle), turned by `yaw`. */
 export interface PutDown {
   space: Object3D;

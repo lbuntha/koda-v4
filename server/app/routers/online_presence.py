@@ -32,7 +32,7 @@ def known_avatar(value: str) -> str:
 class Appearance(BaseModel):
     model_config = ConfigDict(extra="forbid")
     avatar: Annotated[str, AfterValidator(known_avatar)]
-    items: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(max_length=5)
+    items: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(max_length=7)
 
 
 class OnlineCommand(Command):
@@ -52,7 +52,7 @@ async def public_appearance(db: Db, viewer: "Viewer", appearance: Appearance) ->
             if not isinstance(item, dict) or item.get("hidden") or item.get("id") not in appearance.items:
                 continue
             kind = item.get("kind")
-            if kind in ("hat", "glasses", "top", "pants", "shoes") and shop.owns(bodies, item["id"]):
+            if kind in dress_up.STYLES and shop.owns(bodies, item["id"]):
                 worn[kind] = item["id"]
     return {"avatar": appearance.avatar, "items": list(worn.values())}
 

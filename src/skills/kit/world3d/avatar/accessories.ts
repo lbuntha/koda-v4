@@ -1,6 +1,7 @@
 import { CapsuleGeometry, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Path, Shape, SphereGeometry, TorusGeometry, Vector3, type Object3D } from "three";
 import type { Outfit } from "../../../../lib/wardrobe";
 import { CAP, GLASSES } from "../activities/wearables";
+import { wearBag, wearHair } from "./hairAndBags";
 
 /** Five soft points round the middle, as an outline (star glasses). */
 function starPath<P extends Path>(path: P, outer: number, inner: number): P {
@@ -18,6 +19,8 @@ export function dressModel(model: Object3D, outfit: Outfit) {
   const head = model.getObjectByName("Head");
   const torso = model.getObjectByName("Torso");
   if (!head || !torso) return;
+  wearHair(head, outfit);
+  wearBag(torso, outfit);
 
   const oval = (parent: Object3D, color: string, x: number, y: number, z: number, w: number, h: number, d: number) => {
     const mesh = new Mesh(new SphereGeometry(1, 32, 18), new MeshStandardMaterial({ color }));

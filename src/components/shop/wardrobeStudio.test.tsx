@@ -20,7 +20,7 @@ it("publishes the selected pieces only after confirmation, and withdraws them to
   await screen.findByText("Draft saved");
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Library" } });
   const pieces = () => ShopAPI.current().items.filter(p => p.id.startsWith("wear-"));
-  expect(pieces().map(p => p.hidden)).toEqual([true, true, true, true, true]);
+  expect(pieces().map(p => p.hidden)).toEqual([true, true, true, true, true, true, true]);
   expect(put).toHaveBeenCalledWith("/defaults/shop", expect.objectContaining({ method: "PUT", token: "operator" }));
   put.mockRejectedValueOnce(new Error("offline"));
   fireEvent.click(screen.getByText("Release"));
@@ -38,7 +38,7 @@ it("supports a single accessory without requiring clothes or a purchase", async 
   render(<ShopStudioPage />);
   fireEvent.click(screen.getByRole("tab", { name: "Wardrobe" }));
   fireEvent.change(screen.getByLabelText("Set name"), { target: { value: "Reader" } });
-  for (const name of ["Hats", "Tops", "Pants", "Shoes"]) {
+  for (const name of ["Hats", "Hair", "Bags", "Tops", "Pants", "Shoes"]) {
     fireEvent.click(screen.getByRole("checkbox", { name }));
   }
   fireEvent.click(screen.getByText("Save draft"));
@@ -58,7 +58,7 @@ it("uses category defaults for new pieces and preserves published coins until ex
   await screen.findByText("Coin amounts saved");
   open("Wardrobe");
   change("Set name", "City");
-  expect(screen.getByText("Total · 380 coins")).toBeTruthy();
+  expect(screen.getByText("Total · 600 coins")).toBeTruthy();
   change("Coins for Pants", "0");
   expect((screen.getByText("Save draft").closest("button") as HTMLButtonElement).disabled).toBe(true);
   change("Coins for Pants", "25");

@@ -10,12 +10,12 @@ const stills = perAvatar(({ id }) => files[`../assets/models/full-body/koda-full
 /** The idle voice rig rendered at 384px. All models share the same clothing landmarks. */
 export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit: Outfit }) {
   const id = useId();
-  const { hat, glasses, top, pants, shoes } = outfit;
+  const { hat, hair, bag, glasses, top, pants, shoes } = outfit;
   const fill = (name: keyof Outfit) => `url(#${id}-${name})`;
   return (
     <span aria-hidden="true" className="pointer-events-none absolute inset-0">
       <img src={stills[avatar]} alt="" draggable={false} width={384} height={384} className="absolute inset-0 size-full object-contain" />
-      {(hat || glasses || top || pants || shoes) && (
+      {(hat || hair || bag || glasses || top || pants || shoes) && (
         <svg viewBox="0 0 384 384" className="absolute inset-0 size-full">
           <defs>
             {WEARABLES.map(name => outfit[name] && (
@@ -58,6 +58,17 @@ export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit:
                 <path d="M156 265L169 246M228 265L215 246" stroke="black" opacity=".22" strokeWidth="4" strokeLinecap="round" />
               </>}
           </>}
+          {bag && (outfit.bagStyle === "satchel"
+            ? <><path d="M160 203L232 262" stroke={bag} strokeWidth="7" /><rect x="222" y="248" width="38" height="34" rx="8" fill={fill("bag")} /></>
+            : <path d="M160 202V252M224 202V252" stroke={bag} strokeWidth="9" strokeLinecap="round" />)}
+          {hair && <g fill={fill("hair")}>
+            {(outfit.hairStyle ?? "bob") === "bob" && <path d="M126 92Q106 176 128 186Q142 184 136 104ZM258 92Q278 176 256 186Q242 184 248 104Z" />}
+            {outfit.hairStyle === "pigtails" && <path d="M124 122Q92 128 98 176Q112 186 124 156ZM260 122Q292 128 286 176Q272 186 260 156Z" />}
+            {outfit.hairStyle === "ponytail" && <path d="M222 58Q272 30 276 86Q276 122 262 128Q256 100 242 84Z" />}
+            {outfit.hairStyle === "spikes" && <path d="M130 84L124 48L152 58L160 26L192 48L224 26L232 58L260 48L254 84Z" />}
+            {outfit.hairStyle === "curls" && [[126, 100], [120, 126], [258, 100], [264, 126], [146, 68], [176, 54], [208, 54], [238, 68]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="19" />)}
+            <path d="M122 112Q118 52 192 50T262 112Q246 88 218 86Q186 104 150 90Q130 96 122 112Z" />
+          </g>}
           {glasses && <g fill="none" stroke={glasses} strokeWidth="5" strokeLinecap="round">
             {[165, 219].map(x => outfit.glassesStyle === "square" ? <rect key={x} x={x - 22} y="118" width="44" height="38" rx="7" />
               : outfit.glassesStyle === "star" ? <path key={x} strokeLinejoin="round" transform={`translate(${x} 138) scale(1.5)`} strokeWidth="3.4" d="M0 -18L5.3 -7.3L17 -5.5L8.5 2.8L10.5 14.5L0 9L-10.5 14.5L-8.5 2.8L-17 -5.5L-5.3 -7.3Z" />

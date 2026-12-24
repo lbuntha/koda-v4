@@ -287,7 +287,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
     backdrops.add(`dept:${d.id}`);
   }
   /* What each stand sells, drawn on its sign: big enough to know from the door. */
-  const SIGNS: Partial<Record<Slot, WearableStyle>> = { hat: "cap", shoes: "sneakers", pants: "classic" };
+  const SIGNS: Partial<Record<Slot, WearableStyle>> = { hat: "cap", hair: "pigtails", bag: "backpack", shoes: "sneakers", pants: "classic" };
   for (const d of DEPARTMENTS) {
     const stand = stands.get(d.id)!;
     if (d.id === "companion") {

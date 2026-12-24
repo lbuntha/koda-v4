@@ -132,8 +132,11 @@ export function ShopPage({
   startKey,
   onPublicViewChange,
   onWalkIn,
+  onLearn,
 }: {
   onBack?: () => void;
+  /** Not enough coins: to today's lessons. */
+  onLearn?: () => void;
   /** Into the 3D mall. */
   onWalkIn?(): void;
   onPublicViewChange?(visible: boolean): void;
@@ -350,7 +353,7 @@ export function ShopPage({
         <UIButton fullWidth variant="secondary" icon={<Shirt />} onClick={() => setTryingFor({ learner })}>
           {t("shop.tryOn.title")}
         </UIButton>}
-      {trying && <TryOnRoom learner={learner} start={tab === "mine" ? "mine" : "shop"}
+      {trying && <TryOnRoom learner={learner} onLearn={onLearn} start={tab === "mine" ? "mine" : "shop"}
         initialId={tryingFor?.item} onClose={() => setTryingFor(undefined)} />}
       {tab === "shop" ? (
         !shop.enabled || forSale.length === 0 ? (

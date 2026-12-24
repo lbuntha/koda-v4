@@ -10,7 +10,7 @@ import { createDust } from "../../skills/kit/world3d/effects/dust";
 import { buildDoor, doorSizeFor } from "../../skills/kit/world3d/props/door";
 import { comeOutOfDoor, goThroughDoor, lieOn, sitOn, walkAround, type ActivityEnv, type Seat } from "../../skills/kit/world3d/activities/activities";
 import { reachable } from "../../skills/kit/world3d/activities/route";
-import { CAP, createWearables, GLASSES } from "../../skills/kit/world3d/activities/wearables";
+import { BAG, CAP, createWearables, GLASSES } from "../../skills/kit/world3d/activities/wearables";
 import { createIdle } from "../../skills/kit/world3d/activities/idle";
 import { PASTIME_QUIET, pastimeMoves, pickPastime, type Pastime, type PastimeTarget } from "../../skills/kit/world3d/activities/pastime";
 import type { Solid } from "../../skills/kit/world3d/avatar/solids";
@@ -127,6 +127,7 @@ const BODY_RADIUS = 0.31;
 const FIXED_OBSTACLES: Obstacle[] = [{ ...BALL, r: BALL.r + BODY_RADIUS }];
 /** What comes off at bedtime and where it goes on the desk, in the order Koda takes them off (back on the other way round). */
 const BEDTIME_OFF = [
+  { name: BAG, top: DESK_TOPS.bag },
   { name: CAP, top: DESK_TOPS.cap },
   { name: GLASSES, top: DESK_TOPS.glasses },
 ];

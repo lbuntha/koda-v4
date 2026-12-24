@@ -146,7 +146,7 @@ describe("the owner's design", () => {
     expect(one.map((s) => s.id)).not.toContain("hat");
     expect(one[0]).toMatchObject({ id: "glasses", x: SPOTS[0][0].x });
     const up = standsOf({ ...STORE_DEFAULTS, stands: STORE_DEFAULTS.stands.map((s) => ({ ...s, floor: 1 as const })) });
-    expect(up).toHaveLength(6);
+    expect(up).toHaveLength(8);
     expect(up.filter((s) => s.floor === 1)).toHaveLength(SPOTS[1].length);
   });
 
@@ -155,8 +155,8 @@ describe("the owner's design", () => {
     const fixed = sanitiseStore({ look: "neon", music: "metal", stands: [{ id: "shoes", floor: 7, colour: "red" }, { id: "cars" }, { id: "shoes" }] });
     expect(fixed.look).toBe("violet");
     expect(fixed.music).toBe("stroll");
-    expect(fixed.stands.map((s) => s.id)).toEqual(["shoes", "hat", "glasses", "top", "pants", "companion"]);
-    expect(fixed.stands[0]).toEqual(STORE_DEFAULTS.stands[4]);
+    expect(fixed.stands.map((s) => s.id)).toEqual(["shoes", "hat", "glasses", "top", "hair", "pants", "companion", "bag"]);
+    expect(fixed.stands[0]).toEqual(STORE_DEFAULTS.stands.find((s) => s.id === "shoes"));
   });
 });
 
@@ -185,8 +185,8 @@ describe("clothes on the shelf", () => {
     expect(box.max.x).toBeCloseTo(1.5);
   });
 
-  it("sells six looks, five pieces each", () => {
-    expect(WEAR_ITEMS).toHaveLength(30);
-    expect(new Set(WEAR_ITEMS.map((it) => it.id)).size).toBe(30);
+  it("sells six looks, seven pieces each", () => {
+    expect(WEAR_ITEMS).toHaveLength(42);
+    expect(new Set(WEAR_ITEMS.map((it) => it.id)).size).toBe(42);
   });
 });

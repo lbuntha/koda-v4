@@ -31,7 +31,7 @@ beforeEach(() => {
   shopServer.purchases = 0;
 });
 const setup = () => {
-  const on = { onBack: vi.fn(), onMore: vi.fn() };
+  const on = { onBack: vi.fn(), onMore: vi.fn(), onLearn: vi.fn() };
   return { ...on, ...render(<ShopRoomPage learner="mia" {...on} />) };
 };
 const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
@@ -56,13 +56,15 @@ it("tries on for free, buys once, and puts it on", async () => {
   expect(screen.getByRole("button", { name: /Party hat, Yours/ })).toBeTruthy();
 });
 
-it("says how many coins are missing, with nothing to press", () => {
+it("says how many coins are missing, and leads to a lesson to earn them", () => {
   CoinLedger.earn("mia", { coins: 100, why: "test" });
-  setup();
+  const { onLearn } = setup();
   tap("Hats");
   tap(/Party hat, 120/);
   expect(screen.getByText(/20/, { selector: "p" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Buy" })).toBeNull();
+  tap("Learn and earn");
+  expect(onLearn).toHaveBeenCalledOnce();
 });
 
 it("steps back one card at a time, then out", async () => {

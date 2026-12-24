@@ -99,8 +99,8 @@ const shelf: HomePiece = {
   },
 };
 
-/** Spot names on the desk (see homeRoom's bedtime): where the cap and glasses go, and where Koda stands to reach them. */
-export const DESK_TOPS = { cap: "cap", glasses: "glasses", reach: "reach" } as const;
+/** Spot names on the desk (see homeRoom's bedtime): where the cap, glasses and bag go, and where Koda stands to reach them. */
+export const DESK_TOPS = { cap: "cap", glasses: "glasses", bag: "bag", reach: "reach" } as const;
 
 const stool = { x: -0.55, z: 0.55, r: 0.22 };
 const desk: HomePiece = {
@@ -116,6 +116,8 @@ const desk: HomePiece = {
     /* The cap on the left, by the open book; the glasses near the front corner. */
     [DESK_TOPS.cap]: { x: -0.19, y: 0.69, z: -0.13, yaw: 0.3 },
     [DESK_TOPS.glasses]: { x: 0.15, y: 0.69, z: 0.17, yaw: -0.35 },
+    /* The bag on the floor, against the front of the desk. */
+    [DESK_TOPS.bag]: { x: 0.36, y: 0, z: 0.44, yaw: 0.4 },
     /* Where Koda stands to put things down (clear of the stool). */
     [DESK_TOPS.reach]: { x: 0.03, y: 0, z: 0.83 },
   },

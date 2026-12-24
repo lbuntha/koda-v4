@@ -1,4 +1,4 @@
-import { Box3, Color, Group, Mesh, MeshStandardMaterial, BoxGeometry, Vector3, type Object3D } from "three";
+import { Box3, Color, Group, Mesh, MeshStandardMaterial, BoxGeometry, SphereGeometry, TorusGeometry, Vector3, type Object3D } from "three";
 import type { Outfit, Wearable, WearableStyle } from "../../../../lib/wardrobe";
 import { dressModel } from "./accessories";
 import { buildLowerBody, fitUpperBody } from "./body";
@@ -44,6 +44,32 @@ export function buildGarment(kind: Wearable, color: string, style: WearableStyle
     const model = form();
     dressModel(model, { [kind]: color, [`${kind}Style`]: style } as Outfit);
     mesh = bake(model);
+  } else if (kind === "hair") {
+    /* On a plain shop head, so a child sees at once that it is hair. */
+    const model = form();
+    const face = new Mesh(new SphereGeometry(1, 28, 18), new MeshStandardMaterial({ color: "#eadcf7" }));
+    face.name = "Hood";
+    face.position.set(0, -0.04, 0.05);
+    face.scale.set(0.76, 0.78, 0.66);
+    model.getObjectByName("Head")!.add(face);
+    dressModel(model, { hair: color, hairStyle: style } as Outfit);
+    mesh = bake(model);
+  } else if (kind === "bag") {
+    /* Its outside to the child; the long strap makes way for a small handle. */
+    const model = form();
+    dressModel(model, { bag: color, bagStyle: style } as Outfit);
+    if (style === "satchel") {
+      const strap = model.getObjectByName("strap") as Mesh;
+      strap.geometry.dispose();
+      strap.geometry = new TorusGeometry(0.25, 0.035, 8, 28);
+      strap.scale.set(1, 1, 1);
+      strap.rotation.set(0, Math.PI / 2, 0);
+      strap.position.set(0.74, -0.02, 0.12);
+    }
+    model.rotation.y = style === "satchel" ? -Math.PI / 2 : Math.PI;
+    const turned = new Group();
+    turned.add(model);
+    mesh = bake(turned);
   } else if (kind === "top") {
     const model = form();
     fitUpperBody(model, { top: color, topStyle: style } as Outfit);

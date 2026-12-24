@@ -27,7 +27,7 @@ from app.services.coin_ledger import HISTORY_KEPT, num
 from app.services.dress_up import SLOTS, available, sale_allowed
 
 SHOP_DEVICE = "shop"
-KEPT_KINDS = {"companion", "hat", "glasses", "top", "pants", "shoes", "frame", "banner", "avatar", "furniture"}
+KEPT_KINDS = {"companion", "hat", "hair", "glasses", "bag", "top", "pants", "shoes", "frame", "banner", "avatar", "furniture"}
 
 #: Room furniture: one item per styled piece (value `shape:style`), priced by size.
 #: The same list as the app's `FURNITURE_ITEMS`. Sold even from a catalogue the
@@ -47,31 +47,43 @@ WEAR_GOODS = (
     ("royal", "top", "jacket", "#5b21b6", 110),
     ("royal", "pants", "classic", "#4c1d95", 60),
     ("royal", "shoes", "boots", "#6d28d9", 90),
+    ("royal", "hair", "ponytail", "#2b1a16", 120),
+    ("royal", "bag", "satchel", "#6d28d9", 90),
     ("party", "hat", "party", "#db2777", 120),
     ("party", "glasses", "star", "#be185d", 90),
     ("party", "top", "stripes", "#ec4899", 90),
     ("party", "pants", "shorts", "#0891b2", 50),
     ("party", "shoes", "sneakers", "#db2777", 70),
+    ("party", "hair", "pigtails", "#db2777", 130),
+    ("party", "bag", "backpack", "#ec4899", 100),
     ("sport", "hat", "cap", "#dc2626", 100),
     ("sport", "glasses", "square", "#1e293b", 60),
     ("sport", "top", "stripes", "#2563eb", 90),
     ("sport", "pants", "track", "#1d4ed8", 60),
     ("sport", "shoes", "hightops", "#dc2626", 100),
+    ("sport", "hair", "spikes", "#1f1714", 110),
+    ("sport", "bag", "backpack", "#1d4ed8", 100),
     ("cozy", "hat", "beanie", "#0f766e", 110),
     ("cozy", "glasses", "round", "#334155", 50),
     ("cozy", "top", "hoodie", "#0d9488", 120),
     ("cozy", "pants", "cargo", "#475569", 70),
     ("cozy", "shoes", "boots", "#115e59", 90),
+    ("cozy", "hair", "bob", "#6b3e26", 110),
+    ("cozy", "bag", "satchel", "#0f766e", 90),
     ("beach", "hat", "sunhat", "#0284c7", 110),
     ("beach", "glasses", "star", "#0369a1", 90),
     ("beach", "top", "stripes", "#0ea5e9", 90),
     ("beach", "pants", "shorts", "#e11d48", 50),
     ("beach", "shoes", "sandals", "#0369a1", 60),
+    ("beach", "hair", "curls", "#8a4b2a", 130),
+    ("beach", "bag", "backpack", "#0284c7", 100),
     ("garden", "hat", "bow", "#e11d48", 90),
     ("garden", "glasses", "square", "#059669", 60),
     ("garden", "top", "hoodie", "#f472b6", 120),
     ("garden", "pants", "shorts", "#059669", 50),
     ("garden", "shoes", "hightops", "#059669", 100),
+    ("garden", "hair", "pigtails", "#1f1714", 120),
+    ("garden", "bag", "satchel", "#059669", 90),
 )
 WEAR_ITEMS: list[dict[str, Any]] = [
     {"id": f"look-{look}-{kind}", "kind": kind, "style": style, "value": colour, "price": price}

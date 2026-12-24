@@ -45,7 +45,9 @@ export interface KindRule {
 export const KINDS: Record<ShopKind, KindRule> = {
   companion: { keep: true, slot: "companion" },
   hat: { keep: true, slot: "hat" },
+  hair: { keep: true, slot: "hair" },
   glasses: { keep: true, slot: "glasses" },
+  bag: { keep: true, slot: "bag" },
   top: { keep: true, slot: "top" },
   pants: { keep: true, slot: "pants" },
   shoes: { keep: true, slot: "shoes" },
@@ -158,7 +160,7 @@ export interface ShopConfig {
   /** How the 3D shop is set out (Shop Studio → 3D shop). */
   store?: StoreDesign;
   wardrobeCollections?: WardrobeCollection[];
-  starter?: { version: number; slots: Record<"companion" | "top" | "pants" | "shoes", string> & Partial<Record<"hat" | "glasses", string>> };
+  starter?: { version: number; slots: Record<"companion" | "top" | "pants" | "shoes", string> & Partial<Record<"hat" | "hair" | "glasses" | "bag", string>> };
   wardrobeCoins: WardrobeCoins;
   /** The shop at all. Off: no Shop button, nothing to buy; owned things stay worn. */
   enabled: boolean;

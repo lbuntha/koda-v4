@@ -36,7 +36,7 @@ export { buildDoor, type Door, type DoorSpec, doorSizeFor } from "./props/door";
 export { buildPortal, type Portal, type PortalSpec } from "./props/portal";
 export { planRoute, reachable, type Obstacle } from "./activities/route";
 export { createIdle, type IdleTimer } from "./activities/idle";
-export { createWearables, CAP, GLASSES, type PutDown, type Wearables } from "./activities/wearables";
+export { createWearables, BAG, CAP, GLASSES, type PutDown, type Wearables } from "./activities/wearables";
 export { activityActions, comeOutOfDoor, enterPortal, goThroughDoor, sitOn, walkAround, type ActivityEnv, type Seat, lieOn, type Bed } from "./activities/activities";
 
 /* Koda World tools: frosted-glass bubbles, menus and zoom over a 3D scene, a crowd that walks round each other, roads, and "standing by a door". */

@@ -10,6 +10,7 @@ import { CoinFields, validRows } from "./WardrobeCoins";
 
 const labels = {
   hat: ["Cap", "មួក"], glasses: ["Glasses", "វ៉ែនតា"], top: ["Jacket", "អាវក្រៅ"],
+  hair: ["Hair", "ម៉ូដសក់"], bag: ["Bag", "កាបូប"],
   pants: ["Pants", "ខោ"], shoes: ["Shoes", "ស្បែកជើង"],
 };
 

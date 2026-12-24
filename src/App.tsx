@@ -1632,7 +1632,7 @@ export default function App() {
 
           {activeTab === "shop" && session?.learnerId && (
             <Deferred label="Loading the shop">
-              <ShopPage onBack={() => setActiveTab(shopFromMall ? "shop-room" : "home")} onWalkIn={dressAccess && !shopFromMall ? () => enterShop("home") : undefined} startTab={shopStart?.tab} startKey={shopStart} onPublicViewChange={setShopPublic} />
+              <ShopPage onLearn={() => setActiveTab("home")} onBack={() => setActiveTab(shopFromMall ? "shop-room" : "home")} onWalkIn={dressAccess && !shopFromMall ? () => enterShop("home") : undefined} startTab={shopStart?.tab} startKey={shopStart} onPublicViewChange={setShopPublic} />
             </Deferred>
           )}
 
@@ -1724,6 +1724,7 @@ export default function App() {
                 key={session.learnerId}
                 learner={session.learnerId}
                 onBack={leaveMall}
+                onLearn={() => setActiveTab("home")}
                 onMore={() => {
                   setShopStart(null);
                   setShopFromMall(true);

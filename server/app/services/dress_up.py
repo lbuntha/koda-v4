@@ -12,13 +12,15 @@ from app.errors import BadRequest
 MODELS: tuple[str, ...] = tuple(json.loads((Path(__file__).parents[1] / "avatars.json").read_text()))
 STYLES = {
     "hat": ("cap", "beanie", "sunhat", "crown", "party", "bow"),
+    "hair": ("bob", "pigtails", "ponytail", "curls", "spikes"),
+    "bag": ("backpack", "satchel"),
     "glasses": ("round", "square", "star"),
     "top": ("jacket", "stripes", "hoodie"),
     "pants": ("classic", "cargo", "track", "shorts"),
     "shoes": ("sneakers", "boots", "sandals", "hightops"),
 }
 REQUIRED = {"companion", "top", "pants", "shoes"}
-SLOTS = REQUIRED | {"hat", "glasses"}
+SLOTS = REQUIRED | {"hat", "hair", "glasses", "bag"}
 STORE_LOOKS = ("violet", "garden", "wood", "sea")
 STORE_MUSIC = ("stroll", "sunny", "jazz", "off")
 

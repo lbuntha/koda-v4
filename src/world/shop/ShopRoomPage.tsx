@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Shirt, ArrowDown, ArrowUp, Music2, ShoppingBag, Sparkles, Store, UserRound, VolumeX } from "lucide-react";
+import { BookOpen, Shirt, ArrowDown, ArrowUp, Music2, ShoppingBag, Sparkles, Store, UserRound, VolumeX } from "lucide-react";
 import { KodaFace } from "../../components/KodaFace";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { TryOnRoom } from "../../components/shop/TryOnRoom";
@@ -37,11 +37,13 @@ function DepartmentIcon({ id, colour, className }: { id: Slot; colour: string; c
  * checks. Everything that is not worn (frames, banners, gifts) is on the
  * Shop page, one tap away.
  */
-export function ShopRoomPage({ learner, onBack, onMore }: {
+export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
   learner: string;
   onBack(): void;
   /** The Shop page: frames, banners, sharing, rewards. */
   onMore(): void;
+  /** Not enough coins: to Home and today's lessons, where coins are earned. */
+  onLearn(): void;
 }) {
   const { t } = useT();
   const name = useItemName();
@@ -171,7 +173,10 @@ export function ShopRoomPage({ learner, onBack, onMore }: {
             <div className="flex items-center gap-3">
               <p className="min-w-0 flex-1 text-[15px] font-black leading-snug text-ink">{name(it)}</p>
               {balance < it.price
-                ? <p className="text-sm font-bold text-slate-700">{t("shop.needMore", { count: num(it.price - balance) })}</p>
+                ? <div className="flex shrink-0 flex-col items-center gap-1">
+                    <p className="text-sm font-bold text-slate-700">{t("shop.needMore", { count: num(it.price - balance) })}</p>
+                    <GlassButton primary big icon={<BookOpen />} onClick={onLearn}>{t("shop.learnToEarn")}</GlassButton>
+                  </div>
                 : <GlassButton primary big icon={<ShoppingBag />} onClick={closet.review}>{t(it.price ? "shop.buy" : "shop.tryOn.claim")}</GlassButton>}
             </div>
           )}
@@ -237,7 +242,7 @@ export function ShopRoomPage({ learner, onBack, onMore }: {
               {panel(shown.mounted)}
             </GlassPanel>
           )}
-          {dressing && <TryOnRoom learner={learner} start="mine" onClose={() => setDressing(false)} />}
+          {dressing && <TryOnRoom learner={learner} start="mine" onLearn={onLearn} onClose={() => setDressing(false)} />}
         </>
       )}
     </WorldScreen>

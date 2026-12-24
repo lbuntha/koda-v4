@@ -48,7 +48,7 @@ describe("room furniture", () => {
 describe("the shop catalogue", () => {
   it("ships a freeze, frames, banners, furniture and clothes", () => {
     const kinds = new Set(ShopAPI.current().items.map((it) => it.kind));
-    expect([...kinds].sort()).toEqual(["banner", "frame", "freeze", "furniture", "glasses", "hat", "pants", "shoes", "top"]);
+    expect([...kinds].sort()).toEqual(["bag", "banner", "frame", "freeze", "furniture", "glasses", "hair", "hat", "pants", "shoes", "top"]);
   });
 
   it("drops items it could not sell or draw, and repeats", () => {

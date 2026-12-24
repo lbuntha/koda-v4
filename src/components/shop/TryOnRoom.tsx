@@ -27,6 +27,8 @@ interface Props {
   start?: ClosetTab;
   initialId?: string;
   onClose(): void;
+  /** Not enough coins: to today's lessons, where coins are earned. */
+  onLearn?(): void;
   onShop?(): void;
 }
 
@@ -34,7 +36,7 @@ export function TryOnRoom(props: Props) {
   return <Visit key={props.learner} {...props} />;
 }
 
-function Visit({ learner, start = "shop", initialId, onClose, onShop }: Props) {
+function Visit({ learner, start = "shop", initialId, onClose, onLearn, onShop }: Props) {
   const { t, language } = useT();
   const name = useItemName();
   const closet = useDressUp(learner, start, initialId);
@@ -158,7 +160,10 @@ function Visit({ learner, start = "shop", initialId, onClose, onShop }: Props) {
             {t(wearing ? selected.kind === "companion" ? "shop.tryOn.wearing" : "shop.tryOn.remove" : "shop.tryOn.wear")}
           </UIButton>
           : !closet.online ? <p className="text-sm">{t("shop.refused.offline")}</p>
-          : balance < selected.price ? <p>{t("shop.needMore", { count: formatNumber(selected.price - balance) })}</p>
+          : balance < selected.price ? <div className="flex items-center justify-between gap-3">
+            <p className="font-bold">{t("shop.needMore", { count: formatNumber(selected.price - balance) })}</p>
+            {onLearn && <UIButton onClick={onLearn}>{t("shop.learnToEarn")}</UIButton>}
+          </div>
           : <UIButton fullWidth onClick={closet.review}>{t("shop.tryOn.review", { name: name(selected) })}</UIButton>}
         </footer>
       </section>
