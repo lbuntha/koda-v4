@@ -1,10 +1,14 @@
-export const KODA_AVATAR_IDS = ["bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet", "srey", "dara", "maya", "ethan", "julliana", "jutta"] as const;
-export type KodaAvatarId = (typeof KODA_AVATAR_IDS)[number];
+import { AVATARS, avatarOf, type KodaAvatarId } from "./avatars";
 
-export const PIKO_AVATARS = ["piko", "lime", "violet"] as const satisfies readonly KodaAvatarId[];
+export type { KodaAvatarId };
 
-export function usesPikoRig(avatar: KodaAvatarId) {
-  return PIKO_AVATARS.some(id => id === avatar);
+/** Every avatar's id, in the order of `avatars.ts` (add one there). */
+export const KODA_AVATAR_IDS: readonly KodaAvatarId[] = AVATARS.map((a) => a.id);
+
+export const PIKO_AVATARS: readonly KodaAvatarId[] = KODA_AVATAR_IDS.filter(usesPikoRig);
+
+export function usesPikoRig(avatar: KodaAvatarId): boolean {
+  return avatarOf(avatar).robot === true;
 }
 
 export function kodaAvatarId(value: unknown): KodaAvatarId {

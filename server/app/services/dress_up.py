@@ -1,12 +1,15 @@
 """Validate published outfits and freeze the starter selection at account creation."""
 
 import hashlib
+import json
 import re
+from pathlib import Path
 from typing import Any
 
 from app.errors import BadRequest
 
-MODELS = ("bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet", "srey", "dara", "maya", "ethan", "julliana", "jutta")
+#: Every avatar, written from the app's own list by `npm run avatars`.
+MODELS: tuple[str, ...] = tuple(json.loads((Path(__file__).parents[1] / "avatars.json").read_text()))
 STYLES = {
     "hat": ("cap", "beanie", "sunhat", "crown", "party", "bow"),
     "glasses": ("round", "square", "star"),

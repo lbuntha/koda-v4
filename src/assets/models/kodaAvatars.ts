@@ -1,17 +1,5 @@
-import type { KodaAvatarId } from "../../lib/kodaAvatarIds";
-import bear from "./koda-portrait.webp";
-import bunny from "./koda-bunny-portrait.webp";
-import fox from "./koda-fox-portrait.webp";
-import penguin from "./koda-penguin-portrait.webp";
-import piko from "./koda-piko-portrait.webp";
-import lime from "./koda-lime-portrait.webp";
-import srey from "./koda-srey-portrait.webp";
-import dara from "./koda-dara-portrait.webp";
-import maya from "./koda-maya-portrait.webp";
-import julliana from "./koda-julliana-portrait.webp";
-import jutta from "./koda-jutta-portrait.webp";
-import ethan from "./koda-ethan-portrait.webp";
-import violet from "./koda-violet-portrait.webp";
-import owl from "./koda-owl-portrait.webp";
+import { perAvatar } from "../../lib/avatars";
 
-export const KODA_PORTRAITS: Record<KodaAvatarId, string> = { bear, bunny, fox, penguin, owl, piko, lime, violet, srey, dara, maya, ethan, julliana, jutta };
+/** Each avatar's portrait, found by its file name: `koda-<id>-portrait.webp`. The bear came first: `koda-portrait.webp`. */
+const files = import.meta.glob<string>("./koda*-portrait.webp", { eager: true, import: "default" });
+export const KODA_PORTRAITS = perAvatar(({ id }) => files[id === "bear" ? "./koda-portrait.webp" : `./koda-${id}-portrait.webp`]);

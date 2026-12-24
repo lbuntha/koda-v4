@@ -1,12 +1,10 @@
+import { KODA_AVATAR_IDS } from "../../lib/kodaAvatarIds";
 import { AVATAR_CLOTHES } from "../../skills/kit/world3d/avatar/clothes";
 import { loadWalkerMold, type Walker, type WalkerLook, type WalkerMold } from "../../skills/kit/world3d/avatar/walker";
 import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
 
-/**
- * Who walks about the City: the same Kodas a child can be, each dressed its own
- * way. To add somebody, add a row.
- */
-export const CITY_LOOKS: readonly WalkerLook[] = [
+/** Who walks about the City: the same Kodas a child can be, some dressed their own way. */
+const DRESSED: readonly WalkerLook[] = [
   { avatar: "srey" },
   { avatar: "bunny", outfit: { top: "#0ea5e9", topStyle: "stripes", pants: "#4338ca", pantsStyle: "shorts" } },
   { avatar: "dara" },
@@ -24,6 +22,8 @@ export const CITY_LOOKS: readonly WalkerLook[] = [
   { avatar: "bear", outfit: { top: "#10b981", topStyle: "stripes", pants: "#1e3a8a", pantsStyle: "cargo" } },
   { avatar: "fox", outfit: { hat: "#0891b2", hatStyle: "sunhat", top: "#e11d48", topStyle: "stripes", pants: "#1e3a8a", pantsStyle: "shorts" } },
 ];
+/** Everybody: an avatar added to `avatars.ts` walks here too, with no row of its own needed. */
+export const CITY_LOOKS: readonly WalkerLook[] = [...DRESSED, ...KODA_AVATAR_IDS.filter((id) => !DRESSED.some((l) => l.avatar === id)).map((avatar) => ({ avatar }))];
 
 /** The first looks only on a phone with little memory: four models at most. */
 export const looksFor = (small = lowMemoryDevice()): readonly WalkerLook[] => (small ? CITY_LOOKS.slice(0, 4) : CITY_LOOKS);

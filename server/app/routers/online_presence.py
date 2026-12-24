@@ -1,12 +1,12 @@
 """Online status and public in-app activity between opted-in buddies."""
 
 from dataclasses import dataclass
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, Request, Response
 from motor.motor_asyncio import AsyncIOMotorCollection
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictBool
 
 from app.deps import CurrentPrincipal, Db
 from app.errors import BadRequest, Conflict, Forbidden, NotFound
@@ -16,19 +16,22 @@ from app.repos import system as system_repo
 from app.routers.presence import Command, active_device, read_command
 from app.security.permissions import principal_can
 from app.security.policy import canonical_role
-from app.services import shop
+from app.services import dress_up, shop
 from app.services.city_presence import CityPresence, Lease, Place
 from app.settings import settings
 
 router = APIRouter(prefix="/online-presence", tags=["presence"])
 
 
+def known_avatar(value: str) -> str:
+    if value not in dress_up.MODELS:
+        raise ValueError("Unknown avatar.")
+    return value
+
+
 class Appearance(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    avatar: Literal[
-        "bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet",
-        "srey", "dara", "maya", "ethan", "julliana", "jutta",
-    ]
+    avatar: Annotated[str, AfterValidator(known_avatar)]
     items: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(max_length=5)
 
 

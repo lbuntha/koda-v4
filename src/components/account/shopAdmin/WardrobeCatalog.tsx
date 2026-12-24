@@ -1,3 +1,4 @@
+import { avatarName } from "../../../lib/avatars";
 import { useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useT, formatNumber } from "../../../lib/i18n";
@@ -31,7 +32,7 @@ export function WardrobeCatalog({ page }: { page: string }) {
   const { t, language } = useT();
   const w = (key: string) => t(`shop.studio.${key}`);
   const kindName = (kind: string) => t(`shop.kinds.${kind}`);
-  const modelName = (model: string) => t(`childSettings.assistantAvatar.${model}`);
+  const modelName = (model: string) => avatarName(kodaAvatarId(model), language);
   const name = (it: Pick<ShopItem, "id" | "names">) => it.names?.[language === "km" ? "km" : "en"] || it.names?.en || it.id;
   const shop = useShop();
   const { items, wardrobeCollections: groups = [] } = shop;

@@ -1,7 +1,7 @@
+import { avatarOf } from "../../lib/avatars";
 import { useEffect, useRef, useState } from "react";
 import { useCoinBalance, type BuyRefusal } from "../../lib/coinLedger";
 import { refreshDeploymentRules } from "../../lib/deploymentRules";
-import { useT } from "../../lib/i18n";
 import { kodaAvatarId } from "../../lib/kodaAvatarIds";
 import {
   availableCharacters, buyItem, inventory, offeredTo, ownsItem, starterItems,
@@ -34,7 +34,6 @@ function useOnline() {
 
 /** The saved outfit lives in the learner stores. This screen only keeps IDs for the current visit. */
 export function useDressUp(learner: string, start: ClosetTab, initialId?: string) {
-  const { t } = useT();
   const session = useSession();
   const character = useKodaAvatar();
   const shop = useShop();
@@ -48,8 +47,7 @@ export function useDressUp(learner: string, start: ClosetTab, initialId?: string
   // Characters that have never been listed in the shop are still available.
   for (const model of availableCharacters(learner)) {
     if (!mine.some(it => it.kind === "companion" && it.value === model)) {
-      const label = t(`childSettings.assistantAvatar.${model}`);
-      mine.push({ id: "model:" + model, kind: "companion", value: model, price: 0, names: { en: label, km: label } });
+            mine.push({ id: "model:" + model, kind: "companion", value: model, price: 0, names: avatarOf(model).name });
     }
   }
   const access = useDressAccess(learner);
