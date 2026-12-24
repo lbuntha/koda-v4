@@ -54,7 +54,8 @@ That is 26 parts, 100 to 500 coins each. A child who earns the daily maximum (ab
 ## Two kinds of activity
 
 - **Play:** Koda swings, slides, bounces or cooks. Short, for fun, **no coins and no XP**. It counts in the parent's daily time.
-- **Scooter** (owner's idea, 2026-12-24): comes with the finished garden. Koda wears a helmet and rides on the pavement in front of the house. Later: colours in the Shop, and riding it in the City to get around faster than walking.
+- **Scooter** (owner's idea, 2026-12-24): comes with the finished garden. Koda wears a helmet and rides on the pavement in front of the house. Four activities: ride around, weave through cones, jump the ramp, and **find the answer**: a short sum with three gates, and Koda rides to the one the child picks. The first three are play (no pay). Find the answer uses questions from an existing lesson and pays as that lesson does. Later: colours in the Shop, and riding in the City to get around faster than walking.
+- **Koda is always the child's own character** in the clothes they chose, moved by the app's own avatar code (as in the mock).
 - **Learn:** one sign in a room opens an **existing** lesson of 2 to 5 questions, for the child's age, from today's plan first. It pays exactly as anywhere else.
 
 | Room | Learning it opens (all exist today) |
