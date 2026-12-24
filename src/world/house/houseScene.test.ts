@@ -91,6 +91,8 @@ describe("the house", () => {
     const { place, run, at, avatar } = stand(viewOf(ALL, { look }));
     await run(0.5);
     const inside = vi.fn();
+    const door = vi.fn();
+    place.onDoor = door;
     void place.goIn().then(inside);
     /* Never through the wall: wherever Koda crosses the front of the house, it is in the doorway. */
     const walk = async (seconds: number) => {
@@ -111,6 +113,8 @@ describe("the house", () => {
     expect(crossed).toHaveLength(1);
     expect(crossed[0]).toBeGreaterThan(look === "khmer" ? 0.85 : 0.12);
     expect(inside).toHaveBeenCalledWith(true);
+    /* Heard once as it opens and once as it closes. */
+    expect(door.mock.calls).toEqual([[true], [false]]);
     expect(at().z).toBeLessThan(1.4);
     place.openFront(true);
     await run(2);
@@ -118,6 +122,38 @@ describe("the house", () => {
     expect(await walk(12)).toHaveLength(1);
     expect(at().z).toBeGreaterThan(2.5);
     expect(at().y).toBeLessThan(0.1);
+  });
+
+  it.each([[-19, 7], [21, 7], [2, 13], [-11, 4]])("walks down the street to %s, %s with the view following, and comes home again", async (x, z) => {
+    const { place, run, at } = stand(viewOf(ALL, { look: "villa" }));
+    const away = vi.fn();
+    place.onAway = away;
+    await run(1.5);
+    const start = place.follow!()!;
+    const began = performance.now();
+    place.tapGround!({ x, y: 0, z });
+    expect(performance.now() - began).toBeLessThan(400);
+    await run(14);
+    expect(Math.hypot(at().x - x, at().z - z)).toBeLessThan(0.6);
+    expect(away).toHaveBeenLastCalledWith(true);
+    const seen = place.follow!()!;
+    if (Math.abs(x) > 12) expect(Math.abs(seen.x - at().x)).toBeLessThan(0.1);
+    if (z > 8) expect(seen.z).toBeGreaterThan(start.z + 4);
+    place.comeHome();
+    await run(14);
+    expect(at().x).toBeCloseTo(-2.45, 1);
+    expect(away).toHaveBeenLastCalledWith(false);
+    expect(place.follow!()!.x).toBeCloseTo(start.x, 1);
+  });
+
+  it("looks at Koda, not the wall, when the child zooms in, and lets the child out to the whole street", () => {
+    const { place } = stand(viewOf(["bedroom"]));
+    for (let i = 0; i < 60; i++) place.update(1 / 30, i / 30);
+    const zoom = place.orbit!.zoom!;
+    expect(zoom.min).toBeLessThan(0.5);
+    expect(zoom.max).toBeGreaterThan(2);
+    place.onView!({ zoom: 2.5, target: { x: 0, y: 0, z: 0 } });
+    expect(place.follow!()!.x).toBeCloseTo(-2.45, 1);
   });
 
   it.each(["starter", "khmer"] as const)("is inside soon enough for a child who is waiting (%s)", async (look) => {

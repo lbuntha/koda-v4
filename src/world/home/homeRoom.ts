@@ -59,6 +59,8 @@ export interface HomeHandle extends PlaceHandle {
   dance(move: DanceMove): void;
   /** Sit at the desk and study (focus corner), or stand up again. */
   study(on: boolean): void;
+  /** The front door starts to open or close: the page gives it its sound. */
+  onDoor?(open: boolean): void;
   /** Zoom the camera in (factor > 1) or out: the + and − buttons (pinch works by itself). */
   zoom(factor: number): void;
   /** Bedtime: Koda lies down in bed and sleeps, the room goes dark but for the lamp; or wakes and gets up. */
@@ -271,7 +273,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   }
 
   /* The front door (the kit's door): tap it to go out to Koda City. */
-  const door = buildDoor(three, { width: DOOR.width, height: DOOR.height, color: "#c08a55", frame: "#ffffff", hinge: "left" }, motion);
+  const door = buildDoor(three, { width: DOOR.width, height: DOOR.height, color: "#c08a55", frame: "#ffffff", hinge: "left", onSwing: (open) => handle.onDoor?.(open) }, motion);
   door.root.position.set(DOOR_AT.x + 0.04, 0, DOOR_AT.z);
   door.root.rotation.y = -Math.PI / 2;
   root.add(door.root);

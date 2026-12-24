@@ -36,6 +36,7 @@ import { localDayOf } from "../../lib/learning/learningLog";
 import { useRewards, type RewardsView } from "../../lib/rewards";
 import { loadMemory, markBreak, saveMemory, suggestContext } from "../kodaSuggest";
 import { WorldPlanProvider } from "../panels/PlanPanel";
+import { useDoorSound } from "../useDoorSound";
 import { useSlowAsk } from "../useSlowAsk";
 
 /** Asked once per phone: the slow-phone suggestion is a suggestion, not a nag. */
@@ -349,6 +350,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
    * A slow phone: Koda suggests the plain view, once per phone, and the room
    * stays. Only when the room is the child's Home (there is a plain view to go to).
    */
+  const doorSound = useDoorSound(learner);
   const { ask: askSlow, shown: slowShown, close: closeSlow } = useSlowAsk(Boolean(onPlainView), () => setIdea(null));
 
   const closePanel = useCallback(() => {
@@ -658,6 +660,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
                 onReady={(handle) => {
                   const first = room.current === null;
                   room.current = handle;
+                  handle.onDoor = doorSound;
                   handle.setPhase?.(phaseNow.current);
                   bindRun(handle);
                   handle.onQuiet = () => quiet.current();

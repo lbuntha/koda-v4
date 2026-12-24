@@ -3,6 +3,7 @@ import type { HouseRoomId } from "../../lib/houseParts";
 import { createActor, type Actor } from "../../skills/kit/world3d/avatar/actor";
 import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import type { Walker, WalkerLook } from "../../skills/kit/world3d/avatar/walker";
+import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Motions } from "../../skills/kit/world3d/motion/motions";
 import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
 import { addClouds } from "../../skills/kit/world3d/scenery";
@@ -34,7 +35,13 @@ const NEIGHBOURS: readonly Neighbour[] = [
 
 /** The pavement in front of the houses, where neighbours walk. */
 export const PAVEMENT_Z = 7;
-const ENDS = 15;
+const ENDS = 19;
+/** How far Koda may walk: past both neighbours, and over the crossing to the far pavement. */
+export const STREET = { left: -20, right: 23, front: 13.4 };
+const LAMPS = [-12, -5.8, 9.6, 14.5];
+const HEDGES = [-9.3, 12.6];
+const POST = { x: -4.5, z: 5.6 };
+const CHAT = [{ x: -8, z: 3.6, yaw: Math.PI / 2 }, { x: -6.7, z: 3.6, yaw: -Math.PI / 2 }];
 
 interface Person { actor: Actor; root: Group; walker: Walker | null; stop?: { x: number; z: number; yaw: number }; pause: number; way: 1 | -1; greeted: number }
 
@@ -71,14 +78,14 @@ export function buildStreet({ draw, root, motions, motion, avoid, small = lowMem
     for (const [a, b, r] of [[0, 2.3, 0.95], [-0.55, 1.85, 0.7], [0.6, 1.9, 0.72]]) ball(still, a ? "#5bb56c" : LEAF, r * s, x + a * s, b * s, z);
   };
   for (const [x, z, s] of [[-8, -2.6, 1.15], [12, -2.4, 1.25], [-9.6, -5, 0.9], [2.4, -5, 1], [9.4, -5, 1.1], [-24, 0, 1.3], [26, 1, 1.2], [-13.4, -12, 1.1], [-1.4, -12, 1], [10.6, -12, 1.2], [22.6, -12, 1], [-25, -12, 1.2]]) tree(x, z, s);
-  for (const x of [-9.3, 12.6]) for (let i = 0; i < 7; i++) ball(still, LEAF, 0.42, x, 0.25, -1.4 + i * 0.75, flat);
-  for (const x of [-12, -5.8, 9.6, 14.5]) {
+  for (const x of HEDGES) for (let i = 0; i < 7; i++) ball(still, LEAF, 0.42, x, 0.25, -1.4 + i * 0.75, flat);
+  for (const x of LAMPS) {
     rod(still, "#4b5472", 0.05, 0.09, 3, x, 1.5, 6.1);
     rod(still, "#4b5472", 0.03, 0.24, 0.18, x, 3.24, 6.1);
     ball(still, "#fff3ea", 0.2, x, 3.05, 6.1, { glow: "#ffc2a0", shadow: false });
   }
-  rod(still, "#7a5238", 0.05, 0.05, 0.9, -4.5, 0.45, 5.6);
-  box(still, "#e11d48", 0.34, 0.3, 0.5, -4.5, 1, 5.6);
+  rod(still, "#7a5238", 0.05, 0.05, 0.9, POST.x, 0.45, POST.z);
+  box(still, "#e11d48", 0.34, 0.3, 0.5, POST.x, 1, POST.z);
 
   /* The city far away. */
   for (let i = 0; i < 30; i++) {
@@ -136,8 +143,7 @@ export function buildStreet({ draw, root, motions, motion, avoid, small = lowMem
   add(look(0), { x: 5.2, z: PAVEMENT_Z, yaw: 0 }, false);
   add(look(1), { x: -12, z: PAVEMENT_Z + 0.45, yaw: 0 }, false);
   if (!small) {
-    add(look(2), { x: -8, z: 3.6, yaw: Math.PI / 2 }, true);
-    add(look(3), { x: -6.7, z: 3.6, yaw: -Math.PI / 2 }, true);
+    CHAT.forEach((at, i) => add(look(2 + i), at, true));
   }
 
   let clock = 0;
@@ -148,7 +154,16 @@ export function buildStreet({ draw, root, motions, motion, avoid, small = lowMem
   };
   if (motion) for (const p of persons) if (!p.stop) stroll(p);
 
+  /** What Koda walks round. */
+  const solids: Solid[] = [
+    ...LAMPS.map((x) => ({ x, z: 6.1, r: 0.1 })),
+    ...HEDGES.flatMap((x) => Array.from({ length: 7 }, (_, i) => ({ x, z: -1.4 + i * 0.75, r: 0.4 }))),
+    { ...POST, r: 0.25 },
+    ...(small ? [] : CHAT.map(({ x, z }) => ({ x, z, r: 0.3 }))),
+  ];
+
   return {
+    solids,
     setNight,
     /** The people in front of the house step out of the picture while the child looks inside. */
     showPeople: (on: boolean) => void (crowd.visible = on),
@@ -166,10 +181,12 @@ export function buildStreet({ draw, root, motions, motion, avoid, small = lowMem
             p.pause = 2.5 + ((clock * 1.7) % 3);
           } else stroll(p);
         }
-        if (motion && koda && crowd.visible && !p.stop && p.pause <= 0 && Math.abs(at.x - koda.x) < 0.5 && clock - p.greeted > 20) {
+        if (motion && koda && crowd.visible && !p.stop && p.pause <= 0 && (Math.abs(at.x - koda.x) < 0.5 || Math.hypot(at.x - koda.x, at.z - koda.z) < 1.3) && clock - p.greeted > 20) {
           /* Passing the gate: stop, turn to Koda, hop hello, walk on. */
           p.greeted = clock;
           p.pause = 2.6;
+          /* Koda is standing in the way: go back the other way after. */
+          if (Math.abs(at.z - koda.z) < 0.8) p.way = koda.x > at.x ? -1 : 1;
           hello = true;
           p.actor.idle();
           void p.actor.lookAt({ x: koda.x, y: 0, z: koda.z }).then(() => p.actor.jump());

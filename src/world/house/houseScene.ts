@@ -17,7 +17,7 @@ import type { HouseStyle } from "./houseState";
 import { inside, outside } from "./looks";
 import { ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape, roomAt, roomById, type HouseRoom } from "./rooms";
 import { createHouseKit, FRONT_DOOR_X, LEAF } from "./shell";
-import { buildStreet } from "./street";
+import { buildStreet, STREET } from "./street";
 
 /** Everything the scene draws from: what is built, how it is decorated, what the child owns. */
 export interface HouseView {
@@ -37,6 +37,14 @@ export interface HouseHandle extends PlaceHandle {
    * closes it. True once inside (at once if already in), false if called off.
    */
   goIn(): Promise<boolean>;
+  /** Koda walks back to the front door from wherever it is on the street. */
+  comeHome(): void;
+  /** A door starts to open or close: the page gives it its sound. */
+  onDoor?(open: boolean): void;
+  /** Told when Koda leaves the garden for the street, and when it is back. */
+  onAway?(away: boolean): void;
+  /** Closer or further, for the + and − buttons. */
+  zoom(factor: number): void;
   /** Look into a room (from the garden Koda goes in first, then through the room's own door), or back at the whole house (null). */
   visit(room: HouseRoomId | null): void;
   /** Swing the front of the house open once Koda is in, or shut: Koda comes out again. */
@@ -60,7 +68,6 @@ const PITCH = 0.09;
 const YAW = 0.06;
 /** Outside: in front of the house. */
 const YARD_BACK = D / 2 + 0.95;
-const YARD_FRONT = 5.6;
 
 /** The same door, used from its other side. */
 const fromBehind = (door: Door): Door => ({
@@ -167,13 +174,15 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
         house.remove(was.root);
         disposeTree(was.root);
       }
-      const door = buildDoor(M, { width: DOOR.width, height: DOOR.height, color: L.rug, frame: "#ffffff", hinge: "left" }, motion);
+      const door = buildDoor(M, { width: DOOR.width, height: DOOR.height, color: L.rug, frame: "#ffffff", hinge: "left", onSwing: heard }, motion);
       door.root.position.set(doorX(key), Number(key.split("|")[1]) * H + 0.02, DOOR_Z);
       door.root.rotation.y = Math.PI / 2;
       house.add(door.root);
       doors.set(key, door);
     }
   };
+
+  const heard = (open: boolean) => handle.onDoor?.(open);
 
   const drawRoom = (id: HouseRoomId) => {
     const r = roomById(id);
@@ -262,7 +271,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
       const isDoor = r.id === "bedroom";
       draw.drawFace(face, L, r, { lit: litNow(r.id), night: phase === "night" || phase === "evening", door: DOOR });
       if (isDoor) {
-        frontDoor = buildDoor(M, { width: DOOR.width, height: DOOR.height, color: L.rug, frame: L.trim, knob: "#d9dde8", hinge: "left" }, motion);
+        frontDoor = buildDoor(M, { width: DOOR.width, height: DOOR.height, color: L.rug, frame: L.trim, knob: "#d9dde8", hinge: "left", onSwing: heard }, motion);
         frontDoor.root.position.set(FRONT_DOOR_X + W / 2, 0.02, 0);
         face.add(frontDoor.root);
       }
@@ -356,16 +365,17 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
   let where: HouseRoomId | null = null;
   let trip = 0;
   let solids: Solid[] = [];
-  let area: Area = { left: -7, right: 7, back: YARD_BACK, front: YARD_FRONT };
+  let area: Area = { ...STREET, back: YARD_BACK };
   let obstacles: { x: number; z: number; r: number }[] = [];
   const env = (mine: number): ActivityEnv => ({ actor: koda, motion, space: stage, obstacles, floor: { solids, radius: BODY, area }, pace: walkPace, live: () => mine === trip });
   const enter = (id: HouseRoomId | null) => {
     where = id;
     if (id === null) {
       stage.position.set(0, 0.02, 0);
-      const right = houseShape(now.built).right;
-      area = { left: -W - 1.6, right: Math.max(3, right + 1), back: YARD_BACK + (lift > 0.5 ? 1 : 0), front: YARD_FRONT };
-      solids = [{ x: sign.position.x, z: sign.position.z, w: 1.9, d: 0.35 }];
+      area = { ...STREET, back: YARD_BACK + (lift > 0.5 ? 1 : 0) };
+      solids = [{ x: sign.position.x, z: sign.position.z, w: 1.9, d: 0.35 }, ...street.solids];
+      /* Round the pool, not across it. */
+      if (outside(now.style.look).beside === "pool" && now.built.length > 2) solids.push({ x: -W - 3.7, z: 2.2, r: 1.35 }, { x: -W - 1.5, z: 2.2, r: 1.35 });
     } else {
       const r = roomById(id);
       const at = roomAt(r);
@@ -384,9 +394,11 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     koda.restFacing(0);
     show(true);
   };
+  /** Where Koda waits in the garden. */
+  const home = () => ({ x: FRONT_DOOR_X - 1.5, y: 0, z: 3.4 + (lift > 0.5 ? 0.5 : 0) });
   const standOutside = () => {
     enter(null);
-    koda.place({ x: FRONT_DOOR_X - 1.5, y: 0, z: 3.4 + (lift > 0.5 ? 0.5 : 0) }, 0);
+    koda.place(home(), 0);
     koda.restFacing(0);
     show(true);
   };
@@ -453,7 +465,6 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     if (swing > 0.02) await new Promise<void>((done) => (shut = done));
     if (mine !== trip || !frontDoor) return;
     enter(null);
-    const home = { x: FRONT_DOOR_X - 1.5, y: 0, z: 3.4 + (lift > 0.5 ? 0.5 : 0) };
     const yard = area;
     area = { ...area, back: 0 };
     koda.solids(solids, { radius: BODY, area });
@@ -462,7 +473,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     if (mine !== trip) return;
     area = yard;
     koda.solids(solids, { radius: BODY, area });
-    await walkAround(env(mine), home);
+    await walkAround(env(mine), home());
     if (mine !== trip) return;
     koda.restFacing(0);
   };
@@ -495,7 +506,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
   camera.fov = 30;
   camera.far = 190;
   /** How far back the eye must be for the whole house (or one room) to fit above the panel. */
-  const frameFor = (aspect: number) => {
+  const frameFor = (aspect: number, looking: HouseRoomId | null) => {
     const free = Math.max(0.28, 1 - cover - HEAD_ROOM);
     const t = Math.tan(Math.PI / 12);
     let w: number, h: number, x: number, y: number;
@@ -517,22 +528,45 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     return box3 && box3.width > 1 && box3.height > 1 ? box3.width / box3.height : 0.5;
   };
   let aspect = stageShape();
-  const base = frameFor(aspect);
+  const base = frameFor(aspect, looking);
   camera.position.set(
     base.target.x + Math.sin(YAW) * Math.cos(PITCH) * base.distance,
     base.target.y + Math.sin(PITCH) * base.distance,
     base.target.z + Math.cos(YAW) * Math.cos(PITCH) * base.distance,
   );
-  const zoom = { min: 0.96, max: 1.5 };
+  /** From the whole street (from a room: the whole house) to close enough to see a face. */
+  const limits = (now: number) => ({ min: base.distance / (frameFor(aspect, null).distance * (looking ? 1.25 : 2.1)), max: now * 2.5 });
+  const zoom = limits(1);
   let zoomNow = 1;
+  let zoomSeen = 1;
+  let framed = base.target;
+  const smooth = (x: number) => ((k) => k * k * (3 - 2 * k))(Math.max(0, Math.min(1, x)));
+  /** How far Koda is from the front garden, along the street or over the road. */
+  const strayed = () => {
+    const p = koda.pose();
+    return where !== null ? -9 : Math.max(-W - 1.6 - p.x, p.x - Math.max(3, houseShape(now.built).right + 1), p.z - 7.6);
+  };
+  /** What to look at: the house while Koda is by it; Koda once it walks off, or once the child has come in close. */
+  const lookAt = () => {
+    const p = koda.pose();
+    const k = avatar.root.visible ? smooth((strayed() + 1.5) / 4) : 0;
+    const near = avatar.root.visible ? smooth(zoomSeen / zoomNow - 1) : 0;
+    const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+    const x = stage.position.x + p.x;
+    /* Nearer the child (over the road), the eye steps back, so Koda is never under the card. */
+    const back = where === null ? Math.max(0, p.z - 5.6) * 0.9 : 0;
+    return { x: mix(mix(framed.x, x, k), x, near), y: mix(framed.y, stage.position.y + p.y + 0.8, near), z: mix(framed.z + back, p.z, near) };
+  };
   let settling = 0;
   const aim = () => {
-    const f = frameFor(aspect);
+    const f = frameFor(aspect, looking);
     const next = base.distance / f.distance;
     /* Room to fly from one view to the next; the limits close in on the new one after. */
-    zoom.min = Math.min(zoom.min, next * 0.96);
-    zoom.max = Math.max(zoom.max, next * 1.5);
+    const to = limits(next);
+    zoom.min = Math.min(zoom.min, to.min);
+    zoom.max = Math.max(zoom.max, to.max);
     zoomNow = next;
+    framed = f.target;
     settling = 0.9;
     eye.flyTo(f.target, next);
   };
@@ -557,6 +591,19 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     lamp.position.set(stage.position.x, stage.position.y + (where ? 1.75 : 2.4), where ? 2.4 : 5.4);
   };
 
+  /** Koda walks (or, far off, runs) to a spot outside or in its room, then turns to the child. */
+  const stroll = (to: { x: number; z: number }) => {
+    const mine = ++trip;
+    koda.sleep(false);
+    koda.restFacing(null);
+    void walkAround(env(mine), { x: to.x, y: 0, z: to.z }).then(() => {
+      if (mine === trip) koda.restFacing(0);
+    });
+    /* No gliding for a child who asked for less motion: the view is simply there. */
+    if (!motion) eye.flyTo(lookAt(), zoomSeen);
+  };
+  let away = false;
+
   const growing: { o: Object3D; t: number }[] = [];
   drawAll();
   street.setNight(phase === "night" || phase === "evening");
@@ -567,7 +614,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
   const spots = new Map<string, Object3D>();
   const handle: HouseHandle = {
     frame: 0.3,
-    orbit: { target: base.target, yawLimit: 0.42, minPitch: 0.02, maxPitch: 0.42, zoom },
+    orbit: { target: base.target, yawLimit: 0.42, minPitch: 0.02, maxPitch: 0.42, zoom, lift: 0.3 },
     pickables() {
       spots.clear();
       for (const [id, t] of taps) if (id !== looking) spots.set(`room:${id}`, t);
@@ -628,6 +675,13 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
       if (id !== where && id !== "bedroom") void comeIn(id);
     },
     goIn,
+    comeHome: () => void (where === null && !entering && stroll(home())),
+    follow: () => (motion && settling <= 0 ? lookAt() : null),
+    onView: (v) => void (zoomSeen = v.zoom),
+    zoom(factor) {
+      eye.zoomBy(factor);
+      if (!motion) eye.flyTo(lookAt(), zoomSeen);
+    },
     openFront(on) {
       wanted = null;
       if (on) {
@@ -672,13 +726,8 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
       /* A tap on the grass while Koda is going in: the way in wins. */
       if (entering) return true;
       const p = { x: at.x - stage.position.x, z: at.z };
-      const mine = ++trip;
-      koda.sleep(false);
-      koda.restFacing(null);
       const to = reachable(p, koda.pose(), obstacles, { left: area.left + BODY, right: area.right - BODY, back: area.back + BODY, front: area.front - BODY }).at;
-      void walkAround(env(mine), { x: to.x, y: 0, z: to.z }).then(() => {
-        if (mine === trip) koda.restFacing(0);
-      });
+      stroll(to);
       return true;
     },
     tapKoda() {
@@ -730,8 +779,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
         aim();
       }
       if (settling > 0 && (settling -= dt) <= 0) {
-        zoom.min = zoomNow * 0.96;
-        zoom.max = zoomNow * 1.5;
+        Object.assign(zoom, limits(zoomNow));
       }
       const ease = motion ? 1 - Math.exp(-dt * 5) : 1;
       if (Math.abs(slid - cover) > 0.001) {
@@ -768,6 +816,8 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
       driveAvatar(avatar, pose);
       const outside = where === null && !entering && avatar.root.visible;
       if (street.update(dt, outside ? pose : null, camera.position) && Math.abs(pose.stride) < 0.05 && pose.lie === 0) void koda.waveHello(1.8);
+      const gone = strayed() > 0.6;
+      if (gone !== away) handle.onAway?.((away = gone));
       if (where === null) stage.position.y = 0.02 + climb().at(pose.x, pose.z);
       /* The duvet comes up over Koda in bed. */
       if (where) for (const thing of rooms.get(where)?.things ?? []) thing.tuck?.(pose.lie);

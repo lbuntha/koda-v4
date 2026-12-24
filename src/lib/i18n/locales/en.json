@@ -9340,7 +9340,8 @@
         "violet": "Violet"
       },
       "showMenu": "Show the menu",
-      "hideMenu": "Hide the menu"
+      "hideMenu": "Hide the menu",
+      "goHome": "Go home"
     },
     "loading": "Loading"
   },

@@ -15,6 +15,7 @@ import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { GlassChips } from "../../skills/kit/world3d/ui/GlassChips";
 import { GlassCoins } from "../../skills/kit/world3d/ui/GlassCoins";
 import { GlassDock } from "../../skills/kit/world3d/ui/GlassDock";
+import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { GlassProgress } from "../../skills/kit/world3d/ui/GlassProgress";
 import { GlassSwatches } from "../../skills/kit/world3d/ui/GlassSwatches";
@@ -28,6 +29,7 @@ import type { KodaHomePage } from "../home/KodaHomePage";
 import { PlanPanel } from "../panels";
 import { WorldPlanProvider, useWorldPlanSummary } from "../panels/PlanPanel";
 import { useOutfit } from "../useOutfit";
+import { useDoorSound } from "../useDoorSound";
 import { useSlowAsk } from "../useSlowAsk";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
@@ -97,8 +99,13 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const [won, setWon] = useState<HouseRoomId | null>(null);
   const [panel, setPanel] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  /** Koda has walked off down the street. */
+  const [away, setAway] = useState(false);
+  /** How much of the stage the card covers: the zoom buttons stand on top of it. */
+  const [covered, setCovered] = useState(0);
   const shownPanel = usePresence(panel);
   const shownAsk = usePresence(asking);
+  const doorSound = useDoorSound(learner);
   const slow = useSlowAsk(Boolean(onPlainView));
 
   const grown = useRef<HouseRoomId | undefined>(undefined);
@@ -343,6 +350,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
               }}
               onReady={(handle) => {
                 house.current = handle;
+                handle.onAway = setAway;
+                handle.onDoor = doorSound;
                 handle.show(now.current.view);
                 handle.setPhase(now.current.phase);
                 handle.setCover(cover.current);
@@ -350,11 +359,20 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                 else if (opened) handle.openFront(true);
               }} />
           </div>
+          {!shownPanel.mounted && !shownAsk.mounted && (
+            <ZoomButtons above={covered > 0.12 ? covered : 0} onZoom={(f) => house.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>
+              {away && !opened && (
+                <button type="button" onClick={() => house.current?.comeHome()} className="koda-glass koda-press flex h-12 items-center gap-1.5 rounded-full pl-1.5 pr-4 text-sm font-black text-violet-900">
+                  <HouseIcon look={style.look} paint={style.out} size={38} />{t("world.house.goHome")}
+                </button>
+              )}
+            </ZoomButtons>
+          )}
           {!shownPanel.mounted && (
             <GlassDock key={mode} label={dockTitle ?? t("world.house.title")} title={dockTitle} closeLabel={t("common.close")}
               fold={mode === "home" ? { id: "house", icon: <House className="size-7" />, openLabel: t("world.house.showMenu"), foldLabel: t("world.house.hideMenu"), dot: Boolean(next && priceOf(next) <= balance) } : undefined}
               onClose={mode === "home" || busy ? undefined : mode === "paint" && room ? () => toMode("room") : goHome}
-              onCover={(part) => { cover.current = part; house.current?.setCover(part); }}>
+              onCover={(part) => { cover.current = part; setCovered(part); house.current?.setCover(part); }}>
               {dock()}
             </GlassDock>
           )}
