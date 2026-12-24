@@ -30,9 +30,10 @@ const wasFolded = (id?: string) => {
  * part of the place, not a pop-up over it; with `onClose` it gets a title bar
  * and a cross. `onCover` tells the scene how much of the stage's foot the card
  * hides (0 to 1), so a camera can keep what matters above it. `fold`: the child
- * can shrink it to a round button in the corner; the choice is kept.
+ * can shrink it to a round button in the corner; the choice is kept. `above`: a
+ * small button that stands on top of the card, or of the round button.
  */
-export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, children }: {
+export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, above, children }: {
   /** What the card is, for a screen reader (the title when there is one). */
   label: string;
   title?: ReactNode;
@@ -40,6 +41,7 @@ export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, ch
   closeLabel?: string;
   onCover?(part: number): void;
   fold?: DockFold;
+  above?: ReactNode;
   children: ReactNode;
 }) {
   const card = useRef<HTMLElement>(null);
@@ -58,6 +60,7 @@ export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, ch
     }
   };
   const corner = useRef<HTMLDivElement>(null);
+  const [tall, setTall] = useState(0);
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
@@ -71,6 +74,7 @@ export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, ch
     const el = card.current;
     if (!el) return;
     const measure = () => {
+      setTall(el.offsetHeight);
       const stage = el.offsetParent?.clientHeight ?? 0;
       if (stage) tell.current?.(Math.max(0, stage - el.offsetTop) / stage);
     };
@@ -87,15 +91,23 @@ export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, ch
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [onClose]);
+  const onTop = above && (
+    <div data-world-hud className={`pointer-events-none absolute inset-x-3 z-10 mx-auto flex justify-end ${folded ? "" : "max-w-md"}`} style={{ bottom: `calc(${folded ? "4.75rem" : `${tall}px + 1.25rem`} + env(safe-area-inset-bottom))` }}>
+      <span className="pointer-events-auto">{above}</span>
+    </div>
+  );
   if (folded && fold) {
     return (
+      <>{onTop}
       <div ref={corner} data-world-hud className="koda-thought absolute right-3 z-10" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
         <FloatingButton glass label={fold.openLabel} icon={fold.icon} open={false} onClick={() => setFolded(false)} />
         {fold.dot && <span aria-hidden className="pointer-events-none absolute right-0 top-0 size-4 rounded-full bg-rose-500 ring-2 ring-white" />}
       </div>
+      </>
     );
   }
   return (
+    <>{onTop}
     <section ref={card} data-world-hud aria-label={label}
       className="koda-thought koda-glass absolute inset-x-3 z-10 mx-auto max-h-[58%] max-w-md overflow-y-auto rounded-[1.75rem] p-2.5 sm:p-3"
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
@@ -114,5 +126,6 @@ export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, ch
       )}
       {children}
     </section>
+    </>
   );
 }

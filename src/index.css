@@ -309,7 +309,8 @@
 .koda-hall-card {
   --koda-surface: #fffdfc;
   --hall-edge: #e3d8ea;
-  inset: calc(var(--hall-scene) - 1.25rem) 1rem calc(0.9rem + env(safe-area-inset-bottom)) 0.5rem;
+  /* The page starts just under Koda's feet. */
+  inset: calc(var(--hall-scene) * 0.77) 1rem calc(0.9rem + env(safe-area-inset-bottom)) 0.5rem;
   max-width: 48rem;
   margin-inline: auto;
   background: linear-gradient(to right, rgba(76, 29, 149, 0.09), transparent 0.9rem) var(--koda-surface);
@@ -323,7 +324,7 @@
 }
 /* Questions need more room than a page does. */
 .koda-hall-reader:not([data-step="read"]) .koda-hall-card {
-  top: calc(var(--hall-scene) - 4rem);
+  top: calc(var(--hall-scene) * 0.62);
 }
 .koda-hall-reader .ui-reader-pagination {
   min-height: 3.75rem;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Armchair, BookOpen, Ear, Egg, Leaf, Library, Music2, Sofa, Table2, Tent, TreeDeciduous, VolumeX, Wind, ZoomIn, ZoomOut } from "lucide-react";
+import { Armchair, BookOpen, ChevronRight, Ear, Egg, Leaf, Library, Music2, Sofa, Table2, Tent, TreeDeciduous, VolumeX, Wind, ZoomIn, ZoomOut } from "lucide-react";
 import { useTodayContext } from "../../components/learn/useToday";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { UIAvatar, UIButton } from "../../components/ui";
@@ -17,9 +17,11 @@ import { minutesToRead } from "../../library/session";
 import { World3D } from "../../skills/kit/world3d/World3D";
 import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { GlassDock } from "../../skills/kit/world3d/ui/GlassDock";
 import { GlassFlashButton } from "../../skills/kit/world3d/ui/GlassFlashButton";
 import { GlassOnlineChip } from "../../skills/kit/world3d/ui/GlassOnlineChip";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
+import { GlassSwitch } from "../../skills/kit/world3d/ui/GlassSwitch";
 import { GLASS_NOTE, glassChip, glassTile } from "../../skills/kit/world3d/ui/glass";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { useCityTime } from "../city/useCityTime";
@@ -46,6 +48,23 @@ const TAKE_LIMIT_MS = 3_500;
 const LANGUAGES: readonly { id: Language; name: string }[] = [{ id: "km", name: "ខ្មែរ" }, { id: "en", name: "English" }];
 const TIMES: readonly (FocusMinutes | null)[] = [...FOCUS_CHOICES, null];
 const FIRST_TIME: FocusMinutes = 10;
+
+/** A category as a card to tap: a peek at its real books, its own colour, how many, and an arrow. */
+function ShelfCard({ shelf, count, onClick }: { shelf: { name: string; colour: string; books: readonly { id: string; picture: string }[] }; count: string; onClick(): void }) {
+  const peek = shelf.books.slice(0, 2);
+  return (
+    <button type="button" onClick={onClick} className="koda-press flex h-full min-h-16 w-full items-center gap-2 rounded-2xl border-2 bg-white/90 p-1.5 text-left shadow-[0_4px_12px_rgba(30,27,75,0.18)] active:bg-white" style={{ borderColor: shelf.colour }}>
+      <span aria-hidden className="flex shrink-0">
+        {peek.map((b, i) => <span key={b.id} className={`relative block h-12 w-9 overflow-hidden rounded-md bg-violet-100 shadow ring-2 ring-white ${i ? "-ml-5 rotate-6" : "z-10"}`}><Picture name={b.picture} cover /></span>)}
+        {!peek.length && <Library className="m-2 size-7" style={{ color: shelf.colour }} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 break-words text-[13px] font-black leading-tight text-ink">{shelf.name}</span>
+        <span className="mt-0.5 flex items-center justify-between text-xs font-bold text-slate-600">{count}<ChevronRight aria-hidden className="size-4 shrink-0 text-violet-700" strokeWidth={3} /></span>
+      </span>
+    </button>
+  );
+}
 
 /**
  * SC15-02 · The library: three floors with a bookcase for each category and others
@@ -151,6 +170,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   const casesKey = JSON.stringify(cases.map((c) => [c.id, c.name, c.colour, c.floor, c.spot, c.books.slice(0, 8)]));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => room.current?.setShelves(cases), [casesKey]);
+  const onFloor = cases.filter((c) => c.floor === floor);
   const atShelf = cases.find((c) => c.id === shelfId);
   const visit = (id: string | null) => {
     setShelfId(id);
@@ -444,34 +464,27 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
             </div>
           )}
           {!shown.mounted && !reading && !going && !taking && !closed && !rest && (
-            <div data-world-hud className="koda-thought absolute inset-x-3 z-10 mx-auto max-w-md space-y-2" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
-              <div className="flex justify-end">
-                <GlassFlashButton icon={whole ? <ZoomIn /> : <ZoomOut />} label={t(whole ? "world.reading.toKoda" : "world.reading.seeAll")} onClick={() => room.current?.seeAll(!whole)} />
-              </div>
-              <nav aria-label={t("world.reading.shelves")} className="koda-glass-strong space-y-2 rounded-[1.5rem] p-2">
-                <div role="group" aria-label={t("world.reading.floor")} className="grid grid-cols-3 gap-1.5">
-                  {LIBRARY_FLOORS.map((f) => (
-                    <button key={f} type="button" aria-pressed={floor === f} onClick={() => floor !== f && goFloor(f)} className={`${glassChip(floor === f)} justify-center`}>{t(`world.reading.floors.${f}`)}</button>
-                  ))}
+            <GlassDock label={t("world.reading.shelves")}
+              fold={{ id: "library", icon: <Library className="size-7" />, openLabel: t("world.house.showMenu"), foldLabel: t("world.house.hideMenu") }}
+              above={<GlassFlashButton icon={whole ? <ZoomIn /> : <ZoomOut />} label={t(whole ? "world.reading.toKoda" : "world.reading.seeAll")} onClick={() => room.current?.seeAll(!whole)} />}>
+              <div className="space-y-2.5">
+                <div className="flex min-h-11 items-center pr-13">
+                  <GlassSwitch label={t("world.reading.floor")} value={floor} onPick={goFloor} items={LIBRARY_FLOORS.map((id) => ({ id, label: t(`world.reading.floors.${id}`) }))} />
                 </div>
-                {cases.some((c) => c.floor === floor) && (
-                  <ul className="flex snap-x gap-2 overflow-x-auto [scrollbar-width:none]">
-                    {cases.filter((c) => c.floor === floor).map((c) => (
-                      <li key={c.id} className="shrink-0 snap-start">
-                        <button type="button" onClick={() => visit(c.id)} className={`${glassTile()} flex min-h-12 items-center gap-2 px-3`}>
-                          <Library aria-hidden className="size-5 shrink-0" style={{ color: c.colour }} />
-                          <span className="whitespace-nowrap text-sm font-bold text-ink">{c.name}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                {onFloor.length > 0 && (
+                  <section aria-labelledby="library-pick-shelf">
+                    <h2 id="library-pick-shelf" className="mb-1.5 pl-1 text-sm font-black text-ink">{t("world.reading.pickShelf")}</h2>
+                    <ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+                      {onFloor.map((c) => <li key={c.id} className="min-w-[10.5rem] flex-1 snap-start"><ShelfCard shelf={c} count={t("library.books", { count: c.all.length })} onClick={() => visit(c.id)} /></li>)}
+                    </ul>
+                  </section>
                 )}
-              </nav>
-              <div className="flex gap-2">
-                <GlassButton primary big className="flex-[2]" icon={<BookOpen />} onClick={() => setOpen("books")}>{t("library.read")}</GlassButton>
-                <GlassButton big className="flex-1" icon={<Leaf />} onClick={() => setOpen("rest")}>{t("world.reading.rest")}</GlassButton>
+                <div className="flex gap-2">
+                  <GlassButton primary big className="flex-[2]" icon={<BookOpen />} onClick={() => setOpen("books")}>{t("library.read")}</GlassButton>
+                  <GlassButton big className="flex-1" icon={<Leaf />} onClick={() => setOpen("rest")}>{t("world.reading.rest")}</GlassButton>
+                </div>
               </div>
-            </div>
+            </GlassDock>
           )}
           {going && (
             <div data-world-hud className="koda-thought absolute inset-x-3 z-10 mx-auto max-w-md" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>

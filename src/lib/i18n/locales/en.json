@@ -9274,7 +9274,8 @@
       "choosing": "Looking around",
       "friendsLeft": "Your friends have gone home.",
       "seeAll": "Whole library",
-      "toKoda": "Back to Koda"
+      "toKoda": "Back to Koda",
+      "pickShelf": "Pick a shelf"
     },
     "run": "Run",
     "letsRun": "Let's run!",

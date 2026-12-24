@@ -154,10 +154,10 @@ it("tells the app while a book or a rest is on, so the daily limit waits for it"
 it("has a shelf for each category in the child's language, and a book from it opens", async () => {
   shelf.books = [book("a", { category: "Animals" }), book("s", { category: "Science" }), book("k", { language: "km", category: "Khmer" })];
   setup();
-  expect(screen.queryByRole("button", { name: "Khmer" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Khmer/ })).toBeNull();
   tap("First floor");
-  expect(screen.queryByRole("button", { name: "Animals" })).toBeNull();
-  tap("Science");
+  expect(screen.queryByRole("button", { name: /^Animals/ })).toBeNull();
+  tap(/^Science/);
   expect(screen.queryByText("Book a")).toBeNull();
   tap(/Book s/);
   tap("Under the tree");
@@ -174,7 +174,7 @@ it("gathers the categories past the last bookcase on it", () => {
   setup();
   tap("Second floor");
   expect(screen.queryByRole("button", { name: "Shelf 20" })).toBeNull();
-  tap("More books");
+  tap(/^More books/);
   expect(screen.getAllByRole("button", { name: /^Book / })).toHaveLength(4);
 });
 
@@ -206,4 +206,15 @@ it("sits me beside a buddy who is here, and tells my buddies my seat only while 
   expect(on.onSpot).toHaveBeenLastCalledWith("sofa");
   tap("leave the book");
   expect(on.onSpot).toHaveBeenLastCalledWith(null);
+});
+
+it("folds the card to one button and opens it again, and shows each category as a card with its books", () => {
+  shelf.books = [book("a", { category: "Animals" }), book("b", { category: "Animals" })];
+  setup();
+  expect(screen.getByRole("button", { name: /^Animals\s*2 books$/ })).toBeTruthy();
+  tap("Hide the menu");
+  expect(screen.queryByText("Pick a shelf")).toBeNull();
+  expect(screen.getByRole("button", { name: "Whole library" })).toBeTruthy();
+  tap("Show the menu");
+  expect(screen.getByText("Pick a shelf")).toBeTruthy();
 });
