@@ -8517,7 +8517,15 @@
       "walkInHelp": "Walk around, try things on and buy.",
       "walkIn": "Walk into the shop",
       "empty": "Nothing here yet. Come back soon!",
-      "yours": "Yours"
+      "yours": "Yours",
+      "seeAll": "Whole shop",
+      "friendsHere": "Friends in the shop",
+      "shopTogether": "Shop together",
+      "shopWith": "Shop with {name}",
+      "things": {
+        "one": "{count} thing",
+        "other": "{count} things"
+      }
     },
     "resetStarter": "Restore starter outfit",
     "kinds": {

@@ -1,6 +1,7 @@
 import { worldStepTarget } from "./world/stepTarget";
 import type { PlanStep } from "./lib/todayPlan";
 import type { ReadingPlace } from "./lib/libraryDesign";
+import type { StoreDepartment } from "./lib/storeDesign";
 import type { PresencePlace } from "./lib/presence/types";
 import { useHouseOn } from "./world/house/houseSwitch";
 import { useOnlinePresence } from "./lib/presence/useOnlinePresence";
@@ -599,7 +600,10 @@ export default function App() {
   const atHouse = Boolean(learner) && houseOn && !visiting && !appClosed && !profileSheetOpen && (activeTab === "koda-home" || (activeTab === "home" && homeView.room));
   /** Where this child sits in the 3D library, so a buddy can come and sit beside them. */
   const [librarySpot, setLibrarySpot] = useState<ReadingPlace | null>(null);
-  const online = useOnlinePresence(learner, session?.deviceId, publicCity, publicLibrary || atHouse);
+  /** The 3D Shop, and the stand they are at there: the same for a buddy who is shopping too. */
+  const publicMall = inMall && !appClosed && !profileSheetOpen;
+  const [mallSpot, setMallSpot] = useState<StoreDepartment | null>(null);
+  const online = useOnlinePresence(learner, session?.deviceId, publicCity, publicLibrary || publicMall || atHouse);
   const publishPresence = online.publish;
   const [publicVisit, setPublicVisit] = useState<{ learner: string; place: PresencePlace }>();
   const [shopPublic, setShopPublic] = useState(true);
@@ -628,10 +632,11 @@ export default function App() {
   useEffect(() => {
     if (publicCity) publishPresence({ state: "idle" });
     else if (publicLibrary) publishPresence({ state: "entered", place: "library", ...(librarySpot ? { spot: librarySpot } : {}) });
+    else if (publicMall) publishPresence({ state: "entered", place: "shop", ...(mallSpot ? { spot: mallSpot } : {}) });
     else if (atHouse) publishPresence({ state: "entered", place: "home" });
     else if (publicPlace) publishPresence({ state: "entered", place: publicPlace });
     else publishPresence({ state: "online" });
-  }, [learner, publicCity, publicLibrary, librarySpot, atHouse, publicPlace, publishPresence]);
+  }, [learner, publicCity, publicLibrary, librarySpot, publicMall, mallSpot, atHouse, publicPlace, publishPresence]);
 
   useEffect(() => {
     if (publicVisit && !publicPlace) setPublicVisit(undefined);
@@ -1749,6 +1754,8 @@ export default function App() {
                 key={session.learnerId}
                 learner={session.learnerId}
                 onBack={leaveMall}
+                online={online}
+                onSpot={setMallSpot}
                 onLearn={() => setActiveTab("home")}
                 onMore={() => {
                   setShopStart(null);

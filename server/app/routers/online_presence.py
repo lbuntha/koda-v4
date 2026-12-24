@@ -1,7 +1,7 @@
 """Online status and public in-app activity between opted-in buddies."""
 
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Literal, get_args
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, Request, Response
@@ -19,6 +19,10 @@ from app.security.policy import canonical_role
 from app.services import dress_up, shop
 from app.services.city_presence import CityPresence, Lease, Place
 from app.settings import settings
+
+Department = Literal["hat", "hair", "glasses", "top", "bag", "pants", "shoes", "companion"]
+#: The 3D places a buddy can be found in, and where in them.
+SPOTS: dict[str | None, tuple[str, ...]] = {"library": get_args(ReadingPlace), "shop": get_args(Department)}
 
 router = APIRouter(prefix="/online-presence", tags=["presence"])
 
@@ -38,7 +42,7 @@ class Appearance(BaseModel):
 class OnlineCommand(Command):
     place: Place | None = None
     appearance: Appearance | None = None
-    spot: ReadingPlace | None = None
+    spot: ReadingPlace | Department | None = None
 
 
 async def public_appearance(db: Db, viewer: "Viewer", appearance: Appearance) -> dict:
@@ -173,11 +177,11 @@ async def publish(viewer: ActiveViewer, request: Request, db: Db):
     body = await read_command(request, OnlineCommand)
     if body.state == "entered" and body.place in ("ai", "sports", "cafe"):
         raise BadRequest("This City destination is closed.")
-    in_library = body.action == "update" and body.state == "entered" and body.place == "library"
-    if body.appearance and not in_library and (body.action != "update" or body.state not in ("idle", "walking", "arrived")):
-        raise BadRequest("Appearance is only available on the street and in the library.")
-    if body.spot and not in_library:
-        raise BadRequest("A seat is only available in the library.")
+    spots = SPOTS.get(body.place, ()) if body.action == "update" and body.state == "entered" else ()
+    if body.appearance and not spots and (body.action != "update" or body.state not in ("idle", "walking", "arrived")):
+        raise BadRequest("Appearance is only available on the street, in the library and in the shop.")
+    if body.spot and body.spot not in spots:
+        raise BadRequest("That spot is not in this place.")
     store: CityPresence = request.app.state.online_presence
     ttl = settings().city_presence_ttl_seconds
     if body.action == "join":

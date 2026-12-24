@@ -7,7 +7,7 @@ import { buildGarment } from "../../skills/kit/world3d/avatar/garments";
 import { bake } from "../../skills/kit/world3d/bake";
 import { createMotions } from "../../skills/kit/world3d/motion/motions";
 import type { PlaceContext } from "../../skills/kit/world3d/World3D";
-import { SPOTS, standsOf } from "./departments";
+import { companySpots, HALL_SPOTS, kodaSpot, SPOTS, standsOf } from "./departments";
 import { DECK, PER_STAND, buildShopRoom, type Stock } from "./shopRoom";
 
 function mall(design: StoreDesign = STORE_DEFAULTS, motion = true) {
@@ -188,5 +188,41 @@ describe("clothes on the shelf", () => {
   it("sells six looks, seven pieces each", () => {
     expect(WEAR_ITEMS).toHaveLength(42);
     expect(new Set(WEAR_ITEMS.map((it) => it.id)).size).toBe(42);
+  });
+});
+
+describe("company in the mall", () => {
+  it("has room beside every stand: on the floor, clear of the stands, the escalator and Koda", () => {
+    const stands = standsOf(STORE_DEFAULTS);
+    const spots = companySpots(stands);
+    expect(new Set(spots.map((s) => s.place)).size).toBe(stands.length);
+    const apart = (floor: number) => spots.filter((s) => s.floor === floor);
+    for (const floor of [0, 1]) for (const [i, a] of apart(floor).entries()) for (const b of apart(floor).slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.place} and ${b.place}`).toBeGreaterThan(0.45);
+    /* Off the escalator at the top: the way stays free. */
+    for (const s of apart(1)) expect(Math.hypot(s.x - 2.75, s.z + 2.2), s.place).toBeGreaterThan(0.52);
+    for (const s of [...spots, ...HALL_SPOTS.map((h) => ({ ...h, floor: 0, place: "" }))]) {
+      const name = `${s.place} ${s.x.toFixed(2)},${s.z.toFixed(2)} floor ${s.floor}`;
+      expect(Math.abs(s.x), name).toBeLessThan(3.75);
+      expect(s.z, name).toBeLessThan(s.floor ? DECK.edge - 0.2 : 5);
+      if (!s.floor) expect(s.x > 2.0 && s.x < 3.5 && s.z > -1.8 && s.z < 2.7, name).toBe(false);
+      for (const d of stands.filter((x) => x.floor === s.floor)) {
+        const along = Math.abs((s.x - d.x) * Math.cos(d.yaw) - (s.z - d.z) * Math.sin(d.yaw));
+        const out = Math.abs((s.x - d.x) * Math.sin(d.yaw) + (s.z - d.z) * Math.cos(d.yaw));
+        expect(along < 1.1 && out < 0.45, `${name} in ${d.id}`).toBe(false);
+        if (d.id === s.place) expect(Math.hypot(kodaSpot(d).x - s.x, kodaSpot(d).z - s.z), name).toBeGreaterThan(0.5);
+      }
+    }
+  });
+
+  it("shows the whole shop and comes back to Koda", () => {
+    const { place, view } = mall();
+    const seen: boolean[] = [];
+    place.onWhole = (w) => seen.push(w);
+    place.seeAll(true);
+    const zoom = view.flyTo.mock.lastCall![1];
+    place.onView!({ zoom } as never);
+    place.seeAll(false);
+    place.onView!({ zoom: 1 } as never);
+    expect(seen).toEqual([true, false]);
   });
 });

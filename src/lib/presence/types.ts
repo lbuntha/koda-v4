@@ -1,6 +1,7 @@
 import type { CityPlaceId } from "../../world/city/places";
 import type { KodaAvatarId } from "../kodaAvatarIds";
 import type { ReadingPlace } from "../libraryDesign";
+import type { StoreDepartment } from "../storeDesign";
 
 export interface CityAppearance {
   avatar: KodaAvatarId;
@@ -11,8 +12,8 @@ export type PresencePlace = CityPlaceId;
 
 export type CityActivity =
   | { state: "idle" }
-  /** `spot`: where they sit in the 3D library. */
-  | { state: "walking" | "arrived" | "entered"; place: PresencePlace; spot?: ReadingPlace };
+  /** `spot`: where they sit in the 3D library, or the stand they are at in the Shop. */
+  | { state: "walking" | "arrived" | "entered"; place: PresencePlace; spot?: ReadingPlace | StoreDepartment };
 
 export type OnlineActivity = CityActivity | { state: "online" };
 

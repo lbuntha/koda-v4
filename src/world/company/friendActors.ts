@@ -4,24 +4,29 @@ import { ShopAPI } from "../../lib/shop";
 import type { RoomKit } from "../../skills/kit/world3d/house/roomKit";
 import { createReader, type Reader } from "../../skills/kit/world3d/avatar/reader";
 import { cityLabels } from "../city/cityLabels";
-import { seatFriends, type LibraryFriend } from "./libraryFriends";
-import { BROWSING, LEVEL, type Seat } from "./libraryPlan";
+import { seatFriends, type CompanySpot, type FriendHere } from "./friendsHere";
 
 const TONE = "#7c3aed";
 const POP_SECONDS = 0.4;
 
-interface Guest { friend: LibraryFriend; key: string; spot: string; floor: number; reader?: Reader; load: AbortController; age: number; tag?: Object3D; x: number; z: number }
+interface Guest { friend: FriendHere; key: string; spot: string; floor: number; reader?: Reader; load: AbortController; age: number; tag?: Object3D; x: number; z: number }
 
 /**
- * Real buddies in the library, each as their own Koda with their name above.
- * They sit in the company's seats (`onSeats` says which, so nobody shares one),
- * or stand by the shelves while they look around.
+ * Real buddies in the same place, each as their own Koda with their name above.
+ * They take the company's spots (`onSeats` says which, so nobody shares one): a
+ * seat in the library, a stand in the Shop. While they look around they stand
+ * at a `browsing` spot on the ground floor.
  */
-export function createHallFriends(kit: RoomKit, { root, camera, host, seats, most, size, onSeats, onCome, onGo }: {
+export function createFriendActors(kit: RoomKit, { root, camera, host, seats, browsing, levels, shopping = false, most, size, onSeats, onCome, onGo }: {
   root: Object3D;
   camera: PerspectiveCamera;
   host?: HTMLElement;
-  seats: readonly Seat[];
+  seats: readonly CompanySpot[];
+  browsing: readonly { x: number; z: number; yaw: number }[];
+  /** How high each floor is. */
+  levels: readonly number[];
+  /** Everyone stands, with nothing in their paws (a shop), instead of reading. */
+  shopping?: boolean;
   /** At most this many are drawn. */
   most: number;
   size: number;
@@ -44,7 +49,7 @@ export function createHallFriends(kit: RoomKit, { root, camera, host, seats, mos
   };
 
   return {
-    set(friends: readonly LibraryFriend[]) {
+    set(friends: readonly FriendHere[]) {
       const shown = friends.slice(0, most);
       sat = seatFriends(shown, seats, sat);
       onSeats(new Set(sat.values()));
@@ -52,7 +57,7 @@ export function createHallFriends(kit: RoomKit, { root, camera, host, seats, mos
       let standing = 0;
       for (const friend of shown) {
         const n = sat.get(friend.id);
-        const at = n === undefined ? { ...BROWSING[standing++ % BROWSING.length], y: 0, floor: 0 } : seats[n];
+        const at = n === undefined ? { ...browsing[standing++ % browsing.length], y: 0, floor: 0 } : seats[n];
         const spot = n === undefined ? `by:${at.x}` : `seat:${n}`;
         const key = JSON.stringify([friend.avatar, friend.items, friend.name, spot]);
         const old = guests.get(friend.id);
@@ -61,15 +66,15 @@ export function createHallFriends(kit: RoomKit, { root, camera, host, seats, mos
         const guest: Guest = { friend, key, spot, floor: at.floor, load: new AbortController(), age: 0, x: at.x, z: at.z };
         guests.set(friend.id, guest);
         const outfit = outfitFromItems(friend.items.map((id) => ShopAPI.item(id)));
-        void createReader(kit, { avatar: friend.avatar, outfit, standing: n === undefined, book: TONE }, guest.load.signal, guests.size).catch(() => null).then((reader) => {
+        void createReader(kit, { avatar: friend.avatar, outfit, standing: shopping || n === undefined, book: shopping ? null : TONE }, guest.load.signal, guests.size).catch(() => null).then((reader) => {
           if (guest.load.signal.aborted) return reader?.dispose();
           if (!reader) return;
           guest.reader = reader;
-          reader.root.position.set(at.x, at.y + LEVEL[at.floor], at.z);
+          reader.root.position.set(at.x, at.y + levels[at.floor], at.z);
           reader.root.rotation.y = at.yaw;
           reader.root.scale.setScalar(kit.motion ? 0.01 : size);
           root.add(reader.root);
-          guest.tag = labels.add(friend.name, TONE, n === undefined ? 1.75 : 1.4);
+          guest.tag = labels.add(friend.name, TONE, shopping || n === undefined ? 1.75 : 1.4);
           reader.root.add(guest.tag);
           onCome(friend.id, reader.root, at);
         });

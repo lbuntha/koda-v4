@@ -9,8 +9,8 @@ const EMPTY: OnlineFriend[] = [];
 /** Admin-set check gaps in seconds (Admin → Koda World), with the server's defaults. */
 export interface PresenceIntervals { city: number; outside: number; sharingOff: number }
 export const DEFAULT_INTERVALS: PresenceIntervals = { city: 1, outside: 15, sharingOff: 300 };
-/** Buddies in the 3D library only come, sit and go: seconds between checks there. Under the server's "away" limit. */
-const LIBRARY_SECONDS = 3;
+/** Buddies in the 3D library or the Shop only come, stop somewhere and go: seconds between checks there. Under the server's "away" limit. */
+const ROOM_SECONDS = 3;
 /** Saving the sharing choice on this phone fires this, so the check runs at once. */
 export const PRESENCE_SETTINGS_EVENT = "koda:presence-settings";
 
@@ -37,7 +37,7 @@ export function cityVisitors(friends: readonly OnlineFriend[]): CityFriend[] {
   return friends.filter((friend): friend is OnlineFriend & CityFriend => !friend.away && friend.state !== "online");
 }
 
-export function useOnlinePresence(learner?: string | null, device?: string | null, inCity = false, inLibrary = false) {
+export function useOnlinePresence(learner?: string | null, device?: string | null, inCity = false, inRoom = false) {
   const [enabled, setEnabled] = useState(false);
   const intervals = useRef<PresenceIntervals>(DEFAULT_INTERVALS);
   const [connection, setConnection] = useState<PresenceConnection>("unavailable");
@@ -47,8 +47,8 @@ export function useOnlinePresence(learner?: string | null, device?: string | nul
   const offered = useRef(new Set<string>());
   const visibleCity = useRef(inCity);
   visibleCity.current = inCity;
-  const visibleLibrary = useRef(inLibrary);
-  visibleLibrary.current = inLibrary;
+  const visibleRoom = useRef(inRoom);
+  visibleRoom.current = inRoom;
 
   useEffect(() => {
     if (!learner || !device) return;
@@ -84,9 +84,9 @@ export function useOnlinePresence(learner?: string | null, device?: string | nul
       {
         online: true,
         status: setConnection,
-        /* Still sitting in the library after a lost connection: say so again. */
-        resume: () => visibleLibrary.current ? activity.current : { state: visibleCity.current ? "idle" : "online" },
-        pollMs: () => (visibleCity.current ? intervals.current.city : visibleLibrary.current ? Math.min(LIBRARY_SECONDS, intervals.current.outside) : intervals.current.outside) * 1000,
+        /* Still in the library or the Shop after a lost connection: say so again. */
+        resume: () => visibleRoom.current ? activity.current : { state: visibleCity.current ? "idle" : "online" },
+        pollMs: () => (visibleCity.current ? intervals.current.city : visibleRoom.current ? Math.min(ROOM_SECONDS, intervals.current.outside) : intervals.current.outside) * 1000,
         sharingOffMs: () => intervals.current.sharingOff * 1000,
         appearance: () => myAppearance(learner),
       },
@@ -101,8 +101,8 @@ export function useOnlinePresence(learner?: string | null, device?: string | nul
 
   // Walking into the City checks at once instead of waiting out the slow gap.
   useEffect(() => {
-    if (inCity || inLibrary) client.current?.wake();
-  }, [inCity, inLibrary]);
+    if (inCity || inRoom) client.current?.wake();
+  }, [inCity, inRoom]);
 
   useEffect(() => {
     const wake = () => client.current?.wake();

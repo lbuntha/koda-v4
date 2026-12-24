@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Shirt, ArrowDown, ArrowUp, Music2, ShoppingBag, Sparkles, Store, UserRound, VolumeX } from "lucide-react";
+import { BookOpen, Shirt, Music2, ShoppingBag, Sparkles, Store, UserRound, VolumeX, ZoomIn, ZoomOut } from "lucide-react";
 import { KodaFace } from "../../components/KodaFace";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { TryOnRoom } from "../../components/shop/TryOnRoom";
@@ -11,15 +11,23 @@ import { formatNumber, useT } from "../../lib/i18n";
 import { kodaAvatarId } from "../../lib/kodaAvatarIds";
 import { World3D } from "../../skills/kit/world3d/World3D";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
+import { GlassDock } from "../../skills/kit/world3d/ui/GlassDock";
 import { GlassEmpty } from "../../skills/kit/world3d/ui/GlassEmpty";
+import { GlassFlashButton } from "../../skills/kit/world3d/ui/GlassFlashButton";
+import { GlassOnlineChip } from "../../skills/kit/world3d/ui/GlassOnlineChip";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
-import { GLASS_TEXT, glassChip, glassTile } from "../../skills/kit/world3d/ui/glass";
+import { GlassPeekCard, PEEK_ITEM, PEEK_ROW } from "../../skills/kit/world3d/ui/GlassPeekCard";
+import { GlassSwitch } from "../../skills/kit/world3d/ui/GlassSwitch";
+import { GLASS_TEXT, glassTile } from "../../skills/kit/world3d/ui/glass";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
-import { STORE_DEFAULTS, STORE_FLOORS, type StoreDesign, type StoreFloor } from "../../lib/storeDesign";
+import { STORE_DEFAULTS, STORE_FLOORS, type StoreDepartment, type StoreDesign, type StoreFloor } from "../../lib/storeDesign";
 import { useShop } from "../../lib/shop";
+import type { OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
+import { FriendsHereList } from "../company/FriendsHereList";
+import { useFriendsHere } from "../company/friendsHere";
 import { DEPARTMENT_TINT, standsOf } from "./departments";
 import { useShopMusic } from "./useShopMusic";
 import { buildShopRoom, type ShopRoomHandle, type Stock } from "./shopRoom";
@@ -38,13 +46,17 @@ function DepartmentIcon({ id, colour, className }: { id: Slot; colour: string; c
  * checks. Everything that is not worn (frames, banners, gifts) is on the
  * Shop page, one tap away.
  */
-export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
+export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot }: {
   learner: string;
   onBack(): void;
   /** The Shop page: frames, banners, sharing, rewards. */
   onMore(): void;
   /** Not enough coins: to Home and today's lessons, where coins are earned. */
   onLearn(): void;
+  /** Approved buddies who share with this child: the ones in the Shop walk about here too. */
+  online?: OnlinePresenceView;
+  /** The stand this child is at, for those buddies to see; null: looking around. */
+  onSpot?(spot: StoreDepartment | null): void;
 }) {
   const { t } = useT();
   const name = useItemName();
@@ -58,6 +70,16 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
   const [walked, setWalked] = useState(false);
   const [dressing, setDressing] = useState(false);
   const shown = usePresence(at);
+  /** The child is looking at both floors at once. */
+  const [whole, setWhole] = useState(false);
+  const friends = useFriendsHere<StoreDepartment>(online, "shop", t("world.city.friend"));
+  useEffect(() => room.current?.setFriends(friends), [friends]);
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const friendsShown = usePresence(friendsOpen);
+  useEffect(() => {
+    onSpot?.(at);
+    return () => { onSpot?.(null); };
+  }, [at, onSpot]);
   const design: StoreDesign = useShop().store ?? STORE_DEFAULTS;
   /* The music is no part of the building: changing it must not build the shop again. */
   const designKey = JSON.stringify([design.look, design.stands]);
@@ -91,6 +113,7 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
   const visit = (id: Slot | null) => {
     if (paying) return;
     if (reviewing) closet.cancel();
+    setFriendsOpen(false);
     if (id) setFloor(stands.find((s) => s.id === id)?.floor ?? 0);
     setAt(id);
   };
@@ -98,6 +121,7 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
     if (paying) return;
     if (reviewing) closet.cancel();
     setAt(null);
+    setFriendsOpen(false);
     setFloor(next);
     room.current?.goFloor(next);
   };
@@ -109,10 +133,15 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
   const back = () => {
     if (paying) return;
     if (reviewing) closet.cancel();
+    else if (friendsOpen) setFriendsOpen(false);
     else if (at) setAt(null);
     else onBack();
   };
   const onPick = (id: string) => {
+    if (id.startsWith("friend:")) {
+      if (at || paying) return;
+      return setFriendsOpen(true);
+    }
     if (id === "ground") setWalked(true);
     if (id === "escalator" && !at) goFloor(floor ? 0 : 1);
     if (id.startsWith("dept:")) visit(id.slice(5) as Slot);
@@ -188,6 +217,10 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
 
   return (
     <WorldScreen title={t("shop.room.title")} hideTitle onBack={back} backLabel={t("world.home.back")} tint="#efe9ff" testId="shop-room"
+      lead={friends.length > 0 && (
+        <span className="pointer-events-auto"><GlassOnlineChip testId="shop-friends" text={t("world.reading.friendsCount", { count: num(friends.length) })} label={t("shop.room.friendsHere")}
+          expanded={friendsOpen} onClick={() => { if (paying) return; if (!friendsOpen) visit(null); setFriendsOpen(!friendsOpen); }} /></span>
+      )}
       action={<>
         <span data-testid="shop-balance" className="koda-glass flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-black tabular-nums text-ink">
           <UIRewardIcon kind="coins" size={18} />{num(balance)}
@@ -204,38 +237,49 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
               loading={<WorldLoading />} fallback={<div className="grid h-full place-items-center bg-gradient-to-b from-violet-100 to-violet-50 pb-64 pt-16"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={closet.avatar} outfit={outfit} /></div></div>}
               onReady={(handle) => {
                 room.current = handle;
+                setWhole(false);
+                handle.onWhole = setWhole;
+                handle.setFriends(friends);
                 handle.setStock(stock);
                 handle.visit(at);
                 handle.show(lifted);
               }} />
           </div>
-          {!shown.mounted && (
-            <nav data-world-hud aria-label={t("shop.room.ask")} className="koda-thought koda-glass-strong absolute inset-x-3 z-10 mx-auto max-w-md space-y-2 rounded-[1.75rem] p-3" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
-              <div className="flex items-center gap-1.5">
-                {STORE_FLOORS.map((f) => (
-                  <button key={f} type="button" aria-pressed={floor === f} onClick={() => floor !== f && goFloor(f)} className={`${glassChip(floor === f)} flex-1 justify-center`}>
-                    {f ? <ArrowUp aria-hidden className="size-4" /> : <ArrowDown aria-hidden className="size-4" />}{t(`shop.room.floors.${f}`)}
-                  </button>
-                ))}
-              </div>
-              <ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-                {stands.filter((s) => s.floor === floor).map(({ id, colour }) => (
-                  <li key={id} className="min-w-[4.75rem] flex-1 snap-start">
-                    <button type="button" onClick={() => visit(id)} className={`${glassTile()} flex min-h-20 w-full flex-col items-center justify-center gap-1 px-1 py-2`}>
-                      <DepartmentIcon id={id} colour={colour} className="size-9" />
-                      <span className="text-[13px] font-bold leading-tight text-ink">{t(`shop.kinds.${id}`)}</span>
-                    </button>
-                  </li>
-                ))}
-                <li className="min-w-[4.75rem] flex-1 snap-start">
-                  <button type="button" onClick={onMore} className={`${glassTile()} flex min-h-20 w-full flex-col items-center justify-center gap-1 px-1 py-2`}>
-                    <Store aria-hidden className="size-8 text-violet-700" />
-                    <span className="text-center text-[13px] font-bold leading-tight text-ink">{t("shop.room.more")}</span>
-                  </button>
-                </li>
-              </ul>
-              {!walked && <p className="text-center text-xs font-bold text-slate-700">{t("shop.room.walk")}</p>}
-            </nav>
+          {!shown.mounted && !friendsShown.mounted && (
+            <GlassDock label={t("shop.room.title")}
+              fold={{ id: "shop", icon: <Store className="size-7" />, openLabel: t("world.house.showMenu"), foldLabel: t("world.house.hideMenu") }}
+              above={<GlassFlashButton icon={whole ? <ZoomIn /> : <ZoomOut />} label={t(whole ? "world.reading.toKoda" : "shop.room.seeAll")} onClick={() => room.current?.seeAll(!whole)} />}>
+              <nav aria-label={t("shop.room.ask")} className="space-y-2.5">
+                <div className="flex min-h-11 items-center pr-13">
+                  <GlassSwitch label={t("world.reading.floor")} value={floor} onPick={goFloor} items={STORE_FLOORS.map((id) => ({ id, label: t(`shop.room.floors.${id}`) }))} />
+                </div>
+                <div>
+                  <h2 className="mb-1.5 pl-1 text-sm font-black text-ink">{t("shop.room.ask")}</h2>
+                  <ul className={PEEK_ROW}>
+                    {stands.filter((s) => s.floor === floor).map(({ id, colour }) => (
+                      <li key={id} className={PEEK_ITEM}>
+                        <GlassPeekCard name={t(`shop.kinds.${id}`)} colour={colour} picture={<DepartmentIcon id={id} colour={colour} className="size-11" />}
+                          note={t("shop.room.things", { count: all.filter((it) => it.kind === id).length })} onClick={() => visit(id)} />
+                      </li>
+                    ))}
+                    <li className={PEEK_ITEM}>
+                      <GlassPeekCard name={t("shop.room.more")} colour="#7c3aed" picture={<Store className="m-1 size-9 text-violet-700" />} onClick={onMore} />
+                    </li>
+                  </ul>
+                </div>
+                {!walked && <p className="text-center text-xs font-bold text-slate-700">{t("shop.room.walk")}</p>}
+              </nav>
+            </GlassDock>
+          )}
+          {friendsShown.mounted && (
+            <GlassPanel key="friends" title={t("shop.room.friendsHere")} closeLabel={t("common.close")} leaving={friendsShown.leaving} onClose={() => setFriendsOpen(false)}>
+              <FriendsHereList friends={friends} looking={t("world.reading.choosing")} empty={t("world.reading.friendsLeft")}
+                join={t("shop.room.shopTogether")} joinLabel={(who) => t("shop.room.shopWith", { name: who })} onJoin={(f) => f.place && visit(f.place)}
+                where={(spot) => {
+                  const its = stands.find((x) => x.id === spot);
+                  return its ? `${t(`shop.kinds.${its.id}`)} · ${t(`shop.room.floors.${its.floor}`)}` : null;
+                }} />
+            </GlassPanel>
           )}
           {shown.mounted && (
             <GlassPanel key={shown.mounted} title={t(`shop.kinds.${shown.mounted}`)} closeLabel={t("common.close")} leaving={shown.leaving} onClose={back}

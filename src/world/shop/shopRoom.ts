@@ -1,6 +1,6 @@
 import type { Group, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { kodaAvatarId } from "../../lib/kodaAvatarIds";
+import { KODA_AVATAR_IDS, kodaAvatarId } from "../../lib/kodaAvatarIds";
 import { KODA_PORTRAITS } from "../../assets/models/kodaAvatars";
 import type { Wearable, WearableStyle } from "../../lib/wardrobe";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
@@ -12,9 +12,14 @@ import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
 import { buildPottedPlant } from "../../skills/kit/world3d/props/readingNook";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import type { Slot } from "../../components/shop/useDressUp";
-import type { StoreDesign, StoreFloor } from "../../lib/storeDesign";
+import type { StoreDepartment, StoreDesign, StoreFloor } from "../../lib/storeDesign";
 import { floorRoute } from "../../skills/kit/world3d/activities/floorRoute";
-import { LOOKS, standsOf, type Stand } from "./departments";
+import { createReader, type Reader } from "../../skills/kit/world3d/avatar/reader";
+import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
+import { companyOutfit } from "../company/companyOutfit";
+import { createFriendActors } from "../company/friendActors";
+import type { FriendHere } from "../company/friendsHere";
+import { companySpots, HALL_SPOTS, kodaSpot, LOOKS, standsOf, type Stand } from "./departments";
 
 /** One thing on a stand: a shop item, plus what its tag says. */
 export interface Stock {
@@ -42,6 +47,12 @@ export interface ShopRoomHandle extends PlaceHandle {
   goFloor(floor: StoreFloor): void;
   /** This thing comes off the shelf and turns, so the child can see all of it. */
   show(id: string | null): void;
+  /** All the way out: the whole shop; or back to Koda. */
+  seeAll(on: boolean): void;
+  /** Told when the child has zoomed out to the whole shop, and when not. */
+  onWhole?(whole: boolean): void;
+  /** The buddies here now, by the stands they are at. A tap on one gives `friend:<id>`. */
+  setFriends(friends: readonly FriendHere<StoreDepartment>[]): void;
   /** Just bought: a happy jump. */
   cheer(): void;
 }
@@ -65,6 +76,9 @@ const COLS = 3;
 const SHELVES = [1.22, 0.5] as const;
 export const PER_STAND = COLS * SHELVES.length;
 const ZOOM = 1.85;
+/** All the way out: both floors; and out past which it is the whole shop the child is looking at. */
+const WHOLE_ZOOM = 0.55;
+const WHOLE_FROM = 0.76;
 
 /** A point given from a stand's own middle (`along` it, `out` in front of it), in the room. */
 export const fromStand = (d: Stand, along: number, out: number) => ({
@@ -73,7 +87,7 @@ export const fromStand = (d: Stand, along: number, out: number) => ({
   z: d.z - Math.sin(d.yaw) * along + Math.cos(d.yaw) * out,
 });
 
-export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle> => ({ three, scene, camera, motion, avatar, motions, view }) => {
+export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle> => ({ three, scene, camera, motion, avatar, motions, view, host }) => {
   const { BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry } = three;
   const DEPARTMENTS = standsOf(design);
   const departmentOf = (kind: string) => DEPARTMENTS.find((d) => d.id === kind);
@@ -442,6 +456,74 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
       ]),
     ],
   }));
+
+  /* Company: the shopkeeper at the till and others looking round, one at a time once the shop is up, each in shop clothes. */
+  const gone = new AbortController();
+  const spots = companySpots(DEPARTMENTS);
+  const company: Reader[] = [];
+  /** Who stands where: Koda walks round them, and nobody stands between the eye and a stand. */
+  const standing: { object: Object3D; x: number; z: number; floor: number; place?: string; solid: { x: number; z: number; r: number } }[] = [];
+  const stand = (object: Object3D, at: { x: number; z: number; floor: number }) => {
+    const solid = { x: at.x, z: at.z, r: 0.2 };
+    standing.push({ object, x: at.x, z: at.z, floor: at.floor, place: spots.find((s) => s.floor === at.floor && s.x === at.x && s.z === at.z)?.place, solid });
+    FLOORS[at.floor].solids.push(solid);
+  };
+  const leave = (object: Object3D) => {
+    const i = standing.findIndex((s) => s.object === object);
+    if (i < 0) return;
+    const [{ floor, solid }] = standing.splice(i, 1);
+    FLOORS[floor].solids.splice(FLOORS[floor].solids.indexOf(solid), 1);
+  };
+  /* Real buddies come first: whoever of the company is in their spot goes. */
+  let friendSpots: ReadonlySet<number> = new Set();
+  const companyAt = new Map<number, { one: Reader; here: boolean }>();
+  const makeRoom = (spot: number) => {
+    const c = companyAt.get(spot);
+    const here = !friendSpots.has(spot);
+    if (!c || c.here === here) return;
+    c.here = c.one.root.visible = here;
+    if (here) stand(c.one.root, spots[spot]);
+    else leave(c.one.root);
+  };
+  const friends = createFriendActors(kit, {
+    root, camera, host, seats: spots, browsing: HALL_SPOTS, levels: LEVEL, shopping: true, most: lowMemoryDevice() ? 4 : 8, size: KODA,
+    onSeats(taken) {
+      friendSpots = taken;
+      for (const spot of companyAt.keys()) makeRoom(spot);
+    },
+    onCome(id, object, at) {
+      stand(object, at);
+      targets.set(`friend:${id}`, object);
+    },
+    onGo(id, object) {
+      leave(object);
+      targets.delete(`friend:${id}`);
+    },
+  });
+  const invite = async () => {
+    const n = DEPARTMENTS.length;
+    const others = [...new Set((lowMemoryDevice() ? [1] : [1, Math.floor(n / 2), n - 1]).filter((i) => i > 0 && i < n))];
+    const people = [
+      { x: TILL.x - 0.52, z: TILL.z + 0.1, yaw: Math.PI / 2, floor: 0, spot: -1 },
+      ...others.map((spot) => ({ ...spots[spot], spot })),
+    ];
+    for (const [i, p] of people.entries()) {
+      const one = await createReader(kit, { avatar: KODA_AVATAR_IDS[(i * 3 + 2) % KODA_AVATAR_IDS.length], outfit: companyOutfit(i + 2), book: null, standing: true }, gone.signal, i).catch(() => null);
+      if (gone.signal.aborted) return one?.dispose();
+      if (!one) continue;
+      one.root.position.set(p.x, LEVEL[p.floor], p.z);
+      one.root.rotation.y = p.yaw;
+      one.root.scale.setScalar(KODA);
+      root.add(one.root);
+      company.push(one);
+      if (p.spot < 0) continue;
+      companyAt.set(p.spot, { one, here: false });
+      makeRoom(p.spot);
+      if (friendSpots.has(p.spot)) one.root.visible = false;
+    }
+  };
+  void invite();
+
   let level: StoreFloor = 0;
   const stepOnto = (floor: StoreFloor) => {
     level = floor;
@@ -505,20 +587,47 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
   /** The view goes along with Koda, except while it rests on a stand. */
   let withKoda = true;
   let lit = 0;
-  return {
+  let whole = false;
+  const eye = () => {
+    const p = koda.pose();
+    return { x: p.x * 0.72, y: p.y + LOOK_UP, z: p.z };
+  };
+  const clearTheView = () => {
+    const d = !withKoda && here && departmentOf(here);
+    for (const s of standing) {
+      /* Who is at this stand stays beside Koda. */
+      if (!d || s.floor !== d.floor || s.place === d.id) {
+        s.object.visible = true;
+        continue;
+      }
+      /* How near the line from the eye to the stand they are. */
+      const from = camera.position;
+      const dx = d.x - from.x, dz = d.z - from.z;
+      const k = Math.max(-0.1, Math.min(0.85, ((s.x - from.x) * dx + (s.z - from.z) * dz) / (dx * dx + dz * dz || 1)));
+      s.object.visible = Math.hypot(from.x + dx * k - s.x, from.z + dz * k - s.z) > 0.85;
+    }
+  };
+  const handle: ShopRoomHandle = {
     pickables: () => targets,
     backdrops: () => backdrops,
     frame: 0.86,
     orbit: {
       target: VIEW.at, yawLimit: 0.7, minPitch: 0.04, maxPitch: 0.42,
-      zoom: { min: 0.8, max: 3 }, bounds: { minX: -3, maxX: 3, minZ: -6, maxZ: 4 }, ceiling: ROOM.height - 0.25,
+      zoom: { min: WHOLE_ZOOM, max: 3 }, whole: { x: 0, y: 2.9, z: -0.6 }, bounds: { minX: -3, maxX: 3, minZ: -6, maxZ: 4 }, ceiling: ROOM.height - 0.25,
     },
     floorHeight: () => LEVEL[level],
-    follow() {
-      if (!withKoda) return null;
-      const p = koda.pose();
-      return { x: p.x * 0.72, y: p.y + LOOK_UP, z: p.z };
+    onView({ zoom }) {
+      if (whole === zoom < WHOLE_FROM) return;
+      whole = !whole;
+      handle.onWhole?.(whole);
     },
+    seeAll(on) {
+      here = null;
+      withKoda = true;
+      view.flyTo(eye(), on ? WHOLE_ZOOM : 1, 0);
+    },
+    setFriends: (next) => friends.set(next),
+    follow: () => (withKoda ? eye() : null),
     setStock(next) {
       stock = next;
       restock();
@@ -528,25 +637,26 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
       here = id;
       const d = id && departmentOf(id);
       if (!d) {
-        const p = koda.pose();
         withKoda = true;
         koda.restFacing(0);
-        view.flyTo({ x: p.x * 0.72, y: p.y + LOOK_UP, z: p.z }, 1, 0);
+        view.flyTo(eye(), 1, 0);
         return;
       }
       /* The view stays with Koda until they are on the right floor, then settles on the stand and Koda beside it. */
       withKoda = true;
       const yaw = d.yaw * 0.86;
-      const spot = fromStand(d, d.side * 0.5, 0.45);
-      void goTo(fromStand(d, d.side * 1.24, 0.72), d.floor, yaw, () => {
+      void goTo(kodaSpot(d), d.floor, yaw, () => {
         withKoda = false;
-        view.flyTo({ ...spot, y: spot.y + 0.42 }, ZOOM, yaw);
+        /* Someone beside Koda: a little wider, so all of them are in the picture. */
+        const together = standing.some((s) => s.place === d.id);
+        const spot = fromStand(d, d.side * (together ? 0.72 : 0.5), 0.45);
+        view.flyTo({ ...spot, y: spot.y + 0.42 }, together ? ZOOM * 0.84 : ZOOM, yaw);
       });
     },
     goFloor(floor) {
       here = null;
       withKoda = true;
-      view.flyTo({ x: koda.pose().x * 0.72, y: koda.pose().y + LOOK_UP, z: koda.pose().z }, 1, 0);
+      view.flyTo(eye(), 1, 0);
       void goTo(floor ? { x: -0.3, z: -2.9 } : MIDDLE, floor, 0);
     },
     show(id) {
@@ -580,6 +690,9 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
       return true;
     },
     update(dt) {
+      clearTheView();
+      for (const one of company) one.update(dt);
+      friends.update(dt, whole ? null : level);
       const next = waiting.shift();
       if (next) put(next);
       for (const thing of shelf.values()) {
@@ -601,10 +714,14 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
       driveAvatar(avatar, { ...pose, x: pose.x / KODA, y: pose.y / KODA, z: pose.z / KODA });
     },
     dispose() {
+      gone.abort();
+      friends.dispose();
+      for (const one of company) one.dispose();
       for (const thing of [...shelf.values()]) drop(thing);
       small.remove(avatar.root);
       scene.remove(root);
       disposeTree(root);
     },
   };
+  return handle;
 };

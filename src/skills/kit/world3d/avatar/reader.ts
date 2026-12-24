@@ -25,8 +25,9 @@ export interface Reader {
 export interface ReaderLook {
   avatar: KodaAvatarId;
   outfit?: Outfit;
-  book?: string;
-  /** Standing behind a desk instead of sitting. */
+  /** The cover's colour; null: nothing in the paws, looking round (someone in a shop). */
+  book?: string | null;
+  /** Standing (behind a desk, by a shelf) instead of sitting. */
   standing?: boolean;
 }
 
@@ -46,7 +47,7 @@ export async function createReader(kit: RoomKit, { avatar, outfit, book = "#7c3a
     return null;
   }
   const hold = readingHold(handsOf(three, model.root), 1);
-  model.setPose({ sit: standing ? 0 : 1, arms: hold.arms });
+  model.setPose({ sit: standing ? 0 : 1, ...(book ? { arms: hold.arms } : {}) });
   /* The pose moves the model's own root: bake from a holder, so that is kept. */
   const holder = new three.Group();
   holder.add(model.root);
@@ -63,18 +64,22 @@ export async function createReader(kit: RoomKit, { avatar, outfit, book = "#7c3a
   neck.add(bake(face));
   body.add(bake(holder), neck);
   /* kit.group() hangs a new piece on the room: the book moves into the paws. */
-  const size = (hold.span - 0.04) / 1.96;
-  const pages = bake(buildOpenBook(kit, { cover: book, size }).root);
-  pages.position.set(...hold.at);
-  pages.position.y += model.root.position.y;
-  pages.rotation.set(hold.tilt, 0, 0);
-  body.add(pages);
+  if (book) {
+    const size = (hold.span - 0.04) / 1.96;
+    const pages = bake(buildOpenBook(kit, { cover: book, size }).root);
+    pages.position.set(...hold.at);
+    pages.position.y += model.root.position.y;
+    pages.rotation.set(hold.tilt, 0, 0);
+    body.add(pages);
+  }
 
   let clock = seed * 3.7;
   let up = 0;
   const draw = () => {
     const k = up > 0 ? Math.sin(Math.min(1, (LOOK_SECONDS - up) / 0.5, up / 0.5) * (Math.PI / 2)) : 0;
-    neck.rotation.set(tilt + 0.34 * (1 - k), motion ? (1 - k) * 0.08 * Math.sin(clock * 1.2) : 0, 0);
+    /* Without a book: a slow look along the shelves, and straight at whoever tapped. */
+    if (!book) neck.rotation.set(tilt + 0.05, motion ? (1 - k) * 0.42 * Math.sin(clock * 0.45) : 0, 0);
+    else neck.rotation.set(tilt + 0.34 * (1 - k), motion ? (1 - k) * 0.08 * Math.sin(clock * 1.2) : 0, 0);
     if (motion) body.scale.y = 1 + 0.006 * Math.sin(clock * 1.6);
   };
   draw();

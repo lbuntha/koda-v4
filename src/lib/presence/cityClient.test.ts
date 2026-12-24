@@ -140,7 +140,7 @@ describe("City polling", () => {
     expect(responses).toHaveBeenCalledTimes(2);
   });
 
-  it("shares the equipped appearance only during street activity", async () => {
+  it("shares the equipped appearance only on the street, in the library and in the Shop", async () => {
     const appearance = { avatar: "fox", items: ["cap"] } as const;
     responses.mockResolvedValueOnce({ version: 1, generation: "local" }).mockResolvedValue(snapshot);
     client = openCityPresence("learner", "device", show, {
@@ -150,9 +150,12 @@ describe("City polling", () => {
     client.publish({ state: "walking", place: "shop" });
     await vi.advanceTimersByTimeAsync(10);
     expect(responses.mock.calls[1][1]?.body).toMatchObject({ appearance });
-    client.publish({ state: "entered", place: "shop" });
+    client.publish({ state: "entered", place: "school" });
     await vi.advanceTimersByTimeAsync(10);
     expect(JSON.stringify(responses.mock.calls[3][1]?.body)).not.toContain("appearance");
+    client.publish({ state: "entered", place: "shop", spot: "hat" });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(responses.mock.calls.map((c) => c[1]?.body)).toContainEqual(expect.objectContaining({ place: "shop", spot: "hat", appearance }));
   });
 
   it("sends away immediately on hide and a keepalive leave if the page closes", async () => {

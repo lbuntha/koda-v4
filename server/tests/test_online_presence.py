@@ -216,6 +216,24 @@ async def test_a_library_seat_and_look_reach_only_buddies_who_share_activity(cli
     assert hidden["state"] == "online" and not {"place", "spot", "appearance"} & set(hidden)
 
 
+async def test_a_shop_stand_and_look_reach_buddies_and_only_shop_stands_are_allowed(client, db, signup_body, monkeypatch):
+    monkeypatch.setattr(settings(), "online_presence_enabled", True)
+    first, second = await two_learners(client, signup_body)
+    await connect(client, first, second)
+    await share(client, first)
+    await share(client, second)
+    a, b = first[2], second[2]
+    ag, bg = await join(client, a), await join(client, b)
+    await db.leaderboard_privacy.insert_one({"_id": first[1]["id"], "familyId": first[0]["familyId"], "sharingEnabled": True})
+    look = {"avatar": "fox", "items": []}
+    here = {"generation": ag, "state": "entered", "place": "shop"}
+    for wrong in ({**here, "spot": "tree"}, {**here, "place": "library", "spot": "hat"}):
+        assert (await post(client, a, "update", sequence=1, **wrong)).status_code == 400
+    assert (await post(client, a, "update", sequence=1, **here, spot="hat", appearance=look)).status_code == 204
+    seen = (await guests(client, b, bg))[0]
+    assert (seen["place"], seen["spot"], seen["appearance"]) == ("shop", "hat", look)
+
+
 async def test_availability_gives_admin_set_check_gaps(client, db, monkeypatch):
     monkeypatch.setattr(settings(), "online_presence_enabled", True)
     assert (await client.get(f"{PATH}/availability")).json() == {

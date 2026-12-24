@@ -2,9 +2,11 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LIBRARY_DEFAULTS } from "../../lib/libraryDesign";
 import type { OnlineFriend } from "../../lib/presence/types";
-import { GRACE_MS, libraryFriends, seatFriends, useLibraryFriends } from "./libraryFriends";
-import { cornersOf, readerSeats } from "./libraryPlan";
+import { cornersOf, readerSeats } from "../reading/libraryPlan";
+import { friendsAt, GRACE_MS, seatFriends, useFriendsHere } from "./friendsHere";
 
+const libraryFriends = (friends: OnlineFriend[], unnamed: string) => friendsAt(friends, "library", unnamed);
+const useLibraryFriends = (view: Parameters<typeof useFriendsHere>[0], unnamed: string) => useFriendsHere(view, "library", unnamed);
 const seats = readerSeats(cornersOf(LIBRARY_DEFAULTS), Infinity);
 const buddy = (id: string, extra: object = {}) => ({ id, generation: "g", revision: 1, away: false, state: "entered", place: "library", nickname: id, spot: "tree", appearance: { avatar: "fox", items: ["cap"] }, ...extra }) as OnlineFriend;
 

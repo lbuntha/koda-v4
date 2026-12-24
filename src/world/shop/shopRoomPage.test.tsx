@@ -30,9 +30,9 @@ beforeEach(() => {
   shopServer.offline = false;
   shopServer.purchases = 0;
 });
-const setup = () => {
-  const on = { onBack: vi.fn(), onMore: vi.fn(), onLearn: vi.fn() };
-  return { ...on, ...render(<ShopRoomPage learner="mia" {...on} />) };
+const setup = (online?: never) => {
+  const on = { onBack: vi.fn(), onMore: vi.fn(), onLearn: vi.fn(), onSpot: vi.fn() };
+  return { ...on, ...render(<ShopRoomPage learner="mia" online={online} {...on} />) };
 };
 const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))));
@@ -40,7 +40,7 @@ const settle = () => act(async () => void (await new Promise((r) => setTimeout(r
 it("tries on for free, buys once, and puts it on", async () => {
   CoinLedger.earn("mia", { coins: 200, why: "test" });
   setup();
-  tap("Hats");
+  tap(/^Hats/);
   tap(/Party hat, 120/);
   expect(CoinLedger.balance("mia")).toBe(200);
   expect(wornItem("mia", "hat")).toBeFalsy();
@@ -59,7 +59,7 @@ it("tries on for free, buys once, and puts it on", async () => {
 it("says how many coins are missing, and leads to a lesson to earn them", () => {
   CoinLedger.earn("mia", { coins: 100, why: "test" });
   const { onLearn } = setup();
-  tap("Hats");
+  tap(/^Hats/);
   tap(/Party hat, 120/);
   expect(screen.getByText(/20/, { selector: "p" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Buy" })).toBeNull();
@@ -70,7 +70,7 @@ it("says how many coins are missing, and leads to a lesson to earn them", () => 
 it("steps back one card at a time, then out", async () => {
   CoinLedger.earn("mia", { coins: 200, why: "test" });
   const { onBack } = setup();
-  tap("Hats");
+  tap(/^Hats/);
   tap(/Party hat/);
   tap("Buy");
   tap("Back");
@@ -114,4 +114,22 @@ it("has no music button when the owner chose none", () => {
   setup();
   expect(screen.queryByRole("button", { name: "Shop music" })).toBeNull();
   expect(calmPlayer.play).not.toHaveBeenCalled();
+});
+
+it("goes to the stand a buddy is at, and tells my buddies which stand I am at", () => {
+  const dara = { id: "d", generation: "g", revision: 1, away: false, state: "entered", place: "shop", spot: "shoes", nickname: "Dara" };
+  const on = setup({ enabled: true, connection: "ready", friends: [dara, { ...dara, id: "m", nickname: "Mia", spot: undefined }, { ...dara, id: "l", nickname: "Lin", place: "library", spot: "sofa" }] } as never);
+  tap("Friends in the shop");
+  expect(screen.getByText("Shoes · First floor")).toBeTruthy();
+  expect(screen.queryByText("Lin")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Shop with Mia" })).toBeNull();
+  tap("Shop with Dara");
+  expect(on.onSpot).toHaveBeenLastCalledWith("shoes");
+  tap("Back");
+  expect(on.onSpot).toHaveBeenLastCalledWith(null);
+});
+
+it("has no friends button when nobody is here", () => {
+  setup();
+  expect(screen.queryByTestId("shop-friends")).toBeNull();
 });

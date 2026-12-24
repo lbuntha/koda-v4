@@ -32,7 +32,7 @@ class Lease:
     consent: str | None = None
     away: bool = False
     appearance: dict | None = None
-    #: The corner of the 3D library they sit in.
+    #: The corner of the 3D library they sit in, or the stand they are at in the shop.
     spot: str | None = None
 
 

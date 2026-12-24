@@ -2,9 +2,6 @@ import type { Group, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { KODA_AVATAR_IDS } from "../../lib/kodaAvatarIds";
 import { SHELVES_PER_FLOOR, type LibraryDesign, type LibraryFloor, type ReadingPlace } from "../../lib/libraryDesign";
-import { outfitFromItems } from "../../lib/wardrobe";
-import type { ShopItem } from "../../lib/shop";
-import { LOOKS as CLOTHES } from "../../lib/wearGoods";
 import { floorRoute } from "../../skills/kit/world3d/activities/floorRoute";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
 import { createBookHands } from "../../skills/kit/world3d/avatar/bookHands";
@@ -21,9 +18,10 @@ import { createSkyLight, type SkyLook } from "../../skills/kit/world3d/time/skyL
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import { LOOKS } from "../shop/departments";
 import { coverImage } from "./covers";
-import { createHallFriends } from "./hallFriends";
+import { companyOutfit } from "../company/companyOutfit";
+import { createFriendActors } from "../company/friendActors";
 import type { LibraryFriend } from "./libraryFriends";
-import { CASE, CASES, DECK, DESK, DOOR, HALL, LEVEL, LIFT, MIDDLE, STAIRS, STAIR_FOOT, STAIR_HEAD, STAIR_PATH, STOREY, cornersOf, kodaSeat, liftDoor, readerSeats, stairHeight, type Seat } from "./libraryPlan";
+import { BROWSING, CASE, CASES, DECK, DESK, DOOR, HALL, LEVEL, LIFT, MIDDLE, STAIRS, STAIR_FOOT, STAIR_HEAD, STAIR_PATH, STOREY, cornersOf, kodaSeat, liftDoor, readerSeats, stairHeight, type Seat } from "./libraryPlan";
 import { PLACES } from "./readingPlaces";
 
 /** A book standing on a shelf with its cover to the room. */
@@ -641,8 +639,8 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
     else targets.set(c.id, c.one.root);
   };
   const allSeats = readerSeats(corners, Infinity);
-  const friends = createHallFriends(kit, {
-    root, camera, host, seats: allSeats, most: lowMemoryDevice() ? 4 : 8, size: KODA,
+  const friends = createFriendActors(kit, {
+    root, camera, host, seats: allSeats, browsing: BROWSING, levels: LEVEL, most: lowMemoryDevice() ? 4 : 8, size: KODA,
     onSeats(taken) {
       friendSeats = taken;
       for (const seat of companyAt.keys()) makeRoom(seat);
@@ -657,15 +655,13 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       targets.delete(`friend:${id}`);
     },
   });
-  const wearing = (i: number) => outfitFromItems(CLOTHES[i % CLOTHES.length].pieces.filter((_, n) => n !== 0 || i % 2 === 0).filter((_, n) => n !== 1 || i % 3 === 0)
-    .map(([kind, style, value]) => ({ id: "", kind, style, value, price: 0 }) as unknown as ShopItem));
   const invite = async () => {
     const people = [
       { x: DESK.x, y: 0, z: DESK.z - 0.62, yaw: 0, floor: 0, avatar: "owl" as const, standing: true },
       ...seats.map((s, i) => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, floor: s.floor as number, avatar: KODA_AVATAR_IDS[(i * 3 + 1) % KODA_AVATAR_IDS.length], standing: false })),
     ];
     for (const [i, p] of people.entries()) {
-      const one = await createReader(kit, { avatar: p.avatar, outfit: wearing(i), book: COMPANY_BOOKS[i % COMPANY_BOOKS.length], standing: p.standing }, gone.signal, i).catch(() => null);
+      const one = await createReader(kit, { avatar: p.avatar, outfit: companyOutfit(i), book: COMPANY_BOOKS[i % COMPANY_BOOKS.length], standing: p.standing }, gone.signal, i).catch(() => null);
       if (gone.signal.aborted) return one?.dispose();
       if (!one) continue;
       one.root.position.set(p.x, p.y + LEVEL[p.floor], p.z);
