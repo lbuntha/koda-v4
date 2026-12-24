@@ -27,6 +27,7 @@ import { FOCUS_CHOICES, type FocusMinutes } from "../focus";
 import { CalmSoundPanel } from "../panels/CalmSoundPanel";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
+import { WorldLoading } from "../WorldLoading";
 import { ReadingSession, type ReadingLeft } from "./ReadingSession";
 import { REST_MINUTES, RestSession, type RestKind } from "./RestSession";
 import { readingShelf } from "./readingBooks";
@@ -422,7 +423,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
         <>
           <div className={`min-h-0 flex-1 [&>*]:h-full ${reading ? "koda-hall-scene" : ""}`}>
             <World3D key={designKey} build={build} quiet={reading} label={t("world.reading.title")} outfit={outfit} onPick={onPick}
-              fallback={<div className="grid h-full place-items-center bg-gradient-to-b from-violet-200 to-violet-100 pb-36 pt-16"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>}
+              loading={<WorldLoading />} fallback={<div className="grid h-full place-items-center bg-gradient-to-b from-violet-200 to-violet-100 pb-36 pt-16"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>}
               onReady={(handle) => {
                 room.current = handle;
                 setWhole(false);

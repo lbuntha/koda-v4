@@ -83,21 +83,7 @@ export function buildOutdoor(three: typeof import("three"), scene: import("three
     for (const [dx, dz] of [[0.2, 0.3], [-0.3, 0.2], [0.05, -0.25]] as const) add(root, new SphereGeometry(0.09, 6, 5), c, x + dx, 0.55, z + dz);
   }
 
-  const clouds: Object3D[] = [];
-  for (const [x, y, z] of [[-7, 7, -10], [1, 8, -13], [9, 6.6, -11]] as const) {
-    const cloud = new GroupCtor();
-    cloud.position.set(x, y, z);
-    for (const [dx, r] of [[0, 1], [1, 0.75], [-1, 0.7], [0.35, 0.85]] as const) {
-      const puff = add(cloud, new SphereGeometry(r, 10, 8), "#ffffff", dx, 0, dx * 0.2);
-      puff.castShadow = false;
-    }
-    root.add(cloud);
-    clouds.push(cloud);
-  }
-  clouds.forEach((cloud, i) => {
-    motions.add(cloud, { motion: "drift", along: "x", speed: 0.18 + i * 0.06, wrap: [-16, 16] });
-    motions.add(cloud, { motion: "bob", amount: 0.25, speed: 0.3 });
-  });
+  addClouds(three, root, motions, add, [[-7, 7, -10], [1, 8, -13], [9, 6.6, -11]], [-16, 16]);
 
   return {
     root,
@@ -105,4 +91,20 @@ export function buildOutdoor(three: typeof import("three"), scene: import("three
     // Everything here moves with the kit's motions now; kept so places need not change.
     update() {},
   };
+}
+
+/**
+ * Clouds that drift across the sky and come round again. `spots`: where each
+ * starts (x, y, z, and how big); `wrap`: how far left and right they travel.
+ */
+export function addClouds(three: typeof import("three"), root: Object3D, motions: Motions, add: Outdoor["add"], spots: readonly (readonly [number, number, number, number?])[], wrap: [number, number]): void {
+  spots.forEach(([x, y, z, size = 1], i) => {
+    const cloud = new three.Group();
+    cloud.position.set(x, y, z);
+    cloud.scale.setScalar(size);
+    for (const [dx, r] of [[0, 1], [1, 0.75], [-1, 0.7], [0.35, 0.85]] as const) add(cloud, new three.SphereGeometry(r, 10, 8), "#ffffff", dx, 0, dx * 0.2).castShadow = false;
+    root.add(cloud);
+    motions.add(cloud, { motion: "drift", along: "x", speed: 0.18 + (i % 4) * 0.06, wrap });
+    motions.add(cloud, { motion: "bob", amount: 0.25, speed: 0.3 });
+  });
 }

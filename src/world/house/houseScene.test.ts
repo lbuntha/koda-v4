@@ -1,5 +1,8 @@
 import * as three from "three";
 import { describe, expect, it, vi } from "vitest";
+
+/* The neighbours' real models need a browser: here they stay plain figures. */
+vi.mock("../../skills/kit/world3d/avatar/walker", () => ({ loadWalkerMold: async () => null }));
 import { HOUSE_ROOM_IDS, missingFor, type HouseRoomId } from "../../lib/houseParts";
 import { createMotions } from "../../skills/kit/world3d/motion/motions";
 import type { PlaceContext } from "../../skills/kit/world3d/World3D";
@@ -62,13 +65,13 @@ describe("the house", () => {
     const { scene } = stand(viewOf(ALL, { look: "castle" }));
     let meshes = 0;
     scene.traverse((o) => { if ((o as three.Mesh).isMesh && o.visible) meshes += 1; });
-    expect(meshes).toBeLessThan(260);
+    expect(meshes).toBeLessThan(300);
   });
 
   it.each(HOUSE_ROOMS.filter((r) => r.id !== "bedroom").map((r) => r.id))("Koda comes into the %s and does what the room is for", async (id) => {
     const { place, run, at, pose } = stand(viewOf(ALL));
     place.visit(id);
-    await run(12);
+    await run(20);
     const room = HOUSE_ROOMS.find((r) => r.id === id)!;
     const inRoom = () => {
       const p = at();
@@ -84,6 +87,71 @@ describe("the house", () => {
     if (room.play === "sit" || room.play === "study" || room.play === "bath") expect(pose().sit).toBeGreaterThan(0.9);
   });
 
+  it.each(["starter", "khmer"] as const)("goes in by the front door, step by step, and comes out the same way (%s)", async (look) => {
+    const { place, run, at, avatar } = stand(viewOf(ALL, { look }));
+    await run(0.5);
+    const inside = vi.fn();
+    void place.goIn().then(inside);
+    /* Never through the wall: wherever Koda crosses the front of the house, it is in the doorway. */
+    const walk = async (seconds: number) => {
+      const heights: number[] = [];
+      let last = at();
+      for (let i = 0; i < seconds * 10; i++) {
+        await run(0.1);
+        const p = at();
+        if (avatar.root.visible && (last.z - 1.6) * (p.z - 1.6) < 0) {
+          expect(Math.abs(p.x + 0.95)).toBeLessThan(0.35);
+          heights.push(p.y);
+        }
+        last = p;
+      }
+      return heights;
+    };
+    const crossed = await walk(10);
+    expect(crossed).toHaveLength(1);
+    expect(crossed[0]).toBeGreaterThan(look === "khmer" ? 0.85 : 0.12);
+    expect(inside).toHaveBeenCalledWith(true);
+    expect(at().z).toBeLessThan(1.4);
+    place.openFront(true);
+    await run(2);
+    place.openFront(false);
+    expect(await walk(12)).toHaveLength(1);
+    expect(at().z).toBeGreaterThan(2.5);
+    expect(at().y).toBeLessThan(0.1);
+  });
+
+  it.each(["starter", "khmer"] as const)("is inside soon enough for a child who is waiting (%s)", async (look) => {
+    const { place, run } = stand(viewOf(ALL, { look }));
+    await run(0.5);
+    let inside = false;
+    void place.goIn().then(() => (inside = true));
+    let took = 0;
+    while (!inside && took < 15) {
+      await run(0.1);
+      took += 0.1;
+    }
+    expect(took).toBeLessThan(5);
+  });
+
+  it("still gets in when the house is redrawn on the way, or the child changes their mind", async () => {
+    const { place, run, at } = stand(viewOf(ALL));
+    const first = vi.fn();
+    void place.goIn().then(first);
+    await run(1);
+    place.show(viewOf(ALL, { look: "sea" }));
+    await run(0.2);
+    expect(first).toHaveBeenCalledWith(true);
+    place.openFront(false);
+    await run(8);
+    const second = vi.fn();
+    void place.goIn().then(second);
+    await run(0.5);
+    place.openFront(false);
+    await run(8);
+    expect(second).toHaveBeenCalledWith(false);
+    expect(at().z).toBeGreaterThan(2);
+  });
+
   it("can change its mind at any moment without losing Koda", async () => {
     const { place, run, avatar, at } = stand(viewOf(ALL));
     for (const id of ["study", "bath", "studio", "living"] as const) {
@@ -96,6 +164,7 @@ describe("the house", () => {
     expect(avatar.root.visible).toBe(true);
     place.openFront(false);
     await run(1);
+    await run(8);
     expect(at().z).toBeGreaterThan(2);
     expect(avatar.root.visible).toBe(true);
   });

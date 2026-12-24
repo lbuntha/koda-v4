@@ -40,6 +40,7 @@ import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
+import { WorldLoading } from "../WorldLoading";
 import { buildCity, type CityHandle } from "./cityScene";
 import { CITY_PLACES, placeById, type CityPlaceId, type PlaceOpens } from "./places";
 import { placeChoices } from "./placeChoices";
@@ -395,7 +396,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               build={build}
               label={t("world.city.title")}
               outfit={outfit}
-              fallback={still}
+              fallback={still} loading={<WorldLoading />}
               onReady={ready}
               speech={focusOpen || nudge ? null : runSpeech}
               /* 3D gave up on this phone: ask about the chosen place straight away, as without 3D. */

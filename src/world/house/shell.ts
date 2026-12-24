@@ -2,7 +2,7 @@ import type { Group, Mesh, MeshStandardMaterial, Object3D, Texture } from "three
 import { bake } from "../../skills/kit/world3d/bake";
 import type { RoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { HouseLook, RoofShape, WallSkin, WindowShape } from "./looks";
-import { ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape } from "./rooms";
+import { ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape, roomAt, type HouseRoom } from "./rooms";
 
 /** Shapes a look is drawn with: walls, windows, roofs, and what stands beside the house. */
 type Extra = { rough?: number; metal?: number; glow?: string; shadow?: boolean };
@@ -45,10 +45,14 @@ export function createHouseKit(kit: RoomKit) {
     skins.set(name, texture);
     return texture;
   };
-  /** Put a skin on a wall `w` by `h`: the pattern keeps its size however big the wall is. */
-  const dress = (mesh: Mesh, name: WallSkin | "tiles", color: string, w: number, h: number) => {
+  /** Put a skin on a wall `w` by `h`: the pattern keeps its size however big the wall is.
+   * `from`: where this piece starts, so the pieces of one wall match up. */
+  /** Far houses: colours only, so a whole house is one draw. */
+  let plain = false;
+  const dress = (mesh: Mesh, name: WallSkin | "tiles", color: string, w: number, h: number, from = { x: 0, y: 0 }) => {
+    if (plain) return mesh;
     const uv = mesh.geometry.getAttribute("uv");
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / 1.3, (uv.getY(i) * h) / 1.3);
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w + from.x) / 1.3, (uv.getY(i) * h + from.y) / 1.3);
     const key = `${name}|${color}`;
     if (!painted.has(key)) painted.set(key, new M.MeshStandardMaterial({ color, roughness: 0.82, map: skin(name) }));
     mesh.material = painted.get(key)!;
@@ -68,7 +72,8 @@ export function createHouseKit(kit: RoomKit) {
       const mesh = o as Mesh;
       if (mesh.isMesh) {
         const m = mesh.material as MeshStandardMaterial;
-        if (!m.map && !m.transparent && m.emissive && m.emissive.getHex() === 0) still.push(mesh);
+        /* Settled once already: its colours are in its corners. */
+        if (!m.map && !m.transparent && !m.vertexColors && m.emissive && m.emissive.getHex() === 0) still.push(mesh);
       }
       o.children.forEach(visit);
     };
@@ -335,8 +340,83 @@ export function createHouseKit(kit: RoomKit) {
     if (shape.rooms.length > 2) beside(g, L, shape);
   };
 
+  /**
+   * The street side of one room: its wall, windows and flower boxes. The bedroom
+   * has the front door; with `door` it is a real gap that size (the caller hangs
+   * the door), otherwise a door is painted on.
+   */
+  const drawFace = (face: Group, L: HouseLook, r: HouseRoom, { lit: on, night, door }: { lit: boolean; night: boolean; door?: { width: number; height: number } }) => {
+    const isDoor = r.id === "bedroom";
+    const at = FRONT_DOOR_X + W / 2;
+    /** One piece of the wall, from its left edge and foot. */
+    const wall = (x: number, y: number, w: number, h: number) => dress(box(face, L.wall, w, h, 0.1, x + w / 2, y + h / 2, 0), L.skin, L.wall, w, h, { x: x + r.w / 2, y });
+    const left = -r.w / 2 - 0.015;
+    const right = r.w / 2 + 0.015;
+    const gap = isDoor && door ? { left: at - door.width / 2 - 0.08, right: at + door.width / 2 + 0.08 } : null;
+    if (gap && door) {
+      /* Round the front door: a real gap, so Koda walks through it. */
+      wall(left, -0.01, gap.left - left, H + 0.02);
+      wall(gap.right, -0.01, right - gap.right, H + 0.02);
+      wall(gap.left, door.height + 0.08, gap.right - gap.left, H - door.height - 0.07);
+    } else wall(left, -0.01, r.w + 0.03, H + 0.02);
+    const extras = new M.Group();
+    face.add(extras);
+    box(extras, L.trim, r.w + 0.1, 0.12, 0.16, 0, H - 0.04, 0.02);
+    for (const [a, b] of gap ? [[left, gap.left], [gap.right, right]] : [[left, right]]) if (!r.floor) box(extras, L.base, b - a, 0.24, 0.16, (a + b) / 2, 0.12, 0.02);
+    for (const x of r.col === 2 ? [0] : isDoor ? [-1.05] : [-1.08, 1.08]) {
+      const window = new M.Group();
+      window.position.set(x, r.floor ? -0.12 : -0.02, 0.06);
+      extras.add(window);
+      windows[L.window](window, L, on);
+      if (L.window !== "lattice" && L.window !== "glass" && r.floor < 2) {
+        box(extras, L.trim, 1.15, 0.16, 0.26, x, 0.92, 0.14);
+        for (let i = 0; i < 6; i++) {
+          ball(extras, LEAF, 0.1, x - 0.45 + i * 0.18, 1.03, 0.16);
+          ball(extras, ["#fb7185", "#ffffff", "#c084fc"][i % 3], 0.07, x - 0.45 + i * 0.18, 1.11, 0.2);
+        }
+      }
+    }
+    if (isDoor) {
+      const { width, height } = door ?? { width: 0.95, height: 1.95 };
+      const g = new M.Group();
+      g.position.set(at, 0, 0.06);
+      extras.add(g);
+      if (!door) {
+        box(g, L.trim, width + 0.2, height + 0.12, 0.08, 0, height / 2 + 0.05, 0);
+        box(g, L.rug, width, height, 0.1, 0, height / 2, 0.02);
+        ball(g, "#d9dde8", 0.06, 0.38, 0.98, 0.12);
+      }
+      box(g, L.top === "flat" ? L.trim : L.roof, 1.6, 0.1, 0.75, 0, height + 0.24, 0.35).rotation.x = 0.22;
+      for (const x of [-0.7, 0.7]) box(g, L.trim, 0.07, 0.4, 0.07, x, height + 0.04, 0.3);
+      ball(g, night ? "#fff1e6" : "#e6e9f3", 0.1, width / 2 + 0.24, 1.75, 0.14, night ? { glow: "#ffb777", shadow: false } : {});
+    }
+    if (!plain) settle(extras);
+  };
+
+  /** A whole house to look at (a neighbour's): shut, with these rooms. `far`: colours only, no brick or tile patterns. */
+  const drawHouse = (g: Group, L: HouseLook, rooms: Parameters<typeof houseShape>[0], { night, far }: { night: boolean; far: boolean }) => {
+    const shape = houseShape(rooms);
+    const lift = L.stilts ? 0.95 : 0.18;
+    plain = far;
+    const h = new M.Group();
+    h.position.y = lift;
+    g.add(h);
+    drawShell(h, { ...L, beside: undefined }, shape, lift);
+    for (const [i, r] of shape.rooms.entries()) {
+      const face = new M.Group();
+      const at = roomAt(r);
+      face.position.set(at.x, at.y, D / 2 + 0.1 + r.col * 0.008);
+      h.add(face);
+      /* Not every window: somebody is out, somebody is asleep. */
+      drawFace(face, L, r, { lit: night && i % 3 !== 2, night });
+    }
+    settle(g);
+    plain = false;
+    g.traverse((o) => void (o.castShadow = o.castShadow && !far));
+  };
+
   return {
-    kit, box, ball, rod, dress, settle, windows, drawShell, bush,
+    kit, box, ball, rod, dress, settle, windows, drawShell, drawFace, drawHouse, bush,
     dispose() {
       skins.forEach((t) => t?.dispose());
       painted.forEach((m) => m.dispose());

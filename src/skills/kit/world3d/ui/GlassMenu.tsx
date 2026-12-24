@@ -7,11 +7,11 @@ export type { GlassTint };
 
 const corner = { bottom: "calc(0.75rem + env(safe-area-inset-bottom))" };
 
-/** A big round button in the scene's bottom-right corner (shows a close cross while its menu is open). */
-export function FloatingButton({ label, icon, open, onClick }: { label: string; icon: ReactNode; open: boolean; onClick(): void }) {
+/** A big round button in the scene's bottom-right corner (shows a close cross while its menu is open). `glass`: see-through instead of violet. */
+export function FloatingButton({ label, icon, open, onClick, glass = false }: { glass?: boolean; label: string; icon: ReactNode; open: boolean; onClick(): void }) {
   return (
     <button type="button" aria-expanded={open} aria-label={label} onClick={onClick}
-      className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-600 text-white shadow-[0_8px_20px_rgba(109,40,217,0.4)] ring-4 ring-white/60 koda-press">
+      className={`grid size-14 place-items-center rounded-full koda-press ${glass ? "koda-glass text-violet-700" : "bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-600 text-white shadow-[0_8px_20px_rgba(109,40,217,0.4)] ring-4 ring-white/60"}`}>
       {open ? <X className="size-6" aria-hidden /> : icon}
     </button>
   );

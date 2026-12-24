@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from "react";
 
+import { WorldLoading } from "./world/WorldLoading";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { UIPageLoader } from "./components/ui";
 
@@ -101,9 +102,9 @@ export const FriendsPage = lazy(() =>
  * the fraction of a second a fetch takes, and a page that fails to load would
  * take its neighbours down with it.
  */
-export const Deferred: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+export const Deferred: React.FC<{ label: string; /** A 3D place: Koda on the sky, with no words. */ world?: boolean; children: React.ReactNode }> = ({ label, world = false, children }) => (
   <AppErrorBoundary>
-    <Suspense fallback={<UIPageLoader label={label} />}>{children}</Suspense>
+    <Suspense fallback={world ? <WorldLoading screen /> : <UIPageLoader label={label} />}>{children}</Suspense>
   </AppErrorBoundary>
 );
 export const KodaHome = lazy(() => import("./world/house/KodaHome").then((m) => ({ default: m.KodaHome })));

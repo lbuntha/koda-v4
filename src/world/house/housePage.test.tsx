@@ -53,6 +53,31 @@ describe("My house", () => {
     await house();
   });
 
+  it("folds the card to a round button, keeps it folded next time, and opens it again", async () => {
+    open();
+    await house();
+    fireEvent.click(screen.getByRole("button", { name: "Hide the menu" }));
+    expect(screen.queryByRole("button", { name: "Build" })).toBeNull();
+    cleanup();
+    open();
+    await house();
+    expect(screen.queryByRole("button", { name: "Build" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show the menu" }));
+    expect(screen.getByRole("button", { name: "Build" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Hide the menu" }));
+  });
+
+  it("keeps the app's other places in the card, as the room's menu does", async () => {
+    const onPlace = vi.fn();
+    const places = ["learn", "shop", "plays", "awards"].map((id) => ({ id, label: `To ${id}` }));
+    open({ appPlaces: places, onPlace });
+    await house();
+    expect(screen.queryByRole("button", { name: "To awards" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
+    fireEvent.click(screen.getByRole("button", { name: "To awards" }));
+    expect(onPlace).toHaveBeenCalledWith("awards");
+  });
+
   it("goes straight to the bedroom when sent to something in it", () => {
     open({ startSpot: "bed" });
     expect(screen.getByTestId("koda-home")).toBeTruthy();

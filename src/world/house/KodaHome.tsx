@@ -18,10 +18,11 @@ export function KodaHome(props: ComponentProps<typeof KodaHomePage>) {
   /* Sent to something in the room (the desk, a piece from the Shop): straight to the bedroom. */
   const [inBedroom, setInBedroom] = useState(Boolean(props.startSpot || props.startGoal));
   const [visited, setVisited] = useState(false);
+  const [walkedIn, setWalkedIn] = useState(false);
   if (!on) return <KodaHomePage {...props} />;
-  if (!inBedroom) return <HousePage {...props} onBedroom={() => { setVisited(true); setInBedroom(true); }} />;
+  if (!inBedroom) return <HousePage {...props} onBedroom={(walked) => { setWalkedIn(walked); setVisited(true); setInBedroom(true); }} />;
   return (
     <KodaHomePage {...props} title={t("world.house.room.bedroom")} backLabel={t("world.house.title")} onBack={() => { setVisited(true); setInBedroom(false); }} onPlainView={undefined}
-      fromOutside={false} startSpot={visited ? undefined : props.startSpot} startGoal={visited ? undefined : props.startGoal} />
+      fromOutside={walkedIn} startSpot={visited ? undefined : props.startSpot} startGoal={visited ? undefined : props.startGoal} />
   );
 }

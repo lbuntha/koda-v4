@@ -9314,7 +9314,10 @@
       },
       "sign": {
         "top": "Built with",
-        "lessons": "lessons",
+        "lessons": {
+          "one": "lesson",
+          "other": "lessons"
+        },
         "rooms": "rooms"
       },
       "looks": {
@@ -9335,8 +9338,11 @@
         "sky": "Sky blue",
         "blue": "Blue",
         "violet": "Violet"
-      }
-    }
+      },
+      "showMenu": "Show the menu",
+      "hideMenu": "Hide the menu"
+    },
+    "loading": "Loading"
   },
   "placement": {
     "cardTitle": "New here? Find your start",

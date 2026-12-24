@@ -17,6 +17,7 @@ import { GLASS_TEXT, glassChip, glassTile } from "../../skills/kit/world3d/ui/gl
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
+import { WorldLoading } from "../WorldLoading";
 import { STORE_DEFAULTS, STORE_FLOORS, type StoreDesign, type StoreFloor } from "../../lib/storeDesign";
 import { useShop } from "../../lib/shop";
 import { DEPARTMENT_TINT, standsOf } from "./departments";
@@ -200,7 +201,7 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn }: {
         <>
           <div className="min-h-0 flex-1 [&>*]:h-full">
             <World3D key={designKey} build={build} label={t("shop.room.title")} outfit={outfit} previewAvatar={closet.avatar} paused={dressing} onPick={onPick}
-              fallback={<div className="grid h-full place-items-center bg-gradient-to-b from-violet-100 to-violet-50 pb-64 pt-16"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={closet.avatar} outfit={outfit} /></div></div>}
+              loading={<WorldLoading />} fallback={<div className="grid h-full place-items-center bg-gradient-to-b from-violet-100 to-violet-50 pb-64 pt-16"><div className="h-full max-h-80 w-40"><KodaFullBody avatar={closet.avatar} outfit={outfit} /></div></div>}
               onReady={(handle) => {
                 room.current = handle;
                 handle.setStock(stock);

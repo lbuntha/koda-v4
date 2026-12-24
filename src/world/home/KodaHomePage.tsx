@@ -49,6 +49,7 @@ import { World3D } from "../../skills/kit/world3d/World3D";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { UIButton } from "../../components/ui";
 import { WorldScreen } from "../WorldScreen";
+import { WorldLoading } from "../WorldLoading";
 import { buildHomeRoom, type HomeHandle } from "./homeRoom";
 import { HOME_SPOTS, spotById, type SpotId } from "./spots";
 
@@ -653,7 +654,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
                 label={title ?? t("world.home.title")}
                 outfit={outfit}
                 speech={talking || choosing || open || arranging ? null : runSpeech}
-                fallback={still}
+                fallback={still} loading={<WorldLoading />}
                 onReady={(handle) => {
                   const first = room.current === null;
                   room.current = handle;

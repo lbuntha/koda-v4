@@ -172,3 +172,8 @@ Shared UI made for it, for any place (`kit/world3d/ui`): `GlassDock` (the card a
 much it hides), `GlassTiles` (picture tiles), `GlassSwatches` (colour dots), `GlassCoins`; and `useSlowAsk`.
 
 Next: matching furniture bought per room, then Show friends (approved buddies, with the parent's yes).
+
+**Added the same day (owner's test):** the card folds to a round button (`GlassDock` `fold`, kept per device); Koda goes
+in and out by a real front door, up the steps; the house stands on a street (`src/world/house/street.ts`: neighbours'
+houses in the same styles, one row each, City people walking by who say hello, clouds, the city far off); every 3D
+place waits on `WorldLoading` (Koda on the sky, no words, no flat picture).

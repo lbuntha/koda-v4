@@ -1637,7 +1637,7 @@ export default function App() {
           )}
 
           {(activeTab === "koda-home" || (activeTab === "home" && homeView.room)) && session?.learnerId && (
-            <Deferred label="Loading Koda's room">
+            <Deferred world label="Loading Koda's room">
               <KodaHome
                 key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
                 learner={session.learnerId}
@@ -1670,7 +1670,7 @@ export default function App() {
           )}
 
           {activeTab === "koda-city" && session?.learnerId && (
-            <Deferred label="Loading Koda City">
+            <Deferred world label="Loading Koda City">
               <KodaCityPage
                 key={`${session.learnerId}-${cityFrom ?? ""}-${cityTo ?? ""}`}
                 learner={session.learnerId}
@@ -1719,7 +1719,7 @@ export default function App() {
           )}
 
           {inMall && session?.learnerId && (
-            <Deferred label="Loading the shop">
+            <Deferred world label="Loading the shop">
               <ShopRoomPage
                 key={session.learnerId}
                 learner={session.learnerId}
@@ -1735,7 +1735,7 @@ export default function App() {
           )}
 
           {inReadingRoom && session?.learnerId && (
-            <Deferred label="Loading the Reading Room">
+            <Deferred world label="Loading the Reading Room">
               <ReadingRoomPage
                 key={session.learnerId}
                 learner={session.learnerId}
