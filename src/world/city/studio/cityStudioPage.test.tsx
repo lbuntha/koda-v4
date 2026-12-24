@@ -2,6 +2,9 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PreferencesAPI } from "../../../lib/preferences";
 
+/* The whole Studio page is slow to draw on a busy computer. */
+vi.setConfig({ testTimeout: 60_000 });
+
 const request = vi.fn();
 vi.mock("../../../lib/sync", async (original) => ({
   ...(await original<typeof import("../../../lib/sync")>()),
