@@ -8,8 +8,10 @@ import lime from "./koda-lime-portrait.webp";
 import srey from "./koda-srey-portrait.webp";
 import dara from "./koda-dara-portrait.webp";
 import maya from "./koda-maya-portrait.webp";
+import julliana from "./koda-julliana-portrait.webp";
+import jutta from "./koda-jutta-portrait.webp";
 import ethan from "./koda-ethan-portrait.webp";
 import violet from "./koda-violet-portrait.webp";
 import owl from "./koda-owl-portrait.webp";
 
-export const KODA_PORTRAITS: Record<KodaAvatarId, string> = { bear, bunny, fox, penguin, owl, piko, lime, violet, srey, dara, maya, ethan };
+export const KODA_PORTRAITS: Record<KodaAvatarId, string> = { bear, bunny, fox, penguin, owl, piko, lime, violet, srey, dara, maya, ethan, julliana, jutta };

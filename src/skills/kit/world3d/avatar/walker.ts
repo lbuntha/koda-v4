@@ -152,7 +152,7 @@ export async function loadWalkerMold(three: typeof import("three"), { avatar, ou
           }
           /* The same arm swing as the full rig (rig.ts), without the gestures. */
           for (const { arm, side } of arms) arm.rotation.set(-stride * side * 0.43, 0, side * 0.12);
-          head.rotation.set(pose.nod * 0.11, pose.headTurn, pose.tilt);
+          head.rotation.set(pose.nod * 0.11, pose.headTurn ?? 0, pose.tilt);
           body.scale.set(1 / Math.sqrt(pose.stretch), pose.stretch, 1 / Math.sqrt(pose.stretch));
           body.rotation.set(pose.lean, pose.twist, pose.roll);
           body.position.y = pose.bob + legDrop(stride, swing, sit);

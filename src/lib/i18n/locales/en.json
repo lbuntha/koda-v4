@@ -2372,6 +2372,8 @@
         }
       }
     },
+    "juttaBio": "Jutta is 12. She spots patterns in tricky puzzles and loves showing friends how she solved them.",
+    "jullianaBio": "Julliana lives in the United States with her Khmer parents.",
     "assistantAvatar": {
       "title": "Koda avatar",
       "hint": "Choose how the assistant looks. This choice is saved for this learner.",
@@ -2384,7 +2386,9 @@
       "lime": "Lime",
       "srey": "Thana",
       "dara": "Dara",
-      "maya": "Maya",
+      "maya": "Sarita",
+      "julliana": "Julliana",
+      "jutta": "Jutta",
       "ethan": "Kaydan",
       "violet": "Violet"
     },

@@ -7,6 +7,8 @@ import lime from "../assets/models/full-body/koda-full-lime.webp";
 import srey from "../assets/models/full-body/koda-full-srey.webp";
 import dara from "../assets/models/full-body/koda-full-dara.webp";
 import maya from "../assets/models/full-body/koda-full-maya.webp";
+import julliana from "../assets/models/full-body/koda-full-julliana.webp";
+import jutta from "../assets/models/full-body/koda-full-jutta.webp";
 import ethan from "../assets/models/full-body/koda-full-ethan.webp";
 import violet from "../assets/models/full-body/koda-full-violet.webp";
 import owl from "../assets/models/full-body/koda-full-owl.webp";
@@ -14,7 +16,7 @@ import penguin from "../assets/models/full-body/koda-full-penguin.webp";
 import type { KodaAvatarId } from "../lib/kodaAvatarIds";
 import { WEARABLES, type Outfit } from "../lib/wardrobe";
 
-const stills = { bear, bunny, fox, owl, penguin, piko, lime, violet, srey, dara, maya, ethan };
+const stills = { bear, bunny, fox, owl, penguin, piko, lime, violet, srey, dara, maya, ethan, julliana, jutta };
 
 /** The idle voice rig rendered at 384px. All models share the same clothing landmarks. */
 export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit: Outfit }) {

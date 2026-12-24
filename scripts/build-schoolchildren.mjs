@@ -1,11 +1,11 @@
 // Build the school friends using the same shoulder and face landmarks as Ask Koda.
 import { writeFile } from "node:fs/promises";
-import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry, CapsuleGeometry } from "three";
+import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry, CapsuleGeometry, TorusGeometry } from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 
 async function build(id) {
   const boy = id === "dara" || id === "ethan";
-  const casual = id === "maya" || id === "ethan";
+  const casual = id === "jutta" || id === "julliana" || id === "maya" || id === "ethan";
   const root = new Group();
   root.name = "Piko"; // Use the fitted shirt and lower body provided by this rig.
   const sphere = new SphereGeometry(1, 48, 32);
@@ -21,6 +21,8 @@ async function build(id) {
   const [skin, hair, shirt, iris] = {
     srey: ["#be7750", "#211823", white, "#532d20"],
     dara: ["#b97148", "#211823", white, "#532d20"],
+    jutta: ["#c18560", "#32202b", "#7962cb", "#70412b"],
+    julliana: ["#c8875e", "#241b27", "#149a98", "#593523"],
     maya: ["#995839", "#321e25", "#b05391", "#783f22"],
     ethan: ["#f1b48a", "#874121", "#137eae", "#33718a"],
   }[id];
@@ -58,7 +60,27 @@ async function build(id) {
     part(arm,"Thumb"+side,s*0.149,-0.619,0.085,skin,0.063,0.098,0.058);
     if (!casual) part(torso,"Collar"+side,s*0.137,-0.17,0.347,white,0.168,0.108,0.057).rotation.z=s*0.54;
   }
-  if (casual) {
+  if (id === "jutta") {
+    head.scale.set(0.93, 0.97, 0.95);
+    part(head,"Fringe",0.15,0.56,0.435,hair,0.623,0.215,0.274).rotation.z=-0.42;
+    part(head,"Part",-0.525,0.492,0.368,hair,0.327,0.184,0.254).rotation.z=0.79;
+    for (const i of [0,1]) {
+      part(head,"Barrette"+i,-0.59+i*0.055,0.337+i*0.08,0.564,"#ffca56",0.122,0.019,0.027).rotation.z=-0.59;
+    }
+    const braid=part(head,"Braid",0.716,-0.245,-0.085);
+    for (let i=0;i<6;i++) {
+      const sign=i%2 ? 1 : -1;
+      const width=0.16-i*0.011;
+      part(braid,"Plait"+i,sign*0.043,-i*0.131,i*0.056,hair,width,width*1.32,width).rotation.z=sign*0.57;
+    }
+    part(braid,"Band",0,-0.805,0.328,"#ffca56",0.109,0.055,0.12);
+    part(braid,"Tip",0,-0.922,0.35,hair,0.099,0.107,0.105);
+    const emblem=part(torso,"Atom",0,-0.43,0.406);
+    for (let i=0;i<3;i++) {
+      part(emblem,"Orbit"+i,0,0,0,white,0.186,0.076,0.1,new TorusGeometry(1,0.081,8,40)).rotation.z=i*Math.PI/3;
+    }
+    part(emblem,"Nucleus",0,0,0.02,"#ffca56",0.045,0.045,0.032);
+  } else if (casual) {
     part(torso,"CrewNeck",0,-0.137,0.275,white,0.269,0.085,0.079);
     const emblem = part(torso,"Emblem",0,-0.42,0.397);
     part(emblem,"Sun",0,0,0,"#ffc54d",0.144,0.144,0.021);
@@ -78,6 +100,20 @@ async function build(id) {
           part(head,"Freckle"+side+"_"+i,x,y,z,"#bc6944",0.016,0.014,0.009);
         }
       }
+    } else if (id === "julliana") {
+      part(head,"Bob",0,-0.19,-0.302,hair,0.85,0.82,0.55);
+      for (const side of [-1,1]) {
+        part(head,"SideHair"+side,side*0.68,-0.135,-0.075,hair,0.193,0.69,0.362).rotation.z=side*0.09;
+        part(head,"Curl"+side,side*0.60,-0.657,-0.044,hair,0.246,0.228,0.304);
+      }
+      part(head,"Sweep",0.18,0.54,0.467,hair,0.624,0.212,0.254).rotation.z=-0.39;
+      part(head,"Part",-0.522,0.487,0.371,hair,0.341,0.181,0.243).rotation.z=0.8;
+      const flower=part(head,"Plumeria",-0.563,0.401,0.642);
+      for (let i=0;i<5;i++) {
+        const a=i*Math.PI*2/5;
+        part(flower,"Petal"+i,0.085*Math.sin(a),0.085*Math.cos(a),0,"#ff7185",0.06,0.092,0.035).rotation.z=-a;
+      }
+      part(flower,"Pollen",0,0,0.039,"#ffdc60",0.057,0.057,0.033);
     } else {
       for (const side of [-1,1]) {
         const puff=part(head,"Puff"+side,side*0.714,0.525,-0.274);
@@ -134,3 +170,5 @@ await build("srey");
 await build("dara");
 await build("maya");
 await build("ethan");
+await build("julliana");
+await build("jutta");

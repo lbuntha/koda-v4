@@ -10,6 +10,7 @@ import type { ConceptTotals } from "../../lib/learning/learningLog";
 import type { ReadingSummary } from "../../lib/childReport";
 import { STARTER_PASSAGES } from "../../library/data/starterPassages";
 import { PreferencesAPI } from "../../lib/preferences";
+import { KODA_AVATAR_IDS } from "../../lib/kodaAvatarIds";
 
 /**
  * The screens Phase A and B added, actually mounted.
@@ -453,10 +454,10 @@ describe("the parent's controls, mounted", () => {
     }
   });
 
-  it("offers eight avatars and patches only the selected appearance", () => {
+  it("offers every avatar and patches only the selected appearance", () => {
     const onChange = draw({ personaId: "vega" });
     const picker = screen.getByRole("group", { name: "Koda avatar" });
-    expect(within(picker).getAllByRole("radio")).toHaveLength(8);
+    expect(within(picker).getAllByRole("radio")).toHaveLength(KODA_AVATAR_IDS.length);
     expect((within(picker).getByRole("radio", { name: "Bear" }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(within(picker).getByRole("radio", { name: "Penguin" }));
     expect(onChange).toHaveBeenCalledWith({ kodaAvatar: "penguin" });
