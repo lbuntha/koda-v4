@@ -1,8 +1,7 @@
 import { cityStreets } from "./cityStreets";
 import { CITY_ACTIVITIES } from "./activities";
 import type { CityLayout } from "./cityLayout";
-import { classicV2 } from "./classicV2";
-import { classic } from "./classic";
+import { kodaStreet } from "./kodaStreet";
 
 function validateIds(kind: string, ids: readonly string[]) {
   const seen = new Set<string>();
@@ -45,5 +44,5 @@ export function createCityRegistry(fallback: CityLayout, ...others: CityLayout[]
   };
 }
 
-// Pin a build to the river-safe layout for a coordinated rollback.
-export const resolveCity = createCityRegistry(import.meta.env?.VITE_CITY_CLASSIC_REVISION === "2" ? classicV2 : classic);
+// The street that starts at Koda's house.
+export const resolveCity = createCityRegistry(kodaStreet);

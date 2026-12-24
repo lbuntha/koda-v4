@@ -181,8 +181,32 @@ place waits on `WorldLoading` (Koda on the sky, no words, no flat picture).
 ## One connected world (2026-12-24)
 
 - **One house everywhere.** The house on the City's plaza is the child's own: same look, colour and rooms (`src/world/house/ownHouse.ts`, drawn by `cityBuildings.ts`).
-- **Koda walks, never jumps.** Every "Go outside", the bedroom's door and "Read a book" take the same way: out of the front door, along the street, through a gate, into the City, to the place's own door. Coming back from the library starts at the library's door.
-- **The street never ends.** One stretch is drawn once and stood again wherever Koda walks (`street.ts`). "Go home" brings Koda back.
-- **Routes are data.** A gate is one row in `src/world/house/streetRoutes.ts`: where it stands, its words, its colour, where it leads.
+- **Koda walks, never jumps.** Every "Go outside", the bedroom's door, "Read a book", the Shop and a tap on the road take the same way: out of the front door, onto Koda City's street, to the place's own door. No gates. Coming back from the library starts at the library's door.
+- **The house page is the house and its garden.** `street.ts` is only the picture round it, with the same two neighbours as in the City.
 - **Friends visit.** A buddy who is at home has a Visit button in the friends list. They knock; only the child who lives there lets them in ("Come in" / "Not now"), and can say goodbye any time. Up to 3 guests. They can wave and dance: no typed words. Both children need online sharing on. Server: `house_visits.py`; Admin switch `world.houseVisits`.
 - **Glass pages.** Discovery, Collections, Settings and the others use `koda-glass-app` (end of `src/index.css`) when a child's Home is the 3D world.
+- **One look.** The house's street and the City take their colours, trees and light from `src/world/worldLook.ts`. Home stands in a row of neighbours' houses (`townHomes.ts`; one row each in `city/kodaStreet.ts` `homes`).
+
+## One map (2026-12-24)
+
+**The owner's rule:** Koda's house is the starting point, every place is on the same map, Koda always walks there, and the map has no end.
+
+**Built:** Koda City is redrawn as the street in front of Koda's house: `src/world/city/kodaStreet.ts` (revision 4). The old plaza map (Classic 2 and 3) is deleted. The places themselves (the 3D mall, the three-floor library, school …) are unchanged; only where they stand is new.
+
+| Street | What stands there, from left to right |
+|---|---|
+| Home Street | Fun Park, Café, Library, a neighbour, **Koda's house**, a neighbour, Shop, School |
+| Neighbours' Street | Six family houses, with Koda Plaza and its bus behind |
+| City Street | Art Studio, Adventure Zone, Community, City Hall, Science Lab, AI Tower, Sports |
+
+To move a place, change its `x` in `sites`. The app refuses a map where a door cannot be reached.
+
+| Step | What the child sees | State |
+|---|---|---|
+| H1 | Out of the front door onto the City's street; no gates, no second street | Built. The house's own page (rooms, Build, Style, Colours) is still a separate view of the same house |
+| H2 | Home opens on the street itself, and a small map shows every place | Next |
+| H3 | The Library and the Shop look outside like they do inside: three floors, two floors | Next |
+| H5 | Koda rides a scooter or a bike to the library or anywhere else | Next (owner, 2026-12-24): along the same streets, bought with coins from lessons |
+| H4 | New neighbourhoods go on for ever around the centre | SC16 (Kakada, K2 to K6): the centre of that endless city is this map |
+
+Friends' visits, knocking and the front door stay as they are. Study is never behind a walk: the day's plan is one tap away everywhere.

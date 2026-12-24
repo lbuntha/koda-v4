@@ -1,3 +1,4 @@
+import type { HouseLookId } from "../house/looks";
 import type { CityPlaceId } from "./activities";
 
 type Point = { x: number; z: number };
@@ -62,6 +63,10 @@ export interface CityLayout {
       signs?: readonly [x: number, z: number][];
       /** SC4-04: small playgrounds, a soft pad with stepping stones to hop across. */
       playgrounds?: readonly [x: number, z: number][];
+      /** Family houses in the styles of My house, their fronts to the south unless `facing` says so. `x`, `z`: the middle. */
+      homes?: readonly { x: number; z: number; look: HouseLookId; facing?: number }[];
+      /** Ground kept free of the scattered trees, so nothing hides what is behind it. */
+      open?: readonly (Point & { w: number; d: number })[];
       blocks: readonly [x: number, z: number, width: number, depth: number, height: number][];
     };
   };

@@ -1,11 +1,10 @@
 import { expect, it } from "vitest";
 import { cityStreets } from "./cityStreets";
 import { cityTraffic } from "./cityTraffic";
-import { classic } from "./classic";
-import { classicV2 } from "./classicV2";
+import { kodaStreet as classic } from "./kodaStreet";
 import { plazaBus } from "./plazaBus";
 
-it.each([classic, classicV2])("honours a red light and stops on every leg including the return on revision $revision", city => {
+it.each([classic])("honours a red light and stops on every leg including the return on revision $revision", city => {
   const line = cityTraffic(city, cityStreets(city).roads).bus!;
   const bus = plazaBus(line);
   for (const [i, stop] of line.stops.entries()) {

@@ -9341,10 +9341,7 @@
       },
       "showMenu": "Show the menu",
       "hideMenu": "Hide the menu",
-      "goHome": "Go home",
       "route": {
-        "city": "Koda City",
-        "library": "Library",
         "going": "Koda is on the way…"
       },
       "visit": {

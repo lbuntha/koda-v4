@@ -4,6 +4,8 @@
 
 **Timing** — Build after the launch priorities (Khmer, parents, grade 1–6 math and reading), or only a small M1 demo first. On 2026-12-17 the VPS had 16 learners and 3 accepted buddy pairs, so most children would see only simulated neighbours until buddies are common.
 
+> **2026-12-24:** the map is now `src/world/city/kodaStreet.ts` (revision 4, one street that starts at Koda's house). `classic.ts` and `classicV2.ts` are deleted; notes below about revisions 1 to 3 are history. See `docs/KODA_HOUSE_PLAN.md`, One map.
+
 **Saved checkpoint — 2026-12-18.** Classic revision 3 is implemented locally through C3.1. All 108 automated tests and the focused TypeScript checks passed. Nine registry and destination checks also passed with revision 2 selected. [Aerial view](city/classic-03.jpg) · [District plan](koda-classic-03.svg) · [C3 and C3.1 handoff](#c3-and-c31-handoff--2026-12-18)
 
 **Paused by request** — C4 (Phnom Penh) is deferred until the owner asks to start it. M3.2 remains paused.

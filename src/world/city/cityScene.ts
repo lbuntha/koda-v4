@@ -14,6 +14,7 @@ import { tripRouter } from "./learning/tripRoute";
 import type { TripRequest, TripResult } from "./learning/types";
 import type { CityLayout } from "./cityLayout";
 import { cityKit, seeded } from "./cityKit";
+import { OUTDOOR_LIGHT } from "../worldLook";
 import { cityBuildings, type OwnHouse } from "./cityBuildings";
 import { cityScenery } from "./cityScenery";
 import { walkPace } from "../../skills/kit/world3d/avatar/walk";
@@ -189,6 +190,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const bulbs = root.getObjectByName("city-lamp-bulb") as Mesh | undefined;
     const sky = createSkyLight(three, {
       scene, hemi, sun, motion, starsParent: root, fixed: options.phase, onPhase: options.onPhase, rules: options.rules,
+      looks: OUTDOOR_LIGHT,
       lamps: bulbs ? [bulbs.material as InstanceType<typeof three.MeshStandardMaterial>] : [],
     });
     /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */

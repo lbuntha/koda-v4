@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { roadRoute, validPath } from "../../skills/kit/world3d/activities/roads";
-import { classic } from "./classic";
-import { classicV2 } from "./classicV2";
+import { kodaStreet as classic } from "./kodaStreet";
 import { cityStreets } from "./cityStreets";
 import { createCityRegistry } from "./cityRegistry";
 import { cityPlaces, doorFront } from "./places";
@@ -21,8 +20,8 @@ const alternate: CityLayout = {
   } : b),
 };
 
-describe("Classic revisions", () => {
-  it.each([classicV2, classic])("connects both ways between Home and every waiting area in revision $revision", layout => {
+describe("City maps", () => {
+  it.each([classic, alternate])("connects both ways between Home and every waiting area in $id", layout => {
     const { roads } = cityStreets(layout);
     const { placeById, CITY_PLACES } = cityPlaces(layout);
     const home = doorFront(placeById("home"), 1.3);

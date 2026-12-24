@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PreferencesAPI } from "../../../lib/preferences";
 import { cityStreets } from "../cityStreets";
-import { classic } from "../classic";
+import { kodaStreet as classic } from "../kodaStreet";
 import { TravelControls } from "./TravelControls";
 import { fakeTripScene } from "./trip";
 import { createTripLifecycle } from "./tripLifecycle";

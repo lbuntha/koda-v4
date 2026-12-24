@@ -1,3 +1,4 @@
+import { OUTDOORS } from "../worldLook";
 import type { Group, Mesh, MeshStandardMaterial, Object3D, Texture } from "three";
 import { bake } from "../../skills/kit/world3d/bake";
 import type { RoomKit } from "../../skills/kit/world3d/house/roomKit";
@@ -11,7 +12,7 @@ export const LIT = "#ffd9c2";
 const LIT_GLOW = "#ff9f6e";
 const GLASS = "#a9def7";
 const PETALS = ["#fb7185", "#ffffff", "#c084fc"];
-export const LEAF = "#4faa63";
+export const LEAF = OUTDOORS.leaf;
 
 /** The front door: where on the street side. */
 export const FRONT_DOOR_X = -0.95;
@@ -393,6 +394,36 @@ export function createHouseKit(kit: RoomKit) {
     if (!plain) settle(extras);
   };
 
+  /** The other three sides of a shut house, with their windows: seen as soon as someone walks round the corner. */
+  const drawSides = (g: Group, L: HouseLook, shape: ReturnType<typeof houseShape>, on: boolean) => {
+    const { floors: n, right: R } = shape;
+    const deep = D + 0.1;
+    /** A wall from the ground up, `k` floors of it from floor `from`, facing `yaw`. */
+    const side = (x: number, z: number, yaw: number, w: number, from: number, k: number) => {
+      if (k <= 0) return;
+      const s = new M.Group();
+      s.position.set(x, from * H, z);
+      s.rotation.y = yaw;
+      g.add(s);
+      dress(box(s, L.wall, w, H * k + 0.02, 0.1, 0, (H * k) / 2, 0), L.skin, L.wall, w, H * k);
+      for (let f = 0; f < k; f++) {
+        box(s, L.trim, w + 0.04, 0.12, 0.16, 0, H * (f + 1) - 0.04, 0);
+        if (!f && !from) box(s, L.base, w, 0.24, 0.16, 0, 0.12, 0.02);
+        const window = new M.Group();
+        window.position.set(0, H * f - 0.12, 0.06);
+        s.add(window);
+        windows[L.window](window, L, on);
+      }
+    };
+    side(-W, 0, -Math.PI / 2, deep, 0, n[0]);
+    /* Each column's right side, as far as it stands above the next one. */
+    for (const [x, own, next] of [[0, n[0], n[1]], [W, n[1], n[2]], [R, n[2], 0]] as const) side(x, 0, Math.PI / 2, deep, Math.min(own, next), own - next);
+    /* A column taller than the one on its left shows that side too. */
+    side(0, 0, -Math.PI / 2, deep, n[0], n[1] - n[0]);
+    side(W, 0, -Math.PI / 2, deep, n[1], n[2] - n[1]);
+    for (const [col, x, w] of [[0, -W / 2, W], [1, W / 2, W], [2, W + (R - W) / 2, R - W]] as const) side(x, -D / 2, Math.PI, w, 0, n[col]);
+  };
+
   /** A whole house to look at (a neighbour's): shut, with these rooms. `far`: colours only, no brick or tile patterns. */
   const drawHouse = (g: Group, L: HouseLook, rooms: Parameters<typeof houseShape>[0], { night, far, door }: { night: boolean; far: boolean; door?: { width: number; height: number } }) => {
     const shape = houseShape(rooms);
@@ -402,6 +433,8 @@ export function createHouseKit(kit: RoomKit) {
     h.position.y = lift;
     g.add(h);
     drawShell(h, { ...L, beside: undefined }, shape, lift);
+    /* Unlit, so they are drawn together with the walls: a street of houses stays cheap. */
+    drawSides(h, L, shape, false);
     for (const [i, r] of shape.rooms.entries()) {
       const face = new M.Group();
       const at = roomAt(r);

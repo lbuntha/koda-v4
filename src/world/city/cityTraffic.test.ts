@@ -2,11 +2,10 @@ import { describe, expect, it } from "vitest";
 import { roadRoute, validPath } from "../../skills/kit/world3d/activities/roads";
 import { cityStreets } from "./cityStreets";
 import { cityTraffic, crossingPriority } from "./cityTraffic";
-import { classic } from "./classic";
-import { classicV2 } from "./classicV2";
+import { kodaStreet as classic } from "./kodaStreet";
 import { cityPlaces, doorFront } from "./places";
 
-describe.each([classic, classicV2])("plaza traffic on revision $revision", city => {
+describe.each([classic])("plaza traffic on revision $revision", city => {
   const { roads } = cityStreets(city);
   const { ring, plaza } = city.paths;
   const { bus, crossings } = cityTraffic(city, roads);

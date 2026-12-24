@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { cityObjects } from "./cityObjects";
-import { classic } from "./classic";
+import { kodaStreet as classic } from "./kodaStreet";
 
 it("makes every bench on the map a seat a child can use (SC4-01)", () => {
   const objects = cityObjects(classic).filter((o) => o.kind === "bench");

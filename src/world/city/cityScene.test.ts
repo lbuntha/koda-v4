@@ -6,8 +6,8 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { CityTravelControls } from "./learning/CityTravelControls";
 import { exampleSnapshot } from "./learning/fixtures";
 import { selectActivity } from "./learning/plan";
-import { classic } from "./classic";
-import { classicV2 } from "./classicV2";
+import { OUTDOOR_SKY } from "../worldLook";
+import { kodaStreet as classic } from "./kodaStreet";
 import * as three from "three";
 import { describe, expect, it, vi } from "vitest";
 import { closest } from "../../skills/kit/world3d/activities/route";
@@ -134,7 +134,8 @@ describe("Koda City scene", () => {
       expect(stripes.count).toBeGreaterThan(0);
       const initial = lights.instanceColor!.array.slice();
       const version = lights.instanceColor!.version;
-      const trip = c.walkTo("school");
+      /* Across the plaza. */
+      const trip = c.walkTo("cityhall");
       expect(await play(c, trip)).toBe(true);
       expect(await trip).toBe("there");
       expect(sounds.play).toHaveBeenCalledWith("crossing", expect.objectContaining({ x: expect.any(Number), z: expect.any(Number) }));
@@ -152,7 +153,7 @@ describe("Koda City scene", () => {
     }
   });
 
-  it.each([classic, classicV2])("keeps the plaza bus stops clear of lamps on revision $revision", layout => {
+  it.each([classic])("keeps the plaza bus stops clear of lamps on revision $revision", layout => {
     const { city: c, ctx } = city(true, { layout });
     try {
       const stops = c.traffic.bus?.stops;
@@ -451,7 +452,8 @@ describe("Koda City scene", () => {
   it("brings Koda out of the door Koda went in by", () => {
     const { city: c, avatar } = city(true, { from: "home" });
     c.update(1 / 60, 0);
-    expect(avatar.root.position.x).toBeLessThan(-3);
+    const door = doorFront(CITY_PLACES.find((p) => p.id === "home")!, 0);
+    expect(Math.hypot(avatar.root.position.x - door.x, avatar.root.position.z - door.z)).toBeLessThan(2);
   });
 
   it("pauses distant actors outside the camera and resumes without catching up", async () => {
@@ -806,12 +808,13 @@ describe("Koda City scene", () => {
         const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
         return Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t)) < 1.3;
       });
+    const door = doorFront(CITY_PLACES.find((p) => p.id === "school")!, 0);
     let settled = false;
     void c.walkTo("school").then(() => (settled = true));
     for (let i = 0; i < 4000 && !settled; i++) {
       c.update(1 / 60, i / 60);
       const { x, z } = avatar.root.position;
-      if (avatar.root.visible && z > -28 && !onRoad(x, z)) off.push(`${x.toFixed(1)},${z.toFixed(1)}`);
+      if (avatar.root.visible && Math.hypot(x - door.x, z - door.z) > 3.5 && !onRoad(x, z)) off.push(`${x.toFixed(1)},${z.toFixed(1)}`);
       await Promise.resolve();
     }
     expect(settled).toBe(true);
@@ -952,8 +955,8 @@ describe("Classic waterfront", () => {
 });
 
 describe("shared city kit", () => {
-  it.each([2, 3])("uses the same Shop interaction in revision %i", async revision => {
-    const layout = revision === 2 ? classicV2 : classic;
+  it("walks to the Shop and in at its door", async () => {
+    const layout = classic;
     const { city: c, ctx } = city(true, { layout, from: "home", visitors: [] });
     const trip = c.walkTo("shop");
     expect(await play(c, trip)).toBe(true);
@@ -1177,7 +1180,7 @@ describe("time of day in the City (SC10-01)", () => {
     const { city: c, ctx } = city(false, { phase: "day", visitors: [] });
     c.update(0.1, 0);
     expect(ctx.scene.getObjectByName("sky-stars")!.visible).toBe(false);
-    expect(`#${(ctx.scene.background as three.Color).getHexString()}`).toBe("#bde4fb");
+    expect(`#${(ctx.scene.background as three.Color).getHexString()}`).toBe(`#${new three.Color(OUTDOOR_SKY.day).getHexString()}`);
     c.dispose();
   });
 });

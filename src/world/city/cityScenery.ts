@@ -1,3 +1,7 @@
+import { cityTraffic } from "./cityTraffic";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { OUTDOORS } from "../worldLook";
+import { townHomes } from "./townHomes";
 import { townBlocks } from "./townBlocks";
 import { closest } from "../../skills/kit/world3d/activities/route";
 import { cityStreets } from "./cityStreets";
@@ -14,6 +18,7 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
   const streets = cityStreets(CITY);
   const { surface, roads, paving, waterfront } = streets;
   const updateDistricts = townBlocks(kit, buildings, streets);
+  townHomes(kit, buildings);
   const { banks, crossings } = surface;
   const { avenue, spokes: paths, ring: ROAD } = CITY.paths;
   add(root, new BoxGeometry(ground.w, 0.2, ground.length), ground.color, ground.x, -0.1, ground.z, { shadow: false });
@@ -55,17 +60,17 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
   for (let i = 0; i < CITY.scenery.towerCount; i++) {
     const h = 14 + towers() * 30;
     const w = 4 + towers() * 4;
-    add(root, new BoxGeometry(w, h, w), i % 3 ? "#b9cde6" : "#a9bfdc", 15 + i * 6.5, h / 2, -100 - towers() * 15, { shadow: false });
+    add(root, new BoxGeometry(w, h, w), OUTDOORS.far[i % 3], 15 + i * 6.5, h / 2, -100 - towers() * 15, { shadow: false });
   }
 
   /* Koda Plaza: paving, a road round it, paths out to every door, the Koda statue fountain. */
-  add(root, new CylinderGeometry(PLAZA.r, PLAZA.r, 0.06, 48), "#f4ece0", 0, 0.03, 0, { shadow: false });
+  add(root, new CylinderGeometry(PLAZA.r, PLAZA.r, 0.06, 48), "#f1edf7", 0, 0.03, 0, { shadow: false });
   const ring = add(root, new TorusGeometry(ROAD.r, ROAD.w, 4, 72), "#d4cce4", 0, 0.01, 0, { shadow: false });
   ring.rotation.x = Math.PI / 2;
   ring.scale.z = 0.05;
   if (CITY.paths.streets.kind === "radial") {
     const end = ENTRANCE.z + avenue.extension;
-    add(root, new BoxGeometry(avenue.width, 0.05, end - PLAZA.r), "#efe5d6", 0, 0.025, (end + PLAZA.r) / 2, { shadow: false });
+    add(root, new BoxGeometry(avenue.width, 0.05, end - PLAZA.r), OUTDOORS.pavement, 0, 0.025, (end + PLAZA.r) / 2, { shadow: false });
   }
   const lines = [...paving, ...waterfront.map(points => ({ kind: "sidewalk", points }))];
   const pathsByColor = new Map<string, import("three").Matrix4[]>();
@@ -74,7 +79,7 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
       const a = points[i - 1], b = points[i];
       const length = Math.hypot(b.x - a.x, b.z - a.z);
       if (!length) continue;
-      const color = kind === "crossing" ? "#fffdf6" : "#efe5d6";
+      const color = kind === "crossing" ? OUTDOORS.line : OUTDOORS.pavement;
       const batch = pathsByColor.get(color) ?? [];
       const transform = new three.Matrix4().makeRotationY(Math.atan2(b.x - a.x, b.z - a.z));
       transform.scale(new three.Vector3(paths.width, 0.04, length + (i < points.length - 1 ? 1.6 : 0)));
@@ -118,6 +123,7 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
     }
     const clear = (x: number, z: number) => {
       if (town?.avenues.some(a => Math.abs(x - a.x) < a.w / 2 + 0.8 && Math.abs(z - a.z) < a.d / 2 + 0.8)) return false;
+      if (town?.open?.some(a => Math.abs(x - a.x) < a.w / 2 && Math.abs(z - a.z) < a.d / 2)) return false;
       if (town && Math.hypot(x - town.lookout.x, z - town.lookout.z) < 6) return false;
       if (Math.hypot(x, z) < PLAZA.r + 2.2) return false;
       if (Math.abs(x) < 3.5 && z > 0) return false; // the avenue
@@ -145,9 +151,24 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
       const z = -70 + random() * 120;
       if (clear(x, z)) spots.push({ x, z, s: 0.8 + random() * 0.5, pink: random() < 0.25 });
     }
-    const trunk = new three.InstancedMesh(new CylinderGeometry(0.14, 0.2, 1.2, 6), mat("#8a5d3b"), spots.length);
-    const green = new three.InstancedMesh(new three.IcosahedronGeometry(0.85, 0), mat("#5aa646"), spots.filter((t) => !t.pink).length);
-    const pink = new three.InstancedMesh(new three.IcosahedronGeometry(0.85, 0), mat("#f9a8d4"), spots.filter((t) => t.pink).length);
+    /* The same round trees as on the house's street: three soft balls in one shape. */
+    const ball = (x: number, y: number, r: number) => new three.IcosahedronGeometry(r, 1).translate(x, y, 0).toNonIndexed();
+    const crown = mergeGeometries([ball(0, 0.18, 0.72), ball(-0.42, -0.18, 0.54), ball(0.45, -0.14, 0.55)])!;
+    /* Smooth: a ball's own directions, not its flat faces. */
+    {
+      const at = crown.getAttribute("position"), normal = crown.getAttribute("normal");
+      const each = at.count / 3;
+      [[0, 0.18], [-0.42, -0.18], [0.45, -0.14]].forEach(([cx, cy], b) => {
+        for (let i = b * each; i < (b + 1) * each; i++) {
+          const v = new three.Vector3(at.getX(i) - cx, at.getY(i) - cy, at.getZ(i)).normalize();
+          normal.setXYZ(i, v.x, v.y, v.z);
+        }
+      });
+    }
+    const leaves = (color: string) => new three.MeshStandardMaterial({ color, roughness: 0.85 });
+    const trunk = new three.InstancedMesh(new CylinderGeometry(0.14, 0.2, 1.2, 6), mat(OUTDOORS.trunk), spots.length);
+    const green = new three.InstancedMesh(crown, leaves(OUTDOORS.leaf), spots.filter((t) => !t.pink).length);
+    const pink = new three.InstancedMesh(crown, leaves(OUTDOORS.blossom), spots.filter((t) => t.pink).length);
     const m = new three.Matrix4();
     const q = new three.Quaternion();
     let gi = 0;
@@ -175,7 +196,7 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
     const lamps: typeof obstacles = [];
     roads.hazards = lamps;
     const spots: { x: number; z: number }[] = [];
-    for (let z = PLAZA.r + 5; z < ENTRANCE.z + 4; z += 7) spots.push({ x: -2.6, z }, { x: 2.6, z });
+    if (CITY.paths.streets.kind === "radial") for (let z = PLAZA.r + 5; z < ENTRANCE.z + 4; z += 7) spots.push({ x: -2.6, z }, { x: 2.6, z });
     /* Along each door's path (its bends too), every 8 m, side to side. */
     for (const { points: line } of paving) {
       let i = 0;
@@ -196,7 +217,12 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
       const a = (i / 6) * Math.PI * 2 + 0.5;
       spots.push({ x: Math.cos(a) * PLAZA.r, z: Math.sin(a) * PLAZA.r });
     }
+    const busStops = cityTraffic(CITY, roads).bus?.stops ?? [];
     for (const { x, z } of spots) {
+      // Never where the bus stops and children wait for it.
+      if (busStops.some(stop => closest(stop.at, stop.wait, { x, z }).d < 1.3)) continue;
+      // Never on the road.
+      if (CITY.scenery.town?.avenues.some(a => Math.abs(x - a.x) < a.w / 2 + 0.3 && Math.abs(z - a.z) < a.d / 2 + 0.3)) continue;
       // A lamp beside one path can sit directly across another at a junction.
       if (roads.links.some(([a, b]) => closest(roads.points[a], roads.points[b], { x, z }).d < 1.2)) continue;
       if (lamps.some((other) => Math.hypot(other.x - x, other.z - z) < 1.8)) continue;
@@ -207,7 +233,7 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
       solids.push({ x, z, r: 0.28 });
     }
     const positions = (y: number) => lamps.map(({ x, z }) => new three.Matrix4().makeTranslation(x, y, z));
-    const posts = kit.instances(new CylinderGeometry(0.07, 0.1, 2.4, 8), "#312e81", positions(1.2));
+    const posts = kit.instances(new CylinderGeometry(0.07, 0.1, 2.4, 8), OUTDOORS.post, positions(1.2));
     posts.name = "city-lamp";
     posts.castShadow = true;
     kit.instances(new SphereGeometry(0.2, 8, 6), "#f5f3ff", positions(2.5), true).name = "city-lamp-bulb";

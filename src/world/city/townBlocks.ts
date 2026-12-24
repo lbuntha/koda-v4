@@ -1,3 +1,4 @@
+import { OUTDOORS } from "../worldLook";
 import { districtBlocks } from "./districtBlocks";
 import { PLAYGROUND_STONES, STONE_HEIGHT } from "../../skills/kit/world3d/objects/publicObjects";
 import type { CityKit } from "./cityKit";
@@ -12,8 +13,8 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
   const { obstacles, solids } = buildings;
   const { box, update } = districtBlocks(kit);
 
-  const cream = "#fff2d9", slate = "#52687a", glass = "#497790", teal = "#227e78";
-  const timber = "#b56d44", leaf = "#4d9960", stone = "#e5d7c1";
+  const cream = OUTDOORS.band, slate = OUTDOORS.road, glass = OUTDOORS.glass, teal = "#6d5fc0";
+  const timber = "#b56d44", leaf = OUTDOORS.leaf, stone = OUTDOORS.pavement;
   for (const { x, z, w, d } of town.avenues) {
     const horizontal = w > d;
     const length = Math.max(w, d);
@@ -40,8 +41,8 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
   }
 
   function block(x: number, z: number, w: number, d: number, h: number, i: number) {
-    const wall = [cream, "#efb993", "#d7dfeb", "#fae0b5"][i % 4];
-    const roof = [teal, timber, slate][i % 3];
+    const wall = OUTDOORS.walls[i % 4];
+    const roof = OUTDOORS.roofs[i % 3];
     const floors = Math.max(1, Math.round(h / 3.2));
     box(wall, x, h / 2, z, w, h, d);
     box(roof, x, h, z, w + 0.6, 0.36, d + 0.6);
@@ -69,8 +70,8 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
     const x = north.x + (i % 15) * 9, z = north.z - Math.floor(i / 15) * 13;
     if (x > streets.surface.west + streets.surface.offset(z) - 6) continue;
     const h = 8 + (i * 17 % 23), w = 5 + i % 3;
-    box(i % 2 ? glass : "#94b6ca", x, h / 2, z, w, h, 8);
-    for (let y = 3; y < h; y += 3) box("#d7dfeb", x, y, z, w + 0.22, 0.26, 8.22);
+    box(OUTDOORS.far[i % 3], x, h / 2, z, w, h, 8);
+    for (let y = 3; y < h; y += 3) box(OUTDOORS.farGlass, x, y, z, w + 0.22, 0.26, 8.22);
     box(slate, x, h + 0.4, z, w * 0.7, 0.9, 6);
     solids.push({ x, z, w, d: 8 });
   }
@@ -111,13 +112,13 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
 
   // A planted park beside the promenade and a shaded viewing terrace.
   for (const { x, z } of town.gardens) {
-    box("#76b477", x, 0.012, z, 10, 0.02, 7);
+    box("#7fc47c", x, 0.012, z, 10, 0.02, 7);
     for (const edge of [-1, 1]) {
       for (const cx of [x - 4, x + 4]) {
         const cz = z + edge * 2.6;
         box(stone, cx, 0.18, cz, 2.4, 0.36, 1);
         box(leaf, cx, 0.52, cz, 2.3, 0.42, 0.9);
-        for (const dx of [-0.8, 0, 0.8]) box("#ffb66e", cx + dx, 0.8, cz, 0.42, 0.22, 0.4);
+        for (const dx of [-0.8, 0, 0.8]) box("#f9a8c9", cx + dx, 0.8, cz, 0.42, 0.22, 0.4);
         solids.push({ x: cx, z: cz, w: 2.4, d: 1 });
         obstacles.push({ x: cx, z: cz, r: 1.45 });
       }
@@ -135,8 +136,8 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
   for (let i = 0; i < 16; i++) {
     const h = 5 + (i * 11) % 15;
     const tx = east.x + i % 3 * 5, tz = east.z + 8 * i;
-    box(i % 2 ? "#94b6ca" : "#ccd9e3", tx, h / 2, tz, 7, h, 7);
-    for (let floor = 2; floor < h; floor += 3) box(glass, tx, floor, tz, 7.1, 1.25, 7.1);
+    box(OUTDOORS.far[i % 3], tx, h / 2, tz, 7, h, 7);
+    for (let floor = 2; floor < h; floor += 3) box(OUTDOORS.farGlass, tx, floor, tz, 7.1, 1.25, 7.1);
     box(slate, tx, h, tz, 7.3, 0.35, 7.3);
   }
   box(stone, x, 0.006, z, 9, 0.03, 9);
@@ -144,7 +145,7 @@ export function townBlocks(kit: CityKit, buildings: ReturnType<typeof cityBuildi
     box(teal, x, 0.36, z + side * 4, 8, 0.72, 0.8);
     box(leaf, x, 0.85, z + side * 4, 8.1, 0.45, 0.9);
     solids.push({ x, z: z + side * 4, w: 8, d: 1 });
-    for (let j = -3; j <= 3; j++) box("#ffb66e", x + j, 1.15, z + side * 4, 0.4, 0.25, 0.38);
+    for (let j = -3; j <= 3; j++) box("#f9a8c9", x + j, 1.15, z + side * 4, 0.4, 0.25, 0.38);
   }
   return update;
 }

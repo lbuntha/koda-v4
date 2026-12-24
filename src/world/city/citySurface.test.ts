@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRoads, roadRoute, validPath } from "../../skills/kit/world3d/activities/roads";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
-import { classicV2 as classic } from "./classicV2";
+import { kodaStreet as classic } from "./kodaStreet";
 import { citySurface } from "./citySurface";
 import { riverRoads } from "./riverRoads";
 
@@ -42,7 +42,7 @@ describe("river travel", () => {
     const bridge = classic.terrain.bridges[0];
     expect(() => citySurface({ ...classic, terrain: { ...classic.terrain, bridges: [{ ...bridge, rampLength: 0 }] } })).toThrow(/bridge/);
     const open = network(6);
-    open.roads.hazards = [{ x: 60, z: 6, r: 1 }];
+    open.roads.hazards = [{ x: 60, z: 6, r: 2.5 }];
     expect(roadRoute(open.roads, a, b)).toEqual([]);
   });
 

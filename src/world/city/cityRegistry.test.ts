@@ -1,6 +1,5 @@
-import { classicV2 } from "./classicV2";
 import { describe, expect, it } from "vitest";
-import { classic } from "./classic";
+import { kodaStreet as classic } from "./kodaStreet";
 import { crossingGeometry } from "./cityLayout";
 import { createCityRegistry, resolveCity, validateCity } from "./cityRegistry";
 import { CITY, CITY_PLACES } from "./places";
@@ -9,7 +8,7 @@ describe("city registry", () => {
   it("resolves registered revisions and falls back to Classic for invalid selections", () => {
     const sample = { ...classic, id: "sample", revision: 2 };
     const resolve = createCityRegistry(classic, sample);
-    expect(CITY).toBe(import.meta.env.VITE_CITY_CLASSIC_REVISION === "2" ? classicV2 : classic);
+    expect(CITY).toBe(classic);
     expect(resolveCity("classic", 1)).toBe(CITY);
     expect(resolve("sample")).toBe(sample);
     expect(resolve("sample", 2)).toBe(sample);
@@ -30,9 +29,9 @@ describe("city registry", () => {
   });
 
   it("preserves the original water boundaries and deck", () => {
-    const { water, crossings } = crossingGeometry(classicV2.terrain);
+    const { water, crossings } = crossingGeometry(classic.terrain);
     expect(water).toEqual({ minX: 56, maxX: 64, minZ: -110, maxZ: 90 });
-    expect(crossings[0]).toMatchObject({ z: 6, span: 9.2, width: 2.4, surfaceY: 0.51 });
+    expect(crossings[0]).toMatchObject({ z: 6, span: 9.2, width: 4.2, surfaceY: 0.51 });
   });
 
   it("retains every Classic label and action", () => {

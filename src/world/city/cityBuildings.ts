@@ -8,6 +8,8 @@ import { footprint } from "./buildingGeometry";
 import { facingOf, type CityPlaceId } from "./places";
 import { cityLabels } from "./cityLabels";
 import type { CityKit } from "./cityKit";
+import { OUTDOORS } from "../worldLook";
+import { HOME_SCALE } from "./townHomes";
 import type { HouseRoomId } from "../../lib/houseParts";
 import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { HouseLook } from "../house/looks";
@@ -16,8 +18,6 @@ import { createHouseKit, FRONT_DOOR_X } from "../house/shell";
 
 /** The child's own house, to stand where the City keeps "My Home". */
 export interface OwnHouse { look: HouseLook; rooms: readonly HouseRoomId[] }
-/** Next to the City's buildings a whole house would tower: this much of its size. */
-const OWN_HOUSE_SCALE = 0.8;
 
 export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { x: number; z: number }) => void, own?: OwnHouse) {
   const { three, camera, host, pick, avatar, motion, motions, CITY_PLACES, group, add, root } = kit;
@@ -94,13 +94,15 @@ export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { 
       portals.set(place.id, portal);
     } else if (place.id === "home" && own) {
       /* The same house Koda just left: its style, its colour, every room built. Its door is where the City's Home door is. */
-      const s = OWN_HOUSE_SCALE;
+      const s = HOME_SCALE;
       const house = group(-FRONT_DOOR_X * s, 0, d / 2 - (ROOM_D / 2 + 0.12) * s, g);
       house.scale.setScalar(s);
       createHouseKit(createRoomKit(three, house, false, motions)).drawHouse(house, { ...own.look, stilts: false }, own.rooms, {
-        night: false, far: true, door: { width: DOOR.w / s, height: Math.min(ROOM_H - 0.3, DOOR.h / s) },
+        night: false, far: false, door: { width: DOOR.w / s, height: Math.min(ROOM_H - 0.3, DOOR.h / s) },
       });
       house.traverse((o) => void (o.castShadow = true));
+      /* The same bushes along its front. */
+      for (let x = -ROOM_W + 0.3; x < houseShape(own.rooms).right; x += 0.62) if (Math.abs(x - FRONT_DOOR_X) > 1.05) add(house, new SphereGeometry(0.3, 8, 6), OUTDOORS.leaf, x, 0.12, ROOM_D / 2 + 0.42).scale.y = 0.8;
       /* Koda walks round all of it, also the rooms beside the door. */
       const wide = (houseShape(own.rooms).right + ROOM_W) * s;
       const mid = (houseShape(own.rooms).right - ROOM_W) / 2 * s - FRONT_DOOR_X * s;
@@ -203,7 +205,7 @@ export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { 
     }
     if (withDoor) {
       const door = buildDoor(three, {
-        width: DOOR.w, height: DOOR.h, color: "#c08a55", frame: "#ffffff", hinge: "left",
+        width: DOOR.w, height: DOOR.h, ...(own && place.id === "home" ? { color: own.look.rug, frame: own.look.trim, knob: "#d9dde8" } : { color: "#c08a55", frame: "#ffffff" }), hinge: "left",
         onSwing: onDoorSwing && ((open) => onDoorSwing(open, door.approach(0, root))),
       }, motion);
       door.root.position.set(0, 0, d / 2 + 0.02);

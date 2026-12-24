@@ -7,6 +7,7 @@ import type { CityPlaceId } from "../city/places";
 import { KodaHomePage } from "../home/KodaHomePage";
 import { KnockBubble } from "./HouseGuests";
 import { useHouseStyle } from "./houseState";
+import { WALKED } from "./streetRoutes";
 import { useHouseOn, useSwitch, VISITS_SWITCH } from "./houseSwitch";
 
 /* Their own downloads: a child without the house never fetches them. */
@@ -71,7 +72,9 @@ function OwnHouse(props: ComponentProps<typeof KodaHomePage>) {
   );
   return (
     <KodaHomePage {...props} onVisit={visit} notice={notice} title={t("world.house.room.bedroom")} backLabel={t("world.house.title")} onBack={() => toHouse()}
-      onOutside={props.onOutside && ((to) => toHouse({ to }))} onRead={props.onOutside ? () => toHouse({ to: "library" }) : props.onRead} onPlainView={undefined}
+      onOutside={props.onOutside && ((to) => toHouse({ to }))} onRead={props.onOutside ? () => toHouse({ to: "library" }) : props.onRead}
+      onShop={props.onOutside ? () => toHouse({ to: "shop" }) : props.onShop}
+      onPlace={props.onPlace && ((id) => (WALKED[id] && props.onOutside ? toHouse({ to: WALKED[id] }) : props.onPlace!(id)))} onPlainView={undefined}
       fromOutside={walkedIn} startSpot={visited ? undefined : props.startSpot} startGoal={visited ? undefined : props.startGoal} />
   );
 }

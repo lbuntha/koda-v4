@@ -3,8 +3,7 @@ import { createRoot } from "react-dom/client";
 import "../../src/index.css";
 import { World3D, type PlaceBuilder } from "../../src/skills/kit/world3d/World3D";
 import { buildCity, type CityHandle } from "../../src/world/city/cityScene";
-import { classic } from "../../src/world/city/classic";
-import { classicV2 } from "../../src/world/city/classicV2";
+import { kodaStreet as classic } from "../../src/world/city/kodaStreet";
 import { residentCount } from "../../src/world/city/residentBudget";
 import { neighbours } from "../../src/world/city/visitors";
 import type { CityPlaceId } from "../../src/world/city/activities";
@@ -16,7 +15,6 @@ type Step = { name: string; layout: typeof classic; load: Load };
 const PLANS = {
   maps: [
     { name: "3", layout: classic, load: "walk" },
-    { name: "2", layout: classicV2, load: "walk" },
     { name: "3 again", layout: classic, load: "walk" },
   ],
   busy: [

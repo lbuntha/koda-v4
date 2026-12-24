@@ -9081,10 +9081,7 @@
       },
       "showMenu": "បង្ហាញម៉ឺនុយ",
       "hideMenu": "លាក់ម៉ឺនុយ",
-      "goHome": "ទៅផ្ទះវិញ",
       "route": {
-        "city": "ទីក្រុង Koda",
-        "library": "បណ្ណាល័យ",
         "going": "Koda កំពុងដើរទៅ…"
       },
       "visit": {

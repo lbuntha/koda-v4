@@ -10,7 +10,6 @@ import { HOUSE_STYLE_START } from "./houseState";
 import { buildHouse, type HouseView } from "./houseScene";
 import { HOUSE_LOOK_IDS } from "./looks";
 import { HOUSE_ROOMS, roomAt } from "./rooms";
-import { STREET_ROUTES } from "./streetRoutes";
 
 /** Every set of rooms a child can really have. */
 const HOUSES = (() => {
@@ -62,19 +61,14 @@ describe("the house", () => {
     expect(scene.children).toHaveLength(0);
   });
 
-  it("stays light enough for a phone: few pieces to draw even when finished, at home and far down the street", async () => {
-    const { place, scene, run } = stand(viewOf(ALL, { look: "castle" }));
+  it("stays light enough for a phone: few pieces to draw even when finished", async () => {
+    const { scene, run } = stand(viewOf(ALL, { look: "castle" }));
     const drawn = () => {
       let meshes = 0;
       scene.traverseVisible((o) => { if ((o as three.Mesh).isMesh) meshes += 1; });
       return meshes;
     };
     await run(1);
-    expect(drawn()).toBeLessThan(300);
-    for (const x of [26, 52]) {
-      place.tapGround!({ x, y: 0, z: 7 });
-      await run(18);
-    }
     expect(drawn()).toBeLessThan(300);
   });
 
@@ -134,64 +128,41 @@ describe("the house", () => {
     expect(at().y).toBeLessThan(0.1);
   });
 
-  it.each([[-19, 7], [21, 7], [2, 13], [-11, 4]])("walks down the street to %s, %s with the view following, and comes home again", async (x, z) => {
+  it.each([[-7, 4], [8, 7]])("walks round the garden to %s, %s", async (x, z) => {
     const { place, run, at } = stand(viewOf(ALL, { look: "villa" }));
-    const away = vi.fn();
-    place.onAway = away;
+    const street = vi.fn();
+    place.onStreet = street;
     await run(1.5);
-    const start = place.follow!()!;
-    const began = performance.now();
     place.tapGround!({ x, y: 0, z });
-    expect(performance.now() - began).toBeLessThan(400);
-    await run(14);
-    expect(Math.hypot(at().x - x, at().z - z)).toBeLessThan(0.6);
-    expect(away).toHaveBeenLastCalledWith(true);
-    const seen = place.follow!()!;
-    if (Math.abs(x) > 12) expect(Math.abs(seen.x - at().x)).toBeLessThan(0.1);
-    if (z > 8) expect(seen.z).toBeGreaterThan(start.z + 4);
-    place.comeHome();
-    await run(14);
-    expect(at().x).toBeCloseTo(-2.45, 1);
-    expect(away).toHaveBeenLastCalledWith(false);
-    expect(place.follow!()!.x).toBeCloseTo(start.x, 1);
+    await run(12);
+    expect(Math.hypot(at().x - x, at().z - z)).toBeLessThan(0.8);
+    expect(street).not.toHaveBeenCalled();
   });
 
-  it.each(STREET_ROUTES.map((r) => r.id))("walks to the %s gate on the street", async (id) => {
+  it.each([[-19, 7], [21, 7], [2, 13]])("a tap on the street at %s, %s leads to the City, and a guest stays in the garden", async (x, z) => {
     const { place, run, at } = stand(viewOf(ALL));
     await run(1);
-    expect(place.pickables().has(`route:${id}`)).toBe(true);
-    const there = vi.fn();
-    void place.walkTo(`route:${id}`).then(there);
-    await run(12);
-    expect(there).toHaveBeenCalledWith(true);
-    expect(Math.abs(at().x - STREET_ROUTES.find((r) => r.id === id)!.x)).toBeLessThan(1.5);
+    place.tapGround!({ x, y: 0, z });
+    await run(10);
+    expect(Math.abs(at().x)).toBeLessThan(12.5);
+    expect(at().z).toBeLessThan(8.2);
+    const street = vi.fn();
+    place.onStreet = street;
+    place.tapGround!({ x, y: 0, z });
+    expect(street).toHaveBeenCalledOnce();
   });
 
-  it("goes to the library from a room by the front door and the street, not at once", async () => {
+  it("leaves from a room by the front door and out to the pavement, not at once", async () => {
     const { place, run, at } = stand(viewOf(ALL));
     place.visit("study");
     await run(12);
     const there = vi.fn();
-    void place.walkTo("route:library").then(there);
+    void place.leave().then(there);
     await run(3);
     expect(there).not.toHaveBeenCalled();
     await run(16);
     expect(there).toHaveBeenCalledWith(true);
-    expect(at().x).toBeLessThan(-9);
-    expect(at().z).toBeGreaterThan(4);
-  });
-
-  it("never comes to the end of the street, and still comes home", async () => {
-    const { place, run, at } = stand(viewOf(ALL));
-    await run(1);
-    for (let i = 1; i <= 8; i++) {
-      place.tapGround!({ x: i * 20, y: 0, z: 7 });
-      await run(15);
-    }
-    expect(at().x).toBeGreaterThan(150);
-    place.comeHome();
-    await run(20);
-    expect(at().x).toBeCloseTo(-2.45, 1);
+    expect(at().z).toBeGreaterThan(6);
   });
 
   it("a friend waits at the door until let in, then goes to the room they choose, and leaves", async () => {

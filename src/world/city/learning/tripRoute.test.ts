@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { validPath } from "../../../skills/kit/world3d/activities/roads";
 import { cityStreets } from "../cityStreets";
 import { citySurface } from "../citySurface";
-import { classic } from "../classic";
+import { kodaStreet as classic } from "../kodaStreet";
 import { cityPlaces, doorFront } from "../places";
 import { exampleTrips } from "./trip";
 import { tripRouter } from "./tripRoute";

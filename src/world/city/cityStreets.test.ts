@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { roadRoute, validPath } from "../../skills/kit/world3d/activities/roads";
-import { classicV2 } from "./classicV2";
-import { classic } from "./classic";
+import { kodaStreet as classic } from "./kodaStreet";
 import { cityStreets } from "./cityStreets";
 import type { CityLayout } from "./cityLayout";
 import { doorFront, CITY_PLACES, placeById } from "./places";
@@ -9,7 +8,7 @@ import { doorFront, CITY_PLACES, placeById } from "./places";
 const a = { x: -20, z: -10 }, b = { x: -10, z: -10 };
 const c = { x: -10, z: 10 }, d = { x: -20, z: 10 };
 const grid: CityLayout = {
-  ...classicV2,
+  ...classic,
   id: "grid",
   paths: {
     ...classic.paths,
@@ -18,6 +17,7 @@ const grid: CityLayout = {
       { kind: "crossing", points: [c, d, a] },
     ] },
   },
+  scenery: { ...classic.scenery, town: undefined },
   buildings: classic.buildings.filter(p => ["home", "shop"].includes(p.activity)).map(p => ({
     ...p,
     at: p.activity === "home" ? { x: -20, z: -16 } : { x: -10, z: 16 },
@@ -33,7 +33,7 @@ describe("city street networks", () => {
       const front = doorFront(place, place.entrance.stop);
       expect(validPath(home, roadRoute(roads, home, front), roads.allows!), place.id).toBe(true);
     }
-    expect(roads.allows!({ x: -8, z: -33 }, { x: 8, z: -33 })).toBe(false);
+    expect(roads.allows!({ x: -8, z: 22 }, { x: 8, z: 22 })).toBe(false);
   });
 
   it("turns at a shared junction, reroutes around a closed link and accepts a redirect", () => {

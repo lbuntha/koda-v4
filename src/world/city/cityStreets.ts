@@ -1,3 +1,4 @@
+import { HOME_SIZE } from "./townHomes";
 import { createRoads, roadRoute, type RoadPoint } from "../../skills/kit/world3d/activities/roads";
 import { planRoute } from "../../skills/kit/world3d/activities/route";
 import { blocksPath, footprint, frontPoint, orientation } from "./buildingGeometry";
@@ -19,6 +20,7 @@ export function cityStreets(city: CityLayout) {
   });
   const town = city.scenery.town;
   for (const [x, z, w, d] of town?.blocks ?? []) blockers.push(blocksPath({ x, z, w, d, yaw: 0 }));
+  for (const { x, z } of town?.homes ?? []) blockers.push(blocksPath({ x, z, ...HOME_SIZE, yaw: 0 }));
   roads.allows = (a, b) => surface.allows(a, b) && !blockers.some(blocked => blocked(a, b));
   roads.height = surface.height;
 

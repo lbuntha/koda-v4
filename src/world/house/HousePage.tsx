@@ -40,7 +40,7 @@ import { useSlowAsk } from "../useSlowAsk";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
 import { GuestsHere } from "./HouseGuests";
-import { routeById, routeTo, STREET_ROUTES } from "./streetRoutes";
+import { WALKED } from "./streetRoutes";
 import { HouseIcon, RoomIcon } from "./HouseIcon";
 import { buildHouse, type HouseHandle, type HouseView } from "./houseScene";
 import { useHouseStyle } from "./houseState";
@@ -100,9 +100,9 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
 
   const house = useRef<HouseHandle | null>(null);
   const cover = useRef(0.32);
-  const now = useRef({ view, phase, avatar, signs: {} as Record<string, string> });
-  now.current = { view, phase, avatar, signs: Object.fromEntries(STREET_ROUTES.map((r) => [r.id, t(r.label)])) };
-  const build = useMemo<ReturnType<typeof buildHouse>>(() => (ctx) => buildHouse(now.current.view, { cover: cover.current, phase: now.current.phase, room: null, avatar: now.current.avatar, signs: now.current.signs })(ctx), []);
+  const now = useRef({ view, phase, avatar });
+  now.current = { view, phase, avatar };
+  const build = useMemo<ReturnType<typeof buildHouse>>(() => (ctx) => buildHouse(now.current.view, { cover: cover.current, phase: now.current.phase, room: null, avatar: now.current.avatar })(ctx), []);
 
   const [mode, setMode] = useState<Mode>("home");
   const [opened, setOpened] = useState(false);
@@ -114,8 +114,6 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const [won, setWon] = useState<HouseRoomId | null>(null);
   const [panel, setPanel] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  /** Koda has walked off down the street. */
-  const [away, setAway] = useState(false);
   /** How much of the stage the card covers: the zoom buttons stand on top of it. */
   const [covered, setCovered] = useState(0);
   const shownPanel = usePresence(panel);
@@ -220,10 +218,10 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   };
   const colours = PAINT_IDS.map((id) => ({ id, label: t(`world.house.colour.${id}`), color: PAINTS[id].rug }));
 
-  /* Down the street to a gate, then on to where it leads (streetRoutes.ts). */
+  /* Out by the front door, then on along the City's street, where the same house stands. */
   const [going, setGoing] = useState(false);
   const leaving = useRef<(then: () => void) => void>((then) => then());
-  const goTo = async (to?: CityPlaceId, gate = `route:${routeTo(to).id}`) => {
+  const goTo = async (to?: CityPlaceId) => {
     if (!onOutside) return;
     setAsking(false);
     setPanel(null);
@@ -233,10 +231,15 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     setRoom(null);
     setOpened(false);
     setGoing(true);
-    const there = await house.current.walkTo(gate);
+    const there = await house.current.leave();
     if (!here.current) return;
     setGoing(false);
     if (there) leaving.current(() => onOutside(to));
+  };
+  /** The street was tapped: out into the City. Not while the child builds or chooses. */
+  const street = useRef(() => {});
+  street.current = () => {
+    if (mode === "home" && !busy && !panel && !asking && !going) void goTo();
   };
   const sent = useRef(errand);
   const runErrand = () => {
@@ -368,7 +371,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           { id: "paint", label: t("world.house.paint"), picture: <Paintbrush className="text-emerald-700" /> },
         ]} />
         {appPlaces && appPlaces.length > 0 && onPlace && (
-          <GlassChips title={t("world.home.goTo")} items={appPlaces} show={2} moreLabel={(n) => t("world.home.moreShow", { n: num(n) })} onPick={onPlace} />
+          <GlassChips title={t("world.home.goTo")} items={appPlaces} show={2} moreLabel={(n) => t("world.home.moreShow", { n: num(n) })} onPick={(id) => (WALKED[id] && onOutside ? void goTo(WALKED[id]) : onPlace(id))} />
         )}
       </div>
     );
@@ -403,11 +406,10 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                   if (mode === "paint") showTarget(at);
                   else if (mode !== "look") openRoom(at);
                 } else if (id === "sign") startBuild();
-                else if (id.startsWith("route:")) void goTo(routeById(id.split(":")[1])?.to, id);
               }}
               onReady={(handle) => {
                 house.current = handle;
-                handle.onAway = setAway;
+                if (onOutside) handle.onStreet = () => street.current();
                 handle.onDoor = doorSound;
                 handle.setVisitors(shownVisitors.current);
                 handle.show(now.current.view);
@@ -427,11 +429,6 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           )}
           {!shownPanel.mounted && !shownAsk.mounted && (
             <ZoomButtons above={covered > 0.12 ? covered : 0} onZoom={(f) => house.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>
-              {away && !opened && (
-                <button type="button" onClick={() => house.current?.comeHome()} className="koda-glass koda-press flex h-12 items-center gap-1.5 rounded-full pl-1.5 pr-4 text-sm font-black text-violet-900">
-                  <HouseIcon look={style.look} paint={style.out} size={38} />{t("world.house.goHome")}
-                </button>
-              )}
             </ZoomButtons>
           )}
           {!shownPanel.mounted && (
