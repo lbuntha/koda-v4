@@ -139,3 +139,18 @@ The house can open to children after H3: floor 1 already gives 9 parts to build,
 | Q2 | Does the child choose the order? | Yes, inside each floor: it is their dream |
 | Q3 | Should clothes and furniture stay in the Shop beside it? | Yes. The child decides: build, or spend |
 | Q4 | Can a parent help, for example with a house part as a reward? | Later, through parent rewards, so the house stays the child's own work |
+
+## The house grows (owner, 2026-12-24)
+
+Mock: "Koda's house looks" (second design). This replaces "all rooms from the start".
+
+- **Start small.** A new child has one real little house: the bedroom, a roof, a front door and a path. Every other room is built with coins from lessons.
+- **Rooms and mock prices** (tune before launch): living room 300, rest room 350, study room 400, guest room 500, studio 700. Order: living after bedroom; study and rest room after living; guest after study; studio after guest. Names on the way: Small house, Family house (3 rooms), Dream house (6 rooms).
+- **A real house from the street.** Outside walls with the look's own material (boards, planks, bricks, stone, panels, plaster), roof tiles, windows, flower boxes, front door, bushes. The front swings open to show the rooms. The roof, terrace and balcony always sit on what is built so far.
+- **Nine looks:** Starter, Khmer house, Space, Cottage, Farmhouse, Town house, Villa, Castle, Sea. Painting is free. One look is one line of data, so more can be added.
+- **Colours** are the Shop's stand colours (`STAND_COLOURS` in `src/lib/storeDesign.ts`), for each room and for the outside. No yellow.
+- **New furniture:** study desk (computer, book, pencils, lamp, chair with a back), toilet, sink, bath. Each needs a shape in the furniture kit and tones for every set.
+- **Lights:** a ceiling lamp per room, on or off; day and night, with windows lit from inside at night.
+- **Effort, shown to friends.** A garden sign says "I built this with N lessons", and "Show friends" sends a picture of the house. Approved buddies only, through the same parent consent as buddy sharing. It shows lessons, never coins, and never ranks children.
+- **Short of coins** leads to a lesson, as in the Shop.
+- **To test in the app:** every look with every allowed set of built rooms, at 390 px (a wide, low house once pushed the mock's camera under the ground).
