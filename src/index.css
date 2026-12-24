@@ -1594,3 +1594,74 @@ img.child-home-hero-art {
     margin-block: .25rem;
   }
 }
+
+/* ==========================================================================
+   Glass pages: a child whose Home is Koda's 3D house keeps the same look on
+   every other page (Learn, Collections, Friends, Settings…): Koda's sky behind,
+   and the app's own cards as frosted glass on it. Only the surface tokens
+   change, so each page follows without its own styles. No blur per card: the
+   sky is already soft, and a long list stays quick on a small phone.
+   ========================================================================== */
+.koda-glass-app > div {
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.95), transparent) 6% 5.5rem / 15rem 5rem no-repeat,
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.9), transparent) 92% 11rem / 19rem 6rem no-repeat,
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.75), transparent) 48% 21rem / 22rem 6rem no-repeat,
+    linear-gradient(180deg, #bfe3f7 0, #dbe9fd 26rem, #e9e2fb 60rem, #ddf0e4 100%);
+}
+.koda-glass-app main {
+  --koda-canvas: transparent;
+  --koda-surface: rgba(255, 255, 255, 0.62);
+  --koda-surface-muted: rgba(255, 255, 255, 0.5);
+  --koda-line: rgba(255, 255, 255, 0.85);
+  --koda-body: #334155;
+  --koda-muted: #475569;
+}
+.koda-glass-app main .bg-surface {
+  box-shadow: 0 8px 28px rgba(76, 29, 149, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.koda-glass-app .child-toolbar,
+.koda-glass-app [data-tab-bar] > * {
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+:root.dark .koda-glass-app > div {
+  background: linear-gradient(180deg, #171a4a 0, #1d1540 30rem, #0d061a 100%);
+}
+:root.dark .koda-glass-app main {
+  --koda-surface: rgba(148, 163, 220, 0.14);
+  --koda-surface-muted: rgba(148, 163, 220, 0.12);
+  --koda-line: rgba(200, 210, 255, 0.2);
+  --koda-body: #CBD5E1;
+  --koda-muted: #A9B6CB;
+}
+:root.dark .koda-glass-app main .bg-surface {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+:root.dark .koda-glass-app .child-toolbar,
+:root.dark .koda-glass-app [data-tab-bar] > * {
+  background: rgba(23, 20, 60, 0.7);
+}
+/* A dialog covers the page, so it stays solid and easy to read; a 3D place has its own glass. */
+.koda-glass-app main :is([role="dialog"], [data-world-screen]) {
+  --koda-canvas: #F8FAFC;
+  --koda-surface: #FFFFFF;
+  --koda-surface-muted: #F0F4FF;
+  --koda-line: #E2E8F0;
+}
+:root.dark .koda-glass-app main [role="dialog"] {
+  --koda-canvas: #0d061a;
+  --koda-surface: #0F172A;
+  --koda-surface-muted: #1E293B;
+  --koda-line: #1E293B;
+}
+/* The app's older cards and pills name white themselves; on these pages they are glass too. */
+.koda-glass-app main :not([role="dialog"] *, [data-world-screen] *):is(.bg-white.border, .bg-white.border-2) {
+  background-color: rgba(255, 255, 255, 0.62);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+:root.dark .koda-glass-app main :not([role="dialog"] *, [data-world-screen] *):is(.bg-white.border, .bg-white.border-2) {
+  background-color: rgba(148, 163, 220, 0.14);
+  border-color: rgba(200, 210, 255, 0.2);
+}

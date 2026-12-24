@@ -177,3 +177,12 @@ Next: matching furniture bought per room, then Show friends (approved buddies, w
 in and out by a real front door, up the steps; the house stands on a street (`src/world/house/street.ts`: neighbours'
 houses in the same styles, one row each, City people walking by who say hello, clouds, the city far off); every 3D
 place waits on `WorldLoading` (Koda on the sky, no words, no flat picture).
+
+## One connected world (2026-12-24)
+
+- **One house everywhere.** The house on the City's plaza is the child's own: same look, colour and rooms (`src/world/house/ownHouse.ts`, drawn by `cityBuildings.ts`).
+- **Koda walks, never jumps.** Every "Go outside", the bedroom's door and "Read a book" take the same way: out of the front door, along the street, through a gate, into the City, to the place's own door. Coming back from the library starts at the library's door.
+- **The street never ends.** One stretch is drawn once and stood again wherever Koda walks (`street.ts`). "Go home" brings Koda back.
+- **Routes are data.** A gate is one row in `src/world/house/streetRoutes.ts`: where it stands, its words, its colour, where it leads.
+- **Friends visit.** A buddy who is at home has a Visit button in the friends list. They knock; only the child who lives there lets them in ("Come in" / "Not now"), and can say goodbye any time. Up to 3 guests. They can wave and dance: no typed words. Both children need online sharing on. Server: `house_visits.py`; Admin switch `world.houseVisits`.
+- **Glass pages.** Discovery, Collections, Settings and the others use `koda-glass-app` (end of `src/index.css`) when a child's Home is the 3D world.

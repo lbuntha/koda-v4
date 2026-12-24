@@ -647,6 +647,18 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 90,
     },
     {
+        "settingId": "world.houseVisits",
+        "group": "Koda World",
+        "label": "Friends can visit the house",
+        "description": (
+            "Approved buddies who both share activity can knock on each other's house while the other child is "
+            "home. The child who lives there taps Come in or Not now each time. No chat: only waving and dancing."
+        ),
+        "type": "bool",
+        "value": True,
+        "order": 90,
+    },
+    {
         "settingId": "world.furniturePreview",
         "group": "Koda World",
         "label": "Preview furniture sets in Koda's room",

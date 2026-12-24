@@ -2,6 +2,7 @@ import { worldStepTarget } from "./world/stepTarget";
 import type { PlanStep } from "./lib/todayPlan";
 import type { ReadingPlace } from "./lib/libraryDesign";
 import type { PresencePlace } from "./lib/presence/types";
+import { useHouseOn } from "./world/house/houseSwitch";
 import { useOnlinePresence } from "./lib/presence/useOnlinePresence";
 import { lessonStarsByRef, visualTwin } from "./curriculum/visualTwin";
 import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
@@ -587,12 +588,24 @@ export default function App() {
   const learner = session?.learnerId;
   const publicCity = inCity && !appClosed && !profileSheetOpen;
   const publicLibrary = inReadingRoom && !appClosed && !profileSheetOpen;
+  /** A buddy whose house the child is visiting. */
+  const [visiting, setVisiting] = useState<{ id: string; name: string } | null>(null);
+  /** In their own house (Koda's Home with the house on), where a buddy may come and knock. Not while they are out visiting. */
+  const houseOn = useHouseOn();
+  const atHouse = Boolean(learner) && houseOn && !visiting && !appClosed && !profileSheetOpen && (activeTab === "koda-home" || (activeTab === "home" && homeView.room));
   /** Where this child sits in the 3D library, so a buddy can come and sit beside them. */
   const [librarySpot, setLibrarySpot] = useState<ReadingPlace | null>(null);
-  const online = useOnlinePresence(learner, session?.deviceId, publicCity, publicLibrary);
+  const online = useOnlinePresence(learner, session?.deviceId, publicCity, publicLibrary || atHouse);
   const publishPresence = online.publish;
   const [publicVisit, setPublicVisit] = useState<{ learner: string; place: PresencePlace }>();
   const [shopPublic, setShopPublic] = useState(true);
+  /* Gone somewhere else: the visit is over, and Home is their own house again. */
+  useEffect(() => { if (activeTab !== "koda-home") setVisiting(null); }, [activeTab]);
+  const visitFriend = (friend: { id: string; name: string }) => {
+    setHomeStart(null);
+    setVisiting(friend);
+    setActiveTab("koda-home");
+  };
   const schoolLobby = activeTab === "game" && learnCategory === "lessons"
     && !selectedLearnSkillId && !learnSubject && !playTogether && !rebusOpen && !studying;
   const learnLobby = activeTab === "game" && !studying && !selectedLearnSkillId && !rebusOpen;
@@ -611,9 +624,10 @@ export default function App() {
   useEffect(() => {
     if (publicCity) publishPresence({ state: "idle" });
     else if (publicLibrary) publishPresence({ state: "entered", place: "library", ...(librarySpot ? { spot: librarySpot } : {}) });
+    else if (atHouse) publishPresence({ state: "entered", place: "home" });
     else if (publicPlace) publishPresence({ state: "entered", place: publicPlace });
     else publishPresence({ state: "online" });
-  }, [learner, publicCity, publicLibrary, librarySpot, publicPlace, publishPresence]);
+  }, [learner, publicCity, publicLibrary, librarySpot, atHouse, publicPlace, publishPresence]);
 
   useEffect(() => {
     if (publicVisit && !publicPlace) setPublicVisit(undefined);
@@ -1221,7 +1235,7 @@ export default function App() {
   return (
     <>
     <MainLayout
-      className={childLayout ? "child-shell" : undefined}
+      className={childLayout ? `child-shell${homeView.room ? " koda-glass-app" : ""}` : undefined}
       // Only a running round wants the full width; the picker is a normal page.
       contained={!inLesson}
       hideMobileChrome={inBooks && libraryReaderOpen}
@@ -1642,6 +1656,9 @@ export default function App() {
                 key={`${session.learnerId}-${homeStart?.spot ?? ""}-${homeStart?.fromOutside ? "in" : ""}`}
                 learner={session.learnerId}
                 online={online.enabled ? online : undefined}
+                visiting={visiting}
+                onVisit={visitFriend}
+                onVisitEnd={() => setVisiting(null)}
                 lessonTitle={lessonTitle}
                 pauseSuggestions={meetingOpen || ageOpen || setupOpen}
                 completedLevels={completedGameLevels}
@@ -1675,6 +1692,7 @@ export default function App() {
                 key={`${session.learnerId}-${cityFrom ?? ""}-${cityTo ?? ""}`}
                 learner={session.learnerId}
                 online={{ ...online, publish: online.publishCity }}
+                onVisit={houseOn ? visitFriend : undefined}
                 onStudy={cityLesson ? () => void startLesson(cityLesson.levelNumber) : undefined}
                 completedLevels={completedGameLevels}
                 onPlanStep={(step, place) => startWorldStep(step, { tab: "koda-city", place, step })}

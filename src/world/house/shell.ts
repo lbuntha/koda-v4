@@ -394,7 +394,7 @@ export function createHouseKit(kit: RoomKit) {
   };
 
   /** A whole house to look at (a neighbour's): shut, with these rooms. `far`: colours only, no brick or tile patterns. */
-  const drawHouse = (g: Group, L: HouseLook, rooms: Parameters<typeof houseShape>[0], { night, far }: { night: boolean; far: boolean }) => {
+  const drawHouse = (g: Group, L: HouseLook, rooms: Parameters<typeof houseShape>[0], { night, far, door }: { night: boolean; far: boolean; door?: { width: number; height: number } }) => {
     const shape = houseShape(rooms);
     const lift = L.stilts ? 0.95 : 0.18;
     plain = far;
@@ -408,7 +408,7 @@ export function createHouseKit(kit: RoomKit) {
       face.position.set(at.x, at.y, D / 2 + 0.1 + r.col * 0.008);
       h.add(face);
       /* Not every window: somebody is out, somebody is asleep. */
-      drawFace(face, L, r, { lit: night && i % 3 !== 2, night });
+      drawFace(face, L, r, { lit: night && i % 3 !== 2, night, door });
     }
     settle(g);
     plain = false;

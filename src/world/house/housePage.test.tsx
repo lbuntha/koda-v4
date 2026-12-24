@@ -15,10 +15,20 @@ vi.mock("../../lib/coinLedger", async (orig) => {
 });
 vi.mock("../../lib/shop", async (orig) => ({ ...(await orig<typeof import("../../lib/shop")>()), buyItem }));
 
-import { HOUSE_SWITCH, KodaHome } from "./KodaHome";
+const sent = vi.hoisted(() => ({ calls: [] as { path: string; body: Record<string, unknown> }[], replies: {} as Record<string, unknown> }));
+vi.mock("../../lib/sync/api", async (orig) => ({
+  ...(await orig<typeof import("../../lib/sync/api")>()),
+  request: async (path: string, init: { body: Record<string, unknown> }) => {
+    sent.calls.push({ path, body: init.body });
+    return structuredClone(sent.replies[path] ?? {});
+  },
+}));
+
+import { HOUSE_SWITCH } from "./houseSwitch";
+import { KodaHome } from "./KodaHome";
 
 const open = (props: Partial<Parameters<typeof KodaHome>[0]> = {}) => render(<KodaHome learner="mia" onShop={vi.fn()} {...props} />);
-const house = () => screen.findByTestId("my-house");
+const house = () => screen.findByTestId("my-house", {}, { timeout: 10_000 });
 let on: unknown = true;
 
 beforeEach(() => {
@@ -26,6 +36,8 @@ beforeEach(() => {
   wallet.owned = new Set();
   wallet.balance = 0;
   buyItem.mockReset();
+  sent.calls = [];
+  sent.replies = {};
   on = true;
   const real = System.snapshot();
   const withHouse = { ...real, [HOUSE_SWITCH]: true };
@@ -77,6 +89,19 @@ describe("My house", () => {
     fireEvent.click(screen.getByRole("button", { name: "To awards" }));
     expect(onPlace).toHaveBeenCalledWith("awards");
   });
+
+  it("sends Koda from the bedroom out to the house first, never straight into the library", async () => {
+    const onRead = vi.fn();
+    const onOutside = vi.fn();
+    open({ onRead, onOutside, startSpot: "bed" });
+    fireEvent.click(screen.getByRole("button", { name: "Go outside" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: /^Library/ }));
+    await house();
+    expect(onRead).not.toHaveBeenCalled();
+    expect(onOutside).not.toHaveBeenCalled();
+    /* Without 3D there is no street to walk: on to the City after a moment. */
+    await waitFor(() => expect(onOutside).toHaveBeenCalledWith("library"), { timeout: 30_000 });
+  }, 40_000);
 
   it("goes straight to the bedroom when sent to something in it", () => {
     open({ startSpot: "bed" });
@@ -140,6 +165,50 @@ describe("My house", () => {
     fireEvent.click(screen.getByRole("button", { name: "Violet" }));
     expect(loadHouseStyle("mia")).toEqual({ look: "castle", out: "green", paint: { bedroom: "violet" }, off: [] });
   });
+});
+
+const online = { enabled: true, status: "live", friends: [] } as unknown as NonNullable<Parameters<typeof KodaHome>[0]["online"]>;
+const said = (path: string) => sent.calls.filter((c) => c.path === `/house-visits/${path}`).map((c) => c.body);
+
+describe("a friend at the house", () => {
+  it("knocks, and only the child who lives there lets them in", async () => {
+    sent.replies["/house-visits/home"] = { guests: [{ id: "link", state: "knocking", nickname: "Dara", room: null, act: null }] };
+    open({ online });
+    await house();
+    fireEvent.click(await screen.findByRole("button", { name: "Come in" }));
+    await waitFor(() => expect(said("answer")).toEqual([{ friend: "link", allow: true }]));
+    expect(said("home")[0]).toMatchObject({ style: { look: "starter" }, room: null });
+  });
+
+  it("can be sent home kindly, and greeted", async () => {
+    sent.replies["/house-visits/home"] = { guests: [{ id: "link", state: "in", nickname: "Dara", room: "bedroom", act: null }] };
+    open({ online });
+    await house();
+    fireEvent.click(await screen.findByRole("button", { name: "Wave" }));
+    await waitFor(() => expect(said("home").at(-1)!.act).toMatchObject({ kind: "wave" }));
+    fireEvent.click(screen.getByRole("button", { name: "Say goodbye" }));
+    await waitFor(() => expect(said("answer")).toEqual([{ friend: "link", allow: false }]));
+  });
+
+  it("asks nobody when friends are not shared", async () => {
+    open();
+    await house();
+    expect(said("home")).toEqual([]);
+  });
+
+  it("shows a visitor the rooms only once let in, and lets them go home", async () => {
+    const home = { style: { look: "castle", paint: {}, off: [] }, built: ["bedroom", "living"], have: [] };
+    sent.replies["/house-visits/visit"] = { state: "knocking", house: home, host: { nickname: "Dara", room: null, act: null } };
+    const onVisitEnd = vi.fn();
+    open({ online, visiting: { id: "link", name: "Dara" }, onVisitEnd });
+    await screen.findByText(/Waiting for Dara/);
+    expect(screen.queryByRole("button", { name: "Living room" })).toBeNull();
+    sent.replies["/house-visits/visit"] = { state: "in", house: home, host: { nickname: "Dara", room: "living", act: null } };
+    fireEvent.click(await screen.findByRole("button", { name: "Bedroom" }, { timeout: 4000 }));
+    await waitFor(() => expect(said("visit").at(-1)).toMatchObject({ friend: "link", room: "bedroom" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Go home" }).at(-1)!);
+    expect(onVisitEnd).toHaveBeenCalled();
+  }, 10_000);
 });
 
 describe("the saved house", () => {

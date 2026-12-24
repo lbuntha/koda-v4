@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { KODA_AVATAR_IDS, type KodaAvatarId } from "../../lib/kodaAvatarIds";
+import { looksLike, type KodaAvatarId } from "../../lib/kodaAvatarIds";
 import type { ReadingPlace } from "../../lib/libraryDesign";
 import type { OnlineFriend, PresenceConnection } from "../../lib/presence/types";
 import type { Seat } from "./libraryPlan";
@@ -17,9 +17,6 @@ export interface LibraryFriend {
 
 /** A dropped request or a phone put down for a moment does not empty the seat. */
 export const GRACE_MS = 20_000;
-
-/** A buddy who shares no look still sits there, always as the same Koda. */
-const looksLike = (id: string): KodaAvatarId => KODA_AVATAR_IDS[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % KODA_AVATAR_IDS.length];
 
 export const libraryFriends = (friends: readonly OnlineFriend[], unnamed: string): LibraryFriend[] =>
   friends.flatMap((f) => !f.away && f.state === "entered" && f.place === "library"

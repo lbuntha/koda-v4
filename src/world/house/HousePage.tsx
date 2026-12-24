@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
+import type { CityPlaceId } from "../city/places";
 import { BedDouble, BookOpen, DoorClosed, DoorOpen, Hammer, House, Lamp, LampDesk, LayoutList, NotebookPen, Paintbrush, Sparkles } from "lucide-react";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
@@ -7,6 +8,9 @@ import { formatNumber, useT } from "../../lib/i18n";
 import { CoinLedger, useCoinBalance } from "../../lib/coinLedger";
 import { ShopAPI, buyItem, ownedFurniture, useShop } from "../../lib/shop";
 import { HOUSE_ROOM_IDS, builtRooms, houseItemId, missingFor, type HouseRoomId } from "../../lib/houseParts";
+import type { HouseAct, HouseGuest } from "../../lib/presence/houseVisits";
+import { onlineCount } from "../../lib/presence/useOnlinePresence";
+import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { playSound } from "../../utils/audio";
 import { World3D } from "../../skills/kit/world3d/World3D";
 import { ChoiceBubble } from "../../skills/kit/world3d/ui/ChoiceBubble";
@@ -16,6 +20,8 @@ import { GlassChips } from "../../skills/kit/world3d/ui/GlassChips";
 import { GlassCoins } from "../../skills/kit/world3d/ui/GlassCoins";
 import { GlassDock } from "../../skills/kit/world3d/ui/GlassDock";
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
+import { GlassOnlineChip } from "../../skills/kit/world3d/ui/GlassOnlineChip";
+import { GlassStatusRow } from "../../skills/kit/world3d/ui/GlassStatusRow";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { GlassProgress } from "../../skills/kit/world3d/ui/GlassProgress";
 import { GlassSwatches } from "../../skills/kit/world3d/ui/GlassSwatches";
@@ -33,6 +39,8 @@ import { useDoorSound } from "../useDoorSound";
 import { useSlowAsk } from "../useSlowAsk";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
+import { GuestsHere } from "./HouseGuests";
+import { routeById, routeTo, STREET_ROUTES } from "./streetRoutes";
 import { HouseIcon, RoomIcon } from "./HouseIcon";
 import { buildHouse, type HouseHandle, type HouseView } from "./houseScene";
 import { useHouseStyle } from "./houseState";
@@ -58,7 +66,14 @@ function PlanButton({ onClick }: { onClick(): void }) {
  * swings open; the bedroom opens as the whole room (KodaHome). Colours and
  * styles are free: only rooms cost coins, and the server sells those.
  */
-export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack, onPlainView, onOutside, onPlanStep, onOpenPlan, onRead, completedLevels, pauseSuggestions, onBedroom }: ComponentProps<typeof KodaHomePage> & {
+export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack, onPlainView, onOutside, onPlanStep, onOpenPlan, onRead, completedLevels, pauseSuggestions, online, notice, onVisit, onBedroom, onRoom, errand, guests = [], onAct, onBye }: ComponentProps<typeof KodaHomePage> & {
+  /** Koda has just come out of the bedroom to go somewhere: walk there. */
+  errand?: { to?: CityPlaceId };
+  /** The room Koda is in now, for friends who visit. */
+  onRoom?(room: HouseRoomId | null): void;
+  guests?: readonly HouseGuest[];
+  onAct?(kind: HouseAct["kind"]): void;
+  onBye?(friend: string): void;
   /** `walkedIn`: Koda went in by the front door, so it comes into the bedroom through the door too. */
   onBedroom(walkedIn: boolean): void;
 }) {
@@ -85,9 +100,9 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
 
   const house = useRef<HouseHandle | null>(null);
   const cover = useRef(0.32);
-  const now = useRef({ view, phase, avatar });
-  now.current = { view, phase, avatar };
-  const build = useMemo<ReturnType<typeof buildHouse>>(() => (ctx) => buildHouse(now.current.view, { cover: cover.current, phase: now.current.phase, room: null, avatar: now.current.avatar })(ctx), []);
+  const now = useRef({ view, phase, avatar, signs: {} as Record<string, string> });
+  now.current = { view, phase, avatar, signs: Object.fromEntries(STREET_ROUTES.map((r) => [r.id, t(r.label)])) };
+  const build = useMemo<ReturnType<typeof buildHouse>>(() => (ctx) => buildHouse(now.current.view, { cover: cover.current, phase: now.current.phase, room: null, avatar: now.current.avatar, signs: now.current.signs })(ctx), []);
 
   const [mode, setMode] = useState<Mode>("home");
   const [opened, setOpened] = useState(false);
@@ -114,6 +129,13 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     grown.current = undefined;
   }, [view]);
   useEffect(() => house.current?.setPhase(phase), [phase]);
+  /* Friends at the door or inside, as the server says. */
+  const visitors = useMemo(() => guests.map((g) => ({ id: g.id, appearance: g.appearance, at: g.state === "in" ? g.room ?? ("garden" as const) : ("door" as const), act: g.act })), [guests]);
+  const shownVisitors = useRef(visitors);
+  shownVisitors.current = visitors;
+  useEffect(() => house.current?.setVisitors(visitors), [visitors]);
+  const inside = guests.filter((g) => g.state === "in");
+  const onlineNow = online ? onlineCount(online.friends) : 0;
 
   /* The next room to build: the first one not standing whose lower room stands. */
   const next = HOUSE_ROOM_IDS.find((id) => !built.includes(id) && !missingFor(id, built)) ?? null;
@@ -198,6 +220,39 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   };
   const colours = PAINT_IDS.map((id) => ({ id, label: t(`world.house.colour.${id}`), color: PAINTS[id].rug }));
 
+  /* Down the street to a gate, then on to where it leads (streetRoutes.ts). */
+  const [going, setGoing] = useState(false);
+  const leaving = useRef<(then: () => void) => void>((then) => then());
+  const goTo = async (to?: CityPlaceId, gate = `route:${routeTo(to).id}`) => {
+    if (!onOutside) return;
+    setAsking(false);
+    setPanel(null);
+    /* No 3D street to walk down: straight there. */
+    if (!house.current) return leaving.current(() => onOutside(to));
+    toMode("home");
+    setRoom(null);
+    setOpened(false);
+    setGoing(true);
+    const there = await house.current.walkTo(gate);
+    if (!here.current) return;
+    setGoing(false);
+    if (there) leaving.current(() => onOutside(to));
+  };
+  const sent = useRef(errand);
+  const runErrand = () => {
+    const now = sent.current;
+    sent.current = undefined;
+    if (now) void goTo(now.to);
+  };
+  const later = useRef(runErrand);
+  later.current = runErrand;
+  useEffect(() => {
+    /* The 3D never came: do not leave the child waiting. */
+    const wait = setTimeout(() => later.current(), 8000);
+    return () => clearTimeout(wait);
+  }, []);
+  useEffect(() => { onRoom?.(opened ? room ?? "bedroom" : null); }, [opened, room, onRoom]);
+
   const back = panel ? () => setPanel(null) : asking ? () => setAsking(false) : mode !== "home" ? goHome : opened ? toggleFront : onBack;
   const still = (
     <div className="grid h-full place-items-center gap-2 bg-gradient-to-b from-sky-100 to-emerald-100 pb-72 pt-16">
@@ -267,7 +322,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           {room === "study" ? (
             <div className="grid gap-2">
               <PlanButton onClick={() => { house.current?.play(); setPanel("plan"); }} />
-              {onRead && <GlassButton big wide icon={<NotebookPen />} onClick={onRead}>{t("world.home.focus.read")}</GlassButton>}
+              {(onOutside ?? onRead) && <GlassButton big wide icon={<NotebookPen />} onClick={() => (onOutside ? void goTo("library") : onRead?.())}>{t("world.home.focus.read")}</GlassButton>}
             </div>
           ) : doing && (
             <GlassButton primary big wide onClick={() => house.current?.play()}>{t(`world.house.do.${doing}`)}</GlassButton>
@@ -292,6 +347,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             </p>
           )}
         </div>
+        {inside.length > 0 && onAct && onBye && <GuestsHere guests={inside} onAct={(kind) => { house.current?.act(kind); onAct(kind); }} onBye={onBye} />}
         <PlanButton onClick={() => setPanel("plan")} />
         <GlassTiles fit label={t("world.house.title")} onPick={(id) => {
           if (id === "build") startBuild();
@@ -335,7 +391,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           </UIButton>
         )}
       </>}>
-      {(leave) => (
+      {(leave) => (leaving.current = leave, (
         <WorldPlanProvider completedLevels={onPlanStep ? completedLevels : undefined}>
           <div className="relative min-h-0 flex-1 [&>*]:h-full">
             <World3D build={build} label={t("world.house.title")} outfit={outfit} fallback={still} loading={<WorldLoading />} onSlow={onPlainView ? slow.ask : undefined}
@@ -347,18 +403,28 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                   if (mode === "paint") showTarget(at);
                   else if (mode !== "look") openRoom(at);
                 } else if (id === "sign") startBuild();
+                else if (id.startsWith("route:")) void goTo(routeById(id.split(":")[1])?.to, id);
               }}
               onReady={(handle) => {
                 house.current = handle;
                 handle.onAway = setAway;
                 handle.onDoor = doorSound;
+                handle.setVisitors(shownVisitors.current);
                 handle.show(now.current.view);
                 handle.setPhase(now.current.phase);
                 handle.setCover(cover.current);
                 if (room) handle.visit(room);
                 else if (opened) handle.openFront(true);
+                later.current();
               }} />
           </div>
+          {onlineNow > 0 && !panel && !asking && (
+            <GlassStatusRow left={<GlassOnlineChip testId="house-online" text={t("world.home.friendsOnline", { count: onlineNow })} onClick={() => setPanel("online")} />} />
+          )}
+          {notice}
+          {going && (
+            <p role="status" className="koda-glass pointer-events-none absolute left-1/2 top-20 z-10 -translate-x-1/2 rounded-full px-4 py-2 text-sm font-black text-violet-900">{t("world.house.route.going")}</p>
+          )}
           {!shownPanel.mounted && !shownAsk.mounted && (
             <ZoomButtons above={covered > 0.12 ? covered : 0} onZoom={(f) => house.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>
               {away && !opened && (
@@ -377,9 +443,10 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             </GlassDock>
           )}
           {shownPanel.mounted && (
-            <GlassPanel leaving={shownPanel.leaving} closeLabel={t("world.home.close")} onClose={() => setPanel(null)} title={appPanel?.title ?? t("world.home.plan")}
-              badge={appPanel ? undefined : { icon: <BookOpen className="size-6" />, tint: "violet" }}>
+            <GlassPanel leaving={shownPanel.leaving} closeLabel={t("world.home.close")} onClose={() => setPanel(null)} title={appPanel?.title ?? t(shownPanel.mounted === "online" ? "friends.onlineFriends.title" : "world.home.plan")}
+              badge={appPanel || shownPanel.mounted === "online" ? undefined : { icon: <BookOpen className="size-6" />, tint: "violet" }}>
               {appPanel ? appPanel.render(() => setPanel(null))
+                : shownPanel.mounted === "online" ? online && <OnlineFriends view={{ ...online, friends: online.friends.filter((f) => !f.away) }} onVisit={onVisit} />
                 : <PlanPanel onStep={(step) => onPlanStep?.(step)} onOpenHome={() => onOpenPlan?.()} onClose={() => setPanel(null)} />}
             </GlassPanel>
           )}
@@ -391,11 +458,11 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           )}
           {shownAsk.mounted && (
             <ChoiceBubble leaving={shownAsk.leaving} title={t("world.city.whereTo")} closeLabel={t("world.city.notNow")} choices={placeChoices(t, "home")}
-              onPick={(id) => { setAsking(false); leave(() => onOutside?.(id)); }} onClose={() => setAsking(false)}
-              footer={<GlassButton wide onClick={() => { setAsking(false); leave(() => onOutside?.()); }} className="mt-1.5">{t("world.city.justWalk")}</GlassButton>} />
+              onPick={(id) => void goTo(id)} onClose={() => setAsking(false)}
+              footer={<GlassButton wide onClick={() => void goTo()} className="mt-1.5">{t("world.city.justWalk")}</GlassButton>} />
           )}
         </WorldPlanProvider>
-      )}
+      ))}
     </WorldScreen>
   );
 }

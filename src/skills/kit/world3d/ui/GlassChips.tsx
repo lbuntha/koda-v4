@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { glassChip } from "./glass";
 
@@ -9,7 +9,7 @@ import { glassChip } from "./glass";
  */
 export function GlassChips<I extends string>({ title, items, show = items.length, moreLabel, onPick }: {
   title: string;
-  items: readonly { id: I; label: string }[];
+  items: readonly { id: I; label: string; icon?: ReactNode }[];
   show?: number;
   /** Read out for the "+n" pill: "Show 3 more". */
   moreLabel(n: number): string;
@@ -21,7 +21,7 @@ export function GlassChips<I extends string>({ title, items, show = items.length
   return (
     <div role="group" aria-label={title} className="flex flex-wrap items-center gap-1.5 px-0.5">
       <span aria-hidden className="mr-1 text-xs font-black uppercase tracking-wide text-violet-900/70">{title}</span>
-      {shown.map((x) => <button key={x.id} type="button" onClick={() => onPick(x.id)} className={glassChip()}>{x.label}</button>)}
+      {shown.map((x) => <button key={x.id} type="button" onClick={() => onPick(x.id)} className={glassChip()}>{x.icon && <span aria-hidden className="-ml-1.5 grid size-6 place-items-center">{x.icon}</span>}{x.label}</button>)}
       {hidden > 0 && (
         <button type="button" aria-expanded={false} aria-label={moreLabel(hidden)} onClick={() => setAll(true)} className={`${glassChip()} !text-violet-800`}>
           <MoreHorizontal className="size-4" aria-hidden />+{hidden}

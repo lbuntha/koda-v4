@@ -161,7 +161,7 @@ export function GlassMenu<I extends string>({ label, title, icon, sections, onPi
           return (
             <button type="button" role="menuitem" onClick={() => pick(item.id)}
               className="koda-press koda-glass-chip inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold text-slate-900 hover:bg-white/70 active:bg-white/80">
-              {item.label}{item.dot && dot}
+              {item.icon && <span aria-hidden className="-ml-1.5 grid size-6 place-items-center">{item.icon}</span>}{item.label}{item.dot && dot}
             </button>
           );
         default:

@@ -1,28 +1,77 @@
-import { lazy, useState, useSyncExternalStore, type ComponentProps } from "react";
-import { System } from "../../lib/sync/system";
+import { lazy, useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
+import type { HouseRoomId } from "../../lib/houseParts";
 import { useT } from "../../lib/i18n";
+import { useHouseGuests } from "../../lib/presence/houseVisits";
+import { playSound } from "../../utils/audio";
+import type { CityPlaceId } from "../city/places";
 import { KodaHomePage } from "../home/KodaHomePage";
+import { KnockBubble } from "./HouseGuests";
+import { useHouseStyle } from "./houseState";
+import { useHouseOn, useSwitch, VISITS_SWITCH } from "./houseSwitch";
 
-export const HOUSE_SWITCH = "world.house";
-/* Its own download: a child without the house never fetches it. */
+/* Their own downloads: a child without the house never fetches them. */
 const HousePage = lazy(() => import("./HousePage").then((m) => ({ default: m.HousePage })));
+const VisitPage = lazy(() => import("./VisitPage").then((m) => ({ default: m.VisitPage })));
+
+type Props = ComponentProps<typeof KodaHomePage> & {
+  /** A friend's house to go to instead of our own. */
+  visiting?: { id: string; name: string } | null;
+  onVisitEnd?(): void;
+};
 
 /**
  * Where a child's Home opens. With the house switched on (Admin) there is one
  * place, My house, and the room children already know is the bedroom in it.
- * Off: the room, exactly as before.
+ * Off: the room, exactly as before. Friends who come to visit knock here,
+ * whichever of the two the child is in.
  */
-export function KodaHome(props: ComponentProps<typeof KodaHomePage>) {
+export function KodaHome({ visiting, onVisitEnd, onVisit, ...props }: Props) {
+  const on = useHouseOn();
+  if (!on) return <KodaHomePage {...props} />;
+  if (visiting) return <VisitPage key={visiting.id} learner={props.learner} friend={visiting} onLeave={() => onVisitEnd?.()} />;
+  return <OwnHouse {...props} onVisit={onVisit} />;
+}
+
+function OwnHouse(props: ComponentProps<typeof KodaHomePage>) {
   const { t } = useT();
-  const on = useSyncExternalStore(System.subscribe, () => System.snapshot()[HOUSE_SWITCH] === true, () => false);
   /* Sent to something in the room (the desk, a piece from the Shop): straight to the bedroom. */
   const [inBedroom, setInBedroom] = useState(Boolean(props.startSpot || props.startGoal));
   const [visited, setVisited] = useState(false);
   const [walkedIn, setWalkedIn] = useState(false);
-  if (!on) return <KodaHomePage {...props} />;
-  if (!inBedroom) return <HousePage {...props} onBedroom={(walked) => { setWalkedIn(walked); setVisited(true); setInBedroom(true); }} />;
+  /** On the way out of the bedroom to somewhere: the house shows Koda walk there. */
+  const [errand, setErrand] = useState<{ to?: CityPlaceId }>();
+  const [room, setRoom] = useState<HouseRoomId | null>(null);
+  const [style] = useHouseStyle(props.learner);
+  const visits = useSwitch(VISITS_SWITCH, true) && Boolean(props.online);
+  const { guests, answer, act } = useHouseGuests(props.learner, visits, style, inBedroom ? "bedroom" : room);
+  const onRoom = useCallback((next: HouseRoomId | null) => setRoom(next), []);
+
+  const knocking = guests.find((g) => g.state === "knocking");
+  const rung = useRef("");
+  useEffect(() => {
+    if (knocking && rung.current !== knocking.id) playSound("pop");
+    rung.current = knocking?.id ?? "";
+  }, [knocking]);
+  const toHouse = (to?: { to?: CityPlaceId }) => {
+    setErrand(to);
+    setVisited(true);
+    setInBedroom(false);
+  };
+  const notice = knocking && !props.pauseSuggestions && (
+    <KnockBubble guest={knocking} onAnswer={(friend, allow) => {
+      answer(friend, allow);
+      /* Out of the bedroom, to see them come in. */
+      if (allow && inBedroom) toHouse();
+    }} />
+  );
+  const visit = visits ? props.onVisit : undefined;
+  if (!inBedroom) return (
+    <HousePage {...props} onVisit={visit} notice={notice} guests={guests} onAct={act} onBye={(friend) => answer(friend, false)} onRoom={onRoom} errand={errand}
+      onBedroom={(walked) => { setWalkedIn(walked); setVisited(true); setInBedroom(true); }} />
+  );
   return (
-    <KodaHomePage {...props} title={t("world.house.room.bedroom")} backLabel={t("world.house.title")} onBack={() => { setVisited(true); setInBedroom(false); }} onPlainView={undefined}
+    <KodaHomePage {...props} onVisit={visit} notice={notice} title={t("world.house.room.bedroom")} backLabel={t("world.house.title")} onBack={() => toHouse()}
+      onOutside={props.onOutside && ((to) => toHouse({ to }))} onRead={props.onOutside ? () => toHouse({ to: "library" }) : props.onRead} onPlainView={undefined}
       fromOutside={walkedIn} startSpot={visited ? undefined : props.startSpot} startGoal={visited ? undefined : props.startGoal} />
   );
 }

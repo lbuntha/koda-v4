@@ -14,7 +14,7 @@ import { tripRouter } from "./learning/tripRoute";
 import type { TripRequest, TripResult } from "./learning/types";
 import type { CityLayout } from "./cityLayout";
 import { cityKit, seeded } from "./cityKit";
-import { cityBuildings } from "./cityBuildings";
+import { cityBuildings, type OwnHouse } from "./cityBuildings";
 import { cityScenery } from "./cityScenery";
 import { walkPace } from "../../skills/kit/world3d/avatar/walk";
 import { reachable } from "../../skills/kit/world3d/activities/route";
@@ -129,6 +129,8 @@ export interface CityOptions {
   isOpen?(place: CityPlaceId): boolean;
   /** SC13-08: how things here make sounds (`sounds.play("bell", bus.position)`); none = a silent city. */
   sounds?: ObjectSounds;
+  /** The child's own house, standing where the City keeps Home; none = the City's small house. */
+  ownHouse?: OwnHouse;
 }
 
 export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
@@ -157,7 +159,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
 
     const framing = kit.CITY.camera;
     const sounds = options.sounds;
-    const buildings = cityBuildings(kit, sounds && ((open, at) => sounds.play(open ? "door" : "doorClose", at)));
+    const buildings = cityBuildings(kit, sounds && ((open, at) => sounds.play(open ? "door" : "doorClose", at)), options.ownHouse);
     const { doors, portals, pickables, obstacles, solids, signs, labels } = buildings;
     const displays = new Map<GrowingPlace, ReturnType<typeof stagedProp>>();
     for (const id of growingPlaces) {

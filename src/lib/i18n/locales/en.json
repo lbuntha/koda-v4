@@ -9341,7 +9341,31 @@
       },
       "showMenu": "Show the menu",
       "hideMenu": "Hide the menu",
-      "goHome": "Go home"
+      "goHome": "Go home",
+      "route": {
+        "city": "Koda City",
+        "library": "Library",
+        "going": "Koda is on the way…"
+      },
+      "visit": {
+        "go": "Visit",
+        "house": "{name}'s house",
+        "knocking": "Knock, knock! Waiting for {name}…",
+        "no": "{name} is busy now. Come back later!",
+        "full": "The house is full now. Wait a little.",
+        "out": "{name} is not at home now.",
+        "gone": "You cannot visit {name} right now.",
+        "in": "Come in! Tap a room.",
+        "leave": "Go home",
+        "atDoor": "{name} is at your door!",
+        "comeIn": "Come in",
+        "notNow": "Not now",
+        "here": "{name} is visiting",
+        "wave": "Wave",
+        "dance": "Dance",
+        "bye": "Say goodbye",
+        "friends": "Friends online"
+      }
     },
     "loading": "Loading"
   },

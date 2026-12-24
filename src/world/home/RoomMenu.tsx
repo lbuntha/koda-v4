@@ -41,7 +41,7 @@ export function RoomMenu({ withPlan, shopOn, stored, places, previewSets, onPick
   shopOn: boolean;
   /** Pieces waiting in the toy box. */
   stored: readonly string[];
-  places?: readonly { id: string; label: string }[];
+  places?: readonly { id: string; label: string; icon?: ReactNode }[];
   /** Owner-only: furniture sets to look at. */
   previewSets?: readonly { id: string; label: string }[];
   onPick(id: string): void;
@@ -90,7 +90,7 @@ export function RoomMenu({ withPlan, shopOn, stored, places, previewSets, onPick
         ...(shopOn ? [{ id: "shop", label: t("world.home.shop.menu"), sub: t("world.home.shop.sub"), icon: <ShoppingBag className="size-5" aria-hidden /> }] : []),
       ],
     },
-    ...(places?.length ? [{ title: t("world.home.goTo"), look: "chips", show: PLACES_SHOWN, items: places.map((p) => ({ id: `place:${p.id}`, label: p.label })) } satisfies GlassMenuSection<string>] : []),
+    ...(places?.length ? [{ title: t("world.home.goTo"), look: "chips", show: PLACES_SHOWN, items: places.map((p) => ({ id: `place:${p.id}`, label: p.label, icon: p.icon })) } satisfies GlassMenuSection<string>] : []),
     ...(previewSets?.length ? [{ title: t("world.home.sets.title"), look: "chips", items: previewSets } satisfies GlassMenuSection<string>] : []),
   ];
   return (

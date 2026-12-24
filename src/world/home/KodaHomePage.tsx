@@ -108,13 +108,17 @@ const FURNITURE_PREVIEW = "world.furniturePreview";
 type AppPanelKey = `app:${string}`;
 const isAppPanel = (open: string): open is AppPanelKey => open.startsWith("app:");
 
-export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace }: {
+export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace, notice, onVisit }: {
   learner: string;
   /** What the place is called, and where Back goes (the house: "Bedroom", back to "My house"). */
   title?: string;
   backLabel?: string;
   /** Buddies who share with this child: the room shows "2 online" only when some are, and a tap lists them. */
   online?: OnlinePresenceView;
+  /** Something that just happened at the house (a friend knocks), over the scene. */
+  notice?: React.ReactNode;
+  /** Go to a friend's house, from the list of friends online. */
+  onVisit?(friend: { id: string; name: string }): void;
   lessonTitle?(ref: string): string | undefined;
   pauseSuggestions?: boolean;
   /** Without it the room is the child's Home: no Back, and Plain view (when given) instead. */
@@ -124,7 +128,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
   /** The app's pop-ups `status` opens. */
   panels?: readonly RoomPanel[];
   /** The app's other places, in the menu under "Go to". */
-  appPlaces?: readonly { id: string; label: string }[];
+  appPlaces?: readonly { id: string; label: string; icon?: React.ReactNode }[];
   onPlace?(id: string): void;
   /** Switch to the usual Home page on this device. */
   onPlainView?: () => void;
@@ -555,7 +559,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
     if (isAppPanel(id)) return appPanel(id)?.render(closePanel) ?? null;
     switch (id) {
       case "online":
-        return online ? <OnlineFriends view={{ ...online, friends: online.friends.filter((friend) => !friend.away) }} /> : null;
+        return online ? <OnlineFriends view={{ ...online, friends: online.friends.filter((friend) => !friend.away) }} onVisit={onVisit} /> : null;
       case "shop":
         return (
           <FurnitureShopPanel
@@ -640,6 +644,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
         return (
           <WorldPlanProvider completedLevels={onPlanStep ? completedLevels : undefined}>
             <div className="relative min-h-0 flex-1">
+              {notice}
               {/* Under the header, so the bar still fits a 390px phone. */}
               {!talking && !choosing && <GlassStatusRow
                 left={onlineNow > 0 && !open && (

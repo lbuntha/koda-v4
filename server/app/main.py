@@ -56,6 +56,7 @@ from app.routers import (
     family,
     group_rooms,
     health,
+    house_visits,
     khmer_path,
     koda_usage,
     leaderboard,
@@ -93,6 +94,7 @@ from app.routers import (
     whats_new,
 )
 from app.services.city_presence import CityPresence
+from app.services.house_visits import HouseVisits
 from app.settings import Settings, settings
 from app.skill_defaults import load_defaults as load_skill_defaults
 from app.system_defaults import DEFAULT_SETTINGS
@@ -394,6 +396,7 @@ def create_app() -> FastAPI:
 
     app.state.city_presence = CityPresence()
     app.state.online_presence = CityPresence()
+    app.state.house_visits = HouseVisits()
     for router in (
         health.router,
         auth.router,
@@ -420,6 +423,7 @@ def create_app() -> FastAPI:
         menu.router,
         notifications.router,
         online_presence.router,
+        house_visits.router,
         paint.router,
         personas.router,
         presence.router,

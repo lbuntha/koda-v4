@@ -4,6 +4,7 @@ import { CityControls } from "./program/CityControls";
 import { VisitLesson } from "./program/VisitLesson";
 import { citySoundNow } from "../../lib/citySounds";
 import { playGrowth } from "./program/growthSounds";
+import { ownHouseOf } from "../house/ownHouse";
 import { objectSounds } from "../../skills/kit/world3d/sound/objectSounds";
 import { PlanPanel, WorldPlanProvider } from "../panels/PlanPanel";
 import type { PlanStep } from "../../lib/todayPlan";
@@ -69,7 +70,9 @@ interface CityOnlinePresence extends OnlinePresenceView {
  * Built from the 3D kit's tools (bubbles, menu, zoom, nearby): the page only
  * brings the city's places and words.
  */
-export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack, onOpen, completedLevels, onPlanStep, online, onStudy }: {
+export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack, onOpen, completedLevels, onPlanStep, online, onStudy, onVisit }: {
+  /** Go to a friend's house, from the list of friends online. */
+  onVisit?(friend: { id: string; name: string }): void;
   /** Just back from a plan step started here: its door opens the plan, showing what counted (SC3-03). */
   back?: { place: CityPlaceId; step: PlanStep };
   onBackSeen?(): void;
@@ -211,7 +214,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   funNow.current = funHours;
   const ruleKey = `${rules.morning},${rules.day},${rules.evening},${rules.night}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey and ruleKey stand for events and rules
-  const build = useMemo(() => buildCity({ from, to, sounds: objectSounds, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules, isOpen: (place) => !placeById(place)?.hours || openNow(funNow.current, new Date()) }), [from, to, eventKey, ruleKey]);
+  const build = useMemo(() => buildCity({ from, to, ownHouse: ownHouseOf(learner), sounds: objectSounds, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules, isOpen: (place) => !placeById(place)?.hours || openNow(funNow.current, new Date()) }), [from, to, eventKey, ruleKey]);
   /* A fun place keeps the admin's hours; a learning place has none and never closes. */
   const hoursOf = (place: { hours?: OpenHours }) => (place.hours ? funHours : undefined);
 
@@ -507,7 +510,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
             </div>}
             {friendsOpen && online?.enabled && (
               <GlassPanel title={t("friends.onlineFriends.title")} closeLabel={t("world.city.notNow")} onClose={() => setFriendsOpen(false)}>
-                <OnlineFriends view={online} />
+                <OnlineFriends view={online} onVisit={onVisit} />
               </GlassPanel>
             )}
             {nudge && (

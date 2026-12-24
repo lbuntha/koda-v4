@@ -8,8 +8,18 @@ import { footprint } from "./buildingGeometry";
 import { facingOf, type CityPlaceId } from "./places";
 import { cityLabels } from "./cityLabels";
 import type { CityKit } from "./cityKit";
+import type { HouseRoomId } from "../../lib/houseParts";
+import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
+import type { HouseLook } from "../house/looks";
+import { houseShape, ROOM_D, ROOM_H, ROOM_W } from "../house/rooms";
+import { createHouseKit, FRONT_DOOR_X } from "../house/shell";
 
-export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { x: number; z: number }) => void) {
+/** The child's own house, to stand where the City keeps "My Home". */
+export interface OwnHouse { look: HouseLook; rooms: readonly HouseRoomId[] }
+/** Next to the City's buildings a whole house would tower: this much of its size. */
+const OWN_HOUSE_SCALE = 0.8;
+
+export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { x: number; z: number }) => void, own?: OwnHouse) {
   const { three, camera, host, pick, avatar, motion, motions, CITY_PLACES, group, add, root } = kit;
   const { BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry } = three;
   /* Signs over the buildings, in the child's language. */
@@ -82,6 +92,21 @@ export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { 
       portal.root.position.set(0, 0, d / 2 + 0.6);
       g.add(portal.root);
       portals.set(place.id, portal);
+    } else if (place.id === "home" && own) {
+      /* The same house Koda just left: its style, its colour, every room built. Its door is where the City's Home door is. */
+      const s = OWN_HOUSE_SCALE;
+      const house = group(-FRONT_DOOR_X * s, 0, d / 2 - (ROOM_D / 2 + 0.12) * s, g);
+      house.scale.setScalar(s);
+      createHouseKit(createRoomKit(three, house, false, motions)).drawHouse(house, { ...own.look, stilts: false }, own.rooms, {
+        night: false, far: true, door: { width: DOOR.w / s, height: Math.min(ROOM_H - 0.3, DOOR.h / s) },
+      });
+      house.traverse((o) => void (o.castShadow = true));
+      /* Koda walks round all of it, also the rooms beside the door. */
+      const wide = (houseShape(own.rooms).right + ROOM_W) * s;
+      const mid = (houseShape(own.rooms).right - ROOM_W) / 2 * s - FRONT_DOOR_X * s;
+      const yaw = g.rotation.y;
+      const back = house.position.z;
+      solids.push({ x: place.at.x + mid * Math.cos(yaw) + back * Math.sin(yaw), z: place.at.z - mid * Math.sin(yaw) + back * Math.cos(yaw), w: wide, d: ROOM_D * s, yaw });
     } else {
       add(g, new BoxGeometry(w, h, d), place.wall, 0, h / 2, 0);
       add(g, new BoxGeometry(w + 0.12, 0.25, d + 0.12), "#e9dcc6", 0, 0.12, 0);

@@ -10,6 +10,7 @@ import { HOUSE_STYLE_START } from "./houseState";
 import { buildHouse, type HouseView } from "./houseScene";
 import { HOUSE_LOOK_IDS } from "./looks";
 import { HOUSE_ROOMS, roomAt } from "./rooms";
+import { STREET_ROUTES } from "./streetRoutes";
 
 /** Every set of rooms a child can really have. */
 const HOUSES = (() => {
@@ -61,11 +62,20 @@ describe("the house", () => {
     expect(scene.children).toHaveLength(0);
   });
 
-  it("stays light enough for a phone: few pieces to draw even when finished", () => {
-    const { scene } = stand(viewOf(ALL, { look: "castle" }));
-    let meshes = 0;
-    scene.traverse((o) => { if ((o as three.Mesh).isMesh && o.visible) meshes += 1; });
-    expect(meshes).toBeLessThan(300);
+  it("stays light enough for a phone: few pieces to draw even when finished, at home and far down the street", async () => {
+    const { place, scene, run } = stand(viewOf(ALL, { look: "castle" }));
+    const drawn = () => {
+      let meshes = 0;
+      scene.traverseVisible((o) => { if ((o as three.Mesh).isMesh) meshes += 1; });
+      return meshes;
+    };
+    await run(1);
+    expect(drawn()).toBeLessThan(300);
+    for (const x of [26, 52]) {
+      place.tapGround!({ x, y: 0, z: 7 });
+      await run(18);
+    }
+    expect(drawn()).toBeLessThan(300);
   });
 
   it.each(HOUSE_ROOMS.filter((r) => r.id !== "bedroom").map((r) => r.id))("Koda comes into the %s and does what the room is for", async (id) => {
@@ -144,6 +154,65 @@ describe("the house", () => {
     expect(at().x).toBeCloseTo(-2.45, 1);
     expect(away).toHaveBeenLastCalledWith(false);
     expect(place.follow!()!.x).toBeCloseTo(start.x, 1);
+  });
+
+  it.each(STREET_ROUTES.map((r) => r.id))("walks to the %s gate on the street", async (id) => {
+    const { place, run, at } = stand(viewOf(ALL));
+    await run(1);
+    expect(place.pickables().has(`route:${id}`)).toBe(true);
+    const there = vi.fn();
+    void place.walkTo(`route:${id}`).then(there);
+    await run(12);
+    expect(there).toHaveBeenCalledWith(true);
+    expect(Math.abs(at().x - STREET_ROUTES.find((r) => r.id === id)!.x)).toBeLessThan(1.5);
+  });
+
+  it("goes to the library from a room by the front door and the street, not at once", async () => {
+    const { place, run, at } = stand(viewOf(ALL));
+    place.visit("study");
+    await run(12);
+    const there = vi.fn();
+    void place.walkTo("route:library").then(there);
+    await run(3);
+    expect(there).not.toHaveBeenCalled();
+    await run(16);
+    expect(there).toHaveBeenCalledWith(true);
+    expect(at().x).toBeLessThan(-9);
+    expect(at().z).toBeGreaterThan(4);
+  });
+
+  it("never comes to the end of the street, and still comes home", async () => {
+    const { place, run, at } = stand(viewOf(ALL));
+    await run(1);
+    for (let i = 1; i <= 8; i++) {
+      place.tapGround!({ x: i * 20, y: 0, z: 7 });
+      await run(15);
+    }
+    expect(at().x).toBeGreaterThan(150);
+    place.comeHome();
+    await run(20);
+    expect(at().x).toBeCloseTo(-2.45, 1);
+  });
+
+  it("a friend waits at the door until let in, then goes to the room they choose, and leaves", async () => {
+    const { place, scene, run } = stand(viewOf(ALL));
+    const before = scene.children[0].children.length;
+    const friend = () => {
+      const stage = scene.children[0].children.at(-1)!;
+      return stage.children[0].getWorldPosition(new three.Vector3());
+    };
+    place.setVisitors([{ id: "a", at: "door" }]);
+    await run(9);
+    expect(friend().z).toBeGreaterThan(2);
+    expect(friend().y).toBeLessThan(0.3);
+    place.setVisitors([{ id: "a", at: "study" }]);
+    await run(14);
+    const study = HOUSE_ROOMS.find((r) => r.id === "study")!;
+    expect(Math.abs(friend().x - roomAt(study).x)).toBeLessThan(study.w / 2);
+    expect(friend().y).toBeGreaterThan(roomAt(study).y);
+    expect(friend().z).toBeLessThan(1.6);
+    place.setVisitors([]);
+    expect(scene.children[0].children.length).toBe(before);
   });
 
   it("looks at Koda, not the wall, when the child zooms in, and lets the child out to the whole street", () => {

@@ -16,6 +16,7 @@ import { createMotions } from "../../skills/kit/world3d/motion/motions";
 import { createReactions } from "../../skills/kit/world3d/motion/reactions";
 import type { PlaceContext } from "../../skills/kit/world3d/World3D";
 import { buildCity, type CityOptions } from "./cityScene";
+import { HOUSE_LOOKS } from "../house/looks";
 import { CITY, CITY_PLACES, doorFront } from "./places";
 
 function city(motion = true, options: CityOptions = {}) {
@@ -69,6 +70,26 @@ describe("Koda City scene", () => {
     expect(sounds.stop).not.toHaveBeenCalled();
     c.dispose();
     expect(sounds.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it("stands the child's own house where Home is, and Koda goes in by its door", async () => {
+    const look = HOUSE_LOOKS.castle;
+    const rooms = ["bedroom", "living", "bath"] as const;
+    const size = (c: ReturnType<typeof city>["city"]) => new three.Box3().setFromObject(c.pickables().get("place:home")!).getSize(new three.Vector3());
+    const small = city(true, { visitors: [] }).city;
+    const plain = size(small);
+    small.dispose();
+    const { city: c } = city(true, { visitors: [], ownHouse: { look, rooms } });
+    try {
+      expect(size(c).length()).toBeGreaterThan(plain.length());
+      await play(c, c.arrived);
+      expect(await play(c, c.walkTo("home"))).toBe(true);
+      const entering = c.goIn("home");
+      await play(c, entering);
+      expect(await entering).toBe("in");
+    } finally {
+      c.dispose();
+    }
   });
 
   it.each([true, false])("plays the shop door opening and closing as Koda goes in, motion=%s", async motion => {

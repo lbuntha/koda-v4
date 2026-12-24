@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { currentAvatar } from "../useKodaAvatar";
-import { wornItem } from "../shop";
-import { WEARABLES } from "../wardrobe";
+import { myAppearance } from "./appearance";
 import { request } from "../sync/api";
 import { openCityPresence } from "./cityClient";
 import type { CityActivity, CityFriend, OnlineActivity, OnlineFriend, PresenceConnection } from "./types";
@@ -90,13 +88,7 @@ export function useOnlinePresence(learner?: string | null, device?: string | nul
         resume: () => visibleLibrary.current ? activity.current : { state: visibleCity.current ? "idle" : "online" },
         pollMs: () => (visibleCity.current ? intervals.current.city : visibleLibrary.current ? Math.min(LIBRARY_SECONDS, intervals.current.outside) : intervals.current.outside) * 1000,
         sharingOffMs: () => intervals.current.sharingOff * 1000,
-        appearance: () => ({
-          avatar: currentAvatar(),
-          items: WEARABLES.flatMap((slot) => {
-            const item = wornItem(learner, slot);
-            return item ? [item.id] : [];
-          }),
-        }),
+        appearance: () => myAppearance(learner),
       },
     );
     client.current = next;

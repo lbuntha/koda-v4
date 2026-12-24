@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useCoinBalance } from "../lib/coinLedger";
 import { useCoins } from "../lib/coins";
 import { formatNumber, hasMessage, useT } from "../lib/i18n";
@@ -7,6 +8,7 @@ import { useSession } from "../lib/sync";
 import { playSound } from "../utils/audio";
 import { CoinsView, OpenShopButton } from "../components/account/CoinsModal";
 import { NotificationsPanel, useNotifications } from "../components/account/NotificationsList";
+import { SidebarIcon } from "../components/ui";
 import { UIArtIcon } from "../components/ui/UIArtIcon";
 import type { RoomPanel } from "./home/KodaHomePage";
 import { learnerItems, useNavItems } from "../components/navRecord";
@@ -85,12 +87,14 @@ export function useWorldPanels(onOpenTab: (tab: TabId) => void): RoomPanel[] {
 }
 
 /** The app's other places, for a full-screen place's menu: a learner's rail, then Profile and Settings. */
-export function useWorldPlaces(): { id: TabId; label: string }[] {
+export function useWorldPlaces(): { id: TabId; label: string; icon: ReactNode }[] {
   const { t } = useT();
-  const items = learnerItems(useNavItems(), (key) => (hasMessage(key) ? t(key) : undefined), { rail: true });
+  const all = useNavItems();
+  const icon = (name?: string) => <SidebarIcon name={name} size={24} className="size-6" />;
+  const items = learnerItems(all, (key) => (hasMessage(key) ? t(key) : undefined), { rail: true });
   return [
-    ...items.filter((item) => item.id !== "home").map((item) => ({ id: item.id as TabId, label: item.label })),
-    { id: "profile" as TabId, label: t("nav.profile") },
-    { id: "settings" as TabId, label: t("nav.settings") },
+    ...items.filter((item) => item.id !== "home").map((item) => ({ id: item.id as TabId, label: item.label, icon: icon(item.icon) })),
+    { id: "profile" as TabId, label: t("nav.profile"), icon: icon(all.find((x) => x.id === "profile")?.icon ?? "user") },
+    { id: "settings" as TabId, label: t("nav.settings"), icon: icon(all.find((x) => x.id === "settings")?.icon ?? "settings") },
   ];
 }
