@@ -16,12 +16,10 @@ export const KODA_AVATAR_TINTS = perAvatar((avatar) => avatar.tint);
  * Pick an avatar: the child's own country first, then the Koda friends (animals
  * and robots), then the other countries. The one picked tells its short story.
  */
-export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS, childName, label }: {
+export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS, label }: {
   choices?: readonly KodaAvatarId[];
   value: KodaAvatarId;
   onChange: (avatar: KodaAvatarId) => void;
-  /** The child's own name, shown on the avatar they chose. Only on this screen: it is never sent to other children. */
-  childName?: string | null;
   /** What this choice is called for a screen reader. */
   label?: string;
 }) {
@@ -52,7 +50,7 @@ export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS, 
                   <span className={`grid w-full place-items-center rounded-xl ${KODA_AVATAR_TINTS[avatar]}`}>
                     <KodaFace avatar={avatar} size={80} className="h-auto w-full max-w-20" />
                   </span>
-                  <span className="koda-admin-chip break-words text-ink">{(value === avatar && childName?.trim()) || avatarName(avatar, language)}</span>
+                  <span className="koda-admin-chip break-words text-ink">{avatarName(avatar, language)}</span>
                 </span>
                 {value === avatar && (
                   <span aria-hidden="true" className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-violet-600 text-white">

@@ -458,9 +458,7 @@ describe("the parent's controls, mounted", () => {
     const onChange = draw({ personaId: "vega" });
     const picker = screen.getByRole("group", { name: "Koda avatar" });
     expect(within(picker).getAllByRole("radio")).toHaveLength(KODA_AVATAR_IDS.length);
-    /* The one chosen carries the child's own name instead of "Bear". */
-    expect(within(picker).queryByRole("radio", { name: "Bear" })).toBeNull();
-    expect((within(picker).getAllByRole("radio") as HTMLInputElement[]).filter((r) => r.checked)).toHaveLength(1);
+    expect((within(picker).getByRole("radio", { name: "Bear" }) as HTMLInputElement).checked).toBe(true);
     fireEvent.click(within(picker).getByRole("radio", { name: "Penguin" }));
     expect(onChange).toHaveBeenCalledWith({ kodaAvatar: "penguin" });
     fireEvent.click(within(picker).getByRole("radio", { name: "PIKO" }));

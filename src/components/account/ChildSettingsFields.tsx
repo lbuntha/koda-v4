@@ -218,7 +218,6 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
         <KodaAvatarChoices
           label={t("childSettings.assistantAvatar.title")}
           value={value.kodaAvatar}
-          childName={childName}
           onChange={(kodaAvatar) => onChange({ kodaAvatar })}
         />
       </Row>
