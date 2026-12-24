@@ -16,11 +16,15 @@ describe("Koda's Home spots", () => {
 
   it("names every spot and its panel in English and Khmer", () => {
     for (const spot of HOME_SPOTS) {
-      for (const key of [spot.label, spot.title]) {
+      for (const key of [spot.label, ...(spot.title ? [spot.title] : [])]) {
         expect(typeof lookup(en, key), key).toBe("string");
         expect(typeof lookup(km, key), key).toBe("string");
       }
     }
+  });
+
+  it("opens nothing at the shelf: what a child owns is in Dress up and the Shop's My things", () => {
+    expect(HOME_SPOTS.filter((s) => !s.title).map((s) => s.id)).toEqual(["shelf"]);
   });
 
   it("gives Koda room to stand at each spot, on the floor, in front of the camera", () => {

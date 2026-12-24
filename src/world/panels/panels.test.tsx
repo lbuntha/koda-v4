@@ -5,7 +5,6 @@ import { CoinsAPI } from "../../lib/coins";
 import { ShopAPI, buyItem, wornItem } from "../../lib/shop";
 import { shopServer } from "../../lib/shopTestServer";
 import { WardrobePanel } from "./WardrobePanel";
-import { ShelfPanel } from "./ShelfPanel";
 import { CharactersPanel } from "./CharactersPanel";
 
 vi.mock("../../lib/sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
@@ -49,23 +48,6 @@ describe("Wardrobe panel", () => {
     expect(screen.getByRole("button", { name: /Mango cap/ }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(wornItem("mia", "hat")).toBeUndefined();
-  });
-});
-
-describe("Shelf panel", () => {
-  it("says the shelf fills up when the child has nothing yet", () => {
-    render(<ShelfPanel learner="mia" />);
-    expect(screen.getByText(/shelf fills up/)).toBeTruthy();
-  });
-
-  it("shows a bought frame and can put it up, but never clothes", async () => {
-    const frame = ShopAPI.current().items.find((it) => it.kind === "frame")!;
-    expect(await buyItem("mia", frame)).toBeNull();
-    await own({ id: "mango-cap", kind: "hat", price: 30, value: "#534ab7", names: { en: "Mango cap" } });
-    render(<ShelfPanel learner="mia" />);
-    expect(screen.queryByText("Mango cap")).toBeNull();
-    act(() => fireEvent.click(screen.getByRole("button", { name: "Use" })));
-    expect(wornItem("mia", "frame")?.id).toBe(frame.id);
   });
 });
 

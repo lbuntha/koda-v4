@@ -1,4 +1,4 @@
-import { ArrowRight, LayoutGrid, Moon, Move, Shirt, ShoppingBag, Sparkles, Timer, ToyBrick, UserRound } from "lucide-react";
+import { ArrowRight, LayoutGrid, Moon, Move, Shirt, ShoppingBag, Timer, ToyBrick, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatNumber, useT } from "../../lib/i18n";
 import { GlassMenu, type GlassMenuItem, type GlassMenuSection, type GlassTint } from "../../skills/kit/world3d/ui/GlassMenu";
@@ -9,8 +9,7 @@ import type { SpotId } from "./spots";
 /**
  * The room's things to do, named by what the child does there (not by the
  * furniture: "Mirror" hides that it is where you change your character).
- * The play mat and the shelf are left out on purpose: a tap on them in the
- * room opens them.
+ * The play mat is left out on purpose: a tap on it in the room opens it.
  */
 const TO_DO: readonly { spot: SpotId; icon: typeof Shirt; tint: GlassTint }[] = [
   { spot: "wardrobe", icon: Shirt, tint: "violet" },
@@ -23,7 +22,6 @@ const TO_DO: readonly { spot: SpotId; icon: typeof Shirt; tint: GlassTint }[] = 
 /** The picture beside the title of a message pop-up: the same one as its tile in the menu. */
 const WITH_BADGE: readonly string[] = ["focus", "bed", "box"];
 export function roomBadge(id: string): { icon: ReactNode; tint: GlassTint } | undefined {
-  if (id === "shelf") return { icon: <Sparkles className="size-6" />, tint: "pink" };
   const item = WITH_BADGE.includes(id) ? TO_DO.find((x) => x.spot === id) : undefined;
   return item && { icon: <item.icon className="size-6" />, tint: item.tint };
 }

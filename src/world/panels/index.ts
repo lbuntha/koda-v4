@@ -7,7 +7,6 @@
 export { PlanPanel } from "./PlanPanel";
 export { FocusPanel } from "./FocusPanel";
 export { WardrobePanel } from "./WardrobePanel";
-export { ShelfPanel } from "./ShelfPanel";
 export { CharactersPanel } from "./CharactersPanel";
 export { PlayPanel } from "./PlayPanel";
 export { CalmSoundPanel } from "./CalmSoundPanel";

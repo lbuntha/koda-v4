@@ -27,7 +27,7 @@ import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { onlineCount, type OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
 import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
 import { placeChoices } from "../city/placeChoices";
-import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, ShelfPanel, PlayPanel, FocusPanel, BoxPanel, ThingsPanel, FurnitureShopPanel } from "../panels";
+import { PlanPanel, BedPanel, WardrobePanel, CharactersPanel, PlayPanel, FocusPanel, BoxPanel, ThingsPanel, FurnitureShopPanel } from "../panels";
 import { ZoomButtons } from "../../skills/kit/world3d/ui/GlassMenu";
 import type { PlanStep } from "../../lib/todayPlan";
 import { decline, remember, suggest, took, type Offer, type Suggestion } from "../../skills/kit/world3d/brain/suggest";
@@ -81,14 +81,13 @@ export function homeOffers({ plan, outside }: { plan: boolean; outside: boolean 
     ...(outside ? [{ id: "library", needs: ["interest"], topics: INTERESTS } satisfies Offer] : []),
     { id: "wardrobe", needs: ["fun"] },
     { id: "characters", needs: ["fun"] },
-    { id: "shelf", needs: ["fun"] },
     ...(outside ? [{ id: "outside", needs: ["fun"] } satisfies Offer] : []),
   ];
 }
 
 /** The room's place for each offer Koda can suggest (brain/acts). */
 export const homePlaceOf = (offer: string): string | null =>
-  offer === "plan" ? "focus" : offer === "library" || offer === "outside" ? "door" : (["focus", "play", "bed", "wardrobe", "characters", "shelf"] as const).find((id) => id === offer) ?? null;
+  offer === "plan" ? "focus" : offer === "library" || offer === "outside" ? "door" : (["focus", "play", "bed", "wardrobe", "characters"] as const).find((id) => id === offer) ?? null;
 
 /** Koda's act never holds the words back longer than this. */
 const ACT_MAX_MS = 6000;
@@ -561,7 +560,7 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
 
   const appPanel = (key: AppPanelKey) => panels?.find((p) => `app:${p.id}` === key);
   const panelTitle = (id: SpotId | "plan" | "shop" | "things" | "online" | AppPanelKey) =>
-    isAppPanel(id) ? appPanel(id)?.title ?? "" : id === "plan" ? t("world.home.plan") : id === "shop" ? t("world.home.shop.title") : id === "things" ? t("world.home.things.title") : id === "online" ? t("friends.onlineFriends.title") : t(spotById(id).title);
+    isAppPanel(id) ? appPanel(id)?.title ?? "" : id === "plan" ? t("world.home.plan") : id === "shop" ? t("world.home.shop.title") : id === "things" ? t("world.home.things.title") : id === "online" ? t("friends.onlineFriends.title") : t(spotById(id).title ?? spotById(id).label);
   const panel = (id: SpotId | "plan" | "shop" | "things" | "online" | AppPanelKey) => {
     if (isAppPanel(id)) return appPanel(id)?.render(closePanel) ?? null;
     switch (id) {
@@ -592,8 +591,6 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
         return null; // The dressing room uses the whole screen.
       case "characters":
         return <CharactersPanel />;
-      case "shelf":
-        return <ShelfPanel learner={learner} />;
       case "play":
         return <PlayPanel learner={learner} onDressUp={dressAccess ? () => setDressFromPlay(true) : undefined} initialDance={dance} onShopItem={showItem} onPose={(p) => room.current?.pose(p)} onDance={(m) => room.current?.dance(m)}
           onPlan={onPlanStep ? () => go("plan") : undefined}
@@ -719,7 +716,15 @@ export function KodaHomePage({ online, learner, lessonTitle, pauseSuggestions = 
                   const [base] = id.split("#");
                   if (base !== id) room.current?.prefer(id);
                   const spot = HOME_SPOTS.find((s) => `spot:${s.id}` === base);
-                  if (spot) go(spot.id);
+                  if (spot?.title) go(spot.id);
+                  else if (spot) {
+                    /* Nothing to open there (the shelf): Koda walks over for a look. */
+                    setUnlocked(null);
+                    setIdea(null);
+                    setOpen(null);
+                    where.current = spot.id;
+                    void room.current?.walkTo(spot.id);
+                  }
                 }}
               />
               {!choosing && !open && !arranging && !trying && (

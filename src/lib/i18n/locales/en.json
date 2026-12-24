@@ -8774,7 +8774,6 @@
         "box": "My toy box",
         "wardrobe": "Dress Koda",
         "characters": "Choose your character",
-        "shelf": "My collection",
         "focus": "Focus with Koda",
         "play": "Dance with Koda",
         "bed": "Bedtime"
@@ -8783,9 +8782,6 @@
         "empty": "Koda has no clothes yet. You can buy some at the Market with your coins."
       },
       "goShop": "Go to the Market",
-      "shelf": {
-        "empty": "Your shelf fills up as you collect things."
-      },
       "focus": {
         "pick": "How long do you want to focus? Koda will study with you.",
         "minutes": "{n} min",
@@ -8811,7 +8807,6 @@
         "play": "Let's play!",
         "wardrobe": "Want to dress me up?",
         "characters": "Want to pick a new look?",
-        "shelf": "Want to see my collection?",
         "outside": "Let's go out to Koda City!",
         "yes": "Let's go!",
         "notNow": "Not now"

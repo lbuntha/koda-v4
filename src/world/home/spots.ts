@@ -15,14 +15,14 @@ export interface HomeSpot {
   stand: { x: number; z: number };
   /** i18n key: the spot's name on the button and in the room. */
   label: string;
-  /** i18n key: the title of the panel it opens. */
-  title: string;
+  /** i18n key: the title of the panel it opens. None: Koda just walks over. */
+  title?: string;
 }
 
 export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: "wardrobe", at: { x: -2.15, z: 0.1 }, stand: { x: -1.226, z: 0.98 }, label: "world.home.spot.wardrobe", title: "world.home.panel.wardrobe" },
   { id: "characters", at: { x: -0.95, z: -0.86 }, stand: { x: -0.8, z: 0.3 }, label: "world.home.spot.characters", title: "world.home.panel.characters" },
-  { id: "shelf", at: { x: 0.95, z: -0.86 }, stand: { x: 0.75, z: 0.3 }, label: "world.home.spot.shelf", title: "world.home.panel.shelf" },
+  { id: "shelf", at: { x: 0.95, z: -0.86 }, stand: { x: 0.75, z: 0.3 }, label: "world.home.spot.shelf" },
   { id: "focus", at: { x: 2.05, z: 0.35 }, stand: { x: 1.5, z: 1.55 }, label: "world.home.spot.focus", title: "world.home.panel.focus" },
   { id: "play", at: { x: 0, z: 1.55 }, stand: { x: 0, z: 1.7 }, label: "world.home.spot.play", title: "world.home.panel.play" },
   { id: "bed", at: { x: -2.1, z: 2.25 }, stand: { x: -1.05, z: 3.75 }, label: "world.home.spot.bed", title: "world.home.panel.bed" },
