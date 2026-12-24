@@ -77,6 +77,7 @@ export function bindAvatarRig(model: Group, sleeveColor: string, padColor: strin
     const eye = model.getObjectByName(name);
     return eye ? [{ eye, height: eye.scale.y }] : [];
   });
+  const showBrows = head?.userData.showBrows === true;
   const brows = ["BrowL", "BrowR"].flatMap((name) => {
     const brow = model.getObjectByName(name);
     return brow ? [{ brow, height: brow.position.y }] : [];
@@ -97,7 +98,7 @@ export function bindAvatarRig(model: Group, sleeveColor: string, padColor: strin
     piko?.(delight > 0.4, false, 0, delight * (1 - delight) * 4);
     for (const { eye, height } of eyes) eye.scale.y = height * (1 - blink * 0.93) * (1 - delight * 0.25);
     for (const { brow, height } of brows) {
-      brow.visible = delight > 0.08;
+      brow.visible = showBrows || delight > 0.08;
       brow.position.y = height + delight * 0.058;
     }
     for (const { part, width, influences } of lips) {

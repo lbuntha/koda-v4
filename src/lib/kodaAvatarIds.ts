@@ -1,4 +1,4 @@
-export const KODA_AVATAR_IDS = ["bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet"] as const;
+export const KODA_AVATAR_IDS = ["bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet", "srey", "dara", "maya", "ethan"] as const;
 export type KodaAvatarId = (typeof KODA_AVATAR_IDS)[number];
 
 export const PIKO_AVATARS = ["piko", "lime", "violet"] as const satisfies readonly KodaAvatarId[];

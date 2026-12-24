@@ -142,7 +142,7 @@ export async function mountKodaVoiceAvatar(
       const eyeHeight = (listening ? 1.08 : 1) * (1 - blink * 0.95);
       leftEye.scale.y = eyeHeight;
       rightEye.scale.y = eyeHeight;
-      browVisibility = MathUtils.damp(browVisibility, thinking || listening ? 1 : 0, 9, dt);
+      browVisibility = MathUtils.damp(browVisibility, head.userData.showBrows || thinking || listening ? 1 : 0, 9, dt);
       leftBrow.visible = rightBrow.visible = browVisibility > 0.02;
       leftBrow.scale.y = rightBrow.scale.y = browHeight * browVisibility;
       leftBrow.position.y = MathUtils.damp(leftBrow.position.y, browRest + (thinking ? 0.067 : 0.032 * openness), 9, dt);

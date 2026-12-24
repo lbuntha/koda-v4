@@ -6,7 +6,7 @@ from typing import Any
 
 from app.errors import BadRequest
 
-MODELS = ("bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet")
+MODELS = ("bear", "bunny", "fox", "penguin", "owl", "piko", "lime", "violet", "srey", "dara", "maya", "ethan")
 STYLES = {
     "hat": ("cap", "beanie", "sunhat", "crown", "party", "bow"),
     "glasses": ("round", "square", "star"),

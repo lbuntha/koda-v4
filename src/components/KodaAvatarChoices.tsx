@@ -11,6 +11,10 @@ export const KODA_AVATAR_TINTS: Record<KodaAvatarId, string> = {
   fox: "bg-orange-100 dark:bg-orange-500/20",
   penguin: "bg-sky-100 dark:bg-sky-500/20",
   lime: "bg-lime-100 dark:bg-lime-500/20",
+  srey: "bg-rose-100 dark:bg-rose-500/20",
+  dara: "bg-cyan-100 dark:bg-cyan-500/20",
+  maya: "bg-fuchsia-100 dark:bg-fuchsia-500/20",
+  ethan: "bg-blue-100 dark:bg-blue-500/20",
   violet: "bg-indigo-100 dark:bg-indigo-500/20",
   piko: "bg-amber-100 dark:bg-amber-500/20",
   owl: "bg-teal-100 dark:bg-teal-500/20",
@@ -25,7 +29,7 @@ export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS }
   const { t } = useT();
 
   return (
-    <fieldset className="grid min-w-0 grid-cols-4 gap-2 sm:grid-cols-8">
+    <fieldset className="grid min-w-0 grid-cols-3 gap-2 sm:grid-cols-6">
       <legend className="sr-only">{t("app.kodaAvatar.collection")}</legend>
       {choices.map((avatar) => (
         <label key={avatar} className="relative min-w-0 cursor-pointer">
