@@ -35,6 +35,13 @@ function stand(rooms: readonly HouseRoomId[] = ["bedroom"], aspect = 0.5, motion
   return { town, scene, camera, flyTo, run, avatar, at: () => avatar.root.getWorldPosition(new three.Vector3()) };
 }
 
+/** Where the scooter stands are. */
+const parked = (scene: three.Scene) => {
+  const found: three.Vector3[] = [];
+  scene.traverse((o) => { if (o.name === "scooter-stand") found.push(o.getWorldPosition(new three.Vector3())); });
+  return found;
+};
+
 describe("one world", () => {
   const front = doorFront(CITY_PLACES.find((p) => p.id === "home")!, 0);
 
@@ -111,6 +118,59 @@ describe("one world", () => {
     expect(stands).toBe(CITY_PLACES.filter((p) => p.opens.kind !== "soon").length);
     town.dispose();
   });
+
+  it.each([[1, false], [1, true], [3, false], [3, true]])("comes home to the door and goes in (%i rooms, scooter %s), and the scooter stands in its place", async (rooms, ride) => {
+    const { town, scene, at, run } = stand(HOUSE_ROOM_IDS.slice(0, rooms));
+    town.look("city");
+    await run(0.3);
+    const home = houseSpot(CITY_PLACES.find((p) => p.id === "home")!);
+    if (ride) town.city.setRiding("#0284c7");
+    for (const from of [{ x: 12, z: 7 }, { x: -12, z: 7 }]) {
+      town.city.put({ x: home.x + from.x, z: home.z + from.z, yaw: 0 }, false);
+      let there: unknown, inside: unknown;
+      void town.city.walkTo("home").then((v) => (there = v));
+      await run(40, () => there !== undefined);
+      expect(there).toBe("there");
+      void town.city.goIn("home").then((v) => (inside = v));
+      await run(30, () => inside !== undefined);
+      expect(inside).toBe("in");
+      expect(at().z).toBeLessThan(front.z);
+      await run(1);
+      if (ride) {
+        const scooter = scene.getObjectByName("scooter")!;
+        expect(scooter.visible).toBe(true);
+        expect(Math.min(...parked(scene).map((p) => Math.hypot(p.x - scooter.position.x, p.z - scooter.position.z)))).toBeLessThan(1);
+      }
+      let out: unknown;
+      void town.house.leave().then((v) => (out = v));
+      await run(30, () => out !== undefined);
+      town.look("city");
+    }
+    town.dispose();
+  }, 40000);
+
+  it("parks the scooter when Koda is back in the garden, and takes it again for the next ride", async () => {
+    const { town, scene, at, run } = stand();
+    town.look("city");
+    await run(0.3);
+    const home = houseSpot(CITY_PLACES.find((p) => p.id === "home")!);
+    town.city.setRiding("#0284c7");
+    town.city.put({ x: home.x + 10, z: home.z + 7, yaw: 0 }, false);
+    town.look("house");
+    town.house.settle();
+    await run(25);
+    const scooter = scene.getObjectByName("scooter")!;
+    expect(scooter.visible).toBe(true);
+    expect(Math.min(...parked(scene).map((p) => Math.hypot(p.x - scooter.position.x, p.z - scooter.position.z)))).toBeLessThan(1);
+    expect(Math.hypot(at().x - scooter.position.x, at().z - scooter.position.z)).toBeGreaterThan(0.5);
+    town.look("city");
+    let there: unknown;
+    void town.city.walkTo("shop").then((v) => (there = v));
+    await run(60, () => there !== undefined);
+    expect(there).toBe("there");
+    expect(Math.hypot(at().x - scooter.position.x, at().z - scooter.position.z)).toBeLessThan(0.2);
+    town.dispose();
+  }, 40000);
 
   it("goes in by the front door, looks at a room, and comes out again to walk on", async () => {
     const { town, at, run } = stand(["bedroom", "living"]);

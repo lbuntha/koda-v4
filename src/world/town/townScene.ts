@@ -92,7 +92,11 @@ export const buildTown = (o: TownOptions): PlaceBuilder<TownHandle> => (ctx) => 
       hold: (on) => give(on ? inHouse : inCity),
       outdoors: {
         pose: () => ({ ...city.pose(), ...local(city.pose()) }),
-        walkTo: (to) => city.stroll(world(to)),
+        walkTo: async (to) => {
+          const there = await city.stroll(world(to));
+          if (there) city.parkScooter();
+          return there;
+        },
         put: (at, away) => city.put({ ...world(at), yaw: at.yaw }, away),
         act: (kind) => city.act(kind),
       },
