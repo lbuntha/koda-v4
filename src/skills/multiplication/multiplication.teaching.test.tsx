@@ -138,7 +138,8 @@ const MISS: Record<string, (h: ActivityHarness, mode: string) => Promise<void>> 
       if (goal[1] === 10) await press("Move the digits one place left");
       return press("Check");
     }
-    for (const name of live(h).filter((label) => /^\d+ of them/.test(label))) await press(name);
+    // The whole answer is offered as a count too, and that many ones is right.
+    await press(live(h).filter((label) => /^\d+ of them/.test(label) && String(numbers(label)[0]) !== expected(h)).at(-1)!);
     const places = live(h).filter((label) => /^(ones|tens|hundreds|thousands)$/.test(label));
     await press(places[0]);
     await press("Check");
