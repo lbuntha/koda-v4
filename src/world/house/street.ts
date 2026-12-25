@@ -6,6 +6,7 @@ import type { Walker, WalkerLook } from "../../skills/kit/world3d/avatar/walker"
 import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { Motions } from "../../skills/kit/world3d/motion/motions";
 import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
+import { gardenTrees, TREE_KINDS } from "../../skills/kit/world3d/props/trees";
 import { addClouds } from "../../skills/kit/world3d/scenery";
 import { cityPeople, farColour, looksFor } from "../city/cityPeople";
 import { OUTDOORS } from "../worldLook";
@@ -125,10 +126,8 @@ export function buildStreet({ draw, root, motions, motion, avoid, small = lowMem
 
   /* ---- the stretches ---- */
   const things = (g: Group, s: Stretch) => {
-    for (const [x, z, size] of s.trees) {
-      rod(g, OUTDOORS.trunk, 0.16 * size, 0.22 * size, 1.6 * size, x, 0.8 * size, z);
-      for (const [a, b, r] of [[0, 2.3, 0.95], [-0.55, 1.85, 0.7], [0.6, 1.9, 0.72]]) ball(g, a ? OUTDOORS.leafLight : LEAF, r * size, x + a * size, b * size, z);
-    }
+    /* The same trees as in Koda City, each kind in turn. */
+    gardenTrees(M, g, s.trees.map(([x, z, size], i) => ({ x, z, s: size, kind: TREE_KINDS[i % TREE_KINDS.length] })));
     for (const x of s.hedges) for (let i = 0; i < 7; i++) ball(g, LEAF, 0.42, x, 0.25, -1.4 + i * 0.75, flat);
     for (const x of s.lamps) {
       rod(g, OUTDOORS.post, 0.05, 0.09, 3, x, 1.5, 6.1);

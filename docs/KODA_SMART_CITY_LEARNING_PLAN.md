@@ -221,12 +221,12 @@ Each person works down their own list and never waits for the other inside a lis
 
 | Order | Task | Can start | Works in | Done alone when |
 | --- | --- | --- | --- | --- |
-| ✔ K1 | SC8-05 · Street sounds (built 2026-12-24, finished by Buntha; owner phone check open) | Done | `cityScene.ts`, `plazaBus.ts`, `crossingView.ts`, `CITY_SOUNDS` | Tick, bell, doors and engine play near Koda, are silent under voice, and appear in Settings |
+| ✔ K1 | SC8-05 · Street sounds (built 2026-12-24, finished by Buntha; owner phone check open) | Done | `cityScene.ts`, `cityBus.ts`, `crossingView.ts`, `CITY_SOUNDS` | Tick, bell, doors and engine play near Koda, are silent under voice, and appear in Settings |
 | K2 | SC16-00 · The shape and three samples | Now | `endless/types.ts`, `endless/samples.ts` | On main after Buntha's review (**meeting point 1**) |
 | K3 | SC17-00 · One real-looking street | Now, on its own test page | `kit/world3d`, `previews/` | Day and night screenshots at 390px ready for the owner |
 | K4 | SC16-01 · Make neighbourhoods | After K2 | `endless/generate.ts` | 1,000 neighbourhoods pass the tests, with no 3D needed |
 | K5 | SC16-02, SC16-03 · Join and load them | After K4 and B0 | `cityScene.ts`, `endless/` | Koda walks out and back over 100 neighbourhoods and memory stays flat (**meeting point 2**) |
-| K6 | SC16-04, SC16-05 · Long trips, people, traffic | After the owner's go | `endless/`, `residents.ts`, `plazaBus.ts` | Home and the bus work from anywhere, and people stay within budget |
+| K6 | SC16-04, SC16-05 · Long trips, people, traffic | After the owner's go | `endless/`, `residents.ts`, `cityBus.ts` | Home and the bus work from anywhere, and people stay within budget |
 | K7 | SC17-01 to SC17-03 · Buildings, light, people's activities | After the owner approves K3 | `kit/world3d` | Each piece shown on the test page, then used by the generator |
 | K8 | SC18-04 · Test page for 0, 2, 8 and many friends | After K5 | `previews/` | Made-up friends walk, meet at a door and disappear cleanly |
 
@@ -311,7 +311,7 @@ Use the SC11 benchmark on the same phones each time, three runs, median kept. Th
 
 | Files | Owner |
 | --- | --- |
-| `src/world/city/endless/`, `cityScene.ts`, `districtBlocks.ts` (Buntha's until B0 is done), `townBlocks.ts`, `residents.ts`, `plazaBus.ts`, building parts in `kit/world3d` | Kakada |
+| `src/world/city/endless/`, `cityScene.ts`, `districtBlocks.ts` (Buntha's until B0 is done), `townBlocks.ts`, `residents.ts`, `cityBus.ts`, building parts in `kit/world3d` | Kakada |
 | `src/world/city/learning/`, `program/`, `studio/`, `KodaCityPage.tsx`, `src/lib/presence/`, `server/` | Buntha |
 | `endless/types.ts`, `cityLayout.ts`, `cityRegistry.ts`, `en.json`, `km.json` | Tell the other first, then a small change on its own |
 

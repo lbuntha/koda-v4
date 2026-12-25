@@ -2,7 +2,7 @@ import type { InstancedMesh, Object3D } from "three";
 import type { CityKit } from "./cityKit";
 
 type Turn = { rx?: number; ry?: number; rz?: number };
-type Shape = "box" | "tube" | "cone" | "ball" | "hip";
+type Shape = "box" | "tube" | "cone" | "ball" | "hip" | "gable" | "arch";
 
 /**
  * Bricks for one building. Every brick of a shape is drawn in one go, so a
@@ -22,6 +22,9 @@ export function buildParts({ three, mat }: Pick<CityKit, "three" | "mat">, paren
     spot.updateMatrix();
     bin.list.push({ color, matrix: spot.matrix.clone() });
   };
+  /** A flat shape, one unit thick. */
+  const plate = (corners: readonly (readonly [number, number])[]) =>
+    new three.ExtrudeGeometry(new three.Shape(corners.map(([x, y]) => new three.Vector2(x, y))), { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5);
   const brick = (shape: Shape) => (color: string, x: number, y: number, z: number, w: number, h: number, d: number, turn?: Turn) => put(shape, color, x, y, z, w, h, d, turn);
   const geometry = {
     box: () => new three.BoxGeometry(),
@@ -30,9 +33,13 @@ export function buildParts({ three, mat }: Pick<CityKit, "three" | "mat">, paren
     ball: () => new three.SphereGeometry(0.5, 14, 10),
     /** A four-sided roof. */
     hip: () => new three.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4),
+    /** A pointed gable: a triangle to the front. */
+    gable: () => plate([[-0.5, -0.5], [0.5, -0.5], [0, 0.5]]),
+    /** Half a circle to the front, standing on `y`. */
+    arch: () => plate(Array.from({ length: 13 }, (_, i) => [Math.cos((i / 12) * Math.PI) / 2, Math.sin((i / 12) * Math.PI)])),
   };
   return {
-    box: brick("box"), tube: brick("tube"), cone: brick("cone"), ball: brick("ball"), hip: brick("hip"),
+    box: brick("box"), tube: brick("tube"), cone: brick("cone"), ball: brick("ball"), hip: brick("hip"), gable: brick("gable"), arch: brick("arch"),
     /** A brick that shines at night. */
     light: (color: string, x: number, y: number, z: number, w: number, h: number, d: number, shape: Shape = "box") => put(shape, color, x, y, z, w, h, d, {}, true),
     /** Everything is placed: draw it. */

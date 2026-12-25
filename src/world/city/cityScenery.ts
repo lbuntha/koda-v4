@@ -1,6 +1,6 @@
 import { cityLandmark } from "./cityLandmark";
 import { cityTraffic } from "./cityTraffic";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { plantTrees, treeFor, type TreeSpot } from "../../skills/kit/world3d/props/trees";
 import { OUTDOORS } from "../worldLook";
 import { townHomes } from "./townHomes";
 import { townBlocks } from "./townBlocks";
@@ -11,7 +11,7 @@ import type { cityBuildings } from "./cityBuildings";
 import { seeded, type CityKit } from "./cityKit";
 
 export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuildings>) {
-  const { three, root, add, group, mat, CITY, CITY_PLACES, ENTRANCE, PLAZA } = kit;
+  const { three, root, add, group, CITY, CITY_PLACES, ENTRANCE, PLAZA } = kit;
   const { BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry } = three;
   const { obstacles, solids } = buildings;
   /* Ground, the river on the right, mountains and the skyline far away. */
@@ -92,15 +92,15 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
 
   cityLandmark(kit);
 
-  /* Trees (green, and pink in flower), in two batched meshes each part: light on a phone. */
+  /* Trees of every kind (kit/world3d/props/trees): the streets' rows, then a wood wherever there is room. */
   {
     const random = seeded(CITY.scenery.treeSeed);
-    const spots: { x: number; z: number; s: number; pink: boolean }[] = [];
+    const spots: TreeSpot[] = [];
     const town = CITY.scenery.town;
-    for (const { x, levels } of town?.treeRows ?? []) {
+    for (const { x, levels, kind } of town?.treeRows ?? []) {
       for (const z of levels) {
         if (obstacles.some(o => Math.hypot(x - o.x, z - o.z) < o.r + 1.3)) continue;
-        spots.push({ x, z, s: 1.25, pink: z % 3 === 0 });
+        spots.push({ x, z, s: 1.25, kind: kind ?? treeFor(random()) });
       }
     }
     const clear = (x: number, z: number) => {
@@ -131,42 +131,9 @@ export function cityScenery(kit: CityKit, buildings: ReturnType<typeof cityBuild
     for (let i = 0; i < 4000 && spots.length < 340; i++) {
       const x = CITY.bounds.minX + random() * (CITY.bounds.maxX - CITY.bounds.minX);
       const z = -70 + random() * 120;
-      if (clear(x, z)) spots.push({ x, z, s: 0.8 + random() * 0.5, pink: random() < 0.25 });
+      if (clear(x, z)) spots.push({ x, z, s: 0.75 + random() * 0.5, kind: treeFor(random(), z < -30) });
     }
-    /* The same round trees as on the house's street: three soft balls in one shape. */
-    const ball = (x: number, y: number, r: number) => new three.IcosahedronGeometry(r, 1).translate(x, y, 0).toNonIndexed();
-    const crown = mergeGeometries([ball(0, 0.18, 0.72), ball(-0.42, -0.18, 0.54), ball(0.45, -0.14, 0.55)])!;
-    /* Smooth: a ball's own directions, not its flat faces. */
-    {
-      const at = crown.getAttribute("position"), normal = crown.getAttribute("normal");
-      const each = at.count / 3;
-      [[0, 0.18], [-0.42, -0.18], [0.45, -0.14]].forEach(([cx, cy], b) => {
-        for (let i = b * each; i < (b + 1) * each; i++) {
-          const v = new three.Vector3(at.getX(i) - cx, at.getY(i) - cy, at.getZ(i)).normalize();
-          normal.setXYZ(i, v.x, v.y, v.z);
-        }
-      });
-    }
-    const leaves = (color: string) => new three.MeshStandardMaterial({ color, roughness: 0.85 });
-    const trunk = new three.InstancedMesh(new CylinderGeometry(0.14, 0.2, 1.2, 6), mat(OUTDOORS.trunk), spots.length);
-    const green = new three.InstancedMesh(crown, leaves(OUTDOORS.leaf), spots.filter((t) => !t.pink).length);
-    const pink = new three.InstancedMesh(crown, leaves(OUTDOORS.blossom), spots.filter((t) => t.pink).length);
-    const m = new three.Matrix4();
-    const q = new three.Quaternion();
-    let gi = 0;
-    let pi = 0;
-    spots.forEach((t, i) => {
-      m.compose(new three.Vector3(t.x, 0.6 * t.s, t.z), q, new three.Vector3(t.s, t.s, t.s));
-      trunk.setMatrixAt(i, m);
-      m.compose(new three.Vector3(t.x, 1.75 * t.s, t.z), q, new three.Vector3(t.s, t.s * 1.05, t.s));
-      if (t.pink) pink.setMatrixAt(pi++, m);
-      else green.setMatrixAt(gi++, m);
-    });
-    for (const mesh of [trunk, green, pink]) {
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      root.add(mesh);
-    }
+    plantTrees(three, root, spots);
     for (const t of spots) {
       obstacles.push({ x: t.x, z: t.z, r: 0.55 * t.s });
       solids.push({ x: t.x, z: t.z, r: 0.25 * t.s });

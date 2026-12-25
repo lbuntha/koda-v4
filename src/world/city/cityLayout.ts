@@ -1,3 +1,4 @@
+import type { TreeKindId } from "../../skills/kit/world3d/props/trees";
 import type { HouseLookId } from "../house/looks";
 import type { CityPlaceId } from "./activities";
 
@@ -44,6 +45,16 @@ export interface CityLayout {
     };
     plaza: Point & { r: number };
     ring: { r: number; w: number; walkRadius: number };
+    /** The streets cars and buses drive, as one round trip. They keep right; the bus follows the corners as listed. */
+    drive: {
+      corners: readonly Point[];
+      radius: number;
+      /** From the middle of the road to the middle of a lane, and the whole road's width. */
+      lane: number;
+      width: number;
+      /** Where children wait: on the pavement to the right of the bus. */
+      stops: readonly (Point & { id: string })[];
+    };
     avenue: { width: number; extension: number };
     spokes: { width: number; pavingOffset: number; approachOffset: number };
   };
@@ -56,7 +67,7 @@ export interface CityLayout {
       avenues: readonly (Point & { w: number; d: number })[];
       lookout: Point;
       gardens: readonly Point[];
-      treeRows: readonly { x: number; levels: readonly number[] }[];
+      treeRows: readonly { x: number; levels: readonly number[]; /** Without it, any kind. */ kind?: TreeKindId }[];
       skyline: { north: Point; east: Point };
       benches: readonly [x: number, z: number][];
       /** SC4-02: signposts a child can read, from whichever side the path reaches them. */

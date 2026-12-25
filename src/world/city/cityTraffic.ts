@@ -1,13 +1,15 @@
+import { createDriveLoop } from "../../skills/kit/world3d/activities/driveLoop";
 import type { RoadPoint, Roads } from "../../skills/kit/world3d/activities/roads";
 import { closest } from "../../skills/kit/world3d/activities/route";
+import { VEHICLES } from "../../skills/kit/world3d/props/vehicles";
 import type { CityLayout } from "./cityLayout";
 
-const turn = 2 * Math.PI;
-const wrap = (angle: number) => (angle % turn + turn) % turn;
 const distance = (a: RoadPoint, b: RoadPoint) => Math.hypot(a.x - b.x, a.z - b.z);
 
-// Metres ahead of the vehicle. The crowd check also protects off-path walkers.
-export const vehicleLookAhead = 2.6;
+/** Half of a zebra crossing, along the road. */
+export const CROSSING_HALF = 1.8;
+/** Metres ahead of a vehicle's nose where someone on the road makes it wait. */
+export const vehicleLookAhead = 3.4;
 
 /** "clear" lets vehicles already inside finish. "hold" admits no new traffic. */
 export function crossingPriority(walkers: number, vehicles: number, walkRequested: boolean) {
@@ -17,57 +19,41 @@ export function crossingPriority(walkers: number, vehicles: number, walkRequeste
   return walkRequested ? "walk" : "drive";
 }
 
-// Increasing angle follows the existing cars. Stops sit between the paths
-// into the plaza, with a separate waiting point beyond the outer kerb.
-const plazaStops = [
-  ["east", 10], ["south", 107], ["west", 169], ["north", 294],
-] as const;
-
-/** One clockwise line. Walking links remain owned by SC2 and door slots by SC3. */
+/**
+ * What drives in the City and where: one round trip along its streets
+ * (`paths.drive` in the layout), the paths that cross it, and the bus line with
+ * a stop near the places. Every spot is `s`, metres along the round trip.
+ */
 export function cityTraffic(city: CityLayout, roads: Roads) {
-  const { plaza, ring } = city.paths;
-  function position(angle: number, radius = ring.r): RoadPoint {
-    return { x: plaza.x + radius * Math.cos(angle), z: plaza.z + radius * Math.sin(angle) };
-  }
+  const { corners, radius, lane, width, stops: places } = city.paths.drive;
+  const loop = createDriveLoop(corners, radius);
+  const position = (s: number, way: 1 | -1 = 1) => loop.at(s, way, lane);
 
-  // Intersect each finite walking link with the lane centre. A path across
-  // the whole plaza can cross twice even when both endpoints are outside.
-  const crossings: { angle: number; at: RoadPoint }[] = [];
+  const crossings: { s: number; at: RoadPoint; yaw: number }[] = [];
   for (const [i, j] of roads.links) {
-    const a = roads.points[i], b = roads.points[j];
-    const dx = b.x - a.x, dz = b.z - a.z;
-    const length = Math.hypot(dx, dz);
-    if (!length) continue;
-    const x = a.x - plaza.x, z = a.z - plaza.z;
-    const along = -(x * dx + z * dz) / length;
-    const offset = (x * dz - z * dx) / length;
-    const square = ring.r ** 2 - offset ** 2;
-    if (square < 0) continue;
-    const half = Math.sqrt(square);
-    for (const s of [along - half, along + half]) {
-      if (s < -1e-6 || s > length + 1e-6) continue;
-      const angle = wrap(Math.atan2(z + s * dz / length, x + s * dx / length));
-      const at = position(angle);
-      if (!crossings.some(c => distance(c.at, at) < 1e-6)) crossings.push({ angle, at });
+    for (const s of loop.crossedBy(roads.points[i], roads.points[j])) {
+      if (crossings.some((c) => Math.abs(c.s - s) < CROSSING_HALF * 2)) continue;
+      const { x, z, yaw } = loop.at(s);
+      crossings.push({ s, at: { x, z }, yaw });
     }
   }
-  crossings.sort((a, b) => a.angle - b.angle);
+  crossings.sort((a, b) => a.s - b.s);
 
-  const stops = plazaStops.flatMap(([id, degrees]) => {
-    const angle = degrees * Math.PI / 180;
-    const at = position(angle);
-    const wait = position(angle, ring.r + ring.w + 1);
-    if (!roads.allows?.(at, wait) || crossings.some(c => distance(c.at, at) < 1.6)) return [];
-    if (roads.hazards?.some(h => closest(at, wait, h).d <= h.r + 0.35)) return [];
-    return [{ id, angle, at, wait }];
-  });
+  const stops = places.flatMap(({ id, x, z }) => {
+    const wait = { x, z }, s = loop.nearest(wait);
+    const { yaw, ...at } = position(s);
+    if (!roads.allows?.(at, wait) || crossings.some((c) => distance(c.at, at) < CROSSING_HALF + VEHICLES.bus.half)) return [];
+    if (roads.hazards?.some((h) => closest(at, wait, h).d <= h.r + 0.35)) return [];
+    return [{ id, s, at, wait, yaw }];
+  }).sort((a, b) => a.s - b.s);
   const bus = stops.length < 2 ? null : {
-    id: "plaza",
     stops,
+    length: loop.length,
     legs: stops.map((from, i) => {
       const to = stops[(i + 1) % stops.length];
-      return { from: from.id, to: to.id, metres: wrap(to.angle - from.angle) * ring.r };
+      return { from: from.id, to: to.id, metres: loop.wrap(to.s - from.s) };
     }),
   };
-  return { position, crossings, bus };
+  return { loop, position, crossings, bus, width };
 }
+export type CityTraffic = ReturnType<typeof cityTraffic>;

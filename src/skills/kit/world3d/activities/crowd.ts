@@ -20,8 +20,8 @@ export interface Crowd {
   remove(id: string): void;
   /** The steering for one member, to give its actor (`actor.steer(...)`). */
   steerFor(id: string): Steering;
-  /** Anyone within `room` metres ahead of a spot, heading this way? (cars stop for people). */
-  blocked(id: string, at: { x: number; z: number }, heading: { x: number; z: number }, room: number): boolean;
+  /** Anyone within `room` metres ahead of a spot, heading this way? (cars stop for people). `counts`: only these. */
+  blocked(id: string, at: { x: number; z: number }, heading: { x: number; z: number }, room: number, counts?: (id: string) => boolean): boolean;
 }
 
 /** How far ahead a walker looks, in metres. */
@@ -53,8 +53,9 @@ export function createCrowd(lookAhead: (at: { x: number; z: number }) => number 
       members.delete(id);
       waits.delete(id);
     },
-    blocked(id, at, heading, room) {
+    blocked(id, at, heading, room, counts) {
       for (const o of others(id)) {
+        if (counts && !counts(o.id)) continue;
         const p = o.at();
         const ox = p.x - at.x;
         const oz = p.z - at.z;

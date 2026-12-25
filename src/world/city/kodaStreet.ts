@@ -22,6 +22,11 @@ const HOME_STREET = { pavement: 28.8, road: 33.2, across: 37.2, front: 24.2 };
 const NEIGHBOURS = { pavement: 11.3, road: 14.8, houses: 7 };
 const CITY_STREET = { pavement: -17.8, road: -13.7, front: -21.8 };
 const WEST = -82, EAST = 74;
+/** Two cross streets join Home Street and City Street, so cars drive all the way round. */
+const CROSS_STREETS = { west: -78, east: 70, w: 5 };
+/** Where the bus stops on City Street, and the lanes that lead there. */
+const BUS_KERB = -10.2;
+const BUS_LANES = [-56, 56];
 /** The river runs north to south; Riverside is Home Street on its far bank. */
 const RIVER = { x: 82.4, w: 8, setback: 2.1 };
 const FAR_BANK = RIVER.x + RIVER.w / 2 + RIVER.setback + 1;
@@ -36,7 +41,7 @@ const sites: Record<CityPlaceId, { street: keyof typeof STREETS; x: number }> = 
   library: { street: "home", x: -35.5 },
   home: { street: "home", x: 0 },
   shop: { street: "home", x: 39 },
-  school: { street: "home", x: 62.5 },
+  school: { street: "home", x: 60 },
   /* Discover: places to make and find things out. */
   adventure: { street: "city", x: -67 },
   art: { street: "city", x: -44 },
@@ -102,6 +107,17 @@ export const kodaStreet: CityLayout = {
   paths: {
     plaza: { x: 0, z: 0, r: 6 },
     ring: { r: 7.5, w: 1.4, walkRadius: 4.6 },
+    drive: {
+      corners: [
+        { x: CROSS_STREETS.west, z: CITY_STREET.road }, { x: CROSS_STREETS.east, z: CITY_STREET.road },
+        { x: CROSS_STREETS.east, z: HOME_STREET.road }, { x: CROSS_STREETS.west, z: HOME_STREET.road },
+      ],
+      radius: 4, lane: 1.25, width: 5,
+      stops: [
+        { id: "art", x: -51.6, z: BUS_KERB }, { id: "cityhall", x: 16.4, z: BUS_KERB }, { id: "science", x: 51.6, z: BUS_KERB },
+        { id: "school", x: 57, z: 29.8 }, { id: "shop", x: 40, z: 29.8 }, { id: "home", x: 17.4, z: 29.8 }, { id: "library", x: -32, z: 29.8 }, { id: "funpark", x: -57, z: 29.8 },
+      ],
+    },
     avenue: { width: 3.6, extension: 6 },
     spokes: { width: 3, pavingOffset: 0.3, approachOffset: 3.2 },
     streets: {
@@ -110,7 +126,7 @@ export const kodaStreet: CityLayout = {
         across(HOME_STREET.pavement, [WEST, ...on("home"), ...LANES, EAST]),
         across(HOME_STREET.across, [...LANES, EAST]),
         across(NEIGHBOURS.pavement, [WEST, ...LANES, -12, 0, 12, EAST]),
-        across(CITY_STREET.pavement, [WEST, ...on("city"), -12, 12, EAST]),
+        across(CITY_STREET.pavement, [WEST, ...on("city"), -12, 12, ...BUS_LANES, EAST]),
         ...LANES.map((x) => along(x, [HOME_STREET.across, HOME_STREET.pavement, NEIGHBOURS.pavement])),
         along(WEST, [HOME_STREET.pavement, NEIGHBOURS.pavement, CITY_STREET.pavement]),
         along(EAST, [HOME_STREET.across, HOME_STREET.pavement, NEIGHBOURS.pavement, 6, 0, CITY_STREET.pavement]),
@@ -121,7 +137,10 @@ export const kodaStreet: CityLayout = {
         along(RIVERSIDE.end, [RIVERSIDE.pavement, RIVERSIDE.across]),
         /* Round the plaza. */
         along(-12, [NEIGHBOURS.pavement, 6, 0, CITY_STREET.pavement]),
-        along(12, [NEIGHBOURS.pavement, 6, 0, CITY_STREET.pavement]),
+        along(12, [NEIGHBOURS.pavement, 6, 0, BUS_KERB, CITY_STREET.pavement]),
+        /* Down to the bus stops of City Street. */
+        ...BUS_LANES.map((x) => along(x, [0, BUS_KERB, CITY_STREET.pavement])),
+        across(BUS_KERB, [-56, -51.6]), across(BUS_KERB, [12, 16.4]), across(BUS_KERB, [51.6, 56]),
         across(6, [-12, 0, 12]),
         along(0, [NEIGHBOURS.pavement, 6, 5]),
         along(0, [-5, CITY_STREET.pavement]),
@@ -146,21 +165,22 @@ export const kodaStreet: CityLayout = {
     treeSeed: 81,
     town: {
       avenues: [
-        { x: -4, z: HOME_STREET.road, w: 158, d: 5 },
+        { x: -4, z: HOME_STREET.road, w: 153, d: 5 },
         { x: (FAR_BANK + RIVERSIDE.end) / 2 + 2, z: RIVERSIDE.road, w: RIVERSIDE.end - FAR_BANK + 4, d: 5 },
-        { x: -4, z: NEIGHBOURS.road, w: 158, d: 4 },
-        { x: -4, z: CITY_STREET.road, w: 158, d: 5 },
+        { x: -4, z: NEIGHBOURS.road, w: 143, d: 4 },
+        { x: -4, z: CITY_STREET.road, w: 153, d: 5 },
+        ...[CROSS_STREETS.west, CROSS_STREETS.east].map((x) => ({ x, z: (HOME_STREET.road + CITY_STREET.road) / 2, w: CROSS_STREETS.w, d: HOME_STREET.road - CITY_STREET.road - 5 })),
       ],
       lookout: { x: 96.4, z: 6 },
       gardens: [{ x: 34, z: -4.5 }, { x: -34, z: -4.5 }],
       /* The near side of Home Street stays open, so nothing stands between the child and the houses. */
       open: [{ x: 28, z: 48, w: 250, d: 17 }, { x: 3, z: 25, w: 15, d: 5 }],
       treeRows: [
-        { x: -73, levels: [20] }, { x: -50.5, levels: [20] }, { x: -26.8, levels: [20] }, { x: 26, levels: [20] }, { x: 49, levels: [20] },
-        { x: 72.6, levels: [-9, 20] }, { x: 92.5, levels: [-24, -10, 16, 21] }, { x: 113, levels: [-16, -4, 8, 19] }, { x: 136, levels: [-10, 4, 20] },
+        { x: -73, levels: [20] }, { x: -50.5, levels: [20] }, { x: -26.8, levels: [20.4], kind: "flower" }, { x: -44.4, levels: [20.4], kind: "autumn" }, { x: -44.2, levels: [15.6], kind: "pine" }, { x: -27, levels: [15.6], kind: "birch" }, { x: 26, levels: [20] }, { x: 49, levels: [20] },
+        { x: 92.5, levels: [-24, -10, 16, 21] }, { x: 113, levels: [-16, -4, 8, 19] }, { x: 136, levels: [-10, 4, 20] },
       ],
       skyline: { north: { x: -85, z: -58 }, east: { x: 158, z: -58 } },
-      benches: [[-13, 39.6], [4, 39.6], [17, 39.6], [31, 39.6], [-7, -7], [7, 9], [70.8, 3], [96.4, 9], [95.5, 25.6], [120, 39.6]],
+      benches: [[-13, 39.6], [4, 39.6], [17, 39.6], [31, 39.6], [-7, -7], [7, 9], [65.4, 2.4], [96.4, 9], [95.5, 25.6], [120, 39.6]],
       signs: [[-26.4, 25.4], [29.6, 25.4], [111.5, 25.4], [-9.4, -20.4]],
       playgrounds: [[-28, 42.8]],
       homes: [

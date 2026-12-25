@@ -113,7 +113,7 @@ describe("Koda City scene", () => {
   it.each([true, false])("parks the bus at the first stop before departure, motion=%s", motion => {
     const { city: c, ctx } = city(motion, { visitors: [] });
     try {
-      const bus = ctx.scene.getObjectByName("plaza-bus")!;
+      const bus = ctx.scene.getObjectByName("city-bus")!;
       const start = bus.position.clone();
       expect(start).toMatchObject(c.traffic.bus!.stops[0].at);
       for (let i = 0; i < 150; i++) c.update(1 / 60, i / 60);
@@ -125,13 +125,11 @@ describe("Koda City scene", () => {
     }
   });
 
-  it("turns the plaza signals red for Koda and reopens the road after the walk", async () => {
+  it("turns the street lights red for Koda and reopens the road after the walk", async () => {
     const sounds = citySounds();
     const { city: c, ctx } = city(true, { layout: classic, visitors: [], sounds });
     try {
-      const stripes = ctx.scene.getObjectByName("city-crosswalks") as three.InstancedMesh;
       const lights = ctx.scene.getObjectByName("city-traffic-lights") as three.InstancedMesh;
-      expect(stripes.count).toBeGreaterThan(0);
       const initial = lights.instanceColor!.array.slice();
       const version = lights.instanceColor!.version;
       /* Into the plaza over its road, then across it. */
@@ -158,11 +156,11 @@ describe("Koda City scene", () => {
     }
   });
 
-  it.each([classic])("keeps the plaza bus stops clear of lamps on revision $revision", layout => {
+  it.each([classic])("keeps the bus stops clear of lamps on revision $revision", layout => {
     const { city: c, ctx } = city(true, { layout });
     try {
       const stops = c.traffic.bus?.stops;
-      const pads = ctx.scene.getObjectByName("plaza-bus-stops") as three.InstancedMesh;
+      const pads = ctx.scene.getObjectByName("city-bus-stops") as three.InstancedMesh;
       expect(pads.count).toBe(stops?.length);
       stops!.forEach(({ wait }, i) => {
         const matrix = new three.Matrix4();
@@ -170,7 +168,7 @@ describe("Koda City scene", () => {
         expect(matrix.elements[12]).toBeCloseTo(wait.x);
         expect(matrix.elements[14]).toBeCloseTo(wait.z);
       });
-      expect(stops?.map(s => s.id)).toEqual(["east", "south", "west", "north"]);
+      expect(stops?.map(s => s.id)).toEqual(classic.paths.drive.stops.map(s => s.id));
       for (const stop of stops!) {
         for (const lamp of c.roads.hazards!) {
           expect(closest(stop.at, stop.wait, lamp).d, stop.id).toBeGreaterThan(lamp.r + 0.35);
@@ -811,7 +809,8 @@ describe("Koda City scene", () => {
     expect(tagged()).toBeDefined();
     c.setFriends([], "Friend");
     expect(tagged()).toBeUndefined();
-    expect(c.others().every(({ radius }) => radius === 0.6)).toBe(true);
+    /* Only what drives is left: no person. */
+    expect(c.others().some(({ radius }) => radius === 0.35)).toBe(false);
     c.dispose();
   });
 
@@ -1084,7 +1083,7 @@ describe("learning trips in the City scene", () => {
       expect(sounds.play).toHaveBeenCalledWith("ride", expect.objectContaining({ x: expect.any(Number), z: expect.any(Number) }));
       expect(sounds.stop).toHaveBeenCalledWith("ride");
       expect(avatar.root.visible).toBe(true);
-      expect(ctx.scene.getObjectByName("plaza-bus-target")!.visible).toBe(false);
+      expect(ctx.scene.getObjectByName("city-bus-target")!.visible).toBe(false);
     } finally {
       c.dispose();
     }
@@ -1092,7 +1091,7 @@ describe("learning trips in the City scene", () => {
 
   it("omits bus rides when vehicles are parked", () => {
     const { city: c, ctx } = city(false);
-    expect(ctx.scene.getObjectByName("plaza-bus-stops")).toBeUndefined();
+    expect(ctx.scene.getObjectByName("city-bus-stops")).toBeUndefined();
     expect(c.travel!.ride).toBeUndefined();
     c.dispose();
   });
@@ -1104,7 +1103,7 @@ describe("learning trips in the City scene", () => {
     const phases: string[] = [];
     try {
       await play(c, c.arrived);
-      const halo = ctx.scene.getObjectByName("plaza-bus-target")!;
+      const halo = ctx.scene.getObjectByName("city-bus-target")!;
       expect(halo.visible).toBe(false);
       const board = new three.Vector3();
       c.travel!.ride!({ destination: "school", tripId: 1 }, report, controller.signal, phase => {

@@ -1,7 +1,8 @@
-import { buildBus, paintBusStops, plazaBus } from "./plazaBus";
+import { paintBusStops } from "./cityBus";
+import { cityVehicles, type CityBus } from "./cityVehicles";
 import { crossingSignals } from "./crossingSignals";
 import { crossingView } from "./crossingView";
-import { cityTraffic, vehicleLookAhead } from "./cityTraffic";
+import { cityTraffic } from "./cityTraffic";
 import { growthCatalog, growingPlaces, type GrowingPlace } from "../../lib/cityGrowth";
 import { growthArt } from "./growthProps";
 import type { stagedProp } from "../../skills/kit/world3d/props/stagedProp";
@@ -194,8 +195,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     }
     const { roads, surface, RIVER, updateDistricts } = cityScenery(kit, buildings);
     const traffic = cityTraffic(kit.CITY, roads);
-    const signals = crossingSignals(traffic.crossings, kit.CITY.paths.ring.r);
-    const drawSignals = crossingView(kit, roads, signals.lights);
+    const signals = crossingSignals(traffic);
+    const drawSignals = crossingView(kit, roads, signals.lights, traffic.width);
     let crossingCooldown = 0;
     /* SC10-03: holiday decorations round the plaza, one per look (kit recipes). */
     for (const look of new Set((options.events ?? []).map((e) => e.look))) {
@@ -252,31 +253,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     });
 
 
-    /* City life: cars round the plaza road, a boat on the river, an airship in the sky. */
+    /* City life: cars and buses along the streets, a boat on the river, an airship in the sky. */
     /* Everyone moving about: walkers step round each other, cars stop for people. */
     const crowd = createCrowd(surface.lookAhead);
-    const bus = traffic.bus && plazaBus(traffic.bus);
+    const vehicles = cityVehicles(kit, traffic, signals, crowd);
     const markStop = motion && traffic.bus ? paintBusStops(kit, traffic.bus) : undefined;
-    const cars: { g: Group; angle: number; speed: number; pace: number }[] = [];
-    ["#ef4444", "#3b82f6", "#10b981", "#8b5cf6"].forEach((color, i) => {
-      const isBus = i === 0 && bus !== null;
-      const car = isBus ? buildBus(kit, three) : group(0, 0, 0);
-      if (!isBus) {
-        add(car, new BoxGeometry(0.62, 0.3, 1.0), color, 0, 0.28, 0);
-        add(car, new BoxGeometry(0.52, 0.26, 0.55), "#e0f2fe", 0, 0.55, -0.05);
-        for (const [x, z] of [[-0.3, -0.32], [0.3, -0.32], [-0.3, 0.32], [0.3, 0.32]] as const) add(car, new CylinderGeometry(0.12, 0.12, 0.08, 10), "#1f2937", x, 0.13, z).rotation.z = Math.PI / 2;
-        car.scale.setScalar(0.85);
-      }
-      const entry = { g: car, angle: (i / 4) * Math.PI * 2, speed: 0.22 + i * 0.03, pace: 1 };
-      // Stationary cars in reduced motion must leave the crossings clear.
-      if (isBus) entry.angle = bus.angle;
-      else if (!motion) entry.angle = traffic.bus?.stops[i]?.angle ?? entry.angle;
-      const start = traffic.position(entry.angle);
-      car.position.set(start.x, 0, start.z);
-      car.rotation.y = -entry.angle;
-      cars.push(entry);
-      crowd.add({ id: `car-${i}`, at: () => ({ x: car.position.x, z: car.position.z }), radius: isBus ? 0.9 : 0.6 });
-    });
+    /** The bus the child's Koda sits in. */
+    let riddenBus: CityBus | undefined;
     /* The boat sails up and down one stretch of river between bridges, turning round before
        each one: a bridge deck sits just above the water, so there is no sailing under it. */
     const reach = (() => {
@@ -533,15 +516,16 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       return trip;
     }
 
-    function waitForBus(id: string, mine: number) {
+    /** Waits until a bus (or the one Koda sits in) stands at a stop. */
+    function waitForBus(id: string, mine: number, only?: CityBus) {
       let elapsed = 0;
-      return new Promise<boolean>(resolve => {
+      return new Promise<CityBus | undefined>(resolve => {
         checkStop = dt => {
           elapsed += dt;
-          const arrived = bus?.stoppedAt?.id === id;
-          if (mine === trip && !arrived && elapsed < 90) return;
+          const arrived = vehicles.buses.find(v => (!only || v === only) && v.bus.stoppedAt?.id === id);
+          if (mine === trip && !arrived && elapsed < 150) return;
           checkStop = undefined;
-          resolve(mine === trip && arrived);
+          resolve(mine === trip ? arrived : undefined);
         };
         checkStop(0);
       });
@@ -847,18 +831,20 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       if (mine !== trip) return "superseded";
       if (distance(koda.pose(), board.wait) > .65) return "blocked";
       phase("waitingBus");
-      if (!await waitForBus(board.id, mine) || mine !== trip) return "blocked";
+      const boarded = await waitForBus(board.id, mine);
+      if (!boarded || mine !== trip) return "blocked";
+      riddenBus = boarded;
       passenger = true;
       rideCooldown = 0;
       crowd.remove("koda");
       show(false);
       markStop?.(exit);
       phase("riding");
-      const arrived = await waitForBus(exit.id, mine);
+      const arrived = await waitForBus(exit.id, mine, boarded);
       if (mine !== trip) return "superseded";
       leaveBus();
       if (!arrived) return "blocked";
-      koda.place({ ...exit.wait, y: surface.height(exit.wait) }, exit.angle);
+      koda.place({ ...exit.wait, y: surface.height(exit.wait) }, Math.atan2(exit.wait.x - exit.at.x, exit.wait.z - exit.at.z));
       markStop?.();
       phase("toDoor");
       return walkToDoor(id, mine);
@@ -896,7 +882,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
 
     const travel: CityTravel = {
       walk: startTrip,
-      ride: motion && bus ? startTrip : undefined,
+      ride: motion && traffic.bus ? startTrip : undefined,
       seconds(destination) {
         if (disposed) return null;
         const from = koda.pose();
@@ -956,7 +942,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       orbit: { target: at, yawLimit: 0.7, minPitch: -0.15, maxPitch: 0.35, zoom: { min: 0.22, max: 1.8 }, lift: 0.95, bounds: kit.CITY.cameraBounds },
       /* The camera keeps up with Koda while Koda walks; standing still, the child's own view stays put. */
       follow: () => {
-        if (passenger && bus) return { ...traffic.position(bus.angle), y: 1.1 };
+        if (passenger && riddenBus) return { x: riddenBus.mesh.position.x, y: 1.1, z: riddenBus.mesh.position.z };
         const p = koda.pose();
         if (!motion || exiting || !p.speed) return null;
         /* Koda itself, not a spot ahead: that one would swing about at every little turn. */
@@ -969,7 +955,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       others: () => [
         ...people.filter((p) => p.g.visible).map((p) => ({ ...p.actor.pose(), radius: 0.35 })),
         ...Array.from(friends.values(), ({ actor }) => ({ ...actor.pose(), radius: 0.35 })),
-        ...cars.map((c) => ({ x: c.g.position.x, z: c.g.position.z, radius: 0.6 })),
+        ...vehicles.all.map(({ mesh, width }) => ({ x: mesh.position.x, z: mesh.position.z, radius: width / 2 })),
       ],
       pickables: () => pickables,
       arrived,
@@ -1132,22 +1118,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const walkers: RoadPoint[] = passenger ? [] : [koda.pose()];
         for (const p of people) if (p.g.visible) walkers.push(p.actor.pose());
         for (const friend of friends.values()) walkers.push(friend.actor.pose());
-        signals.update(dt, walkers, motion ? cars.map(car => car.g.position) : []);
+        signals.update(dt, walkers, vehicles.driving());
         drawSignals();
-        const previousBusStop = bus?.stoppedAt;
-        cars.forEach((car, i) => {
-          /* Someone crossing the road ahead: the car slows and waits. */
-          const heading = { x: -Math.sin(car.angle), z: Math.cos(car.angle) };
-          const stop = crowd.blocked(`car-${i}`, car.g.position, heading, vehicleLookAhead);
-          car.pace += ((stop ? 0 : 1) - car.pace) * Math.min(1, dt * 4);
-          if (motion) {
-            const cleared = signals.advance(car.angle, car.speed * car.pace * dt);
-            car.angle = i === 0 && bus ? bus.advance(dt, cleared) : cleared;
-          }
-          const at = traffic.position(car.angle);
-          car.g.position.set(at.x, 0, at.z);
-          car.g.rotation.y = -car.angle;
-        });
+        const stopsBefore = vehicles.buses.map(v => v.bus.stoppedAt);
+        vehicles.update(dt);
         checkStop?.(dt);
         if (motion) {
           boat.position.z += dt * 1.2 * heading;
@@ -1218,17 +1192,18 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         }
         const pose = koda.step(dt);
         if (sounds) {
-          const busPosition = cars[0].g.position;
-          sounds.update(passenger ? busPosition : pose);
-          const stop = bus?.stoppedAt;
-          if (stop && stop !== previousBusStop) {
-            if (passenger) sounds.stop("ride");
+          const { position: seat } = (riddenBus ?? vehicles.buses[0])?.mesh ?? { position: pose };
+          sounds.update(passenger ? seat : pose);
+          vehicles.buses.forEach((v, i) => {
+            const stop = v.bus.stoppedAt;
+            if (!stop || stop === stopsBefore[i]) return;
+            if (passenger && v === riddenBus) sounds.stop("ride");
             sounds.play("bell", stop.at);
-          }
-          if (passenger && !stop) {
+          });
+          if (passenger && !riddenBus?.bus.stoppedAt) {
             rideCooldown -= dt;
             if (rideCooldown <= 0) {
-              sounds.play("ride", busPosition);
+              sounds.play("ride", seat);
               rideCooldown = 2.4;
             }
           }

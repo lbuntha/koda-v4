@@ -97,7 +97,8 @@ export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { 
     const look = PLACE_LOOKS[place.style];
     if (look) {
       const parts = buildParts(kit, g);
-      look(parts, place, { kit, g, door: DOOR });
+      const yaw = g.rotation.y, cos = Math.cos(yaw), sin = Math.sin(yaw);
+      look(parts, place, { kit, g, door: DOOR, block: (x, z, r) => void solids.push({ x: place.at.x + x * cos + z * sin, z: place.at.z - x * sin + z * cos, r }) });
       parts.done();
       if (place.style === "forest") {
         /* Adventure Zone: the way into the forest is a ring of light between two old trees. */

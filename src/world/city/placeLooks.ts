@@ -2,6 +2,7 @@ import type { Group } from "three";
 import type { CityBuilding } from "./cityLayout";
 import type { CityKit } from "./cityKit";
 import { buildParts, type Parts } from "./buildParts";
+import { banner, bookStack, bookWindow, flowerHedge, gardenBench, openBook, portico } from "./facade";
 
 /**
  * How each place looks from the street: a real building a child can name from
@@ -9,7 +10,7 @@ import { buildParts, type Parts } from "./buildParts";
  * the door (drawn by cityBuildings) is in the middle of it.
  */
 type Place = Pick<CityBuilding, "size" | "wall" | "roof">;
-type Look = (p: Parts, place: Place, more: { kit: CityKit; g: Group; door: { w: number; h: number } }) => void;
+type Look = (p: Parts, place: Place, more: { kit: CityKit; g: Group; door: { w: number; h: number }; /** Something in front that Koda walks round. */ block?(x: number, z: number, r: number): void }) => void;
 
 const PANE = "#bfe6ff", TRIM = "#ffffff", STONE = "#e7dfd2", DARK = "#4c3a78", LEAF = "#4f9d5d", WOOD = "#a9713f";
 
@@ -40,46 +41,54 @@ const steps = (p: Parts, d: number, w: number, color = STONE) => {
 };
 const bush = (p: Parts, x: number, z: number, s = 0.7) => p.ball(LEAF, x, s * 0.36, z, s, s * 0.8, s);
 
-/** Three floors of books behind tall glass, stone columns, an open book on the roof. */
-const library: Look = (p, { size: { w, h, d }, wall, roof }, { door }) => {
-  const floor = h / 3;
+/**
+ * A grand old library: a stone front, a tall porch with columns, arched windows
+ * full of books, flags, an open book on the roof; outside, giant books to stand
+ * beside, benches to read on and beds of flowers.
+ */
+const library: Look = (p, { size: { w, h, d }, wall, roof }, { block }) => {
+  const floor = h / 3, front = d / 2;
   p.box(wall, 0, h / 2, 0, w, h, d);
-  p.box(STONE, 0, 0.18, 0, w + 0.3, 0.36, d + 0.3);
-  for (let f = 1; f <= 3; f++) p.box(f === 3 ? roof : TRIM, 0, f * floor, 0, w + (f === 3 ? 0.7 : 0.24), f === 3 ? 0.4 : 0.2, d + (f === 3 ? 0.7 : 0.24));
-  p.box(roof, 0, h + 0.55, -0.4, w * 0.62, 0.9, d * 0.6);
-  /* The three floors inside: shelves of books in every window. */
-  const books = ["#ef6f6c", "#5b8def", "#3fae7f", "#a878e8", "#f59bb4", "#2fa7b8"];
-  const bay = 1.9;
-  const n = Math.floor((w - 0.8) / (bay + 0.5));
-  for (let f = 0; f < 3; f++) for (let i = 0; i < n; i++) {
-    const x = (i - (n - 1) / 2) * (bay + 0.5);
-    if (f === 0 && Math.abs(x) < door.w / 2 + bay / 2 + 0.2) continue;
-    const y = f * floor + floor * 0.55, tall = floor * 0.66;
-    p.box(TRIM, x, y, d / 2 + 0.01, bay + 0.2, tall + 0.2, 0.08);
-    p.light("#ffe3cf", x, y, d / 2 + 0.05, bay, tall, 0.05);
-    for (const shelf of [0.08, 0.52]) {
-      p.box(WOOD, x, y - tall / 2 + shelf * tall, d / 2 + 0.09, bay, 0.07, 0.05);
-      for (let b = 0; b < 8; b++) {
-        const bh = 0.36 + ((b * 7 + i * 3 + f) % 4) * 0.06;
-        p.box(books[(b + i * 2 + f) % books.length], x - bay / 2 + 0.17 + b * 0.222, y - tall / 2 + shelf * tall + 0.03 + bh / 2, d / 2 + 0.09, 0.17, bh, 0.05);
-      }
-    }
+  p.box(STONE, 0, 0.24, 0, w + 0.36, 0.48, d + 0.36);
+  p.box(TRIM, 0, floor + 0.05, 0, w + 0.2, 0.2, d + 0.2);
+  /* Corner stones, long and short in turn. */
+  for (let i = 0; i < 12; i++) for (const s of [-1, 1]) for (const z of [-1, 1]) p.box(TRIM, s * (w / 2 - 0.14), 0.75 + i * 0.6, z * (front - 0.14), i % 2 ? 0.44 : 0.68, 0.5, i % 2 ? 0.68 : 0.44);
+  /* The roof's edge with its little blocks, a slope of tiles, and a glass roof over the reading hall. */
+  p.box(TRIM, 0, h, 0, w + 0.7, 0.34, d + 0.7);
+  for (let i = 0; i < 23; i++) p.box(TRIM, (i - 11) * 0.58, h - 0.26, front + 0.16, 0.26, 0.2, 0.3);
+  p.hip(roof, 0, h + 1.1, 0, w + 0.4, 1.9, d + 0.4);
+  p.box(TRIM, 0, h + 1.15, -0.3, 6, 1.5, 2.9);
+  for (let i = 0; i < 5; i++) p.light("#d9f1ff", (i - 2) * 1.14, h + 1.25, 1.17, 0.94, 0.96, 0.06);
+  p.hip(roof, 0, h + 2.45, -0.3, 6.6, 1.1, 3.5);
+  openBook(p, 0, h + 3.55, 0, 1.05);
+  /* Books in every window: wide ones below, tall arched ones above. */
+  for (const [i, x] of [-5.1, -2.55, 0, 2.55, 5.1].entries()) {
+    if (x) bookWindow(p, { x, y: 0.75, z: front + 0.02, w: 1.55, h: 1.6, shelves: 2, seed: i * 3 });
+    bookWindow(p, { x, y: floor + 0.75, z: front + 0.02, w: 1.45, h: 2.9, shelves: 4, arch: true, seed: i * 2 + 1 });
   }
-  for (let f = 0; f < 3; f++) for (const s of [-1, 1]) for (const z of [-d / 4, d / 4]) p.light("#ffe3cf", s * (w / 2 + 0.02), f * floor + floor * 0.55, z, 0.06, floor * 0.6, 1.5);
-  /* The porch: four columns and a stone beam. */
-  const out = d / 2 + 0.85;
-  for (const x of [-2.5, -1.45, 1.45, 2.5]) {
-    p.tube(TRIM, x, floor * 0.5, out, 0.36, floor, 0.36);
-    p.box(TRIM, x, 0.12, out, 0.56, 0.24, 0.56);
-    p.box(TRIM, x, floor - 0.1, out, 0.56, 0.2, 0.56);
+  for (const s of [-1, 1]) for (const z of [-d / 4, d / 4]) for (const [y, tall] of [[1.55, 1.6], [floor + 2.3, 3.1]]) {
+    p.box(TRIM, s * (w / 2), y, z, 0.1, tall + 0.2, 1.7);
+    p.light("#ffe9d9", s * (w / 2 + 0.03), y, z, 0.08, tall, 1.46);
+    p.box(TRIM, s * (w / 2 + 0.08), y, z, 0.04, tall, 0.07);
   }
-  p.box(roof, 0, floor + 0.18, d / 2 + 0.55, 6.2, 0.36, 1.3);
-  steps(p, d, 6.4);
-  /* The open book. */
+  for (const [x, color] of [[-3.83, "#e2557f"], [3.83, "#2f8fb8"]] as const) banner(p, x, floor * 2.3, front + 0.02, color, { h: 2.3 });
+  /* The porch, two floors high, with an open book in its gable. */
+  const out = front + 1.05, high = floor * 1.95;
+  portico(p, { at: [-3, -1.75, 1.75, 3], z: out, height: high, width: 7, depth: 1.5, peak: 1.75, face: wall, edge: TRIM });
+  openBook(p, 0, high + 0.95, out + 0.52, 0.36);
+  steps(p, d, 7.6);
+  p.box(roof, 0, 0.105, front + 0.9, 1.7, 0.02, 1.7);
+  /* Outside: giant books, benches, flowers and two lamps. */
   for (const s of [-1, 1]) {
-    p.box("#5b21b6", s * 1.12, h + 1.95, 0.5, 2.3, 0.14, 1.7, { rz: s * 0.3, rx: 0.5 });
-    p.box("#ffffff", s * 1.08, h + 2.07, 0.53, 2.1, 0.16, 1.5, { rz: s * 0.3, rx: 0.5 });
-    for (const line of [-0.4, 0, 0.4]) p.box("#c4b5fd", s * 1.1, h + 2.17 - line * 0.48, 0.55 + line * 0.86, 1.4, 0.04, 0.1, { rz: s * 0.3, rx: 0.5 });
+    bookStack(p, s * 4.95, front + 2, { turn: -s * 0.3, seed: s + 1 });
+    block?.(s * 4.95, front + 2, 0.85);
+    flowerHedge(p, s < 0 ? -6.5 : 4, s < 0 ? -4 : 6.5, front + 0.55, LEAF, ["#fb7185", "#ffffff", "#c084fc"]);
+    gardenBench(p, s * 8.5, front - 0.9);
+    block?.(s * 8.5, front - 0.9, 0.7);
+    p.tube("#4b5472", s * 3.75, 1.1, front + 1.75, 0.12, 2.2, 0.12);
+    p.tube("#4b5472", s * 3.75, 0.1, front + 1.75, 0.4, 0.2, 0.4);
+    p.light("#fff1e8", s * 3.75, 2.35, front + 1.75, 0.42, 0.42, 0.42, "ball");
+    block?.(s * 3.75, front + 1.75, 0.25);
   }
 };
 
@@ -304,19 +313,7 @@ const hall: Look = (p, { size: { w, h, d }, wall, roof }, { kit, g }) => {
   p.box(STONE, 0, 0.2, -0.3, w + 0.5, 0.4, d - 0.4);
   p.box(TRIM, 0, h, -0.4, w + 0.5, 0.36, d - 0.2);
   for (const y of [h * 0.27, h * 0.72]) windows(p, { w, d: d - 0.8 }, { y, h: h * 0.24, wide: 0.95, gap: 0.55, skip: y < h / 2 ? 1 : undefined, at: { x: 0, z: -0.4 } });
-  const front = d / 2 + 0.55;
-  for (const x of [-4, -2.9, -1.75, 1.75, 2.9, 4]) {
-    p.tube(TRIM, x, (h - 0.5) / 2 + 0.1, front, 0.46, h - 0.5, 0.46);
-    p.box(TRIM, x, 0.16, front, 0.7, 0.32, 0.7);
-    p.box(TRIM, x, h - 0.42, front, 0.7, 0.24, 0.7);
-  }
-  p.box(TRIM, 0, h - 0.1, d / 2 + 0.2, 9.4, 0.5, 1.7);
-  const gable = new kit.three.Shape();
-  gable.moveTo(-4.7, 0);
-  gable.lineTo(4.7, 0);
-  gable.lineTo(0, 1.9);
-  gable.closePath();
-  kit.add(g, new kit.three.ExtrudeGeometry(gable, { depth: 1.5, bevelEnabled: false }), wall, 0, h + 0.15, d / 2 - 0.45);
+  portico(p, { at: [-4, -2.9, -1.75, 1.75, 2.9, 4], z: d / 2 + 0.55, height: h - 0.35, width: 9.4, depth: 1.7, peak: 1.9, face: wall, edge: TRIM });
   p.tube(roof, 0, h + 0.85, d / 2 + 1.08, 0.95, 0.1, 0.95, { rx: Math.PI / 2 });
   p.box(roof, 0, 0.03, d / 2 + 1.1, 3, 0.07, 2.4);
   /* The dome on its drum. */

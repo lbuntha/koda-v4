@@ -12,9 +12,6 @@ export const OUTDOORS = {
   line: "#ffffff",
   pavement: "#e7e3ee",
   leaf: "#4faa63",
-  leafLight: "#5bb56c",
-  blossom: "#f5b5d3",
-  trunk: "#9a6a45",
   post: "#4b5472",
   flowers: ["#fb7185", "#ffffff", "#c084fc"],
   /** Buildings nobody goes into: soft walls, so the places a child can enter stand out. */
