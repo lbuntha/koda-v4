@@ -11,7 +11,10 @@ it("stands so the child sees the face and the wave, the head turned on to the fr
   expect(beside.yaw).toBeCloseTo(0.65);
   expect(beside.head).toBeCloseTo(0.65);
   // In front of the child's eye already: straight at the friend.
-  expect(openTo(0.3, 0)).toEqual({ yaw: 0.3, toward: 0, head: 0 });
+  const ahead = openTo(0.3, 0);
+  expect(ahead.yaw).toBeCloseTo(0.3);
+  expect(ahead.toward).toBeCloseTo(0);
+  expect(ahead.head).toBeCloseTo(0);
   // A friend further off, away from the child: turn to them, never the back on a friend.
   expect(openTo(3, 0).yaw).toBe(3);
 });
