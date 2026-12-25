@@ -46,6 +46,11 @@ import { buildCity, type CityHandle } from "./cityScene";
 import { CITY_PLACES, placeById, type CityPlaceId, type PlaceOpens } from "./places";
 import { CityMap } from "./CityMap";
 import { useCityFriends } from "./useCityFriends";
+import { newDay } from "./residents";
+import { useWalkAround } from "./useWalkAround";
+import { citySpots, visitSpot } from "./citySpots";
+import { useMotionOK } from "../../skills/kit/motion";
+import type { Speech3D } from "../../skills/kit/world3d/effects/speech";
 import { useGreeting } from "../company/useGreeting";
 import { cityVisitors, type OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
 import type { CityActivity } from "../../lib/presence/types";
@@ -220,7 +225,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   funNow.current = funHours;
   const ruleKey = `${rules.morning},${rules.day},${rules.evening},${rules.night}`;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- eventKey and ruleKey stand for events and rules
-  const build = useMemo(() => buildCity({ from, to, ownHouse: ownHouseOf(learner), sounds: objectSounds, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules, isOpen: (place) => !placeById(place)?.hours || openNow(funNow.current, new Date()) }), [from, to, eventKey, ruleKey]);
+  const build = useMemo(() => buildCity({ from, to, residentSeed: newDay(), ownHouse: ownHouseOf(learner), sounds: objectSounds, onNear: (id) => onNear.current(id), onPhase: (p) => setPhase(p), events, rules, isOpen: (place) => !placeById(place)?.hours || openNow(funNow.current, new Date()) }), [from, to, eventKey, ruleKey]);
   /* A fun place keeps the admin's hours; a learning place has none and never closes. */
   const hoursOf = (place: { hours?: OpenHours }) => (place.hours ? funHours : undefined);
 
@@ -298,6 +303,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
 
   /* Chose a place before coming out: once Koda is outside, off Koda goes. */
   const started = useRef(false);
+  /** Koda sets off by itself: set below, once the page knows what is going on. */
+  const startWalk = useRef(() => {});
   const programRef = useRef(program);
   programRef.current = program;
   const updateScene = useCallback((handle: CityHandle) => {
@@ -318,12 +325,15 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     setTravel(handle.travel);
     handle.setFriends(roster.current.friends, roster.current.label, roster.current.greeting);
     bindRun(handle);
-    if (started.current || !to) return;
+    if (started.current) return;
     started.current = true;
+    /* Came out of the house just to walk around. */
+    if (!to && !back && from === "home") startWalk.current();
+    if (!to) return;
     void handle.arrived.then(() => {
       if (trip.current === 0) void go(to);
     });
-  }, [bindRun, go, learner, to, updateScene]);
+  }, [back, bindRun, from, go, learner, to, updateScene]);
   useEffect(() => {
     /* No 3D (old phone): the chosen place asks at once. With 3D, Koda walks there first and the scene asks. */
     if (to && !city.current && !supportsWebGL()) setAt((now) => now ?? to);
@@ -387,6 +397,32 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     if (nudgeId) recordOffer?.(nudgeId);
     setPresentedNudge(nudgeId);
   }, [nudgeId, presentedNudge, recordOffer]);
+  /* Left alone, Koda goes for a walk of its own; any touch gives Koda back. */
+  const motionOK = useMotionOK();
+  const { start: justWalk, heading } = useWalkAround({
+    pose: () => (motionOK && city.current?.pose()) || null,
+    spots: () => citySpots(city.current?.objects ?? [], {
+      isOpen: (place) => openNow(hoursOf(place), new Date()),
+      visitor: active?.visit.place,
+      thirsty: program.growth.filter((g) => g.thirsty).map((g) => g.id),
+      friends: friends.flatMap((f) => (f.state === "walking" || f.state === "arrived" ? [f.place] : [])),
+    }),
+    async visit(spot) {
+      if (spot.kind === "place") return void await go(spot.id);
+      const scene = city.current;
+      if (!scene) return;
+      stop();
+      const mine = trip.current;
+      await visitSpot(scene, spot, () => mounted.current && mine === trip.current);
+    },
+    busy: hidePlaces || Boolean(thinking.mounted) || entering || meeting || Boolean(going || nudge),
+    atDoor: Boolean(here),
+  });
+  startWalk.current = justWalk;
+  const walkSpeech: Speech3D | null = heading && {
+    key: `walk-${heading.id}`, tone: "say",
+    text: heading.kind === "place" ? t("world.city.letsGo", { place: t(placeById(heading.id).label) }) : t("world.city.letsLook"),
+  };
   const onlineCount = online?.friends.filter((friend) => !friend.away).length ?? 0;
   const visitor = friends.find((friend) => friend.state !== "entered");
   const visitorStatus = visitor?.state === "walking" || visitor?.state === "arrived"
@@ -409,7 +445,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               onNear={(id) => onNear.current(id)}
               onPhase={setPhase}
               onReady={ready}
-              speech={focusOpen || nudge ? null : runSpeech}
+              speech={focusOpen || nudge ? null : runSpeech ?? walkSpeech}
               /* 3D gave up on this phone: ask about the chosen place straight away, as without 3D. */
               onLost={() => {
                 setTravel(undefined);
@@ -546,7 +582,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               </GlassPanel>
             )}
             {thinking.mounted && !friendsOpen && (
-              <CityMap learner={learner} leaving={thinking.leaving} at={city.current?.beside() ?? null} going={going} onPick={(id) => void go(id)} onClose={() => setWondering(false)} />
+              <CityMap learner={learner} leaving={thinking.leaving} at={city.current?.beside() ?? null} going={going} onPick={(id) => void go(id)} onClose={() => setWondering(false)}
+                footer={travel && motionOK && <GlassButton wide onClick={() => { stop(); setWondering(false); justWalk(); }}>{t("world.city.justWalk")}</GlassButton>} />
             )}
             {playground && !missionsOpen && !friendsOpen && (
               <ChoiceBubble bottom={bubbleBottom} title={t("world.city.play.title")} closeLabel={t("world.city.objects.close")} onClose={() => setPlayground(null)}

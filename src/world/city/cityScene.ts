@@ -148,7 +148,7 @@ export interface CityOptions {
   rules?: PhaseRules;
   /** SC10-03: today's holidays and events for this child; each hangs its look round the plaza. */
   events?: readonly CityEvent[];
-  /** Local schedule seed, independent of the learner and online presence. */
+  /** What the neighbours do today: another number, other walks. Independent of the learner and online presence. */
   residentSeed?: number;
   /** SC10-08: whether a place is open now (opening hours). Residents skip closed places; none = all open. */
   isOpen?(place: CityPlaceId): boolean;
@@ -319,7 +319,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       return { x: f.x + Math.cos(yaw) * side, z: f.z - Math.sin(yaw) * side };
     };
     const strollSpots = () => [...CITY_PLACES.filter((place) => place.id !== "home").map(beside), { x: 3.2, z: 3.2 }, { x: -3.2, z: 3.2 }, { x: 0, z: 14 }, { x: -3.2, z: -3.2 }, { x: 3.2, z: -3.2 }];
-    const wander = seeded(99);
+    const wander = seeded(options.residentSeed || 99);
     const crowdLooks = looksFor();
     const wardrobe = cityPeople(three);
     /** Passers-by are a little smaller than the child's own Koda, and the plain figure is as tall as they are. */

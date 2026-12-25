@@ -9107,6 +9107,8 @@
       "goIn": "Go in",
       "notNow": "Not now",
       "whereTo": "Where do you want to go?",
+      "letsGo": "Next stop: {place}!",
+      "letsLook": "Let's look around!",
       "justWalk": "Just walk around",
       "goInto": "Go into {place}?",
       "soonHere": "{place} opens soon!",

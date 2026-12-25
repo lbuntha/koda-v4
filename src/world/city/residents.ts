@@ -31,6 +31,9 @@ export function residentSchedules(seed: number, count: number, openDoors: readon
   });
 }
 
+/** Another day for the neighbours on every visit to the City. */
+export const newDay = () => 1 + Math.floor(Math.random() * 2 ** 30);
+
 /** Keep the cursor per actor, outside the schedule shared by scene instances. */
 export function visitLoop(day: readonly ResidentVisit[]) {
   let index = 0;

@@ -10,6 +10,7 @@ import { dayPhase, type DayPhase } from "../../skills/kit/world3d/time/clock";
 import { eventsOn } from "../../skills/kit/world3d/time/events";
 import { openNow } from "../../skills/kit/world3d/time/hours";
 import { placeById, type CityPlaceId } from "../city/places";
+import { newDay } from "../city/residents";
 import { useCityEvents } from "../city/useCityEvents";
 import { useCityTime } from "../city/useCityTime";
 import { ownHouseOf } from "../house/ownHouse";
@@ -44,7 +45,7 @@ export function TownWorld({ learner, from, page, speech, paused, onReady, onPhas
     const own = ownHouseOf(learner);
     const inCity = () => page.current?.current.place === "city";
     return buildTown({
-      from: start, rules: hours, events, avatarId, ownHouse: own,
+      from: start, rules: hours, events, avatarId, ownHouse: own, residentSeed: newDay(),
       /* The City is heard only while the child is out in it; at the house the front door has its own sound. */
       sounds: { ...objectSounds, play: (id, at) => inCity() && objectSounds.play(id, at) },
       onNear: (id) => page.current?.current.onNear?.(id),
