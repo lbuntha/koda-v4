@@ -24,6 +24,13 @@ export const walkLength = (walk: Walk): number =>
   walk.kind === "groups" ? walk.sizes.length : walk.kind === "fill" ? walk.frames.length - 1
     : walk.kind === "line" ? walk.jumps.length : walk.cards.length;
 
+/** The lines a skill's own catalog must hold to show this walk. */
+export function walkWords(walk: Walk): string[] {
+  const steps = walk.kind === "groups" ? ["walk.group"] : walk.kind === "fill" ? [walk.move]
+    : walk.kind === "line" ? walk.jumps.map((jump) => (jump < 0 ? "walk.hopBack" : "walk.hopOn")) : ["walk.next"];
+  return [...new Set([walk.task, ...steps, "worked.return"])];
+}
+
 const sum = (numbers: number[]) => numbers.reduce((total, n) => total + n, 0);
 
 /** The number a walk has reached after `taps`, when it counts something. */

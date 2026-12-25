@@ -9,7 +9,7 @@ interface SceneProps<K extends Walk["kind"]> {
   walk: Extract<Walk, { kind: K }>;
   /** Steps already tapped. */
   made: number;
-  t: (key: string, vars?: TranslateVars) => string;
+  words: (key: string, vars?: TranslateVars) => string;
   onTap: () => void;
 }
 
@@ -31,7 +31,7 @@ const frame = (look: "plate" | "row") => look === "row"
   : "flex min-h-16 min-w-16 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-2";
 const layout = (look: "plate" | "row") => look === "row" ? "mx-auto flex w-fit flex-col gap-1.5" : "flex flex-wrap justify-center gap-2.5";
 
-const GroupScene: React.FC<SceneProps<"groups">> = ({ walk, made, t, onTap }) => {
+const GroupScene: React.FC<SceneProps<"groups">> = ({ walk, made, words, onTap }) => {
   const widest = Math.max(...walk.sizes);
   return <div className={layout(walk.look)}>
     {walk.sizes.map((size, i) => {
@@ -40,13 +40,13 @@ const GroupScene: React.FC<SceneProps<"groups">> = ({ walk, made, t, onTap }) =>
         <span className="min-w-8 text-lg font-black tabular-nums">{i < made ? (keepsBack(walk, i + 1) ? "?" : reached(walk, i + 1)) : ""}</span>
       </>;
       return i === made
-        ? <button key={i} type="button" onClick={onTap} aria-label={t("walk.group", { n: i + 1 })} className={`${frame(walk.look)} border-line bg-surface ${TOGETHER_RING}`}>{body}</button>
+        ? <button key={i} type="button" onClick={onTap} aria-label={words("walk.group", { n: i + 1 })} className={`${frame(walk.look)} border-line bg-surface ${TOGETHER_RING}`}>{body}</button>
         : <span key={i} className={`${frame(walk.look)} ${i < made ? VIOLET : `border-line bg-surface ${TOGETHER_WAITING}`}`}>{body}</span>;
     })}
   </div>;
 };
 
-const FillScene: React.FC<SceneProps<"fill">> = ({ walk, made, t, onTap }) => {
+const FillScene: React.FC<SceneProps<"fill">> = ({ walk, made, words, onTap }) => {
   const plates = walk.frames[made];
   const left = walk.total - plates.reduce((sum, n) => sum + n, 0);
   const widest = Math.max(1, ...walk.frames[walk.frames.length - 1]);
@@ -59,14 +59,14 @@ const FillScene: React.FC<SceneProps<"fill">> = ({ walk, made, t, onTap }) => {
       {plates.map((count, i) => <motion.span key={i} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={SPRING.enter}
         className={`${frame(walk.look)} ${VIOLET}`}><Counters count={count} look={walk.look} widest={widest} /></motion.span>)}
     </div>
-    {made < walk.frames.length - 1 && <button type="button" onClick={onTap} className={BUTTON}>{t(walk.move, { n: walk.look === "row" || walk.move === "walk.pack" ? widest : 1 })}</button>}
+    {made < walk.frames.length - 1 && <button type="button" onClick={onTap} className={BUTTON}>{words(walk.move, { n: walk.look === "row" || walk.move === "walk.pack" ? widest : 1 })}</button>}
   </div>;
 };
 
 const signed = (jump: number) => `${jump < 0 ? "−" : "+"} ${Math.abs(jump)}`;
 
 /** The line reads as a row of landings, so twelve hops still fit a phone. */
-const LineScene: React.FC<SceneProps<"line">> = ({ walk, made, t, onTap }) => {
+const LineScene: React.FC<SceneProps<"line">> = ({ walk, made, words, onTap }) => {
   const stop = "grid min-h-12 min-w-12 place-items-center rounded-2xl border-2 px-2 text-xl font-black tabular-nums";
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -78,14 +78,14 @@ const LineScene: React.FC<SceneProps<"line">> = ({ walk, made, t, onTap }) => {
       </motion.span>)}
     </div>
     {made < walk.jumps.length && <button type="button" onClick={onTap} className={BUTTON}
-      aria-label={t(walk.jumps[made] < 0 ? "walk.hopBack" : "walk.hopOn", { n: Math.abs(walk.jumps[made]) })}>{signed(walk.jumps[made])}</button>}
+      aria-label={words(walk.jumps[made] < 0 ? "walk.hopBack" : "walk.hopOn", { n: Math.abs(walk.jumps[made]) })}>{signed(walk.jumps[made])}</button>}
   </div>;
 };
 
-const CardScene: React.FC<SceneProps<"cards">> = ({ walk, made, t, onTap }) => (
+const CardScene: React.FC<SceneProps<"cards">> = ({ walk, made, words, onTap }) => (
   <div className="mx-auto flex max-w-sm flex-col gap-2.5">
     {walk.cards.map((card, i) => i === made
-      ? <button key={i} type="button" onClick={onTap} className={BUTTON}>{t("walk.next")}</button>
+      ? <button key={i} type="button" onClick={onTap} className={BUTTON}>{words("walk.next")}</button>
       : i < made
         ? <motion.span key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={SPRING.enter}
           className={`grid min-h-14 place-items-center whitespace-pre-line rounded-2xl border-2 px-3 py-1 text-xl font-black tabular-nums ${VIOLET}`}>{card}</motion.span>

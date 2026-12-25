@@ -46,7 +46,7 @@ export function useMultiplicationTeaching({ question, ...rest }: Options) {
   const asked = askedBy(question);
   return useTeaching({
     ...rest,
-    t: tm,
+    words: tm,
     questionId: question.id,
     numberWord,
     example: multiplicationExample(exampleKey(asked), undefined, asked),

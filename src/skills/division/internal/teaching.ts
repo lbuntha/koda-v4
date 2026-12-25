@@ -33,7 +33,7 @@ export function useDivisionTeaching({ question, ...rest }: Options) {
   const asked = askedBy(question);
   return useTeaching({
     ...rest,
-    t: td,
+    words: td,
     questionId: question.id,
     numberWord,
     example: divisionExample(exampleKey(asked), undefined, asked),

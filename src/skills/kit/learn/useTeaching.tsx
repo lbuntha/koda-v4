@@ -11,7 +11,7 @@ import { WalkScene } from "./WalkScene";
 
 export interface TeachingOptions {
   /** The skill's own catalog: it holds the `walk.*` and `worked.return` lines. */
-  t: (key: string, vars?: TranslateVars) => string;
+  words: (key: string, vars?: TranslateVars) => string;
   koda: KodaSDK;
   questionId: string;
   practising: boolean;
@@ -39,7 +39,7 @@ export interface TeachingOptions {
  * that teaches. Practice gets none of this.
  */
 export function useTeaching({
-  t, koda, questionId, practising, useSupport, example: worked, walk: planned, expression, numberWord, kidTip, onReturn,
+  words, koda, questionId, practising, useSupport, example: worked, walk: planned, expression, numberWord, kidTip, onReturn,
 }: TeachingOptions) {
   const example = practising ? undefined : worked;
   const walk = practising ? undefined : planned;
@@ -84,10 +84,10 @@ export function useTeaching({
       <p className="text-2xl font-black tabular-nums" dir="ltr">{expression}</p>
       <p className="text-lg font-bold" aria-live="polite">{steps[together.done ? 2 : made > 0 ? 1 : 0]?.text}</p>
       {!together.done && <TogetherCue />}
-      <div dir="ltr"><WalkScene walk={walk} made={made} t={t} onTap={() => together.tap(together.glowing)} /></div>
+      <div dir="ltr"><WalkScene walk={walk} made={made} words={words} onTap={() => together.tap(together.glowing)} /></div>
       {together.done && <>
-        <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">{t(walk.task)}</p>
-        <button type="button" onClick={finish} className={themeSystem.button("primary", "lg")}>{t("worked.return")}</button>
+        <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">{words(walk.task)}</p>
+        <button type="button" onClick={finish} className={themeSystem.button("primary", "lg")}>{words("worked.return")}</button>
       </>}
     </section>,
   };

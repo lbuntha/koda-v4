@@ -2,7 +2,9 @@ import { expect, it } from "vitest";
 import { translate } from "../../lib/i18n";
 import { skill } from ".";
 import { workedExampleNarration } from "../kit/chrome/workedExample";
-import { practiceForAge, walkLength } from "../kit/learn";
+import { practiceForAge, walkLength, walkWords } from "../kit/learn";
+import en from "./locales/en.json";
+import km from "./locales/km.json";
 import { answerTo, exampleKey, lessonKey, liveExpression, divisionExample, teachingLessons } from "./internal/examples";
 import { askedBy, pacedQuestion, taughtFrom } from "./internal/teaching";
 import { walkFor } from "./internal/walk";
@@ -96,6 +98,13 @@ it("prints a picture for every activity, and no answer in a story's", () => {
   for (const { sheet, question, lesson } of draws) expect(sheet.figure!(question), lesson.id).toBeTruthy();
 });
 
+it("has every line its walks need, in English and Khmer", () => {
+  const needed = [...new Set(draws.flatMap(({ asked }) => { const walk = walkFor(asked); return walk ? walkWords(walk) : []; }))];
+  const has = (words: object, key: string) => key.split(".").reduce<unknown>((at, part) => (at as Record<string, unknown> | undefined)?.[part], words) !== undefined;
+  expect(needed.length).toBeGreaterThan(3);
+  for (const words of [en, km]) expect(needed.filter((key) => !has(words, key))).toEqual([]);
+});
+
 it("asks 2 to 5 different questions in every lesson", () => {
   const repeats: string[] = [];
   for (const lesson of teachingLessons) {
@@ -104,7 +113,11 @@ it("asks 2 to 5 different questions in every lesson", () => {
     expect(asked, lesson.id).toBeLessThanOrEqual(5);
     const seen = new Set<string>();
     const build = engine(lesson.activity).worksheet!.build;
-    const round = Array.from({ length: asked }, (_, i) => liveExpression(askedBy(build(lesson.params.question, i, seen, { current: null }) as RoundQuestion & { mode: string })));
+    const round = Array.from({ length: asked }, (_, i) => {
+      const drawn = askedBy(build(lesson.params.question, i, seen, { current: null }) as RoundQuestion & { mode: string });
+      /* Told apart by meaning: sharing 20 between 5 and packing 20 in fives are two questions. */
+      return liveExpression(drawn) + (drawn.mode === "which_meaning" && drawn.counts ? " groups" : "");
+    });
     if (new Set(round).size < Math.min(asked, 4)) repeats.push(`${lesson.id}: ${round}`);
   }
   expect(repeats).toEqual([]);
