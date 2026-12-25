@@ -50,7 +50,7 @@ export function TownWorld({ learner, from, page, speech, paused, onReady, onPhas
       onNear: (id) => page.current?.current.onNear?.(id),
       onPhase: (p) => live.current.onPhase(p),
       isOpen: (place) => !placeById(place)?.hours || openNow(live.current.funHours, new Date()),
-      view: { built: own?.rooms ?? ["bedroom"], style: loadHouseStyle(learner), have: new Set(), sign: ["", "", ""] },
+      view: { built: own?.rooms ?? ["bedroom"], style: loadHouseStyle(learner), have: new Set(), sign: { lines: ["", "", ""] } },
       cover: 0.32,
       phaseNow: dayPhase(new Date(), hours),
     });

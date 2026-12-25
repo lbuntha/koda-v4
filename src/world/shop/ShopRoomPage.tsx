@@ -6,7 +6,8 @@ import { TryOnRoom } from "../../components/shop/TryOnRoom";
 import { WearableIcon } from "../../components/shop/WearableIcon";
 import { useItemName } from "../../components/shop/itemName";
 import { useDressUp, type Piece, type Slot } from "../../components/shop/useDressUp";
-import { UIButton, UIRewardIcon } from "../../components/ui";
+import { UIRewardIcon } from "../../components/ui";
+import { GlassTopButton } from "../../skills/kit/world3d/ui/GlassTopButton";
 import { formatNumber, useT } from "../../lib/i18n";
 import { kodaAvatarId } from "../../lib/kodaAvatarIds";
 import { World3D } from "../../skills/kit/world3d/World3D";
@@ -225,13 +226,13 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
           expanded={friendsOpen} onClick={() => { if (paying) return; if (!friendsOpen) visit(null); setFriendsOpen(!friendsOpen); }} /></span>
       )}
       action={<>
-        <span data-testid="shop-balance" className="koda-glass flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-black tabular-nums text-ink">
+        <span data-testid="shop-balance" className="koda-glass flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-black tabular-nums text-ink">
           <UIRewardIcon kind="coins" size={18} />{num(balance)}
         </span>
-        {music.has && <UIButton variant="secondary" size="icon" icon={music.on ? <Music2 aria-hidden /> : <VolumeX aria-hidden />} aria-pressed={music.on}
-          aria-label={t("shop.room.music")} title={t("shop.room.music")} className="koda-glass rounded-full" onClick={music.toggle} />}
-        <UIButton variant="secondary" size="icon" icon={<Shirt aria-hidden />} aria-label={t("world.home.do.wardrobe")} title={t("world.home.do.wardrobe")}
-          disabled={paying} className="koda-glass rounded-full" onClick={() => { visit(null); setDressing(true); }} />
+        {music.has && <GlassTopButton icon={music.on ? <Music2 aria-hidden /> : <VolumeX aria-hidden />} aria-pressed={music.on}
+          aria-label={t("shop.room.music")} title={t("shop.room.music")} onClick={music.toggle} />}
+        <GlassTopButton icon={<Shirt aria-hidden />} aria-label={t("world.home.do.wardrobe")} title={t("world.home.do.wardrobe")}
+          disabled={paying} onClick={() => { visit(null); setDressing(true); }} />
       </>}>
       {() => (
         <>

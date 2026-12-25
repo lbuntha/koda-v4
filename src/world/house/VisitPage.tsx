@@ -43,7 +43,7 @@ export function VisitPage({ learner, friend, onLeave }: { learner: string; frien
     const house = visit?.house;
     if (!house) return null;
     /* Through the same check as our own saved style: an unknown look is the simple house. */
-    return { built: house.built, style: styleFrom(styleTo(house.style as HouseStyle)), have: new Set(house.have), sign: [t("world.house.visit.house", { name }), "", ""] };
+    return { built: house.built, style: styleFrom(styleTo(house.style as HouseStyle)), have: new Set(house.have), sign: { lines: ["", t("world.house.visit.house", { name }), ""] } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawn, name]);
 

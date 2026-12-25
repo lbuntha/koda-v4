@@ -3,13 +3,14 @@ import type { CityPlaceId } from "../city/places";
 import { BedDouble, BookOpen, DoorClosed, DoorOpen, Hammer, House, Lamp, LampDesk, LayoutList, NotebookPen, Paintbrush, Sparkles } from "lucide-react";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
-import { UIButton } from "../../components/ui";
+import { GlassTopButton } from "../../skills/kit/world3d/ui/GlassTopButton";
 import { formatNumber, useT } from "../../lib/i18n";
 import { CoinLedger, useCoinBalance } from "../../lib/coinLedger";
 import { ShopAPI, buyItem, ownedFurniture, useShop } from "../../lib/shop";
 import { HOUSE_ROOM_IDS, builtRooms, houseItemId, missingFor, type HouseRoomId } from "../../lib/houseParts";
 import type { HouseAct, HouseGuest } from "../../lib/presence/houseVisits";
 import { onlineCount } from "../../lib/presence/useOnlinePresence";
+import { useLessonCounts } from "../../components/learn/useLessonCounts";
 import { OnlineFriends } from "../../components/friends/OnlineFriends";
 import { playSound } from "../../utils/audio";
 import { OutdoorView, useOutdoors } from "../town/Outdoors";
@@ -26,6 +27,7 @@ import { GlassProgress } from "../../skills/kit/world3d/ui/GlassProgress";
 import { GlassSwatches } from "../../skills/kit/world3d/ui/GlassSwatches";
 import { GlassTiles } from "../../skills/kit/world3d/ui/GlassTiles";
 import { GLASS_TEXT } from "../../skills/kit/world3d/ui/glass";
+import { useFolded } from "../../skills/kit/world3d/ui/useFolded";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
 import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
 import { CityMap } from "../city/CityMap";
@@ -36,17 +38,23 @@ import { WorldPlanProvider, useWorldPlanSummary } from "../panels/PlanPanel";
 import { useOutfit } from "../useOutfit";
 import { useDoorSound } from "../useDoorSound";
 import { useSlowAsk } from "../useSlowAsk";
+import { MapButton } from "../MapButton";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
 import { GuestsHere } from "./HouseGuests";
 import { WALKED } from "./streetRoutes";
 import { HouseIcon, RoomIcon } from "./HouseIcon";
+import { LessonBoard } from "./LessonBoard";
+import type { HouseSign } from "./houseSign";
 import { buildHouse, type HouseHandle, type HouseView } from "./houseScene";
 import { useHouseStyle } from "./houseState";
 import { HOUSE_LOOK_IDS, PAINTS, PAINT_IDS, type PaintId } from "./looks";
 import { houseRank, roomById } from "./rooms";
 
 type Mode = "home" | "build" | "look" | "paint" | "room";
+
+/** The panels that are not the day's plan. */
+const PANEL_TITLE: Readonly<Record<string, string>> = { online: "friends.onlineFriends.title", lessons: "world.house.sign.title" };
 
 /** The one big button: today's lessons, and how far they have got. */
 function PlanButton({ onClick }: { onClick(): void }) {
@@ -88,14 +96,22 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const [style, change] = useHouseStyle(learner);
   const phase = useDayPhase(useCityTime().rules);
   const roomName = (id: HouseRoomId) => t(`world.house.room.${id}`);
-  const lessons = completedLevels ? Object.values(completedLevels).filter((stars) => stars > 0).length : null;
+  const lessons = useLessonCounts(completedLevels);
+  /** The child folded the lesson board away: a small plate with the number stands there. */
+  const [boardFolded, foldBoard] = useFolded("lesson-board");
   const total = HOUSE_ROOM_IDS.length;
 
-  const view = useMemo<HouseView>(() => ({
-    built, style, have: furniture,
-    sign: lessons ? [t("world.house.sign.top"), num(lessons), t("world.house.sign.lessons", { count: lessons })] : [t("world.house.title"), `${num(built.length)}/${num(total)}`, t("world.house.sign.rooms")],
+  const sign = useMemo<HouseSign>(() => {
+    if (!lessons.total) return { lines: [t("world.house.title"), `${num(built.length)}/${num(total)}`, t("world.house.sign.rooms")] };
+    const words = t("world.house.sign.lessons", { count: lessons.total });
+    return {
+      lines: [t("world.house.sign.top"), num(lessons.total), words],
+      ...(lessons.subjects.length ? { lessons: { title: `${num(lessons.total)} ${words}`, subjects: lessons.subjects.map(({ tile, count }) => ({ picture: tile.customPicture ?? tile.art, count: num(count) })) } } : {}),
+      ...(boardFolded ? { folded: num(lessons.total) } : {}),
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [built, style, furniture, lessons, language]);
+  }, [lessons, built, boardFolded, language]);
+  const view = useMemo<HouseView>(() => ({ built, style, have: furniture, sign }), [built, style, furniture, sign]);
 
   const house = useRef<HouseHandle | null>(null);
   /** One world with Koda City: nothing to fade in. */
@@ -180,6 +196,12 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     goHome();
     setPick(next);
     toMode("build");
+  };
+  /** Folded: it opens again. Before the first lesson it has no list, only rooms to build. */
+  const tapBoard = () => {
+    if (!lessons.total) return startBuild();
+    if (boardFolded) return foldBoard(false);
+    setPanel("lessons");
   };
   const startPaint = (to: HouseRoomId | "out") => {
     setTarget(to);
@@ -378,6 +400,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
       </div>
     );
   };
+  /** A panel or the map is up: the header keeps only Back, so its buttons never crowd on a phone. */
+  const covering = Boolean(panel) || asking;
   const dockTitle = mode === "build" ? t("world.house.build") : mode === "look" ? t("world.house.look") : mode === "paint" ? t("world.house.paint") : mode === "room" && room ? roomName(room) : undefined;
   const appPanel = panels?.find((p) => `app:${p.id}` === shownPanel.mounted);
 
@@ -385,15 +409,11 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     <WorldScreen title={t("world.house.title")} hideTitle open={shared} onBack={back} backLabel={t("world.home.back")} tint="#e0f2fe" testId="my-house"
       lead={status?.((id) => setPanel(`app:${id}`)) ?? <GlassCoins chip n={balance} label={t("world.home.shop.balance", { count: num(balance) })} testId="house-balance" />}
       action={<>
-        {onPlainView && !asking && (
-          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<LayoutList aria-hidden />} aria-label={t("world.home.plainView")} onClick={onPlainView}>
-            <span className="hidden sm:inline">{t("world.home.plainView")}</span>
-          </UIButton>
+        {onPlainView && !covering && (
+          <GlassTopButton icon={<LayoutList aria-hidden />} aria-label={t("world.home.plainView")} text={t("world.home.plainView")} onClick={onPlainView} />
         )}
-        {onOutside && !asking && (
-          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<DoorOpen aria-hidden />} aria-label={t("world.home.outside")} onClick={() => setAsking(true)}>
-            <span className="hidden sm:inline">{t("world.home.outside")}</span>
-          </UIButton>
+        {onOutside && !covering && (
+          <MapButton onClick={() => setAsking(true)} />
         )}
       </>}>
       {(leave) => (leaving.current = leave, (
@@ -407,7 +427,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                   /* While choosing colours, a tap on a room is the room to paint. */
                   if (mode === "paint") showTarget(at);
                   else if (mode !== "look") openRoom(at);
-                } else if (id === "sign") startBuild();
+                } else if (id === "sign:hide") foldBoard(true);
+                else if (id === "sign") tapBoard();
                 /* A place seen from the garden: Koda walks there. */
                 else if (id.startsWith("place:") && mode === "home") void goTo(id.slice(6) as CityPlaceId);
               }}
@@ -445,11 +466,13 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             </GlassDock>
           )}
           {shownPanel.mounted && (
-            <GlassPanel leaving={shownPanel.leaving} closeLabel={t("world.home.close")} onClose={() => setPanel(null)} title={appPanel?.title ?? t(shownPanel.mounted === "online" ? "friends.onlineFriends.title" : "world.home.plan")}
-              badge={appPanel || shownPanel.mounted === "online" ? undefined : { icon: <BookOpen className="size-6" />, tint: "violet" }}>
+            <GlassPanel leaving={shownPanel.leaving} closeLabel={t("world.home.close")} onClose={() => setPanel(null)} title={appPanel?.title ?? t(PANEL_TITLE[shownPanel.mounted] ?? "world.home.plan")}
+              badge={appPanel || shownPanel.mounted in PANEL_TITLE ? undefined : { icon: <BookOpen className="size-6" />, tint: "violet" }}>
               {appPanel ? appPanel.render(() => setPanel(null))
                 : shownPanel.mounted === "online" ? online && <OnlineFriends view={{ ...online, friends: online.friends.filter((f) => !f.away) }} onVisit={onVisit} />
-                : <PlanPanel onStep={(step) => onPlanStep?.(step)} onOpenHome={() => onOpenPlan?.()} onClose={() => setPanel(null)} />}
+                : shownPanel.mounted === "lessons" ? (
+                  <LessonBoard {...lessons} onBuild={() => { setPanel(null); startBuild(); }} onHide={() => { setPanel(null); foldBoard(true); }} />
+                ) : <PlanPanel onStep={(step) => onPlanStep?.(step)} onOpenHome={() => onOpenPlan?.()} onClose={() => setPanel(null)} />}
             </GlassPanel>
           )}
           {slow.shown.mounted && !pauseSuggestions && (

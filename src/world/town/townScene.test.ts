@@ -23,7 +23,7 @@ function stand(rooms: readonly HouseRoomId[] = ["bedroom"], aspect = 0.5, motion
   const town = buildTown({
     from: "home", visitors: [], phase: "day", phaseNow: "day", cover: 0.3,
     ownHouse: { look: HOUSE_LOOKS.starter, rooms },
-    view: { built: rooms, style: HOUSE_STYLE_START, have: new Set(), sign: ["Built with", "7", "lessons"] },
+    view: { built: rooms, style: HOUSE_STYLE_START, have: new Set(), sign: { lines: ["Built with", "7", "lessons"] } },
   })(ctx);
   let now = 0;
   const run = async (seconds: number, until?: () => boolean) => {

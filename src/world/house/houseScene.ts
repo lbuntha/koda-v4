@@ -1,4 +1,4 @@
-import type { Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene } from "three";
+import type { Group, Mesh, MeshStandardMaterial, Object3D, Scene } from "three";
 import type { HouseRoomId } from "../../lib/houseParts";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
@@ -16,6 +16,7 @@ import { housePiece, pointIn, solidIn, type HousePiece } from "./housePieces";
 import type { HouseStyle } from "./houseState";
 import { inside, outside } from "./looks";
 import { ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape, roomAt, roomById, type HouseRoom } from "./rooms";
+import { createHouseSign, type HouseSign } from "./houseSign";
 import { createHouseKit, FRONT_DOOR_X, signSpot, LEAF } from "./shell";
 import { OUTDOOR_SKY } from "../worldLook";
 import { buildStreet, GARDEN, PAVEMENT_Z } from "./street";
@@ -27,8 +28,8 @@ export interface HouseView {
   style: HouseStyle;
   /** Furniture the child owns ("bed:khmer"), shown when the house has that look. */
   have: ReadonlySet<string>;
-  /** The words on the sign by the path: small, big, small. */
-  sign: readonly [string, string, string];
+  /** The sign by the path. */
+  sign: HouseSign;
 }
 
 export interface HouseHandle extends PlaceHandle {
@@ -324,45 +325,9 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
   };
 
   /* The sign by the path: what the child did to build this. */
-  const sign = new M.Group();
-  root.add(sign);
-  let words = "";
-  const drawSign = () => {
-    const spot = signSpot(now.built.length);
-    sign.position.set(spot.x, 0, spot.z);
-    sign.scale.setScalar(spot.size);
-    const next = now.sign.join("|");
-    if (next === words) return;
-    words = next;
-    sign.traverse((o) => ((o as Mesh).material as MeshBasicMaterial | undefined)?.map?.dispose());
-    wipe(sign);
-    for (const x of [-0.6, 0.6]) box(sign, "#7a5238", 0.1, 1.1, 0.1, x, 0.5, -0.1);
-    box(sign, "#7a5238", 1.9, 0.98, 0.08, 0, 1.15, 0);
-    const canvas = document.createElement("canvas");
-    canvas.width = 512;
-    canvas.height = 256;
-    const x = canvas.getContext?.("2d") ?? null;
-    if (!x) return;
-    x.fillStyle = "#fffaf5";
-    x.fillRect(0, 0, 512, 256);
-    x.textAlign = "center";
-    const family = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
-    const line = (text: string, y: number, size: number, color: string) => {
-      x.fillStyle = color;
-      let px = size;
-      do x.font = `800 ${px}px ${family}`;
-      while (x.measureText(text).width > 470 && (px -= 3) > 14);
-      x.fillText(text, 256, y);
-    };
-    line(now.sign[0], 72, 44, "#574d7d");
-    line(now.sign[1], 168, 100, "#6d28d9");
-    line(now.sign[2], 226, 44, "#574d7d");
-    const map = new M.CanvasTexture(canvas);
-    map.colorSpace = M.SRGBColorSpace;
-    const board = new M.Mesh(new M.PlaneGeometry(1.74, 0.86), new M.MeshBasicMaterial({ map }));
-    board.position.set(0, 1.15, 0.05);
-    sign.add(board);
-  };
+  const sign = createHouseSign(kit);
+  root.add(sign.root);
+  const drawSign = () => sign.show(now.sign, now.built.length);
 
   const drawTaps = () => {
     for (const t of taps.values()) {
@@ -714,7 +679,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     pickables() {
       spots.clear();
       for (const [id, t] of taps) if (id !== looking) spots.set(`room:${id}`, t);
-      if (sign.visible && !start.guest) spots.set("sign", sign);
+      if (sign.root.visible && !start.guest) for (const [id, target] of sign.targets) spots.set(id, target);
       return spots;
     },
     floorHeight: () => (out ? 0 : stage.position.y),
@@ -937,7 +902,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
       }
       front.rotation.y = -swing * 1.9;
       front.visible = swing < 0.97;
-      sign.visible = swing < 0.3;
+      sign.root.visible = swing < 0.3;
       street.showPeople(swing < 0.3 && !looking);
       const wantDusk = DUSK[phase];
       if (dusk !== wantDusk || !background.equals(wantSky)) {
@@ -970,7 +935,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
       show(true);
       stage.remove(avatar.root);
       scene.remove(root);
-      sign.traverse((o) => ((o as Mesh).material as MeshBasicMaterial | undefined)?.map?.dispose());
+      sign.dispose();
       disposeTree(root);
       draw.dispose();
       unseen.dispose();

@@ -9345,7 +9345,10 @@
           "one": "lesson",
           "other": "lessons"
         },
-        "rooms": "rooms"
+        "rooms": "rooms",
+        "title": "My lessons",
+        "hide": "Hide",
+        "other": "More lessons"
       },
       "looks": {
         "starter": "My first house",

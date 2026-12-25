@@ -10,6 +10,7 @@ import { CoinsView, OpenShopButton } from "../components/account/CoinsModal";
 import { NotificationsPanel, useNotifications } from "../components/account/NotificationsList";
 import { SidebarIcon } from "../components/ui";
 import { UIArtIcon } from "../components/ui/UIArtIcon";
+import { GlassTopButton } from "../skills/kit/world3d/ui/GlassTopButton";
 import type { RoomPanel } from "./home/KodaHomePage";
 import { learnerItems, useNavItems } from "../components/navRecord";
 import type { TabId } from "../components/navTabs";
@@ -47,12 +48,8 @@ export function WorldStatus({ xp, onOpenPanel }: { xp: number; onOpenPanel(id: W
         {formatNumber(xp, language)}
       </span>
       {session && (
-        <button type="button" data-testid="world-bell" onClick={() => open("notes")}
-          aria-label={unread ? t("admin.notificationsBell.notificationsUnreadUnread", { unread }) : t("admin.notificationsBell.notifications")}
-          className="koda-glass koda-press relative grid size-10 place-items-center rounded-full text-slate-900">
-          <UIArtIcon id="kit-bell" className="h-5 w-5" />
-          {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />}
-        </button>
+        <GlassTopButton data-testid="world-bell" onClick={() => open("notes")} dot={unread > 0} icon={<UIArtIcon id="kit-bell" className="size-5" />}
+          aria-label={unread ? t("admin.notificationsBell.notificationsUnreadUnread", { unread }) : t("admin.notificationsBell.notifications")} />
       )}
     </div>
   );

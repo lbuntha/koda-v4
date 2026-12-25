@@ -25,7 +25,7 @@ const HOUSES = (() => {
 })();
 const ALL = [...HOUSE_ROOM_IDS];
 const viewOf = (built: readonly HouseRoomId[], style: Partial<HouseView["style"]> = {}, have: string[] = []): HouseView =>
-  ({ built, style: { ...HOUSE_STYLE_START, ...style }, have: new Set(have), sign: ["Built with", "7", "lessons"] });
+  ({ built, style: { ...HOUSE_STYLE_START, ...style }, have: new Set(have), sign: { lines: ["Built with", "7", "lessons"] } });
 
 function stand(view: HouseView, motion = true, aspect = 0.5) {
   const avatar = { root: new three.Group(), setPose: vi.fn(), dispose: vi.fn() };

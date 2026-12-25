@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { GLASS_CLOSE } from "./glass";
 import { FloatingButton } from "./GlassMenu";
+import { useFolded } from "./useFolded";
 
 /** Lets a child fold the card to one round button, and open it again. */
 export interface DockFold {
@@ -14,15 +15,6 @@ export interface DockFold {
   /** A rose dot on the round button: something new is waiting inside. */
   dot?: boolean;
 }
-
-const foldKey = (id: string) => `koda.dock.${id}`;
-const wasFolded = (id?: string) => {
-  try {
-    return Boolean(id && localStorage.getItem(foldKey(id)) === "folded");
-  } catch {
-    return false;
-  }
-};
 
 /**
  * The glass card that stays at the foot of a 3D place and changes with what the
@@ -45,19 +37,13 @@ export function GlassDock({ label, title, onClose, closeLabel, onCover, fold, ab
   children: ReactNode;
 }) {
   const card = useRef<HTMLElement>(null);
-  const foldId = fold?.id;
-  const [shut, setShut] = useState(() => wasFolded(foldId));
+  const [shut, setShut] = useFolded(fold?.id);
   const folded = Boolean(fold) && shut;
   /** Tapped just now: the other button takes the keyboard's place. */
   const moved = useRef(false);
   const setFolded = (next: boolean) => {
     moved.current = true;
     setShut(next);
-    try {
-      localStorage.setItem(foldKey(foldId!), next ? "folded" : "open");
-    } catch {
-      /* Not kept: it still folds now. */
-    }
   };
   const corner = useRef<HTMLDivElement>(null);
   const [tall, setTall] = useState(0);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
 import { useT } from "../lib/i18n";
-import { UIButton } from "../components/ui";
+import { GlassTopButton } from "../skills/kit/world3d/ui/GlassTopButton";
 import { canGoFullscreen, enterWorldFullscreen, exitWorldFullscreen, useWorldFullscreen } from "./worldFullscreen";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -110,9 +110,7 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3" style={{ paddingTop: "calc(0.5rem + env(safe-area-inset-top))" }}>
         <div data-world-hud className="flex min-w-0 items-center gap-1.5">
           {onBack && (
-            <UIButton variant="secondary" size="sm" icon={<ArrowLeft aria-hidden />} aria-label={backLabel} onClick={onBack} className="pointer-events-auto koda-glass rounded-full">
-              <span className="hidden sm:inline">{backLabel}</span>
-            </UIButton>
+            <GlassTopButton icon={<ArrowLeft aria-hidden />} aria-label={backLabel} text={backLabel} onClick={onBack} />
           )}
           {lead}
         </div>
@@ -120,9 +118,8 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
         <div data-world-hud className="pointer-events-auto flex items-center gap-1.5">
           {action}
           {canGoFullscreen() && (
-            <UIButton variant="secondary" size="icon" icon={full ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+            <GlassTopButton icon={full ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
               aria-label={full ? t("round.exitFullscreen") : t("round.fullscreen")}
-              className="koda-glass rounded-full"
               onClick={() => (full ? exitWorldFullscreen() : enterWorldFullscreen())} />
           )}
         </div>

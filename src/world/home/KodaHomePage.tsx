@@ -3,7 +3,7 @@ import { companionLine } from "../../lib/companion";
 import { bonusFor, useRoomRewards, type BonusGame } from "../../lib/roomRewards";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { DoorOpen, LayoutList, Moon } from "lucide-react";
+import { LayoutList, Moon } from "lucide-react";
 import { useCityTime } from "../city/useCityTime";
 import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
 import { GlassFoldingNotice } from "../../skills/kit/world3d/ui/GlassFoldingNotice";
@@ -47,7 +47,8 @@ import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { useOutfit } from "../useOutfit";
 import { World3D } from "../../skills/kit/world3d/World3D";
 import { KodaFullBody } from "../../components/KodaFullBody";
-import { UIButton } from "../../components/ui";
+import { GlassTopButton } from "../../skills/kit/world3d/ui/GlassTopButton";
+import { MapButton } from "../MapButton";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
 import { buildHomeRoom, type HomeHandle } from "./homeRoom";
@@ -627,14 +628,10 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
       testId="koda-home"
       action={<>
         {onPlainView && (
-          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<LayoutList aria-hidden />} aria-label={t("world.home.plainView")} onClick={onPlainView}>
-            <span className="hidden sm:inline">{t("world.home.plainView")}</span>
-          </UIButton>
+          <GlassTopButton icon={<LayoutList aria-hidden />} aria-label={t("world.home.plainView")} text={t("world.home.plainView")} onClick={onPlainView} />
         )}
         {onOutside && (
-          <UIButton variant="secondary" size="sm" className="koda-glass rounded-full" icon={<DoorOpen aria-hidden />} aria-label={t("world.home.outside")} onClick={askWhere}>
-            <span className="hidden sm:inline">{t("world.home.outside")}</span>
-          </UIButton>
+          <MapButton onClick={askWhere} />
         )}
       </>}
     >

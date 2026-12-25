@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Armchair, BookOpen, Ear, Egg, Leaf, Library, Music2, Sofa, Table2, Tent, TreeDeciduous, VolumeX, Wind, ZoomIn, ZoomOut } from "lucide-react";
 import { useTodayContext } from "../../components/learn/useToday";
 import { KodaFullBody } from "../../components/KodaFullBody";
-import { UIButton } from "../../components/ui";
+import { GlassTopButton } from "../../skills/kit/world3d/ui/GlassTopButton";
 import { useCalmSound } from "../../lib/calmSounds";
 import { LIBRARY_FLOORS, NO_CATEGORY, standShelves, useLibraryDesign, type LibraryFloor, type ReadingPlace } from "../../lib/libraryDesign";
 import { formatNumber, useT } from "../../lib/i18n";
@@ -420,11 +420,10 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
           expanded={open === "friends"} onClick={() => !going && !taking && !rest && !closed && setOpen(open === "friends" ? null : "friends")} /></span>
       )}
       action={!reading && (
-        <UIButton variant="secondary" size="sm" icon={silent ? <VolumeX aria-hidden /> : <Music2 aria-hidden />}
+        <GlassTopButton always icon={silent ? <VolumeX aria-hidden /> : <Music2 aria-hidden />}
           aria-label={t("world.reading.soundNow", { sound: calm.allowed ? soundName : t("world.reading.soundIsOff") })}
-          aria-expanded={open === "sound"} onClick={() => setOpen(open === "sound" ? null : "sound")} className="koda-glass rounded-full">
-          <span className="max-w-32 truncate">{calm.allowed ? soundName : t("world.reading.soundOff")}</span>
-        </UIButton>
+          aria-expanded={open === "sound"} onClick={() => setOpen(open === "sound" ? null : "sound")}
+          text={calm.allowed ? soundName : t("world.reading.soundOff")} />
       )}>
       {() => (
         <>
