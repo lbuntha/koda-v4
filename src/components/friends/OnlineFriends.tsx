@@ -1,7 +1,6 @@
 import { useT } from "../../lib/i18n";
 import type { OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
-import { GlassButton } from "../../skills/kit/world3d/ui/GlassButton";
-import { UIAvatar } from "../ui";
+import { UIAvatar, UIButton } from "../ui";
 
 /** `onVisit`: a friend who is at home gets a Visit button. */
 export function OnlineFriends({ view, onVisit }: { view: OnlinePresenceView; onVisit?(friend: { id: string; name: string }): void }) {
@@ -33,7 +32,7 @@ export function OnlineFriends({ view, onVisit }: { view: OnlinePresenceView; onV
               <p className="text-sm text-muted">{label}</p>
             </div>
             {onVisit && !friend.away && friend.state === "entered" && friend.place === "home" && (
-              <GlassButton primary className="ml-auto shrink-0" onClick={() => onVisit({ id: friend.id, name })}>{t("world.house.visit.go")}</GlassButton>
+              <UIButton size="sm" className="ml-auto shrink-0" onClick={() => onVisit({ id: friend.id, name })}>{t("world.house.visit.go")}</UIButton>
             )}
           </li>
         );

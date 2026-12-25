@@ -1244,7 +1244,7 @@ export default function App() {
   return (
     <>
     <MainLayout
-      className={childLayout ? `child-shell${homeView.room ? " koda-glass-app" : ""}` : undefined}
+      className={childLayout ? "child-shell" : undefined}
       // Only a running round wants the full width; the picker is a normal page.
       contained={!inLesson}
       hideMobileChrome={inBooks && libraryReaderOpen}
