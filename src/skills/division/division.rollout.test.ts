@@ -89,7 +89,10 @@ it("walks every method on real questions and stops before the answer", () => {
       expect(falseSums(walk.cards.join("|")), label).toEqual([]);
       // "Reasonable" lays out landmarks to place the total between.
       if (asked.mode !== "reasonable") expect(walk.cards.join(), label).toMatch(/\?|÷/);
-      if (answer !== undefined) expect(walk.cards.some((card) => !card.includes("?") && (card.includes("×") ? card.includes(`× ${answer} =`) : card.endsWith(`= ${answer}`))), label).toBe(false);
+      /* 100 ÷ 10: "1 × 10 = 10" is about the divisor. Only the sum that makes the whole total gives the answer away. */
+      const [total, divisor] = asked.values;
+      const tells = (card: string) => card.includes(`× ${answer} =`) && (answer !== divisor || card.endsWith(`= ${total}`));
+      if (answer !== undefined) expect(walk.cards.some((card) => !card.includes("?") && (card.includes("×") ? tells(card) : card.endsWith(`= ${answer}`))), label).toBe(false);
     }
   }
 });
