@@ -6,7 +6,10 @@ import { CITY } from "./places";
 import { useWalkAround, type WalkAround } from "./useWalkAround";
 
 beforeEach(() => vi.useFakeTimers());
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 const spots = ["a", "b", "c", "d", "e", "f"].map((id, i) => ({ id, at: { x: i * 5, z: 0 }, pull: 1 }));
 function walk(more: Partial<WalkAround<(typeof spots)[number]>> = {}) {
@@ -29,6 +32,8 @@ it("sets off once the child has left Koda alone, says where, and rests after a f
 });
 
 it("gives Koda back at any touch, and starts at once when asked", async () => {
+  /* Long waits: left alone 24 s, a rest just under 5 s, so only one visit fits below. */
+  vi.spyOn(Math, "random").mockReturnValue(0.9);
   const { visit, result } = walk();
   await pass(12);
   act(() => void window.dispatchEvent(new Event("pointerdown")));
