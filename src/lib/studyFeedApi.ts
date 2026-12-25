@@ -40,10 +40,16 @@ export interface StudyFeed {
  */
 const KEY = (learnerId: string) => `koda.studyFeed.${learnerId}`;
 
+/** A feed the card can draw, or null: a damaged saved copy must never take the page down. */
+function asFeed(value: unknown): StudyFeed | null {
+  const feed = value as Partial<StudyFeed> | null;
+  return Array.isArray(feed?.popular) && Array.isArray(feed.items) ? (feed as StudyFeed) : null;
+}
+
 export function cachedFeed(learnerId: string): StudyFeed | null {
   try {
     const raw = localStorage.getItem(KEY(learnerId));
-    return raw ? (JSON.parse(raw) as StudyFeed) : null;
+    return raw ? asFeed(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
@@ -65,10 +71,12 @@ export const StudyFeedAPI = {
     const running = inFlight.get(learnerId);
     if (running) return running;
     const next = (async () => {
-      const feed = await request<StudyFeed>(
+      const answer = await request<unknown>(
         `/study-feed/${learnerId}?tzOffsetMinutes=${-new Date().getTimezoneOffset()}`,
         { token: await accessToken(), timeoutMs: 8000 },
       );
+      const feed = asFeed(answer);
+      if (!feed) throw new Error("The study feed came back in a shape this app does not know.");
       remember(learnerId, feed);
       return feed;
     })().finally(() => inFlight.delete(learnerId));
