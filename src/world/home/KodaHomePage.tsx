@@ -2,7 +2,7 @@ import { createRoutineVisit } from "../../skills/kit/world3d/brain/routine";
 import { companionLine } from "../../lib/companion";
 import { bonusFor, useRoomRewards, type BonusGame } from "../../lib/roomRewards";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LayoutList, Moon } from "lucide-react";
 import { useCityTime } from "../city/useCityTime";
 import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
@@ -52,6 +52,7 @@ import { MapButton } from "../MapButton";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
 import { buildHomeRoom, type HomeHandle } from "./homeRoom";
+import type { RoomDecor } from "./roomShell";
 import { HOME_SPOTS, spotById, type SpotId } from "./spots";
 
 /**
@@ -108,7 +109,7 @@ const FURNITURE_PREVIEW = "world.furniturePreview";
 type AppPanelKey = `app:${string}`;
 const isAppPanel = (open: string): open is AppPanelKey => open.startsWith("app:");
 
-export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace, notice, onVisit }: {
+export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, pauseSuggestions = false, onBack, onPlainView, onShop, onOutside, onRead, onPlanStep, onOpenPlan, startSpot, startGoal, fromOutside = false, completedLevels, status, panels, appPlaces, onPlace, notice, onVisit, decor }: {
   learner: string;
   /** What the place is called, and where Back goes (the house: "Bedroom", back to "My house"). */
   title?: string;
@@ -117,6 +118,8 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
   online?: OnlinePresenceView;
   /** Something that just happened at the house (a friend knocks), over the scene. */
   notice?: React.ReactNode;
+  /** The child's house round this room, which it matches; none = the plain room. */
+  decor?: RoomDecor;
   /** Go to a friend's house, from the list of friends online. */
   onVisit?(friend: { id: string; name: string }): void;
   lessonTitle?(ref: string): string | undefined;
@@ -167,6 +170,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
   }, [dressAccess, open]);
   useEffect(() => { if (open !== "play") setDressFromPlay(false); }, [open]);
   const { bindRun, runButton, toggleRun, runSpeech } = useRunMode();
+  const build = useMemo(() => buildHomeRoom(decor), [decor]);
   const room = useRef<HomeHandle | null>(null);
   const where = useRef<SpotId>(startSpot ?? "play");
   /* SC10-07: the room follows the same clock and admin hours as the City (window sky, dimmer evenings). */
@@ -651,7 +655,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
                   <GlassFoldingNotice id="rest" icon={<Moon />} text={t("world.city.time.rest")} />
                 )} />}
               <World3D
-                build={buildHomeRoom}
+                build={build}
                 paused={dressing}
                 onSlow={onPlainView ? askSlow : undefined}
                 label={title ?? t("world.home.title")}
@@ -698,7 +702,8 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
                     return choose(null);
                   }
                   /* The door is the way out; "Go outside" asks where to. */
-                  if (id === "door") return void goOutside();
+                  /* In a house the door leads to its garden, not away for a walk. */
+                  if (id === "door") return void goOutside(decor && "home");
                   /* Koda is off to where the child tapped: whatever was open closes. */
                   if (id === "ground") {
                     setUnlocked(null);

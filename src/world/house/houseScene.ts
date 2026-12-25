@@ -12,8 +12,9 @@ import { buildDoor, doorSizeFor, type Door } from "../../skills/kit/world3d/prop
 import type { DayPhase } from "../../skills/kit/world3d/time/clock";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import { FURNITURE_SETS } from "../home/homeStyles";
+import { matching } from "../home/roomShell";
 import { housePiece, pointIn, solidIn, type HousePiece } from "./housePieces";
-import type { HouseStyle } from "./houseState";
+import { roomPaint, type HouseStyle } from "./houseState";
 import { inside, outside } from "./looks";
 import { ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape, roomAt, roomById, type HouseRoom } from "./rooms";
 import { createHouseSign, type HouseSign } from "./houseSign";
@@ -244,8 +245,8 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     }
     const g = room.group;
     wipe(g);
-    const { look, out, paint, off } = now.style;
-    const L = inside(look, paint[id] ?? r.paint, out);
+    const { look, out, off } = now.style;
+    const L = inside(look, roomPaint(now.style, id), out);
     const w = r.w;
     box(g, L.floor, w, T, D, 0, -T / 2 + 0.01, 0);
     for (let i = 1; i < 7; i++) box(g, L.base, 0.015, 0.004, D, -w / 2 + (i * w) / 7, 0.012, 0, { shadow: false });
@@ -281,7 +282,7 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     const set = FURNITURE_SETS.find((s) => s === look) ?? null;
     room.things = r.things.map((thing) => {
       const piece = housePiece(thing.shape, set, now.have);
-      const built = piece.build(kit);
+      const built = matching(piece, L).build(kit);
       const yaw = thing.yaw ?? 0;
       built.root.position.set(thing.x, 0.02, thing.z);
       built.root.rotation.y = yaw;

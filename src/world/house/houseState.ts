@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { CoinLedger } from "../../lib/coinLedger";
 import type { HouseRoomId } from "../../lib/houseParts";
-import { HOUSE_ROOM_IDS } from "../../lib/houseParts";
+import { builtRooms, HOUSE_ROOM_IDS } from "../../lib/houseParts";
+import type { RoomDecor } from "../home/roomShell";
+import { roomById } from "./rooms";
 import { SyncEngine } from "../../lib/sync/engine";
 import { nudgeKey, storageKeyFor } from "../../lib/sync/kinds";
 import { HOUSE_LOOKS, PAINTS, type HouseLookId, type PaintId } from "./looks";
@@ -46,6 +49,10 @@ export function styleFrom(saved: unknown): HouseStyle {
   };
 }
 
+/** A room's colour: the child's own, else the one it starts with. The bedroom starts as the house is painted (none = the look's own colours). */
+export const roomPaint = (style: Pick<HouseStyle, "paint" | "out">, id: HouseRoomId): PaintId | undefined =>
+  style.paint[id] ?? (id === "bedroom" ? style.out : roomById(id).paint);
+
 export const styleTo = (style: HouseStyle): Record<string, string> => ({
   look: style.look,
   ...(style.out ? { out: style.out } : {}),
@@ -85,4 +92,19 @@ export function useHouseStyle(learner: string): [HouseStyle, (change: Partial<Ho
     saveHouseStyle(learner, next);
   }, [learner]);
   return [style, change];
+}
+
+/** Everything the child owns, and the rooms of the house that stand; live as things are bought. */
+export function useBuilt(learner: string): { owned: string; built: HouseRoomId[] } {
+  const owned = useSyncExternalStore(CoinLedger.subscribe, () => [...CoinLedger.ownedIds(learner)].sort().join("|"), () => "");
+  return useMemo(() => ({ owned, built: builtRooms(new Set(owned.split("|"))) }), [owned]);
+}
+
+/** How the bedroom matches the house round it. */
+export function useRoomDecor(learner: string): RoomDecor {
+  const [style] = useHouseStyle(learner);
+  const { look, out } = style;
+  const rooms = useBuilt(learner).built.length;
+  const room = roomPaint(style, "bedroom");
+  return useMemo(() => ({ look, out, room, rooms }), [look, out, room, rooms]);
 }

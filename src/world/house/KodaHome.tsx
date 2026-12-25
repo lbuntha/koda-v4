@@ -7,7 +7,7 @@ import { playSound } from "../../utils/audio";
 import type { CityPlaceId } from "../city/places";
 import { KodaHomePage } from "../home/KodaHomePage";
 import { KnockBubble } from "./HouseGuests";
-import { useHouseStyle } from "./houseState";
+import { useHouseStyle, useRoomDecor } from "./houseState";
 import { WALKED } from "./streetRoutes";
 import { useHouseOn, useSwitch, VISITS_SWITCH } from "./houseSwitch";
 
@@ -44,6 +44,7 @@ function OwnHouse(props: ComponentProps<typeof KodaHomePage>) {
   const [errand, setErrand] = useState<{ to?: CityPlaceId }>();
   const [room, setRoom] = useState<HouseRoomId | null>(null);
   const [style] = useHouseStyle(props.learner);
+  const decor = useRoomDecor(props.learner);
   const visits = useSwitch(VISITS_SWITCH, true) && Boolean(props.online);
   const { guests, answer, act } = useHouseGuests(props.learner, visits, style, inBedroom ? "bedroom" : room);
   const onRoom = useCallback((next: HouseRoomId | null) => setRoom(next), []);
@@ -72,8 +73,8 @@ function OwnHouse(props: ComponentProps<typeof KodaHomePage>) {
       onBedroom={(walked) => { setWalkedIn(walked); setVisited(true); setInBedroom(true); }} />
   );
   return (
-    <KodaHomePage {...props} onVisit={visit} notice={notice} title={t("world.house.room.bedroom")} backLabel={t("world.house.title")} onBack={() => toHouse()}
-      onOutside={props.onOutside && ((to) => toHouse(to && { to }))} onRead={props.onOutside ? () => toHouse({ to: "library" }) : props.onRead}
+    <KodaHomePage {...props} decor={decor} onVisit={visit} notice={notice} title={t("world.house.room.bedroom")} backLabel={t("world.house.title")} onBack={() => toHouse()}
+      onOutside={props.onOutside && ((to) => toHouse(to === "home" ? undefined : { to }))} onRead={props.onOutside ? () => toHouse({ to: "library" }) : props.onRead}
       onShop={props.onOutside ? () => toHouse({ to: "shop" }) : props.onShop}
       onPlace={props.onPlace && ((id) => (WALKED[id] && props.onOutside ? toHouse({ to: WALKED[id] }) : props.onPlace!(id)))} onPlainView={undefined}
       fromOutside={walkedIn} startSpot={visited ? undefined : props.startSpot} startGoal={visited ? undefined : props.startGoal} />

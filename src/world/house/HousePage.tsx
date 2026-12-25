@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import type { CityPlaceId } from "../city/places";
 import { BedDouble, BookOpen, DoorClosed, DoorOpen, Hammer, House, Lamp, LampDesk, LayoutList, NotebookPen, Paintbrush, Sparkles } from "lucide-react";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { GlassTopButton } from "../../skills/kit/world3d/ui/GlassTopButton";
 import { formatNumber, useT } from "../../lib/i18n";
-import { CoinLedger, useCoinBalance } from "../../lib/coinLedger";
+import { useCoinBalance } from "../../lib/coinLedger";
 import { ShopAPI, buyItem, ownedFurniture, useShop } from "../../lib/shop";
-import { HOUSE_ROOM_IDS, builtRooms, houseItemId, missingFor, type HouseRoomId } from "../../lib/houseParts";
+import { HOUSE_ROOM_IDS, houseItemId, missingFor, type HouseRoomId } from "../../lib/houseParts";
 import type { HouseAct, HouseGuest } from "../../lib/presence/houseVisits";
 import { onlineCount } from "../../lib/presence/useOnlinePresence";
 import { useLessonCounts } from "../../components/learn/useLessonCounts";
@@ -47,7 +47,7 @@ import { HouseIcon, RoomIcon } from "./HouseIcon";
 import { LessonBoard } from "./LessonBoard";
 import type { HouseSign } from "./houseSign";
 import { buildHouse, type HouseHandle, type HouseView } from "./houseScene";
-import { useHouseStyle } from "./houseState";
+import { roomPaint, useBuilt, useHouseStyle } from "./houseState";
 import { HOUSE_LOOK_IDS, PAINTS, PAINT_IDS, type PaintId } from "./looks";
 import { houseRank, roomById } from "./rooms";
 
@@ -90,8 +90,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const outfit = useOutfit(learner, avatar);
   const balance = useCoinBalance(learner);
   useShop();
-  const owned = useSyncExternalStore(CoinLedger.subscribe, () => [...CoinLedger.ownedIds(learner)].sort().join("|"), () => "");
-  const built = useMemo(() => builtRooms(new Set(owned.split("|"))), [owned]);
+  const { owned, built } = useBuilt(learner);
   const furniture = useMemo(() => new Set(ownedFurniture(learner)), [learner, owned]); // eslint-disable-line react-hooks/exhaustive-deps
   const [style, change] = useHouseStyle(learner);
   const phase = useDayPhase(useCityTime().rules);
@@ -336,7 +335,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
               { id: "out", label: t("world.house.outside"), picture: <HouseIcon look={style.look} paint={style.out} /> },
               ...built.map((id) => ({ id, label: roomName(id), picture: <RoomIcon id={id} /> })),
             ]} />
-          <GlassSwatches label={t("world.house.paint")} colors={colours} value={target === "out" ? style.out : style.paint[target] ?? roomById(target).paint} onPick={paint} />
+          <GlassSwatches label={t("world.house.paint")} colors={colours} value={target === "out" ? style.out : roomPaint(style, target)} onPick={paint} />
           {target === "out" && style.out && <div className="text-center"><GlassButton quiet onClick={() => change({ out: undefined })}>{t("world.house.ownColour")}</GlassButton></div>}
         </div>
       );

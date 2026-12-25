@@ -27,6 +27,7 @@ import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import type { DanceMove } from "../../skills/kit/world3d/activities/dance";
 import type { MascotState } from "../../lib/kodaFace";
+import { buildRoomShell, type RoomDecor } from "./roomShell";
 import { spotById, type SpotId } from "./spots";
 
 /**
@@ -134,8 +135,9 @@ const BEDTIME_OFF = [
   { name: GLASSES, top: DESK_TOPS.glasses },
 ];
 
-export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, motion, avatar, motions, view }) => {
-  const { Group: GroupCtor, MeshStandardMaterial: Standard, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry } = three;
+/** `decor`: the child's own house round it; none = the plain room. */
+export const buildHomeRoom = (decor?: RoomDecor): PlaceBuilder<HomeHandle> => ({ three, scene, camera, motion, avatar, motions, view }) => {
+  const { Group: GroupCtor, SphereGeometry, TorusGeometry } = three;
   const root = new GroupCtor();
   scene.add(root);
   scene.background = new three.Color("#efe9ff");
@@ -162,95 +164,13 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   sun.shadow.radius = 4;
   root.add(sun);
 
-  /* Floor: warm wooden planks, two tones. */
-  const depth = FLOOR.front - FLOOR.back;
-  const planks = 9;
-  const width = (FLOOR.right - FLOOR.left) / planks;
-  for (let i = 0; i < planks; i++) {
-    add(root, new BoxGeometry(width - 0.015, 0.08, depth), i % 2 ? "#d9a877" : "#e3b585", FLOOR.left + width * (i + 0.5), -0.04, FLOOR.back + depth / 2, { shadow: false });
-  }
-
-  /* The room past the play floor, round the camera: more floor, the side walls and a ceiling. */
-  {
-    const far = FLOOR.front + BEHIND_CAMERA;
-    const mid = (FLOOR.front + far) / 2;
-    for (let i = 0; i < planks; i++) {
-      add(root, new BoxGeometry(width - 0.015, 0.08, BEHIND_CAMERA), i % 2 ? "#d9a877" : "#e3b585", FLOOR.left + width * (i + 0.5), -0.04, mid, { shadow: false });
-    }
-    add(root, new BoxGeometry(0.12, WALL_H, BEHIND_CAMERA), "#dcefff", FLOOR.left - 0.06, WALL_H / 2, mid, { shadow: false });
-    add(root, new BoxGeometry(0.12, WALL_H, BEHIND_CAMERA), "#dcf5ea", FLOOR.right + 0.06, WALL_H / 2, mid, { shadow: false });
-    add(root, new BoxGeometry(FLOOR.right - FLOOR.left + 0.24, 0.12, far - FLOOR.back), "#f3eefe", 0, WALL_H + 0.06, (FLOOR.back + far) / 2, { shadow: false, glow: "#b9aee6" });
-  }
-
-  /* Walls: back wall with a lower panel, left wall in sky blue, skirting boards. */
-  const back = FLOOR.right - FLOOR.left;
-  add(root, new BoxGeometry(back, WALL_H, 0.12), "#e7defd", 0, WALL_H / 2, FLOOR.back - 0.06, { shadow: false });
-  add(root, new BoxGeometry(back, 0.9, 0.04), "#d3c4fb", 0, 0.45, FLOOR.back + 0.02, { shadow: false });
-  add(root, new BoxGeometry(back, 0.06, 0.06), "#b7a2f3", 0, 0.92, FLOOR.back + 0.04, { shadow: false });
-  add(root, new BoxGeometry(0.12, WALL_H, depth), "#dcefff", FLOOR.left - 0.06, WALL_H / 2, FLOOR.back + depth / 2, { shadow: false });
-  add(root, new BoxGeometry(0.05, 0.12, depth), "#a5c8ea", FLOOR.left + 0.02, 0.06, FLOOR.back + depth / 2, { shadow: false });
   /* The front door fits this child's Koda, whatever it wears (never taller than the wall allows). */
   const fit = doorSizeFor(three, avatar.root, { width: 0.9, height: 1.88 });
   const DOOR = { width: Math.min(fit.width, 1.6), height: Math.min(fit.height, WALL_H - 0.6) };
-  /* Right wall, with a doorway for the front door (and a garden outside it). */
-  {
-    const gap = { from: DOOR_AT.z - DOOR.width / 2 - 0.1, to: DOOR_AT.z + DOOR.width / 2 + 0.1, top: DOOR.height + 0.1 };
-    const piece = (z0: number, z1: number, y0: number, y1: number) =>
-      add(root, new BoxGeometry(0.12, y1 - y0, z1 - z0), "#dcf5ea", FLOOR.right + 0.06, (y0 + y1) / 2, (z0 + z1) / 2, { shadow: false });
-    piece(FLOOR.back, gap.from, 0, WALL_H);
-    piece(gap.to, FLOOR.front, 0, WALL_H);
-    piece(gap.from, gap.to, gap.top, WALL_H);
-    for (const [z0, z1] of [[FLOOR.back, gap.from], [gap.to, FLOOR.front]] as const) {
-      add(root, new BoxGeometry(0.05, 0.12, z1 - z0), "#9fd8bf", FLOOR.right - 0.02, 0.06, (z0 + z1) / 2, { shadow: false });
-    }
-    const garden = group(FLOOR.right + 1.2, 0, DOOR_AT.z);
-    add(garden, new BoxGeometry(0.05, 3, 3), "#bfe6ff", 1.0, 1.5, 0, { glow: "#a5dcff", shadow: false });
-    add(garden, new BoxGeometry(2.2, 0.04, 3), "#8cc765", 0, 0.0, 0, { shadow: false });
-    for (const [z, r] of [[-0.7, 0.35], [0.8, 0.42]] as const) add(garden, new SphereGeometry(r, 12, 8), "#5aa646", 0.5, r * 0.9, z);
-  }
-
-  /* Window on the left wall: sky, frame and curtains that move a little. */
-  const pane = group(FLOOR.left + 0.02, 1.6, 0.9);
-  const glass = add(pane, new BoxGeometry(0.04, 1.0, 1.2), "#bfe6ff", 0.01, 0, 0, { glow: "#a5dcff", shadow: false });
-  /* SC10-07: the window shows the sky outside; its own material, so nothing else changes colour with it. */
-  glass.material = (glass.material as InstanceType<typeof Standard>).clone();
-  const WINDOW_SKY: Record<DayPhase, { color: string; glow: string }> = {
-    morning: { color: "#e0e7ff", glow: "#c7d2fe" },
-    day: { color: "#bfe6ff", glow: "#a5dcff" },
-    evening: { color: "#fbcfe8", glow: "#f472b6" },
-    night: { color: "#1e1b4b", glow: "#312e81" },
-  };
+  const shell = buildRoomShell(kit, root, { floor: FLOOR, height: WALL_H, behind: BEHIND_CAMERA, door: { z: DOOR_AT.z, ...DOOR } }, decor);
   /** How dim the room is at each time of day (0 bright … 1 asleep); never so dim a child can't play. */
   const PHASE_DUSK: Record<DayPhase, number> = { morning: 0.1, day: 0, evening: 0.3, night: 0.55 };
   let phaseDusk = 0;
-  for (const [y, h, w] of [[0.52, 0.08, 1.3], [-0.52, 0.08, 1.3]] as const) add(pane, new BoxGeometry(0.08, h, w), "#ffffff", 0.03, y, 0);
-  for (const z of [-0.62, 0, 0.62]) add(pane, new BoxGeometry(0.08, 1.04, 0.06), "#ffffff", 0.03, 0, z);
-  for (const z of [-0.78, 0.78]) {
-    const curtain = add(pane, new BoxGeometry(0.05, 1.3, 0.28), "#f9a8c9", 0.09, -0.05, z);
-    if (motion) motions.add(curtain, { motion: "sway", amount: 0.025, speed: 0.6, axis: "x" }, { phase: z });
-  }
-
-  /* Pictures on the back wall: a small gallery of the child's world. */
-  for (const [x, y, c] of [[-1.9, 1.95, "#7dd3fc"], [2.25, 1.95, "#86efac"]] as const) {
-    const frame = group(x, y, FLOOR.back + 0.03);
-    add(frame, new BoxGeometry(0.5, 0.4, 0.04), "#ffffff", 0, 0, 0, { shadow: false });
-    add(frame, new BoxGeometry(0.4, 0.3, 0.02), c, 0, 0, 0.025, { shadow: false });
-  }
-
-  /* Party flags and a string of small lights across the back wall. */
-  {
-    const flags = ["#8b5cf6", "#38bdf8", "#f472b6", "#34d399"];
-    const count = 13;
-    for (let i = 0; i < count; i++) {
-      const x = -2.4 + (4.8 * i) / (count - 1);
-      const sag = 0.18 * Math.sin((Math.PI * i) / (count - 1));
-      const flag = add(root, new ConeGeometry(0.11, 0.24, 3), flags[i % flags.length], x, 2.72 - sag, FLOOR.back + 0.08, { shadow: false });
-      flag.rotation.z = Math.PI;
-      if (motion) motions.add(flag, { motion: "sway", amount: 0.06, speed: 0.9 }, { phase: i * 0.7 });
-      const bulb = add(root, new SphereGeometry(0.035, 10, 8), i % 2 ? "#f9a8c9" : "#bae6fd", x + 0.2, 2.95 - 0.12 * Math.sin((Math.PI * i) / (count - 1)), FLOOR.back + 0.08, { glow: i % 2 ? "#f472b6" : "#7dd3fc", shadow: false });
-      if (motion) motions.add(bulb, { motion: "twinkle", amount: 0.5, speed: 1.2 }, { phase: i * 1.3 });
-    }
-  }
 
   /** What a tap can pick outside arranging: the room's corners (`spot:<id>`) and the door. */
   const spots = new Map<string, Object3D>();
@@ -265,20 +185,17 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   /* Play mat: a round rug with rings, and a ball. */
   {
     const g = furniture("play");
-    add(g, new CylinderGeometry(1.05, 1.05, 0.02, 48), "#c4b5fd", 0, 0.01, -0.15, { shadow: false });
-    add(g, new TorusGeometry(0.8, 0.035, 8, 48), "#a78bfa", 0, 0.025, -0.15, { shadow: false }).rotation.x = Math.PI / 2;
-    add(g, new TorusGeometry(0.45, 0.03, 8, 40), "#f9a8c9", 0, 0.025, -0.15, { shadow: false }).rotation.x = Math.PI / 2;
+    shell.mat(g);
     const ball = add(g, new SphereGeometry(0.13, 18, 12), "#38bdf8", 0.75, 0.13, -0.5);
     add(ball, new TorusGeometry(0.13, 0.02, 6, 24), "#ffffff");
   }
 
   /* The front door (the kit's door): tap it to go out to Koda City. */
-  const door = buildDoor(three, { width: DOOR.width, height: DOOR.height, color: "#c08a55", frame: "#ffffff", hinge: "left", onSwing: (open) => handle.onDoor?.(open) }, motion);
+  const door = buildDoor(three, { width: DOOR.width, height: DOOR.height, ...shell.door, hinge: "left", onSwing: (open) => handle.onDoor?.(open) }, motion);
   door.root.position.set(DOOR_AT.x + 0.04, 0, DOOR_AT.z);
   door.root.rotation.y = -Math.PI / 2;
   root.add(door.root);
   spots.set("door", door.root);
-  add(root, new BoxGeometry(0.7, 0.02, 1.0), "#f9a8c9", DOOR_AT.x - 0.4, 0.012, DOOR_AT.z, { shadow: false });
 
   /*
    * The furniture: pieces (homeFurniture.ts) standing in the room's places,
@@ -302,7 +219,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
   const draw = (piece: HomePiece) => {
     let d = drawn.get(piece.id);
     if (!d) {
-      d = { piece, built: piece.build(kit) };
+      d = { piece, built: shell.dress(piece).build(kit) };
       d.built.root.name = `piece:${piece.id}`;
       root.add(d.built.root);
       drawn.set(piece.id, d);
@@ -680,10 +597,7 @@ export const buildHomeRoom: PlaceBuilder<HomeHandle> = ({ three, scene, camera, 
     },
     setPhase(phase) {
       phaseDusk = PHASE_DUSK[phase];
-      const look = WINDOW_SKY[phase];
-      const m = glass.material as InstanceType<typeof Standard>;
-      m.color.set(look.color);
-      m.emissive.set(look.glow);
+      shell.setPhase(phase);
     },
     sleep(on) {
       interruptRoutine();

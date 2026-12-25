@@ -10,7 +10,7 @@ type Extra = { rough?: number; metal?: number; glow?: string; shadow?: boolean }
 
 export const LIT = "#ffd9c2";
 const LIT_GLOW = "#ff9f6e";
-const GLASS = "#a9def7";
+export const GLASS = "#a9def7";
 const PETALS = ["#fb7185", "#ffffff", "#c084fc"];
 export const LEAF = OUTDOORS.leaf;
 

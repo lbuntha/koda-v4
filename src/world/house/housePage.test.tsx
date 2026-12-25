@@ -103,6 +103,14 @@ describe("My house", () => {
     await waitFor(() => expect(onOutside).toHaveBeenCalledWith("library"), { timeout: 30_000 });
   }, 40_000);
 
+  it("goes on into the City for a walk from the bedroom, not only as far as the garden", async () => {
+    const onOutside = vi.fn();
+    open({ onOutside, startSpot: "bed" });
+    fireEvent.click(screen.getByRole("button", { name: "Go outside" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Just walk around" }));
+    await waitFor(() => expect(onOutside).toHaveBeenCalledWith(undefined), { timeout: 30_000 });
+  }, 40_000);
+
   it("goes straight to the bedroom when sent to something in it", () => {
     open({ startSpot: "bed" });
     expect(screen.getByTestId("koda-home")).toBeTruthy();

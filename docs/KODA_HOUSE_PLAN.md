@@ -217,3 +217,9 @@ To move a place, change its `x` or its `street` in `sites`. A new district is a 
 | H4 | New neighbourhoods go on for ever around the centre | SC16 (Kakada, K2 to K6): the centre of that endless city is this map |
 
 Friends' visits, knocking and the front door stay as they are. Study is never behind a walk: the day's plan is one tap away everywhere.
+
+## The bedroom matches the house (owner, 2026-12-25)
+
+- The bedroom wears the house's look: floor, walls, window shape, front door, and starter furniture in the house's colours. Pieces bought in a style keep their own. Its colour is the child's own choice, else the house's paint.
+- Every room built adds something fancy to it: 2 a lamp, 3 wall lamps, 4 a big rug and pillars, 5 a chandelier, 6 long drapes and small stars.
+- Code: `src/world/home/roomShell.ts` (`buildRoomShell`, `matching`), `useRoomDecor` in `houseState.ts`. A new look needs no code here.

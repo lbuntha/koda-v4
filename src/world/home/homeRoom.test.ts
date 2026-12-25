@@ -4,9 +4,10 @@ import { createMotions } from "../../skills/kit/world3d/motion/motions";
 import { createReactions } from "../../skills/kit/world3d/motion/reactions";
 import type { PlaceContext } from "../../skills/kit/world3d/World3D";
 import { buildHomeRoom } from "./homeRoom";
+import type { RoomDecor } from "./roomShell";
 import { HOME_SPOTS, spotById } from "./spots";
 
-function room(motion = true) {
+function room(motion = true, decor?: RoomDecor) {
   const avatar = { root: new three.Group(), setPose: vi.fn(), dispose: vi.fn() };
   const motions = createMotions(motion);
   const ctx = {
@@ -20,7 +21,7 @@ function room(motion = true) {
     motions,
     reactions: createReactions(three, motions, motion),
   } as unknown as PlaceContext;
-  const home = buildHomeRoom(ctx);
+  const home = buildHomeRoom(decor)(ctx);
   return { home, avatar, ctx };
 }
 
