@@ -1,6 +1,7 @@
 """Rebus Rush group rooms: who may open one, who may join, and how a race is decided."""
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -20,7 +21,8 @@ async def seeded(db):
 @pytest.fixture
 def clock(monkeypatch):
     """The room's time, moved by the test."""
-    now = {"ms": 1_000_000}
+    # From the real time: Mongo itself deletes rooms that look long expired, once a minute.
+    now = {"ms": int(time.time() * 1000)}
     monkeypatch.setattr(rebus_rooms, "_now_ms", lambda: now["ms"])
     return now
 

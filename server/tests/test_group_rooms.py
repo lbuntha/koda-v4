@@ -1,5 +1,7 @@
 """Playing a skill lesson together: who may open a room, and how a race is decided."""
 
+import time
+
 import pytest
 
 from app import rebus_room as rules
@@ -22,7 +24,8 @@ COUNT = next(
 
 @pytest.fixture
 def clock(monkeypatch):
-    now = {"ms": 1_000_000}
+    # From the real time: Mongo itself deletes rooms that look long expired, once a minute.
+    now = {"ms": int(time.time() * 1000)}
     monkeypatch.setattr(rebus_rooms, "_now_ms", lambda: now["ms"])
     return now
 
