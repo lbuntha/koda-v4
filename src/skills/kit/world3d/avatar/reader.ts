@@ -6,7 +6,8 @@ import type { RoomKit } from "../house/roomKit";
 import { buildOpenBook } from "../props/readingNook";
 import { handsOf, readingHold } from "./bookHands";
 import { AVATAR_CLOTHES } from "./clothes";
-import { loadKodaAvatar } from "./loadAvatar";
+import { HELLO_SECONDS, helloAt, turnTo, withWave } from "./hello";
+import { loadKodaAvatar, type KodaAvatarHandle } from "./loadAvatar";
 
 /** How far a seated Koda's feet are below the seat (as in the actor). */
 const SIT_HIP = 0.44;
@@ -18,6 +19,8 @@ export interface Reader {
   root: Object3D;
   /** Look up from the page for a moment (tapped). */
   lookUp(): void;
+  /** Someone they know is there, `toward` them (radians from where they face): a hop of surprise and a wave back. */
+  hello(toward: number): void;
   update(dt: number): void;
   dispose(): void;
 }
@@ -40,14 +43,17 @@ export interface ReaderLook {
 export async function createReader(kit: RoomKit, { avatar, outfit, book = "#7c3aed", standing = false }: ReaderLook, signal: AbortSignal, seed = 0): Promise<Reader | null> {
   const { three, motion } = kit;
   const base = AVATAR_CLOTHES[avatar];
-  const model = await loadKodaAvatar(three, avatar, signal, { pants: base.suit, shoes: base.shoe, ...outfit });
+  const load = (until: AbortSignal) => loadKodaAvatar(three, avatar, until, { pants: base.suit, shoes: base.shoe, ...outfit });
+  const model = await load(signal);
   const face = model.root.getObjectByName("Head");
   if (signal.aborted || model.standIn || !face) {
     model.dispose();
     return null;
   }
-  const hold = readingHold(handsOf(three, model.root), 1);
+  const hands = handsOf(three, model.root);
+  const hold = readingHold(hands, 1);
   model.setPose({ sit: standing ? 0 : 1, ...(book ? { arms: hold.arms } : {}) });
+  const seatY = model.root.position.y;
   /* The pose moves the model's own root: bake from a holder, so that is kept. */
   const holder = new three.Group();
   holder.add(model.root);
@@ -62,16 +68,61 @@ export async function createReader(kit: RoomKit, { avatar, outfit, book = "#7c3a
   neck.rotation.order = "YXZ";
   const tilt = neck.rotation.x;
   neck.add(bake(face));
-  body.add(bake(holder), neck);
+  const still = new three.Group();
+  still.add(bake(holder), neck);
+  body.add(still);
   /* kit.group() hangs a new piece on the room: the book moves into the paws. */
+  let pages: Object3D | null = null;
   if (book) {
     const size = (hold.span - 0.04) / 1.96;
-    const pages = bake(buildOpenBook(kit, { cover: book, size }).root);
+    pages = bake(buildOpenBook(kit, { cover: book, size }).root);
     pages.position.set(...hold.at);
-    pages.position.y += model.root.position.y;
+    pages.position.y += seatY;
     pages.rotation.set(hold.tilt, 0, 0);
     body.add(pages);
   }
+
+  /* Waving takes a body that moves: loaded for the hello only, and gone after it. */
+  const gone = new AbortController();
+  let live: KodaAvatarHandle | null = null;
+  let greeting: { t: number; toward: number } | null = null;
+  const settle = () => {
+    greeting = null;
+    live?.root.removeFromParent();
+    live?.dispose();
+    live = null;
+    still.visible = true;
+    body.rotation.y = 0;
+    holdBook(1);
+  };
+  /** The book: 1 = up to read, 0 = on the lap. */
+  const holdBook = (up: number) => {
+    if (!pages) return;
+    const now = readingHold(hands, up);
+    pages.position.set(...now.at);
+    pages.position.y += seatY;
+    pages.rotation.set(now.tilt, 0, 0);
+  };
+  const greet = (dt: number) => {
+    if (!greeting || !live) return;
+    greeting.t += dt;
+    if (greeting.t >= HELLO_SECONDS) return settle();
+    const hi = helloAt(greeting.t, greeting.toward);
+    const turn = turnTo(greeting.toward, !standing);
+    const up = 1 - hi.by;
+    holdBook(up);
+    const arms = book ? readingHold(hands, up).arms : null;
+    if (standing) body.rotation.y = turn.body * hi.by;
+    live.setPose({
+      sit: standing ? 0 : 1,
+      arms: arms ? withWave(arms, hi) : hi.arms,
+      armsBy: arms ? 1 : hi.armsBy,
+      delight: hi.delight,
+      talk: hi.talk,
+      jump: standing ? hi.hop : 0,
+      headTurn: turn.head * hi.by,
+    });
+  };
 
   let clock = seed * 3.7;
   let up = 0;
@@ -88,7 +139,25 @@ export async function createReader(kit: RoomKit, { avatar, outfit, book = "#7c3a
     lookUp() {
       up = LOOK_SECONDS;
     },
+    hello(toward) {
+      up = LOOK_SECONDS;
+      if (!motion || greeting) return;
+      const mine = (greeting = { t: 0, toward });
+      void load(gone.signal).catch(() => null).then((body3d) => {
+        if (!body3d) return void (greeting = null);
+        if (gone.signal.aborted || greeting !== mine || body3d.standIn) {
+          body3d.dispose();
+          if (greeting === mine) greeting = null;
+          return;
+        }
+        live = body3d;
+        greet(0);
+        body.add(live.root);
+        still.visible = false;
+      });
+    },
     update(dt) {
+      greet(dt);
       const before = Math.floor(clock / LOOK_EVERY);
       clock += dt;
       if (motion && Math.floor(clock / LOOK_EVERY) !== before) up = LOOK_SECONDS;
@@ -97,6 +166,8 @@ export async function createReader(kit: RoomKit, { avatar, outfit, book = "#7c3a
       draw();
     },
     dispose() {
+      gone.abort();
+      settle();
       root.removeFromParent();
       root.traverse((node) => {
         const mesh = node as import("three").Mesh;

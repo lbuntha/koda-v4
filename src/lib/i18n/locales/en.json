@@ -9393,7 +9393,12 @@
     },
     "loading": "Loading",
     "letsRide": "Let's ride!",
-    "scooter": "Scooter"
+    "scooter": "Scooter",
+    "hello": {
+      "one": "Oh! Hello, {name}!",
+      "all": "Oh! Hello, everyone!",
+      "back": "Hello!"
+    }
   },
   "placement": {
     "cardTitle": "New here? Find your start",

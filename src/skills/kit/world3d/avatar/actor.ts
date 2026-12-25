@@ -182,6 +182,8 @@ export interface Actor {
    * toward the camera, so the child sees Koda's face). null = keep heading.
    */
   restFacing(yaw: number | null): void;
+  /** Stay turned to this heading while standing, whatever the rest facing (someone to greet); null = as before. A walk is not held up. */
+  attend(yaw: number | null): void;
   talk(on: boolean): void;
   point(on: boolean): void;
   think(seconds?: number): void;
@@ -235,6 +237,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
   let yaw = startYaw;
   let targetYaw: number | null = null;
   let restYaw: number | null = null;
+  let attending: number | null = null;
   let waited = 0;
   let faceDone: Done | undefined;
 
@@ -490,6 +493,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
     restFacing(yaw) {
       restYaw = yaw;
     },
+    attend(yaw) {
+      attending = yaw;
+    },
     talk(on) {
       talking = on;
     },
@@ -683,7 +689,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       /* ---------- turning ---------- */
       const standing = !fallen && !goal && !flight && runSpeed === 0 && speed === 0 && grounded && targetYaw === null && !show;
       waited = standing ? waited + dt : 0;
-      if (restYaw !== null && waited > 0.45 && Math.abs(wrap(restYaw - yaw)) > 0.01) targetYaw = restYaw;
+      if (attending !== null) {
+        if (!goal && !fallen && runSpeed === 0 && Math.abs(wrap(attending - yaw)) > 0.01) targetYaw = attending;
+      } else if (restYaw !== null && waited > 0.45 && Math.abs(wrap(restYaw - yaw)) > 0.01) targetYaw = restYaw;
       if (targetYaw !== null) {
         const diff = wrap(targetYaw - yaw);
         const turn = Math.sign(diff) * Math.min(Math.abs(diff), Math.max(Math.abs(diff) * 10, 1.5) * dt, TURN_RATE * dt);

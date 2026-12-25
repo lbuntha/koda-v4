@@ -44,6 +44,20 @@ export function cityLabels(three: typeof import("three"), camera: PerspectiveCam
     return anchor;
   }
 
+  /** What this one says just now, after the name; null: quiet again. */
+  function say(anchor: Object3D, words: string | null) {
+    const node = labels.get(anchor)?.node;
+    if (!node) return;
+    node.querySelector(".city-label-say")?.remove();
+    if (words) {
+      const said = document.createElement("span");
+      said.className = "city-label-say";
+      said.textContent = words;
+      node.append(said);
+    }
+    measured = -Infinity;
+  }
+
   function remove(anchor: Object3D) {
     labels.get(anchor)?.node.remove();
     labels.delete(anchor);
@@ -106,5 +120,5 @@ export function cityLabels(three: typeof import("three"), camera: PerspectiveCam
     });
   }
 
-  return { add, remove, update, dispose: () => { labels.clear(); layer.remove(); } };
+  return { add, say, remove, update, dispose: () => { labels.clear(); layer.remove(); } };
 }

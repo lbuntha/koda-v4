@@ -36,6 +36,7 @@ import { REST_MINUTES, RestSession, type RestKind } from "./RestSession";
 import { readingShelf } from "./readingBooks";
 import { FriendsHereList } from "../company/FriendsHereList";
 import { useFriendsHere } from "../company/friendsHere";
+import { useGreeting } from "../company/useGreeting";
 import type { LibraryFriend } from "./libraryFriends";
 import { cornersOf } from "./libraryPlan";
 import { buildLibraryHall, type HallShelf, type LibraryHallHandle } from "./libraryHall";
@@ -109,7 +110,8 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   }, []);
 
   const friends = useFriendsHere<ReadingPlace>(online, "library", t("world.city.friend"));
-  useEffect(() => room.current?.setFriends(friends), [friends]);
+  const greeting = useGreeting();
+  useEffect(() => room.current?.setFriends(friends, greeting), [friends, greeting]);
 
   /** The child is looking at all three floors at once. */
   const [whole, setWhole] = useState(false);
@@ -393,7 +395,10 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
   const onPick = (id: string) => {
     if (reading || going || rest || closed || taking || open === "time") return;
     if (id.startsWith("shelf:")) return visit(id.slice(6));
-    if (id.startsWith("friend:")) return setOpen("friends");
+    if (id.startsWith("friend:")) {
+      room.current?.greet(id.slice(7));
+      return setOpen("friends");
+    }
     if (id === "stairs" || id === "lift") return goFloor(id);
     if (id.startsWith("place:")) {
       setPlace(id.slice(6) as ReadingPlace);
@@ -433,7 +438,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
                 handle.holdPhase(phaseNow.current);
                 handle.setRaining(raining);
                 handle.setShelves(cases);
-                handle.setFriends(friends);
+                handle.setFriends(friends, greeting);
                 handle.makeRoom(lower);
                 handle.setRest(breath.current);
                 handle.readAlong(reading);

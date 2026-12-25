@@ -5,6 +5,7 @@ import { SHELVES_PER_FLOOR, type LibraryDesign, type LibraryFloor, type ReadingP
 import { floorRoute } from "../../skills/kit/world3d/activities/floorRoute";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
 import { createBookHands } from "../../skills/kit/world3d/avatar/bookHands";
+import { withWave } from "../../skills/kit/world3d/avatar/hello";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
 import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import { createReader, type Reader } from "../../skills/kit/world3d/avatar/reader";
@@ -19,7 +20,7 @@ import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D
 import { LOOKS } from "../shop/departments";
 import { coverImage } from "./covers";
 import { companyOutfit } from "../company/companyOutfit";
-import { createFriendActors } from "../company/friendActors";
+import { createFriendActors, type Greeting } from "../company/friendActors";
 import type { LibraryFriend } from "./libraryFriends";
 import { BROWSING, CASE, CASES, DECK, DESK, DOOR, HALL, LEVEL, LIFT, MIDDLE, STAIRS, STAIR_FOOT, STAIR_HEAD, STAIR_PATH, STOREY, cornersOf, kodaSeat, liftDoor, readerSeats, stairHeight, type Seat } from "./libraryPlan";
 import { PLACES } from "./readingPlaces";
@@ -45,7 +46,9 @@ export interface LibraryHallHandle extends PlaceHandle {
   /** Koda walks to a shelf and the view comes close; null: back to the hall. */
   visit(shelf: string | null): void;
   /** The buddies here now: they take seats from the company. A tap on one gives `friend:<id>`. */
-  setFriends(friends: readonly LibraryFriend[]): void;
+  setFriends(friends: readonly LibraryFriend[], greeting?: Greeting): void;
+  /** The child tapped this buddy: Koda says hello. */
+  greet(id: string): void;
   /** Step back to see all three floors at once, or come back to Koda. */
   seeAll(on: boolean): void;
   /** Told when the child has zoomed out to the whole library, and when not. */
@@ -79,6 +82,8 @@ const WHOLE_ZOOM = 0.4;
 const WHOLE_FROM = 0.66;
 const SHELF_ZOOM = 1.9;
 const SEAT_ZOOM = 1.45;
+/** Koda greets who sits beside within so many seconds of sitting down; after that it is reading time. */
+const HELLO_FROM_SEAT = 6;
 /** Books with their covers out: this many to a row, on the middle two shelves. */
 const COLS = 4;
 const COVER_ROWS = [2, 1] as const;
@@ -640,7 +645,7 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
   };
   const allSeats = readerSeats(corners, Infinity);
   const friends = createFriendActors(kit, {
-    root, camera, host, seats: allSeats, browsing: BROWSING, levels: LEVEL, most: lowMemoryDevice() ? 4 : 8, size: KODA,
+    koda, me: avatar.root, root, camera, host, seats: allSeats, browsing: BROWSING, levels: LEVEL, most: lowMemoryDevice() ? 4 : 8, size: KODA,
     onSeats(taken) {
       friendSeats = taken;
       for (const seat of companyAt.keys()) makeRoom(seat);
@@ -705,6 +710,8 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
   let pages = 0;
   let lookUp = 0;
   let clock = 0;
+  /** Seconds on the seat. */
+  let sat = 0;
   const eye = () => {
     const p = koda.pose();
     return { x: p.x * Math.min(1, 0.72 + 0.05 * Math.abs(p.x)), y: base + LOOK_UP - low, z: p.z };
@@ -871,7 +878,8 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       koda.restFacing(c.yaw);
       if (motion) await koda.face(c.yaw);
     },
-    setFriends: (next) => friends.set(next),
+    setFriends: (next, greeting) => friends.set(next, greeting),
+    greet: (id) => friends.greet(id),
     readAlong(on) {
       along = on;
       if (seated && !withKoda) watchSeat(seated);
@@ -938,7 +946,6 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       for (const one of company) one.update(dt);
       if (along && seated && !withKoda && wide !== camera.aspect > 1.1) watchSeat(seated);
       clearTheView();
-      friends.update(dt, whole ? null : level);
 
       if (ride) {
         ride.t = Math.min(1, ride.t + dt / ride.seconds);
@@ -951,6 +958,12 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       small.position.y = base;
       /* The lift waits on Koda's floor. */
       if (climbing === null) cabin.position.y = base;
+      sat = seated ? sat + dt : 0;
+      /* Koda greets buddies, but reading is never disturbed: only on sitting down beside one. */
+      const hello = friends.update(dt, whole ? null : level, {
+        floor: level, seated: seated !== null, far: withKoda && !seated,
+        free: !settling && !breath && (seated ? sat < HELLO_FROM_SEAT : !paws.has() && paws.reaching() === 0),
+      });
       const down = pose.sit > 0.9 && seated !== null;
       const open = down && paws.has() && !breath;
       if (open && lookUp === 0 && motion && !along) {
@@ -970,14 +983,16 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       const reach = paws.reaching();
       const at = { x: pose.x / KODA, y: pose.y / KODA, z: pose.z / KODA };
       driveAvatar(avatar, { ...pose, ...at }, {
-        arms: grip.arms,
-        armsBy: grip.by,
+        /* One paw waves, the other keeps the book. */
+        arms: !hello ? grip.arms : paws.has() ? withWave(grip.arms, hello) : hello.arms,
+        armsBy: hello ? Math.max(grip.by, hello.armsBy) : grip.by,
+        talk: Math.max(pose.talk, hello?.talk ?? 0),
         hold: pose.sit * 0.5,
-        landing: pose.nod + k * 3.4 - reach * 1.2,
-        headTurn: (pose.headTurn ?? 0) + (motion ? k * 0.07 * Math.sin(clock * 1.3) : 0),
+        landing: pose.nod + k * 3.4 * (1 - (hello?.by ?? 0)) - reach * 1.2,
+        headTurn: (pose.headTurn ?? 0) + (hello?.headTurn ?? 0) + (motion ? k * 0.07 * Math.sin(clock * 1.3) : 0),
         stretch: pose.stretch * (1 + reach * 0.035 + calm * (full * 0.07 - 0.015)),
         blink: Math.max(pose.blink, closed * 0.94),
-        delight: Math.max(pose.delight, lookUp > 0 ? 0.32 * Math.sin((lookUp / LOOK_UP_SECONDS) * Math.PI) : 0),
+        delight: Math.max(pose.delight, hello?.delight ?? 0, lookUp > 0 ? 0.32 * Math.sin((lookUp / LOOK_UP_SECONDS) * Math.PI) : 0),
       });
     },
     dispose() {

@@ -1,10 +1,10 @@
 import * as three from "three";
 import { describe, expect, it, vi } from "vitest";
 
-const { readers } = vi.hoisted(() => ({ readers: [] as { avatar: string; standing?: boolean }[] }));
+const { readers, hellos } = vi.hoisted(() => ({ readers: [] as { avatar: string; standing?: boolean }[], hellos: [] as number[] }));
 vi.mock("../../skills/kit/world3d/avatar/reader", async () => {
   const { Group } = await import("three");
-  return { createReader: async (_: unknown, look: { avatar: string }) => (readers.push(look), { root: new Group(), lookUp() {}, update() {}, dispose() {} }) };
+  return { createReader: async (_: unknown, look: { avatar: string }) => (readers.push(look), { root: new Group(), lookUp() {}, hello(toward: number) { hellos.push(toward); }, update() {}, dispose() {} }) };
 });
 vi.mock("./covers", () => ({ coverImage: async () => null }));
 
@@ -164,6 +164,23 @@ describe("the library hall", () => {
     place.setFriends([]);
     await run(0.2);
     expect(place.pickables().has("friend:dara")).toBe(false);
+  });
+
+  it("Koda and a buddy greet each other on meeting, and again beside them, but never while reading", async () => {
+    const { place, run } = hall();
+    hellos.length = 0;
+    const greeting = { one: (name: string) => `Hello, ${name}!`, all: "all", back: "Hello!", onMeet: vi.fn() };
+    place.setFriends([{ id: "dara", name: "Dara", avatar: "fox", items: [], place: "tree" }], greeting);
+    await run(9);
+    expect(greeting.onMeet).toHaveBeenCalledTimes(1);
+    expect(hellos).toHaveLength(1);
+    await place.take("nothing");
+    void place.sitAt("tree");
+    await run(14);
+    const met = greeting.onMeet.mock.calls.length;
+    expect(met).toBe(2);
+    await run(70);
+    expect(greeting.onMeet).toHaveBeenCalledTimes(met);
   });
 
   it("steps back to the whole library, stays there while Koda changes floor, and says so to the page", async () => {

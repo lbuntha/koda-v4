@@ -91,6 +91,6 @@ export const kodaSpot = (d: Spot) => beside(d, d.side * 1.24, 0.72);
  * it; then further out in the hall. Never across the things for sale.
  */
 export const companySpots = (stands: readonly Stand[]): CompanySpot[] =>
-  [[1.75, 0.6], [2.05, 1.95]].flatMap(([along, out], i) => stands.map((d) => ({ ...(d.others?.[i] ?? beside(d, d.side * along, out)), y: 0, yaw: d.yaw - d.side * 0.5, floor: d.floor, place: d.id })));
+  [[1.85, 0.6], [2.05, 1.95]].flatMap(([along, out], i) => stands.map((d) => ({ ...(d.others?.[i] ?? beside(d, d.side * along, out)), y: 0, yaw: d.yaw - d.side * 0.5, floor: d.floor, place: d.id })));
 /** Buddies who are just looking around stand in the hall, clear of where Koda comes in. */
 export const HALL_SPOTS = [{ x: -1.15, z: 0.75, yaw: 0.35 }, { x: 1.45, z: 0.1, yaw: -0.3 }, { x: -1.7, z: 2.7, yaw: 0.55 }, { x: -0.4, z: -1.1, yaw: 0.1 }] as const;

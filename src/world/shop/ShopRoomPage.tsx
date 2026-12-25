@@ -28,6 +28,7 @@ import { useShop } from "../../lib/shop";
 import type { OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
 import { FriendsHereList } from "../company/FriendsHereList";
 import { useFriendsHere } from "../company/friendsHere";
+import { useGreeting } from "../company/useGreeting";
 import { DEPARTMENT_TINT, standsOf } from "./departments";
 import { useShopMusic } from "./useShopMusic";
 import { buildShopRoom, type ShopRoomHandle, type Stock } from "./shopRoom";
@@ -73,7 +74,8 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
   /** The child is looking at both floors at once. */
   const [whole, setWhole] = useState(false);
   const friends = useFriendsHere<StoreDepartment>(online, "shop", t("world.city.friend"));
-  useEffect(() => room.current?.setFriends(friends), [friends]);
+  const greeting = useGreeting();
+  useEffect(() => room.current?.setFriends(friends, greeting), [friends, greeting]);
   const [friendsOpen, setFriendsOpen] = useState(false);
   const friendsShown = usePresence(friendsOpen);
   useEffect(() => {
@@ -140,6 +142,7 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
   const onPick = (id: string) => {
     if (id.startsWith("friend:")) {
       if (at || paying) return;
+      room.current?.greet(id.slice(7));
       return setFriendsOpen(true);
     }
     if (id === "ground") setWalked(true);
@@ -239,7 +242,7 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
                 room.current = handle;
                 setWhole(false);
                 handle.onWhole = setWhole;
-                handle.setFriends(friends);
+                handle.setFriends(friends, greeting);
                 handle.setStock(stock);
                 handle.visit(at);
                 handle.show(lifted);

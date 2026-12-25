@@ -10,6 +10,12 @@ import type { PlaceContext } from "../../skills/kit/world3d/World3D";
 import { companySpots, HALL_SPOTS, kodaSpot, SPOTS, standsOf } from "./departments";
 import { DECK, PER_STAND, buildShopRoom, type Stock } from "./shopRoom";
 
+const { hellos } = vi.hoisted(() => ({ hellos: [] as number[] }));
+vi.mock("../../skills/kit/world3d/avatar/reader", async () => {
+  const { Group } = await import("three");
+  return { createReader: async () => ({ root: new Group(), lookUp() {}, hello: (toward: number) => void hellos.push(toward), update() {}, dispose() {} }) };
+});
+
 function mall(design: StoreDesign = STORE_DEFAULTS, motion = true) {
   const avatar = { root: new three.Group(), setPose: vi.fn(), dispose: vi.fn() };
   const scene = new three.Scene();
@@ -212,6 +218,19 @@ describe("company in the mall", () => {
         if (d.id === s.place) expect(Math.hypot(kodaSpot(d).x - s.x, kodaSpot(d).z - s.z), name).toBeGreaterThan(0.5);
       }
     }
+  });
+
+  it("Koda greets a buddy across the shop, and again on coming to their stand", async () => {
+    const { place, run } = mall();
+    hellos.length = 0;
+    const onMeet = vi.fn();
+    place.setFriends([{ id: "dara", name: "Dara", avatar: "fox", items: [], place: "hat" }], { one: (n) => n, all: "all", back: "Hello!", onMeet });
+    await run(9);
+    expect(onMeet).toHaveBeenCalledTimes(1);
+    place.visit("hat");
+    await run(11);
+    expect(onMeet).toHaveBeenCalledTimes(2);
+    expect(hellos).toHaveLength(2);
   });
 
   it("shows the whole shop and comes back to Koda", () => {
