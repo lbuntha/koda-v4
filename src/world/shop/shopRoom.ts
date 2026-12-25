@@ -7,6 +7,7 @@ import { createActor } from "../../skills/kit/world3d/avatar/actor";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
 import { buildGarment } from "../../skills/kit/world3d/avatar/garments";
 import { bake } from "../../skills/kit/world3d/bake";
+import { buildScooterPiece } from "../../skills/kit/world3d/props/scooter";
 import { disposeTree } from "../../skills/kit/world3d/avatar/loadAvatar";
 import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
 import { buildPottedPlant } from "../../skills/kit/world3d/props/readingNook";
@@ -317,8 +318,15 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
         add(face, new SphereGeometry(0.014, 10, 8), d.colour, side * 0.036, 0.01, 0.04, flat);
       }
     } else {
-      const mark = buildGarment(d.id, "#ffffff", SIGNS[d.id], d.id === "glasses" ? 0.34 : 0.26);
+      const mark = d.id === "ride" ? buildScooterPiece(three, "#ffffff", 0.3) : buildGarment(d.id, "#ffffff", SIGNS[d.id], d.id === "glasses" ? 0.34 : 0.26);
       mark.position.set(0, STAND.h + 0.12, 0.16);
+      if (d.id === "ride") {
+        mark.children[0].rotation.y = Math.PI / 2;
+        mark.traverse((m) => {
+          const paint = (m as Mesh).material as MeshStandardMaterial | undefined;
+          if (paint) paint.vertexColors = false;
+        });
+      }
       mark.scale.z = 0.35;
       mark.traverse((m) => ((m as Mesh).castShadow = false));
       stand.add(mark);
@@ -350,6 +358,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
   };
 
   const buildPiece = (item: Stock): Group => {
+    if (item.kind === "ride") return buildScooterPiece(three, item.value, 0.5);
     if (item.kind !== "companion") return buildGarment(item.kind as Wearable, item.value, item.style, item.kind === "glasses" ? 0.42 : 0.44);
     /* A character: its picture in a round frame. */
     const g = new three.Group();
@@ -398,7 +407,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
     holder.position.set(((cell % COLS) - (COLS - 1) / 2) * 0.56, SHELVES[row], 0);
     const piece = buildPiece(item);
     /* Hats and shoes stand at an angle, as a shop sets them: from straight ahead a brim is only a line. */
-    const rest = { y: 0, z: 0.02, yaw: item.kind === "hat" || item.kind === "shoes" ? 0.55 : 0 };
+    const rest = { y: 0, z: 0.02, yaw: item.kind === "ride" ? 0.95 : item.kind === "hat" || item.kind === "shoes" ? 0.55 : 0 };
     if (item.kind === "hat") piece.children[0].rotation.x = 0.22;
     piece.rotation.y = rest.yaw;
     rest.y = 0.005 - new three.Box3().setFromObject(piece).min.y;
@@ -597,6 +606,13 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
   };
   const clearTheView = () => {
     const d = !withKoda && here && departmentOf(here);
+    /* From a narrow phone the view stands so far back that it is behind the escalator. */
+    const shown = !d || d.floor !== 0 || d.x > RIDE.x || camera.position.x < RIDE.x - RIDE.w / 2 - 0.15;
+    if (shown !== escalator.visible) {
+      escalator.visible = shown;
+      if (shown) targets.set("escalator", escalator);
+      else targets.delete("escalator");
+    }
     for (const s of standing) {
       /* Who is at this stand stays beside Koda. */
       if (!d || s.floor !== d.floor || s.place === d.id) {

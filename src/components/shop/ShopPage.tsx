@@ -5,6 +5,7 @@ import { kodaAvatarId } from "../../lib/kodaAvatarIds";
 import { outfitFromItems, WEARABLES, isWearable } from "../../lib/wardrobe";
 import { OutfitPreview, WearableIcon } from "./OutfitPreview";
 import { TryOnRoom } from "./TryOnRoom";
+import { ScooterPicture } from "./ScooterPicture";
 import { canTryOn } from "./useDressUp";
 import { Check, ChevronRight, Store, ChevronLeft, Gift, Shirt, Ticket } from "lucide-react";
 
@@ -52,7 +53,10 @@ import { useStreakOn } from "../../lib/streak";
  * Phone first: one column of sections, the balance always at the top.
  */
 
-const SECTIONS: ShopKind[] = ["freeze", "frame", "banner", "avatar", "companion", ...WEARABLES];
+const SECTIONS: ShopKind[] = ["freeze", "frame", "banner", "avatar", "companion", "ride", ...WEARABLES];
+
+/** Always one in use: another is chosen instead of taking this one off. */
+const kept = (slot: ShopKind) => slot === "avatar" || slot === "companion" || slot === "ride";
 
 /** What an item looks like, on its own. */
 /** A collection's name in the child's language, or its Art category made readable. */
@@ -64,6 +68,7 @@ export function useCollectionName(): (col: ShopCollection) => string {
 
 export function ShopItemPicture({ item, avatarSeed, name }: { item: ShopItem; avatarSeed?: string; name: string }) {
   if (item.kind === "companion") return <KodaFace avatar={kodaAvatarId(item.value)} size={96} />;
+  if (item.kind === "ride") return <ScooterPicture tone={item.value} />;
   if (isWearable(item.kind)) return <WearableIcon kind={item.kind} color={item.value} style={item.style} />;
   if (item.kind === "freeze") {
     return (
@@ -446,7 +451,7 @@ export function ShopPage({
           {mine.length === 0 && held === 0 ? (
             <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">{t("shop.nothingYet")}</p>
           ) : null}
-          {(["frame", "banner", "avatar", "companion", ...WEARABLES] as const).map((slot) => {
+          {(["frame", "banner", "avatar", "companion", "ride", ...WEARABLES] as const).map((slot) => {
             const items = mine.filter((it) => KINDS[it.kind].slot === slot);
             if (!items.length) return null;
             const worn = wornItem(learner, slot);
@@ -475,12 +480,12 @@ export function ShopPage({
                           </UIButton>
                         ) : null}
                         {wearing ? (
-                          <UIButton size="sm" variant="secondary" fullWidth disabled={slot === "avatar" || slot === "companion"} onClick={() => wearItem(learner, slot, null)}>
-                            {slot === "avatar" || slot === "companion" ? t("shop.wearing") : t("shop.takeOff")}
+                          <UIButton size="sm" variant="secondary" fullWidth disabled={kept(slot)} onClick={() => wearItem(learner, slot, null)}>
+                            {t(slot === "ride" ? "shop.ride.using" : kept(slot) ? "shop.wearing" : "shop.takeOff")}
                           </UIButton>
                         ) : (
                           <UIButton size="sm" fullWidth onClick={() => wear(item)}>
-                            {t("shop.wear")}
+                            {t(slot === "ride" ? "shop.ride.use" : "shop.wear")}
                           </UIButton>
                         )}
                       </li>

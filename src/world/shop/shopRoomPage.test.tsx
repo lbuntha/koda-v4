@@ -31,7 +31,7 @@ beforeEach(() => {
   shopServer.purchases = 0;
 });
 const setup = (online?: never) => {
-  const on = { onBack: vi.fn(), onMore: vi.fn(), onLearn: vi.fn(), onSpot: vi.fn() };
+  const on = { onBack: vi.fn(), onRide: vi.fn(), onMore: vi.fn(), onLearn: vi.fn(), onSpot: vi.fn() };
   return { ...on, ...render(<ShopRoomPage learner="mia" online={online} {...on} />) };
 };
 const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
@@ -54,6 +54,21 @@ it("tries on for free, buys once, and puts it on", async () => {
   expect(wornItem("mia", "hat")?.id).toBe("look-party-hat");
   expect(screen.getByRole("status").textContent).toContain("Party hat");
   expect(screen.getByRole("button", { name: /Party hat, Yours/ })).toBeTruthy();
+});
+
+it("sells a scooter, and takes the child outside to ride it", async () => {
+  CoinLedger.earn("mia", { coins: 600, why: "test" });
+  const { onRide } = setup();
+  tap(/^Scooters/);
+  expect(screen.queryByTestId("shop-go-ride")).toBeNull();
+  tap(/Blue scooter, 500/);
+  tap("Buy");
+  fireEvent.click(screen.getByTestId("shop-confirm"));
+  await settle();
+  await waitFor(() => expect(wornItem("mia", "ride")?.id).toBe("scooter-sky"));
+  expect(CoinLedger.balance("mia")).toBe(100);
+  fireEvent.click(screen.getByTestId("shop-go-ride"));
+  expect(onRide).toHaveBeenCalledOnce();
 });
 
 it("says how many coins are missing, and leads to a lesson to earn them", () => {

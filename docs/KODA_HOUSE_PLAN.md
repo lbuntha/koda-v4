@@ -213,7 +213,7 @@ To move a place, change its `x` or its `street` in `sites`. A new district is a 
 | H1 | Out of the front door and on along the street: one scene, one camera | Built |
 | H2 | Home opens on the street itself, and a small map shows every place | Next |
 | H3 | The Library and the Shop look outside like they do inside: three floors, two floors | Built, with every other place |
-| H5 | Koda rides a scooter or a bike to the library or anywhere else | Later, low priority (owner, 2026-12-24). The ride is built (`props/scooter.ts`, `setRiding` in the City); still to do: sell it in the Shop for coins (kind `ride`), then show the button (`rideButton` in `useRunMode`) to a child who owns one |
+| H5 | Koda rides a scooter in the City | **Built 2026-12-25.** Four scooters in the Shop (kind `ride`, 500 coins each, on the "Scooters" stand); a child who owns one gets the scooter button in the City. Riding is a kit tool (`activities/riding.ts`: scooter, helmet, push and glide, lamp at night). Later: a bike, and scooter activities in the garden |
 | H4 | New neighbourhoods go on for ever around the centre | SC16 (Kakada, K2 to K6): the centre of that endless city is this map |
 
 Friends' visits, knocking and the front door stay as they are. Study is never behind a walk: the day's plan is one tap away everywhere.

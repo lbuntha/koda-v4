@@ -31,8 +31,8 @@ describe("Shop Studio", () => {
     ShopAPI.update({ items: [freeze, hat, frame, ...rest] });
     render(<ShopStudioPage />);
     const tab = screen.getByRole("tab", { name: /Single Items/ });
-    expect(tab.textContent).toContain("9");
-    expect(screen.getByText("Single items on sale").parentElement?.textContent).toContain("9");
+    expect(tab.textContent).toContain("13");
+    expect(screen.getByText("Single items on sale").parentElement?.textContent).toContain("13");
     fireEvent.click(tab);
     expect(screen.queryByTestId("admin-shop-wear-blue-hat")).toBeNull();
     const row = screen.getByTestId("admin-shop-streak-freeze");
@@ -70,7 +70,7 @@ describe("Shop Studio", () => {
     expect(within(page).getByText("Open")).toBeTruthy();
     expect(within(page).getByText("Collections on sale").parentElement?.textContent).toContain("1");
     expect(within(page).getByText("Pictures on sale").parentElement?.textContent).toContain("6");
-    expect(within(page).getByText("Single items on sale").parentElement?.textContent).toContain("9");
+    expect(within(page).getByText("Single items on sale").parentElement?.textContent).toContain("13");
     expect(screen.getByTestId("admin-collection-col-achievement-critters")).toBeTruthy();
   });
 

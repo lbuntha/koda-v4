@@ -11,6 +11,7 @@ import type { PlanStep } from "../../lib/todayPlan";
 import { GlassPanel } from "../../skills/kit/world3d/ui/GlassPanel";
 import { GLASS_TEXT, glassTile } from "../../skills/kit/world3d/ui/glass";
 import { useRunMode } from "../../skills/kit/world3d/ui/useRunMode";
+import { useWornItem } from "../../lib/shop";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DoorOpen, ListChecks, MapPin, Moon, PartyPopper } from "lucide-react";
 import { formatDate, useT } from "../../lib/i18n";
@@ -98,7 +99,8 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const { t, language } = useT();
   const avatar = useKodaAvatar();
   const outfit = useOutfit(learner, avatar);
-  const { bindRun, runButton, toggleRun, runSpeech } = useRunMode();
+  const scooter = useWornItem(learner, "ride")?.value;
+  const { bindRun, runButton, rideButton, toggleRun, runSpeech } = useRunMode(scooter);
   const city = useRef<CityHandle | null>(null);
   useEffect(() => {
     const wake = () => {
@@ -550,7 +552,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               />
             )}
             {/* Hidden under an open panel, like Places: on phones they covered the plan card. */}
-            {!focusOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}</ZoomButtons>}
+            {!focusOpen && <ZoomButtons onZoom={(f) => city.current?.zoom(f)} inLabel={t("world.city.zoomIn")} outLabel={t("world.city.zoomOut")}>{runButton}{rideButton}</ZoomButtons>}
             {!hidePlaces && <div data-world-hud className="absolute right-3 z-20" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
               <FloatingButton label={t("world.city.places")} icon={<MapPin className="size-6" aria-hidden />} open={wondering} onClick={() => (wondering ? setWondering(false) : wonder())} />
             </div>}

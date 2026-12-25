@@ -159,3 +159,14 @@ async def test_a_house_grows_in_order_once_each_and_at_the_owners_price(client, 
     r = await buy(client, auth(child), mia, "house-study")
     assert (r.json()["price"], r.json()["body"]["spent"]) == (90, 390)
     assert (await buy(client, auth(child), mia, "house-bedroom")).json()["error"]["code"] == "not_for_sale"
+
+
+async def test_a_scooter_is_sold_even_from_a_catalogue_saved_before_it_and_kept(client, signup_body, db):
+    _, mia, child = await family_with_child(client, signup_body)
+    await rich(client, child, mia, earned=1200)
+    first = await buy(client, auth(child), mia, "scooter-violet")
+    assert first.status_code == 200, first.text
+    assert first.json()["price"] == 500
+    assert (await buy(client, auth(child), mia, "scooter-violet")).json()["error"]["code"] == "owned"
+    assert (await buy(client, auth(child), mia, "scooter-sky")).status_code == 200
+    assert (await buy(client, auth(child), mia, "scooter-rose")).json()["error"]["code"] == "short"

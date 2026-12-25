@@ -27,7 +27,10 @@ from app.services.coin_ledger import HISTORY_KEPT, num
 from app.services.dress_up import SLOTS, available, sale_allowed
 
 SHOP_DEVICE = "shop"
-KEPT_KINDS = {"companion", "hat", "hair", "glasses", "bag", "top", "pants", "shoes", "frame", "banner", "avatar", "furniture", "house"}
+KEPT_KINDS = {
+    *("companion", "hat", "hair", "glasses", "bag", "top", "pants", "shoes"),
+    *("frame", "banner", "avatar", "furniture", "house", "ride"),
+}
 
 #: Room furniture: one item per styled piece (value `shape:style`), priced by size.
 #: The same list as the app's `FURNITURE_ITEMS`. Sold even from a catalogue the
@@ -102,8 +105,18 @@ WEAR_ITEMS: list[dict[str, Any]] = [
     {"id": f"look-{look}-{kind}", "kind": kind, "style": style, "value": colour, "price": price}
     for look, kind, style, colour, price in WEAR_GOODS
 ]
+#: What a child rides in Koda City: (id, colour, price). The same rows as the app's `RIDES` (lib/rideGoods.ts).
+RIDE_GOODS = (
+    ("scooter-violet", "#7c3aed", 500),
+    ("scooter-sky", "#0284c7", 500),
+    ("scooter-rose", "#e11d48", 500),
+    ("scooter-emerald", "#059669", 500),
+)
+RIDE_ITEMS: list[dict[str, Any]] = [
+    {"id": key, "kind": "ride", "value": colour, "price": price} for key, colour, price in RIDE_GOODS
+]
 #: Sold even when missing from a catalogue saved before they existed.
-ALWAYS_SOLD = [*FURNITURE_ITEMS, *HOUSE_ITEMS, *WEAR_ITEMS]
+ALWAYS_SOLD = [*FURNITURE_ITEMS, *HOUSE_ITEMS, *WEAR_ITEMS, *RIDE_ITEMS]
 
 #: The shop a deployment starts with: the same list as the app's `SHOP_DEFAULTS`.
 SHIPPED_ITEMS: list[dict[str, Any]] = [

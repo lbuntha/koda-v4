@@ -431,12 +431,12 @@ export default function App() {
     setMallFrom(from);
     setActiveTab("shop-room");
   };
-  const leaveMall = () => {
-    if (mallFrom === "koda-city") {
+  const leaveMall = (to: TabId = mallFrom) => {
+    if (to === "koda-city") {
       setCityFrom("shop");
       setCityTo(undefined);
-    } else if (mallFrom === "koda-home") setHomeStart(null);
-    setActiveTab(mallFrom);
+    } else if (to === "koda-home") setHomeStart(null);
+    setActiveTab(to);
   };
   useEffect(() => {
     if (activeTab !== "shop" && activeTab !== "shop-room") setShopFromMall(false);
@@ -1765,7 +1765,8 @@ export default function App() {
               <ShopRoomPage
                 key={session.learnerId}
                 learner={session.learnerId}
-                onBack={leaveMall}
+                onBack={() => leaveMall()}
+                onRide={() => leaveMall("koda-city")}
                 online={online}
                 onSpot={setMallSpot}
                 onLearn={() => setActiveTab("home")}

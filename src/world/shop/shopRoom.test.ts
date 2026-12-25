@@ -39,7 +39,7 @@ function mall(design: StoreDesign = STORE_DEFAULTS, motion = true) {
     const { x, z } = avatar.root.position;
     return { x: x * avatar.root.parent!.scale.x, z: z * avatar.root.parent!.scale.x, y: p ? p.y - 1.2 : NaN };
   };
-  return { place, scene, run, at, view, avatar };
+  return { place, scene, run, at, view, avatar, camera: ctx.camera };
 }
 const hats = (n: number): Stock[] => Array.from({ length: n }, (_, i) => ({ id: `h${i}`, kind: "hat", value: "#2563eb", tag: "10", owned: false }));
 
@@ -139,6 +139,19 @@ describe("the mall", () => {
     expect([...place.pickables().keys()].some((k) => k.startsWith("item:"))).toBe(false);
   });
 
+  it("takes the escalator out of the way when the view of a stand is behind it, and brings it back", async () => {
+    const { place, camera, run } = mall();
+    await run(4);
+    place.visit("ride");
+    await run(6);
+    camera.position.x = 3;
+    await run(0.1);
+    expect(place.pickables().has("escalator")).toBe(false);
+    place.visit(null);
+    await run(0.1);
+    expect(place.pickables().has("escalator")).toBe(true);
+  });
+
   it("leaves nothing behind", () => {
     const { place, scene } = mall();
     place.dispose();
@@ -152,7 +165,7 @@ describe("the owner's design", () => {
     expect(one.map((s) => s.id)).not.toContain("hat");
     expect(one[0]).toMatchObject({ id: "glasses", x: SPOTS[0][0].x });
     const up = standsOf({ ...STORE_DEFAULTS, stands: STORE_DEFAULTS.stands.map((s) => ({ ...s, floor: 1 as const })) });
-    expect(up).toHaveLength(8);
+    expect(up).toHaveLength(STORE_DEFAULTS.stands.length);
     expect(up.filter((s) => s.floor === 1)).toHaveLength(SPOTS[1].length);
   });
 
@@ -161,7 +174,7 @@ describe("the owner's design", () => {
     const fixed = sanitiseStore({ look: "neon", music: "metal", stands: [{ id: "shoes", floor: 7, colour: "red" }, { id: "cars" }, { id: "shoes" }] });
     expect(fixed.look).toBe("violet");
     expect(fixed.music).toBe("stroll");
-    expect(fixed.stands.map((s) => s.id)).toEqual(["shoes", "hat", "glasses", "top", "hair", "pants", "companion", "bag"]);
+    expect(fixed.stands.map((s) => s.id)).toEqual(["shoes", "hat", "glasses", "top", "hair", "ride", "pants", "companion", "bag"]);
     expect(fixed.stands[0]).toEqual(STORE_DEFAULTS.stands.find((s) => s.id === "shoes"));
   });
 });

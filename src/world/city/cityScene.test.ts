@@ -1062,7 +1062,7 @@ it("crosses to Riverside and comes all the way back", async () => {
 it("rides a scooter: quicker, standing still on the deck, and left outside at a door", async () => {
   const time = async (ride: boolean) => {
     const { city: c, avatar, ctx } = city(true, { from: "home", visitors: [] });
-    c.setRiding(ride);
+    c.setRiding(ride ? "#0284c7" : null);
     let settled = false, frames = 0;
     void c.walkTo("shop").then(() => (settled = true));
     for (; frames < 6000 && !settled; frames++) {
@@ -1088,7 +1088,7 @@ it("rides a scooter: quicker, standing still on the deck, and left outside at a 
   expect(wheels.scooter!.visible).toBe(true);
   const door = doorFront(CITY_PLACES.find((p) => p.id === "shop")!, 0);
   expect(wheels.scooter!.position.z).toBeGreaterThan(door.z + 0.4);
-  wheels.c.setRiding(false);
+  wheels.c.setRiding(null);
   for (let i = 0; i < 60; i++) wheels.c.update(1 / 60, i / 60);
   expect(wheels.scooter!.visible).toBe(false);
   wheels.c.dispose();

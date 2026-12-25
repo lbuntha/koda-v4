@@ -4,6 +4,7 @@ import { KODA_MODEL_URLS } from "../../../../assets/models/kodaModelUrls";
 import { usesPikoRig, type KodaAvatarId } from "../../../../lib/kodaAvatarIds";
 import { squash as squashAt } from "../physics";
 import { AVATAR_CLOTHES } from "./clothes";
+import type { Kick } from "./body";
 import type { AvatarPose } from "./rig";
 
 export interface AvatarPoseInput extends Partial<AvatarPose> {
@@ -24,6 +25,8 @@ export interface AvatarPoseInput extends Partial<AvatarPose> {
   roll?: number;
   /** Body twist about the vertical axis in radians. */
   twist?: number;
+  /** One foot pushes a scooter along. */
+  kick?: Kick;
   /** 0 standing … 1 sitting: legs swing out in front at the hips. */
   sit?: number;
   /** 0 standing … 1 lying on its back: the body tips back about the feet (the place turns it). */
@@ -95,7 +98,7 @@ export async function loadKodaAvatar(
     setPose(pose) {
       const stride = pose.stride ?? 0;
       rig?.({ stride, blink: pose.blink ?? 0, delight: pose.delight ?? 0, wave: pose.wave ?? 0, landing: pose.landing ?? 0, talk: pose.talk ?? 0, yawn: pose.yawn ?? 0, point: pose.point ?? 0, hold: pose.hold ?? 0, arms: pose.arms, armsBy: pose.armsBy });
-      root.position.y = (pose.jump ?? 0) + walk(stride, pose.swing, pose.sit ?? 0);
+      root.position.y = (pose.jump ?? 0) + walk(stride, pose.swing, pose.sit ?? 0, pose.kick);
       /* Tip back about the feet; YXZ so a place's own turn (yaw) on this root still comes first. */
       root.rotation.order = "YXZ";
       root.rotation.x = -(pose.lie ?? 0) * Math.PI * 0.5;

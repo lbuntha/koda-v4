@@ -8631,7 +8631,16 @@
       }
     },
     "resetStarter": "Restore starter outfit",
+    "ride": {
+      "buy": "Buy",
+      "use": "Ride this one",
+      "using": "This is your scooter",
+      "won": "Your new {name}! Ride it in Koda City.",
+      "go": "Go for a ride",
+      "hint": "Tap a scooter to look at it."
+    },
     "kinds": {
+      "ride": "Scooters",
       "furniture": "Room furniture",
       "pants": "Pants",
       "shoes": "Shoes",
@@ -8647,6 +8656,7 @@
       "bag": "Bags"
     },
     "kindNotes": {
+      "ride": "Koda rides it around Koda City.",
       "pants": "Wear these on Koda’s 3D adventures.",
       "shoes": "Choose shoes for your 3D character.",
       "freeze": "Keeps your streak safe if you miss a day.",
@@ -9502,6 +9512,7 @@
     },
     "loading": "Loading",
     "letsRide": "Let's ride!",
+    "bell": "Ring the bell",
     "scooter": "Scooter",
     "hello": {
       "one": "Oh! Hello, {name}!",

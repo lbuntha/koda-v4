@@ -16,6 +16,7 @@
  */
 
 import { HOUSE_ITEMS } from "./houseParts";
+import { RIDE_ITEMS } from "./rideGoods";
 import { WEAR_ITEMS } from "./wearGoods";
 import { sanitiseStore, type StoreDesign } from "./storeDesign";
 import { KODA_AVATAR_IDS, type KodaAvatarId } from "./kodaAvatarIds";
@@ -32,7 +33,7 @@ import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank, streakOn } from "./streak";
 import { artLibrarySnapshot, useArtLibrary } from "../assets/svg/useArt";
 
-export type ShopKind = "companion" | "freeze" | "banner" | "frame" | "avatar" | "furniture" | "house" | Wearable;
+export type ShopKind = "companion" | "freeze" | "banner" | "frame" | "avatar" | "furniture" | "house" | "ride" | Wearable;
 
 type WearSlot = Exclude<ShopKind, "freeze" | "furniture" | "house">;
 
@@ -52,6 +53,8 @@ export const KINDS: Record<ShopKind, KindRule> = {
   top: { keep: true, slot: "top" },
   pants: { keep: true, slot: "pants" },
   shoes: { keep: true, slot: "shoes" },
+  /* Ridden in Koda City; the chosen one is the one Koda takes. */
+  ride: { keep: true, slot: "ride" },
   freeze: { keep: false },
   banner: { keep: true, slot: "banner" },
   frame: { keep: true, slot: "frame" },
@@ -175,6 +178,9 @@ export interface ShopConfig {
   rewards: RewardsRule;
 }
 
+/** Sold in the 3D shop under the dress-up rules: clothes, characters and rides. */
+export const onAStand = (kind: string): kind is Wearable | "companion" | "ride" => isWearable(kind) || kind === "companion" || kind === "ride";
+
 /** Wardrobe manages wearables, and the Room Studio furniture, separately from the Single Items list. */
 export const isSingleItem = (item: ShopItem) => !isWearable(item.kind) && item.kind !== "furniture" && item.kind !== "house" && item.kind !== "companion";
 
@@ -198,6 +204,7 @@ export const SHOP_DEFAULTS: ShopConfig = {
     ...FURNITURE_ITEMS,
     ...HOUSE_ITEMS,
     ...WEAR_ITEMS,
+    ...RIDE_ITEMS,
   ],
 };
 
@@ -218,12 +225,12 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   if (typeof r.id !== "string" || !ID.test(r.id)) return null;
   if (!r.kind || !(r.kind in KINDS)) return null;
   const price = Math.round(Number(r.price));
-  const dress = isWearable(r.kind) || r.kind === "companion";
+  const dress = onAStand(r.kind);
   if (r.access !== undefined && (!dress || !["paid", "free"].includes(r.access))) return null;
   if (r.access === "free" ? r.price !== 0 : !Number.isFinite(price) || price < 1 || price > 5000) return null;
   if (r.kind === "companion" && !KODA_AVATAR_IDS.includes(r.value as KodaAvatarId)) return null;
   const value = typeof r.value === "string" ? r.value.trim().slice(0, 80) : "";
-  if (isWearable(r.kind) && !/^#[0-9a-f]{6}$/i.test(value)) return null;
+  if ((isWearable(r.kind) || r.kind === "ride") && !/^#[0-9a-f]{6}$/i.test(value)) return null;
   if (r.kind === "frame" && !(FRAME_COLOURS as readonly string[]).includes(value)) return null;
   if ((r.kind === "banner" || r.kind === "avatar") && !value) return null;
   if (r.kind === "house" && !HOUSE_ITEMS.some((it) => it.id === r.id && it.value === value)) return null;
@@ -333,7 +340,7 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     if (items.length >= MAX_ITEMS) break;
   }
   /* Furniture and looks came after many owners saved their shop: a shipped piece missing from the saved list is still for sale. */
-  for (const it of [...FURNITURE_ITEMS, ...HOUSE_ITEMS, ...WEAR_ITEMS]) {
+  for (const it of [...FURNITURE_ITEMS, ...HOUSE_ITEMS, ...WEAR_ITEMS, ...RIDE_ITEMS]) {
     if (seen.has(it.id) || items.length >= MAX_ITEMS) continue;
     seen.add(it.id);
     items.push(it);
@@ -576,7 +583,7 @@ export const priceOf = (item: ShopItem): number => (item.kind === "freeze" ? Coi
 
 /** For sale to a child of this age (unknown age: everything not age-limited, and the rest too). */
 function dressSale(item: ShopItem, access?: boolean) {
-  if (!isWearable(item.kind) && item.kind !== "companion") return true;
+  if (!onAStand(item.kind)) return true;
   const flags = config.dressUp ?? dressDefaults;
   return flags.enabled && !flags.maintenance && (!flags.testOnly || access === true) &&
     (item.access === "free" || (flags.purchases && (item.kind !== "companion" || flags.characters)));
@@ -706,7 +713,7 @@ export async function buyItem(learner: string, item: ShopItem, shareId?: string)
         token,
         body: {
           learnerId: learner, itemId: item.id, ...(shareId ? { shareId } : {}),
-          ...(isWearable(item.kind) || item.kind === "companion" || item.kind === "house" ? { expectedPrice: item.price } : {}),
+          ...(onAStand(item.kind) || item.kind === "house" ? { expectedPrice: item.price } : {}),
         },
         timeoutMs: 12_000,
       }),

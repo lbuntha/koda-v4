@@ -3,6 +3,7 @@ import { BookOpen, Shirt, Music2, ShoppingBag, Sparkles, Store, UserRound, Volum
 import { KodaFace } from "../../components/KodaFace";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { TryOnRoom } from "../../components/shop/TryOnRoom";
+import { ScooterPicture } from "../../components/shop/ScooterPicture";
 import { WearableIcon } from "../../components/shop/WearableIcon";
 import { useItemName } from "../../components/shop/itemName";
 import { useDressUp, type Piece, type Slot } from "../../components/shop/useDressUp";
@@ -21,6 +22,7 @@ import { GlassPeekCard, PEEK_ITEM, PEEK_ROW } from "../../skills/kit/world3d/ui/
 import { GlassSwitch } from "../../skills/kit/world3d/ui/GlassSwitch";
 import { GLASS_TEXT, glassTile } from "../../skills/kit/world3d/ui/glass";
 import { usePresence } from "../../skills/kit/world3d/ui/usePresence";
+import { takeScooter } from "../../skills/kit/world3d/ui/useRunMode";
 import { useOutfit } from "../useOutfit";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
@@ -37,7 +39,7 @@ import { buildShopRoom, type ShopRoomHandle, type Stock } from "./shopRoom";
 /** A department's little picture: the thing itself, in the sign's colour. */
 function DepartmentIcon({ id, colour, className }: { id: Slot; colour: string; className: string }) {
   return <span aria-hidden style={{ color: colour }} className={`block shrink-0 [&_svg]:!bg-transparent ${className}`}>
-    {id === "companion" ? <UserRound className="size-full" /> : <WearableIcon kind={id} color={colour} />}
+    {id === "companion" ? <UserRound className="size-full" /> : id === "ride" ? <ScooterPicture tone={colour} /> : <WearableIcon kind={id} color={colour} />}
   </span>;
 }
 
@@ -48,9 +50,11 @@ function DepartmentIcon({ id, colour, className }: { id: Slot; colour: string; c
  * checks. Everything that is not worn (frames, banners, gifts) is on the
  * Shop page, one tap away.
  */
-export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot }: {
+export function ShopRoomPage({ learner, onBack, onRide, onMore, onLearn, online, onSpot }: {
   learner: string;
   onBack(): void;
+  /** Out into the City, on the scooter. */
+  onRide(): void;
   /** The Shop page: frames, banners, sharing, rewards. */
   onMore(): void;
   /** Not enough coins: to Home and today's lessons, where coins are earned. */
@@ -62,7 +66,7 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
 }) {
   const { t } = useT();
   const name = useItemName();
-  const closet = useDressUp(learner, "shop");
+  const closet = useDressUp(learner, "shop", undefined, true);
   const { selected, reviewing, paying, success, draft, balance, sale, mine } = closet;
   const worn = useOutfit(learner, closet.avatar);
   const outfit = { ...worn, ...closet.outfit };
@@ -156,6 +160,15 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
 
   const others = selected ? [...draft.values()].filter((it) => it.id !== selected.id && !closet.wearing(it)) : [];
 
+  /* Riding has its own words, and starts outside. */
+  const word = (it: Piece, key: "buyWear" | "claim" | "won" | "wear" | "wearing" | "remove", vars?: Record<string, string>) =>
+    it.kind !== "ride" ? t(`shop.tryOn.${key}`, vars)
+      : t(`shop.ride.${key === "won" ? "won" : key === "wear" ? "use" : key === "wearing" || key === "remove" ? "using" : "buy"}`, vars);
+  const goRiding = () => {
+    takeScooter();
+    onRide();
+  };
+
   const panel = (id: Slot) => {
     const things = all.filter((it) => it.kind === id);
     const it = selected?.kind === id ? selected : undefined;
@@ -171,7 +184,7 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
           <div className="flex gap-2">
             <GlassButton big className="flex-1" disabled={paying} onClick={closet.cancel}>{t("shop.notNow")}</GlassButton>
             <GlassButton primary big className="flex-[2]" data-testid="shop-confirm" aria-busy={paying} disabled={paying || !closet.online || balance < it.price}
-              onClick={() => void closet.confirm()}>{t(it.price ? "shop.tryOn.buyWear" : "shop.tryOn.claim")}</GlassButton>
+              onClick={() => void closet.confirm()}>{word(it, it.price ? "buyWear" : "claim")}</GlassButton>
           </div>
         </div>
       );
@@ -184,7 +197,7 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
               <button type="button" aria-pressed={it?.id === x.id} onClick={() => look(x)} aria-label={`${name(x)}, ${has.has(x.id) ? t("shop.room.yours") : tag(x)}`}
                 className={`${glassTile(it?.id === x.id)} flex w-full flex-col items-center gap-1 px-2 pb-2 pt-1.5`}>
                 <span className="grid size-14 place-items-center [&_svg]:!bg-transparent">
-                  {x.kind === "companion" ? <KodaFace avatar={kodaAvatarId(x.value)} size={52} /> : <WearableIcon kind={x.kind} color={x.value} style={x.style} />}
+                  {x.kind === "companion" ? <KodaFace avatar={kodaAvatarId(x.value)} size={52} /> : x.kind === "ride" ? <ScooterPicture tone={x.value} /> : <WearableIcon kind={x.kind} color={x.value} style={x.style} />}
                 </span>
                 <span className={`flex items-center gap-1 text-xs font-black tabular-nums ${has.has(x.id) ? "text-emerald-800" : "text-ink"}`}>
                   {has.has(x.id) ? t("shop.room.yours") : x.price ? <><UIRewardIcon kind="coins" size={14} />{num(x.price)}</> : t("shop.tryOn.free")}
@@ -196,11 +209,12 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
         <div aria-live="polite" className="space-y-2">
           {closet.error && <p role="alert" className="text-sm font-bold text-rose-700">{t(`shop.refused.${closet.error}`)}</p>}
           {success ? (
-            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-100/80 p-3 text-center text-sm font-bold text-emerald-900"><Sparkles aria-hidden className="size-4 shrink-0" />{t("shop.tryOn.won", { name: name(success) })}</p>
-          ) : !it ? <p className={`${GLASS_TEXT} text-center`}>{t("shop.tryOn.hint")}</p>
+            <p role="status" className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-100/80 p-3 text-center text-sm font-bold text-emerald-900"><Sparkles aria-hidden className="size-4 shrink-0" />{word(success, "won", { name: name(success) })}</p>
+          ) : !it ? <p className={`${GLASS_TEXT} text-center`}>{t(id === "ride" ? "shop.ride.hint" : "shop.tryOn.hint")}</p>
+          : it.kind === "ride" && closet.wearing(it) ? <p className={`${GLASS_TEXT} text-center`}>{word(it, "wearing")}</p>
           : has.has(it.id) ? (
             <GlassButton primary big wide disabled={closet.wearing(it) && it.kind === "companion"} onClick={() => closet.equip(it, closet.wearing(it))}>
-              {t(closet.wearing(it) ? (it.kind === "companion" ? "shop.tryOn.wearing" : "shop.tryOn.remove") : "shop.tryOn.wear")}
+              {word(it, closet.wearing(it) ? (it.kind === "companion" ? "wearing" : "remove") : "wear")}
             </GlassButton>
           ) : !closet.online ? <p className={`${GLASS_TEXT} text-center`}>{t("shop.refused.offline")}</p>
           : (
@@ -213,6 +227,9 @@ export function ShopRoomPage({ learner, onBack, onMore, onLearn, online, onSpot 
                   </div>
                 : <GlassButton primary big icon={<ShoppingBag />} onClick={closet.review}>{t(it.price ? "shop.buy" : "shop.tryOn.claim")}</GlassButton>}
             </div>
+          )}
+          {id === "ride" && mine.some((x) => closet.wearing(x) && x.id === (success ?? it)?.id) && (
+            <GlassButton primary big wide data-testid="shop-go-ride" onClick={goRiding}>{t("shop.ride.go")}</GlassButton>
           )}
         </div>
       </div>

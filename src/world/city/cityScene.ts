@@ -34,7 +34,7 @@ import type { CityEvent } from "../../skills/kit/world3d/time/events";
 import type { DayPhase, PhaseRules } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
-import { buildScooter, SCOOTER_ARMS, SCOOTER_DECK, type Scooter } from "../../skills/kit/world3d/props/scooter";
+import { createRiding, type Riding } from "../../skills/kit/world3d/activities/riding";
 import { roadRoute, validPath, type RoadPoint, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { createNearby } from "../../skills/kit/world3d/activities/nearby";
@@ -79,8 +79,8 @@ export interface CityHandle extends PlaceHandle {
   /** SC13-06: droop a place nobody has learned at for a while; false perks it up. */
   showThirst?(place: GrowingPlace, thirsty: boolean): void;
   setRunning(on: boolean): void;
-  /** On the scooter, or on foot. Koda steps off by itself at a door, a bench or the bus. */
-  setRiding(on: boolean): void;
+  /** On the scooter of this colour, or on foot (null). Koda steps off by itself at a door, a bench or the bus. */
+  setRiding(tone: string | null): void;
   /** `greeting`: what Koda and a friend say when they meet. */
   setFriends(friends: readonly CityFriend[], label: string, greeting?: Greeting): void;
   /** The child tapped this friend: Koda says hello. */
@@ -211,9 +211,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       if (decor) root.add(decor);
     }
     /* SC10-01: sky, light, lamps and stars follow the phone's clock (kit tool). */
+    let lampsLit = false;
     const bulbs = root.getObjectByName("city-lamp-bulb") as Mesh | undefined;
     const sky = createSkyLight(three, {
-      scene, hemi, sun, motion, starsParent: root, fixed: options.phase, onPhase: options.onPhase, rules: options.rules,
+      scene, hemi, sun, motion, starsParent: root, fixed: options.phase, onPhase: (phase) => { lampsLit = phase === "night" || phase === "evening"; options.onPhase?.(phase); }, rules: options.rules,
       looks: OUTDOOR_LIGHT,
       lamps: bulbs ? [bulbs.material as InstanceType<typeof three.MeshStandardMaterial>] : [],
     });
@@ -490,21 +491,13 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     let riding = false;
     /** Koda is on the way through a door. */
     let atDoor = false;
-    let scooter: Scooter | undefined;
-    const newScooter = () => {
-      const made = buildScooter(three);
-      root.add(made.root);
-      return made;
-    };
+    let scooter: Riding | undefined;
+    let scooterTone: string | undefined;
     const rideStep = (dt: number, pose: ActorPose, before: number) => {
       const up = riding && !atDoor && !exiting && !passenger && avatar.root.visible && !pose.sit && !pose.lie && pose.y - surface.height(pose) < 0.06;
       koda.setRiding(up);
-      if (!scooter) return;
-      if (up) {
-        const turn = Math.atan2(Math.sin(pose.yaw - before), Math.cos(pose.yaw - before)) / Math.max(dt, 1e-3);
-        scooter.ride(pose, pose.speed, Math.max(-1, Math.min(1, turn / 3)), dt);
-      } else scooter.park();
-      scooter.show(riding, dt, !motion);
+      scooter?.light(lampsLit);
+      return scooter?.step(dt, pose, { on: riding, up, turned: Math.atan2(Math.sin(pose.yaw - before), Math.cos(pose.yaw - before)), still: !motion });
     };
     let checkStop: ((dt: number) => void) | undefined;
     function leaveBus() {
@@ -1006,9 +999,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       showGrowth: (id, stage, pending) => displays.get(id)?.show(stage, pending),
       showThirst: (id, thirsty) => displays.get(id)?.thirst(thirsty, motion),
       setRunning: on => koda.setRunning(motion && on),
-      setRiding(on) {
-        riding = motion && on;
-        if (riding) scooter ??= newScooter();
+      setRiding(tone) {
+        riding = motion && tone !== null;
+        if (tone === null || !motion || tone === scooterTone) return;
+        scooter?.dispose();
+        scooter = createRiding(three, root, avatar, (scooterTone = tone));
       },
       frame: 1,
       /* Zoom far out to see the whole city as a map, or in close; the view may wander the city. */
@@ -1299,9 +1294,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         }
         labels.update();
         dust.update(dt);
-        rideStep(dt, pose, faced);
+        const ride = rideStep(dt, pose, faced);
         faced = pose.yaw;
-        driveAvatar(avatar, pose, pose.ride > 0 ? { jump: pose.y + pose.bob + SCOOTER_DECK * pose.ride, arms: SCOOTER_ARMS, armsBy: pose.ride * (1 - pose.delight) }
+        driveAvatar(avatar, pose, ride ? ride
           : meet ? { arms: meet.arms, armsBy: meet.armsBy, delight: Math.max(pose.delight, meet.delight), talk: meet.talk, headTurn: (pose.headTurn ?? 0) + meet.headTurn } : undefined);
       },
       dispose() {

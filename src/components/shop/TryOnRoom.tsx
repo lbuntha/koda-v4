@@ -6,6 +6,7 @@ import { kodaAvatarId } from "../../lib/kodaAvatarIds";
 import { KodaFace } from "../KodaFace";
 import { UIButton, UIRewardIcon } from "../ui";
 import { OutfitPreview, WearableIcon } from "./OutfitPreview";
+import { ScooterPicture } from "./ScooterPicture";
 import { useItemName } from "./itemName";
 import { slots, useDressUp, type ClosetTab, type Piece } from "./useDressUp";
 import "./dressUp.css";
@@ -13,6 +14,7 @@ import "./dressUp.css";
 function Picture({ item }: { item: Piece }) {
   return item.kind === "companion"
     ? <KodaFace avatar={kodaAvatarId(item.value)} size={84} className="size-full" />
+    : item.kind === "ride" ? <ScooterPicture tone={item.value} />
     : <WearableIcon kind={item.kind} color={item.value} style={item.style} />;
 }
 

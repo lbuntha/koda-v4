@@ -13,7 +13,7 @@ export type StoreLook = (typeof STORE_LOOKS)[number];
 export const STORE_MUSIC = ["stroll", "sunny", "jazz", "off"] as const;
 export type StoreMusic = (typeof STORE_MUSIC)[number];
 
-export const STORE_DEPARTMENTS = [...WEARABLES, "companion"] as const;
+export const STORE_DEPARTMENTS = [...WEARABLES, "companion", "ride"] as const;
 export type StoreDepartment = (typeof STORE_DEPARTMENTS)[number];
 
 /** 0 = the ground floor, 1 = the first floor, up the escalator. */
@@ -44,6 +44,7 @@ export const STORE_DEFAULTS: StoreDesign = {
     { id: "glasses", floor: 0, colour: "#7c3aed" },
     { id: "top", floor: 0, colour: "#059669" },
     { id: "hair", floor: 0, colour: "#be123c" },
+    { id: "ride", floor: 0, colour: "#0f766e" },
     { id: "pants", floor: 1, colour: "#4f46e5" },
     { id: "shoes", floor: 1, colour: "#db2777" },
     { id: "companion", floor: 1, colour: "#0284c7" },

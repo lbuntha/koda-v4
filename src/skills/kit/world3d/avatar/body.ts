@@ -43,6 +43,24 @@ export function legAngles(stride: number, swing: number | undefined, sit: number
 export const legDrop = (stride: number, swing: number | undefined, sit: number) =>
   swing === undefined ? 0 : WALK.legLength * (Math.cos(stride * WALK.hipAngle * (1 - sit)) - 1);
 
+/** Standing on a board: `by` 0..1. The left leg carries, the right one pushes from the front (`sweep` -1) to the back (1), and comes home lifted. */
+export interface Kick {
+  by: number;
+  sweep: number;
+  lift: number;
+}
+const KICK = { reach: 0.62, aside: 0.36, dip: 0.055 } as const;
+/** Added to the legs' own angles while a push lasts. */
+function kickAngles({ by, sweep, lift }: Kick, side: number) {
+  if (side < 0) {
+    const bend = Math.acos(1 - (KICK.dip * by) / WALK.legLength);
+    return { hip: -bend, knee: 2 * bend, foot: -bend, aside: 0 };
+  }
+  const hip = sweep * KICK.reach * by;
+  const knee = lift * 0.95 * by;
+  return { hip, knee, foot: -(hip + knee) * 0.75, aside: KICK.aside * by };
+}
+
 /** Scene units. The waist overlaps the shirt hem and the rotating thigh caps. */
 export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
   const pants = clothes.pants ?? clothes.suit;
@@ -162,14 +180,15 @@ export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
   // flat and lower the hips as the legs spread. Game jumps own their height.
   // Sitting (0..1) swings both legs forward at the hips, out in front like a
   // toddler on a stool; the feet stay in line with the legs (toes up).
-  return (stride: number, swing?: number, sit = 0) => {
+  return (stride: number, swing?: number, sit = 0, kick?: Kick) => {
     for (const { hip, knee, foot, side } of legs) {
       const turn = legAngles(stride, swing, sit, side);
-      hip.rotation.x = turn.hip;
-      knee.rotation.x = turn.knee;
-      foot.rotation.x = turn.foot;
+      const push = kick && kickAngles(kick, side);
+      hip.rotation.set(turn.hip + (push?.hip ?? 0), 0, side * (push?.aside ?? 0));
+      knee.rotation.x = turn.knee + (push?.knee ?? 0);
+      foot.rotation.x = turn.foot + (push?.foot ?? 0);
     }
-    return legDrop(stride, swing, sit);
+    return legDrop(stride, swing, sit) - (kick ? KICK.dip * kick.by : 0);
   };
 }
 

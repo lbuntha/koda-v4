@@ -4,18 +4,20 @@ import { useCoinBalance, type BuyRefusal } from "../../lib/coinLedger";
 import { refreshDeploymentRules } from "../../lib/deploymentRules";
 import { kodaAvatarId } from "../../lib/kodaAvatarIds";
 import {
-  availableCharacters, buyItem, inventory, offeredTo, ownsItem, starterItems,
+  availableCharacters, buyItem, inventory, offeredTo, onAStand, ownsItem, starterItems,
   useDressAccess, useShop, useShopTick, wearItem, withStarter, wornItem, type ShopItem,
 } from "../../lib/shop";
 import { SyncEngine } from "../../lib/sync/engine";
 import { useSession } from "../../lib/sync";
 import { chooseKodaAvatar, resetStarterAppearance, useKodaAvatar } from "../../lib/useKodaAvatar";
-import { isWearable, outfitFromItems, WEARABLES } from "../../lib/wardrobe";
+import { outfitFromItems, WEARABLES } from "../../lib/wardrobe";
 
 export const slots = [...WEARABLES, "companion"] as const;
-export type Slot = typeof slots[number];
+/** Everything with a stand in the 3D shop: what Koda wears, and what Koda rides. */
+export type Slot = typeof slots[number] | "ride";
 export type Piece = ShopItem & { kind: Slot };
-export const canTryOn = (it: ShopItem): it is Piece => it.kind === "companion" || isWearable(it.kind);
+export const hasStand = (it: ShopItem): it is Piece => onAStand(it.kind);
+export const canTryOn = (it: ShopItem): it is Piece => hasStand(it) && it.kind !== "ride";
 export type ClosetTab = "mine" | "shop";
 
 function useOnline() {
@@ -32,8 +34,9 @@ function useOnline() {
   return online;
 }
 
-/** The saved outfit lives in the learner stores. This screen only keeps IDs for the current visit. */
-export function useDressUp(learner: string, start: ClosetTab, initialId?: string) {
+/** The saved outfit lives in the learner stores. This screen only keeps IDs for the current visit. `rides`: the 3D shop sells scooters too. */
+export function useDressUp(learner: string, start: ClosetTab, initialId?: string, rides = false) {
+  const fits = rides ? hasStand : canTryOn;
   const session = useSession();
   const character = useKodaAvatar();
   const shop = useShop();
@@ -42,7 +45,7 @@ export function useDressUp(learner: string, start: ClosetTab, initialId?: string
   const balance = useCoinBalance(learner);
   const age = session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined;
   const owns = inventory(learner);
-  const pieces = withStarter(learner, shop.items.filter(canTryOn)).filter(canTryOn);
+  const pieces = withStarter(learner, shop.items.filter(fits)).filter(fits);
   const mine = pieces.filter(owns);
   // Characters that have never been listed in the shop are still available.
   for (const model of availableCharacters(learner)) {
@@ -91,7 +94,7 @@ export function useDressUp(learner: string, start: ClosetTab, initialId?: string
   const preview = draft.get("companion");
   const avatar = preview ? kodaAvatarId(preview.value) : character;
   const outfit = outfitFromItems([...draft.values()]);
-  const equipped = new Map(WEARABLES.map(slot => [slot, wornItem(learner, slot)?.id]));
+  const equipped = new Map(([...WEARABLES, "ride"] as const).map(slot => [slot, wornItem(learner, slot)?.id]));
   const wearing = (it: Piece) => it.kind === "companion" ? it.value === character : equipped.get(it.kind) === it.id;
   const [group, setGroup] = useState("");
   const groups = (shop.wardrobeCollections ?? []).filter(c => !c.hidden && items.some(it => it.wardrobeCollection === c.id));

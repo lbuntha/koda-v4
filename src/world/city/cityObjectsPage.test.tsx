@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useEffect } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoinLedger } from "../../lib/coinLedger";
@@ -127,5 +127,21 @@ describe("City objects on the page (SC4-05)", () => {
     fireEvent.click(screen.getByRole("button", { name: "My City" }));
     fireEvent.click(screen.getByText("tap koda"));
     expect(scene.handle.setRunning).toHaveBeenLastCalledWith(false);
+  });
+
+  it("offers the scooter only to a child who owns one, in the colour they chose", async () => {
+    open();
+    await screen.findByRole("button", { name: "Run" });
+    expect(screen.queryByRole("button", { name: "Scooter" })).toBeNull();
+    cleanup();
+    localStorage.setItem(`koda_coin_device_v1__${learner}:shop`, JSON.stringify({
+      items: { "scooter-rose": 1 }, equipped: { ride: { id: "scooter-rose", at: "2026-12-25T00:00:00.000Z" } },
+    }));
+    open();
+    fireEvent.click(await screen.findByRole("button", { name: "Scooter" }));
+    expect(scene.handle.setRiding).toHaveBeenLastCalledWith("#e11d48");
+    expect(screen.getByRole("button", { name: "Ring the bell" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Scooter" }));
+    expect(scene.handle.setRiding).toHaveBeenLastCalledWith(null);
   });
 });

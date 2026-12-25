@@ -36,7 +36,7 @@ function getAudioContext(): AudioContext {
   return audioCtx;
 }
 
-export function playSound(type: "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour" | "page" | "thud" | "hop") {
+export function playSound(type: "pop" | "clink" | "success" | "hint" | "levelup" | "error" | "pour" | "page" | "thud" | "hop" | "bell") {
   if (!isSoundEnabled()) return;
   try {
     const ctx = getAudioContext();
@@ -247,6 +247,21 @@ export function playSound(type: "pop" | "clink" | "success" | "hint" | "levelup"
       grassGain.connect(ctx.destination);
       grass.start(hit);
       grass.stop(hit + 0.12);
+    } else if (type === "bell") {
+      /* A scooter's bell: two quick, bright rings. */
+      for (const [at, hz] of [[0, 1960], [0.17, 1960], [0.17, 2637]]) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = hz;
+        gain.gain.setValueAtTime(0.0001, now + at);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + at + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + at + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + at);
+        osc.stop(now + at + 0.57);
+      }
     } else if (type === "hop") {
       /* A light springy boing as feet leave the ground. */
       const osc = ctx.createOscillator();

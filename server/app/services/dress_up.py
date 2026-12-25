@@ -20,7 +20,7 @@ STYLES = {
     "shoes": ("sneakers", "boots", "sandals", "hightops"),
 }
 REQUIRED = {"companion", "top", "pants", "shoes"}
-SLOTS = REQUIRED | {"hat", "hair", "glasses", "bag"}
+SLOTS = REQUIRED | {"hat", "hair", "glasses", "bag", "ride"}
 STORE_LOOKS = ("violet", "garden", "wood", "sea")
 STORE_MUSIC = ("stroll", "sunny", "jazz", "off")
 
@@ -148,7 +148,7 @@ def validate(shop: dict[str, Any]) -> dict[str, Any]:
                 raise BadRequest("Unsupported or duplicate companion.")
             models.add(value)
         elif not isinstance(value, str) or not re.fullmatch("#[0-9a-fA-F]{6}", value):
-            raise BadRequest("Unsupported clothing color.")
+            raise BadRequest("Unsupported colour.")
         if "style" in item and item["style"] not in STYLES.get(kind, ()):
             raise BadRequest("Unsupported clothing style.")
         price = item.get("price")

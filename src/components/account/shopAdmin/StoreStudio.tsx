@@ -7,7 +7,8 @@ import { STAND_COLOURS, STORE_DEFAULTS, STORE_FLOORS, STORE_LOOKS, STORE_MUSIC, 
 import { World3D } from "../../../skills/kit/world3d/World3D";
 import { LOOKS } from "../../../world/shop/departments";
 import { buildShopRoom, type ShopRoomHandle, type Stock } from "../../../world/shop/shopRoom";
-import { canTryOn } from "../../shop/useDressUp";
+import { hasStand } from "../../shop/useDressUp";
+import { ScooterPicture } from "../../shop/ScooterPicture";
 import { WearableIcon } from "../../shop/WearableIcon";
 import { UIButton, UIToggle } from "../../ui";
 
@@ -64,7 +65,7 @@ export function StoreStudio() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const build = useMemo(() => buildShopRoom(design), [key]);
   const stock = useMemo<Stock[]>(
-    () => shop.items.filter(canTryOn).filter((it) => listed(it, shop.wardrobeCollections))
+    () => shop.items.filter(hasStand).filter((it) => listed(it, shop.wardrobeCollections))
       .map((it) => ({ id: it.id, kind: it.kind, value: it.value, style: it.style, tag: it.price ? formatNumber(it.price) : t("shop.tryOn.free"), owned: false })),
     [shop.items, shop.wardrobeCollections, t],
   );
@@ -104,7 +105,7 @@ export function StoreStudio() {
                   <li key={s.id} data-testid={`store-stand-${s.id}`} className={`space-y-2 rounded-2xl border border-line p-3 ${s.hidden ? "opacity-60" : ""}`}>
                     <div className="flex items-center gap-2">
                       <span aria-hidden className="grid size-10 shrink-0 place-items-center" style={{ color: s.colour }}>
-                        {s.id === "companion" ? <UserRound className="size-7" /> : <WearableIcon kind={s.id} color={s.colour} />}
+                        {s.id === "companion" ? <UserRound className="size-7" /> : s.id === "ride" ? <ScooterPicture tone={s.colour} /> : <WearableIcon kind={s.id} color={s.colour} />}
                       </span>
                       <span className="min-w-0 flex-1 truncate font-bold text-ink">{name}</span>
                       <UIButton size="icon" variant="ghost" icon={<ArrowUp aria-hidden />} aria-label={w("up", { name })} disabled={i === 0} onClick={() => move(i, i - 1)} />
