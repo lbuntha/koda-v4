@@ -41,7 +41,8 @@ export type DocKind =
   | "coinDevice"
   | "roomLayout"
   | "calmSound"
-  | "citySounds";
+  | "citySounds"
+  | "learningMusic";
 
 export interface KindSpec {
   /**
@@ -255,6 +256,13 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
     scope: "learner",
     shape: "whole",
     notify: nudge("koda_city_sounds_v1"),
+  },
+  /* One child's learning music, on or off and how loud (`lib/music`): the newest choice wins. */
+  learningMusic: {
+    storageKey: "koda_learning_music_v1",
+    scope: "learner",
+    shape: "whole",
+    notify: nudge("koda_learning_music_v1"),
   },
   interests: {
     storageKey: "koda_interests_v1",

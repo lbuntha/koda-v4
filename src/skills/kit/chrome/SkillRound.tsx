@@ -16,6 +16,7 @@ import type { RoundController } from "../round/useSkillRound";
 import { TeachingPrompt } from "./TeachingPrompt";
 import { coachMode, isGuideQuiet, type GuideController } from "../round/useGuide";
 import { useT } from "../../../lib/i18n";
+import { useMusicScene } from "../../../lib/music";
 import { offersTogether } from "../round/useTogether";
 import { getConceptMastery, meterAfter, type ConceptMastery } from "../../../lib/learning/mastery";
 
@@ -194,6 +195,9 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   const levelNumber = lesson?.levelNumber ?? 1;
   const lessonNumber = lesson?.lessonNumber ?? levelNumber;
   const nextLesson = koda.ui.nextLesson;
+
+  /* Practice is quiet unless a parent allows music in it. */
+  useMusicScene(lesson?.practice ? "practice" : null);
 
   /*
    * Whether the step is framed as warm-up / challenge / milestone.

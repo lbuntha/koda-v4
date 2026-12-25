@@ -32,6 +32,13 @@ import { useStreakOn } from "../../lib/streak";
  */
 
 /* Worded under `childSettings.cadence.<id>.*`. */
+/** What a parent decides about learning music; the last two matter only while it is on. */
+const MUSIC_RULES = [
+  { key: "musicEnabled", icon: "kit-sound", name: "music" },
+  { key: "musicInPractice", icon: "kit-sound", name: "musicPractice" },
+  { key: "musicOnMobileData", icon: "kit-sound", name: "musicData" },
+] as const;
+
 const CADENCE_CHOICES: { id: GoalCadence }[] = [{ id: "daily" }, { id: "weekly" }];
 
 export interface ChildSettingsFieldsProps {
@@ -287,6 +294,20 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
           label={t("childSettings.groupPlay.title")}
         />
       </Row>
+
+      {MUSIC_RULES.map(({ key, icon, name }) => (key === "musicEnabled" || value.musicEnabled) && (
+        <Row key={key} icon={<UIArtIcon id={icon} className="h-6 w-6" />} tint="text-violet-500"
+          title={t(`childSettings.${name}.title`)} hint={t(`childSettings.${name}.hint`)}>
+          <UIToggle
+            checked={value[key]}
+            onChange={() => {
+              playSound("pop");
+              onChange({ [key]: !value[key] });
+            }}
+            label={t(`childSettings.${name}.title`)}
+          />
+        </Row>
+      ))}
 
       {showStreak && (
         <Row

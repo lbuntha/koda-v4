@@ -32,6 +32,11 @@ export function CalmSoundPanel({ calm }: { calm: ReturnType<typeof useCalmSound>
           <Volume2 className="size-5 shrink-0 text-slate-700" aria-hidden />
         </label>
       </div>
+      {calm.songs && (
+        <button type="button" aria-pressed={calm.sound === "music"} onClick={() => calm.pick("music")} className={glassChip(calm.sound === "music")}>
+          <Music2 className="size-4" aria-hidden />{t("world.reading.sounds.music")}
+        </button>
+      )}
       {CALM_GROUPS.map((group) => {
         const Icon = GROUP_ICON[group];
         return (

@@ -462,6 +462,13 @@ def _city_sounds_ok(body: object) -> bool:
     )
 
 
+def _learning_music_ok(body: object) -> bool:
+    """`{on, volume}`: the child's own switch, and 0 to 1."""
+    if not isinstance(body, dict) or set(body) != {"on", "volume"}:
+        return False
+    return isinstance(body["on"], bool) and type(body["volume"]) in (int, float) and 0 <= body["volume"] <= 1
+
+
 async def _apply_mutation(
     db: AsyncIOMotorDatabase, principal: Principal, mutation: Mutation
 ) -> Conflict | None:
@@ -498,6 +505,9 @@ async def _apply_mutation(
 
     if mutation.kind == "citySounds" and not mutation.deleted and not _city_sounds_ok(mutation.body):
         raise AppError(400, "invalid_city_sounds", "City sounds are on or off, a loudness, and a style for each.")
+
+    if mutation.kind == "learningMusic" and not mutation.deleted and not _learning_music_ok(mutation.body):
+        raise AppError(400, "invalid_learning_music", "Learning music is on or off, and a loudness from 0 to 1.")
 
     if mutation.kind == "companion":
         if principal.learner_id != mutation.key:

@@ -3,6 +3,7 @@ import {
   Flame,
   Maximize2,
   Minimize2,
+  Music2,
   MoreHorizontal,
   ScrollText,
   Volume2,
@@ -18,6 +19,7 @@ import { SvgAsset } from "../../../assets/svg";
 import { PreferencesAPI } from "../../../lib/preferences";
 import type { KodaSDK } from "../../types";
 import { useT } from "../../../lib/i18n";
+import { useMusic } from "../../../lib/music";
 import { useStreakOn } from "../../../lib/streak";
 
 /**
@@ -134,6 +136,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
   // device updates this button while the round is still open.
   useSyncExternalStore(PreferencesAPI.subscribe, PreferencesAPI.version, PreferencesAPI.version);
   const voiceEnabled = PreferencesAPI.current().voiceEnabled;
+  const music = useMusic();
   const toggleVoice = () => {
     if (voiceEnabled) koda.speech.stop();
     PreferencesAPI.update({ voiceEnabled: !voiceEnabled });
@@ -299,6 +302,12 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
               >
                 {voiceEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
               </button>
+
+              {music.has && (
+                <button type="button" onClick={music.toggle} className={iconButton} title={t("music.title")} aria-label={t("music.title")} aria-pressed={music.on}>
+                  <Music2 className={`w-5 h-5 ${music.on ? "" : "opacity-35"}`} />
+                </button>
+              )}
 
               {extras}
 

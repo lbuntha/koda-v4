@@ -50,6 +50,9 @@ describe("a child nobody has configured", () => {
       kodaAvatar: "bear",
       reviewEnabled: true,
       groupPlayEnabled: true,
+      musicEnabled: true,
+      musicInPractice: false,
+      musicOnMobileData: false,
     });
   });
 
@@ -75,6 +78,9 @@ describe("setting one thing", () => {
       kodaAvatar: "bear",
       reviewEnabled: true,
       groupPlayEnabled: true,
+      musicEnabled: true,
+      musicInPractice: false,
+      musicOnMobileData: false,
     });
   });
 
@@ -95,6 +101,9 @@ describe("setting one thing", () => {
         kodaAvatar: "bear",
         reviewEnabled: true,
         groupPlayEnabled: true,
+        musicEnabled: true,
+        musicInPractice: false,
+        musicOnMobileData: false,
       },
       { learnerId: "l_mia" },
     );
@@ -187,6 +196,9 @@ describe("a document that arrived damaged", () => {
       kodaAvatar: "bear",
       reviewEnabled: true,
       groupPlayEnabled: true,
+      musicEnabled: true,
+      musicInPractice: false,
+      musicOnMobileData: false,
     });
   });
 });

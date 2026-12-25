@@ -41,8 +41,10 @@ export interface CalmPlayer {
   /** Leaving: fade out and let everything go. */
   stop(): void;
   /** What is really sounding now ("off" when the family's sound is off). */
-  sounding(): CalmPick | ShopTuneId;
+  sounding(): Sounding;
 }
+
+type Sounding = Exclude<CalmPick, "music"> | ShopTuneId;
 
 interface Layer {
   gain: GainNode;
@@ -73,8 +75,8 @@ export function createCalmPlayer(deps: CalmPlayerDeps): CalmPlayer {
   let out: GainNode;
   let noise: AudioBuffer;
   let layer: Layer | null = null;
-  let wanted: CalmPick | ShopTuneId = "off";
-  let current: CalmPick | ShopTuneId = "off";
+  let wanted: Sounding = "off";
+  let current: Sounding = "off";
   let volume = 0.6;
   let dipped = false;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -260,7 +262,8 @@ export function createCalmPlayer(deps: CalmPlayerDeps): CalmPlayer {
 
   return {
     play(pick) {
-      wanted = pick;
+      /* Songs are the music player's: this one stays quiet under them. */
+      wanted = pick === "music" ? "off" : pick;
       listen();
       apply();
     },

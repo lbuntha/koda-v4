@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PreferencesAPI } from "../preferences";
-import { calmChoiceText, parseCalmChoice, saveCalmChoice, subscribeCalmChoice, type CalmChoice } from "./choice";
+import { musicPlayer } from "../music/now";
+import { useSceneMusic } from "../music/useMusic";
+import { calmChoiceText, calmChoiceWith, parseCalmChoice, saveCalmChoice, subscribeCalmChoice, type CalmChoice } from "./choice";
 import { calmPlayer } from "./player";
 import type { CalmPick } from "./sounds";
 
@@ -15,7 +17,8 @@ const SAVE_AFTER_MS = 500;
 export function useCalmSound(learner: string) {
   const saved = useSyncExternalStore(subscribeCalmChoice, () => calmChoiceText(learner), () => null);
   const allowed = useSyncExternalStore(PreferencesAPI.subscribe, () => PreferencesAPI.current().soundEnabled, () => false);
-  const stored = useMemo(() => parseCalmChoice(saved), [saved]);
+  const songs = useSceneMusic("library", learner).has;
+  const stored = useMemo(() => calmChoiceWith(saved, songs), [saved, songs]);
   const [dragged, setDragged] = useState<number | null>(null);
   const choice: CalmChoice = { sound: stored.sound, volume: dragged ?? stored.volume };
   const waiting = useRef<{ timer: ReturnType<typeof setTimeout>; save(): void } | null>(null);
@@ -28,11 +31,14 @@ export function useCalmSound(learner: string) {
     w.save();
   }, []);
 
+  const playing = useRef(choice.sound);
+  playing.current = choice.sound;
+
   useEffect(() => calmPlayer.setVolume(choice.volume), [choice.volume]);
   useEffect(() => calmPlayer.play(choice.sound), [choice.sound]);
   useEffect(() => {
     /* Also on a remount, where the choice itself has not changed. */
-    calmPlayer.play(parseCalmChoice(calmChoiceText(learner)).sound);
+    calmPlayer.play(playing.current);
     return () => {
       flush();
       calmPlayer.stop();
@@ -48,6 +54,7 @@ export function useCalmSound(learner: string) {
 
   const setVolume = useCallback((volume: number) => {
     setDragged(volume);
+    if (playing.current === "music") musicPlayer.setVolume(volume);
     if (waiting.current) clearTimeout(waiting.current.timer);
     const save = () => {
       saveCalmChoice(learner, { ...parseCalmChoice(calmChoiceText(learner)), volume });
@@ -59,5 +66,5 @@ export function useCalmSound(learner: string) {
   /** The family's sound switch, turned on from here (the same one as in Settings). */
   const turnOn = useCallback(() => PreferencesAPI.update({ soundEnabled: true }), []);
 
-  return { ...choice, allowed, pick, setVolume, turnOn };
+  return { ...choice, allowed, songs, pick, setVolume, turnOn };
 }

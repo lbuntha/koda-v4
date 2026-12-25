@@ -380,7 +380,8 @@
     "khmer-path-studio": "Language Studio",
     "shop-studio": "Shop Studio",
     "city-events": "Events",
-    "city-studio": "City Studio"
+    "city-studio": "City Studio",
+    "music-studio": "Music Studio"
   },
   "learnHub": {
     "categories": "What to do",
@@ -2417,6 +2418,18 @@
     "groupPlay": {
       "title": "Play with others",
       "hint": "Lets your child race friends on the same lesson, or play Rebus Rush in a room. Friends only see a nickname and a picture, and there is no chat."
+    },
+    "music": {
+      "title": "Learning music",
+      "hint": "Soft songs while your child reads, learns and walks about. They get quiet when Koda speaks. Off here is off everywhere."
+    },
+    "musicPractice": {
+      "title": "Music in practice",
+      "hint": "Practice is quiet unless you turn this on."
+    },
+    "musicData": {
+      "title": "Download songs on mobile data",
+      "hint": "A song is about 1 to 3 MB and is downloaded once. Off: only on Wi-Fi, when the phone can tell."
     }
   },
   "pin": {
@@ -5067,6 +5080,96 @@
         "saved": "Languages saved.",
         "note": "A child who chose a language that is not written yet sees the first needed language. App buttons and menus are translated separately."
       }
+    },
+    "musicStudio": {
+      "title": "Music Studio",
+      "intro": "Soft songs children hear while they learn and walk about. Upload a song, say where it comes from, listen, then publish it. Koda makes every song equally loud, and lowers it when somebody speaks.",
+      "upload": "Upload a song",
+      "uploadFailed": "The song did not upload. Check the connection and try again.",
+      "tooBig": "This file is over 20 MB. Save the song as MP3 and try again.",
+      "loadFailed": "Could not load Music Studio. Check the connection and try again.",
+      "saveFailed": "Could not save. Check the connection and try again.",
+      "cannotPlay": "This song could not be played. Check the connection and try again.",
+      "songList": "Songs",
+      "empty": "No songs here yet.",
+      "unnamed": "Song with no name",
+      "notReady": "not ready",
+      "edit": "Edit",
+      "editNamed": "Edit {name}",
+      "editSong": "Song",
+      "listen": "Listen",
+      "listenTo": "Listen to {name}",
+      "stop": "Stop",
+      "stopNamed": "Stop {name}",
+      "songs": {
+        "one": "{count} song",
+        "other": "{count} songs"
+      },
+      "status": {
+        "all": "All",
+        "published": "Published",
+        "draft": "Draft",
+        "off": "Off"
+      },
+      "moodLabel": "Mood",
+      "mood": {
+        "calm": "Calm",
+        "focus": "Focus",
+        "happy": "Happy",
+        "adventure": "Adventure"
+      },
+      "moodHint": {
+        "calm": "Slow and soft, for reading and resting.",
+        "focus": "Steady, with few surprises, for lessons.",
+        "happy": "Bright, for walking about.",
+        "adventure": "Lively, for games."
+      },
+      "nameIn": "Name ({language})",
+      "licenceLabel": "Where it comes from",
+      "choose": "Choose…",
+      "licence": {
+        "own": "I made it, or it was made for Koda",
+        "bought": "I bought the right to use it",
+        "free": "Free to use",
+        "koda": "Koda's own sample song"
+      },
+      "owner": "Who made it",
+      "ownerExample": "Name, and a link if there is one",
+      "rights": "Koda may use this song in the app for children, everywhere Koda is used.",
+      "problem": {
+        "name": "Write the name in every needed language.",
+        "licence": "Say where the song comes from and who made it."
+      },
+      "save": "Save",
+      "publish": "Publish",
+      "turnOff": "Turn off",
+      "saved": "Song saved.",
+      "moved": {
+        "published": "Published. Children can hear it now.",
+        "off": "Turned off. Children no longer hear it.",
+        "draft": "Back to a draft."
+      },
+      "remove": "Delete song",
+      "removeAsk": "The song and its file are deleted for good.",
+      "removed": "Song deleted.",
+      "places": "Where it plays",
+      "placesHint": "Choose a mood for each place. Koda plays the published songs of that mood, one after another.",
+      "scene": {
+        "city": "Koda City",
+        "home": "Koda's house",
+        "library": "3D library",
+        "shop": "3D shop",
+        "reading": "Reading a book",
+        "lesson": "Lessons",
+        "practice": "Practice",
+        "games": "Games",
+        "drawing": "Drawing and writing"
+      },
+      "practiceHint": "Heard only where a parent allows music in practice.",
+      "noMusic": "No music",
+      "shopTune": "The shop's own tune",
+      "savePlaces": "Save places",
+      "placesSaved": "Places saved."
     }
   },
   "app": {
@@ -9256,7 +9359,8 @@
         "rain": "Rain",
         "river": "River",
         "birds": "Morning birds",
-        "night": "Night crickets"
+        "night": "Night crickets",
+        "music": "Koda's songs"
       },
       "where": "Where shall we sit?",
       "shelves": "Shelves",
@@ -9419,5 +9523,11 @@
     "resultFirst": "This is the best place to begin.",
     "resultLater": "You already know the lessons before this one. They stay open if you want them.",
     "startHere": "Start here"
+  },
+  "music": {
+    "title": "Learning music",
+    "note": "Soft songs while you read, learn and walk about",
+    "needsSound": "Turn on Sound effects first",
+    "loudness": "Loudness"
   }
 }

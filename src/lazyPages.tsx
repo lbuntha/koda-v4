@@ -79,6 +79,9 @@ export const LeaderboardPage = lazy(() =>
 export const CityEventsPage = lazy(() =>
   import("./world/city/admin/CityEventsPage").then((m) => ({ default: m.CityEventsPage })),
 );
+export const MusicStudioPage = lazy(() =>
+  import("./musicStudio/MusicStudioPage").then((m) => ({ default: m.MusicStudioPage })),
+);
 export const CityStudioPage = lazy(() =>
   import("./world/city/studio/CityStudioPage").then((m) => ({ default: m.CityStudioPage })),
 );

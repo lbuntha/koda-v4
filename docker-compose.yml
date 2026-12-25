@@ -117,6 +117,7 @@ services:
       - ./server/tests:/srv/tests
       # Runtime book recordings are files, not MongoDB documents.
       - library-audio:/srv/data/library-audio
+      - learning-music:/srv/data/learning-music
     depends_on:
       mongo:
         condition: service_healthy
@@ -124,3 +125,4 @@ services:
 volumes:
   mongo-data:
   library-audio:
+  learning-music:

@@ -803,6 +803,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 144,
     },
     {
+        "settingId": "music.scenes",
+        "group": "Koda World",
+        "label": "Learning music",
+        "description": "Which mood of music plays in each place. Edited in Music Studio; empty means Koda's own choice.",
+        "type": "text",
+        "value": "",
+        "order": 145,
+    },
+    {
         "settingId": "world.time.morning",
         "group": "Koda World",
         "label": "City time: morning starts",

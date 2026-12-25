@@ -11,6 +11,7 @@ import { playSound } from "../../utils/audio";
 import { UIBadge, UIButton, UIDialog, UISectionHeader, UISelect, UITabs, UIToggle } from "../ui";
 import { CitySoundsAdmin } from "../citySounds/CitySoundsAdmin";
 import { CITY_SOUNDS_SETTING } from "../../lib/citySounds";
+import { SCENES_SETTING } from "../../lib/music";
 import { ApiKeysPanel } from "./ApiKeysPanel";
 import { BadgesPage } from "./BadgesPage";
 import { BillingPage } from "./BillingPage";
@@ -207,7 +208,7 @@ export const SystemPanel: React.FC<{
       // The Discovery page has its own tab: a list to arrange, not a JSON box.
       .filter((setting) => setting.id !== "learning.discovery")
       // SC10-05: edited on its own Events page, not as raw text here.
-      .filter((setting) => setting.id !== "world.events" && setting.id !== "world.library" && setting.id !== "content.languages")
+      .filter((setting) => setting.id !== "world.events" && setting.id !== "world.library" && setting.id !== "content.languages" && setting.id !== SCENES_SETTING)
       // Keys and the default models live on the API keys tab, all together.
       .filter((setting) => setting.group !== "AI defaults")
       .filter((setting) => setting.group !== "Ask Koda" || setting.type === "secret") ?? null;

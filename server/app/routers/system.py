@@ -20,7 +20,7 @@ from pydantic import Field, ValidationError
 from app import notify_i18n, system_defaults
 from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import AppError, NotFound
-from app.models import content_languages
+from app.models import content_languages, music
 from app.models.auth import Principal
 from app.models.common import Model
 from app.models.content_languages import ContentLanguages
@@ -269,6 +269,11 @@ async def update(setting_id: str, body: ValueIn, db: Db, p: CanOperate) -> Setti
                 raise AppError(
                     400, "bad_value", "Each language once, with a 2- or 3-letter code and a name; at least one needed to publish."
                 ) from exc
+    elif setting_id == music.SETTING:
+        try:
+            value = music.clean_scenes(value)
+        except ValueError as exc:
+            raise AppError(400, "bad_value", "Choose a mood, or no music, for each place.") from exc
     elif setting_id == "rebus.settings":
         if not isinstance(value, str) or len(value) > 2_000:
             raise AppError(400, "bad_value", "Invalid Rebus Rush settings.")

@@ -240,6 +240,12 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("id", ASCENDING)], unique=True, name="city_card_id_unique"),
         IndexModel([("status", ASCENDING), ("place", ASCENDING)], name="city_card_by_status"),
     ],
+    # SC14 · Learning music: songs in any state.
+    "music_tracks": [
+        IndexModel([("id", ASCENDING)], unique=True, name="music_track_id_unique"),
+        IndexModel([("status", ASCENDING), ("createdAt", ASCENDING)], name="music_track_by_status"),
+        IndexModel([("file", ASCENDING)], name="music_track_by_file"),
+    ],
     "daily_puzzle_calendar": [
         IndexModel([("slot", ASCENDING), ("day", ASCENDING)], name="daily_puzzle_calendar_by_line"),
     ],

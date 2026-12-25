@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { calmPlayer } from "../../lib/calmSounds";
+import { useMusic } from "../../lib/music";
 import { PreferencesAPI } from "../../lib/preferences";
 import type { StoreMusic } from "../../lib/storeDesign";
 
@@ -23,12 +24,16 @@ const readOff = () => {
 export function useShopMusic(tune: StoreMusic) {
   const allowed = useSyncExternalStore(PreferencesAPI.subscribe, () => PreferencesAPI.current().soundEnabled, () => false);
   const [off, setOff] = useState(readOff);
+  /* The owner gave the Shop songs in Music Studio: those play instead of its tune. */
+  const songs = useMusic();
+  const withSongs = songs.scene === "shop" && songs.has;
   useEffect(() => {
-    if (tune === "off" || off) return;
+    if (tune === "off" || off || withSongs) return;
     calmPlayer.setVolume(VOLUME);
     calmPlayer.play(tune);
     return () => calmPlayer.stop();
-  }, [tune, off]);
+  }, [tune, off, withSongs]);
+  if (withSongs) return { has: true, on: songs.on, toggle: songs.toggle };
   const on = allowed && !off;
   return {
     /** The owner chose music at all. */

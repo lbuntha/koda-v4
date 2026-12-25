@@ -134,6 +134,7 @@ import { RoundRewardSlot } from "./skills/kit/chrome/RoundCompleteModal";
 import { FirstMeeting } from "./components/onboarding/FirstMeeting";
 import { useFirstMeeting } from "./lib/companionProfile";
 import { KodaAsleepScreen } from "./components/KodaAsleepScreen";
+import { LearningMusic, sceneOf } from "./lib/music";
 import { PreferencesAPI } from "./lib/preferences";
 import { themeSystem } from "./lib/themeSystem";
 import { listSvgAssets } from "./lib/svgAssetsApi";
@@ -171,6 +172,7 @@ import {
   SubjectsPage,
   CityEventsPage,
   CityStudioPage,
+  MusicStudioPage,
   SvgAssetsPage,
   TraceStudio,
   VoiceStudioPage,
@@ -526,6 +528,7 @@ export default function App() {
     if (activeTab === "shop-studio" && !canOperate) setActiveTab("home");
     if (activeTab === "city-events" && !canOperate) setActiveTab("home");
     if (activeTab === "city-studio" && !canEditArt) setActiveTab("home");
+    if (activeTab === "music-studio" && !canEditArt) setActiveTab("home");
     if (activeTab === "cleanup" && !canClean) setActiveTab("home");
   }, [
     permissionsKnown,
@@ -588,6 +591,14 @@ export default function App() {
   useSessionClock(counting);
 
   const learner = session?.learnerId;
+  const thinking = learnCategory === "lessons";
+  const musicScene = sceneOf({
+    tab: activeTab, closed: !learner || appClosed, room: homeView.room, inRound,
+    game: thinking && (race !== null || wordGuessOpen || (rebusOpen && rebusDeep)),
+    course: thinking && Boolean(khmerPathOpen),
+    book: learnCategory === "books" && libraryBookOpen,
+    drawing: learnCategory === "trace" && traceDeep,
+  });
   const publicCity = inCity && !appClosed && !profileSheetOpen;
   const publicLibrary = inReadingRoom && !appClosed && !profileSheetOpen;
   /** A buddy whose house the child is visiting. */
@@ -1243,6 +1254,7 @@ export default function App() {
 
   return (
     <>
+    <LearningMusic learner={learner ?? null} scene={musicScene} />
     <MainLayout
       className={childLayout ? "child-shell" : undefined}
       // Only a running round wants the full width; the picker is a normal page.
@@ -1797,6 +1809,13 @@ export default function App() {
           {activeTab === "city-studio" && canEditArt && (
             <Deferred label="Loading City Studio">
               <CityStudioPage />
+            </Deferred>
+          )}
+
+          {/* TAB: MUSIC STUDIO — songs children hear while they learn (SC14, content:write) */}
+          {activeTab === "music-studio" && canEditArt && (
+            <Deferred label="Loading Music Studio">
+              <MusicStudioPage />
             </Deferred>
           )}
 

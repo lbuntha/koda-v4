@@ -24,7 +24,9 @@ class Settings(BaseSettings):
     #: Children's finished Trace paintings: this folder in development; in
     #: production the bucket above, under a `trace-paintings/` prefix.
     trace_paintings_dir: str = "data/trace-paintings"
-    #: The two folders above are a volume that outlives the container. True on
+    #: Learning music the owner uploads: this folder, or the bucket under `learning-music/`.
+    learning_music_dir: str = "data/learning-music"
+    #: The folders above are a volume that outlives the container. True on
     #: a single server (`deploy/vps`), where one disk is every instance's disk
     #: and the bucket has no job left to do. Cloud Run never sets it.
     data_dirs_persist: bool = False

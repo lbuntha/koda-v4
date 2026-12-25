@@ -120,13 +120,13 @@ export const SHOP_TUNES = {
 export type ShopTuneId = keyof typeof SHOP_TUNES;
 
 export type CalmSoundId = keyof typeof CALM_SOUNDS;
-/** What a child can choose: a sound, or quiet. */
-export type CalmPick = CalmSoundId | "off";
+/** What a child can choose: a sound, the owner's songs (`lib/music` plays those), or quiet. */
+export type CalmPick = CalmSoundId | "music" | "off";
 
 export const CALM_GROUPS: readonly CalmGroup[] = ["focus", "relax", "nature"];
 
 export const isCalmPick = (value: unknown): value is CalmPick =>
-  value === "off" || (typeof value === "string" && Object.hasOwn(CALM_SOUNDS, value));
+  value === "off" || value === "music" || (typeof value === "string" && Object.hasOwn(CALM_SOUNDS, value));
 
 export const soundsIn = (group: CalmGroup): CalmSoundId[] =>
   (Object.keys(CALM_SOUNDS) as CalmSoundId[]).filter((id) => CALM_SOUNDS[id].group === group);

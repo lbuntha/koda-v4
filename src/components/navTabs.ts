@@ -39,6 +39,8 @@ export type TabId =
   // SC10-05: Koda City holidays and events, by country. system:write, like Admin.
   | "city-events"
   | "city-studio"
+  // SC14: the songs children hear while they learn, and where each mood plays.
+  | "music-studio"
   // Play together, the weekly board and the same-age feed, in one place.
   | "friends"
   // A learner's own record, day by day (the learning journal). Laptop rail only.

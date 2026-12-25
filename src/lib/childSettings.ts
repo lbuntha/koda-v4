@@ -186,6 +186,12 @@ export type ChildSettings = StudyDay & {
    * open or join a room (`routers/rebus_rooms.py`, `_parent_allows`).
    */
   groupPlayEnabled: boolean;
+  /** Learning music (`lib/music`) for this child at all. Off here is off everywhere, whatever the child chooses. */
+  musicEnabled: boolean;
+  /** Music in practice lessons too. Off by default: practice stays quiet. */
+  musicInPractice: boolean;
+  /** Songs may be downloaded on mobile data, not only on Wi-Fi. */
+  musicOnMobileData: boolean;
 };
 
 export const CHILD_SETTINGS_DEFAULTS: ChildSettings = {
@@ -199,6 +205,9 @@ export const CHILD_SETTINGS_DEFAULTS: ChildSettings = {
   kodaAvatar: "bear",
   reviewEnabled: true,
   groupPlayEnabled: true,
+  musicEnabled: true,
+  musicInPractice: false,
+  musicOnMobileData: false,
 };
 
 /** Below this a cap is not a limit, it is a locked door. */
@@ -312,6 +321,9 @@ const sanitise = (raw: Partial<ChildSettings> | null): ChildSettings => ({
   // On unless a grown-up said no, like `aiHelpEnabled`.
   reviewEnabled: raw?.reviewEnabled !== false,
   groupPlayEnabled: raw?.groupPlayEnabled !== false,
+  musicEnabled: raw?.musicEnabled !== false,
+  musicInPractice: raw?.musicInPractice === true,
+  musicOnMobileData: raw?.musicOnMobileData === true,
 });
 
 /**

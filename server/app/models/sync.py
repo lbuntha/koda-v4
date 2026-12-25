@@ -72,6 +72,8 @@ DOC_KINDS = {
     # One user's Koda City sounds: `{on, loudness, styles}`, key = the learner.
     # The newest choice wins; what they never chose follows Admin's setting.
     "citySounds",
+    # One child's learning music: `{on, volume}`, key = the learner. The newest choice wins.
+    "learningMusic",
 }
 
 #: Kinds that take more than being signed in to write.
@@ -117,6 +119,7 @@ LEARNER_OWNED_KINDS = {
     "roomLayout",
     "calmSound",
     "citySounds",
+    "learningMusic",
 }
 
 #: Art bodies are markup rather than settings, so they need a ceiling the other

@@ -1,6 +1,6 @@
 # Learning music · plan
 
-Owner request, 2026-12-22: good music for learning that the owner uploads later. This is app-wide. It covers Koda City, lessons, reading and practice, not only SC13. Nothing is built yet. Plan first, then build one step at a time with the owner checking each one.
+Owner request, 2026-12-22: good music for learning that the owner uploads later. This is app-wide. It covers Koda City, lessons, reading and practice, not only SC13. All four steps were built on 2026-12-25; the owner still has to upload songs and check it on a phone.
 
 ## What the child gets
 
@@ -44,3 +44,18 @@ A menu page beside Voice Studio and Image Studio. Only the owner (`content:all`)
 | MU-1 | Music Studio page: upload, details, preview, publish, plus the place/mood assignment setting | Owner uploads a test track and previews it on a phone |
 | MU-2 | The shared player: offline cache with a cap, Wi-Fi rule, ducking under speech, voice clips and book audio, plus family and child settings | Tests cover silence offline, ducking, and the off switch |
 | MU-3 | Wire it in: City places, Read, lessons by subject (not practice), and the morning reveal | Owner phone check in English and Khmer |
+
+## As built (2026-12-25)
+
+| Part | Where |
+|---|---|
+| Server | `routers/music.py`, `repos/music.py`, `music_store.py` (AAC stereo 96 kbps, one loudness, 20 MB and 10 minutes at most), setting `music.scenes`, child's choice `learningMusic` |
+| Music Studio | `src/musicStudio`: upload, listen, name, mood, licence, the owner's "Koda may use this song", publish, where each mood plays |
+| Player | `src/lib/music`: `scenes.ts` (which place has which mood), `files.ts` (40 MB cache, Wi-Fi rule), `player.ts` (one song at a time, dips under voices), `now.ts` (`useMusicScene` for a screen with its own music) |
+| Sample songs | Four of Koda's own in `server/app/music_seed`, made by `scripts/music`. They arrive as drafts |
+
+- A new place needs one row in `SCENE_DEFAULTS`, the same name in `MusicScenes` on the server, and its name in the Studio's words.
+- The library's songs are one of its calm sounds. A child who never chose a sound hears songs there first.
+- The Shop keeps its own tune until the owner gives it a mood.
+- Different from the plan: lessons have one mood, not one for each subject; there is no "loop" switch, because songs of a mood follow each other and a single one repeats; there is no Admin default for new families, because nothing plays until the owner publishes a song; the City's bell plays over the music, not instead of it.
+- An iPhone does not say whether it is on mobile data, so the Wi-Fi rule works only on phones that do (most Android phones).

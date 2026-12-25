@@ -3,6 +3,7 @@ import { KodaFace } from "./KodaFace";
 import { useTheme } from "../context/ThemeContext";
 import { playSound } from "../utils/audio";
 import { CitySoundsSettings } from "./citySounds/CitySoundsSettings";
+import { MusicSettings } from "../lib/music/MusicSettings";
 import { UIPageHeader, UISettingGroup, UISettingRow, UIToggle, UIArtIcon } from "./ui";
 import { YourLearning } from "./account/YourLearning";
 import { MyAiKeysCard } from "./account/MyAiKeysCard";
@@ -210,6 +211,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         />
       </UISettingGroup>
 
+      {session?.learnerId && <MusicSettings key={`music-${session.learnerId}`} learner={session.learnerId} soundEnabled={soundEnabled} />}
       {session?.learnerId && <CitySoundsSettings key={session.learnerId} learner={session.learnerId} soundEnabled={soundEnabled} />}
 
       {/*

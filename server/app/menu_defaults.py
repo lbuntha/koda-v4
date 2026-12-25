@@ -74,6 +74,9 @@ DEFAULT_MENU: list[dict] = [
     # Same gate as Puzzle Studio: a Content creator drafts, the owner publishes.
     {"itemId": "city-studio", "label": "City Studio", "icon": "art:menu-library-studio",
      "requires": "content:write", "order": 44},
+    # SC14: Music Studio, the songs children hear while they learn. Same gate as City Studio.
+    {"itemId": "music-studio", "label": "Music Studio", "icon": "art:kit-sound",
+     "requires": "content:write", "order": 44},
     # The Language Studio: language courses, their units and stops, checked
     # item by item. Editors (`content:write`) check; only the owner publishes.
     {"itemId": "khmer-path-studio", "label": "Language Studio", "icon": "art:menu-library-studio",
@@ -143,6 +146,7 @@ LEGACY_ICONS: dict[str, str] = {
     "rebus-studio": "pen",
     "puzzle-studio": "pen",
     "city-studio": "pen",
+    "music-studio": "pen",
     "khmer-path-studio": "pen",
     "trace-studio": "pencil",
     "users": "users",

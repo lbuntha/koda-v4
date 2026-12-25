@@ -29,6 +29,7 @@ from app.repos import defaults as defaults_repo
 from app.repos import khmer_path as khmer_path_repo
 from app.repos import library as library_repo
 from app.repos import menu as menu_repo
+from app.repos import music as music_repo
 from app.repos import paths as paths_repo
 from app.repos import personas as personas_repo
 from app.repos import plans as plans_repo
@@ -63,6 +64,7 @@ from app.routers import (
     learners,
     library,
     menu,
+    music,
     notifications,
     online_presence,
     paint,
@@ -304,6 +306,12 @@ async def _prepare(db) -> None:
     if cards_new:
         log.info("seeded %s City cards", cards_new)
 
+    # SC14: the sample songs, as drafts the owner listens to and publishes in Music Studio.
+    song_seed = json.loads((Path(__file__).parent / "music_seed" / "songs.json").read_text())
+    songs_new = await music_repo.ensure_seed(db, song_seed)
+    if songs_new:
+        log.info("seeded %s sample songs", songs_new)
+
     roles = sum(await _each(DEFAULT_PLATFORM_ROLES, lambda role: platform_roles_repo.seed_default(db, role)))
     if roles:
         log.info("seeded %s platform roles", roles)
@@ -421,6 +429,7 @@ def create_app() -> FastAPI:
         paths.router,
         library.router,
         menu.router,
+        music.router,
         notifications.router,
         online_presence.router,
         house_visits.router,

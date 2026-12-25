@@ -34,6 +34,16 @@ export function calmChoiceText(learner: string): string | null {
   }
 }
 
+/**
+ * What really plays: in a place with songs, a child who never chose hears them;
+ * where there are none (yet, or offline), a child who chose them hears the usual sound.
+ */
+export function calmChoiceWith(raw: string | null, songs: boolean): CalmChoice {
+  const choice = parseCalmChoice(raw);
+  if (songs && raw === null) return { ...choice, sound: "music" };
+  return !songs && choice.sound === "music" ? { ...choice, sound: CALM_DEFAULT.sound } : choice;
+}
+
 export const loadCalmChoice = (learner: string): CalmChoice => parseCalmChoice(calmChoiceText(learner));
 
 export function saveCalmChoice(learner: string, choice: CalmChoice): void {
