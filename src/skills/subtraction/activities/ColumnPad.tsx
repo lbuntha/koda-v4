@@ -3,14 +3,16 @@ import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, SPRING, composeHints, isPractice, modeAt, playCopy,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
 import { DIGIT_CELL, SCENE, TOUCH_TARGET } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import {
   differenceKey, digitsOf, drawDifference, withoutRepeat,
   type Difference, type DifferenceSpec,
@@ -166,7 +168,7 @@ export const figureFor = (q: ColumnQuestion): React.ReactNode => (
 export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: ColumnSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<ColumnSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
@@ -175,17 +177,16 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, ko
   const [marks, setMarks] = useState<Record<number, number>>({});
   const [written, setWritten] = useState<Record<number, string>>({});
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 38,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then((value) => setNextStep(value)); onComplete(result); },
   });
   const q = round.question as ColumnQuestion;
 
-  useEffect(() => { setTop(q.top); setMarks({}); setWritten({}); nudge.clear(); }, [q.id, q.top, nudge.clear]);
+  useEffect(() => { setTop(q.top); setMarks({}); setWritten({}); }, [q.id, q.top]);
 
   /*
    * Put the work back the way this question started.
@@ -199,9 +200,14 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, ko
     setTop(q.top);
     setMarks({});
     setWritten({});
-    nudge.clear();
   };
 
+
+  /* Every box locked once the last digit was written, so a miss left no way
+     to correct one. The exchanges stay; the digits are written again. */
+  useEffect(() => {
+    if (round.attempt > 1 && !round.feedback) { setWritten({}); }
+  }, [round.attempt, round.feedback]);
 
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
   const prompt = promptFor(q, copy.prompts?.default);
@@ -237,7 +243,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, ko
   };
 
   const check = () => {
-    if (filled < width) { nudge.refuse(ts("column.refuseWrite", { place: placeName(nextColumn) })); return; }
+    if (filled < width) { refuse(koda); return; }
     const given = q.answer.map((_, i) => written[i]).reverse().join("").replace(/^0+(?=\d)/, "");
     const correct = given === String(q.difference);
     chime(koda, correct ? "right" : "wrong");
@@ -249,11 +255,16 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, ko
       correct, given, expected: q.expected,
       errorKind: correct ? undefined : droppedExchange ? "place_value" : "off_by_more",
       title: correct ? ts("column.rightTitle") : droppedExchange ? ts("column.missingExchange") : ts("column.wrongTitle"),
-      message: practising ? undefined : ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }),
+      message: practising ? undefined : correct ? ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) : teaching.retry,
     });
   };
 
   const label = (i: number) => ts("column.columnLabel", { place: placeName(i) });
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: [q.minuend, q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -269,10 +280,11 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, ko
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     /*
      * The column to work on: the one that cannot pay yet, or the next to write.
      *
@@ -283,22 +295,25 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, ko
     target: owed ?? nextColumn,
     progress: filled,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("column.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName="layers" iconTone="indigo"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onStartOver={
-      !round.feedback && (Object.keys(marks).length > 0 || Object.values(written).some((v) => v !== "") || JSON.stringify(top) !== JSON.stringify(q.top)) ? restart : undefined
+      !round.feedback && !teaching.walkthrough && (Object.keys(marks).length > 0 || Object.values(written).some((v) => v !== "") || JSON.stringify(top) !== JSON.stringify(q.top)) ? restart : undefined
     }
     onExit={koda.ui.exit} recommendation={nextStep}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}>
-    <div className="space-y-4">
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-4 sm:p-6`}>
         <div className="mx-auto w-fit">
           {/* The exchange row. A struck-out old value with its new value beside
@@ -335,8 +350,8 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, ko
           <div className="flex justify-end gap-1.5 pt-2">
             {[...Array(width)].map((_, i) => {
               const column = width - 1 - i;
-              // Right to left: only the next unwritten column accepts a digit.
-              const open = column === nextColumn;
+              // Right to left: the next unwritten column, or one already written.
+              const open = column === nextColumn || Boolean(written[column]);
               return <span key={column} className={`${DIGIT_CELL} shrink-0`}>
                 <input inputMode="numeric" pattern="[0-9]*" value={written[column] ?? ""} disabled={!open || Boolean(round.feedback)}
                   onChange={(event) => {
@@ -376,7 +391,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnPadParams>> = ({ params, ko
       </div>
 
       <div className="flex justify-center"><button type="button" onClick={check} className={themeSystem.button("primary", "lg")}>{ts("check")}</button></div>
-    </div>
+    </div>}
   </SkillRound>;
 };
 

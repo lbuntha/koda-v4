@@ -9,12 +9,15 @@
  * mounting anything.
  */
 
-import { catalogRecord, td } from "../i18n";
+import { td } from "../i18n";
+import { preferInterests } from "../../../kit";
+import type { Interest } from "../../../../lib/interests";
 import {
   drawQuotient,
   pick,
   quotientDistractors,
   quotientKey,
+  sumKey,
   satisfiesQuotient,
   withoutRepeat,
   type Meaning,
@@ -207,7 +210,9 @@ export interface StoryLine {
  */
 type Subject = "apples" | "marbles" | "stickers" | "pencils" | "cherries" | "shells";
 
-const SUBJECTS: readonly Subject[] = ["apples", "marbles", "stickers", "pencils", "cherries", "shells"];
+const SUBJECTS: Record<Subject, Interest> = {
+  apples: "food", marbles: "shapes", stickers: "drawing", pencils: "drawing", cherries: "food", shells: "nature",
+};
 
 export const storyFor = (
   subject: Subject,
@@ -367,9 +372,14 @@ export function buildTrayQuestion(
    * which is the honest shape: the screen has to offer it, and nothing in the
    * number module has to pretend it is a quotient.
    */
-  if (mode === "zero_rules" && index % 3 === 2) {
-    const dividend = 2 + Math.floor(Math.random() * 10);
+  // Any question may be the impossible one, and a full round always has it.
+  const asked = [...(seen ?? [])].filter((key) => key.startsWith("cannot:")).length;
+  const due = index >= 3 && asked === 0;
+  if (mode === "zero_rules" && (seen ? due || (asked < 2 && Math.random() < 0.35) : index % 3 === 2)) {
+    let dividend = 0;
+    do dividend = 2 + Math.floor(Math.random() * 10); while (seen?.has(`cannot:${dividend}`));
     const tone = pick(TONES);
+    seen?.add(`cannot:${dividend}`);
     return {
       id: `division-zero_rules-${index}-${dividend}-0`,
       taskKind: "division_zero_rules",
@@ -399,9 +409,9 @@ export function buildTrayQuestion(
     }
     return drawQuotient(spec);
   };
-  const value = seen ? withoutRepeat(draw, quotientKey, seen) : draw();
+  const value = seen ? withoutRepeat(draw, mode === "which_meaning" ? quotientKey : sumKey, seen) : draw();
   const unknown = unknownFor(mode, value.meaning);
-  const subject = pick(SUBJECTS);
+  const subject = pick(preferInterests(Object.keys(SUBJECTS) as Subject[], (one) => [SUBJECTS[one]], { skillId: "division" }));
   const tone = pick(TONES);
   const id = `division-${mode}-${index}-${value.dividend}-${value.divisor}`;
 
@@ -463,10 +473,9 @@ export type TrayBlock =
 /**
  * Whether the tray is in a state that can be answered, and why not if not.
  *
- * The refusals are the teaching. A child who answers "4" with three counters
- * still in the pile has not shared anything out, and accepting it would score a
- * technique they did not use. Each refusal names the rule it is protecting
- * rather than saying "try again".
+ * A child who answers "4" with three counters still in the pile has not shared
+ * anything out, and accepting it would score a technique they did not use. The
+ * activity makes a small sound and waits; the reason here is for the code.
  */
 export function blockedBecause(
   question: ShareQuestion,
@@ -503,11 +512,3 @@ export function blockedBecause(
 
   return null;
 }
-
-export const REFUSALS: Record<Exclude<TrayBlock, null>, string> = catalogRecord("tray.refusals", [
-  "deal-them-all",
-  "not-equal",
-  "another-group-fits",
-  "plate-not-full",
-  "another-round-fits",
-]);

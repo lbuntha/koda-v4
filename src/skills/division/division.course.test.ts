@@ -5,7 +5,7 @@ import { skill } from ".";
 import { SKILLS, loadSkill, resolveLesson, resolveActivity } from "../registry";
 
 // Lessons may point at another skill's games, which load on demand.
-beforeAll(() => Promise.all(SKILLS.map((other) => loadSkill(other.manifest.id))));
+beforeAll(() => Promise.all(SKILLS.map((other) => loadSkill(other.manifest.id))), 60_000);
 
 /**
  * Where division sits in the course.
@@ -18,10 +18,10 @@ beforeAll(() => Promise.all(SKILLS.map((other) => loadSkill(other.manifest.id)))
 const refs = course.units.flatMap((u) => u.lessons).filter((r) => r.startsWith("division/"));
 
 describe("every lesson reaches a learner", () => {
-  it("places all sixty-eight, once each", () => {
-    expect(skill.lessons).toHaveLength(68);
-    expect(refs).toHaveLength(68);
-    expect(new Set(refs).size).toBe(68);
+  it("places all sixty-nine, once each", () => {
+    expect(skill.lessons).toHaveLength(69);
+    expect(refs).toHaveLength(69);
+    expect(new Set(refs).size).toBe(69);
   });
 
   it("places exactly the lessons the skill has, and no ghosts", () => {
@@ -62,8 +62,12 @@ describe("teaching and practice are separate units", () => {
         .filter((l) => (l.params as { question?: { practice?: boolean } })?.question?.practice)
         .map((l) => `division/${l.id}`),
     );
+    // Progress is kept by a lesson's place in the course, so a lesson added later
+    // goes at the end of the course and not in among the ones children have done.
+    const ADDED_LATER = "division/divide-with-a-rectangle";
+    expect(course.units.flatMap((u) => u.lessons).indexOf(ADDED_LATER)).toBeGreaterThanOrEqual(921);
     const numbers = course.units
-      .filter((u) => u.lessons.some((r) => r.startsWith("division/")))
+      .filter((u) => u.lessons.some((r) => r.startsWith("division/") && r !== ADDED_LATER))
       .map((u) => ({
         n: u.unitNumber,
         practice: u.lessons.every((r) => practiceIds.has(r)),

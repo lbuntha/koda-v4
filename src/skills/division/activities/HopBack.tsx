@@ -1,31 +1,19 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Undo2 } from "lucide-react";
-
 import type { ActivityProps } from "../../types";
+import { composeHints, modeAt, openWith } from "../../kit";
 import {
-  SkillRound,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import {
-  LINE_REFUSALS,
   buildLineQuestion,
   lineBlockedBecause,
   lineChoices,
-  type LineBlock,
   type LineMode,
   type LineQuestion,
   type LineSetup,
 } from "../internal/data/divisionLine";
-import { TONE_CLASS } from "../internal/data/divisionTray";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Answers } from "../internal/ui/Answers";
+import { useDivisionRound } from "../internal/useDivisionRound";
+import { themeSystem } from "../../../lib/themeSystem";
 
 /**
  * Division as repeated subtraction, walked along a line.
@@ -89,245 +77,87 @@ function lineHintsRungs(question: LineQuestion): string[] {
   }
 }
 
-export const HopBack: React.FC<ActivityProps<LineParams>> = ({ params, koda, onComplete, lesson }) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: LineSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
+/** The line's drawing size; it shrinks to fit a phone. */
+const LINE = { width: 360, height: 84, inset: 20, base: 48 };
 
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-  const badgesEnabled = koda.config.isEnabled("counting_badges", true);
-
-  const seen = useMemo(() => new Set<string>(), []);
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
-    onComplete,
+export const HopBack: React.FC<ActivityProps<LineParams>> = (props) => {
+  const badges = props.koda.config.isEnabled("counting_badges", true);
+  const [made, setMade] = useState(0);
+  const play = useDivisionRound<LineSetup, LineQuestion>(props, {
+    build: buildQuestion,
+    hints: lineHints,
+    title: td("line.title"),
+    icon: { iconName: "MoveHorizontal", iconTone: "cyan" },
+    reset: (question) => setMade(question.prefilled ? question.quotient : 0),
   });
-  const question = round.question as LineQuestion;
+  const { question, busy } = play;
+  const { divisor, quotient } = question;
+  const back = question.direction === "back";
+  const position = question.start + (back ? -1 : 1) * made * divisor;
+  const finished = made === quotient;
 
-  /** Where the marker is, and every place it has landed. */
-  const [position, setPosition] = useState(0);
-  const [landings, setLandings] = useState<number[]>([]);
-  const [refused, setRefused] = useState<LineBlock>(null);
-
-  useEffect(() => {
-    if (!question) return;
-    setPosition(question.prefilled ? (question.direction === "back" ? 0 : question.dividend) : question.start);
-    setLandings([]);
-    setRefused(null);
-  }, [question]);
-
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : lineHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    target: -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
-  });
-
-  if (!question) return null;
-
-  const block = lineBlockedBecause(question, position);
-  const step = question.direction === "back" ? -question.divisor : question.divisor;
-  /** Every hop drawn: the child's own, or the whole run when it is prefilled. */
-  const hops = question.prefilled ? question.quotient : landings.length;
-
-  const say = (text: string): void => {
-    if (!speechEnabled) return;
-    void koda.speech.say(text, { rate: koda.config.get("speechRate", 1) });
-  };
-
-  const hop = (): void => {
-    if (question.prefilled) return;
-    const next = position + step;
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play("pop");
-    if (koda.config.isEnabled("haptic_feedback", true)) koda.haptics.pulse("light");
-    setRefused(null);
-    setPosition(next);
-    setLandings((l) => [...l, next]);
-  };
-
-  const undoHop = (): void => {
-    if (question.prefilled || landings.length === 0) return;
-    setRefused(null);
-    setPosition(position - step);
-    setLandings((l) => l.slice(0, -1));
-  };
-
-  const answerWith = (value: number): void => {
-    if (block) {
-      guide.stumbled();
-      setRefused(block);
-      say(LINE_REFUSALS[block]);
+  const hop = (by: 1 | -1): void => {
+    if (by > 0 && finished) {
+      play.refuse();
+      play.guide.stumbled();
       return;
     }
-    const correct = value === question.answer;
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    round.submit({
-      correct,
-      given: String(value),
-      expected: question.expected,
-      title: correct ? td("yes") : td("notYet"),
-      message: correct
-        ? td("line.exactly", { n: question.dividend, d: question.divisor, q: question.quotient })
-        : value === question.dividend || value === question.dividend - question.divisor
-          ? td("line.landedOn")
-          : td("line.countAgain"),
-    });
+    play.move();
+    setMade(made + by);
   };
-
+  const answerWith = (value: number): void => {
+    if (lineBlockedBecause(question, position)) return play.refuse();
+    play.judge(value === question.answer, String(value), td("line.exactly", { n: question.dividend, d: divisor, q: quotient }));
+  };
   const choices = useMemo(() => lineChoices(question), [question]);
-  /** Ticks are every divisor, so a hop is always one tick. */
-  const ticks = useMemo(
-    () => Array.from({ length: question.quotient + 1 }, (_, i) => i * question.divisor),
-    [question],
-  );
+  const at = (stop: number) => LINE.inset + (stop / quotient) * (LINE.width - LINE.inset * 2);
+  /** The stop a hop number starts from, counted from nought. */
+  const stopAfter = (hops: number) => (back ? quotient - hops : hops);
+  // How many hops it took is the question, so the count stops when they do.
+  const count = finished ? "?" : made;
 
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("line.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (landings.length > 0)
-          ? () => {
-              setPosition(question.prefilled ? (question.direction === "back" ? 0 : question.dividend) : question.start);
-              setLandings([]);
-              setRefused(null);
-            }
-          : undefined
-      }
-      iconName="MoveHorizontal"
-      iconTone="cyan"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              say(promptFor(question));
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        <div
-          data-testid="line"
-          aria-label={td("line.markerLabel", { position, count: hops })}
-          className="flex flex-col gap-2 rounded-2xl bg-surface p-3"
-        >
-          <div className="flex items-end justify-between gap-1 overflow-x-auto">
-            {ticks.map((value) => {
-              const landed = question.prefilled ? true : landings.includes(value) || value === question.start;
-              const here = value === position;
-              return (
-                <div key={value} className="flex min-w-8 flex-col items-center gap-1">
-                  <span
-                    className={`h-3 w-3 rounded-full ${
-                      here ? TONE_CLASS[question.tone] : landed ? "bg-muted/50" : "bg-muted/15"
-                    }`}
-                  />
-                  <span className={`text-xs ${here ? "font-bold text-ink" : "text-muted"}`}>{value}</span>
-                </div>
-              );
-            })}
-          </div>
-          {badgesEnabled ? (
-            <p className="text-center text-xs text-muted">
-              {td("line.hopsOf", { count: hops, d: question.divisor })}
-            </p>
-          ) : null}
-        </div>
-
-        {question.prefilled ? null : (
-          <div className="flex flex-wrap justify-center gap-2">
-            <button
-              type="button"
-              onClick={hop}
-              disabled={!!round.feedback}
-              aria-label={td(question.direction === "back" ? "line.hopBack" : "line.hopOn", { d: question.divisor })}
-              className="min-h-11 rounded-2xl bg-surface px-5 py-2 text-base font-semibold text-ink shadow-sm"
-            >
-              {question.direction === "back" ? `− ${question.divisor}` : `+ ${question.divisor}`}
-            </button>
-            <button
-              type="button"
-              onClick={undoHop}
-              disabled={landings.length === 0 || !!round.feedback}
-              aria-label={td("line.undoLabel")}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-surface px-4 py-2 text-sm font-semibold text-muted shadow-sm disabled:opacity-30"
-            >
-              <Undo2 className="h-4 w-4" aria-hidden="true" />
-              {td("undo")}
-            </button>
-          </div>
-        )}
-
-        {refused ? (
-          <p role="status" className="text-center text-sm text-muted">
-            {LINE_REFUSALS[refused]}
-          </p>
-        ) : null}
-
-        <div className="flex flex-wrap justify-center gap-3">
-          {choices.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => answerWith(value)}
-              disabled={!!round.feedback}
-              className="min-h-11 min-w-11 rounded-2xl bg-surface px-5 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-            >
-              {value}
-            </button>
-          ))}
-        </div>
+  return play.frame(<>
+    <svg data-testid="line" viewBox={`0 0 ${LINE.width} ${LINE.height}`} width="100%" role="img"
+      aria-label={td("line.markerLabel", { position, count })} className="text-ink">
+      <line x1={at(0)} x2={at(quotient)} y1={LINE.base} y2={LINE.base} stroke="currentColor" strokeWidth="2" />
+      {Array.from({ length: made }, (_, i) => {
+        const [from, to] = [at(stopAfter(i)), at(stopAfter(i + 1))];
+        return <path key={i} d={`M ${from} ${LINE.base - 5} Q ${(from + to) / 2} 4 ${to} ${LINE.base - 5}`}
+          fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-indigo-500" />;
+      })}
+      {Array.from({ length: quotient + 1 }, (_, stop) => {
+        const reachedStop = back ? stop >= quotient - made : stop <= made;
+        const here = stop === stopAfter(made);
+        return <g key={stop}>
+          <circle cx={at(stop)} cy={LINE.base} r={here ? 7 : 4} fill="currentColor"
+            className={here ? "text-pink-500" : reachedStop ? "text-indigo-500" : "text-muted"} />
+          <text x={at(stop)} y={LINE.base + 24} textAnchor="middle" fontSize="13" fontWeight={here ? 800 : 500} fill="currentColor">
+            {stop * divisor}
+          </text>
+        </g>;
+      })}
+    </svg>
+    {badges && !question.prefilled && (
+      <p className="text-center text-base text-muted">
+        {finished ? `? × ${divisor}` : td("line.hopsOf", { count: made, d: divisor })}
+      </p>
+    )}
+    {!question.prefilled && (
+      <div className="flex flex-wrap justify-center gap-2">
+        <button type="button" onClick={() => hop(1)} disabled={busy}
+          aria-label={td(back ? "line.hopBack" : "line.hopOn", { d: divisor })}
+          className={themeSystem.button("primary", "lg", "min-h-12 min-w-20")}>
+          {back ? `− ${divisor}` : `+ ${divisor}`}
+        </button>
+        <button type="button" onClick={() => hop(-1)} disabled={made === 0 || busy} aria-label={td("line.undoLabel")}
+          className={themeSystem.button("secondary", "md", "min-h-12")}>
+          <Undo2 aria-hidden="true" />
+          {td("undo")}
+        </button>
       </div>
-    </SkillRound>
-  );
+    )}
+    <Answers values={choices} onPick={answerWith} disabled={busy} />
+  </>, !question.prefilled && made > 0);
 };
 
 /* -------------------------------------------------------------------------- */

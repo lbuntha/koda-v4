@@ -1,21 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Undo2 } from "lucide-react";
-
 import type { ActivityProps } from "../../types";
+import { answerChoices, composeHints, modeAt, openWith } from "../../kit";
 import {
-  SkillRound,
-  answerChoices,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import {
-  REFUSALS,
   blockedBecause,
   buildTrayQuestion,
   trayShapeFor,
@@ -23,11 +10,12 @@ import {
   type ShareQuestion,
   type ShareSetup,
   type Tone,
-  type TrayBlock,
   TONE_CLASS,
 } from "../internal/data/divisionTray";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Answers, Story } from "../internal/ui/Answers";
+import { Dots } from "../internal/ui/printed";
+import { useDivisionRound } from "../internal/useDivisionRound";
 
 /**
  * The dealing tray — division's first engine, and the one that decides whether
@@ -42,11 +30,8 @@ import { useT } from "../../../lib/i18n";
  *   which_meaning       no dealing — name the unknown in a written situation
  *   to_equation         no dealing — read a finished deal as a sentence
  *
- * The tray refuses an answer rather than marking one wrong when the deal is not
- * finished or is not equal. That is deliberate: "every plate needs the same
- * number" is the rule the lesson is teaching, and a child who hears it while
- * looking at their own unequal plates has learned it. A child marked wrong has
- * only learned that they were wrong.
+ * An answer pressed before the deal is finished and equal is not marked: the tray
+ * makes a small sound and waits. An unfinished share is not a wrong answer.
  */
 
 interface ShareParams {
@@ -121,18 +106,8 @@ function trayHintsRungs(question: ShareQuestion): string[] {
         td("tray.hint.group3"),
       );
     case "which_meaning":
-      return composeHints(
-        // "Holders" was jargon: it appears on no screen a child ever sees. The
-        // sentence in front of them says plates, jars or buckets, and the two
-        // phrases that actually distinguish the meanings are quoted instead.
-        td("tray.hint.meaning1"),
-        question.unknown === "size"
-          ? td("tray.hint.meaningSize")
-          : td("tray.hint.meaningCount"),
-        question.unknown === "size"
-          ? td("tray.hint.lookSize")
-          : td("tray.hint.lookCount"),
-      );
+      // Both readings together: naming only the right one would be the answer.
+      return composeHints(td("tray.hint.meaning1"), td("tray.hint.meaningWhich"));
     case "to_equation":
       return composeHints(
         td("tray.hint.equation1"),
@@ -177,466 +152,131 @@ const Counter: React.FC<{ tone: Tone; small?: boolean }> = ({ tone, small }) => 
   />
 );
 
-export const ShareTray: React.FC<ActivityProps<ShareParams>> = ({
-  params,
-  koda,
-  onComplete,
-  lesson,
-}) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: ShareSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
-
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-  const badgesEnabled = koda.config.isEnabled("counting_badges", true);
-
-  const seen = useMemo(() => new Set<string>(), []);
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    // `useSkillRound` counts from one; `buildQuestion` counts from zero.
-    nextQuestion: useCallback(
-      (index: number) => buildQuestion(params, index - 1, seen),
-      [params, seen],
-    ),
-    onComplete,
-  });
-  const question = round.question as ShareQuestion;
-
-  const shape = useMemo(() => (question ? trayShapeFor(question) : {}), [question]);
-  /*
-   * Thirty counters at full size pushed the answer buttons off the bottom of
-   * the screen — on a phone, and on this laptop. A tray a child has to scroll
-   * to answer is a tray they answer without looking at.
-   */
-  const small = (question?.dividend ?? 0) > 18;
-
-  /** How many counters sit on each plate. Reset whenever the question changes. */
+export const ShareTray: React.FC<ActivityProps<ShareParams>> = (props) => {
+  const badges = props.koda.config.isEnabled("counting_badges", true);
+  /** How many counters sit on each plate, and in the leftover box. */
   const [plates, setPlates] = useState<number[]>([]);
-  /** How many are in the leftover box — level 8's whole point. */
   const [leftover, setLeftover] = useState(0);
-  /**
-   * The refusal, shown only once a child has tried to answer.
-   *
-   * It used to render from `blockedBecause` directly, which meant "Deal them
-   * all out first." was on screen before the child had touched anything — a
-   * telling-off for not yet having started. A refusal is an answer to a move,
-   * so it waits for the move.
-   */
-  const [refused, setRefused] = useState<TrayBlock>(null);
-  useEffect(() => {
-    if (!question) return;
-    setPlates(shape.plates !== undefined ? Array(shape.plates).fill(0) : []);
-    setLeftover(0);
-    setRefused(null);
-  }, [question, shape.plates]);
 
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : trayHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    /*
-     * The next plate in the round, which is the technique made visible.
-     *
-     * Sharing is one to each, then round again — so the plate to point at is
-     * always the one with the fewest on it, and pointing anywhere else would
-     * teach handfuls.
-     */
-    target: plates.length === 0 ? -1 : plates.indexOf(Math.min(...plates)),
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
+  const play = useDivisionRound<ShareSetup, ShareQuestion>(props, {
+    build: buildQuestion,
+    hints: trayHints,
+    title: td("tray.title"),
+    icon: { iconName: "Divide", iconTone: "indigo" },
+    spoken: (question) => (question.story ? `${question.story.text} ${question.prompt}` : question.prompt),
+    reset: (question) => {
+      const { plates: fixed } = trayShapeFor(question);
+      setPlates(fixed === undefined ? [] : Array<number>(fixed).fill(0));
+      setLeftover(0);
+    },
+    // One to each, then round again: the next plate is the one with the fewest.
+    light: () => (plates.length === 0 ? -1 : plates.indexOf(Math.min(...plates))),
   });
-
-  if (!question) return null;
-
-  const dealt = plates.reduce((sum, n) => sum + n, 0);
-  const pile = question.dividend - dealt - leftover;
-  const block = blockedBecause(question, plates, leftover);
+  const { question, busy, guide } = play;
+  const shape = trayShapeFor(question);
   const dealing = shape.plates !== undefined || shape.capacity !== undefined;
+  const pile = question.dividend - plates.reduce((sum, n) => sum + n, 0) - leftover;
+  // Thirty counters at full size push the answers off the bottom of a phone.
+  const small = question.dividend > 18;
+  const counters = (count: number) =>
+    Array.from({ length: count }, (_, i) => <Counter key={i} tone={question.tone} small={small} />);
 
-  const say = (text: string): void => {
-    if (!speechEnabled) return;
-    void koda.speech.say(text, { rate: koda.config.get("speechRate", 1) });
+  const put = (i: number, by: 1 | -1): void => {
+    const full = shape.capacity !== undefined && plates[i] >= shape.capacity;
+    if (by > 0 && (pile <= 0 || full)) return play.refuse();
+    play.move();
+    setPlates((current) => current.map((n, j) => (j === i ? n + by : n)));
+  };
+  const putAside = (by: 1 | -1): void => {
+    play.move();
+    setLeftover((n) => n + by);
   };
 
-  const tap = (): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play("pop");
-    if (koda.config.isEnabled("haptic_feedback", true)) koda.haptics.pulse("light");
-  };
-
-  /** Move one counter from the pile onto plate `i`. */
-  const addTo = (i: number): void => {
-    if (pile <= 0) return;
-    if (shape.capacity !== undefined && plates[i] >= shape.capacity) return;
-    tap();
-    setRefused(null);
-    setPlates((current) => current.map((n, j) => (j === i ? n + 1 : n)));
-  };
-
-  /** Take one counter back off plate `i`. */
-  const takeFrom = (i: number): void => {
-    if ((plates[i] ?? 0) <= 0) return;
-    tap();
-    setRefused(null);
-    setPlates((current) => current.map((n, j) => (j === i ? n - 1 : n)));
-  };
-
-  /** Start a new, empty group. Only the grouping mode has this. */
-  const addPlate = (): void => {
-    if (shape.capacity === undefined) return;
-    tap();
-    setRefused(null);
-    setPlates((current) => [...current, 0]);
-  };
-
-  /** Move one counter from the pile into the leftover box. */
-  const addLeftover = (): void => {
-    if (pile <= 0) return;
-    tap();
-    setRefused(null);
-    setLeftover((n) => n + 1);
-  };
-
-  /** Take one back out of the leftover box. */
-  const takeLeftover = (): void => {
-    if (leftover <= 0) return;
-    tap();
-    setRefused(null);
-    setLeftover((n) => n - 1);
-  };
-
-  const submit = (given: string, correct: boolean, message: string): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    round.submit({
-      correct,
-      given,
-      expected: question.expected,
-      title: correct ? td("yes") : td("notYet"),
-      message,
-    });
-  };
-
-  /** A dealing mode's numeric answer. Refused, not marked, while the tray is unfinished. */
   const answerWith = (value: number): void => {
-    if (dealing && block) {
+    if (dealing && blockedBecause(question, plates, leftover)) {
+      play.refuse();
       guide.stumbled();
-      setRefused(block);
-      say(REFUSALS[block]);
       return;
     }
-    /*
-     * No number is right for `n / 0`.
-     *
-     * `answer` is 0 on that question for the sake of the type, and a child who
-     * picks 0 has made the commonest wrong move there is — "nought, because
-     * there is nothing to put them in" — not found the answer. Scoring it right
-     * would teach the misconception the level exists to remove.
-     */
-    const correct = question.impossible ? false : value === question.answer;
-    submit(
-      String(value),
-      correct,
-      correct
-        ? question.unknown === "size"
-          ? td("tray.eachHas", { q: question.quotient })
-          : td("tray.youMade", { q: question.quotient })
-        : question.impossible
-          ? td("tray.zeroPlates")
-          : td("tray.countAgain"),
-    );
-  };
-
-  const answerMeaning = (value: "size" | "count"): void => {
-    const correct = value === question.unknown;
-    submit(
-      value,
-      correct,
-      correct
-        ? td("tray.meaningRight")
-        : td("tray.meaningWrong"),
-    );
-  };
-
-  /** The one question with no answer. Getting it right means saying so. */
-  const answerCannot = (): void => {
-    const correct = question.impossible === true;
-    submit(
-      "cannot",
-      correct,
-      correct
-        ? td("tray.cannotRight")
-        : td("tray.cannotWrong"),
-    );
-  };
-
-  const answerEquation = (value: string): void => {
-    const correct = value === question.expected;
-    submit(value, correct, correct ? td("tray.equationRight") : td("tray.equationWrong"));
+    // Nought is the commonest wrong answer to a share between no plates.
+    play.judge(!question.impossible && value === question.answer, String(value),
+      td(question.unknown === "size" ? "tray.eachHas" : "tray.youMade", { q: question.quotient }));
   };
 
   const choices = useMemo(
-    // Zero is an answer at level 7 and nowhere else, so it is offered only when
-    // it is the truth. Everywhere else a zero option is noise, not a misconception.
-    () => answerChoices(question.answer, question.id, { min: Math.min(1, question.answer) }),
-    [question.answer, question.id],
+    () => answerChoices(question.answer, question.id, { min: question.mode === "zero_rules" ? 0 : 1 }),
+    [question],
   );
+  const takeBack = "inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl text-muted disabled:opacity-30";
 
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle="Share It Out"
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (plates.some((n) => n > 0) || leftover > 0)
-          ? () => {
-              setPlates(shape.plates !== undefined ? Array(shape.plates).fill(0) : []);
-              setLeftover(0);
-              setRefused(null);
-            }
-          : undefined
-      }
-      iconName="Divide"
-      iconTone="indigo"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              say(question.story ? `${question.story.text} ${promptFor(question)}` : promptFor(question));
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        {question.story ? (
-          /* Bordered and left-aligned, deliberately unlike the option buttons
-             below it: as a centred card on the same surface it read as a fifth
-             thing to tap, and on `to_equation` it sat directly above four
-             things that were. */
-          <p className="border-l-4 border-indigo-400/60 px-4 py-1 text-left text-base leading-relaxed text-ink">
-            {question.story.text}
-          </p>
-        ) : null}
+  return play.frame(<>
+    {question.story && <Story>{question.story.text}</Story>}
 
-        {dealing ? (
-          <>
-            {/* The pile. Everything starts here and the question is not
-                answerable until it is empty. */}
-            <div
-              data-testid="pile"
-              aria-label={td("tray.pileLabel", { pile })}
-              className="flex min-h-12 flex-wrap items-center justify-center gap-1 rounded-2xl bg-surface p-2"
-            >
-              {Array.from({ length: pile }, (_, i) => (
-                <Counter key={i} tone={question.tone} small={small} />
-              ))}
-              {pile === 0 ? (
-                <span className="text-sm text-muted">{td("tray.pileEmpty")}</span>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-start justify-center gap-2">
-              {plates.map((count, i) => (
-                <div key={i} className="flex flex-col items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => addTo(i)}
-                    disabled={!!round.feedback}
-                    aria-label={`${td("tray.groupLabel", { group: i + 1, count })}${
-                      guide.target === i ? td("tray.dealNext") : ""
-                    }`}
-                    className={`flex min-h-16 min-w-16 max-w-24 flex-wrap content-start items-start justify-center gap-1 rounded-2xl border-2 border-dashed border-line/40 bg-surface p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500${guide.target === i ? ' ring-4 ring-indigo-500' : ''}`}
-                  >
-                    {Array.from({ length: count }, (_, j) => (
-                      <Counter key={j} tone={question.tone} small={small} />
-                    ))}
-                  </button>
-                  {badgesEnabled ? (
-                    <span className="text-xs font-semibold text-muted">{count}</span>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => takeFrom(i)}
-                    disabled={count === 0 || !!round.feedback}
-                    aria-label={td("tray.takeBack", { group: i + 1 })}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl px-3 text-muted disabled:opacity-30"
-                  >
-                    <Undo2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              ))}
-
-              {shape.capacity !== undefined ? (
-                <button
-                  type="button"
-                  onClick={addPlate}
-                  disabled={pile <= 0 || !!round.feedback}
-                  aria-label={td("tray.newGroup")}
-                  className="min-h-16 min-w-16 rounded-2xl border-2 border-dashed border-indigo-400 text-3xl text-indigo-500 disabled:opacity-30"
-                >
-                  +
-                </button>
-              ) : null}
-            </div>
-
-            {shape.leftoverBin ? (
-              <div className="flex flex-col items-center gap-1">
-                <button
-                  type="button"
-                  onClick={addLeftover}
-                  disabled={pile <= 0 || !!round.feedback}
-                  aria-label={td("tray.leftoverLabel", { count: leftover })}
-                  className="flex min-h-12 w-full max-w-xs flex-wrap items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-rose-400/70 bg-surface p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-60"
-                >
-                  {Array.from({ length: leftover }, (_, j) => (
-                    <Counter key={j} tone={question.tone} small={small} />
-                  ))}
-                  {leftover === 0 ? (
-                    <span className="text-sm text-muted">{td("tray.leftOver")}</span>
-                  ) : null}
-                </button>
-                <button
-                  type="button"
-                  onClick={takeLeftover}
-                  disabled={leftover === 0 || !!round.feedback}
-                  aria-label={td("tray.takeLeftover")}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl px-3 text-muted disabled:opacity-30"
-                >
-                  <Undo2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            ) : null}
-
-            {refused ? (
-              <p role="status" className="text-center text-sm text-muted">
-                {REFUSALS[refused]}
-              </p>
-            ) : null}
-
-            <div className="flex flex-wrap justify-center gap-3">
-              {choices.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => answerWith(value)}
-                  disabled={!!round.feedback}
-                  className="min-h-11 min-w-11 rounded-2xl bg-surface px-5 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          </>
-        ) : null}
-
-        {question.impossible ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-center text-sm text-muted">{td("tray.noPlates")}</p>
-            <div className="flex flex-wrap justify-center gap-3">
-              {choices.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => answerWith(value)}
-                  disabled={!!round.feedback}
-                  className="min-h-11 min-w-11 rounded-2xl bg-surface px-5 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={answerCannot}
-              disabled={!!round.feedback}
-              className="min-h-11 rounded-2xl bg-surface px-4 py-3 text-base font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-            >
-              {td("tray.cannot")}
-            </button>
-          </div>
-        ) : null}
-
-        {question.mode === "which_meaning" ? (
-          <div className="flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={() => answerMeaning("size")}
-              disabled={!!round.feedback}
-              className="min-h-11 rounded-2xl bg-surface px-4 py-3 text-base font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
-              {td("tray.inEachOne")}
-            </button>
-            <button
-              type="button"
-              onClick={() => answerMeaning("count")}
-              disabled={!!round.feedback}
-              className="min-h-11 rounded-2xl bg-surface px-4 py-3 text-base font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
-              {td("tray.howManyGroups")}
-            </button>
-          </div>
-        ) : null}
-
-        {question.mode === "to_equation" ? (
-          <div className="flex flex-col gap-3">
-            {(question.equations ?? []).map((text) => (
-              <button
-                key={text}
-                type="button"
-                onClick={() => answerEquation(text)}
-                disabled={!!round.feedback}
-                className="min-h-11 rounded-2xl bg-surface px-4 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        ) : null}
+    {dealing && <>
+      <div data-testid="pile" aria-label={td("tray.pileLabel", { pile })}
+        className="flex min-h-12 flex-wrap items-center justify-center gap-1 rounded-2xl bg-surface p-2">
+        {counters(pile)}
+        {pile === 0 && <span className="text-base text-muted">{td("tray.pileEmpty")}</span>}
       </div>
-    </SkillRound>
-  );
+
+      <div className="flex flex-wrap items-start justify-center gap-2">
+        {plates.map((count, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            <button type="button" onClick={() => put(i, 1)} disabled={busy}
+              aria-label={`${td("tray.groupLabel", { group: i + 1, count })}${guide.target === i ? td("tray.dealNext") : ""}`}
+              className={`flex min-h-16 min-w-16 max-w-24 flex-wrap content-start items-start justify-center gap-1 rounded-2xl border-2 border-dashed border-line bg-surface p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500${guide.target === i ? " ring-4 ring-indigo-500" : ""}`}>
+              {counters(count)}
+            </button>
+            {/* The running count helps while dealing. Once the pile is gone it is the answer. */}
+            {badges && pile > 0 && <span className="text-sm font-semibold text-muted">{count}</span>}
+            <button type="button" onClick={() => put(i, -1)} disabled={count === 0 || busy}
+              aria-label={td("tray.takeBack", { group: i + 1 })} className={takeBack}>
+              <Undo2 className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+        {shape.capacity !== undefined && (
+          <button type="button" onClick={() => { play.move(); setPlates((current) => [...current, 0]); }}
+            disabled={pile <= 0 || busy} aria-label={td("tray.newGroup")}
+            className="min-h-16 min-w-16 rounded-2xl border-2 border-dashed border-indigo-400 text-3xl text-indigo-500 disabled:opacity-30">
+            +
+          </button>
+        )}
+      </div>
+
+      {shape.leftoverBin && (
+        <div className="flex flex-col items-center gap-1">
+          <button type="button" onClick={() => putAside(1)} disabled={pile <= 0 || busy}
+            aria-label={td("tray.leftoverLabel", { count: leftover })}
+            className="flex min-h-14 w-full max-w-xs flex-wrap items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-rose-400/70 bg-surface p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+            {counters(leftover)}
+            {leftover === 0 && <span className="text-base text-muted">{td("tray.leftOver")}</span>}
+          </button>
+          <button type="button" onClick={() => putAside(-1)} disabled={leftover === 0 || busy}
+            aria-label={td("tray.takeLeftover")} className={takeBack}>
+            <Undo2 className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </>}
+
+    {question.impossible && <p className="text-center text-base text-muted">{td("tray.noPlates")}</p>}
+    {(dealing || question.impossible) && <Answers values={choices} onPick={answerWith} disabled={busy} />}
+    {/* On every zero question, so seeing the button is never the answer. */}
+    {question.mode === "zero_rules" && (
+      <Answers values={["cannot"]} label={() => td("tray.cannot")} disabled={busy}
+        onPick={(given) => play.judge(question.impossible === true, given, td("tray.cannotRight"))} />
+    )}
+    {question.mode === "which_meaning" && (
+      <Answers values={["size", "count"] as const} disabled={busy}
+        label={(value) => td(value === "size" ? "tray.inEachOne" : "tray.howManyGroups")}
+        onPick={(value) => play.judge(value === question.unknown, value, td("tray.meaningRight"))} />
+    )}
+    {question.equations && (
+      <Answers values={question.equations} disabled={busy}
+        onPick={(value) => play.judge(value === question.expected, value, td("tray.equationRight"))} />
+    )}
+  </>, plates.some((n) => n > 0) || leftover > 0);
 };
 
 /* -------------------------------------------------------------------------- */
@@ -706,9 +346,10 @@ const countersFigure = (total: number, y: number): React.ReactNode[] => {
 };
 
 export const figureFor = (question: ShareQuestion): React.ReactNode | null => {
-  // These two are complete in words; a picture would only restate the sentence.
-  if (question.mode === "which_meaning" || question.mode === "to_equation") return null;
-  if (question.impossible) return null;
+  // No groups drawn: which number counts them is the question.
+  if (question.mode === "which_meaning" || question.mode === "to_equation" || question.impossible) {
+    return <Dots count={question.dividend} label={td("figure.dots", { n: question.dividend })} />;
+  }
 
   const rows = Math.ceil(question.dividend / 10);
   const pileHeight = Math.max(1, rows) * 20;

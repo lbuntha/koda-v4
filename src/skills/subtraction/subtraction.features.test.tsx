@@ -156,7 +156,9 @@ describe("every subtraction feature changes behaviour", () => {
   });
 
   it("covers every feature declared by the manifest", () => {
-    const covered = new Set(["audio_speech", "sound_chimes", "haptic_feedback", "counting_badges", "running_difference_badge", "strategy_scaffold", "step_context_tags", "premium_lessons", "guide_coach", "guide_voice"]);
+    const covered = new Set(["audio_speech", "sound_chimes", "haptic_feedback", "counting_badges", "running_difference_badge", "strategy_scaffold", "step_context_tags", "premium_lessons", "guide_coach", "guide_voice",
+      // Shared switches exercised by the kit, placement and subtraction teaching tests.
+      "learn_together", "adaptive_questions", "find_your_start", "follow_interests"]);
     for (const feature of skill.features) expect(covered.has(feature.id), `${feature.id} has no feature test`).toBe(true);
   });
 });

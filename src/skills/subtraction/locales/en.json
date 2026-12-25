@@ -89,7 +89,6 @@
       "how": "Set it out by place and exchange where you need to."
     }
   },
-  "orWord": "or",
   "bond": {
     "title": "Subtraction Number Bonds",
     "promptRemoved": "{a} is the whole and {difference} remains. What part was taken away?",
@@ -121,7 +120,6 @@
     "remaining": "remaining",
     "removedPart": "removed part",
     "remainingPart": "remaining part",
-    "refuseChoose": "Choose the number for the empty box before you check.",
     "rightTitle": "The bond is complete!",
     "wrongTitle": "Check the whole and its parts",
     "message": "{b} and {difference} are the two parts of {a}.",
@@ -145,12 +143,12 @@
     "wrongTitle": "That one fights the numbers",
     "right": "{name} suits {a} minus {b}. So would: {others}.",
     "nothingElse": "nothing else here",
-    "wrong": "{name} works in general, but not well here. These numbers suit {names}.",
     "compared": "Two worked paths compared",
     "aboutSteps": "{name} · about {steps} steps",
     "bothCorrect": "Both are correct. The shorter path is not the only right one — it is the one these numbers reward.",
     "help": "More than one of these fits. Choose the one the numbers suit.",
-    "cardLabel": "{name}: {how}"
+    "cardLabel": "{name}: {how}",
+    "figure": "An open number line from {b} to {a}"
   },
   "estimate": {
     "title": "Estimate and Judge",
@@ -186,8 +184,6 @@
     "aboutIs": "{a} minus {b} is about {estimate}.",
     "goodTitle": "A good estimate!",
     "roundAgain": "Round again",
-    "refuseVerdict": "Say whether the answer is reasonable first.",
-    "refuseReason": "Choose the reason that explains it.",
     "judgedTitle": "Well judged!",
     "estimateAgain": "Estimate it again",
     "verdictYes": "About {estimate}, so {claim} is reasonable. {reason}",
@@ -199,7 +195,8 @@
     "notReasonable": "Not reasonable",
     "helpClaim": "Estimate in your head, then judge the claim.",
     "helpSubtract": "Now subtract the rounded numbers.",
-    "helpAbout": "An estimate is about, not exact."
+    "helpAbout": "An estimate is about, not exact.",
+    "figure": "{a} and {b} on lines between round numbers"
   },
   "aMinusBIs": "{a} minus {b} is {difference}.",
   "frame": {
@@ -222,8 +219,6 @@
     "hintLeaves": "{a} counters with {b} taken out leaves {difference}.",
     "figureRecall": "{size} frame holding {a} counters, to check {a} minus {b}",
     "figure": "{size} frame with {a} counters; cross out {b}",
-    "refuseEnough": "You have already taken out {b}. Read what remains.",
-    "refuseMore": "Take out {left} more before you check.",
     "rightTitle": "You read the frame!",
     "wrongTitle": "Look at the filled counters",
     "holding": "{size}-frame holding {a} counters",
@@ -239,7 +234,6 @@
     "helpTakeOut": "Take out {left} more; keep the frame pattern.",
     "putBack": "Put back the last counter"
   },
-  "typeFirst": "Type your answer first.",
   "pad": {
     "digit": "Digit {digit}",
     "deleteDigit": "Delete digit",
@@ -281,21 +275,16 @@
     "hintAdjust": "Removing one more makes the answer one less; removing one less makes the answer one more.",
     "rightTitle": "That fact works!",
     "wrongTitle": "Check the relationship",
-    "refuseEmpty": {
-      "one": "{count} facts are still empty.",
-      "other": "{count} facts are still empty."
-    },
     "familyTitle": "The whole fact family!",
     "checkFour": "Check all four facts",
     "familyMessage": "All four facts use {b}, {difference}, and {a}.",
     "answerFor": "Answer for family fact {n}",
-    "refuseRoles": "That equation changes the operand roles. Start with the known part and add the missing part to reach the whole.",
-    "refuseHelper": "{fact} is true, but it is not the one-step helper with the same whole.",
     "helperLabel": "Helper fact {fact}",
     "helpDouble": "Equal parts undo each other.",
     "helpUse": "Now use the relationship to find the difference.",
     "helpChoose": "Choose the relationship before answering.",
-    "checkAllFour": "Check all four"
+    "checkAllFour": "Check all four",
+    "figure": "A bar of {a} with one part {b}"
   },
   "story": {
     "title": "Subtraction Stories",
@@ -355,7 +344,6 @@
     "hintMakes": "That makes the {label} {answer}.",
     "figureCompare": "Comparison bar model with the {label} unknown",
     "figureRemove": "Removal bar model with the {label} unknown",
-    "refuseFirst": "Not yet — that is not what {who} had after the first change.",
     "rightTitle": "That is the story!",
     "readAgain": "Read the story again",
     "modelCompare": "Comparison bar model",
@@ -417,10 +405,6 @@
     "hintColumns": "{filled} of {total} columns are filled. Each column only uses its own two digits.",
     "hintSpells": "The answer row spells {difference}.",
     "figure": "Place value chart for {a} minus {b} with the answer row blank",
-    "refuseEmpty": {
-      "one": "{count} box is still empty.",
-      "other": "{count} boxes are still empty."
-    },
     "rightTitle": "Every place agrees!",
     "wrongTitle": "Check each place again",
     "fillNext": "{label}, fill this one next",
@@ -450,7 +434,6 @@
     "hintZero": "Opened from the far left, the columns come out as {difference}.",
     "hintReads": "Column by column from the right, the answer reads {difference}.",
     "figure": "Column subtraction {a} minus {b} with room to show exchanges",
-    "refuseWrite": "Write the {place} column before you check.",
     "rightTitle": "Every column balances!",
     "missingExchange": "An exchange is missing",
     "wrongTitle": "Check the columns again",
@@ -518,9 +501,6 @@
     "hHeld": "Held in your head, the jumps back from {a} end at {difference}.",
     "hPadByPad": "Counted back pad by pad, {a} lands on {difference}.",
     "figure": "Subtraction number line starting at {from}",
-    "refuseBoundary": "Land on {boundary} first. Take the {n} jump.",
-    "refuseBack": "Take the backward {n} move first.",
-    "refuseForward": "Take the forward {n} move first.",
     "landedTitle": "You landed on the difference!",
     "rightTitle": "That is the difference!",
     "wrongTitle": "Check the distance",
@@ -580,11 +560,6 @@
     "taken": "Taken {block} {n}",
     "take": "Take {block} {n}",
     "nothingYet": "nothing here yet",
-    "refuseNone": "No {blocks} come off this desk.",
-    "refuseOnly": "Only {n} {blocks} come off this desk.",
-    "refuseUnits": "There are not enough units yet. Break one ten-rod into ten units first.",
-    "refuseRods": "There are not enough ten-rods yet. Break one hundred-flat into ten rods first.",
-    "refuseType": "Type the value of the blocks that remain.",
     "rightTitle": "The blocks agree!",
     "wrongTitle": "Read the blocks again",
     "onDesk": "On the desk",
@@ -668,11 +643,9 @@
     "fingerLowered": "Finger {n}, lowered",
     "rightTitle": "That is the difference!",
     "lookOnce": "Look once more",
-    "refuseEnough": "You have already taken away {b}. Now find what remains.",
     "saidTakeOne": "Take one away.",
     "objectsRemain": "{difference} objects remain.",
     "landedOn": "You landed on {difference}.",
-    "refuseMatch": "Choose an object in the larger group first, then match it below.",
     "token": "{one} {n}",
     "tokenState": "{one} {n}, {state}",
     "state": {
@@ -689,9 +662,6 @@
     "largerPaired": "Larger group {one} {n}, paired",
     "smaller": "Smaller group {one} {n}",
     "smallerPaired": "Smaller group {one} {n}, paired",
-    "started": "STARTED",
-    "removed": "REMOVED",
-    "remains": "REMAINS",
     "stepsDone": "{done} of {b} steps complete",
     "nothingLeaves": "nothing leaves",
     "allLeaves": "the whole group leaves",
@@ -702,7 +672,298 @@
     "undoMove": "Undo last move",
     "undoPair": "Undo last pair",
     "countBackOne": "Count back one",
-    "refuseLower": "Lower {b} fingers before you check.",
-    "equals": "{a} minus {b} equals {difference}."
-  }
+    "equals": "{a} minus {b} equals {difference}.",
+    "figure": "{a} dots to cross out from",
+    "figureMatch": "A row of {a} and a row of {b} to match"
+  },
+  "worked": {
+    "minusQ": "What is {a} minus {b}?",
+    "minusA": "{a} minus {b} is {answer}.",
+    "goneQ": "The whole is {a}. Now {b} is left. What part was taken away?",
+    "partQ": "The whole is {a}. One part is {b}. What is the other part?",
+    "partA": "The missing part is {answer}.",
+    "addQ": "What do you add to {b} to make {a}?",
+    "wholeQ": "The two parts are {a} and {b}. What is the whole?",
+    "wholeA": "The whole is {answer}.",
+    "gapQ": "How much bigger is {a} than {b}?",
+    "gapA": "The difference is {answer}.",
+    "familyQ": "What four facts can you make with {a}, {b}, and {answer}?",
+    "familyA": "Two adding facts and two take-away facts use the same three numbers.",
+    "estimateQ": "About how much is {a} minus {b}?",
+    "estimateA": "It is about {estimate}.",
+    "claimQ": "Someone says {a} minus {b} is {claim}. Is that reasonable?",
+    "claimA": "No, that is far too big. It should be about {estimate}.",
+    "routesQ": "Which way is quick for {a} minus {b}?",
+    "routesA": "The numbers are close, so counting up is quick.",
+    "leavesQ": "Dara had {a} shells and gave away {b}. How many are left?",
+    "leavesA": "There are {answer} left.",
+    "wentQ": "There were {a} birds. Now there are {b}. How many flew away?",
+    "wentA": "{answer} flew away.",
+    "startQ": "Dara gave away {a} books and has {b} left. How many were there at first?",
+    "startA": "There were {answer} at first.",
+    "compareQ": "Dara has {a} pencils. Sokha has {b}. How many more does Dara have?",
+    "biggerQ": "Dara has {a} balls. Sokha has {b} more. How many does Sokha have?",
+    "smallerQ": "Dara has {a} balls. Sokha has {b} fewer. How many does Sokha have?",
+    "groupA": "Sokha has {answer}.",
+    "multiQ": "Dara had {a} shells, found {b} more, then gave away {c}. How many are left?",
+    "return": "Now you try",
+    "take": {
+      "first": "Start with the whole group.",
+      "next": "Cross out the part that leaves.",
+      "finish": "Count what is still here."
+    },
+    "remainder": {
+      "first": "Some are already crossed out.",
+      "next": "Do not count those.",
+      "finish": "Count only what is still here."
+    },
+    "separate": {
+      "first": "Look at the whole group.",
+      "next": "Move one part away.",
+      "finish": "Count the part that stayed."
+    },
+    "match": {
+      "first": "Put the groups in two rows.",
+      "next": "Pair one from each row.",
+      "finish": "Count the ones with no partner."
+    },
+    "equation": {
+      "first": "The first number is the whole group.",
+      "next": "The second number is the part that leaves.",
+      "finish": "After the equals sign, write what is left."
+    },
+    "back": {
+      "first": "Start at the first number.",
+      "next": "Step back once for each one you take.",
+      "finish": "Stop after the last step."
+    },
+    "zero": {
+      "first": "Look at the group.",
+      "next": "Zero leaves, so nothing goes.",
+      "finish": "The number stays the same."
+    },
+    "all": {
+      "first": "Look at the group.",
+      "next": "Every one of them leaves.",
+      "finish": "So none are left."
+    },
+    "one": {
+      "first": "Start at the number.",
+      "next": "Only one leaves.",
+      "finish": "Say the number just before it."
+    },
+    "fingers": {
+      "first": "Raise fingers for the first number.",
+      "next": "Lower the fingers you take away.",
+      "finish": "Count the fingers still up."
+    },
+    "frame": {
+      "first": "Put the first number in the frame.",
+      "next": "Take counters out, one at a time.",
+      "finish": "Count the counters still in the frame."
+    },
+    "partner": {
+      "first": "Picture the full frame.",
+      "next": "Take out the part you know.",
+      "finish": "The part left is its partner."
+    },
+    "part": {
+      "first": "Find the whole and the part you know.",
+      "next": "Take the known part away.",
+      "finish": "What is left is the other part."
+    },
+    "gap": {
+      "first": "Start at the part you know.",
+      "next": "Hop up to the whole.",
+      "finish": "The hops make the missing part."
+    },
+    "think": {
+      "first": "Turn the take-away into adding.",
+      "next": "Hop up from the part to the whole.",
+      "finish": "What you added is the answer."
+    },
+    "parts": {
+      "first": "Find the two parts.",
+      "next": "Put the parts back together.",
+      "finish": "Together they make the whole."
+    },
+    "path": {
+      "first": "Stand on the first number.",
+      "next": "Hop back one at a time.",
+      "finish": "Read the number where you land."
+    },
+    "open": {
+      "first": "Split the jump into easy parts.",
+      "next": "Jump back one part at a time.",
+      "finish": "Say the number where you land."
+    },
+    "up": {
+      "first": "Start at the smaller number.",
+      "next": "Hop up to the bigger number.",
+      "finish": "Count the hops, not the landing number."
+    },
+    "bridge": {
+      "first": "Jump back to the friendly number first.",
+      "next": "See how much is still to take away.",
+      "finish": "Take that away too."
+    },
+    "compensate": {
+      "first": "Make the second number a whole ten.",
+      "next": "Take that ten number away.",
+      "finish": "Give back the extra you took."
+    },
+    "constant": {
+      "first": "Add the same amount to both numbers.",
+      "next": "Now take away a whole ten number.",
+      "finish": "The gap has not changed."
+    },
+    "jump": {
+      "first": "Split the second number into tens and ones.",
+      "next": "Jump back the tens.",
+      "finish": "Then jump back the ones."
+    },
+    "leftRight": {
+      "first": "Split the second number by place.",
+      "next": "Take away the biggest place first.",
+      "finish": "Take the next place from what is left."
+    },
+    "family": {
+      "first": "Find the two parts and the whole.",
+      "next": "Add the parts, in both orders.",
+      "finish": "Take each part away from the whole."
+    },
+    "double": {
+      "first": "The whole is two equal rows.",
+      "next": "Cross out one row.",
+      "finish": "The other row is the same size."
+    },
+    "known": {
+      "first": "Start with a close fact you know.",
+      "next": "See if you now take one more or one less.",
+      "finish": "Taking more leaves less. Taking less leaves more."
+    },
+    "blocks": {
+      "first": "Build the first number with rods and units.",
+      "next": "Take units from units and rods from rods.",
+      "finish": "Count the blocks that stay."
+    },
+    "tens": {
+      "first": "Show the first number in rods.",
+      "next": "Take rods away.",
+      "finish": "Count the rods left, in tens."
+    },
+    "hundreds": {
+      "first": "Show the first number in flats.",
+      "next": "Take flats away.",
+      "finish": "Count the flats left, in hundreds."
+    },
+    "trade": {
+      "first": "There are not enough units to take.",
+      "next": "Break one rod into ten units.",
+      "finish": "Take the units, then the rods."
+    },
+    "tradeHundred": {
+      "first": "There are not enough rods to take.",
+      "next": "Break one flat into ten rods.",
+      "finish": "Now take units, rods and flats."
+    },
+    "columns": {
+      "first": "Line up the tens and the ones.",
+      "next": "Subtract the ones.",
+      "finish": "Subtract the tens."
+    },
+    "three": {
+      "first": "Subtract the ones.",
+      "next": "Subtract the tens.",
+      "finish": "Subtract the hundreds."
+    },
+    "expanded": {
+      "first": "Split both numbers into tens and ones.",
+      "next": "Subtract each part.",
+      "finish": "Put the parts back together."
+    },
+    "check": {
+      "first": "Find the difference first.",
+      "next": "Add back the part you took.",
+      "finish": "It should make the first number again."
+    },
+    "borrow": {
+      "first": "Look at the ones. There are not enough.",
+      "next": "Trade one ten for ten ones.",
+      "finish": "Subtract the ones, then the next column."
+    },
+    "cascade": {
+      "first": "Trade one ten for ten ones.",
+      "next": "Now the tens are short. Trade one hundred.",
+      "finish": "Every column can pay. Subtract each one."
+    },
+    "acrossZero": {
+      "first": "There are no tens. Open one hundred first.",
+      "next": "Now open one ten into ten ones.",
+      "finish": "Every column can pay. Subtract each one."
+    },
+    "estimate": {
+      "first": "Round the first number.",
+      "next": "Round the second number.",
+      "finish": "Subtract the rounded numbers."
+    },
+    "reasonable": {
+      "first": "Round both numbers.",
+      "next": "Subtract them to get an estimate.",
+      "finish": "See if the answer is close to the estimate."
+    },
+    "leaves": {
+      "first": "Find how many there were at the start.",
+      "next": "Take away the part that left.",
+      "finish": "Count what is still there."
+    },
+    "went": {
+      "first": "Look at what is left and the start.",
+      "next": "Hop up from what is left to the start.",
+      "finish": "The hops are the part that went away."
+    },
+    "start": {
+      "first": "Find the part that went and the part left.",
+      "next": "Put both parts back together.",
+      "finish": "That is how many there were at first."
+    },
+    "compare": {
+      "first": "Find the smaller group.",
+      "next": "Go up to the bigger group.",
+      "finish": "The extra part is the difference."
+    },
+    "bigger": {
+      "first": "Start with the group you know.",
+      "next": "The other group has more, so add the gap.",
+      "finish": "Now you have the bigger group."
+    },
+    "smaller": {
+      "first": "Start with the group you know.",
+      "next": "The other group has fewer, so take the gap away.",
+      "finish": "Now you have the smaller group."
+    },
+    "multi": {
+      "first": "Work out the first change.",
+      "next": "Start the second change from that answer.",
+      "finish": "The last answer is what is left."
+    },
+    "routes": {
+      "first": "Look at both numbers first.",
+      "next": "Are they close? Is the second one near a ten?",
+      "finish": "Pick the way with fewer steps."
+    }
+  },
+  "walk": {
+    "countLeft": "How many are left? Keep the number in your head.",
+    "countUnmatched": "How many have no partner? Keep the number in your head.",
+    "landing": "Where do you land? Keep the number in your head.",
+    "jumps": "How far did you jump in all? Keep the number in your head.",
+    "cards": "Work out each question mark. Then try it yourself.",
+    "cross": "Cross out number {n}",
+    "pair": "Make pair {n}",
+    "next": "Show the next step",
+    "take": "Take away: {n} {blocks}",
+    "choose": "Which way fits these numbers? Choose it yourself."
+  },
+  "countLeft": "Now count what is left."
 }

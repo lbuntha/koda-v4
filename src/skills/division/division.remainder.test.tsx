@@ -60,7 +60,7 @@ describe("record — the pair, typed", () => {
     expect(pairBlockedBecause(q, "1", String(q.divisor + 3))).toBe("remainder-too-big");
   });
 
-  it("says so on screen rather than marking it wrong", async () => {
+  it("refuses it with a sound rather than marking it wrong", async () => {
     const h = renderActivity(yard, {
       params: { question: { mode: "record", divisorRange: [5, 5], quotientRange: [3, 3] } },
     });
@@ -70,7 +70,7 @@ describe("record — the pair, typed", () => {
     await h.press("Digit 9");
     await h.press("Check");
     expect(h.koda.count("learning.answered"), "nothing scored").toBe(0);
-    expect(h.text()).toContain("The leftover has to be smaller");
+    expect(h.koda.only("sound.play").at(-1)?.args[0]).toBe("error");
     h.unmount();
   });
 

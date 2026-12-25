@@ -3,15 +3,17 @@ import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, SPRING, composeHints, isPractice, modeAt, playCopy,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
   answerChoices,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { COMPARISON, DIFFERENCE } from "../internal/data/subtractionPalette";
 import { SCENE } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import {
   differenceKey, digitsOf, drawConstantDifference, drawDifference, numberWord,
   shuffle, withoutRepeat, type ConstantDifference, type Difference, type DifferenceSpec,
@@ -273,7 +275,8 @@ export const figureFor = (q: LineQuestion): React.ReactNode => {
 
 /** Four near misses, ordered by the question so they cannot be learned by position. */
 const choicesFor = (answer: number, seed: string): number[] => answerChoices(answer, seed);
-const WIDTH = 1000;
+/** Narrow on purpose: at 1000 a phone drew these numbers eight pixels high. */
+const WIDTH = 640;
 const BASE = 112;
 /**
  * Room for the labels the line hangs off its own ends.
@@ -287,7 +290,7 @@ const LABEL_PAD = 34;
 const LABEL_ROW = BASE + 39;
 const SECOND_ROW = LABEL_ROW + 28;
 /** Closer than this and two labels sit on top of each other, as 100 and 104 did. */
-const LABEL_GAP = 44;
+const LABEL_GAP = 40;
 
 /**
  * The arrowhead, drawn twice.
@@ -326,7 +329,7 @@ const Arc: React.FC<{ x1: number; x2: number; step: number; id: string }> = ({ x
 export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: LineSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<LineSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
@@ -334,16 +337,15 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
   const [at, setAt] = useState(0);
   const [made, setMade] = useState<number[]>([]);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 14,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then((value) => setNextStep(value)); onComplete(result); },
   });
   const q = round.question as LineQuestion;
-  useEffect(() => { setAt(q.from); setMade([]); nudge.clear(); }, [q.id, q.from, nudge.clear]);
+  useEffect(() => { setAt(q.from); setMade([]); }, [q.id, q.from]);
 
   /*
    * Put the work back the way this question started.
@@ -356,7 +358,6 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
   const restart = (): void => {
     setAt(q.from);
     setMade([]);
-    nudge.clear();
   };
 
   const speaks = !practising && koda.config.isEnabled("audio_speech", true);
@@ -370,12 +371,7 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
     if (round.feedback || complete) return;
     const expectedNext = q.required[made.length];
     if (q.ordered && step !== expectedNext) {
-      const boundary = q.mode === "bridge_ten" ? 10 : q.mode === "bridge_hundred" ? 100 : undefined;
-      nudge.refuse(
-        boundary
-          ? ts("line.refuseBoundary", { boundary, n: Math.abs(expectedNext) })
-          : ts(expectedNext < 0 ? "line.refuseBack" : "line.refuseForward", { n: Math.abs(expectedNext) }),
-      );
+      refuse(koda);
       return;
     }
     if (!q.ordered && consumed(step) >= allowedCount(step)) return;
@@ -388,7 +384,7 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
     if (q.mode === "path_back" && made.length + 1 === q.required.length) {
       chime(koda, "reached");
       koda.haptics.success();
-      round.submit({ correct: true, given: String(q.difference), expected: q.expected, title: ts("line.landedTitle"), message: ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) });
+      round.submit({ correct: true, given: String(q.difference), expected: q.expected, title: ts("line.landedTitle"), message: practising ? undefined : ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) });
     }
   };
   const choose = (value: number) => {
@@ -397,7 +393,7 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
     if (correct) koda.haptics.success(); else koda.haptics.tap();
     round.submit({ correct, given: String(value), expected: q.expected, errorKind: correct ? undefined : "off_by_more",
       title: correct ? ts("line.rightTitle") : ts("line.wrongTitle"),
-      message: practising ? undefined : ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) });
+      message: practising ? undefined : correct ? ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) : teaching.retry });
   };
   const undo = () => {
     const last = made.at(-1);
@@ -410,12 +406,20 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
   const prompt = promptFor(q, copy.prompts?.default);
   const regularTicks = q.ticks > 0 ? Array.from({ length: Math.floor((q.max - q.min) / q.ticks) + 1 }, (_, i) => q.min + i * q.ticks).filter((value) => value <= q.max) : [];
   const tickValues = q.ticks > 0 ? [...new Set([...regularTicks, q.from])].sort((a, b) => a - b) : [];
+  // A long path has no room for every number, so every other one is written.
+  const sparse = q.ticks > 0 && x(q.min + q.ticks) - x(q.min) < 36;
+  const labelled = (value: number) => !sparse || value === q.from || value % (q.ticks * 2) === 0;
   let travelled = q.from;
   const arrowId = `line-arrow-${q.id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   // The start always keeps its label; a landmark tick sitting almost on top of
   // it — 100 beside a start of 104 — pushes the start onto a second row.
   const crowded = tickValues.some((value) => value !== q.from && Math.abs(x(value) - x(q.from)) < LABEL_GAP);
   const labelY = (value: number) => (crowded && value === q.from ? SECOND_ROW : LABEL_ROW);
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: [q.minuend, q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -431,10 +435,11 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     /* The jump the line is waiting for, as an index into the buttons offered —
        so rung two lights the move rather than describing it. */
     target: q.offered.findIndex(
@@ -442,33 +447,36 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
     ),
     progress: made.length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("line.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName="footprints" iconTone="cyan"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onStartOver={
-      !round.feedback && (made.length > 0 || at !== q.from) ? restart : undefined
+      !round.feedback && !teaching.walkthrough && (made.length > 0 || at !== q.from) ? restart : undefined
     }
     onExit={koda.ui.exit} recommendation={nextStep}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}>
-    <div className="space-y-4">
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-3 sm:p-6 overflow-hidden`}>
         {q.mode === "constant_difference" && scaffold && !practising && <div className="mb-2 text-center text-sm font-bold text-ink/60 tabular-nums">{q.minuend} − {q.subtrahend} = {q.adjustedMinuend} − {q.adjustedSubtrahend}</div>}
         <svg viewBox={`${-LABEL_PAD} 0 ${WIDTH + LABEL_PAD * 2} ${(crowded ? SECOND_ROW : LABEL_ROW) + 12}`} className="w-full h-auto" role="img" aria-label={ts("line.lineLabel", { from: q.from })}>
           <ArrowMarkers id={arrowId} />
           <line x1="0" y1={BASE} x2={WIDTH} y2={BASE} stroke="currentColor" strokeWidth="4" className="text-ink/25" />
-          {tickValues.map((value) => <g key={value}><line x1={x(value)} y1={BASE - 9} x2={x(value)} y2={BASE + 9} stroke="currentColor" strokeWidth="3" className="text-ink/30" /><text x={x(value)} y={labelY(value)} textAnchor="middle" className="text-[23px] font-bold fill-current text-ink/60">{value}</text></g>)}
-          {q.ticks === 0 && <g><line x1={x(q.from)} y1={BASE - 10} x2={x(q.from)} y2={BASE + 10} stroke="currentColor" strokeWidth="4" className="text-ink/40" /><text x={x(q.from)} y={LABEL_ROW} textAnchor="middle" className="text-[24px] font-bold fill-current text-ink/60">{q.from}</text></g>}
+          {tickValues.map((value) => <g key={value}><line x1={x(value)} y1={BASE - 9} x2={x(value)} y2={BASE + 9} stroke="currentColor" strokeWidth="3" className="text-ink/30" />{labelled(value) && <text x={x(value)} y={labelY(value)} textAnchor="middle" className="text-[26px] font-bold fill-current text-ink/60">{value}</text>}</g>)}
+          {q.ticks === 0 && <g><line x1={x(q.from)} y1={BASE - 10} x2={x(q.from)} y2={BASE + 10} stroke="currentColor" strokeWidth="4" className="text-ink/40" /><text x={x(q.from)} y={LABEL_ROW} textAnchor="middle" className="text-[26px] font-bold fill-current text-ink/60">{q.from}</text></g>}
           {made.map((step, i) => { const start = travelled; travelled += step; return <Arc key={i} x1={x(start)} x2={x(travelled)} step={step} id={arrowId} />; })}
           <motion.circle animate={{ cx: x(at) }} transition={SPRING.enter} cy={BASE} r="14" className="fill-emerald-500" />
         </svg>
-        {showsDifference && <div aria-live="polite" className={`text-center text-2xl font-black tabular-nums ${q.mode === "count_up" ? COMPARISON.text : DIFFERENCE.text}`}>{q.mode === "count_up" ? made.length : at}<span className="ml-2 text-[10px] uppercase text-ink/50">{ts(q.mode === "count_up" ? "line.distance" : "line.current")}</span></div>}
+        {showsDifference && <div aria-live="polite" className={`text-center text-2xl font-black tabular-nums ${q.mode === "count_up" ? COMPARISON.text : DIFFERENCE.text}`}>{complete && q.mode !== "path_back" && round.feedback?.status !== "correct" ? "?" : q.mode === "count_up" ? made.length : at}<span className="ml-2 text-[10px] uppercase text-ink/50">{ts(q.mode === "count_up" ? "line.distance" : "line.current")}</span></div>}
         {scaffold && !practising && made.length > 0 && <div className="mt-1 text-center text-sm font-bold text-ink/60">{made.map((step) => ts(step < 0 ? "line.back" : "line.forward", { n: Math.abs(step) })).join(" · ")}</div>}
       </div>
       <div className="flex flex-wrap justify-center gap-2.5">
@@ -490,6 +498,6 @@ export const DifferenceLine: React.FC<ActivityProps<DifferenceLineParams>> = ({ 
       </div>
       {made.length > 0 && !round.feedback && <div className="flex justify-center"><button type="button" onClick={undo} className={themeSystem.button("ghost", "sm")}>{ts("line.undo")}</button></div>}
       {complete && q.mode !== "path_back" && <div className="flex flex-wrap justify-center gap-2.5">{choicesFor(q.difference, q.id).map((value) => <button key={value} type="button" onClick={() => choose(value)} disabled={Boolean(round.feedback)} className={themeSystem.button("secondary", "choice")}>{value}</button>)}</div>}
-    </div>
+    </div>}
   </SkillRound>;
 };

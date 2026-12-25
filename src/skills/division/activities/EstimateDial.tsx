@@ -1,17 +1,6 @@
-import React, { useCallback, useMemo } from "react";
-
+import React from "react";
 import type { ActivityProps } from "../../types";
-import {
-  SkillRound,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
+import { composeHints, modeAt, openWith } from "../../kit";
 import {
   buildEstimateQuestion,
   friendliestTotal,
@@ -20,7 +9,9 @@ import {
   type EstimateSetup,
 } from "../internal/data/divisionEstimate";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Answers } from "../internal/ui/Answers";
+import { RangeLine, SumBoxes } from "../internal/ui/printed";
+import { useDivisionRound } from "../internal/useDivisionRound";
 
 /**
  * Estimating, judging, and checking.
@@ -38,10 +29,10 @@ interface EstimateParams {
   questionsPerRound?: number;
 }
 
-export function buildQuestion(params: EstimateParams, index: number): EstimateQuestion {
+export function buildQuestion(params: EstimateParams, index: number, seen?: Set<string>): EstimateQuestion {
   const setup: EstimateSetup = { ...params, ...params.question };
   const mode = modeAt<EstimateMode>(setup, index + 1, "compatible");
-  return buildEstimateQuestion(setup, mode, index);
+  return buildEstimateQuestion(setup, mode, index, seen);
 }
 
 export const promptFor = (question: EstimateQuestion): string => question.prompt;
@@ -80,199 +71,42 @@ function estimateHintsRungs(question: EstimateQuestion): string[] {
   }
 }
 
-export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({
-  params,
-  koda,
-  onComplete,
-  lesson,
-}) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: EstimateSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
+const FAULTS = {
+  right: "estimate.fault.right",
+  "ten-times-too-big": "estimate.fault.tooBig",
+  "ten-times-too-small": "estimate.fault.tooSmall",
+  "lost-a-zero": "estimate.fault.droppedZero",
+} as const;
 
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1), [params]),
-    onComplete,
+export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = (props) => {
+  const play = useDivisionRound<EstimateSetup, EstimateQuestion>(props, {
+    build: buildQuestion,
+    hints: estimateHints,
+    title: td("estimate.title"),
+    icon: { iconName: "Gauge", iconTone: "cyan" },
+    reset: () => undefined,
   });
-  const question = round.question as EstimateQuestion;
+  const { question, busy } = play;
+  const { dividend, divisor } = question;
+  const best = friendliestTotal(dividend, divisor);
 
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : estimateHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    target: -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
-  });
-
-  if (!question) return null;
-
-  const submit = (given: string, correct: boolean, message: string): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    round.submit({ correct, given, expected: question.expected, title: correct ? td("yes") : td("notQuite"), message });
-  };
-
-  const chooseTotal = (candidate: number): void => {
-    const best = friendliestTotal(question.dividend, question.divisor);
-    const correct = candidate === best;
-    submit(
-      String(candidate / question.divisor),
-      correct,
-      correct
-        ? td("estimate.aboutRight", { total: candidate, d: question.divisor, q: candidate / question.divisor })
-        : td("estimate.easier", { total: candidate, best, d: question.divisor }),
-    );
-  };
-
-  const judge = (said: boolean): void => {
-    const correct = said === (question.fault === "right");
-    submit(
-      said ? "yes" : "no",
-      correct,
-      correct
-        ? question.fault === "right"
-          ? td("estimate.fault.right")
-          : question.fault === "ten-times-too-big"
-            ? td("estimate.fault.tooBig")
-            : question.fault === "ten-times-too-small"
-              ? td("estimate.fault.tooSmall")
-              : td("estimate.fault.droppedZero")
-        : td("estimate.howManyFit", { n: question.dividend, d: question.divisor }),
-    );
-  };
-
-  const checkWith = (text: string): void => {
-    const correct = text === question.expected;
-    submit(text, correct, correct ? td("estimate.rebuilds") : td("estimate.multiplyBack"));
-  };
-
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("estimate.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      iconName="Gauge"
-      iconTone="cyan"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              void koda.speech.say(promptFor(question), { rate: koda.config.get("speechRate", 1) });
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        {question.mode === "compatible" ? (
-          <>
-            <p className="text-center text-sm text-muted">
-              {td("estimate.whichTotal", { d: question.divisor })}
-            </p>
-            <div className="flex justify-center gap-3">
-              {(question.neighbours ?? []).map((candidate, i) => (
-                <button
-                  key={candidate}
-                  type="button"
-                  onClick={() => chooseTotal(candidate)}
-                  disabled={!!round.feedback}
-                  className="min-h-11 flex-1 rounded-2xl bg-surface px-4 py-3 text-center shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-                >
-                  <span className="block text-xl font-bold text-ink">{candidate}</span>
-                  <span className="block text-xs text-muted">
-                    ÷ {question.divisor} = {(question.estimates ?? [])[i]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </>
-        ) : null}
-
-        {question.mode === "reasonable" ? (
-          <div className="flex justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => judge(true)}
-              disabled={!!round.feedback}
-              className="min-h-11 min-w-28 rounded-2xl bg-surface px-6 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            >
-              {td("estimate.couldBe")}
-            </button>
-            <button
-              type="button"
-              onClick={() => judge(false)}
-              disabled={!!round.feedback}
-              className="min-h-11 min-w-28 rounded-2xl bg-surface px-6 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-            >
-              {td("estimate.noChance")}
-            </button>
-          </div>
-        ) : null}
-
-        {question.mode === "check_back" ? (
-          <div className="flex flex-col gap-2">
-            {(question.rebuilds ?? []).map((text) => (
-              <button
-                key={text}
-                type="button"
-                onClick={() => checkWith(text)}
-                disabled={!!round.feedback}
-                className="min-h-11 rounded-2xl bg-surface px-4 py-3 text-center text-base font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </SkillRound>
-  );
+  return play.frame(<>
+    {question.totals && <>
+      <p className="text-center text-lg text-muted">{td("estimate.whichTotal", { d: divisor })}</p>
+      <Answers values={question.totals} disabled={busy}
+        onPick={(total) => play.judge(total === best, total === best ? question.expected : `${total} ÷ ${divisor}`,
+          td("estimate.aboutRight", { total, d: divisor, q: total / divisor }))} />
+    </>}
+    {question.fault && (
+      <Answers values={["yes", "no"] as const} disabled={busy}
+        label={(said) => td(said === "yes" ? "estimate.couldBe" : "estimate.noChance")}
+        onPick={(said) => play.judge((said === "yes") === (question.fault === "right"), said, td(FAULTS[question.fault!]))} />
+    )}
+    {question.rebuilds && (
+      <Answers values={question.rebuilds} disabled={busy}
+        onPick={(text) => play.judge(text === question.expected, text, td("estimate.rebuilds"))} />
+    )}
+  </>);
 };
 
 /* -------------------------------------------------------------------------- */
@@ -311,3 +145,9 @@ export function methodFor(): string[] {
     td("estimate.method3"),
   ];
 }
+
+/** Where ten and a hundred groups land, or an easier sum to write. */
+export const figureFor = (question: EstimateQuestion): React.ReactNode =>
+  question.mode === "reasonable"
+    ? <RangeLine low={question.divisor * 10} high={question.divisor * 100} label={td("figure.line")} />
+    : <SumBoxes sums={[question.mode === "compatible" ? `? ÷ ${question.divisor}` : `? × ${question.divisor}`]} label={td("figure.boxes")} />;

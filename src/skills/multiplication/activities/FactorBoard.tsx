@@ -9,7 +9,7 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
 import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
@@ -23,11 +23,12 @@ import {
   shuffle,
   withoutRepeat,
 } from "../internal/data/multiplicationNumbers";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { BlankPairs, NumberStrip, Rewrite } from "../internal/ui/printed";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { answerInput, speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { ADJUSTMENT, EACH, GROUPS, NEUTRAL, PRODUCT } from "../internal/data/multiplicationPalette";
 import { CANDIDATE, FACTOR_TILE, SCROLL_BOX, TOUCH_TARGET } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { NumberPad } from "../internal/ui/NumberPad";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -274,7 +275,13 @@ export function methodFor(question: FactorQuestion): string[] | null {
 }
 
 /** Facts and factor lists are written arithmetic; there is nothing to draw. */
-export const figureFor = (): React.ReactNode | null => null;
+export function figureFor(question: FactorQuestion): React.ReactNode {
+  const { mode, a, b, c, value } = question;
+  if (mode === "factor_pairs") return <BlankPairs rows={question.pairs.length} label={tm("factor.pairsFigure", { value })} />;
+  if (mode === "prime_composite") return <NumberStrip values={[2, 3, 5, 7]} label={tm("factor.primeFigure", { value })} />;
+  if (mode === "halve_double") return <Rewrite from={[a, b]} label={tm("factor.halveFigure", { a, b })} />;
+  return <Rewrite from={[a, b, c]} label={tm("factor.threeFigure", { a, b, c })} />;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Hints                                                                       */
@@ -337,7 +344,7 @@ export function factorHints(
 
 export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: FactorSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: FactorSetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -348,27 +355,12 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
   const usePad = answerInput(koda) === "pad";
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
   const speakAloud = (text: string) => {
     if (!koda.config.isEnabled("audio_speech", true)) return;
     void koda.speech.say(text, speechRate(koda)).catch(() => {});
   };
   const speak = quietWhenPractising(speakAloud, practising);
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -380,7 +372,7 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
      * `useSkillRound` counts questions from one; `buildQuestion` counts from
      * zero, because that is how the worksheet builder calls it.
      */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as FactorQuestion;
@@ -402,8 +394,7 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
     setPicked([]);
     setTried([]);
     setTyped("");
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   /*
    * Put the work back the way this question started.
@@ -420,9 +411,15 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
     setPicked([]);
     setTried([]);
     setTyped("");
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    setTyped("");
+    setPicked((current) => current.filter((n) => question.value % n === 0));
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
@@ -434,7 +431,10 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
       if (correct) koda.haptics.success();
       else koda.haptics.pulse("error");
     }
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   /* ---- associative ---- */
@@ -443,7 +443,6 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
     // Neither grouping is wrong — that is the entire lesson — so this is never
     // refused, only recorded.
     setGrouped(which);
-    nudge.clear();
     chime(koda, "counted");
     if (hapticsEnabled) koda.haptics.tap();
   };
@@ -454,10 +453,7 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
     const toHalve = halveFirst ? a : b;
     const toDouble = halveFirst ? b : a;
     if (toHalve % 2 !== 0) {
-      refuse(
-        tm("factor.cannotHalve", { n: toHalve }),
-        tm("factor.cannotHalveSay"),
-      );
+      refuse(koda);
       return;
     }
     /*
@@ -468,14 +464,10 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
      * The move is only worth making when the doubled side lands on a ten.
      */
     if ((toDouble * 2) % 10 !== 0) {
-      refuse(
-        tm("factor.noEasier", { n: toDouble, doubled: toDouble * 2 }),
-        tm("factor.noEasierSay"),
-      );
+      refuse(koda);
       return;
     }
     setRewritten(true);
-    nudge.clear();
     chime(koda, "reached");
     if (hapticsEnabled) koda.haptics.success();
     speak(tm("factor.saidRewrite", { halved: question.halved, doubled: question.doubled }));
@@ -502,7 +494,7 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
   const checkPairs = () => {
     if (round.feedback) return;
     if (picked.length === 0) {
-      refuse(tm("factor.tapDivide"), tm("factor.tapNumber"));
+      refuse(koda);
       return;
     }
     /*
@@ -534,7 +526,7 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
     if (round.feedback) return;
     if (tried.length === 0) {
       // §6.L: decided by attempting pairs on the board, not by recall.
-      refuse(tm("factor.tryFirst", { value }), tm("factor.tryFirstSay"));
+      refuse(koda);
       return;
     }
     const correct = saidPrime === question.prime;
@@ -552,11 +544,11 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
   const answerProduct = (given: number) => {
     if (round.feedback) return;
     if (mode === "associative" && !grouped) {
-      refuse(tm("factor.groupFirst"), tm("factor.groupFirstSay"));
+      refuse(koda);
       return;
     }
     if (mode === "halve_double" && !rewritten) {
-      refuse(tm("factor.rewriteFirst"), tm("factor.rewriteFirstSay"));
+      refuse(koda);
       return;
     }
     const correct = given === question.product;
@@ -572,7 +564,7 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
 
   const submitTyped = () => {
     if (typed === "") {
-      refuse(tm("factor.typeFirst"), tm("factor.typeFirst"));
+      refuse(koda);
       return;
     }
     answerProduct(Number(typed));
@@ -597,7 +589,7 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
         onDelete={() => setTyped((current) => current.slice(0, -1))}
         disabled={!!round.feedback}
       />
-      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
         {tm("factor.check")}
       </button>
     </div>
@@ -756,7 +748,7 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
     switch (mode) {
       case "factor_pairs":
         return (
-          <button type="button" onClick={checkPairs} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+          <button type="button" onClick={checkPairs} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
             {tm("factor.check")}
           </button>
         );
@@ -793,6 +785,9 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
    * help looks like.
    */
   const hints = practising ? [] : factorHints(question, copy.kidTip, { grouped, rewritten, picked, tried });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -801,11 +796,12 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: picked.length + tried.length + (rewritten ? 1 : 0),
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -821,22 +817,25 @@ export const FactorBoard: React.FC<ActivityProps<FactorParams>> = ({ params, kod
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (grouped !== undefined || rewritten || picked.length > 0 || tried.length > 0 || typed !== "") ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && (grouped !== undefined || rewritten || picked.length > 0 || tried.length > 0 || typed !== "") ? restart : undefined
       }
       iconName="gem"
       iconTone="indigo"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {board}
         {controls}
       </div>
+      </>}
     </SkillRound>
   );
 };

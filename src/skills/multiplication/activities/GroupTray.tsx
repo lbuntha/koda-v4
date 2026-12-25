@@ -10,7 +10,7 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, preferInterests, type Pace
 } from "../../kit";
 // Exported by the practice module rather than the kit barrel.
 import { quietWhenPractising } from "../../kit/practice";
@@ -26,11 +26,11 @@ import {
   withoutRepeat,
 } from "../internal/data/multiplicationNumbers";
 import { CONTAINERS, COUNTABLES, type Container, type Countable } from "../internal/data/multiplicationAssets";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { answerInput, speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { EACH, GROUPS, PRODUCT } from "../internal/data/multiplicationPalette";
 import { COUNT_BADGE, GROUP_BIN, TOKEN_COMPACT, TOUCH_TARGET, WORD_CHOICE } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { NumberPad } from "../internal/ui/NumberPad";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -157,43 +157,38 @@ export function buildQuestion(params: GroupParams, index: number, seen?: Set<str
   const fallback = DEFAULTS[mode];
   const groupRange = setup.groupRange ?? fallback.groupRange;
   const sizeRange = setup.sizeRange ?? fallback.sizeRange;
-  const asset = pick(COUNTABLES);
+  const asset = pick(preferInterests(COUNTABLES, (item) => item.interests, { skillId: "multiplication" }));
   const container = pick(CONTAINERS);
 
-  let groups: number;
-  let size: number;
-
-  if (mode === "times_zero") {
-    groups = randInt(Math.max(1, groupRange[0]), groupRange[1]);
-    size = 0;
-  } else if (mode === "times_one") {
-    // Both orders, because "one group of six" and "six groups of one" are the
-    // same fact seen from opposite ends and a child should meet both.
-    const other = randInt(2, Math.max(2, Math.min(12, groupRange[1])));
-    const singleGroup = randInt(0, 1) === 0;
-    groups = singleGroup ? 1 : other;
-    size = singleGroup ? other : 1;
-  } else {
-    const draw = () =>
-      drawProduct({
-        aRange: groupRange,
-        bRange: sizeRange,
-        productMax: setup.productMax ?? fallback.productMax,
-        /*
-         * Three groups of three has no wrong way round.
-         *
-         * `factor_roles` asks which factor counts the containers and which
-         * counts their contents; when the two are equal, both assignments are
-         * right and the question teaches nothing while still scoring. The other
-         * modes are unharmed by a square — a picture of three groups of three
-         * still matches exactly one sentence.
-         */
-        distinctFactors: mode === "factor_roles",
-      });
-    const value = seen ? withoutRepeat(draw, productKey, seen) : draw();
-    groups = value.a;
-    size = value.b;
-  }
+  const drawPair = (): { a: number; b: number } => {
+    if (mode === "times_zero") return { a: randInt(Math.max(1, groupRange[0]), groupRange[1]), b: 0 };
+    if (mode === "times_one") {
+      // Both orders, because "one group of six" and "six groups of one" are the
+      // same fact seen from opposite ends and a child should meet both.
+      const other = randInt(2, Math.max(2, Math.min(12, groupRange[1])));
+      return randInt(0, 1) === 0 ? { a: 1, b: other } : { a: other, b: 1 };
+    }
+    return drawProduct({
+      aRange: groupRange,
+      bRange: sizeRange,
+      productMax: setup.productMax ?? fallback.productMax,
+      /*
+       * Three groups of three has no wrong way round.
+       *
+       * `factor_roles` asks which factor counts the containers and which
+       * counts their contents; when the two are equal, both assignments are
+       * right and the question teaches nothing while still scoring. The other
+       * modes are unharmed by a square — a picture of three groups of three
+       * still matches exactly one sentence.
+       */
+      distinctFactors: mode === "factor_roles",
+    });
+  };
+  const draw = () => {
+    const { a, b } = drawPair();
+    return { a, b, product: a * b };
+  };
+  const { a: groups, b: size } = seen ? withoutRepeat(draw, productKey, seen) : draw();
 
   const total = groups * size;
   const id = `groups-${mode}-${index}-${groups}x${size}`;
@@ -400,9 +395,7 @@ export function groupHints(question: GroupQuestion, kidTip: string | undefined, 
       return composeHints(
         kidTip,
         tm("group.hintEqual1", { container: container.one }),
-        question.equal
-          ? tm("group.hintEqualYes", { container: container.one, count: question.bins[0] })
-          : tm("group.hintEqualNo", { container: container.one }),
+        tm("group.hintEqual2"),
       );
     case "repeated_addition": {
       const done = state.counted.filter(Boolean).length;
@@ -417,7 +410,7 @@ export function groupHints(question: GroupQuestion, kidTip: string | undefined, 
     case "groups_to_equation":
       return composeHints(
         kidTip,
-        tm("group.hintEq1", { groups, containers: container.name, size }),
+        tm("group.hintEq1", { containers: container.name }),
         tm("group.hintEq2", { containers: container.name }),
       );
     case "factor_roles":
@@ -426,7 +419,7 @@ export function groupHints(question: GroupQuestion, kidTip: string | undefined, 
         state.slotGroups === undefined && state.slotEach === undefined
           ? tm("group.hintRolesTap")
           : tm("group.hintRolesOne"),
-        tm("group.hintRoles2", { containers: container.name, groups, size }),
+        tm("group.hintRoles2", { containers: container.name }),
       );
     case "times_one":
       return composeHints(
@@ -434,14 +427,14 @@ export function groupHints(question: GroupQuestion, kidTip: string | undefined, 
         question.singleGroup
           ? tm("group.hintOneSingle", { container: container.one })
           : tm("group.hintOneEvery", { container: container.one, asset: asset.one }),
-        tm("group.hintOneAnswer", { answer: question.singleGroup ? size : groups }),
+        tm("group.hintOneCount"),
       );
     case "times_zero":
     default:
       return composeHints(
         kidTip,
         tm("group.hintZero1", { containers: container.name }),
-        tm("group.hintZero2", { groups }),
+        tm("group.hintZero2"),
       );
   }
 }
@@ -473,7 +466,7 @@ const Thing: React.FC<{ asset: Countable; badge?: number }> = ({ asset, badge })
 
 export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: GroupSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: GroupSetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -486,8 +479,6 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
   const usePad = answerInput(koda) === "pad";
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
   /*
    * Everything this activity says, behind both gates at once.
@@ -506,28 +497,6 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
   /** Count out loud, the way a child counts on their fingers. */
   const sayNumber = (n: number) => speak(numberWord(n));
 
-  /**
-   * Refuse a move in both channels.
-   *
-   * The written nudge names the numbers, because it can. The spoken line is one
-   * fixed sentence per kind of refusal, because it has to be recordable — and
-   * because a six-year-old who cannot read was, until now, given a buzz and a
-   * chime and no way at all to find out what was wrong.
-   */
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
-
   const round = useSkillRound({
     koda,
     totalQuestions: total,
@@ -539,7 +508,7 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
      * zero, because that is how the worksheet builder calls it. Reconciled
      * here rather than inside the engine, so one index means one thing.
      */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as GroupQuestion;
@@ -563,16 +532,7 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
     setSlotEach(undefined);
     setHeld(undefined);
     setTyped("");
-    clearNudge();
-    /*
-     * `clearNudge` rather than `nudge`.
-     *
-     * `useNudge` returns a fresh object every render, so depending on it made
-     * this effect run on every render, set state, and render again — a loop
-     * that hangs the round rather than failing it. The callback inside is
-     * stable, and it is the only part this needs.
-     */
-  }, [question?.id, question?.groups, clearNudge]);
+  }, [question?.id, question?.groups]);
 
   /*
    * Put the work back the way this question started.
@@ -590,9 +550,17 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
     setSlotEach(undefined);
     setHeld(undefined);
     setTyped("");
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    setSlotGroups(undefined);
+    setSlotEach(undefined);
+    setHeld(undefined);
+    setTyped("");
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
@@ -612,7 +580,10 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
 
   const judge = (correct: boolean, given: string, title: string, message: string) => {
     feel(correct);
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   /* ---- placing objects (make_groups) ---- */
@@ -626,21 +597,18 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
   const dropInto = (bin: number) => {
     if (round.feedback) return;
     if (!holding) {
-      refuse(tm("group.tapFirst", { asset: asset.one, container: container.one }), tm("group.takeFirst"));
+      refuse(koda);
       return;
     }
     if (placed[bin] >= size) {
-      refuse(
-        tm("group.binFull", { container: container.one, size }),
-        tm("group.sameNumber"),
-      );
+      refuse(koda);
+      guide.stumbled();
       return;
     }
     const next = placed.slice();
     next[bin] += 1;
     setPlaced(next);
     setHolding(false);
-    nudge.clear();
     const done = next.every((count) => count === size);
     chime(koda, done ? "reached" : "placed");
     // One-to-one, inside the group the object landed in: this is the count that
@@ -653,16 +621,16 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
   const countGroup = (bin: number) => {
     if (round.feedback) return;
     if (counted[bin]) {
-      refuse(tm("group.alreadyCounted", { container: container.one }), tm("group.alreadyCountedSay"));
+      refuse(koda);
       return;
     }
     const next = counted.slice();
     next[bin] = true;
     setCounted(next);
-    nudge.clear();
     chime(koda, next.every(Boolean) ? "reached" : "counted");
     // The running total, which is the skip count this lesson is teaching.
-    sayNumber(next.filter(Boolean).length * size);
+    // The last one is the answer, so that one the child says alone.
+    if (!next.every(Boolean)) sayNumber(next.filter(Boolean).length * size);
     if (hapticsEnabled) koda.haptics.tap();
   };
 
@@ -676,21 +644,17 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
   const fillSlot = (slot: "groups" | "each") => {
     if (round.feedback) return;
     if (held === undefined) {
-      refuse(tm("group.tapNumber"), tm("group.tapNumberSay"));
+      refuse(koda);
       return;
     }
     const occupied = slot === "groups" ? slotGroups : slotEach;
     if (occupied !== undefined) {
-      refuse(
-        tm("group.slotFilled"),
-        tm("group.slotFilledSay"),
-      );
+      refuse(koda);
       return;
     }
     if (slot === "groups") setSlotGroups(held);
     else setSlotEach(held);
     setHeld(undefined);
-    nudge.clear();
     chime(koda, "placed");
   };
 
@@ -703,7 +667,7 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
 
   const checkRoles = () => {
     if (slotGroups === undefined || slotEach === undefined) {
-      refuse(tm("group.fillBoth"), tm("group.fillBothSay"));
+      refuse(koda);
       return;
     }
     // Checked together, once: which number counts what is one idea, and
@@ -723,17 +687,11 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
   const answerTotal = (value: number) => {
     if (round.feedback) return;
     if (mode === "make_groups" && !trayComplete) {
-      refuse(
-        tm("group.finishFirst", { container: container.name, ready: placed.filter((c) => c === size).length, groups }),
-        tm("group.finishFirstSay"),
-      );
+      refuse(koda);
       return;
     }
     if (mode === "repeated_addition" && !allCounted) {
-      refuse(
-        tm("group.countFirst", { container: container.one, done: counted.filter(Boolean).length, groups }),
-        tm("group.countFirstSay"),
-      );
+      refuse(koda);
       return;
     }
     const correct = value === question.total;
@@ -749,7 +707,7 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
 
   const submitTyped = () => {
     if (typed === "") {
-      refuse(tm("group.typeFirst"), tm("group.typeFirst"));
+      refuse(koda);
       return;
     }
     answerTotal(Number(typed));
@@ -799,6 +757,9 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
    * arrived. The switch decides whether it steps in by itself, never what the
    * help looks like.
    */
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -807,7 +768,8 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     /* The next bin: the first one not yet filled, or not yet counted. */
     target:
       slotGroups === undefined || slotEach === undefined
@@ -815,7 +777,7 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
         : counted.findIndex((c) => !c),
     progress: placed.reduce((t, n) => t + n, 0) + counted.filter(Boolean).length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -876,7 +838,7 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
         type="button"
         onClick={submitTyped}
         disabled={!!round.feedback}
-        className={themeSystem.button("primary", "md")}
+        className={themeSystem.button("primary", "md", "min-h-12")}
       >
         {tm("group.check")}
       </button>
@@ -979,7 +941,7 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
               type="button"
               onClick={checkRoles}
               disabled={!!round.feedback}
-              className={themeSystem.button("primary", "md")}
+              className={themeSystem.button("primary", "md", "min-h-12")}
             >
               {tm("group.check")}
             </button>
@@ -996,7 +958,7 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
       const parts = counted.map((done) => (done ? String(size) : "?"));
       return (
         <p className={`text-center text-lg font-black tabular-nums ${EACH.text}`} aria-live="polite">
-          {parts.join(" + ")}{allCounted ? ` = ${countedTotal}` : ""}
+          {parts.join(" + ")}{allCounted ? ` = ${round.feedback?.correct ? countedTotal : "?"}` : ""}
         </p>
       );
     }
@@ -1023,18 +985,20 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (placed.some((n) => n > 0) || counted.some(Boolean) || holding || slotGroups !== undefined || slotEach !== undefined || typed !== "") ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && (placed.some((n) => n > 0) || counted.some(Boolean) || holding || slotGroups !== undefined || slotEach !== undefined || typed !== "") ? restart : undefined
       }
       iconName="Boxes"
       iconTone="purple"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {mode === "make_groups" && (
           <button
@@ -1057,12 +1021,17 @@ export const GroupTray: React.FC<ActivityProps<GroupParams>> = ({ params, koda, 
 
         {runningTotal && (mode === "make_groups" || mode === "repeated_addition") && (
           <p className={`text-sm font-black tabular-nums ${PRODUCT.text}`} aria-live="polite">
-            {tm("group.soFar", { total: mode === "make_groups" ? builtTotal : countedTotal })}
+            {tm("group.soFar", {
+              total: (mode === "make_groups" ? trayComplete : allCounted) && !round.feedback?.correct
+                ? "?"
+                : mode === "make_groups" ? builtTotal : countedTotal,
+            })}
           </p>
         )}
 
         {controls}
       </div>
+      </>}
     </SkillRound>
   );
 };

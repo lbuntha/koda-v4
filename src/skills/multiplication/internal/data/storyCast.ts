@@ -12,6 +12,8 @@
  * so it does not need to guess: "Maya has four boxes" needs no pronoun, and
  * neither does anything else here.
  */
+import type { Interest } from "../../../../lib/interests";
+import { preferInterests } from "../../../kit";
 import { tm } from "../i18n";
 
 
@@ -25,6 +27,9 @@ export interface Item {
   one: string;
   many: string;
 }
+
+/** An object with the interest it belongs to, so stories can lean that way. */
+type StoryItem = Item & { interest: Interest };
 
 /** The cast's names, read from the catalog each time so they follow the language on screen. */
 const ACTOR_COUNT = 10;
@@ -44,8 +49,11 @@ export const CONTAINERS: readonly Container[] = Object.freeze(
   ["box", "bag", "tray", "packet", "basket", "shelf"].map((key) => noun("containers", key)),
 );
 
-export const ITEMS: readonly Item[] = Object.freeze(
-  ["pencil", "apple", "sticker", "marble", "card", "button", "conker", "shell"].map((key) => noun("items", key)),
+export const ITEMS: readonly StoryItem[] = Object.freeze(
+  ([
+    ["pencil", "drawing"], ["apple", "food"], ["sticker", "drawing"], ["marble", "shapes"],
+    ["card", "drawing"], ["button", "shapes"], ["conker", "nature"], ["shell", "nature"],
+  ] as const).map(([key, interest]) => Object.assign(noun("items", key), { interest })),
 );
 
 /** A number and its noun, agreeing: "1 box", "4 boxes". */
@@ -74,6 +82,7 @@ export function castFor(seed: string): StoryCast {
   }
   const at = (offset: number, size: number) => Math.abs((hash >> offset) % size);
   const names = actors();
+  const items = preferInterests(ITEMS, (item) => [item.interest], { skillId: "multiplication" });
   const first = at(0, names.length);
   /* The offset is at least one and less than the cast size, so the second name
      can never come back round to the first — a story comparing someone with
@@ -85,6 +94,6 @@ export function castFor(seed: string): StoryCast {
     actor,
     other,
     container: CONTAINERS[at(16, CONTAINERS.length)],
-    item: ITEMS[at(24, ITEMS.length)],
+    item: items[at(24, items.length)],
   };
 }

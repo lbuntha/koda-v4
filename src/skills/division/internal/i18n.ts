@@ -20,16 +20,3 @@ export const td = (key: string, vars?: TranslateVars): string =>
     key,
     vars && Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, typeof v === "number" && k !== "count" ? String(v) : v])),
   );
-
-/**
- * A fixed table of lines — a refusal for each reason — read from the catalog
- * each time a line is looked up, so it follows the language on screen. The
- * keys are the table's own; the lines live under `<section>.<key>`.
- */
-export function catalogRecord<K extends string>(section: string, keys: readonly K[]): Record<K, string> {
-  const out = {} as Record<K, string>;
-  for (const key of keys) {
-    Object.defineProperty(out, key, { enumerable: true, get: () => td(`${section}.${key}`) });
-  }
-  return out;
-}

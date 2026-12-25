@@ -21,7 +21,7 @@ import {
   drawQuotient,
   pick,
   quotientDistractors,
-  quotientKey,
+  sumKey,
   shuffle,
   withoutRepeat,
   type Quotient,
@@ -242,7 +242,7 @@ export function buildFactQuestion(
     return drawQuotient({ ...spec, divisorRange: [divisor, divisor] });
   };
 
-  const value = seen ? withoutRepeat(draw, quotientKey, seen) : draw();
+  const value = seen ? withoutRepeat(draw, sumKey, seen) : draw();
   const id = `division-${mode}-${index}-${value.dividend}-${value.divisor}`;
 
   const base = {

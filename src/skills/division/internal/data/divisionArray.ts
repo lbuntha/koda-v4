@@ -7,12 +7,12 @@
  * without mounting a grid.
  */
 
-import { catalogRecord, td } from "../i18n";
+import { td } from "../i18n";
 import {
   drawQuotient,
   pick,
   quotientDistractors,
-  quotientKey,
+  sumKey,
   withoutRepeat,
   type Quotient,
   type QuotientSpec,
@@ -138,7 +138,7 @@ export function buildArrayQuestion(
   };
 
   const draw = () => drawQuotient(spec);
-  const value = seen ? withoutRepeat(draw, quotientKey, seen) : draw();
+  const value = seen ? withoutRepeat(draw, sumKey, seen) : draw();
   const tone = pick(TONES);
   const id = `division-${mode}-${index}-${value.dividend}-${value.divisor}`;
 
@@ -203,11 +203,6 @@ export function arrayBlockedBecause(
   return null;
 }
 
-export const ARRAY_REFUSALS: Record<Exclude<ArrayBlock, null>, string> = catalogRecord("array.refusals", [
-  "wrong-row-count",
-  "not-all-placed",
-  "rows-unequal",
-]);
 
 /**
  * How the cells fall into rows.

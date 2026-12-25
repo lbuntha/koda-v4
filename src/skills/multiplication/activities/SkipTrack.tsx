@@ -9,7 +9,7 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
 import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
@@ -23,7 +23,8 @@ import {
   withoutRepeat,
   type HopSpec,
 } from "../internal/data/multiplicationNumbers";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { answerInput, speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { ADJUSTMENT, EACH, GROUPS, NEUTRAL, PRODUCT } from "../internal/data/multiplicationPalette";
 import {
@@ -33,7 +34,6 @@ import {
   SCROLL_BOX,
   TOUCH_TARGET,
 } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { NumberPad } from "../internal/ui/NumberPad";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -385,7 +385,7 @@ export function trackHints(
 
 export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: TrackSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: TrackSetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -398,8 +398,6 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
   const usePad = answerInput(koda) === "pad";
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
   /*
    * Everything this activity says, behind both gates at once.
@@ -414,19 +412,6 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
   };
   const speak = quietWhenPractising(speakAloud, practising);
   const sayNumber = (n: number) => speak(numberWord(n));
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -439,7 +424,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
      * zero, because that is how the worksheet builder calls it. Reconciled
      * here rather than inside the engine, so one index means one thing.
      */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as HopQuestion;
@@ -452,8 +437,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
     if (!question) return;
     setMade(0);
     setTyped("");
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   /*
    * Put the work back the way this question started.
@@ -467,14 +451,22 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
     if (!question) return;
     setMade(0);
     setTyped("");
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    setTyped("");
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
   const { mode, step, lineMax } = question;
   const landed = made * step;
+  /** The last landing is the answer, so the board leaves it for the child. */
+  const hidesLanding = (mode === "skip_count" || mode === "hops_to_product") && made === question.hops && !round.feedback?.correct;
+  const shownLanding = hidesLanding ? "?" : landed;
   const stops = Math.round(lineMax / step);
   /** The ticks are the apparatus everywhere except where they would be the answer. */
   const showStops = mode !== "count_multiples";
@@ -495,7 +487,10 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
 
   const judge = (correct: boolean, given: string, title: string, message: string) => {
     feel(correct);
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   /* ---- hopping ---- */
@@ -503,30 +498,28 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
     if (round.feedback) return;
     const next = made + by;
     if (next < 0) {
-      refuse(tm("skip.atStart"), tm("skip.atStartSay"));
+      refuse(koda);
       return;
     }
     if (next > stops) {
-      refuse(tm("skip.lineStops", { max: lineMax }), tm("skip.lineStopsSay"));
+      refuse(koda);
+      guide.stumbled();
       return;
     }
     setMade(next);
-    nudge.clear();
     chime(koda, by > 0 ? "counted" : "undone");
     if (hapticsEnabled) koda.haptics.tap();
     // The landing said aloud *is* the skip count: five, ten, fifteen, twenty.
     // Never on the way back — an undo must not sound like the thing it reverses.
-    if (by > 0) sayNumber(next * step);
+    const answersIt = (mode === "skip_count" || mode === "hops_to_product") && next === question.hops;
+    if (by > 0 && !answersIt) sayNumber(next * step);
   };
 
   /* ---- answering ---- */
   const answerLanding = (value: number) => {
     if (round.feedback) return;
     if (made !== question.hops) {
-      refuse(
-        tm("skip.hopsFirst", { count: made, step, hops: question.hops }),
-        tm("skip.hopsFirstSay"),
-      );
+      refuse(koda);
       return;
     }
     const correct = value === question.landing;
@@ -542,7 +535,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
 
   const submitTyped = () => {
     if (typed === "") {
-      refuse(tm("skip.typeFirst"), tm("skip.typeFirst"));
+      refuse(koda);
       return;
     }
     answerLanding(Number(typed));
@@ -588,6 +581,9 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
    * help looks like.
    */
   const hints = practising ? [] : trackHints(question, copy.kidTip, { made });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -596,13 +592,14 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     /* One control does the work here, so the light goes on the hop itself:
        0 is "hop forward", and there is nothing else to point at. */
     target: made < question.hops ? 0 : -1,
     progress: made,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -613,7 +610,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
         width="100%"
         className="mx-auto max-w-lg"
         role="img"
-        aria-label={tm("skip.numberLine", { made, step, landed })}
+        aria-label={tm("skip.numberLine", { made, step, landed: shownLanding })}
       >
         <g className={NEUTRAL.text}>
           <line
@@ -663,11 +660,11 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
               x={at(i * step)}
               y={HOP_LINE.baseline + HOP_LINE.landingLabel}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="13"
               fontWeight="700"
               fill="currentColor"
             >
-              {i * step}
+              {i === made && hidesLanding ? "?" : i * step}
             </text>
           ))}
 
@@ -678,7 +675,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
               x={at(target)}
               y={HOP_LINE.baseline + HOP_LINE.targetLabel}
               textAnchor="middle"
-              fontSize="12"
+              fontSize="14"
               fontWeight="800"
               fill="currentColor"
             >
@@ -731,7 +728,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
         onDelete={() => setTyped((current) => current.slice(0, -1))}
         disabled={!!round.feedback}
       />
-      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
         {tm("skip.check")}
       </button>
     </div>
@@ -755,7 +752,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
   const scaffoldLine = (() => {
     switch (mode) {
       case "hops_to_product":
-        return `${made} × ${step} = ${landed}`;
+        return `${made} × ${step} = ${shownLanding}`;
       case "missing_hop":
         return `? × ${step} = ${question.landing}`;
       case "count_multiples":
@@ -768,7 +765,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
         // never the definition of it (§12 trap 1).
         return made === 0
           ? tm("skip.scaffoldStart", { step })
-          : `${Array.from({ length: made }, () => step).join(" + ")} = ${landed}`;
+          : `${Array.from({ length: made }, () => step).join(" + ")} = ${shownLanding}`;
     }
   })();
 
@@ -778,7 +775,7 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
         return (
           <div className="flex flex-col items-center gap-3">
             {hopControls}
-            <button type="button" onClick={checkHops} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+            <button type="button" onClick={checkHops} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
               {tm("skip.check")}
             </button>
           </div>
@@ -830,18 +827,20 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (made !== 0 || typed !== "") ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && (made !== 0 || typed !== "") ? restart : undefined
       }
       iconName="footprints"
       iconTone="purple"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {board}
 
@@ -853,12 +852,13 @@ export const SkipTrack: React.FC<ActivityProps<TrackParams>> = ({ params, koda, 
 
         {runningTotal && (
           <p className={`text-sm font-black tabular-nums ${PRODUCT.text}`} aria-live="polite">
-            So far: {landed}
+            {tm("skip.soFar", { total: shownLanding })}
           </p>
         )}
 
         {controls}
       </div>
+      </>}
     </SkillRound>
   );
 };

@@ -15,6 +15,7 @@ import * as story from "./activities/StoryBoard";
 import * as strategy from "./activities/StrategyPicker";
 import { registerSkillArt } from "../../assets/svg/skillArt";
 import { registerSkillVoice } from "../../lib/voiceClips";
+import { subtractionVoiceLines } from "./internal/voiceLines";
 import audioManifest from "./audio/manifest.json";
 
 const info = describeSkill(manifestJson, lessonsJson);
@@ -37,6 +38,7 @@ registerSkillVoice(
 
 export const skill: Skill = {
   ...info,
+  voiceLines: subtractionVoiceLines,
   assets,
   activities: {
     tray: {
@@ -49,6 +51,7 @@ export const skill: Skill = {
         prompt: tray.promptFor,
         printed: tray.printedFor,
         method: tray.methodFor,
+        figure: tray.figureFor,
       },
     },
     frames: {
@@ -100,6 +103,7 @@ export const skill: Skill = {
         prompt: facts.promptFor,
         printed: facts.printedFor,
         method: facts.methodFor,
+        figure: facts.figureFor,
       },
     },
     base10: {
@@ -125,6 +129,7 @@ export const skill: Skill = {
         prompt: strategy.promptFor,
         printed: strategy.printedFor,
         method: strategy.methodFor,
+        figure: strategy.figureFor,
       },
     },
     story: {
@@ -150,6 +155,7 @@ export const skill: Skill = {
         prompt: estimate.promptFor,
         printed: estimate.printedFor,
         method: estimate.methodFor,
+        figure: estimate.figureFor,
       },
     },
     column: {

@@ -3,13 +3,15 @@ import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, SPRING, composeHints, isPractice, modeAt, playCopy,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { COMPARISON, DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
 import { SCENE, TOUCH_TARGET } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
 import { chime } from "../internal/data/subtractionSound";
 import {
   cardFor, comparisonPair, strategiesFor, STRATEGY_CARDS,
@@ -92,6 +94,18 @@ export const methodFor = (q: StrategyQuestion): string[] => [
   ts("strategyPicker.method3"),
 ];
 
+/** An open line from one number to the other: room to try any of the ways. */
+export const figureFor = (q: StrategyQuestion): React.ReactNode => (
+  <svg viewBox="0 0 240 40" width="240" height="40" role="img" className="text-slate-900"
+    aria-label={ts("strategyPicker.figure", { a: q.minuend, b: q.subtrahend })}>
+    <line x1="20" y1="18" x2="220" y2="18" stroke="currentColor" strokeWidth="1.5" />
+    {([[20, q.subtrahend], [220, q.minuend]] as const).map(([x, value]) => <g key={x}>
+      <line x1={x} y1="12" x2={x} y2="24" stroke="currentColor" strokeWidth="2" />
+      <text x={x} y="36" textAnchor="middle" fontSize="11" fill="currentColor">{value}</text>
+    </g>)}
+  </svg>
+);
+
 export function strategyHints(
   q: StrategyQuestion,
   state: { chosen?: StrategyId; kidTip?: string },
@@ -120,24 +134,30 @@ export function strategyHints(
 export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: StrategySetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<StrategySetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
   const seen = useRef(new Set<string>());
   const [chosen, setChosen] = useState<StrategyId>();
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 52,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then((value) => setNextStep(value)); onComplete(result); },
   });
   const q = round.question as StrategyQuestion;
 
-  useEffect(() => { setChosen(undefined); nudge.clear(); }, [q.id, nudge.clear]);
+  useEffect(() => { setChosen(undefined); }, [q.id]);
+
+  const restart = (): void => setChosen(undefined);
+
+  /* A miss clears the choice. The two paths are compared only once one fits. */
+  useEffect(() => {
+    if (round.attempt > 1 && !round.feedback) { setChosen(undefined); }
+  }, [round.attempt, round.feedback]);
 
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
   const prompt = promptFor(q, copy.prompts?.default);
@@ -167,12 +187,14 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({ 
               b: q.subtrahend,
               others: q.fits.filter((other) => other !== id).map((other) => cardFor(other).name).join(", ") || ts("strategyPicker.nothingElse"),
             })
-          : ts("strategyPicker.wrong", {
-              name: cardFor(id).name,
-              names: q.fits.map((other) => cardFor(other).name).join(` ${ts("orWord")} `),
-            }),
+          : teaching.retry,
     });
   };
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: [q.minuend, q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -188,32 +210,36 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({ 
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: chosen === undefined ? 0 : 1,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("strategyPicker.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName="scale" iconTone="emerald"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onExit={koda.ui.exit} recommendation={nextStep}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}>
-    <div className="space-y-4">
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-4 sm:p-7 space-y-4`}>
         <div className="text-center text-4xl font-black tabular-nums">
           <span className={WHOLE.text}>{q.minuend}</span><span className="text-ink/30"> − </span><span className={REMOVED_PART.text}>{q.subtrahend}</span>
         </div>
 
-        {round.feedback && <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={SPRING.enter}
+        {round.feedback?.status === "correct" && <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={SPRING.enter}
           className="mx-auto max-w-md space-y-2" role="group" aria-label={ts("strategyPicker.compared")}>
           {q.pair.map((card, i) => <div key={card.id} className={`rounded-2xl border-2 p-3 ${i === 0 ? `${DIFFERENCE.soft} ${DIFFERENCE.border}` : `${COMPARISON.soft} ${COMPARISON.border}`}`}>
             <div className={`text-sm font-black ${i === 0 ? DIFFERENCE.text : COMPARISON.text}`}>{ts("strategyPicker.aboutSteps", { name: card.name, steps: card.steps(q) })}</div>
@@ -244,6 +270,6 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyPickerParams>> = ({ 
           </button>;
         })}
       </div>
-    </div>
+    </div>}
   </SkillRound>;
 };

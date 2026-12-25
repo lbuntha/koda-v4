@@ -1,25 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-
+import React, { useState } from "react";
 import type { ActivityProps } from "../../types";
-import {
-  SkillRound,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import {
-  buildFactQuestion,
-  type FactMode,
-  type FactQuestion,
-  type FactSetup,
-} from "../internal/data/divisionFacts";
+import { composeHints, modeAt, openWith } from "../../kit";
+import { buildFactQuestion, type FactMode, type FactQuestion, type FactSetup } from "../internal/data/divisionFacts";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Answers } from "../internal/ui/Answers";
+import { SumBoxes } from "../internal/ui/printed";
+import { useDivisionRound } from "../internal/useDivisionRound";
+import { themeSystem } from "../../../lib/themeSystem";
 
 /**
  * The fact deck — division answered from a multiplication already known.
@@ -103,292 +90,100 @@ function factHintsRungs(question: FactQuestion): string[] {
   }
 }
 
-export const FactDeck: React.FC<ActivityProps<FactParams>> = ({ params, koda, onComplete, lesson }) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: FactSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
-
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-  const scaffoldEnabled = koda.config.isEnabled("inverse_scaffold", true);
-
-  const seen = useMemo(() => new Set<string>(), []);
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
-    onComplete,
-  });
-  const question = round.question as FactQuestion;
-
-  /** Equations ticked, for `family`. */
+export const FactDeck: React.FC<ActivityProps<FactParams>> = (props) => {
+  const scaffold = props.koda.config.isEnabled("inverse_scaffold", true);
   const [ticked, setTicked] = useState<string[]>([]);
-  /** The helper the child chose, for `known_fact`. */
   const [helper, setHelper] = useState<string | null>(null);
-  /** The table cell they found, for `table_divide`. */
-  const [found, setFound] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!question) return;
-    setTicked([]);
-    setHelper(null);
-    setFound(null);
-  }, [question]);
-
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : factHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    target: -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
+  const [found, setFound] = useState(false);
+  const play = useDivisionRound<FactSetup, FactQuestion>(props, {
+    build: buildQuestion,
+    hints: factHints,
+    title: td("facts.title"),
+    icon: { iconName: "Layers", iconTone: "purple" },
+    reset: () => {
+      setTicked([]);
+      setHelper(null);
+      setFound(false);
+    },
   });
-
-  if (!question) return null;
-
-  const chime = (correct: boolean): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-  };
-
-  const submit = (given: string, correct: boolean, message: string): void => {
-    chime(correct);
-    round.submit({ correct, given, expected: question.expected, title: correct ? td("yes") : td("notYet"), message });
-  };
-
+  const { question, busy, practising } = play;
   const answerWith = (value: number): void => {
-    const correct = value === question.answer;
-    submit(
-      String(value),
-      correct,
-      correct
-        ? td("facts.soRight", { d: question.divisor, q: question.quotient, n: question.dividend })
-        : td("facts.countUp", { d: question.divisor }),
-    );
+    // The total has to be found in the row, and the fact chosen, before it can be used.
+    if ((question.row && !found) || (question.helperChoices && !helper)) return play.refuse();
+    play.judge(value === question.answer, String(value),
+      td("facts.soRight", { d: question.divisor, q: question.quotient, n: question.dividend }));
   };
 
-  const toggle = (text: string): void => {
-    setTicked((current) =>
-      current.includes(text) ? current.filter((t) => t !== text) : [...current, text],
-    );
-  };
-
-  const submitFamily = (): void => {
+  if (question.equations) {
     const wanted = question.trueEquations ?? [];
-    const correct = wanted.length === ticked.length && wanted.every((t) => ticked.includes(t));
-    submit(
-      ticked.join(" | "),
-      correct,
-      correct ? td("facts.allFour") : td("facts.exactlyFour"),
-    );
-  };
-
-  const chooseHelper = (text: string): void => {
-    const right = text === question.helperAnswer;
-    if (!right) {
-      chime(false);
-      round.useSupport("hint");
-      return;
-    }
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play("clink");
-    setHelper(text);
-  };
-
-  const tapCell = (index: number): void => {
-    const value = (question.row ?? [])[index];
-    setFound(value);
-    if (value !== question.dividend) {
-      chime(false);
-      return;
-    }
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play("clink");
-  };
-
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("facts.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (ticked.length > 0 || found !== null)
-          ? () => {
-              setTicked([]);
-              setHelper(null);
-              setFound(null);
-            }
-          : undefined
-      }
-      iconName="Layers"
-      iconTone="purple"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              void koda.speech.say(promptFor(question), { rate: koda.config.get("speechRate", 1) });
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        {question.mode === "family" ? (
-          <>
-            <div className="flex flex-col gap-2">
-              {(question.equations ?? []).map((text) => (
-                <button
-                  key={text}
-                  type="button"
-                  onClick={() => toggle(text)}
-                  disabled={!!round.feedback}
-                  aria-pressed={ticked.includes(text)}
-                  className={`min-h-11 rounded-2xl px-4 py-3 text-center text-base font-semibold shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
-                    ticked.includes(text) ? "bg-violet-500 text-white" : "bg-surface text-ink"
-                  }`}
-                >
-                  {text}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={submitFamily}
-              disabled={ticked.length === 0 || !!round.feedback}
-              className="min-h-11 rounded-2xl bg-violet-600 px-5 py-3 text-base font-bold text-white shadow-sm disabled:opacity-40"
-            >
-              {ticked.length === 0 ? td("facts.checkThese") : td("facts.checkTheseCount", { count: ticked.length })}
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="text-center text-3xl font-bold tracking-wide text-ink">
-              {question.dividend} ÷ {question.divisor}
-            </p>
-
-            {question.mode === "table_divide" ? (
-              <div className="flex flex-col gap-1 overflow-x-auto rounded-2xl bg-surface p-3">
-                <div className="flex gap-1">
-                  {(question.row ?? []).map((_, i) => (
-                    <span key={i} className="min-w-10 text-center text-xs text-muted">
-                      {i + 1}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex gap-1">
-                  {(question.row ?? []).map((value, i) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => tapCell(i)}
-                      disabled={!!round.feedback}
-                      aria-label={td("facts.columnLabel", { column: i + 1, value })}
-                      className={`min-h-11 min-w-10 rounded-lg px-1 text-sm font-semibold shadow-sm ${
-                        found === value && value === question.dividend
-                          ? "bg-emerald-500 text-white"
-                          : "bg-surface-muted text-ink"
-                      }`}
-                    >
-                      {value}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {scaffoldEnabled && !practising && question.mode !== "table_divide" ? (
-              <p className="rounded-2xl border border-violet-400/40 px-4 py-2 text-center text-base text-muted">
-                {question.helper}
-              </p>
-            ) : null}
-
-            {question.chain && helper === null && scaffoldEnabled && !practising ? (
-              <div className="flex flex-col items-center gap-1 text-sm text-muted">
-                {question.chain.map((line, i) => (
-                  <span key={line}>
-                    {i + 1}. {line.split(" = ")[0]} = ?
-                  </span>
-                ))}
-              </div>
-            ) : null}
-
-            {question.helperChoices ? (
-              <div className="flex flex-col gap-2">
-                <p className="text-center text-sm text-muted">
-                  {helper ? td("facts.nowUse") : td("facts.whichHelps")}
-                </p>
-                {question.helperChoices.map((text) => (
-                  <button
-                    key={text}
-                    type="button"
-                    onClick={() => chooseHelper(text)}
-                    disabled={helper !== null || !!round.feedback}
-                    className={`min-h-11 rounded-2xl px-4 py-2 text-center text-base font-semibold shadow-sm ${
-                      helper === text ? "bg-emerald-500 text-white" : "bg-surface text-ink"
-                    } disabled:opacity-60`}
-                  >
-                    {text}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            <div className="flex flex-wrap justify-center gap-3">
-              {question.choices.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => answerWith(value)}
-                  disabled={!!round.feedback || (question.helperChoices !== undefined && helper === null)}
-                  className="min-h-11 min-w-11 rounded-2xl bg-surface px-5 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 disabled:opacity-30"
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+    return play.frame(<>
+      <div className="flex flex-col gap-2">
+        {question.equations.map((text) => (
+          <button key={text} type="button" disabled={busy} aria-pressed={ticked.includes(text)}
+            onClick={() => {
+              play.move();
+              setTicked((current) => (current.includes(text) ? current.filter((one) => one !== text) : [...current, text]));
+            }}
+            className={themeSystem.button(ticked.includes(text) ? "primary" : "secondary", "lg", "min-h-12")}>
+            {text}
+          </button>
+        ))}
       </div>
-    </SkillRound>
-  );
+      <button type="button" disabled={ticked.length === 0 || busy} className={themeSystem.button("primary", "lg", "min-h-12")}
+        onClick={() => play.judge(wanted.length === ticked.length && wanted.every((one) => ticked.includes(one)),
+          ticked.join(" | "), td("facts.allFour"))}>
+        {ticked.length === 0 ? td("facts.checkThese") : td("facts.checkTheseCount", { count: ticked.length })}
+      </button>
+    </>, ticked.length > 0);
+  }
+
+  return play.frame(<>
+    <p className="text-center text-3xl font-bold tracking-wide text-ink">{question.dividend} ÷ {question.divisor}</p>
+    {question.row && (
+      <div className="grid grid-cols-6 gap-1.5 rounded-2xl bg-surface p-3">
+        {question.row.map((value, i) => (
+          <div key={value} className="flex flex-col items-center gap-0.5">
+            <span className="text-sm text-muted">{i + 1}</span>
+            <button type="button" disabled={busy} aria-label={td("facts.columnLabel", { column: i + 1, value })}
+              onClick={() => {
+                if (value !== question.dividend) return play.refuse();
+                play.move();
+                setFound(true);
+              }}
+              className={`min-h-12 w-full rounded-lg text-base font-semibold ${
+                found && value === question.dividend ? "bg-emerald-600 text-white" : "bg-surface-muted text-ink"}`}>
+              {value}
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+    {scaffold && !practising && !question.row && !question.chain && !question.helperChoices && (
+      <p className="text-center text-lg text-muted">{question.helper}</p>
+    )}
+    {/* Each halving starts from the one before, so only the first can be written out. */}
+    {question.chain && scaffold && !practising && (
+      <p className="whitespace-pre-line text-center text-lg text-muted">
+        {question.chain.map((line, i) => (i === 0 ? `${line.split(" = ")[0]} = ?` : "? ÷ 2 = ?")).join("\n")}
+      </p>
+    )}
+    {question.helperChoices && <>
+      <p className="text-center text-base text-muted">{td(helper ? "facts.nowUse" : "facts.whichHelps")}</p>
+      {helper
+        ? <p className="text-center text-xl font-bold text-ink">{helper}</p>
+        : <Answers values={question.helperChoices} disabled={busy} onPick={(text) => {
+          if (text !== question.helperAnswer) {
+            play.refuse();
+            play.guide.stumbled();
+            return;
+          }
+          play.move();
+          setHelper(text);
+        }} />}
+    </>}
+    <Answers values={question.choices} onPick={answerWith}
+      disabled={busy || (question.helperChoices !== undefined && helper === null)} />
+  </>, found || helper !== null);
 };
 
 /* -------------------------------------------------------------------------- */
@@ -428,7 +223,13 @@ export function printedFor(question: FactQuestion): { text: string; answer: stri
 
 /** Only the table lesson draws anything; the rest are written questions. */
 export const figureFor = (question: FactQuestion): React.ReactNode | null => {
-  if (question.mode !== "table_divide" || !question.row) return null;
+  const { dividend, divisor } = question;
+  if (!question.row) {
+    const sums = question.equations
+      ? ["? × ?", "? × ?", "? ÷ ?", "? ÷ ?"]
+      : question.chain ? question.chain.map((_, i) => (i === 0 ? `${dividend} ÷ 2` : "? ÷ 2")) : [`${dividend} ÷ ${divisor}`];
+    return <SumBoxes sums={sums} label={td("figure.boxes")} />;
+  }
   const cell = 26;
   const w = question.row.length * cell + 8;
   return (

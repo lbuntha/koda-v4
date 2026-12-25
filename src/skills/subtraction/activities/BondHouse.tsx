@@ -3,15 +3,17 @@ import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, composeHints, isPractice, modeAt, playCopy,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
   answerChoices,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
 import { BOND_NODE, SCENE } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import {
   differenceKey, drawDifference, withoutRepeat, type Difference, type DifferenceSpec,
 } from "../internal/data/subtractionNumbers";
@@ -52,7 +54,11 @@ const declared = (setup: BondSetup): DifferenceSpec => {
   return out;
 };
 
-export const specFor = (mode: BondMode, setup: BondSetup): DifferenceSpec => ({ ...DEFAULT_SPEC[mode], ...declared(setup) });
+export const specFor = (mode: BondMode, setup: BondSetup): DifferenceSpec => ({
+  ...DEFAULT_SPEC[mode], ...declared(setup),
+  // A part of zero is not a part: "4 and 0 make what?" teaches nothing about bonds.
+  excludeEqual: true,
+});
 
 export const buildQuestion = (setup: BondSetup, index: number, seen: Set<string>): BondQuestion => {
   const mode = modeAt<BondMode>(setup, index, "part_unknown");
@@ -130,36 +136,46 @@ const Node: React.FC<{ label: string; value?: number; role: "whole" | "removed" 
 export const BondHouse: React.FC<ActivityProps<BondHouseParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: BondSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<BondSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
   const seen = useRef(new Set<string>());
   const [selected, setSelected] = useState<number>();
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 13,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then((value) => setNextStep(value)); onComplete(result); },
   });
   const q = round.question as BondQuestion;
-  useEffect(() => { setSelected(undefined); nudge.clear(); }, [q.id, nudge.clear]);
+  const restart = (): void => setSelected(undefined);
+  useEffect(() => { setSelected(undefined); }, [q.id]);
+
+  /* A miss empties the box, so the next try is a fresh thought. */
+  useEffect(() => {
+    if (round.attempt > 1 && !round.feedback) { setSelected(undefined); }
+  }, [round.attempt, round.feedback]);
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
   const prompt = promptFor(q, copy.prompts?.default);
   const answer = Number(q.expected);
   const submit = () => {
-    if (selected === undefined) { nudge.refuse(ts("bond.refuseChoose")); return; }
+    if (selected === undefined) { refuse(koda); return; }
     const correct = selected === answer;
     chime(koda, correct ? "right" : "wrong");
     if (correct) koda.haptics.success(); else koda.haptics.tap();
     round.submit({ correct, given: String(selected), expected: q.expected, errorKind: correct ? undefined : "off_by_more",
       title: correct ? ts("bond.rightTitle") : ts("bond.wrongTitle"),
-      message: practising ? undefined : ts("bond.message", { b: q.subtrahend, difference: q.difference, a: q.minuend }) });
+      message: practising ? undefined : correct ? ts("bond.message", { b: q.subtrahend, difference: q.difference, a: q.minuend }) : teaching.retry });
   };
   const value = (role: BondQuestion["blankRole"]) => q.blankRole === role ? undefined : valueFor(q, role);
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: q.mode === "minuend_unknown" ? [q.subtrahend, q.difference] : [q.minuend, q.mode === "subtrahend_unknown" ? q.difference : q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -175,26 +191,30 @@ export const BondHouse: React.FC<ActivityProps<BondHouseParams>> = ({ params, ko
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: selected === undefined ? 0 : 1,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("bond.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName="gem" iconTone="emerald"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onExit={koda.ui.exit} recommendation={nextStep}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}>
-    <div className="space-y-5">
+    {teaching.walkthrough || <div className="space-y-5">
       <div className={`${SCENE} p-5 sm:p-8 min-h-[250px] flex flex-col items-center justify-center`}>
         <Node label={ts("bond.whole")} role="whole" value={value("whole")} selected={q.blankRole === "whole" ? selected : undefined} />
         <div className="h-8 w-32 border-l-4 border-r-4 border-t-4 border-ink/25 rounded-t-2xl" aria-hidden="true" />
@@ -209,6 +229,6 @@ export const BondHouse: React.FC<ActivityProps<BondHouseParams>> = ({ params, ko
           className={`${themeSystem.button("secondary", "choice")} ${selected === choice ? "ring-4 ring-violet-400/60" : ""}`} whileTap={{ scale: 0.9 }}>{choice}</motion.button>)}
       </div>
       <div className="flex justify-center"><button type="button" onClick={submit} className={themeSystem.button("primary", "lg")}>{ts("check")}</button></div>
-    </div>
+    </div>}
   </SkillRound>;
 };

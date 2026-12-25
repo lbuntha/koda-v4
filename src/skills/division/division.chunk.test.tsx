@@ -8,8 +8,7 @@ import {
   chunkBlockedBecause,
   stepsThatFit,
   type ChunkMode,
-  type ChunkQuestion,
-} from "./internal/data/divisionChunk";
+  type ChunkQuestion, fewestChunks } from "./internal/data/divisionChunk";
 
 const pad = skill.activities.chunk;
 
@@ -24,12 +23,19 @@ const chunkAndFinish = async (h: ActivityHarness): Promise<void> => {
     const step = h
       .buttons()
       .filter((b) => /^Take away \d+ lots of \d+$/.test(b))
+      .filter((b) => {
+        const [lots, size] = (b.match(/\d+/g) ?? []).map(Number);
+        return lots * size <= Number(h.screen.getByTestId("remaining").textContent);
+      })
       .map((b) => ({ label: b, size: Number(/^Take away (\d+)/.exec(b)?.[1] ?? "0") }))
       .sort((a, b) => b.size - a.size)[0];
     if (!step) break;
     await h.press(step.label);
   }
-  await h.press("That is all of them");
+  // The lots taken are listed; adding them up is the answer.
+  const lots = [...h.screen.getByRole("list").children].map((row) => parseInt(row.textContent!, 10));
+  for (const d of String(lots.reduce((a, b) => a + b, 0))) await h.press(`Digit ${d}`);
+  await h.press("Check");
 };
 
 describe("the tally is the answer", () => {
@@ -69,15 +75,15 @@ describe("stopping early is refused, not marked", () => {
     expect(chunkBlockedBecause(q, [q.quotient + 100])).toBe("overshot");
   });
 
-  it("says so on screen rather than scoring it", async () => {
+  it("has nothing to answer with until no more fit", async () => {
     const h = renderActivity(pad, {
       params: { question: { mode: "chunks", divisorRange: [4, 4], quotientRange: [25, 25] } },
     });
     const step = h.buttons().find((b) => /^Take away 1 lots of 4$/.test(b));
     if (step) await h.press(step);
-    await h.press("That is all of them");
+    expect(h.buttons()).not.toContain("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toContain("Another whole one still fits.");
+    expect(h.text()).toContain("until no more fit");
     h.unmount();
   });
 });
@@ -99,10 +105,11 @@ describe("big_chunks — few steps, on purpose", () => {
 
   it("accepts the same tally reached in three", () => {
     const q = buildChunkQuestion({ mode: "big_chunks", maxChunks: 3 }, "big_chunks", 0);
-    // A greedy three-chunk route exists for every drawn question.
-    const a = Math.min(100, Math.floor(q.quotient / 100) * 100);
     expect(chunkBlockedBecause(q, [q.quotient])).toBe(null);
-    expect(a).toBeGreaterThanOrEqual(0);
+  });
+
+  it("only draws totals three chunks can reach", () => {
+    for (const q of questions("big_chunks", 80)) expect(fewestChunks(q.quotient)).toBeLessThanOrEqual(3);
   });
 });
 

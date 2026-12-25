@@ -54,14 +54,18 @@ describe("a digit is judged where it is written", () => {
     }
   });
 
-  it("refuses a wrong digit on screen instead of scoring the round", async () => {
+  it("marks a wrong digit where it is written, and keeps the right ones", async () => {
     const h = renderActivity(pad, {
       params: { question: { mode: "short_exact", divisorRange: [3, 3], quotientRange: [31, 31] } },
     });
-    // 93 ÷ 3: the first digit is 3. Anything else is refused where it is typed.
+    // 93 ÷ 3: three, then one.
+    await h.press("Digit 3");
     await h.press("Digit 9");
-    expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/more than there is|still fits/);
+    expect(h.koda.only("learning.answered").map((c) => (c.args[0] as { correct: boolean }).correct)).toEqual([false]);
+    await h.press("Try again");
+    await h.press("Digit 1");
+    await h.press("Check");
+    expect((h.koda.only("learning.answered").at(-1)!.args[0] as { correct: boolean }).correct).toBe(true);
     h.unmount();
   });
 });

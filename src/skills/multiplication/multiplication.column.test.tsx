@@ -145,7 +145,7 @@ describe("writing the column", () => {
     const h = render("no_regroup");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/more to write/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -155,7 +155,7 @@ describe("writing the column", () => {
    * The carries are part of the method, so they are checked as digits are, and
    * the feedback names the column rather than only the total.
    */
-  it("names the column that went wrong", async () => {
+  it("leaves the right digit to the child", async () => {
     const h = render("regroup");
     const [, a, b] = /(\d+) × (\d+)\. Work right to left/.exec(h.text())!;
     const steps = columnSteps(Number(a), Number(b));
@@ -166,7 +166,7 @@ describe("writing the column", () => {
     await h.press("Check");
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
     expect(report.correct).toBe(false);
-    expect(h.text()).toMatch(new RegExp(`ones column should be ${steps[0].value}`));
+    expect(h.text(), "a miss gave the answer away").not.toMatch(new RegExp(`ones column should be ${steps[0].value}`));
     h.unmount();
   });
 
@@ -196,7 +196,7 @@ describe("writing the column", () => {
  * a third row, so the engine asks before it lets them write.
  */
 describe("the second row multiplies by the tens, not by the digit", () => {
-  it("offers the bare digit and refuses it with a reason", async () => {
+  it("offers the bare digit and refuses it", async () => {
     const h = render("two_digit");
     const [, , b] = /(\d+) × (\d+)\. One row for the ones/.exec(h.text())!;
     const tens = placeValueSplit(Number(b))[0];
@@ -204,10 +204,7 @@ describe("the second row multiplies by the tens, not by the digit", () => {
     expect(h.buttons()).toContain(`The second row multiplies by ${digit}`);
     await h.press(`The second row multiplies by ${digit}`);
     expect(h.koda.count("learning.answered"), "a route was scored as an answer").toBe(0);
-    expect(h.text()).toMatch(
-      new RegExp(`The ${digit} in ${b} is worth ${tens}, not ${digit}`),
-    );
-    expect(h.text()).toMatch(/that is where its zero comes from/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -285,7 +282,7 @@ describe("the second row multiplies by the tens, not by the digit", () => {
     await h.press(`The second row multiplies by ${tens}`);
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/both rows and the total need filling/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 });

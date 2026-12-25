@@ -149,9 +149,7 @@ describe("a comparison always offers the additive misreading", () => {
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
     expect(report.correct).toBe(false);
     expect(h.text()).toMatch(/Times, not more/);
-    expect(h.text()).toMatch(
-      new RegExp(`${times} more than ${base} would be ${Number(base) + Number(times)}`),
-    );
+    expect(h.text(), "a miss gave the answer away").not.toContain(`= ${Number(base) * Number(times)}`);
     h.unmount();
   });
 
@@ -230,12 +228,12 @@ describe("a two-step story does the multiplication first", () => {
     h.unmount();
   });
 
-  it("explains both steps when the answer is wrong", async () => {
+  it("keeps both steps for the child when the answer is wrong", async () => {
     const h = render("multi_step");
     const right = solve("multi_step", h.text());
     const wrong = h.buttons().find((l) => /^\d+$/.test(l) && Number(l) !== right)!;
     await h.press(wrong);
-    expect(h.text()).toMatch(/× \d+ = \d+, then (add|take away) \d+ to get \d+/);
+    expect(h.text(), "a miss gave the answer away").not.toMatch(/× \d+ = \d+, then (add|take away) \d+ to get \d+/);
     h.unmount();
   });
 });

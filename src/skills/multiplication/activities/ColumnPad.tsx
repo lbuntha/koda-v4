@@ -9,9 +9,8 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
-import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
 import {
   columnSteps,
@@ -21,11 +20,11 @@ import {
   withoutRepeat,
   type ColumnStep,
 } from "../internal/data/multiplicationNumbers";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { ADJUSTMENT, EACH, GROUPS, NEUTRAL, PRODUCT } from "../internal/data/multiplicationPalette";
 import { DIGIT_CELL, SCROLL_BOX, TOUCH_TARGET } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { NumberPad } from "../internal/ui/NumberPad";
 import { tm, joinAnd } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -286,7 +285,7 @@ export function columnHints(
 
 export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: ColumnSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: ColumnSetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -296,27 +295,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
   const speechEnabled = koda.config.isEnabled("audio_speech", true);
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
-  const speakAloud = (text: string) => {
-    if (!koda.config.isEnabled("audio_speech", true)) return;
-    void koda.speech.say(text, speechRate(koda)).catch(() => {});
-  };
-  const speak = quietWhenPractising(speakAloud, practising);
-  const refuse = (writtenText: string, spoken: string) => {
-    nudge.refuse(writtenText);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -325,7 +304,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
     intro: practising ? undefined : copy.audioPrompt,
     resumable: practising,
     /* `useSkillRound` counts from one; `buildQuestion` counts from zero. */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as ColumnQuestion;
@@ -352,8 +331,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
     setChosen(undefined);
     setTyped(["", "", ""]);
     setActiveRow(0);
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   /*
    * Put the work back the way this question started.
@@ -369,9 +347,19 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
     setChosen(undefined);
     setTyped(["", "", ""]);
     setActiveRow(0);
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    // The columns before the first slip were right, so they stay.
+    const slip = question.steps.findIndex((step, i) => step.value !== written[i]);
+    setWritten((current) => current.map((v, i) => (slip >= 0 && i >= slip ? undefined : v)));
+    const wanted = [question.rows[0]?.value, question.rows[1]?.value, question.product];
+    setTyped((current) => current.map((v, i) => (Number(v) === wanted[i] ? v : "")));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
@@ -386,7 +374,10 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
       if (correct) koda.haptics.success();
       else koda.haptics.pulse("error");
     }
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   /* ---- writing a digit, right to left ---- */
@@ -397,7 +388,6 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
       next[nextStep] = digit;
       return next;
     });
-    nudge.clear();
     chime(koda, "placed");
     if (hapticsEnabled) koda.haptics.tap();
   };
@@ -417,11 +407,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
   const checkColumn = () => {
     if (round.feedback) return;
     if (nextStep < steps.length) {
-      const remaining = steps.length - nextStep;
-      refuse(
-        tm("column.moreToWrite", { count: remaining }),
-        tm("column.finishFirst"),
-      );
+      refuse(koda);
       return;
     }
     /* Read the answer off the digit cells, exactly as it is written. A child
@@ -437,9 +423,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
       correct,
       String(value),
       correct ? tm("column.methodTitle") : tm("column.checkColumns"),
-      firstWrong >= 0
-        ? tm(steps[firstWrong].kind === "carry" ? "column.wrongCarry" : "column.wrongColumn", { place: placeName(steps[firstWrong].place), value: steps[firstWrong].value })
-        : tm("column.answerLine", { a, b, product: question.product }),
+      tm("column.answerLine", { a, b, product: question.product }),
     );
   };
 
@@ -448,17 +432,11 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
     if (round.feedback) return;
     const wanted = rows[1].multiplier;
     if (value !== wanted) {
-      // §12 trap 12, said out loud rather than marked.
-      refuse(
-        value * 10 === wanted
-          ? tm("column.worthMore", { value, b, wanted })
-          : tm("column.notPart", { value, b, parts: joinAnd(placeValueSplit(b).map(String)) }),
-        tm("column.notMultiplier"),
-      );
+      refuse(koda);
+      guide.stumbled();
       return;
     }
     setChosen(value);
-    nudge.clear();
     chime(koda, "reached");
     if (hapticsEnabled) koda.haptics.success();
   };
@@ -469,11 +447,11 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
   const checkRows = () => {
     if (round.feedback) return;
     if (chosen === undefined) {
-      refuse(tm("column.sayMultiplier"), tm("column.chooseMultiplier"));
+      refuse(koda);
       return;
     }
     if (typed.some((v) => v === "")) {
-      refuse(tm("column.fillRows"), tm("column.fillBoth"));
+      refuse(koda);
       return;
     }
     const [one, ten, sum] = typed.map(Number);
@@ -483,9 +461,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
       correct,
       String(sum),
       correct ? tm("column.methodTitle") : tm("column.checkRows"),
-      !correctRows
-        ? tm("column.rowsMessage", { a, m1: rows[0].multiplier, v1: rows[0].value, m2: rows[1].multiplier, v2: rows[1].value })
-        : tm("column.sumMessage", { v1: rows[0].value, v2: rows[1].value, product: question.product }),
+      tm("column.sumMessage", { v1: rows[0].value, v2: rows[1].value, product: question.product }),
     );
   };
 
@@ -564,6 +540,9 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
    * help looks like.
    */
   const hints = practising ? [] : columnHints(question, copy.kidTip, { done: nextStep, chosen });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -572,12 +551,13 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     /* The row the pad is waiting on — the next partial the child must write. */
     target: nextStep,
     progress: nextStep,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -590,7 +570,6 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
       onClick={() => {
         if (round.feedback) return;
         setActiveRow(index);
-        nudge.clear();
       }}
       disabled={!!round.feedback}
       className={`flex items-center justify-between gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500${
@@ -657,7 +636,7 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
       onDigit={(digit) => {
         if (wide) {
           if (chosen === undefined) {
-            refuse(tm("column.sayMultiplier"), tm("column.chooseMultiplier"));
+            refuse(koda);
             return;
           }
           setTypedAt(activeRow, (typed[activeRow] + digit).slice(0, 5));
@@ -686,18 +665,20 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (written.some((w) => w !== undefined) || chosen !== undefined || typed.some((t) => t !== "")) ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && (written.some((w) => w !== undefined) || chosen !== undefined || typed.some((t) => t !== "")) ? restart : undefined
       }
       iconName="layers"
       iconTone="indigo"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {wide ? wideColumn : narrowColumn}
 
@@ -718,12 +699,13 @@ export const ColumnPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda,
             type="button"
             onClick={wide ? checkRows : checkColumn}
             disabled={!!round.feedback}
-            className={themeSystem.button("primary", "md")}
+            className={themeSystem.button("primary", "md", "min-h-12")}
           >
             {tm("column.check")}
           </button>
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };

@@ -14,7 +14,9 @@
  */
 
 import { td } from "../i18n";
-import { pick, shuffle } from "./divisionNumbers";
+import { preferInterests } from "../../../kit";
+import type { Interest } from "../../../../lib/interests";
+import { pick, shuffle, withoutRepeat } from "./divisionNumbers";
 
 export type StoryMode =
   /** Shared between a known number; how many each? */
@@ -56,12 +58,16 @@ export interface StoryQuestion {
   parts: number;
   /** True when the child sets the number of parts before answering. */
   setsParts: boolean;
+  /** The numbers the story states, in the order it states them. */
+  stated: number[];
   /** The values being averaged, for the mean. */
   values?: number[];
 }
 
 const NAMES = ["Ana", "Ben", "Cleo", "Dev", "Esi", "Finn", "Gia", "Hal"] as const;
-const THINGS = ["stickers", "marbles", "conkers", "beads", "cards", "shells"] as const;
+const THINGS: Record<string, Interest> = {
+  stickers: "drawing", marbles: "shapes", conkers: "nature", beads: "shapes", cards: "drawing", shells: "nature",
+};
 
 const roll = (lo: number, hi: number): number => lo + Math.floor(Math.random() * (hi - lo + 1));
 
@@ -75,15 +81,21 @@ function options(answer: number, ...traps: number[]): number[] {
   return shuffle(out);
 }
 
-export function buildStoryQuestion(
-  _setup: StorySetup,
+export const buildStoryQuestion = (
+  setup: StorySetup,
   mode: StoryMode,
   index: number,
-): StoryQuestion {
+  seen?: Set<string>,
+): StoryQuestion => {
+  const draw = () => drawStory(setup, mode, index);
+  return seen ? withoutRepeat(draw, (question) => `${mode}:${question.stated.join()}`, seen) : draw();
+};
+
+function drawStory(_setup: StorySetup, mode: StoryMode, index: number): StoryQuestion {
   const whoId = pick(NAMES);
   const who = td(`story.names.${whoId}`);
   const other = td(`story.names.${pick(NAMES.filter((n) => n !== whoId))}`);
-  const thing = td(`story.things.${pick(THINGS)}`);
+  const thing = td(`story.things.${pick(preferInterests(Object.keys(THINGS), (one) => [THINGS[one]], { skillId: "division" }))}`);
   const id = `division-${mode}-${index}`;
 
   const base = { mode, taskKind: `division_${mode}`, setsParts: false, itemCount: 1 };
@@ -95,6 +107,7 @@ export function buildStoryQuestion(
     return {
       ...base,
       id: `${id}-${whole}-${parts}`,
+      stated: [whole, parts],
       story: td("story.size_unknown", { who, whole, thing, parts }),
       prompt: td("story.ask.eachFriend"),
       expected: String(each),
@@ -113,6 +126,7 @@ export function buildStoryQuestion(
     return {
       ...base,
       id: `${id}-${whole}-${size}`,
+      stated: [whole, size],
       story: td("story.count_unknown", { who, whole, thing, size }),
       prompt: td("story.ask.bags"),
       expected: String(groups),
@@ -120,7 +134,6 @@ export function buildStoryQuestion(
       choices: options(groups, size, whole - size),
       whole,
       parts: groups,
-      setsParts: true,
     };
   }
 
@@ -129,11 +142,12 @@ export function buildStoryQuestion(
     const groups = roll(3, 9);
     const left = roll(1, size - 1);
     const whole = size * groups + left;
-    const wantsMore = index % 2 === 0;
+    const wantsMore = Math.random() < 0.5;
     const answer = wantsMore ? groups + 1 : groups;
     return {
       ...base,
       id: `${id}-${whole}-${size}`,
+      stated: [whole, size],
       story: td("story.remainder_context", { whole, thing, size }),
       prompt: td(wantsMore ? "story.ask.boxesNeeded" : "story.ask.boxesFull"),
       expected: String(answer),
@@ -151,6 +165,7 @@ export function buildStoryQuestion(
     return {
       ...base,
       id: `${id}-${whole}-${count}`,
+      stated: [whole, count],
       story: td("story.unit_rate", { count, thing, whole }),
       prompt: td("story.ask.oneBox"),
       expected: String(each),
@@ -169,6 +184,7 @@ export function buildStoryQuestion(
     return {
       ...base,
       id: `${id}-${big}-${small}`,
+      stated: [big, small],
       story: td("story.times_comparison", { who, big, thing, other, small }),
       prompt: td("story.ask.timesAsMany", { who }),
       expected: String(times),
@@ -194,13 +210,14 @@ export function buildStoryQuestion(
     return {
       ...base,
       id: `${id}-${whole}-${parts}`,
+      stated: [whole, extra, parts],
       story: td("story.multi_step", { who, whole, thing, extra, parts }),
       prompt: td("story.ask.eachFriend"),
       expected: String(each),
       answer: each,
       // Dividing before subtracting is the whole error, so it is offered.
       choices: options(each, Math.floor(whole / parts), extra),
-      whole: whole - extra,
+      whole,
       parts,
       setsParts: true,
       itemCount: 2,
@@ -221,6 +238,7 @@ export function buildStoryQuestion(
   return {
     ...base,
     id: `${id}-${values.join("-")}`,
+    stated: values,
     story: td("story.mean", { who, thing, count, values: values.join(", ") }),
     prompt: td("story.ask.eachDay"),
     expected: String(each),

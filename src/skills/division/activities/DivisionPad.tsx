@@ -1,30 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-
+import React, { useState } from "react";
 import type { ActivityProps } from "../../types";
+import { composeHints, modeAt, openWith } from "../../kit";
 import {
-  SkillRound,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import { NumberPad } from "../internal/ui/NumberPad";
-import {
-  DIGIT_REFUSALS,
   answerMatches,
   buildColumnQuestion,
   judgeDigit,
   type ColumnMode,
   type ColumnQuestion,
   type ColumnSetup,
-  type DigitVerdict,
 } from "../internal/data/divisionColumn";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { NumberPad } from "../internal/ui/NumberPad";
+import { BusStop } from "../internal/ui/printed";
+import { useDivisionRound } from "../internal/useDivisionRound";
 
 /**
  * Short division, long division, and the first step past the point.
@@ -33,12 +21,11 @@ import { useT } from "../../../lib/i18n";
  * strictness — it is the difference between a method and a guess. A child who
  * puts 6 where 7 belongs and carries on spends four more steps on an answer that
  * stopped being recoverable at the first one, and the cross at the bottom tells
- * them nothing about where. Here the place tells them: *another whole one fits
- * there*, and the working in front of them shows why.
+ * them nothing about where. Here a wrong digit is marked in its own place and the
+ * right ones before it stay.
  *
  * Long division is the same loop with a wider divisor. The estimate stops being
- * free — "how many 23s in 147" is a guess a child checks and revises — so the
- * refusals do real work there, and the same two sentences cover both.
+ * free: "how many 23s in 147" is a guess a child checks and revises.
  */
 
 interface ColumnParams {
@@ -130,286 +117,105 @@ function columnHintsRungs(question: ColumnQuestion): string[] {
   }
 }
 
-export const DivisionPad: React.FC<ActivityProps<ColumnParams>> = ({ params, koda, onComplete, lesson }) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: ColumnSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
-
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-  const scaffoldEnabled = koda.config.isEnabled("inverse_scaffold", true);
-  const notation = koda.config.get("remainderNotation", "r");
-
-  const seen = useMemo(() => new Set<string>(), []);
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
-    onComplete,
-  });
-  const question = round.question as ColumnQuestion;
-
-  /** Quotient digits written so far, then the decimals, then the remainder. */
+export const DivisionPad: React.FC<ActivityProps<ColumnParams>> = (props) => {
+  const scaffold = props.koda.config.isEnabled("inverse_scaffold", true);
+  const notation = props.koda.config.get("remainderNotation", "r");
   const [digits, setDigits] = useState<number[]>([]);
   const [decimals, setDecimals] = useState<number[]>([]);
   const [remainder, setRemainder] = useState("");
-  const [refused, setRefused] = useState<Exclude<DigitVerdict, "ok"> | null>(null);
-
-  useEffect(() => {
-    if (!question) return;
-    setDigits([]);
-    setDecimals([]);
-    setRemainder("");
-    setRefused(null);
-  }, [question]);
+  const play = useDivisionRound<ColumnSetup, ColumnQuestion>(props, {
+    build: buildQuestion,
+    hints: columnHints,
+    title: td("column.title"),
+    icon: { iconName: "Divide", iconTone: "indigo" },
+    reset: () => {
+      setDigits([]);
+      setDecimals([]);
+      setRemainder("");
+    },
+    // The digits above the line were each right; only what is left was not.
+    clear: () => setRemainder(""),
+  });
+  const { question, busy, practising } = play;
+  const { divisor, steps, dividendDigits, decimalDigits } = question;
+  // Not `===`: for one frame a new question still has the last one's digits.
+  const wholeDone = digits.length >= dividendDigits.length;
+  const decimalsDone = !question.hasDecimal || decimals.length === decimalDigits.length;
+  const working = wholeDone ? undefined : steps[digits.length].working;
 
   /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : columnHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    target: -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
-  });
-
-  if (!question) return null;
-
-  const wholeDone = digits.length === question.dividendDigits.length;
-  const decimalsDone = !question.hasDecimal || decimals.length === question.decimalDigits.length;
-  /** What is left once every whole place has been worked. */
-  const leftOver = question.steps[question.steps.length - 1]?.carry ?? 0;
-  const ready = wholeDone && decimalsDone && (!question.wantsRemainder || remainder !== "");
-
-  const say = (text: string): void => {
-    if (!speechEnabled) return;
-    void koda.speech.say(text, { rate: koda.config.get("speechRate", 1) });
-  };
-  const chime = (ok: boolean): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(ok ? "clink" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (ok) koda.haptics.tap();
-      else koda.haptics.pulse("error");
-    }
-  };
-
-  /**
-   * Take one digit, at whichever place is next.
-   *
-   * Whole places are judged as they are written. The decimal tail and the
-   * remainder are not: by then the division is done and the child is recording
-   * it, not deciding it.
+   * A digit is an answer: each one decides the next column, so a wrong one is
+   * marked where it was written and the digits before it stay.
    */
   const digit = (n: number): void => {
-    if (!wholeDone) {
-      const verdict = judgeDigit(question.steps[digits.length].working, question.divisor, n);
-      if (verdict !== "ok") {
-        chime(false);
-        guide.stumbled();
-        setRefused(verdict);
-        say(DIGIT_REFUSALS[verdict]);
-        return;
-      }
-      chime(true);
-      setRefused(null);
-      setDigits((current) => [...current, n]);
+    if (wholeDone && decimalsDone) {
+      if (question.wantsRemainder) setRemainder((value) => (value.length >= 2 ? value : value + n));
+      else play.refuse();
       return;
     }
-    if (question.hasDecimal && decimals.length < question.decimalDigits.length) {
-      chime(true);
-      setDecimals((current) => [...current, n]);
-      return;
-    }
-    if (question.wantsRemainder) {
-      setRemainder((v) => (v.length >= 2 ? v : v + String(n)));
-    }
+    const right = working !== undefined ? judgeDigit(working, divisor, n) === "ok" : n === decimalDigits[decimals.length];
+    if (!right) return play.judge(false, [...digits, ...decimals, n].join(""), "");
+    play.move();
+    if (wholeDone) setDecimals([...decimals, n]);
+    else setDigits([...digits, n]);
   };
-
   const backspace = (): void => {
-    setRefused(null);
-    if (question.wantsRemainder && remainder !== "") {
-      setRemainder((v) => v.slice(0, -1));
-      return;
-    }
-    if (decimals.length > 0) {
-      setDecimals((current) => current.slice(0, -1));
-      return;
-    }
-    setDigits((current) => current.slice(0, -1));
+    if (remainder !== "") setRemainder(remainder.slice(0, -1));
+    else if (decimals.length > 0) setDecimals(decimals.slice(0, -1));
+    else setDigits(digits.slice(0, -1));
   };
+  const whole = Number(digits.join(""));
+  const given = question.hasDecimal ? `${whole}.${decimals.join("")}` : question.wantsRemainder ? `${whole} ${notation} ${remainder}` : String(whole);
+  const cell = "relative inline-block min-w-9 text-center font-bold text-ink";
+  const next = (at: boolean) => (at ? "?" : "\u00a0");
 
-  const check = (): void => {
-    const correct = answerMatches(question, digits, remainder, decimals);
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    const given = question.hasDecimal
-      ? `${Number(digits.join(""))}.${decimals.join("")}`
-      : question.wantsRemainder
-        ? `${Number(digits.join(""))} ${notation} ${remainder}`
-        : String(Number(digits.join("")));
-    round.submit({
-      correct,
-      given,
-      expected: question.expected,
-      title: correct ? td("yes") : td("notYet"),
-      message: correct
-        ? `${question.dividend} ÷ ${question.divisor} = ${question.expected}.`
-        : question.wantsRemainder && Number(remainder) !== question.remainder
-          ? td("column.checkRemainder")
-          : td("column.workBack"),
-    });
-  };
-
-  const working = wholeDone ? null : question.steps[digits.length];
-
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("column.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (digits.length > 0 || decimals.length > 0 || remainder !== "")
-          ? () => {
-              setDigits([]);
-              setDecimals([]);
-              setRemainder("");
-              setRefused(null);
-            }
-          : undefined
-      }
-      iconName="Divide"
-      iconTone="indigo"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              say(promptFor(question));
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        {/* The bus stop: answer above the line, total inside it. */}
-        <div className="mx-auto font-mono text-xl" data-testid="bus-stop">
-          <div className="flex items-end">
-            <span className="invisible pr-1">{question.divisor}</span>
-            <span className="border-b-2 border-ink px-1 pb-1">
-              {question.dividendDigits.map((_, i) => (
-                <span key={i} className="inline-block min-w-7 text-center font-bold text-ink">
-                  {digits[i] ?? " "}
-                </span>
-              ))}
-              {question.hasDecimal ? (
-                <>
-                  <span className="font-bold text-ink">.</span>
-                  {question.decimalDigits.map((_, i) => (
-                    <span key={`d${i}`} className="inline-block min-w-7 text-center font-bold text-ink">
-                      {decimals[i] ?? " "}
-                    </span>
-                  ))}
-                </>
-              ) : null}
-            </span>
-          </div>
-          <div className="flex items-start">
-            <span className="pr-1 text-muted">{question.divisor}</span>
-            <span className="border-l-2 border-ink px-1 pt-1">
-              {question.dividendDigits.map((value, i) => (
-                <span key={i} className="relative inline-block min-w-7 text-center text-ink">
-                  {/* The carry, written small in front of the next digit —
-                      exactly where a child writes it on paper. */}
-                  {i > 0 && digits.length >= i && question.steps[i - 1].carry > 0 ? (
-                    <sup className="absolute -left-0.5 -top-1 text-[0.6em] text-rose-500">
-                      {question.steps[i - 1].carry}
-                    </sup>
-                  ) : null}
-                  {value}
-                </span>
-              ))}
-              {question.hasDecimal ? <span className="text-muted">.0</span> : null}
-            </span>
-          </div>
-        </div>
-
-        {working && scaffoldEnabled && !practising ? (
-          <p className="text-center text-sm text-muted" data-testid="working">
-            {td("column.howManyIn", { d: question.divisor, working: working.working })}
-          </p>
-        ) : null}
-
-        {question.wantsRemainder && wholeDone ? (
-          <div className="flex items-center justify-center gap-2 text-lg">
-            <span className="text-muted">{td("column.leftOver")}</span>
-            <span
-              data-testid="remainder-slot"
-              aria-label={td("remainder.leftLabel", { value: remainder || td("place.empty") })}
-              className="min-h-11 min-w-14 rounded-xl border-2 border-rose-500 px-3 py-1 text-center font-bold text-ink"
-            >
-              {remainder || " "}
-            </span>
-          </div>
-        ) : null}
-
-        {refused ? (
-          <p role="status" className="text-center text-sm text-muted">
-            {DIGIT_REFUSALS[refused]}
-          </p>
-        ) : null}
-
-        <NumberPad
-          onDigit={digit}
-          onBackspace={backspace}
-          onSubmit={check}
-          disabled={!!round.feedback}
-          canSubmit={ready}
-        />
-
-        {leftOver > 0 && !question.wantsRemainder && !question.hasDecimal && wholeDone ? (
-          <p className="text-center text-xs text-muted">{td("column.somethingLeft")}</p>
-        ) : null}
+  return play.frame(<>
+    <div className="mx-auto font-mono text-3xl" data-testid="bus-stop" dir="ltr">
+      <div className="flex items-end">
+        <span className="invisible pr-2">{divisor}</span>
+        <span className="border-b-2 border-ink px-1 pb-1">
+          {dividendDigits.map((_, i) => <span key={i} className={cell}>{digits[i] ?? next(i === digits.length)}</span>)}
+          {question.hasDecimal && <>
+            <span className="font-bold text-ink">.</span>
+            {decimalDigits.map((_, i) => (
+              <span key={i} className={cell}>{decimals[i] ?? next(wholeDone && i === decimals.length)}</span>
+            ))}
+          </>}
+        </span>
       </div>
-    </SkillRound>
-  );
+      <div className="flex items-start">
+        <span className="pr-2 pt-2 text-muted">{divisor}</span>
+        <span className="border-l-2 border-ink px-1 pt-2">
+          {dividendDigits.map((value, i) => (
+            <span key={i} className={cell}>
+              {/* What was left, written small in front of the digit it joins. */}
+              {i > 0 && digits.length >= i && steps[i - 1].carry > 0 && (
+                <sup className="absolute -left-1 -top-1 text-base text-rose-500">{steps[i - 1].carry}</sup>
+              )}
+              {value}
+            </span>
+          ))}
+          {question.hasDecimal && <span className="text-muted">.{decimalDigits.map(() => "0").join("")}</span>}
+        </span>
+      </div>
+    </div>
+    {working !== undefined && scaffold && !practising && (
+      <p className="text-center text-lg text-muted" data-testid="working">{td("column.howManyIn", { d: divisor, working })}</p>
+    )}
+    {question.wantsRemainder && wholeDone && (
+      <div className="flex items-center justify-center gap-2 text-lg">
+        <span className="text-muted">{td("column.leftOver")}</span>
+        <span data-testid="remainder-slot" aria-label={td("remainder.leftLabel", { value: remainder || td("place.empty") })}
+          className="min-h-12 min-w-16 rounded-xl border-2 border-rose-500 px-3 py-1 text-center text-2xl font-bold text-ink">
+          {remainder || "?"}
+        </span>
+      </div>
+    )}
+    <NumberPad onDigit={digit} onBackspace={backspace} disabled={busy}
+      canSubmit={wholeDone && decimalsDone && (!question.wantsRemainder || remainder !== "")}
+      onSubmit={() => play.judge(answerMatches(question, digits, remainder, decimals), given,
+        `${question.dividend} ÷ ${divisor} = ${question.expected}.`)} />
+  </>, digits.length > 0);
 };
 
 /* -------------------------------------------------------------------------- */
@@ -447,3 +253,7 @@ export function methodFor(question: ColumnQuestion): string[] {
         td("column.method.short3"),
       ];
 }
+
+/** The method laid out with nothing above the line. */
+export const figureFor = (question: ColumnQuestion): React.ReactNode =>
+  <BusStop divisor={question.divisor} digits={question.dividendDigits} zeros={question.decimalDigits.length} label={td("figure.written")} />;

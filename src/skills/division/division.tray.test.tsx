@@ -130,14 +130,14 @@ describe("share_out — deal between a fixed number of plates", () => {
     expect(blockedBecause(q, [4, 4, 4])).toBe(null);
   });
 
-  it("says why, rather than marking a half-finished tray wrong", async () => {
+  it("sounds a refusal, rather than marking a half-finished tray wrong", async () => {
     const h = renderActivity(tray, { params: { question: { mode: "share_out" } } });
     const q = buildQuestion({ question: { mode: "share_out" } }, 0);
     // Press an answer with nothing dealt at all.
     const answer = h.buttons().find((b) => /^\d+$/.test(b));
     if (answer) await h.press(answer);
     expect(h.koda.count("learning.answered"), "nothing was scored").toBe(0);
-    expect(h.text()).toContain("Deal them all out first.");
+    expect(h.koda.only("sound.play").at(-1)?.args[0]).toBe("error");
     expect(q.dividend).toBeGreaterThan(0);
     h.unmount();
   });
@@ -280,19 +280,19 @@ describe("the switches in the manifest", () => {
       features: { audio_speech: false },
     });
     const answer = h.buttons().find((b) => /^\d+$/.test(b));
-    if (answer) await h.press(answer); // refused, and the refusal is spoken
+    if (answer) await h.press(answer);
     expect(h.koda.count("speech.say")).toBe(0);
     h.unmount();
   });
 
-  it("speaks the refusal when spoken voice is on", async () => {
+  it("never says a refusal: it is heard as a sound", async () => {
     const h = renderActivity(tray, {
       params: { question: { mode: "share_out" } },
       features: { audio_speech: true },
     });
     const answer = h.buttons().find((b) => /^\d+$/.test(b));
     if (answer) await h.press(answer);
-    expect(h.koda.count("speech.say")).toBeGreaterThan(0);
+    expect(h.koda.count("speech.say")).toBe(0);
     h.unmount();
   });
 
@@ -394,19 +394,19 @@ describe("zero_rules — nothing to share, and nowhere to put it", () => {
   });
 
   it("puts a way to say so on screen, and marks a number wrong", async () => {
-    // Question index 2 of a zero_rules round is the impossible one.
-    const h = renderActivity(tray, {
-      params: { question: { mode: "zero_rules", questionsPerRound: 6 } },
-    });
-    for (let i = 0; i < 2; i += 1) {
-      await h.press("0");
-      await h.press(/^(next|finish|continue)$/i);
+    const h = renderActivity(tray, { params: { question: { mode: "zero_rules", questionsPerRound: 5 } } });
+    for (let i = 0; i < 5; i += 1) {
+      // On every question of the lesson, so seeing it is never the answer.
+      expect(h.buttons()).toContain("This cannot be done");
+      const none = h.text().includes("between 0 plates");
+      await h.press(none ? "0" : "This cannot be done");
+      expect(h.koda.only("learning.answered").at(-1)?.args[0]).toMatchObject({ correct: false });
+      await h.press("Try again");
+      await h.press(none ? "This cannot be done" : "0");
+      expect(h.koda.only("learning.answered").at(-1)?.args[0]).toMatchObject({ correct: true });
+      if (i < 4) await h.press(/^(next|continue)$/i);
       await h.settle();
     }
-    expect(h.buttons()).toContain("This cannot be done");
-    await h.press("This cannot be done");
-    const answered = h.koda.only("learning.answered").at(-1);
-    expect(answered?.args?.[0]).toMatchObject({ correct: true });
     h.unmount();
   });
 
@@ -474,29 +474,12 @@ describe("see_leftover — noticing what will not go round again", () => {
 /* What the first pass through the real app caught                             */
 /* -------------------------------------------------------------------------- */
 
-describe("the refusal waits to be earned", () => {
-  it("says nothing before the child has tried anything", () => {
+describe("a move that is not allowed says nothing", () => {
+  it("puts no words on screen before or after", async () => {
     const h = renderActivity(tray, { params: { question: { mode: "share_out" } } });
-    expect(h.text()).not.toContain("Deal them all out first.");
-    h.unmount();
-  });
-
-  it("appears once an answer is pressed on an unfinished tray", async () => {
-    const h = renderActivity(tray, { params: { question: { mode: "share_out" } } });
-    const answer = h.buttons().find((b) => /^\d+$/.test(b));
-    if (answer) await h.press(answer);
-    expect(h.text()).toContain("Deal them all out first.");
-    h.unmount();
-  });
-
-  it("clears again as soon as the child deals one", async () => {
-    const h = renderActivity(tray, { params: { question: { mode: "share_out" } } });
-    const answer = h.buttons().find((b) => /^\d+$/.test(b));
-    if (answer) await h.press(answer);
-    expect(h.text()).toContain("Deal them all out first.");
-    const plate = h.buttons().find((b) => /^Group 1, holding/.test(b));
-    if (plate) await h.press(plate);
-    expect(h.text()).not.toContain("Deal them all out first.");
+    const before = h.text();
+    await h.press(h.buttons().find((b) => /^\d+$/.test(b))!);
+    expect(h.text()).toBe(before);
     h.unmount();
   });
 });

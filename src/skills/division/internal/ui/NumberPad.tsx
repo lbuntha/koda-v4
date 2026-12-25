@@ -44,7 +44,7 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           onClick={() => onDigit(key)}
           disabled={disabled}
           aria-label={td("pad.digit", { digit: key })}
-          className="min-h-11 rounded-xl bg-surface py-2 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-30"
+          className="min-h-12 rounded-xl bg-surface py-2 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-30"
         >
           {key}
         </button>
@@ -56,7 +56,7 @@ export const NumberPad: React.FC<NumberPadProps> = ({
         onClick={onBackspace}
         disabled={disabled}
         aria-label={td("pad.delete")}
-        className="min-h-11 flex-1 rounded-xl bg-surface py-2 text-base text-muted shadow-sm disabled:opacity-30"
+        className="min-h-12 flex-1 rounded-xl bg-surface py-2 text-base text-muted shadow-sm disabled:opacity-30"
       >
         ⌫
       </button>
@@ -64,7 +64,7 @@ export const NumberPad: React.FC<NumberPadProps> = ({
         type="button"
         onClick={onSubmit}
         disabled={disabled || !canSubmit}
-        className="min-h-11 flex-[2] rounded-xl bg-indigo-600 py-2 text-base font-bold text-white shadow-sm disabled:opacity-40"
+        className="min-h-12 flex-[2] rounded-xl bg-indigo-600 py-2 text-base font-bold text-white shadow-sm disabled:opacity-40"
       >
         {submitLabel ?? td("check")}
       </button>

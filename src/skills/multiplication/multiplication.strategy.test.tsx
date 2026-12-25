@@ -116,8 +116,8 @@ describe("every route that fits is accepted", () => {
 /* A route that cannot be taken                                                */
 /* -------------------------------------------------------------------------- */
 
-describe("a route that does not fit is refused, not marked wrong", () => {
-  it("says which move cannot be made, and scores nothing", async () => {
+describe("a route that does not fit is a miss like any other", () => {
+  it("marks it wrong once, keeps the reason for the child, and leaves every route up", async () => {
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const h = render();
       const [, a, b] = /(\d+) × (\d+)\. Which of these/.exec(h.text())!;
@@ -128,11 +128,9 @@ describe("a route that does not fit is refused, not marked wrong", () => {
         continue;
       }
       await h.press(miss);
-      // Refused: nothing scored, and the reason is arithmetic not preference.
-      expect(h.koda.count("learning.answered"), `${a} × ${b}: ${miss} was scored`).toBe(0);
-      const why = STRATEGIES.find((s) => s.label === miss)!.why(Number(a), Number(b));
-      expect(h.text()).toContain(why);
-      // And the routes are all still there to choose from.
+      const reports = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
+      expect(reports.map((one) => one.correct), `${a} × ${b}: ${miss}`).toEqual([false]);
+      await h.press("Try again");
       expect(offered(h).length).toBeGreaterThan(1);
       h.unmount();
     }
@@ -184,8 +182,7 @@ describe("the worksheet asks for two ways and a comparison", () => {
         expect(printed.answer).toContain(strategyById(id).label);
       }
       expect(strategy.worksheet!.method!(question)!.length).toBeGreaterThan(1);
-      // There is no picture of a choice.
-      expect(strategy.worksheet!.figure!(question)).toBeNull();
+      expect(strategy.worksheet!.figure!(question)).toBeTruthy();
     }
   });
 });

@@ -6,11 +6,6 @@
       "two_divisions": "Which pair of sentences does this array show?",
       "partial_row": "Make rows of {d}. How many full rows can you make?"
     },
-    "refusals": {
-      "wrong-row-count": "Make the number of rows the question asked for.",
-      "not-all-placed": "Every one of them has to go into the array.",
-      "rows-unequal": "The rows are not all the same length."
-    },
     "title": "The Array Knows",
     "and": "and",
     "hint": {
@@ -27,9 +22,7 @@
     "onlyFull": "Count only the rows that are completely full.",
     "fullRows": "{q} full rows, and {r} left over.",
     "eachRow": "Each row has {q}.",
-    "countAgain": "Count along one row again.",
     "bothTrue": "Both sentences are true.",
-    "secondHalf": "Read the second half again.",
     "rowsOfLabel": "{d} rows of {q}",
     "stillToPlace": "{left} still to place",
     "rows": {
@@ -61,11 +54,6 @@
     }
   },
   "chunk": {
-    "refusals": {
-      "more-fits": "Another whole one still fits. Keep taking them away.",
-      "too-many-steps": "That works, but it took too many goes. Undo some and take bigger chunks.",
-      "overshot": "You have taken away more than there was. Undo the last one."
-    },
     "title": "Take Away Chunks",
     "hint": {
       "big1": "Start with the biggest chunk you are sure of. Ten lots of {d} is {ten}.",
@@ -79,24 +67,21 @@
       "one": "{count} chunk: {steps} lots of {d}.",
       "other": "{count} chunks: {steps} lots of {d}."
     },
-    "countAgain": "Count the tally again.",
     "left": "Left",
-    "lotsSoFar": "Lots so far",
     "takeLabel": "Take away {step} lots of {d}",
     "next": ", this chunk next",
-    "nothingFits": "Nothing more will fit.",
     "undoLabel": "Undo the last chunk",
     "allOfThem": "That is all of them",
     "printed": "take away lots of {d} and keep a tally",
     "method1": "Take away a lot you are sure of — ten of them is always easy to work out.",
     "method2": "Write down how many lots you took, and carry on with what is left.",
-    "method3": "Stop when what is left is too small for another lot. Add up your lots."
+    "method3": "Stop when what is left is too small for another lot. Add up your lots.",
+    "takeLots": "Take away lots of {d} until no more fit.",
+    "howMany": "How many lots of {d} did you take?",
+    "atMost": "Use {max} chunks or fewer. You have used {count}.",
+    "lotsLabel": "Lots taken: {value}"
   },
   "column": {
-    "refusals": {
-      "too-big": "That is more than there is. Try a smaller digit.",
-      "too-small": "Another whole one still fits there. Try a bigger digit."
-    },
     "title": "The Written Method",
     "hint": {
       "exact1": "Start at the left. Division is the method that begins big.",
@@ -119,11 +104,8 @@
       "decimal2": "Point after the answer, zero after the total, then carry on.",
       "decimal3": "What was left becomes tenths, then hundredths. Nothing about the method changes at the point."
     },
-    "checkRemainder": "The digits above the line are right. Check what is left at the end.",
-    "workBack": "Work back along the places and check each one.",
     "howManyIn": "How many {d}s in {working}?",
     "leftOver": "left over",
-    "somethingLeft": "Something is left over — check your digits.",
     "method": {
       "decimal1": "Divide the whole part first and see what is left.",
       "decimal2": "Put a point in the answer, and a zero after the total.",
@@ -156,16 +138,13 @@
       "check3": "If there was a remainder, add it on at the end."
     },
     "aboutRight": "{total} ÷ {d} = {q}. That is about right.",
-    "easier": "{total} works too, but {best} is easier to divide by {d}.",
     "fault": {
       "right": "It is about the right size.",
       "tooBig": "Ten times too big — a digit has ended up in the wrong column.",
       "tooSmall": "Ten times too small — a place has been lost.",
       "droppedZero": "A zero has been dropped out of the middle."
     },
-    "howManyFit": "About how many {d}s fit into {n}?",
     "rebuilds": "That rebuilds the total.",
-    "multiplyBack": "Multiply your answer by the number you divided by.",
     "whichTotal": "Which total is easier to divide by {d}?",
     "couldBe": "Could be",
     "noChance": "No chance",
@@ -215,17 +194,9 @@
     },
     "soItDoes": "{evidence} So it does.",
     "soItDoesNot": "{evidence} So it does not.",
-    "useTest": "Use the test: {evidence}",
     "allOfThem": "All of them: {values}.",
-    "notExact": "{value} does not go exactly. Check it again.",
-    "stillToFind": {
-      "one": "There is one still to find.",
-      "other": "There are {count} still to find."
-    },
     "allPrimesDone": "All primes.",
-    "keepSplitting": "Keep splitting until nothing can be split.",
     "nothingNewPast": "Nothing new past {stop} — after that you only meet the partners again.",
-    "primeLabel": "{value}, prime",
     "splitLabel": "Split {value}",
     "yesButton": "Yes",
     "noButton": "No",
@@ -278,9 +249,7 @@
       "overTen": "Ten {d}s is {ten}, so the answer is over ten."
     },
     "soRight": "{d} × {q} = {n}, so that is right.",
-    "countUp": "Try counting up in {d}s.",
     "allFour": "All four, and only those four.",
-    "exactlyFour": "There are exactly four true ones. Check each again.",
     "checkThese": "Check these",
     "checkTheseCount": "Check these ({count})",
     "columnLabel": "Column {column}, holding {value}",
@@ -309,10 +278,6 @@
       "count_hops": "These hops are {d} each. How many hops are there?",
       "forward_to_total": "Count up from 0 in {d}s. How many hops to reach {n}?"
     },
-    "refusals": {
-      "not-finished": "Keep hopping until you get all the way there.",
-      "overshot": "That is too far. Come back one hop."
-    },
     "title": "Hop Back",
     "hint": {
       "back1": "Every hop takes away {d}.",
@@ -326,8 +291,6 @@
     "landOnTotal": "Stop when you land exactly on the total.",
     "countedOn": "The answer is how many times you counted on.",
     "exactly": "{d} goes into {n} exactly {q} times.",
-    "landedOn": "That is a number you landed on. The answer is how many hops it took.",
-    "countAgain": "Count the hops once more.",
     "markerLabel": "Marker on {position}, {count} hops made",
     "hopsOf": {
       "one": "{count} hop of {d}",
@@ -352,7 +315,8 @@
     "prompt": {
       "tens_quotient": "{n} ÷ {d}. How many tens is that, and how many altogether?",
       "split_exact": "{n} ÷ {d}, one place at a time.",
-      "split_exchange": "{n} ÷ {d}. The tens will not divide on their own."
+      "split_exchange": "{n} ÷ {d}. The tens will not divide on their own.",
+      "area_split": "{n} ÷ {d}. Find the top of each part, then the total."
     },
     "title": "Place by Place",
     "hint": {
@@ -370,11 +334,12 @@
       "split3": "Add what you get. That is the answer.",
       "exchange1": "Try splitting {n} by its digits. Does each part divide by {d}?",
       "exchange2": "It does not — so take the biggest lot of {d} tens that fits instead.",
-      "exchange3": "{parts} both divide by {d}. That is the split you want."
+      "exchange3": "{parts} both divide by {d}. That is the split you want.",
+      "area1": "The number down the side is what you divide by.",
+      "area2": "Ask of each part: {d} times what makes it?",
+      "area3": "Add the numbers along the top."
     },
     "together": "{sums}. Together that is {q}.",
-    "partWrong": "The total is right, but one of the parts is not.",
-    "checkParts": "Check each part on its own first.",
     "eachPlace": "Each place divides on its own.",
     "digitsDoNot": "The digits do not split here. {parts} do.",
     "slotLabel": "Answer for {part} divided by {d}: {value}",
@@ -386,8 +351,12 @@
       "split2": "Divide each part on its own.",
       "split3": "Add the answers together.",
       "tens1": "Read the total as a number of tens or hundreds.",
-      "tens2": "Divide those, then say what it is altogether."
-    }
+      "tens2": "Divide those, then say what it is altogether.",
+      "area1": "Cut the total into parts that divide easily.",
+      "area2": "Divide each part to find its top side.",
+      "area3": "Add the top sides together."
+    },
+    "total": "Altogether"
   },
   "remainder": {
     "situations": {
@@ -437,10 +406,6 @@
         }
       }
     },
-    "refusals": {
-      "remainder-too-big": "The leftover has to be smaller than the number you are dividing by.",
-      "incomplete": "Fill in both parts."
-    },
     "title": "What Is Left",
     "hint": {
       "record1": "How many whole {d}s fit inside {n}?",
@@ -451,18 +416,12 @@
       "tooBig3": "Move the extra groups across, and the answer fixes itself.",
       "form1": "Work the division out first. Then read the question again.",
       "form2": "Does the question want the full ones, one more, what is left, or both?",
-      "story1": "Do the division. Then decide which part of it the question wants.",
-      "roundUp": "Nobody can be left behind, so the leftover still needs one of its own.",
-      "theRemainder": "The question is about what did not fit.",
-      "roundDown": "The question is about the ones that are complete."
+      "story1": "Do the division. Then decide which part of it the question wants."
     },
     "pairRight": "{q} whole {d}s, and {r} over.",
-    "pairWrong": "Check how many whole {d}s fit first.",
     "asked": "That is what the question asked for.",
-    "oneMore": "That many would leave some behind. One more is needed.",
     "readAgain": "Read the question once more. Which part of the answer does it want?",
     "optionRight": "That is the one the question wants.",
-    "optionWrong": "Which part of the answer was asked for?",
     "somebodyWrote": "Somebody wrote:",
     "wholeLabel": "How many whole groups: {value}",
     "leftLabel": "Left over: {value}",
@@ -528,12 +487,6 @@
     "keptBackFirst": "Take away what is kept back first.",
     "cutFirst": "Cut the bar into the right number of parts first.",
     "asked": "That is what the story asked for.",
-    "howManyMore": "That is how many MORE. The question asks how many TIMES as many.",
-    "readAgain": "Read the story once more, slowly.",
-    "inParts": {
-      "one": "{whole} in {count} part",
-      "other": "{whole} in {count} parts"
-    },
     "fewer": "One part fewer",
     "more": "One part more",
     "columnsLabel": "{count} columns to level off",
@@ -552,7 +505,8 @@
       "bar1": "Draw the total as one bar.",
       "bar2": "Cut it into the parts the story describes.",
       "bar3": "One part, or the number of parts, is the answer."
-    }
+    },
+    "onePart": "One part is the answer."
   },
   "tray": {
     "subjects": {
@@ -596,13 +550,6 @@
       "nothingToShare": "There is nothing to share. How many does each of the {d} plates get?",
       "see_leftover": "Share as many as you can between the {d} plates. How many on each?"
     },
-    "refusals": {
-      "deal-them-all": "Deal them all out first.",
-      "not-equal": "Every plate needs the same number.",
-      "another-group-fits": "There are still enough left to make another group.",
-      "plate-not-full": "Fill every group before you count them.",
-      "another-round-fits": "There are still enough left to give one more to every plate."
-    },
     "hint": {
       "share1": "There are {d} plates to fill.",
       "share2": "One to each plate, then round again, until the pile is empty.",
@@ -614,10 +561,6 @@
       "group2": "Fill one group completely before you start the next.",
       "group3": "When nothing is left, count the groups — not the counters.",
       "meaning1": "Read it again, slowly. The two numbers in it are telling you different kinds of thing.",
-      "meaningSize": "“Shared between” gives the groups. What is missing is each share.",
-      "meaningCount": "“Groups of” gives the size. What is missing is how many groups.",
-      "lookSize": "You are looking for the size of one share.",
-      "lookCount": "You are looking for the number of shares.",
       "equation1": "The number you started with comes first.",
       "equation2": "You started with {n}, so the sentence starts with {n}.",
       "onePlate1": "There is only one plate. Nobody else is sharing.",
@@ -630,19 +573,15 @@
       "nothing2": "The plates stay empty, however many plates there are.",
       "leftover1": "Go round again while every plate can still have one.",
       "leftover3": "What is left over goes in the box, not on a plate.",
-      "look": "Look at the tray."
+      "look": "Look at the tray.",
+      "meaningWhich": "“Shared between” tells you the groups. “Groups of” tells you the size."
     },
     "notEnough": "Stop when there are not enough left to give one to every plate.",
     "eachHas": "Each one has {q}.",
     "youMade": "You made {q} groups.",
-    "zeroPlates": "Zero plates is not somewhere to put them. Look again at the question.",
-    "countAgain": "Count again, carefully.",
     "meaningRight": "Yes — that is the part the question leaves out.",
-    "meaningWrong": "Look at what the sentence already tells you.",
     "cannotRight": "Right. There is nowhere to put them, so there is no answer.",
-    "cannotWrong": "There are plates here. It can be done — work it out.",
     "equationRight": "That is the sentence.",
-    "equationWrong": "Which number did you start with?",
     "pileLabel": "{pile} left to deal",
     "pileEmpty": "The pile is empty.",
     "groupLabel": "Group {group}, holding {count}. Add one.",
@@ -679,10 +618,10 @@
       "share1": "Give one to each plate, then start again at the first.",
       "share2": "Keep going until they are all shared out.",
       "share3": "Count what is on one plate."
-    }
+    },
+    "title": "Share It Out"
   },
   "yes": "Yes!",
-  "notQuite": "Not quite",
   "notYet": "Not yet",
   "strategy": {
     "title": "Which Way?",
@@ -715,9 +654,6 @@
         "why": "It always works, and this one is big enough to be worth writing out."
       }
     },
-    "works": "That works",
-    "notThatOne": "Not that one",
-    "doesNotSuit": "That one does not suit these numbers. Look at them again.",
     "hint1": "Look at the numbers before you look at the choices.",
     "hint2": "Is it a number you can halve by? Do all the places divide?",
     "hint3": "More than one way is right. Pick the one these numbers suit.",
@@ -731,5 +667,375 @@
   "pad": {
     "digit": "Digit {digit}",
     "delete": "Delete the last digit"
+  },
+  "worked": {
+    "share": {
+      "first": "Put one on every plate.",
+      "next": "Go round again until the pile is empty.",
+      "finish": "Count one plate. Every plate has the same."
+    },
+    "pack": {
+      "first": "Fill one group first.",
+      "next": "Start the next group. Keep going until none are left.",
+      "finish": "Count the groups, not what is inside."
+    },
+    "meaning": {
+      "first": "Find the total first.",
+      "next": "Does the other number count groups, or how many in each?",
+      "finish": "The part nobody told you is the missing one."
+    },
+    "equation": {
+      "first": "Write the total first.",
+      "next": "Then write the number you divide by.",
+      "finish": "The answer comes last."
+    },
+    "half": {
+      "first": "Make two sides.",
+      "next": "Give one to each side, again and again.",
+      "finish": "One side is half."
+    },
+    "self": {
+      "first": "Count the plates first.",
+      "next": "Share everything out.",
+      "finish": "Look at one plate. How many does it hold?"
+    },
+    "zero": {
+      "first": "Look at the pile. Count the plates.",
+      "next": "Turn it into a times question.",
+      "finish": "Look for a number that works. Sometimes there is none."
+    },
+    "left": {
+      "first": "Put one on every plate.",
+      "next": "Stop when there are not enough for every plate.",
+      "finish": "What you could not share is left over."
+    },
+    "row": {
+      "first": "Draw the rows the question asks for.",
+      "next": "Give one to every row until none are left.",
+      "finish": "Count along one row."
+    },
+    "bothWays": {
+      "first": "Count the rows, then count along one row.",
+      "next": "Divide the total by the rows.",
+      "finish": "Then divide the total by one row."
+    },
+    "rowLeft": {
+      "first": "Fill one row at a time.",
+      "next": "Stop when you cannot fill a row.",
+      "finish": "Count the full rows. The rest is left over."
+    },
+    "hopBack": {
+      "first": "Start at the total.",
+      "next": "Take away the same number until you reach zero.",
+      "finish": "Count the hops you made."
+    },
+    "readHops": {
+      "first": "Every hop is the same size.",
+      "next": "Count the hops, not the numbers.",
+      "finish": "That is how many groups fit."
+    },
+    "hopOn": {
+      "first": "Start at zero.",
+      "next": "Count up in equal hops until you reach the total.",
+      "finish": "Count the hops you made."
+    },
+    "countUp": {
+      "first": "Start at zero.",
+      "next": "Count up by the number you divide by.",
+      "finish": "Stop at the total. How many did you count?"
+    },
+    "family": {
+      "first": "Find the total. It is the biggest number.",
+      "next": "The two small numbers multiply to make it.",
+      "finish": "Divide the total by each small number."
+    },
+    "table": {
+      "first": "Find the row of the number you divide by.",
+      "next": "Move along until you meet the total.",
+      "finish": "Look up. The column tells you the answer."
+    },
+    "missing": {
+      "first": "Turn it into a times question.",
+      "next": "Start from a close fact you know.",
+      "finish": "Step up or down until you reach the total."
+    },
+    "known": {
+      "first": "Think of the times table you need.",
+      "next": "Start from a fact you know.",
+      "finish": "Go on until you reach the total."
+    },
+    "halves": {
+      "first": "Halve the total once.",
+      "next": "Halve that answer.",
+      "finish": "Dividing by eight? Halve one more time."
+    },
+    "record": {
+      "first": "Find the closest times fact that does not go past.",
+      "next": "Take it away from the total.",
+      "finish": "Write the groups first, then what is left."
+    },
+    "tooBig": {
+      "first": "Look at what is left over.",
+      "next": "If one more group fits, make it.",
+      "finish": "Stop when what is left is too small for a group."
+    },
+    "context": {
+      "first": "Divide first. Find the full groups and what is left.",
+      "next": "Read the question again.",
+      "finish": "Full groups, one more group, or only what is left?"
+    },
+    "tens": {
+      "first": "Read the big number as tens.",
+      "next": "Divide the number of tens.",
+      "finish": "Your answer is that many tens."
+    },
+    "scale": {
+      "first": "Ten or a hundred is one group.",
+      "next": "Ask how many of those groups are inside.",
+      "finish": "Every digit moves to a smaller place."
+    },
+    "tensTens": {
+      "first": "Read both numbers as tens.",
+      "next": "Divide the small numbers.",
+      "finish": "The answer stays the same. The groups are just as many."
+    },
+    "split": {
+      "first": "Split the big number into its places.",
+      "next": "Divide each part.",
+      "finish": "Add your answers together."
+    },
+    "splitNew": {
+      "first": "Find the biggest part with tens that divides exactly.",
+      "next": "Divide that part, then the rest.",
+      "finish": "Add your answers together."
+    },
+    "area": {
+      "first": "Cut the rectangle into parts that divide easily.",
+      "next": "Divide each part to find its top side.",
+      "finish": "Add the top sides together."
+    },
+    "chunk": {
+      "first": "Take away ten groups at once.",
+      "next": "Keep taking groups until no more fit.",
+      "finish": "Add up the groups you took."
+    },
+    "bigChunk": {
+      "first": "Find the biggest easy chunk that fits.",
+      "next": "Take it away. Look at what is left.",
+      "finish": "Do it again, then add up your groups."
+    },
+    "short": {
+      "first": "Start with the biggest place.",
+      "next": "Divide one digit at a time, moving right.",
+      "finish": "Write each answer above its digit."
+    },
+    "carry": {
+      "first": "Divide the first digit.",
+      "next": "Carry what is left to the next digit. Divide again.",
+      "finish": "Read the answer above the line."
+    },
+    "carryLeft": {
+      "first": "Divide the first digit.",
+      "next": "Carry what is left to the next digit. Divide again.",
+      "finish": "After the last digit, what is left is the remainder."
+    },
+    "zeroDigit": {
+      "first": "Divide the first digit.",
+      "next": "If a digit is too small, write zero above it.",
+      "finish": "Carry it to the next digit. Zero keeps the place."
+    },
+    "long": {
+      "first": "Take enough digits for the divisor to fit.",
+      "next": "Guess how many fit. Multiply, then subtract.",
+      "finish": "Bring down the next digit and do it again."
+    },
+    "longLeft": {
+      "first": "Take enough digits for the divisor to fit.",
+      "next": "Guess how many fit. Multiply, then subtract.",
+      "finish": "No more digits? What is left is the remainder."
+    },
+    "decimal": {
+      "first": "Find the whole part and what is left.",
+      "next": "Write a point. Put a zero after what is left.",
+      "finish": "Divide again. That digit goes after the point."
+    },
+    "lastDigit": {
+      "first": "You do not need to divide.",
+      "next": "Look only at the last digit.",
+      "finish": "Is it one of the digits that works?"
+    },
+    "digitSum": {
+      "first": "Add all the digits together.",
+      "next": "Count up by the number you are testing.",
+      "finish": "Did you land on that sum? Then it divides."
+    },
+    "twoTests": {
+      "first": "Four and six each have their own test.",
+      "next": "For four, use the last two digits. For six, test two and three.",
+      "finish": "It must pass the whole test."
+    },
+    "pairs": {
+      "first": "Start with one times the number.",
+      "next": "Try two, then three, in order.",
+      "finish": "Stop when the pairs start to repeat."
+    },
+    "common": {
+      "first": "Try a small number on both.",
+      "next": "Keep it only if it divides both exactly.",
+      "finish": "Do not forget one. It always works."
+    },
+    "primes": {
+      "first": "Split it into two numbers that multiply.",
+      "next": "Split any part that can still be split.",
+      "finish": "Stop when every part is prime."
+    },
+    "friendly": {
+      "first": "Keep the small number the same.",
+      "next": "Find an easy total close to the big number.",
+      "finish": "Divide the easy total."
+    },
+    "range": {
+      "first": "Find ten groups, then a hundred groups.",
+      "next": "See where the total sits.",
+      "finish": "Is the claimed answer in the right place?"
+    },
+    "checkBack": {
+      "first": "Multiply the answer by the number you divided by.",
+      "next": "Add what was left over.",
+      "finish": "You should be back at the total."
+    },
+    "storyShare": {
+      "first": "Draw a place for each group.",
+      "next": "Share the total out equally.",
+      "finish": "Count what one group has."
+    },
+    "storyPack": {
+      "first": "Make one group of the size in the story.",
+      "next": "Make more groups until none are left.",
+      "finish": "Count the groups."
+    },
+    "storyRate": {
+      "first": "Draw every box in the story.",
+      "next": "Share the total between them equally.",
+      "finish": "One box is the answer."
+    },
+    "storyTimes": {
+      "first": "Draw the small amount once.",
+      "next": "Draw it again until you reach the big amount.",
+      "finish": "Count how many times you drew it."
+    },
+    "storyMulti": {
+      "first": "Some of them are not shared.",
+      "next": "Take those away first.",
+      "finish": "Then divide what is left."
+    },
+    "mean": {
+      "first": "Add all the numbers.",
+      "next": "Count how many numbers there are.",
+      "finish": "Divide the total by how many."
+    },
+    "routes": {
+      "first": "Look at both numbers first.",
+      "next": "Can you halve? Do they both end in zero?",
+      "finish": "Choose the way that makes easy numbers."
+    },
+    "divideQ": "What is {a} divided by {b}?",
+    "divideA": "{a} divided by {b} is {answer}.",
+    "leftA": "{answer} each time, with {r} left over.",
+    "shareQ": "Share {a} between {b} plates. How many on each?",
+    "shareA": "Each plate has {answer}.",
+    "halfQ": "What is half of {a}?",
+    "packQ": "Put {a} into groups of {b}. How many groups?",
+    "packA": "There are {answer} groups.",
+    "meaningQ": "{a} apples are shared between {b} bags. What is missing?",
+    "meaningA": "{b} counts the bags. How many in each bag is missing.",
+    "equationQ": "{a} apples go equally into {b} bags. Which division is it?",
+    "rowQ": "Put {a} into {b} equal rows. How many in each row?",
+    "rowA": "Each row has {answer}.",
+    "bothWaysQ": "{a} squares are in {b} rows. Which two divisions fit?",
+    "bothWaysA": "Divide {a} by {b}, or divide {a} by {answer}.",
+    "rowLeftQ": "Make rows of {b} from {a}. How many full rows?",
+    "rowLeftA": "There are {answer} full rows and {r} left over.",
+    "hopQ": "How many hops of {b} fit in {a}?",
+    "hopA": "{answer} hops fit.",
+    "familyQ": "Which divisions belong with {b}, {answer} and {a}?",
+    "familyA": "{a} divided by {b} is {answer}. {a} divided by {answer} is {b}.",
+    "missingQ": "{b} times what makes {a}?",
+    "missingA": "{b} times {answer} makes {a}.",
+    "tooBigQ": "Someone says {a} divided by {b} is {wrongQ}, with {wrongR} left. What is wrong?",
+    "carsQ": "{a} children go by car. A car holds {b}. How many cars take everyone?",
+    "carsA": "{answer} cars are full. One more car takes the rest, so {up}.",
+    "boxesQ": "{a} eggs go into boxes of {b}. How many boxes are full?",
+    "boxesA": "{answer} boxes are full. The {r} left over do not fill one.",
+    "zeroQ": "Can you share {a} between no plates?",
+    "zeroA": "No. There is no plate to put them on.",
+    "decimalA": "The answer is {exact}.",
+    "fitsQ": "Does {a} divide by {b} exactly?",
+    "fitsYes": "Yes. It passes the test.",
+    "fitsNo": "No. It does not pass the test.",
+    "pairsQ": "Which numbers divide {a} exactly?",
+    "pairsA": "The pairs are {pairs}.",
+    "commonQ": "Which numbers divide both {a} and {b}?",
+    "commonA": "They are {shared}.",
+    "primesQ": "Which primes make {a}?",
+    "primesA": "{a} is {primes}.",
+    "friendlyQ": "About how much is {a} divided by {b}?",
+    "friendlyA": "Use {near}. It is about {nearAnswer}.",
+    "rangeQ": "Someone says {a} divided by {b} is {claim}. Can that be right?",
+    "rangeA": "No. The answer must be between ten and a hundred.",
+    "checkQ": "Someone divided {a} by {b}. How can you check the answer?",
+    "checkA": "Multiply back. It makes {a} again, so it is right.",
+    "storyShareQ": "{b} friends share {a} apples equally. How many does each get?",
+    "storyShareA": "Each friend gets {answer} apples.",
+    "storyPackQ": "{a} apples go into bags of {b}. How many bags?",
+    "storyPackA": "There are {answer} bags.",
+    "storyRateQ": "{b} boxes hold {a} eggs. How many eggs are in one box?",
+    "storyRateA": "One box holds {answer} eggs.",
+    "storyTimesQ": "Dara has {b} stickers. Sokha has {a}. How many times as many?",
+    "storyTimesA": "Sokha has {answer} times as many.",
+    "storyMultiQ": "You have {a} apples and keep {b}. {c} friends share the rest. How many each?",
+    "storyMultiA": "Each friend gets {answer} apples.",
+    "meanQ": "What is the mean of {values}?",
+    "meanA": "The mean is {answer}.",
+    "routesQ": "What is a quick way to divide {a} by {b}?",
+    "routesA": "Choose the way that makes the numbers easy.",
+    "return": "Now you try"
+  },
+  "walk": {
+    "next": "Show the next step",
+    "deal": "Give one to each",
+    "pack": "Make a group of {n}",
+    "hopOn": "Hop on {n}",
+    "hopBack": "Hop back {n}",
+    "oneEach": "Look at one group. How many does it hold?",
+    "oneRow": "Look at one row. How many are in it?",
+    "oneAndLeft": "How many on one plate? How many could not be shared?",
+    "groups": "How many groups did you make?",
+    "rowsLeft": "How many full rows? How many did not fit?",
+    "unknown": "Where is the question mark: inside a group, or counting the groups?",
+    "total": "The total goes first. What do you divide it by?",
+    "zero": "Can any number go there? You decide.",
+    "jumps": "How many hops did you make? Keep the number in your head.",
+    "known": "Use these to reach the number. What is the question mark?",
+    "closest": "What is the closest without going past? Then what is left?",
+    "again": "Could another group still fit? Go on until it cannot.",
+    "wants": "Now read the question again. Which part does it want?",
+    "cards": "Work out each question mark. Then try it yourself.",
+    "places": "Work out each place. Carry what is left to the next.",
+    "point": "Put a zero after what is left. Go on until nothing is left.",
+    "passes": "Does it pass the test? You decide.",
+    "pairs": "Which numbers fit exactly? Keep trying in order.",
+    "fitsBoth": "Which of these divide both exactly? Keep trying more numbers.",
+    "primes": "Pick one that fits. Then split what is left.",
+    "easyNear": "Which total is closest to yours? Is it easy to divide?",
+    "range": "Where does the total sit? Is the claimed answer there too?",
+    "choose": "Which way makes easy numbers? Choose it yourself."
+  },
+  "figure": {
+    "dots": "{n} counters",
+    "boxes": "Empty boxes to write in",
+    "rectangle": "A rectangle cut into parts",
+    "line": "A line to show where the total sits",
+    "written": "The written method, ready to fill in"
   }
 }

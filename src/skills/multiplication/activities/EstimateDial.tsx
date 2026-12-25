@@ -9,7 +9,7 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
 import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
@@ -20,11 +20,12 @@ import {
   withoutRepeat,
   type RoundingUnit,
 } from "../internal/data/multiplicationNumbers";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { RoundingLine } from "../internal/ui/printed";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { ADJUSTMENT, EACH, GROUPS, NEUTRAL, PRODUCT } from "../internal/data/multiplicationPalette";
 import { FACTOR_TILE, TOUCH_TARGET } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
 
@@ -151,7 +152,12 @@ export function methodFor(question: EstimateQuestion): string[] | null {
 }
 
 /** Estimation is arithmetic on paper; there is nothing to draw. */
-export const figureFor = (): React.ReactNode | null => null;
+export function figureFor(question: EstimateQuestion): React.ReactNode {
+  const { a, unitA } = question;
+  const unit = unitA === 1 ? 10 : unitA;
+  const low = Math.floor(a / unit) * unit;
+  return <RoundingLine low={low} high={low + unit} value={a} label={tm("estimate.lineLabel", { a, low, high: low + unit })} />;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Hints                                                                       */
@@ -196,7 +202,7 @@ export function estimateHints(
 
 export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: EstimateSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: EstimateSetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -206,27 +212,12 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
   const speechEnabled = koda.config.isEnabled("audio_speech", true);
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
   const speakAloud = (text: string) => {
     if (!koda.config.isEnabled("audio_speech", true)) return;
     void koda.speech.say(text, speechRate(koda)).catch(() => {});
   };
   const speak = quietWhenPractising(speakAloud, practising);
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -235,7 +226,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
     intro: practising ? undefined : copy.audioPrompt,
     resumable: practising,
     /* `useSkillRound` counts from one; `buildQuestion` counts from zero. */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as EstimateQuestion;
@@ -253,8 +244,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
     setDialA(question.a);
     setDialB(question.b);
     setRevealed(false);
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   /*
    * Put the work back the way this question started.
@@ -271,9 +261,16 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
     setDialA(question.a);
     setDialB(question.b);
     setRevealed(false);
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    // A number already rounded well stays; the other goes back to the start.
+    setDialA((v) => (v === question.roundedA ? v : question.a));
+    setDialB((v) => (v === question.roundedB ? v : question.b));
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
@@ -289,7 +286,10 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
       if (correct) koda.haptics.success();
       else koda.haptics.pulse("error");
     }
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   /* ---- the dials ---- */
@@ -297,7 +297,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
     if (round.feedback) return;
     const unit = which === "a" ? unitA : unitB;
     if (unit === 1) {
-      refuse(tm("estimate.leaveAlone", { b }), tm("estimate.leaveAloneSay"));
+      refuse(koda);
       return;
     }
     const current = which === "a" ? dialA : dialB;
@@ -307,12 +307,11 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
     const base = roundTo(current, unit);
     const next = base === current ? current + by * unit : by > 0 ? Math.ceil(current / unit) * unit : Math.floor(current / unit) * unit;
     if (next <= 0) {
-      refuse(tm("estimate.notNothing"), tm("estimate.notNothingSay"));
+      refuse(koda);
       return;
     }
     if (which === "a") setDialA(next);
     else setDialB(next);
-    nudge.clear();
     chime(koda, "counted");
     if (hapticsEnabled) koda.haptics.tap();
   };
@@ -320,7 +319,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
   const checkEstimate = () => {
     if (round.feedback) return;
     if (dialA === a || (unitB !== 1 && dialB === b)) {
-      refuse(tm("estimate.stillRound"), tm("estimate.stillRoundSay"));
+      refuse(koda);
       return;
     }
     const correct = dialA === question.roundedA && dialB === question.roundedB;
@@ -328,11 +327,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
       correct,
       String(shownEstimate),
       correct ? tm("estimate.closeTitle") : tm("estimate.notNearestTitle"),
-      correct
-        ? tm("estimate.closeMessage", { ra: question.roundedA, rb: question.roundedB, estimate: question.estimate, product: question.product })
-        : unitB === 1
-          ? tm("estimate.roundsTo", { a, ra: question.roundedA, estimate: question.estimate })
-          : tm("estimate.roundsToBoth", { a, ra: question.roundedA, b, rb: question.roundedB, estimate: question.estimate }),
+      tm("estimate.closeMessage", { ra: question.roundedA, rb: question.roundedB, estimate: question.estimate, product: question.product }),
     );
   };
 
@@ -441,7 +436,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
           onClick={revealEstimate}
           disabled={!!round.feedback}
           aria-label={tm("estimate.roundAndSee")}
-          className={themeSystem.button("secondary", "md")}
+          className={themeSystem.button("secondary", "md", "min-h-12")}
         >
           {tm("estimate.roundAndSee")}
         </button>
@@ -450,7 +445,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
   );
 
   const controls = estimating ? (
-    <button type="button" onClick={checkEstimate} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+    <button type="button" onClick={checkEstimate} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
       {tm("estimate.check")}
     </button>
   ) : (
@@ -481,6 +476,9 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
    * help looks like.
    */
   const hints = practising ? [] : estimateHints(question, copy.kidTip, { dialA, dialB, revealed });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -489,7 +487,8 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     /*
      * Effort, measured against where the question set the dials.
@@ -504,7 +503,7 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
       (dialA !== question.a ? 1 : 0) +
       (dialB !== question.b ? 1 : 0),
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -520,22 +519,25 @@ export const EstimateDial: React.FC<ActivityProps<EstimateParams>> = ({ params, 
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (revealed || dialA !== question.a || dialB !== question.b) ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && (revealed || dialA !== question.a || dialB !== question.b) ? restart : undefined
       }
       iconName="scale"
       iconTone="cyan"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {board}
         {controls}
       </div>
+      </>}
     </SkillRound>
   );
 };

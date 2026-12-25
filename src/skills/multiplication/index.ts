@@ -16,6 +16,7 @@ import * as story from "./activities/StoryBoard";
 import * as strategy from "./activities/StrategyPicker";
 import { registerSkillArt } from "../../assets/svg/skillArt";
 import { registerSkillVoice } from "../../lib/voiceClips";
+import { multiplicationVoiceLines } from "./internal/voiceLines";
 import audioManifest from "./audio/manifest.json";
 
 /**
@@ -67,6 +68,7 @@ registerSkillVoice(
 
 export const skill: Skill = {
   ...info,
+  voiceLines: multiplicationVoiceLines,
   assets,
 
   activities: {

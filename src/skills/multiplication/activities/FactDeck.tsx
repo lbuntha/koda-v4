@@ -9,7 +9,7 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
 import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
@@ -31,12 +31,13 @@ import {
   type FactStrategy,
   type HelperFact,
 } from "../internal/data/helperFacts";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { DotArray } from "../internal/ui/printed";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { answerInput, speechRate, tableCeiling, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { ADJUSTMENT, EACH, GROUPS, HELPER, PRODUCT } from "../internal/data/multiplicationPalette";
 import { SCENE, TOUCH_TARGET } from "../internal/data/multiplicationLayout";
 import { TimesTableChart } from "../internal/ui/TimesTableChart";
-import { useNudge } from "../internal/ui/useNudge";
 import { NumberPad } from "../internal/ui/NumberPad";
 import { joinAnd, tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -460,7 +461,7 @@ export function methodFor(question: FactQuestion): string[] | null {
 }
 
 /** Facts are already written arithmetic; there is no picture to draw. */
-export const figureFor = (): React.ReactNode | null => null;
+export const figureFor = (question: FactQuestion): React.ReactNode => <DotArray rows={question.a} cols={question.b} label={tm("fact.figureLabel", { a: question.a, b: question.b })} />;
 
 /* -------------------------------------------------------------------------- */
 /* Hints                                                                       */
@@ -569,7 +570,7 @@ const TenSticks: React.FC<{ count: number }> = ({ count }) => (
 
 export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: FactSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: FactSetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -590,27 +591,12 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
   const ceiling = tableCeiling(koda);
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
   const speakAloud = (text: string) => {
     if (!koda.config.isEnabled("audio_speech", true)) return;
     void koda.speech.say(text, speechRate(koda)).catch(() => {});
   };
   const speak = quietWhenPractising(speakAloud, practising);
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -623,7 +609,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
      * zero, because that is how the worksheet builder calls it. Reconciled
      * here rather than inside the engine, so one index means one thing.
      */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as FactQuestion;
@@ -638,8 +624,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
     setRevealed(false);
     setChartOpen(false);
     setTyped("");
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   /*
    * Put the work back the way this question started.
@@ -654,9 +639,14 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
     setRevealed(false);
     setChartOpen(false);
     setTyped("");
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    setTyped("");
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
@@ -671,7 +661,10 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
       if (correct) koda.haptics.success();
       else koda.haptics.pulse("error");
     }
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   /**
@@ -684,7 +677,6 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
   const reveal = () => {
     if (revealed || round.feedback) return;
     setRevealed(true);
-    round.useSupport("walkthrough");
     chime(koda, "reached");
     if (hapticsEnabled) koda.haptics.tap();
     speak(tm("fact.said", { a: first.a, b: first.b, product: first.product }));
@@ -695,14 +687,10 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
     if (!candidate.helps) {
       // A wrong route, not a wrong answer: the child has not said what the
       // product is, so nothing may be filed against them for it.
-      refuse(
-        tm("fact.notHelp", { a: candidate.a, b: candidate.b, product: candidate.product, x: a, y: b }),
-        tm("fact.notHelpSay"),
-      );
+      refuse(koda);
       return;
     }
     setRevealed(true);
-    round.useSupport("walkthrough");
     chime(koda, "reached");
     if (hapticsEnabled) koda.haptics.success();
     speak(tm("fact.said", { a: candidate.a, b: candidate.b, product: candidate.product }));
@@ -729,7 +717,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
 
   const submitTyped = () => {
     if (typed === "") {
-      refuse(tm("fact.typeFirst"), tm("fact.typeFirst"));
+      refuse(koda);
       return;
     }
     answer(Number(typed));
@@ -752,7 +740,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
           type="button"
           onClick={reveal}
           aria-label={tm("fact.turnOver", { a: first.a, b: first.b })}
-          className={themeSystem.button("secondary", "md")}
+          className={themeSystem.button("secondary", "md", "min-h-12")}
         >
           {tm("fact.iKnow", { a: first.a, b: first.b })}
         </button>
@@ -783,7 +771,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
         onDelete={() => setTyped((current) => current.slice(0, -1))}
         disabled={!!round.feedback}
       />
-      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
         {tm("fact.check")}
       </button>
     </div>
@@ -813,6 +801,9 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
    * help looks like.
    */
   const hints = practising ? [] : factHints(question, copy.kidTip, { revealed });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -821,11 +812,12 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: revealed ? 1 : 0,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -841,18 +833,20 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (revealed || chartOpen || typed !== "") ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && (revealed || chartOpen || typed !== "") ? restart : undefined
       }
       iconName="zap"
       iconTone="purple"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         <div className={`${SCENE} flex min-h-44 w-full flex-col items-center justify-center gap-4 p-5 sm:p-7`}>
           {/* The fact itself, big enough to be the thing on the screen. The two
@@ -909,7 +903,7 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
               <button
                 type="button"
                 onClick={() => setChartOpen(false)}
-                className={themeSystem.button("secondary", "md")}
+                className={themeSystem.button("secondary", "md", "min-h-12")}
               >
                 {tm("fact.hideTable")}
               </button>
@@ -919,13 +913,14 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
               type="button"
               onClick={openChart}
               disabled={!!round.feedback}
-              className={themeSystem.button("secondary", "md")}
+              className={themeSystem.button("secondary", "md", "min-h-12")}
             >
               {tm("fact.showTable")}
             </button>
           )
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };

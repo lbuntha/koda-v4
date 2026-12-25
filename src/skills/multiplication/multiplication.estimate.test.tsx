@@ -142,11 +142,11 @@ describe("turning the dials", () => {
     const h = render("round_estimate", { digitsB: 1 });
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/still need rounding/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
-  it("marks the wrong neighbour wrong, and says which one was nearer", async () => {
+  it("marks the wrong neighbour wrong, and leaves the nearer one to the child", async () => {
     const h = render("round_estimate", { digitsB: 1 });
     const [, a] = /(\d+) × (\d+)\. Round to get close/.exec(h.text())!;
     const nearest = roundTo(Number(a), 10);
@@ -155,7 +155,7 @@ describe("turning the dials", () => {
     await h.press("Check");
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
     expect(report.correct).toBe(false);
-    expect(h.text()).toMatch(new RegExp(`${a} rounds to ${nearest}`));
+    expect(h.text(), "a miss gave the answer away").not.toMatch(new RegExp(`${a} rounds to ${nearest}`));
     h.unmount();
   });
 });
@@ -225,15 +225,15 @@ describe("the estimate is a support, not an answer", () => {
     h.unmount();
   });
 
-  it("explains the size of the error either way", async () => {
+  it("keeps the verdict back either way", async () => {
     const h = render("reasonable");
     const [, a, b, claim] = /Someone says (\d+) × (\d+) = (\d+)\./.exec(h.text())!;
     const truthful = Number(claim) === Number(a) * Number(b);
-    // Answered the wrong way round on purpose: the explanation has to hold.
+    // Answered the wrong way round on purpose: the clue may not settle it.
     await h.press(truthful ? `No, ${claim} is not close` : `Yes, ${claim} could be right`);
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
     expect(report.correct).toBe(false);
-    expect(h.text()).toMatch(truthful ? /sits right beside it/ : /is ten times out/);
+    expect(h.text(), "a miss gave the answer away").not.toMatch(truthful ? /sits right beside it/ : /is ten times out/);
     h.unmount();
   });
 });
@@ -252,8 +252,7 @@ describe("the worksheet prints both modes", () => {
         expect(printed!.text).toContain(`${question.a} × ${question.b}`);
         expect(printed!.answer).toContain(String(question.estimate));
         expect(estimate.worksheet!.method!(question)!.length).toBeGreaterThan(1);
-        // Estimation is arithmetic on paper; there is nothing to draw.
-        expect(estimate.worksheet!.figure!(question)).toBeNull();
+        expect(estimate.worksheet!.figure!(question)).toBeTruthy();
       }
     }
   });

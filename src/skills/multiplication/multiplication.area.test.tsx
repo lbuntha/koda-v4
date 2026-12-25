@@ -205,8 +205,8 @@ describe("a partial product has to go in the right place", () => {
     await h.press("Check");
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
     expect(report.correct).toBe(false);
-    // And it says which piece, and what belonged there.
-    expect(h.text()).toMatch(new RegExp(`${target.left} × ${target.right} is ${target.left * target.right}, not ${slip}`));
+    // And what belonged there is the child's to work out.
+    expect(h.text(), "a miss gave the answer away").not.toMatch(new RegExp(`${target.left} × ${target.right} is ${target.left * target.right}, not ${slip}`));
     h.unmount();
   });
 });
@@ -220,7 +220,7 @@ describe("filling the pieces", () => {
     const h = render("area_2x1");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/still empty/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
 
     const first = pieces(h)[0];
     await h.press(`${first.left} times ${first.right}, empty`);
@@ -290,8 +290,7 @@ describe("the worksheet carries the model, because without it the task changes",
         expect(printed, `${mode} prints nothing`).toBeTruthy();
         expect(printed!.answer).toContain(String(question.product));
         expect(area.worksheet!.method!(question)!.length).toBeGreaterThan(1);
-        // §9: the area figure is essential; the written column is not a picture.
-        expect(Boolean(area.worksheet!.figure!(question))).toBe(mode !== "partial_products");
+        expect(area.worksheet!.figure!(question)).toBeTruthy();
       }
     }
   });

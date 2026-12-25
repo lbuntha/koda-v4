@@ -6,10 +6,24 @@ import * as numberline from "./activities/DifferenceLine";
 import * as facts from "./activities/FactDeck";
 import * as base10 from "./activities/BlockExchange";
 import * as chart from "./activities/PlaceValueDesk";
+import { skill } from ".";
 
 afterEach(cleanup);
 
 describe("subtraction apparatus on paper", () => {
+  it("draws every teaching lesson without printing its answer", () => {
+    for (const lesson of skill.lessons) {
+      const { mode, ...question } = (lesson.params as { question: { mode?: string } }).question;
+      if (!mode || mode === "subtract_zero") continue;
+      const source = skill.activities[lesson.activity.split("/")[1]].worksheet!;
+      const { container } = render(<>{source.figure!(source.build({ mode, ...question } as never, 1, new Set(), { current: null }))}</>);
+      expect(container.querySelector('[role="img"]')?.getAttribute("aria-label"), lesson.id).toBeTruthy();
+      cleanup();
+    }
+    const bar = render(<>{facts.figureFor(facts.buildQuestion({ mode: "missing_addend", minuendRange: [9, 9], subtrahendRange: [2, 2] }, 0, new Set()))}</>);
+    expect(bar.container.textContent).toBe("92");
+  });
+
   it("draws five or ten cells and all starting counters", () => {
     for (const mode of ["five", "ten", "from_five", "from_ten"] as const) {
       const q = frames.buildQuestion({ mode }, 0, new Set());

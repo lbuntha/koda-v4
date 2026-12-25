@@ -10,7 +10,7 @@
  */
 
 import { td } from "../i18n";
-import { pick } from "./divisionNumbers";
+import { pick, shuffle, withoutRepeat } from "./divisionNumbers";
 
 export type FactorMode =
   /** 2, 5 and 10 — decided by the last digit. */
@@ -91,6 +91,15 @@ export function primeFactors(n: number): number[] {
 export const splitOptions = (n: number): [number, number][] =>
   factorPairs(n).filter(([a]) => a > 1);
 
+/** The real splits, and one close pair that does not make the number. */
+export const splitChoices = (n: number): [number, number][] => {
+  const real = splitOptions(n).slice(-3);
+  const [a, b] = real[0];
+  const near: [number, number] = [a, b + 1];
+  const at = n % (real.length + 1);
+  return [...real.slice(0, at), near, ...real.slice(at)];
+};
+
 /**
  * The evidence a test is based on, written out.
  *
@@ -159,20 +168,33 @@ function nearMiss(tester: number, lo: number, hi: number): number {
   return lo + 1;
 }
 
-export function buildFactorQuestion(
+export const buildFactorQuestion = (
   setup: FactorSetup,
   mode: FactorMode,
   index: number,
-): FactorQuestion {
+  seen?: Set<string>,
+): FactorQuestion => {
+  const draw = () => drawFactors(setup, mode, index);
+  return seen ? withoutRepeat(draw, (question) => `${question.value}:${question.tester ?? question.other ?? ""}`, seen) : draw();
+};
+
+/** Every right number, and enough wrong ones among them that each has to be tried. */
+function board(wanted: number[], alsoTempting: number[], value: number): number[] {
+  const wrong = [...new Set([...shuffle(alsoTempting), ...shuffle(Array.from({ length: 11 }, (_, i) => i + 2))])]
+    .filter((n) => n <= value && !wanted.includes(n));
+  return [...wanted, ...wrong.slice(0, Math.max(6, 14 - wanted.length))].sort((a, b) => a - b);
+}
+
+function drawFactors(setup: FactorSetup, mode: FactorMode, index: number): FactorQuestion {
   const fallback = DEFAULTS[mode];
   const [lo, hi] = setup.numberRange ?? fallback.numberRange;
   const id = `division-${mode}-${index}`;
 
   if (mode === "last_digit" || mode === "digit_sum" || mode === "combined_test") {
     const tester = pick(fallback.testers);
-    // Half the round divides, half does not — and the half that does not is
-    // always close enough that the rule has to be applied.
-    const shouldDivide = index % 2 === 0;
+    // Half divide and half do not, in no order a child could follow, and the
+    // ones that do not are close enough that the rule has to be applied.
+    const shouldDivide = Math.random() < 0.5;
     const value = shouldDivide
       ? tester * (Math.ceil(lo / tester) + Math.floor(Math.random() * ((hi - lo) / tester)))
       : nearMiss(tester, lo, hi);
@@ -194,7 +216,12 @@ export function buildFactorQuestion(
   }
 
   if (mode === "factor_pairs") {
-    const value = lo + Math.floor(Math.random() * (hi - lo + 1));
+    let value = lo;
+    for (let attempt = 0; attempt < 200; attempt += 1) {
+      value = lo + Math.floor(Math.random() * (hi - lo + 1));
+      // A prime has nothing to find; a number with a dozen factors is a chore.
+      if (factorsOf(value).length >= 4 && factorsOf(value).length <= 10) break;
+    }
     const wanted = factorsOf(value);
     return {
       id: `${id}-${value}`,
@@ -205,7 +232,7 @@ export function buildFactorQuestion(
       mode,
       value,
       wanted,
-      candidates: Array.from({ length: Math.min(20, value) }, (_, i) => i + 1),
+      candidates: board(wanted, wanted.flatMap((n) => [n + 1, n - 1]).filter((n) => n > 1), value),
       stopAt: Math.floor(Math.sqrt(value)),
     };
   }
@@ -238,7 +265,7 @@ export function buildFactorQuestion(
       value,
       other,
       wanted,
-      candidates: Array.from({ length: 20 }, (_, i) => i + 1),
+      candidates: board(wanted, [...factorsOf(value), ...factorsOf(other)], Math.max(value, other)),
     };
   }
 

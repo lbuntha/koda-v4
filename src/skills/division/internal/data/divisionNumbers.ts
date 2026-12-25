@@ -272,6 +272,9 @@ const resolve = (spec: QuotientSpec): ResolvedSpec => ({
 export const quotientKey = (value: Quotient): string =>
   `${value.dividend}/${value.divisor}:${value.meaning}`;
 
+/** Identity where the child sees only the sum, so sharing and grouping look the same. */
+export const sumKey = (value: Quotient): string => `${value.dividend}/${value.divisor}`;
+
 const within = (n: number, [lo, hi]: [number, number]): boolean => n >= lo && n <= hi;
 
 /**

@@ -3,14 +3,16 @@ import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, SPRING, composeHints, isPractice, modeAt, playCopy, stagger,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
 import { BLOCK_SIZES, REMOVED, SCENE, TOUCH_TARGET, ZONE, type BlockDensity } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import {
   differenceKey, digitsOf, drawDifference, withoutRepeat,
   type Difference, type DifferenceSpec, type Digits, type Place,
@@ -84,7 +86,10 @@ export const buildQuestion = (setup: BlockSetup, index: number, seen: Set<string
   const value = withoutRepeat<Difference>(() => drawDifference(specFor(mode, setup)), differenceKey, seen);
   return {
     id: `q${index}-${Date.now().toString(36)}`, taskKind: `subtract_blocks_${mode}`,
-    mode, ...value, start: digitsOf(value.minuend), need: digitsOf(value.subtrahend),
+    mode, ...value, start: mode === "multiples_ten" && value.minuend === 100
+      // Only rods in this lesson: breaking up a hundred is taught later.
+      ? { hundreds: 0, tens: 10, ones: 0 } : digitsOf(value.minuend),
+    need: digitsOf(value.subtrahend),
     expected: String(value.difference), itemCount: value.minuend,
   };
 };
@@ -308,7 +313,7 @@ const ZERO: Digits = { ones: 0, tens: 0, hundreds: 0 };
 export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: BlockSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<BlockSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
@@ -317,17 +322,16 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
   const [taken, setTaken] = useState<Digits>(ZERO);
   const [entry, setEntry] = useState("");
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 27,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then((value) => setNextStep(value)); onComplete(result); },
   });
   const q = round.question as BlockQuestion;
 
-  useEffect(() => { setHeld(q.start); setTaken(ZERO); setEntry(""); nudge.clear(); }, [q.id, q.start, nudge.clear]);
+  useEffect(() => { setHeld(q.start); setTaken(ZERO); setEntry(""); }, [q.id, q.start]);
 
   /*
    * Put the work back the way this question started.
@@ -341,9 +345,13 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
     setHeld(q.start);
     setTaken(ZERO);
     setEntry("");
-    nudge.clear();
   };
 
+
+  /* The blocks stay as the child left them; only the reading is tried again. */
+  useEffect(() => {
+    if (round.attempt > 1 && !round.feedback) { setEntry(""); }
+  }, [round.attempt, round.feedback]);
 
   const badges = koda.config.isEnabled("counting_badges", true);
   const showsDifference = koda.config.isEnabled("running_difference_badge", true);
@@ -357,11 +365,7 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
   const take = (place: Place) => {
     if (round.feedback) return;
     if (taken[place] >= q.need[place]) {
-      nudge.refuse(
-        q.need[place] === 0
-          ? ts("blocks.refuseNone", { blocks: PLACE_NAMES[place].many })
-          : ts("blocks.refuseOnly", { n: q.need[place], blocks: PLACE_NAMES[place].many }),
-      );
+      refuse(koda);
       /* The desk already shakes off a block that does not belong. What it never
          did was notice a child doing it again and again, which is the
          difference between a slip and not knowing which column is which. */
@@ -395,19 +399,14 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
 
   const check = () => {
     if (owed) {
-      nudge.refuse(owed === "tens"
-        ? ts("blocks.refuseUnits")
-        : ts("blocks.refuseRods"));
+      refuse(koda);
       return;
     }
     if (!done) {
-      const short = (["hundreds", "tens", "ones"] as const)
-        .map((place) => ({ place, left: remaining[place] }))
-        .filter((entry) => entry.left > 0);
-      nudge.refuse(ts("blocks.stillToTake", { list: stillToTake(short) }));
+      refuse(koda);
       return;
     }
-    if (!entry) { nudge.refuse(ts("blocks.refuseType")); return; }
+    if (!entry) { refuse(koda); return; }
     const given = Number(entry);
     const correct = given === q.difference;
     chime(koda, correct ? "right" : "wrong");
@@ -416,9 +415,14 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
       correct, given: entry, expected: q.expected,
       errorKind: correct ? undefined : digitsOf(given).ones === digitsOf(q.difference).ones ? "place_value" : "off_by_more",
       title: correct ? ts("blocks.rightTitle") : ts("blocks.wrongTitle"),
-      message: practising ? undefined : ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }),
+      message: practising ? undefined : correct ? ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) : teaching.retry,
     });
   };
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: [q.minuend, q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -434,10 +438,11 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     /*
      * The place to work in: the one that owes an exchange, or the next place
      * still short. An owed trade wins, because that is the move `check`
@@ -448,22 +453,25 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
       : (["hundreds", "tens", "ones"] as const).findIndex((place) => remaining[place] > 0),
     progress: taken.hundreds + taken.tens + taken.ones,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("blocks.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName="boxes" iconTone="purple"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onStartOver={
-      !round.feedback && (entry !== "" || JSON.stringify(held) !== JSON.stringify(q.start) || JSON.stringify(taken) !== JSON.stringify(ZERO)) ? restart : undefined
+      !round.feedback && !teaching.walkthrough && (entry !== "" || JSON.stringify(held) !== JSON.stringify(q.start) || JSON.stringify(taken) !== JSON.stringify(ZERO)) ? restart : undefined
     }
     onExit={koda.ui.exit} recommendation={nextStep}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}>
-    <div className="space-y-4">
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-3 sm:p-5 space-y-3`}>
         <Desk
           blocks={held}
@@ -474,7 +482,7 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
         />
         <Desk blocks={taken} density={density} gone caption={ts("blocks.takenAway")} />
         {showsDifference && <div aria-live="polite" className={`text-center text-3xl font-black tabular-nums ${DIFFERENCE.text}`}>
-          {totalOf(held)}<span className="ml-2 text-[10px] uppercase text-ink/50">{ts("blocks.onDeskShort")}</span>
+          {done && !owed && round.feedback?.status !== "correct" ? "?" : totalOf(held)}<span className="ml-2 text-[10px] uppercase text-ink/50">{ts("blocks.onDeskShort")}</span>
         </div>}
         {badges && <div className="text-center text-xs font-bold text-ink/55 tabular-nums">
           {ts("blocks.takenOf", { taken: totalOf(taken), b: q.subtrahend })}
@@ -501,6 +509,6 @@ export const BlockExchange: React.FC<ActivityProps<BlockExchangeParams>> = ({ pa
       </div>}
 
       <div className="flex justify-center"><button type="button" onClick={check} className={themeSystem.button("primary", "lg")}>{ts("check")}</button></div>
-    </div>
+    </div>}
   </SkillRound>;
 };

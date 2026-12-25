@@ -3,17 +3,19 @@ import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, SPRING, composeHints, isPractice, modeAt, playCopy, stagger,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
   answerChoices,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
 import { FRAME_CELL, SCENE } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import {
-  differenceKey, drawDifference, withoutRepeat, type Difference, type DifferenceSpec,
+  differenceKey, drawDifference, numberWord, withoutRepeat, type Difference, type DifferenceSpec,
 } from "../internal/data/subtractionNumbers";
 import { ts } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -144,25 +146,24 @@ const choicesFor = (answer: number, seed: string): number[] => answerChoices(ans
 export const FrameTakeaway: React.FC<ActivityProps<FrameTakeawayParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: FrameSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<FrameSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
   const seen = useRef(new Set<string>());
   const [removed, setRemoved] = useState<number[]>([]);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 11,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then(setNextStep); onComplete(result); },
   });
   const q = round.question as FrameQuestion;
   const recall = isRecall(q.mode);
 
-  useEffect(() => { setRemoved([]); nudge.clear(); }, [q.id, nudge.clear]);
+  useEffect(() => { setRemoved([]); }, [q.id]);
 
   /*
    * Put the work back the way this question started.
@@ -174,7 +175,6 @@ export const FrameTakeaway: React.FC<ActivityProps<FrameTakeawayParams>> = ({ pa
    */
   const restart = (): void => {
     setRemoved([]);
-    nudge.clear();
   };
 
 
@@ -184,32 +184,35 @@ export const FrameTakeaway: React.FC<ActivityProps<FrameTakeawayParams>> = ({ pa
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
   const take = (i: number) => {
     if (removed.includes(i) || round.feedback) return;
-    if (removed.length >= q.subtrahend) { nudge.refuse(ts("frame.refuseEnough", { b: q.subtrahend })); return; }
+    if (removed.length >= q.subtrahend) { refuse(koda); return; }
     setRemoved((current) => [...current, i]);
     chime(koda, "moved");
     koda.haptics.tap();
-    if (speaks) void koda.speech.say(String(removed.length + 1), speechRate(koda));
+    if (speaks) void koda.speech.say(numberWord(removed.length + 1), speechRate(koda));
   };
   const putBackLast = () => {
     setRemoved((items) => items.slice(0, -1));
     chime(koda, "undone");
     koda.haptics.tap();
   };
-  const check = () => {
-    if (removed.length !== q.subtrahend) { nudge.refuse(ts("frame.refuseMore", { left: q.subtrahend - removed.length })); return; }
-  };
   const choose = (value: number) => {
-    // The frame answers back: recall reveals the partner the child just named.
-    if (recall) setRemoved(Array.from({ length: q.subtrahend }, (_, i) => i));
     const correct = value === q.difference;
+    // The frame answers back only when the fact is right. Crossing the counters
+    // out after a miss would show the child the answer they are still finding.
+    if (recall && correct) setRemoved(Array.from({ length: q.subtrahend }, (_, i) => i));
     chime(koda, correct ? "right" : "wrong");
     if (correct) koda.haptics.success(); else koda.haptics.tap();
     round.submit({ correct, given: String(value), expected: q.expected, errorKind: correct ? undefined : "miscounted_items",
       title: correct ? ts("frame.rightTitle") : ts("frame.wrongTitle"),
-      message: practising ? undefined : ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) });
+      message: practising ? undefined : correct ? ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) : teaching.retry });
   };
   const ready = removed.length === q.subtrahend;
   const prompt = promptFor(q, copy.prompts?.default);
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: [q.minuend, q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -225,10 +228,11 @@ export const FrameTakeaway: React.FC<ActivityProps<FrameTakeawayParams>> = ({ pa
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     /* The next counter to take out — the first one still in the frame.
        Taking them in order is what keeps the five-and-some pattern readable,
        which is the whole reason the frame is a frame. */
@@ -237,22 +241,25 @@ export const FrameTakeaway: React.FC<ActivityProps<FrameTakeawayParams>> = ({ pa
       : -1,
     progress: removed.length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("frame.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName="boxes" iconTone="purple"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onStartOver={
-      !round.feedback && (removed.length > 0) ? restart : undefined
+      !round.feedback && !teaching.walkthrough && (removed.length > 0) ? restart : undefined
     }
     onExit={koda.ui.exit} recommendation={nextStep}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}>
-    <div className="space-y-4">
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-4 sm:p-6 min-h-[230px] flex flex-col items-center justify-center gap-4`}>
         <div className={`grid grid-cols-5 gap-1.5 sm:gap-2 w-full max-w-[430px] ${q.size === 5 ? "grid-rows-1" : "grid-rows-2"}`}
           role={recall ? "img" : undefined}
@@ -287,16 +294,15 @@ export const FrameTakeaway: React.FC<ActivityProps<FrameTakeawayParams>> = ({ pa
                 }`} {...enter}>{contents}</motion.button>;
           })}
         </div>
-        {showsDifference && removed.length > 0 && <div aria-live="polite" className={`text-4xl font-black tabular-nums ${DIFFERENCE.text}`}>{q.minuend - removed.length}<span className="ml-2 text-xs uppercase text-ink/50">{ts("frame.remain")}</span></div>}
+        {showsDifference && removed.length > 0 && <div aria-live="polite" className={`text-4xl font-black tabular-nums ${DIFFERENCE.text}`}>{ready && round.feedback?.status !== "correct" ? "?" : q.minuend - removed.length}<span className="ml-2 text-xs uppercase text-ink/50">{ts("frame.remain")}</span></div>}
         {scaffold && !practising && <div className="text-sm font-bold text-ink/60">{recall
           ? removed.length > 0
             ? ts("frame.helpMake", { b: q.subtrahend, difference: q.difference, a: q.minuend })
             : ts("frame.helpMemory")
-          : ts("frame.helpTakeOut", { left: Math.max(0, q.subtrahend - removed.length) })}</div>}
+          : ready ? ts("countLeft") : ts("frame.helpTakeOut", { left: Math.max(0, q.subtrahend - removed.length) })}</div>}
       </div>
       {!recall && removed.length > 0 && !round.feedback && <div className="flex justify-center"><button type="button" onClick={putBackLast} className={themeSystem.button("ghost", "sm")}>{ts("frame.putBack")}</button></div>}
-      {!recall && !ready && <div className="flex justify-center"><button type="button" onClick={check} className={themeSystem.button("primary", "lg")}>{ts("check")}</button></div>}
       {(recall || ready) && <div className="flex flex-wrap justify-center gap-2.5">{choicesFor(q.difference, q.id).map((value) => <button key={value} type="button" onClick={() => choose(value)} disabled={Boolean(round.feedback)} className={themeSystem.button("secondary", "choice")}>{value}</button>)}</div>}
-    </div>
+    </div>}
   </SkillRound>;
 };

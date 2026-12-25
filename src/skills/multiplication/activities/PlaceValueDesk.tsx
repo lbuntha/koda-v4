@@ -9,9 +9,8 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
-import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
 import {
   PLACE_ABBREV,
@@ -23,11 +22,11 @@ import {
   withoutRepeat,
   type ScaleKind,
 } from "../internal/data/multiplicationNumbers";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { ADJUSTMENT, EACH, GROUPS, NEUTRAL, PRODUCT } from "../internal/data/multiplicationPalette";
 import { DIGIT_CELL, SCROLL_BOX, TOUCH_TARGET } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
 
@@ -270,7 +269,7 @@ export function deskHints(
 
 export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: DeskSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: DeskSetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -280,27 +279,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
   const speechEnabled = koda.config.isEnabled("audio_speech", true);
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
-  const speakAloud = (text: string) => {
-    if (!koda.config.isEnabled("audio_speech", true)) return;
-    void koda.speech.say(text, speechRate(koda)).catch(() => {});
-  };
-  const speak = quietWhenPractising(speakAloud, practising);
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -309,7 +288,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
     intro: practising ? undefined : copy.audioPrompt,
     resumable: practising,
     /* `useSkillRound` counts from one; `buildQuestion` counts from zero. */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as DeskQuestion;
@@ -325,8 +304,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
     setMoved(0);
     setCount(undefined);
     setPlace(undefined);
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   /*
    * Put the work back the way this question started.
@@ -341,9 +319,18 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
     setMoved(0);
     setCount(undefined);
     setPlace(undefined);
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    setMoved(0);
+    if (count !== question.count) setCount(undefined);
+    if (place !== question.place) setPlace(undefined);
+    // Only when a miss is dismissed; the picks are read as they stood then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
@@ -363,23 +350,25 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
       if (correct) koda.haptics.success();
       else koda.haptics.pulse("error");
     }
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   const move = (by: 1 | -1) => {
     if (round.feedback) return;
     const next = moved + by;
     if (next < 0) {
-      refuse(tm("desk.backStart"), tm("desk.backStartSay"));
+      refuse(koda);
       return;
     }
     // Four columns, and the leading digit has to stay on the desk.
     if (String(a * 10 ** next).length > COLUMNS.length) {
-      refuse(tm("desk.noRoom"), tm("desk.noRoomSay"));
+      refuse(koda);
       return;
     }
     setMoved(next);
-    nudge.clear();
     chime(koda, by > 0 ? "counted" : "undone");
     if (hapticsEnabled) koda.haptics.tap();
   };
@@ -387,14 +376,11 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
   const checkDesk = () => {
     if (round.feedback) return;
     if (moving && moved === 0) {
-      refuse(tm("desk.moveFirst"), tm("desk.moveFirst"));
+      refuse(koda);
       return;
     }
     if (!moving && (count === undefined || place === undefined)) {
-      refuse(
-        count === undefined ? tm("desk.howManyFirst") : tm("desk.chooseColumn"),
-        count === undefined ? tm("desk.howManyFirst") : tm("desk.chooseColumnSay"),
-      );
+      refuse(koda);
       return;
     }
     const correct = shown === question.product;
@@ -422,6 +408,9 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
    * help looks like.
    */
   const hints = practising ? [] : deskHints(question, copy.kidTip, { moved, count, place });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -430,12 +419,13 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     /* The count the desk is waiting for: pick how many before placing them. */
-    target: count === undefined ? question.b : -1,
+    target: -1,
     progress: moved,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -507,7 +497,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
           →
         </button>
       </div>
-      <button type="button" onClick={checkDesk} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+      <button type="button" onClick={checkDesk} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
         {tm("desk.check")}
       </button>
     </div>
@@ -519,11 +509,10 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
             key={n}
             type="button"
             aria-pressed={count === n}
-            aria-label={tm("desk.ofThem", { n, next: guide.target === n ? tm("desk.chooseNext") : "" })}
+            aria-label={tm("desk.ofThem", { n, next: "" })}
             onClick={() => {
               if (round.feedback) return;
               setCount(n);
-              nudge.clear();
               chime(koda, "placed");
             }}
             disabled={!!round.feedback}
@@ -545,7 +534,6 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
             onClick={() => {
               if (round.feedback) return;
               setPlace(p);
-              nudge.clear();
               chime(koda, "counted");
             }}
             disabled={!!round.feedback}
@@ -557,7 +545,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
           </button>
         ))}
       </div>
-      <button type="button" onClick={checkDesk} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+      <button type="button" onClick={checkDesk} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
         {tm("desk.check")}
       </button>
     </div>
@@ -576,18 +564,20 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (moved !== 0 || count !== undefined || place !== undefined) ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && (moved !== 0 || count !== undefined || place !== undefined) ? restart : undefined
       }
       iconName="layers"
       iconTone="cyan"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {desk}
 
@@ -605,6 +595,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<DeskParams>> = ({ params, ko
 
         {controls}
       </div>
+      </>}
     </SkillRound>
   );
 };

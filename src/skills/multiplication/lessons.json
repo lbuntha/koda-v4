@@ -2730,7 +2730,7 @@
             3,
             12
           ],
-          "questionsPerRound": 6
+          "questionsPerRound": 5
         },
         "guide": {
           "enabled": true

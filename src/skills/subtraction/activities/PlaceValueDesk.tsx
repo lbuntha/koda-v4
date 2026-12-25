@@ -2,14 +2,16 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, composeHints, isPractice, modeAt, playCopy,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { COMPARISON, DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
 import { DIGIT_CELL, SCENE } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import {
   differenceKey, digitsOf, drawDifference, withoutRepeat,
   type Difference, type DifferenceSpec, type Place,
@@ -229,24 +231,23 @@ const ChartRow: React.FC<{ sign: string; value: number; places: Place[]; tone: t
 export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: ChartSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<ChartSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
   const seen = useRef(new Set<string>());
   const [entries, setEntries] = useState<Record<string, string>>({});
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 28,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then((value) => setNextStep(value)); onComplete(result); },
   });
   const q = round.question as ChartQuestion;
 
-  useEffect(() => { setEntries({}); nudge.clear(); }, [q.id, nudge.clear]);
+  useEffect(() => { setEntries({}); }, [q.id]);
 
   /*
    * Put the work back the way this question started.
@@ -258,9 +259,15 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({ 
    */
   const restart = (): void => {
     setEntries({});
-    nudge.clear();
   };
 
+
+  /* What was right stays; only what still needs thought is empty. */
+  useEffect(() => {
+    if (round.attempt > 1 && !round.feedback) { setEntries((current) => Object.fromEntries(q.slots
+        .filter((slot) => current[slot.key] === String(slot.answer))
+        .map((slot) => [slot.key, current[slot.key]]))); }
+  }, [round.attempt, round.feedback, q.slots]);
 
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
   const prompt = promptFor(q, copy.prompts?.default);
@@ -269,7 +276,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({ 
 
   const check = () => {
     if (filled < q.slots.length) {
-      nudge.refuse(ts("desk.refuseEmpty", { count: q.slots.length - filled }));
+      refuse(koda);
       return;
     }
     const given = q.slots.map((slot) => entries[slot.key]).join(",");
@@ -283,7 +290,7 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({ 
       correct, given, expected: q.expected,
       errorKind: correct ? undefined : chart && wrongPlaces.length < q.slots.length ? "place_value" : "off_by_more",
       title: correct ? ts("desk.rightTitle") : ts("desk.wrongTitle"),
-      message: practising ? undefined : ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }),
+      message: practising ? undefined : correct ? ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) : teaching.retry,
     });
   };
 
@@ -294,6 +301,11 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({ 
     className={themeSystem.field("md", `w-full text-center text-2xl font-black tabular-nums${
       q.slots.indexOf(slot) === guide.target ? " ring-4 ring-indigo-500" : ""
     }`)} />;
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: [q.minuend, q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -309,30 +321,34 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({ 
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     /* The next empty box, in the order the chart reads. */
     target: q.slots.findIndex((slot) => (entries[slot.key] ?? "") === ""),
     progress: filled,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("desk.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName="layers" iconTone="indigo"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onStartOver={
-      !round.feedback && (Object.values(entries).some((v) => v !== "")) ? restart : undefined
+      !round.feedback && !teaching.walkthrough && (Object.values(entries).some((v) => v !== "")) ? restart : undefined
     }
     onExit={koda.ui.exit} recommendation={nextStep}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}>
-    <div className="space-y-4">
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-4 sm:p-6 space-y-3`}>
         {chart ? <>
           <div className="flex items-center justify-center gap-1.5">
@@ -366,6 +382,6 @@ export const PlaceValueDesk: React.FC<ActivityProps<PlaceValueDeskParams>> = ({ 
       </div>
       {q.mode === "check_addition" && <div className={`text-center text-sm font-bold ${COMPARISON.text}`}>{ts("desk.helpStays")}</div>}
       <div className="flex justify-center"><button type="button" onClick={check} className={themeSystem.button("primary", "lg")}>{ts("check")}</button></div>
-    </div>
+    </div>}
   </SkillRound>;
 };

@@ -10,7 +10,7 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
 import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
@@ -21,8 +21,10 @@ import {
   numberWord,
   randInt,
   shuffle,
+  withoutRepeat,
 } from "../internal/data/multiplicationNumbers";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { answerInput, speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { ADJUSTMENT, EACH, GROUPS, PRODUCT } from "../internal/data/multiplicationPalette";
 import {
@@ -33,7 +35,6 @@ import {
   WORD_CHOICE,
   densityFor,
 } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { NumberPad } from "../internal/ui/NumberPad";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -155,12 +156,12 @@ const equationsFor = (rows: number, cols: number): Choice[] => {
   ]);
 };
 
-export function buildQuestion(params: ArrayParams, index: number): ArrayQuestion {
+export function buildQuestion(params: ArrayParams, index: number, seen?: Set<string>): ArrayQuestion {
   const setup: ArraySetup = { ...params, ...params.question };
   const mode = modeAt(setup, index + 1, "build_array");
   const fallback = DEFAULTS[mode];
 
-  const shape = mode === "split_array"
+  const draw = () => mode === "split_array"
     // A split needs a side big enough to cut into a friendly part and a rest.
     ? (() => {
       const split = drawFactSplit({
@@ -175,6 +176,7 @@ export function buildQuestion(params: ArrayParams, index: number): ArrayQuestion
       maxCells: setup.maxCells,
       distinctSides: NEEDS_DIFFERENT_SIDES.includes(mode),
     }), cut: 0 };
+  const shape = seen ? withoutRepeat(draw, (drawn) => `${drawn.rows}x${drawn.cols}`, seen) : draw();
 
   const { rows, cols, total } = shape;
   const unknown: "rows" | "cols" = randInt(0, 1) === 0 ? "rows" : "cols";
@@ -384,7 +386,7 @@ export function arrayHints(question: ArrayQuestion, kidTip: string | undefined, 
          * long: a child who climbed to the top was handed the sentence they
          * had already read. Only a sweep over every lesson catches that.
          */
-        tm("array.hintCommuteBoth", { rows, cols, total }),
+        tm("array.hintCommuteBoth"),
       );
     case "array_to_equation":
       return composeHints(
@@ -392,7 +394,7 @@ export function arrayHints(question: ArrayQuestion, kidTip: string | undefined, 
         state.picked.length === 0
           ? tm("array.hintEqCount")
           : tm("array.hintEqChosen", { count: state.picked.length }),
-        tm("array.hintEqBoth", { rows, cols }),
+        tm("array.hintEqBoth"),
       );
     case "missing_dimension":
       return composeHints(
@@ -422,7 +424,7 @@ export function arrayHints(question: ArrayQuestion, kidTip: string | undefined, 
 
 export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: ArraySetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: ArraySetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -433,9 +435,8 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
   const speechEnabled = koda.config.isEnabled("audio_speech", true);
   const usePad = answerInput(koda) === "pad";
+  const seen = useMemo(() => new Set<string>(), []);
 
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
   const speakAloud = (text: string) => {
     if (!koda.config.isEnabled("audio_speech", true)) return;
@@ -443,19 +444,6 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
   };
   const speak = quietWhenPractising(speakAloud, practising);
   const sayNumber = (n: number) => speak(numberWord(n));
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -468,7 +456,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
      * zero, because that is how the worksheet builder calls it. Reconciled
      * here rather than inside the engine, so one index means one thing.
      */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as ArrayQuestion;
@@ -503,8 +491,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
     setCutAt(undefined);
     setPicked([]);
     setTyped("");
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   /*
    * Put the work back the way this question started.
@@ -531,9 +518,18 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
     setCutAt(undefined);
     setPicked([]);
     setTyped("");
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    setTyped("");
+    if (question.mode === "array_to_equation") {
+      const fits = question.equations.filter((e) => e.correct).map((e) => e.text);
+      setPicked((current) => current.filter((text) => fits.includes(text)));
+    }
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
@@ -554,7 +550,10 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
 
   const judge = (correct: boolean, given: string, title: string, message: string) => {
     feel(correct);
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   /* ---- resizing ---- */
@@ -563,28 +562,28 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
     const current = side === "rows" ? rows : cols;
     const next = current + by;
     if (next < 1) {
-      refuse(tm("array.atLeastOne"), tm("array.smallerSay"));
+      refuse(koda);
       return;
     }
     if (next > MAX_ARRAY_SIDE) {
-      refuse(tm("array.upTo", { max: MAX_ARRAY_SIDE }), tm("array.biggestSay"));
+      refuse(koda);
       return;
     }
     if (side === "rows") setRows(next);
     else setCols(next);
-    nudge.clear();
     chime(koda, "placed");
     if (hapticsEnabled) koda.haptics.tap();
     // The product as it changes is the thing an array teaches that a picture
     // cannot: add a row, and the total jumps by a whole row.
-    sayNumber(side === "rows" ? next * cols : rows * next);
+    // Said aloud until the array is the one asked for: that total is the answer.
+    const [r, c] = side === "rows" ? [next, cols] : [rows, next];
+    if (r !== question.rows || c !== question.cols) sayNumber(r * c);
   };
 
   /* ---- turning ---- */
   const turn = () => {
     if (round.feedback) return;
     setTurned((was) => !was);
-    nudge.clear();
     chime(koda, "counted");
     if (hapticsEnabled) koda.haptics.tap();
   };
@@ -593,7 +592,6 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
   const cut = (at: number) => {
     if (round.feedback) return;
     setCutAt(at);
-    nudge.clear();
     chime(koda, "reached");
     if (hapticsEnabled) koda.haptics.tap();
   };
@@ -609,10 +607,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
 
   const checkEquations = () => {
     if (picked.length !== 2) {
-      refuse(
-        tm("array.twoSentences", { count: picked.length }),
-        tm("array.chooseTwo"),
-      );
+      refuse(koda);
       return;
     }
     const wanted = question.equations.filter((e) => e.correct).map((e) => e.text);
@@ -632,14 +627,11 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
   const answerTotal = (value: number) => {
     if (round.feedback) return;
     if (builds && (rows !== question.rows || cols !== question.cols)) {
-      refuse(
-        tm("array.buildFirst", { haveRows: rows, haveCols: cols, rows: question.rows, cols: question.cols }),
-        tm("array.buildFirstSay"),
-      );
+      refuse(koda);
       return;
     }
     if (mode === "split_array" && cutAt === undefined) {
-      refuse(tm("array.cutFirst"), tm("array.cutFirstSay"));
+      refuse(koda);
       return;
     }
     const correct = value === question.total;
@@ -655,7 +647,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
 
   const submitTyped = () => {
     if (typed === "") {
-      refuse(tm("array.typeFirst"), tm("array.typeFirst"));
+      refuse(koda);
       return;
     }
     answerTotal(Number(typed));
@@ -679,7 +671,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
   const answerReason = (reason: Choice) => {
     if (round.feedback) return;
     if (!turned) {
-      refuse(tm("array.turnFirst"), tm("array.turnFirstSay"));
+      refuse(koda);
       return;
     }
     judge(
@@ -725,7 +717,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
                         inSecondPiece ? `${ADJUSTMENT.border} ${ADJUSTMENT.soft} ${ADJUSTMENT.text}` : `${EACH.border} ${EACH.soft} ${EACH.text}`
                       }`}
                     >
-                      {badgesEnabled && density === "roomy" ? r * shownCols + c + 1 : ""}
+                      {badgesEnabled && density === "roomy" ? c + 1 : ""}
                     </span>
                   );
                 })}
@@ -776,7 +768,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
         onDelete={() => setTyped((current) => current.slice(0, -1))}
         disabled={!!round.feedback}
       />
-      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
         {tm("array.check")}
       </button>
     </div>
@@ -808,7 +800,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
               aria-pressed={turned}
               onClick={turn}
               disabled={!!round.feedback}
-              className={themeSystem.button("primary", "md")}
+              className={themeSystem.button("primary", "md", "min-h-12")}
             >
               {turned ? tm("array.turnBack") : tm("array.turnArray")}
             </button>
@@ -842,7 +834,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
                 {equation.text}
               </button>
             ))}
-            <button type="button" onClick={checkEquations} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+            <button type="button" onClick={checkEquations} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
               {tm("array.check")}
             </button>
           </div>
@@ -851,7 +843,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
         return (
           <div className="flex flex-col items-center gap-3">
             {sideControls(question.unknown)}
-            <button type="button" onClick={checkSide} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+            <button type="button" onClick={checkSide} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
               {tm("array.check")}
             </button>
           </div>
@@ -907,6 +899,9 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
    * help looks like.
    */
   const hints = practising ? [] : arrayHints(question, copy.kidTip, { rows, cols, turned, cutAt, picked });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -915,7 +910,8 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     /*
      * Effort, measured against where this mode seeds the grid.
@@ -947,7 +943,7 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
       );
     })(),
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -963,18 +959,20 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (turned || cutAt !== undefined || picked.length > 0 || typed !== "") ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && ((builds && (rows > 1 || cols > 1)) || (findsSide && (question.unknown === "rows" ? rows : cols) > 1) || turned || cutAt !== undefined || picked.length > 0 || typed !== "") ? restart : undefined
       }
       iconName="Grid3x3"
       iconTone="cyan"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {board}
 
@@ -986,12 +984,13 @@ export const ArrayGrid: React.FC<ActivityProps<ArrayParams>> = ({ params, koda, 
 
         {runningTotal && (builds || findsSide) && (
           <p className={`text-sm font-black tabular-nums ${PRODUCT.text}`} aria-live="polite">
-            {tm("array.soFar", { total: liveTotal })}
+            {tm("array.soFar", { total: builds && rows === question.rows && cols === question.cols && !round.feedback?.correct ? "?" : liveTotal })}
           </p>
         )}
 
         {controls}
       </div>
+      </>}
     </SkillRound>
   );
 };

@@ -88,20 +88,19 @@ describe("every multiplication feature changes behaviour", () => {
         }
       },
     );
-    // Four, eight, twelve — the skip count the lesson is teaching.
-    expect(spoken.args("speech.say").map(([text]) => text)).toEqual(
-      expect.arrayContaining(["four", "eight", "twelve"]),
-    );
+    // Four, eight — the skip count. Twelve is the answer, so the child says it.
+    const said = spoken.args("speech.say").map(([text]) => text);
+    expect(said).toEqual(expect.arrayContaining(["four", "eight"]));
+    expect(said).not.toContain("twelve");
   });
 
-  it("says a refused move out loud as well as showing it", async () => {
+  it("refuses a move with a sound and nothing else", async () => {
     const refused = await run({}, async (h) => {
       const bin = h.buttons().find((n) => /, holding \d+ of \d+$/.test(n))!;
       await h.press(bin); // nothing in hand
     });
-    expect(refused.text).toMatch(/tap a .* first/i);
-    // A child who cannot read gets a buzz and a chime and nothing else without this.
-    expect(refused.args("speech.say").map(([text]) => text)).toContain("Take one first.");
+    expect(refused.args("sound.play").at(-1)?.[0]).toBe("error");
+    expect(refused.calls("speech.say")).toBe((await run({})).calls("speech.say"));
   });
 
   it("is silent in practice even with the voice switched on", async () => {
@@ -210,6 +209,8 @@ describe("every multiplication feature changes behaviour", () => {
       "running_product_badge", "strategy_scaffold", "step_context_tags",
       "guide_coach", "guide_voice",
       "premium_lessons", "times_table_chart",
+      // Shared switches, covered by the kit, placement and teaching tests.
+      "learn_together", "adaptive_questions", "find_your_start", "follow_interests",
     ]);
     for (const feature of skill.features) {
       expect(covered.has(feature.id), `${feature.id} has no feature test`).toBe(true);
@@ -326,7 +327,9 @@ describe("every setting has a reader", () => {
       "speechRate", "answerInput", "freeLessons", "tableCeiling",
       // Read by the shared coach rather than by any engine here, so that
       // twelve engines cannot each forget it. Covered by the guide test below.
-      "coachPatience",
+      "coachPatience", "coachMode", "coachIdleSeconds",
+      // Read by the SDK, for every skill.
+      "hapticIntensity",
     ]);
     for (const key of Object.keys(skill.settings)) {
       expect(covered.has(key), `${key} has no reader`).toBe(true);

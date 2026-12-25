@@ -9,9 +9,8 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
-import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
 import { drawProduct, randInt, withoutRepeat } from "../internal/data/multiplicationNumbers";
 import {
@@ -20,12 +19,13 @@ import {
   ruleById,
   type PatternRuleId,
 } from "../internal/data/tablePatterns";
-import { chime } from "../internal/data/multiplicationSound";
+import { chime, refuse } from "../internal/data/multiplicationSound";
+import { NumberStrip, TableCorner } from "../internal/ui/printed";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { answerInput, speechRate, tableCeiling, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { EACH, GROUPS, PRODUCT } from "../internal/data/multiplicationPalette";
 import { GRID_SIZES } from "../internal/data/multiplicationLayout";
 import { TimesTableChart, type CellTone } from "../internal/ui/TimesTableChart";
-import { useNudge } from "../internal/ui/useNudge";
 import { NumberPad } from "../internal/ui/NumberPad";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -234,8 +234,13 @@ export function methodFor(question: TableQuestion): string[] | null {
 
 /** A true square of unit cells, so a square number is seen to be square. */
 export function figureFor(question: TableQuestion): React.ReactNode | null {
-  if (question.mode !== "squares") return null;
-  const { a } = question;
+  const { a, b } = question;
+  if (question.mode === "pattern_hunt") {
+    return <NumberStrip values={Array.from({ length: question.ceiling }, (_, i) => a * (i + 1))} label={tm("table.rowLabel", { a })} />;
+  }
+  if (question.mode !== "squares") {
+    return <TableCorner row={a} col={b} label={tm("table.cornerLabel", { a, b })} />;
+  }
   const cell = 14;
   const pad = 8;
   return (
@@ -298,7 +303,7 @@ export function tableHints(
       return composeHints(
         kidTip,
         tm("table.hintPairs1", { a, b }),
-        tm("table.hintPairs2", { a, b }),
+        tm("table.hintPairs2"),
       );
     case "find_cell":
     default:
@@ -316,7 +321,7 @@ export function tableHints(
 
 export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: TableSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: TableSetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -329,27 +334,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
   const ceiling = setup.ceiling ?? tableCeiling(koda);
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
-  const speakAloud = (text: string) => {
-    if (!koda.config.isEnabled("audio_speech", true)) return;
-    void koda.speech.say(text, speechRate(koda)).catch(() => {});
-  };
-  const speak = quietWhenPractising(speakAloud, practising);
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -362,10 +347,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
      * zero, because that is how the worksheet builder calls it. Reconciled
      * here rather than inside the engine, so one index means one thing.
      */
-    nextQuestion: useCallback(
-      (index: number) => buildQuestion({ ...params, ceiling }, index - 1, seen),
-      [params, ceiling, seen],
-    ),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion({ ...setup, ceiling }, index - 1, used)), [setup, seen, ceiling]),
     onComplete,
   });
   const question = round.question as TableQuestion;
@@ -378,8 +360,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
     if (!question) return;
     setPicked([]);
     setTyped("");
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   /*
    * Put the work back the way this question started.
@@ -393,9 +374,17 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
     if (!question) return;
     setPicked([]);
     setTyped("");
-    clearNudge();
   };
 
+
+  /* A miss clears only what was wrong, so the child tries again from there. */
+  useEffect(() => {
+    if (round.attempt < 2 || round.feedback || !question) return;
+    setTyped("");
+    if (question.mode === "pattern_hunt") {
+      setPicked((current) => current.filter((id) => question.matches.includes(id % 100)));
+    }
+  }, [round.attempt, round.feedback, question]);
 
   if (!question) return null;
 
@@ -409,7 +398,10 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
       if (correct) koda.haptics.success();
       else koda.haptics.pulse("error");
     }
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   /** Right or wrong, the pattern gets said. A round that only says "correct" has taught tapping. */
@@ -424,7 +416,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
 
     if (mode === "pattern_hunt") {
       if (row !== a) {
-        refuse(tm("table.stayRow", { a, row }), tm("table.stayRowSay"));
+        refuse(koda);
         return;
       }
       setPicked((current) =>
@@ -439,7 +431,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
 
     if (mode === "commutative_pairs") {
       if (row === a && col === b) {
-        refuse(tm("table.alreadyShaded"), tm("table.alreadyShadedSay"));
+        refuse(koda);
         return;
       }
       const correct = row === b && col === a;
@@ -467,7 +459,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
   const checkHunt = () => {
     if (round.feedback) return;
     if (picked.length === 0) {
-      refuse(tm("table.tapFirst"), tm("table.tapCell"));
+      refuse(koda);
       return;
     }
     const wanted = question.matches.map((partner) => cellId(a, partner)).sort((x, y) => x - y);
@@ -498,7 +490,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
 
   const submitTyped = () => {
     if (typed === "") {
-      refuse(tm("table.typeFirst"), tm("table.typeFirst"));
+      refuse(koda);
       return;
     }
     answerProduct(Number(typed));
@@ -564,7 +556,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
         onDelete={() => setTyped((current) => current.slice(0, -1))}
         disabled={!!round.feedback}
       />
-      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+      <button type="button" onClick={submitTyped} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
         {tm("table.check")}
       </button>
     </div>
@@ -579,6 +571,9 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
    * help looks like.
    */
   const hints = practising ? [] : tableHints(question, copy.kidTip, { picked });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -587,11 +582,12 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: picked.length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -607,18 +603,20 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
       hints={hints}
       guide={practising ? undefined : guide}
       guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (picked.length > 0 || typed !== "") ? restart : undefined
+      onStartOver={!round.feedback && !teaching.walkthrough && (picked.length > 0 || typed !== "") ? restart : undefined
       }
       iconName="boxes"
       iconTone="cyan"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {squareFigure}
         {board}
@@ -630,7 +628,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
                 {tm("table.chosen", { count: picked.length, a })}
               </p>
             )}
-            <button type="button" onClick={checkHunt} disabled={!!round.feedback} className={themeSystem.button("primary", "md")}>
+            <button type="button" onClick={checkHunt} disabled={!!round.feedback} className={themeSystem.button("primary", "md", "min-h-12")}>
               {tm("table.check")}
             </button>
           </div>
@@ -646,6 +644,7 @@ export const TableGrid: React.FC<ActivityProps<TableParams>> = ({ params, koda, 
           </p>
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };

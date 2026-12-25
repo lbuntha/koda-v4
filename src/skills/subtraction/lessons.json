@@ -96,7 +96,7 @@
       "params": { "level": 11, "question": { "mode": "five", "minuendRange": [2, 5], "subtrahendRange": [1, 4], "questionsPerRound": 5 },
         "guide": { "enabled": true },
         "play": { "mode": "frame_takeaway", "tier": "beginner", "difficultyColor": "violet", "category": "Frames", "shortDesc": "Remove counters while keeping the five-frame pattern visible", "targetObjective": "Take counters from a five-frame and read what remains.",
-          "stepByStep": ["See the starting number in the row of five.", "Take out the named number of counters.", "Read the pattern that remains without rearranging it."], "kidTip": "Keep the frame in its row. Take counters out without moving the others.", "audioPrompt": "Five-frame subtraction. Take counters out and read how many remain.", "prompts": { "default": "Take {b} counters out of the five-frame. How many remain?" } } },
+          "stepByStep": ["See the starting number in the row of five.", "Take out the named number of counters.", "Read the pattern that remains without rearranging it."], "kidTip": "Keep the frame in its row. Take counters out without moving the others.", "audioPrompt": "Five-frame subtraction. Take counters out and read how many remain.", "prompts": { "default": "Take {b} out of the five-frame. How many counters remain?" } } },
       "difficulty": "Easy", "icon": "🖐️", "iconName": "layers", "iconTone": "purple", "pedagogyTip": "The fixed row lets a child see a remainder as its distance from five, while the faint removed marks preserve the starting quantity.", "standards": ["CCSS.K.OA.A.5"], "trajectoryLevel": "benchmark-five", "ageBand": [5, 6]
     },
     {
@@ -105,7 +105,7 @@
       "params": { "level": 12, "question": { "mode": "ten", "minuendRange": [3, 10], "subtrahendRange": [1, 9], "questionsPerRound": 5 },
         "guide": { "enabled": true },
         "play": { "mode": "frame_takeaway", "tier": "intermediate", "difficultyColor": "violet", "category": "Frames", "shortDesc": "Remove counters from two rows of five and read the remaining pattern", "targetObjective": "Use the five-and-five structure to subtract within ten.",
-          "stepByStep": ["Read the starting counters in rows of five.", "Take out the named number without moving the others.", "Use the full row and empty spaces to see the remainder."], "kidTip": "A full row is five. Keep that structure while counters leave.", "audioPrompt": "Ten-frame subtraction. Remove the named counters and read what is left.", "prompts": { "default": "Take {b} counters out of the ten-frame. How many remain?" } } },
+          "stepByStep": ["Read the starting counters in rows of five.", "Take out the named number without moving the others.", "Use the full row and empty spaces to see the remainder."], "kidTip": "A full row is five. Keep that structure while counters leave.", "audioPrompt": "Ten-frame subtraction. Remove the named counters and read what is left.", "prompts": { "default": "Take {b} out of the ten-frame. How many counters remain?" } } },
       "difficulty": "Medium", "icon": "🔟", "iconName": "boxes", "iconTone": "purple", "pedagogyTip": "A ten-frame turns subtraction facts into recognisable five-and-ten relationships instead of another count from one.", "standards": ["CCSS.1.OA.C.6"], "trajectoryLevel": "benchmark-ten", "ageBand": [5, 7]
     },
     {

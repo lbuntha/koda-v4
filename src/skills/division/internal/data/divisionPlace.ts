@@ -18,7 +18,7 @@ import {
   drawQuotient,
   placeSplit,
   placeSplitWorks,
-  quotientKey,
+  sumKey,
   withoutRepeat,
   type Quotient,
   type QuotientSpec,
@@ -34,7 +34,9 @@ export type PlaceMode =
   /** `96 ÷ 3` — every place divides on its own. */
   | "split_exact"
   /** `84 ÷ 6` — a place does not divide, so the split has to move. */
-  | "split_exchange";
+  | "split_exchange"
+  /** `78 ÷ 6` as a rectangle: 6 down the side, 60 and 18 inside it. */
+  | "area_split";
 
 export interface PlaceSetup {
   mode?: PlaceMode;
@@ -120,6 +122,7 @@ const DEFAULTS: Record<PlaceMode, ModeDefaults> = {
   tens_into_tens: { divisorRange: [20, 90], quotientRange: [2, 30], totalMax: 2700 },
   split_exact: { divisorRange: [2, 9], quotientRange: [11, 331], totalMax: 999 },
   split_exchange: { divisorRange: [3, 9], quotientRange: [11, 111], totalMax: 999 },
+  area_split: { divisorRange: [3, 9], quotientRange: [12, 49], totalMax: 400 },
 };
 
 const PROMPTS: Record<PlaceMode, (q: Omit<PlaceQuestion, "prompt">) => string> = {
@@ -128,6 +131,7 @@ const PROMPTS: Record<PlaceMode, (q: Omit<PlaceQuestion, "prompt">) => string> =
   tens_into_tens: (q) => `${q.dividend} ÷ ${q.divisor}`,
   split_exact: (q) => td("place.prompt.split_exact", { n: q.dividend, d: q.divisor }),
   split_exchange: (q) => td("place.prompt.split_exchange", { n: q.dividend, d: q.divisor }),
+  area_split: (q) => td("place.prompt.area_split", { n: q.dividend, d: q.divisor }),
 };
 
 export function buildPlaceQuestion(
@@ -183,11 +187,14 @@ export function buildPlaceQuestion(
       const divisor = b * 10;
       return { dividend: divisor * quotient, divisor, quotient, remainder: 0, meaning: "group" };
     }
-    return drawQuotient(spec);
+    // One part is not a split: draw until there is something to take apart.
+    let value = drawQuotient(spec);
+    for (let i = 0; i < 100 && friendlySplit(value.dividend, value.divisor).length < 2; i += 1) value = drawQuotient(spec);
+    return value;
   };
 
-  const value = seen ? withoutRepeat(draw, quotientKey, seen) : draw();
-  const splitting = mode === "split_exact" || mode === "split_exchange";
+  const value = seen ? withoutRepeat(draw, sumKey, seen) : draw();
+  const splitting = mode === "split_exact" || mode === "split_exchange" || mode === "area_split";
   const parts = splitting ? friendlySplit(value.dividend, value.divisor) : [value.dividend];
   const id = `division-${mode}-${index}-${value.dividend}-${value.divisor}`;
 

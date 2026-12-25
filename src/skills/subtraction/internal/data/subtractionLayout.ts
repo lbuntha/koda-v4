@@ -3,10 +3,10 @@
  *
  * Visual base-ten units may be smaller to preserve their 1:10 geometry, but
  * their interactive wrappers use `TOUCH_TARGET`. Every control therefore keeps
- * the 44px coarse-pointer floor at the smallest supported viewport.
+ * a 48px target at the smallest supported viewport.
  */
 
-export const TOUCH_TARGET = "min-w-11 min-h-11";
+export const TOUCH_TARGET = "min-w-12 min-h-12";
 
 export const TOKEN_COMPACT = "w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16";
 export const FRAME_CELL = "h-14 sm:h-16 lg:h-20";

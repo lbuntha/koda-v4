@@ -326,7 +326,7 @@
         "question": {
           "mode": "zero_rules",
           "totalMax": 12,
-          "questionsPerRound": 6
+          "questionsPerRound": 5
         },
         "guide": { "enabled": true },
         "play": {
@@ -1198,7 +1198,7 @@
         "level": 24,
         "question": {
           "mode": "interpret",
-          "questionsPerRound": 8,
+          "questionsPerRound": 5,
           "divisorRange": [
             3,
             8
@@ -2021,7 +2021,7 @@
         "level": 40,
         "question": {
           "mode": "last_digit",
-          "questionsPerRound": 6,
+          "questionsPerRound": 5,
           "numberRange": [
             20,
             999
@@ -2068,7 +2068,7 @@
         "level": 41,
         "question": {
           "mode": "digit_sum",
-          "questionsPerRound": 6,
+          "questionsPerRound": 5,
           "numberRange": [
             20,
             999
@@ -2115,7 +2115,7 @@
         "level": 42,
         "question": {
           "mode": "combined_test",
-          "questionsPerRound": 6,
+          "questionsPerRound": 5,
           "numberRange": [
             20,
             999
@@ -3170,6 +3170,60 @@
       "trajectoryLevel": "practice",
       "ageBand": [
         11,
+        12
+      ]
+    },
+    {
+      "id": "divide-with-a-rectangle",
+      "title": "The Rectangle Way",
+      "concept": "Dividing With a Rectangle",
+      "conceptKey": "division-area-modeller",
+      "requires": [
+        "division-exchanger"
+      ],
+      "difficulty": "Hard",
+      "activity": "division/chart",
+      "iconName": "Grid3x3",
+      "iconTone": "emerald",
+      "params": {
+        "level": 69,
+        "question": {
+          "mode": "area_split",
+          "questionsPerRound": 5,
+          "divisorRange": [
+            3,
+            9
+          ],
+          "quotientRange": [
+            12,
+            49
+          ],
+          "totalMax": 400
+        },
+        "guide": {
+          "enabled": true
+        },
+        "play": {
+          "targetObjective": "Divide by finding the missing side of a rectangle, one part at a time.",
+          "stepByStep": [
+            "Write what you divide by down the side.",
+            "Cut the total into parts that divide easily.",
+            "Find the top side of each part.",
+            "Add the top sides. That is the answer."
+          ],
+          "kidTip": "78 ÷ 6: cut 78 into 60 and 18. The tops are 10 and 3.",
+          "audioPrompt": "The side is given. Find the top of each part.",
+          "prompts": {
+            "default": "Find the top of each part."
+          }
+        }
+      },
+      "standards": [
+        "CCSS.4.NBT.B.6"
+      ],
+      "trajectoryLevel": "place-value",
+      "ageBand": [
+        10,
         12
       ]
     }

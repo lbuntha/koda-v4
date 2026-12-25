@@ -3,18 +3,20 @@ import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, SPRING, composeHints, isPractice, modeAt, playCopy,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
   answerChoices,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { COMPARISON, DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
 import { SCENE, TOUCH_TARGET } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import { fillTemplate, sceneAt, type StoryScene } from "../internal/data/storyCast";
 import {
-  drawSubtractionStory, type StoryKind, type StoryNumbers, type StorySpec,
+  drawSubtractionStory, withoutRepeat, type StoryKind, type StoryNumbers, type StorySpec,
 } from "../internal/data/subtractionNumbers";
 import { listAnd, ts } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
@@ -120,8 +122,9 @@ export const specFrom = (setup: StorySetup): StorySpec => ({
 export const buildQuestion = (setup: StorySetup, index: number, seen: Set<string>): StoryQuestion => {
   const mode = modeAt<StoryMode>(setup, index, "remove_result");
   const scene = sceneAt(index, seen.size);
-  const numbers = drawSubtractionStory(mode, specFrom(setup));
-  seen.add(`${mode}-${numbers.values.join("-")}`);
+  const numbers = withoutRepeat(
+    () => drawSubtractionStory(mode, specFrom(setup)), (drawn) => `${mode}-${drawn.values.join("-")}`, seen,
+  );
   const template = setup.templates?.[index % (setup.templates.length || 1)] ?? defaultTemplate(mode);
   return {
     id: `q${index}-${Date.now().toString(36)}`, taskKind: `subtract_story_${mode}`,
@@ -210,7 +213,7 @@ const choicesFor = (answer: number, seed: string): number[] => answerChoices(ans
 export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: StorySetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<StorySetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
@@ -218,17 +221,16 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({ params, 
   const [built, setBuilt] = useState(false);
   const [step, setStep] = useState(0);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 45,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then((value) => setNextStep(value)); onComplete(result); },
   });
   const q = round.question as StoryQuestion;
 
-  useEffect(() => { setBuilt(false); setStep(0); nudge.clear(); }, [q.id, nudge.clear]);
+  useEffect(() => { setBuilt(false); setStep(0); }, [q.id]);
 
   /*
    * Put the work back the way this question started.
@@ -241,23 +243,25 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({ params, 
   const restart = (): void => {
     setBuilt(false);
     setStep(0);
-    nudge.clear();
   };
 
 
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
-  const prompt = promptFor(q, copy.prompts?.default);
   const multi = q.mode === "multi_step";
+  // The scene tells the story and this line asks. The lesson's own wording used
+  // to sit here too, so a child read the same story twice, told two ways.
+  const prompt = multi && step === 0 ? ts("story.firstQuestion", { who: q.scene.who.name }) : q.question;
   const target = multi && step === 0 ? q.intermediate! : q.answer;
 
   const answer = (value: number) => {
     if (multi && step === 0) {
       if (value !== q.intermediate) {
-        nudge.refuse(ts("story.refuseFirst", { who: q.scene.who.name }));
+        refuse(koda);
+        guide.stumbled();
         return;
       }
+      guide.moved();
       setStep(1);
-      round.useSupport("walkthrough");
       chime(koda, "changed");
       return;
     }
@@ -268,9 +272,14 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({ params, 
       correct, given: multi ? `${q.intermediate},${value}` : String(value), expected: q.expected,
       errorKind: correct ? undefined : value === q.values[0] - q.values[1] && q.mode === "remove_start" ? "reversed" : "off_by_more",
       title: correct ? ts("story.rightTitle") : ts("story.readAgain"),
-      message: practising ? undefined : `${q.sentence} ${q.question} ${q.answer}.`,
+      message: practising ? undefined : correct ? `${q.sentence} ${q.question} ${q.answer}.` : teaching.retry,
     });
   };
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: q.mode === "compare_difference" ? [q.values[1], q.values[0]] : q.values,
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -286,29 +295,33 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({ params, 
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: step,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("story.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName="search" iconTone="cyan"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onStartOver={
-      !round.feedback && (built || step > 0) ? restart : undefined
+      !round.feedback && !teaching.walkthrough && (built || step > 0) ? restart : undefined
     }
     onExit={koda.ui.exit} recommendation={nextStep}
-    onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(`${q.sentence} ${q.question}`, speechRate(koda)); }}>
-    <div className="space-y-4">
+    onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(`${q.sentence} ${prompt}`, speechRate(koda)); }}>
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-4 sm:p-6 space-y-4`}>
         <p className="text-center text-lg sm:text-xl font-bold text-ink">{q.sentence}</p>
 
@@ -332,11 +345,9 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({ params, 
             </div>;
           })}
         </motion.div> : <div className="flex justify-center">
-          <button type="button" onClick={() => { setBuilt(true); round.useSupport("walkthrough"); chime(koda, "changed"); }}
+          <button type="button" onClick={() => { setBuilt(true); chime(koda, "changed"); }}
             className={`${TOUCH_TARGET} ${themeSystem.button("secondary", "md")}`}>{ts("story.drawBars")}</button>
         </div>}
-
-        <p className="text-center text-base font-black text-ink">{multi && step === 0 ? ts("story.firstQuestion", { who: q.scene.who.name }) : q.question}</p>
 
         {scaffold && !practising && <div className="text-center text-sm font-bold text-ink/60">
           {q.comparison
@@ -350,6 +361,6 @@ export const StoryBoard: React.FC<ActivityProps<StoryBoardParams>> = ({ params, 
         {choicesFor(target, q.id).map((value) => <button key={value} type="button" onClick={() => answer(value)}
           disabled={Boolean(round.feedback)} className={themeSystem.button("secondary", "choice")}>{value}</button>)}
       </div>
-    </div>
+    </div>}
   </SkillRound>;
 };

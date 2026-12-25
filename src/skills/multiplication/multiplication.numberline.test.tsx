@@ -18,7 +18,7 @@ const numberline = skill.activities.numberline;
 const line = (h: ActivityHarness): { made: number; step: number; on: number } => {
   const labels = h.screen.getAllByRole("img").map((el) => el.getAttribute("aria-label") ?? "");
   const found = labels
-    .map((label) => /^Number line: (\d+) hops of (\d+), on (\d+)$/.exec(label))
+    .map((label) => /^Number line: (\d+) hops of (\d+), on (\d+|\?)$/.exec(label))
     .find(Boolean);
   expect(found, `no number line on screen; saw ${JSON.stringify(labels)}`).toBeTruthy();
   return { made: Number(found![1]), step: Number(found![2]), on: Number(found![3]) };
@@ -93,12 +93,12 @@ describe("the hops are placed one at a time", () => {
     const h = render("skip_count", { steps: [5], hopRange: [3, 3] });
     await h.press("Hop back");
     expect(line(h).made).toBe(0);
-    expect(h.text()).toMatch(/already at the start/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     // The line runs one hop past the answer, so an overshoot is possible — and
     // exactly one hop of it, so a child cannot wander off the apparatus.
     for (let i = 0; i < 6; i += 1) await h.press("Hop forward");
     expect(line(h).made).toBe(4);
-    expect(h.text()).toMatch(/stops at 20/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     expect(h.koda.count("learning.answered"), "a refused hop was scored").toBe(0);
     h.unmount();
   });
@@ -110,8 +110,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     await h.press("Hop forward");
     await h.press("Land on 20");
     expect(h.koda.count("learning.answered")).toBe(0);
-    // The nudge names the live numbers, which is the §7 contract for this one.
-    expect(h.text()).toMatch(/you have made 1 hop of 5\. you need 4/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -128,12 +127,14 @@ describe("a move that is not allowed is refused, not scored", () => {
  * §12 trap 7: a skip count that never names its product has taught counting.
  */
 describe("the run is always named as a multiplication", () => {
-  it("says the product in the feedback, right or wrong", async () => {
+  it("says the product once the child has found it, and not before", async () => {
     for (const answer of ["Land on 20", "Land on 15"]) {
       const h = render("skip_count", { steps: [5], hopRange: [4, 4] });
       await hopTo(h, 4);
       await h.press(answer);
-      expect(h.text()).toMatch(/4 hops of 5 is 4 × 5 = 20\./);
+      const named = expect(h.text());
+      if (answer === "Land on 20") named.toMatch(/4 hops of 5 is 4 × 5 = 20\./);
+      else named.not.toMatch(/= 20/);
       h.unmount();
     }
   });
@@ -144,7 +145,8 @@ describe("the run is always named as a multiplication", () => {
     const said = h.koda.only("speech.say").map((call) => call.args[0] as string);
     expect(said).toContain("five");
     expect(said).toContain("ten");
-    expect(said).toContain("fifteen");
+    // The last landing is the answer, so it is the child's to say.
+    expect(said).not.toContain("fifteen");
     h.unmount();
   });
 
@@ -330,11 +332,10 @@ describe("spotting multiples", () => {
     const [, value, step] = /Is (\d+) a multiple of (\d+)\?/.exec(h.text())!;
     const truth = Number(value) % Number(step) === 0;
     expect(truth).toBe(expectMultiple);
-    // Answered the wrong way round on purpose: the explanation has to hold
-    // whether the child was right or not.
-    await h.press(truth ? /^No, / : /^Yes, /);
+    // The reason comes with a right answer. A miss gets the method, not the reason.
+    await h.press(truth ? /^Yes, / : /^No, /);
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
-    expect(report.correct).toBe(false);
+    expect(report.correct).toBe(true);
     expect(h.text()).toMatch(message);
     h.unmount();
     vi.restoreAllMocks();

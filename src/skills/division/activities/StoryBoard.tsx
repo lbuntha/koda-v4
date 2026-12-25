@@ -1,25 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-
+import React, { useState } from "react";
 import type { ActivityProps } from "../../types";
-import {
-  SkillRound,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import {
-  buildStoryQuestion,
-  type StoryMode,
-  type StoryQuestion,
-  type StorySetup,
-} from "../internal/data/divisionStory";
+import { composeHints, modeAt, openWith } from "../../kit";
+import { buildStoryQuestion, type StoryMode, type StoryQuestion, type StorySetup } from "../internal/data/divisionStory";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Answers, Story } from "../internal/ui/Answers";
+import { useDivisionRound } from "../internal/useDivisionRound";
+import { themeSystem } from "../../../lib/themeSystem";
 
 /**
  * Division in words, modelled before it is answered.
@@ -41,10 +27,10 @@ interface StoryParams {
   questionsPerRound?: number;
 }
 
-export function buildQuestion(params: StoryParams, index: number): StoryQuestion {
+export function buildQuestion(params: StoryParams, index: number, seen?: Set<string>): StoryQuestion {
   const setup: StorySetup = { ...params, ...params.question };
   const mode = modeAt<StoryMode>(setup, index + 1, "size_unknown");
-  return buildStoryQuestion(setup, mode, index);
+  return buildStoryQuestion(setup, mode, index, seen);
 }
 
 export const promptFor = (question: StoryQuestion): string => question.prompt;
@@ -103,219 +89,74 @@ function storyHintsRungs(question: StoryQuestion): string[] {
   }
 }
 
-export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda, onComplete, lesson }) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: StorySetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
+/** Told the size of one part: that part is drawn, and how many fit is the question. */
+const tellsSize = (mode: StoryMode) => mode === "count_unknown" || mode === "remainder_context" || mode === "times_comparison";
 
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1), [params]),
-    onComplete,
-  });
-  const question = round.question as StoryQuestion;
-
-  /** How many parts the child has cut the bar into. */
+export const StoryBoard: React.FC<ActivityProps<StoryParams>> = (props) => {
   const [cuts, setCuts] = useState(1);
-  const [refused, setRefused] = useState(false);
-
-  useEffect(() => {
-    if (!question) return;
-    setCuts(question.setsParts ? 1 : question.parts);
-    guide.stumbled();
-    setRefused(false);
-  }, [question]);
-
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : storyHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    target: -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
+  const play = useDivisionRound<StorySetup, StoryQuestion>(props, {
+    build: buildQuestion,
+    hints: storyHints,
+    title: td("story.title"),
+    icon: { iconName: "BookOpen", iconTone: "purple" },
+    spoken: (question) => `${question.story} ${question.prompt}`,
+    reset: () => setCuts(1),
   });
-
-  if (!question) return null;
-
+  const { question, busy } = play;
+  const { whole, values, mode, stated } = question;
   const modelled = !question.setsParts || cuts === question.parts;
-
-  const setCut = (next: number): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play("pop");
-    guide.stumbled();
-    setRefused(false);
-    setCuts(Math.max(1, Math.min(12, next)));
-  };
+  const kept = mode === "multi_step" ? stated[1] : 0;
 
   const answerWith = (value: number): void => {
     if (!modelled) {
-      guide.stumbled();
-      setRefused(true);
-      if (speechEnabled) {
-        void koda.speech.say(td("story.cutFirst"), {
-          rate: koda.config.get("speechRate", 1),
-        });
-      }
+      play.refuse();
+      play.guide.stumbled();
       return;
     }
-    const correct = value === question.answer;
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    round.submit({
-      correct,
-      given: String(value),
-      expected: question.expected,
-      title: correct ? td("yes") : td("strategy.notThatOne"),
-      message: correct
-        ? td("story.asked")
-        : question.mode === "times_comparison" && value === question.whole - question.whole / question.parts
-          ? td("story.howManyMore")
-          : td("story.readAgain"),
-    });
+    play.judge(value === question.answer, String(value), td("story.asked"));
   };
+  const cut = (by: 1 | -1) => (
+    <button type="button" onClick={() => { play.move(); setCuts(cuts + by); }}
+      disabled={busy || (by < 0 ? cuts <= 1 : cuts >= 12)} aria-label={td(by < 0 ? "story.fewer" : "story.more")}
+      className={themeSystem.button("secondary", "choice")}>{by < 0 ? "−" : "+"}</button>
+  );
+  const piece = "flex h-14 items-center justify-center text-lg font-bold";
 
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("story.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      iconName="BookOpen"
-      iconTone="purple"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              void koda.speech.say(`${question.story} ${promptFor(question)}`, {
-                rate: koda.config.get("speechRate", 1),
-              });
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        <p className="border-l-4 border-violet-400/60 px-4 py-1 text-left text-base leading-relaxed text-ink">
-          {question.story}
-        </p>
-
-        {question.values ? (
-          <div className="flex items-end justify-center gap-2" data-testid="bars">
-            {question.values.map((value, i) => (
-              <div key={i} className="flex flex-col items-center gap-1">
-                <div
-                  className="w-8 rounded-t bg-violet-400"
-                  style={{ height: `${(value / Math.max(...(question.values ?? [1]))) * 72 + 8}px` }}
-                />
-                <span className="text-xs text-muted">{value}</span>
-              </div>
+  return play.frame(<>
+    <Story>{question.story}</Story>
+    {values ? (
+      <div className="flex items-end justify-center gap-2" data-testid="bars">
+        {values.map((value, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            <div className="w-9 rounded-t bg-violet-500" style={{ height: `${(value / Math.max(...values)) * 72 + 8}px` }} />
+            <span className="text-base font-semibold text-ink">{value}</span>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div className="flex flex-col gap-1" data-testid="bar" dir="ltr">
+        <p className="text-center text-lg font-bold text-ink">{whole}</p>
+        <div className="flex gap-0.5 overflow-hidden rounded-xl">
+          {kept > 0 && <div className={`${piece} min-w-9 bg-surface-muted text-ink`} style={{ flexGrow: kept / whole }}>{kept}</div>}
+          <div className="flex min-w-0 gap-0.5" style={{ flexGrow: (whole - kept) / whole, flexBasis: 0 }}>
+            {Array.from({ length: cuts }, (_, i) => (
+              <div key={i} className={`${piece} flex-1 bg-violet-500 text-white`}>{question.setsParts && modelled ? "?" : ""}</div>
             ))}
           </div>
-        ) : (
-          <div className="flex flex-col gap-2" data-testid="bar">
-            <div className="flex gap-0.5 overflow-hidden rounded-xl">
-              {Array.from({ length: cuts }, (_, i) => (
-                <div
-                  key={i}
-                  className="flex h-12 flex-1 items-center justify-center bg-violet-400 text-xs font-semibold text-white"
-                >
-                  {cuts === question.parts && question.setsParts ? "?" : ""}
-                </div>
-              ))}
-            </div>
-            <p className="text-center text-xs text-muted">
-              {td("story.inParts", { whole: question.whole, count: cuts })}
-            </p>
+        </div>
+        {tellsSize(mode) && (
+          <div className={`${piece} min-w-9 rounded-xl bg-indigo-600 text-white`} style={{ width: `${(stated[1] / whole) * 100}%` }}>
+            {stated[1]}
           </div>
         )}
-
-        {question.setsParts ? (
-          <div className="flex justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCut(cuts - 1)}
-              disabled={cuts <= 1 || !!round.feedback}
-              aria-label={td("story.fewer")}
-              className="min-h-11 min-w-11 rounded-xl bg-surface text-lg text-ink shadow-sm disabled:opacity-30"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              onClick={() => setCut(cuts + 1)}
-              disabled={cuts >= 12 || !!round.feedback}
-              aria-label={td("story.more")}
-              className="min-h-11 min-w-11 rounded-xl bg-surface text-lg text-ink shadow-sm disabled:opacity-30"
-            >
-              +
-            </button>
-          </div>
-        ) : null}
-
-        {refused ? (
-          <p role="status" className="text-center text-sm text-muted">
-            {td("story.cutFirst")}
-          </p>
-        ) : null}
-
-        <div className="flex flex-wrap justify-center gap-3">
-          {question.choices.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => answerWith(value)}
-              disabled={!!round.feedback}
-              className="min-h-11 min-w-11 rounded-2xl bg-surface px-5 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-            >
-              {value}
-            </button>
-          ))}
-        </div>
       </div>
-    </SkillRound>
-  );
+    )}
+    {question.setsParts && <>
+      <p className="text-center text-base text-muted">{modelled ? td("story.onePart") : td("story.cutFirst")}</p>
+      <div className="flex justify-center gap-3">{cut(-1)}{cut(1)}</div>
+    </>}
+    <Answers values={question.choices} onPick={answerWith} disabled={busy} />
+  </>, cuts > 1);
 };
 
 /* -------------------------------------------------------------------------- */
@@ -367,7 +208,7 @@ export const figureFor = (question: StoryQuestion): React.ReactNode | null => {
     );
   }
 
-  const parts = question.setsParts ? question.parts : 1;
+  const parts = question.setsParts && question.mode !== "multi_step" ? question.parts : 1;
   const W = 240;
   return (
     <svg

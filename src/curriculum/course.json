@@ -2864,6 +2864,16 @@
       "lessons": [
         "counting-adventure/count-in-a-row"
       ]
+    },
+    {
+      "id": "u217",
+      "unitNumber": 217,
+      "title": "Unit 217: Division — The Rectangle Way",
+      "description": "Divide a big number with a rectangle, one easy part at a time",
+      "icon": "kit-target",
+      "lessons": [
+        "division/divide-with-a-rectangle"
+      ]
     }
   ]
 }

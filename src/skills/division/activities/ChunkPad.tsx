@@ -1,30 +1,22 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Undo2 } from "lucide-react";
-
 import type { ActivityProps } from "../../types";
+import { composeHints, modeAt, openWith } from "../../kit";
 import {
-  SkillRound,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import {
-  CHUNK_REFUSALS,
+  CHUNK_STEPS,
   buildChunkQuestion,
   chunkBlockedBecause,
   stepsThatFit,
-  type ChunkBlock,
   type ChunkMode,
   type ChunkQuestion,
   type ChunkSetup,
 } from "../internal/data/divisionChunk";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Slot } from "../internal/ui/Answers";
+import { NumberPad } from "../internal/ui/NumberPad";
+import { ChunkRows } from "../internal/ui/printed";
+import { useDivisionRound } from "../internal/useDivisionRound";
+import { themeSystem } from "../../../lib/themeSystem";
 
 /**
  * Take away lots you are sure of, and keep the tally.
@@ -76,235 +68,85 @@ function chunkHintsRungs(question: ChunkQuestion): string[] {
       );
 }
 
-export const ChunkPad: React.FC<ActivityProps<ChunkParams>> = ({ params, koda, onComplete, lesson }) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: ChunkSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
-
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-  const notation = koda.config.get("remainderNotation", "r");
-
-  const seen = useMemo(() => new Set<string>(), []);
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
-    onComplete,
-  });
-  const question = round.question as ChunkQuestion;
-
+export const ChunkPad: React.FC<ActivityProps<ChunkParams>> = (props) => {
+  const notation = props.koda.config.get("remainderNotation", "r");
   const [taken, setTaken] = useState<number[]>([]);
-  const [refused, setRefused] = useState<ChunkBlock>(null);
-
-  useEffect(() => {
-    if (!question) return;
-    setTaken([]);
-    setRefused(null);
-  }, [question]);
-
-
-  if (!question) return null;
-
-  const tally = taken.reduce((a, b) => a + b, 0);
-  const remaining = question.dividend - tally * question.divisor;
-  const block = chunkBlockedBecause(question, taken);
-  const fits = stepsThatFit(remaining, question.divisor);
-
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : chunkHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    /*
-     * The biggest chunk that still fits.
-     *
-     * Chunking is a technique for getting there in few steps, so pointing at
-     * the smallest that fits would be pointing at counting. `fits` is already
-     * ordered, so the largest is the one to reach for.
-     */
-    target: fits.length > 0 ? Math.max(...fits) : -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
+  const [typed, setTyped] = useState("");
+  const left = (question: ChunkQuestion) => question.dividend - taken.reduce((a, b) => a + b, 0) * question.divisor;
+  const play = useDivisionRound<ChunkSetup, ChunkQuestion>(props, {
+    build: buildQuestion,
+    hints: chunkHints,
+    title: td("chunk.title"),
+    icon: { iconName: "Minus", iconTone: "purple" },
+    reset: () => {
+      setTaken([]);
+      setTyped("");
+    },
+    clear: () => setTyped(""),
+    light: (question) => stepsThatFit(left(question), question.divisor)[0] ?? -1,
   });
-
-  const say = (text: string): void => {
-    if (!speechEnabled) return;
-    void koda.speech.say(text, { rate: koda.config.get("speechRate", 1) });
-  };
+  const { question, busy, guide } = play;
+  const { divisor, maxChunks } = question;
+  const remaining = left(question);
+  const done = chunkBlockedBecause(question, taken) === null;
 
   const take = (step: number): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play("pop");
-    if (koda.config.isEnabled("haptic_feedback", true)) koda.haptics.pulse("light");
-    setRefused(null);
-    setTaken((current) => [...current, step]);
-  };
-
-  const undo = (): void => {
-    setRefused(null);
-    setTaken((current) => current.slice(0, -1));
-  };
-
-  const finish = (): void => {
-    if (block) {
+    if (step * divisor > remaining || (maxChunks !== undefined && taken.length >= maxChunks)) {
+      play.refuse();
       guide.stumbled();
-      setRefused(block);
-      say(CHUNK_REFUSALS[block]);
       return;
     }
-    const correct = tally === question.quotient && remaining === question.remainder;
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    round.submit({
-      correct,
-      given: question.remainder === 0 ? String(tally) : `${tally} ${notation} ${remaining}`,
-      expected: question.expected,
-      title: correct ? td("yes") : td("notYet"),
-      message: correct
-        ? td("chunk.taken", { count: taken.length, steps: taken.join(" + "), d: question.divisor })
-        : td("chunk.countAgain"),
-    });
+    play.move();
+    setTaken([...taken, step]);
   };
 
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("chunk.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (taken.length > 0)
-          ? () => {
-              setTaken([]);
-              setRefused(null);
-            }
-          : undefined
-      }
-      iconName="Minus"
-      iconTone="purple"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              say(promptFor(question));
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        <div className="flex items-center justify-around rounded-2xl bg-surface p-3 text-center">
-          <div>
-            <p className="text-xs uppercase tracking-wide text-muted">{td("chunk.left")}</p>
-            <p data-testid="remaining" className="text-2xl font-bold text-ink">
-              {remaining}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wide text-muted">{td("chunk.lotsSoFar")}</p>
-            <p data-testid="tally" className="text-2xl font-bold text-emerald-600">
-              {tally}
-            </p>
-          </div>
-        </div>
-
-        {taken.length > 0 ? (
-          <ol className="flex flex-col gap-1 text-sm text-muted">
-            {taken.map((step, i) => (
-              <li key={`${step}-${i}`}>
-                − {step} × {question.divisor} = {step * question.divisor}
-              </li>
-            ))}
-          </ol>
-        ) : null}
-
-        <div className="flex flex-wrap justify-center gap-2">
-          {fits.map((step) => (
-            <button
-              key={step}
-              type="button"
-              onClick={() => take(step)}
-              disabled={!!round.feedback}
-              aria-label={`${td("chunk.takeLabel", { step, d: question.divisor })}${
-                guide.target === step ? td("chunk.next") : ""
-              }`}
-              className={`min-h-11 rounded-2xl bg-surface px-4 py-2 text-base font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500${guide.target === step ? ' ring-4 ring-indigo-500' : ''}`}
-            >
-              − {step} × {question.divisor}
-            </button>
-          ))}
-          {fits.length === 0 ? (
-            <p className="text-sm text-muted">{td("chunk.nothingFits")}</p>
-          ) : null}
-        </div>
-
-        {refused ? (
-          <p role="status" className="text-center text-sm text-muted">
-            {CHUNK_REFUSALS[refused]}
-          </p>
-        ) : null}
-
-        <div className="flex justify-center gap-2">
-          <button
-            type="button"
-            onClick={undo}
-            disabled={taken.length === 0 || !!round.feedback}
-            aria-label={td("chunk.undoLabel")}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl bg-surface px-4 py-2 text-sm font-semibold text-muted shadow-sm disabled:opacity-30"
-          >
-            <Undo2 className="h-4 w-4" aria-hidden="true" />
-            {td("undo")}
+  return play.frame(<>
+    <p className="text-center text-base text-muted">
+      {done ? td("chunk.howMany", { d: divisor }) : td("chunk.takeLots", { d: divisor })}
+    </p>
+    <div className="rounded-2xl bg-surface p-3 text-center">
+      <p className="text-base text-muted">{td("chunk.left")}</p>
+      <p data-testid="remaining" className="text-3xl font-bold tabular-nums text-ink">{remaining}</p>
+    </div>
+    {taken.length > 0 && (
+      <ol className="flex flex-col items-center gap-1 text-lg tabular-nums text-ink">
+        {taken.map((step, i) => <li key={`${step}-${i}`}>{step} × {divisor} = {step * divisor}</li>)}
+      </ol>
+    )}
+    {maxChunks !== undefined && !done && (
+      <p className="text-center text-base text-muted">{td("chunk.atMost", { max: maxChunks, count: taken.length })}</p>
+    )}
+    {!done && (
+      <div className="flex flex-wrap justify-center gap-2">
+        {CHUNK_STEPS.filter((step) => step * divisor <= question.dividend).map((step) => (
+          <button key={step} type="button" onClick={() => take(step)} disabled={busy}
+            aria-label={`${td("chunk.takeLabel", { step, d: divisor })}${guide.target === step ? td("chunk.next") : ""}`}
+            className={themeSystem.button("secondary", "md", `min-h-12 text-base${guide.target === step ? " ring-4 ring-indigo-500" : ""}`)}>
+            {step} × {divisor}
           </button>
-          <button
-            type="button"
-            onClick={finish}
-            disabled={taken.length === 0 || !!round.feedback}
-            className="min-h-11 rounded-2xl bg-violet-600 px-6 py-2 text-base font-bold text-white shadow-sm disabled:opacity-40"
-          >
-            {td("chunk.allOfThem")}
-          </button>
-        </div>
+        ))}
       </div>
-    </SkillRound>
-  );
+    )}
+    <div className="flex justify-center">
+      <button type="button" onClick={() => { play.move(); setTaken(taken.slice(0, -1)); setTyped(""); }}
+        disabled={taken.length === 0 || busy} aria-label={td("chunk.undoLabel")}
+        className={themeSystem.button("ghost", "md", "min-h-12")}>
+        <Undo2 aria-hidden="true" />
+        {td("undo")}
+      </button>
+    </div>
+    {/* Adding up the lots is the last step, and it is the child's. */}
+    {done && <>
+      <div className="flex justify-center">
+        <Slot value={typed} active label={td("chunk.lotsLabel", { value: typed || td("place.empty") })} onPick={() => undefined} disabled={busy} />
+      </div>
+      <NumberPad onDigit={(n) => setTyped((value) => (value.length >= 3 ? value : value + n))}
+        onBackspace={() => setTyped((value) => value.slice(0, -1))} disabled={busy} canSubmit={typed !== ""}
+        onSubmit={() => play.judge(Number(typed) === question.quotient,
+          question.remainder === 0 ? typed : `${typed} ${notation} ${remaining}`,
+          td("chunk.taken", { count: taken.length, steps: taken.join(" + "), d: divisor }))} />
+    </>}
+  </>, taken.length > 0);
 };
 
 /* -------------------------------------------------------------------------- */
@@ -325,3 +167,7 @@ export function methodFor(): string[] {
     td("chunk.method3"),
   ];
 }
+
+/** Rows to write each chunk and what it takes away. */
+export const figureFor = (question: ChunkQuestion): React.ReactNode =>
+  <ChunkRows rows={question.maxChunks ?? 4} divisor={question.divisor} label={td("figure.boxes")} />;

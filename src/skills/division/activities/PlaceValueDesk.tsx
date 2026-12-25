@@ -1,27 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-
+import React, { useState } from "react";
 import type { ActivityProps } from "../../types";
-import {
-  SkillRound,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import { NumberPad } from "../internal/ui/NumberPad";
-import {
-  buildPlaceQuestion,
-  placeSplit,
-  type PlaceMode,
-  type PlaceQuestion,
-  type PlaceSetup,
-} from "../internal/data/divisionPlace";
+import { composeHints, modeAt, openWith } from "../../kit";
+import { buildPlaceQuestion, type PlaceMode, type PlaceQuestion, type PlaceSetup } from "../internal/data/divisionPlace";
+import { placeSplit } from "../internal/data/divisionNumbers";
 import { listAnd, td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Slot } from "../internal/ui/Answers";
+import { NumberPad } from "../internal/ui/NumberPad";
+import { AreaBoxes, SumBoxes } from "../internal/ui/printed";
+import { useDivisionRound } from "../internal/useDivisionRound";
 
 /**
  * Division by place value — the year before the algorithm.
@@ -87,6 +73,8 @@ function placeHintsRungs(question: PlaceQuestion): string[] {
         td("place.hint.split2", { d: question.divisor }),
         td("place.hint.split3"),
       );
+    case "area_split":
+      return composeHints(td("place.hint.area1"), td("place.hint.area2", { d: question.divisor }), td("place.hint.area3"));
     default:
       return composeHints(
         td("place.hint.exchange1", { n: question.dividend, d: question.divisor }),
@@ -96,200 +84,89 @@ function placeHintsRungs(question: PlaceQuestion): string[] {
   }
 }
 
-export const PlaceValueDesk: React.FC<ActivityProps<PlaceParams>> = ({
-  params,
-  koda,
-  onComplete,
-  lesson,
-}) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: PlaceSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
+/** One box for each part, and one for the total where there is more than one. */
+const wantedIn = (question: PlaceQuestion): number[] =>
+  question.parts.length > 1 ? [...question.partQuotients, question.quotient] : question.partQuotients;
 
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-  const scaffoldEnabled = koda.config.isEnabled("inverse_scaffold", true);
-
-  const seen = useMemo(() => new Set<string>(), []);
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
-    onComplete,
-  });
-  const question = round.question as PlaceQuestion;
-
-  /** One typed quotient per part, and which slot the pad is filling. */
+export const PlaceValueDesk: React.FC<ActivityProps<PlaceParams>> = (props) => {
+  const scaffold = props.koda.config.isEnabled("inverse_scaffold", true);
   const [entries, setEntries] = useState<string[]>([]);
   const [slot, setSlot] = useState(0);
-
-  useEffect(() => {
-    if (!question) return;
-    setEntries(question.parts.map(() => ""));
-    setSlot(0);
-  }, [question]);
-
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : placeHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    /* The next empty answer box, in the order the chart reads. */
-    target: question ? entries.findIndex((e) => e === "") : -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
+  const play = useDivisionRound<PlaceSetup, PlaceQuestion>(props, {
+    build: buildQuestion,
+    hints: placeHints,
+    title: td("place.title"),
+    icon: { iconName: "Columns3", iconTone: "emerald" },
+    reset: (question) => {
+      setEntries(wantedIn(question).map(() => ""));
+      setSlot(0);
+    },
+    // The parts that were right stay, so the child looks again at the one that was not.
+    clear: (question) => {
+      const wanted = wantedIn(question);
+      const kept = entries.map((value, i) => (Number(value) === wanted[i] ? value : ""));
+      setEntries(kept);
+      setSlot(Math.max(0, kept.indexOf("")));
+    },
+    light: () => entries.indexOf(""),
   });
+  const { question, busy, guide, practising } = play;
+  const { parts, divisor } = question;
+  const wanted = wantedIn(question);
+  const area = question.mode === "area_split";
+  const write = (change: (value: string) => string) =>
+    setEntries((current) => current.map((value, i) => (i === slot ? change(value) : value)));
 
-  if (!question || entries.length !== question.parts.length) return null;
-
-  const running = entries.reduce((sum, value) => sum + (value === "" ? 0 : Number(value)), 0);
-  const complete = entries.every((value) => value !== "");
-
-  const digit = (n: number): void => {
-    setEntries((current) =>
-      current.map((value, i) => (i === slot ? (value.length >= 4 ? value : value + String(n)) : value)),
-    );
+  const box = (i: number) => {
+    const value = entries[i] ?? "";
+    const label = i < parts.length
+      ? td("place.slotLabel", { part: parts[i], d: divisor, value: value || td("place.empty") })
+      : td("place.altogether", { value: value || td("place.empty") });
+    return <Slot key={i} value={value} active={slot === i} lit={guide.target === i} disabled={busy}
+      label={`${label}${guide.target === i ? td("place.fillNext") : ""}`} onPick={() => setSlot(i)} />;
   };
-  const backspace = (): void => {
-    setEntries((current) => current.map((value, i) => (i === slot ? value.slice(0, -1) : value)));
-  };
+  const sums = parts.map((part, i) => `${part} ÷ ${divisor} = ${question.partQuotients[i]}`).join(", ");
 
-  const check = (): void => {
-    const correct =
-      running === question.quotient &&
-      entries.every((value, i) => Number(value) === question.partQuotients[i]);
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    round.submit({
-      correct,
-      given: entries.join(" + "),
-      expected: question.expected,
-      title: correct ? td("yes") : td("notYet"),
-      message: correct
-        ? question.parts.length > 1
-          ? td("place.together", {
-              sums: question.parts.map((p, i) => `${p} ÷ ${question.divisor} = ${question.partQuotients[i]}`).join(", "),
-              q: question.quotient,
-            })
-          : `${question.dividend} ÷ ${question.divisor} = ${question.quotient}.`
-        : running === question.quotient
-          ? td("place.partWrong")
-          : td("place.checkParts"),
-    });
-  };
-
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("place.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      onStartOver={
-        !round.feedback && (entries.some((e) => e !== ""))
-          ? () => {
-              setEntries(question.parts.map(() => ""));
-              setSlot(0);
-            }
-          : undefined
-      }
-      iconName="Columns3"
-      iconTone="emerald"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              void koda.speech.say(promptFor(question), { rate: koda.config.get("speechRate", 1) });
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        {question.parts.length > 1 && scaffoldEnabled && !practising ? (
-          <p className="text-center text-sm text-muted">
-            {question.placeSplitWorks
-              ? td("place.eachPlace")
-              : td("place.digitsDoNot", { parts: listAnd(question.parts.map(String)) })}
-          </p>
-        ) : null}
-
-        <div className="flex flex-col gap-2" data-testid="parts">
-          {question.parts.map((part, i) => (
-            <div key={part} className="flex items-center justify-center gap-2 text-lg text-ink">
-              <span className="min-w-24 text-right font-semibold">
-                {part} ÷ {question.divisor}
-              </span>
-              <span className="text-muted">=</span>
-              <button
-                type="button"
-                onClick={() => setSlot(i)}
-                aria-label={`${td("place.slotLabel", { part, d: question.divisor, value: entries[i] || td("place.empty") })}${
-                  guide.target === i ? td("place.fillNext") : ""
-                }`}
-                className={`min-h-11 min-w-16 rounded-xl border-2 px-3 py-1 font-bold ${
-                  slot === i ? "border-emerald-500 bg-surface" : "border-line/30 bg-surface"
-                }`}
-              >
-                {entries[i] || " "}
-              </button>
-            </div>
-          ))}
-        </div>
-
-        {question.parts.length > 1 ? (
-          <p className="text-center text-base font-semibold text-ink" data-testid="running">
-            {td("place.altogether", { value: complete ? running : "—" })}
-          </p>
-        ) : null}
-
-        <NumberPad
-          onDigit={digit}
-          onBackspace={backspace}
-          onSubmit={check}
-          disabled={!!round.feedback}
-          canSubmit={complete}
-        />
+  return play.frame(<>
+    {parts.length > 1 && !area && scaffold && !practising && (
+      <p className="text-center text-base text-muted">
+        {question.placeSplitWorks ? td("place.eachPlace") : td("place.digitsDoNot", { parts: listAnd(parts.map(String)) })}
+      </p>
+    )}
+    {area ? (
+      <div className="flex items-end gap-2" data-testid="parts" dir="ltr">
+        <span className="flex h-24 items-center text-2xl font-bold text-ink">{divisor}</span>
+        {parts.map((part, i) => (
+          <div key={part} className="flex min-w-20 flex-col items-center gap-2" style={{ flexGrow: part }}>
+            {box(i)}
+            <div className={`flex h-24 w-full items-center justify-center border-2 border-emerald-600 text-2xl font-bold text-ink ${
+              i % 2 ? "bg-cyan-500/15" : "bg-emerald-500/15"}`}>{part}</div>
+          </div>
+        ))}
       </div>
-    </SkillRound>
-  );
+    ) : (
+      <div className="flex flex-col gap-2" data-testid="parts">
+        {parts.map((part, i) => (
+          <div key={part} className="flex items-center justify-center gap-2 text-xl text-ink">
+            <span className="min-w-24 text-right font-semibold">{part} ÷ {divisor}</span>
+            <span className="text-muted">=</span>
+            {box(i)}
+          </div>
+        ))}
+      </div>
+    )}
+    {parts.length > 1 && (
+      <div className="flex items-center justify-center gap-2 text-lg font-semibold text-ink" data-testid="running">
+        {td("place.total")}
+        {box(parts.length)}
+      </div>
+    )}
+    <NumberPad onDigit={(n) => write((value) => (value.length >= 4 ? value : value + n))}
+      onBackspace={() => write((value) => value.slice(0, -1))} disabled={busy}
+      canSubmit={entries.length === wanted.length && entries.every(Boolean)}
+      onSubmit={() => play.judge(entries.every((value, i) => Number(value) === wanted[i]), entries.join(" + "),
+        parts.length > 1 ? td("place.together", { sums, q: question.quotient }) : `${sums}.`)} />
+  </>, entries.some(Boolean));
 };
 
 /* -------------------------------------------------------------------------- */
@@ -307,6 +184,7 @@ export function printedFor(question: PlaceQuestion): { text: string; answer: str
 }
 
 export function methodFor(question: PlaceQuestion): string[] {
+  if (question.mode === "area_split") return [td("place.method.area1"), td("place.method.area2"), td("place.method.area3")];
   /*
    * Branch on the mode, not on the question.
    *
@@ -324,3 +202,9 @@ export function methodFor(question: PlaceQuestion): string[] {
       ]
     : [td("place.method.tens1"), td("place.method.tens2")];
 }
+
+/** The rectangle with its parts, or a box for each sum; the tops and answers stay blank. */
+export const figureFor = (question: PlaceQuestion): React.ReactNode =>
+  question.mode === "area_split"
+    ? <AreaBoxes side={question.divisor} parts={question.parts} label={td("figure.rectangle")} />
+    : <SumBoxes sums={question.parts.map((part) => `${part} ÷ ${question.divisor}`)} total={question.parts.length > 1} label={td("figure.boxes")} />;

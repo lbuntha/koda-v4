@@ -1,31 +1,19 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-
+import React, { useMemo, useState } from "react";
 import type { ActivityProps } from "../../types";
+import { answerChoices, composeHints, modeAt, openWith } from "../../kit";
 import {
-  SkillRound,
-  answerChoices,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import { NumberPad } from "../internal/ui/NumberPad";
-import {
-  PAIR_REFUSALS,
   answerFor,
   buildRemainderQuestion,
   pairBlockedBecause,
-  type PairBlock,
   type RemainderMode,
   type RemainderQuestion,
   type RemainderSetup,
 } from "../internal/data/divisionRemainder";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Answers, Slot, Story } from "../internal/ui/Answers";
+import { NumberPad } from "../internal/ui/NumberPad";
+import { Dots } from "../internal/ui/printed";
+import { useDivisionRound } from "../internal/useDivisionRound";
 
 /**
  * The remainder: written down, bounded, and read for what it means.
@@ -34,9 +22,8 @@ import { useT } from "../../../lib/i18n";
  * rule, and — the part that decides whether any of it was worth doing — four
  * different right answers depending on what was asked.
  *
- * The `r < divisor` rule is a refusal, not a mark. A remainder that is too big
- * is an unfinished answer rather than a wrong one, and the difference is exactly
- * what level 23 has to get across.
+ * A remainder that is too big is an unfinished answer rather than a wrong one, so
+ * it makes a small sound and is not marked.
  */
 
 interface RemainderParams {
@@ -90,281 +77,79 @@ function remainderHintsRungs(question: RemainderQuestion): string[] {
     default:
       return composeHints(
         td("remainder.hint.story1"),
-        question.reading === "round-up"
-          ? td("remainder.hint.roundUp")
-          : question.reading === "the-remainder"
-            ? td("remainder.hint.theRemainder")
-            : td("remainder.hint.roundDown"),
+        td("remainder.readAgain"),
       );
   }
 }
 
-export const RemainderYard: React.FC<ActivityProps<RemainderParams>> = ({
-  params,
-  koda,
-  onComplete,
-  lesson,
-}) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: RemainderSetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
-
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-  const notation = koda.config.get("remainderNotation", "r");
-
-  const seen = useMemo(() => new Set<string>(), []);
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
-    onComplete,
-  });
-  const question = round.question as RemainderQuestion;
-
-  /** The two halves of a typed answer, and which one the pad is filling. */
+export const RemainderYard: React.FC<ActivityProps<RemainderParams>> = (props) => {
+  const notation = props.koda.config.get("remainderNotation", "r");
   const [quotient, setQuotient] = useState("");
   const [remainder, setRemainder] = useState("");
   const [slot, setSlot] = useState<"quotient" | "remainder">("quotient");
-  const [refused, setRefused] = useState<PairBlock>(null);
-
-  useEffect(() => {
-    if (!question) return;
+  const empty = () => {
     setQuotient("");
     setRemainder("");
     setSlot("quotient");
-    setRefused(null);
-  }, [question]);
-
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : remainderHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    /* Two boxes, filled in order: how many whole groups, then what is left. */
-    target: quotient === "" ? 0 : remainder === "" ? 1 : -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
+  };
+  const play = useDivisionRound<RemainderSetup, RemainderQuestion>(props, {
+    build: buildQuestion,
+    hints: remainderHints,
+    title: td("remainder.title"),
+    icon: { iconName: "Inbox", iconTone: "pink" },
+    spoken: (question) => (question.story ? `${question.story} ${question.prompt}` : question.prompt),
+    reset: empty,
+    clear: empty,
+    light: (question) => (!question.wantsPair ? -1 : quotient === "" ? 0 : remainder === "" ? 1 : -1),
   });
-
-  if (!question) return null;
-
-  const say = (text: string): void => {
-    if (!speechEnabled) return;
-    void koda.speech.say(text, { rate: koda.config.get("speechRate", 1) });
-  };
-  const chime = (correct: boolean): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-  };
-
-  const submit = (given: string, correct: boolean, message: string): void => {
-    chime(correct);
-    round.submit({ correct, given, expected: question.expected, title: correct ? td("yes") : td("notYet"), message });
-  };
-
-  const digit = (n: number): void => {
-    setRefused(null);
-    if (slot === "quotient") setQuotient((v) => (v.length >= 3 ? v : v + String(n)));
-    else setRemainder((v) => (v.length >= 2 ? v : v + String(n)));
-  };
-  const backspace = (): void => {
-    setRefused(null);
-    if (slot === "quotient") setQuotient((v) => v.slice(0, -1));
-    else setRemainder((v) => v.slice(0, -1));
-  };
+  const { question, busy, guide } = play;
+  const write = (change: (value: string) => string) => (slot === "quotient" ? setQuotient : setRemainder)(change);
 
   const submitPair = (): void => {
-    const block = pairBlockedBecause(question, quotient, remainder);
-    if (block) {
+    // Not wrong but unfinished: another whole group still fits in what is left.
+    if (pairBlockedBecause(question, quotient, remainder)) {
+      play.refuse();
       guide.stumbled();
-      setRefused(block);
-      say(PAIR_REFUSALS[block]);
       return;
     }
-    const correct = Number(quotient) === question.quotient && Number(remainder) === question.remainder;
-    submit(
+    play.judge(Number(quotient) === question.quotient && Number(remainder) === question.remainder,
       `${quotient} ${notation} ${remainder}`,
-      correct,
-      correct
-        ? td("remainder.pairRight", { q: question.quotient, d: question.divisor, r: question.remainder })
-        : td("remainder.pairWrong", { d: question.divisor }),
-    );
+      td("remainder.pairRight", { q: question.quotient, d: question.divisor, r: question.remainder }));
   };
-
-  const answerWith = (value: number): void => {
-    const wanted = answerFor(question, question.reading);
-    const correct = value === wanted;
-    submit(
-      String(value),
-      correct,
-      correct
-        ? td("remainder.asked")
-        : value === question.quotient && question.reading === "round-up"
-          ? td("remainder.oneMore")
-          : td("remainder.readAgain"),
-    );
-  };
-
-  const answerOption = (text: string): void => {
-    const correct = text === question.expected;
-    submit(text, correct, correct ? td("remainder.optionRight") : td("remainder.optionWrong"));
-  };
-
   const choices = useMemo(
     () => answerChoices(answerFor(question, question.reading), question.id, { min: 0 }),
     [question],
   );
+  const label = (key: string, value: string, lit: boolean) =>
+    `${td(key, { value: value || td("place.empty") })}${lit ? td("place.fillNext") : ""}`;
 
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("remainder.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      iconName="Inbox"
-      iconTone="pink"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              say(question.story ? `${question.story} ${promptFor(question)}` : promptFor(question));
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        {question.story ? (
-          <p className="border-l-4 border-rose-400/60 px-4 py-1 text-left text-base leading-relaxed text-ink">
-            {question.story}
-          </p>
-        ) : null}
-
-        {question.wrong ? (
-          <p className="rounded-2xl bg-surface px-4 py-3 text-center text-lg text-ink">
-            {td("remainder.somebodyWrote")}{" "}
-            <span className="font-bold">
-              {question.dividend} ÷ {question.divisor} = {question.wrong.quotient} {notation}{" "}
-              {question.wrong.remainder}
-            </span>
-          </p>
-        ) : null}
-
-        {question.wantsPair ? (
-          <>
-            <div className="flex items-center justify-center gap-3 text-2xl font-bold text-ink">
-              <button
-                type="button"
-                onClick={() => setSlot("quotient")}
-                aria-label={`${td("remainder.wholeLabel", { value: quotient || td("place.empty") })}${
-                  guide.target === 0 ? td("place.fillNext") : ""
-                }`}
-                className={`min-h-14 min-w-16 rounded-xl border-2 px-3 py-2 ${
-                  slot === "quotient" ? "border-indigo-500 bg-surface" : "border-line/30 bg-surface"
-                }`}
-              >
-                {quotient || " "}
-              </button>
-              <span className="text-base text-muted">{notation}</span>
-              <button
-                type="button"
-                onClick={() => setSlot("remainder")}
-                aria-label={`${td("remainder.leftLabel", { value: remainder || td("place.empty") })}${
-                  guide.target === 1 ? td("place.fillNext") : ""
-                }`}
-                className={`min-h-14 min-w-16 rounded-xl border-2 px-3 py-2 ${
-                  slot === "remainder" ? "border-rose-500 bg-surface" : "border-line/30 bg-surface"
-                }`}
-              >
-                {remainder || " "}
-              </button>
-            </div>
-
-            {refused ? (
-              <p role="status" className="text-center text-sm text-muted">
-                {PAIR_REFUSALS[refused]}
-              </p>
-            ) : null}
-
-            <NumberPad
-              onDigit={digit}
-              onBackspace={backspace}
-              onSubmit={submitPair}
-              disabled={!!round.feedback}
-              canSubmit={quotient !== "" && remainder !== ""}
-            />
-          </>
-        ) : question.options ? (
-          <div className="flex flex-col gap-2">
-            {question.options.map((text) => (
-              <button
-                key={text}
-                type="button"
-                onClick={() => answerOption(text)}
-                disabled={!!round.feedback}
-                className="min-h-11 rounded-2xl bg-surface px-4 py-3 text-center text-base font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-wrap justify-center gap-3">
-            {choices.map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => answerWith(value)}
-                disabled={!!round.feedback}
-                className="min-h-11 min-w-11 rounded-2xl bg-surface px-5 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-              >
-                {value}
-              </button>
-            ))}
-          </div>
-        )}
+  return play.frame(<>
+    {question.story && <Story>{question.story}</Story>}
+    {question.wrong && (
+      <p className="rounded-2xl bg-surface px-4 py-3 text-center text-lg text-ink">
+        {td("remainder.somebodyWrote")}{" "}
+        <span className="font-bold">
+          {question.dividend} ÷ {question.divisor} = {question.wrong.quotient} {notation} {question.wrong.remainder}
+        </span>
+      </p>
+    )}
+    {question.wantsPair ? <>
+      <div className="flex items-center justify-center gap-3">
+        <Slot value={quotient} active={slot === "quotient"} lit={guide.target === 0} disabled={busy}
+          label={label("remainder.wholeLabel", quotient, guide.target === 0)} onPick={() => setSlot("quotient")} />
+        <span className="text-lg text-muted">{notation}</span>
+        <Slot value={remainder} active={slot === "remainder"} lit={guide.target === 1} disabled={busy}
+          label={label("remainder.leftLabel", remainder, guide.target === 1)} onPick={() => setSlot("remainder")} />
       </div>
-    </SkillRound>
-  );
+      <NumberPad onDigit={(n) => write((value) => (value.length >= (slot === "quotient" ? 3 : 2) ? value : value + n))}
+        onBackspace={() => write((value) => value.slice(0, -1))} onSubmit={submitPair} disabled={busy}
+        canSubmit={quotient !== "" && remainder !== ""} />
+    </> : question.options
+      ? <Answers values={question.options} disabled={busy}
+        onPick={(text) => play.judge(text === question.expected, text, td("remainder.optionRight"))} />
+      : <Answers values={choices} disabled={busy}
+        onPick={(value) => play.judge(value === answerFor(question, question.reading), String(value), td("remainder.asked"))} />}
+  </>, quotient !== "" || remainder !== "");
 };
 
 /* -------------------------------------------------------------------------- */
@@ -399,3 +184,7 @@ export function methodFor(): string[] {
     td("remainder.method3"),
   ];
 }
+
+/** What there is to share out, for ringing into groups. */
+export const figureFor = (question: RemainderQuestion): React.ReactNode =>
+  <Dots count={question.dividend} label={td("figure.dots", { n: question.dividend })} />;

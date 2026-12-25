@@ -122,10 +122,10 @@ describe("the array is resized, not redrawn", () => {
     const h = render("build_array", { rowRange: [2, 2], colRange: [2, 2] });
     await h.press("Remove a row");
     expect(shape(h).rows).toBe(1);
-    expect(h.text()).toMatch(/at least one row/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     for (let i = 0; i < 14; i += 1) await h.press("Add a row");
     expect(shape(h).rows).toBe(12);
-    expect(h.text()).toMatch(/goes up to 12/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 });
@@ -186,7 +186,7 @@ describe("both equations are one answer", () => {
     await h.press(`${rows} × ${cols} = ${rows * cols}`);
     await h.press("Check");
     expect(h.koda.count("learning.answered"), "half an answer was scored").toBe(0);
-    expect(h.text()).toMatch(/you have chosen 1/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -208,7 +208,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     const h = render("build_array", { rowRange: [3, 3], colRange: [3, 3] });
     await h.press("9 squares");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/you need 3 rows of 3/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -216,7 +216,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     const h = render("commute", { rowRange: [2, 3], colRange: [4, 5] });
     await h.press("No — the same squares, just turned round.");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/turn the array before/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -225,7 +225,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     const { rows, cols } = shape(h);
     await h.press(`${rows * cols} squares`);
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/cut the array/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 });

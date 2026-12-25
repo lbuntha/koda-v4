@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
-import voice from "./voice.json";
+import voiceJson from "./voice.json";
 import lessons from "./lessons.json";
-import english from "./locales/en.json";
-
-/** An English line of the catalog, by its dotted key. */
-const line = (key: string): string =>
-  key.split(".").reduce<any>((node, part) => node?.[part], english) as string;
+import { skill } from ".";
 
 /**
  * The spoken inventory and the engines agree.
@@ -19,106 +13,18 @@ const line = (key: string): string =>
  * connection is a child tapping and hearing nothing.
  */
 
-/*
- * Every engine, not just the first one.
- *
- * Scoped to the folder rather than to a list of filenames, so a Phase that adds
- * an engine cannot quietly leave its spoken lines out of the inventory.
- */
-const activities = join(__dirname, "activities");
-const source = readdirSync(activities)
-  .filter((file) => file.endsWith(".tsx"))
-  .map((file) => readFileSync(join(activities, file), "utf8"))
-  .join("\n");
-
-/**
- * The spoken half of every `refuse`, read out of the engines' source.
- *
- * Walked rather than matched with one expression. Three call sites choose their
- * spoken line with a conditional — `count === undefined ? "…" : "…"` — and a
- * pattern expecting a single string literal simply did not see them, which is
- * the quiet half of a coverage check failing: it reports success over less than
- * it was asked to look at.
- */
-function spokenRefusals(text: string): string[] {
-  const lines: string[] = [];
-  for (let at = text.indexOf("refuse("); at !== -1; at = text.indexOf("refuse(", at + 1)) {
-    let depth = 0;
-    let end = at + "refuse(".length - 1;
-    for (; end < text.length; end += 1) {
-      if (text[end] === "(") depth += 1;
-      else if (text[end] === ")") {
-        depth -= 1;
-        if (depth === 0) break;
-      }
-    }
-    const inside = text.slice(at + "refuse(".length, end);
-    /*
-     * Only the second argument.
-     *
-     * The first is the written nudge, which names the numbers on screen and is
-     * never recorded; the second is the fixed line that is. Split at the
-     * top-level comma rather than taking every string in the call, or the
-     * written half is counted as something to record.
-     */
-    let split = -1;
-    let nested = 0;
-    let quote: string | null = null;
-    for (let i = 0; i < inside.length; i += 1) {
-      const ch = inside[i];
-      if (quote) {
-        if (ch === quote && inside[i - 1] !== "\\") quote = null;
-        continue;
-      }
-      if (ch === '"' || ch === "`" || ch === "'") quote = ch;
-      else if (ch === "(" || ch === "[" || ch === "{") nested += 1;
-      else if (ch === ")" || ch === "]" || ch === "}") nested -= 1;
-      else if (ch === "," && nested === 0) { split = i; break; }
-    }
-    if (split === -1) continue;
-    const spoken = inside.slice(split + 1);
-    // A conditional spoken line offers more than one; both are recorded.
-    lines.push(...[...spoken.replace(/\btm\("[\w.]+"\)/g, "").matchAll(/"([^"\\]*)"/g)].map((m) => m[1]).filter(Boolean));
-    // Lines now live in the catalog: `tm("table.tapCell")` is the English under that key.
-    lines.push(...[...spoken.matchAll(/\btm\("([\w.]+)"\)/g)].map((m) => line(m[1])));
-  }
-  return lines;
-}
+const voice: { phrases: string[] } = voiceJson;
 
 describe("the voice inventory matches what the engines say", () => {
-  it("declares every fixed line the engine speaks", () => {
-    const refusals = spokenRefusals(source);
-    expect(refusals.length, "the engine refuses moves out loud").toBeGreaterThan(5);
-    const declared = new Set(voice.phrases);
-    for (const line of refusals) {
-      expect(declared.has(line), `"${line}" is spoken but not declared in voice.json`).toBe(true);
-    }
-  });
-
-  it("declares nothing the engine never says", () => {
-    for (const phrase of voice.phrases) {
-      expect(new Set(spokenRefusals(source)).has(phrase), `"${phrase}" is declared but never spoken`).toBe(true);
-    }
-  });
-
-  /**
-   * The inventory and the engines are the same set, not merely overlapping.
-   *
-   * Phase 15's whole deliverable. The two checks above are each half of it —
-   * one that nothing spoken is undeclared, one that nothing declared is
-   * unspoken — and neither alone rules out a phrase that appears in the source
-   * as something other than a line the engine actually says.
+  /*
+   * A refused move answers with a sound, so no engine has a fixed line of its
+   * own. What is recorded is the teaching, listed by `voiceLines`.
    */
-  it("declares exactly the fixed lines the twelve engines speak, and no others", () => {
-    const spoken = new Set(spokenRefusals(source));
-    for (const phrase of voice.phrases) {
-      expect(spoken.has(phrase), `"${phrase}" is declared but no engine refuses with it`).toBe(true);
-    }
-    for (const line of spoken) {
-      expect(voice.phrases, `"${line}" is spoken but not declared`).toContain(line);
-    }
-    // And no line is declared twice, which would record it twice.
-    expect(new Set(voice.phrases).size).toBe(voice.phrases.length);
+  it("leaves the fixed lines to the teaching list", () => {
+    expect(voice.phrases).toEqual([]);
+    const lines = skill.voiceLines!("en");
+    expect(lines.length).toBeGreaterThan(300);
+    for (const { text } of lines) expect(text).not.toMatch(/skills\.|\{\w+\}/);
   });
 
   /*

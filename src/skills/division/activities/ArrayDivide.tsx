@@ -1,31 +1,19 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-
+import React, { useMemo, useState } from "react";
 import type { ActivityProps } from "../../types";
+import { answerChoices, composeHints, modeAt, openWith } from "../../kit";
 import {
-  SkillRound,
-  answerChoices,
-  composeHints,
-  guideSetup,
-  isPractice,
-  modeAt,
-  openWith,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import {
-  ARRAY_REFUSALS,
   arrayBlockedBecause,
   buildArrayQuestion,
   rowsOf,
-  type ArrayBlock,
   type ArrayMode,
   type ArrayQuestion,
   type ArraySetup,
 } from "../internal/data/divisionArray";
 import { TONE_CLASS } from "../internal/data/divisionTray";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Answers } from "../internal/ui/Answers";
+import { useDivisionRound } from "../internal/useDivisionRound";
+import { themeSystem } from "../../../lib/themeSystem";
 
 /**
  * The array, read as a division.
@@ -96,336 +84,92 @@ function arrayHintsRungs(question: ArrayQuestion): string[] {
   }
 }
 
-export const ArrayDivide: React.FC<ActivityProps<ArrayParams>> = ({
-  params,
-  koda,
-  onComplete,
-  lesson,
-}) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup: ArraySetup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
-
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-  const badgesEnabled = koda.config.isEnabled("counting_badges", true);
-
-  const seen = useMemo(() => new Set<string>(), []);
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback(
-      (index: number) => buildQuestion(params, index - 1, seen),
-      [params, seen],
-    ),
-    onComplete,
-  });
-  const question = round.question as ArrayQuestion;
-
-  /** Rows the child has made, and how many counters they have placed. */
+export const ArrayDivide: React.FC<ActivityProps<ArrayParams>> = (props) => {
+  const badges = props.koda.config.isEnabled("counting_badges", true);
   const [rows, setRows] = useState(0);
   const [placed, setPlaced] = useState(0);
-  const [refused, setRefused] = useState<ArrayBlock>(null);
 
-  useEffect(() => {
-    if (!question) return;
-    setRows(0);
-    setPlaced(0);
-    setRefused(null);
-  }, [question]);
-
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * `hints` is built once and handed to both — the Hint button shows it and
-   * the coach raises it — so a child meets one set of words however the help
-   * arrived. The switch decides whether it steps in by itself, never what the
-   * help looks like.
-   */
-  const copy = playCopy(params);
-  const hints = practising ? [] : arrayHints(question, copy.kidTip);
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    target: -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
+  const play = useDivisionRound<ArraySetup, ArrayQuestion>(props, {
+    build: buildQuestion,
+    hints: arrayHints,
+    title: td("array.title"),
+    icon: { iconName: "Grid3x3", iconTone: "indigo" },
+    reset: () => {
+      setRows(0);
+      setPlaced(0);
+    },
   });
-
-  if (!question) return null;
-
+  const { question, busy } = play;
   const fixedWidth = question.rowWidth !== undefined;
-  const block = arrayBlockedBecause(question, rows, placed);
+  const left = question.dividend - placed;
   const small = question.dividend > 40;
-
-  /*
-   * Where every placed counter sits.
-   *
-   * With a fixed row width the rows are as long as they are allowed to be and
-   * the last one is short — that short row is the remainder, and it is the whole
-   * picture level 11 is made of. With a fixed row *count*, the counters are
-   * shared out between the rows the way they were shared between plates at
-   * level 1, so an uneven total shows up as rows of different lengths.
-   */
   const layout: number[] = fixedWidth
     ? rowsOf(placed, question.rowWidth as number)
     : Array.from({ length: rows }, (_, i) => Math.floor(placed / rows) + (i < placed % rows ? 1 : 0));
 
-  const say = (text: string): void => {
-    if (!speechEnabled) return;
-    void koda.speech.say(text, { rate: koda.config.get("speechRate", 1) });
+  const changeRows = (by: 1 | -1): void => {
+    play.move();
+    setRows(rows + by);
+    // With no row left there is nowhere for the squares to be.
+    if (rows + by === 0) setPlaced(0);
   };
-  const tap = (): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play("pop");
-    if (koda.config.isEnabled("haptic_feedback", true)) koda.haptics.pulse("light");
+  const place = (count: number): void => {
+    if (!fixedWidth && rows === 0) return play.refuse();
+    play.move();
+    setPlaced(count);
   };
-
-  const addRow = (): void => {
-    tap();
-    setRefused(null);
-    setRows((n) => n + 1);
-  };
-  const removeRow = (): void => {
-    if (rows <= 0) return;
-    tap();
-    setRefused(null);
-    setRows((n) => n - 1);
-    setPlaced((n) => Math.min(n, question.dividend));
-  };
-  const place = (): void => {
-    if (placed >= question.dividend) return;
-    if (!fixedWidth && rows === 0) {
-      guide.stumbled();
-      setRefused("wrong-row-count");
-      say(ARRAY_REFUSALS["wrong-row-count"]);
-      return;
-    }
-    tap();
-    setRefused(null);
-    setPlaced((n) => n + 1);
-  };
-  const placeAll = (): void => {
-    if (!fixedWidth && rows === 0) {
-      guide.stumbled();
-      setRefused("wrong-row-count");
-      say(ARRAY_REFUSALS["wrong-row-count"]);
-      return;
-    }
-    tap();
-    setRefused(null);
-    setPlaced(question.dividend);
-  };
-
-  const submit = (given: string, correct: boolean, message: string): void => {
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    round.submit({ correct, given, expected: question.expected, title: correct ? td("yes") : td("notYet"), message });
-  };
-
   const answerWith = (value: number): void => {
-    if (block) {
-      guide.stumbled();
-      setRefused(block);
-      say(ARRAY_REFUSALS[block]);
+    if (arrayBlockedBecause(question, rows, placed)) {
+      play.refuse();
+      play.guide.stumbled();
       return;
     }
-    const correct = value === question.answer;
-    submit(
-      String(value),
-      correct,
-      correct
-        ? question.mode === "partial_row"
-          ? td("array.fullRows", { q: question.quotient, r: question.remainder })
-          : td("array.eachRow", { q: question.quotient })
-        : td("array.countAgain"),
-    );
+    play.judge(value === question.answer, String(value), question.mode === "partial_row"
+      ? td("array.fullRows", { q: question.quotient, r: question.remainder })
+      : td("array.eachRow", { q: question.quotient }));
   };
-
-  const answerPair = (value: string): void => {
-    const correct = value === question.expected;
-    submit(value, correct, correct ? td("array.bothTrue") : td("array.secondHalf"));
-  };
-
-  const choices = useMemo(
-    () => answerChoices(question.answer, question.id, { min: 1 }),
-    [question.answer, question.id],
+  const choices = useMemo(() => answerChoices(question.answer, question.id, { min: 1 }), [question]);
+  const square = (size: string, key: number) => <span key={key} className={`rounded ${size} ${TONE_CLASS[question.tone]}`} />;
+  const action = (label: string, words: string, onClick: () => void, off: boolean) => (
+    <button type="button" onClick={onClick} disabled={off || busy} aria-label={label}
+      className={themeSystem.button("secondary", "md", "min-h-12")}>{words}</button>
   );
 
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("array.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      iconName="Grid3x3"
-      iconTone="indigo"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              say(promptFor(question));
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-        {question.mode === "two_divisions" ? (
-          <>
-            <div
-              data-testid="array"
-              aria-label={td("array.rowsOfLabel", { d: question.divisor, q: question.quotient })}
-              className="mx-auto flex flex-col items-center gap-1 rounded-2xl bg-surface p-3"
-            >
-              {Array.from({ length: question.divisor }, (_, r) => (
-                <div key={r} className="flex gap-1">
-                  {Array.from({ length: question.quotient }, (_, c) => (
-                    <span key={c} className={`h-4 w-4 rounded ${TONE_CLASS[question.tone]}`} />
-                  ))}
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-col gap-2">
-              {(question.pairs ?? []).map((text) => (
-                <button
-                  key={text}
-                  type="button"
-                  onClick={() => answerPair(text)}
-                  disabled={!!round.feedback}
-                  className="min-h-11 rounded-2xl bg-surface px-4 py-3 text-center text-sm font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                >
-                  {text}
-                </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="text-center text-sm text-muted">
-              {td("array.stillToPlace", { left: question.dividend - placed })}
-              {fixedWidth ? null : ` · ${td("array.rows", { count: rows })}`}
-            </p>
+  if (question.pairs) return play.frame(<>
+    <div data-testid="array" aria-label={td("array.rowsOfLabel", { d: question.divisor, q: question.quotient })}
+      className="mx-auto flex flex-col items-center gap-1 rounded-2xl bg-surface p-3">
+      {Array.from({ length: question.divisor }, (_, r) => (
+        <div key={r} className="flex gap-1">{Array.from({ length: question.quotient }, (_, c) => square("h-5 w-5", c))}</div>
+      ))}
+    </div>
+    <Answers values={question.pairs} disabled={busy}
+      onPick={(value) => play.judge(value === question.expected, value, td("array.bothTrue"))} />
+  </>);
 
-            <div
-              data-testid="array"
-              aria-label={td("array.arrayLabel", { rows, placed })}
-              className="mx-auto flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-surface p-3"
-            >
-              {layout.map((count, r) => (
-                <div key={r} className="flex items-center gap-1">
-                  {Array.from({ length: count }, (_, c) => (
-                    <span
-                      key={c}
-                      className={`rounded ${small ? "h-3 w-3" : "h-4 w-4"} ${TONE_CLASS[question.tone]}`}
-                    />
-                  ))}
-                  {badgesEnabled && count > 0 ? (
-                    <span className="pl-2 text-xs text-muted">{count}</span>
-                  ) : null}
-                </div>
-              ))}
-              {layout.length === 0 ? (
-                <span className="text-sm text-muted">{td("array.nothingPlaced")}</span>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap justify-center gap-2">
-              {fixedWidth ? null : (
-                <>
-                  <button
-                    type="button"
-                    onClick={addRow}
-                    disabled={!!round.feedback}
-                    aria-label={td("array.addRow")}
-                    className="min-h-11 rounded-2xl bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm"
-                  >
-                    {td("array.plusRow")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={removeRow}
-                    disabled={rows === 0 || !!round.feedback}
-                    aria-label={td("array.removeRow")}
-                    className="min-h-11 rounded-2xl bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm disabled:opacity-30"
-                  >
-                    {td("array.minusRow")}
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={place}
-                disabled={placed >= question.dividend || !!round.feedback}
-                aria-label={td("array.placeOne")}
-                className="min-h-11 rounded-2xl bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm disabled:opacity-30"
-              >
-                {td("array.placeOne")}
-              </button>
-              <button
-                type="button"
-                onClick={placeAll}
-                disabled={placed >= question.dividend || !!round.feedback}
-                aria-label={td("array.placeRest")}
-                className="min-h-11 rounded-2xl bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm disabled:opacity-30"
-              >
-                {td("array.placeRest")}
-              </button>
-            </div>
-
-            {refused ? (
-              <p role="status" className="text-center text-sm text-muted">
-                {ARRAY_REFUSALS[refused]}
-              </p>
-            ) : null}
-
-            <div className="flex flex-wrap justify-center gap-3">
-              {choices.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => answerWith(value)}
-                  disabled={!!round.feedback}
-                  className="min-h-11 min-w-11 rounded-2xl bg-surface px-5 py-3 text-lg font-bold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </SkillRound>
-  );
+  return play.frame(<>
+    <p className="text-center text-base text-muted">
+      {td("array.stillToPlace", { left })}
+      {!fixedWidth && ` · ${td("array.rows", { count: rows })}`}
+    </p>
+    <div data-testid="array" aria-label={td("array.arrayLabel", { rows, placed })}
+      className="mx-auto flex min-h-20 flex-col items-start justify-center gap-1 rounded-2xl bg-surface p-3">
+      {layout.map((count, r) => (
+        <div key={r} className="flex min-h-4 items-center gap-1">
+          {Array.from({ length: count }, (_, c) => square(small ? "h-4 w-4" : "h-5 w-5", c))}
+          {/* Counting along a row is the last step, so the number goes once all are placed. */}
+          {badges && count > 0 && left > 0 && <span className="pl-2 text-sm text-muted">{count}</span>}
+        </div>
+      ))}
+      {layout.length === 0 && <span className="text-base text-muted">{td("array.nothingPlaced")}</span>}
+    </div>
+    <div className="flex flex-wrap justify-center gap-2">
+      {!fixedWidth && action(td("array.addRow"), td("array.plusRow"), () => changeRows(1), rows >= 12)}
+      {!fixedWidth && action(td("array.removeRow"), td("array.minusRow"), () => changeRows(-1), rows === 0)}
+      {action(td("array.placeOne"), td("array.placeOne"), () => place(placed + 1), left <= 0)}
+      {action(td("array.placeRest"), td("array.placeRest"), () => place(question.dividend), left <= 0)}
+    </div>
+    <Answers values={choices} onPick={answerWith} disabled={busy} />
+  </>, rows > 0 || placed > 0);
 };
 
 /* -------------------------------------------------------------------------- */

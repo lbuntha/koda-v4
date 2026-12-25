@@ -58,7 +58,7 @@ describe("total_and_side — the row count is given", () => {
     const answer = h.buttons().find((b) => /^\d+$/.test(b));
     if (answer) await h.press(answer);
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toContain("Make the number of rows the question asked for.");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "a refusal is heard").toBe("error");
     h.unmount();
   });
 

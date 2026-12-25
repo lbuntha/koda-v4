@@ -1,18 +1,11 @@
-import React, { useCallback, useMemo } from "react";
-
+import React from "react";
 import type { ActivityProps } from "../../types";
-import {
-  SkillRound,
-  composeHints,
-  guideSetup,
-  isPractice,
-  playCopy,
-  useGuide,
-  useSkillRound,
-} from "../../kit";
-import { drawQuotient, shuffle, type Quotient } from "../internal/data/divisionNumbers";
+import { composeHints } from "../../kit";
+import { drawQuotient, sumKey, shuffle, withoutRepeat, type Quotient } from "../internal/data/divisionNumbers";
 import { td } from "../internal/i18n";
-import { useT } from "../../../lib/i18n";
+import { Answers } from "../internal/ui/Answers";
+import { SumBoxes } from "../internal/ui/printed";
+import { useDivisionRound } from "../internal/useDivisionRound";
 
 /**
  * Which route, and why.
@@ -101,6 +94,7 @@ export const ROUTES: readonly Route[] = [
 ] as const;
 
 export interface StrategyQuestion {
+  mode: "compare_paths";
   id: string;
   taskKind: string;
   prompt: string;
@@ -115,7 +109,7 @@ export interface StrategyQuestion {
   fitting: string[];
 }
 
-export function buildQuestion(_params: StrategyParams, index: number): StrategyQuestion {
+export function buildQuestion(_params: StrategyParams, index: number, seen?: Set<string>): StrategyQuestion {
   /*
    * Drawn until at least one route fits and at least one does not.
    *
@@ -123,6 +117,7 @@ export function buildQuestion(_params: StrategyParams, index: number): StrategyQ
    * route suits cannot be answered. The search is bounded and falls back to a
    * question that is known to have both.
    */
+  const draw = (): Quotient => {
   let value: Quotient = { dividend: 96, divisor: 4, quotient: 24, remainder: 0, meaning: "share" };
   for (let attempt = 0; attempt < 200; attempt += 1) {
     const drawn = drawQuotient({ divisorRange: [2, 12], quotientRange: [4, 90], dividendRange: [20, 999], remainder: "never" });
@@ -132,7 +127,9 @@ export function buildQuestion(_params: StrategyParams, index: number): StrategyQ
       break;
     }
   }
-
+  return value;
+  };
+  const value = seen ? withoutRepeat(draw, sumKey, seen) : draw();
   const fitting = ROUTES.filter((r) => r.fits(value.dividend, value.divisor));
   const notFitting = ROUTES.filter((r) => !r.fits(value.dividend, value.divisor));
   const offered = shuffle([
@@ -143,6 +140,7 @@ export function buildQuestion(_params: StrategyParams, index: number): StrategyQ
   return {
     id: `division-strategy-${index}-${value.dividend}-${value.divisor}`,
     taskKind: "division_compare_paths",
+    mode: "compare_paths",
     prompt: td("strategy.prompt", { n: value.dividend, d: value.divisor }),
     expected: fitting.map((r) => r.id).join(" | "),
     itemCount: offered.length,
@@ -156,137 +154,24 @@ export function buildQuestion(_params: StrategyParams, index: number): StrategyQ
 
 export const promptFor = (question: StrategyQuestion): string => question.prompt;
 
-export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({
-  params,
-  koda,
-  onComplete,
-  lesson,
-}) => {
-  // Re-render when the language changes: every line below reads the catalog.
-  useT();
-  const setup = useMemo(() => ({ ...params, ...params.question }), [params]);
-  const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 5;
+const strategyHints = (_question: StrategyQuestion, kidTip?: string): string[] =>
+  composeHints(kidTip ?? td("strategy.hint1"), td("strategy.hint2"), td("strategy.hint3"));
 
-  const speechEnabled = koda.config.isEnabled("audio_speech", true);
-  const soundEnabled = koda.config.isEnabled("sound_chimes", true);
-
-  const round = useSkillRound({
-    koda,
-    totalQuestions: total,
-    levelNumber: lesson?.levelNumber ?? 1,
-    /*
-     * Nothing is read to the child when a round opens.
-     *
-     * The opening line exists because a five-year-old cannot read the
-     * instruction. This skill starts at seven, and reading the question aloud
-     * to a reader takes the reading out of the question — which in levels 49
-     * to 55 is most of the work. The speaker button is still there for a child
-     * who needs it; it is pull, not push. See `voice.json`.
-     */
-    intro: undefined,
-    resumable: practising,
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1), [params]),
-    onComplete,
+export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = (props) => {
+  const play = useDivisionRound<NonNullable<StrategyParams["question"]>, StrategyQuestion>(props, {
+    build: buildQuestion,
+    hints: strategyHints,
+    title: td("strategy.title"),
+    icon: { iconName: "Route", iconTone: "indigo" },
+    reset: () => undefined,
   });
-  const question = round.question as StrategyQuestion;
-
-  if (!question) return null;
-
-  const choose = (id: string): void => {
-    const route = ROUTES.find((r) => r.id === id);
-    const correct = question.fitting.includes(id);
-    if (soundEnabled && koda.sound.isEnabled()) koda.sound.play(correct ? "success" : "error");
-    if (koda.config.isEnabled("haptic_feedback", true)) {
-      if (correct) koda.haptics.success();
-      else koda.haptics.pulse("error");
-    }
-    round.submit({
-      correct,
-      given: id,
-      expected: question.expected,
-      title: correct ? td("strategy.works") : td("strategy.notThatOne"),
-      message:
-        correct && route
-          ? route.why(question.dividend, question.divisor)
-          : td("strategy.doesNotSuit"),
-    });
-  };
-
-  /*
-   * The coach: the same ladder, offered rather than waited for.
-   *
-   * The rungs were written inline in the JSX here, which is why this engine
-   * alone never read the lesson's own `kidTip` — it had nowhere to put it.
-   */
-  const copy = playCopy(params);
-  const hints = practising
-    ? []
-    : composeHints(
-        copy.kidTip ?? td("strategy.hint1"),
-        td("strategy.hint2"),
-        td("strategy.hint3"),
-      );
-  const guideCfg = guideSetup(params);
-  const guided =
-    !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
-  const guide = useGuide({
-    koda,
-    enabled: guided,
-    setup: guideCfg,
-    questionId: question.id,
-    rungs: hints,
-    target: -1,
-    progress: 0,
-    done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
-    useSupport: round.useSupport,
-  });
-
-  return (
-    <SkillRound
-      koda={koda}
-      lesson={lesson}
-      fallbackTitle={td("strategy.title")}
-      round={round}
-      totalQuestions={total}
-      prompt={promptFor(question)}
-      onExit={() => koda.ui.exit()}
-      hints={hints}
-      guide={practising ? undefined : guide}
-      guideMethod={copy.stepByStep}
-      iconName="Route"
-      iconTone="indigo"
-      onReadAloud={
-        practising || !speechEnabled
-          ? undefined
-          : () => {
-              round.useSupport("audio_replay");
-              void koda.speech.say(promptFor(question), { rate: koda.config.get("speechRate", 1) });
-            }
-      }
-    >
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-2">
-        <p className="text-center text-3xl font-bold text-ink">
-          {question.dividend} ÷ {question.divisor}
-        </p>
-        {question.offered.map((id) => {
-          const route = ROUTES.find((r) => r.id === id);
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => choose(id)}
-              disabled={!!round.feedback}
-              className="min-h-11 rounded-2xl bg-surface px-4 py-3 text-left text-base font-semibold text-ink shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            >
-              {route?.label ?? id}
-            </button>
-          );
-        })}
-      </div>
-    </SkillRound>
-  );
+  const { question, busy } = play;
+  const { dividend, divisor } = question;
+  return play.frame(<>
+    <p className="text-center text-3xl font-bold text-ink">{dividend} ÷ {divisor}</p>
+    <Answers values={question.offered} label={routeLabel} disabled={busy}
+      onPick={(id) => play.judge(question.fitting.includes(id), id, ROUTES.find((route) => route.id === id)!.why(dividend, divisor))} />
+  </>);
 };
 
 /** Kept for the worksheet adapter; the picker draws its own routes. */
@@ -321,3 +206,7 @@ export function methodFor(): string[] {
     td("strategy.method3"),
   ];
 }
+
+/** An easier sum to write in place of this one. */
+export const figureFor = (question: StrategyQuestion): React.ReactNode =>
+  <SumBoxes sums={[`${question.dividend} ÷ ${question.divisor}`]} label={td("figure.boxes")} />;

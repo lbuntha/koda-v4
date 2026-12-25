@@ -8,9 +8,8 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
-import { quietWhenPractising } from "../../kit/practice";
 import { drawProduct, shuffle, withoutRepeat } from "../internal/data/multiplicationNumbers";
 import {
   fittingStrategies,
@@ -19,10 +18,11 @@ import {
   type StrategyId,
 } from "../internal/data/strategyPool";
 import { chime } from "../internal/data/multiplicationSound";
+import { OpenRectangle } from "../internal/ui/printed";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { ADJUSTMENT, EACH, GROUPS, NEUTRAL, PRODUCT } from "../internal/data/multiplicationPalette";
 import { TOUCH_TARGET } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
 
@@ -152,7 +152,7 @@ export function methodFor(_question: StrategyQuestion): string[] | null {
 }
 
 /** There is no picture of a choice. */
-export const figureFor = (): React.ReactNode | null => null;
+export const figureFor = (question: StrategyQuestion): React.ReactNode => <OpenRectangle across={question.a} down={question.b} label={tm("strategy.figureLabel", { a: question.a, b: question.b })} />;
 
 /* -------------------------------------------------------------------------- */
 /* Hints                                                                       */
@@ -180,37 +180,17 @@ export function strategyHints(
 
 export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: StrategySetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: StrategySetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
-  const total = setup.questionsPerRound ?? 6;
+  const total = setup.questionsPerRound ?? 5;
 
   const hapticsEnabled = koda.config.isEnabled("haptic_feedback", true);
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
   const speechEnabled = koda.config.isEnabled("audio_speech", true);
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
-  const speakAloud = (text: string) => {
-    if (!koda.config.isEnabled("audio_speech", true)) return;
-    void koda.speech.say(text, speechRate(koda)).catch(() => {});
-  };
-  const speak = quietWhenPractising(speakAloud, practising);
-  const refuse = (written: string, spoken: string) => {
-    nudge.refuse(written);
-    speak(spoken);
-    /*
-     * A refused move is this engine already knowing the move was wrong.
-     *
-     * What it never did was notice a child doing it repeatedly, which is the
-     * difference between a slip and not having the technique. Safe to call a
-     * coach declared further down: this only ever runs from a handler, long
-     * after the render that created it.
-     */
-    guide.stumbled();
-  };
 
   const round = useSkillRound({
     koda,
@@ -219,7 +199,7 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({ params
     intro: practising ? undefined : copy.audioPrompt,
     resumable: practising,
     /* `useSkillRound` counts from one; `buildQuestion` counts from zero. */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as StrategyQuestion;
@@ -229,8 +209,7 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({ params
   useEffect(() => {
     if (!question) return;
     setChosen(undefined);
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   if (!question) return null;
 
@@ -242,9 +221,17 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({ params
     if (round.feedback || chosen) return;
     const strategy = strategyById(id);
     if (!strategy.fits(a, b)) {
-      /* Not a wrong answer — a route that cannot be carried out. Nothing is
-         scored, and the reason is arithmetic rather than preference. */
-      refuse(`${strategy.why(a, b)}`, tm("strategy.refuseSay"));
+      /* The way does not suit these numbers. That is the whole question, so it
+         is an answer that missed, and the child looks at the numbers again. */
+      chime(koda, "wrong");
+      if (hapticsEnabled) koda.haptics.pulse("error");
+      round.submit({
+        correct: false,
+        given: strategy.label,
+        expected: question.expected,
+        title: tm("strategy.missTitle"),
+        message: practising ? undefined : teaching.retry,
+      });
       return;
     }
     setChosen(id);
@@ -270,6 +257,9 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({ params
    * help looks like.
    */
   const hints = practising ? [] : strategyHints(question, copy.kidTip, { chosen });
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -278,11 +268,12 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({ params
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: chosen === undefined ? 0 : 1,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -301,12 +292,15 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({ params
       iconName="sparkles"
       iconTone="purple"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         <p className="text-4xl font-black tabular-nums sm:text-5xl">
           <span className={GROUPS.text}>{a}</span>
@@ -354,6 +348,7 @@ export const StrategyPicker: React.FC<ActivityProps<StrategyParams>> = ({ params
           </div>
         )}
       </div>
+      </>}
     </SkillRound>
   );
 };

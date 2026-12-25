@@ -11,20 +11,23 @@ import {
   stagger,
   useSkillRound,
   useSpokenFinish,
-  type PracticeSetup,
+  type Pace, type PracticeSetup,
   type RoundQuestion,
   answerChoices,
+  preferInterests,
   guideSetup,
   useGuide,
 } from "../../kit";
 import { SvgAsset } from "../../../assets/svg";
 import { themeSystem } from "../../../lib/themeSystem";
 import { COUNTABLES, type Countable } from "../internal/data/subtractionAssets";
-import { DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
+import { REMOVED_PART, WHOLE, DIFFERENCE } from "../internal/data/subtractionPalette";
 import { COUNT_BADGE, HELD, REMOVED, SCENE, TOKEN_COMPACT, ZONE } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import {
   differenceKey,
   drawDifference,
@@ -113,7 +116,7 @@ export const buildQuestion = (setup: TraySetup, index: number, seen: Set<string>
     taskKind: `subtract_${mode}`,
     mode,
     ...drawn,
-    asset: pick(COUNTABLES),
+    asset: pick(preferInterests(COUNTABLES, (item) => item.interests, { skillId: "subtraction" })),
     expected: mode === "equation_match"
       ? `${drawn.minuend} − ${drawn.subtrahend} = ${drawn.difference}`
       : String(drawn.difference),
@@ -163,15 +166,33 @@ export const methodFor = (q: TrayQuestion): string[] => {
   }
 };
 
+/** The group in black dots, or the two groups in rows to match. The child crosses out. */
+export const figureFor = (q: TrayQuestion): React.ReactNode => {
+  if (q.minuend === 0) return null;
+  const rows = q.mode === "match_groups" ? [q.minuend, q.subtrahend]
+    : Array.from({ length: Math.ceil(q.minuend / 10) }, (_, row) => Math.min(10, q.minuend - row * 10));
+  const cell = 20;
+  const width = Math.max(...rows) * cell;
+  return <svg viewBox={`0 0 ${width} ${rows.length * cell}`} width={width} height={rows.length * cell} role="img"
+    aria-label={ts(q.mode === "match_groups" ? "tray.figureMatch" : "tray.figure", { a: q.minuend, b: q.subtrahend })} className="text-slate-900">
+    {rows.map((count, row) => Array.from({ length: count }, (_, i) => <circle key={`${row}-${i}`} cx={i * cell + cell / 2} cy={row * cell + cell / 2} r="7"
+      fill={q.mode === "match_groups" && row === 1 ? "none" : "currentColor"} stroke="currentColor" strokeWidth="1.5" />))}
+  </svg>;
+};
+
 /** Four near misses, ordered by the question so they cannot be learned by position. */
 export const choicesFor = (answer: number, seed: string): number[] => answerChoices(answer, seed);
 
-export const equationChoicesFor = (q: TrayQuestion): string[] => shuffle([
-  `${q.minuend} − ${q.subtrahend} = ${q.difference}`,
-  `${q.minuend} + ${q.subtrahend} = ${q.difference}`,
-  `${q.minuend} − ${q.subtrahend} = ${q.difference + 1}`,
-  `${q.subtrahend} − ${q.minuend} = ${q.difference}`,
-]);
+/** Four different equations, one of them right. `5 − 5` used to be offered twice. */
+export const equationChoicesFor = ({ minuend: a, subtrahend: b, difference: d }: TrayQuestion): string[] => shuffle(
+  [...new Set([
+    `${a} − ${b} = ${d}`,
+    `${a} + ${b} = ${d}`,
+    `${a} − ${b} = ${d + 1}`,
+    `${b} − ${a} = ${d}`,
+    `${a} + ${b} = ${a}`,
+  ])].slice(0, 4),
+);
 
 export function trayHints(q: TrayQuestion, state: {
   removed: number;
@@ -268,7 +289,7 @@ const Hand: React.FC<{ total: number; up: number; onToggle: (n: number) => void 
       const n = i + 1;
       const raised = n <= up;
       return <motion.button key={n} type="button" onClick={() => onToggle(n)} aria-label={ts(raised ? "tray.fingerRaised" : "tray.fingerLowered", { n })} aria-pressed={raised}
-        className={`w-11 min-h-20 rounded-t-full border-2 ${raised ? `${WHOLE.solid} border-violet-300` : "h-12 self-end bg-surface border-line opacity-55"}`}
+        className={`w-12 rounded-t-full border-2 ${raised ? `h-20 ${WHOLE.solid} border-violet-300` : "h-12 self-end bg-surface border-line opacity-55"}`}
         whileTap={{ scale: 0.9 }} transition={SPRING.tap} />;
     })}
   </div>
@@ -277,7 +298,7 @@ const Hand: React.FC<{ total: number; up: number; onToggle: (n: number) => void 
 export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: TraySetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<TraySetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const copy = playCopy(params);
   const practising = isPractice(setup);
@@ -289,7 +310,6 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
   const [countValue, setCountValue] = useState<number>(0);
   const [fingersUp, setFingersUp] = useState<number>(0);
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const finishing = useSpokenFinish({ floorMs: setup.settleMs });
 
   const round = useSkillRound({
@@ -298,8 +318,8 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
     totalQuestions,
     levelNumber: lesson?.levelNumber ?? 1,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => {
       void koda.progress.nextStep().then((value) => setNextStep(value));
       onComplete(result);
@@ -315,8 +335,7 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
     setPairs(0);
     setCountValue(q.minuend);
     setFingersUp(q.minuend);
-    nudge.clear();
-  }, [q.id, q.minuend, finishing, nudge.clear]);
+  }, [q.id, q.minuend, finishing]);
 
   /*
    * Put the work back the way this question started.
@@ -334,7 +353,6 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
     setPairs(0);
     setCountValue(q.minuend);
     setFingersUp(q.minuend);
-    nudge.clear();
   };
 
 
@@ -367,19 +385,20 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
       expected: q.expected,
       errorKind: correct ? undefined : "off_by_more",
       title: correct ? ts("tray.rightTitle") : ts("tray.lookOnce"),
-      message: practising ? undefined : message,
+      message: practising ? undefined : correct ? message : teaching.retry,
     });
   };
   const choose = (value: number) => submit(String(value), value === q.difference, ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }));
 
   const take = (i: number) => {
-    if (stateFor(i) !== undefined) guide.stumbled();
-    else guide.moved();
     if (round.feedback || removed.includes(i)) return;
+    // Taking more than the question names is the mistake this board can see.
     if (removed.length >= q.subtrahend) {
-      nudge.refuse(ts("tray.refuseEnough", { b: q.subtrahend }));
+      refuse(koda);
+      guide.stumbled();
       return;
     }
+    guide.moved();
     setRemoved((items) => [...items, i]);
     feedback("tap");
     if (speaks) void koda.speech.say(ts("tray.saidTakeOne"), speechRate(koda));
@@ -408,7 +427,7 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
 
   const pairBottom = (i: number) => {
     if (selectedTop === undefined) {
-      nudge.refuse(ts("tray.refuseMatch"));
+      refuse(koda);
       return;
     }
     if (i < pairs) return;
@@ -465,6 +484,11 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
     </div>
   );
 
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: [q.minuend, q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip, onReturn: restart,
+  });
+
   /*
    * The coach: the same ladder, offered rather than waited for.
    *
@@ -479,10 +503,11 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     /*
      * The next object to act on: the first one still untouched.
      *
@@ -502,25 +527,28 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
      */
     progress: removed.length + counted.length + pairs + (q.minuend - fingersUp),
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound
     koda={koda} lesson={lesson} fallbackTitle={ts("tray.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName={ICONS[q.mode]} iconTone="purple"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onStartOver={
-      !round.feedback && (removed.length > 0 || counted.length > 0 || pairs > 0 || selectedTop !== undefined) ? restart : undefined
+      !round.feedback && !teaching.walkthrough && (removed.length > 0 || counted.length > 0 || pairs > 0 || selectedTop !== undefined) ? restart : undefined
     }
     onExit={koda.ui.exit}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}
     recommendation={nextStep}
   >
-    <div className="space-y-4">
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-4 sm:p-6 min-h-[230px] flex flex-col items-center justify-center gap-4`}>
         {q.mode === "remove" && wholeTokens("take")}
         {q.mode === "separate" && separationModel}
@@ -541,12 +569,13 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
           </div>
         </div>}
 
-        {q.mode === "equation_match" && <div className="flex items-center gap-1 sm:gap-5 max-w-full">
-          <div className={`rounded-2xl px-2 py-2 sm:px-4 sm:py-3 ${WHOLE.soft} text-center`}><strong className={`text-3xl sm:text-4xl ${WHOLE.text}`}>{q.minuend}</strong><div className="text-[9px] sm:text-xs font-bold">{ts("tray.started")}</div></div>
-          <span className="text-2xl sm:text-4xl font-black text-ink/30">−</span>
-          <div className={`rounded-2xl px-2 py-2 sm:px-4 sm:py-3 ${REMOVED_PART.soft} text-center`}><strong className={`text-3xl sm:text-4xl ${REMOVED_PART.text}`}>{q.subtrahend}</strong><div className="text-[9px] sm:text-xs font-bold">{ts("tray.removed")}</div></div>
-          <span className="text-2xl sm:text-4xl font-black text-ink/30">=</span>
-          <div className={`rounded-2xl px-2 py-2 sm:px-4 sm:py-3 ${DIFFERENCE.soft} text-center`}><strong className={`text-3xl sm:text-4xl ${DIFFERENCE.text}`}>{q.difference}</strong><div className="text-[9px] sm:text-xs font-bold">{ts("tray.remains")}</div></div>
+        {/* The picture only. Printing the numbers here printed the answer. */}
+        {q.mode === "equation_match" && <div className="flex flex-wrap justify-center gap-2 max-w-[430px]">
+          {Array.from({ length: q.minuend }, (_, i) => <Token key={i} asset={q.asset} badges={false}
+            label={i < q.subtrahend
+              ? ts("tray.tokenState", { one: q.asset.one, n: i + 1, state: ts("tray.state.removed") })
+              : ts("tray.token", { one: q.asset.one, n: i + 1 })}
+            state={i < q.subtrahend ? "removed" : undefined} />)}
         </div>}
 
         {q.mode === "count_back" && <div className="flex flex-col items-center gap-5">
@@ -569,10 +598,13 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
         }} />}
 
         {showsDifference && (removed.length > 0 || counted.length > 0 || pairs > 0) && <div aria-live="polite" className={`text-3xl font-black tabular-nums ${DIFFERENCE.text}`}>
-          {q.mode === "remainder" ? counted.length : q.mode === "match_groups" ? q.minuend - pairs : q.minuend - removed.length}
+          {q.mode === "remainder" ? counted.length
+            // On the last move this number is the answer, and finding it is the child's part.
+            : (q.mode === "match_groups" ? pairs : removed.length) === q.subtrahend && round.feedback?.status !== "correct" ? "?"
+              : q.minuend - (q.mode === "match_groups" ? pairs : removed.length)}
           <span className="ml-2 text-xs uppercase tracking-wide text-ink/50">{ts(q.mode === "match_groups" ? "tray.unmatched" : "tray.remain")}</span>
         </div>}
-        {scaffold && !practising && q.mode === "separate" && <div className={`${ZONE} ${REMOVED_PART.soft} text-sm font-bold`}>{ts("tray.moveMore", { left: q.subtrahend - removed.length })}</div>}
+        {scaffold && !practising && q.mode === "separate" && <div className={`${ZONE} ${REMOVED_PART.soft} text-sm font-bold`}>{removed.length >= q.subtrahend ? ts("countLeft") : ts("tray.moveMore", { left: q.subtrahend - removed.length })}</div>}
       </div>
 
       {(q.mode === "remove" || q.mode === "separate") && removed.length > 0 && !round.feedback && <div className="flex justify-center">
@@ -585,17 +617,17 @@ export const RemoveTray: React.FC<ActivityProps<RemoveTrayParams>> = ({ params, 
       {q.mode === "count_back" && <div className="flex justify-center"><motion.button type="button" onClick={countBack} disabled={Boolean(round.feedback) || countValue === q.difference} className={themeSystem.button("primary", "lg")} whileTap={{ scale: 0.92 }}>{ts("tray.countBackOne")}</motion.button></div>}
 
       {q.mode === "fingers" && <div className="flex justify-center"><motion.button type="button" onClick={() => {
-        if (fingersUp === q.minuend) { nudge.refuse(ts("tray.refuseLower", { b: q.subtrahend })); return; }
+        if (fingersUp === q.minuend) { refuse(koda); return; }
         choose(fingersUp);
       }} className={themeSystem.button("primary", "lg")} whileTap={{ scale: 0.92 }}>{ts("check")}</motion.button></div>}
 
       {q.mode === "equation_match" && <div className="flex flex-wrap justify-center gap-2.5">
-        {equationChoices.current.get(q.id)!.map((value) => <button key={value} type="button" onClick={() => submit(value, value === q.expected, ts("tray.equals", { a: q.minuend, b: q.subtrahend, difference: q.difference }))} disabled={Boolean(round.feedback)} className={themeSystem.button("secondary", "choice")}>{value}</button>)}
+        {equationChoices.current.get(q.id)!.map((value) => <button key={value} type="button" onClick={() => submit(value, value === q.expected, ts("tray.equals", { a: q.minuend, b: q.subtrahend, difference: q.difference }))} disabled={Boolean(round.feedback)} className={`${themeSystem.button("secondary", "lg")} min-h-14 text-xl tabular-nums`}>{value}</button>)}
       </div>}
 
       {((q.mode === "remove" || q.mode === "separate") && ready || q.mode === "match_groups" && pairs === q.subtrahend || q.mode === "subtract_zero" || q.mode === "subtract_all" || q.mode === "subtract_one") && <div className="flex flex-wrap justify-center gap-2.5">
         {answerChoices.map((value) => <button key={value} type="button" onClick={() => choose(value)} disabled={Boolean(round.feedback)} className={themeSystem.button("secondary", "choice")}>{value}</button>)}
       </div>}
-    </div>
+    </div>}
   </SkillRound>;
 };

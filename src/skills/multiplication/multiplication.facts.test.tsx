@@ -144,11 +144,12 @@ describe("every question is the ladder's own arithmetic", () => {
 /* -------------------------------------------------------------------------- */
 
 describe("turning the helper card over is a support, never an answer", () => {
-  it("files a support and scores nothing", async () => {
+  it("shows the helper and scores nothing", async () => {
     const h = render("fives", { partnerRange: [8, 8] });
     await h.press(/^Turn over the helper card/);
     expect(h.koda.count("learning.answered"), "the helper was scored as an answer").toBe(0);
-    expect(h.koda.count("learning.supportUsed")).toBe(1);
+    // Turning the card is this lesson's own step, so it is not marked as help.
+    expect(h.koda.count("learning.supportUsed")).toBe(0);
     // And the card now says the fact and the move to make with it.
     expect(h.text()).toMatch(/10 × 8 = 80/);
     expect(h.text()).toMatch(/halve it/i);
@@ -301,8 +302,8 @@ describe("known_fact asks for a route before it asks for an answer", () => {
           accepted += 1;
           break;
         }
-        // Still on the row: the press must have said why, and scored nothing.
-        expect(h.text()).toMatch(/no single move gets from it to/);
+        // Still on the row: the press must have been refused, and scored nothing.
+        expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
         refusals += 1;
       }
       expect(h.koda.count("learning.answered"), "a route was scored as an answer").toBe(0);
@@ -351,7 +352,7 @@ describe("the wrong answers are the ones this strategy produces", () => {
     expect(offered, "the helper's product is never among the choices").toBeGreaterThan(0);
   });
 
-  it("names the helper when a child stops at it", async () => {
+  it("does not say the last step when a child stops at the helper", async () => {
     // Nine sixes, from ten sixes take one away. Answering 60 is the whole
     // strategy minus its last step, and deserves better than "not quite".
     const h = render("subtract_a_group", { drivers: [9], partnerRange: [6, 6] });
@@ -359,8 +360,7 @@ describe("the wrong answers are the ones this strategy produces", () => {
     await h.press("60");
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
     expect(report.correct).toBe(false);
-    expect(h.text()).toMatch(/60 is 10 × 6/);
-    expect(h.text()).toMatch(/take one 6 away/i);
+    expect(h.text(), "a miss gave the answer away").not.toMatch(/60 is 10 × 6/);
     h.unmount();
   });
 
@@ -485,8 +485,7 @@ describe("the worksheet prints all ten modes", () => {
           }
         }
         expect(facts.worksheet!.method!(question)!.length).toBeGreaterThan(1);
-        // Facts are already written arithmetic; there is nothing to draw.
-        expect(facts.worksheet!.figure!(question)).toBeNull();
+        expect(facts.worksheet!.figure!(question)).toBeTruthy();
       }
     }
   });

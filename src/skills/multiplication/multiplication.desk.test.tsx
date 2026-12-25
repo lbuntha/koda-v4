@@ -125,11 +125,11 @@ describe("the digits move, one column at a time", () => {
     const h = render("times_ten_hundred", { valueRange: [34, 34], scales: [100] });
     await h.press("Move the digits back to the right");
     expect(deskReads(h)).toBe(34);
-    expect(h.text()).toMatch(/back where they started/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     // 34 → 340 → 3400 fills the desk; a fourth column would fall off it.
     for (let i = 0; i < 4; i += 1) await h.press("Move the digits one place left");
     expect(deskReads(h)).toBe(3400);
-    expect(h.text()).toMatch(/no room to move them any further/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     expect(h.koda.count("learning.answered"), "a refused move was scored").toBe(0);
     h.unmount();
   });
@@ -155,7 +155,7 @@ describe("the digits move, one column at a time", () => {
     const h = render("times_ten_hundred", { valueRange: [34, 34], scales: [10] });
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/move the digits first/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -211,20 +211,20 @@ describe("the count and the column are both the answer", () => {
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean; given?: string });
     expect(report.correct).toBe(false);
     expect(report.given).toBe("90");
-    expect(h.text()).toMatch(/9 hundreds, which is 900/);
+    expect(h.text(), "a miss gave the answer away").not.toMatch(/9 hundreds, which is 900/);
     h.unmount();
   });
 
   it("refuses a check with only half an answer", async () => {
     const h = render("multiples_of_ten", { digitRange: [3, 4] });
     await h.press("Check");
-    expect(h.text()).toMatch(/choose how many first/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     expect(h.koda.count("learning.answered")).toBe(0);
 
     const first = h.buttons().find((l) => /^\d+ of them$/.test(l))!;
     await h.press(first);
     await h.press("Check");
-    expect(h.text()).toMatch(/choose which column/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     expect(h.koda.count("learning.answered")).toBe(0);
     h.unmount();
   });

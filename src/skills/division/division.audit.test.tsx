@@ -32,11 +32,11 @@ import { buildQuestion as buildStrategy } from "./activities/StrategyPicker";
 const ICON_TONES = ["amber", "cyan", "indigo", "purple", "pink", "emerald"];
 
 describe("§0 — the rules that leave no trace", () => {
-  it("numbers levels 1 to 68 with no gap and no collision", () => {
+  it("numbers levels 1 to 69 with no gap and no collision", () => {
     const levels = skill.lessons
       .map((l) => (l.params as { level: number }).level)
       .sort((a, b) => a - b);
-    expect(levels).toEqual(Array.from({ length: 68 }, (_, i) => i + 1));
+    expect(levels).toEqual(Array.from({ length: 69 }, (_, i) => i + 1));
   });
 
   it("uses only icon tones the host actually renders", () => {
@@ -112,16 +112,21 @@ describe("every activity a lesson names actually exists", () => {
 
 describe("every declared feature changes something", () => {
   // premium_lessons is read by src/lib/premiumLessons.ts, as for every skill that charges.
-  it("declares eight, and no more than it uses", () => {
+  it("declares the shared switches and its own two", () => {
     expect(skill.features.map((f) => f.id).sort()).toEqual([
+      "adaptive_questions",
       "audio_speech",
       "counting_badges",
+      "find_your_start",
+      "follow_interests",
       "guide_coach",
       "guide_voice",
       "haptic_feedback",
       "inverse_scaffold",
+      "learn_together",
       "premium_lessons",
       "sound_chimes",
+      "step_context_tags",
     ]);
   });
 

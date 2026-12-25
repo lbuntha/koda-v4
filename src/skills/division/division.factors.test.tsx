@@ -107,12 +107,14 @@ describe("factor_pairs — every one of them", () => {
     }
   });
 
-  it("says how many are left rather than which", async () => {
+  it("keeps the right ones after a miss and names none that are missing", async () => {
     const h = renderActivity(lab, { params: { question: { mode: "factor_pairs" } } });
     const one = h.buttons().find((b) => b === "1");
     if (one) await h.press(one);
     await h.press("That is all of them");
-    expect(h.text()).toMatch(/still to find|does not go/);
+    await h.press("Try again");
+    expect(h.screen.getByRole("button", { name: "1" }).getAttribute("aria-pressed")).toBe("true");
+    expect(h.text()).not.toContain("All of them:");
     h.unmount();
   });
 });

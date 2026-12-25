@@ -63,6 +63,9 @@ const LADDERS: Record<string, (q: never) => string[]> = {
   strategy: (q) => strategyHints(q, {} as never),
 };
 
+HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+HTMLDialogElement.prototype.close ??= function () { this.open = false; };
+
 const teaching = skill.lessons.filter(
   (l) => !(l.params as { question?: { practice?: boolean } }).question?.practice,
 );
@@ -186,15 +189,15 @@ describe("every subtraction engine coaches the same way", () => {
       h.unmount();
     });
 
-    it(`${engine}: the Hint button opens that same panel`, () => {
+    it(`${engine}: the example button opens a worked example`, () => {
       const h = renderActivity(skill.activities[engine], {
         params: lesson.params as Record<string, unknown>,
         level: 1,
       });
       act(() => {
-        h.screen.getByRole("button", { name: /^Hint$/ }).click();
+        h.screen.getByRole("button", { name: /^Learn with an example$/ }).click();
       });
-      expect(h.text(), `${engine} answered Hint with something else`).toContain("Koda is helping");
+      expect(h.screen.getByRole("dialog").textContent, `${engine} opened something else`).toContain("Solution");
       h.unmount();
     });
   }

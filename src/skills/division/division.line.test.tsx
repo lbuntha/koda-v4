@@ -27,7 +27,10 @@ const hopAndAnswer = async (h: ActivityHarness): Promise<void> => {
     await h.press(hop);
   }
   const label = h.screen.getByTestId("line").getAttribute("aria-label") ?? "";
-  const hops = Number(/(\d+) hops made/.exec(label)?.[1] ?? "0");
+  // The count stops being shown once it is the answer, so work it out from the sum.
+  expect(label).toContain("? hops made");
+  const [total, size] = (/Start at (\d+) and hop back (\d+)/.exec(h.text()) ?? []).slice(1).map(Number);
+  const hops = total / size;
   await h.press(String(hops));
 };
 
@@ -87,14 +90,15 @@ describe("count_hops — the hops, not the landing", () => {
     }
   });
 
-  it("tells a child which number they gave when they give the landing", async () => {
+  it("marks the landing wrong without saying the count", async () => {
     const h = renderActivity(line, {
       params: { question: { mode: "count_hops", divisorRange: [3, 3], quotientRange: [4, 4] } },
     });
     const q = h.screen.getByTestId("line");
     expect(q).toBeTruthy();
     await h.press("12");
-    expect(h.text()).toContain("That is a number you landed on");
+    expect((h.koda.only("learning.answered")[0].args[0] as { correct: boolean }).correct).toBe(false);
+    expect(h.text()).not.toContain("goes into 12 exactly");
     h.unmount();
   });
 });

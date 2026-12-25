@@ -15,11 +15,11 @@
  * *question* is the variable.
  */
 
-import { catalogRecord, td } from "../i18n";
+import { td } from "../i18n";
 import {
   drawQuotient,
   pick,
-  quotientKey,
+  sumKey,
   shuffle,
   withoutRepeat,
   type Quotient,
@@ -127,6 +127,16 @@ export interface RemainderQuestion {
   options?: string[];
 }
 
+/** Every reading once, in an order a child cannot learn, before any comes back. */
+function nextReading(index: number, seen?: Set<string>): Reading {
+  if (!seen) return READINGS[index % READINGS.length];
+  const used = [...seen].filter((key) => key.startsWith("reading:"));
+  const round = Math.floor(used.length / READINGS.length);
+  const reading = pick(READINGS.filter((one) => !seen.has(`reading:${round}:${one}`)));
+  seen.add(`reading:${round}:${reading}`);
+  return reading;
+}
+
 export function buildRemainderQuestion(
   setup: RemainderSetup,
   mode: RemainderMode,
@@ -143,9 +153,9 @@ export function buildRemainderQuestion(
   };
 
   const draw = () => drawQuotient(spec);
-  const value = seen ? withoutRepeat(draw, quotientKey, seen) : draw();
+  const value = seen ? withoutRepeat(draw, sumKey, seen) : draw();
   const id = `division-${mode}-${index}-${value.dividend}-${value.divisor}`;
-  const reading: Reading = mode === "record" || mode === "too_big" ? "both" : READINGS[index % READINGS.length];
+  const reading: Reading = mode === "record" || mode === "too_big" ? "both" : nextReading(index, seen);
 
   const base = {
     id,
@@ -224,7 +234,7 @@ export type PairBlock = "remainder-too-big" | "incomplete" | null;
  *
  * Refused rather than marked wrong, and for the reason level 23 exists: a
  * remainder that is not smaller than the divisor is not a wrong answer, it is an
- * unfinished one. Saying so is the teaching; a cross is not.
+ * unfinished one. The activity makes a small sound and waits.
  */
 export function pairBlockedBecause(
   question: RemainderQuestion,
@@ -235,8 +245,3 @@ export function pairBlockedBecause(
   if (Number(remainder) >= question.divisor) return "remainder-too-big";
   return null;
 }
-
-export const PAIR_REFUSALS: Record<Exclude<PairBlock, null>, string> = catalogRecord("remainder.refusals", [
-  "remainder-too-big",
-  "incomplete",
-]);

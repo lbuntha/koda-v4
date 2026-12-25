@@ -23,7 +23,6 @@
     "20": "twenty"
   },
   "and": "{a} and {b}",
-  "or": "{a} or {b}",
   "count": "{n} {noun}",
   "places": {
     "1": "ones",
@@ -102,10 +101,11 @@
     "hintTook": "You took one route. Look at the other one beside it — did it need fewer steps?",
     "hintLook": "Look at {a} and {b}. Is either even, or next to a square?",
     "hintMore": "More than one fits. A route fits when its move suits these numbers.",
-    "refuseSay": "That one does not work here.",
     "worksTitle": "That route works",
     "worksMessage": "{route} — and {a} × {b} = {product}.",
-    "another": "Another route that also works"
+    "another": "Another route that also works",
+    "missTitle": "Look at the numbers",
+    "figureLabel": "A rectangle {a} by {b} to split"
   },
   "cast": {
     "actors": {
@@ -300,22 +300,20 @@
     "groupsOf": "{rows} groups of {cols}",
     "sticks": "{count} sticks of ten",
     "said": "{a} times {b} is {product}.",
-    "notHelp": "{a} × {b} = {product} is a real fact, but no single move gets from it to {x} × {y}.",
-    "notHelpSay": "That one does not help.",
     "rightTitle": "That is the fact!",
     "shortTitle": "Nearly — one move short",
     "wrongTitle": "Not quite",
     "shortMessage": "{value} is {a} × {b}. {adjustment}",
     "rightMessageHelpers": "{line}, so {a} × {b} = {product}.",
     "rightMessage": "{a} × {b} = {product}.",
-    "typeFirst": "Type a number first.",
     "turnOver": "Turn over the helper card, {a} times {b}",
     "iKnow": "I know {a} × {b}",
     "yourAnswer": "Your answer",
     "check": "Check",
     "use": "Use {a} times {b}",
     "hideTable": "Hide the times table",
-    "showTable": "Show the times table"
+    "showTable": "Show the times table",
+    "figureLabel": "{a} rows of {b} dots"
   },
   "table": {
     "title": "Times Table",
@@ -343,13 +341,9 @@
     "hintSquare1": "A square number is a number times itself: {a} rows of {a}.",
     "hintSquare2": "Follow row {a} across until it meets column {a}. That cell is on the diagonal.",
     "hintPairs1": "The partner of {a} × {b} has the same two numbers the other way round.",
-    "hintPairs2": "Look in row {b}, and go across to column {a}.",
+    "hintPairs2": "Swap them: the row number becomes the column number.",
     "hintFind1": "One finger on row {a}, one on column {b}. Slide them together.",
     "hintFind2": "Slide them together. The answer is the cell where they meet.",
-    "stayRow": "This hunt is the {a} times row. That cell is in row {row}.",
-    "stayRowSay": "Stay in the row.",
-    "alreadyShaded": "That is the cell already shaded. Its partner is the other way round.",
-    "alreadyShadedSay": "That is the one you were given.",
     "twinTitle": "That is its twin",
     "notTwinTitle": "Not its twin",
     "twinMessage": "{a} × {b} and {b} × {a} both hold {product}. They sit either side of the diagonal.",
@@ -357,8 +351,6 @@
     "notCellTitle": "Not that cell",
     "squareMessage": "{a} × {a} = {product}. Squares sit on the diagonal.",
     "meetMessage": "Row {a} and column {b} meet at {product}. Row {b}, column {a} holds it too.",
-    "tapFirst": "Tap the answers that fit the rule first.",
-    "tapCell": "Tap a cell first.",
     "huntRightTitle": "Every one of them",
     "huntWrongTitle": "Not the whole set",
     "huntAll": "All {count} of them.",
@@ -366,11 +358,12 @@
     "rightTitle": "That is it",
     "wrongTitle": "Not quite",
     "answerLine": "{a} × {b} = {product}.",
-    "typeFirst": "Type a number first.",
     "rowsOf": "{a} rows of {a}",
     "yourAnswer": "Your answer",
     "check": "Check",
-    "chosen": "{count} chosen in the {a} times row"
+    "chosen": "{count} chosen in the {a} times row",
+    "rowLabel": "The {a} times row",
+    "cornerLabel": "Row {a} and column {b} of the times table"
   },
   "estimate": {
     "title": "Estimate",
@@ -402,17 +395,9 @@
     "hintNowB": "Now do the same with {b}.",
     "hintBoth": "Both are rounded. What do they come to?",
     "hintEasier": "Estimating means answering a near-enough question that is easier than the real one.",
-    "leaveAlone": "{b} is small enough to leave alone. Round the bigger number.",
-    "leaveAloneSay": "That one does not need rounding.",
-    "notNothing": "A rounded factor cannot be nothing.",
-    "notNothingSay": "It cannot go lower.",
-    "stillRound": "Both numbers still need rounding.",
-    "stillRoundSay": "Round them first.",
     "closeTitle": "Close enough",
     "notNearestTitle": "Not the nearest",
     "closeMessage": "{ra} × {rb} = {estimate}, and the real answer is {product}.",
-    "roundsTo": "{a} rounds to {ra}, giving {estimate}.",
-    "roundsToBoth": "{a} rounds to {ra} and {b} rounds to {rb}, giving {estimate}.",
     "about": "About {estimate}.",
     "judgeTitle": "Good judgement",
     "lookAgain": "Look again",
@@ -429,7 +414,8 @@
     "ariaYes": "Yes, {claim} could be right",
     "ariaNo": "No, {claim} is not close",
     "couldBe": "Could be right",
-    "notClose": "Not close"
+    "notClose": "Not close",
+    "lineLabel": "A line from {low} to {high} with {a} marked"
   },
   "column": {
     "title": "Column Method",
@@ -457,22 +443,10 @@
     "hintZero": "Multiplying by {m} lands on whole tens, so that row ends in zero.",
     "hintRight": "Start at the right. Every digit of {a} gets multiplied in turn.",
     "hintUnder": "Each answer goes under the column it came from.",
-    "moreToWrite": "{count} more to write. Work right to left until the columns run out.",
-    "finishFirst": "Finish the columns first.",
     "methodTitle": "That is the method",
     "checkColumns": "Check the columns",
-    "wrongCarry": "The {place} carry should be {value}.",
-    "wrongColumn": "The {place} column should be {value}.",
     "answerLine": "{a} × {b} = {product}.",
-    "worthMore": "The {value} in {b} is worth {wanted}, not {value}. The second row multiplies by {wanted} — that is where its zero comes from.",
-    "notPart": "{value} is not one of the parts of {b}. It splits into {parts}.",
-    "notMultiplier": "That is not what the second row multiplies by.",
-    "sayMultiplier": "Say what the second row multiplies by first.",
-    "chooseMultiplier": "Choose the multiplier first.",
-    "fillRows": "Both rows and the total need filling in.",
-    "fillBoth": "Fill both rows first.",
     "checkRows": "Check the rows",
-    "rowsMessage": "{a} × {m1} is {v1}, and {a} × {m2} is {v2}.",
     "sumMessage": "{v1} + {v2} = {product}.",
     "carryEmpty": "Carry into the {place}, empty",
     "carryValue": "Carry into the {place}, {value}",
@@ -530,14 +504,6 @@
       "other": "You have moved them {count} places."
     },
     "hintMove2": "Multiplying by {b} moves each digit {columns}. Watch what is left in the ones.",
-    "backStart": "The digits are back where they started.",
-    "backStartSay": "They are back at the start.",
-    "noRoom": "There is no room to move them any further left.",
-    "noRoomSay": "There is no more room.",
-    "moveFirst": "Move the digits first.",
-    "howManyFirst": "Choose how many first.",
-    "chooseColumn": "Now choose which column they go in.",
-    "chooseColumnSay": "Choose a column.",
     "rightTitle": "That is it",
     "wrongTitle": "Not quite",
     "moveMessage": "{a} × {b} is {count} {name}. Every digit moved {places} left, and the ones column was left empty — that is where the zero comes from.",
@@ -552,7 +518,6 @@
     },
     "check": "Check",
     "ofThem": "{n} of them{next}",
-    "chooseNext": ", choose this one next",
     "howMany": "How many?",
     "ofWhat": "{count} of what?",
     "equals": "{count} {name} = {shown}"
@@ -591,14 +556,8 @@
     "areaTitle": "That is the area",
     "wrongTitle": "Not quite",
     "areaMessage": "{a} across and {b} down covers {a} × {b} = {product} squares.",
-    "stillEmpty": {
-      "one": "{count} piece is still empty. Every piece needs its own answer.",
-      "other": "{count} pieces are still empty. Every piece needs its own answer."
-    },
-    "fillEvery": "Fill every piece first.",
     "everyPiece": "Every piece",
     "checkPieces": "Check the pieces",
-    "pieceWrong": "{l} × {r} is {product}, not {given}.",
     "together": "{written}. Together that is {product}.",
     "rectLabel": "A rectangle {a} across and {b} down",
     "pieceEmpty": "{l} times {r}, empty",
@@ -648,10 +607,10 @@
     "hintReadLots": "So it is {rows} lots of {cols}.",
     "hintCommuteTurned": "Look at the squares. Were any added or taken away?",
     "hintCommuteTurn": "Turn the array first, then compare.",
-    "hintCommuteBoth": "{rows} rows of {cols} and {cols} rows of {rows} both hold {total}.",
+    "hintCommuteBoth": "Turning only moves the squares. Count them again if you are not sure.",
     "hintEqCount": "Count the rows, then count along one row.",
     "hintEqChosen": "You have chosen {count}. This array needs two.",
-    "hintEqBoth": "Both {rows} × {cols} and {cols} × {rows} describe it.",
+    "hintEqBoth": "One sum counts by rows. The other counts by columns.",
     "hintMissingRows": "Each row holds {cols}. How many rows of {cols} make {total}?",
     "hintMissingCols": "There are {rows} rows. How many in each row makes {total}?",
     "hintMissingUp": "Count up in {shown}s until you reach {total}.",
@@ -659,30 +618,17 @@
     "hintSplitStart": "Cut the rows into two groups you already know.",
     "hintSplitSum": "{cut} × {cols} and {rest} × {cols}, added together.",
     "hintSplitHarder": "{rows} rows is harder than two smaller pieces of it.",
-    "atLeastOne": "An array needs at least one row and one column.",
-    "smallerSay": "It cannot get smaller.",
-    "upTo": "An array here goes up to {max} a side.",
-    "biggestSay": "That is as big as it goes.",
-    "twoSentences": "An array shows two sentences. You have chosen {count}.",
-    "chooseTwo": "Choose two.",
     "bothTitle": "Both of them",
     "notBothTitle": "Not both",
     "sameArray": "{rows} × {cols} and {cols} × {rows} are the same array.",
     "oneEach": "One sentence for the rows, one for the columns.",
-    "buildFirst": "Your array is {haveRows} rows of {haveCols}. You need {rows} rows of {cols}.",
-    "buildFirstSay": "Build the array first.",
-    "cutFirst": "Cut the array into two pieces first.",
-    "cutFirstSay": "Cut it first.",
     "yes": "Yes!",
     "notQuite": "Not quite",
     "isTotal": "{rows} rows of {cols} is {total}.",
     "countAgain": "Count the rows, then count along one row.",
-    "typeFirst": "Type a number first.",
     "sideTitle": "That is the side",
     "notThatMany": "Not that many",
     "countUp": "Count up in {shown}s until you reach {total}.",
-    "turnFirst": "Turn the array before you answer.",
-    "turnFirstSay": "Turn it first.",
     "exactly": "Exactly",
     "lookAgain": "Look again",
     "bothMake": "{rows} × {cols} and {cols} × {rows} both make {total}.",
@@ -747,47 +693,26 @@
     "hintMakeAll": "Every {container} holds {size}. Count them: {groups} groups of {size}.",
     "hintMakeNeed": "Each {container} needs {size}. Keep going until all {groups} match.",
     "hintEqual1": "Count what is in each {container} and compare.",
-    "hintEqualYes": "Every {container} holds {count}, so they are equal.",
-    "hintEqualNo": "One {container} holds a different number from the rest.",
     "hintRepStart": "Tap the first {container} to start the addition.",
     "hintRepDone": "You have counted {done} of the {groups} {containers}.",
     "hintRepAdd": "Add them up: {sum}.",
-    "hintEq1": "There are {groups} {containers}, and each holds {size}.",
+    "hintEq1": "Count the {containers} first. Then count inside one.",
     "hintEq2": "The first number counts the {containers}, the second counts what is inside one.",
     "hintRolesTap": "Tap a number, then tap the sentence it belongs to.",
     "hintRolesOne": "One slot is filled. Put the other number in the slot that is left.",
-    "hintRoles2": "Count the {containers}: there are {groups}. Count inside one: there are {size}.",
+    "hintRoles2": "Count the {containers}. Then count inside just one.",
     "hintOneSingle": "There is one {container}, and everything is in it.",
     "hintOneEvery": "Every {container} holds just one {asset}.",
-    "hintOneAnswer": "So the answer is {answer}.",
     "hintZero1": "Look inside the {containers}. They are empty.",
-    "hintZero2": "{groups} groups of nothing is still nothing.",
-    "thingLabel": "{one} {badge}",
-    "tapFirst": "Tap a {asset} first, then tap a {container}.",
-    "takeFirst": "Take one first.",
-    "binFull": "Each {container} needs {size}. This one already has {size}.",
-    "sameNumber": "Every group needs the same number.",
-    "alreadyCounted": "You have already counted that {container}.",
-    "alreadyCountedSay": "You have counted that group.",
-    "tapNumber": "Tap one of the two numbers first.",
-    "tapNumberSay": "Tap a number first.",
-    "slotFilled": "That sentence already has a number. Tap it again to take it back.",
-    "slotFilledSay": "That one is already filled.",
-    "fillBoth": "Fill both sentences before checking.",
-    "fillBothSay": "Fill both first.",
+    "hintZero2": "Add up what is inside each one. What do you get?",
     "rightTitle": "That is right",
     "swapTitle": "Swap them over",
     "rolesRight": "{groups} counts the {container} and {size} counts what is in one.",
     "rolesWrong": "The first number counts the {container}.",
-    "finishFirst": "Finish the {container} first — {ready} of {groups} are ready.",
-    "finishFirstSay": "Finish the groups first.",
-    "countFirst": "Count every {container} first. You have counted {done} of {groups}.",
-    "countFirstSay": "Count every group first.",
     "yesTitle": "Yes!",
     "notQuite": "Not quite",
     "groupsOf": "{groups} groups of {size} is {total}.",
     "countAgain": "Count again: {groups} groups of {size}.",
-    "typeFirst": "Type a number first.",
     "spottedTitle": "Well spotted",
     "lookAgain": "Look again",
     "allHold": "Every {container} holds {count}.",
@@ -814,7 +739,9 @@
     "takeOne": "Take one {asset}",
     "holding": "Holding a {asset} — tap a {container}",
     "takeA": "Take a {asset}",
-    "soFar": "So far: {total}"
+    "soFar": "So far: {total}",
+    "hintEqual2": "Is any one of them different from the first?",
+    "hintOneCount": "Now count every one you can see."
   },
   "factor": {
     "title": "Factor Board",
@@ -852,13 +779,7 @@
     "hintThreeDone": "You have the first step. Now multiply it by the number left over.",
     "hintThreeStart": "{a} × {b}, or {b} × {c} — pick whichever is easier to hold.",
     "hintThree2": "Either pairing lands on the same total. Grouping is free.",
-    "cannotHalve": "{n} cannot be halved into whole groups. Halve the even number instead.",
-    "cannotHalveSay": "That one cannot be halved.",
-    "noEasier": "Doubling {n} gives {doubled}, which is no easier. Try it the other way round.",
-    "noEasierSay": "That way is no easier.",
     "saidRewrite": "{halved} times {doubled}.",
-    "tapDivide": "Tap the numbers that divide it first.",
-    "tapNumber": "Tap a number first.",
     "everyPair": "Every pair",
     "notWhole": "Not the whole set",
     "stray": "{n} does not divide {value}. Its pairs are {written}.",
@@ -866,20 +787,13 @@
       "one": "{value} has {count} pair: {written}.",
       "other": "{value} has {count} pairs: {written}."
     },
-    "tryFirst": "Try a number on the board first. Does 2 go into {value}? Does 3?",
-    "tryFirstSay": "Try a number first.",
     "yes": "Yes!",
     "notQuite": "Not quite",
     "isPrime": "Nothing divides {value} but 1 and {value} itself, so it is prime.",
     "isComposite": "{x} × {y} = {value}, so it is composite.",
-    "groupFirst": "Choose which two to multiply first.",
-    "groupFirstSay": "Choose a pair first.",
-    "rewriteFirst": "Make the rewrite first, then work it out.",
-    "rewriteFirstSay": "Rewrite it first.",
     "thatIsIt": "That is it",
     "sameHalve": "{a} × {b} is the same as {halved} × {doubled} = {product}.",
     "sameThree": "{a} × {b} × {c} = {product}, whichever two you multiply first.",
-    "typeFirst": "Type a number first.",
     "yourAnswer": "Your answer",
     "check": "Check",
     "pairChosen": ", chosen, {x} × {y}",
@@ -898,7 +812,11 @@
     "ariaPrime": "{value} is prime",
     "ariaComposite": "{value} is composite",
     "prime": "Prime",
-    "composite": "Composite"
+    "composite": "Composite",
+    "pairsFigure": "Empty boxes for the pairs that make {value}",
+    "primeFigure": "Numbers to try on {value}",
+    "halveFigure": "{a} times {b}, with empty boxes to rewrite it",
+    "threeFigure": "{a} times {b} times {c}, with empty boxes for the first step"
   },
   "skip": {
     "title": "Hops on a Line",
@@ -925,7 +843,7 @@
     "methodSkip2": "Write down each number you land on.",
     "methodSkip3": "The last one is the total.",
     "lineLabel": "A number line with ticks every {step}",
-    "hintHopsAll": "All {hops} hops are made. Read the number under the last one.",
+    "hintHopsAll": "All {hops} hops are made. Add one more {step} to the number before the last hop.",
     "hintHopsSome": "{hops} × {step} means {hops} hops of {step}. You have made {made}.",
     "hintHops2": "Start at zero and add {step} once for every hop.",
     "hintMissingStart": "Start at zero and hop in {step}s towards {landing}.",
@@ -933,22 +851,12 @@
     "hintMissing2": "Count the hops as you make them. How many it takes is the answer.",
     "hintMultiple1": "Hop along in {step}s and watch whether a hop lands exactly on {value}.",
     "hintMultiple2": "A multiple of {step} is a number a hop of {step} lands on.",
-    "hintSkipAll": "All {hops} hops are made. The number under the last hop is the total.",
+    "hintSkipAll": "All {hops} hops are made. Add one more {step} to the number before the last hop.",
     "hintSkipSome": "You have made {made} hops of {step}. You need {hops}.",
     "hintSkip2": "Every hop adds another {step}. Say each landing out loud as you go.",
-    "atStart": "You are already at the start of the line.",
-    "atStartSay": "You are at the start.",
-    "lineStops": "This line stops at {max}.",
-    "lineStopsSay": "The line stops there.",
-    "hopsFirst": {
-      "one": "You have made {count} hop of {step}. You need {hops}.",
-      "other": "You have made {count} hops of {step}. You need {hops}."
-    },
-    "hopsFirstSay": "Make the hops first.",
     "landsTitle": "That is where it lands",
     "notQuite": "Not quite",
     "landsMessage": "{hops} hops of {step} is {hops} × {step} = {landing}.",
-    "typeFirst": "Type a number first.",
     "howManyTitle": "That is how many",
     "notThatMany": "Not that many",
     "howManyRight": "{hops} hops of {step} lands on {landing}.",
@@ -971,7 +879,8 @@
     "scaffoldReach": "{made} hops of {step} reaches {landed}.",
     "scaffoldStart": "Start at 0 and hop {step}.",
     "ariaYes": "Yes, {value} is a multiple of {step}",
-    "ariaNo": "No, {value} is not a multiple of {step}"
+    "ariaNo": "No, {value} is not a multiple of {step}",
+    "soFar": "So far: {total}"
   },
   "story": {
     "title": "Story Problems",
@@ -1014,7 +923,6 @@
     "thatIsIt": "That is it",
     "timesNotMore": "Times, not more",
     "notQuite": "Not quite",
-    "additive": "{b} more than {a} would be {additive}. {b} times as many is {b} whole copies: {answer}.",
     "twoStepAdd": "{a} × {b} = {mid}, then add {c} to get {answer}.",
     "twoStepSubtract": "{a} × {b} = {mid}, then take away {c} to get {answer}.",
     "answerOnly": "{answer}.",
@@ -1024,6 +932,348 @@
     "barUnknown": "A bar of {n} equal parts, each unknown",
     "barKnown": "A bar of {n} parts of {value}",
     "workLabel": "Work out {a} times {b} first",
-    "doFirst": "Do the first step"
+    "doFirst": "Do the first step",
+    "barGroups": "One part of {value}, and more parts still to find"
+  },
+  "worked": {
+    "make": {
+      "first": "Put the same number in every group.",
+      "next": "Count one group at a time, adding as you go.",
+      "finish": "The last number you say is how many in all."
+    },
+    "same": {
+      "first": "Count the first group.",
+      "next": "Count every other group.",
+      "finish": "Equal groups all hold the same number."
+    },
+    "repeat": {
+      "first": "See how many are in each group.",
+      "next": "Write that number once for every group.",
+      "finish": "Add them one at a time."
+    },
+    "equation": {
+      "first": "Count the groups first.",
+      "next": "Count how many are in one group.",
+      "finish": "Write groups times how many in each."
+    },
+    "roles": {
+      "first": "The first number counts the groups.",
+      "next": "The second number says how many in each.",
+      "finish": "Check both numbers against the picture."
+    },
+    "one": {
+      "first": "See how many groups, and how many in each.",
+      "next": "Count them all.",
+      "finish": "Look at the other number. Did it change?"
+    },
+    "zero": {
+      "first": "Look inside every group.",
+      "next": "Add what each group holds.",
+      "finish": "Count everything you can see."
+    },
+    "rows": {
+      "first": "Every row holds the same number.",
+      "next": "Add one row at a time.",
+      "finish": "The last count is all the squares."
+    },
+    "turn": {
+      "first": "Count the rows and the columns.",
+      "next": "Turn it. The rows become columns.",
+      "finish": "Look for squares added or taken away."
+    },
+    "both": {
+      "first": "Read it by rows: rows times how many in each.",
+      "next": "Now read it by columns.",
+      "finish": "Both sums count the same squares."
+    },
+    "side": {
+      "first": "Start at zero.",
+      "next": "Count up by the side you know, until you reach the total.",
+      "finish": "Count how many jumps you made."
+    },
+    "split": {
+      "first": "Cut the rows into two easier parts.",
+      "next": "Multiply each part.",
+      "finish": "Add the two parts together."
+    },
+    "hops": {
+      "first": "Start at zero.",
+      "next": "Make every hop the same size.",
+      "finish": "Read where the last hop lands."
+    },
+    "hopsTo": {
+      "first": "The first number says how many hops.",
+      "next": "The second number says how big each hop is.",
+      "finish": "Read where the last hop lands."
+    },
+    "countHops": {
+      "first": "Start at zero.",
+      "next": "Hop the same size until you land on the number.",
+      "finish": "Count the hops, not the landings."
+    },
+    "multiple": {
+      "first": "Count up by the smaller number.",
+      "next": "Stop when you reach the big number or pass it.",
+      "finish": "Landing on it means yes. Jumping over it means no."
+    },
+    "double": {
+      "first": "Make two equal groups.",
+      "next": "Put them together.",
+      "finish": "Add the number to itself."
+    },
+    "tens": {
+      "first": "Each group is one ten.",
+      "next": "Count up in tens.",
+      "finish": "Write that many tens as a number."
+    },
+    "fives": {
+      "first": "Start with ten times. It is easy.",
+      "next": "Five is half of ten.",
+      "finish": "So halve the ten times answer."
+    },
+    "doubleDouble": {
+      "first": "Find two times first.",
+      "next": "Four is two and two.",
+      "finish": "So double your answer."
+    },
+    "tripleDouble": {
+      "first": "Double once for two times.",
+      "next": "Double again for four times.",
+      "finish": "Double once more for eight times."
+    },
+    "addGroup": {
+      "first": "Start with a fact that is one group less.",
+      "next": "One group is still missing.",
+      "finish": "Add that group on."
+    },
+    "takeGroup": {
+      "first": "Start with ten times the number.",
+      "next": "That is one group too many.",
+      "finish": "Take one group away."
+    },
+    "breakApart": {
+      "first": "Break one number into two easy parts.",
+      "next": "Multiply each part.",
+      "finish": "Add the two answers."
+    },
+    "nearSquare": {
+      "first": "Start with the square next to it.",
+      "next": "One more group is needed.",
+      "finish": "Add that group."
+    },
+    "known": {
+      "first": "Look for a fact you know that is close.",
+      "next": "Say that fact.",
+      "finish": "Make the one small step from it."
+    },
+    "find": {
+      "first": "Find the row of the first number.",
+      "next": "Find the column of the second number.",
+      "finish": "Slide along both until they meet."
+    },
+    "hunt": {
+      "first": "Read the row from the start.",
+      "next": "Check each answer against the rule.",
+      "finish": "Tap only the ones that fit."
+    },
+    "square": {
+      "first": "A square has as many rows as columns.",
+      "next": "Add one row at a time.",
+      "finish": "Stop when every row is counted."
+    },
+    "swap": {
+      "first": "Read the row, then the column.",
+      "next": "Swap the two numbers.",
+      "finish": "Find the new row, then the new column."
+    },
+    "three": {
+      "first": "Look for two numbers that are easy together.",
+      "next": "Multiply those two.",
+      "finish": "Multiply that by the number left."
+    },
+    "halve": {
+      "first": "Halve the even number.",
+      "next": "Double the other number.",
+      "finish": "Multiply the new pair. It is easier."
+    },
+    "pairs": {
+      "first": "Start with one times the number.",
+      "next": "Try two, then three, in order.",
+      "finish": "Stop when the pairs start to repeat."
+    },
+    "prime": {
+      "first": "Try to make the number with twos.",
+      "next": "Then try threes, fives and sevens.",
+      "finish": "If none fit, only one and itself do."
+    },
+    "scale": {
+      "first": "Look at each digit on its own.",
+      "next": "Every digit moves to a bigger place.",
+      "finish": "Zeros fill the empty places."
+    },
+    "timesTens": {
+      "first": "Think of the bigger number as tens.",
+      "next": "Multiply the small numbers.",
+      "finish": "Your answer is that many tens."
+    },
+    "tensTens": {
+      "first": "Think of both numbers as tens.",
+      "next": "Multiply the small numbers.",
+      "finish": "Ten tens make a hundred, so count hundreds."
+    },
+    "area": {
+      "first": "Count how many squares fit along the top.",
+      "next": "Every row down holds the same number.",
+      "finish": "Add one row at a time, or multiply."
+    },
+    "pieces": {
+      "first": "Split the big number into tens and ones.",
+      "next": "Multiply each piece.",
+      "finish": "Add the pieces together."
+    },
+    "partial": {
+      "first": "Split the big number into tens and ones.",
+      "next": "Write each answer on its own row.",
+      "finish": "Add the rows."
+    },
+    "four": {
+      "first": "Split both numbers into tens and ones.",
+      "next": "Multiply each piece. There are four.",
+      "finish": "Add all four pieces."
+    },
+    "column": {
+      "first": "Multiply the ones first.",
+      "next": "Then multiply the next digit to the left.",
+      "finish": "Write each answer under its own column."
+    },
+    "carry": {
+      "first": "Multiply the ones first.",
+      "next": "Write the ones digit and carry the tens.",
+      "finish": "Multiply the next digit, then add the carry."
+    },
+    "twoRows": {
+      "first": "First multiply by the ones.",
+      "next": "Then multiply by the tens.",
+      "finish": "Add the two rows."
+    },
+    "estimate": {
+      "first": "Round the big number to the nearest ten.",
+      "next": "Leave a small number as it is.",
+      "finish": "Multiply the easy numbers."
+    },
+    "claim": {
+      "first": "Round to make the numbers easy.",
+      "next": "Multiply the easy numbers.",
+      "finish": "Compare. Ten times too big is not close."
+    },
+    "storyTotal": {
+      "first": "Find how many groups there are.",
+      "next": "Find how many are in each group.",
+      "finish": "Multiply to find how many in all."
+    },
+    "storyGroups": {
+      "first": "Start at zero.",
+      "next": "Add one full group at a time, up to the total.",
+      "finish": "Count the groups you made."
+    },
+    "storySize": {
+      "first": "Draw a place for each group.",
+      "next": "Give one to each, again and again.",
+      "finish": "Count what one group holds."
+    },
+    "storyTimes": {
+      "first": "Draw the smaller amount once.",
+      "next": "Copy it as many times as the story says.",
+      "finish": "Count all the copies."
+    },
+    "storyRate": {
+      "first": "Find how many are in one.",
+      "next": "Every other one holds the same.",
+      "finish": "Add them one at a time, or multiply."
+    },
+    "storyMulti": {
+      "first": "Work out the equal groups first.",
+      "next": "Take that answer to the next part of the story.",
+      "finish": "Do the last part to finish."
+    },
+    "routes": {
+      "first": "Look at both numbers first.",
+      "next": "Is one even? Is one close to ten?",
+      "finish": "Pick the way that makes easy numbers."
+    },
+    "timesQ": "What is {a} times {b}?",
+    "timesA": "{a} times {b} is {answer}.",
+    "sameQ": "These groups hold {sizes}. Are they equal?",
+    "sameYes": "Yes. Every group holds {a}.",
+    "sameNo": "No. One group holds {c}, not {a}.",
+    "rolesQ": "{a} times {b}. Which number counts the groups?",
+    "rolesA": "{a} counts the groups. {b} is how many in each.",
+    "turnQ": "Turn {a} rows of {b}. Does the total change?",
+    "turnA": "No. Both ways make {answer}.",
+    "bothQ": "Which two sums match {a} rows of {b}?",
+    "bothA": "{a} times {b}, and {b} times {a}.",
+    "sideQ": "There are {a} squares in rows of {b}. How many rows?",
+    "sideA": "{answer} rows of {b} make {a}.",
+    "countHopsQ": "How many hops of {b} reach {a}?",
+    "countHopsA": "It takes {answer} hops.",
+    "multipleQ": "Is {a} a multiple of {b}?",
+    "multipleYes": "Yes. Counting by {b} lands on {a}.",
+    "multipleNo": "No. Counting by {b} jumps over {a}.",
+    "huntQ": "In the {a} times row, which answers are even?",
+    "huntA": "Every second answer is even.",
+    "swapQ": "Which cell has the same answer as {a} times {b}?",
+    "swapA": "{b} times {a}. Row {b}, column {a}.",
+    "threeQ": "What is {a} times {b} times {c}?",
+    "threeA": "{a} times {b} times {c} is {answer}.",
+    "pairsQ": "Which pairs of numbers multiply to make {a}?",
+    "pairsA": "The pairs are {pairs}.",
+    "primeQ": "Is {a} a prime number?",
+    "primeYes": "Yes. Only one and {a} divide it exactly.",
+    "primeNo": "No. {p} times {q} makes {a}.",
+    "areaQ": "A rectangle is {a} across and {b} down. How many squares?",
+    "areaA": "It covers {answer} squares.",
+    "estimateQ": "About how much is {a} times {b}?",
+    "estimateA": "It is about {estimate}.",
+    "claimQ": "Someone says {a} times {b} is {claim}. Could it be right?",
+    "claimA": "No. It should be about {estimate}.",
+    "storyTotalQ": "There are {a} bags with {b} apples in each. How many apples?",
+    "applesA": "There are {answer} apples.",
+    "storyGroupsQ": "{a} apples go into bags of {b}. How many bags?",
+    "storyGroupsA": "There are {answer} bags.",
+    "storySizeQ": "{a} apples are shared into {b} bags. How many in each?",
+    "storySizeA": "Each bag holds {answer} apples.",
+    "storyTimesQ": "Dara has {a} stickers. Sokha has {b} times as many. How many does Sokha have?",
+    "storyTimesA": "Sokha has {answer} stickers.",
+    "storyRateQ": "One box holds {a} eggs. How many eggs are in {b} boxes?",
+    "storyRateA": "There are {answer} eggs.",
+    "storyMultiQ": "There are {a} bags of {b} apples. Then {c} more come. How many now?",
+    "routesQ": "Which way is quick for {a} times {b}?",
+    "routesA": "Start from an easy fact, then make one small step.",
+    "return": "Now you try"
+  },
+  "walk": {
+    "next": "Show the next step",
+    "group": "Count group {n}",
+    "deal": "Give one to each",
+    "hopOn": "Hop on {n}",
+    "hopBack": "Hop back {n}",
+    "total": "How many is that in all? Keep the number in your head.",
+    "same": "Did every group hold the same number?",
+    "equation": "How many groups? How many in each? Now find that sum.",
+    "roles": "Which number did you tap? Which number was inside?",
+    "both": "Count the rows, then the columns. Now find both sums.",
+    "turn": "Were any squares added or taken away? You decide.",
+    "landing": "Where do you land? Keep the number in your head.",
+    "jumps": "How many hops did you make? Keep the number in your head.",
+    "landOn": "Did a hop land right on your number?",
+    "oneEach": "Look at one group. How many does it hold?",
+    "cards": "Work out each question mark. Then try it yourself.",
+    "column": "Work out each column. Carry when you get ten or more.",
+    "meet": "Follow the row and the column. Read where they meet.",
+    "hunt": "Check the rest of the row the same way.",
+    "twin": "Which row is it now? Which column?",
+    "pairs": "Which numbers fit exactly? Keep trying in order.",
+    "prime": "Did any of them fit exactly? Then decide.",
+    "choose": "Which way makes easy numbers? Choose it yourself."
   }
 }

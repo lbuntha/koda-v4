@@ -28,6 +28,11 @@ const fillParts = async (h: ActivityHarness): Promise<void> => {
     await h.press(row);
     for (const d of String(Number(part) / Number(divisor))) await h.press(`Digit ${d}`);
   }
+  if (rows.length > 1) {
+    const [, total, by] = /(\d+) ÷ (\d+)/.exec(h.text())!;
+    await h.press(/^Altogether/);
+    for (const d of String(Number(total) / Number(by))) await h.press(`Digit ${d}`);
+  }
   await h.press("Check");
 };
 
@@ -116,28 +121,39 @@ describe("the scaling modes", () => {
 });
 
 describe("the desk itself", () => {
+  it("reads every mode in words, never a catalog key", () => {
+    for (const mode of ["split_exact", "split_exchange", "area_split", "tens_quotient", "scale_down", "tens_into_tens"]) {
+      const h = renderActivity(desk, { params: { question: { mode } } });
+      expect(h.text(), mode).not.toContain("skills.");
+      h.unmount();
+    }
+  });
+
   it("will not check until every part has been answered", () => {
     const h = renderActivity(desk, { params: { question: { mode: "split_exact" } } });
     expect(h.buttons()).not.toContain("Check");
     h.unmount();
   });
 
-  it("says the total is right but a part is wrong, rather than just wrong", async () => {
+  it("keeps the box that was right and clears the ones that were not", async () => {
     const h = renderActivity(desk, {
       params: { question: { mode: "split_exact", divisorRange: [3, 3], quotientRange: [32, 32] } },
     });
-    // 96 / 3 splits as 90 and 6, giving 30 and 2. Answer 29 and 3: total right.
+    // 96 / 3 splits as 90 and 6, giving 30 and 2. Answer 30 and 3.
     const rows = h
       .screen.queryAllByRole("button")
       .map((b) => b.getAttribute("aria-label") ?? "")
       .filter((n) => /^Answer for /.test(n));
     if (rows.length === 2) {
       await h.press(rows[0]);
-      for (const d of "29") await h.press(`Digit ${d}`);
+      for (const d of "30") await h.press(`Digit ${d}`);
       await h.press(rows[1]);
       for (const d of "3") await h.press(`Digit ${d}`);
+      await h.press(/^Altogether/);
+      for (const d of "33") await h.press(`Digit ${d}`);
       await h.press("Check");
-      expect(h.text()).toContain("The total is right, but one of the parts is not.");
+      await h.press("Try again");
+      expect(h.buttons().filter((b) => /^(Answer for|Altogether)/.test(b)).map((b) => b.split(": ")[1])).toEqual(["30", "empty", "empty"]);
     }
     h.unmount();
   });

@@ -9,9 +9,9 @@
  * child that the divisor is always the size of a step.
  */
 
-import { catalogRecord, td } from "../i18n";
-import { drawGroupQuotient, pick, quotientKey, withoutRepeat, type GroupQuotient, type QuotientSpec } from "./divisionNumbers";
-import type { Tone } from "./divisionTray";
+import { td } from "../i18n";
+import { drawGroupQuotient, pick, sumKey, withoutRepeat, type GroupQuotient, type QuotientSpec } from "./divisionNumbers";
+import { orderBySeed, type Tone } from "./divisionTray";
 
 export type LineMode =
   /** Take the divisor away again and again until nothing is left. */
@@ -89,7 +89,7 @@ export function buildLineQuestion(
   };
 
   const draw = (): GroupQuotient => drawGroupQuotient(spec);
-  const value = seen ? withoutRepeat(draw, quotientKey, seen) : draw();
+  const value = seen ? withoutRepeat(draw, sumKey, seen) : draw();
   const forward = mode === "forward_to_total";
   const tone = pick(TONES);
   const id = `division-${mode}-${index}-${value.dividend}-${value.divisor}`;
@@ -132,7 +132,7 @@ export function lineChoices(question: LineQuestion): number[] {
     out.push(n);
     if (out.length === 4) break;
   }
-  return out;
+  return orderBySeed(out, question.id);
 }
 
 /** Why the line will not take an answer yet. */
@@ -153,8 +153,3 @@ export function lineBlockedBecause(question: LineQuestion, position: number): Li
     question.direction === "back" ? position < 0 : position > question.dividend;
   return overshot ? "overshot" : "not-finished";
 }
-
-export const LINE_REFUSALS: Record<Exclude<LineBlock, null>, string> = catalogRecord("line.refusals", [
-  "not-finished",
-  "overshot",
-]);

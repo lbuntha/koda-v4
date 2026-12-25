@@ -150,7 +150,7 @@ describe("halving one factor and doubling the other", () => {
     expect(b % 2, "the seed was meant to draw an odd partner").toBe(1);
     await h.press(`Halve ${b} and double ${a}`);
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/cannot be halved into whole groups/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -169,7 +169,7 @@ describe("halving one factor and doubling the other", () => {
     const [, a, b] = /(\d+) × (\d+)\. Halve one/.exec(h.text())!;
     await h.press(`${Number(a) * Number(b)}`);
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/make the rewrite first/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -200,7 +200,7 @@ describe("halving one factor and doubling the other", () => {
     expect(b % 2, "the seed was meant to draw the even partner").toBe(0);
     await h.press(`Halve ${b} and double ${a}`);
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/which is no easier/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     // The move that does help is still there to make.
     await h.press(`Halve ${a} and double ${b}`);
     expect(h.text()).toContain(`${a / 2} × ${b * 2}`);
@@ -269,13 +269,13 @@ describe("finding every factor pair", () => {
     }
   });
 
-  it("rejects a tap that divides nothing, and says which", async () => {
+  it("rejects a tap that divides nothing, and lets the child find which", async () => {
     const h = render("factor_pairs", { range: [28, 28] });
     for (const n of [1, 2, 4, 3]) await h.press(new RegExp(`^${n}(,|$)`));
     await h.press("Check");
     const [report] = h.koda.only("learning.answered").map((call) => call.args[0] as { correct: boolean });
     expect(report.correct).toBe(false);
-    expect(h.text()).toMatch(/3 does not divide 28/);
+    expect(h.text(), "a miss gave the answer away").not.toMatch(/3 does not divide 28/);
     h.unmount();
   });
 
@@ -317,7 +317,7 @@ describe("finding every factor pair", () => {
     const h = render("factor_pairs", { range: [24, 24] });
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/tap the numbers that divide it/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 });
@@ -346,7 +346,7 @@ describe("prime or composite is decided on the board, not from memory", () => {
     const h = render("prime_composite", { range: [17, 17] });
     await h.press("17 is prime");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/try a number on the board first/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -419,8 +419,7 @@ describe("the worksheet prints all four modes", () => {
         expect(printed!.text.length).toBeGreaterThan(10);
         expect(printed!.answer.length).toBeGreaterThan(0);
         expect(factors.worksheet!.method!(question)!.length).toBeGreaterThan(1);
-        // Factor work is written arithmetic; there is nothing to draw.
-        expect(factors.worksheet!.figure!(question)).toBeNull();
+        expect(factors.worksheet!.figure!(question)).toBeTruthy();
       }
     }
   });

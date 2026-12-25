@@ -9,7 +9,7 @@ import {
   useSkillRound,
   type RoundQuestion,
   guideSetup,
-  useGuide,
+  useGuide, type Pace
 } from "../../kit";
 import { quietWhenPractising } from "../../kit/practice";
 import { themeSystem } from "../../../lib/themeSystem";
@@ -23,10 +23,10 @@ import {
 } from "../internal/data/multiplicationNumbers";
 import { castFor, count, type StoryCast } from "../internal/data/storyCast";
 import { chime } from "../internal/data/multiplicationSound";
+import { pacedQuestion, useMultiplicationTeaching, usePracticeSetup } from "../internal/teaching";
 import { speechRate, tagLabelsFrom } from "../internal/data/multiplicationChrome";
 import { EACH, GROUPS, NEUTRAL, PRODUCT } from "../internal/data/multiplicationPalette";
 import { SCROLL_BOX } from "../internal/data/multiplicationLayout";
-import { useNudge } from "../internal/ui/useNudge";
 import { tm } from "../internal/i18n";
 import { useT } from "../../../lib/i18n";
 
@@ -290,8 +290,18 @@ export function methodFor(question: StoryQuestion): string[] | null {
 
 /** A bar of equal segments, drawn empty for a pencil. */
 export function figureFor(question: StoryQuestion): React.ReactNode | null {
-  const segments = Math.min(question.segments, 12);
   const width = 280;
+  if (question.mode === "groups_unknown") {
+    // Drawing every part would print the answer on the worksheet.
+    return (
+      <svg viewBox={`0 0 ${width + 4} 40`} width="100%" role="img" aria-label={tm("story.figureLabel")}>
+        <rect x={2} y={8} width={52} height={24} rx="3" fill="none" stroke="#334155" strokeWidth="1.2" />
+        <text x={28} y={25} textAnchor="middle" fontSize="12" fill="#334155">{question.segmentValue}</text>
+        <rect x={58} y={8} width={width - 60} height={24} rx="3" fill="none" stroke="#334155" strokeWidth="1.2" strokeDasharray="5 4" />
+      </svg>
+    );
+  }
+  const segments = Math.min(question.segments, 12);
   const seg = width / segments;
   return (
     <svg viewBox={`0 0 ${width + 4} 40`} width="100%" role="img" aria-label={tm("story.figureLabel")}>
@@ -369,7 +379,7 @@ export function storyHints(question: StoryQuestion, kidTip: string | undefined):
 
 export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda, onComplete, lesson }) => {
   useT();
-  const setup: StorySetup = useMemo(() => ({ ...params, ...params.question }), [params]);
+  const setup: StorySetup & { question?: undefined } = usePracticeSetup(useMemo(() => ({ ...params, ...params.question, question: undefined }), [params]));
   const copy = playCopy(params);
   const practising = isPractice(setup);
   const total = setup.questionsPerRound ?? 5;
@@ -379,8 +389,6 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
   const speechEnabled = koda.config.isEnabled("audio_speech", true);
 
   const seen = useMemo(() => new Set<string>(), []);
-  const nudge = useNudge(koda);
-  const clearNudge = nudge.clear;
 
   const speakAloud = (text: string) => {
     if (!koda.config.isEnabled("audio_speech", true)) return;
@@ -395,7 +403,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
     intro: practising ? undefined : copy.audioPrompt,
     resumable: practising,
     /* `useSkillRound` counts from one; `buildQuestion` counts from zero. */
-    nextQuestion: useCallback((index: number) => buildQuestion(params, index - 1, seen), [params, seen]),
+    nextQuestion: useCallback((index: number, pace?: Pace) => pacedQuestion(setup, pace, seen, (used) => buildQuestion(setup, index - 1, used)), [setup, seen]),
     onComplete,
   });
   const question = round.question as StoryQuestion;
@@ -406,8 +414,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
   useEffect(() => {
     if (!question) return;
     setFirstStep(false);
-    clearNudge();
-  }, [question, clearNudge]);
+  }, [question]);
 
   if (!question) return null;
 
@@ -421,7 +428,10 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
       if (correct) koda.haptics.success();
       else koda.haptics.pulse("error");
     }
-    round.submit({ correct, given, expected: question.expected, title, message });
+    round.submit({
+      correct, given, expected: question.expected, title,
+      message: correct ? message : practising ? undefined : teaching.retry,
+    });
   };
 
   const answer = (value: number) => {
@@ -435,11 +445,9 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
       correct,
       String(value),
       correct ? tm("story.thatIsIt") : readAdditively ? tm("story.timesNotMore") : tm("story.notQuite"),
-      readAdditively
-        ? tm("story.additive", { a: values[0], b: values[1], additive: question.additiveAnswer ?? 0, answer: question.answer })
-        : twoStep
-          ? tm(question.steps?.[1].operation === "add" ? "story.twoStepAdd" : "story.twoStepSubtract", { a: values[0], b: values[1], mid: question.intermediate ?? 0, c: values[2], answer: question.answer })
-          : tm("story.answerOnly", { answer: question.answer }),
+      twoStep
+        ? tm(question.steps?.[1].operation === "add" ? "story.twoStepAdd" : "story.twoStepSubtract", { a: values[0], b: values[1], mid: question.intermediate ?? 0, c: values[2], answer: question.answer })
+        : tm("story.answerOnly", { answer: question.answer }),
     );
   };
 
@@ -459,7 +467,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
           <span
             key={i}
             aria-hidden="true"
-            className={`flex h-9 min-w-8 items-center justify-center rounded border-2 text-xs font-black tabular-nums sm:h-10 sm:min-w-10 ${role.border} ${role.soft} ${role.text}`}
+            className={`flex h-9 min-w-8 items-center justify-center rounded border-2 text-sm font-black tabular-nums sm:h-10 sm:min-w-10 ${role.border} ${role.soft} ${role.text}`}
           >
             {unknown ? "?" : question.segmentValue}
           </span>
@@ -482,6 +490,17 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
               {bar(values[1], tm("story.barLabelN", { actor: cast.other, n: values[1], a: values[0] }), EACH)}
             </div>
           </div>
+        </div>
+      );
+    }
+    if (mode === "groups_unknown") {
+      // How many parts there are is the question, so only one is drawn.
+      return (
+        <div className="flex items-center gap-2" role="img" aria-label={tm("story.barGroups", { value: question.segmentValue })}>
+          {bar(1, "", GROUPS)}
+          <span aria-hidden="true" className={`flex h-10 min-w-28 items-center justify-center rounded border-2 border-dashed text-base font-black ${NEUTRAL.border} ${NEUTRAL.text}`}>
+            ?
+          </span>
         </div>
       );
     }
@@ -511,6 +530,9 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
    * help looks like.
    */
   const hints = practising ? [] : storyHints(question, copy.kidTip);
+  const teaching = useMultiplicationTeaching({
+    question, koda, practising, useSupport: round.useSupport, kidTip: copy.kidTip,
+  });
   const guideCfg = guideSetup(params);
   const guided =
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
@@ -519,11 +541,12 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
     enabled: guided,
     setup: guideCfg,
     questionId: question.id,
-    rungs: hints,
+    hintPopup: true,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: 0,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback) || Boolean(round.score) || Boolean(teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
@@ -542,12 +565,15 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
       iconName="search"
       iconTone="emerald"
       tagLabels={tagLabelsFrom(koda)}
-      nudge={nudge.message ?? null}
+      guideExample={teaching.example}
+      retryVisual={teaching.retryVisual}
+      together={teaching.together}
       onReadAloud={practising || !speechEnabled ? undefined : () => {
         round.useSupport("audio_replay");
         void koda.speech.say(promptFor(question), speechRate(koda));
       }}
     >
+      {teaching.walkthrough || <>
       <div className="flex flex-col items-center gap-4">
         {scaffold && model}
 
@@ -562,7 +588,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
               onClick={workFirstStep}
               disabled={!!round.feedback}
               aria-label={tm("story.workLabel", { a: values[0], b: values[1] })}
-              className={themeSystem.button("secondary", "md")}
+              className={themeSystem.button("secondary", "md", "min-h-12")}
             >
               {tm("story.doFirst")}
             </button>
@@ -584,6 +610,7 @@ export const StoryBoard: React.FC<ActivityProps<StoryParams>> = ({ params, koda,
           ))}
         </div>
       </div>
+      </>}
     </SkillRound>
   );
 };

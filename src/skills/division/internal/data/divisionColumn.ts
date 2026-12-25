@@ -14,12 +14,11 @@
  * revise — and not because the method changes.
  */
 
-import { catalogRecord } from "../i18n";
 import {
   digitsOf,
   drawQuotient,
   hasInteriorZero,
-  quotientKey,
+  sumKey,
   shortDivisionSteps,
   withoutRepeat,
   type DivisionStep,
@@ -153,7 +152,7 @@ export function buildColumnQuestion(
     return drawQuotient(spec);
   };
 
-  const value = seen ? withoutRepeat(draw, quotientKey, seen) : draw();
+  const value = seen ? withoutRepeat(draw, sumKey, seen) : draw();
   const steps = shortDivisionSteps(value.dividend, value.divisor);
   const dividendDigits = digitsOf(value.dividend);
   const quotientDigits = steps.map((step) => step.quotientDigit);
@@ -227,10 +226,6 @@ export function judgeDigit(working: number, divisor: number, digit: number): Dig
   return "ok";
 }
 
-export const DIGIT_REFUSALS: Record<Exclude<DigitVerdict, "ok">, string> = catalogRecord("column.refusals", [
-  "too-big",
-  "too-small",
-]);
 
 /** Confirms the built answer is the one the question wanted. */
 export const answerMatches = (

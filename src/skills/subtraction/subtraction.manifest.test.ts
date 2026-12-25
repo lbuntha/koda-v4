@@ -80,12 +80,12 @@ describe("the subtraction manifest pins its identity", () => {
 describe("every feature and setting has a reader", () => {
   const source = JSON.stringify(lessonsJson);
 
-  it("declares the ten features the activities check", () => {
+  it("declares the shared switches and its own three", () => {
     const declared = skill.features.map((feature) => feature.id).sort();
     expect(declared).toEqual([
-      "audio_speech", "counting_badges", "guide_coach", "guide_voice", "haptic_feedback",
-      "premium_lessons", "running_difference_badge", "sound_chimes", "step_context_tags",
-      "strategy_scaffold",
+      "adaptive_questions", "audio_speech", "counting_badges", "find_your_start", "follow_interests",
+      "guide_coach", "guide_voice", "haptic_feedback", "learn_together", "premium_lessons",
+      "running_difference_badge", "sound_chimes", "step_context_tags", "strategy_scaffold",
     ]);
   });
 

@@ -99,8 +99,12 @@ describe("no engine holding a child's work forgets the way back", () => {
           .map((m) => m[1])
           .filter((v) => !PLUMBING.test(v));
         if (holds.length === 0 || CHOICE_ONLY.has(name)) continue;
+        // Division's twelve share one hook, which draws the control from what `frame` is told.
+        const shared = text.includes("useDivisionRound")
+          ? readFileSync(join(dir, "../internal/useDivisionRound.tsx"), "utf8")
+          : "";
         expect(
-          text.includes("onStartOver"),
+          (text + shared).includes("onStartOver"),
           `${name} holds ${holds.join(", ")} and offers no way back`,
         ).toBe(true);
       }

@@ -13568,6 +13568,7 @@
       "place-value-divider",
       "place-value-splitter",
       "division-exchanger",
+      "division-area-modeller",
       "chunker",
       "efficient-chunker",
       "short-divider",
@@ -13619,23 +13620,79 @@
       {
         "id": "audio_speech",
         "name": "Spoken voice",
-        "description": "Reads the question, speaks hints, and says why the tray will not take an answer yet. Turn off for a silent lesson.",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
         "isEnabled": true,
         "tag": "Audio"
       },
       {
         "id": "sound_chimes",
         "name": "Sound chimes",
-        "description": "Plays a sound as a counter is dealt and when an answer is checked.",
+        "description": "Short sounds for taps, right answers and a finished round.",
         "isEnabled": true,
         "tag": "Audio"
       },
       {
         "id": "haptic_feedback",
         "name": "Haptic vibration",
-        "description": "Adds a small vibration to dealing a counter and to checking an answer.",
+        "description": "A small vibration with taps and answers, on phones that support it.",
         "isEnabled": true,
         "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "guide_voice",
+        "name": "Smart guide voice",
+        "description": "Reads each step of the Smart guide aloud as it appears. Off, the child reads it without hearing it.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "step_context_tags",
+        "name": "Step framing tags",
+        "description": "Labels each step beside the step counter: warm-up, guided, activity, final.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "follow_interests",
+        "name": "Follow interests",
+        "description": "Pictures of things the child said they like come up more often, about two questions in three.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "find_your_start",
+        "name": "Find your start",
+        "description": "A child new to this skill can answer a few quick questions, with no help, to start at the right lesson. Earlier lessons stay open and are not marked done.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       },
       {
         "id": "counting_badges",
@@ -13645,61 +13702,36 @@
         "tag": "Cognitive"
       },
       {
-        "id": "guide_coach",
-        "name": "Smart guide",
-        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked — the Hint button opens the same guide.",
-        "isEnabled": true,
-        "tag": "Cognitive"
-      },
-      {
-        "id": "guide_voice",
-        "name": "Smart guide voice",
-        "description": "Reads each step of the Smart guide aloud as it appears. Off, a child reads it without hearing it — the guide itself stays either way.",
-        "isEnabled": true,
-        "tag": "Audio"
-      },
-      {
         "id": "inverse_scaffold",
         "name": "Helper fact",
         "description": "Shows the matching multiplication beside the division being worked. Never offered during practice.",
         "isEnabled": true,
         "tag": "Cognitive"
-      },
-      {
-        "id": "premium_lessons",
-        "name": "Charge for later lessons",
-        "description": "How many lessons stay free is “Free lessons” on the Settings tab; the rest need a plan that includes the full course.",
-        "isEnabled": false,
-        "tag": "Plan"
       }
     ],
     "settings": {
-      "coachPatience": "normal",
+      "speechRate": 1,
       "coachMode": "once",
       "coachIdleSeconds": 15,
-      "remainderNotation": "r",
-      "freeLessons": 10
+      "coachPatience": "normal",
+      "warmupLabel": "",
+      "guidedLabel": "",
+      "activityLabel": "",
+      "milestoneLabel": "",
+      "hapticIntensity": "crisp",
+      "freeLessons": 10,
+      "remainderNotation": "r"
     },
     "settingsSchema": [
       {
-        "key": "coachPatience",
-        "label": "Smart guide patience",
-        "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by “Once, after idle”.",
-        "type": "choice",
-        "options": [
-          {
-            "value": "relaxed",
-            "label": "Relaxed"
-          },
-          {
-            "value": "normal",
-            "label": "Normal"
-          },
-          {
-            "value": "quick",
-            "label": "Quick"
-          }
-        ]
+        "key": "speechRate",
+        "label": "Speech rate",
+        "help": "How fast Koda speaks questions, counting and hints.",
+        "type": "number",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.05,
+        "unit": "x"
       },
       {
         "key": "coachMode",
@@ -13720,12 +13752,93 @@
       {
         "key": "coachIdleSeconds",
         "label": "Idle time before a hint",
-        "help": "Seconds with no taps before the one hint appears. Only used by “Once, after idle”.",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
         "type": "number",
         "min": 3,
         "max": 120,
         "step": 1,
         "unit": "s"
+      },
+      {
+        "key": "coachPatience",
+        "label": "Smart guide patience",
+        "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by \"Once, after idle\".",
+        "type": "choice",
+        "options": [
+          {
+            "value": "relaxed",
+            "label": "Relaxed"
+          },
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "quick",
+            "label": "Quick"
+          }
+        ]
+      },
+      {
+        "key": "warmupLabel",
+        "label": "Warm-up tag",
+        "help": "Wording for step 1. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Warm-up",
+        "maxLength": 32
+      },
+      {
+        "key": "guidedLabel",
+        "label": "Guided tag",
+        "help": "Wording for odd-numbered steps. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Guided challenge",
+        "maxLength": 32
+      },
+      {
+        "key": "activityLabel",
+        "label": "Activity tag",
+        "help": "Wording for even-numbered steps. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Activity",
+        "maxLength": 32
+      },
+      {
+        "key": "milestoneLabel",
+        "label": "Final tag",
+        "help": "Wording for the last step. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Final step",
+        "maxLength": 32
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       },
       {
         "key": "remainderNotation",
@@ -13742,15 +13855,6 @@
             "label": "3 rem 2"
           }
         ]
-      },
-      {
-        "key": "freeLessons",
-        "label": "Free lessons",
-        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
-        "type": "number",
-        "min": 0,
-        "max": 100,
-        "step": 1
       }
     ],
     "lessons": [
@@ -14092,7 +14196,7 @@
           "question": {
             "mode": "zero_rules",
             "totalMax": 12,
-            "questionsPerRound": 6
+            "questionsPerRound": 5
           },
           "guide": {
             "enabled": true
@@ -14998,7 +15102,7 @@
           "level": 24,
           "question": {
             "mode": "interpret",
-            "questionsPerRound": 8,
+            "questionsPerRound": 5,
             "divisorRange": [
               3,
               8
@@ -15853,7 +15957,7 @@
           "level": 40,
           "question": {
             "mode": "last_digit",
-            "questionsPerRound": 6,
+            "questionsPerRound": 5,
             "numberRange": [
               20,
               999
@@ -15902,7 +16006,7 @@
           "level": 41,
           "question": {
             "mode": "digit_sum",
-            "questionsPerRound": 6,
+            "questionsPerRound": 5,
             "numberRange": [
               20,
               999
@@ -15951,7 +16055,7 @@
           "level": 42,
           "question": {
             "mode": "combined_test",
-            "questionsPerRound": 6,
+            "questionsPerRound": 5,
             "numberRange": [
               20,
               999
@@ -17036,6 +17140,60 @@
         "trajectoryLevel": "practice",
         "ageBand": [
           11,
+          12
+        ]
+      },
+      {
+        "id": "divide-with-a-rectangle",
+        "title": "The Rectangle Way",
+        "concept": "Dividing With a Rectangle",
+        "conceptKey": "division-area-modeller",
+        "requires": [
+          "division-exchanger"
+        ],
+        "difficulty": "Hard",
+        "activity": "division/chart",
+        "iconName": "Grid3x3",
+        "iconTone": "emerald",
+        "params": {
+          "level": 69,
+          "question": {
+            "mode": "area_split",
+            "questionsPerRound": 5,
+            "divisorRange": [
+              3,
+              9
+            ],
+            "quotientRange": [
+              12,
+              49
+            ],
+            "totalMax": 400
+          },
+          "guide": {
+            "enabled": true
+          },
+          "play": {
+            "targetObjective": "Divide by finding the missing side of a rectangle, one part at a time.",
+            "stepByStep": [
+              "Write what you divide by down the side.",
+              "Cut the total into parts that divide easily.",
+              "Find the top side of each part.",
+              "Add the top sides. That is the answer."
+            ],
+            "kidTip": "78 ÷ 6: cut 78 into 60 and 18. The tops are 10 and 3.",
+            "audioPrompt": "The side is given. Find the top of each part.",
+            "prompts": {
+              "default": "Find the top of each part."
+            }
+          }
+        },
+        "standards": [
+          "CCSS.4.NBT.B.6"
+        ],
+        "trajectoryLevel": "place-value",
+        "ageBand": [
+          10,
           12
         ]
       }
@@ -25128,37 +25286,79 @@
       {
         "id": "audio_speech",
         "name": "Spoken voice",
-        "description": "Reads prompts, counts aloud as groups are filled and hops are made, speaks hints, and says why a move was refused. Uses AI-generated voice recordings. Turn off for a silent lesson.",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
         "isEnabled": true,
         "tag": "Audio"
       },
       {
         "id": "sound_chimes",
         "name": "Sound chimes",
-        "description": "Plays placement, counting and answer chimes.",
+        "description": "Short sounds for taps, right answers and a finished round.",
         "isEnabled": true,
         "tag": "Audio"
       },
       {
         "id": "haptic_feedback",
         "name": "Haptic vibration",
-        "description": "Adds a small vibration to placing an object, hopping along the line, and finishing a group.",
+        "description": "A small vibration with taps and answers, on phones that support it.",
         "isEnabled": true,
         "tag": "Haptic"
       },
       {
         "id": "guide_coach",
         "name": "Smart guide",
-        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked — the Hint button opens the same guide.",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
         "isEnabled": true,
         "tag": "Cognitive"
       },
       {
         "id": "guide_voice",
         "name": "Smart guide voice",
-        "description": "Reads each step of the Smart guide aloud as it appears. Off, a child reads it without hearing it — the guide itself stays either way.",
+        "description": "Reads each step of the Smart guide aloud as it appears. Off, the child reads it without hearing it.",
         "isEnabled": true,
         "tag": "Audio"
+      },
+      {
+        "id": "step_context_tags",
+        "name": "Step framing tags",
+        "description": "Labels each step beside the step counter: warm-up, guided, activity, final.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "follow_interests",
+        "name": "Follow interests",
+        "description": "Pictures of things the child said they like come up more often, about two questions in three.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "find_your_start",
+        "name": "Find your start",
+        "description": "A child new to this skill can answer a few quick questions, with no help, to start at the right lesson. Earlier lessons stay open and are not marked done.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       },
       {
         "id": "counting_badges",
@@ -25187,70 +25387,27 @@
         "description": "Adds a button to fact lessons that shows a full times table to look facts up in. Never offered during practice.",
         "isEnabled": true,
         "tag": "Cognitive"
-      },
-      {
-        "id": "step_context_tags",
-        "name": "Step framing tags",
-        "description": "Labels warm-up, guided, activity, and milestone steps.",
-        "isEnabled": true,
-        "tag": "Cognitive"
-      },
-      {
-        "id": "premium_lessons",
-        "name": "Charge for later lessons",
-        "description": "Uses the Free lessons setting to decide which lessons need a full plan.",
-        "isEnabled": false,
-        "tag": "Plan"
       }
     ],
     "settings": {
-      "warmupLabel": "",
-      "activityLabel": "",
-      "guidedLabel": "",
-      "milestoneLabel": "",
       "speechRate": 0.95,
+      "coachMode": "once",
+      "coachIdleSeconds": 15,
       "coachPatience": "normal",
-      "answerInput": "choices",
+      "warmupLabel": "",
+      "guidedLabel": "",
+      "activityLabel": "",
+      "milestoneLabel": "",
+      "hapticIntensity": "crisp",
       "freeLessons": 10,
+      "answerInput": "choices",
       "tableCeiling": "12"
     },
     "settingsSchema": [
       {
-        "key": "warmupLabel",
-        "label": "Warm-up tag",
-        "help": "Custom wording for the first step.",
-        "type": "text",
-        "placeholder": "Warm-up Exercise 🌱",
-        "maxLength": 32
-      },
-      {
-        "key": "activityLabel",
-        "label": "Activity tag",
-        "help": "Custom wording for activity steps.",
-        "type": "text",
-        "placeholder": "Interactive Activity 🚀",
-        "maxLength": 32
-      },
-      {
-        "key": "guidedLabel",
-        "label": "Guided tag",
-        "help": "Custom wording for guided steps.",
-        "type": "text",
-        "placeholder": "Guided Challenge 🌟",
-        "maxLength": 32
-      },
-      {
-        "key": "milestoneLabel",
-        "label": "Final tag",
-        "help": "Custom wording for the last step.",
-        "type": "text",
-        "placeholder": "Final Milestone 🏆",
-        "maxLength": 32
-      },
-      {
         "key": "speechRate",
         "label": "Speech rate",
-        "help": "How fast Koda speaks prompts and hints.",
+        "help": "How fast Koda speaks questions, counting and hints.",
         "type": "number",
         "min": 0.5,
         "max": 2,
@@ -25258,9 +25415,35 @@
         "unit": "x"
       },
       {
+        "key": "coachMode",
+        "label": "Smart guide hints",
+        "help": "Once, after idle: one hint per question, only after the child has done nothing for the idle time below; more help only when they press Hint. Keep helping: the guide keeps stepping in and gets more specific while the child is stuck.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "once",
+            "label": "Once, after idle"
+          },
+          {
+            "value": "ladder",
+            "label": "Keep helping"
+          }
+        ]
+      },
+      {
+        "key": "coachIdleSeconds",
+        "label": "Idle time before a hint",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
+        "type": "number",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "unit": "s"
+      },
+      {
         "key": "coachPatience",
         "label": "Smart guide patience",
-        "help": "How long a child is left to think before the Smart guide steps in. Relaxed waits about eleven seconds, Quick about four.",
+        "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by \"Once, after idle\".",
         "type": "choice",
         "options": [
           {
@@ -25276,6 +25459,67 @@
             "label": "Quick"
           }
         ]
+      },
+      {
+        "key": "warmupLabel",
+        "label": "Warm-up tag",
+        "help": "Wording for step 1. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Warm-up",
+        "maxLength": 32
+      },
+      {
+        "key": "guidedLabel",
+        "label": "Guided tag",
+        "help": "Wording for odd-numbered steps. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Guided challenge",
+        "maxLength": 32
+      },
+      {
+        "key": "activityLabel",
+        "label": "Activity tag",
+        "help": "Wording for even-numbered steps. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Activity",
+        "maxLength": 32
+      },
+      {
+        "key": "milestoneLabel",
+        "label": "Final tag",
+        "help": "Wording for the last step. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Final step",
+        "maxLength": 32
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       },
       {
         "key": "answerInput",
@@ -25308,15 +25552,6 @@
             "label": "Up to 10 x 10"
           }
         ]
-      },
-      {
-        "key": "freeLessons",
-        "label": "Free lessons",
-        "help": "How many lessons remain free when charging is enabled.",
-        "type": "number",
-        "min": 0,
-        "max": 100,
-        "step": 1
       }
     ],
     "lessons": [
@@ -28050,7 +28285,7 @@
               3,
               12
             ],
-            "questionsPerRound": 6
+            "questionsPerRound": 5
           },
           "guide": {
             "enabled": true
@@ -38695,23 +38930,79 @@
       {
         "id": "audio_speech",
         "name": "Spoken voice",
-        "description": "Reads prompts, counts moves, and speaks hints. Turn off for a silent lesson.",
+        "description": "Reads each question aloud, speaks along as the child works, and speaks every hint. Turn off for a silent lesson.",
         "isEnabled": true,
         "tag": "Audio"
       },
       {
         "id": "sound_chimes",
         "name": "Sound chimes",
-        "description": "Plays shared movement and answer chimes.",
+        "description": "Short sounds for taps, right answers and a finished round.",
         "isEnabled": true,
         "tag": "Audio"
       },
       {
         "id": "haptic_feedback",
         "name": "Haptic vibration",
-        "description": "Adds a small vibration to moves and completed models.",
+        "description": "A small vibration with taps and answers, on phones that support it.",
         "isEnabled": true,
         "tag": "Haptic"
+      },
+      {
+        "id": "guide_coach",
+        "name": "Smart guide",
+        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked: the Hint button opens the same guide.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "guide_voice",
+        "name": "Smart guide voice",
+        "description": "Reads each step of the Smart guide aloud as it appears. Off, the child reads it without hearing it.",
+        "isEnabled": true,
+        "tag": "Audio"
+      },
+      {
+        "id": "step_context_tags",
+        "name": "Step framing tags",
+        "description": "Labels each step beside the step counter: warm-up, guided, activity, final.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "learn_together",
+        "name": "Learn together",
+        "description": "After a second wrong answer, Koda offers to work the question through with the child, one step at a time. Sooner for a child it has helped before. Never in practice rounds.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "adaptive_questions",
+        "name": "Adjust to the child",
+        "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "follow_interests",
+        "name": "Follow interests",
+        "description": "Pictures of things the child said they like come up more often, about two questions in three.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "find_your_start",
+        "name": "Find your start",
+        "description": "A child new to this skill can answer a few quick questions, with no help, to start at the right lesson. Earlier lessons stay open and are not marked done.",
+        "isEnabled": true,
+        "tag": "Cognitive"
+      },
+      {
+        "id": "premium_lessons",
+        "name": "Charge for later lessons",
+        "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.",
+        "isEnabled": false,
+        "tag": "Plan"
       },
       {
         "id": "counting_badges",
@@ -38733,110 +39024,31 @@
         "description": "Explains what the current model shows and what to do next.",
         "isEnabled": true,
         "tag": "Cognitive"
-      },
-      {
-        "id": "guide_coach",
-        "name": "Smart guide",
-        "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked — the Hint button opens the same guide.",
-        "isEnabled": true,
-        "tag": "Cognitive"
-      },
-      {
-        "id": "guide_voice",
-        "name": "Smart guide voice",
-        "description": "Reads each step of the Smart guide aloud as it appears. Off, a child reads it without hearing it — the guide itself stays either way.",
-        "isEnabled": true,
-        "tag": "Audio"
-      },
-      {
-        "id": "step_context_tags",
-        "name": "Step framing tags",
-        "description": "Labels warm-up, guided, activity, and milestone steps.",
-        "isEnabled": true,
-        "tag": "Cognitive"
-      },
-      {
-        "id": "premium_lessons",
-        "name": "Charge for later lessons",
-        "description": "Uses the Free lessons setting to decide which lessons need a full plan.",
-        "isEnabled": false,
-        "tag": "Plan"
       }
     ],
     "settings": {
-      "warmupLabel": "",
-      "activityLabel": "",
-      "guidedLabel": "",
-      "milestoneLabel": "",
       "speechRate": 0.95,
-      "coachPatience": "normal",
       "coachMode": "once",
       "coachIdleSeconds": 15,
-      "answerInput": "choices",
-      "freeLessons": 10
+      "coachPatience": "normal",
+      "warmupLabel": "",
+      "guidedLabel": "",
+      "activityLabel": "",
+      "milestoneLabel": "",
+      "hapticIntensity": "crisp",
+      "freeLessons": 10,
+      "answerInput": "choices"
     },
     "settingsSchema": [
       {
-        "key": "warmupLabel",
-        "label": "Warm-up tag",
-        "help": "Custom wording for the first step.",
-        "type": "text",
-        "placeholder": "Warm-up Exercise 🌱",
-        "maxLength": 32
-      },
-      {
-        "key": "activityLabel",
-        "label": "Activity tag",
-        "help": "Custom wording for activity steps.",
-        "type": "text",
-        "placeholder": "Interactive Activity 🚀",
-        "maxLength": 32
-      },
-      {
-        "key": "guidedLabel",
-        "label": "Guided tag",
-        "help": "Custom wording for guided steps.",
-        "type": "text",
-        "placeholder": "Guided Challenge 🌟",
-        "maxLength": 32
-      },
-      {
-        "key": "milestoneLabel",
-        "label": "Final tag",
-        "help": "Custom wording for the last step.",
-        "type": "text",
-        "placeholder": "Final Milestone 🏆",
-        "maxLength": 32
-      },
-      {
         "key": "speechRate",
         "label": "Speech rate",
-        "help": "How fast Koda speaks prompts and hints.",
+        "help": "How fast Koda speaks questions, counting and hints.",
         "type": "number",
         "min": 0.5,
         "max": 2,
         "step": 0.05,
         "unit": "x"
-      },
-      {
-        "key": "coachPatience",
-        "label": "Smart guide patience",
-        "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by “Once, after idle”.",
-        "type": "choice",
-        "options": [
-          {
-            "value": "relaxed",
-            "label": "Relaxed"
-          },
-          {
-            "value": "normal",
-            "label": "Normal"
-          },
-          {
-            "value": "quick",
-            "label": "Quick"
-          }
-        ]
       },
       {
         "key": "coachMode",
@@ -38857,12 +39069,93 @@
       {
         "key": "coachIdleSeconds",
         "label": "Idle time before a hint",
-        "help": "Seconds with no taps before the one hint appears. Only used by “Once, after idle”.",
+        "help": "Seconds with no taps before the one hint appears. Only used by \"Once, after idle\".",
         "type": "number",
         "min": 3,
         "max": 120,
         "step": 1,
         "unit": "s"
+      },
+      {
+        "key": "coachPatience",
+        "label": "Smart guide patience",
+        "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by \"Once, after idle\".",
+        "type": "choice",
+        "options": [
+          {
+            "value": "relaxed",
+            "label": "Relaxed"
+          },
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "quick",
+            "label": "Quick"
+          }
+        ]
+      },
+      {
+        "key": "warmupLabel",
+        "label": "Warm-up tag",
+        "help": "Wording for step 1. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Warm-up",
+        "maxLength": 32
+      },
+      {
+        "key": "guidedLabel",
+        "label": "Guided tag",
+        "help": "Wording for odd-numbered steps. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Guided challenge",
+        "maxLength": 32
+      },
+      {
+        "key": "activityLabel",
+        "label": "Activity tag",
+        "help": "Wording for even-numbered steps. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Activity",
+        "maxLength": 32
+      },
+      {
+        "key": "milestoneLabel",
+        "label": "Final tag",
+        "help": "Wording for the last step. Leave blank to use the default.",
+        "type": "text",
+        "placeholder": "Final step",
+        "maxLength": 32
+      },
+      {
+        "key": "hapticIntensity",
+        "label": "Haptic intensity",
+        "help": "Strength of the vibration on each tap.",
+        "type": "choice",
+        "options": [
+          {
+            "value": "subtle",
+            "label": "Subtle"
+          },
+          {
+            "value": "crisp",
+            "label": "Crisp"
+          },
+          {
+            "value": "strong",
+            "label": "Strong"
+          }
+        ]
+      },
+      {
+        "key": "freeLessons",
+        "label": "Free lessons",
+        "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while \"Charge for later lessons\" is on.",
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1
       },
       {
         "key": "answerInput",
@@ -38879,15 +39172,6 @@
             "label": "Number pad"
           }
         ]
-      },
-      {
-        "key": "freeLessons",
-        "label": "Free lessons",
-        "help": "How many lessons remain free when charging is enabled.",
-        "type": "number",
-        "min": 0,
-        "max": 100,
-        "step": 1
       }
     ],
     "lessons": [
@@ -39532,7 +39816,7 @@
             "kidTip": "Keep the frame in its row. Take counters out without moving the others.",
             "audioPrompt": "Five-frame subtraction. Take counters out and read how many remain.",
             "prompts": {
-              "default": "Take {b} counters out of the five-frame. How many remain?"
+              "default": "Take {b} out of the five-frame. How many counters remain?"
             }
           }
         },
@@ -39591,7 +39875,7 @@
             "kidTip": "A full row is five. Keep that structure while counters leave.",
             "audioPrompt": "Ten-frame subtraction. Remove the named counters and read what is left.",
             "prompts": {
-              "default": "Take {b} counters out of the ten-frame. How many remain?"
+              "default": "Take {b} out of the ten-frame. How many counters remain?"
             }
           }
         },

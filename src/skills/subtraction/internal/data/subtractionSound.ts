@@ -25,7 +25,7 @@ export const SUBTRACTION_SOUND = {
    *  like the thing it reverses. */
   undone: "pop",
   /** The move was not allowed, and nothing was scored. */
-  refused: "hint",
+  refused: "error",
   /** A sub-goal inside the question is finished — a jump lands, a trade completes. */
   reached: "success",
   /**
@@ -62,3 +62,9 @@ export const CHROME_ONLY: SoundType[] = ["levelup"];
  */
 export const chime = (koda: KodaSDK, sound: SubtractionSound): void =>
   playChrome(koda, SUBTRACTION_SOUND[sound]);
+
+/** A move that is not allowed is heard and felt, never explained in a box. */
+export const refuse = (koda: KodaSDK): void => {
+  chime(koda, "refused");
+  koda.haptics.pulse("error");
+};

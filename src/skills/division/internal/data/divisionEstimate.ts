@@ -10,7 +10,7 @@
  */
 
 import { td } from "../i18n";
-import { digitsOf, pick, shuffle, type Quotient } from "./divisionNumbers";
+import { digitsOf, pick, shuffle, withoutRepeat, type Quotient } from "./divisionNumbers";
 
 export type EstimateMode =
   /** Move the total to a number the divisor goes into. */
@@ -41,25 +41,24 @@ const DEFAULTS: Record<EstimateMode, ModeDefaults> = {
   check_back: { divisorRange: [3, 12], totalMin: 60, totalMax: 900 },
 };
 
-/**
- * The nearest number below and above that the divisor goes into exactly.
- *
- * Both are offered, because "round to the nearest" is the wrong instinct here
- * and the right one is "pick whichever is easier to divide" — which is a
- * judgement, not a rule.
- */
-export function compatibleNeighbours(dividend: number, divisor: number): [number, number] {
-  const below = Math.floor(dividend / divisor) * divisor;
-  const above = below + divisor;
-  return [below, above];
-}
+/** The easy total near this one: a whole number of tens in every group. */
+export const friendliestTotal = (dividend: number, divisor: number): number =>
+  Math.max(1, Math.round(dividend / divisor / 10)) * 10 * divisor;
 
-/** The friendliest nearby total: a multiple of the divisor that is also round. */
-export function friendliestTotal(dividend: number, divisor: number): number {
-  const [below, above] = compatibleNeighbours(dividend, divisor);
-  const roundness = (n: number): number => (n % 100 === 0 ? 2 : n % 10 === 0 ? 1 : 0);
-  if (roundness(above) !== roundness(below)) return roundness(above) > roundness(below) ? above : below;
-  return dividend - below <= above - dividend ? below : above;
+/**
+ * The easy total, and two round ones that look easier and do not divide.
+ *
+ * Only one of them divides exactly, so the choice is made by dividing: "the
+ * nearest" and "the roundest" are the two habits this has to break.
+ */
+export function totalsToChoose(dividend: number, divisor: number): number[] {
+  const best = friendliestTotal(dividend, divisor);
+  const tens = Math.round(dividend / 10) * 10;
+  const near = [tens, tens + 10, tens - 10, tens + 20, tens - 20, tens + 30, tens - 30,
+    // Every ten divides by 5 and by 10, so those need totals that are not tens.
+    tens + 5, tens - 5, dividend + 1, dividend - 1, dividend + 2, dividend - 2]
+    .filter((n) => n > 0 && n !== best && n % divisor !== 0);
+  return [best, ...[...new Set(near)].slice(0, 2)];
 }
 
 /** How wrong a claim is, in the ways a child actually goes wrong. */
@@ -76,10 +75,8 @@ export interface EstimateQuestion {
   divisor: number;
   quotient: number;
   remainder: number;
-  /** The two totals offered, for `compatible`. */
-  neighbours?: [number, number];
-  /** The estimate each neighbour gives. */
-  estimates?: number[];
+  /** The totals offered, for `compatible`. */
+  totals?: number[];
   /** The claim being judged, for `reasonable`. */
   claim?: number;
   fault?: ClaimFault;
@@ -108,43 +105,41 @@ export function faultyClaim(value: Quotient): { claim: number; fault: ClaimFault
   }
 }
 
-export function buildEstimateQuestion(
+export const buildEstimateQuestion = (
   setup: EstimateSetup,
   mode: EstimateMode,
   index: number,
-): EstimateQuestion {
+  seen?: Set<string>,
+): EstimateQuestion => {
+  const draw = () => drawEstimate(setup, mode, index);
+  return seen ? withoutRepeat(draw, (question) => `${question.dividend}/${question.divisor}`, seen) : draw();
+};
+
+function drawEstimate(setup: EstimateSetup, mode: EstimateMode, index: number): EstimateQuestion {
   const fallback = DEFAULTS[mode];
   const [lo, hi] = setup.divisorRange ?? fallback.divisorRange;
   const divisor = lo + Math.floor(Math.random() * (hi - lo + 1));
   const totalMax = setup.totalMax ?? fallback.totalMax;
 
   if (mode === "compatible") {
-    /*
-     * A total that is deliberately NOT already a multiple.
-     *
-     * A question whose dividend already divides has nothing to estimate — the
-     * exact answer is right there — and a round of those teaches a child that
-     * estimating is a thing you do to numbers that do not need it.
-     */
-    let dividend = fallback.totalMin;
-    for (let attempt = 0; attempt < 200; attempt += 1) {
-      dividend = fallback.totalMin + Math.floor(Math.random() * (totalMax - fallback.totalMin));
-      if (dividend % divisor !== 0) break;
-    }
-    const neighbours = compatibleNeighbours(dividend, divisor);
+    // Built from the easy total outwards, so there always is one close by.
+    const most = Math.floor(totalMax / divisor / 10);
+    const easy = divisor * 10 * (3 + Math.floor(Math.random() * Math.max(1, most - 2)));
+    const off = 1 + Math.floor(Math.random() * (divisor * 3));
+    const moved = easy + (Math.random() < 0.5 ? off : -off);
+    const dividend = moved % divisor === 0 ? moved + 1 : moved;
     return {
       id: `division-compatible-${index}-${dividend}-${divisor}`,
       taskKind: "division_compatible",
       prompt: td("estimate.prompt.compatible", { n: dividend, d: divisor }),
       expected: String(friendliestTotal(dividend, divisor) / divisor),
-      itemCount: 2,
+      itemCount: 3,
       mode,
       dividend,
       divisor,
       quotient: Math.floor(dividend / divisor),
       remainder: dividend % divisor,
-      neighbours,
-      estimates: neighbours.map((n) => n / divisor),
+      totals: shuffle(totalsToChoose(dividend, divisor)),
     };
   }
 

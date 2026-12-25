@@ -98,7 +98,8 @@ describe("the removal tray plays a standard round", () => {
     const before = h.koda.count("learning.answered");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(before);
-    expect(h.text()).toContain("Lower 2 fingers");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 
@@ -152,16 +153,20 @@ describe("the takeaway frame plays a standard round", () => {
   it("counting modes keep their tappable counters", () => {
     const h = renderActivity(frames, { params: { mode: "ten", minuendRange: [8, 8], subtrahendRange: [3, 3] }, level: 12 });
     expect(h.buttons().some((name) => /^Frame space/.test(name))).toBe(true);
-    expect(h.buttons()).toContain("Check");
+    // The old Check could only ever refuse: the answers arrive with the last counter.
+    expect(h.buttons()).not.toContain("Check");
     h.unmount();
   });
 
-  it("refuses Check until the named number has been removed", async () => {
+  it("asks for the answer only once the named number has been removed", async () => {
     const h = renderActivity(frames, { params: { mode: "ten", minuendRange: [8, 8], subtrahendRange: [3, 3] }, level: 12 });
-    const before = h.koda.count("learning.answered");
-    await h.press("Check");
-    expect(h.koda.count("learning.answered")).toBe(before);
     expect(h.text()).toContain("Take out 3 more");
+    for (let n = 1; n <= 3; n += 1) {
+      expect(h.buttons()).not.toContain("5");
+      await h.press(`Frame space ${n}, filled`);
+    }
+    expect(h.buttons()).toContain("5");
+    expect(h.koda.count("learning.answered")).toBe(0);
     h.unmount();
   });
 
@@ -192,7 +197,8 @@ describe("the subtraction bond plays a standard round", () => {
     const h = renderActivity(bonds, { params: { mode: "part_unknown" }, level: 13 });
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toContain("empty box");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 });
@@ -238,7 +244,8 @@ describe("the difference line plays a standard round", () => {
     await h.press("Jump back 2");
     expect(h.koda.count("learning.answered")).toBe(answers);
     expect(h.koda.count("learning.supportUsed")).toBe(supports);
-    expect(h.text()).toContain("Land on 10 first");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 
@@ -274,8 +281,9 @@ describe("the number line makes room for its labels", () => {
     for (const [mode, level] of [["bridge_ten", 22], ["bridge_hundred", 23], ["path_back", 14]] as const) {
       const h = renderActivity(numberline, { params: { mode }, level });
       const [x, , width] = box(h);
-      expect(x, `${mode} starts its viewBox at the line's own edge`).toBeLessThan(0);
-      expect(width + x, `${mode} ends its viewBox at the line's own edge`).toBeGreaterThan(1000);
+      expect(x, `${mode} starts its viewBox at the line's own edge`).toBeLessThanOrEqual(-26);
+      const end = Number(lineIn(h).querySelector("line")!.getAttribute("x2"));
+      expect(width + x, `${mode} ends its viewBox at the line's own edge`).toBeGreaterThanOrEqual(end + 26);
       h.unmount();
     }
   });
@@ -307,13 +315,13 @@ describe("the subtraction fact deck plays a standard round", () => {
     }, { params: { mode: "family" }, level: 17 });
   });
 
-  it("missing addend: chooses the inverse equation as support, then answers", async () => {
+  it("missing addend: chooses the inverse equation as its own work, then answers", async () => {
     await expectStandardRound(facts, async (h) => {
       const answers = h.koda.count("learning.answered");
       const supports = h.koda.count("learning.supportUsed");
       await chooseFactRoute(h, /\+.*=/);
       expect(h.koda.count("learning.answered")).toBe(answers);
-      expect(h.koda.count("learning.supportUsed")).toBe(supports + 1);
+      expect(h.koda.count("learning.supportUsed")).toBe(supports);
       await h.press(expected(h));
     }, { params: { mode: "missing_addend" }, level: 18 });
   });
@@ -324,7 +332,7 @@ describe("the subtraction fact deck plays a standard round", () => {
     });
   });
 
-  it("known fact: chooses the one-step helper as support, then adjusts", async () => {
+  it("known fact: chooses the one-step helper, then adjusts", async () => {
     await expectStandardRound(facts, async (h) => {
       const answers = h.koda.count("learning.answered");
       await chooseFactRoute(h, /^Helper fact/);
@@ -340,7 +348,8 @@ describe("the subtraction fact deck plays a standard round", () => {
     await h.press(wrong!);
     expect(h.koda.count("learning.answered")).toBe(0);
     expect(h.koda.count("learning.supportUsed")).toBe(0);
-    expect(h.text()).toContain("changes the operand roles");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 
@@ -436,7 +445,8 @@ describe("the base-ten desk plays a standard round", () => {
     const h = renderActivity(base10, { params: { mode: "trade_ten", minuendRange: [52, 52], subtrahendRange: [18, 18] }, level: 36 });
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toContain("Break one ten-rod into ten units first");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 
@@ -445,7 +455,8 @@ describe("the base-ten desk plays a standard round", () => {
     await h.press("Take ten-rod 1");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toContain("Still to take away: 1 ten-rod, 3 units");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 
@@ -453,7 +464,8 @@ describe("the base-ten desk plays a standard round", () => {
     const h = renderActivity(base10, { params: { mode: "build_subtract", minuendRange: [47, 47], subtrahendRange: [23, 23] }, level: 27 });
     await takeAll(h, "ten-rod", 2);
     await h.press("Take ten-rod 1");
-    expect(h.text()).toContain("Only 2 ten-rods come off this desk");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     expect(h.koda.count("learning.answered")).toBe(0);
     h.unmount();
   });
@@ -480,7 +492,8 @@ describe("the place value desk plays a standard round", () => {
     const h = renderActivity(chart, { params: { mode: "chart_subtract", minuendRange: [47, 47], subtrahendRange: [23, 23] }, level: 28 });
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toContain("boxes are still empty");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 
@@ -593,17 +606,18 @@ describe("the column pad plays a standard round", () => {
     const h = renderActivity(column, { params: { mode: "standard", minuendRange: [52, 52], subtrahendRange: [18, 18] }, level: 38 });
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toContain("Write the ones column before you check");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 });
 
 describe("the estimate dial plays a standard round", () => {
-  it("round_estimate: rounds both numbers as support, then answers 'about'", async () => {
+  it("round_estimate: rounds both numbers as its own work, then answers 'about'", async () => {
     await expectStandardRound(estimate, async (h) => {
       const supports = h.koda.count("learning.supportUsed");
       await h.press(/^Round both to the nearest/);
-      expect(h.koda.count("learning.supportUsed")).toBe(supports + 1);
+      expect(h.koda.count("learning.supportUsed")).toBe(supports);
       await h.press(`about ${expected(h)}`);
     }, { params: { mode: "round_estimate", digits: 3 }, level: 41 });
   });
@@ -624,7 +638,8 @@ describe("the estimate dial plays a standard round", () => {
     await h.press("Reasonable");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toContain("Choose the reason");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 });
@@ -662,7 +677,8 @@ describe("the story board plays a standard round", () => {
     const wrong = h.buttons().find((name) => /^\d+$/.test(name) && name !== middle)!;
     await h.press(wrong);
     expect(h.koda.count("learning.answered"), "a wrong middle amount was scored as an answer").toBe(0);
-    expect(h.text()).toContain("Not yet");
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
+    expect(h.text()).not.toContain("Not yet");
     h.unmount();
   });
 
@@ -714,7 +730,9 @@ describe("the strategy picker plays a standard round", () => {
       await h.press(misfit);
       const report = h.koda.only("learning.answered").at(-1)?.args[0] as { correct: boolean };
       expect(report.correct).toBe(false);
-      expect(h.text()).toContain("works in general, but not well here");
+      // The fits are not named and the two paths not compared until one is found.
+      expect(h.text()).not.toContain("These numbers suit");
+      expect(h.screen.queryByRole("group", { name: "Two worked paths compared" })).toBeNull();
     }
     h.unmount();
   });

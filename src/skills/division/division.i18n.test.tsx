@@ -3,7 +3,7 @@ import { describeSkillLocales, renderActivity } from "../kit/testing";
 import { skill } from ".";
 import { PreferencesAPI } from "../../lib/preferences";
 import { withLessonEdits } from "../../lib/lessonContent";
-import { REFUSALS } from "./internal/data/divisionTray";
+import { divisionExample } from "./internal/examples";
 import { ROUTES } from "./activities/StrategyPicker";
 import { buildStoryQuestion } from "./internal/data/divisionStory";
 
@@ -17,14 +17,14 @@ describeSkillLocales("division", {
 describe("division in Khmer", () => {
   afterEach(() => PreferencesAPI.update({ language: null }));
 
-  it("reads refusals, routes and stories in the language on screen", () => {
+  it("reads examples, routes and stories in the language on screen", () => {
     PreferencesAPI.update({ language: "km" });
-    expect(REFUSALS["not-equal"]).toBe("ចាននីមួយៗត្រូវមានចំនួនដូចគ្នា។");
+    expect(divisionExample("share_out").question).toBe("ចែក 12 ដាក់ 3 ចានស្មើគ្នា។ តើមួយចានមានប៉ុន្មាន?");
     expect(ROUTES[0].label).toMatch(/[ក-៿]/);
     expect(buildStoryQuestion({}, "size_unknown", 0).story).toMatch(/[ក-៿]/);
 
     PreferencesAPI.update({ language: "en" });
-    expect(REFUSALS["not-equal"]).toBe("Every plate needs the same number.");
+    expect(divisionExample("share_out").question).toBe("Share 12 between 3 plates. How many on each?");
     expect(ROUTES[0].label).toBe("Halve it, maybe more than once");
   });
 

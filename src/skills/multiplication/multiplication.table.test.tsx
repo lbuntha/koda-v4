@@ -199,7 +199,7 @@ describe("a pattern hunt is only a hunt if the answer is a proper subset", () =>
     const other = Number(row) === 3 ? 4 : 3;
     await h.press(`${other} times 5`);
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/that cell is in row/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -207,7 +207,7 @@ describe("a pattern hunt is only a hunt if the answer is a proper subset", () =>
     const h = render("pattern_hunt");
     await h.press("Check");
     expect(h.koda.count("learning.answered")).toBe(0);
-    expect(h.text()).toMatch(/tap the answers that fit/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -217,7 +217,7 @@ describe("a pattern hunt is only a hunt if the answer is a proper subset", () =>
    * The point of level 21 is the pattern, and a round that only speaks when the
    * selection is complete has taught tapping.
    */
-  it("names the row's pattern on a wrong selection too", async () => {
+  it("keeps the row's pattern back on a wrong selection", async () => {
     const h = render("pattern_hunt", { drivers: [5] });
     const [, row] = /In the (\d+) times row/.exec(h.text())!;
     expect(row).toBe("5");
@@ -226,7 +226,7 @@ describe("a pattern hunt is only a hunt if the answer is a proper subset", () =>
     const [report] = h.koda.only("learning.answered").map((c) => c.args[0] as { correct: boolean });
     // One cell is never the whole set for a legal hunt.
     expect(report.correct).toBe(false);
-    expect(h.text()).toMatch(/Every answer in the fives ends in 0 or 5/);
+    expect(h.text(), "a miss gave the answer away").not.toMatch(/Every answer in the fives ends in 0 or 5/);
     h.unmount();
   });
 
@@ -286,7 +286,7 @@ describe("every fact appears twice", () => {
     const [, a, b] = /(\d+) × (\d+) is shaded/.exec(h.text())!;
     await h.press(`${a} times ${b}`);
     expect(h.koda.count("learning.answered"), "the given cell was scored").toBe(0);
-    expect(h.text()).toMatch(/already shaded/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 

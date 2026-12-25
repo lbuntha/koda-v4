@@ -1,3 +1,4 @@
+import type { Interest } from "../../../../lib/interests";
 import { skillArtId } from "../../../../assets/svg/skillArt";
 import { ts } from "../i18n";
 
@@ -9,11 +10,12 @@ export interface Countable {
   readonly name: string;
   /** Singular, in the language on screen. */
   readonly one: string;
+  interests: readonly Interest[];
   shape: "round" | "angular" | "tall" | "long" | "radial" | "peaked";
 }
 
 /** Names come from the catalog (`objects.*`), so each language writes its own. */
-function countable(key: string, shape: Countable["shape"]): Countable {
+function countable(key: string, shape: Countable["shape"], ...interests: Interest[]): Countable {
   return {
     id: art(key),
     get name() {
@@ -22,16 +24,17 @@ function countable(key: string, shape: Countable["shape"]): Countable {
     get one() {
       return ts(`objects.${key}.one`);
     },
+    interests,
     shape,
   };
 }
 
 /** Equal-weight, distinct silhouettes so object choice never changes difficulty. */
 export const COUNTABLES: Countable[] = [
-  countable("cookie", "round"),
-  countable("gem", "angular"),
-  countable("kite", "tall"),
-  countable("fish", "long"),
-  countable("flower", "radial"),
-  countable("crown", "peaked"),
+  countable("cookie", "round", "food"),
+  countable("gem", "angular", "shapes"),
+  countable("kite", "tall", "drawing"),
+  countable("fish", "long", "animals"),
+  countable("flower", "radial", "nature"),
+  countable("crown", "peaked", "shapes"),
 ];

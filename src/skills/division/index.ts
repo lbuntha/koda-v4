@@ -15,6 +15,7 @@ import * as estimate from "./activities/EstimateDial";
 import * as story from "./activities/StoryBoard";
 import * as strategy from "./activities/StrategyPicker";
 import { registerSkillVoice } from "../../lib/voiceClips";
+import { divisionVoiceLines } from "./internal/voiceLines";
 import audioManifest from "./audio/manifest.json";
 
 /**
@@ -55,6 +56,7 @@ registerSkillVoice(
 
 export const skill: Skill = {
   ...info,
+  voiceLines: divisionVoiceLines,
 
   activities: {
     share: {
@@ -90,42 +92,42 @@ export const skill: Skill = {
       name: "What Is Left",
       defaultParams: { mode: "record", questionsPerRound: 5 },
       component: remainder.RemainderYard,
-      worksheet: { build: remainder.buildQuestion, prompt: remainder.promptFor, printed: remainder.printedFor, method: remainder.methodFor },
+      worksheet: { build: remainder.buildQuestion, prompt: remainder.promptFor, printed: remainder.printedFor, method: remainder.methodFor, figure: remainder.figureFor },
     },
     chart: {
       id: "chart",
       name: "Place by Place",
       defaultParams: { mode: "split_exact", questionsPerRound: 5 },
       component: chart.PlaceValueDesk,
-      worksheet: { build: chart.buildQuestion, prompt: chart.promptFor, printed: chart.printedFor, method: chart.methodFor },
+      worksheet: { build: chart.buildQuestion, prompt: chart.promptFor, printed: chart.printedFor, method: chart.methodFor, figure: chart.figureFor },
     },
     chunk: {
       id: "chunk",
       name: "Take Away Chunks",
       defaultParams: { mode: "chunks", questionsPerRound: 5 },
       component: chunk.ChunkPad,
-      worksheet: { build: chunk.buildQuestion, prompt: chunk.promptFor, printed: chunk.printedFor, method: chunk.methodFor },
+      worksheet: { build: chunk.buildQuestion, prompt: chunk.promptFor, printed: chunk.printedFor, method: chunk.methodFor, figure: chunk.figureFor },
     },
     column: {
       id: "column",
       name: "The Written Method",
       defaultParams: { mode: "short_exact", questionsPerRound: 5 },
       component: column.DivisionPad,
-      worksheet: { build: column.buildQuestion, prompt: column.promptFor, printed: column.printedFor, method: column.methodFor },
+      worksheet: { build: column.buildQuestion, prompt: column.promptFor, printed: column.printedFor, method: column.methodFor, figure: column.figureFor },
     },
     factors: {
       id: "factors",
       name: "Does It Go?",
-      defaultParams: { mode: "last_digit", questionsPerRound: 6 },
+      defaultParams: { mode: "last_digit", questionsPerRound: 5 },
       component: factors.FactorLab,
-      worksheet: { build: factors.buildQuestion, prompt: factors.promptFor, printed: factors.printedFor, method: factors.methodFor },
+      worksheet: { build: factors.buildQuestion, prompt: factors.promptFor, printed: factors.printedFor, method: factors.methodFor, figure: factors.figureFor },
     },
     estimate: {
       id: "estimate",
       name: "About How Much?",
       defaultParams: { mode: "compatible", questionsPerRound: 5 },
       component: estimate.EstimateDial,
-      worksheet: { build: estimate.buildQuestion, prompt: estimate.promptFor, printed: estimate.printedFor, method: estimate.methodFor },
+      worksheet: { build: estimate.buildQuestion, prompt: estimate.promptFor, printed: estimate.printedFor, method: estimate.methodFor, figure: estimate.figureFor },
     },
     story: {
       id: "story",
@@ -139,7 +141,7 @@ export const skill: Skill = {
       name: "Which Way?",
       defaultParams: { questionsPerRound: 5 },
       component: strategy.StrategyPicker,
-      worksheet: { build: strategy.buildQuestion, prompt: strategy.promptFor, printed: strategy.printedFor, method: strategy.methodFor },
+      worksheet: { build: strategy.buildQuestion, prompt: strategy.promptFor, printed: strategy.printedFor, method: strategy.methodFor, figure: strategy.figureFor },
     },
   },
 };

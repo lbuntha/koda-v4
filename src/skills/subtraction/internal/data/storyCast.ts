@@ -1,3 +1,4 @@
+import { preferInterests } from "../../../kit";
 import { COUNTABLES, type Countable } from "./subtractionAssets";
 import { ts } from "../i18n";
 
@@ -56,7 +57,8 @@ export interface StoryScene {
 export const sceneAt = (index: number, offset = 0): StoryScene => {
   const who = CAST[(index + offset) % CAST.length];
   const other = CAST[(index + offset + 3) % CAST.length];
-  return { who, other, item: STORY_ITEMS[(index + offset) % STORY_ITEMS.length] };
+  const items = preferInterests(STORY_ITEMS, (item) => item.interests, { skillId: "subtraction" });
+  return { who, other, item: items[(index + offset) % items.length] };
 };
 
 /**

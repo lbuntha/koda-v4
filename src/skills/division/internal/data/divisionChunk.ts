@@ -13,8 +13,7 @@
  * the skill worth having is *choosing a big chunk you are sure of*.
  */
 
-import { catalogRecord } from "../i18n";
-import { drawQuotient, quotientKey, withoutRepeat, type QuotientSpec } from "./divisionNumbers";
+import { drawQuotient, sumKey, withoutRepeat, type QuotientSpec } from "./divisionNumbers";
 
 export type ChunkMode =
   /** Any chunking that gets there. */
@@ -56,6 +55,16 @@ const DEFAULTS: Record<ChunkMode, ModeDefaults> = {
  */
 export const CHUNK_STEPS: readonly number[] = [100, 50, 20, 10, 5, 2, 1] as const;
 
+/** How few chunks can make this many lots: always the biggest that fits next. */
+export const fewestChunks = (lots: number): number => {
+  let left = lots;
+  return CHUNK_STEPS.reduce((count, step) => {
+    const taken = Math.floor(left / step);
+    left -= taken * step;
+    return count + taken;
+  }, 0);
+};
+
 /** Which of them still fit into what is left. */
 export const stepsThatFit = (remaining: number, divisor: number): number[] =>
   CHUNK_STEPS.filter((step) => step * divisor <= remaining);
@@ -89,8 +98,17 @@ export function buildChunkQuestion(
     remainder: "any",
   };
 
-  const draw = () => drawQuotient(spec);
-  const value = seen ? withoutRepeat(draw, quotientKey, seen) : draw();
+  /*
+   * Only a total the cap can reach. 88 lots need six chunks (50, 20, 10, 5, 2,
+   * 1), and a question that asks for three of them has no way to be finished.
+   */
+  const most = setup.maxChunks ?? fallback.maxChunks ?? Infinity;
+  const draw = () => {
+    let value = drawQuotient(spec);
+    for (let i = 0; i < 500 && fewestChunks(value.quotient) > most; i += 1) value = drawQuotient(spec);
+    return value;
+  };
+  const value = seen ? withoutRepeat(draw, sumKey, seen) : draw();
 
   return {
     id: `division-${mode}-${index}-${value.dividend}-${value.divisor}`,
@@ -128,9 +146,3 @@ export function chunkBlockedBecause(
   if (question.maxChunks !== undefined && taken.length > question.maxChunks) return "too-many-steps";
   return null;
 }
-
-export const CHUNK_REFUSALS: Record<Exclude<ChunkBlock, null>, string> = catalogRecord("chunk.refusals", [
-  "more-fits",
-  "too-many-steps",
-  "overshot",
-]);

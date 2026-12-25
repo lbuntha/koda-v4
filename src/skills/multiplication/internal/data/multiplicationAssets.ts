@@ -1,3 +1,4 @@
+import type { Interest } from "../../../../lib/interests";
 import { skillArtId } from "../../../../assets/svg/skillArt";
 import { tm } from "../i18n";
 
@@ -9,6 +10,8 @@ export interface Countable {
   name: string;
   /** Singular, for one object's label. */
   one: string;
+  /** What a child who likes this would tick, so the round can lean that way. */
+  interests: readonly Interest[];
   shape: "round" | "oval" | "tall" | "star" | "disc" | "leafy";
 }
 
@@ -19,20 +22,21 @@ export interface Countable {
  * to the skill that registered them, and a family who turned counting off would
  * otherwise take multiplication's objects away with it.
  */
-const countable = (key: string, shape: Countable["shape"]): Countable => ({
+const countable = (key: string, shape: Countable["shape"], ...interests: Interest[]): Countable => ({
   id: art(key),
   get name() { return tm(`countables.${key}.many`); },
   get one() { return tm(`countables.${key}.one`); },
+  interests,
   shape,
 });
 
 export const COUNTABLES: Countable[] = [
-  countable("apple", "round"),
-  countable("egg", "oval"),
-  countable("pencil", "tall"),
-  countable("sticker", "star"),
-  countable("coin", "disc"),
-  countable("leaf", "leafy"),
+  countable("apple", "round", "food"),
+  countable("egg", "oval", "food"),
+  countable("pencil", "tall", "drawing"),
+  countable("sticker", "star", "drawing"),
+  countable("coin", "disc", "shapes"),
+  countable("leaf", "leafy", "nature"),
 ];
 
 export interface Container {

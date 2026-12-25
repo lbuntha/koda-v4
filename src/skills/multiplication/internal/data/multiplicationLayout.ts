@@ -8,7 +8,7 @@
  * own container — the page itself never scrolls sideways.
  */
 
-export const TOUCH_TARGET = "min-w-11 min-h-11";
+export const TOUCH_TARGET = "min-w-12 min-h-12";
 
 export const TOKEN_COMPACT = "w-9 h-9 sm:w-12 sm:h-12 lg:w-14 lg:h-14";
 export const DIGIT_CELL = "w-12 h-12 sm:w-14 sm:h-14";
@@ -25,7 +25,7 @@ export const GROUP_BIN = "min-w-24 min-h-24 sm:min-w-28 sm:min-h-28 rounded-2xl 
  */
 export const GRID_SIZES = {
   roomy: { cell: "w-9 h-9 sm:w-11 sm:h-11", gap: "gap-1.5", text: "text-sm sm:text-base" },
-  dense: { cell: "w-6 h-6 sm:w-8 sm:h-8", gap: "gap-1", text: "text-[10px] sm:text-xs" },
+  dense: { cell: "w-6 h-6 sm:w-8 sm:h-8", gap: "gap-1", text: "text-xs" },
 } as const;
 
 export type GridDensity = keyof typeof GRID_SIZES;
@@ -83,7 +83,7 @@ export const COUNT_BADGE =
  * a full touch target, and never wraps mid-word into its neighbour.
  */
 export const WORD_CHOICE =
-  "min-h-11 rounded-2xl border-2 px-4 py-3 text-base font-bold text-ink " +
+  "min-h-12 rounded-2xl border-2 px-4 py-3 text-base font-bold text-ink " +
   "text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500";
 
 /** The number line's hop arc. */
@@ -129,4 +129,4 @@ export const FACTOR_TILE =
   "flex items-center justify-center text-2xl sm:text-3xl font-black tabular-nums";
 
 /** One of the numbers offered to divide into a total. */
-export const CANDIDATE = "w-11 h-11 sm:w-12 sm:h-12 rounded-xl border-2 font-black tabular-nums";
+export const CANDIDATE = "w-12 h-12 sm:w-14 sm:h-14 rounded-xl border-2 font-black tabular-nums";

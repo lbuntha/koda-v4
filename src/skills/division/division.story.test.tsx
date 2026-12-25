@@ -4,7 +4,7 @@ import { renderActivity } from "../kit/testing";
 import { skill } from ".";
 import { buildStoryQuestion, type StoryMode, type StoryQuestion } from "./internal/data/divisionStory";
 import { ROUTES, buildQuestion as buildStrategy } from "./activities/StrategyPicker";
-import { buildEstimateQuestion, compatibleNeighbours, friendliestTotal, type EstimateMode } from "./internal/data/divisionEstimate";
+import { buildEstimateQuestion, totalsToChoose, friendliestTotal, type EstimateMode } from "./internal/data/divisionEstimate";
 
 const board = skill.activities.story;
 
@@ -93,22 +93,17 @@ describe("estimate — compatible, not nearest", () => {
     for (const q of estimates("compatible")) expect(q.dividend % q.divisor).not.toBe(0);
   });
 
-  it("offers two neighbours, both of which the divisor goes into", () => {
+  it("offers three round totals, and only one that divides", () => {
     for (const q of estimates("compatible", 100)) {
-      const [below, above] = q.neighbours as [number, number];
-      expect(below % q.divisor).toBe(0);
-      expect(above % q.divisor).toBe(0);
-      expect(below).toBeLessThan(q.dividend);
-      expect(above).toBeGreaterThan(q.dividend);
+      expect(new Set(q.totals).size).toBe(3);
+      expect(q.totals!.filter((total) => total % q.divisor === 0)).toEqual([friendliestTotal(q.dividend, q.divisor)]);
     }
   });
 
-  it("prefers the rounder neighbour over the nearer one", () => {
-    // 347 ÷ 6: below is 342, above is 348. Neither is round, so nearest wins.
-    expect(compatibleNeighbours(347, 6)).toEqual([342, 348]);
-    // 358 ÷ 6: 354 and 360. 360 is round, and is the friendlier estimate even
-    // though 354 is nearer — which is the whole lesson.
+  it("makes the easy total a whole number of tens for each group", () => {
     expect(friendliestTotal(358, 6)).toBe(360);
+    expect(friendliestTotal(271, 9)).toBe(270);
+    expect(totalsToChoose(358, 6)).toEqual([360, 370, 350]);
   });
 
   it("makes every wrong claim wrong by a place, never by one", () => {

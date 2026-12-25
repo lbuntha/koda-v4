@@ -16,7 +16,10 @@
     ],
     "category": "operations"
   },
-  "topics": ["numbers", "division"],
+  "topics": [
+    "numbers",
+    "division"
+  ],
   "teaches": [
     "equal-sharer",
     "measurer-divider",
@@ -46,6 +49,7 @@
     "place-value-divider",
     "place-value-splitter",
     "division-exchanger",
+    "division-area-modeller",
     "chunker",
     "efficient-chunker",
     "short-divider",
@@ -93,28 +97,34 @@
     "column-multiplier",
     "rounding-estimator"
   ],
+  "standard": {
+    "features": [
+      "audio_speech",
+      "sound_chimes",
+      "haptic_feedback",
+      "guide_coach",
+      "guide_voice",
+      "step_context_tags",
+      "learn_together",
+      "adaptive_questions",
+      "follow_interests",
+      "find_your_start",
+      "premium_lessons"
+    ],
+    "settings": [
+      "speechRate",
+      "coachMode",
+      "coachIdleSeconds",
+      "coachPatience",
+      "warmupLabel",
+      "guidedLabel",
+      "activityLabel",
+      "milestoneLabel",
+      "hapticIntensity",
+      "freeLessons"
+    ]
+  },
   "features": [
-    {
-      "id": "audio_speech",
-      "name": "Spoken voice",
-      "description": "Reads the question, speaks hints, and says why the tray will not take an answer yet. Turn off for a silent lesson.",
-      "isEnabled": true,
-      "tag": "Audio"
-    },
-    {
-      "id": "sound_chimes",
-      "name": "Sound chimes",
-      "description": "Plays a sound as a counter is dealt and when an answer is checked.",
-      "isEnabled": true,
-      "tag": "Audio"
-    },
-    {
-      "id": "haptic_feedback",
-      "name": "Haptic vibration",
-      "description": "Adds a small vibration to dealing a counter and to checking an answer.",
-      "isEnabled": true,
-      "tag": "Haptic"
-    },
     {
       "id": "counting_badges",
       "name": "Group counts",
@@ -123,32 +133,11 @@
       "tag": "Cognitive"
     },
     {
-      "id": "guide_coach",
-      "name": "Smart guide",
-      "description": "Lets the Smart guide speak up on its own when a child stalls or drops the technique. Off, it waits to be asked — the Hint button opens the same guide.",
-      "isEnabled": true,
-      "tag": "Cognitive"
-    },
-    {
-      "id": "guide_voice",
-      "name": "Smart guide voice",
-      "description": "Reads each step of the Smart guide aloud as it appears. Off, a child reads it without hearing it — the guide itself stays either way.",
-      "isEnabled": true,
-      "tag": "Audio"
-    },
-    {
       "id": "inverse_scaffold",
       "name": "Helper fact",
       "description": "Shows the matching multiplication beside the division being worked. Never offered during practice.",
       "isEnabled": true,
       "tag": "Cognitive"
-    },
-    {
-      "id": "premium_lessons",
-      "name": "Charge for later lessons",
-      "description": "How many lessons stay free is \u201cFree lessons\u201d on the Settings tab; the rest need a plan that includes the full course.",
-      "isEnabled": false,
-      "tag": "Plan"
     }
   ],
   "settings": {
@@ -159,37 +148,6 @@
     "freeLessons": 10
   },
   "settingsSchema": [
-    {
-      "key": "coachPatience",
-      "label": "Smart guide patience",
-      "help": "How long a child is left to think before the Smart guide steps in, when it keeps helping. Relaxed waits about eleven seconds, Quick about four. Not used by “Once, after idle”.",
-      "type": "choice",
-      "options": [
-        { "value": "relaxed", "label": "Relaxed" },
-        { "value": "normal", "label": "Normal" },
-        { "value": "quick", "label": "Quick" }
-      ]
-    },
-    {
-      "key": "coachMode",
-      "label": "Smart guide hints",
-      "help": "Once, after idle: one hint per question, only after the child has done nothing for the idle time below; more help only when they press Hint. Keep helping: the guide keeps stepping in and gets more specific while the child is stuck.",
-      "type": "choice",
-      "options": [
-        { "value": "once", "label": "Once, after idle" },
-        { "value": "ladder", "label": "Keep helping" }
-      ]
-    },
-    {
-      "key": "coachIdleSeconds",
-      "label": "Idle time before a hint",
-      "help": "Seconds with no taps before the one hint appears. Only used by “Once, after idle”.",
-      "type": "number",
-      "min": 3,
-      "max": 120,
-      "step": 1,
-      "unit": "s"
-    },
     {
       "key": "remainderNotation",
       "label": "How remainders are written",
@@ -205,15 +163,6 @@
           "label": "3 rem 2"
         }
       ]
-    },
-    {
-      "key": "freeLessons",
-      "label": "Free lessons",
-      "help": "How many of this skill's lessons anyone can play. The rest need the plan. Only applies while 'Charge for later lessons' is on.",
-      "type": "number",
-      "min": 0,
-      "max": 100,
-      "step": 1
     }
   ]
 }

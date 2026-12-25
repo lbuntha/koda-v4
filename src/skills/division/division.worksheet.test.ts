@@ -6,17 +6,13 @@ import { buildWorksheet, canPrint } from "../../lib/worksheet";
 import type { ResolvedLesson } from "../../curriculum";
 
 // Worksheets are built from the games, which load on demand.
-beforeAll(() => Promise.all(SKILLS.map((skill) => loadSkill(skill.manifest.id))));
+beforeAll(() => Promise.all(SKILLS.map((skill) => loadSkill(skill.manifest.id))), 60_000);
 
 /**
  * Division on paper.
  *
- * Seven of the twelve engines print: the ones whose question is already a
- * written one. The other five are pictures — counters to deal, a bar to cut, an
- * array to build, a line to hop along, a tree to grow — and "Deal them all out"
- * beside an empty box is not a worksheet. They report that they cannot be
- * printed rather than printing something useless, which is the contract in
- * `lib/worksheet.ts`.
+ * All twelve engines print, each with its own picture: dots to ring, an array,
+ * a line to hop along, boxes to fill.
  */
 
 /**
@@ -124,11 +120,11 @@ describe("the printed method is written for paper", () => {
 });
 
 describe("a sheet is the same lesson, not a summary of it", () => {
-  it("prints every one of the sixty-eight lessons", () => {
+  it("prints every one of the sixty-nine lessons", () => {
     // Five engines reported themselves unprintable for a release. The count is
     // the claim: if this drops, an engine has quietly stopped drawing.
     const printable = skill.lessons.filter((l) => canPrint(lessonFor(l.id)));
-    expect(printable).toHaveLength(68);
+    expect(printable).toHaveLength(69);
   });
 
   it("gives the picture lessons apparatus with nothing filled in", () => {

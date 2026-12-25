@@ -3,15 +3,17 @@ import { motion } from "motion/react";
 import type { ActivityProps, PrintedQuestion } from "../../types";
 import {
   SkillRound, composeHints, isPractice, modeAt, playCopy,
-  useSkillRound, guideSetup, useGuide, type PracticeSetup, type RoundQuestion,
+  useSkillRound, guideSetup, useGuide, type Pace, type PracticeSetup, type RoundQuestion,
   answerChoices,
 } from "../../kit";
 import { themeSystem } from "../../../lib/themeSystem";
 import { COMPARISON, DIFFERENCE, REMOVED_PART, WHOLE } from "../internal/data/subtractionPalette";
 import { SCENE, TOUCH_TARGET } from "../internal/data/subtractionLayout";
 import { speechRate, tagLabelsFrom } from "../internal/data/subtractionChrome";
-import { useNudge } from "../internal/ui/useNudge";
-import { chime } from "../internal/data/subtractionSound";
+import { useSubtractionTeaching } from "../internal/teaching";
+import { pacedQuestion } from "../internal/pace";
+import { usePracticeSetup } from "../internal/practice";
+import { chime, refuse } from "../internal/data/subtractionSound";
 import {
   differenceKey, drawDifference, randInt, shuffle, withoutRepeat,
   type Difference, type DifferenceSpec,
@@ -202,6 +204,19 @@ export function factHints(q: FactQuestion, state: { helperChosen: boolean; fille
 /** Four near misses, ordered by the question so they cannot be learned by position. */
 export const choicesFor = (answer: number, seed: string): number[] => answerChoices(answer, seed);
 
+/** One long bar over its two parts, with the part still to find left blank. */
+export const figureFor = (q: FactQuestion): React.ReactNode => {
+  const known = Math.max(40, Math.min(120, (q.subtrahend / q.minuend) * 160));
+  const cell = "inline-flex h-7 items-center justify-center border-2 border-slate-900 font-bold";
+  return <span className="inline-flex w-40 flex-col text-slate-900" role="img" aria-label={ts("fact.figure", { a: q.minuend, b: q.subtrahend })}>
+    <span className={cell}>{q.minuend}</span>
+    <span className="inline-flex w-40">
+      <span className={`${cell} border-t-0`} style={{ width: known }}>{q.subtrahend}</span>
+      <span className={`${cell} flex-1 border-l-0 border-t-0`}>{q.mode === "family" ? q.difference : ""}</span>
+    </span>
+  </span>;
+};
+
 const NumberPad: React.FC<{ onDigit: (digit: string) => void; onDelete: () => void; disabled: boolean }> = ({ onDigit, onDelete, disabled }) => (
   <div className="grid grid-cols-6 gap-1.5 max-w-md mx-auto">
     {Array.from({ length: 10 }, (_, n) => <button key={n} type="button" onClick={() => onDigit(String(n))} disabled={disabled} aria-label={ts("pad.digit", { digit: n })} className={`${TOUCH_TARGET} ${themeSystem.button("secondary", "sm")}`}>{n}</button>)}
@@ -214,7 +229,7 @@ const factText = (value: SubtractionFact) => `${value.minuend} − ${value.subtr
 export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda, onComplete, lesson }) => {
   // Re-render when the language changes: every line below reads the catalog.
   useT();
-  const setup: FactSetup = { ...params, ...params.question };
+  const setup = usePracticeSetup<FactSetup>({ ...params, ...params.question });
   const totalQuestions = setup.questionsPerRound ?? 5;
   const practising = isPractice(setup);
   const copy = playCopy(params);
@@ -223,16 +238,15 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
   const [entry, setEntry] = useState("");
   const [members, setMembers] = useState<Record<number, string>>({});
   const [nextStep, setNextStep] = useState<{ kind: string; kidMessage: string }>();
-  const nudge = useNudge(koda);
   const round = useSkillRound({
     koda, resumable: practising, totalQuestions, levelNumber: lesson?.levelNumber ?? 17,
     intro: practising ? undefined : copy.audioPrompt,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    nextQuestion: useCallback((index) => buildQuestion(setup, index, seen.current), [params]),
+    nextQuestion: useCallback((index: number, pace?: Pace) =>
+      pacedQuestion(setup, pace, seen.current, (used) => buildQuestion(setup, index, used)), [params, setup]),
     onComplete: (result) => { void koda.progress.nextStep().then((value) => setNextStep(value)); onComplete(result); },
   });
   const q = round.question as FactQuestion;
-  useEffect(() => { setHelperChosen(false); setEntry(""); setMembers({}); nudge.clear(); }, [q.id, nudge.clear]);
+  useEffect(() => { setHelperChosen(false); setEntry(""); setMembers({}); }, [q.id]);
 
   /*
    * Put the work back the way this question started.
@@ -246,17 +260,24 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
     setHelperChosen(false);
     setEntry("");
     setMembers({});
-    nudge.clear();
   };
+
+  /* What was right stays; only what still needs thought is empty. */
+  useEffect(() => {
+    if (round.attempt > 1 && !round.feedback) { setEntry("");
+      setMembers((current) => Object.fromEntries(Object.entries(current)
+        .filter(([i, value]) => value === String(q.members?.[Number(i)]?.answer)))); }
+  }, [round.attempt, round.feedback, q.members]);
 
   const scaffold = koda.config.isEnabled("strategy_scaffold", true);
   const answerInput = koda.config.get<string>("answerInput", "choices");
   const prompt = promptFor(q, copy.prompts?.default);
 
-  const chooseRoute = (correct: boolean, message: string) => {
-    if (!correct) { nudge.refuse(message); return; }
+  const chooseRoute = (correct: boolean) => {
+    if (!correct) { refuse(koda); return; }
+    // Choosing the relationship is the work this lesson asks for, not help:
+    // counting it as help meant no answer here was ever a first-try one.
     setHelperChosen(true);
-    round.useSupport("walkthrough");
     chime(koda, "changed");
     koda.haptics.tap();
   };
@@ -266,18 +287,24 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
     if (correct) koda.haptics.success(); else koda.haptics.tap();
     round.submit({ correct, given: String(value), expected: q.expected, errorKind: correct ? undefined : Math.abs(value - q.difference) === 1 ? "off_by_one" : "off_by_more",
       title: correct ? ts("fact.rightTitle") : ts("fact.wrongTitle"),
-      message: practising ? undefined : ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) });
+      message: practising ? undefined : correct ? ts("aMinusBIs", { a: q.minuend, b: q.subtrahend, difference: q.difference }) : teaching.retry });
   };
   const checkMembers = () => {
     const values = q.members!.map((_, i) => members[i] ?? "");
-    if (values.some((value) => value === "")) { nudge.refuse(ts("fact.refuseEmpty", { count: values.filter((value) => value === "").length })); return; }
+    if (values.some((value) => value === "")) { refuse(koda); return; }
     const correct = values.join(",") === q.expected;
     chime(koda, correct ? "right" : "wrong");
     if (correct) koda.haptics.success(); else koda.haptics.tap();
     round.submit({ correct, given: values.join(","), expected: q.expected, errorKind: correct ? undefined : "off_by_more",
-      title: correct ? ts("fact.familyTitle") : ts("fact.checkFour"), message: practising ? undefined : ts("fact.familyMessage", { b: q.subtrahend, difference: q.difference, a: q.minuend }) });
+      title: correct ? ts("fact.familyTitle") : ts("fact.checkFour"), message: practising ? undefined : correct ? ts("fact.familyMessage", { b: q.subtrahend, difference: q.difference, a: q.minuend }) : teaching.retry });
   };
   const readyForAnswer = q.mode === "family" || q.mode === "doubles" || helperChosen;
+
+  const teaching = useSubtractionTeaching({
+    mode: q.mode, values: [q.minuend, q.subtrahend],
+    questionId: q.id, practising, koda, useSupport: round.useSupport, kidTip: copy.kidTip,
+    extra: { helper: q.mode === "known_fact" ? q.helper : undefined }, onReturn: restart,
+  });
 
   /*
    * The coach: the same ladder, offered rather than waited for.
@@ -293,29 +320,33 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
     !practising && (guideCfg.enabled ?? false) && koda.config.isEnabled("guide_coach", true);
   const guide = useGuide({
     koda,
+    hintPopup: true,
     enabled: guided,
     setup: guideCfg,
     questionId: q.id,
-    rungs: hints,
+    rungs: teaching.rungs(hints, round.attempt),
     target: -1,
     progress: (helperChosen ? 1 : 0) + Object.values(members).filter(Boolean).length,
     done: false,
-    paused: Boolean(round.feedback) || Boolean(round.score),
+    paused: Boolean(round.feedback || round.score || teaching.walkthrough),
     useSupport: round.useSupport,
   });
 
   return <SkillRound koda={koda} lesson={lesson} fallbackTitle={ts("fact.title")} round={round}
     totalQuestions={totalQuestions} prompt={prompt} iconName={q.mode === "family" ? "gem" : "zap"} iconTone="pink"
-    tagLabels={tagLabelsFrom(koda)} nudge={nudge.message}
+    tagLabels={tagLabelsFrom(koda)}
     hints={hints}
     guide={practising ? undefined : guide}
     guideMethod={copy.stepByStep}
+    guideExample={teaching.example}
+    retryVisual={teaching.retryVisual}
+    together={teaching.together}
     onStartOver={
-      !round.feedback && (helperChosen || entry !== "" || Object.values(members).some((v) => v !== "")) ? restart : undefined
+      !round.feedback && !teaching.walkthrough && (helperChosen || entry !== "" || Object.values(members).some((v) => v !== "")) ? restart : undefined
     }
     onExit={koda.ui.exit} recommendation={nextStep}
     onReadAloud={practising ? undefined : () => { round.useSupport("audio_replay"); void koda.speech.say(prompt, speechRate(koda)); }}>
-    <div className="space-y-4">
+    {teaching.walkthrough || <div className="space-y-4">
       <div className={`${SCENE} p-4 sm:p-7 min-h-[230px] flex flex-col items-center justify-center gap-4`}>
         <div className="text-4xl sm:text-5xl font-black tabular-nums text-ink"><span className={WHOLE.text}>{q.minuend}</span><span className="text-ink/30"> − </span><span className={REMOVED_PART.text}>{q.subtrahend}</span><span className="text-ink/30"> = ?</span></div>
 
@@ -333,15 +364,15 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
         </div>}
 
         {q.mode === "missing_addend" && !helperChosen && <div className="flex flex-wrap justify-center gap-2.5">{q.relations!.map((relation) => <button key={relation} type="button"
-          onClick={() => chooseRoute(relation === q.correctRelation, ts("fact.refuseRoles"))}
+          onClick={() => chooseRoute(relation === q.correctRelation)}
           className={themeSystem.button("secondary", "md")}>{relation}</button>)}</div>}
 
         {q.mode === "missing_addend" && helperChosen && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`text-2xl font-black ${COMPARISON.text}`}>{q.correctRelation}</motion.div>}
 
-        {q.mode === "doubles" && <div className={`${DIFFERENCE.soft} ${DIFFERENCE.border} border-2 rounded-2xl px-5 py-3 text-xl sm:text-2xl font-black tabular-nums ${DIFFERENCE.text}`}>{q.subtrahend} + {q.subtrahend} = {q.minuend}</div>}
+        {q.mode === "doubles" && <div className={`${DIFFERENCE.soft} ${DIFFERENCE.border} border-2 rounded-2xl px-5 py-3 text-xl sm:text-2xl font-black tabular-nums ${DIFFERENCE.text}`}>? + ? = {q.minuend}</div>}
 
         {q.mode === "known_fact" && !helperChosen && <div className="flex flex-wrap justify-center gap-2.5">{q.helpers!.map((helper) => <button key={`${helper.minuend}-${helper.subtrahend}`} type="button"
-          onClick={() => chooseRoute(isOneStepHelper(helper, q), ts("fact.refuseHelper", { fact: factText(helper) }))}
+          onClick={() => chooseRoute(isOneStepHelper(helper, q))}
           aria-label={ts("fact.helperLabel", { fact: factText(helper) })} className={themeSystem.button("secondary", "md")}>{factText(helper)}</button>)}</div>}
 
         {q.mode === "known_fact" && helperChosen && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`text-xl sm:text-2xl font-black tabular-nums ${DIFFERENCE.text}`}>{factText(q.helper!)}</motion.div>}
@@ -354,8 +385,8 @@ export const FactDeck: React.FC<ActivityProps<FactDeckParams>> = ({ params, koda
       {q.mode !== "family" && readyForAnswer && (answerInput === "pad" ? <div className="space-y-3">
         <div className="mx-auto w-20 h-14 rounded-2xl border-2 border-dashed border-violet-400 flex items-center justify-center text-3xl font-black">{entry || "?"}</div>
         <NumberPad disabled={Boolean(round.feedback)} onDigit={(digit) => setEntry((value) => `${value}${digit}`.slice(0, 2))} onDelete={() => setEntry((value) => value.slice(0, -1))} />
-        <div className="flex justify-center"><button type="button" onClick={() => entry ? submitNumber(Number(entry)) : nudge.refuse(ts("typeFirst"))} className={themeSystem.button("primary", "lg")}>{ts("check")}</button></div>
+        <div className="flex justify-center"><button type="button" onClick={() => entry ? submitNumber(Number(entry)) : refuse(koda)} className={themeSystem.button("primary", "lg")}>{ts("check")}</button></div>
       </div> : <div className="flex flex-wrap justify-center gap-2.5">{choicesFor(q.difference, q.id).map((value) => <button key={value} type="button" onClick={() => submitNumber(value)} disabled={Boolean(round.feedback)} className={themeSystem.button("secondary", "choice")}>{value}</button>)}</div>)}
-    </div>
+    </div>}
   </SkillRound>;
 };

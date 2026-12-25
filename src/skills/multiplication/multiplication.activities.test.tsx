@@ -207,7 +207,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     const { groups: count, size } = target(h);
     await answerTotal(h, count * size);
     expect(h.koda.count("learning.answered"), "an unbuilt tray was scored").toBe(0);
-    expect(h.text()).toMatch(/finish the/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
@@ -216,7 +216,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     const bin = labels(h).find((label) => /, holding \d+ of \d+$/.test(label))!;
     await h.press(bin);
     expect(binCounts(h).every((count) => count === 0)).toBe(true);
-    expect(h.text()).toMatch(/tap a .* first/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     expect(h.koda.count("learning.answered")).toBe(0);
     h.unmount();
   });
@@ -231,7 +231,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     const full = labels(h).find((l) => new RegExp(`, holding ${size} of ${size}$`).test(l))!;
     await h.press(/^Take one /);
     await h.press(full);
-    expect(h.text()).toMatch(/already has/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     expect(binCounts(h).filter((c) => c === size)).toHaveLength(1);
     h.unmount();
   });
@@ -242,7 +242,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     await h.press(first);
     const counted = labels(h).find((l) => l.endsWith(", counted"))!;
     await h.press(counted);
-    expect(h.text()).toMatch(/already counted/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     expect(h.koda.count("learning.answered")).toBe(0);
     h.unmount();
   });
@@ -251,7 +251,7 @@ describe("a move that is not allowed is refused, not scored", () => {
     const h = render("factor_roles");
     await h.press("Check");
     expect(h.koda.count("learning.answered"), "half an answer was scored").toBe(0);
-    expect(h.text()).toMatch(/fill both/i);
+    expect(h.koda.only("sound.play").at(-1)?.args[0], "the refusal made no sound").toBe("error");
     h.unmount();
   });
 
