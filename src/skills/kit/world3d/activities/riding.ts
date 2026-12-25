@@ -2,11 +2,13 @@ import type { Object3D } from "three";
 import type { ActorPose } from "../avatar/actor";
 import { createHelmet } from "../avatar/helmet";
 import { disposeTree, type AvatarPoseInput } from "../avatar/loadAvatar";
-import { buildScooter, SCOOTER_ARMS, SCOOTER_DECK } from "../props/scooter";
+import { buildScooter, SCOOTER_ARMS, SCOOTER_DECK, type ParkingPlace } from "../props/scooter";
 
 /** One push: the foot sweeps back along the ground, then comes home. Seconds. */
 const PUSH = { sweep: 0.42, home: 0.34, glide: 1.5 } as const;
 const LEAN = 0.12;
+/** Koda walks this far to a scooter left standing. */
+const CLOSE = 8.5;
 const smooth = (n: number) => {
   const k = Math.max(0, Math.min(1, n));
   return k * k * (3 - 2 * k);
@@ -29,6 +31,8 @@ export interface RideStep {
   up: boolean;
   /** How far Koda turned this frame (radians). */
   turned: number;
+  /** A stand close by, to leave the scooter in. */
+  parking?: ParkingPlace | null;
   /** Reduced motion: no popping in and out. */
   still?: boolean;
 }
@@ -36,6 +40,10 @@ export interface RideStep {
 export interface Riding {
   /** Every frame, after Koda's step. What riding adds to Koda's pose; undefined = on foot. */
   step(dt: number, pose: ActorPose, now: RideStep): AvatarPoseInput | undefined;
+  /** Where the scooter stands on its own; null while ridden or put away. */
+  standing(): ParkingPlace | null;
+  /** Before getting on: where the scooter waits. Where it stands already if that is close, else in the stand, else beside Koda. */
+  wait(koda: ParkingPlace, stand: ParkingPlace | null): ParkingPlace;
   /** Evening: the lamp shines. */
   light(on: boolean): void;
   /** Put it all away, e.g. for another colour. */
@@ -54,15 +62,23 @@ export function createRiding(three: typeof import("three"), parent: Object3D, av
   let push = Infinity, last = 0, lean = 0;
   return {
     light: scooter.light,
+    standing: scooter.standing,
+    wait(koda, stand) {
+      const now = scooter.standing();
+      if (now && Math.hypot(now.x - koda.x, now.z - koda.z) < CLOSE) return now;
+      const place = stand ?? { x: koda.x + Math.cos(koda.yaw) * 1.1, z: koda.z - Math.sin(koda.yaw) * 1.1, yaw: koda.yaw };
+      scooter.stand(place);
+      return place;
+    },
     dispose() {
       helmet.wear(avatar.root, 0);
       scooter.root.removeFromParent();
       disposeTree(scooter.root);
     },
-    step(dt, pose, { on, up, turned, still }) {
+    step(dt, pose, { on, up, turned, parking, still }) {
       const turn = Math.max(-1, Math.min(1, turned / Math.max(dt, 1e-3) / 3));
       if (up) scooter.ride(pose, pose.speed, turn, dt);
-      else scooter.park();
+      else scooter.park(parking);
       scooter.show(on, dt, still);
       helmet.wear(avatar.root, pose.ride);
       if (pose.ride <= 0) {

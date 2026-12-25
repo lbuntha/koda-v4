@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as three from "three";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { roadRoute, validPath } from "../../skills/kit/world3d/activities/roads";
@@ -8,6 +8,11 @@ import { cityVehicles } from "./cityVehicles";
 import { crossingSignals } from "./crossingSignals";
 import { kodaStreet as classic } from "./kodaStreet";
 import { cityPlaces, doorFront } from "./places";
+
+vi.mock("../../skills/kit/world3d/avatar/rider", async () => {
+  const { Mesh } = await import("three");
+  return { createRider: async (_three: unknown, _who: string, _doing: string, signal: AbortSignal) => (signal.aborted ? null : Object.assign(new Mesh(), { name: "rider" })) };
+});
 
 describe.each([classic])("street traffic on revision $revision", city => {
   const { roads } = cityStreets(city);
@@ -71,6 +76,20 @@ describe.each([classic])("street traffic on revision $revision", city => {
     /* Everybody has been all the way round. */
     for (const metres of gone) expect(metres).toBeGreaterThan(loop.length);
     expect(new Set(vehicles.all.map(v => v.kind)).size).toBeGreaterThanOrEqual(6);
+  });
+
+  it("puts a driver in every vehicle, and none once the City is gone", async () => {
+    const seat = () => {
+      const root = new three.Group();
+      return cityVehicles({ three, root, motion: true }, traffic, crossingSignals(traffic), createCrowd());
+    };
+    const vehicles = seat(), left = seat();
+    left.dispose();
+    await vi.waitFor(() => {
+      for (const v of vehicles.all) expect(v.mesh.children.some((c) => c.name === "rider"), v.id).toBe(true);
+    });
+    expect(left.all.some((v) => v.mesh.children.some((c) => c.name === "rider"))).toBe(false);
+    vehicles.dispose();
   });
 });
 

@@ -1,25 +1,32 @@
 import type { Mesh } from "three";
+import type { KodaAvatarId } from "../../lib/kodaAvatarIds";
 import type { Crowd } from "../../skills/kit/world3d/activities/crowd";
-import { buildVehicle, VEHICLES, type VehicleKind } from "../../skills/kit/world3d/props/vehicles";
+import { createRider } from "../../skills/kit/world3d/avatar/rider";
+import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
+import { buildVehicle, seatsOf, VEHICLES, type VehicleKind } from "../../skills/kit/world3d/props/vehicles";
 import { cityBus } from "./cityBus";
 import type { CityKit } from "./cityKit";
 import { vehicleLookAhead, type CityTraffic } from "./cityTraffic";
 import type { CrossingSignals } from "./crossingSignals";
 
-/** Who drives about, spread along the way. `1` drives with the buses, `-1` the other way. To add one, add a row. */
-const DRIVERS: readonly { kind: VehicleKind; color: string; way: 1 | -1 }[] = [
-  { kind: "mini", color: "#ef6f6c", way: -1 },
-  { kind: "tuktuk", color: "#10b981", way: 1 },
-  { kind: "van", color: "#22a6b3", way: -1 },
-  { kind: "saloon", color: "#3b82f6", way: 1 },
-  { kind: "taxi", color: "#e2557f", way: -1 },
-  { kind: "pickup", color: "#5b8def", way: 1 },
-  { kind: "jeep", color: "#4f9d5d", way: -1 },
-  { kind: "mini", color: "#a78bfa", way: 1 },
-  { kind: "saloon", color: "#f3f4f8", way: -1 },
-  { kind: "tuktuk", color: "#ec4899", way: -1 },
+/** Who drives about, spread along the way. `1` drives with the buses, `-1` the other way; `by` is at the wheel. To add one, add a row. */
+const DRIVERS: readonly { kind: VehicleKind; color: string; way: 1 | -1; by: KodaAvatarId }[] = [
+  { kind: "mini", color: "#ef6f6c", way: -1, by: "bunny" },
+  { kind: "tuktuk", color: "#10b981", way: 1, by: "bear" },
+  { kind: "van", color: "#22a6b3", way: -1, by: "fox" },
+  { kind: "saloon", color: "#3b82f6", way: 1, by: "penguin" },
+  { kind: "taxi", color: "#e2557f", way: -1, by: "owl" },
+  { kind: "pickup", color: "#5b8def", way: 1, by: "fox" },
+  { kind: "jeep", color: "#4f9d5d", way: -1, by: "piko" },
+  { kind: "electric", color: "#f3f4f8", way: 1, by: "bunny" },
+  { kind: "luxury", color: "#475a7d", way: -1, by: "penguin" },
+  { kind: "hatch", color: "#38bdf8", way: 1, by: "bear" },
+  { kind: "tuktuk", color: "#ec4899", way: -1, by: "penguin" },
 ];
 const BUS_PAINT = "#6d5fe0";
+const BUS_DRIVER: KodaAvatarId = "owl";
+/** Who sits behind the driver, in turns. */
+const PASSENGERS: readonly KodaAvatarId[] = ["bear", "bunny", "piko"];
 /** Two buses share the line, half of it apart, so nobody waits long. */
 const BUSES = 2;
 /** Metres a second. */
@@ -27,7 +34,7 @@ const SPEED = { bus: 6.4, tuktuk: 3.8, other: 4.6 };
 /** Room a vehicle leaves behind the one in front. */
 const TAIL = 1.6;
 
-interface Vehicle { id: string; kind: VehicleKind; mesh: Mesh; s: number; way: 1 | -1; half: number; width: number; speed: number; pace: number; bus?: ReturnType<typeof cityBus> }
+interface Vehicle { id: string; kind: VehicleKind; mesh: Mesh; by: KodaAvatarId; s: number; way: 1 | -1; half: number; width: number; speed: number; pace: number; bus?: ReturnType<typeof cityBus> }
 export type CityBus = Vehicle & { bus: NonNullable<Vehicle["bus"]> };
 
 /** Everything that drives: cars both ways and the buses, along the City's streets. They stop at red, for people and behind each other. */
@@ -40,11 +47,11 @@ export function cityVehicles(kit: Pick<CityKit, "three" | "root" | "motion">, tr
     v.mesh.position.set(at.x, 0, at.z);
     v.mesh.rotation.y = at.yaw;
   };
-  const add = (kind: VehicleKind, color: string, s: number, way: 1 | -1, bus?: Vehicle["bus"]) => {
+  const add = (kind: VehicleKind, color: string, by: KodaAvatarId, s: number, way: 1 | -1, bus?: Vehicle["bus"]) => {
     const { half, width } = VEHICLES[kind];
     /* Parked for good with less motion: never on a crossing. */
     while (!bus && signals.covers({ s, half: half + 1 })) s += 1;
-    const v: Vehicle = { id: `${kind}-${list.length}`, kind, mesh: buildVehicle(three, kind, color), s, way, half, width, speed: (kind === "bus" || kind === "tuktuk" ? SPEED[kind] : SPEED.other) * (1 + (list.length % 3) * 0.08), pace: 1, bus };
+    const v: Vehicle = { id: `${kind}-${list.length}`, kind, mesh: buildVehicle(three, kind, color), by, s, way, half, width, speed: (kind === "bus" || kind === "tuktuk" ? SPEED[kind] : SPEED.other) * (1 + (list.length % 3) * 0.08), pace: 1, bus };
     v.mesh.name = kind === "bus" ? "city-bus" : "city-car";
     root.add(v.mesh);
     place(v);
@@ -53,9 +60,30 @@ export function cityVehicles(kit: Pick<CityKit, "three" | "root" | "motion">, tr
   };
   if (line) for (let i = 0; i < BUSES; i++) {
     const bus = cityBus(line, Math.floor((i * line.stops.length) / BUSES));
-    add("bus", BUS_PAINT, bus.s, 1, bus);
+    add("bus", BUS_PAINT, BUS_DRIVER, bus.s, 1, bus);
   }
-  DRIVERS.forEach(({ kind, color, way }, i) => add(kind, color, ((i + 0.5) / DRIVERS.length) * loop.length, way));
+  DRIVERS.forEach(({ kind, color, way, by }, i) => add(kind, color, by, ((i + 0.5) / DRIVERS.length) * loop.length, way));
+
+  /* Everybody takes their seat, one character after another so the street never stutters. */
+  const gone = new AbortController();
+  const takeSeats = async () => {
+    const seats = list.flatMap((v, n) => seatsOf(v.kind).slice(0, lowMemoryDevice() ? 1 : undefined).map((seat, i) =>
+      ({ v, seat, who: i ? PASSENGERS[(n + i) % PASSENGERS.length] : v.by, doing: i ? "ride" : "drive" } as const)));
+    const places = new Map<string, typeof seats>();
+    for (const s of seats) places.set(`${s.who} ${s.doing}`, [...(places.get(`${s.who} ${s.doing}`) ?? []), s]);
+    for (const [first, ...rest] of places.values()) {
+      const rider = await createRider(three, first.who, first.doing, gone.signal).catch(() => null);
+      if (gone.signal.aborted) return;
+      if (!rider) continue;
+      for (const { v, seat: [x, y, z, size] } of [first, ...rest]) {
+        const one = rider.clone();
+        one.position.set(x, y, z);
+        one.scale.setScalar(size);
+        v.mesh.add(one);
+      }
+    }
+  };
+  void takeSeats();
 
   const ids = new Set(list.map((v) => v.id));
   /** Someone in front of it in its own lane. */
@@ -64,6 +92,7 @@ export function cityVehicles(kit: Pick<CityKit, "three" | "root" | "motion">, tr
   return {
     all: list as readonly Vehicle[],
     buses: list.filter((v): v is CityBus => Boolean(v.bus)),
+    dispose: () => gone.abort(),
     driving: (): readonly Vehicle[] => (motion ? list : []),
     update(dt: number) {
       if (!motion) return;

@@ -1,7 +1,8 @@
 import type { BufferGeometry, Group, Mesh, MeshStandardMaterial, Object3D } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { ArmAim } from "../avatar/rig";
-import { bake } from "../bake";
+import { bake, coarsen } from "../bake";
 
 /** How high the deck stands: Koda's shoes are this far off the ground. */
 export const SCOOTER_DECK = 0.17;
@@ -15,12 +16,19 @@ const BAR = { y: 1.01, z: -0.17 };
 const STANCE = 0.07;
 const TYRE = "#27272f", STEEL = "#c9d1de", GRIP = "#2f3040", RUBBER = "#3b3c4d";
 
+/** Where a scooter stands, and which way it points. */
+export interface ParkingPlace { x: number; z: number; yaw: number }
+
 export interface Scooter {
   root: Group;
   /** Under Koda, going `speed`. `turn`: how hard it steers, -1..1. */
   ride(at: { x: number; y: number; z: number; yaw: number }, speed: number, turn: number, dt: number): void;
-  /** Koda stepped off: it stands on its own beside the way. */
-  park(): void;
+  /** Koda stepped off: it rolls into this place, or else stands on its own beside the way. */
+  park(place?: ParkingPlace | null): void;
+  /** Standing here, waiting to be ridden. */
+  stand(place: ParkingPlace): void;
+  /** Where it stands (or is rolling to); null while ridden or put away. */
+  standing(): ParkingPlace | null;
   /** Taken out (true) or put away: it pops in and out. */
   show(on: boolean, dt: number, still?: boolean): void;
   /** Evening: the lamp is lit and shines on the way ahead. */
@@ -133,6 +141,25 @@ export function buildScooterPiece(three: typeof import("three"), tone: string, s
   return piece;
 }
 
+/** A scooter left standing, as one shape: a row of them costs a phone little. */
+export function buildParkedScooter(three: typeof import("three"), tone: string): Mesh {
+  const { root, front, wheels } = assemble(three, tone);
+  front.rotation.y = 0.35;
+  root.updateMatrixWorld(true);
+  const made: BufferGeometry[] = [];
+  root.traverse((node) => {
+    const mesh = node as Mesh;
+    if (mesh.isMesh) made.push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld));
+  });
+  /* Seen from across the street: small corners are joined. */
+  const whole = mergeGeometries(made)!;
+  const mesh = new three.Mesh(coarsen(whole, 0.035), wheels[0].material);
+  whole.dispose();
+  made.forEach((g) => g.dispose());
+  mesh.castShadow = true;
+  return mesh;
+}
+
 /** A kick scooter for any place Koda gets about in. `tone` is its colour. */
 export function buildScooter(three: typeof import("three"), tone = "#7c3aed"): Scooter {
   const { root, front, wheels } = assemble(three, tone);
@@ -147,35 +174,61 @@ export function buildScooter(three: typeof import("three"), tone = "#7c3aed"): S
   pool.visible = false;
   front.add(lamp, pool);
 
+  /** Not in the world until it stands or rides somewhere. */
+  let placed = false;
   let size = 0, steer = 0, parked = true;
+  /** Rolling to where it will stand. */
+  let goal: ParkingPlace | null = null;
   root.visible = false;
   root.scale.setScalar(0.001);
   return {
     root,
     ride(at, speed, turn, dt) {
+      placed = true;
       parked = false;
+      goal = null;
       steer += (turn - steer) * Math.min(1, dt * 8);
       root.position.set(at.x - Math.sin(at.yaw) * STANCE, at.y, at.z - Math.cos(at.yaw) * STANCE);
       root.rotation.set(0, at.yaw, -steer * 0.12);
       front.rotation.y = steer * 0.4;
       for (const w of wheels) w.rotation.x += (speed * dt) / WHEEL;
     },
-    park() {
+    park(place) {
       if (parked) return;
       parked = true;
+      steer = 0;
+      if (place) return void (goal = place);
       /* One step to the side, on its stand. */
       const yaw = root.rotation.y;
       root.position.x += Math.cos(yaw) * 0.85;
       root.position.z -= Math.sin(yaw) * 0.85;
       root.rotation.z = 0.12;
       front.rotation.y = 0.5;
-      steer = 0;
     },
-    show(on, dt, still = false) {
+    stand(place) {
+      placed = true;
+      parked = true;
+      goal = null;
+      steer = 0;
+      root.position.set(place.x, 0, place.z);
+      root.rotation.set(0, place.yaw, 0);
+      front.rotation.y = 0.35;
+    },
+    standing: () => (parked && size > 0.5 ? goal ?? { x: root.position.x, z: root.position.z, yaw: root.rotation.y } : null),
+    show(out, dt, still = false) {
+      const on = out && placed;
       size = still ? Number(on) : size + ((on ? 1 : 0) - size) * Math.min(1, dt * 11);
       if (!on && size < 0.02) size = 0;
       root.visible = size > 0;
       root.scale.setScalar(Math.max(0.001, size));
+      if (!goal) return;
+      const k = still ? 1 : Math.min(1, dt * 5);
+      const x = (goal.x - root.position.x) * k, z = (goal.z - root.position.z) * k;
+      root.position.x += x;
+      root.position.z += z;
+      root.rotation.set(0, root.rotation.y + Math.atan2(Math.sin(goal.yaw - root.rotation.y), Math.cos(goal.yaw - root.rotation.y)) * k, 0);
+      front.rotation.y += (0.35 - front.rotation.y) * k;
+      for (const w of wheels) w.rotation.x += Math.hypot(x, z) / WHEEL;
     },
     light(on) {
       lamp.material.emissiveIntensity = on ? 1.6 : 0;

@@ -1,4 +1,5 @@
 import { paintBusStops } from "./cityBus";
+import { cityParking } from "./cityParking";
 import { cityVehicles, type CityBus } from "./cityVehicles";
 import { crossingSignals } from "./crossingSignals";
 import { crossingView } from "./crossingView";
@@ -220,6 +221,10 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     });
     /* SC4: benches are drawn in batches, so each gets its own invisible tap box. */
     const objects = cityObjects(kit.CITY);
+    /* A scooter stand by every door that opens, clear of all that stands there. */
+    const inTheWay = [...solids, ...objects.map((o) => ({ x: o.at.x, z: o.at.z, r: o.kind === "garden" ? 5 : o.kind === "playground" ? 3 : 1 }))];
+    const parking = cityParking(kit, CITY_PLACES.filter((p) => p.opens.kind !== "soon"), inTheWay);
+    solids.push(...parking.stands);
     for (const object of objects) {
       const sign = object.kind === "sign", garden = object.kind === "garden";
       const [w, h, d] = sign ? [1.5, 2.2, 0.9] : garden ? [10, 1, 7] : object.kind === "playground" ? [6, 2.4, 4.5] : [2.2, 1.2, 1.1];
@@ -489,15 +494,29 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     let rideCooldown = 0;
     /* The scooter: under Koda on the way, left standing where Koda goes in or sits down. */
     let riding = false;
+    /** Koda is on it. Otherwise it stands and waits: Koda walks up to it and gets on. */
+    let mounted = false;
+    /** Just got off: it stays standing until Koda has walked away. */
+    let leftHere = false;
+    /** The trip on which Koda travels by the streets, and on which Koda walks up to the scooter. */
+    let journey = 0, fetching = 0;
+    /** The child took the scooter out on the way: get on, then go on. */
+    let wanted = false;
     /** Koda is on the way through a door. */
     let atDoor = false;
     let scooter: Riding | undefined;
     let scooterTone: string | undefined;
     const rideStep = (dt: number, pose: ActorPose, before: number) => {
-      const up = riding && !atDoor && !exiting && !passenger && avatar.root.visible && !pose.sit && !pose.lie && pose.y - surface.height(pose) < 0.06;
+      if (!riding || atDoor || exiting || passenger || !avatar.root.visible || pose.sit || pose.lie) mounted = false;
+      const up = mounted && pose.y - surface.height(pose) < 0.06;
       koda.setRiding(up);
       scooter?.light(lampsLit);
-      return scooter?.step(dt, pose, { on: riding, up, turned: Math.atan2(Math.sin(pose.yaw - before), Math.cos(pose.yaw - before)), still: !motion });
+      const over = scooter?.step(dt, pose, { on: riding || leftHere, up, parking: atDoor || !avatar.root.visible ? parking.near(pose) : null, turned: Math.atan2(Math.sin(pose.yaw - before), Math.cos(pose.yaw - before)), still: !motion });
+      if (leftHere) {
+        const at = scooter?.standing();
+        leftHere = Boolean(at && avatar.root.visible && Math.hypot(at.x - pose.x, at.z - pose.z) < 5);
+      }
+      return over;
     };
     let checkStop: ((dt: number) => void) | undefined;
     function leaveBus() {
@@ -837,13 +856,45 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     const doorSpots = CITY_PLACES.map((place) => ({ id: place.id, at: frontOf(place.id) }));
     const nearby = createNearby(() => doorSpots, 2.2, (id) => options.onNear?.(id));
 
+    /** Koda walks up to the waiting scooter and steps on, when Koda is to ride. False when something else came first. */
+    async function getOn(mine: number) {
+      if (exiting) await exitComplete;
+      wanted = false;
+      const live = () => mine === trip && !disposed;
+      if (!live() || !riding || mounted || !scooter) return live();
+      fetching = mine;
+      const here = koda.pose();
+      const place = scooter.wait(here, parking.near(here));
+      koda.restFacing(null);
+      await walkAround({ ...env, live: () => live() && riding }, { x: place.x, y: 0, z: place.z });
+      if (live() && riding) await koda.face(place.yaw);
+      if (fetching === mine) fetching = 0;
+      mounted = live() && riding;
+      return live();
+    }
+    /** Along the streets to `to`, on the scooter if Koda rides. The child may take it out on the way. */
+    async function goAlong(mine: number, to: Vec3) {
+      journey = mine;
+      do {
+        if (riding && !mounted && !(await getOn(mine))) break;
+        await walkAround({ ...env, live: () => mine === trip && !wanted }, to);
+      } while (wanted && mine === trip && !disposed);
+      if (journey === mine) journey = 0;
+    }
+    function takeScooterOut() {
+      if (!riding || mounted || fetching === trip || disposed) return;
+      const pose = koda.pose();
+      if (journey === trip) {
+        wanted = true;
+        koda.walkTo({ x: pose.x, y: 0, z: pose.z });
+      } else if (!pose.speed && !pose.sit) void getOn(nextTrip());
+    }
+
     async function walkToDoor(id: CityPlaceId, mine: number): Promise<TripResult["status"]> {
       const place = placeById(id);
       // A new choice supersedes the destination, never the step through Home's door.
       if (exiting) await exitComplete;
       if (mine !== trip || disposed) return "superseded";
-      /* This trip only: if the child taps somewhere else, it stops where it is. */
-      const go: ActivityEnv = { ...env, live: () => mine === trip };
       koda.restFacing(null);
       const destination = waitingSpot("koda", id);
       // Every spot taken or unsafe: report it blocked, so Start here stays the way in.
@@ -853,7 +904,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const from = koda.pose();
         view.flyTo({ x: from.x, y: 1.1, z: from.z }, 0.92, undefined, { seconds: 1.4, chase: true });
       }
-      await walkAround(go, destination);
+      await goAlong(mine, destination);
       const here = koda.pose();
       if (mine !== trip) return "superseded";
       if (Math.hypot(here.x - destination.x, here.z - destination.z) > 0.65) {
@@ -970,7 +1021,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const mine = nextTrip();
         koda.restFacing(null);
         waiting.release("koda");
-        await walkAround({ ...env, live: () => mine === trip }, { x: to.x, y: 0, z: to.z });
+        await goAlong(mine, { x: to.x, y: 0, z: to.z });
         if (mine !== trip || disposed) return false;
         koda.restFacing(0);
         return true;
@@ -1000,10 +1051,15 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       showThirst: (id, thirsty) => displays.get(id)?.thirst(thirsty, motion),
       setRunning: on => koda.setRunning(motion && on),
       setRiding(tone) {
+        leftHere = tone === null && (mounted || Boolean(scooter?.standing()));
         riding = motion && tone !== null;
-        if (tone === null || !motion || tone === scooterTone) return;
-        scooter?.dispose();
-        scooter = createRiding(three, root, avatar, (scooterTone = tone));
+        if (tone === null || !motion) return;
+        if (tone !== scooterTone) {
+          mounted = false;
+          scooter?.dispose();
+          scooter = createRiding(three, root, avatar, (scooterTone = tone));
+        }
+        void arrived.then(takeScooterOut);
       },
       frame: 1,
       /* Zoom far out to see the whole city as a map, or in close; the view may wander the city. */
@@ -1169,7 +1225,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           const here = koda.pose();
           const { at, hit } = reachable(surface.recover(spot, here), here, obstacles);
           const target = surface.recover(at, here);
-          await walkAround({ ...env, live: () => mine === trip }, target);
+          await goAlong(mine, target);
           if (!motion && mine === trip) {
             const pose = koda.pose();
             view.flyTo({ x: pose.x, y: pose.y + 1.1, z: pose.z }, 1);
@@ -1302,6 +1358,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       dispose() {
         disposed = true;
         wardrobe.dispose();
+        vehicles.dispose();
         sounds?.stop();
         benches.dispose();
         for (const texture of signTextures) texture.dispose();
