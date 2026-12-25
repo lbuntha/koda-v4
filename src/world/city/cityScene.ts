@@ -37,6 +37,8 @@ import type { DayPhase, PhaseRules } from "../../skills/kit/world3d/time/clock";
 import { cardFor, signArt } from "./signCards";
 import { svgMarkupFor } from "../../assets/svg/SvgAsset";
 import { createRiding, type Riding } from "../../skills/kit/world3d/activities/riding";
+import type { ParkingPlace } from "../../skills/kit/world3d/props/scooter";
+import { hopOff, leaveScooter, parkScooter, takeScooter, type Rider } from "../../skills/kit/world3d/activities/parkScooter";
 import { roadRoute, validPath, type RoadPoint, type Roads } from "../../skills/kit/world3d/activities/roads";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { createNearby } from "../../skills/kit/world3d/activities/nearby";
@@ -122,8 +124,8 @@ export interface CityHandle extends PlaceHandle {
   getUp(): void;
   /** Koda outdoors, for My house, which takes over once Koda steps through its door. */
   pose(): { x: number; y: number; z: number; yaw: number };
-  /** Walk to this spot along the streets; false when something else came first. */
-  stroll(to: { x: number; z: number }): Promise<boolean>;
+  /** Walk to this spot along the streets; false when something else came first. `stay`: Koda has business there, so a scooter is parked first. */
+  stroll(to: { x: number; z: number }, stay?: boolean): Promise<boolean>;
   /** Koda is here now. `away`: gone inside, out of the City's hands. */
   put(at: { x: number; z: number; yaw: number }, away: boolean): void;
   act(kind: "wave" | "dance" | "cheer"): void;
@@ -499,9 +501,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     let rideCooldown = 0;
     /* The scooter: under Koda on the way, left standing where Koda goes in or sits down. */
     let riding = false;
-    /** Koda is on it. Otherwise it stands and waits: Koda walks up to it and gets on. */
-    let mounted = false;
-    /** Koda came home: it waits in the stand. */
+    /** Koda and the scooter: on it, beside it, or away from it while it stands and waits. */
+    const rider: Omit<Rider, "riding"> & { riding?: Riding } = { seat: "off" };
+    /** Left in a stand, or on its way into one. */
     let putAway = false;
     /** Just got off: it stays standing until Koda has walked away. */
     let leftHere = false;
@@ -511,14 +513,17 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     let wanted = false;
     /** Koda is on the way through a door. */
     let atDoor = false;
-    let scooter: Riding | undefined;
     let scooterTone: string | undefined;
     const rideStep = (dt: number, pose: ActorPose, before: number) => {
-      if (!riding || atDoor || exiting || passenger || !avatar.root.visible || pose.sit || pose.lie) mounted = false;
-      const up = mounted && pose.y - surface.height(pose) < 0.06;
-      koda.setRiding(up);
+      if (!riding || atDoor || exiting || passenger || !avatar.root.visible || pose.sit || pose.lie) {
+        /* Just got off with the button: Koda still sets it on its kickstand. */
+        if (!leftHere || rider.seat === "on") rider.seat = "off";
+      }
+      const scooter = rider.riding;
+      const seat = rider.seat === "on" && pose.y - surface.height(pose) > 0.06 ? "boarding" : rider.seat;
+      koda.setRiding(seat === "on" || seat === "boarding");
       scooter?.light(lampsLit);
-      const over = scooter?.step(dt, pose, { on: riding || leftHere, up, parking: atDoor || putAway || !avatar.root.visible ? parking.near(pose) : null, turned: Math.atan2(Math.sin(pose.yaw - before), Math.cos(pose.yaw - before)), still: !motion });
+      const over = scooter?.step(dt, pose, { on: riding || leftHere, seat, parking: atDoor || putAway || !avatar.root.visible ? parking.near(pose) : null, turned: Math.atan2(Math.sin(pose.yaw - before), Math.cos(pose.yaw - before)), still: !motion });
       if (leftHere) {
         const at = scooter?.standing();
         leftHere = Boolean(at && avatar.root.visible && Math.hypot(at.x - pose.x, at.z - pose.z) < 5);
@@ -535,6 +540,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     }
     function nextTrip() {
       trip++;
+      /* Let go of half way: the scooter puts itself in its place. */
+      if (rider.seat !== "on") rider.seat = "off";
       atDoor = false;
       markStop?.();
       checkStop?.(0);
@@ -869,33 +876,50 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       if (exiting) await exitComplete;
       wanted = false;
       const live = () => mine === trip && !disposed;
-      if (!live() || !riding || mounted || !scooter) return live();
+      const { riding: scooter } = rider;
+      if (!live() || !riding || rider.seat === "on" || !scooter) return live();
       fetching = mine;
       const here = koda.pose();
       const place = scooter.wait(here, parking.near(here));
+      const stand = parking.near(place, 0.3);
+      if (stand) putAway = true;
       koda.restFacing(null);
-      await walkAround({ ...env, live: () => live() && riding }, { x: place.x, y: 0, z: place.z });
-      if (live() && riding) await koda.face(place.yaw);
+      const on = await takeScooter({ ...env, live: () => live() && riding }, rider as Rider, place, Boolean(stand));
       if (fetching === mine) fetching = 0;
-      mounted = live() && riding;
-      if (mounted) putAway = false;
+      if (on) putAway = false;
+      else if (live()) rider.seat = "off";
       return live();
     }
-    /** Along the streets to `to`, on the scooter if Koda rides. The child may take it out on the way. */
-    async function goAlong(mine: number, to: Vec3) {
+    /** Into the stand by the door Koda goes to; the last steps are on foot. */
+    async function park(mine: number, place: ParkingPlace) {
+      const live = () => mine === trip && !disposed;
+      putAway = await parkScooter({ ...env, live }, rider as Rider, place) || (live() && rider.seat !== "on");
+    }
+    /** Along the streets to `to`, on the scooter if Koda rides. The child may take it out on the way. `stay`: Koda has business there, so the scooter is parked first. */
+    async function goAlong(mine: number, to: Vec3, stay = false) {
       journey = mine;
       do {
         const here = koda.pose();
         const far = Math.hypot(to.x - here.x, to.z - here.z) > ON_FOOT;
-        if (riding && !mounted && (wanted || far) && !(await getOn(mine))) break;
+        if (riding && rider.seat !== "on" && (wanted || far) && !(await getOn(mine))) break;
+        const place = stay && rider.seat === "on" ? parking.near(to) : null;
+        if (place) await park(mine, place);
+        if (mine !== trip || disposed) break;
         await walkAround({ ...env, live: () => mine === trip && !wanted }, to);
       } while (wanted && mine === trip && !disposed);
       if (journey === mine) journey = 0;
     }
+    /** The scooter button again, standing still: off it, and it waits there on its kickstand. */
+    async function stepOff(mine: number) {
+      const here: ActivityEnv = { ...env, live: () => mine === trip && !disposed };
+      if (await hopOff(here, rider as Rider)) await leaveScooter(here, rider as Rider);
+    }
     function takeScooterOut() {
-      if (!riding || mounted || fetching === trip || disposed) return;
+      if (!riding || rider.seat !== "off" || fetching === trip || disposed) return;
       const pose = koda.pose();
       if (journey === trip) {
+        /* Parked just now, and walking the last steps to the door. */
+        if (putAway) return;
         wanted = true;
         koda.walkTo({ x: pose.x, y: 0, z: pose.z });
       } else if (!pose.speed && !pose.sit) void getOn(nextTrip());
@@ -915,7 +939,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         const from = koda.pose();
         view.flyTo({ x: from.x, y: 1.1, z: from.z }, 0.92, undefined, { seconds: 1.4, chase: true });
       }
-      await goAlong(mine, destination);
+      await goAlong(mine, destination, true);
       const here = koda.pose();
       if (mine !== trip) return "superseded";
       if (Math.hypot(here.x - destination.x, here.z - destination.z) > 0.65) {
@@ -1028,11 +1052,11 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     let faced = 0;
     const handle: CityHandle = {
       pose: () => koda.pose(),
-      async stroll(to) {
+      async stroll(to, stay) {
         const mine = nextTrip();
         koda.restFacing(null);
         waiting.release("koda");
-        await goAlong(mine, { x: to.x, y: 0, z: to.z });
+        await goAlong(mine, { x: to.x, y: 0, z: to.z }, stay);
         if (mine !== trip || disposed) return false;
         koda.restFacing(0);
         return true;
@@ -1063,16 +1087,18 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       setRunning: on => koda.setRunning(motion && on),
       parkScooter() {
         putAway = riding;
-        mounted = false;
+        rider.seat = "off";
       },
       setRiding(tone) {
-        leftHere = tone === null && (mounted || Boolean(scooter?.standing()));
+        const was = rider.seat;
+        leftHere = tone === null && (was === "on" || Boolean(rider.riding?.standing()));
         riding = motion && tone !== null;
+        if (tone === null && motion && was === "on" && !koda.pose().speed) void stepOff(nextTrip());
         if (tone === null || !motion) return;
         if (tone !== scooterTone) {
-          mounted = false;
-          scooter?.dispose();
-          scooter = createRiding(three, root, avatar, (scooterTone = tone));
+          rider.seat = "off";
+          rider.riding?.dispose();
+          rider.riding = createRiding(three, root, avatar, (scooterTone = tone));
         }
         void arrived.then(takeScooterOut);
       },

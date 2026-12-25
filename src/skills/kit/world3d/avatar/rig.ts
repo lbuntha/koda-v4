@@ -19,7 +19,7 @@ export interface AvatarPose {
   /** 0..1 both paws forward and in: holding a book or a cup in the lap. */
   hold?: number;
   /** Both arms turned exactly so (left, right), over everything else by `armsBy` 0..1: paws on a real thing. */
-  arms?: readonly ArmAim[];
+  arms?: readonly (ArmAim | undefined)[];
   armsBy?: number;
 }
 

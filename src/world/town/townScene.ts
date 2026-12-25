@@ -93,7 +93,7 @@ export const buildTown = (o: TownOptions): PlaceBuilder<TownHandle> => (ctx) => 
       outdoors: {
         pose: () => ({ ...city.pose(), ...local(city.pose()) }),
         walkTo: async (to) => {
-          const there = await city.stroll(world(to));
+          const there = await city.stroll(world(to), true);
           if (there) city.parkScooter();
           return there;
         },

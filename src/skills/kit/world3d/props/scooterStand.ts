@@ -6,8 +6,8 @@ import { buildParkedScooter } from "./scooter";
 /** The painted ground of a stand: across, and out from the wall behind it (at -depth / 2). */
 export const STAND_SIZE = { w: 2.3, d: 1.75 } as const;
 const SPOTS = [-0.7, 0, 0.7] as const;
-/** How a scooter stands in it: back wheel to the rail, ready to go, a little turned. */
-const NOSE = 0.22;
+/** How a scooter stands in it: pushed in, front wheel to the rail, a little turned. */
+const NOSE = Math.PI - 0.12;
 const STEEL = "#c9d1de", VIOLET = "#6d28d9";
 
 export interface ScooterStand {

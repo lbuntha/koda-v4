@@ -49,7 +49,8 @@ export interface Kick {
   sweep: number;
   lift: number;
 }
-const KICK = { reach: 0.62, aside: 0.36, dip: 0.055 } as const;
+/** One foot pushing a scooter: how far it reaches, and how much the other knee gives. */
+export const KICK = { reach: 0.62, aside: 0.36, dip: 0.055 } as const;
 /** Added to the legs' own angles while a push lasts. */
 function kickAngles({ by, sweep, lift }: Kick, side: number) {
   if (side < 0) {

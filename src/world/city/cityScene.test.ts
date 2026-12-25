@@ -1079,31 +1079,40 @@ it("walks to the waiting scooter before riding, and leaves it standing when gett
   expect(gap()).toBeGreaterThan(0.4);
   expect(avatar.setPose.mock.calls.at(-1)![0].kick).toBeUndefined();
   const waits = scooter.position.clone();
-  await run(900, () => (avatar.setPose.mock.calls.at(-1)![0].armsBy ?? 0) > 0.95);
-  expect(gap()).toBeLessThan(0.1);
-  expect(scooter.position.distanceTo(waits)).toBeLessThan(0.6);
+  /* Up beside it, one paw on the bar, before it moves at all. */
+  await run(1500, () => (avatar.setPose.mock.calls.at(-1)![0].armsBy ?? 0) > 0.9);
+  expect(scooter.position.distanceTo(waits)).toBeLessThan(0.3);
+  await run(900, () => (avatar.setPose.mock.calls.at(-1)![0].jump ?? 0) > 0.16);
+  await run(40);
+  expect(gap()).toBeLessThan(0.2);
+  /* Backed out of the stand, not carried off. */
+  expect(scooter.position.distanceTo(waits)).toBeLessThan(2.5);
   /* Off again: it stays beside Koda. */
   c.setRiding(null);
-  await run(60);
+  await run(240);
   expect(scooter.visible).toBe(true);
-  expect(gap()).toBeGreaterThan(0.6);
+  expect(gap()).toBeGreaterThan(0.4);
   c.dispose();
 });
 
-it("rides a scooter: quicker, standing still on the deck, and left outside at a door", async () => {
+it("rides a scooter: quicker, standing still on the deck, and parked by the door before going in", async () => {
   const time = async (ride: boolean) => {
     const { city: c, avatar, ctx } = city(true, { from: "home", visitors: [] });
     c.setRiding(ride ? "#0284c7" : null);
-    let settled = false, frames = 0, on = 0;
+    let settled = false, frames = 0, on = 0, off = 0, gap = Infinity;
     void c.walkTo("shop").then(() => (settled = true));
     for (; frames < 6000 && !settled; frames++) {
       c.update(1 / 60, frames / 60);
-      if (!on && (avatar.setPose.mock.calls.at(-1)![0].armsBy ?? 0) > 0.95) on = frames;
+      if ((avatar.setPose.mock.calls.at(-1)![0].jump ?? 0) > 0.16) {
+        on ||= frames;
+        off = frames;
+        gap = Math.min(gap, ctx.scene.getObjectByName("scooter")!.position.distanceTo(avatar.root.position));
+      }
       await Promise.resolve();
     }
     const scooter = ctx.scene.getObjectByName("scooter");
     const poses = avatar.setPose.mock.calls.map(([pose]) => pose);
-    return { c, avatar, frames, on, scooter, poses };
+    return { c, avatar, frames, on, off, gap, scooter, poses };
   };
   const feet = await time(false);
   expect(feet.scooter).toBeUndefined();
@@ -1111,8 +1120,11 @@ it("rides a scooter: quicker, standing still on the deck, and left outside at a 
   const wheels = await time(true);
   /* Getting on takes a moment; from there it is much quicker. */
   expect(wheels.on).toBeGreaterThan(60);
-  expect(wheels.frames - wheels.on).toBeLessThan(feet.frames * 0.7);
-  expect(wheels.scooter!.position.distanceTo(wheels.avatar.root.position)).toBeLessThan(0.1);
+  expect(wheels.off - wheels.on).toBeLessThan(feet.frames * 0.7);
+  expect(wheels.gap).toBeLessThan(0.2);
+  /* At the door Koda is on foot, and the scooter already stands in its place. */
+  expect(wheels.poses.at(-1)!.jump ?? 0).toBeLessThan(0.05);
+  const parked = wheels.scooter!.position.clone();
   /* Both paws on the bar on the way (one lets go to wave at the door). */
   expect(Math.max(...wheels.poses.map((pose) => pose.armsBy ?? 0))).toBeGreaterThan(0.95);
   const entering = wheels.c.goIn("shop");
@@ -1121,8 +1133,9 @@ it("rides a scooter: quicker, standing still on the deck, and left outside at a 
   expect(wheels.avatar.root.visible).toBe(false);
   expect(wheels.scooter!.visible).toBe(true);
   const door = doorFront(CITY_PLACES.find((p) => p.id === "shop")!, 0);
-  /* It rolled into the stand beside the door, never in the way in. */
   for (let i = 0; i < 90; i++) wheels.c.update(1 / 60, i / 60);
+  expect(wheels.scooter!.position.distanceTo(parked)).toBeLessThan(0.2);
+  /* In the stand beside the door, never in the way in. */
   expect(Math.abs(wheels.scooter!.position.x - door.x)).toBeGreaterThan(1.5);
   expect(Math.hypot(wheels.scooter!.position.x - door.x, wheels.scooter!.position.z - door.z)).toBeLessThan(9);
   wheels.c.setRiding(null);

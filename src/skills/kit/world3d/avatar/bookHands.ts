@@ -53,11 +53,23 @@ const smooth = (k: number) => {
 const between = (a: ArmAim, b: ArmAim, k: number): ArmAim => ({ x: mix(a.x, b.x, k), z: mix(a.z, b.z, k) });
 
 /** Where a paw is with its arm turned so. */
-function pawAt({ shoulder, paw }: Hands[number], { x, z }: ArmAim): Point {
+export function pawAt({ shoulder, paw }: Hands[number], { x, z }: ArmAim): Point {
   const [px, py, pz] = paw;
   const qx = px * Math.cos(z) - py * Math.sin(z);
   const qy = px * Math.sin(z) + py * Math.cos(z);
   return [shoulder[0] + qx, shoulder[1] + qy * Math.cos(x) - pz * Math.sin(x), shoulder[2] + qy * Math.sin(x) + pz * Math.cos(x)];
+}
+
+/** How to turn an arm so its paw points at `to` (or lies on it, at arm's length). The opposite of `pawAt`. */
+export function aimAt({ shoulder, paw }: Hands[number], to: Point): ArmAim {
+  const [px, py, pz] = paw;
+  const tx = to[0] - shoulder[0], ty = to[1] - shoulder[1], tz = to[2] - shoulder[2];
+  const reach = Math.hypot(px, py), far = Math.hypot(tx, ty, tz) || 1;
+  const across = Math.max(-0.98, Math.min(0.98, (tx * Math.hypot(px, py, pz)) / far / reach));
+  const z = -Math.acos(across) - Math.atan2(py, px);
+  const down = px * Math.sin(z) + py * Math.cos(z);
+  const x = Math.atan2(tz, ty) - Math.atan2(pz, down);
+  return { x: Math.atan2(Math.sin(x), Math.cos(x)), z: Math.atan2(Math.sin(z), Math.cos(z)) };
 }
 
 /** The arms and the book of someone who sits and reads: `up` 0 = book on the lap, 1 = held up to read. */

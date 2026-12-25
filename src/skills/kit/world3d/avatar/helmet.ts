@@ -5,6 +5,8 @@ import { bake } from "../bake";
 export interface Helmet {
   /** Put it on Koda's head (`by` 0..1: it pops on and off). Koda's own hat waits meanwhile. */
   wear(avatar: Object3D, by: number): void;
+  /** Hung over a handlebar while nobody wears it. */
+  hang(on: Object3D, at: { y: number; z: number }, by: number): void;
 }
 
 /** A riding helmet that fits every character. In the head's own units, like the hats (accessories.ts). */
@@ -37,6 +39,12 @@ export function createHelmet(three: typeof import("three"), tone: string): Helme
   /* Open underneath, so its shadow would be a loose ring; Koda's own shadow is enough. */
   shell.castShadow = false;
 
+  /** The same helmet off the head; as big as it was worn. */
+  const spare = new MeshOf(shell.geometry, shell.material);
+  spare.name = "helmet-off";
+  let worn = 0.36;
+  const size = new three.Vector3();
+
   let head: Object3D | undefined;
   let cap: Object3D | undefined;
   const on = (node: Object3D | null | undefined, avatar: Object3D): boolean => Boolean(node && (node === avatar || on(node.parent, avatar)));
@@ -54,10 +62,18 @@ export function createHelmet(three: typeof import("three"), tone: string): Helme
         head = avatar.getObjectByName("Head");
         cap = head?.getObjectByName(CAP);
         head?.add(shell);
+        if (head) worn = head.getWorldScale(size).x || worn;
       }
       if (cap) cap.visible = false;
       shell.scale.setScalar(Math.max(0.001, by));
       shell.position.y = (1 - by) * 0.5;
+    },
+    hang(on, at, by) {
+      if (spare.parent !== on) on.add(spare);
+      spare.visible = by > 0.02;
+      spare.scale.setScalar(Math.max(0.001, by * worn * 0.8));
+      spare.position.set(0, at.y - worn * 0.2 + (1 - by) * 0.25, at.z);
+      spare.rotation.x = 0.12;
     },
   };
 }

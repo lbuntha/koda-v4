@@ -168,7 +168,9 @@ describe("one world", () => {
     void town.city.walkTo("shop").then((v) => (there = v));
     await run(60, () => there !== undefined);
     expect(there).toBe("there");
-    expect(Math.hypot(at().x - scooter.position.x, at().z - scooter.position.z)).toBeLessThan(0.2);
+    /* It came along, and stands by the Shop now. */
+    expect(Math.hypot(at().x - scooter.position.x, at().z - scooter.position.z)).toBeLessThan(9);
+    expect(Math.min(...parked(scene).map((p) => Math.hypot(p.x - scooter.position.x, p.z - scooter.position.z)))).toBeLessThan(1);
     town.dispose();
   }, 40000);
 

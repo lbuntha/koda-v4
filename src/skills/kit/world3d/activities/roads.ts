@@ -88,6 +88,12 @@ export function validPath(from: RoadPoint, path: readonly RoadPoint[], allows: N
   return path.length > 0 && path.every((p, i) => allows(i ? path[i - 1] : from, p));
 }
 
+/** Where the street from corner `a` to `b` passes `p`; null when that is the corner itself. */
+function beside(a: RoadPoint, b: RoadPoint, p: RoadPoint): RoadPoint | null {
+  const { t } = closest(a, b, p);
+  return t > 0.01 ? { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t } : null;
+}
+
 function shortestPath(roads: Roads, from: RoadPoint, to: RoadPoint): RoadPoint[] {
   const allows = roads.allows ?? (() => true);
   if (!roads.points.length) return allows(from, to) ? [to] : [];
@@ -128,6 +134,15 @@ function shortestPath(roads: Roads, from: RoadPoint, to: RoadPoint): RoadPoint[]
     if (gap(from, way[0]) < 0.3 || (projection.t > 0 && projection.d < 0.7)) way.shift();
   }
   const out = way.map((p) => ({ x: p.x, z: p.z }));
+  /* Onto the first street, and off the last, right where they pass: no walking to a corner and back. */
+  if (out.length > 1) {
+    const on = beside(out[0], out[1], from);
+    if (on && allows(from, on)) out[0] = on;
+  }
+  if (out.length > 1) {
+    const off = beside(out[out.length - 1], out[out.length - 2], to);
+    if (off && allows(off, to)) out[out.length - 1] = off;
+  }
   if (gap(out[out.length - 1], to) > 1e-6) out.push({ x: to.x, z: to.z });
   return out;
 }

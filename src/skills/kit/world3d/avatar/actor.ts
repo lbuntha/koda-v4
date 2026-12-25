@@ -139,6 +139,8 @@ export interface Actor {
   /** On a scooter (props/scooter.ts): Koda stands and glides along every walk. */
   setRiding(on: boolean): void;
   walkTo(at: Vec3, speed?: number): Promise<void>;
+  /** Step backwards to a spot close by, still facing the same way. */
+  backTo(at: Vec3, speed?: number): Promise<void>;
   /**
    * Walk through every point in turn without stopping at the corners (they are
    * rounded off a little), easing to a stop only at the last one.
@@ -165,7 +167,7 @@ export interface Actor {
   /** Jump straight up from the ground. False when already in the air. */
   jump(launch?: number): boolean;
   /** A ballistic hop that lands exactly on `at`, peaking `height` above the higher end. */
-  hopTo(at: Vec3, height?: number): Promise<void>;
+  hopTo(at: Vec3, height?: number, keepFacing?: boolean): Promise<void>;
   /** Trip forward and recover; slows a run for a moment. */
   stumble(): void;
   /** Trip and fall flat on the tummy; stays down (no running) until getUp or place. */
@@ -210,6 +212,8 @@ const CHEER_LAUNCH = 2.6;
 const CYCLES_PER_UNIT = 1.0;
 const TURN_RATE = 9; // radians/s at most
 const ARRIVE = 0.04;
+/** On the scooter: how fast it comes round (radians/s), and how early it heads for the next street. */
+const RIDE = { turn: 3.6, corner: 0.5 } as const;
 /** Hip height above the feet: how far a seated Koda sits below the seat's top. */
 const SIT_HIP = 0.44;
 const SIT_TIME = 0.6;
@@ -247,8 +251,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
   let runBlend = 0;
   let riding = false;
   let rideBlend = 0;
+  let turnSpeed = 0;
   let speed = 0;
-  let goal: { at: Vec3; speed: number; fromY: number; total: number; done: Done; rest: Vec3[] } | undefined;
+  let goal: { at: Vec3; speed: number; fromY: number; total: number; done: Done; rest: Vec3[]; back?: boolean } | undefined;
   let steering: Steering | null = null;
   let solidList: readonly Solid[] | null = null;
   let solidArea: Area | undefined;
@@ -407,6 +412,11 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         goal = { at, speed: walkSpeed, fromY: ground, total: Math.max(1e-6, Math.hypot(at.x - x, at.z - z)), done, rest: [] };
       });
     },
+    backTo(at, walkSpeed = 1) {
+      const done = actor.walkTo(at, walkSpeed);
+      goal!.back = true;
+      return done;
+    },
     walkPath(points, walkSpeed = 2.2) {
       if (points.length === 0) return Promise.resolve();
       leaveSeat();
@@ -459,7 +469,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         rise = done;
       });
     },
-    hopTo(at, height = 0.5) {
+    hopTo(at, height = 0.5, keepFacing = false) {
       leaveSeat();
       goal?.done();
       goal = undefined;
@@ -470,7 +480,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       const total = up / GRAVITY + Math.sqrt((2 * (apex - at.y)) / GRAVITY);
       const dx = at.x - x;
       const dz = at.z - z;
-      if (Math.hypot(dx, dz) > 0.01) targetYaw = Math.atan2(dx, dz);
+      if (keepFacing) targetYaw = null;
+      else if (Math.hypot(dx, dz) > 0.01) targetYaw = Math.atan2(dx, dz);
       launch(up);
       return new Promise<void>((done) => {
         flight = { from: { x, y, z }, to: at, t: 0, total, done };
@@ -612,7 +623,8 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         const dx = goal.at.x - x;
         const dz = goal.at.z - z;
         const dist = Math.hypot(dx, dz);
-        if (dist > ARRIVE) targetYaw = Math.atan2(dx, dz);
+        if (goal.back) targetYaw = null;
+        else if (dist > ARRIVE) targetYaw = Math.atan2(dx, dz);
         // Ease in, and ease out over the last stretch, so steps never snap. A path eases out only before its end.
         let left = dist;
         for (let i = 0, from = goal.at; i < goal.rest.length; from = goal.rest[i], i++) left += Math.hypot(goal.rest[i].x - from.x, goal.rest[i].z - from.z);
@@ -620,7 +632,9 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         /* In a doorway (its turn at the door) it has right of way: it never stops there for others. */
         const around = dist > 1e-9 && steering && !ghosting ? steering({ x, z }, { x: dx / dist, z: dz / dist }) : null;
         const pace = ghosting ? goal.speed : riding ? ridePace(goal.speed) : running ? runPace(goal.speed) : goal.speed;
-        const want = Math.min(pace, left * 3.2) * (around ? Math.max(0, Math.min(1, around.keep)) : 1);
+        /* Wheels slow down for a turn, and never slide sideways. */
+        const bend = riding && targetYaw !== null ? Math.max(0.12, Math.cos(wrap(targetYaw - yaw))) : 1;
+        const want = Math.min(pace, left * 3.2) * bend * (around ? Math.max(0, Math.min(1, around.keep)) : 1);
         /* A scooter gathers speed; feet are quick. */
         speed = approach(speed, want, riding && want > speed ? 2.2 : 6, dt);
         const move = Math.min(dist, speed * dt);
@@ -636,7 +650,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
         }
         // Walk up or down a slope (onto a bridge, off a step): feet follow the way.
         ground = goal.fromY + (goal.at.y - goal.fromY) * Math.min(1, 1 - (dist - move) / goal.total);
-        if (goal.rest.length > 0 && dist - move <= CORNER) {
+        if (goal.rest.length > 0 && dist - move <= (riding ? RIDE.corner : CORNER)) {
           // Round the corner: head for the next point at once, keeping the speed.
           const next = goal.rest.shift()!;
           goal = { ...goal, at: next, fromY: ground, total: Math.max(1e-6, Math.hypot(next.x - x, next.z - z)) };
@@ -694,7 +708,10 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       } else if (restYaw !== null && waited > 0.45 && Math.abs(wrap(restYaw - yaw)) > 0.01) targetYaw = restYaw;
       if (targetYaw !== null) {
         const diff = wrap(targetYaw - yaw);
-        const turn = Math.sign(diff) * Math.min(Math.abs(diff), Math.max(Math.abs(diff) * 10, 1.5) * dt, TURN_RATE * dt);
+        /* A scooter comes round in a curve: it turns in and out of a bend softly. */
+        turnSpeed = riding ? approach(turnSpeed, Math.min(RIDE.turn, Math.abs(diff) * 5 + 0.15), 8, dt) : 0;
+        const most = riding ? turnSpeed * dt : Math.min(Math.max(Math.abs(diff) * 10, 1.5) * dt, TURN_RATE * dt);
+        const turn = Math.sign(diff) * Math.min(Math.abs(diff), most);
         yaw += turn;
         if (Math.abs(wrap(targetYaw - yaw)) < 0.002) {
           yaw = targetYaw;
@@ -815,7 +832,7 @@ export function createActor(start: Vec3 = { x: 0, y: 0, z: 0 }, startYaw = 0, ga
       const walkingRate = walkRate(speed);
       const runningRate = Math.min(RUN.maxRate, RUN.rate + Math.max(0, speed - 2.5));
       const rate = planted ? walkingRate + (runningRate - walkingRate) * runBlend : Math.PI * 2 * CYCLES_PER_UNIT * speed;
-      if (grounded && speed > 0) phase += dt * rate;
+      if (grounded && speed > 0) phase += dt * rate * (goal?.back ? -1 : 1);
       // A foot lands every half cycle (each time the swing passes its end).
       const footfall = Math.floor((before + Math.PI / 2) / Math.PI) !== Math.floor((phase + Math.PI / 2) / Math.PI) && !riding ? Math.min(1, speed / 3) : 0;
       airBlend = approach(airBlend, grounded ? 1 : 0, 16, dt);
