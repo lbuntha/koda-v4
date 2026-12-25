@@ -17,8 +17,10 @@ export const MUSIC_MIX = {
 const TICK_MS = 150;
 /** After a fade-out this long (ms), the song is really stopped. */
 const GONE_MS = 1400;
-/** Nothing could be played (offline, nothing kept): look again after this long. */
-const RETRY_MS = 60_000;
+/** Nothing could be played (offline, nothing kept): look again after this long, a little later each time. */
+const RETRY_MS = [4_000, 15_000, 60_000] as const;
+/** The phone stopped the music (a call, another sound): ask to go on this often (ms). */
+const REVIVE_MS = 1_500;
 
 export interface MusicOutput {
   element: HTMLAudioElement;
@@ -55,6 +57,9 @@ export function createMusicPlayer(deps: MusicPlayerDeps): MusicPlayer {
   /** Goes up on every change, so a slow answer for the place before is dropped. */
   let turn = 0;
   let looking = false;
+  let unlocked = false;
+  let failed = 0;
+  let revivedAt = 0;
   let ticking: ReturnType<typeof setInterval> | undefined;
   let later: ReturnType<typeof setTimeout> | undefined;
 
@@ -71,11 +76,30 @@ export function createMusicPlayer(deps: MusicPlayerDeps): MusicPlayer {
     if (out.element.paused) void out.element.play().catch(() => undefined);
   };
 
+  /**
+   * A phone lets sound start only on a touch, and a song may arrive long after
+   * the touch: so the touch itself opens the player, with a moment of nothing.
+   */
+  const touched = () => {
+    if (!mood || document.hidden) return;
+    out ??= deps.open();
+    if (!out || playing) return wake();
+    void out.context.resume().catch(() => undefined);
+    if (unlocked || !out.element.paused) return;
+    /* The first half of a tap may be refused; its end is not. */
+    if (!url) out.element.src = url = URL.createObjectURL(silence());
+    void out.element.play().then(() => void (unlocked = true)).catch(() => undefined);
+  };
+
   const letGo = () => {
     playing = null;
     out?.element.pause();
     if (url) URL.revokeObjectURL(url);
     url = null;
+  };
+
+  const again = () => {
+    later = setTimeout(() => void start(), RETRY_MS[Math.min(failed++, RETRY_MS.length - 1)]);
   };
 
   const start = async () => {
@@ -86,17 +110,18 @@ export function createMusicPlayer(deps: MusicPlayerDeps): MusicPlayer {
     const song = await deps.next(mood, last).catch(() => null);
     if (mine !== turn) return;
     looking = false;
-    if (!song) {
-      later = setTimeout(() => void start(), RETRY_MS);
-      return;
-    }
+    if (!song) return again();
     out ??= deps.open();
     if (!out) return;
-    out.element.onended = () => { letGo(); void start(); };
+    out.element.onended = () => {
+      if (!playing) return;
+      letGo();
+      void start();
+    };
     out.element.onerror = () => {
       if (!playing) return;
       letGo();
-      later = setTimeout(() => void start(), RETRY_MS);
+      again();
     };
     letGo();
     url = URL.createObjectURL(song.blob);
@@ -110,6 +135,11 @@ export function createMusicPlayer(deps: MusicPlayerDeps): MusicPlayer {
   };
 
   const tick = () => {
+    if (playing && out && (out.element.paused || out.context.state !== "running") && Date.now() - revivedAt > REVIVE_MS) {
+      revivedAt = Date.now();
+      wake();
+    }
+    if (playing && out && !out.element.paused) failed = 0;
     const voice = deps.speaking();
     if (voice === dipped) return;
     dipped = voice;
@@ -122,7 +152,7 @@ export function createMusicPlayer(deps: MusicPlayerDeps): MusicPlayer {
       void out?.context.suspend().catch(() => undefined);
     } else wake();
   };
-  const touches = ["pointerdown", "pointerup", "keydown"] as const;
+  const touches = ["pointerdown", "pointerup", "click", "keydown"] as const;
   const listen = (on: boolean) => {
     if (on === (ticking !== undefined)) return;
     if (on) ticking = setInterval(tick, TICK_MS);
@@ -132,7 +162,7 @@ export function createMusicPlayer(deps: MusicPlayerDeps): MusicPlayer {
     }
     const change = on ? "addEventListener" : "removeEventListener";
     document[change]("visibilitychange", visible);
-    for (const type of touches) window[change](type, wake, true);
+    for (const type of touches) window[change](type, touched, true);
   };
 
   return {
@@ -141,10 +171,15 @@ export function createMusicPlayer(deps: MusicPlayerDeps): MusicPlayer {
       const fading = playing !== null;
       mood = next;
       looking = false;
+      failed = 0;
       const mine = ++turn;
       clearTimeout(later);
       listen(next !== null);
-      if (!fading) return void (next && start());
+      if (!fading) {
+        if (next) void start();
+        else void out?.context.suspend().catch(() => undefined);
+        return;
+      }
       out!.gain.gain.setTargetAtTime(0, out!.context.currentTime, MUSIC_MIX.fadeOut);
       later = setTimeout(() => {
         if (mine !== turn) return;
@@ -162,6 +197,25 @@ export function createMusicPlayer(deps: MusicPlayerDeps): MusicPlayer {
     },
     sounding: () => playing,
   };
+}
+
+/** A sound file of a few empty samples. */
+function silence(): Blob {
+  const samples = 400, view = new DataView(new ArrayBuffer(44 + samples * 2));
+  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  view.setUint32(4, 36 + samples * 2, true);
+  text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 16000, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text(36, "data");
+  view.setUint32(40, samples * 2, true);
+  return new Blob([view.buffer], { type: "audio/wav" });
 }
 
 /** Plays through the browser's own audio element, so a long song is never unpacked into memory. */

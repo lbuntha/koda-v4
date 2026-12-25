@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mayDownload, toClear } from "./files";
 import { createMusicPlayer, MUSIC_MIX, type MusicOutput } from "./player";
 import { parseMusicChoice } from "./choice";
+import { voiceSpeaking } from "../voiceActivity";
 import { parseScenes, SCENE_DEFAULTS, sceneOf, type WhereNow } from "./scenes";
 import type { Track } from "./tracks";
 
@@ -130,4 +131,60 @@ describe("the player", () => {
     expect(paused).toBe(false);
     player.play(null);
   });
+
+  it("is let in by a touch that came before the song", async () => {
+    let arrive = (_: ReturnType<typeof song>) => {};
+    const player = make(() => new Promise((resolve) => { arrive = resolve; }));
+    player.play("calm");
+    blocked = true;
+    window.dispatchEvent(new Event("pointerdown"));
+    await settle();
+    expect(paused).toBe(true);
+    blocked = false;
+    window.dispatchEvent(new Event("pointerup"));
+    await settle();
+    expect(paused).toBe(false);
+    /* The moment of nothing ends; that is not a song ending. */
+    element.onended?.();
+    arrive(song("a"));
+    await settle();
+    expect([player.sounding()?.id, paused]).toEqual(["a", false]);
+    player.play(null);
+  });
+
+  it("goes on by itself when the phone stopped it", async () => {
+    const player = make(async () => song("a"));
+    player.play("calm");
+    await settle();
+    paused = true;
+    await settle(2000);
+    expect(paused).toBe(false);
+    player.play(null);
+  });
+
+  it("tries again soon after a song that did not load, then less often", async () => {
+    let asked = 0;
+    const player = make(async () => (asked++, null));
+    player.play("calm");
+    await settle(5_000);
+    expect(asked).toBe(2);
+    await settle(16_000);
+    expect(asked).toBe(3);
+    await settle(50_000);
+    expect(asked).toBe(3);
+    player.play(null);
+  });
+});
+
+it("does not stay quiet for a device voice that never says it stopped", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("speechSynthesis", { speaking: true });
+  const heard: boolean[] = [];
+  for (let i = 0; i < 60; i++) {
+    heard.push(voiceSpeaking());
+    vi.advanceTimersByTime(1000);
+  }
+  expect([heard[0], heard[30], heard[59]]).toEqual([true, true, false]);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });

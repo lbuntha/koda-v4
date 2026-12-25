@@ -13,8 +13,21 @@ export function registerVoiceProbe(probe: Probe): () => void {
   return () => void probes.delete(probe);
 }
 
+/** Some phones say their own voice is still speaking long after it stopped. No sentence takes this long (ms). */
+const STUCK_MS = 45_000;
+let deviceSince = 0;
+let askedAt = 0;
+
+function deviceSpeaking(): boolean {
+  const now = Date.now();
+  const speaking = typeof window !== "undefined" && window.speechSynthesis?.speaking === true;
+  if (!speaking || now - askedAt > 2_000) deviceSince = now;
+  askedAt = now;
+  return speaking && now - deviceSince < STUCK_MS;
+}
+
 export function voiceSpeaking(): boolean {
   for (const probe of probes) if (probe()) return true;
   /* The device's own voice, whoever asked for it. */
-  return typeof window !== "undefined" && window.speechSynthesis?.speaking === true;
+  return deviceSpeaking();
 }
