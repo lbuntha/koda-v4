@@ -1,6 +1,7 @@
 import * as three from "three";
 import { expect, it } from "vitest";
 import { cityParking, standBeside } from "./cityParking";
+import { STAND_SIZE } from "../../skills/kit/world3d/props/scooterStand";
 import { CITY, CITY_PLACES, doorFront } from "./places";
 
 const open = CITY_PLACES.filter((p) => p.opens.kind !== "soon");
@@ -24,6 +25,13 @@ it("moves along the wall when something stands there, and gives up when there is
   const next = standBeside(place, [{ x: first.x, z: first.z, r: 0.5 }])!;
   expect(Math.hypot(next.x - first.x, next.z - first.z)).toBeGreaterThan(1);
   expect(standBeside(place, [{ x: place.at.x, z: place.at.z, r: 40 }])).toBeNull();
+});
+
+it("leaves a path between the stand and a board in front of the building", () => {
+  const home = CITY_PLACES.find((p) => p.id === "home")!;
+  const board = { x: home.at.x + 2.35, z: home.at.z + 4.5, w: 1.9, d: 0.35 };
+  const at = standBeside(home, [board])!;
+  expect(Math.abs(at.x - board.x) - board.w / 2 - STAND_SIZE.w / 2).toBeGreaterThan(1);
 });
 
 it("knows no stand when none is close", () => {

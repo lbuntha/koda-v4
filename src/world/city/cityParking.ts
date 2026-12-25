@@ -8,17 +8,21 @@ import { facingOf, type CityPlace } from "./places";
 
 /** How far out from the wall its middle is, and how near the door it may start. */
 const OUT = STAND_SIZE.d / 2 + 0.3;
-const NEAREST = 2.5, FARTHEST = 7;
+const NEAREST = 2.5, FARTHEST = 8.5;
 /** Koda waits beside the house's own door: the stand there begins further along. */
 const NEAREST_HOME = 3.75;
+/** Room to walk between a stand and a board near it. */
+const WALKWAY = 1.3;
 
-/** Whether a stand put here would touch a thing that is in the way. */
+/** Whether a stand put here would touch a thing that is in the way, or leave no path past a board in front of the building. */
 const touches = (at: ParkingPlace, block: Solid) => {
   const dx = block.x - at.x, dz = block.z - at.z, c = Math.cos(at.yaw), s = Math.sin(at.yaw);
-  const along = Math.abs(dx * c - dz * s), out = Math.abs(dx * s + dz * c);
+  const ahead = dx * s + dz * c, along = Math.abs(dx * c - dz * s), out = Math.abs(ahead);
   if ("r" in block) return Math.hypot(Math.max(0, along - STAND_SIZE.w / 2), Math.max(0, out - STAND_SIZE.d / 2)) < block.r + 0.1;
   const turn = Math.abs(Math.cos((block.yaw ?? 0) - at.yaw)), half = { w: block.w / 2, d: block.d / 2 }, side = Math.sqrt(1 - turn * turn);
-  return along < STAND_SIZE.w / 2 + half.w * turn + half.d * side + 0.05 && out < STAND_SIZE.d / 2 + half.d * turn + half.w * side + 0.05;
+  /* The wall behind it may be close; anything else needs a path between. */
+  const gap = ahead > 0 ? WALKWAY : 0.05;
+  return along < STAND_SIZE.w / 2 + half.w * turn + half.d * side + gap && out < STAND_SIZE.d / 2 + half.d * turn + half.w * side + gap;
 };
 
 /** The nearest free place for a stand beside a door, along the front of the building; null when there is none. */

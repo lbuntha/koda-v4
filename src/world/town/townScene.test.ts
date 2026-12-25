@@ -104,6 +104,14 @@ describe("one world", () => {
     town.dispose();
   });
 
+  it.each([1, 3])("has a scooter stand at every open door (%i rooms)", (rooms) => {
+    const { town, scene } = stand(HOUSE_ROOM_IDS.slice(0, rooms));
+    let stands = 0;
+    scene.traverse((o) => { if (o.name === "scooter-stand") stands++; });
+    expect(stands).toBe(CITY_PLACES.filter((p) => p.opens.kind !== "soon").length);
+    town.dispose();
+  });
+
   it("goes in by the front door, looks at a room, and comes out again to walk on", async () => {
     const { town, at, run } = stand(["bedroom", "living"]);
     town.look("house");
