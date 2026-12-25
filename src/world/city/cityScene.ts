@@ -45,6 +45,8 @@ import type { CityFriend } from "../../lib/presence/types";
 import { CITY, doorFront, facingOf, type CityPlaceId } from "./places";
 import { doorWaiting } from "./doorWaiting";
 import { friendAvatar } from "./friendAvatar";
+import { createFriendHello, FRIEND_TONE, type Greeting } from "../company/friendHello";
+import { HELLO_SECONDS, helloAt, openTo } from "../../skills/kit/world3d/avatar/hello";
 import type { CityVisitor } from "./visitors";
 import type { ObjectSounds } from "../../skills/kit/world3d/sound/objectSounds";
 import { residentRoutes } from "./residentRoutes";
@@ -60,6 +62,8 @@ import { openStop, residentSchedules, visitLoop, type ResidentVisit } from "./re
  */
 /** Just above Koda's head (and hat), in scene units. */
 const KODA_HEAD = 1.75;
+/** The name over a friend, and what Koda says to one. */
+const FRIEND_NAME = 2.45;
 
 export type BusPhase = "toStop" | "waitingBus" | "riding" | "toDoor";
 export interface CityTravel {
@@ -77,7 +81,10 @@ export interface CityHandle extends PlaceHandle {
   setRunning(on: boolean): void;
   /** On the scooter, or on foot. Koda steps off by itself at a door, a bench or the bus. */
   setRiding(on: boolean): void;
-  setFriends(friends: readonly CityFriend[], label: string): void;
+  /** `greeting`: what Koda and a friend say when they meet. */
+  setFriends(friends: readonly CityFriend[], label: string, greeting?: Greeting): void;
+  /** The child tapped this friend: Koda says hello. */
+  greet(id: string): void;
   /** How far down the stage the top of Koda's head is (0 top … 1 bottom); null when off screen. The "Go in?" bubble sits on it. */
   kodaHead(): number | null;
   /** Koda walks along the paths to a place and stops in front of it, facing it. "changed" = the child picked elsewhere on the way. */
@@ -554,7 +561,6 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       const f = doorFront(place, place.entrance.stop);
       return { x: f.x, y: 0, z: f.z };
     };
-    const friendTone = "#7c3aed";
     type FriendActor = {
       id: string;
       crowdId: string;
@@ -563,13 +569,74 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       revision: number;
       g: Group;
       actor: Actor;
+      name: string;
       label: string;
       tag?: Object3D;
       door?: Door;
+      /** On the way through a door: no time for a hello. */
+      entering: boolean;
+      /** Waving back: seconds into it, and how they stand for it. */
+      hello?: { t: number } & ReturnType<typeof openTo>;
       /** Wearing their own avatar: the name sits above its head. */
       dressed: boolean;
     };
     const friends = new Map<string, FriendActor>();
+    const hello = createFriendHello({
+      koda, me: avatar.root, motion, labels, height: FRIEND_NAME,
+      person(id) {
+        const friend = friends.get(id);
+        return friend && {
+          name: friend.name,
+          tag: friend.tag,
+          answer(at) {
+            const pose = friend.actor.pose();
+            if (!motion) return;
+            const to = (p: { x: number; z: number }) => Math.atan2(p.x - pose.x, p.z - pose.z);
+            friend.hello = { t: 0, ...openTo(to(at), to(camera.position)) };
+          },
+        };
+      },
+    });
+    /** One step of a friend. Who stands turns to Koda, still showing the child the face, and waves; one who walks waves on the way. */
+    function drawFriend(friend: FriendActor, dt: number) {
+      const { actor, g, visual } = friend;
+      const pose = actor.step(dt);
+      let hop = 0;
+      if (friend.hello) {
+        if (friend.hello.t === 0) actor.attend(friend.hello.yaw);
+        friend.hello.t += dt;
+        const wave = helloAt(friend.hello.t, friend.hello.toward);
+        hop = pose.speed ? 0 : wave.hop;
+        visual.draw(pose, {
+          jump: pose.y + pose.bob + hop,
+          arms: wave.arms,
+          armsBy: wave.armsBy,
+          delight: Math.max(pose.delight, wave.delight),
+          talk: wave.talk,
+          headTurn: (pose.headTurn ?? 0) + friend.hello.head * wave.by,
+        });
+        if (friend.hello.t >= HELLO_SECONDS) {
+          friend.hello = undefined;
+          actor.attend(null);
+        }
+      } else visual.draw(pose);
+      g.position.set(pose.x, pose.y + pose.bob + hop, pose.z);
+      g.rotation.y = pose.yaw;
+    }
+    /** After Koda's step: Koda greets who is near, but not from a bus, a scooter or a doorway. */
+    function greetFriends(dt: number, pose: ActorPose) {
+      const here = [...friends.values()].filter((friend) => !friend.entering).map((friend) => {
+        const { x, z } = friend.actor.pose();
+        return { id: friend.id, x, z, floor: 0 };
+      });
+      return hello.update(dt, here, {
+        floor: 0,
+        free: !exiting && !passenger && avatar.root.visible && pose.ride === 0,
+        far: true,
+        seated: pose.sit > 0,
+        eye: camera.position,
+      });
+    }
     function residentActive(person: Walker) {
       const p = person.actor.pose();
       const learner = koda.pose();
@@ -652,6 +719,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     };
     const removeFriend = (friend: FriendActor) => {
       friends.delete(friend.id);
+      pickables.delete(`friend:${friend.id}`);
       waiting.release(friend.crowdId);
       stopFriend(friend);
       crowd.remove(friend.crowdId);
@@ -660,8 +728,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       friend.g.traverse((part) => (part as Mesh).geometry?.dispose());
       root.remove(friend.g);
     };
-    const setFriends = (roster: readonly CityFriend[], label: string) => {
+    const setFriends = (roster: readonly CityFriend[], label: string, greeting?: Greeting) => {
       if (disposed) return;
+      hello.say(greeting);
       const generations = new Map(roster.map((value) => [value.id, value.generation]));
       for (const friend of friends.values()) {
         if (generations.get(friend.id) !== friend.generation) removeFriend(friend);
@@ -674,7 +743,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           const start = value.state === "arrived" ? frontOf(value.place) : { ...kit.CITY.spawns.friend, y: 0 };
           const actor = createActor(surface.recover(start, ENTRANCE), Math.PI, "standard", { surface: surface.step });
           const g = group(0, 0, 0);
-          const fallback = visitorBody(friendTone).g;
+          const fallback = visitorBody(FRIEND_TONE).g;
           g.add(fallback);
           const visual = friendAvatar(three, root, fallback);
           g.position.set(start.x, start.y, start.z);
@@ -683,8 +752,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           actor.solids(solids, { radius: 0.3 });
           actor.steer(signals.steer(crowd.steerFor(crowdId)));
           crowd.add({ id: crowdId, at: () => actor.pose(), radius: 0.35 });
-          friend = { id: value.id, crowdId, generation: value.generation, revision: -1, g, actor, visual, label: "", dressed: false };
+          friend = { id: value.id, crowdId, generation: value.generation, revision: -1, g, actor, visual, name: "", label: "", entering: false, dressed: false };
           friends.set(value.id, friend);
+          pickables.set(`friend:${value.id}`, g);
         }
         /* "entered" never carries an outfit (the phone leaves it out to save data), so it must
            not undress a friend: they'd turn into the stand-in figure under their own name. */
@@ -693,14 +763,16 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           friend.dressed = Boolean(value.appearance);
         }
         const nickname = value.nickname || label;
+        friend.name = nickname;
+        friend.entering = value.state === "entered";
         const name = value.state === "arrived" ? translate("world.city.friendWaiting", { name: nickname }) : nickname;
         if (friend.label !== name) {
           clearTag(friend);
           friend.label = name;
-          friend.tag = labels.add(name, friendTone, 1.6);
+          friend.tag = labels.add(name, FRIEND_TONE, 1.6);
           friend.g.add(friend.tag);
         }
-        if (friend.tag) friend.tag.position.y = friend.dressed ? 2.45 : 1.6;
+        if (friend.tag) friend.tag.position.y = friend.dressed ? FRIEND_NAME : 1.6;
         if (friend.revision >= value.revision) continue;
         friend.revision = value.revision;
         stopFriend(friend);
@@ -929,6 +1001,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
       },
       nameHome: (on) => void (homeNamed = on),
       setFriends,
+      greet: hello.greet,
       showVisit,
       showGrowth: (id, stage, pending) => displays.get(id)?.show(stage, pending),
       showThirst: (id, thirsty) => displays.get(id)?.thirst(thirsty, motion),
@@ -1184,13 +1257,9 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
           }
           person.g.rotation.y = pose.yaw;
         }
-        for (const { actor, g, visual } of friends.values()) {
-          const pose = actor.step(dt);
-          visual.draw(pose);
-          g.position.set(pose.x, pose.y + pose.bob, pose.z);
-          g.rotation.y = pose.yaw;
-        }
+        for (const friend of friends.values()) drawFriend(friend, dt);
         const pose = koda.step(dt);
+        const meet = greetFriends(dt, pose);
         if (sounds) {
           const { position: seat } = (riddenBus ?? vehicles.buses[0])?.mesh ?? { position: pose };
           sounds.update(passenger ? seat : pose);
@@ -1232,7 +1301,8 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         dust.update(dt);
         rideStep(dt, pose, faced);
         faced = pose.yaw;
-        driveAvatar(avatar, pose, pose.ride > 0 ? { jump: pose.y + pose.bob + SCOOTER_DECK * pose.ride, arms: SCOOTER_ARMS, armsBy: pose.ride * (1 - pose.delight) } : undefined);
+        driveAvatar(avatar, pose, pose.ride > 0 ? { jump: pose.y + pose.bob + SCOOTER_DECK * pose.ride, arms: SCOOTER_ARMS, armsBy: pose.ride * (1 - pose.delight) }
+          : meet ? { arms: meet.arms, armsBy: meet.armsBy, delight: Math.max(pose.delight, meet.delight), talk: meet.talk, headTurn: (pose.headTurn ?? 0) + meet.headTurn } : undefined);
       },
       dispose() {
         disposed = true;
@@ -1240,6 +1310,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         sounds?.stop();
         benches.dispose();
         for (const texture of signTextures) texture.dispose();
+        hello.stop();
         for (const friend of friends.values()) removeFriend(friend);
         nextTrip();
         show(true);

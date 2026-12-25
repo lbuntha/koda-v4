@@ -46,6 +46,7 @@ import { buildCity, type CityHandle } from "./cityScene";
 import { CITY_PLACES, placeById, type CityPlaceId, type PlaceOpens } from "./places";
 import { CityMap } from "./CityMap";
 import { useCityFriends } from "./useCityFriends";
+import { useGreeting } from "../company/useGreeting";
 import { cityVisitors, type OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
 import type { CityActivity } from "../../lib/presence/types";
 import { OnlineFriends } from "../../components/friends/OnlineFriends";
@@ -121,11 +122,14 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     return () => { mounted.current = false; };
   }, []);
   const friendLabel = t("world.city.friend");
-  const roster = useRef({ friends, label: friendLabel });
-  roster.current = { friends, label: friendLabel };
+  /** Koda and a friend are saying hello: the "Go in?" card waits until they have. */
+  const [meeting, setMeeting] = useState(false);
+  const greeting = useGreeting(setMeeting);
+  const roster = useRef({ friends, label: friendLabel, greeting });
+  roster.current = { friends, label: friendLabel, greeting };
   useEffect(() => {
-    city.current?.setFriends(friends, friendLabel);
-  }, [friends, friendLabel]);
+    city.current?.setFriends(friends, friendLabel, greeting);
+  }, [friends, friendLabel, greeting]);
   /** Each walk or choice is a trip; an older trip's answer is ignored. */
   const trip = useRef(0);
   /** The screen's fade out, then go on: set by WorldScreen. */
@@ -312,7 +316,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
     objectSounds.choose((id) => citySoundNow(learner, id));
     updateScene(handle);
     setTravel(handle.travel);
-    handle.setFriends(roster.current.friends, roster.current.label);
+    handle.setFriends(roster.current.friends, roster.current.label, roster.current.greeting);
     bindRun(handle);
     if (started.current || !to) return;
     started.current = true;
@@ -409,6 +413,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
               /* 3D gave up on this phone: ask about the chosen place straight away, as without 3D. */
               onLost={() => {
                 setTravel(undefined);
+                setMeeting(false);
                 /* No Koda left to sit or play: close what needs the scene (a sign card or a practice can stay). */
                 setResting(false);
                 setPlayground(null);
@@ -421,6 +426,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                   if (!focusOpen) toggleRun();
                   return;
                 }
+                if (id.startsWith("friend:")) return city.current?.greet(id.slice(7));
                 if (id === "city-guest") {
                   if (active && !focusOpen && !going) setPanel("visit:" + active.visit.id);
                   return;
@@ -572,7 +578,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
                 { label: t("world.city.objects.getUp"), primary: true, onClick: () => { city.current?.getUp(); setResting(false); } },
               ]} />
             )}
-            {here && !missionsOpen && !friendsOpen && (
+            {here && !meeting && !missionsOpen && !friendsOpen && (
               <GlassBubble leaving={asking.leaving} bottom={bubbleBottom}
                 title={soon ? t("world.city.soonHere", { place: t(here.label) })
                   : closedAt ? t("world.city.time.closed", { place: t(here.label) })

@@ -723,6 +723,63 @@ describe("Koda City scene", () => {
     expect(ctx.host!.childElementCount).toBe(0);
   });
 
+  describe("meeting a friend on the street", () => {
+    const words = { one: (name: string) => `Oh! Hello, ${name}!`, all: "Hello, friends!", back: "Hi!", onMeet: vi.fn(), onBusy: vi.fn() };
+    const dara = { id: "one", generation: "a", revision: 1, state: "arrived", place: "shop", nickname: "Dara" } as const;
+    const run = (c: ReturnType<typeof city>["city"], seconds: number) => {
+      for (let i = 0; i < seconds * 60; i++) c.update(1 / 60, i / 60);
+    };
+
+    it.each([true, false])("says hello once on coming near, and the friend answers (motion: %s)", async (motion) => {
+      words.onMeet.mockClear();
+      words.onBusy.mockClear();
+      const { city: c, ctx } = city(motion, { visitors: [] });
+      c.setFriends([dara], "Friend", words);
+      expect(await play(c, c.walkTo("shop"))).toBe(true);
+      run(c, 1.4);
+      expect(ctx.host!.textContent).toContain("Oh! Hello, Dara!");
+      expect(ctx.host!.textContent).toContain("Hi!");
+      run(c, 10);
+      expect(ctx.host!.textContent).not.toContain("Oh! Hello");
+      expect(ctx.host!.textContent).not.toContain("Hi!");
+      expect(words.onMeet).toHaveBeenCalledOnce();
+      expect(words.onBusy.mock.calls).toEqual([[true], [false]]); // the "Go in?" card waits, then comes
+      c.greet("one"); // the child taps the friend
+      run(c, 1);
+      expect(words.onMeet).toHaveBeenCalledTimes(2);
+      c.dispose();
+      expect(ctx.host!.childElementCount).toBe(0);
+    });
+
+    it("Koda and the friend turn to each other, both still showing the child the face", async () => {
+      const { city: c, ctx, avatar } = city(true, { visitors: [] });
+      c.setFriends([dara], "Friend", words);
+      await play(c, c.walkTo("shop"));
+      const shop = CITY_PLACES.find((p) => p.id === "shop")!;
+      const eye = doorFront(shop, 12); // the view follows Koda from the street
+      ctx.camera.position.set(eye.x, 6, eye.z);
+      run(c, 2.4);
+      const koda = avatar.root, friend = ctx.scene.getObjectByName("city-friend-a")!;
+      for (const [one, other] of [[koda, friend], [friend, koda]]) {
+        const facing = (at: { x: number; z: number }) => Math.cos(one.rotation.y - Math.atan2(at.x - one.position.x, at.z - one.position.z));
+        expect(facing(other.position)).toBeGreaterThan(0);
+        expect(facing(ctx.camera.position)).toBeGreaterThan(0.6);
+      }
+      c.dispose();
+    });
+
+    it("leaves a friend who is going in alone", async () => {
+      words.onMeet.mockClear();
+      const { city: c } = city(true, { visitors: [] });
+      await play(c, c.walkTo("shop"));
+      c.setFriends([dara], "Friend", words);
+      c.setFriends([{ ...dara, revision: 2, state: "entered" }], "Friend", words);
+      run(c, 3);
+      expect(words.onMeet).not.toHaveBeenCalled();
+      c.dispose();
+    });
+  });
+
   it("keeps lamps clear of every road and detours around a post on a shortcut", () => {
     const { city: c } = city();
     const { points, links, hazards = [] } = c.roads;

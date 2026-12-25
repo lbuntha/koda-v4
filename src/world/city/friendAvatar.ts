@@ -6,7 +6,7 @@ import { outfitFromItems } from "../../lib/wardrobe";
 import type { ActorPose } from "../../skills/kit/world3d/avatar/actor";
 import { AVATAR_CLOTHES } from "../../skills/kit/world3d/avatar/clothes";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
-import { loadKodaAvatar, type KodaAvatarHandle } from "../../skills/kit/world3d/avatar/loadAvatar";
+import { loadKodaAvatar, type AvatarPoseInput, type KodaAvatarHandle } from "../../skills/kit/world3d/avatar/loadAvatar";
 
 /** The actor owns the route. Changing its clothes only replaces the visual rig. */
 export function friendAvatar(three: typeof import("three"), world: Group, fallback: Group) {
@@ -50,9 +50,10 @@ export function friendAvatar(three: typeof import("three"), world: Group, fallba
       .catch(() => { /* Keep the visitor visible when a model is unavailable. */ });
   }
 
-  function draw(pose: ActorPose) {
+  /** `over`: what is laid over the walk (a wave). */
+  function draw(pose: ActorPose, over?: AvatarPoseInput) {
     if (!rig) return;
-    driveAvatar(rig, pose);
+    driveAvatar(rig, pose, over);
     fallback.visible = false;
     rig.root.visible = true;
   }

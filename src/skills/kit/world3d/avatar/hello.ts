@@ -28,6 +28,22 @@ export function turnTo(toward: number, seated = false) {
   return { body, head: within(toward - body, seated ? 0.95 : HEAD) };
 }
 
+/** Someone this far round from the child's eye is behind: turn to them, the back shows the wave well enough. */
+const BEHIND = 2.3;
+/** The body turns this far from the child's eye to a friend. */
+const OPEN = 0.65;
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/**
+ * For a place seen from any side: how to stand so the child sees both the face and the wave. From the headings to
+ * the friend and to the child's eye: the body's heading, how far the friend is from it, and the head's share.
+ */
+export function openTo(friend: number, eye: number) {
+  const round = wrap(friend - eye);
+  const yaw = Math.abs(round) > BEHIND ? friend : eye + within(round, OPEN);
+  const toward = wrap(friend - yaw);
+  return { yaw, toward, head: within(toward, 0.65) };
+}
+
 const ease = (n: number) => {
   const k = Math.max(0, Math.min(1, n));
   return k * k * (3 - 2 * k);

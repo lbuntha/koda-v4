@@ -17,7 +17,8 @@ import { floorRoute } from "../../skills/kit/world3d/activities/floorRoute";
 import { createReader, type Reader } from "../../skills/kit/world3d/avatar/reader";
 import { lowMemoryDevice } from "../../skills/kit/world3d/perf";
 import { companyOutfit } from "../company/companyOutfit";
-import { createFriendActors, type Greeting } from "../company/friendActors";
+import { createFriendActors } from "../company/friendActors";
+import type { Greeting } from "../company/friendHello";
 import type { FriendHere } from "../company/friendsHere";
 import { companySpots, HALL_SPOTS, kodaSpot, LOOKS, standsOf, type Stand } from "./departments";
 

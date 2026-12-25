@@ -3,22 +3,13 @@ import { outfitFromItems } from "../../lib/wardrobe";
 import { ShopAPI } from "../../lib/shop";
 import type { RoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { Actor } from "../../skills/kit/world3d/avatar/actor";
-import { createMeeting, type MeetingNow } from "../../skills/kit/world3d/activities/meeting";
+import type { MeetingNow } from "../../skills/kit/world3d/activities/meeting";
 import { createReader, type Reader } from "../../skills/kit/world3d/avatar/reader";
 import { cityLabels } from "../city/cityLabels";
+import { createFriendHello, FRIEND_TONE as TONE, type Greeting } from "./friendHello";
 import { seatFriends, type CompanySpot, type FriendHere } from "./friendsHere";
 
-const TONE = "#7c3aed";
 const POP_SECONDS = 0.4;
-
-/** What is said when Koda and a buddy meet. */
-export interface Greeting {
-  one(name: string): string;
-  /** To several at once. */
-  all: string;
-  back: string;
-  onMeet?(): void;
-}
 
 interface Guest { friend: FriendHere; key: string; spot: string; floor: number; reader?: Reader; load: AbortController; age: number; tag?: Object3D; x: number; z: number; yaw: number }
 
@@ -27,7 +18,7 @@ interface Guest { friend: FriendHere; key: string; spot: string; floor: number; 
  * They take the company's spots (`onSeats` says which, so nobody shares one): a
  * seat in the library, a stand in the Shop. While they look around they stand
  * at a `browsing` spot on the ground floor. Koda and they greet each other
- * (`createMeeting`): draw the pose `update` answers with over Koda's own.
+ * (`createFriendHello`): draw the pose `update` answers with over Koda's own.
  */
 export function createFriendActors(kit: RoomKit, { koda, me, root, camera, host, seats, browsing, levels, shopping = false, most, size, onSeats, onCome, onGo }: {
   koda: Actor;
@@ -52,28 +43,18 @@ export function createFriendActors(kit: RoomKit, { koda, me, root, camera, host,
   const guests = new Map<string, Guest>();
   const labels = cityLabels(kit.three, camera, host);
   let sat = new Map<string, number>();
-
-  let words: Greeting | undefined;
-  let mine: Object3D | null = null;
-  const quiet = () => {
-    if (mine) labels.remove(mine);
-    mine = null;
-    for (const g of guests.values()) if (g.tag) labels.say(g.tag, null);
-  };
-  const meeting = createMeeting({
-    koda, motion: kit.motion, onEnd: quiet,
-    onMeet(ids) {
-      const first = guests.get(ids[0]);
-      if (!words || !first) return;
-      mine = labels.add(ids.length > 1 ? words.all : words.one(first.friend.name), TONE, 1.85);
-      me.add(mine);
-      words.onMeet?.();
-    },
-    onAnswer(id, at) {
+  const hello = createFriendHello({
+    koda, me, motion: kit.motion, labels, height: 1.85,
+    person(id) {
       const g = guests.get(id);
-      if (!g?.reader) return;
-      g.reader.hello(Math.atan2(Math.sin(Math.atan2(at.x - g.x, at.z - g.z) - g.yaw), Math.cos(Math.atan2(at.x - g.x, at.z - g.z) - g.yaw)));
-      if (g.tag && words) labels.say(g.tag, words.back);
+      return g?.reader && {
+        name: g.friend.name,
+        tag: g.tag,
+        answer(at) {
+          const turn = Math.atan2(at.x - g.x, at.z - g.z) - g.yaw;
+          g.reader?.hello(Math.atan2(Math.sin(turn), Math.cos(turn)));
+        },
+      };
     },
   });
 
@@ -89,7 +70,7 @@ export function createFriendActors(kit: RoomKit, { koda, me, root, camera, host,
 
   return {
     set(friends: readonly FriendHere[], greeting?: Greeting) {
-      words = greeting ?? words;
+      hello.say(greeting);
       const shown = friends.slice(0, most);
       sat = seatFriends(shown, seats, sat);
       onSeats(new Set(sat.values()));
@@ -121,7 +102,7 @@ export function createFriendActors(kit: RoomKit, { koda, me, root, camera, host,
       }
     },
     /** The child tapped this buddy. */
-    greet: (id: string) => meeting.greet(id),
+    greet: (id: string) => hello.greet(id),
     /** After Koda's step. `level`: the floor in view (names on the others wait), or null for all. */
     update(dt: number, level: number | null, now: MeetingNow) {
       for (const g of guests.values()) {
@@ -135,12 +116,12 @@ export function createFriendActors(kit: RoomKit, { koda, me, root, camera, host,
         if (g.tag) g.tag.visible = (level === null || g.floor === level) && g.reader.root.visible;
       }
       const here = [...guests.values()].flatMap((g) => (g.reader && g.age >= POP_SECONDS ? [{ id: g.friend.id, x: g.x, z: g.z, floor: g.floor }] : []));
-      const hello = meeting.update(dt, here, now);
-      if (guests.size || mine) labels.update();
-      return hello;
+      const pose = hello.update(dt, here, now);
+      if (guests.size || hello.speaking()) labels.update();
+      return pose;
     },
     dispose() {
-      meeting.stop();
+      hello.stop();
       for (const g of [...guests.values()]) leave(g);
       labels.dispose();
     },

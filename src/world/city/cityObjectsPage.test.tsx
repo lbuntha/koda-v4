@@ -15,6 +15,7 @@ const scene = vi.hoisted(() => ({
     arrived: Promise.resolve(),
     travel: undefined,
     setFriends: vi.fn(),
+    greet: vi.fn(),
     setRunning: vi.fn(),
     setRiding: vi.fn(),
     sit: vi.fn(async () => true),

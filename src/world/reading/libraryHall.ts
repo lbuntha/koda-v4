@@ -20,7 +20,8 @@ import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D
 import { LOOKS } from "../shop/departments";
 import { coverImage } from "./covers";
 import { companyOutfit } from "../company/companyOutfit";
-import { createFriendActors, type Greeting } from "../company/friendActors";
+import { createFriendActors } from "../company/friendActors";
+import type { Greeting } from "../company/friendHello";
 import type { LibraryFriend } from "./libraryFriends";
 import { BROWSING, CASE, CASES, DECK, DESK, DOOR, HALL, LEVEL, LIFT, MIDDLE, STAIRS, STAIR_FOOT, STAIR_HEAD, STAIR_PATH, STOREY, cornersOf, kodaSeat, liftDoor, readerSeats, stairHeight, type Seat } from "./libraryPlan";
 import { PLACES } from "./readingPlaces";

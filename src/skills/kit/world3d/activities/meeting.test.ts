@@ -52,7 +52,10 @@ it("greets who comes back, but never while busy, and across the room only when a
   m.run(2, [friend("a", 3, 0)], { far: false });
   expect(m.onMeet).not.toHaveBeenCalled();
   m.run(4, [friend("a", 3, 0)]);
-  m.run(1, []);
+  m.run(5, []); // the internet dropped for a moment
+  m.run(4, [friend("a", 3, 0)]);
+  expect(m.onMeet).toHaveBeenCalledTimes(1);
+  m.run(25, []);
   m.run(4, [friend("a", 3, 0)]);
   expect(m.onMeet).toHaveBeenCalledTimes(2);
   m.meeting.greet("a");

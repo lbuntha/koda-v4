@@ -202,14 +202,23 @@ Develop SC1 and SC2 in parallel using the shared SC1-00 types and synthetic trip
 
 | # | Question | Suggestion | Needed before |
 | --- | --- | --- | --- |
-| D1 | Is the whole city open at once, or does it open as the child learns? | **It opens with learning.** Each day with a finished plan step opens one new neighbourhood the next morning, like SC13. It never closes again. The centre is always open. | SC16-06 |
+| D1 | Is the whole city open at once, or does it open as the child learns? | **Decided 2026-12-25: it opens with learning.** Each day with a finished plan step opens one new neighbourhood the next morning, like SC13. It never closes again. The centre is always open. | SC16-06 |
 | D2 | Can M3.2 (friends at larger scale) start again? It is on hold. | Yes, but only the parts listed in SC18. | SC18-01 |
-| D3 | Who counts as a real user on the street? | **Approved buddies only.** Showing other children, even without names, needs a separate safety review and parents' agreement. | SC18-01 |
+| D3 | Who counts as a real user on the street? | **Decided 2026-12-25: approved buddies only.** Showing other children, even without names, needs a separate safety review and parents' agreement. | SC18-01 |
 | D4 | Which neighbourhoods come first? | Market street, riverside and village. | SC17-01 |
 
 ### Independent tasks
 
 Each person works down their own list and never waits for the other inside a list. The lists join only at the four meeting points below.
+
+**Ready to reuse · 2026-12-25** — Kakada's K3, K4 and K7 start from these, instead of new ones:
+
+- **Trees:** six kinds as data in `kit/world3d/props/trees.ts` (`TREES`, `plantTrees`, `gardenTrees`).
+- **Vehicles:** eight models as data in `kit/world3d/props/vehicles.ts` (`VEHICLES`, `buildVehicle`).
+- **Traffic:** `cityTraffic.ts`, `cityVehicles.ts` and `cityBus.ts` (was `plazaBus.ts`) drive the real streets, both ways, round `paths.drive` of the map.
+- **Building fronts:** `src/world/city/facade.ts` (columns, book windows, banners, benches, hedges).
+- **The map:** `kodaStreet.ts` replaced `classic.ts`.
+- **Hello between buddies:** `src/world/company/friendHello.ts`. Koda and a buddy hop, turn to each other, wave and say hello in the Library, the Shop and the City. It runs on this phone only and sends nothing. SC18-03 still adds a wave a child sends to the friend's phone.
 
 **How we stay independent**
 
@@ -238,7 +247,7 @@ Each person works down their own list and never waits for the other inside a lis
 | B1 | Phone checks: Shop, City sounds, Reading Room, SC12a, SC13 | When the Shop is live | none | Each one is passed or has a written problem |
 | B2 | SC14-00 · Music server | Now | `server/` | Upload, licence check and owner-only publish pass their tests |
 | B3 | SC14-01, SC14-02 · Music Studio and player | After B2 | `src/lib/music`, admin pages | The owner uploads a track and hears it on a phone, also offline |
-| B4 | Answer D1 to D4 | Now | this page | Four answers written in the table above |
+| B4 | Answer D1 to D4 (D1 and D3 answered 2026-12-25; D2 and D4 open) | Now | this page | Four answers written in the table above |
 | B5 | SC16-06 · A lesson in each neighbourhood | After K2 and D1 | `learning/`, `program/`, `server/` | Works with the three samples: opens once a day, right on two devices, no pay for walking |
 | B6 | SC16-07 · My map | After B5 | `program/`, `en.json`, `km.json` | The map card works with the samples in both languages, offline |
 | B7 | SC18-01 · Friends' neighbourhood on the server | After K2, D2 and D3 | `server/`, `src/lib/presence/` | Privacy tests pass, and older apps still work |
