@@ -123,7 +123,12 @@ describe("a wrong answer teaches the method and keeps the answer back", () => {
   it.each(canMiss.map((lesson) => [lesson.id, lesson] as const))("%s", async (_id, lesson) => {
     const mode = lesson.params.question.mode!;
     const miss = MISS[lesson.activity.split("/")[1]];
-    const h = open(lesson);
+    let h = open(lesson);
+    // 1 − 1 on one finger cannot be answered wrong: ask for another question.
+    while (mode === "fingers" && !h.buttons().some((name) => name.startsWith("Finger 2,"))) {
+      h.unmount();
+      h = open(lesson);
+    }
     const right = expected(h).split(/[,|]/);
     const tip = (lesson.params as { play: { kidTip: string } }).play.kidTip;
     for (let attempt = 1; attempt <= 2; attempt += 1) {
