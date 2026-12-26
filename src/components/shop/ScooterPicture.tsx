@@ -1,5 +1,8 @@
+import { PlushIcon, plushFrame } from "./PlushIcon";
 /** A kick scooter in its own colour, for shop cards and lists. */
 export function ScooterPicture({ tone }: { tone: string }) {
+  const frame = plushFrame("ride", tone.toLowerCase());
+  if (frame !== undefined) return <PlushIcon frame={frame} />;
   return (
     <svg viewBox="0 0 80 80" className="aspect-square w-full rounded-xl bg-surface-muted" aria-hidden="true" data-style="scooter">
       <ellipse cx="40" cy="70" rx="30" ry="3.5" fill="currentColor" opacity=".08" />

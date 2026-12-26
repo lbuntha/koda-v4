@@ -1,3 +1,4 @@
+import { PlushIcon, plushFrame } from "./shop/PlushIcon";
 import { useId } from "react";
 import { perAvatar } from "../lib/avatars";
 import type { KodaAvatarId } from "../lib/kodaAvatarIds";
@@ -11,10 +12,16 @@ const stills = perAvatar(({ id }) => files[`../assets/models/full-body/koda-full
 export function KodaFullBody({ avatar, outfit }: { avatar: KodaAvatarId; outfit: Outfit }) {
   const id = useId();
   const { hat, hair, bag, glasses, top, pants, shoes } = outfit;
+  const pet = outfit.pet ? plushFrame("pet", outfit.petStyle) : undefined;
   const fill = (name: keyof Outfit) => `url(#${id}-${name})`;
   return (
     <span aria-hidden="true" className="pointer-events-none absolute inset-0">
       <img src={stills[avatar]} alt="" draggable={false} width={384} height={384} className="absolute inset-0 size-full object-contain" />
+      {pet !== undefined && (
+        <span className="absolute bottom-[4%] right-[2%] w-[30%] [&_svg]:bg-transparent">
+          <PlushIcon frame={pet} />
+        </span>
+      )}
       {(hat || hair || bag || glasses || top || pants || shoes) && (
         <svg viewBox="0 0 384 384" className="absolute inset-0 size-full">
           <defs>

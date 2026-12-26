@@ -44,6 +44,7 @@ function Visit({ learner, start = "shop", initialId, onClose, onLearn, onShop }:
   const closet = useDressUp(learner, start, initialId);
   const { selected, reviewing, paying, draft, tab, balance, success } = closet;
   const title = t("shop.tryOn.title");
+  const action = (item: Piece, key: string) => `shop.${item.kind === "pet" ? "pet" : "tryOn"}.${key}`;
   const dialog = useRef<HTMLDialogElement>(null);
   const mine = tab === "mine";
   const filters = useRef<HTMLDivElement>(null);
@@ -92,7 +93,7 @@ function Visit({ learner, start = "shop", initialId, onClose, onLearn, onShop }:
       <section className="dress-stage">
         <OutfitPreview learnerId={learner} label={title} outfit={closet.outfit} avatar={closet.avatar}
           pose={success ? "celebrating" : "idle"} onPick={closet.pick} />
-        {success && <div className="dress-success" role="status"><Sparkles size={18} />{t("shop.tryOn.won", { name: name(success) })}</div>}
+        {success && <div className="dress-success" role="status"><Sparkles size={18} />{t(action(success, "won"), { name: name(success) })}</div>}
       </section>
       <section className="dress-tray">
         {reviewing && selected ? (
@@ -139,8 +140,8 @@ function Visit({ learner, start = "shop", initialId, onClose, onLearn, onShop }:
                 <span className="dress-thumb"><Picture item={item} /></span>
                 {trying && <CheckCircle2 aria-hidden size={19} className="absolute right-1 top-1 rounded-full bg-white text-violet-700" />}
                 <span className="w-full truncate" title={name(item)}>{name(item)}</span>
-                <span className="dress-price">{on ? <><Check size={14} />{t("shop.tryOn.wearing")}</> :
-                  mine ? t("shop.tryOn.wear") : item.price ? <Coins amount={item.price} /> : t("shop.tryOn.free")}</span>
+                <span className="dress-price">{on ? <><Check size={14} />{t(action(item, "wearing"))}</> :
+                  mine ? t(action(item, "wear")) : item.price ? <Coins amount={item.price} /> : t("shop.tryOn.free")}</span>
               </button>;
             })}
             {!closet.visible.length && <p className="col-span-full m-auto p-2 text-center text-sm text-muted">
@@ -155,11 +156,11 @@ function Visit({ learner, start = "shop", initialId, onClose, onLearn, onShop }:
             <div className="flex w-full gap-2">
               <UIButton variant="secondary" onClick={closet.cancel} disabled={paying}>{t("shop.notNow")}</UIButton>
               <UIButton className="flex-1" data-testid="shop-confirm" isLoading={paying} disabled={!closet.online || balance < selected.price}
-                onClick={() => void closet.confirm()}>{t(selected.price ? "shop.tryOn.buyWear" : "shop.tryOn.claim")}</UIButton>
+                onClick={() => void closet.confirm()}>{t(action(selected, selected.price ? "buyWear" : "claim"))}</UIButton>
             </div>
           </> : !selected ? <p className="text-sm text-muted">{t("shop.tryOn.hint")}</p>
           : mine ? <UIButton fullWidth disabled={wearing && selected.kind === "companion"} onClick={() => closet.equip(selected, wearing)}>
-            {t(wearing ? selected.kind === "companion" ? "shop.tryOn.wearing" : "shop.tryOn.remove" : "shop.tryOn.wear")}
+            {t(action(selected, wearing ? selected.kind === "companion" ? "wearing" : "remove" : "wear"))}
           </UIButton>
           : !closet.online ? <p className="text-sm">{t("shop.refused.offline")}</p>
           : balance < selected.price ? <div className="flex items-center justify-between gap-3">

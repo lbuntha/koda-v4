@@ -642,6 +642,7 @@ export function World3D<H extends PlaceHandle>({ outfit, previewAvatar, requireM
         reactions.update(dt);
         touch.update(dt);
         handle.update(dt, now);
+        if (body.followPet && prefersMotion()) body.followPet(dt);
         if (pop < 1) {
           pop = Math.min(1, pop + dt / 0.45);
           // Shrinks a touch, springs past full size, settles: a small elastic pop.

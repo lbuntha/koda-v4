@@ -30,8 +30,8 @@ describe("Shop Studio", () => {
     ShopAPI.update({ items: [freeze, hat, frame, ...rest] });
     render(<ShopStudioPage />);
     const tab = screen.getByRole("tab", { name: /Single Items/ });
-    expect(tab.textContent).toContain("10");
-    expect(screen.getByText("Single items on sale").parentElement?.textContent).toContain("10");
+    expect(tab.textContent).toContain("13");
+    expect(screen.getByText("Single items on sale").parentElement?.textContent).toContain("13");
     fireEvent.click(tab);
     expect(screen.queryByTestId("admin-shop-wear-blue-hat")).toBeNull();
     const row = screen.getByTestId("admin-shop-streak-freeze");
@@ -68,7 +68,7 @@ describe("Shop Studio", () => {
     expect(within(page).getByText("Open")).toBeTruthy();
     expect(within(page).getByText("Furniture on sale").parentElement?.textContent).toContain("14");
     expect(within(page).getByText("Clothes, characters and rides on sale")).toBeTruthy();
-    expect(within(page).getByText("Single items on sale").parentElement?.textContent).toContain("10");
+    expect(within(page).getByText("Single items on sale").parentElement?.textContent).toContain("13");
   });
 
   it("parent rewards: on per plan, goals' numbers, add and remove Koda's rewards", () => {

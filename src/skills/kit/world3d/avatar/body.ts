@@ -1,3 +1,4 @@
+import { isPlush, plush } from "./plush";
 import { WALK } from "./walk";
 import { Color, Group, LatheGeometry, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, Vector2, type Object3D } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -138,6 +139,12 @@ export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
     foot.rotation.y = side * 0.08;
     knee.add(foot);
     foot.name = side < 0 ? "shoe-left" : "shoe-right";
+    if (clothes.shoesStyle && isPlush(clothes.shoesStyle)) {
+      const toe = plush(clothes.shoesStyle, clothes.shoes ?? clothes.shoe);
+      toe.position.set(0, 0.061, 0.192);
+      toe.scale.set(0.272, 0.221, 0.238);
+      foot.add(toe);
+    }
     if (boots) {
       // The shaft follows the shin while the toe flexes with the foot.
       section(knee, shoe, 1.09, [[0.11, -0.188], [0.143, -0.138], [0.15, 0.017], [0.12, 0.022]]);
@@ -193,6 +200,15 @@ export function buildLowerBody(body: Group, clothes: Clothes, hover = false) {
   };
 }
 
+function plushHoodie(torso: Object3D, style: string, material: MeshStandardMaterial, trim: MeshStandardMaterial, fitted = false) {
+  const patch = plush(style, "#fff5e5");
+  patch.position.set(0, fitted ? -0.49 : -0.533, fitted ? 0.414 : 0.465);
+  patch.scale.set(0.671, 0.614, 0.212);
+  torso.add(patch);
+  oval(torso, material, 0, -0.03, -0.27, 0.49, 0.27, 0.28);
+  for (const side of [-1, 1]) oval(torso, trim, side * 0.196, -0.177, 0.376, 0.032, 0.137, 0.037);
+}
+
 /** GLB units. Shared landmarks keep long ears and accessories out of the sizing calculation. */
 export function fitUpperBody(model: Group, outfit: Outfit) {
   const torso = model.getObjectByName("Torso");
@@ -204,7 +220,16 @@ export function fitUpperBody(model: Group, outfit: Outfit) {
   head.position.set(0, -0.025, 0.018);
   torso.position.set(0, -0.82, 0);
   if (model.getObjectByName("Piko")) {
-    if (outfit.top) suit.material = fabric(outfit.top);
+    if (outfit.top) {
+      suit.material = fabric(outfit.top);
+      if (outfit.topStyle && isPlush(outfit.topStyle)) {
+        // The human and robot models ship with their own chest badges.
+        for (const part of torso.children) {
+          if (/^(Tie|Emblem|Button|Badge|Atom|Core|Beacon|Panel|Audio)/.test(part.name)) part.visible = false;
+        }
+        plushHoodie(torso, outfit.topStyle, suit.material, fabric(outfit.top, 0.73), true);
+      }
+    }
     return;
   }
   for (const name of ["FootL", "FootR", "SleeveL", "SleeveR", "Suit"]) {
@@ -228,7 +253,9 @@ export function fitUpperBody(model: Group, outfit: Outfit) {
   if (outfit.top) {
     const trim = fabric(outfit.top, 0.73);
     section(torso, trim, 0.73, [[0.60, -0.945], [0.662, -0.936], [0.681, -0.848], [0.655, -0.84]]).scale.x = 0.91;
-    if (outfit.topStyle === "stripes") {
+    if (outfit.topStyle && isPlush(outfit.topStyle)) {
+      plushHoodie(torso, outfit.topStyle, material, trim);
+    } else if (outfit.topStyle === "stripes") {
       const white = fabric("#ffffff");
       /* Two white hoops round the chest, just proud of the cloth. */
       section(torso, white, 0.73, [[0.6, -0.74], [0.688, -0.735], [0.678, -0.62], [0.6, -0.615]]).scale.x = 0.91;

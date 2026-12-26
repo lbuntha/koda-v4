@@ -1,3 +1,4 @@
+import { plush } from "./plush";
 import { Box3, Color, Group, Mesh, MeshStandardMaterial, BoxGeometry, SphereGeometry, TorusGeometry, Vector3, type Object3D } from "three";
 import type { Outfit, Wearable, WearableStyle } from "../../../../lib/wardrobe";
 import { dressModel } from "./accessories";
@@ -40,7 +41,9 @@ function form() {
 export function buildGarment(kind: Wearable, color: string, style: WearableStyle | undefined, size: number): Group {
   const base = AVATAR_CLOTHES.bear;
   let mesh: Mesh;
-  if (kind === "hat" || kind === "glasses") {
+  if (kind === "pet") {
+    mesh = plush(style ?? "puppy", color, true);
+  } else if (kind === "hat" || kind === "glasses") {
     const model = form();
     dressModel(model, { [kind]: color, [`${kind}Style`]: style } as Outfit);
     mesh = bake(model);

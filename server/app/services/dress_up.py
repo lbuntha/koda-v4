@@ -10,6 +10,7 @@ from app.errors import BadRequest
 
 #: Every avatar, written from the app's own list by `npm run avatars`.
 MODELS: tuple[str, ...] = tuple(json.loads((Path(__file__).parents[1] / "avatars.json").read_text()))
+CUTE_GOODS = json.loads((Path(__file__).parents[1] / "cute_goods.json").read_text())
 STYLES = {
     "hat": ("cap", "beanie", "sunhat", "crown", "party", "bow"),
     "hair": ("bob", "pigtails", "ponytail", "curls", "spikes"),
@@ -19,8 +20,13 @@ STYLES = {
     "pants": ("classic", "cargo", "track", "shorts"),
     "shoes": ("sneakers", "boots", "sandals", "hightops"),
 }
+for _piece in CUTE_GOODS:
+    if "style" in _piece:
+        _kind = _piece["kind"]
+        STYLES[_kind] = (*STYLES.get(_kind, ()), _piece["style"])
+
 REQUIRED = {"companion", "top", "pants", "shoes"}
-SLOTS = REQUIRED | {"hat", "hair", "glasses", "bag", "ride"}
+SLOTS = REQUIRED | {"hat", "hair", "glasses", "bag", "ride", "pet"}
 STORE_LOOKS = ("violet", "garden", "wood", "sea")
 STORE_MUSIC = ("stroll", "sunny", "jazz", "off")
 

@@ -24,7 +24,7 @@ it("sells the same rides at the same prices as the server", () => {
 
 it("adds the rides to a shop saved before they existed, and keeps the owner's price", () => {
   const shop = sanitiseShop({ items: [{ ...RIDE_ITEMS[0], price: 90 }] });
-  expect(shop.items.filter((it) => it.kind === "ride").map((it) => it.price)).toEqual([90, 500, 500, 500]);
+  expect(shop.items.filter((it) => it.kind === "ride").map((it) => it.price)).toEqual([90, 500, 500, 500, 500, 500, 500]);
 });
 
 it("takes only a real colour", () => {

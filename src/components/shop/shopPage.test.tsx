@@ -55,7 +55,7 @@ describe("the shop page", () => {
   it("shows separate wardrobe coin amounts and charges only for the chosen piece", async () => {
     CoinLedger.earn("mia", { coins: 300, why: "test" });
     /* The shipped looks would fill the first row. */
-    for (const it of ShopAPI.current().items.filter((x) => x.id.startsWith("look-"))) ShopAPI.updateItem(it.id, { hidden: true });
+    for (const it of ShopAPI.current().items.filter((x) => x.id.startsWith("look-") || x.id.startsWith("cute-"))) ShopAPI.updateItem(it.id, { hidden: true });
     ShopAPI.addItem({ id: "city-hat", kind: "hat", value: "#534ab7", price: 175 });
     ShopAPI.addItem({ id: "city-pants", kind: "pants", value: "#383154", price: 25 });
     render(<ShopPage />);

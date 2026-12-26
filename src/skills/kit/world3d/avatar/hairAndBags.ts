@@ -1,3 +1,4 @@
+import { backAccessory, isPlush, plush } from "./plush";
 import { Color, Group, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, type Object3D } from "three";
 import type { Outfit } from "../../../../lib/wardrobe";
 import { BAG } from "../activities/wearables";
@@ -44,7 +45,7 @@ export function wearHair(head: Object3D, outfit: Outfit) {
   }
   const tall = new Group();
   tall.name = "koda-hair-tall";
-  tall.visible = !(outfit.hat && COVERS.has(outfit.hatStyle ?? "cap"));
+  tall.visible = !(outfit.hat && (COVERS.has(outfit.hatStyle ?? "cap") || isPlush(outfit.hatStyle)));
   hair.add(tall);
   const lock = painter(hair);
   const top = painter(tall);
@@ -124,10 +125,18 @@ export function wearBag(torso: Object3D, outfit: Outfit) {
     across.position.y = 0.05;
     return;
   }
-  part(color, 0, 0.02, -0.66, 0.46, 0.5, 0.27);
-  part(deep, 0, -0.16, -0.87, 0.31, 0.23, 0.12);
-  part("#ffffff", 0, -0.08, -0.985, 0.05, 0.035, 0.025);
-  part(deep, 0, 0.5, -0.66, 0.1, 0.09, 0.05);
+  const style = outfit.bagStyle;
+  if (style && style !== "backpack") {
+    const outer = isPlush(style) ? plush(style, color) : backAccessory(style, color);
+    outer.rotation.y = Math.PI;
+    outer.position.z = -0.605;
+    bag.add(outer);
+  } else {
+    part(color, 0, 0.02, -0.66, 0.46, 0.5, 0.27);
+    part(deep, 0, -0.16, -0.87, 0.31, 0.23, 0.12);
+    part("#ffffff", 0, -0.08, -0.985, 0.05, 0.035, 0.025);
+    part(deep, 0, 0.5, -0.66, 0.1, 0.09, 0.05);
+  }
   for (const side of [-1, 1]) {
     const band = strap(0.42, 1);
     band.position.set(side * 0.33, 0.12, -0.03);

@@ -333,11 +333,11 @@ export function ShopPage({
                         <p className="truncate px-0.5 text-sm font-bold text-ink">{name(item)}</p>
                         {wearing ? (
                           <UIButton size="sm" variant="secondary" fullWidth disabled={kept(slot)} onClick={() => wearItem(learner, slot, null)}>
-                            {t(slot === "ride" ? "shop.ride.using" : kept(slot) ? "shop.wearing" : "shop.takeOff")}
+                            {t(slot === "pet" ? "shop.pet.remove" : slot === "ride" ? "shop.ride.using" : kept(slot) ? "shop.wearing" : "shop.takeOff")}
                           </UIButton>
                         ) : (
                           <UIButton size="sm" fullWidth onClick={() => wear(item)}>
-                            {t(slot === "ride" ? "shop.ride.use" : "shop.wear")}
+                            {t(slot === "pet" ? "shop.pet.wear" : slot === "ride" ? "shop.ride.use" : "shop.wear")}
                           </UIButton>
                         )}
                       </li>

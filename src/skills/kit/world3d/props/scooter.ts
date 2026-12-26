@@ -1,6 +1,8 @@
 import type { BufferGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Vector3 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { plush } from "../avatar/plush";
+import cuteGoods from "../../../../../server/app/cute_goods.json";
 import { bake, coarsen } from "../bake";
 
 /** How high the deck stands: Koda's shoes are this far off the ground. */
@@ -137,6 +139,14 @@ function steering(three: typeof import("three"), tone: string, { x, y, z: ahead 
   bell.scale.y = 0.85;
   add(front, new SphereGeometry(0.014, 8, 6), dark, -0.15, y + 0.078, z);
   add(front, new CylinderGeometry(0.058, 0.04, 0.08, 16), dark, 0, y - 0.1, z + 0.07).rotation.x = Math.PI / 2;
+  // The ride API carries the paint colour through riding, parking and previews.
+  const edition = cuteGoods.find(item => item.kind === "ride" && item.value === tone.toLowerCase());
+  if (edition) {
+    const mascot = plush(edition.id.split("-")[1], tone);
+    mascot.position.set(0, 0.589, 0.045);
+    mascot.scale.setScalar(0.351);
+    front.add(mascot);
+  }
   /* A small mudguard. */
   const flap = add(front, new TorusGeometry(WHEEL + 0.032, 0.042, 6, 14, Math.PI * 0.42), dark, 0, WHEEL, 0);
   flap.rotation.set(0, -Math.PI / 2, 0);

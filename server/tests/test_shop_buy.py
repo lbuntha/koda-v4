@@ -156,3 +156,17 @@ async def test_a_scooter_is_sold_even_from_a_catalogue_saved_before_it_and_kept(
     assert (await buy(client, auth(child), mia, "scooter-violet")).json()["error"]["code"] == "owned"
     assert (await buy(client, auth(child), mia, "scooter-sky")).status_code == 200
     assert (await buy(client, auth(child), mia, "scooter-rose")).json()["error"]["code"] == "short"
+
+
+async def test_plush_goods_in_an_older_shop(client, signup_body, db):
+    from app.services.dress_up import CUTE_GOODS, validate
+
+    validate({"items": CUTE_GOODS})
+    _, mia, child = await family_with_child(client, signup_body)
+    await db.defaults.insert_one({"_id": "shop", "value": {"items": []}})
+    await rich(client, child, mia)
+    for item, price in [("cute-bunny-hat", 90), ("cute-puppy-pet", 300), ("cute-kitty-bag", 125)]:
+        response = await buy(client, auth(child), mia, item)
+        assert response.status_code == 200, response.text
+        assert response.json()["price"] == price
+        assert (await buy(client, auth(child), mia, item)).json()["error"]["code"] == "owned"

@@ -48,7 +48,7 @@ describe("room furniture", () => {
 describe("the shop catalogue", () => {
   it("ships a freeze, frames, furniture, clothes and scooters", () => {
     const kinds = new Set(ShopAPI.current().items.map((it) => it.kind));
-    expect([...kinds].sort()).toEqual(["bag", "frame", "freeze", "furniture", "glasses", "hair", "hat", "house", "pants", "ride", "shoes", "top"]);
+    expect([...kinds].sort()).toEqual(["bag", "frame", "freeze", "furniture", "glasses", "hair", "hat", "house", "pants", "pet", "ride", "shoes", "top"]);
   });
 
   it("drops items it could not sell or draw, and repeats", () => {
@@ -63,7 +63,7 @@ describe("the shop catalogue", () => {
         { id: "card", kind: "card", price: 100, value: "x" },
       ] as never,
     });
-    expect(shop.items.filter((it) => it.kind !== "furniture" && it.kind !== "house" && it.kind !== "ride" && !it.id.startsWith("look-")).map((it) => it.id)).toEqual(["ok-frame"]);
+    expect(shop.items.filter((it) => it.kind !== "furniture" && it.kind !== "house" && it.kind !== "ride" && !it.id.startsWith("look-") && !it.id.startsWith("cute-")).map((it) => it.id)).toEqual(["ok-frame"]);
   });
 
   it("lets the owner add, rename, hide, move and delete their own items, but only hide shipped ones", () => {
@@ -189,5 +189,34 @@ it("keeps a large city wardrobe intact beyond the original 200 item limit", () =
   const items = Array.from({ length: 1000 }, (_, index) => ({
     id: "district-" + index, kind: "shoes" as const, value: "#534ab7", price: 30,
   }));
-  expect(sanitiseShop({ items }).items.filter((it) => it.kind !== "furniture" && it.kind !== "house" && it.kind !== "ride" && !it.id.startsWith("look-"))).toEqual(items);
+  expect(sanitiseShop({ items }).items.filter((it) => it.kind !== "furniture" && it.kind !== "house" && it.kind !== "ride" && !it.id.startsWith("look-") && !it.id.startsWith("cute-"))).toEqual(items);
+});
+
+describe("plush collection", () => {
+  it("keeps all 50 priced, bilingual designs in saved shops", () => {
+    const first = item("cute-bunny-hat");
+    const saved = sanitiseShop({items: [{...first, hidden: true, price: 15}]});
+    const goods = saved.items.filter(piece => piece.id.startsWith("cute-"));
+    expect(goods).toHaveLength(50);
+    expect(new Set(goods.map(piece => piece.id)).size).toBe(50);
+    expect(goods[0]).toMatchObject({hidden:true,price:15});
+    for (const piece of goods) {
+      expect(piece.names?.en && piece.names.km).toBeTruthy();
+      expect(piece.price).toBeGreaterThan(0);
+      if (piece.kind !== "ride") expect(item(piece.id).style).toBeTruthy();
+    }
+  });
+
+  it("keeps a pet beside Koda while changing backpacks and wings", async () => {
+    expect(wearItem("mia", "pet", item("cute-bunny-pet"))).toBe(false);
+    for (const id of ["cute-bunny-pet", "cute-kitty-bag", "cute-angel-bag"]) {
+      const piece = item(id);
+      expect(await buyItem("mia", piece)).toBeNull();
+      expect(wearItem("mia", id.endsWith("-pet") ? "pet" : "bag", piece)).toBe(true);
+    }
+    expect(wornItem("mia","pet")?.style).toBe("bunny");
+    expect(wornItem("mia","bag")?.style).toBe("angel");
+    expect(wearItem("mia","pet",null)).toBe(true);
+    expect(wornItem("mia","pet")).toBeUndefined();
+  });
 });

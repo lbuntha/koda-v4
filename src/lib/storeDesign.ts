@@ -49,6 +49,7 @@ export const STORE_DEFAULTS: StoreDesign = {
     { id: "shoes", floor: 1, colour: "#db2777" },
     { id: "companion", floor: 1, colour: "#0284c7" },
     { id: "bag", floor: 1, colour: "#0f766e" },
+    { id: "pet", floor: 1, colour: "#db2777" },
   ],
 };
 

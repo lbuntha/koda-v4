@@ -148,3 +148,19 @@ it("has no friends button when nobody is here", () => {
   setup();
   expect(screen.queryByTestId("shop-friends")).toBeNull();
 });
+
+it("lets a learner preview a pet before confirming adoption", async () => {
+  CoinLedger.earn("mia", { coins: 400, why: "test" });
+  setup();
+  tap("First floor");
+  tap(/^Pets/);
+  tap(/Mochi Puppy, 300/);
+  expect(wornItem("mia", "pet")).toBeUndefined();
+  tap("Buy");
+  expect(CoinLedger.balance("mia")).toBe(400);
+  tap("Adopt");
+  await settle();
+  await waitFor(() => expect(wornItem("mia", "pet")?.id).toBe("cute-puppy-pet"));
+  expect(CoinLedger.balance("mia")).toBe(100);
+  expect(screen.getByRole("status").textContent).toContain("Mochi Puppy is coming with you!");
+});

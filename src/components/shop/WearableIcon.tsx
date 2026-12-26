@@ -1,9 +1,12 @@
+import { PlushIcon, plushFrame } from "./PlushIcon";
 import { useId } from "react";
 import type { Wearable, WearableStyle } from "../../lib/wardrobe";
 
 /** One lightweight thumbnail for every catalog surface, using the piece's actual color. */
 export function WearableIcon({ kind, color, style }: { kind: Wearable; color: string; style?: WearableStyle }) {
   const id = useId();
+  const frame = plushFrame(kind, style);
+  if (frame !== undefined) return <PlushIcon frame={frame} />;
   const fabric = `url(#${id})`;
   return <svg viewBox="0 0 80 80" className="aspect-square w-full rounded-xl bg-surface-muted" aria-hidden="true" data-style={style ?? kind}>
     <defs>

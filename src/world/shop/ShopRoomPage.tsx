@@ -167,7 +167,7 @@ export function ShopRoomPage({ learner, onBack, onRide, onMore, onLearn, online,
 
   /* Riding has its own words, and starts outside. */
   const word = (it: Piece, key: "buyWear" | "claim" | "won" | "wear" | "wearing" | "remove", vars?: Record<string, string>) =>
-    it.kind !== "ride" ? t(`shop.tryOn.${key}`, vars)
+    it.kind !== "ride" ? t(`shop.${it.kind === "pet" ? "pet" : "tryOn"}.${key}`, vars)
       : t(`shop.ride.${key === "won" ? "won" : key === "wear" ? "use" : key === "wearing" || key === "remove" ? "using" : "buy"}`, vars);
   const goRiding = () => {
     takeScooter();

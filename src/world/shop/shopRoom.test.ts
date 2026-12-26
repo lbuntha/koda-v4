@@ -199,7 +199,7 @@ describe("the owner's design", () => {
     const fixed = sanitiseStore({ look: "neon", music: "metal", stands: [{ id: "shoes", floor: 7, colour: "red" }, { id: "cars" }, { id: "shoes" }] });
     expect(fixed.look).toBe("violet");
     expect(fixed.music).toBe("stroll");
-    expect(fixed.stands.map((s) => s.id)).toEqual(["shoes", "hat", "glasses", "top", "hair", "ride", "pants", "companion", "bag"]);
+    expect(fixed.stands.map((s) => s.id)).toEqual(["shoes", "hat", "glasses", "top", "hair", "ride", "pants", "companion", "bag", "pet"]);
     expect(fixed.stands[0]).toEqual(STORE_DEFAULTS.stands.find((s) => s.id === "shoes"));
   });
 });

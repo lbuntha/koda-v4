@@ -16,6 +16,7 @@
  */
 
 import { HOUSE_ITEMS } from "./houseParts";
+import cuteGoods from "../../server/app/cute_goods.json";
 import { RIDE_ITEMS } from "./rideGoods";
 import { WEAR_ITEMS } from "./wearGoods";
 import { sanitiseStore, type StoreDesign } from "./storeDesign";
@@ -45,6 +46,7 @@ export interface KindRule {
 
 export const KINDS: Record<ShopKind, KindRule> = {
   companion: { keep: true, slot: "companion" },
+  pet: { keep: true, slot: "pet" },
   hat: { keep: true, slot: "hat" },
   hair: { keep: true, slot: "hair" },
   glasses: { keep: true, slot: "glasses" },
@@ -131,7 +133,7 @@ export interface ShopConfig {
   /** How the 3D shop is set out (Shop Studio → 3D shop). */
   store?: StoreDesign;
   wardrobeCollections?: WardrobeCollection[];
-  starter?: { version: number; slots: Record<"companion" | "top" | "pants" | "shoes", string> & Partial<Record<"hat" | "hair" | "glasses" | "bag", string>> };
+  starter?: { version: number; slots: Record<"companion" | "top" | "pants" | "shoes", string> & Partial<Record<"hat" | "hair" | "glasses" | "bag" | "pet", string>> };
   wardrobeCoins: WardrobeCoins;
   /** The shop at all. Off: no Shop button, nothing to buy; owned things stay worn. */
   enabled: boolean;
@@ -145,6 +147,8 @@ export const onAStand = (kind: string): kind is Wearable | "companion" | "ride" 
 
 /** Wardrobe manages wearables, and the Room Studio furniture, separately from the Single Items list. */
 export const isSingleItem = (item: ShopItem) => !isWearable(item.kind) && item.kind !== "furniture" && item.kind !== "house" && item.kind !== "companion";
+
+export const CUTE_ITEMS = cuteGoods as ShopItem[];
 
 export const SHOP_DEFAULTS: ShopConfig = {
   wardrobeCoins: wardrobeDefaults(),
@@ -162,6 +166,7 @@ export const SHOP_DEFAULTS: ShopConfig = {
     ...HOUSE_ITEMS,
     ...WEAR_ITEMS,
     ...RIDE_ITEMS,
+    ...CUTE_ITEMS,
   ],
 };
 
@@ -237,7 +242,7 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     if (items.length >= MAX_ITEMS) break;
   }
   /* Furniture and looks came after many owners saved their shop: a shipped piece missing from the saved list is still for sale. */
-  for (const it of [...FURNITURE_ITEMS, ...HOUSE_ITEMS, ...WEAR_ITEMS, ...RIDE_ITEMS]) {
+  for (const it of [...FURNITURE_ITEMS, ...HOUSE_ITEMS, ...WEAR_ITEMS, ...RIDE_ITEMS, ...CUTE_ITEMS]) {
     if (seen.has(it.id) || items.length >= MAX_ITEMS) continue;
     seen.add(it.id);
     items.push(it);

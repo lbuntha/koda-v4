@@ -1,3 +1,4 @@
+import { eyewear, isPlush, plush } from "./plush";
 import { CapsuleGeometry, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Path, Shape, SphereGeometry, TorusGeometry, Vector3, type Object3D } from "three";
 import type { Outfit } from "../../../../lib/wardrobe";
 import { CAP, GLASSES } from "../activities/wearables";
@@ -42,7 +43,14 @@ export function dressModel(model: Object3D, outfit: Outfit) {
     }
     head.add(cap);
     const part = (color: string, x: number, y: number, z: number, w: number, h: number, d: number) => oval(cap, color, x - mid.x, y - mid.y, z - mid.z, w, h, d);
-    if (outfit.hatStyle === "beanie") {
+    if (outfit.hatStyle && isPlush(outfit.hatStyle)) {
+      part(outfit.hat, 0, 0.65, 0.08, 0.815, 0.44, 0.74);
+      part(outfit.hat, 0, 0.55, 0.08, 0.854, 0.118, 0.775);
+      const toy = plush(outfit.hatStyle, outfit.hat);
+      toy.position.set(0, 0.209, 0.308);
+      toy.scale.set(0.94, 0.79, 0.62);
+      cap.add(toy);
+    } else if (outfit.hatStyle === "beanie") {
       part(outfit.hat, 0, 0.63, 0.08, 0.77, 0.47, 0.69);
       part(outfit.hat, 0, 0.58, 0.08, 0.835, 0.16, 0.75);
       part("#fff2cd", 0, 1.13, 0.08, 0.16, 0.16, 0.16);
@@ -107,6 +115,10 @@ export function dressModel(model: Object3D, outfit: Outfit) {
     const mid = new Vector3(0, 0.05, 0.6);
     glasses.position.copy(mid);
     head.add(glasses);
+    if (outfit.glassesStyle && ["heart", "cloud", "flower", "kittyphones", "bunnyphones"].includes(outfit.glassesStyle)) {
+      glasses.add(eyewear(outfit.glassesStyle, outfit.glasses));
+      return;
+    }
     const frame = new MeshStandardMaterial({ color: outfit.glasses, roughness: 0.34 });
     const bar = (a: Vector3, b: Vector3) => {
       const arm = new Mesh(new CapsuleGeometry(0.025, a.distanceTo(b), 4, 10), frame);

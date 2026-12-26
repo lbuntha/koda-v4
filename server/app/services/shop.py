@@ -23,12 +23,12 @@ from app.errors import AppError
 from app.models.common import now
 from app.repos import counters
 from app.services.coin_ledger import HISTORY_KEPT, num
-from app.services.dress_up import SLOTS, available, sale_allowed
+from app.services.dress_up import CUTE_GOODS, SLOTS, available, sale_allowed
 
 SHOP_DEVICE = "shop"
 KEPT_KINDS = {
     *("companion", "hat", "hair", "glasses", "bag", "top", "pants", "shoes"),
-    *("frame", "furniture", "house", "ride"),
+    *("frame", "furniture", "house", "ride", "pet"),
 }
 
 #: Room furniture: one item per styled piece (value `shape:style`), priced by size.
@@ -48,7 +48,9 @@ HOUSE_PARTS: dict[str, tuple[int, tuple[str, ...]]] = {
     "bath": (350, ("living",)),
     "study": (400, ("living",)),
     "guest": (500, ("study",)),
+    "balcony": (450, ("bath", "guest")),
     "studio": (700, ("guest",)),
+    "terrace": (600, ("studio",)),
 }
 HOUSE_ITEMS: list[dict[str, Any]] = [
     {"id": f"house-{room}", "kind": "house", "price": price, "value": room} for room, (price, _) in HOUSE_PARTS.items()
@@ -115,7 +117,7 @@ RIDE_ITEMS: list[dict[str, Any]] = [
     {"id": key, "kind": "ride", "value": colour, "price": price} for key, colour, price in RIDE_GOODS
 ]
 #: Sold even when missing from a catalogue saved before they existed.
-ALWAYS_SOLD = [*FURNITURE_ITEMS, *HOUSE_ITEMS, *WEAR_ITEMS, *RIDE_ITEMS]
+ALWAYS_SOLD = [*FURNITURE_ITEMS, *HOUSE_ITEMS, *WEAR_ITEMS, *RIDE_ITEMS, *CUTE_GOODS]
 
 #: Pictures left the Shop on 2026-12-26 (`picture_refund.py`): a catalogue saved before may still list them.
 RETIRED_KINDS = {"banner", "avatar"}

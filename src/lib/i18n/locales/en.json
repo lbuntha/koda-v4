@@ -8164,6 +8164,28 @@
       "pantsStyles": "Pants styles",
       "shoesStyles": "Shoe styles",
       "styles": {
+        "bunny": "Cotton Bunny",
+        "teddy": "Honey Bear",
+        "kitty": "Peach Kitten",
+        "panda": "Little Panda",
+        "berry": "Strawberry",
+        "unicorn": "Dream Unicorn",
+        "frog": "Happy Frog",
+        "dino": "Baby Dino",
+        "bee": "Honey Bee",
+        "penguin": "Snow Penguin",
+        "heart": "Heart",
+        "flower": "Daisy",
+        "cloud": "Cloud",
+        "bunnyphones": "Bunny headphones",
+        "kittyphones": "Kitten headphones",
+        "angel": "Angel wings",
+        "butterfly": "Butterfly wings",
+        "fairy": "Garden fairy wings",
+        "dragon": "Dragon wings",
+        "balloons": "Balloon pack",
+        "puppy": "Mochi Puppy",
+        "chick": "Sunny Chick",
         "crown": "Crown",
         "party": "Party hat",
         "bow": "Bow",
@@ -8216,6 +8238,7 @@
       "walk": "Walk",
       "run": "Run",
       "hairStyles": "Hairstyles",
+      "petStyles": "Pet styles",
       "bagStyles": "Bag styles"
     },
     "furniture": {
@@ -8281,6 +8304,14 @@
       "invalid": "Use valid learner IDs, up to 100 accounts.",
       "save": "Save access settings"
     },
+    "pet": {
+      "wear": "Bring along",
+      "wearing": "With you",
+      "remove": "Let rest",
+      "buyWear": "Adopt",
+      "claim": "Adopt",
+      "won": "{name} is coming with you!"
+    },
     "tryOn": {
       "mine": "My Items",
       "all": "All",
@@ -8332,6 +8363,7 @@
       "hint": "Tap a scooter to look at it."
     },
     "kinds": {
+      "pet": "Pets",
       "ride": "Scooters",
       "furniture": "Room furniture",
       "pants": "Pants",
@@ -8346,6 +8378,7 @@
       "bag": "Bags"
     },
     "kindNotes": {
+      "pet": "A little friend who follows Koda.",
       "ride": "Koda rides it around Koda City.",
       "pants": "Wear these on Koda’s 3D adventures.",
       "shoes": "Choose shoes for your 3D character.",
@@ -9071,14 +9104,21 @@
         "bath": "Bathroom",
         "study": "Study room",
         "guest": "Guest room",
-        "studio": "Dance room"
+        "studio": "Dance room",
+        "balcony": "Balcony",
+        "terrace": "Roof terrace"
       },
       "piece": {
         "sofa": "Sofa",
         "study": "Study desk",
         "toilet": "Toilet",
         "sink": "Sink",
-        "tub": "Bathtub"
+        "tub": "Bathtub",
+        "swing": "Swing chair",
+        "lounger": "Sunbed",
+        "table": "Table",
+        "planter": "Flower box",
+        "telescope": "Telescope"
       },
       "rank": {
         "small": "My small house",
@@ -9112,7 +9152,9 @@
         "study": "Study",
         "nap": "Take a nap",
         "bath": "Take a bath",
-        "dance": "Dance!"
+        "dance": "Dance!",
+        "swing": "Sit in the swing chair",
+        "stars": "Look at the sky"
       },
       "sign": {
         "top": "Built with",
@@ -9167,7 +9209,10 @@
         "dance": "Dance",
         "bye": "Say goodbye",
         "friends": "Friends online"
-      }
+      },
+      "shop": "Furniture shop",
+      "furniture": "Furniture",
+      "inRoom": "In this room"
     },
     "loading": "Loading",
     "letsRide": "Let's ride!",

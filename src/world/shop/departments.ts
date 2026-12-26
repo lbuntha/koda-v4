@@ -61,7 +61,7 @@ export function standsOf(design: StoreDesign): Stand[] {
 
 /** The soft colour behind a department's picture in the glass panels. */
 export const DEPARTMENT_TINT: Record<StoreDepartment, GlassTint> = {
-  hat: "sky", hair: "pink", bag: "emerald", glasses: "violet", top: "emerald", pants: "violet", shoes: "pink", companion: "sky", ride: "emerald",
+  pet: "pink", hat: "sky", hair: "pink", bag: "emerald", glasses: "violet", top: "emerald", pants: "violet", shoes: "pink", companion: "sky", ride: "emerald",
 };
 
 export interface LookColours {

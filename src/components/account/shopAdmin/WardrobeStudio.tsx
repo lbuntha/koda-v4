@@ -9,6 +9,7 @@ import { UIButton, UIInput, UIModal } from "../../ui";
 import { CoinFields, validRows } from "./WardrobeCoins";
 
 const labels = {
+  pet: ["Pet", "សត្វចិញ្ចឹម"],
   hat: ["Cap", "មួក"], glasses: ["Glasses", "វ៉ែនតា"], top: ["Jacket", "អាវក្រៅ"],
   hair: ["Hair", "ម៉ូដសក់"], bag: ["Bag", "កាបូប"],
   pants: ["Pants", "ខោ"], shoes: ["Shoes", "ស្បែកជើង"],
@@ -20,7 +21,7 @@ export function WardrobeStudio() {
   const [pageName, setPageName] = useState("sets");
   const { items, wardrobeCoins } = useShop();
   const [name, setName] = useState("");
-  const [colors, setColors] = useState<Outfit>(SAMPLE_OUTFIT);
+  const [colors, setColors] = useState<Outfit>({ ...SAMPLE_OUTFIT, pet: undefined });
   const slots = WEARABLES.filter(kind => colors[kind]);
   const [coins, setCoins] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<string | null>(null);

@@ -20,7 +20,7 @@ from app.services import dress_up, shop
 from app.services.city_presence import CityPresence, Lease, Place
 from app.settings import settings
 
-Department = Literal["hat", "hair", "glasses", "top", "bag", "pants", "shoes", "companion"]
+Department = Literal["hat", "hair", "glasses", "top", "bag", "pants", "shoes", "companion", "pet", "ride"]
 #: The 3D places a buddy can be found in, and where in them.
 SPOTS: dict[str | None, tuple[str, ...]] = {"library": get_args(ReadingPlace), "shop": get_args(Department)}
 
@@ -36,7 +36,7 @@ def known_avatar(value: str) -> str:
 class Appearance(BaseModel):
     model_config = ConfigDict(extra="forbid")
     avatar: Annotated[str, AfterValidator(known_avatar)]
-    items: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(max_length=7)
+    items: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(max_length=8)
 
 
 class OnlineCommand(Command):

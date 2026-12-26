@@ -36,6 +36,7 @@ export interface AvatarPoseInput extends Partial<AvatarPose> {
 export interface KodaAvatarHandle {
   root: Object3D;
   standIn?: boolean;
+  followPet?(dt: number): void;
   setPose(pose: AvatarPoseInput): void;
   dispose(): void;
 }
@@ -63,6 +64,9 @@ export async function loadKodaAvatar(
   root.add(body);
   const { buildLowerBody, fitUpperBody } = await import("./body");
   const walk = buildLowerBody(body, clothes, usesPikoRig(avatar));
+  const plush = outfit?.pet ? await import("./plush") : null;
+  const pet = plush && outfit?.pet ? plush.petModel(outfit.pet, outfit.petStyle) : null;
+  if (pet) root.add(pet);
   const standIn = new GroupCtor();
   shape(standIn, new SphereGeometry(0.37, 18, 12), clothes.suit, 0, 1.28);
   shape(standIn, new SphereGeometry(0.34, 18, 12), clothes.suit, 0, 0.72);
@@ -95,10 +99,17 @@ export async function loadKodaAvatar(
   return {
     root,
     standIn: !rig,
+    followPet: pet && plush ? plush.petFollower(pet) : undefined,
     setPose(pose) {
       const stride = pose.stride ?? 0;
       rig?.({ stride, blink: pose.blink ?? 0, delight: pose.delight ?? 0, wave: pose.wave ?? 0, landing: pose.landing ?? 0, talk: pose.talk ?? 0, yawn: pose.yawn ?? 0, point: pose.point ?? 0, hold: pose.hold ?? 0, arms: pose.arms, armsBy: pose.armsBy });
       root.position.y = (pose.jump ?? 0) + walk(stride, pose.swing, pose.sit ?? 0, pose.kick);
+      if (pet) {
+        pet.visible = !pose.lie;
+        const bounce = Math.abs(pose.swing ?? 0);
+        pet.position.y = 0.31 + bounce * 0.093;
+        pet.rotation.z = (pose.swing ?? 0) * 0.09;
+      }
       /* Tip back about the feet; YXZ so a place's own turn (yaw) on this root still comes first. */
       root.rotation.order = "YXZ";
       root.rotation.x = -(pose.lie ?? 0) * Math.PI * 0.5;
