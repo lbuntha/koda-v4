@@ -5,10 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 let session: Record<string, unknown> | null = null;
 let rights: string[] = [];
 const refresh = vi.fn();
+const switchToChild = vi.fn(async () => undefined);
 
 vi.mock("../../lib/sync", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../lib/sync")>(),
   useSession: () => session,
+  SessionAPI: { ...(await importOriginal<typeof import("../../lib/sync")>()).SessionAPI, switchToChild },
   usePermissions: () => ({ can: (right: string) => rights.includes(right) }),
 }));
 
@@ -106,6 +108,21 @@ describe("Your children", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open report" }));
     expect(onOpenChild).toHaveBeenCalledWith("l_leo");
+    fireEvent.click(screen.getByRole("button", { name: "Mia: Report" }));
+    expect(onOpenChild).toHaveBeenLastCalledWith("l_mia");
+  });
+
+  it("puts everything about a child on their card", async () => {
+    const onChildSettings = vi.fn(), onChildDevice = vi.fn();
+    localStorage.setItem("koda_placement_v1__l_leo", JSON.stringify({ counting: { level: 1, at: Date.now() } }));
+    render(<ChildrenOverview onChildSettings={onChildSettings} onChildDevice={onChildDevice} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Leo: Settings" }));
+    expect(onChildSettings).toHaveBeenCalledWith("l_leo");
+    fireEvent.click(screen.getByRole("button", { name: "Leo: Other device" }));
+    expect(onChildDevice).toHaveBeenCalledWith("l_leo");
+    expect(screen.getByText(/^Starts at: /)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mia's turn to play" }));
+    expect(switchToChild).toHaveBeenCalledWith("l_mia", "Mia");
   });
 
   it("shows a separate weekend rule only for the learner who has one", async () => {
@@ -116,7 +133,7 @@ describe("Your children", () => {
     render(<ChildrenOverview />);
     expect(await screen.findByText("Monday to Friday · 10 min")).toBeTruthy();
     expect(screen.getByText(/Saturday and Sunday · 15 min · 8 AM–8 PM · Reminder at 9 AM/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Leo:/ }).textContent).not.toContain("Saturday");
+    expect(screen.getByRole("listitem", { name: "Leo" }).textContent).not.toContain("Saturday");
   });
 
   it("draws the last answer when the network does not come back", async () => {

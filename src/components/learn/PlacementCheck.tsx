@@ -33,6 +33,10 @@ export interface PlacementCheckProps {
   skillId: string;
   /** The skill's teaching lessons, in path order. */
   lessons: ResolvedLesson[];
+  /** The lesson to ask from first; the middle of the path without one. */
+  first?: number;
+  /** Who asks: the child's buddy, on the first and last screens. */
+  picture?: React.ReactNode;
   onClose(): void;
   /** Start the lesson it found (or the first). */
   onStart(levelNumber: number): void;
@@ -45,9 +49,9 @@ const quick = (lesson: ResolvedLesson): Record<string, unknown> => {
   return { ...params, ...short, question: { ...question, ...short } };
 };
 
-export const PlacementCheck: React.FC<PlacementCheckProps> = ({ skillId, lessons, onClose, onStart }) => {
+export const PlacementCheck: React.FC<PlacementCheckProps> = ({ skillId, lessons, first, picture, onClose, onStart }) => {
   const { t } = useT();
-  const [state, setState] = useState<PlacementState>(() => startPlacement(lessons.length));
+  const [state, setState] = useState<PlacementState>(() => startPlacement(lessons.length, first));
   const [stage, setStage] = useState<"intro" | "check" | "result">("intro");
   const probe = nextProbe(state);
   const lesson = probe === null ? undefined : lessons[probe];
@@ -78,13 +82,17 @@ export const PlacementCheck: React.FC<PlacementCheckProps> = ({ skillId, lessons
             </p>
           )}
         </div>
-        <button type="button" onClick={onClose} aria-label={t("placement.close")} className={themeSystem.button("ghost", "icon")}>
-          <X aria-hidden="true" />
-        </button>
+        {/* A round has its own way out, just below. */}
+        {stage !== "check" && (
+          <button type="button" onClick={onClose} aria-label={t("placement.close")} className={themeSystem.button("ghost", "icon")}>
+            <X aria-hidden="true" />
+          </button>
+        )}
       </header>
 
       {stage === "intro" && (
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 overflow-y-auto p-6 text-center">
+          {picture}
           <p className="text-2xl font-black text-ink">{t("placement.introTitle")}</p>
           <p className="text-base text-body">{t("placement.introBody")}</p>
           <button type="button" onClick={() => setStage("check")} className={`${themeSystem.button("primary", "lg")} w-full`}>
@@ -124,7 +132,8 @@ export const PlacementCheck: React.FC<PlacementCheckProps> = ({ skillId, lessons
       )}
 
       {stage === "result" && found && (
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 overflow-y-auto p-6 text-center">
+          {picture}
           <p className="text-sm font-bold text-violet-800 dark:text-violet-300">{t("placement.resultEyebrow")}</p>
           <p className="text-2xl font-black text-ink">{withoutPracticeLabel(found.title)}</p>
           <p className="text-base text-body">

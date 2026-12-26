@@ -24,6 +24,7 @@ export type DocKind =
   | "interests"
   | "companion"
   | "learningGrade"
+  | "placement"
   | "preferences"
   | "nav"
   | "art"
@@ -272,6 +273,12 @@ export const SYNC_KINDS: Record<DocKind, KindSpec> = {
   },
   companion: {
     storageKey: "koda_companion_v1",
+    scope: "learner",
+    shape: "whole",
+    notify: () => undefined,
+  },
+  placement: {
+    storageKey: "koda_placement_v1",
     scope: "learner",
     shape: "whole",
     notify: () => undefined,

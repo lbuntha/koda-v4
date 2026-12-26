@@ -261,11 +261,13 @@ export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
                 value={name}
                 maxLength={40}
                 autoComplete="off"
+                aria-describedby="setup-privacy"
                 placeholder={t("setup.child.namePlaceholder")}
                 onChange={(event) => setName(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && createChild()}
               />
             </label>
+            <p id="setup-privacy" className="mt-1.5 text-sm text-muted">{t("setup.child.privacy")}</p>
 
             <fieldset className="mt-6">
               <legend className="text-base font-bold text-ink">

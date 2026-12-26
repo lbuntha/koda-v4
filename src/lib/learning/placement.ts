@@ -1,23 +1,37 @@
 import { useSyncExternalStore } from "react";
 import { currentLearnerId } from "../learnerProgress";
+import { SyncEngine } from "../sync/engine";
+import { nudgeKey, storageKeyFor } from "../sync/kinds";
+import { SessionAPI } from "../sync/session";
 
 /**
  * "Where do I start?" — a child's own starting lesson in one skill.
  *
  * Set by the placement check (a few quick questions, no help), per learner and
- * per skill, kept on this device. It only moves where Continue and Today's plan
- * begin, and opens the lessons before it: nothing is marked done, so the report
- * still says, truthfully, which lessons the child has played.
+ * per skill. Kept on this device and synced, so the child's other devices begin
+ * in the same place and a parent sees where that is. It only moves where
+ * Continue and Today's plan begin, and opens the lessons before it: nothing is
+ * marked done, so the report still says, truthfully, which lessons the child
+ * has played.
  */
 
-const key = (learner: string) => `koda:placement:${learner}`;
-const EVENT = "koda:placement";
+export interface Placement {
+  skillId: string;
+  /** The course level the child starts at. */
+  level: number;
+  /** When it was found, epoch ms. */
+  at: number;
+}
 
 type Store = Record<string, { level: number; at: number }>;
 
+const keyOf = (learner: string) => storageKeyFor("placement", learner)!;
+/** Where it was kept before it synced. */
+const oldKeyOf = (learner: string) => `koda:placement:${learner}`;
+
 function read(learner = currentLearnerId()): Store {
   try {
-    return JSON.parse(localStorage.getItem(key(learner)) ?? "{}") as Store;
+    return JSON.parse(localStorage.getItem(keyOf(learner)) ?? localStorage.getItem(oldKeyOf(learner)) ?? "{}") as Store;
   } catch {
     return {};
   }
@@ -28,28 +42,45 @@ export function placementFor(skillId: string, learner?: string): number | null {
   return read(learner)[skillId]?.level ?? null;
 }
 
+/** The start found most recently for this learner, in any skill. */
+export function latestPlacement(learner: string): Placement | null {
+  const [found] = Object.entries(read(learner)).sort(([, a], [, b]) => b.at - a.at);
+  return found ? { skillId: found[0], ...found[1] } : null;
+}
+
 export function savePlacement(skillId: string, level: number | null, learner = currentLearnerId()): void {
   const store = read(learner);
   if (level === null) delete store[skillId];
   else store[skillId] = { level, at: Date.now() };
   try {
-    localStorage.setItem(key(learner), JSON.stringify(store));
+    localStorage.setItem(keyOf(learner), JSON.stringify(store));
+    localStorage.removeItem(oldKeyOf(learner));
   } catch {
     /* Private mode: the check still placed them for this visit. */
   }
-  window.dispatchEvent(new Event(EVENT));
+  /* Only the signed-in learner's own record: the server refuses any other. */
+  if (SessionAPI.current()?.learnerId === learner) SyncEngine.recordDoc("placement", learner, store, { learnerId: learner });
+  nudgeKey(keyOf(learner));
 }
 
+let version = 0;
+const listeners = new Set<() => void>();
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key && !event.key.startsWith(keyOf(""))) return;
+    version += 1;
+    listeners.forEach((listener) => listener());
+  });
+}
 const subscribe = (notify: () => void) => {
-  window.addEventListener(EVENT, notify);
-  window.addEventListener("storage", notify);
-  return () => {
-    window.removeEventListener(EVENT, notify);
-    window.removeEventListener("storage", notify);
-  };
+  listeners.add(notify);
+  return () => void listeners.delete(notify);
 };
 
-/** Re-render when a placement is saved (this tab or another). */
+/** Re-render when any placement is saved: here, in another tab, or on another device. */
+export const usePlacements = (): number => useSyncExternalStore(subscribe, () => version, () => 0);
+
+/** Re-render when this skill's placement changes. */
 export function usePlacement(skillId: string): number | null {
   return useSyncExternalStore(subscribe, () => placementFor(skillId), () => null);
 }
@@ -73,13 +104,16 @@ export interface PlacementState {
   low: number;
   high: number;
   probes: { index: number; passed: boolean }[];
+  /** Where to ask first. Without one, the middle of the path. */
+  first?: number;
 }
 
-export const startPlacement = (count: number): PlacementState => ({ count, low: 0, high: count, probes: [] });
+export const startPlacement = (count: number, first?: number): PlacementState => ({ count, low: 0, high: count, probes: [], first });
 
 /** The lesson index to try now, or null when the check is over. */
 export function nextProbe(state: PlacementState): number | null {
   if (state.probes.length >= MAX_PROBES || state.low >= state.high) return null;
+  if (!state.probes.length && state.first !== undefined) return Math.min(state.first, state.count - 1);
   return Math.floor((state.low + state.high) / 2);
 }
 

@@ -3,7 +3,6 @@ import { playSound } from "../../utils/audio";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIToggle, UIToggleRow, UIArtIcon } from "../ui";
 import { translate, useT } from "../../lib/i18n";
-import { LearningPreferences } from "./LearningPreferences";
 import { Row, Choices } from "./SettingControls";
 import { useFreePlanMinutes, hourLabel, hourAllowed } from "../../lib/sessionTime";
 
@@ -49,19 +48,6 @@ type RoutineProps = {
   onChange(patch: Partial<ChildSettings>): void;
   who: string;
 };
-
-export function LearningSetup({ showGrade, ...props }: RoutineProps & { showGrade?: boolean }) {
-  const { t } = useT();
-  return (
-    <details className={themeSystem.card("default") + " mt-4 p-4"}>
-      <summary className="cursor-pointer font-semibold text-ink">{t("routine.setup")}</summary>
-      <div className="mt-4 space-y-4">
-        <LearningPreferences showGrade={showGrade} value={props.value} onChange={props.onChange} />
-        <StudyRoutine {...props} />
-      </div>
-    </details>
-  );
-}
 
 export function StudyRoutine({ value, onChange, who }: RoutineProps) {
   const { t } = useT();

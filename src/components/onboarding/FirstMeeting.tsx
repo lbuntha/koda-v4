@@ -6,10 +6,15 @@ import { saveCompanion } from "../../lib/companionProfile";
 import { availableCharacters, useShopTick } from "../../lib/shop";
 import { useSession } from "../../lib/sync";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
+import { learningGradeForAge } from "../../curriculum";
+import { levelCheckFor } from "../../lib/learning/levelCheck";
+import { useLearningGrade } from "../../lib/learningGrade";
+import { registerSkillForCurrentUser } from "../../lib/skillRegistrationApi";
 import { useSkillCatalog } from "../../lib/useSkillCatalog";
 import { playSound } from "../../utils/audio";
 import { KodaFace } from "../KodaFace";
 import { KodaVoiceAvatar } from "../KodaVoiceAvatar";
+import { PlacementCheck } from "../learn/PlacementCheck";
 import { useStarterSkills } from "../learn/useStarterSkills";
 import { UIButton } from "../ui";
 import { CityStage } from "./CityStage";
@@ -28,6 +33,9 @@ const NOTHING_DONE: Record<number, number> = {};
  * A child's first two screens, in Koda City: Koda says hello, the child picks
  * who comes along, and the first lesson opens. One line and one big button at
  * a time; no tour, the first lesson shows how Koda works.
+ *
+ * From Grade 2 the buddy asks a few questions in between, so the first lesson
+ * is neither too easy nor too hard. A younger child starts at the beginning.
  */
 export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) {
   const { t, language } = useT();
@@ -38,15 +46,31 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
   const choices = avatarGroups(available, country).flatMap((group) => group.avatars);
   const [picked, choose] = useState<typeof current>();
   const choice = picked && available.includes(picked) ? picked : current;
-  const [page, show] = useState<"hello" | "choose">("hello");
+  const [page, show] = useState<"hello" | "choose" | "check">("hello");
   const { skills, viewer } = useSkillCatalog(NOTHING_DONE);
   const { picks: [first], start } = useStarterSkills({
     skills, viewer, learnerAge: viewer.age, completedLevels: NOTHING_DONE, onStartLesson,
   });
 
+  const grade = useLearningGrade(learner) ?? learningGradeForAge(viewer.age);
+  const check = levelCheckFor(grade, viewer);
+
+  if (page === "check" && check) return (
+    <PlacementCheck
+      {...check}
+      picture={<KodaVoiceAvatar avatar={choice} state="waving" size="clamp(8rem, 26dvh, 14rem)" />}
+      onClose={() => saveCompanion(learner, choice, "completed")}
+      onStart={(level) => {
+        saveCompanion(learner, choice, "completed");
+        void registerSkillForCurrentUser(check.skillId).then(() => onStartLesson(level)).catch(() => undefined);
+      }}
+    />
+  );
+
   const next = () => {
     playSound("pop");
     if (page === "hello") return show("choose");
+    if (canStudy && check) return show("check");
     saveCompanion(learner, choice, "completed");
     // Refused or offline: Home is open behind this, with the same lessons to start.
     if (canStudy && first) void start(first).catch(() => undefined);

@@ -73,6 +73,8 @@ interface HomeProps {
   onOpenChild?(learnerId: string): void;
   /** A parent with no children yet, going to the page that makes one. */
   onAddChild?(): void;
+  onChildSettings?(learnerId: string): void;
+  onChildDevice?(learnerId: string): void;
   /** Today's Read pick: open this book in Learn. */
   onOpenBook?(bookId: string): void;
   /** Today's Write pick: open this collection in Learn. */
@@ -476,6 +478,8 @@ export const Home: React.FC<HomeProps> = ({
   onBrowseSkills,
   onOpenChild,
   onAddChild,
+  onChildSettings,
+  onChildDevice,
   onOpenBook,
   onOpenCollection,
   onOpenRebus,
@@ -1051,7 +1055,7 @@ export const Home: React.FC<HomeProps> = ({
     /* Column 1 is the app shell's sidebar; this is columns 2 and 3. Neither
        band grows with the lesson count — Today is capped, and the subject list
        grows with the number of skills, which is a small number. */
-    <div className={`w-full animate-fadeIn pb-6 grid items-start grid-cols-[minmax(0,1fr)] ${childLayout ? "gap-5 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.55fr)]" : "gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"} ${kodaWalksIn ? "child-home-koda-entrance" : ""}`}>
+    <div className={`w-full animate-fadeIn pb-6 grid items-start grid-cols-[minmax(0,1fr)] ${childLayout ? "gap-5 md:grid-cols-[minmax(0,1fr)_minmax(14rem,0.55fr)]" : isParent ? "mx-auto max-w-3xl" : "gap-6 lg:grid-cols-[minmax(0,1fr)_300px]"} ${kodaWalksIn ? "child-home-koda-entrance" : ""}`}>
       {childHeader}
       {/*
        * `min-w-0`, and a `minmax(0,1fr)` column at every width — not only at
@@ -1102,7 +1106,12 @@ export const Home: React.FC<HomeProps> = ({
         <ConfirmEmailCard />
         {/* A parent's first question, above their own path. Draws nothing for
             a child, or for a family with no children. */}
-        <ChildrenOverview onOpenChild={onOpenChild} onAddChild={onAddChild} />
+        <ChildrenOverview
+          onOpenChild={onOpenChild}
+          onAddChild={onAddChild}
+          onChildSettings={onChildSettings}
+          onChildDevice={onChildDevice}
+        />
         {registered.length ? (
           <>
             {/* Above Today, because it is about the gap before today rather
@@ -1333,14 +1342,15 @@ export const Home: React.FC<HomeProps> = ({
         )}
       </div>
 
-      <HomeRail
+      {/* A learner's own goal, XP and badges: a parent has none. */}
+      {!isParent && <HomeRail
         userProgress={userProgress}
         starsEarned={Object.values(completedLevels).reduce((total, stars) => total + stars, 0)}
         totalMastered={totalMastered}
         totalLessons={totalLessons}
         summary={childProgress}
         top={childLayout ? null : studyFeed("")}
-      />
+      />}
     </div>
   );
 };

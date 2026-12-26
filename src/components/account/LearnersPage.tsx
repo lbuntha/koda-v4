@@ -1,5 +1,4 @@
-import { LearningSetup } from "./StudyRoutine";
-import { isLearningGrade, suggestedLearningGrade, type LearningGrade } from "../../curriculum";
+import { suggestedLearningGrade, type LearningGrade } from "../../curriculum";
 import { readLearningGrade, saveLearningGrade } from "../../lib/learningGrade";
 import { LearningGradeField } from "../learn/LearningGradeField";
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -8,7 +7,7 @@ import { Check, Copy, KeyRound, LineChart, MoreVertical, Pencil, Plus, Trash2, U
 import { ApiError, accessToken, request, SessionAPI, usePermissions, useSession } from "../../lib/sync";
 import { DAILY_GOAL_DEFAULT, DailyGoalAPI } from "../../lib/dailyGoal";
 import { CHILD_SETTINGS_DEFAULTS, ChildSettingsAPI, type ChildSettings } from "../../lib/childSettings";
-import { Billing } from "../../lib/billing";
+import { subscribeFamilyChanged } from "../../lib/childrenOverview";
 import { useBilling } from "../../lib/useBilling";
 import { DailyGoalField } from "./DailyGoalField";
 import { ChildSettingsFields } from "./ChildSettingsFields";
@@ -16,7 +15,7 @@ import { FamilyPinCard } from "./FamilyPinCard";
 import { ageFromBirthYear } from "../../skills/viewer";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
-import { UIAvatar, UIBadge, UIButton, UIDialog, UIMenu, UIMenuItem, UIMenuSeparator, UIModal, UIArtIcon } from "../ui";
+import { UIAvatar, UIBadge, UIButton, UIDialog, UIMenu, UIMenuItem, UIMenuSeparator, UIModal, UIQrCode, UIArtIcon } from "../ui";
 import { ChildReportPage } from "./ChildReportPage";
 import { NoAccess } from "./NoAccess";
 import { useIsCompact } from "../../lib/useBreakpoint";
@@ -63,6 +62,12 @@ const settingsDiffer = (draft: ChildSettings, saved: ChildSettings): boolean =>
 const formatDate = (value: string) =>
   formatInLanguage(value, { day: "numeric", month: "short", year: "numeric" });
 
+/** Something to open for one child as the page arrives. */
+export interface ChildTask {
+  kind: "settings" | "device";
+  learnerId: string;
+}
+
 export interface LearnersPageProps {
   /**
    * Which child's record to show instead of the list, if any.
@@ -75,9 +80,12 @@ export interface LearnersPageProps {
   reportFor?: string | null;
   /** Open a child's record, or close it with `null`. */
   onOpenReport?: (learnerId: string | null) => void;
+  onAddChild?: () => void;
+  task?: ChildTask | null;
+  onTaskOpened?: () => void;
 }
 
-export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, onOpenReport }) => {
+export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, onOpenReport, onAddChild, task, onTaskOpened }) => {
   useSyncExternalStore(DailyGoalAPI.subscribe, DailyGoalAPI.version);
   const plan = useBilling();
   const { t, tNodes } = useT();
@@ -95,9 +103,6 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [birthYear, setBirthYear] = useState("");
   const [editing, setEditing] = useState<Learner | null>(null);
   const [gradeDraft, setGradeDraft] = useState<LearningGrade | null>(null);
   const [gradeEdited, setGradeEdited] = useState(false);
@@ -108,7 +113,6 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
   // Held as a draft for the same reason, and written in the same gesture: these
   // are rules about a child, and half-applying them on Cancel would leave a
   // parent believing they had set something they had not.
-  const [newSettings, setNewSettings] = useState<ChildSettings>(CHILD_SETTINGS_DEFAULTS);
   const [settingsDraft, setSettingsDraft] = useState<ChildSettings>(CHILD_SETTINGS_DEFAULTS);
   const [codeResult, setCodeResult] = useState<JoinCodeResult | null>(null);
   const [deleting, setDeleting] = useState<Learner | null>(null);
@@ -133,44 +137,10 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
     }
   }, [canRead]);
 
-  useEffect(() => void load(), [load]);
-
-  const createLearner = async () => {
-    if (!name.trim()) return;
-    setBusy("create");
-    setError(null);
-    try {
-      const token = await accessToken();
-      const created = await request<Learner>("/learners", {
-        method: "POST",
-        token,
-        body: { displayName: name.trim(), birthYear: birthYear ? Number(birthYear) : null },
-      });
-      if (newSettings !== CHILD_SETTINGS_DEFAULTS) {
-        ChildSettingsAPI.set(created.id, newSettings);
-        if (isLearningGrade(newSettings.schoolGrade)) saveLearningGrade(created.id, newSettings.schoolGrade);
-      }
-      setNewSettings(CHILD_SETTINGS_DEFAULTS);
-      const code = await request<JoinCodeResult>(`/learners/${created.id}/join-code`, {
-        method: "POST",
-        token,
-      });
-      setLearners((current) => [...current, code.learner]);
-      // A child just used one of the plan's places, so the count on the plan
-      // card and the state of this page's button both moved.
-      void Billing.refresh();
-      setCreateOpen(false);
-      setName("");
-      setBirthYear("");
-      setCodeResult(code);
-      setNotice(t("children.notice.created"));
-      playSound("pop");
-    } catch (err) {
-      setError((err as ApiError).message);
-    } finally {
-      setBusy(null);
-    }
-  };
+  useEffect(() => {
+    void load();
+    return subscribeFamilyChanged(() => void load());
+  }, [load]);
 
   const issueCode = async (learner: Learner) => {
     setBusy(`code:${learner.id}`);
@@ -245,6 +215,23 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
     }
   };
 
+  const edit = (learner: Learner) => {
+    setGoalDraft(DailyGoalAPI.for(learner.id));
+    setSettingsDraft(ChildSettingsAPI.for(learner.id));
+    setGradeDraft(readLearningGrade(learner.id));
+    setGradeEdited(false);
+    setEditing({ ...learner });
+  };
+
+  /* Tapped on Home: open it here as soon as the child is on the list, once. */
+  useEffect(() => {
+    const learner = task && learners.find((item) => item.id === task.learnerId);
+    if (!learner) return;
+    onTaskOpened?.();
+    if (task.kind === "device") void issueCode(learner);
+    else if (canUpdate) edit(learner);
+  }, [task, learners]);
+
   const copyCode = async () => {
     if (!codeResult) return;
     await navigator.clipboard?.writeText(codeResult.code);
@@ -296,7 +283,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
                 variant="primary"
                 icon={<Plus />}
                 disabled={atLimit}
-                onClick={() => setCreateOpen(true)}
+                onClick={onAddChild}
               >
                 {t("children.add")}
               </UIButton>
@@ -318,7 +305,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
         {error && <p className={themeSystem.flash("error")}>{error}</p>}
         {notice && <p className={themeSystem.flash("success")}>{notice}</p>}
 
-        {loading ? <div className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted dark:bg-surface">{t("profile.children.loading")}</div> : learners.length === 0 ? <section className={themeSystem.card("default", "p-6 text-center")}><UIArtIcon id="menu-children" className="mx-auto block h-14 w-14" /><h2 className="mt-3 text-lg font-semibold text-ink">{t("profile.children.none")}</h2><p className="mx-auto mt-1 max-w-md text-sm text-muted">{t("children.noneNote")}</p>{canCreate && <UIButton className="mt-4" icon={<Plus />} disabled={atLimit} onClick={() => setCreateOpen(true)}>{t("children.add")}</UIButton>}</section> : <div className="grid gap-3 sm:grid-cols-2">{learners.map((learner) => (
+        {loading ? <div className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted dark:bg-surface">{t("profile.children.loading")}</div> : learners.length === 0 ? <section className={themeSystem.card("default", "p-6 text-center")}><UIArtIcon id="menu-children" className="mx-auto block h-14 w-14" /><h2 className="mt-3 text-lg font-semibold text-ink">{t("profile.children.none")}</h2><p className="mx-auto mt-1 max-w-md text-sm text-muted">{t("children.noneNote")}</p>{canCreate && <UIButton className="mt-4" icon={<Plus />} disabled={atLimit} onClick={onAddChild}>{t("children.add")}</UIButton>}</section> : <div className="grid gap-3 sm:grid-cols-2">{learners.map((learner) => (
           <article key={learner.id} className={themeSystem.card("default", "p-4")}>
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
@@ -358,7 +345,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
                         {canUpdate && (
                           <UIMenuItem
                             icon={<Pencil />}
-                            onSelect={() => { close(); setGoalDraft(DailyGoalAPI.for(learner.id)); setSettingsDraft(ChildSettingsAPI.for(learner.id)); setGradeDraft(readLearningGrade(learner.id)); setGradeEdited(false); setEditing({ ...learner }); }}
+                            onSelect={() => { close(); edit(learner); }}
                           >
                             {t("profile.edit")}
                           </UIMenuItem>
@@ -389,15 +376,6 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
 
         <FamilyPinCard />
       </div>
-
-      <UIModal isOpen={createOpen} onClose={() => setCreateOpen(false)} title={t("children.add")} footer={<><UIButton variant="secondary" onClick={() => setCreateOpen(false)}>{t("common.cancel")}</UIButton><UIButton variant="primary" isLoading={busy === "create"} disabled={!name.trim()} onClick={() => void createLearner()}>{t("children.createAndCode")}</UIButton></>}><div className="space-y-4"><p className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">{t("children.createNote")}</p><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.name")}</span><input className={field} autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder={t("children.namePlaceholder")} /></label><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.birthYear")} <span className="font-normal text-muted">({t("common.optional").toLocaleLowerCase()})</span></span><input className={field} type="number" min="1900" max={new Date().getFullYear()} value={birthYear} onChange={(event) => setBirthYear(event.target.value)} placeholder="2017" /></label>
-        <LearningSetup
-          showGrade
-          value={newSettings}
-          who={name.trim() || t("children.thisChild")}
-          onChange={(patch) => setNewSettings((prev) => ({ ...prev, ...patch }))}
-        />
-      </div></UIModal>
 
       <UIModal isOpen={Boolean(editing)} onClose={() => setEditing(null)} title={t("children.edit")} footer={<><UIButton variant="secondary" onClick={() => setEditing(null)}>{t("common.cancel")}</UIButton><UIButton variant="primary" isLoading={Boolean(editing && busy === `edit:${editing.id}`)} onClick={() => void saveLearner()}>{t("children.save")}</UIButton></>}>
         {editing && <div className="space-y-4"><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.name")}</span><input className={field} value={editing.displayName} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} /></label><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.birthYear")} <span className="font-normal text-muted">({t("common.optional").toLocaleLowerCase()})</span></span><input className={field} type="number" value={editing.birthYear ?? ""} onChange={(event) => setEditing({ ...editing, birthYear: event.target.value ? Number(event.target.value) : null })} /></label><DailyGoalField label={t("home.dailyGoal")} hint={t("children.goalHint", { name: editing.displayName || t("children.thisChild") })} value={goalDraft} onChange={setGoalDraft} />
@@ -438,7 +416,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
       </UIModal>
 
       <UIModal isOpen={Boolean(codeResult)} onClose={() => setCodeResult(null)} title={t("profile.device.modalTitle", { name: codeResult?.learner.displayName ?? t("account.role.child") })} tone="plain" footer={<UIButton variant="primary" onClick={() => setCodeResult(null)}>{t("skillCard.done")}</UIButton>}>
-        {codeResult && <div className="space-y-5 text-center"><p className="text-sm text-muted">{tNodes("profile.device.howTo", { childCode: <strong>{t("account.childCode")}</strong> })}</p><div className="rounded-2xl border-2 border-indigo-200 bg-indigo-50 px-4 py-5 dark:border-indigo-800 dark:bg-indigo-950/40"><div className="font-mono text-3xl font-bold tracking-[0.3em] text-indigo-800 dark:text-indigo-200">{codeResult.code}</div><p className="mt-2 text-xs text-indigo-700 dark:text-indigo-300">{t("profile.device.expires", { time: formatInLanguage(codeResult.expiresAt, { hour: "numeric", minute: "2-digit" }) })}</p></div><UIButton variant="secondary" icon={copied ? <Check /> : <Copy />} onClick={() => void copyCode()}>{copied ? t("profile.device.copied") : t("profile.device.copy")}</UIButton><p className="text-xs text-muted">{t("profile.device.private")}</p></div>}
+        {codeResult && <div className="flex flex-col items-center gap-5 text-center"><p className="text-sm text-muted">{tNodes("profile.device.howTo", { childCode: <strong>{t("account.childCode")}</strong> })}</p><UIQrCode value={`${window.location.origin}/?join=${codeResult.code}`} size={180} label={t("setup.code.qrLabel", { name: codeResult.learner.displayName })} /><div className="rounded-2xl border-2 border-indigo-200 bg-indigo-50 px-4 py-5 dark:border-indigo-800 dark:bg-indigo-950/40"><div className="font-mono text-3xl font-bold tracking-[0.3em] text-indigo-800 dark:text-indigo-200">{codeResult.code}</div><p className="mt-2 text-xs text-indigo-700 dark:text-indigo-300">{t("profile.device.expires", { time: formatInLanguage(codeResult.expiresAt, { hour: "numeric", minute: "2-digit" }) })}</p></div><UIButton variant="secondary" icon={copied ? <Check /> : <Copy />} onClick={() => void copyCode()}>{copied ? t("profile.device.copied") : t("profile.device.copy")}</UIButton><p className="text-xs text-muted">{t("profile.device.private")}</p></div>}
       </UIModal>
 
       {/* Removing a child takes their profile and their devices with it, so it is confirmed. */}

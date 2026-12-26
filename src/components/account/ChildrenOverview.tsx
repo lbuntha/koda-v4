@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, Flame, Plus } from "lucide-react";
+import { CheckCircle2, LineChart, Plus, SlidersHorizontal, Smartphone } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIAvatar, UIBanner, UIButton, UIArtIcon } from "../ui";
-import { usePermissions, useSession } from "../../lib/sync";
+import { getCourseLessons } from "../../curriculum";
+import { latestPlacement, usePlacements } from "../../lib/learning/placement";
+import { SessionAPI, usePermissions, useSession } from "../../lib/sync";
 import {
   cachedChildrenOverview,
   refreshChildrenOverview,
@@ -19,10 +21,11 @@ import { useStreakOn } from "../../lib/streak";
 /**
  * "Your children" — the first thing a parent sees on Home.
  *
- * One row per child: today's time, a met goal and a streak worth naming, or how
- * long it has been. Above them at most one banner, for a child away longer than
- * the absence threshold, worded by the absence message an admin can edit. A
- * tap opens that child's report.
+ * One card per child, with all a parent does about them: how the week is going,
+ * one big button that hands this device over, and the report, the settings and
+ * the child's own device a tap away. Above them at most one banner, for a child
+ * away longer than the absence threshold, worded by the absence message an
+ * admin can edit.
  *
  * Parents only (`learner:create`). A family with no children gets an invitation
  * rather than a heading with nothing under it — this is the first thing a
@@ -97,21 +100,49 @@ const ago = (savedAt: number, now: number): string => {
     : translate("overview.dAgo", { count: Math.round(hours / 24) });
 };
 
+/** A level check is news to a parent for this long. */
+const START_NEWS_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** Where the child's level check said to begin: "Starts at: Make 10". */
+const startOf = (learnerId: string): string | null => {
+  const start = latestPlacement(learnerId);
+  if (!start || Date.now() - start.at > START_NEWS_MS) return null;
+  const lesson = getCourseLessons({ age: 99, showAllSkills: true, isDeveloper: false }).find((l) => l.levelNumber === start.level);
+  return lesson ? translate("overview.startsAt", { lesson: lesson.title }) : null;
+};
+
 export const ChildrenOverview: React.FC<{
   onOpenChild?: (learnerId: string) => void;
   /** Takes a parent to the Children page, where a profile is actually made. */
   onAddChild?: () => void;
-}> = ({ onOpenChild, onAddChild }) => {
+  /** The child's name, grade, play time and hours. */
+  onChildSettings?: (learnerId: string) => void;
+  /** A code for the child's own phone or tablet. */
+  onChildDevice?: (learnerId: string) => void;
+}> = ({ onOpenChild, onAddChild, onChildSettings, onChildDevice }) => {
   const session = useSession();
   const { can } = usePermissions();
   const { t } = useT();
   const showStreak = useStreakOn();
   React.useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
   const planMinutes = useFreePlanMinutes();
+  usePlacements();
   const userId = session?.userId ?? null;
   const isParent = Boolean(session && !session.learnerId && can("learner:create"));
   const [data, setData] = useState<StoredOverview | null>(() => (userId ? cachedChildrenOverview(userId) : null));
   const [stale, setStale] = useState(false);
+  const [handing, setHanding] = useState<string | null>(null);
+  const [handError, setHandError] = useState<string | null>(null);
+  const handOver = async (child: ChildOverview) => {
+    setHanding(child.id);
+    setHandError(null);
+    try {
+      await SessionAPI.switchToChild(child.id, child.displayName);
+    } catch (error) {
+      setHandError(error instanceof Error && error.message ? error.message : t("account.error.offlineShort"));
+    }
+    setHanding(null);
+  };
 
   useEffect(() => {
     if (!isParent || !userId) return;
@@ -164,14 +195,13 @@ export const ChildrenOverview: React.FC<{
 
   const { overview, savedAt } = data;
   const attention = overview.attention;
-  const l = themeSystem.list;
 
   return (
     <section aria-labelledby="your-children" className="space-y-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2
           id="your-children"
-          className="text-xs font-black uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400"
+          className="text-xl font-black tracking-tight text-ink sm:text-2xl"
         >
           {t("overview.title")}
         </h2>
@@ -191,7 +221,7 @@ export const ChildrenOverview: React.FC<{
         </UIBanner>
       )}
 
-      <div className={l.group}>
+      <ul className={`grid gap-4 ${overview.children.length > 1 ? "md:grid-cols-2" : ""}`}>
         {overview.children.map((child) => {
           const rules = ChildSettingsAPI.for(child.id);
           const lines = [];
@@ -199,47 +229,69 @@ export const ChildrenOverview: React.FC<{
             lines.push(scheduleLine(rules, planMinutes, t(rules.weekend ? "routine.weekdays" : "routine.everyDay")));
           }
           if (rules.weekend) lines.push(scheduleLine(rules.weekend, planMinutes, t("routine.weekend")));
+          const start = startOf(child.id);
+          const manage = [
+            { key: "report", icon: <LineChart />, label: t("overview.report"), open: onOpenChild },
+            { key: "settings", icon: <SlidersHorizontal />, label: t("overview.settings"), open: onChildSettings },
+            { key: "device", icon: <Smartphone />, label: t("overview.device"), open: onChildDevice },
+          ].filter((action) => action.open);
           return (
-            <button
-              key={child.id}
-              type="button"
-              onClick={() => onOpenChild?.(child.id)}
-              aria-describedby={lines.length ? `schedule-${child.id}` : undefined}
-              aria-label={`${child.displayName}: ${dayOf(child)}. ${t("overview.openReport")}`}
-              className={`${l.row} w-full cursor-pointer flex-wrap text-left`}
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <UIAvatar name={child.displayName} seed={child.avatarSeed} size="sm" decorative />
-                <div className="min-w-0">
-                  <p className={l.rowTitle}>{child.displayName}</p>
-                  <p className={l.rowNote}>{dayOf(child)}</p>
-                  {mixOf(child) && <p className={`${l.rowNote} truncate`}>{mixOf(child)}</p>}
-                  {newsOf(child) && <p className="truncate text-xs font-semibold text-emerald-700 dark:text-emerald-400">{newsOf(child)}</p>}
+            <li key={child.id} aria-label={child.displayName} className={themeSystem.card("default", "flex flex-col gap-4 p-4 sm:p-5")}>
+              <div className="flex items-center gap-3">
+                <UIAvatar name={child.displayName} seed={child.avatarSeed} size="md" decorative />
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-xl font-black leading-tight text-ink">{child.displayName}</h3>
+                  <p className="text-sm text-muted">{dayOf(child)}</p>
                 </div>
-              </div>
-              <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs font-semibold">
                 {child.today.goalMet && (
-                  <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     {t("praise.goal.tag")}
                   </span>
                 )}
-                {showStreak && child.streak >= 2 && (
-                  <span className="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400">
-                    <Flame className="h-4 w-4 fill-current" aria-hidden="true" />
-                    {t("overview.streak", { count: child.streak })}
-                  </span>
+              </div>
+
+              <div className="space-y-1 text-sm leading-relaxed text-body">
+                {start && <p className="font-semibold text-violet-700 dark:text-violet-300">{start}</p>}
+                {child.daysThisWeek > 0 && <p>{t("overview.week", { count: child.daysThisWeek })}</p>}
+                {mixOf(child) && <p>{mixOf(child)}</p>}
+                {newsOf(child) && <p className="font-semibold text-emerald-700 dark:text-emerald-400">{newsOf(child)}</p>}
+                {showStreak && child.streak >= 2 && <p>{t("overview.streak", { count: child.streak })}</p>}
+                {lines.map((line) => <p key={line} className="text-balance text-xs text-muted">{line}</p>)}
+              </div>
+
+              <div className="mt-auto space-y-2">
+                {/* The device is in the parent's hand: one tap and it is the child's. */}
+                <UIButton variant="primary" size="lg" className="w-full" isLoading={handing === child.id} onClick={() => void handOver(child)}>
+                  {t("overview.play", { name: child.displayName })}
+                </UIButton>
+                {manage.length > 0 && (
+                  <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${manage.length}, minmax(0, 1fr))` }}>
+                    {manage.map(({ key, icon, label, open }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => open?.(child.id)}
+                        aria-label={`${child.displayName}: ${label}`}
+                        className="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl bg-surface-muted px-1 py-2 text-center text-xs font-bold leading-tight text-ink transition hover:bg-violet-100 dark:hover:bg-violet-950/60 [&_svg]:size-5 [&_svg]:text-violet-700 dark:[&_svg]:text-violet-300"
+                      >
+                        {icon}
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
-              {lines.length > 0 && (
-                <div id={`schedule-${child.id}`} className="w-full space-y-1 text-xs leading-relaxed text-body">
-                  {lines.map((line) => <p key={line} className="text-balance">{line}</p>)}
-                </div>
-              )}
-            </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
+      {onAddChild && (
+        <UIButton variant="secondary" className="w-full" icon={<Plus />} onClick={onAddChild}>
+          {t("children.add")}
+        </UIButton>
+      )}
+      {handError && <p role="alert" className="text-sm font-semibold text-rose-700 dark:text-rose-300">{handError}</p>}
     </section>
   );
 };

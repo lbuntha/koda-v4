@@ -22,6 +22,8 @@ describe("LandingPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Help your child read, write and count" })).toBeTruthy();
     expect(screen.getByText("My child speaks English, not Khmer.")).toBeTruthy();
     expect(screen.getByText("I don't know what my child studied.")).toBeTruthy();
+    expect(screen.getByText(/No AI gives answers here/)).toBeTruthy();
+    expect(screen.getByText(/we never sell it/)).toBeTruthy();
     expect(screen.getByText("Example report")).toBeTruthy();
   });
 

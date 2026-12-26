@@ -40,6 +40,8 @@ const WORRIES: { key: string; icon: SvgAssetId }[] = [
   { key: "fees", icon: "kit-piggy" },
   { key: "records", icon: "kit-report" },
   { key: "motivate", icon: "menu-learn" },
+  { key: "ai", icon: "kit-hint" },
+  { key: "safe", icon: "kit-shield" },
 ];
 
 const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -130,7 +132,7 @@ export const LandingPage: React.FC<{
           </div>
         </section>
 
-        {/* FOUR WORRIES — each one a parent's own words, answered. */}
+        {/* THE WORRIES — each one a parent's own words, answered. */}
         <section>
           <SectionTitle>{t("landing.worries.title")}</SectionTitle>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">

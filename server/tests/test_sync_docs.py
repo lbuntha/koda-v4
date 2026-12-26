@@ -486,6 +486,30 @@ async def test_learning_grade_sync_is_owned_by_the_learner(db, client, parent):
     assert cleared.json()["accepted"] == 1
 
 
+async def test_a_level_check_reaches_the_parent(db, client, parent):
+    await _room_for_siblings(db, (await client.get("/auth/me", headers=parent)).json()["familyId"])
+    mia = (await client.post("/learners", headers=parent, json={"displayName": "Mia"})).json()
+    sam = (await client.post("/learners", headers=parent, json={"displayName": "Sam"})).json()
+    child = (await client.post(f"/auth/switch/{mia['id']}", headers=parent)).json()
+    as_child = {"Authorization": f"Bearer {child['accessToken']}"}
+
+    async def place(key, body, op):
+        return await client.post(
+            "/sync/push",
+            headers=as_child,
+            json={"mutations": [mutation(op, kind="placement", key=key, body=body, baseRev=0)]},
+        )
+
+    start = {"addition": {"level": 32, "at": 1798250000000}}
+    assert refused(await place(sam["id"], start, "op_place_1"))["code"] == "forbidden"
+    assert refused(await place(mia["id"], {"addition": 32}, "op_place_2"))["code"] == "invalid_placement"
+    written = await place(mia["id"], start, "op_place_3")
+    assert written.json()["accepted"] == 1, written.text
+    pulled = await client.get("/sync/changes?since=0&kinds=placement", headers=parent)
+    assert pulled.json()["docs"][0]["learnerId"] == mia["id"]
+    assert pulled.json()["docs"][0]["body"] == start
+
+
 async def test_a_parent_sets_what_the_child_may_not(client, parent):
     """The rule the `childSettings` kind exists to hold.
 

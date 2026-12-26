@@ -27,7 +27,7 @@ export interface LegalDoc {
 
 export const CONTACT_EMAIL = "support@learnwithkoda.tech";
 /** The day this text last changed, ISO. Shown on the page. */
-export const UPDATED = "2026-11-17";
+export const UPDATED = "2026-12-26";
 
 const en: Record<LegalKind, LegalDoc> = {
   privacy: {
@@ -63,9 +63,17 @@ const en: Record<LegalKind, LegalDoc> = {
         ],
       },
       {
+        heading: "AI and your child",
+        body: [
+          "No AI answers your child's questions or does their work. The hints and explanations in lessons are written by the people who make Koda, and your child cannot chat with an AI.",
+          "The one AI feature for families turns a photo into a colouring page. It is off until a parent turns it on. The photo is sent to Google Gemini to be redrawn, and Koda keeps only the drawing.",
+        ],
+      },
+      {
         heading: "What other people can see",
         body: [
           "Your child's learning is private to your family. Leaderboards and learning buddies are off until a parent turns sharing on; then other learners see only the nickname you choose and the avatar, never a real name or email.",
+          "While sharing is on, a learning buddy who joined with your invite code can also see when your child is in Koda and meet them in Koda City. They cannot type messages to each other.",
           "In a group puzzle game, the other players in the same room see each player's nickname and score.",
         ],
       },
@@ -207,9 +215,17 @@ const km: Record<LegalKind, LegalDoc> = {
         ],
       },
       {
+        heading: "AI និងកូនរបស់អ្នក",
+        body: [
+          "គ្មាន AI ឆ្លើយសំណួរ ឬធ្វើកិច្ចការជំនួសកូនអ្នកទេ។ ការណែនាំ និងការពន្យល់ក្នុងមេរៀន សរសេរដោយអ្នកបង្កើត Koda ហើយកូនអ្នកមិនអាចជជែកជាមួយ AI បានទេ។",
+          "មុខងារ AI តែមួយគត់សម្រាប់គ្រួសារ គឺប្ដូររូបថតទៅជាទំព័រគូរពណ៌។ វាត្រូវបានបិទ រហូតដល់ឪពុកម្ដាយបើក។ រូបថតត្រូវបានផ្ញើទៅ Google Gemini ដើម្បីគូរឡើងវិញ ហើយ Koda រក្សាទុកតែគំនូរប៉ុណ្ណោះ។",
+        ],
+      },
+      {
         heading: "អ្វីដែលអ្នកដទៃអាចឃើញ",
         body: [
           "ការសិក្សារបស់កូនអ្នក ជារឿងឯកជនរបស់គ្រួសារអ្នក។ តារាងចំណាត់ថ្នាក់ និងមិត្តសិក្សា ត្រូវបានបិទ រហូតដល់ឪពុកម្ដាយបើកការចែករំលែក។ ពេលនោះ សិស្សផ្សេងទៀតឃើញតែឈ្មោះហៅក្រៅដែលអ្នកជ្រើសរើស និងរូបតុក្កតា មិនដែលឃើញឈ្មោះពិត ឬអ៊ីមែលទេ។",
+          "ពេលបើកការចែករំលែក មិត្តសិក្សាដែលចូលតាមកូដអញ្ជើញ ក៏អាចឃើញពេលកូនអ្នកកំពុងប្រើ Koda និងជួបគ្នាក្នុង Koda City បានដែរ។ ពួកគេមិនអាចសរសេរសារឱ្យគ្នាបានទេ។",
           "ក្នុងល្បែងផ្គុំរូបជាក្រុម អ្នកលេងផ្សេងទៀតក្នុងបន្ទប់តែមួយ ឃើញឈ្មោះហៅក្រៅ និងពិន្ទុរបស់អ្នកលេងម្នាក់ៗ។",
         ],
       },

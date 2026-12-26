@@ -21,6 +21,7 @@ DOC_KINDS = {
     "levels",  # stars per completed level
     "interests",
     "companion",
+    "placement",  # where one learner starts in each skill, found by the level check
     "learningGrade",  # one learner’s selected starting grade
     "goals",  # one learner's daily goal — set by a parent, or by a student
     "preferences",  # sound, voice, theme, language
@@ -106,6 +107,7 @@ KIND_PERMISSIONS = {
 LEARNER_OWNED_KINDS = {
     "interests",
     "companion",
+    "placement",
     "learningGrade",
     "goals",
     "childSettings",

@@ -98,7 +98,7 @@ import { PlayTogetherPage } from "./group/PlayTogetherPage";
 import { ChildSettingsAPI } from "./lib/childSettings";
 import { loadRaceSeat } from "./group/race/raceSeat";
 import type { RaceRoomProps } from "./group/race/RaceRoom";
-import { LearnersPage } from "./components/account/LearnersPage";
+import { LearnersPage, type ChildTask } from "./components/account/LearnersPage";
 import { DevicesPage } from "./components/account/DevicesPage";
 import { ProfilePage } from "./components/account/ProfilePage";
 import { NotificationSettingsPage } from "./components/account/NotificationSettingsPage";
@@ -399,6 +399,12 @@ export default function App() {
    * rather than dropping the reader on a list to find them again.
    */
   const [childReport, setChildReport] = useState<string | null>(null);
+  /** What a parent tapped on a child's Home card, for the Children page to open. */
+  const [childTask, setChildTask] = useState<ChildTask | null>(null);
+  const openChildTask = (kind: ChildTask["kind"]) => (learnerId: string) => {
+    setActiveTab("children");
+    setChildTask({ kind, learnerId });
+  };
   /** A notice asked for one part of the Shop (a buddy's share opens Sharing); a new object each tap. */
   const [shopStart, setShopStart] = useState<{ tab: "sharing" } | null>(null);
   /** Where Koda's Home opens (a paw button can ask for the play mat); a new object on each tap. */
@@ -1557,6 +1563,8 @@ export default function App() {
                 setChildReport(learnerId);
               }}
               onAddChild={() => setSetupOpen(true)}
+              onChildSettings={openChildTask("settings")}
+              onChildDevice={openChildTask("device")}
               onOpenBook={(bookId) => {
                 setInRound(false);
                 setLearnCategory("books");
@@ -1890,7 +1898,13 @@ export default function App() {
           )}
 
           {activeTab === "children" && (
-            <LearnersPage reportFor={childReport} onOpenReport={setChildReport} />
+            <LearnersPage
+              reportFor={childReport}
+              onOpenReport={setChildReport}
+              onAddChild={() => setSetupOpen(true)}
+              task={childTask}
+              onTaskOpened={() => setChildTask(null)}
+            />
           )}
 
           {activeTab === "devices" && <DevicesPage />}

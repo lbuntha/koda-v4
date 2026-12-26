@@ -269,7 +269,6 @@
     "account": "Use account reminder time",
     "off": "Off",
     "reminderHint": "Sent to parents with reminders enabled, during allowed hours and outside quiet hours.",
-    "setup": "Learning goals and schedule (optional)",
     "goals": "Learning preferences",
     "subjects": "Prioritize up to 3 subjects",
     "practice": "Make time for",
@@ -2290,10 +2289,7 @@
     "remove": "Remove child",
     "report": "Report",
     "switch": "Switch",
-    "createAndCode": "Create and get code",
-    "createNote": "Your child doesn't need an email or password. You'll get a one-time code to sign them in.",
     "name": "Child's name",
-    "namePlaceholder": "Mia",
     "birthYear": "Birth year",
     "edit": "Edit child",
     "save": "Save changes",
@@ -2305,7 +2301,6 @@
     "removeTitle": "Remove child?",
     "removeBody": "{name} will be removed and signed out on their devices. Their learning history will be deleted too.",
     "notice": {
-      "created": "Child added. Use this code to sign them in.",
       "updated": "Child profile updated.",
       "removed": "{name} was removed."
     }
@@ -2481,7 +2476,16 @@
       "other": "{count} writing"
     },
     "canWrite": "Can now write {items}",
-    "booksRead": "Read {books}"
+    "booksRead": "Read {books}",
+    "play": "{name}'s turn to play",
+    "startsAt": "Starts at: {lesson}",
+    "report": "Report",
+    "settings": "Settings",
+    "device": "Other device",
+    "week": {
+      "one": "{count} day this week",
+      "other": "{count} days this week"
+    }
   },
   "yourLearning": {
     "title": "Your learning",
@@ -7203,7 +7207,8 @@
       "namePlaceholder": "e.g. Dara",
       "grade": "What grade are they in?",
       "gradeFor": "What grade is {name} in?",
-      "older": "7 to 12"
+      "older": "7 to 12",
+      "privacy": "A nickname is fine. No ads, and we never sell your family's information."
     },
     "pin": {
       "title": "Choose a parent PIN",
@@ -7267,6 +7272,14 @@
       "motivate": {
         "q": "My child won't sit down to study.",
         "a": "Lessons feel like games — stars, books and tracing — so kids want to come back."
+      },
+      "ai": {
+        "q": "AI will do my child's thinking.",
+        "a": "No AI gives answers here. Koda shows how, then your child thinks and tries."
+      },
+      "safe": {
+        "q": "Is my child's information safe?",
+        "a": "No ads, and we never sell it. Sharing with friends is off until you turn it on."
       }
     },
     "footer": {
