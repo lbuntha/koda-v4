@@ -33,7 +33,10 @@ async def test_missing_consent_is_private_and_creates_no_public_state(
     )
 
     assert response.status_code == 200, response.text
-    assert response.json() == {
+    body = response.json()
+    # Until a parent picks a name, friends see a made-up one, never the real name.
+    assert body.pop("friendName") != "Mia"
+    assert body == {
         "learnerId": learner["id"],
         "sharingEnabled": False,
         "visibility": "private",

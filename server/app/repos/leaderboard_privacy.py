@@ -85,6 +85,36 @@ async def set_sharing(
     )
 
 
+async def set_friend_name(
+    db: AsyncIOMotorDatabase, *, family_id: str, learner_id: str, nickname: str
+) -> dict[str, Any]:
+    """The name a child's friends see. It turns on no sharing of stars."""
+    at = now()
+    return await db.leaderboard_privacy.find_one_and_update(
+        {"_id": learner_id, "familyId": family_id},
+        {
+            "$set": {"nickname": nickname, "namedForFriends": True, "updatedAt": at},
+            "$setOnInsert": {
+                "createdAt": at,
+                "learnerId": learner_id,
+                "sharingEnabled": False,
+                "visibility": "private",
+            },
+        },
+        upsert=True,
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+def shows_name(row: dict[str, Any] | None) -> bool:
+    """Whether a parent agreed to friends seeing the chosen name and character."""
+    return bool(
+        row
+        and row.get("nickname")
+        and (row.get("sharingEnabled") is True or row.get("namedForFriends") is True)
+    )
+
+
 def visibility_of(row: dict[str, Any] | None) -> str:
     """Interpret pre-audience consent rows as buddies-only, never public."""
     if not row or row.get("sharingEnabled") is not True:

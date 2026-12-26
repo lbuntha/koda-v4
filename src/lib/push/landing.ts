@@ -92,7 +92,7 @@ export const landingFor = (path: string | undefined, kind?: string): Landing => 
   if (tab === "settings" && kind === "plan.request_decided") {
     return { tab: "family-billing" };
   }
-  if (tab === "children" && second && LEARNER_ID.test(second)) {
+  if ((tab === "children" || tab === "friends") && second && LEARNER_ID.test(second)) {
     return { tab, learnerId: second };
   }
   return { tab };
@@ -100,12 +100,12 @@ export const landingFor = (path: string | undefined, kind?: string): Landing => 
 
 /**
  * The screen the app was opened at, when its address names a child's report or
- * the Children page: a tapped notification with Koda closed, or a link in a
+ * the Children page, or a friend request: a tapped notification with Koda closed, or a link in a
  * parent's email. Every other address starts the way it always has.
  */
 export const landingFromAddress = (): Landing | null => {
   const landing = landingFor(window.location.pathname);
-  return landing.tab === "children" ? landing : null;
+  return landing.tab === "children" || (landing.tab === "friends" && landing.learnerId) ? landing : null;
 };
 
 /** Forget that address once it has been used, so a reload does not open it again. */

@@ -9,6 +9,8 @@ export interface LeaderboardPrivacy {
   revokedAt: string | null;
   /** Who may cheer this child's shares; absent from an older server means buddies. */
   cheersFrom?: CheersFrom;
+  /** What this child's friends see: the chosen name, or a made-up one until a parent chooses. */
+  friendName: string;
 }
 
 export type CheersFrom = "buddies" | "everyone" | "nobody";
@@ -39,6 +41,24 @@ export interface Buddy {
   avatarSeed: string | null;
   sharingEnabled: boolean;
   connectedAt: string;
+  /** "asking" waits for this family's yes; "waiting" for the other family's. */
+  status: "accepted" | "asking" | "waiting" | "blocked";
+}
+
+/** Everyone a child is connected to. A child's own session gets accepted friends only. */
+export interface FriendLists {
+  buddies: Buddy[];
+  asking: Buddy[];
+  waiting: Buddy[];
+  blocked: Buddy[];
+}
+
+/** Who a friend link is from. */
+export interface FriendInviter {
+  nickname: string;
+  avatarSeed: string | null;
+  /** Set when the link belongs to a child of the family looking at it. */
+  ownLearnerId: string | null;
 }
 
 export interface BuddyInvite {
@@ -85,9 +105,24 @@ export const LeaderboardAPI = {
       { signal },
     ),
 
-  buddies: async (learnerId: string, signal?: AbortSignal) =>
-    (await withToken<{ buddies: Buddy[] }>(`/leaderboard/buddies/${learnerId}`, { signal }))
-      .buddies,
+  friends: (learnerId: string, signal?: AbortSignal) =>
+    withToken<FriendLists>(`/leaderboard/buddies/${learnerId}`, { signal }),
+
+  setFriendName: (learnerId: string, nickname: string) =>
+    withToken<LeaderboardPrivacy>(`/leaderboard/friend-name/${learnerId}`, { method: "PATCH", body: { nickname } }),
+
+  invites: async (learnerId: string) =>
+    (await withToken<{ invites: BuddyInvite[] }>(`/leaderboard/buddies/${learnerId}/invites`)).invites,
+
+  cancelInvite: (learnerId: string, inviteId: string) =>
+    withToken<void>(`/leaderboard/buddies/${learnerId}/invites/${inviteId}`, { method: "DELETE" }),
+
+  /** Who a link is from, without using it up. */
+  lookAtInvite: (code: string) =>
+    withToken<FriendInviter>("/leaderboard/buddies/look", { method: "POST", body: { code } }),
+
+  approveBuddy: (learnerId: string, relationshipId: string) =>
+    withToken<Buddy>(`/leaderboard/buddies/${learnerId}/${relationshipId}/approve`, { method: "POST" }),
 
   createInvite: (learnerId: string) =>
     withToken<BuddyInvite>(`/leaderboard/buddies/${learnerId}/invites`, {
@@ -109,4 +144,7 @@ export const LeaderboardAPI = {
     withToken<void>(`/leaderboard/buddies/${learnerId}/${relationshipId}/block`, {
       method: "POST",
     }),
+
+  unblockBuddy: (learnerId: string, relationshipId: string) =>
+    withToken<void>(`/leaderboard/buddies/${learnerId}/${relationshipId}/block`, { method: "DELETE" }),
 };

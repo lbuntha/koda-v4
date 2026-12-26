@@ -75,6 +75,8 @@ SENDS: frozenset[str] = frozenset(
         "learn.voice_note",
         # A child reached a parent-reward goal, from `services/rewards.py`.
         "family.reward_ask",
+        # Another family used this child's friend link, from `routers/leaderboard.py`.
+        "family.friend_request",
         # Addressed to a child, under their own bell: a friend cheered a share.
         "friends.cheer",
     }
@@ -453,6 +455,17 @@ DEFAULT_KINDS: list[dict[str, Any]] = [
         "class": "courtesy",
         "label": "A child reaches a reward goal",
         "settingId": "push.rewardAsk",
+        "familyDefault": True,
+    },
+    {
+        # Nobody becomes a friend until this parent says yes.
+        "kindId": "family.friend_request",
+        "title": "{friend} wants to be friends",
+        "body": "Say yes or not now for {learner}.",
+        "placeholders": ["friend", "learner"],
+        "class": "courtesy",
+        "label": "Another family asks to be friends",
+        "settingId": "push.friendRequest",
         "familyDefault": True,
     },
     {

@@ -1,47 +1,116 @@
-import React from "react";
+import React, { useState } from "react";
 import type { OnlinePresenceView } from "../../lib/presence/useOnlinePresence";
-import { OnlineFriends } from "./OnlineFriends";
-import { ChevronRight } from "lucide-react";
 import { useT } from "../../lib/i18n";
-import { useSession } from "../../lib/sync";
+import { arrivedFriendCode, forgetArrivedFriendCode } from "../../lib/friendLink";
+import { LeaderboardAPI, type Buddy } from "../../lib/leaderboardApi";
+import { usePermissions, useSession } from "../../lib/sync";
 import { themeSystem } from "../../lib/themeSystem";
+import { useFamilyLearners } from "../../lib/useFamilyLearners";
+import { useSkillCatalog } from "../../lib/useSkillCatalog";
 import { playSound } from "../../utils/audio";
 import { getCourseLessons } from "../../curriculum";
 import { useAudienceViewer } from "../../skills/viewer";
-import { UIArtIcon } from "../ui";
+import { UIButton, UIFlashMessage, UISpinner } from "../ui";
 import { ChildPageTitle } from "../learn/ChildLearning";
 import { StudyFeedCard, feedPicture } from "../learn/StudyFeedCard";
-import { useSkillCatalog } from "../../lib/useSkillCatalog";
+import { AddFriend } from "./AddFriend";
+import { AnswerFriendLink } from "./AnswerFriendLink";
+import { FriendDetails, type FriendAction } from "./FriendDetails";
+import { FriendRequest, FriendsList } from "./FriendsList";
+import { FriendsCanSee } from "./FriendsCanSee";
+import { LearnerChips } from "./LearnerChips";
+import { OnlineFriends } from "./OnlineFriends";
+import { FriendsDoor } from "./parts";
+import { useFriends } from "./useFriends";
 
 export interface FriendsPageProps {
   online?: OnlinePresenceView;
+  /** The child whose friend request was tapped in a notification. */
+  forLearner?: string | null;
   /** Open group play: make a room or join one with a code. */
   onPlayTogether(): void;
   onStartLesson(levelNumber: number): void;
   onOpenSkill(skillId: string): void;
   onOpenBook(bookId: string): void;
-  /** The weekly board has its own page now; Friends links to it rather than repeating it. */
+  /** The weekly board has its own page; Friends links to it rather than repeating it. */
   onOpenLeaderboard(): void;
 }
 
-/**
- * Friends — learning with other people, in one place: a room to play in now,
- * this week's board, and what children the same age are learning.
- *
- * Nothing here is new social reach. The board and the feed follow the
- * parent's sharing choice exactly as they did on their old pages.
- */
 /** Friends shows no lesson states, so the catalog needs none. */
 const NO_LEVELS: Record<number, number> = {};
 
-export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpenLeaderboard, onStartLesson, onOpenSkill, onOpenBook, online }) => {
+type View =
+  | { kind: "home" }
+  | { kind: "add" }
+  | { kind: "see"; from: "home" | "add" }
+  | { kind: "friend"; friend: Buddy }
+  | { kind: "answer"; code: string };
+
+const startView = (): View => {
+  const code = arrivedFriendCode();
+  return code ? { kind: "answer", code } : { kind: "home" };
+};
+
+/**
+ * Friends — learning with other people, in one place.
+ *
+ * A child sees who their friends are and plays with them. A parent also adds
+ * friends by link, answers requests and chooses what friends can see: nobody
+ * becomes a friend until both families have agreed.
+ */
+export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpenLeaderboard, onStartLesson, onOpenSkill, onOpenBook, online, forLearner }) => {
   const { t } = useT();
   const session = useSession();
+  const { can } = usePermissions();
+  const own = session?.learnerId ?? null;
+  // The server's own rule: the adults of a family, or a student who manages themselves.
+  const manages = can("buddy:manage") && ["owner", "parent", "student"].includes(session?.role ?? "");
+  const family = useFamilyLearners(forLearner);
+  const { learner, learnerId } = family;
+  const friends = useFriends(learnerId);
+  const [view, setView] = useState<View>(startView);
+  const [friendName, setFriendName] = useState("");
+  const home = () => setView({ kind: "home" });
+
   const viewer = useAudienceViewer();
-  const learnerId = session?.learnerId ?? null;
   const byRef = new Map(getCourseLessons(viewer).map((lesson) => [`${lesson.skillId}/${lesson.id}`, lesson]));
   const { skills } = useSkillCatalog(NO_LEVELS);
   const skillById = new Map(skills.map((skill) => [skill.id, skill]));
+
+  const openAdd = async () => {
+    // The name on the link is read fresh: it may just have been changed.
+    if (await friends.act(async () => setFriendName((await LeaderboardAPI.privacy(learnerId)).friendName))) setView({ kind: "add" });
+  };
+  const act = (friend: Buddy) => async (action: FriendAction) => {
+    const change = action === "block" ? LeaderboardAPI.blockBuddy : LeaderboardAPI.removeBuddy;
+    if (await friends.act(() => change(learnerId, friend.relationshipId))) home();
+  };
+  const answered = (forChild?: string) => {
+    forgetArrivedFriendCode();
+    if (forChild) family.choose(forChild);
+    void friends.load();
+    home();
+  };
+
+  if (manages && learner) {
+    if (view.kind === "answer") return <AnswerFriendLink code={view.code} learners={family.learners} learnerId={learnerId} onDone={answered} />;
+    if (view.kind === "add") {
+      return (
+        <AddFriend
+          learnerId={learnerId}
+          friendName={friendName}
+          onChangeName={() => setView({ kind: "see", from: "add" })}
+          onCode={(code) => setView({ kind: "answer", code })}
+          onBack={home}
+        />
+      );
+    }
+    if (view.kind === "see") return <FriendsCanSee learner={learner} onBack={() => (view.from === "add" ? void openAdd() : home())} />;
+    if (view.kind === "friend") return <FriendDetails friend={view.friend} onPlayTogether={onPlayTogether} onAct={(action) => void act(view.friend)(action)} onBack={home} />;
+  }
+
+  const { lists } = friends;
+  const error = family.error ?? friends.error;
 
   return (
     <div className={`w-full animate-fadeIn pb-6 ${themeSystem.spacing.section}`}>
@@ -50,32 +119,68 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpen
         <p className="mt-1 text-sm text-muted sm:text-base">{t("friends.note")}</p>
       </header>
 
-      {online?.enabled && learnerId && (
-        <section aria-label={t("friends.onlineFriends.title")} className={themeSystem.card("default", "space-y-3 p-4")}>
-          <h2 className="text-lg font-semibold text-ink">{t("friends.onlineFriends.title")}</h2>
-          <OnlineFriends view={online} />
-        </section>
+      {!manages && view.kind === "answer" && (
+        <UIFlashMessage type="info" message={t("friends.answer.forParent")} onClose={() => answered()} />
+      )}
+      {error && (
+        <div className="space-y-2">
+          <UIFlashMessage type="error" message={error} />
+          <UIButton variant="secondary" onClick={() => void (family.error ? family.reload() : friends.load())}>{t("friends.tryAgain")}</UIButton>
+        </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => {
-          playSound("pop");
-          onPlayTogether();
-        }}
-        className={`${themeSystem.card("default", "p-4")} flex w-full items-center gap-4 text-left transition hover:-translate-y-0.5 hover:border-violet-300 motion-reduce:transition-none`}
-      >
-        <UIArtIcon id="menu-friends" className="size-14" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-lg font-semibold text-ink">{t("friends.playTogether")}</span>
-          <span className="block text-sm text-muted">{t("friends.playTogetherNote")}</span>
-        </span>
-        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
-      </button>
+      {!own && !family.loading && !family.error && !learner && <UIFlashMessage type="info" message={t("friends.addChildFirst")} />}
+      {!own && <LearnerChips learners={family.learners} learnerId={learnerId} label={t("friends.chooseChild")} onChoose={family.choose} />}
 
-      {learnerId && (
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+        <div className="space-y-4">
+          {manages && lists?.asking.map((friend) => (
+            <FriendRequest
+              key={friend.relationshipId}
+              friend={friend}
+              busy={friends.busy}
+              onYes={() => {
+                playSound("success");
+                void friends.act(() => LeaderboardAPI.approveBuddy(learnerId, friend.relationshipId));
+              }}
+              onNotNow={() => void friends.act(() => LeaderboardAPI.removeBuddy(learnerId, friend.relationshipId))}
+            />
+          ))}
+
+          {learnerId && lists ? (
+            <FriendsList
+              title={own ? t("friends.mine") : t("friends.friendsOf", { name: learner?.displayName ?? "" })}
+              lists={lists}
+              manage={manages ? {
+                onAdd: () => void openAdd(),
+                onOpen: (friend) => setView({ kind: "friend", friend }),
+                onUnblock: (friend) => void friends.act(() => LeaderboardAPI.unblockBuddy(learnerId, friend.relationshipId)),
+              } : undefined}
+            />
+          ) : !error && (family.loading || learnerId) && (
+            <div className={themeSystem.card("default", "flex justify-center p-8")}><UISpinner size="md" label={t("friends.loading")} /></div>
+          )}
+
+          {online?.enabled && own && (
+            <section aria-label={t("friends.onlineFriends.title")} className={themeSystem.card("default", "space-y-3 p-4")}>
+              <h2 className="text-lg font-semibold text-ink">{t("friends.onlineFriends.title")}</h2>
+              <OnlineFriends view={online} />
+            </section>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          <FriendsDoor art="menu-friends" title={t("friends.playTogether")} note={t("friends.playTogetherNote")} onOpen={onPlayTogether} />
+          <FriendsDoor art="kit-trophy" title={t("friends.leaderboard")} note={t("friends.leaderboardNote")} onOpen={onOpenLeaderboard} />
+          {manages && learner && (
+            <FriendsDoor art="kit-shield" title={t("friends.see.title")} note={t("friends.see.doorNote")} onOpen={() => setView({ kind: "see", from: "home" })} />
+          )}
+        </div>
+      </div>
+
+      {own && (
         <StudyFeedCard
-          learnerId={learnerId}
+          learnerId={own}
           picture={feedPicture(skillById)}
           skillName={(skillId) => skillById.get(skillId)?.name ?? null}
           lessonTitle={(skillId, lessonId) => byRef.get(`${skillId}/${lessonId}`)?.title ?? null}
@@ -90,23 +195,6 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpen
           }}
         />
       )}
-
-      {/* The board itself lives on Leaderboard (a tab on tablet and computer); here, one door to it. */}
-      <button
-        type="button"
-        onClick={() => {
-          playSound("pop");
-          onOpenLeaderboard();
-        }}
-        className={`${themeSystem.card("default", "p-4")} flex w-full items-center gap-4 text-left transition hover:-translate-y-0.5 hover:border-violet-300 motion-reduce:transition-none`}
-      >
-        <UIArtIcon id="kit-trophy" className="size-14" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-lg font-semibold text-ink">{t("friends.leaderboard")}</span>
-          <span className="block text-sm text-muted">{t("friends.leaderboardNote")}</span>
-        </span>
-        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
-      </button>
     </div>
   );
 };

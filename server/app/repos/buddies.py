@@ -15,6 +15,9 @@ from pymongo.errors import DuplicateKeyError
 
 from app.models.common import now
 
+#: Links one child can have waiting at a time; each is good for one friend.
+MAX_LIVE_INVITES = 20
+
 
 def pair_id(first_learner_id: str, second_learner_id: str) -> str:
     pair = ":".join(sorted((first_learner_id, second_learner_id)))
@@ -30,11 +33,6 @@ async def create_invite(
     created_by: str,
     expires_at,
 ) -> dict[str, Any]:
-    # One live code at a time. Generating a replacement invalidates the one a
-    # screenshot or shoulder-surfer may still hold.
-    await db.buddy_invites.delete_many(
-        {"learnerId": learner_id, "acceptedAt": None, "expiresAt": {"$gt": now()}}
-    )
     row = {
         "_id": f"binv_{uuid4().hex[:20]}",
         "codeHash": code_hash,
@@ -50,6 +48,12 @@ async def create_invite(
     return row
 
 
+async def live_invite_count(db: AsyncIOMotorDatabase, learner_id: str) -> int:
+    return await db.buddy_invites.count_documents(
+        {"learnerId": learner_id, "acceptedAt": None, "expiresAt": {"$gt": now()}}
+    )
+
+
 async def active_invites(
     db: AsyncIOMotorDatabase, family_id: str, learner_id: str, at
 ) -> list[dict[str, Any]]:
@@ -61,7 +65,7 @@ async def active_invites(
             "expiresAt": {"$gt": at},
         },
         {"codeHash": 0},
-    ).sort("createdAt", -1).to_list(length=10)
+    ).sort("createdAt", -1).to_list(length=MAX_LIVE_INVITES)
 
 
 async def revoke_invite(
@@ -71,6 +75,15 @@ async def revoke_invite(
         {"_id": invite_id, "familyId": family_id, "learnerId": learner_id}
     )
     return result.deleted_count == 1
+
+
+async def live_invite(
+    db: AsyncIOMotorDatabase, code_hash: str, at
+) -> dict[str, Any] | None:
+    """Look at an invitation without using it up."""
+    return await db.buddy_invites.find_one(
+        {"codeHash": code_hash, "acceptedAt": None, "expiresAt": {"$gt": at}}
+    )
 
 
 async def claim_invite(
@@ -91,14 +104,20 @@ async def relationship(
     )
 
 
-async def accept(
+async def ask(
     db: AsyncIOMotorDatabase,
     *,
     first: dict[str, str],
     second: dict[str, str],
     invite_id: str,
+    requested_by: str | None,
 ) -> dict[str, Any] | None:
-    """Create/reconnect a pair; return ``None`` when either side blocked it."""
+    """Record a pair; return ``None`` when either side blocked it.
+
+    ``requested_by`` is the learner whose family used the invitation: the pair
+    then waits for the other family's yes. ``None`` connects them at once, for
+    two children of one family.
+    """
     relationship_id = pair_id(first["learnerId"], second["learnerId"])
     existing = await db.buddy_relationships.find_one({"_id": relationship_id})
     if existing and existing.get("blockedBy"):
@@ -114,8 +133,9 @@ async def accept(
             {
                 "$set": {
                     "participants": participants,
-                    "status": "accepted",
-                    "acceptedAt": at,
+                    "status": "pending" if requested_by else "accepted",
+                    "requestedBy": requested_by,
+                    "acceptedAt": None if requested_by else at,
                     "inviteId": invite_id,
                     "updatedAt": at,
                     "blockedBy": [],
@@ -131,8 +151,41 @@ async def accept(
         # unique pair id decides the winner; both callers receive the one safe
         # relationship rather than one becoming a 500.
         return await db.buddy_relationships.find_one(
-            {"_id": relationship_id, "status": "accepted", "blockedBy": []}
+            {"_id": relationship_id, "status": {"$in": ["pending", "accepted"]}, "blockedBy": []}
         )
+
+
+async def approve(
+    db: AsyncIOMotorDatabase, relationship_id: str, learner_id: str
+) -> dict[str, Any] | None:
+    """The invited-from family says yes. The family that asked cannot answer itself."""
+    at = now()
+    return await db.buddy_relationships.find_one_and_update(
+        {
+            "_id": relationship_id,
+            "participants.learnerId": learner_id,
+            "status": "pending",
+            "requestedBy": {"$ne": learner_id},
+            "blockedBy": [],
+        },
+        {"$set": {"status": "accepted", "acceptedAt": at, "updatedAt": at}},
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+async def undecided_for(
+    db: AsyncIOMotorDatabase, learner_id: str
+) -> list[dict[str, Any]]:
+    """Pairs waiting for a yes, and the ones this learner blocked."""
+    return await db.buddy_relationships.find(
+        {
+            "participants.learnerId": learner_id,
+            "$or": [
+                {"status": "pending", "blockedBy": []},
+                {"status": "blocked", "blockedBy": learner_id},
+            ],
+        }
+    ).sort("updatedAt", -1).to_list(length=100)
 
 
 async def accepted_for(
@@ -163,7 +216,7 @@ async def remove_relationship(
         {
             "_id": relationship_id,
             "participants.learnerId": learner_id,
-            "status": "accepted",
+            "status": {"$in": ["pending", "accepted"]},
         },
         {
             "$set": {

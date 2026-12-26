@@ -9,6 +9,7 @@ const KIND_ART: Record<string, SvgAssetId> = {
   "device.new_signin": "kit-shield",
   "family.invite_redeemed": "kit-family",
   "family.child_device_joined": "kit-family",
+  "family.friend_request": "menu-friends",
   "plan.request_decided": "kit-card",
   "learn.weekly_summary": "kit-report",
   "learn.daily_digest": "kit-calendar",

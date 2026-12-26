@@ -16,6 +16,19 @@ from app.services.sharing import CheersFrom, has_digit_run, is_picked
 LeaderboardVisibility = Literal["private", "buddies", "public"]
 
 
+def _clean_nickname(value: str) -> str:
+    nickname = " ".join(value.split())
+    if "@" in nickname:
+        raise ValueError("A leaderboard nickname cannot be an email address.")
+    if any(ord(char) < 32 for char in nickname):
+        raise ValueError("A leaderboard nickname cannot contain control characters.")
+    if len(nickname) < 2:
+        raise ValueError("A leaderboard nickname must contain at least two characters.")
+    if has_digit_run(nickname):
+        raise ValueError("A leaderboard nickname cannot contain a number like a phone number or a year.")
+    return nickname
+
+
 class LeaderboardPrivacyIn(Model):
     # A true legacy value always means buddies-only. Public must be named and
     # confirmed explicitly, so an old client can never broaden the audience.
@@ -30,18 +43,7 @@ class LeaderboardPrivacyIn(Model):
     @field_validator("nickname")
     @classmethod
     def safe_nickname(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        nickname = " ".join(value.split())
-        if "@" in nickname:
-            raise ValueError("A leaderboard nickname cannot be an email address.")
-        if any(ord(char) < 32 for char in nickname):
-            raise ValueError("A leaderboard nickname cannot contain control characters.")
-        if len(nickname) < 2:
-            raise ValueError("A leaderboard nickname must contain at least two characters.")
-        if has_digit_run(nickname):
-            raise ValueError("A leaderboard nickname cannot contain a number like a phone number or a year.")
-        return nickname
+        return None if value is None else _clean_nickname(value)
 
     @model_validator(mode="after")
     def explicit_opt_in(self):
@@ -71,15 +73,31 @@ class LeaderboardPrivacyOut(Model):
     consented_at: str | None = Field(default=None, alias="consentedAt")
     revoked_at: str | None = Field(default=None, alias="revokedAt")
     cheers_from: CheersFrom = Field(default="buddies", alias="cheersFrom")
+    # What friends see today: the chosen name, or a made-up one until a parent chooses.
+    friend_name: str = Field(alias="friendName")
 
 
-class BuddyAcceptIn(Model):
-    learner_id: str = Field(min_length=3, max_length=80, alias="learnerId")
+class FriendNameIn(Model):
+    """The name a child's friends see."""
+
+    nickname: str = Field(min_length=2, max_length=24)
+
+    @field_validator("nickname")
+    @classmethod
+    def safe_nickname(cls, value: str) -> str:
+        return _clean_nickname(value)
+
+
+class BuddyCodeIn(Model):
     code: str = Field(
         min_length=11,
         max_length=11,
         pattern=r"(?i)^KODA-[A-HJ-NP-Z2-9]{6}$",
     )
+
+
+class BuddyAcceptIn(BuddyCodeIn):
+    learner_id: str = Field(min_length=3, max_length=80, alias="learnerId")
 
 
 class BuddyInviteOut(Model):
@@ -95,10 +113,25 @@ class BuddyOut(Model):
     avatar_seed: str | None = Field(default=None, alias="avatarSeed")
     sharing_enabled: bool = Field(alias="sharingEnabled")
     connected_at: str = Field(alias="connectedAt")
+    # "waiting": the other family has not said yes yet.
+    status: Literal["accepted", "waiting", "asking", "blocked"] = "accepted"
+
+
+class BuddyInviterOut(Model):
+    """Who a link is from, shown before a parent uses it."""
+
+    nickname: str
+    avatar_seed: str | None = Field(default=None, alias="avatarSeed")
+    # Set only when the link belongs to a child of the family looking at it.
+    own_learner_id: str | None = Field(default=None, alias="ownLearnerId")
 
 
 class BuddiesOut(Model):
     buddies: list[BuddyOut]
+    # For the people who manage friends only; a child sees accepted friends.
+    asking: list[BuddyOut] = Field(default_factory=list)
+    waiting: list[BuddyOut] = Field(default_factory=list)
+    blocked: list[BuddyOut] = Field(default_factory=list)
 
 
 class LeaderboardRow(Model):

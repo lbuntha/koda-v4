@@ -66,13 +66,21 @@ import { SkillStoreAPI, skillTitle } from "./lib/skillStore";
 import { useAudienceViewer } from "./skills/viewer";
 import { WelcomeScreen } from "./components/landing/WelcomeScreen";
 
+keepArrivedFriendCode();
+
 /** Set once a device has signed in, so a returning family skips the landing page. */
 const SIGNED_IN_BEFORE = "koda.signedInBefore";
 const isBillingLink = () => /^\/billing\/?$/.test(window.location.pathname);
 
+/** The child an address names, when it opens that tab. */
+const landedLearner = (tab: "children" | "friends"): string | null => {
+  const landing = landingFromAddress();
+  return landing?.tab === tab ? landing.learnerId ?? null : null;
+};
+
 /** Where a signed-out visitor starts: the landing page, unless they have been here before or came by a join link. */
 const firstEntry = (): "landing" | "signIn" => {
-  if (isBillingLink() || landingFromAddress()) return "signIn";
+  if (isBillingLink() || landingFromAddress() || arrivedFriendCode()) return "signIn";
   try {
     if (new URLSearchParams(window.location.search).has("join")) return "signIn";
     if (localStorage.getItem(SIGNED_IN_BEFORE)) return "signIn";
@@ -120,6 +128,7 @@ import {
   useSystem,
 } from "./lib/sync";
 import { refreshNotificationToken } from "./lib/push";
+import { arrivedFriendCode, keepArrivedFriendCode } from "./lib/friendLink";
 import { clearLandingAddress, landingFromAddress, onNotificationClick } from "./lib/push/landing";
 import { DayDoneScreen } from "./components/DayDoneScreen";
 import { TimeLowAlert } from "./components/TimeLowAlert";
@@ -374,7 +383,7 @@ export default function App() {
     session?.permissions?.join("|"),
   ]);
 
-  const [activeTab, setActiveTab] = useState<TabId>(() => isBillingLink() ? "family-billing" : landingFromAddress()?.tab ?? "home");
+  const [activeTab, setActiveTab] = useState<TabId>(() => isBillingLink() ? "family-billing" : landingFromAddress()?.tab ?? (arrivedFriendCode() ? "friends" : "home"));
   useEffect(() => {
     if (activeTab !== "game") setGradeView(undefined);
   }, [activeTab]);
@@ -392,7 +401,9 @@ export default function App() {
    * opens it too — a child's card there goes straight to that child's record
    * rather than dropping the reader on a list to find them again.
    */
-  const [childReport, setChildReport] = useState<string | null>(() => landingFromAddress()?.learnerId ?? null);
+  const [childReport, setChildReport] = useState<string | null>(() => landedLearner("children"));
+  /** Whose friends to open, for a tapped friend request. */
+  const [friendsOf, setFriendsOf] = useState<string | null>(() => landedLearner("friends"));
   // Kept while signed out, so signing in still opens the report the link was about.
   useEffect(() => { if (session) clearLandingAddress(); }, [session]);
   /** What a parent tapped on a child's Home card, for the Children page to open. */
@@ -497,7 +508,7 @@ export default function App() {
       onNotificationClick(({ tab, learnerId }) => {
         setActiveTab(tab);
         // Set after the tab, because leaving the Children page clears it.
-        if (learnerId) setChildReport(learnerId);
+        if (learnerId) (tab === "friends" ? setFriendsOf : setChildReport)(learnerId);
       }),
     [],
   );
@@ -1595,8 +1606,8 @@ export default function App() {
           )}
 
           {activeTab === "leaderboard" && (
-            <Deferred label="Loading buddy leaderboard">
-              <LeaderboardPage />
+            <Deferred label="Loading leaderboard">
+              <LeaderboardPage onOpenFriends={() => setActiveTab("friends")} />
             </Deferred>
           )}
 
@@ -1768,7 +1779,10 @@ export default function App() {
           {activeTab === "friends" && (
             <Deferred label="Loading friends">
               <FriendsPage
+                // A fresh start for another person, and when setup has just added the first child.
+                key={`${session.learnerId ?? "family"}:${setupOpen}`}
                 online={online}
+                forLearner={friendsOf}
                 onOpenLeaderboard={() => setActiveTab("leaderboard")}
                 onPlayTogether={() => {
                   setInRound(false);

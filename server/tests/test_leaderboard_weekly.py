@@ -63,7 +63,12 @@ async def connect(client, first, second):
         json={"learnerId": second[1]["id"], "code": invite["code"]},
     )
     assert response.status_code == 201, response.text
-    return response.json()
+    approved = await client.post(
+        f"/leaderboard/buddies/{first[1]['id']}/{response.json()['relationshipId']}/approve",
+        headers=auth(first[0]),
+    )
+    assert approved.status_code == 200, approved.text
+    return approved.json()
 
 
 async def completed(db, family, *, day: str, correct: int, total: int, **extra):

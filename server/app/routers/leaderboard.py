@@ -12,6 +12,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request
 from pymongo.errors import DuplicateKeyError
 
+from app import notify_i18n
 from app.deps import AUTHENTICATED, Db, require
 from app.errors import Conflict, Forbidden, NotFound, Unauthorized
 from app.models.auth import Principal
@@ -19,8 +20,11 @@ from app.models.common import now
 from app.models.leaderboard import (
     BuddiesOut,
     BuddyAcceptIn,
+    BuddyCodeIn,
     BuddyInviteOut,
+    BuddyInviterOut,
     BuddyOut,
+    FriendNameIn,
     LeaderboardOut,
     LeaderboardPrivacyIn,
     LeaderboardPrivacyOut,
@@ -28,9 +32,9 @@ from app.models.leaderboard import (
 )
 from app.repos import buddies, leaderboard_privacy, learners
 from app.security.policy import canonical_role
-from app.security.rate_limit import INVITE_PER_IP, JOIN_CODE_PER_VALUE, limiter
+from app.security.rate_limit import FRIEND_LINK_PER_IP, JOIN_CODE_PER_VALUE, limiter
 from app.services import leaderboard as leaderboard_service
-from app.services import sharing
+from app.services import push, sharing
 from app.services.codes import hash_buddy_code, new_buddy_code
 
 router = APIRouter(prefix="/leaderboard", tags=["leaderboard"], dependencies=[AUTHENTICATED])
@@ -39,8 +43,12 @@ CanReadLearner = Annotated[Principal, Depends(require("learner:read"))]
 CanConsent = Annotated[Principal, Depends(require("leaderboard:consent"))]
 CanManageBuddies = Annotated[Principal, Depends(require("buddy:manage"))]
 
-BUDDY_INVITE_TTL = timedelta(minutes=15)
+# Long enough for the other parent to answer when they next look at their phone.
+# A link alone connects nobody: the inviting family still says yes.
+BUDDY_INVITE_TTL = timedelta(days=7)
+FRIEND_REQUEST = "family.friend_request"
 LEADERBOARD_SIZE = 20
+MANAGERS = frozenset({"owner", "parent", "student"})
 
 
 def _may_target(p: Principal, learner_id: str) -> bool:
@@ -57,6 +65,7 @@ def _out(learner_id: str, row: dict | None) -> LeaderboardPrivacyOut:
             nickname=None,
             consentedAt=None,
             revokedAt=None,
+            friendName=sharing.made_up_name(learner_id),
         )
     consented = row.get("consentedAt")
     revoked = row.get("revokedAt")
@@ -68,6 +77,7 @@ def _out(learner_id: str, row: dict | None) -> LeaderboardPrivacyOut:
         consentedAt=consented.isoformat() if consented else None,
         revokedAt=revoked.isoformat() if revoked else None,
         cheersFrom=sharing.cheers_from(row),
+        friendName=row["nickname"] if leaderboard_privacy.shows_name(row) else sharing.made_up_name(learner_id),
     )
 
 
@@ -84,7 +94,7 @@ async def _learner_or_404(db: Db, p: Principal, learner_id: str) -> dict:
 
 async def _managed_learner_or_404(db: Db, p: Principal, learner_id: str) -> dict:
     row = await _learner_or_404(db, p, learner_id)
-    if canonical_role(p.role) not in {"owner", "parent", "student"}:
+    if canonical_role(p.role) not in MANAGERS:
         raise Forbidden("A parent or self-managed student must manage buddy connections.")
     return row
 
@@ -96,27 +106,58 @@ def _caller_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+async def _friend_identity(db: Db, family_id: str, learner_id: str) -> tuple[str, str | None, bool]:
+    """The name, character and star sharing a child's friends may see; never the real name."""
+    privacy = await leaderboard_privacy.get(db, family_id, learner_id)
+    shares_stars = bool(privacy and privacy.get("sharingEnabled") is True)
+    if not leaderboard_privacy.shows_name(privacy):
+        return sharing.made_up_name(learner_id), None, shares_stars
+    peer = await learners.by_id(db, learner_id, family_id)
+    return privacy["nickname"], (peer or {}).get("avatarSeed"), shares_stars
+
+
+def _status_for(relationship: dict, learner_id: str) -> str:
+    if learner_id in (relationship.get("blockedBy") or []):
+        return "blocked"
+    if relationship["status"] == "pending":
+        return "waiting" if relationship.get("requestedBy") == learner_id else "asking"
+    return "accepted"
+
+
 async def _buddy_out(db: Db, relationship: dict, learner_id: str) -> BuddyOut:
     other = next(
         participant
         for participant in relationship["participants"]
         if participant["learnerId"] != learner_id
     )
-    privacy = await leaderboard_privacy.get(
-        db, other["familyId"], other["learnerId"]
-    )
-    shared = bool(privacy and privacy.get("sharingEnabled") is True)
-    avatar_seed = None
-    if shared:
-        peer = await learners.by_id(db, other["learnerId"], other["familyId"])
-        avatar_seed = peer.get("avatarSeed") if peer else None
-    accepted = relationship["acceptedAt"]
+    nickname, avatar_seed, shared = await _friend_identity(db, other["familyId"], other["learnerId"])
+    since = relationship.get("acceptedAt") or relationship["updatedAt"]
     return BuddyOut(
         relationshipId=relationship["_id"],
-        nickname=privacy.get("nickname") if shared else None,
+        nickname=nickname,
         avatarSeed=avatar_seed,
         sharingEnabled=shared,
-        connectedAt=accepted.isoformat(),
+        connectedAt=since.isoformat(),
+        status=_status_for(relationship, learner_id),
+    )
+
+
+async def _tell_inviter(db: Db, relationship: dict, inviter: dict) -> None:
+    """The inviting parent's notice that somebody used their link."""
+    family_id, learner_id = inviter["familyId"], inviter["learnerId"]
+    child = await learners.by_id(db, learner_id, family_id)
+    asking = await _buddy_out(db, relationship, learner_id)
+    language = await notify_i18n.language_of_family(db, family_id)
+    values = {"friend": asking.nickname, "learner": (child or {}).get("displayName") or "Your child"}
+    title, body = await push.wording(db, FRIEND_REQUEST, values, family_id=family_id, language=language)
+    await push.send(
+        db,
+        to=push.Recipient(family_id=family_id),
+        kind=FRIEND_REQUEST,
+        title=title,
+        body=body,
+        path=f"/friends/{learner_id}",
+        tag=f"friend:{relationship['_id']}",
     )
 
 
@@ -170,7 +211,7 @@ async def change_privacy(
     # Permission exceptions can tune ordinary family work; consent is narrower.
     # A managed child cannot approve themselves and a caregiver cannot be made a
     # privacy decision-maker by an unrelated custom grant.
-    if canonical_role(p.role) not in {"owner", "parent", "student"}:
+    if canonical_role(p.role) not in MANAGERS:
         raise Forbidden("A parent or self-managed student must confirm leaderboard sharing.")
 
     row = await leaderboard_privacy.set_sharing(
@@ -186,13 +227,31 @@ async def change_privacy(
     return _out(learner_id, row)
 
 
+@router.patch("/friend-name/{learner_id}")
+async def change_friend_name(
+    learner_id: str, body: FriendNameIn, db: Db, p: CanConsent
+) -> LeaderboardPrivacyOut:
+    await _managed_learner_or_404(db, p, learner_id)
+    current = await leaderboard_privacy.get(db, p.family_id, learner_id)
+    if leaderboard_privacy.visibility_of(current) == "public" and not sharing.is_picked(body.nickname):
+        # The same name is on the public board, where only picked names appear.
+        raise Conflict("Pick a name from the list while your child is on the public board.", "picked_name_only")
+    row = await leaderboard_privacy.set_friend_name(
+        db, family_id=p.family_id, learner_id=learner_id, nickname=body.nickname
+    )
+    return _out(learner_id, row)
+
+
 @router.get("/buddies/{learner_id}")
 async def list_buddies(learner_id: str, db: Db, p: CanReadLearner) -> BuddiesOut:
     await _learner_or_404(db, p, learner_id)
     rows = await buddies.accepted_for(db, learner_id)
-    return BuddiesOut(
-        buddies=[await _buddy_out(db, row, learner_id) for row in rows]
-    )
+    out = BuddiesOut(buddies=[await _buddy_out(db, row, learner_id) for row in rows])
+    if canonical_role(p.role) in MANAGERS:
+        for row in await buddies.undecided_for(db, learner_id):
+            friend = await _buddy_out(db, row, learner_id)
+            getattr(out, friend.status).append(friend)
+    return out
 
 
 @router.get("/buddies/{learner_id}/invites")
@@ -214,6 +273,8 @@ async def create_buddy_invite(
     learner_id: str, db: Db, p: CanManageBuddies
 ) -> BuddyInviteOut:
     await _managed_learner_or_404(db, p, learner_id)
+    if await buddies.live_invite_count(db, learner_id) >= buddies.MAX_LIVE_INVITES:
+        raise Conflict("Too many links are waiting. Cancel one first.", "too_many_invites")
     expires_at = now() + BUDDY_INVITE_TTL
     # A collision is extraordinarily unlikely, but a privacy code must fail
     # closed rather than return a code whose hash belongs to somebody else.
@@ -245,6 +306,31 @@ async def revoke_buddy_invite(
         raise NotFound("No such buddy invite.")
 
 
+async def _live_invite_or_401(db: Db, request: Request, code: str) -> tuple[str, dict]:
+    """The invitation behind a code, with guessing slowed down; not used up yet."""
+    code_hash = hash_buddy_code(code)
+    await limiter.hit(db, "buddy:ip", _caller_ip(request), FRIEND_LINK_PER_IP)
+    await limiter.hit(db, "buddy:code", code_hash, JOIN_CODE_PER_VALUE)
+    invite = await buddies.live_invite(db, code_hash, now())
+    if not invite:
+        raise Unauthorized("That link or code was used or has ended.", "buddy_invite_invalid")
+    return code_hash, invite
+
+
+@router.post("/buddies/look")
+async def look_at_buddy_invite(
+    body: BuddyCodeIn, db: Db, p: CanManageBuddies, request: Request
+) -> BuddyInviterOut:
+    """Who a link is from, so a parent knows what they are saying yes to."""
+    _, invite = await _live_invite_or_401(db, request, body.code)
+    nickname, avatar_seed, _ = await _friend_identity(db, invite["familyId"], invite["learnerId"])
+    return BuddyInviterOut(
+        nickname=nickname,
+        avatarSeed=avatar_seed,
+        ownLearnerId=invite["learnerId"] if invite["familyId"] == p.family_id else None,
+    )
+
+
 @router.post("/buddies/accept", status_code=201)
 async def accept_buddy_invite(
     body: BuddyAcceptIn,
@@ -252,39 +338,48 @@ async def accept_buddy_invite(
     p: CanManageBuddies,
     request: Request,
 ) -> BuddyOut:
+    """Use a link: the inviting family is asked, and the pair waits for their yes."""
     target = await _managed_learner_or_404(db, p, body.learner_id)
-    normalized = body.code.strip().upper()
-    code_hash = hash_buddy_code(normalized)
-    await limiter.hit(db, "buddy:ip", _caller_ip(request), INVITE_PER_IP)
-    await limiter.hit(db, "buddy:code", code_hash, JOIN_CODE_PER_VALUE)
-
-    invite = await buddies.claim_invite(db, code_hash, body.learner_id, now())
-    if not invite:
-        raise Unauthorized(
-            "That buddy code is invalid, used or expired.", "buddy_invite_invalid"
-        )
+    code_hash, invite = await _live_invite_or_401(db, request, body.code)
+    # Checked before the link is used up: a parent tapping their own link must not spend it.
     if invite["learnerId"] == body.learner_id:
-        raise Conflict("A learner cannot add themselves as a buddy.", "buddy_self")
-
+        raise Conflict("A child cannot be their own friend.", "buddy_self")
     existing = await buddies.relationship(db, invite["learnerId"], body.learner_id)
     if existing and existing.get("status") == "accepted":
-        raise Conflict("These learners are already buddies.", "already_buddies")
+        raise Conflict("These children are already friends.", "already_buddies")
     if existing and existing.get("blockedBy"):
-        raise Conflict("This buddy connection cannot be added.", "buddy_unavailable")
-
-    relationship = await buddies.accept(
-        db,
-        first={
-            "learnerId": invite["learnerId"],
-            "familyId": invite["familyId"],
-        },
-        second={"learnerId": target["_id"], "familyId": p.family_id},
-        invite_id=invite["_id"],
-    )
-    if not relationship:
-        raise Conflict("This buddy connection cannot be added.", "buddy_unavailable")
+        raise Conflict("This friend cannot be added.", "buddy_unavailable")
+    if not await buddies.claim_invite(db, code_hash, body.learner_id, now()):
+        raise Unauthorized("That link or code was used or has ended.", "buddy_invite_invalid")
     await limiter.clear(db, "buddy:code", code_hash)
+
+    # Both families sent each other a link: each has already said yes.
+    if existing and existing["status"] == "pending" and existing.get("requestedBy") == invite["learnerId"]:
+        relationship = await buddies.approve(db, existing["_id"], body.learner_id)
+    else:
+        relationship = await buddies.ask(
+            db,
+            first={"learnerId": invite["learnerId"], "familyId": invite["familyId"]},
+            second={"learnerId": target["_id"], "familyId": p.family_id},
+            invite_id=invite["_id"],
+            requested_by=None if invite["familyId"] == p.family_id else target["_id"],
+        )
+    if not relationship:
+        raise Conflict("This friend cannot be added.", "buddy_unavailable")
+    if relationship["status"] == "pending":
+        await _tell_inviter(db, relationship, invite)
     return await _buddy_out(db, relationship, body.learner_id)
+
+
+@router.post("/buddies/{learner_id}/{relationship_id}/approve")
+async def approve_buddy(
+    learner_id: str, relationship_id: str, db: Db, p: CanManageBuddies
+) -> BuddyOut:
+    await _managed_learner_or_404(db, p, learner_id)
+    relationship = await buddies.approve(db, relationship_id, learner_id)
+    if not relationship:
+        raise NotFound("No such friend request.")
+    return await _buddy_out(db, relationship, learner_id)
 
 
 @router.delete("/buddies/{learner_id}/{relationship_id}", status_code=204)

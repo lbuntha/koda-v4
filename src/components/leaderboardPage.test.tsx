@@ -8,12 +8,9 @@ const learnerRequest = vi.fn();
 const privacy = vi.fn();
 const weekly = vi.fn();
 const publicWeekly = vi.fn();
-const buddies = vi.fn();
+const friends = vi.fn();
+const onOpenFriends = vi.fn();
 const setPrivacy = vi.fn();
-const createInvite = vi.fn();
-const acceptInvite = vi.fn();
-const removeBuddy = vi.fn();
-const blockBuddy = vi.fn();
 
 const setCompactViewport = (compact: boolean) => {
   Object.defineProperty(window, "matchMedia", {
@@ -46,12 +43,8 @@ vi.mock("../lib/leaderboardApi", () => ({
     privacy: (...args: unknown[]) => privacy(...args),
     weekly: (...args: unknown[]) => weekly(...args),
     publicWeekly: (...args: unknown[]) => publicWeekly(...args),
-    buddies: (...args: unknown[]) => buddies(...args),
+    friends: (...args: unknown[]) => friends(...args),
     setPrivacy: (...args: unknown[]) => setPrivacy(...args),
-    createInvite: (...args: unknown[]) => createInvite(...args),
-    acceptInvite: (...args: unknown[]) => acceptInvite(...args),
-    removeBuddy: (...args: unknown[]) => removeBuddy(...args),
-    blockBuddy: (...args: unknown[]) => blockBuddy(...args),
   },
 }));
 
@@ -67,6 +60,7 @@ const privateChoice = {
   nickname: null,
   consentedAt: null,
   revokedAt: null,
+  friendName: "SunnyOtter",
 };
 
 beforeEach(() => {
@@ -91,49 +85,38 @@ beforeEach(() => {
     generatedAt: "2026-09-20T10:00:00Z",
     rows: [],
   });
-  buddies.mockReset().mockResolvedValue([]);
+  friends.mockReset().mockResolvedValue({ buddies: [], asking: [], waiting: [], blocked: [] });
+  onOpenFriends.mockReset();
   setPrivacy.mockReset().mockResolvedValue({ ...privateChoice, sharingEnabled: true });
-  createInvite.mockReset();
-  acceptInvite.mockReset();
-  removeBuddy.mockReset();
-  blockBuddy.mockReset();
 });
 
-describe("Buddy Leaderboard page", () => {
-  it("starts private and requires explicit confirmation before sharing", async () => {
-    render(<LeaderboardPage />);
+describe("Leaderboard page", () => {
+  it("starts private and sends a parent to Friends, where sharing with friends lives", async () => {
+    render(<LeaderboardPage onOpenFriends={onOpenFriends} />);
 
-    expect(await screen.findByText("You’re private by default")).toBeTruthy();
+    expect(await screen.findByText("Stars are private")).toBeTruthy();
     expect(screen.getByText("No email, age, real name, or lesson details")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Buddies only" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Friends" }));
+    expect(onOpenFriends).toHaveBeenCalled();
+  });
 
-    const confirm = screen.getByRole("button", { name: "Confirm buddies only" }) as HTMLButtonElement;
+  it("joins the public board only with a picked name and an explicit yes", async () => {
+    render(<LeaderboardPage onOpenFriends={onOpenFriends} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Join public" }));
+
+    const confirm = screen.getByRole("button", { name: "Confirm public sharing" }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
-    // A picked name is chosen from the chips, never typed.
+    // Strangers see picked names only, so typing is not offered; cheers can be opened to everyone.
+    expect(screen.queryByRole("button", { name: "Type a name instead" })).toBeNull();
     const names = screen.getByRole("radiogroup", { name: "Pick a nickname" });
-    const first = within(names).getAllByRole("radio")[1];
-    fireEvent.click(first);
+    const picked = within(names).getAllByRole("radio")[1];
+    fireEvent.click(picked);
+    fireEvent.click(screen.getByRole("radio", { name: "Everyone" }));
     fireEvent.click(screen.getByRole("checkbox"));
     expect(confirm.disabled).toBe(false);
     fireEvent.click(confirm);
 
-    await waitFor(() => expect(setPrivacy).toHaveBeenCalledWith("l_mia", "buddies", first.textContent, "buddies"));
-  });
-
-  it("only lets a parent type a name for buddies, and never one with a phone number", async () => {
-    render(<LeaderboardPage />);
-    fireEvent.click(await screen.findByRole("button", { name: "Buddies only" }));
-    fireEvent.click(screen.getByRole("button", { name: "Type a name instead" }));
-    fireEvent.change(screen.getByLabelText("Leaderboard nickname"), { target: { value: "Mia 012345" } });
-    fireEvent.click(screen.getByRole("checkbox"));
-    const confirm = screen.getByRole("button", { name: "Confirm buddies only" }) as HTMLButtonElement;
-    expect(confirm.disabled).toBe(true);
-    expect(screen.getByText("Names can't hold numbers like a phone number or a year.")).toBeTruthy();
-
-    // Public: strangers see picked names only, so typing is not offered; cheers can be opened to everyone.
-    fireEvent.click(screen.getByRole("radio", { name: /Public/ }));
-    expect(screen.queryByRole("button", { name: "Type a name instead" })).toBeNull();
-    expect(screen.getByRole("radio", { name: "Everyone" })).toBeTruthy();
+    await waitFor(() => expect(setPrivacy).toHaveBeenCalledWith("l_mia", "public", picked.textContent, "everyone"));
   });
 
   it("renders only the safe weekly leaderboard projection", async () => {
@@ -149,7 +132,7 @@ describe("Buddy Leaderboard page", () => {
         { rank: 2, isYou: true, nickname: "MathMango", avatarSeed: "a_mia", weeklyStars: 18 },
       ],
     });
-    buddies.mockResolvedValue([
+    friends.mockResolvedValue({ asking: [], waiting: [], blocked: [], buddies: [
       {
         relationshipId: "bud_opaque",
         nickname: "StarFox",
@@ -157,15 +140,15 @@ describe("Buddy Leaderboard page", () => {
         sharingEnabled: true,
         connectedAt: "2026-09-19T10:00:00Z",
       },
-    ]);
-    const { container } = render(<LeaderboardPage />);
+    ] });
+    const { container } = render(<LeaderboardPage onOpenFriends={onOpenFriends} />);
 
     expect(await screen.findByText("21 stars")).toBeTruthy();
     expect(screen.getByText("4 more stars to pass StarFox")).toBeTruthy();
-    // The board shows StarFox once, as their own character; the buddy list is behind "Manage buddies".
+    // The board shows StarFox once, as their own character; the friends themselves are on the Friends page.
     expect(container.querySelectorAll(`img[src="${KODA_PORTRAITS.bunny}"]`)).toHaveLength(1);
     expect(screen.getByText("You")).toBeTruthy();
-    expect(screen.getByText("Sharing with 1 buddy")).toBeTruthy();
+    expect(screen.getByText("1 friend")).toBeTruthy();
     expect(document.body.textContent).not.toContain("f_one");
     expect(document.body.textContent).not.toContain("bud_opaque");
   });
@@ -181,45 +164,24 @@ describe("Buddy Leaderboard page", () => {
         { rank: 1, isYou: false, nickname: "PublicPanda", avatarSeed: null, weeklyXp: 900 },
       ],
     });
-    render(<LeaderboardPage />);
+    render(<LeaderboardPage onOpenFriends={onOpenFriends} />);
 
     fireEvent.click(await screen.findByRole("tab", { name: "Public" }));
     expect(await screen.findByText("PublicPanda")).toBeTruthy();
     expect(screen.getByText("Viewing only")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Join public leaderboard" }));
-    expect(screen.getByText("Anyone signed in to Koda.")).toBeTruthy();
+    expect(screen.getByText(/Anyone signed in to Koda can see only the nickname/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Confirm public sharing" })).toBeTruthy();
   });
 
   it("lets a managed learner view privacy status without consent controls", async () => {
     session = { role: "child", familyId: "f_one", learnerId: "l_mia" };
     rights = ["learner:read"];
-    render(<LeaderboardPage />);
+    render(<LeaderboardPage onOpenFriends={onOpenFriends} />);
 
-    expect(await screen.findByText("Ask a parent or account owner to turn on sharing.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Buddies only" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Manage buddies (0)" }));
-    expect(screen.queryByRole("button", { name: "Create buddy code" })).toBeNull();
-    expect(screen.getByText("A parent or account owner manages buddy connections.")).toBeTruthy();
-  });
-
-  it("keeps a large buddy list searchable", async () => {
-    buddies.mockResolvedValue(
-      ["Alpha", "Bravo", "Comet", "Delta", "Echo", "Zebra"].map((nickname, index) => ({
-        relationshipId: `relationship_${index}`,
-        nickname,
-        avatarSeed: null,
-        sharingEnabled: true,
-        connectedAt: "2026-09-19T10:00:00Z",
-      })),
-    );
-    render(<LeaderboardPage />);
-
-    fireEvent.click(await screen.findByRole("button", { name: "Manage buddies (6)" }));
-    const search = await screen.findByPlaceholderText("Search buddies");
-    fireEvent.change(search, { target: { value: "zeb" } });
-    expect(screen.getByText("Zebra")).toBeTruthy();
-    expect(screen.queryByText("Alpha")).toBeNull();
+    expect(await screen.findByText("Ask a parent to turn on sharing.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Join public" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open Friends" })).toBeNull();
   });
 
   it("switches directly between a small set of learner cards", async () => {
@@ -234,7 +196,7 @@ describe("Buddy Leaderboard page", () => {
         { id: "l_thana", displayName: "Thana", avatarSeed: "a_thana" },
       ],
     });
-    render(<LeaderboardPage />);
+    render(<LeaderboardPage onOpenFriends={onOpenFriends} />);
 
     const jutta = await screen.findByRole("radio", { name: "Jutta" });
     expect(jutta.getAttribute("aria-checked")).toBe("false");
@@ -243,7 +205,7 @@ describe("Buddy Leaderboard page", () => {
     await waitFor(() => expect(jutta.getAttribute("aria-checked")).toBe("true"));
     expect(await screen.findByText("Loading Jutta…")).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Jutta" })).toBeTruthy();
-    expect(screen.queryByText("Loading buddy leaderboard")).toBeNull();
+    expect(screen.queryByText("Loading leaderboard")).toBeNull();
     await waitFor(() => expect(privacy).toHaveBeenCalledWith("l_jutta", expect.any(AbortSignal)));
     resolveJuttaPrivacy(privateChoice);
     expect(screen.queryByRole("combobox")).toBeNull();
@@ -254,25 +216,12 @@ describe("Buddy Leaderboard page", () => {
     privacy.mockImplementation((id: string) =>
       new Promise((resolve) => { if (id === learner.id) answerMia = resolve; }));
     learnerRequest.mockResolvedValue({ learners: [learner, { id: "l_jutta", displayName: "Jutta", avatarSeed: "a_jutta" }] });
-    render(<LeaderboardPage />);
+    render(<LeaderboardPage onOpenFriends={onOpenFriends} />);
     const jutta = await screen.findByRole("radio", { name: "Jutta" });
     await waitFor(() => expect(privacy).toHaveBeenCalledWith(learner.id, expect.any(AbortSignal)));
     fireEvent.click(jutta);
     expect(await screen.findByText("Loading Jutta…")).toBeTruthy();
     await act(async () => { answerMia(privateChoice); });
     expect(screen.getByText("Loading Jutta…")).toBeTruthy();
-  });
-
-  it("opens buddy management as a dedicated mobile view", async () => {
-    setCompactViewport(true);
-    render(<LeaderboardPage />);
-
-    fireEvent.click(await screen.findByRole("button", { name: "Manage buddies (0)" }));
-    expect(await screen.findByRole("heading", { name: "Manage buddies" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Back to leaderboard" })).toBeTruthy();
-    expect(screen.queryByRole("tab", { name: "Buddies" })).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Back to leaderboard" }));
-    expect(await screen.findByRole("tab", { name: "Buddies" })).toBeTruthy();
   });
 });

@@ -410,6 +410,7 @@ async def test_only_kinds_with_a_sender_are_offered(client, parent, seeded):
         "learn.voice_note",
         # Sent when a child asks for a parent reward (services/rewards.py).
         "family.reward_ask",
+        "family.friend_request",
     }
 
 

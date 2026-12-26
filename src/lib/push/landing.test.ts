@@ -42,6 +42,7 @@ describe("where a tapped notification lands", () => {
     // family's own scoped endpoint, so this is not the authorisation — it is
     // what stops a malformed one reaching it at all.
     expect(landingFor("/children/not-a-learner")).toEqual({ tab: "children" });
+    expect(landingFor("/friends/l_1234567890abcdef0123")).toEqual({ tab: "friends", learnerId: "l_1234567890abcdef0123" });
     expect(landingFor("/children/l_short")).toEqual({ tab: "children" });
     // Traversal reaches the list, never a record: the segment is not an id.
     expect(landingFor("/children/../users")).toEqual({ tab: "children" });

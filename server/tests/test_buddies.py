@@ -30,7 +30,8 @@ async def two_learners(client, signup_body):
     return first, second
 
 
-async def connect(client, first, second):
+async def ask(client, first, second):
+    """The second family uses the first one's link; the first has not answered yet."""
     first_parent, first_learner, _ = first
     second_parent, second_learner, _ = second
     invitation = (
@@ -48,7 +49,25 @@ async def connect(client, first, second):
     return invitation, accepted.json()
 
 
-async def test_invite_code_is_short_lived_hashed_and_shown_once(
+async def connect(client, first, second):
+    invitation, asked = await ask(client, first, second)
+    approved = await client.post(
+        f"/leaderboard/buddies/{first[1]['id']}/{asked['relationshipId']}/approve",
+        headers=auth(first[0]),
+    )
+    assert approved.status_code == 200, approved.text
+    return invitation, approved.json()
+
+
+async def lists(client, person):
+    response = await client.get(f"/leaderboard/buddies/{person[1]['id']}", headers=auth(person[0]))
+    return {name: len(rows) for name, rows in response.json().items()}
+
+
+NOBODY = {"buddies": 0, "asking": 0, "waiting": 0, "blocked": 0}
+
+
+async def test_invite_code_lasts_a_week_hashed_and_shown_once(
     client, db, signup_body
 ):
     parent, learner, _ = await family_with_child(
@@ -65,7 +84,7 @@ async def test_invite_code_is_short_lived_hashed_and_shown_once(
     row = await db.buddy_invites.find_one({"_id": body["id"]})
     assert row["codeHash"] == hash_buddy_code(body["code"])
     assert body["code"] not in str(row)
-    assert timedelta(minutes=14) < row["expiresAt"] - row["createdAt"] <= timedelta(minutes=15)
+    assert timedelta(days=6) < row["expiresAt"] - row["createdAt"] <= timedelta(days=7)
 
     listing = await client.get(
         f"/leaderboard/buddies/{learner['id']}/invites", headers=auth(parent)
@@ -80,28 +99,84 @@ async def test_invite_code_is_short_lived_hashed_and_shown_once(
     assert listed[0]["expiresAt"].split(".")[0] == body["expiresAt"].split(".")[0]
 
 
-async def test_replacing_a_code_invalidates_the_previous_one(client, signup_body):
+async def test_a_second_link_leaves_the_first_one_working(client, signup_body):
     first, second = await two_learners(client, signup_body)
-    parent, learner, _ = first
-    old = (
-        await client.post(
-            f"/leaderboard/buddies/{learner['id']}/invites", headers=auth(parent)
-        )
-    ).json()
-    new = (
-        await client.post(
-            f"/leaderboard/buddies/{learner['id']}/invites", headers=auth(parent)
-        )
-    ).json()
+    path = f"/leaderboard/buddies/{first[1]['id']}/invites"
+    old = (await client.post(path, headers=auth(first[0]))).json()
+    await client.post(path, headers=auth(first[0]))
 
-    rejected = await client.post(
+    used = await client.post(
         "/leaderboard/buddies/accept",
         headers=auth(second[0]),
         json={"learnerId": second[1]["id"], "code": old["code"]},
     )
-    assert old["code"] != new["code"]
-    assert rejected.status_code == 401
-    assert rejected.json()["error"]["code"] == "buddy_invite_invalid"
+    assert used.status_code == 201, used.text
+
+
+async def test_a_link_connects_nobody_until_the_inviting_family_says_yes(client, db, signup_body):
+    first, second = await two_learners(client, signup_body)
+    _, asked = await ask(client, first, second)
+    assert asked["status"] == "waiting"
+    assert await lists(client, first) == {**NOBODY, "asking": 1}
+    assert await lists(client, second) == {**NOBODY, "waiting": 1}
+    # The child sees friends, never requests.
+    as_child = await client.get(f"/leaderboard/buddies/{first[1]['id']}", headers=auth(first[2]))
+    assert as_child.json()["asking"] == []
+
+    notice = await db.notifications.find_one({"kind": "family.friend_request"})
+    assert notice["familyId"] == first[0]["familyId"]
+    assert "Sam" not in str(notice)
+
+    path = "/leaderboard/buddies/{}/" + asked["relationshipId"]
+    own_answer = await client.post(path.format(second[1]["id"]) + "/approve", headers=auth(second[0]))
+    assert own_answer.status_code == 404
+    said_no = await client.delete(path.format(first[1]["id"]), headers=auth(first[0]))
+    assert said_no.status_code == 204
+    assert await lists(client, first) == await lists(client, second) == NOBODY
+
+
+async def test_two_families_sending_each_other_a_link_are_friends_at_once(client, signup_body):
+    first, second = await two_learners(client, signup_body)
+    await ask(client, first, second)
+    _, answer = await ask(client, second, first)
+    assert answer["status"] == "accepted"
+    assert await lists(client, first) == {**NOBODY, "buddies": 1}
+
+
+async def test_looking_at_a_link_names_the_friend_and_never_uses_it_up(client, signup_body):
+    first, second = await two_learners(client, signup_body)
+    await client.patch(
+        f"/leaderboard/friend-name/{first[1]['id']}", headers=auth(first[0]), json={"nickname": "Mimi"}
+    )
+    invite = (
+        await client.post(f"/leaderboard/buddies/{first[1]['id']}/invites", headers=auth(first[0]))
+    ).json()
+    code = {"code": invite["code"]}
+    seen = await client.post("/leaderboard/buddies/look", headers=auth(second[0]), json=code)
+    assert seen.json() == {"nickname": "Mimi", "avatarSeed": first[1]["avatarSeed"], "ownLearnerId": None}
+    mine = await client.post("/leaderboard/buddies/look", headers=auth(first[0]), json=code)
+    assert mine.json()["ownLearnerId"] == first[1]["id"]
+
+    # A parent tapping their own link does not spend it.
+    own = await client.post(
+        "/leaderboard/buddies/accept", headers=auth(first[0]), json={**code, "learnerId": first[1]["id"]}
+    )
+    assert own.json()["error"]["code"] == "buddy_self"
+    used = await client.post(
+        "/leaderboard/buddies/accept", headers=auth(second[0]), json={**code, "learnerId": second[1]["id"]}
+    )
+    assert used.status_code == 201
+
+
+async def test_the_name_friends_see_shares_no_stars(client, signup_body):
+    parent, learner, child = await family_with_child(client, signup_body, "one@example.com", "Mia")
+    path = f"/leaderboard/friend-name/{learner['id']}"
+    before = (await client.get(f"/leaderboard/privacy/{learner['id']}", headers=auth(parent))).json()
+    assert before["friendName"] not in ("", "Mia")
+    changed = (await client.patch(path, headers=auth(parent), json={"nickname": "Mimi"})).json()
+    assert (changed["friendName"], changed["sharingEnabled"]) == ("Mimi", False)
+    assert (await client.patch(path, headers=auth(child), json={"nickname": "Other"})).status_code == 403
+    assert (await client.patch(path, headers=auth(parent), json={"nickname": "Mia 2019"})).status_code == 422
 
 
 async def test_accepting_is_mutual_but_does_not_enable_sharing(
@@ -111,7 +186,7 @@ async def test_accepting_is_mutual_but_does_not_enable_sharing(
     invitation, accepted = await connect(client, first, second)
 
     assert accepted["sharingEnabled"] is False
-    assert accepted["nickname"] is None
+    assert accepted["nickname"] and accepted["nickname"] not in ("Mia", "Sam")
     assert "learnerId" not in accepted
     assert "familyId" not in accepted
     relation = await db.buddy_relationships.find_one({"_id": accepted["relationshipId"]})
@@ -132,7 +207,8 @@ async def test_accepting_is_mutual_but_does_not_enable_sharing(
         ).json()["buddies"]
         assert len(buddies) == 1
         assert buddies[0]["sharingEnabled"] is False
-        assert buddies[0]["nickname"] is None
+        assert buddies[0]["nickname"] not in ("Mia", "Sam")
+        assert buddies[0]["avatarSeed"] is None
 
 
 async def test_only_opted_in_identity_is_visible_to_an_accepted_buddy(
@@ -268,7 +344,7 @@ async def test_remove_hides_the_relationship_from_both_sides(client, signup_body
                 f"/leaderboard/buddies/{learner['id']}", headers=auth(parent)
             )
         ).json()
-        assert body == {"buddies": []}
+        assert body["buddies"] == []
 
 
 async def test_block_prevents_reconnection_until_unblocked(client, signup_body):
@@ -293,6 +369,8 @@ async def test_block_prevents_reconnection_until_unblocked(client, signup_body):
     )
 
     assert blocked.status_code == 204
+    assert await lists(client, first) == {**NOBODY, "blocked": 1}
+    assert await lists(client, second) == NOBODY
     assert refused.status_code == 409
     assert refused.json()["error"]["code"] == "buddy_unavailable"
 
@@ -306,7 +384,7 @@ async def test_block_prevents_reconnection_until_unblocked(client, signup_body):
         await client.get(
             f"/leaderboard/buddies/{first[1]['id']}", headers=auth(first[0])
         )
-    ).json() == {"buddies": []}
+    ).json() == {name: [] for name in NOBODY}
 
 
 async def test_expired_and_revoked_codes_are_indistinguishable(

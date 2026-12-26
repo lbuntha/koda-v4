@@ -480,6 +480,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 89,
     },
     {
+        "settingId": "push.friendRequest",
+        "group": "Notifications",
+        "label": "Friend requests",
+        "description": "Tells a parent when another family asks to be friends with their child.",
+        "type": "bool",
+        "value": True,
+        "order": 89,
+    },
+    {
         "settingId": "push.stuck",
         "group": "Notifications",
         "label": "Stuck on something",
