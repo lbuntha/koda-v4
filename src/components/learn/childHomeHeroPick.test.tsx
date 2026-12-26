@@ -23,13 +23,14 @@ const open = () => {
 const heroSrc = (c: HTMLElement) => c.querySelector(".child-home-hero img")?.getAttribute("src");
 
 describe("picking a Home banner", () => {
-  it("lets a child switch to any banner they unlocked, but not a locked one", () => {
-    const { container } = render(<ChildHomeHero level={5} />);
-    expect(heroSrc(container)).toContain("koda-home-exploring.webp");
+  it("lets a child switch to any banner", () => {
+    const { container } = render(<ChildHomeHero />);
+    expect(heroSrc(container)).toContain("koda-home-hero.webp");
 
     const gallery = open();
-    expect(gallery.queryByRole("button", { name: /Stargazing Camp/ })).toBeNull();
-    expect(gallery.queryByRole("button", { name: /Explorer Trail/ })).toBeNull();
+    // The one showing is not a button; every other is.
+    expect(gallery.queryByRole("button", { name: /Storybook Meadow/ })).toBeNull();
+    expect(gallery.getByRole("button", { name: /Stargazing Camp/ })).toBeTruthy();
     fireEvent.click(gallery.getByRole("button", { name: "Fishing Pond: Tap to use" }));
 
     expect(heroSrc(container)).toContain("koda-home-fishing.webp");
@@ -37,9 +38,9 @@ describe("picking a Home banner", () => {
     expect(open().getByText("Fishing Pond").closest("li")?.getAttribute("aria-current")).toBe("true");
   });
 
-  it("forgets a pick the child's level no longer reaches", () => {
+  it("keeps a pick made on another device", () => {
     act(() => CoinLedger.equip("mia", "banner", "theme:stargazing"));
-    const { container } = render(<ChildHomeHero level={3} />);
-    expect(heroSrc(container)).toContain("koda-home-fishing.webp");
+    const { container } = render(<ChildHomeHero />);
+    expect(heroSrc(container)).toContain("koda-home-stargazing.webp");
   });
 });

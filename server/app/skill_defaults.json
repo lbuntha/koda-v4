@@ -5571,7 +5571,7 @@
       {
         "id": "group_play",
         "name": "Play together",
-        "description": "Friends race the same lesson with the same puzzles. XP and stars still come from each child's own answers.",
+        "description": "Friends race the same lesson with the same puzzles. Stars and coins still come from each child's own answers.",
         "isEnabled": true,
         "tag": "Group"
       },
@@ -17239,7 +17239,7 @@
       {
         "id": "group_play",
         "name": "Play together",
-        "description": "Friends race the same lesson with the same questions. XP and stars still come from each child's own answers.",
+        "description": "Friends race the same lesson with the same questions. Stars and coins still come from each child's own answers.",
         "isEnabled": true,
         "tag": "Group"
       },
@@ -28903,7 +28903,7 @@
       {
         "id": "group_play",
         "name": "Play together",
-        "description": "Friends race the same lesson with the same questions. XP and stars still come from each child's own answers.",
+        "description": "Friends race the same lesson with the same questions. Stars and coins still come from each child's own answers.",
         "isEnabled": true,
         "tag": "Group"
       },
@@ -42922,7 +42922,7 @@
       {
         "id": "group_play",
         "name": "Play together",
-        "description": "Friends race the same lesson with the same questions. XP and stars still come from each child's own answers.",
+        "description": "Friends race the same lesson with the same questions. Stars and coins still come from each child's own answers.",
         "isEnabled": true,
         "tag": "Group"
       },
@@ -45082,7 +45082,7 @@
       {
         "id": "group_play",
         "name": "Play together",
-        "description": "Friends race the same lesson with the same puzzles. XP and stars come from each child’s own answers.",
+        "description": "Friends race the same lesson with the same puzzles. Stars and coins come from each child’s own answers.",
         "isEnabled": true,
         "tag": "Group"
       },
@@ -46514,7 +46514,7 @@
       {
         "id": "group_play",
         "name": "Play together",
-        "description": "Friends race the same lesson with the same boards. Boards don't grow or shrink in a race, so everyone plays the same ones. XP and stars still come from each child's own answers, as in every skill.",
+        "description": "Friends race the same lesson with the same boards. Boards don't grow or shrink in a race, so everyone plays the same ones. Stars and coins still come from each child's own answers, as in every skill.",
         "isEnabled": true,
         "tag": "Group"
       },

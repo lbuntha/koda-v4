@@ -467,7 +467,6 @@ export const themeSystem = {
 
     title: "text-lg sm:text-xl font-black text-slate-900 dark:text-white",
     message: "text-sm sm:text-base font-bold text-slate-700 dark:text-slate-200 mt-0.5",
-    xp: "text-xs font-black font-mono px-2 py-1 rounded-lg bg-emerald-600 text-white",
 
     action: (tone: KidMessageTone = "correct") => {
       const base =
@@ -552,7 +551,6 @@ export const themeSystem = {
       }[tone],
     title: "mt-5 text-2xl sm:text-3xl font-black text-ink",
     message: "mt-1.5 text-base font-semibold text-body",
-    xp: "ui-float-up mt-3 inline-block rounded-xl bg-emerald-600 px-3 py-1 font-mono text-sm font-black text-white",
     action: (tone: AnswerFlashTone) =>
       "mt-6 w-full min-h-[52px] rounded-2xl border-2 border-b-4 px-5 py-3 font-black text-base text-white " +
       "active:border-b-2 active:translate-y-0.5 transition-all duration-100 cursor-pointer " +
@@ -871,16 +869,14 @@ export const themeSystem = {
     barTitle: "font-black text-[17px] tracking-tight text-ink truncate leading-none",
     barSubtitle: "text-[11px] font-bold text-muted truncate leading-none mt-1",
 
-    /* A live figure — streak, XP. Deliberately not `badge()`: these are read at
+    /* A live figure — streak, coins. Deliberately not `badge()`: these are read at
        a glance from across a room, so the number carries the weight and the
        tabular numerals stop it jittering as it counts up. */
-    chip: (tone: "streak" | "xp" | "coins" = "xp") =>
+    chip: (tone: "streak" | "coins") =>
       `inline-flex items-center gap-1.5 h-8 pl-2 pr-2.5 rounded-full text-[13px] font-black tabular-nums border ${
         tone === "streak"
           ? "bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-300 border-orange-200 dark:border-orange-500/25"
-          : tone === "coins"
-          ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
-          : "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/25"
+          : "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/25"
       }`,
     chipIcon: "shrink-0 [&>svg]:w-4 [&>svg]:h-4",
 

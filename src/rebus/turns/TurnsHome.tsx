@@ -4,7 +4,7 @@
  * Two to four players pick a topic and how many puzzles each will get. Every
  * player is a nickname and a look from the fixed lists, as in a room, so no
  * child types a name. Nothing here touches the network, so it works on a train;
- * it pays no XP and writes nothing to a learning log, because a shared screen
+ * it pays no coins and writes nothing to a learning log, because a shared screen
  * cannot say whose play it was.
  */
 

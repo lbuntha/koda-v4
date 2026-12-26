@@ -98,6 +98,21 @@ export const landingFor = (path: string | undefined, kind?: string): Landing => 
   return { tab };
 };
 
+/**
+ * The screen the app was opened at, when its address names a child's report or
+ * the Children page: a tapped notification with Koda closed, or a link in a
+ * parent's email. Every other address starts the way it always has.
+ */
+export const landingFromAddress = (): Landing | null => {
+  const landing = landingFor(window.location.pathname);
+  return landing.tab === "children" ? landing : null;
+};
+
+/** Forget that address once it has been used, so a reload does not open it again. */
+export const clearLandingAddress = (): void => {
+  if (landingFromAddress()) window.history.replaceState(window.history.state, "", "/");
+};
+
 /** The message the worker posts. Exported so both sides name it once. */
 export const NOTIFICATION_CLICK = "KODA_NOTIFICATION_CLICK";
 

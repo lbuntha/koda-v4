@@ -72,7 +72,7 @@ export function WorldScreen({ title, hideTitle = false, onBack, backLabel, actio
   backLabel: string;
   /** A button on the right of the header (Go outside). */
   action?: ReactNode;
-  /** On the left of the header, after Back: the app's coins, XP and bell when the place is the child's Home. */
+  /** On the left of the header, after Back: the app's coins and bell when the place is the child's Home. */
   lead?: ReactNode;
   /** The colour the screen fades from and to. */
   tint: string;

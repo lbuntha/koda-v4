@@ -1,6 +1,6 @@
 import { useLearningGrade } from "../lib/learningGrade";
 import React from "react";
-import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles, X, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronRight, Flame, Sparkles } from "lucide-react";
 import {
   browsingLessonGrade,
   getCourseLessons,
@@ -25,9 +25,6 @@ import { usePermissions, useSession } from "../lib/sync";
 import { useSkillCatalog } from "../lib/useSkillCatalog";
 import { themeSystem } from "../lib/themeSystem";
 import { useStreak } from "../lib/streak";
-import { BADGE_METRICS, nextBadge, useBadges } from "../lib/badges";
-import { currentLevelSize, levelFromXp, xpToNextLevel } from "../lib/level";
-import { BadgeIcon } from "./account/BadgeVisuals";
 import type { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
 import { UIButton, UILessonCard, UIRewardProgress, UISkillCard, UISubjectLessonCard, UIArtIcon } from "./ui";
@@ -57,7 +54,6 @@ import { LearningLog, activeLearnerId } from "../lib/learning/learningLog";
 import { InterestPicker } from "./learn/InterestPicker";
 import { useTodayPlan } from "./learn/useTodayPlan";
 import { ChildSettingsAPI } from "../lib/childSettings";
-import { XpToday } from "../lib/xpToday";
 import { SidebarIcon } from "./ui";
 import type { PickWhy } from "../lib/today";
 
@@ -104,10 +100,6 @@ const SUBJECTS_SHOWN = 2;
 /** One line of the progress card: an icon well, a label and its number. */
 /**
  * The rail's icon slot: a drawn mark at 48px, standing on nothing.
- *
- * Shared by the stats and the next badge so the two cannot drift apart — they
- * sit one above the other in the same column, and a badge in a bordered tile
- * beside a bare streak flame read as two designs stacked rather than one rail.
  * The `[&>svg]` sizes are for the lucide fallbacks; the drawn artwork takes its
  * own `size`.
  */
@@ -127,102 +119,6 @@ const RailStat: React.FC<{
     <span className="font-mono font-black text-sm text-ink shrink-0">{value}</span>
   </div>
 );
-
-/**
- * The third column: everything that is *about* the learner rather than the
- * lesson they are on.
- *
- * It stacks under the path below `lg` rather than being hidden, so a phone
- * still shows the streak — it only stops being a column, not content.
- */
-/**
- * The badge the learner is closest to, and how far off it is.
- *
- * The one borrowed idea from every app that keeps a child coming back: what
- * pulls somebody into another round is not the badges they have, it is seeing
- * that the next one is four stars away. Nothing here is new state — it is the
- * family's rules read against figures the rail is already printing.
- */
-const NextBadge: React.FC<{
-  userProgress: UserProgress;
-  starsEarned: number;
-  className?: string;
-}> = ({ userProgress, starsEarned, className = "" }) => {
-  const rules = useBadges();
-  const { t } = useT();
-  /* Closed per badge, per learner: the card comes back when the next badge
-     replaces this one, since that is news. A convenience only — storage that
-     throws just means the card shows again. */
-  const dismissKey = `koda.nextBadgeDismissed.${useSession()?.learnerId ?? "me"}`;
-  const [dismissedId, setDismissedId] = React.useState<string | null>(() => {
-    try {
-      return localStorage.getItem(dismissKey);
-    } catch {
-      return null;
-    }
-  });
-  const next = nextBadge(rules, {
-    xp: userProgress.xp,
-    longestStreak: userProgress.longestStreak,
-    starsEarned,
-  });
-
-  // Every badge won is a real state, not an empty one — so the rail says so
-  // rather than printing a bar at 100% forever.
-  if (!next || dismissedId === next.rule.id) return null;
-
-  const dismiss = () => {
-    setDismissedId(next.rule.id);
-    try {
-      localStorage.setItem(dismissKey, next.rule.id);
-    } catch {
-      /* Closed for this visit only. */
-    }
-  };
-
-  const toGo = Math.max(0, next.rule.threshold - next.standing);
-  const metric = BADGE_METRICS.find((m) => m.id === next.rule.metric);
-
-  return (
-    <section
-      className={`relative ${themeSystem.card("default")} ${themeSystem.spacing.card} ${className}`}
-    >
-      <button
-        type="button"
-        aria-label={t("common.dismiss")}
-        onClick={dismiss}
-        className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-muted transition hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-      >
-        <X className="h-4 w-4" />
-      </button>
-      <h2 className="pr-8 text-lg font-bold leading-tight text-ink">
-        {t("home.nextBadge")}
-      </h2>
-      <div className="mt-3 flex items-center gap-3">
-        {/* No tile, and the mark at the same 50px the streak and the points
-            wear directly above it. It was a 20px glyph adrift in a bordered
-            44px box: the badge is the reason to look at this card and it was
-            the smallest thing on it, while the box itself was packaging no
-            other row in the rail has. */}
-        <span className={RAIL_ICON}>
-          <BadgeIcon icon={next.rule.icon} size={50} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-bold text-sm text-ink truncate">{next.rule.label}</p>
-          <p className="text-xs text-muted">
-            {metric ? t(`home.toGo.${metric.id}`, { count: toGo }) : toGo}
-          </p>
-        </div>
-      </div>
-      <UIRewardProgress
-        className="mt-3"
-        value={next.standing}
-        max={next.rule.threshold}
-        label={next.rule.label}
-      />
-    </section>
-  );
-};
 
 /**
  * Today's goal as one circle per lesson, ticked as they are done.
@@ -283,60 +179,56 @@ const TodayGoal: React.FC<{ userProgress: UserProgress }> = ({ userProgress }) =
 };
 
 /**
- * A learner's phone Home: today's goal, the streak and the next badge as three small tiles,
- * one glance in one row, where a goal card, a talent chart and a badge card used to take a
- * screen. The rail (tablet, computer) keeps the full cards; Activities has the talents.
+ * A learner's phone Home: today's goal, the stars and the streak (when a family
+ * has streaks on) as small tiles in one row. The rail (tablet, computer) keeps the full cards; Activities has the talents.
  */
-const HomeStatsStrip: React.FC<{ userProgress: UserProgress; starsEarned: number; className?: string }> = ({ userProgress, starsEarned, className = "" }) => {
+const HomeStatsStrip: React.FC<{ userProgress: UserProgress; stars: number; className?: string }> = ({ userProgress, stars, className = "" }) => {
   const streak = useStreak(userProgress);
-  const rules = useBadges();
   const { t } = useT();
   const goal = Math.max(1, userProgress.dailyGoal);
   const done = Math.min(streak.solvedToday, goal);
-  const next = nextBadge(rules, { xp: userProgress.xp, longestStreak: userProgress.longestStreak, starsEarned });
   const tile = `${themeSystem.card("default")} grid min-w-0 place-items-center gap-1 p-3 text-center`;
   const big = "text-base font-black leading-tight text-ink tabular-nums";
   const small = "line-clamp-2 text-[11px] font-semibold leading-tight text-muted";
   return (
-    <div className={`grid grid-cols-3 gap-3 ${className}`}>
+    <div className={`grid auto-cols-fr grid-flow-col gap-3 ${className}`}>
       <div className={tile}>
         <UIArtIcon id="kit-target" className="h-8 w-8" />
         <span className={big}>{done}/{goal}</span>
         <span className={small}>{done >= goal ? t("home.goalMet") : t("home.todayGoal")}</span>
       </div>
       <div className={tile}>
-        <UIArtIcon id="kit-flame" className="h-8 w-8" />
-        <span className={big}>{t(streak.cadence === "weekly" ? "streak.weeks" : "streak.days", { count: streak.days })}</span>
-        <span className={small}>{t("home.learningStreak")}</span>
+        <UIArtIcon id="kit-star" className="h-8 w-8" />
+        <span className={big}>{stars}</span>
+        <span className={small}>{t("stats.starsEarned")}</span>
       </div>
-      <div className={tile}>
-        {next ? (
-          <>
-            <span className="grid h-8 w-8 place-items-center"><BadgeIcon icon={next.rule.icon} size={32} /></span>
-            <span className={big}>{Math.min(next.standing, next.rule.threshold)}/{next.rule.threshold}</span>
-            <span className={small}>{next.rule.label}</span>
-          </>
-        ) : (
-          <>
-            <UIArtIcon id="kit-trophy" className="h-8 w-8" />
-            <span className={big}>✓</span>
-            <span className={small}>{t("home.nextBadge")}</span>
-          </>
-        )}
-      </div>
+      {streak.config.enabled && (
+        <div className={tile}>
+          <UIArtIcon id="kit-flame" className="h-8 w-8" />
+          <span className={big}>{t(streak.cadence === "weekly" ? "streak.weeks" : "streak.days", { count: streak.days })}</span>
+          <span className={small}>{t("home.learningStreak")}</span>
+        </div>
+      )}
     </div>
   );
 };
 
+/**
+ * The third column: everything that is *about* the learner rather than the
+ * lesson they are on.
+ *
+ * It stacks under the path below `lg` rather than being hidden, so a phone
+ * still shows the streak — it only stops being a column, not content.
+ */
 const HomeRail: React.FC<{
   userProgress: UserProgress;
   totalMastered: number;
   totalLessons: number;
-  starsEarned: number;
+  stars: number;
   summary?: React.ReactNode;
   /** Drawn first in the rail: the "learning with others" card on a wide screen. */
   top?: React.ReactNode;
-}> = ({ userProgress, totalMastered, totalLessons, starsEarned, summary, top }) => {
+}> = ({ userProgress, totalMastered, totalLessons, stars, summary, top }) => {
   // Read through the streak rule, not off the record: `dailySolved` belongs to
   // the day it was counted for, so an app opened the next morning shows today's
   // empty goal and a streak that has lapsed, without anything having run
@@ -346,13 +238,13 @@ const HomeRail: React.FC<{
   /*
    * A learner who has not finished anything yet.
    *
-   * Their rail used to be six zeros — 0 days, 0 XP, 0 / 100, 0 / 284, 0 / 4,
+   * Their rail used to be all zeros — 0 days, 0 / 100, 0 / 284, 0 / 4,
    * 0 / 50 — which reads as a report card before the first lesson. One welcome
    * says what the first lesson will start instead, and the figures arrive the
    * moment there is something in them.
    */
   const fresh =
-    userProgress.xp === 0 && streak.days === 0 && streak.solvedToday === 0 && totalMastered === 0;
+    userProgress.problemsSolved === 0 && streak.days === 0 && streak.solvedToday === 0 && totalMastered === 0;
 
   const goalBlock = <TodayGoal userProgress={userProgress} />;
 
@@ -364,10 +256,9 @@ const HomeRail: React.FC<{
      * full-height cards of statistics between a child and what they opened the
      * app for. Progress and the daily goal are a reference rather than something
      * to act on, and the Profile page already carries every figure in them —
-     * streak, XP, level, stars, lessons mastered, and the daily goal with the
+     * streak, stars, lessons mastered, and the daily goal with the
      * stepper that sets it — so a phone sends a child there instead of printing
-     * it all twice. The badge is the exception and `Home` renders its own copy
-     * above the lesson band.
+     * it all twice.
      *
      * Hidden as a whole rather than card by card: an empty `aside` is still a
      * grid child, and it would leave the grid's gap behind on every phone.
@@ -416,42 +307,12 @@ const HomeRail: React.FC<{
               />
             )}
             <RailStat
-              icon={
-                <SvgAsset
-                  id="points"
-                  size={50}
-                  title={t("home.totalPoints")}
-                  fallback={<Zap className="fill-current text-violet-500" />}
-                />
-              }
-              label={t("home.totalPoints")}
-              value={t("progress.xp", { xp: userProgress.xp })}
-            />
-            {/*
-              * What the XP is for: every hundred is another level, so the bar
-              * refills and the number climbs for as long as a learner keeps
-              * playing. The rule itself rides on the title rather than as a
-              * paragraph — a child learns it from the first level-up, and a
-              * grown-up who wonders can hover.
-              */}
-            <div className="pl-[3.75rem] -mt-1" title={t("home.xpRule")}>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs font-bold text-muted">
-                  {t("home.xpLevel", { level: levelFromXp(userProgress.xp) })}
-                </span>
-                <span className="font-mono text-[0.6875rem] tabular-nums text-muted">
-                  {t("home.xpToLevel", { xp: xpToNextLevel(userProgress.xp), level: levelFromXp(userProgress.xp) + 1 })}
-                </span>
-              </div>
-              <UIRewardProgress
-                className="mt-1.5"
-                value={currentLevelSize(userProgress.xp) - xpToNextLevel(userProgress.xp)}
-                max={currentLevelSize(userProgress.xp)}
-                label={t("home.xpLevel", { level: levelFromXp(userProgress.xp) })}
-              />
-            </div>
-            <RailStat
               icon={<UIArtIcon id="kit-star" className="h-6 w-6" />}
+              label={t("stats.starsEarned")}
+              value={String(stars)}
+            />
+            <RailStat
+              icon={<UIArtIcon id="trophy" className="h-6 w-6" />}
               label={t("home.lessonsMastered")}
               value={`${totalMastered} / ${totalLessons}`}
             />
@@ -462,8 +323,6 @@ const HomeRail: React.FC<{
           <div className="mt-4 border-t border-line pt-4">{goalBlock}</div>
         </section>
       )}
-
-      <NextBadge userProgress={userProgress} starsEarned={starsEarned} />
     </aside>
   );
 };
@@ -529,16 +388,15 @@ export const Home: React.FC<HomeProps> = ({
   React.useEffect(() => {
     const offLog = LearningLog.subscribe(refreshPlan);
     const offSettings = ChildSettingsAPI.subscribe(refreshPlan);
-    const offXp = XpToday.subscribe(refreshPlan);
     /* The plan and its ticks from the learner's other devices, as they are pulled. */
     const offPlan = TodayPlanStore.subscribe(refreshPlan);
     return () => {
       offLog();
       offSettings();
-      offXp();
       offPlan();
     };
   }, []);
+  const starsEarned = Object.values(completedLevels).reduce((sum, n) => sum + n, 0);
   const [showAllSubjects, setShowAllSubjects] = React.useState(false);
   const [journalOpen, setJournalOpen] = React.useState(false);
   const { t } = useT();
@@ -914,7 +772,6 @@ export const Home: React.FC<HomeProps> = ({
         done={planDone}
         onStart={startStep}
         streak={{ count: planStreak.days, cadence: planStreak.cadence }}
-        xpToday={XpToday.get(planLearner)}
         welcomeShown={childLayout && absence.state === "away"}
         lessonLabel={planLabel}
         canSwap={(step) => {
@@ -1034,7 +891,6 @@ export const Home: React.FC<HomeProps> = ({
         {/* The greeting on the banner itself, and one line that changes with the day: back after
             a break, a streak waiting, today's goal met — or the everyday welcome. */}
         <ChildHomeHero
-          level={levelFromXp(userProgress.xp)}
           mascot={mascot}
           mascotRef={bannerMascotRef}
           onOpenKodaRoom={onOpenKodaRoom}
@@ -1078,7 +934,7 @@ export const Home: React.FC<HomeProps> = ({
         {/*
           * A learner's Home, most important first: one alert (back after a
           * break, or today's goal met), today's plan, then — on a phone, where
-          * there is no rail — progress and the next badge, then the subjects
+          * there is no rail — progress, then the subjects
           * they are in the middle of. A new child has no plan yet, so their
           * starter picks take its place further down.
           */}
@@ -1186,12 +1042,12 @@ export const Home: React.FC<HomeProps> = ({
               </section>
             )}
 
-            {/* A phone has no rail: goal, streak and the next badge as one row of tiles. */}
+            {/* A phone has no rail: the goal and the level as one row of tiles. */}
             {childLayout && (
               <HomeStatsStrip
                 className="md:hidden"
                 userProgress={userProgress}
-                starsEarned={Object.values(completedLevels).reduce((total, stars) => total + stars, 0)}
+                stars={starsEarned}
               />
             )}
 
@@ -1199,24 +1055,6 @@ export const Home: React.FC<HomeProps> = ({
             {childLayout && studyFeed("")}
 
             {journalCard}
-
-            {/*
-              * The badge, on a phone only — under Today, not above it.
-              *
-              * The rail's copy is hidden below `lg`, so a phone draws its own
-              * here. It used to lead the page, which pushed the Play button a
-              * full card down: a child opening the app should reach their
-              * lesson in one tap without scrolling, and the badge still sits
-              * right where they look next.
-              */}
-            {!childLayout && (
-              <div className="lg:hidden">
-                <NextBadge
-                  userProgress={userProgress}
-                  starsEarned={Object.values(completedLevels).reduce((t, stars) => t + stars, 0)}
-                />
-              </div>
-            )}
 
             {/* What's new, under today's work rather than above it (a learner's is higher, as covers). */}
             {!childLayout && <WhatsNew
@@ -1342,12 +1180,12 @@ export const Home: React.FC<HomeProps> = ({
         )}
       </div>
 
-      {/* A learner's own goal, XP and badges: a parent has none. */}
+      {/* A learner's own goal and stars: a parent has none. */}
       {!isParent && <HomeRail
         userProgress={userProgress}
-        starsEarned={Object.values(completedLevels).reduce((total, stars) => total + stars, 0)}
         totalMastered={totalMastered}
         totalLessons={totalLessons}
+        stars={starsEarned}
         summary={childProgress}
         top={childLayout ? null : studyFeed("")}
       />}

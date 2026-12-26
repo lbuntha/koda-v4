@@ -8,7 +8,7 @@ const shared = { id: "home-hero", category: "home" };
 
 describe("Child Home banner", () => {
   it("uses one WebP even after the seeded SVG arrives, and honors artwork edited in Art", async () => {
-    const { container } = render(<ChildHomeHero level={1} />);
+    const { container } = render(<ChildHomeHero />);
     const hero = container.querySelector(".child-home-hero")!;
     expect(container.querySelector("img")?.getAttribute("src")).toContain("koda-home-hero.webp");
 
@@ -24,11 +24,10 @@ describe("Child Home banner", () => {
     expect(hero.querySelector("img, svg")).toBeNull();
   });
 
-  it("starts with Storybook Meadow and advances at each XP level milestone", async () => {
+  it("starts with Storybook Meadow, and locks nothing", async () => {
     await replaceSharedArt([{ ...shared, markup: placeholder.trim() }]);
-    const { container, rerender } = render(<ChildHomeHero level={1} />);
-    const heroSrc = () => container.querySelector("img")?.getAttribute("src");
-    expect(heroSrc()).toContain("koda-home-hero.webp");
+    const { container } = render(<ChildHomeHero />);
+    expect(container.querySelector("img")?.getAttribute("src")).toContain("koda-home-hero.webp");
     expect(container.querySelectorAll("img")).toHaveLength(1);
 
     const bannerPicker = screen.getByRole("button", { name: "Banner collection" });
@@ -36,20 +35,6 @@ describe("Child Home banner", () => {
     fireEvent.click(bannerPicker);
     const gallery = within(screen.getByRole("dialog", { name: "Banner collection" }));
     expect(gallery.getByText("Storybook Meadow").closest("li")?.getAttribute("aria-current")).toBe("true");
-    expect(gallery.getByText("Fishing Pond").closest("li")?.textContent).toContain("Unlocks at Level 3");
-
-    rerender(<ChildHomeHero level={2} />);
-    expect(heroSrc()).toContain("koda-home-hero.webp");
-    rerender(<ChildHomeHero level={3} />);
-    expect(heroSrc()).toContain("koda-home-fishing.webp");
-    expect(gallery.getByText("Storybook Meadow").closest("li")?.textContent).toContain("Unlocked");
-    rerender(<ChildHomeHero level={5} />);
-    expect(heroSrc()).toContain("koda-home-exploring.webp");
-    rerender(<ChildHomeHero level={8} />);
-    expect(heroSrc()).toContain("koda-home-stargazing.webp");
-    expect(screen.getByText("All banners unlocked")).toBeTruthy();
-
-    rerender(<ChildHomeHero level={1} />);
-    expect(heroSrc()).toContain("koda-home-hero.webp");
+    expect(gallery.queryByText(/Level|Unlock/)).toBeNull();
   });
 });

@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CoinLedger } from "../../lib/coinLedger";
 import { PreferencesAPI } from "../../lib/preferences";
-import { XpLedger } from "../../lib/xpLedger";
 import { KodaCityPage } from "./KodaCityPage";
 import { discoveredCards } from "./signCards";
 
@@ -59,7 +58,7 @@ beforeEach(() => {
 
 describe("City objects on the page (SC4-05)", () => {
   it("runs bench, sign, garden and playground, paying nothing and telling friends nothing private", async () => {
-    const coins = CoinLedger.balance(learner), xp = XpLedger.total(learner);
+    const coins = CoinLedger.balance(learner);
     const online = open();
 
     await tap("bench-0");
@@ -86,7 +85,6 @@ describe("City objects on the page (SC4-05)", () => {
       expect(activity.state).toBe("idle");
     }
     expect(CoinLedger.balance(learner)).toBe(coins);
-    expect(XpLedger.total(learner)).toBe(xp);
   });
 
   it("speaks Khmer on every object card", async () => {

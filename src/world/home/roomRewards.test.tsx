@@ -10,6 +10,8 @@ import { buyItem, ShopAPI } from "../../lib/shop";
 import { shopServer } from "../../lib/shopTestServer";
 import { KodaHomePage } from "./KodaHomePage";
 import { PlayPanel } from "../panels/PlayPanel";
+import { System } from "../../lib/sync/system";
+import { HOUSE_SWITCH } from "../house/houseSwitch";
 
 vi.mock("../../lib/sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
 vi.mock("../../lib/sync/api", async (orig) => {
@@ -84,8 +86,8 @@ it("links a lesson receipt to a saved toy box, then offers the unlocked dance on
 
   const visit = vi.fn();
   const result = (coins: number) => (
-    <RoundRewardSlot.Provider value={<LessonRoomReward learner="mia" onVisit={visit} />}>
-      <PracticeRoundCompleteModal levelNumber={1} levelTitle="Count the Row" stars={3} xpWon={10}
+    <RoundRewardSlot.Provider value={<LessonRoomReward learner="mia" onVisit={visit} onHouse={vi.fn()} />}>
+      <PracticeRoundCompleteModal levelNumber={1} levelTitle="Count the Row" stars={3}
         coinsEarned={coins} onNextLevel={vi.fn()} onPracticeAgain={vi.fn()} />
     </RoundRewardSlot.Provider>
   );
@@ -93,7 +95,7 @@ it("links a lesson receipt to a saved toy box, then offers the unlocked dance on
   expect(screen.queryByText(/Saving for/)).toBeNull();
   act(() => { CoinLedger.earn("mia", { coins: 140, why: "lesson" }); });
   view.rerender(result(10));
-  expect(screen.getByText("Need 10 more")).toBeTruthy();
+  expect(screen.getByText("10 more coins")).toBeTruthy();
   expect(CoinLedger.balance("mia")).toBe(140);
   act(() => { CoinLedger.earn("mia", { coins: 10, why: "lesson" }); });
   fireEvent.click(screen.getByText(/You have enough! View Space toy box/));
@@ -114,4 +116,18 @@ it("cannot start a locked dance by passing a style to the play mat", () => {
   render(<PlayPanel learner="mia" initialDance="robot" onShopItem={vi.fn()} onDance={vi.fn()} onPose={vi.fn()} />);
   expect(screen.queryByText("I did it!")).toBeNull();
   expect(screen.getByText("Robot dance")).toBeTruthy();
+});
+
+it("shows the next room of the house at the end of a lesson, and opens the house when it can be built", () => {
+  const settings = System.snapshot();
+  const spy = vi.spyOn(System, "snapshot").mockReturnValue({ ...settings, [HOUSE_SWITCH]: true });
+  const house = vi.fn();
+  CoinLedger.earn("mia", { coins: 180, why: "lesson" });
+  render(<LessonRoomReward learner="mia" onVisit={vi.fn()} onHouse={house} />);
+  expect(screen.getByText("Next room: Living room")).toBeTruthy();
+  expect(screen.getByText("120 more coins")).toBeTruthy();
+  act(() => { CoinLedger.earn("mia", { coins: 120, why: "lesson" }); });
+  fireEvent.click(screen.getByText("You can build the Living room now!"));
+  expect(house).toHaveBeenCalledOnce();
+  spy.mockRestore();
 });

@@ -35,7 +35,7 @@ const IDLE_INTERVAL_MS = 30_000;
  * How often an open, online device asks for other devices' changes.
  *
  * Without it a device only heard about another one when it opened, or after
- * sending something itself — a tablet left on Home never saw the XP its child
+ * sending something itself — a tablet left on Home never saw the coins its child
  * earned on the phone. A pull with nothing new is one small request.
  */
 const PULL_INTERVAL_MS = 45_000;

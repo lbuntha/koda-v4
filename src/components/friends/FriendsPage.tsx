@@ -14,7 +14,6 @@ import { StudyFeedCard, feedPicture } from "../learn/StudyFeedCard";
 import { useSkillCatalog } from "../../lib/useSkillCatalog";
 
 export interface FriendsPageProps {
-  lifetimeXp: number;
   online?: OnlinePresenceView;
   /** Open group play: make a room or join one with a code. */
   onPlayTogether(): void;

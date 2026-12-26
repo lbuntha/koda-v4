@@ -19,12 +19,12 @@ import { UIRewardIcon } from "../components/ui/UIRewardIcon";
 const chip = "koda-glass koda-press flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-black text-slate-900";
 
 /**
- * The app's top bar, inside a full-screen Koda World place: coins, XP and the
+ * The app's top bar, inside a full-screen Koda World place: coins and the
  * bell as small glass chips at the top left, so the place keeps the screen.
  * Coins and the bell open glass pop-ups in the place (`useWorldPanels`): the
  * same coins and notifications parts the app's top bar uses, drawn as glass.
  */
-export function WorldStatus({ xp, onOpenPanel }: { xp: number; onOpenPanel(id: WorldPanelId): void }) {
+export function WorldStatus({ onOpenPanel }: { onOpenPanel(id: WorldPanelId): void }) {
   const { t, language } = useT();
   const learner = activeLearnerId();
   const coins = useCoinBalance(learner);
@@ -43,10 +43,6 @@ export function WorldStatus({ xp, onOpenPanel }: { xp: number; onOpenPanel(id: W
           {formatNumber(coins, language)}
         </button>
       )}
-      <span className={chip} aria-label={t("progress.xp", { xp })} role="img">
-        <UIRewardIcon kind="xp" />
-        {formatNumber(xp, language)}
-      </span>
       {session && (
         <GlassTopButton data-testid="world-bell" onClick={() => open("notes")} dot={unread > 0} icon={<UIArtIcon id="kit-bell" className="size-5" />}
           aria-label={unread ? t("admin.notificationsBell.notificationsUnreadUnread", { unread }) : t("admin.notificationsBell.notifications")} />

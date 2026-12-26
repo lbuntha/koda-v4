@@ -6,7 +6,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AlertCircle, ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, Download, Flag, GripVertical, ImagePlus, Loader2, ListPlus, MoreHorizontal, PanelRightClose, PanelRightOpen, Pencil, Plus, Rocket, Settings2, Star, Trash2, Undo2, Upload, Wand2, X } from "lucide-react";
-import { ScoringAPI } from "../../lib/scoring";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { usePermissions } from "../../lib/sync";
@@ -805,20 +804,6 @@ export function CollectionBoard({ id, onBack, onOpenItem }: { id: string; onBack
                 implied={[...collectionTags({ items: items.flatMap((i) => (i.draft ? [{ item: i.draft.item }] : [])) }).topics]}
                 onChange={(topics) => update({ topics })}
               />
-              <Field label={t("traceStudio.col.xpPerStep")}>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={500}
-                  step={5}
-                  className={inputCls}
-                  placeholder={String(ScoringAPI.current().xpPerLevel)}
-                  value={col.xpPerStep ?? ""}
-                  onChange={(e) => update({ xpPerStep: e.target.value === "" ? null : Math.min(500, Math.max(0, Math.round(Number(e.target.value)))) })}
-                />
-              </Field>
-              <p className="text-xs text-muted">{t("traceStudio.col.xpPerStepNote", { xp: ScoringAPI.current().xpPerLevel })}</p>
               <p className="text-xs text-muted">{t("traceStudio.col.publicNote")}</p>
             </Section>
           </div>

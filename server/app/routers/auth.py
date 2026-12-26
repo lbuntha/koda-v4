@@ -327,6 +327,15 @@ def _is_unconfirmed(user: dict) -> bool:
     return "emailVerifiedAt" in user and user["emailVerifiedAt"] is None
 
 
+def _is_unproved(user: dict) -> bool:
+    """Nobody has shown this address is theirs, however old the account is.
+
+    The rule the mailer keeps (`email_notify.send`): an older account may sign
+    in, but gets no email until its address is confirmed, so it has to be told.
+    """
+    return user.get("emailVerifiedAt") is None
+
+
 def _account_facts(birth_year: int | None, country: str | None) -> dict:
     """What sign-up learned about the person, without writing blanks."""
     return {k: v for k, v in {"birthYear": birth_year, "country": country}.items() if v is not None}
@@ -490,7 +499,7 @@ async def resend_verification(
     user = await users.by_email(db, body.email)
     if not user or user.get("status", "active") == "suspended":
         return
-    if not _is_unconfirmed(user):
+    if not _is_unproved(user):
         return
     await _send_verification(db, user)
 
@@ -711,7 +720,7 @@ async def reset_password(body: ResetIn, db: Db, request: Request) -> None:
     # Single use, and spent whether or not anything below it succeeds.
     await users.clear_reset_token(db, user["_id"])
     # The link reached the mailbox, which is all a confirmation link proves.
-    if _is_unconfirmed(user):
+    if _is_unproved(user):
         await users.confirm_email(db, user["_id"])
     await devices.revoke_all_for_user(db, user["_id"])
 
@@ -834,7 +843,7 @@ async def me(p: CurrentPrincipal, db: Db) -> MeOut:
         learnerName=learner["displayName"] if learner else None,
         learnerBirthYear=learner.get("birthYear") if learner else None,
         country=user.get("country") if user else None,
-        emailVerified=not (user and _is_unconfirmed(user)),
+        emailVerified=not (user and _is_unproved(user)),
         permissions=(
             p.permissions
             if p.permissions is not None

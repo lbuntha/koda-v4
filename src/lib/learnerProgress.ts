@@ -1,21 +1,20 @@
 import type { TopicCategory, UserProgress } from "../types";
 import { DAILY_GOAL_DEFAULT, DailyGoalAPI } from "./dailyGoal";
-import { levelFromXp } from "./level";
 import { learnerId as deviceLearnerId } from "./learning/learningLog";
 import { SessionAPI, SyncEngine, storageKeyFor } from "./sync";
-import { XpLedger } from "./xpLedger";
+import { CoinLedger } from "./coinLedger";
 
 /**
  * The learner's own progress, kept on this device.
  *
  * Everything else already survived a reload — skill settings, the scoring
- * rates, store listings — while the child's XP and stars did not, because they
+ * rates, store listings — while the child's stars did not, because they
  * were plain React state seeded with demo values. So a round played yesterday
  * left no trace, which is the one thing that makes testing a change confusing.
  *
  * One record per *learner*, not per device. That distinction is the whole point
  * of `recordKey`: a family tablet is used by each child in turn, and while both
- * read one key the second child to sign in opened the app to the first one's XP
+ * read one key the second child to sign in opened the app to the first one's stars
  * and streak — then saved it back up under their own name, so the mix-up
  * reached the server and every other device. Whose record this is comes from
  * the session, because that is the only thing that knows which child is here.
@@ -40,8 +39,6 @@ const levelsKey = (): string => storageKeyFor("levels", currentLearnerId())!;
 
 /** A learner who has done nothing yet. */
 export const EMPTY_PROGRESS: UserProgress = {
-  xp: 0,
-  level: 1,
   streakDays: 0,
   longestStreak: 0,
   lastStreakDay: null,
@@ -67,13 +64,12 @@ export const EMPTY_PROGRESS: UserProgress = {
       ] as TopicCategory[]
     ).map((t) => [t, 0]),
   ) as Record<TopicCategory, number>,
-  recentBadges: [],
 };
 
 const read = <T,>(key: string, fallback: T): T => {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? ({ ...fallback, ...JSON.parse(raw) } as T) : fallback;
+    return { ...fallback, ...(raw ? JSON.parse(raw) : {}) } as T;
   } catch {
     return fallback;
   }
@@ -92,7 +88,7 @@ const write = (key: string, value: unknown): void => {
  * The record a device kept before records were per-learner, claimed once.
  *
  * Only a learner reading claims it, and only if that learner has no record of
- * their own yet — the device's existing XP and stars belong to the child who
+ * their own yet — the device's existing stars belong to the child who
  * earned them, and handing a copy to every child who signs in afterwards would
  * turn one real record into several false ones. The legacy key is removed as it
  * is claimed, so the claim happens exactly once.
@@ -122,30 +118,28 @@ export const loadProgress = (): UserProgress => {
   const key = progressKey();
   claimLegacy(LEGACY_PROGRESS_KEY, key);
   const stored = read(key, EMPTY_PROGRESS);
-  // XP is the ledger's sum over every device (`xpLedger.ts`); the record's copy
-  // is only a mirror for whatever still reads the raw document.
-  const xp = XpLedger.total(currentLearnerId());
-  return {
-    ...stored,
-    xp,
-    dailyGoal: DailyGoalAPI.for(currentLearnerId()),
-    // Read from XP rather than trusted: the stored copy is a mirror, and every
-    // record written before levels were derived holds a stale 1.
-    level: levelFromXp(xp),
-  };
+  // Records from before 2026-12-26 still carry figures Koda no longer has.
+  for (const retired of ["xp", "level", "xpLedger", "recentBadges"]) delete (stored as unknown as Record<string, unknown>)[retired];
+  return { ...stored, dailyGoal: DailyGoalAPI.for(currentLearnerId()) };
+};
+
+/**
+ * What this learner's own record says about earlier study, on any device: the
+ * days known, and whether they have ever studied. A new phone has no learning
+ * log, so this is how Koda knows a child is not new.
+ */
+export const studiedBefore = (learner: string): { days: string[]; ever: boolean } => {
+  const record = read(storageKeyFor("progress", learner)!, EMPTY_PROGRESS);
+  const days = [...CoinLedger.activeDays(learner), ...(record.lastPracticeDay ? [record.lastPracticeDay] : [])];
+  return { days, ever: days.length > 0 || record.problemsSolved > 0 };
 };
 
 export const saveProgress = (p: UserProgress): void => {
   const learner = currentLearnerId();
-  // The mirror is kept correct on the way out too, so the server's copy and
-  // anything reading the raw document agree with what the app shows.
-  // `xpLedger` tells the server this XP is a display copy of the counters, which
-  // it replaces with its own sum — a device's copy is never the truth any more.
-  const record = { ...p, level: levelFromXp(p.xp), xpLedger: true };
-  write(storageKeyFor("progress", learner)!, record);
+  write(storageKeyFor("progress", learner)!, p);
   // Keyed by learner, and merged rather than overwritten on the server: two
-  // devices playing the same child must never subtract XP from each other.
-  SyncEngine.recordDoc("progress", learner, record as unknown as Record<string, unknown>, {
+  // devices playing the same child must never take work off each other.
+  SyncEngine.recordDoc("progress", learner, p as unknown as Record<string, unknown>, {
     learnerId: learner,
   });
 };
@@ -183,12 +177,9 @@ export const subscribeLearnerRecord = (cb: () => void): (() => void) => {
   // a goal set here (which raises no storage event, the browser only tells
   // other tabs) and one pulled from the device a parent set it on.
   const stopGoal = DailyGoalAPI.subscribe(cb);
-  // XP from another device (or this one) lands in the ledger, not the record.
-  const stopXp = XpLedger.subscribe(cb);
   return () => {
     window.removeEventListener("storage", onStorage);
     stopGoal();
-    stopXp();
   };
 };
 

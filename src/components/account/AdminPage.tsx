@@ -14,7 +14,6 @@ import { CITY_SOUNDS_SETTING } from "../../lib/citySounds";
 import { SCENES_SETTING } from "../../lib/music";
 import { FREE_OFFER_SETTING } from "../../lib/freeOffer";
 import { ApiKeysPanel } from "./ApiKeysPanel";
-import { BadgesPage } from "./BadgesPage";
 import { BillingPage } from "./BillingPage";
 import { ScoringPage } from "./ScoringPage";
 import { ShopAdminPanel } from "./ShopAdminPanel";
@@ -476,12 +475,12 @@ export const SystemPanel: React.FC<{
 
 const TeachingLibrary = React.lazy(() => import("./TeachingLibrary").then(m => ({ default: m.TeachingLibrary })));
 
-type AdminTab = "teaching" | "scoring" | "shop" | "badges" | "billing" | "keys" | "discovery" | "rebus" | "owners" | "system";
+type AdminTab = "teaching" | "scoring" | "shop" | "billing" | "keys" | "discovery" | "rebus" | "owners" | "system";
 
 /**
  * What runs Koda, rather than what a family uses it with.
  *
- * The XP rates, the badges, the plans and the deployment switchboard all share
+ * The star rule, the coins, the plans and the deployment switchboard all share
  * one property: they are decided once, by whoever runs the service or owns the
  * family, and everybody else lives with the result. Preferences are the
  * opposite — one person's screen, one person's sound — so they stayed behind on
@@ -489,7 +488,7 @@ type AdminTab = "teaching" | "scoring" | "shop" | "badges" | "billing" | "keys" 
  *
  * Each tab still carries its own right, and the strip is built from what this
  * account may actually change: an owner who has never been granted
- * `system:write` sees Scoring and Badges and no Billing, and never learns the
+ * `system:write` sees Scoring and no Billing, and never learns the
  * others exist.
  */
 export const AdminPage: React.FC<{
@@ -509,15 +508,14 @@ export const AdminPage: React.FC<{
    * an empty strip.
    */
   // All four on one right, because all four are now one job: what every family
-  // on this deployment gets. Scoring and Badges used to be a family owner's and
-  // were gated on `scoring:write`; they became the deployment's, and the route
+  // on this deployment gets. Scoring used to be a family owner's and
+  // was gated on `scoring:write`; it became the deployment's, and the route
   // that saves them asks for `system:write` — so a strip that offered them on
   // the old right would draw an editable page whose saves quietly failed.
   const tabs = can("system:write")
     ? [
-        { id: "scoring", label: translate("admin.adminPage.scoringXp") },
+        { id: "scoring", label: translate("admin.adminPage.scoring") },
         { id: "shop", label: translate("admin.shop.tab") },
-        { id: "badges", label: translate("admin.adminPage.badges") },
         { id: "billing", label: translate("admin.adminPage.billing") },
         { id: "keys", label: translate("admin.adminPage.apiKeys") },
         { id: "teaching", label: translate("teachingLibrary.title") },
@@ -545,7 +543,7 @@ export const AdminPage: React.FC<{
       <NoAccess
         title={translate("admin.adminPage.admin")}
         permission="system:write"
-        what={translate("admin.adminPage.rewardsBadgesPlansAndDeploymentControls")}
+        what={translate("admin.adminPage.rewardsPlansAndDeploymentControls")}
       />
     );
   }
@@ -584,9 +582,6 @@ export const AdminPage: React.FC<{
         ) : (
           <ShopAdminPanel />
         ))}
-      <div hidden={active !== "badges"}>
-        <BadgesPage embedded />
-      </div>
       <div hidden={active !== "billing"}>
         <BillingPage embedded />
       </div>

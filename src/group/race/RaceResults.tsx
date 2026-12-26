@@ -2,7 +2,7 @@
  * The end of a race: the podium, everyone's place, and (for the host) race again.
  *
  * Places are by questions right first time. What the child earned is not
- * here: XP and stars came from their own round, on the card they have just
+ * here: stars and coins came from their own round, on the card they have just
  * seen, the same as playing alone — winning adds nothing, losing takes nothing.
  */
 
@@ -71,7 +71,7 @@ export const RaceResults: React.FC<RaceResultsProps> = ({ room, busy = false, er
         </ol>
       )}
 
-      <p className={themeSystem.flash("info")}>{t("race.ownXp")}</p>
+      <p className={themeSystem.flash("info")}>{t("race.ownStars")}</p>
 
       {error && (
         <p role="alert" className={themeSystem.flash("error")}>

@@ -249,7 +249,8 @@ export interface LessonCompletedEvent extends LearningEventBase {
   supportsUsed: number;
   durationMs: number;
   stars?: number;
-  xpEarned?: number;
+  /** Practice that earns no coins: a replay, or past a game's daily limit. */
+  unpaid?: boolean;
   /**
    * What the round proved, for work measured on a ladder rather than a score —
    * Koda Trace's "can write" (`canDo`), a check-up passed, or `learned`.

@@ -9,8 +9,8 @@
  *
  * Two halves, deliberately separate:
  *
- *   - `StreakAPI` — the rule, editable by an owner from Scoring & XP and
- *     shared by the whole family, like the XP rates it sits beside.
+ *   - `StreakAPI` — the rule, editable by an owner from Admin and
+ *     shared by the whole family, like the star rule it sits beside.
  *   - the pure functions — what a practice does to a learner's record, and what
  *     that record reads as today. No storage, no clock of their own; both are
  *     handed the config and the time, which is what makes a streak that breaks
@@ -332,7 +332,7 @@ export const observeStreak = (
  * Rolling the day over and crediting the streak are the same decision, taken
  * once, from the same day key.
  *
- * Returns the record unchanged in shape, so a caller may spread its own XP and
+ * Returns the record unchanged in shape, so a caller may spread its own stars and
  * problem count on top.
  */
 export const applyPractice = (

@@ -129,14 +129,14 @@ describe("the practice screen", () => {
     expect(onMastered).toHaveBeenCalledTimes(1);
   });
 
-  it("gives the skills' stars and XP: scoreRound over first-try answers, not the meter's points", async () => {
+  it("gives the skills' stars: scoreRound over first-try answers, not the meter's points", async () => {
     const { onMastered } = play({ ui: "en" });
     for (const right of [true, true, false, true, true, false, true, true, true, true, true]) {
       answer(right);
       await next();
     }
     const want = scoreRound({ correctFirstTry: 9, total: 11 });
-    expect(onMastered).toHaveBeenCalledWith({ stars: want.stars, xp: want.xp, mistakes: 2 });
+    expect(onMastered).toHaveBeenCalledWith({ stars: want.stars, mistakes: 2 });
     const done = LearningLog.all({ skillId: KHMER_PATH_SKILL_ID }).find((e) => e.type === "lesson_completed");
     expect(done).toBeTruthy();
   });

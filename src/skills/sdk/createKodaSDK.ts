@@ -43,7 +43,6 @@ export interface SkillDefaults {
  * accidentally depend on.
  */
 export interface KodaHost {
-  awardXp(amount: number): void;
   completeSkill(result: SkillResult): void;
   getSnapshot(): LearnerSnapshot;
   theme: "light" | "dark";
@@ -284,9 +283,6 @@ export function createKodaSDK(
     },
 
     progress: {
-      async awardXp(amount: number) {
-        host.awardXp(amount);
-      },
       async complete(result: SkillResult) {
         host.completeSkill(result);
       },

@@ -2,7 +2,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { StatisticsModal } from "./StatisticsModal";
-import { AchievementsModal } from "./AchievementsModal";
 import { NavShortcuts } from "../NavShortcuts";
 
 vi.mock("../../utils/audio", () => ({ playSound: vi.fn() }));
@@ -21,8 +20,6 @@ describe("StatisticsModal", () => {
           updatedAt: null,
           dayStreak: 5,
           longestStreak: 10,
-          totalXp: 120,
-          level: 2,
           starsEarned: 14,
           lessonsMastered: 8,
           lessonsAvailable: 284,
@@ -30,7 +27,6 @@ describe("StatisticsModal", () => {
           dailySolved: 2,
           topThreeFinishes: 1,
           league: "Bronze",
-          badges: [],
           childrenCount: 0,
           codesWaiting: 0,
           permissionsCount: 0,
@@ -44,52 +40,17 @@ describe("StatisticsModal", () => {
     expect(screen.getByText("2 / 4")).toBeTruthy();
     expect(screen.getByText("Course progress")).toBeTruthy();
     expect(screen.getByText("8 / 284")).toBeTruthy();
-    expect(screen.getByText("120 XP")).toBeTruthy();
+    expect(screen.getByText("Stars earned")).toBeTruthy();
   });
 });
 
-describe("AchievementsModal", () => {
-  it("renders badge shelf when open", () => {
-    render(
-      <AchievementsModal
-        isOpen={true}
-        onClose={vi.fn()}
-        stats={{
-          source: "recorded",
-          updatedAt: null,
-          dayStreak: 1,
-          longestStreak: 2,
-          totalXp: 80,
-          level: 1,
-          starsEarned: 6,
-          lessonsMastered: 2,
-          lessonsAvailable: 284,
-          dailyGoal: 4,
-          dailySolved: 0,
-          topThreeFinishes: 0,
-          league: null,
-          badges: [],
-          childrenCount: 0,
-          codesWaiting: 0,
-          permissionsCount: 0,
-        }}
-      />
-    );
-
-    expect(screen.getAllByText("Achievements").length).toBeGreaterThan(0);
-    expect(screen.getByText("Badges won, and the next one to get")).toBeTruthy();
-    // At 80 XP, "First Steps" (50 XP threshold) is earned
-    expect(screen.getByText("First Steps")).toBeTruthy();
-  });
-});
-
-describe("NavShortcuts with Statistics and Achievements", () => {
-  it("renders Profile, Statistics, and Achievements tiles", () => {
+describe("NavShortcuts", () => {
+  it("renders the Profile and Statistics tiles, and no badges", () => {
     render(<NavShortcuts activeTab="settings" onSelectTab={vi.fn()} />);
 
     expect(screen.getByRole("button", { name: "Profile" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Statistics" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Achievements" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Achievements" })).toBeNull();
   });
 
   it("opens Statistics modal when Statistics tile is clicked", () => {
@@ -98,13 +59,5 @@ describe("NavShortcuts with Statistics and Achievements", () => {
     expect(screen.queryByText("Today")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Statistics" }));
     expect(screen.getByText("Today")).toBeTruthy();
-  });
-
-  it("opens Achievements modal when Achievements tile is clicked", () => {
-    render(<NavShortcuts activeTab="settings" onSelectTab={vi.fn()} />);
-
-    expect(screen.queryByText("Badges won, and the next one to get")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Achievements" }));
-    expect(screen.getByText("Badges won, and the next one to get")).toBeTruthy();
   });
 });

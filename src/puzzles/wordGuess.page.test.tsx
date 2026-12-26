@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SCORING_DEFAULTS } from "../lib/scoring";
 import { puzzleDay } from "./day";
 import { dailySnapshot, resetDailyForTests, todaysPuzzle } from "./store";
 
@@ -21,8 +20,7 @@ function todaysWord(level: number) {
 
 describe("Word Guess", () => {
   it("explains how to play first, and lets a child type a guess and check it", () => {
-    const award = vi.fn();
-    render(<WordGuessPage onExit={() => undefined} onAwardXp={award} />);
+    render(<WordGuessPage onExit={() => undefined} />);
     fireEvent.click(screen.getByRole("button", { name: /English/ }));
     expect(screen.getByText(/How to play/, { selector: "h2,h3" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Got it/ }));
@@ -33,8 +31,6 @@ describe("Word Guess", () => {
     for (const key of [...word.data.word, "Enter"]) act(() => void fireEvent.keyDown(window, { key }));
     expect(screen.getByText("Wow, first try!")).toBeTruthy();
     expect(screen.getAllByText(new RegExp(`^${word.data.word}$`, "i")).length).toBeGreaterThan(0);
-    // Three stars: one word is a quick round, half a lesson's XP (Settings' default here).
-    expect(award).toHaveBeenCalledWith(SCORING_DEFAULTS.xpPerLevel / 2);
     expect(screen.queryByRole("button", { name: /Check/ })).toBeNull();
   });
 

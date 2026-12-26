@@ -3,7 +3,7 @@
 A card belongs to one City place (or the street signs): a fact, a question
 with 2 to 4 choices, or a small thing to try. Its words are one text per
 language code; which languages are needed comes from `content.languages`.
-Cards never pay coins, XP, minutes or a plan step (the SC4 credit rule).
+Cards never pay coins, minutes or a plan step (the SC4 credit rule).
 """
 
 from __future__ import annotations

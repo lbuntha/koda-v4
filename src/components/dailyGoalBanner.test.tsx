@@ -25,8 +25,6 @@ const today = (): string => {
 
 const learner = (patch: Partial<import("../types").UserProgress> = {}) =>
   ({
-    xp: 0,
-    level: 1,
     streakDays: 0,
     longestStreak: 0,
     lastStreakDay: null,
@@ -36,7 +34,6 @@ const learner = (patch: Partial<import("../types").UserProgress> = {}) =>
     dailySolved: 0,
     unlockedSkills: [],
     masteryByTopic: {},
-    recentBadges: [],
     ...patch,
   }) as import("../types").UserProgress;
 

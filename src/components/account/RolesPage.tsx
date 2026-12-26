@@ -70,7 +70,7 @@ const LABELS: Record<string, { area: string; label: string }> = {
   // Split out of `settings:write`, and worded as the consequence rather than
   // the act: "change scoring" sounds like a preference, which is exactly the
   // misreading that put it in Settings in the first place.
-  "scoring:write": { area: "Rewards", get label() { return translate("admin.rolesPage.rePriceXpAndStarsAnd"); } },
+  "scoring:write": { area: "Rewards", get label() { return translate("admin.rolesPage.setStarsAndCoins"); } },
   // Listed so the page does not go quiet about a right it can see in the
   // matrix, and worded so nobody expects a checkbox to grant it: it is a
   // platform right, and `effective_permissions` strips it from every grant.

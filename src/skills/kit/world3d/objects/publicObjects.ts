@@ -10,7 +10,7 @@ import type { Seat } from "../activities/activities";
  *
  * The credit rule is the point. Resting and playing are free and count for
  * nothing; reading a sign leaves only a private "discovered" mark. No object
- * gives coins, XP, study minutes or a plan step: those come from real lessons.
+ * gives coins, study minutes or a plan step: those come from real lessons.
  */
 export type PublicObjectKind = "bench" | "sign" | "garden" | "playground";
 

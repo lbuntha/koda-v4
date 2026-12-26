@@ -40,8 +40,8 @@ it("uses the completed round and checks the current learner and study gate again
       activityRef={current.activity}
       level={current.levelNumber}
       lesson={{ lessonId: current.id, conceptKey: current.conceptKey! }}
-      snapshot={{ xp: 0, level: 1, streakDays: 0, problemsSolved: 0, dailyGoal: 5, dailySolved: 0 }}
-      onAwardXp={vi.fn()} onComplete={vi.fn()} onExit={vi.fn()}
+      snapshot={{ streakDays: 0, problemsSolved: 0, dailyGoal: 5, dailySolved: 0 }}
+      onComplete={vi.fn()} onExit={vi.fn()}
       onStartLesson={start} timeUp={() => closed}
     />,
   );

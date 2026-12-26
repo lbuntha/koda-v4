@@ -1,7 +1,7 @@
 import { companionLine, type CompanionMoment } from "../../lib/companion";
 import type { DailyMission } from "../../lib/missions";
 import React, { useId, useState } from "react";
-import { Check, ChevronDown, ChevronUp, Play, Shuffle, Zap } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Play, Shuffle } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
 import { formatNumber, useT } from "../../lib/i18n";
 import { STEP_MINUTES, type PlanStep, type PlanStepKind, type TodayPlan } from "../../lib/todayPlan";
@@ -58,8 +58,6 @@ export interface TodayPlanCardProps {
   onStart(step: PlanStep): void;
   /** The run so far, for the cheer line. Weeks are left out: "3 days" must not mean three weeks. */
   streak?: { count: number; cadence: "daily" | "weekly" };
-  /** XP earned today. Hidden at 0 so the card never opens on a zero. */
-  xpToday?: number;
   /** The welcome-back alert above is already saying it: the card's line moves on to the next thing. */
   welcomeShown?: boolean;
   /** Swap a book, tracing or colouring step the child does not want for the next pick. Steps get no Swap without it. */
@@ -147,7 +145,7 @@ export function planMessage(
   return null;
 }
 
-export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encouragement, savingGoal, mission, remainingMinutes, lessonLabel, onStart, streak, xpToday = 0, welcomeShown = false, onSwap, canSwap, more, look = "card" }) => {
+export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encouragement, savingGoal, mission, remainingMinutes, lessonLabel, onStart, streak, welcomeShown = false, onSwap, canSwap, more, look = "card" }) => {
   const { t, language } = useT();
   const glass = look === "glass";
   const listId = useId();
@@ -194,15 +192,6 @@ export const TodayPlanCard: React.FC<TodayPlanCardProps> = ({ plan, done, encour
           {remainingMinutes != null && (
             <span className="text-xs font-semibold text-muted">{t("routine.left", { count: remainingMinutes })}</span>
           )}
-          {xpToday > 0 ? (
-            <span
-              data-testid="xp-today"
-              className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-black text-violet-700 tabular-nums dark:bg-violet-950 dark:text-violet-300"
-            >
-              <Zap aria-hidden className="h-3.5 w-3.5 fill-current" />
-              {t("todayPlan.xpToday", { xp: String(xpToday) })}
-            </span>
-          ) : null}
         </div>
       </div>
 

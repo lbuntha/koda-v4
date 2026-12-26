@@ -18,7 +18,8 @@ export interface LeaderboardRow {
   isYou: boolean;
   nickname: string;
   avatarSeed: string | null;
-  weeklyXp: number;
+  /** Stars earned since Monday: each lesson's best of each day. */
+  weeklyStars: number;
 }
 
 export interface WeeklyLeaderboard {

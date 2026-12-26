@@ -36,8 +36,6 @@ export type SkillAction = SkillActionLog["actionType"];
 /** Read-only copy of learner state. A copy, never live app state — live state
  *  cannot cross a process boundary if a skill is ever sandboxed. */
 export interface LearnerSnapshot {
-  xp: number;
-  level: number;
   streakDays: number;
   /**
    * Whether `streakDays` counts days or weeks.
@@ -58,7 +56,6 @@ export interface LearnerSnapshot {
 export interface SkillResult {
   levelNumber: number;
   stars: number;
-  xpEarned: number;
   accuracy?: number;
 }
 
@@ -114,16 +111,15 @@ export interface KodaSDK {
     isEnabled(): boolean;
   };
 
-  /* Learner progress. XP is a host API — a skill reports what was earned and
-     never owns the running total, because it is shared across all skills. */
+  /* Learner progress. A skill reports how a round went and never owns the
+     record, because it is shared across all skills. */
   progress: {
-    awardXp(amount: number): Promise<void>;
     complete(result: SkillResult): Promise<void>;
     snapshot(): Promise<LearnerSnapshot>;
     /**
      * What the learner should do next, decided from the learning log.
      *
-     * A host API for the same reason XP is one: the answer depends on every
+     * A host API for the same reason coins are one: the answer depends on every
      * skill installed, not just this one, so a skill is in no position to
      * compute it — and the recommendation may well be to leave this skill.
      * Returns undefined when telemetry is off (a preview) or nothing is known.
@@ -185,7 +181,7 @@ export interface KodaSDK {
     /** Call when a hint, replay or reveal is taken. */
     supportUsed(support: SupportKind, hintLevel?: number, teaching?: TeachingUse): void;
     /** Call when the round finishes. Rollups are computed here. */
-    completeLesson(extras?: { stars?: number; xpEarned?: number }): { coinsEarned: number; challenge?: RoundChallenge } | void;
+    completeLesson(extras?: { stars?: number }): { coinsEarned: number; challenge?: RoundChallenge } | void;
     /** Call when the learner leaves mid-round. */
     abandonLesson(): void;
   };
@@ -266,11 +262,7 @@ export interface ActivityLesson {
   /**
    * Position in the course.
    *
-   * A *lesson* number, and the chrome says so. It used to be shown as "Level 7",
-   * which collided with the learner's XP level — the finish screen ended up
-   * saying "Level 11!" (XP) directly above "Level 1 · Count the Row" (lesson),
-   * two different numbers under one word. "Level" now only ever means the XP
-   * one, the way Home already uses it.
+   * A *lesson* number, and the chrome says so.
    */
   levelNumber: number;
   /** Learner-facing position inside this skill. */

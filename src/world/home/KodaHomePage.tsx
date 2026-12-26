@@ -126,7 +126,7 @@ export function KodaHomePage({ title, backLabel, online, learner, lessonTitle, p
   pauseSuggestions?: boolean;
   /** Without it the room is the child's Home: no Back, and Plain view (when given) instead. */
   onBack?: () => void;
-  /** The app's coins, XP and bell, at the top left (the room is the child's whole screen). */
+  /** The app's coins and bell, at the top left (the room is the child's whole screen). */
   status?(openPanel: (id: string) => void): React.ReactNode;
   /** The app's pop-ups `status` opens. */
   panels?: readonly RoomPanel[];

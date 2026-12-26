@@ -11,7 +11,7 @@ import { ApiError, SessionAPI, accessToken, request } from "./sync";
  *
  * `source` says whether anything has measured them yet. Until the feature that
  * writes them exists, every row is the seeded sample and says `"placeholder"`,
- * which is what the page badges — a sample number that looks measured is worse
+ * which the page can say — a sample number that looks measured is worse
  * than no number.
  */
 
@@ -21,10 +21,8 @@ export interface ProfileStats {
 
   /* Learner figures. */
   dayStreak: number;
-  /** The best run ever. What a streak badge is measured against. */
+  /** The best run ever. */
   longestStreak: number;
-  totalXp: number;
-  level: number;
   starsEarned: number;
   lessonsMastered: number;
   lessonsAvailable: number;
@@ -32,7 +30,6 @@ export interface ProfileStats {
   dailySolved: number;
   topThreeFinishes: number;
   league: string | null;
-  badges: string[];
 
   /* Family figures, for the parent reading. */
   childrenCount: number;
@@ -54,8 +51,6 @@ export const EMPTY_STATS: ProfileStats = {
   updatedAt: null,
   dayStreak: 0,
   longestStreak: 0,
-  totalXp: 0,
-  level: 1,
   starsEarned: 0,
   lessonsMastered: 0,
   lessonsAvailable: 0,
@@ -63,7 +58,6 @@ export const EMPTY_STATS: ProfileStats = {
   dailySolved: 0,
   topThreeFinishes: 0,
   league: null,
-  badges: [],
   childrenCount: 0,
   codesWaiting: 0,
   permissionsCount: 0,
@@ -176,15 +170,11 @@ export async function recordProfileStats(
 export interface LearnerFigures {
   dayStreak: number;
   longestStreak: number;
-  totalXp: number;
-  level: number;
   starsEarned: number;
   lessonsMastered: number;
   lessonsAvailable: number;
   dailyGoal: number;
   dailySolved: number;
-  /** Ids of the badges earned, resolved to names by whoever prints them. */
-  badges: string[];
 }
 
 /**
@@ -192,14 +182,13 @@ export interface LearnerFigures {
  *
  * The profile does not read the tablet it is opened on; it reads one row per
  * subject, which is what gives a statistic an owner and a history. That row was
- * seeded and never written, so a child with 188 XP on Home opened their own
- * profile to a sample zero and a badge admitting it. This is the writer that
+ * seeded and never written, so a child with 188 stars on Home opened their own
+ * profile to a sample zero. This is the writer that
  * was missing.
  *
  * Every figure sent here has something real behind it — the streak as the rule
- * currently reads it, XP and level from the learner's record, stars and mastered
- * lessons from the levels they have finished, badges from the family's rules
- * measured against all of it. The two the row still carries with no feature
+ * currently reads it, stars and mastered lessons from the levels they have
+ * finished. The two the row still carries with no feature
  * behind them, `league` and `topThreeFinishes`, are deliberately left alone
  * rather than filled with a plausible number.
  *

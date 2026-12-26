@@ -37,8 +37,6 @@ export interface FakeKoda {
   actions: { action: SkillAction; detail: string; level?: number; step?: number }[];
   /** Results handed to `progress.complete`. */
   completed: SkillResult[];
-  /** Total XP awarded through `progress.awardXp`. */
-  xpAwarded: number;
   /** End every line `holdSpeech` is holding, as a finished clip would. */
   finishSpeaking(): void;
   reset(): void;
@@ -74,8 +72,6 @@ export interface FakeKodaOptions {
 }
 
 const EMPTY_SNAPSHOT: LearnerSnapshot = {
-  xp: 0,
-  level: 1,
   streakDays: 0,
   problemsSolved: 0,
   dailyGoal: 5,
@@ -86,7 +82,6 @@ export function createFakeKoda(options: FakeKodaOptions = {}): FakeKoda {
   const calls: RecordedCall[] = [];
   const actions: FakeKoda["actions"] = [];
   const completed: SkillResult[] = [];
-  let xpAwarded = 0;
   /** Resolvers for lines still being "spoken" under `holdSpeech`. */
   const speaking: (() => void)[] = [];
 
@@ -132,10 +127,6 @@ export function createFakeKoda(options: FakeKodaOptions = {}): FakeKoda {
     },
 
     progress: {
-      awardXp: async (amount: number) => {
-        record("progress.awardXp", amount);
-        xpAwarded += amount;
-      },
       complete: async (result: SkillResult) => {
         record("progress.complete", result);
         completed.push(result);
@@ -192,9 +183,6 @@ export function createFakeKoda(options: FakeKodaOptions = {}): FakeKoda {
     calls,
     actions,
     completed,
-    get xpAwarded() {
-      return xpAwarded;
-    },
     only: (name: string) => calls.filter((c) => c.name === name),
     count: (name: string) => calls.filter((c) => c.name === name).length,
     finishSpeaking: () => {
@@ -204,7 +192,6 @@ export function createFakeKoda(options: FakeKodaOptions = {}): FakeKoda {
       calls.length = 0;
       actions.length = 0;
       completed.length = 0;
-      xpAwarded = 0;
       speaking.splice(0).forEach((resolve) => resolve());
     },
   };

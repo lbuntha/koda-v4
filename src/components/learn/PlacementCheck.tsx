@@ -24,10 +24,10 @@ import {
  * from each of up to three lessons, picked by a binary search over the path,
  * with no hints and no "together" (practice rules) — this is the child alone,
  * the way IXL's diagnostic is. Nothing here is a lesson played: it runs as a
- * preview, so no XP, no coins, no stars and nothing in the learning log. Only
+ * preview, so no coins, no stars and nothing in the learning log. Only
  * the start it finds is kept (`savePlacement`), and only when the child agrees.
  */
-const SNAPSHOT = { xp: 0, level: 1, streakDays: 0, problemsSolved: 0, dailyGoal: 0, dailySolved: 0 };
+const SNAPSHOT = { streakDays: 0, problemsSolved: 0, dailyGoal: 0, dailySolved: 0 };
 
 export interface PlacementCheckProps {
   skillId: string;
@@ -125,7 +125,6 @@ export const PlacementCheck: React.FC<PlacementCheckProps> = ({ skillId, lessons
               totalLessons: pathPosition(lesson).total,
             }}
             onExit={onClose}
-            onAwardXp={() => {}}
             onComplete={(result) => finishProbe(result.accuracy)}
           />
         </div>

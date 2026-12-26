@@ -6,7 +6,6 @@ import { CITY_ACTIVITIES } from "./activities";
 import { KodaCityPage } from "./KodaCityPage";
 import { resetCityCards } from "./cityCardsStore";
 import { CoinLedger } from "../../lib/coinLedger";
-import { XpLedger } from "../../lib/xpLedger";
 
 const webgl = vi.hoisted(() => ({ on: false }));
 /* SC10-03: the child's sign-up country, laid over the real session hook. */
@@ -130,7 +129,7 @@ describe("Koda City", () => {
     expect(screen.getByText("មិនទាន់ត្រូវទេ។ សាកម្ដងទៀត!")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "បាទ/ចាស" }));
     expect(screen.getByText("ត្រូវហើយ!")).toBeTruthy();
-    // Optional and unpaid: Go in is still there, and no coins or XP moved.
+    // Optional and unpaid: Go in is still there, and no coins moved.
     expect(screen.getByRole("button", { name: "ចូល" })).toBeTruthy();
     expect(CoinLedger.balance("")).toBe(0);
     PreferencesAPI.update({ language: "en" });
@@ -157,13 +156,12 @@ describe("Koda City", () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it("offers a permitted School visit once and gives no coins or XP for the City actions", async () => {
+  it("offers a permitted School visit once and gives no coins for the City actions", async () => {
     const onStudy = vi.fn();
     const onOpen = vi.fn();
     const seen = new Set<string>();
     const learner = "school-visitor";
     const coins = CoinLedger.balance(learner);
-    const xp = XpLedger.total(learner);
     const online = {
       enabled: true,
       connection: "ready" as const,
@@ -180,7 +178,6 @@ describe("Koda City", () => {
     expect(onOpen).toHaveBeenCalledWith({ kind: "learn" }, "school");
     expect(online.publish.mock.calls.map(([state]) => state.state)).toEqual(["walking", "arrived", "entered"]);
     expect(CoinLedger.balance(learner)).toBe(coins);
-    expect(XpLedger.total(learner)).toBe(xp);
     first.unmount();
     render(page());
     expect(screen.queryByText("Mango is at School. Go too?")).toBeNull();

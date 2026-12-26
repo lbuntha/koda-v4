@@ -90,9 +90,10 @@ export class RebusRecorder {
     else this.tracker.answered({ questionId: outcome.puzzle.id, correct: false, given: reasonOf(outcome) });
   }
 
-  complete(stars: number, xpEarned: number) {
+  /** `replay`: every puzzle was played before, so it is recorded and pays no coins. */
+  complete(stars: number, replay = false) {
     if (!this.open) return;
-    this.tracker.completeLesson({ stars, xpEarned });
+    this.tracker.completeLesson({ stars, ...(replay && { unpaid: true }) });
     this.open = false;
   }
 

@@ -4,7 +4,7 @@ import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMem
 import { createPortal } from "react-dom";
 import { LANG_KEY, readLang } from "./lang";
 import { readPickFrom, useTodayContext } from "../components/learn/useToday";
-import { ArrowLeft, BookOpen, Check, ChevronDown, Globe, RotateCcw, Search, Star, Volume2, X, Zap } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronDown, Globe, RotateCcw, Search, Star, Volume2, X } from "lucide-react";
 import { LetterWheel } from "../components/wheel/LetterWheel";
 import { ScoringAPI } from "../lib/scoring";
 import { bookAges, noteFor, type Language, type Passage } from "./data/passage";
@@ -19,7 +19,7 @@ import { BookRecorder } from "./learning";
 import { Picture } from "./Picture";
 import { isPhoto } from "./photos";
 import { LibraryProgress, type BookProgress } from "./progress";
-import { OPTIONAL_PARTS, PARTS, notesQuiz, isFirstTry, minutesToRead, parentSummary, quizOf, rereadSentence, reward, tally, wordsToPractise, type Outcome, type QuizItem } from "./session";
+import { OPTIONAL_PARTS, PARTS, notesQuiz, isFirstTry, minutesToRead, parentSummary, quizOf, rereadSentence, starsForBook, tally, wordsToPractise, type Outcome, type QuizItem } from "./session";
 import { playBookRecording, stop } from "./voice";
 import { prefetchBook } from "./clips";
 import { prefetchPhotos } from "./photos";
@@ -71,20 +71,17 @@ export function finishUnasked(book: Passage): void {
   playSound("pop");
 }
 
-/** A book finished with its questions: kept as done, and paid once. The same wherever it was read. */
-export function finishBook(book: Passage, outcomes: readonly Outcome[], onAwardXp?: (xp: number) => void): { stars: number; xp: number } {
+/** A book finished with its questions: kept as done, with its stars. The same wherever it was read. */
+export function finishBook(book: Passage, outcomes: readonly Outcome[]): number {
   const quiz = quizOf(book);
-  const r = reward(outcomes, quiz.length, ScoringAPI.current(), book.xp);
+  const stars = starsForBook(outcomes, quiz.length, ScoringAPI.current());
   const firstTry = tally(outcomes, quiz).reduce((n, part) => n + part.firstTry, 0);
-  LibraryProgress.set(book.id, { stage: "done", rev: book.rev, firstTry, total: quiz.length, stars: r.stars });
-  if (r.xp > 0) onAwardXp?.(r.xp);
+  LibraryProgress.set(book.id, { stage: "done", rev: book.rev, firstTry, total: quiz.length, stars });
   ActivityDone.announce();
-  return { stars: r.stars, xp: r.xp };
+  return stars;
 }
 
 export interface LibraryPageProps {
-  /** Paid once, when a book is finished. The host owns the total. */
-  onAwardXp?(amount: number): void;
   /** Lets the app shell give the reader the phone screen on mobile. */
   onReaderChange?(open: boolean): void;
   /** Whether a book is open at all (its page, the reader, the quiz, the results) — the phone hides its tab bar then. */
@@ -97,12 +94,12 @@ export interface LibraryPageProps {
   onOpened?(): void;
 }
 
-export function LibraryPage({ onAwardXp, onReaderChange, onBookChange, embedded = false, openBookId, onOpened }: LibraryPageProps) {
+export function LibraryPage({ onReaderChange, onBookChange, embedded = false, openBookId, onOpened }: LibraryPageProps) {
   const [screen, setScreen] = useState<Screen>("catalog");
   const [bookId, setBookId] = useState<string | null>(null);
   const [lang, setLangState] = useState<Language>(readLang);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
-  const [earned, setEarned] = useState<{ stars: number; xp: number } | null>(null);
+  const [earned, setEarned] = useState(0);
   const shelf = useShelf();
   const book = shelf.find((p) => p.id === bookId) ?? null;
   // What "Next story" opens: the next book in this language not yet finished.
@@ -186,13 +183,13 @@ export function LibraryPage({ onAwardXp, onReaderChange, onBookChange, embedded 
           onLeave={() => go("book")}
           onFinish={(result) => {
             setOutcomes(result);
-            setEarned(finishBook(book, result, onAwardXp));
+            setEarned(finishBook(book, result));
             go("results");
           }}
         />
       )}
       {book && screen === "results" && (
-        <Results book={book} outcomes={outcomes} earned={earned} next={nextStory} onNext={open} onShelf={() => go("catalog")} onAgain={() => go("read")} />
+        <Results book={book} outcomes={outcomes} stars={earned} next={nextStory} onNext={open} onShelf={() => go("catalog")} onAgain={() => go("read")} />
       )}
     </div>
   );
@@ -202,7 +199,7 @@ export function LibraryPage({ onAwardXp, onReaderChange, onBookChange, embedded 
  * An author's test run of a book that may not be published yet.
  *
  * The same reader, quiz and results a child gets, with nothing kept: no progress,
- * no XP, and the learning log told "preview", which keeps it out of every child's
+ * and the learning log told "preview", which keeps it out of every child's
  * record.
  */
 export function BookPreview({ book, onExit, pageControls }: { book: Passage; onExit(): void; pageControls?: (page: ReaderPage | null) => ReactNode }) {
@@ -217,7 +214,7 @@ export function BookPreview({ book, onExit, pageControls }: { book: Passage; onE
       </p>
       {screen === "read" && <Reader book={book} preview pageControls={pageControls} onBack={onExit} onReady={() => (quizOf(book).length ? setScreen("quiz") : onExit())} />}
       {screen === "quiz" && <Quiz book={book} preview onLeave={onExit} onFinish={(o) => { setOutcomes(o); setScreen("results"); }} />}
-      {screen === "results" && <Results book={book} outcomes={outcomes} earned={null} onShelf={onExit} onAgain={() => setScreen("read")} />}
+      {screen === "results" && <Results book={book} outcomes={outcomes} onShelf={onExit} onAgain={() => setScreen("read")} />}
       {screen === "read" && book.sourceCredit && <BookCredits book={book} />}
     </div>
   );
@@ -786,8 +783,7 @@ export function Quiz({ book, onLeave, onFinish, preview = false }: { book: Passa
     if (i + 1 < quiz.length) setI(i + 1);
     else {
       finished.current = true;
-      const r = reward(done, quiz.length, ScoringAPI.current(), book.xp);
-      recorder.complete(r.stars, r.xp);
+      recorder.complete(starsForBook(done, quiz.length, ScoringAPI.current()));
       onFinish(done);
     }
   };
@@ -1292,12 +1288,14 @@ function WordForming({ traced }: { traced: readonly string[] }) {
 
 /**
  * The end of a book: first, plainly, that it is finished — a banner in the
- * book's own colour with its cover, the stars and the XP — then how each part
+ * book's own colour with its cover, and the stars — then how each part
  * went, the words worth practising, and what to do next. The parent's summary
  * is there for a grown-up to open, not in the child's way.
  */
-export function Results({ book, outcomes, earned, next, onNext, onShelf, onAgain, shelfLabel }: {
-  book: Passage; outcomes: Outcome[]; earned: { stars: number; xp: number } | null;
+export function Results({ book, outcomes, stars = 0, next, onNext, onShelf, onAgain, shelfLabel }: {
+  book: Passage; outcomes: Outcome[];
+  /** 1 to 3, or none for an author's test run. */
+  stars?: number;
   /** The next story in this language not yet finished, if there is one. */
   next?: Passage | null; onNext?(id: string): void;
   onShelf(): void; onAgain(): void;
@@ -1310,10 +1308,9 @@ export function Results({ book, outcomes, earned, next, onNext, onShelf, onAgain
   // Matching, opposites and reading are optional: a book shows only the parts it has.
   const parts = tally(outcomes, quiz).filter((part) => part.total > 0 || !OPTIONAL_PARTS.has(part.part));
   const need = wordsToPractise(outcomes);
-  const stars = earned?.stars ?? 0;
   const tone = COVER[book.category ?? ""] ?? "from-indigo-500 to-indigo-800";
   useEffect(() => {
-    if (earned) playSound("levelup");
+    if (stars) playSound("levelup");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on arrival
   const praise = stars === 3 ? "three" : stars === 2 ? "two" : "one";
 
@@ -1328,7 +1325,7 @@ export function Results({ book, outcomes, earned, next, onNext, onShelf, onAgain
           <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-3xl">
             {tNodes("library.results.finished", { title: <span className={kh(book)}>{book.title}</span> })}
           </h1>
-          {earned && (
+          {stars > 0 && (
             <>
               <div className="flex items-center gap-1.5" role="img" aria-label={tr("library.results.stars", { stars, total: 3 })}>
                 {[1, 2, 3].map((n) => (
@@ -1339,11 +1336,6 @@ export function Results({ book, outcomes, earned, next, onNext, onShelf, onAgain
                     <Star className={`h-9 w-9 sm:h-10 sm:w-10 ${n <= stars ? "fill-white text-white drop-shadow" : "text-white/40"}`} aria-hidden="true" />
                   </motion.span>
                 ))}
-                {earned.xp > 0 && (
-                  <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-extrabold text-ink">
-                    <Zap className="h-4 w-4 fill-indigo-600 text-indigo-600" aria-hidden="true" />+{earned.xp} XP
-                  </span>
-                )}
               </div>
               <p className="text-sm font-semibold text-white/90 sm:text-base">{tr(`library.results.praise.${praise}`)}</p>
             </>

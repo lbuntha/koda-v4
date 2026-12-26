@@ -58,7 +58,7 @@ export const MOBILE_TABS = ["home", "game", "family-billing", "settings"] as con
 
 /**
  * A learner's three places — Home, Learn, Friends — on the phone bar and the
- * laptop rail alike. Profile (their badges too) and Settings are behind the
+ * laptop rail alike. Profile and Settings are behind the
  * profile card, which is where a child expects "me" to be.
  */
 export const LEARNER_TABS = ["home", "game", "friends"] as const;
@@ -93,7 +93,7 @@ export const withoutLeaderboardBesideFriends = (items: NavItemConfig[]): NavItem
   items.some((item) => item.id === "friends") ? items.filter((item) => item.id !== "leaderboard") : items;
 
 /**
- * Entries that are now part of another page: books and tracing inside Learn, badges on Profile.
+ * Entries that are now part of another page: books and tracing inside Learn.
  *
  * The server prunes them on boot; this drops them from a menu cached before
  * that boot, so an offline device never shows a row that leads nowhere.

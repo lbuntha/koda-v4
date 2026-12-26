@@ -11,9 +11,9 @@ import { playAnswerSound } from "./answerSound";
  * The round every skill plays, in one place.
  *
  * A round is the same shape everywhere: ask a question, take answers until one
- * is right, move on, and close out with stars and XP. Both skills wrote that by
+ * is right, move on, and close out with stars. Both skills wrote that by
  * hand and both got parts of it wrong — counting reported three stars from its
- * first correct answer, addition awarded no XP at all, and each fired the five
+ * first correct answer, addition gave no reward at all, and each fired the five
  * learning calls in its own order. None of those were hard bugs; they were the
  * cost of writing the same loop twice.
  *
@@ -214,7 +214,7 @@ export function useSkillRound({
   const clean = useRef<boolean[]>([]);
   /* Set once the round is scored. The last question's controls stay on screen
      under the result, and a tap there used to answer it again — finishing the
-     round, logging it and awarding its XP a second (third…) time. */
+     round, logging it and paying for it a second (third…) time. */
   const finishedRef = useRef(false);
   /** Callbacks read through a ref: a skill writes them as inline arrows, so
    *  depending on them directly would restart the round on every render. */
@@ -365,20 +365,17 @@ export function useSkillRound({
       if (resumable) PracticeProgressAPI.clear(levelNumber);
       // Close the log first: the host may unmount the activity the moment it
       // hears the result, and the round's own event would go with it.
-      const receipt = koda.learning.completeLesson({ stars: result.stars, xpEarned: result.xp });
+      const receipt = koda.learning.completeLesson({ stars: result.stars });
       koda.log(
-        "EARN_XP",
-        `Round finished: ${result.stars} stars, +${result.xp} XP`,
+        "FINISH_ROUND",
+        `Round finished: ${result.stars} stars`,
         levelNumber,
         totalQuestions,
       );
-      // XP reaches the learner only through the SDK. `onComplete` records it.
-      void koda.progress.awardXp(result.xp);
       setScore({ ...result, coinsEarned: receipt?.coinsEarned ?? 0, challenge: receipt?.challenge });
       fns.current.onComplete?.({
         levelNumber,
         stars: result.stars,
-        xpEarned: result.xp,
         accuracy: correctFirstTry / Math.max(1, totalQuestions),
       });
     },

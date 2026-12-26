@@ -40,7 +40,7 @@ function Picture({ q, label }: { q: GardenQuestion; label: string }) {
 /**
  * SC4-03: a minute's practice at a flower bed. Three questions, a step harder
  * each time; a wrong answer only asks to count again. Practice only: it gives
- * no coins, XP or minutes, and is never a plan step.
+ * no coins and no minutes, and is never a plan step.
  */
 export function GardenPractice({ onClose, random }: { onClose(): void; random?: () => number }) {
   const { t } = useT();

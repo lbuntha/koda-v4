@@ -11,7 +11,6 @@ import {
 } from "../../lib/profileStats";
 import { getCourseLessons } from "../../curriculum";
 import { loadProgress } from "../../lib/learnerProgress";
-import { levelFromXp } from "../../lib/level";
 import { useAudienceViewer } from "../../skills/viewer";
 import { useStreakOn } from "../../lib/streak";
 
@@ -59,7 +58,7 @@ export const StatisticsModal: React.FC<StatisticsModalProps> = ({
   /*
    * The stored row first, then this device's own record.
    *
-   * `loadProgress` is a real fallback: it reads the learner's XP and streak from
+   * `loadProgress` is a real fallback: it reads the learner's streak from
    * storage and resolves the goal through `DailyGoalAPI`, so nothing below has
    * to invent a number. The two that did invent one — a course of 284 lessons
    * with 2 of them mastered — printed a reading rather than a default: a learner
@@ -71,10 +70,7 @@ export const StatisticsModal: React.FC<StatisticsModalProps> = ({
    * with nothing recorded has mastered none of it, and says so.
    */
   const local = loadProgress();
-  const xp = stats.totalXp || local.xp || 0;
   const streak = stats.dayStreak || local.streakDays || 0;
-  // From XP, never the stored figure: a level is a reading of XP, and a row written under an older rule must not outlive it.
-  const level = levelFromXp(xp);
   const dailyGoal = stats.dailyGoal || local.dailyGoal;
   const dailySolved = stats.dailySolved || 0;
   const courseDone = stats.lessonsMastered || 0;
@@ -162,14 +158,9 @@ export const StatisticsModal: React.FC<StatisticsModalProps> = ({
             />
           )}
           <UIStatTile
-            icon={<UIArtIcon id="points" className="h-6 w-6" />}
-            value={t("progress.xp", { xp })}
-            label={t("stats.totalXp")}
-          />
-          <UIStatTile
             icon={<UIArtIcon id="trophy" className="h-6 w-6" />}
-            value={t("stats.level", { level })}
-            label={t("stats.currentLevel")}
+            value={`${courseDone}`}
+            label={t("home.lessonsMastered")}
             tone="success"
           />
           <UIStatTile

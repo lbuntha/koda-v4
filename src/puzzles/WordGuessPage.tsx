@@ -9,8 +9,6 @@
  */
 
 import { ActivityDone } from "../lib/streak";
-import { ScoringAPI, type ScoringConfig } from "../lib/scoring";
-import { QUICK_ROUND_SHARE } from "../lib/coins";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, Check, Flame, HelpCircle, House, Lightbulb, RotateCcw, SlidersHorizontal, Sparkles, Trophy, X } from "lucide-react";
 import { useT } from "../lib/i18n";
@@ -21,7 +19,7 @@ import { useAudienceViewer } from "../skills/viewer";
 import { UIButton, UISelect } from "../components/ui";
 import { puzzleDay } from "./day";
 import { WordGuessRecorder } from "./learning";
-import { dailyKey, liveStreak, practiceXpLeft, readPlay, saveDaily, savePractice, solvedIds, type GameRecord } from "./playStore";
+import { dailyKey, liveStreak, paidPracticeLeft, readPlay, saveDaily, savePractice, solvedIds, type GameRecord } from "./playStore";
 import { dailySnapshot, levelsFor, lineWords, practicePuzzle, refreshDaily, subscribeDaily, todaysPuzzle } from "./store";
 import { slotKey, type DailyPuzzle, type PuzzleCategory, type PuzzleLang } from "./types";
 import { CategoryIcon } from "./ui/categoryIcon";
@@ -73,37 +71,14 @@ function writePrefs(p: Prefs) {
   }
 }
 
-/**
- * Stars for a game, the way a lesson round earns them: solved in three
- * guesses or fewer is three stars, four or five is two, and the last guess —
- * or not solving it — is one, like finishing a hard round. Each hint used
- * takes a star off, as help does in a lesson, never below one.
- */
-export const starsFor = (won: boolean, guesses: number, hints = 0): 1 | 2 | 3 => {
-  const base = !won ? 1 : guesses <= 3 ? 3 : guesses <= MAX_GUESSES - 1 ? 2 : 1;
-  return Math.max(1, base - hints) as 1 | 2 | 3;
-};
-
-/**
- * XP for a game: the same stars-to-XP rule (and the same Settings) as every
- * lesson, book and Rebus round — but one word is a quick round, so it pays
- * `QUICK_ROUND_SHARE` of a lesson, as its coins do.
- */
-export const xpFor = (won: boolean, guesses: number, hints = 0, scoring: ScoringConfig = ScoringAPI.current()): number => {
-  const stars = starsFor(won, guesses, hints);
-  const share = stars === 3 ? 1 : stars === 2 ? scoring.twoStarShare : scoring.oneStarShare;
-  return Math.round(scoring.xpPerLevel * share * QUICK_ROUND_SHARE);
-};
-
 export interface WordGuessPageProps {
   onExit(): void;
-  onAwardXp?(xp: number): void;
   onDeepChange?(deep: boolean): void;
   /** Inside Discovery, under its chips: the shared place header, no Back of its own, the page's own left edge. */
   embedded?: boolean;
 }
 
-export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onAwardXp, onDeepChange, embedded = false }) => {
+export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onDeepChange, embedded = false }) => {
   const { t, language } = useT();
   const viewer = useAudienceViewer();
   const snap = useSyncExternalStore(subscribeDaily, dailySnapshot, dailySnapshot);
@@ -301,7 +276,6 @@ export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onAwardXp,
         day={today}
         keys={prefs.keys}
         onKeys={(k) => setPrefs({ keys: k })}
-        onAwardXp={onAwardXp}
         lineIds={lineIds}
         lastInRound={roundDone}
         onFinished={(won) => setRound((r) => (r.length >= roundSize ? [won] : [...r, won]))}
@@ -496,7 +470,6 @@ interface GameProps {
   day: string;
   keys: "easy" | "all";
   onKeys(k: "easy" | "all"): void;
-  onAwardXp?(xp: number): void;
   onNext(): void;
   /** The game ended this visit (not one reopened already finished). */
   onFinished?(won: boolean): void;
@@ -562,7 +535,6 @@ const Game: React.FC<GameProps> = ({
   day,
   keys,
   onKeys,
-  onAwardXp,
   onNext,
   onFinished,
   lastInRound = false,
@@ -592,8 +564,8 @@ const Game: React.FC<GameProps> = ({
     row.scrollIntoView?.({ behavior: "smooth", block: "end" });
   }, [rowsPlayed]);
   const [revealRow, setRevealRow] = useState(-1);
-  const [xp, setXp] = useState(0);
-  const [xpCapped, setXpCapped] = useState(false);
+  /** Practice past today's paid words: it still counts as learning, but pays no coins. */
+  const [unpaid, setUnpaid] = useState(false);
   /* Was this word already in the child's word book before this game? Read once, before the game can add it. */
   const [solvedBefore] = useState(() => solvedIds().has(puzzle.id));
   const recorder = useRef<WordGuessRecorder | null>(null);
@@ -644,12 +616,10 @@ const Game: React.FC<GameProps> = ({
     setTimeout(() => setRevealRow(-1), 120 * n + 500);
     if (daily) saveDaily(slot, day, next);
     if (over) {
-      const earned = daily || practiceXpLeft(day) > 0 ? xpFor(won, rows.length, game.hints) : 0;
-      setXpCapped(!daily && earned === 0);
-      setXp(earned);
-      onAwardXp?.(earned);
+      const past = !daily && paidPracticeLeft(day) === 0;
+      setUnpaid(past);
       onFinished?.(won);
-      recorder.current?.finish(won, rows.length, earned);
+      recorder.current?.finish(won, rows.length, past);
       // A finished game counts towards today's goal, like a lesson or a book.
       ActivityDone.announce();
       if (!daily) savePractice(next, day);
@@ -658,7 +628,7 @@ const Game: React.FC<GameProps> = ({
       playSound("pop");
       setNote(t(rows.length === MAX_GUESSES - 1 ? "wordGuess.lastTry" : "wordGuess.keepGoing"));
     }
-  }, [game, current, n, answer, daily, slot, day, onAwardXp, onFinished, puzzle.lang, t]);
+  }, [game, current, n, answer, daily, slot, day, onFinished, puzzle.lang, t]);
 
   // A real keyboard works too, for English.
   useEffect(() => {
@@ -761,8 +731,7 @@ const Game: React.FC<GameProps> = ({
             game={game}
             daily={daily}
             day={day}
-            xp={xp}
-            xpCapped={xpCapped}
+            unpaid={unpaid}
             book={{ solvedBefore, spelled: lineIds.filter((id) => solvedIds().has(id)).length, total: lineIds.length }}
             onNext={onNext}
             hideNext={lastInRound}

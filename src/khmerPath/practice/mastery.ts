@@ -2,7 +2,7 @@
  * Practice to mastery: the score a child fills to 100 at a stop, the order
  * questions come in, and the score kept on this device between visits.
  *
- * The meter's points are mastery, never XP: XP follows the skills' rule
+ * The meter's points are mastery. Stars follow the skills' rule
  * (`scoreRound` on first-try answers) when the stop is mastered.
  */
 

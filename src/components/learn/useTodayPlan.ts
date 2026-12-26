@@ -18,7 +18,6 @@ import { readPlanningProfile } from "../../lib/childProfile";
 import { LearningLog, localDayOf } from "../../lib/learning/learningLog";
 import { useStudyGate } from "../../lib/sessionTime";
 import { ChildSettingsAPI } from "../../lib/childSettings";
-import { XpToday } from "../../lib/xpToday";
 import { shelfBundles, useTodayPicks } from "./useToday";
 
 /**
@@ -60,7 +59,7 @@ export function useTodayPlan({ completedLevels, puzzle }: {
   const [, refresh] = React.useReducer((n: number) => n + 1, 0);
   React.useSyncExternalStore(TodaySkips.subscribe, TodaySkips.version, TodaySkips.version);
   React.useEffect(() => {
-    const offs = [LearningLog.subscribe(refresh), ChildSettingsAPI.subscribe(refresh), XpToday.subscribe(refresh), TodayPlanStore.subscribe(refresh)];
+    const offs = [LearningLog.subscribe(refresh), ChildSettingsAPI.subscribe(refresh), TodayPlanStore.subscribe(refresh)];
     return () => offs.forEach((off) => off());
   }, []);
 

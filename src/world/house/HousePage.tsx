@@ -7,7 +7,7 @@ import { GlassTopButton } from "../../skills/kit/world3d/ui/GlassTopButton";
 import { formatNumber, useT } from "../../lib/i18n";
 import { useCoinBalance } from "../../lib/coinLedger";
 import { ShopAPI, buyItem, ownedFurniture, useShop } from "../../lib/shop";
-import { HOUSE_ROOM_IDS, houseItemId, missingFor, type HouseRoomId } from "../../lib/houseParts";
+import { HOUSE_ROOM_IDS, houseItemId, missingFor, nextRoom, type HouseRoomId } from "../../lib/houseParts";
 import type { HouseAct, HouseGuest } from "../../lib/presence/houseVisits";
 import { onlineCount } from "../../lib/presence/useOnlinePresence";
 import { useLessonCounts } from "../../components/learn/useLessonCounts";
@@ -152,7 +152,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   const onlineNow = online ? onlineCount(online.friends) : 0;
 
   /* The next room to build: the first one not standing whose lower room stands. */
-  const next = HOUSE_ROOM_IDS.find((id) => !built.includes(id) && !missingFor(id, built)) ?? null;
+  const next = nextRoom(built);
   const priceOf = (id: HouseRoomId) => ShopAPI.item(houseItemId(id))?.price ?? 0;
 
   const toMode = (m: Mode) => {

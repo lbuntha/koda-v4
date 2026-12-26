@@ -40,10 +40,11 @@ export class WordGuessRecorder {
     if (this.open) this.tracker.supportUsed("hint", level);
   }
 
-  finish(won: boolean, guesses: number, xpEarned: number) {
+  /** `unpaid`: practice past today's paid words, recorded but worth no coins. */
+  finish(won: boolean, guesses: number, unpaid = false) {
     if (!this.open) return;
     this.tracker.answered({ questionId: this.puzzle.id, correct: won, given: won ? `solved in ${guesses}` : "not solved" });
-    this.tracker.completeLesson({ stars: won ? (guesses <= 3 ? 3 : guesses <= 5 ? 2 : 1) : 0, xpEarned });
+    this.tracker.completeLesson({ stars: won ? (guesses <= 3 ? 3 : guesses <= 5 ? 2 : 1) : 0, ...(unpaid && { unpaid }) });
     this.open = false;
   }
 

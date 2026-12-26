@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 
 import { PracticeRoundCompleteModal } from "./RoundCompleteModal";
@@ -8,8 +8,7 @@ import { PracticeRoundCompleteModal } from "./RoundCompleteModal";
  * The screen a child gets when a round ends.
  *
  * The rule behind the headline is pinned in `roundPraise.test.ts`; this is
- * about what actually reaches the screen — that the three figures a round pays
- * into are all drawn, that the level bar reads the learner's real position, and
+ * about what actually reaches the screen — that the figures behind a round are all drawn, and
  * that a mount with no standing at all still produces a usable screen rather
  * than a row of zeroes claiming a broken streak.
  */
@@ -22,21 +21,21 @@ const draw = (over: Partial<React.ComponentProps<typeof PracticeRoundCompleteMod
       levelNumber={7}
       levelTitle="Count the Row"
       stars={2}
-      xpWon={40}
+      coinsEarned={7}
       nextLevelNumber={8}
       onNextLevel={() => {}}
       onPracticeAgain={() => {}}
-      standing={{ xpAfter: 340, streakDays: 4, dailySolved: 2, dailyGoal: 5 }}
+      standing={{ streakDays: 4, dailySolved: 2, dailyGoal: 5 }}
       {...over}
     />,
   );
 
 describe("what the round was worth", () => {
-  it("shows the XP won, the streak and today's count against the goal", () => {
+  it("shows the coins won, the streak and today's count against the goal", () => {
     draw();
 
-    expect(screen.getByText("+40")).toBeTruthy();
-    expect(screen.getByText("XP earned")).toBeTruthy();
+    expect(screen.getByText("+7")).toBeTruthy();
+    expect(screen.getByText("Coins earned")).toBeTruthy();
     expect(screen.getByText("4")).toBeTruthy();
     expect(screen.getByText("days in a row")).toBeTruthy();
     expect(screen.getByText("2/5")).toBeTruthy();
@@ -44,59 +43,36 @@ describe("what the round was worth", () => {
 
   it("says week, not day, for a family whose flame counts weeks", () => {
     draw({
-      standing: { xpAfter: 340, streakDays: 2, cadence: "weekly", dailySolved: 1, dailyGoal: 5 },
+      standing: { streakDays: 2, cadence: "weekly", dailySolved: 1, dailyGoal: 5 },
     });
 
     expect(screen.getByText("weeks in a row")).toBeTruthy();
   });
 
-  it("draws the level bar where the learner actually stands", async () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false } as MediaQueryList);
-    draw({ standing: { xpAfter: 340, streakDays: 4, dailySolved: 2, dailyGoal: 5 } });
-
-    // 340 XP is Level 3 (300–599), forty into it, 260 short of Level 4. Named "XP
-    // Level" because "Lesson 7" is on the same card and the two numbers are not
-    // the same kind of thing.
-    expect(screen.getByText("XP Level 3")).toBeTruthy();
-    expect(screen.getByText("260 XP to Level 4")).toBeTruthy();
-    // "100 XP earns a level" used to sit under the bar as a third line. It was
-    // dropped for height when this card was compacted — Home's rail states the
-    // same rule under the same bar, and these two labels carry the scale.
-    expect(screen.queryByText("100 XP earns a level")).toBeNull();
-    const bar = screen.getByRole("progressbar", { name: /Level 3 progress/ });
-    // It fills from where the learner stood before the round (300, the start
-    // of Level 3) to where they stand now, so the XP is seen going in.
-    expect(bar.getAttribute("aria-valuenow")).toBe("0");
-    await waitFor(() => expect(bar.getAttribute("aria-valuenow")).toBe("40"));
-    // Level 3 is 300 XP wide: each level needs 100 more than the last.
-    expect(bar.getAttribute("aria-valuemax")).toBe("300");
-  });
-
-  it("starts part-filled when the round stayed inside one level", async () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: false } as MediaQueryList);
-    draw({ xpWon: 20, standing: { xpAfter: 370, streakDays: 1, dailySolved: 1, dailyGoal: 5 } });
-
-    const bar = screen.getByRole("progressbar", { name: /Level 3 progress/ });
-    expect(bar.getAttribute("aria-valuenow")).toBe("50");
-    await waitFor(() => expect(bar.getAttribute("aria-valuenow")).toBe("70"));
-    expect(screen.getByText("1")).toBeTruthy();
-    expect(screen.getByText("day in a row")).toBeTruthy();
-  });
-
   it("still draws a complete screen when the host answered with nothing", () => {
     draw({ standing: undefined });
 
-    // No invented streak, no level bar claiming Level 1 of nothing — but the
+    // No invented streak, — but the
     // round's own reward, the stars and the buttons are all still there.
-    expect(screen.getByText("+40")).toBeTruthy();
+    expect(screen.getByText("+7")).toBeTruthy();
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.getByText(/Count the Row/)).toBeTruthy();
   });
 
-  it("shows the final XP immediately with reduced motion", () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
-    draw();
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("40");
+});
+
+describe("a skill the child can now do", () => {
+  const mastery = { value: 100, from: 90, stage: "mastered" as const, label: "Cardinality" };
+
+  it("celebrates it once, by the lesson's own name", () => {
+    draw({ mastery });
+    expect(screen.getByRole("dialog", { name: "I can do it!" })).toBeTruthy();
+    expect(screen.getByTestId("now-mastered").textContent).toBe("Count the Row");
+  });
+
+  it("says nothing new when the child could already do it", () => {
+    draw({ mastery: { ...mastery, from: 100 } });
+    expect(screen.queryByTestId("now-mastered")).toBeNull();
   });
 });
 
@@ -130,23 +106,22 @@ describe("stars and coins", () => {
 });
 
 describe("the headline names what happened", () => {
-  it("calls out the level a round carried the learner into", () => {
-    draw({ standing: { xpAfter: 620, streakDays: 4, dailySolved: 2, dailyGoal: 5 } });
-
-    expect(screen.getByText("XP Level 4!")).toBeTruthy();
-    expect(screen.getByText("New level")).toBeTruthy();
-  });
-
   it("calls out a perfect round", () => {
     draw({ perfect: true, stars: 3 });
 
     expect(screen.getByText("Every single one!")).toBeTruthy();
+    expect(screen.queryByText("Great work!")).toBeNull();
+    const toggle = screen.getByRole("button", { name: "Progress" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(screen.getByText("2/5").closest("[hidden]")).toBeNull();
+    fireEvent.click(toggle);
+    expect(screen.getByText("2/5").closest("[hidden]")).toBeTruthy();
   });
 
   it("calls the course position a lesson, not a level", () => {
-    // "Level" on this card means the learner's XP level, which the bar below
-    // shows. The path position is a lesson, the way the skill page counts them
-    // ("5 of 15 lessons complete") — one word cannot mean both numbers.
+    // The path position is a lesson, the way the skill page counts them
+    // ("5 of 15 lessons complete").
     draw({ perfect: true, totalLessons: 15 });
 
     expect(screen.getByText("Lesson 7 of 15 · Count the Row")).toBeTruthy();
@@ -182,13 +157,6 @@ describe("the last lesson of a path", () => {
     expect(screen.getByText("Skill complete")).toBeTruthy();
     expect(screen.getByText("You finished every lesson!")).toBeTruthy();
     expect(screen.getByText("Lesson 15 of 15 · Count the Row")).toBeTruthy();
-  });
-
-  it("outranks a new level, which is the commoner thing", () => {
-    draw({ pathComplete: true, standing: { xpAfter: 620, streakDays: 4, dailySolved: 2, dailyGoal: 5 } });
-
-    expect(screen.getByText("You finished every lesson!")).toBeTruthy();
-    expect(screen.queryByText("XP Level 4!")).toBeNull();
   });
 
   it("offers practice as practice, not as the next lesson", () => {
@@ -298,7 +266,7 @@ describe("a skill that draws Koda and the stars itself", () => {
     expect(screen.getByTestId("scene").textContent).toBe("2 false Well done!");
     expect(document.querySelector(".round-results-mascot")).toBeNull();
     expect(document.querySelectorAll(".round-results-star")).toHaveLength(0);
-    expect(screen.getByText("+40")).toBeTruthy();
+    expect(screen.getByText("+7")).toBeTruthy();
     expect(screen.getByRole("button", { name: /^practice again$/i })).toBeTruthy();
   });
 

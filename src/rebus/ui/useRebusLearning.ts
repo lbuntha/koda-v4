@@ -1,9 +1,9 @@
 /**
- * Writes the round into the learning log, and pays out the XP, as it plays.
+ * Writes the round into the learning log as it plays.
  *
  * Watches the engine's state the way the sound hook does, so the log can
  * never disagree with what the child saw: each puzzle shown, each wrong try,
- * each hint, each ending. The round is paid once, when the summary is reached.
+ * each hint, each ending. The round is closed once, when the summary is reached.
  */
 
 import { ActivityDone } from "../../lib/streak";
@@ -18,19 +18,15 @@ import type { RebusRound } from "./useRebusRound";
 export interface RebusLearningOptions {
   category: CategoryId | "mixed" | null;
   ages: AgeRange | null;
-  /** Every puzzle in this round was played before: it still counts for stars and the log, but pays no XP. */
+  /** Every puzzle in this round was played before: it still counts for stars and the log, but pays no coins. */
   replay?: boolean;
-  /** Called once per finished round with the XP it earned. */
-  onAwardXp?(xp: number): void;
 }
 
 /** What the finished round earned, or null while it is still going. */
-export const useRebusLearning = ({ state }: RebusRound, { category, ages, replay = false, onAwardXp }: RebusLearningOptions): RebusReward | null => {
+export const useRebusLearning = ({ state }: RebusRound, { category, ages, replay = false }: RebusLearningOptions): RebusReward | null => {
   const recorder = useRef<RebusRecorder | null>(null);
   const seen = useRef<{ index: number; wrong: number; hints: number; phase: string; config: unknown }>({ index: -1, wrong: 0, hints: 0, phase: "", config: null });
   const [earned, setEarned] = useState<RebusReward | null>(null);
-  const award = useRef(onAwardXp);
-  award.current = onAwardXp;
   const isReplay = useRef(replay);
   isReplay.current = replay;
 
@@ -69,12 +65,8 @@ export const useRebusLearning = ({ state }: RebusRound, { category, ages, replay
       for (let i = prev.hints; i < run.hints.length; i++) rec.hint(i + 1);
       rec.settle(state.last);
     } else if (phase === "done" && prev.phase !== "done") {
-      // The deployment's stars and shares, with the owner's XP for a perfect round when one is set.
-      const scoring = ScoringAPI.current();
-      const paid = rebusReward(state.outcomes, { ...scoring, xpPerLevel: state.config.settings.xpPerRound ?? scoring.xpPerLevel });
-      const reward = isReplay.current ? { ...paid, xp: 0 } : paid;
-      rec.complete(reward.stars, reward.xp);
-      if (reward.xp > 0) award.current?.(reward.xp);
+      const reward = rebusReward(state.outcomes, ScoringAPI.current());
+      rec.complete(reward.stars, isReplay.current);
       ActivityDone.announce();
       setEarned(reward);
     }

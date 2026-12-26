@@ -2,9 +2,9 @@
  * The coin rule: what learning pays in coins, and what a streak freeze costs.
  *
  * Coins are the one thing a child spends (docs/superpowers/specs/
- * 2026-12-07-gamification-design.md). XP is never spent; coins are earned beside
- * it, from the same stars — a round pays `perRound × star share`, with the star
- * shares owned by `scoring.ts` — so one Admin page tunes both.
+ * 2026-12-07-gamification-design.md). They are earned from stars: a round pays
+ * `perRound × star share`, with the star shares owned by `scoring.ts`, so one
+ * Admin page tunes both.
  *
  * Same shape as `streak.ts` and `scoring.ts`: kept on this device under its own
  * key, saved for the whole deployment through `saveDeploymentRule("coins")`, and
@@ -21,7 +21,7 @@ import { saveDeploymentRule } from "./deploymentRules";
 export interface CoinsConfig {
   /** Whether coins are counted and shown at all. */
   enabled: boolean;
-  /** Coins a finished round pays at three stars; fewer stars pay the XP star shares. */
+  /** Coins a finished round pays at three stars; fewer stars pay their share. */
   perRound: number;
   /** Share paid for a round below the child's learning grade, or one already mastered. */
   belowGradeShare: number;
@@ -39,8 +39,6 @@ export interface CoinsConfig {
   planDone: number;
   /** Bonus for the first finished round of the day. */
   firstRound: number;
-  /** Prize the first time a badge is earned. */
-  newBadge: number;
   /** Group play: each correct answer. */
   groupCorrect: number;
   /** Group play: everyone who finishes the room. */
@@ -68,7 +66,6 @@ export const COINS_DEFAULTS: CoinsConfig = {
   dailyCap: 120,
   planDone: 20,
   firstRound: 5,
-  newBadge: 25,
   groupCorrect: 1,
   groupFinish: 5,
   streak3: 15,
@@ -112,7 +109,6 @@ export const sanitiseCoins = (raw: Partial<CoinsConfig>): CoinsConfig => {
     dailyCap: whole(raw.dailyCap, d.dailyCap, perRound, 2000),
     planDone: whole(raw.planDone, d.planDone, 0, 500),
     firstRound: whole(raw.firstRound, d.firstRound, 0, 100),
-    newBadge: whole(raw.newBadge, d.newBadge, 0, 500),
     groupCorrect: whole(raw.groupCorrect, d.groupCorrect, 0, 20),
     groupFinish: whole(raw.groupFinish, d.groupFinish, 0, 100),
     streak3: whole(raw.streak3, d.streak3, 0, 1000),
@@ -138,7 +134,7 @@ let config: CoinsConfig = load();
 const persist = () => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    // One answer for the deployment, like the XP rates beside it.
+    // One answer for the deployment, like the star rule beside it.
     void saveDeploymentRule("coins", config);
   } catch {
     // A blocked store costs this device the saved rule; the values still apply.
@@ -202,7 +198,7 @@ if (typeof window !== "undefined") {
 /** Where a lesson sits against the child's learning grade. */
 export type GradeFit = "below" | "at" | "above";
 
-/** The star shares XP already uses; coins use the same ones. */
+/** What fewer stars pay, as a share of a three-star round. */
 export interface StarShares {
   twoStarShare: number;
   oneStarShare: number;
@@ -215,7 +211,7 @@ const fitShare = (fit: GradeFit, c: CoinsConfig): number =>
   fit === "below" ? c.belowGradeShare : fit === "above" ? c.aboveGradeShare : 1;
 
 /**
- * Quick rounds pay this share of a lesson, in XP and in coins alike: a
+ * Quick rounds pay this share of a lesson: a
  * colour-only picture (Drawing) and one Word Guess word each take seconds where
  * a lesson takes minutes. Colouring a traced picture is that picture's last
  * step instead, and pays as one.
@@ -243,7 +239,6 @@ export interface DayExtras {
   planDone: boolean;
   /** The streak's length after today, to pay a 3/7/30-day prize. */
   streakDays: number;
-  newBadges: number;
 }
 
 export interface DayLine {
@@ -259,7 +254,7 @@ export interface DayResult {
   capped: number;
   /** True when the cap cut something. */
   hitCap: boolean;
-  bonuses: { firstRound: number; planDone: number; streak: number; badges: number; groupFinish: number };
+  bonuses: { firstRound: number; planDone: number; streak: number; groupFinish: number };
   total: number;
 }
 
@@ -288,9 +283,8 @@ export function simulateDay(activities: DayActivity[], extras: DayExtras, c: Coi
     firstRound: on && activities.length > 0 ? c.firstRound : 0,
     planDone: on && extras.planDone ? c.planDone : 0,
     streak: on ? prize : 0,
-    badges: on ? Math.max(0, extras.newBadges) * c.newBadge : 0,
     groupFinish,
   };
-  const extra = bonuses.firstRound + bonuses.planDone + bonuses.streak + bonuses.badges + bonuses.groupFinish;
+  const extra = bonuses.firstRound + bonuses.planDone + bonuses.streak + bonuses.groupFinish;
   return { lines, capped, hitCap: lines.some((l) => l.paid < l.coins), bonuses, total: capped + extra };
 }

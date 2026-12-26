@@ -8,7 +8,7 @@ identity. Missing state always means private.
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, computed_field, field_validator, model_validator
 
 from app.models.common import Model
 from app.services.sharing import CheersFrom, has_digit_run, is_picked
@@ -106,7 +106,13 @@ class LeaderboardRow(Model):
     is_you: bool = Field(alias="isYou")
     nickname: str
     avatar_seed: str | None = Field(default=None, alias="avatarSeed")
-    weekly_xp: int = Field(ge=0, alias="weeklyXp")
+    weekly_stars: int = Field(ge=0, alias="weeklyStars")
+
+    @computed_field(alias="weeklyXp")
+    @property
+    def weekly_xp(self) -> int:
+        """The old name, for app versions still open from before the star board (2026-12-26)."""
+        return self.weekly_stars
 
 
 class LeaderboardOut(Model):

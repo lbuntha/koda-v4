@@ -88,8 +88,8 @@ export class BookRecorder {
     this.tracker.supportUsed(kind, level);
   }
 
-  complete(stars: number, xpEarned: number) {
-    this.tracker.completeLesson({ stars, xpEarned });
+  complete(stars: number) {
+    this.tracker.completeLesson({ stars });
   }
 
   abandon() {

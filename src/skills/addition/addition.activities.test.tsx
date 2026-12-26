@@ -8,7 +8,7 @@ import { PracticeProgressAPI } from "../../lib/practiceProgress";
  *
  * The kit drives the round and asserts everything that is the same for every
  * skill: the lesson opens before the first question, every answer is reported,
- * the log closes once, XP is awarded once through the SDK, and a clean round is
+ * the log closes once, and a clean round is
  * three stars. All a skill writes is how a child answers correctly, because
  * only the skill knows what its buttons mean.
  *

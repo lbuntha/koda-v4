@@ -144,16 +144,13 @@ export async function expectStandardRound(
     await h.settle();
   }
 
-  // Closing the round: the log is closed, XP is awarded through the SDK, and
-  // the host is told once.
+  // Closing the round: the log is closed, and the host is
+  // told once.
   expect(h.koda.count("learning.completeLesson"), "round closed once").toBe(1);
-  expect(h.koda.count("progress.awardXp"), "XP awarded once").toBe(1);
   expect(h.results, "onComplete called once").toHaveLength(1);
 
   const [result] = h.results;
   expect(result.stars, "a clean round is three stars").toBe(3);
-  expect(result.xpEarned).toBeGreaterThan(0);
-  expect(h.koda.xpAwarded).toBe(result.xpEarned);
 
   return h;
 }

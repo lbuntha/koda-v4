@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { OBJECT_RULES, benchSeat, objectPickId, pickedObject, type PublicObject } from "./publicObjects";
 
 describe("public objects (SC4-00)", () => {
-  it("never pays coins, XP or plan progress: rest and play are free, a sign is a private mark", () => {
+  it("never pays coins or plan progress: rest and play are free, a sign is a private mark", () => {
     for (const rule of Object.values(OBJECT_RULES)) expect(["none", "discovered"]).toContain(rule.credit);
     expect(OBJECT_RULES.bench).toEqual({ action: "rest", credit: "none" });
     expect(OBJECT_RULES.playground.credit).toBe("none");

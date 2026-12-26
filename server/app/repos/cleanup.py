@@ -7,7 +7,7 @@ operator came here to be rid of.
 
 Per-family learning resets carry a generation, like the global one in
 `maintenance.py`: a tablet holding an old outbox would otherwise upload it on
-its next connection and put the erased XP straight back.
+its next connection and put the erased progress straight back.
 """
 
 from typing import Any
@@ -18,6 +18,7 @@ from app import painting_store
 from app.models.common import now
 from app.repos import notify_prefs, notify_schedule, paintings, push_tokens
 
+# `xpDevice` and `xpBaseline` are no longer written; clearing a family still clears the old ones.
 LEARNING_DOC_KINDS = ["progress", "levels", "xpDevice", "xpBaseline", "coinDevice"]
 
 
@@ -31,7 +32,7 @@ async def _ids(cursor, field: str = "_id") -> list[Any]:
 async def clear_family_learning(
     db: AsyncIOMotorDatabase, family_ids: list[str], actor_id: str
 ) -> dict[str, int]:
-    """XP, levels, mastery and the events behind them, for these families only."""
+    """Stars, mastery and the events behind them, for these families only."""
     if not family_ids:
         return {}
     # Generation first, for the same reason as the global reset: a device that

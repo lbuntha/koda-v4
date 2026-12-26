@@ -1,8 +1,9 @@
-"""Weekly leaderboard projection over private, append-only learning events.
+"""Weekly star board over private, append-only learning events.
 
-The client reports outcomes, not currency. XP is derived here from the same
-deployment scoring rules used by the app, so changing an ``xpEarned`` extra in
-a sync payload cannot buy a leaderboard position.
+The client reports outcomes, not rewards. Stars are worked out here from the
+answers, with the same star rule the app uses, so a device cannot claim its way
+up the board. A lesson counts once a day, at its best: learning more moves a
+child up, repeating one easy lesson does not.
 """
 
 import math
@@ -12,14 +13,9 @@ from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
-from app.services import xp_ledger
-
 
 @dataclass(frozen=True)
 class ScoringRules:
-    two_star_share: float = 0.7
-    one_star_share: float = 0.4
-    xp_per_level: int = 20
     three_star_at: float = 0.9
     two_star_at: float = 0.6
 
@@ -47,30 +43,12 @@ def sanitise_rules(raw: dict[str, Any] | None) -> ScoringRules:
     two_star_at = _clamp(
         _number(value.get("twoStarAt"), DEFAULT_RULES.two_star_at), 0, 1
     )
-    one_star_share = _clamp(
-        _number(value.get("oneStarShare"), DEFAULT_RULES.one_star_share), 0, 1
-    )
-    two_star_share = _clamp(
-        _number(value.get("twoStarShare"), DEFAULT_RULES.two_star_share),
-        one_star_share,
-        1,
-    )
-    xp_value = value.get("xpPerLevel", value.get("defaultLessonXp"))
-    xp_per_level = int(
-        _clamp(math.floor(_number(xp_value, DEFAULT_RULES.xp_per_level) + 0.5), 0, 500)
-    )
     three_star_at = _clamp(
         _number(value.get("threeStarAt"), DEFAULT_RULES.three_star_at),
         two_star_at,
         1,
     )
-    return ScoringRules(
-        two_star_share=two_star_share,
-        one_star_share=one_star_share,
-        xp_per_level=xp_per_level,
-        three_star_at=three_star_at,
-        two_star_at=two_star_at,
-    )
+    return ScoringRules(three_star_at=three_star_at, two_star_at=two_star_at)
 
 
 def week_bounds(at: datetime, tz_offset_minutes: int) -> tuple[date, date]:
@@ -82,83 +60,55 @@ def week_bounds(at: datetime, tz_offset_minutes: int) -> tuple[date, date]:
     return start, start + timedelta(days=6)
 
 
-def xp_for_event(event: dict[str, Any], rules: ScoringRules) -> int:
-    questions = event.get("questionsAnswered")
-    correct = event.get("correctFirstTry")
-    if isinstance(questions, bool) or not isinstance(questions, (int, float)):
-        return 0
-    if isinstance(correct, bool) or not isinstance(correct, (int, float)):
-        return 0
-    if not math.isfinite(float(questions)) or not math.isfinite(float(correct)):
-        return 0
-    total = max(0, int(questions))
-    if total == 0:
-        accuracy = 0
-    else:
-        accuracy = min(total, max(0, int(correct))) / total
-    if accuracy >= rules.three_star_at:
-        share = 1
-    elif accuracy >= rules.two_star_at:
-        share = rules.two_star_share
-    else:
-        share = rules.one_star_share
-    # JavaScript Math.round for a non-negative reward, rather than Python's
-    # ties-to-even round, keeps this projection identical to scoreRound.ts.
-    return math.floor(rules.xp_per_level * share + 0.5)
+def _finite(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-async def weekly_xp(
+def stars_for_event(event: dict[str, Any], rules: ScoringRules) -> int:
+    """The stars one finished lesson earned: 1 to 3, or 0 when nothing was answered or won."""
+    questions, correct = event.get("questionsAnswered"), event.get("correctFirstTry")
+    if not _finite(questions) or not _finite(correct) or int(questions) <= 0:
+        return 0
+    accuracy = min(int(questions), max(0, int(correct))) / int(questions)
+    stars = 3 if accuracy >= rules.three_star_at else 2 if accuracy >= rules.two_star_at else 1
+    # The app may know a round was worth less (a word not found). It can never claim more.
+    claimed = event.get("stars")
+    return min(stars, max(0, int(claimed))) if _finite(claimed) else stars
+
+
+async def weekly_stars(
     db: AsyncIOMotorDatabase,
     subjects: list[tuple[str, str]],
     start: date,
     end: date,
 ) -> dict[tuple[str, str], int]:
-    """Return totals keyed by ``(family id, learner id)`` for exact subjects."""
-    totals = {subject: 0 for subject in subjects}
+    """Stars earned in the week, keyed by ``(family id, learner id)`` for exact subjects."""
     if not subjects:
-        return totals
-    by_day: dict[tuple[str, str], dict[str, int]] = {}
-
+        return {}
     scoring = await db.defaults.find_one({"_id": "scoring"}, {"value": 1})
     rules = sanitise_rules(scoring.get("value") if scoring else None)
-    projection = {
-        "familyId": 1,
-        "learnerId": 1,
-        "questionsAnswered": 1,
-        "correctFirstTry": 1,
-    }
+    fields = (
+        "familyId", "learnerId", "localDay", "skillId", "lessonId",
+        "questionsAnswered", "correctFirstTry", "stars",
+    )
+    best: dict[tuple[str, str], dict[tuple[Any, ...], int]] = {subject: {} for subject in subjects}
     # Public boards can contain many learners. Chunk the exact tenant/learner
     # pairs so one large public opt-in set never creates an oversized Mongo
     # query document.
     for offset in range(0, len(subjects), 200):
         query = {
             "type": "lesson_completed",
+            "entry": {"$ne": "preview"},
             "localDay": {"$gte": start.isoformat(), "$lte": end.isoformat()},
             "$or": [
                 {"familyId": family_id, "learnerId": learner_id}
                 for family_id, learner_id in subjects[offset : offset + 200]
             ],
         }
-        projection["localDay"] = 1
-        async for event in db.events.find(query, projection):
-            key = (event.get("familyId"), event.get("learnerId"))
-            if key in totals:
-                by_day.setdefault(key, {})
-                day = str(event.get("localDay"))
-                by_day[key][day] = by_day[key].get(day, 0) + xp_for_event(event, rules)
-
-    # A learner on XP counters (``xp_ledger``) is counted from them: every XP
-    # they earned, on any device, offline or not — the same figures their profile
-    # adds up. Days before their counters began still come from lessons.
-    first, last = start.isoformat(), end.isoformat()
-    for key in subjects:
-        family_id, learner_id = key
-        since, ledger_days = await xp_ledger.day_totals(db, family_id, learner_id)
-        events_days = by_day.get(key, {})
-        days = set(events_days) | set(ledger_days)
-        totals[key] = sum(
-            (ledger_days.get(day, 0) if since and day >= since else events_days.get(day, 0))
-            for day in days
-            if first <= day <= last
-        )
-    return totals
+        async for event in db.events.find(query, dict.fromkeys(fields, 1)):
+            lessons = best.get((event.get("familyId"), event.get("learnerId")))
+            if lessons is None:
+                continue
+            lesson = (event.get("localDay"), event.get("skillId"), event.get("lessonId"))
+            lessons[lesson] = max(lessons.get(lesson, 0), stars_for_event(event, rules))
+    return {subject: sum(lessons.values()) for subject, lessons in best.items()}

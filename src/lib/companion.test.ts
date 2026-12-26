@@ -154,23 +154,23 @@ describe("leaving a lesson", () => {
 describe("relationship stages", () => {
   const yesterday = row(1, { localDay: "2026-12-15", ts: "2026-12-15T10:00:00Z" });
   const start = { ...input, done: [false], plan: { ...plan, steps: [plan.steps[1]] } };
-  const memory = (days: string[]) => companionMemory("mia", today, [], days);
+  const memory = (days: string[]) => companionMemory("mia", today, [], { days, ever: days.length > 0 });
 
   it("never fabricates a relationship from empty, future, preview or sibling records", () => {
     const history = [row(1), { ...yesterday, learnerId: "sam" }, { ...yesterday, entry: "preview" as const },
       { ...yesterday, questionsAnswered: 0 }];
-    expect(companionMemory("mia", today, history, ["2026-12-17", "invalid", today])).toEqual({
+    expect(companionMemory("mia", today, history, { days: ["2026-12-17", "invalid", today], ever: true })).toEqual({
       stage: "starting", activeDays: 0, daysAway: null,
     });
     expect(companionMoment({ ...start, history: [] })).toBeNull();
   });
 
-  it("says hello on a first day only when there is no XP anywhere (a new phone has no log)", () => {
-    expect(companionMemory("mia", today, [], [], 0)).toEqual({ stage: "starting", activeDays: 0, daysAway: null, firstDay: true });
-    expect(companionMemory("mia", today, [], [], 120).firstDay).toBeUndefined();
-    expect(companionMemory("mia", today, [], ["2026-12-15"], 0).firstDay).toBeUndefined();
-    expect(companionMoment({ ...start, history: [], memory: companionMemory("mia", today, [], [], 0) })?.kind).toBe("first");
-    expect(companionMoment({ ...start, history: [], memory: companionMemory("mia", today, [], [], 120) })).toBeNull();
+  it("says hello on a first day only when their record is empty (a new phone has no log)", () => {
+    expect(companionMemory("mia", today, [], { days: [], ever: false })).toEqual({ stage: "starting", activeDays: 0, daysAway: null, firstDay: true });
+    expect(companionMemory("mia", today, [], { days: [], ever: true }).firstDay).toBeUndefined();
+    expect(companionMemory("mia", today, [], { days: ["2026-12-15"], ever: true }).firstDay).toBeUndefined();
+    expect(companionMoment({ ...start, history: [], memory: companionMemory("mia", today, [], { days: [], ever: false }) })?.kind).toBe("first");
+    expect(companionMoment({ ...start, history: [], memory: companionMemory("mia", today, [], { days: [], ever: true }) })).toBeNull();
   });
 
   it("names only yesterday’s latest completed lesson, even with out-of-order events", () => {

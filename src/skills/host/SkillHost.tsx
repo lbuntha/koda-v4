@@ -28,7 +28,6 @@ export interface SkillHostProps {
   params?: Record<string, unknown>;
   level?: number;
   snapshot: LearnerSnapshot;
-  onAwardXp(amount: number): void;
   onComplete(result: SkillResult): void;
   onExit(): void;
   /**
@@ -121,7 +120,6 @@ export const SkillHost: React.FC<SkillHostProps> = ({
   params,
   level = 1,
   snapshot,
-  onAwardXp,
   onComplete,
   onExit,
   onGoHome,
@@ -198,7 +196,6 @@ export const SkillHost: React.FC<SkillHostProps> = ({
    * activity and always calls the current handlers.
    */
   const hostRef = useRef({
-    onAwardXp,
     onComplete,
     onExit,
     onGoHome,
@@ -208,12 +205,11 @@ export const SkillHost: React.FC<SkillHostProps> = ({
     viewer,
     race,
   });
-  hostRef.current = { onAwardXp, onComplete, onExit, onGoHome, onStartLesson, timeUp, snapshot, viewer, race };
+  hostRef.current = { onComplete, onExit, onGoHome, onStartLesson, timeUp, snapshot, viewer, race };
 
   const koda = useMemo(() => {
     const skillId = activityRef.split("/")[0] ?? "unknown";
     const host: KodaHost = {
-      awardXp: (amount) => hostRef.current.onAwardXp(amount),
       completeSkill: (result) => hostRef.current.onComplete(result),
       getSnapshot: () => hostRef.current.snapshot,
       theme,

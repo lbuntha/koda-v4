@@ -2,7 +2,7 @@ import React, { useState, useSyncExternalStore } from "react";
 import { FlaskConical, Plus, RotateCcw, X } from "lucide-react";
 
 import { ScoringAPI } from "../../lib/scoring";
-import { CoinsAPI, roundCoins, simulateDay, starShare, type DayActivity, type GradeFit } from "../../lib/coins";
+import { CoinsAPI, roundCoins, simulateDay, type DayActivity, type GradeFit } from "../../lib/coins";
 import { themeSystem } from "../../lib/themeSystem";
 import { translate } from "../../lib/i18n";
 import { UISectionHeader, UIToggle } from "../ui";
@@ -65,7 +65,7 @@ const EXAMPLE_DAY: DayActivity[] = [
 export const ScoringSimulator: React.FC = () => {
   useSyncExternalStore(ScoringAPI.subscribe, ScoringAPI.version);
   useSyncExternalStore(CoinsAPI.subscribe, CoinsAPI.version);
-  const xp = ScoringAPI.current();
+  const scoring = ScoringAPI.current();
   const coins = CoinsAPI.current();
 
   const [stars, setStars] = useState<1 | 2 | 3>(3);
@@ -73,7 +73,6 @@ export const ScoringSimulator: React.FC = () => {
   const [day, setDay] = useState<DayActivity[]>(EXAMPLE_DAY);
   const [planDone, setPlanDone] = useState(true);
   const [streakDays, setStreakDays] = useState(7);
-  const [newBadges, setNewBadges] = useState(0);
 
   const starOptions = [1, 2, 3].map((n) => ({ value: n as 1 | 2 | 3, label: "★".repeat(n) }));
   const fitOptions: { value: GradeFit; label: string }[] = [
@@ -81,10 +80,8 @@ export const ScoringSimulator: React.FC = () => {
     { value: "at", label: k("at") },
     { value: "above", label: k("above") },
   ];
-  const roundXp = (s: 1 | 2 | 3) => Math.round(xp.xpPerLevel * starShare(s, xp));
 
-  const result = simulateDay(day, { planDone, streakDays, newBadges }, coins, xp);
-  const dayXp = day.reduce((sum, a) => sum + (a.kind === "round" ? roundXp(a.stars) : 0), 0);
+  const result = simulateDay(day, { planDone, streakDays }, coins, scoring);
   const patch = (i: number, next: DayActivity) => setDay((d) => d.map((a, j) => (j === i ? next : a)));
   const remove = (i: number) => setDay((d) => d.filter((_, j) => j !== i));
 
@@ -92,7 +89,6 @@ export const ScoringSimulator: React.FC = () => {
     { label: k("firstRound"), value: result.bonuses.firstRound },
     { label: k("planDone"), value: result.bonuses.planDone },
     { label: k("streakPrize", { days: streakDays }), value: result.bonuses.streak },
-    { label: k("badges"), value: result.bonuses.badges },
     { label: k("groupFinish"), value: result.bonuses.groupFinish },
   ].filter((r) => r.value > 0);
 
@@ -112,9 +108,7 @@ export const ScoringSimulator: React.FC = () => {
           <Choice<GradeFit> label={k("lesson")} value={fit} options={fitOptions} onChange={setFit} />
         </div>
         <p className="text-2xl font-black text-ink tabular-nums" data-testid="sim-round">
-          +{roundXp(stars)} XP
-          <span className="mx-2 text-muted">·</span>
-          <span className="text-pink-600 dark:text-pink-400">{k("coinsN", { n: roundCoins(stars, fit, coins, xp) })}</span>
+          <span className="text-pink-600 dark:text-pink-400">{k("coinsN", { n: roundCoins(stars, fit, coins, scoring) })}</span>
         </p>
         {!coins.enabled && <p className="text-xs text-muted">{k("coinsOff")}</p>}
       </div>
@@ -193,7 +187,7 @@ export const ScoringSimulator: React.FC = () => {
           })}
         </ol>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-sm text-ink">
             {k("planDone")}
             <UIToggle checked={planDone} onChange={() => setPlanDone((v) => !v)} label={k("planDone")} />
@@ -201,10 +195,6 @@ export const ScoringSimulator: React.FC = () => {
           <label className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-sm text-ink">
             {k("streakToday")}
             <input type="number" min={1} max={60} value={streakDays} onChange={(e) => setStreakDays(Number(e.target.value) || 1)} className={themeSystem.field("sm", "w-20 text-base")} />
-          </label>
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-sm text-ink">
-            {k("newBadges")}
-            <input type="number" min={0} max={5} value={newBadges} onChange={(e) => setNewBadges(Number(e.target.value) || 0)} className={themeSystem.field("sm", "w-20 text-base")} />
           </label>
         </div>
 
@@ -223,11 +213,9 @@ export const ScoringSimulator: React.FC = () => {
           <div className="mt-2 flex flex-wrap justify-between gap-3 border-t border-line pt-2 text-base">
             <b>{k("total")}</b>
             <b className="tabular-nums">
-              {dayXp} XP <span className="mx-1 text-muted">·</span>
               <span className="text-pink-600 dark:text-pink-400">{k("coinsN", { n: result.total })}</span>
             </b>
           </div>
-          <p className="mt-1 text-xs text-muted">{k("xpNote")}</p>
         </div>
       </div>
     </section>

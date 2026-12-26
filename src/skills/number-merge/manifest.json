@@ -31,7 +31,7 @@
     {
       "id": "group_play",
       "name": "Play together",
-      "description": "Friends race the same lesson with the same questions. XP and stars still come from each child's own answers.",
+      "description": "Friends race the same lesson with the same questions. Stars and coins still come from each child's own answers.",
       "isEnabled": true,
       "tag": "Group"
     },

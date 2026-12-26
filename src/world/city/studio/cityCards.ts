@@ -6,7 +6,7 @@
  * A card belongs to one City place, or to the street signs: a fact, a
  * question with 2 to 4 choices, or a small thing to try. Its words are one
  * text per language code (src/lib/contentLanguages.ts), so a new language
- * needs no code change. Cards never pay coins, XP, minutes or a plan step
+ * needs no code change. Cards never pay coins, minutes or a plan step
  * (the SC4 credit rule), and nothing about them is written to a learner's
  * record: a phone keeps its own "seen" marks, by card id.
  */

@@ -54,7 +54,7 @@ describe("the learner's standing in the round bar", () => {
   it("lights the flame when the round that earned the day is scored", async () => {
     // The host records the practice as it hears the result, so the figures it
     // answers with change underneath the bar — which is the whole point.
-    const options: FakeKodaOptions = { snapshot: { streakDays: 0, xp: 0 } };
+    const options: FakeKodaOptions = { snapshot: { streakDays: 0 } };
     const koda = createFakeKoda(options).sdk;
 
     const draw = (score: RoundController["score"]) => (
@@ -73,8 +73,8 @@ describe("the learner's standing in the round bar", () => {
     const { rerender } = render(draw(null));
     await waitFor(() => expect(screen.getByLabelText("0 day streak")).toBeTruthy());
 
-    options.snapshot = { streakDays: 1, xp: 40 };
-    rerender(draw({ stars: 3, xp: 40, correctFirstTry: 5, total: 5 } as RoundController["score"]));
+    options.snapshot = { streakDays: 1 };
+    rerender(draw({ stars: 3, correctFirstTry: 5, total: 5 } as RoundController["score"]));
 
     await waitFor(() => expect(screen.getByLabelText("1 day streak")).toBeTruthy());
   });

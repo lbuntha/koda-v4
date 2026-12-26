@@ -60,6 +60,10 @@ PHRASES: dict[str, Any] = {
     "canWrite": "can now write {items}",
     "canDraw": "can now draw {items}",
     "readBooks": "read {books}",
+    # The weekly push's one piece of news. Each ends with its own space, so no news leaves no gap.
+    "newsMastered": "Now good at {items}. ",
+    "newsCanWrite": "Can now write {items}. ",
+    "newsReadBooks": "Read {items}. ",
 }
 
 

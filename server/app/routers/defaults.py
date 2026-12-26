@@ -1,4 +1,4 @@
-"""The deployment's reward rules: what a round pays, and what a badge takes.
+"""The deployment's reward rules: what a round pays, the streak, coins and the shop.
 
 Read by everybody, written by an operator. A child's device has to know what a
 star is worth before it can score a round, so the GET names no permission — and
@@ -25,7 +25,7 @@ CanOperate = Annotated[Principal, Depends(require("system:write"))]
 class RuleIn(Model):
     """Whatever the owning store's config looks like.
 
-    Deliberately untyped: `scoring.ts` and `badges.ts` already sanitise on read,
+    Deliberately untyped: the client's stores already sanitise on read,
     so a second schema here would be a second opinion about the same thing — and
     the one that drifts is always the one further from the code that uses it.
     """

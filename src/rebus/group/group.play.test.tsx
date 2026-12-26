@@ -4,7 +4,7 @@ import { SAMPLE_PUZZLES } from "../fixtures/samplePuzzles";
 import { GroupAPI } from "./groupApi";
 import { GroupFinal } from "./GroupFinal";
 import { GroupPlay } from "./GroupPlay";
-import { DEFAULT_SETTINGS } from "../settings";
+import { LearningLog } from "../../lib/learning/learningLog";
 import { useGroupLearning } from "./useGroupLearning";
 import type { RoomPlayer, RoomView } from "./types";
 
@@ -192,7 +192,7 @@ describe("the podium and what follows", () => {
     expect(screen.queryByRole("button", { name: "Ask a grown-up" })).toBeNull();
   });
 
-  describe("the learning log and XP", () => {
+  describe("the learning log", () => {
     beforeEach(() => localStorage.clear());
     const playing = (index: number, p = puzzle) => room({ me: { pid: "me", isHost: true, isKodaUser: true }, index, puzzle: p });
     const finished = (): RoomView =>
@@ -204,30 +204,32 @@ describe("the podium and what follows", () => {
         standings: [{ pid: "me", place: 1, score: 3 }],
       });
 
-    it("pays a signed-in player once for a new game, and nothing for a game of puzzles already played", () => {
-      const award = vi.fn();
-      const { rerender, result } = renderHook(({ r }) => useGroupLearning(r, { settings: DEFAULT_SETTINGS, onAwardXp: award }), { initialProps: { r: playing(0) } });
+    const done = () => LearningLog.all().filter((e) => e.type === "lesson_completed");
+
+    it("records a new game once for a signed-in player, and marks a game of puzzles already played as unpaid", () => {
+      LearningLog.clear();
+      const { rerender, result } = renderHook(({ r }) => useGroupLearning(r), { initialProps: { r: playing(0) } });
       rerender({ r: finished() });
       rerender({ r: finished() });
-      expect(award).toHaveBeenCalledTimes(1);
-      expect(award.mock.calls[0][0]).toBeGreaterThan(0);
+      expect(done()).toHaveLength(1);
+      expect(done()[0].unpaid).toBeUndefined();
       expect(result.current?.replay).toBe(false);
 
-      // The same puzzle again, in a new game: practice, so no XP.
+      // The same puzzle again, in a new game: practice, so no coins.
       rerender({ r: { ...playing(0), status: "lobby", puzzle: undefined } });
       rerender({ r: playing(0) });
       rerender({ r: finished() });
-      expect(award).toHaveBeenCalledTimes(1);
+      expect(done()).toHaveLength(2);
+      expect(done()[1].unpaid).toBe(true);
       expect(result.current?.replay).toBe(true);
-      expect(result.current?.xp).toBe(0);
     });
 
     it("records nothing for a guest", () => {
-      const award = vi.fn();
+      LearningLog.clear();
       const guest = (r: RoomView): RoomView => ({ ...r, me: { ...r.me, isKodaUser: false } });
-      const { rerender, result } = renderHook(({ r }) => useGroupLearning(r, { settings: DEFAULT_SETTINGS, onAwardXp: award }), { initialProps: { r: guest(playing(0)) } });
+      const { rerender, result } = renderHook(({ r }) => useGroupLearning(r), { initialProps: { r: guest(playing(0)) } });
       rerender({ r: guest(finished()) });
-      expect(award).not.toHaveBeenCalled();
+      expect(done()).toHaveLength(0);
       expect(result.current).toBeNull();
     });
   });

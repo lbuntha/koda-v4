@@ -10,7 +10,7 @@
     { "id": "adaptive_questions", "name": "Adjust to the child", "description": "Two right answers in a row bring slightly harder questions, two misses easier ones, always inside the lesson's own range. Never in a race.", "isEnabled": true, "tag": "Cognitive" },
     { "id": "follow_interests", "name": "Follow interests", "description": "Pictures of things the child said they like come up more often, about two questions in three.", "isEnabled": true, "tag": "Cognitive" },
     { "id": "find_your_start", "name": "Find your start", "description": "A child new to this skill can answer a few quick questions, with no help, to start at the right lesson. Earlier lessons stay open and are not marked done.", "isEnabled": true, "tag": "Cognitive" },
-    { "id": "group_play", "name": "Play together", "description": "Friends race on this skill's practice rounds, with the same questions for everyone. XP and stars come from each child's own answers.", "isEnabled": true, "tag": "Group" },
+    { "id": "group_play", "name": "Play together", "description": "Friends race on this skill's practice rounds, with the same questions for everyone. Stars and coins come from each child's own answers.", "isEnabled": true, "tag": "Group" },
     { "id": "premium_lessons", "name": "Charge for later lessons", "description": "How many lessons stay free is \"Free lessons\" on the Settings tab; the rest need a plan that includes the full course.", "isEnabled": false, "tag": "Plan" }
   ],
   "settings": [

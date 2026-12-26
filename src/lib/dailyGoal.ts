@@ -3,7 +3,7 @@
  *
  * Its own document rather than a field in the learner's record, because of who
  * sets it: a parent sets their child's goal from their own device, and that
- * device does not hold the child's XP, stars or streak. Writing the goal into
+ * device does not hold the child's stars or streak. Writing the goal into
  * the progress record would mean sending a progress record — and a parent's
  * device has no truthful one to send.
  *

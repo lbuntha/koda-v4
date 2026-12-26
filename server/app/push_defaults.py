@@ -193,20 +193,23 @@ DEFAULT_KINDS: list[dict[str, Any]] = [
         # "practised on 1 days this week" is the sentence that gets a product
         # laughed at. `{days}` stays a number for `streak_ending`, where it is
         # only ever plural.
-        "body": '{learner} practised {practice} this week — {rounds_done}, {time}.',
+        #
+        # One short line and an invitation: what is new, then the report card,
+        # which the tap opens. `{news}` is a whole sentence ("Now good at Count
+        # On. ") or nothing at all, so a quiet week still reads properly.
+        "body": '{learner} practised {practice} this week. {news}Tap to see the report card.',
         #: What a sender may substitute. Anything else an operator types is
         #: left visible rather than guessed at, so a typo shows up in the
         #: preview instead of on somebody's lock screen.
         #:
         #: `{rounds_done}` and `{time}` carry their nouns ("12 rounds", "38
-        #: minutes") for the reason `{practice}` does. What was mastered and the
-        #: next step wait until the server can judge mastery itself.
-        "placeholders": ['learner', 'practice', 'rounds_done', 'time'],
+        #: minutes") for the reason `{practice}` does.
+        "placeholders": ['learner', 'practice', 'news', 'rounds_done', 'time'],
         #: One email per parent for the whole family, rather than one per child:
         #: `{summary}` is a line per child who practised.
         "email": {
             "subject": "Your family's week on Koda",
-            "body": "This week on Koda:\n\n{summary}\n\nSee their progress: {app_link}",
+            "body": "This week on Koda:\n\n{summary}\n\nOpen the report card: {app_link}",
             "placeholders": ["summary"],
             "settingId": "email.weeklySummary",
             "default": True,
@@ -507,6 +510,7 @@ SAMPLES = {
     "skill": "Counting",
     "days": "4",
     "practice": "4 days",
+    "news": "Now good at Count On. ",
     # The noun travels with the number here for the reason it does in the job
     # that fills it for real: a sample reading "1 days" teaches an operator that
     # their copy is broken when it is not.

@@ -1,9 +1,9 @@
-"""Phase 3: weekly scores never widen the Phase 1/2 privacy boundary."""
+"""The weekly star board never widen the Phase 1/2 privacy boundary."""
 
 from datetime import UTC, datetime, timedelta
 
 from app.models.common import now
-from app.services.leaderboard import sanitise_rules, week_bounds, xp_for_event
+from app.services.leaderboard import sanitise_rules, stars_for_event, week_bounds
 from app.services.sharing import ANIMALS
 
 
@@ -221,9 +221,9 @@ async def test_board_has_only_self_and_opted_in_accepted_buddies(
     ).json()
 
     assert body["sharingEnabled"] is True
-    assert [(row["nickname"], row["weeklyXp"]) for row in body["rows"]] == [
-        ("StarFox", 20),
-        ("SunnySam", 14),
+    assert [(row["nickname"], row["weeklyStars"]) for row in body["rows"]] == [
+        ("StarFox", 3),
+        ("SunnySam", 2),
     ]
     assert body["rows"][0]["isYou"] is True
     assert body["rows"][1]["isYou"] is False
@@ -238,7 +238,7 @@ async def test_board_has_only_self_and_opted_in_accepted_buddies(
         assert forbidden not in serialized
 
 
-async def test_scores_ignore_claimed_xp_and_nonqualifying_events(
+async def test_scores_ignore_claimed_stars_and_nonqualifying_events(
     client, db, signup_body
 ):
     family = await family_with_child(client, signup_body, "one@example.com", "Mia")
@@ -250,7 +250,7 @@ async def test_scores_ignore_claimed_xp_and_nonqualifying_events(
         day=start.isoformat(),
         correct=0,
         total=5,
-        xpEarned=999_999,
+        stars=999,
     )
     await completed(
         db,
@@ -277,7 +277,7 @@ async def test_scores_ignore_claimed_xp_and_nonqualifying_events(
             f"/leaderboard/{family[1]['id']}", headers=auth(family[0])
         )
     ).json()
-    assert body["rows"][0]["weeklyXp"] == 8
+    assert body["rows"][0]["weeklyStars"] == 1
 
 
 async def test_replayed_sync_event_is_counted_once(client, db, signup_body):
@@ -297,7 +297,7 @@ async def test_replayed_sync_event_is_counted_once(client, db, signup_body):
         "localDay": start.isoformat(),
         "questionsAnswered": 5,
         "correctFirstTry": 5,
-        "xpEarned": 500_000,
+        "stars": 500_000,
     }
     first = await client.post(
         "/sync/push", headers=auth(family[2]), json={"events": [event]}
@@ -315,7 +315,7 @@ async def test_replayed_sync_event_is_counted_once(client, db, signup_body):
             f"/leaderboard/{family[1]['id']}", headers=auth(family[0])
         )
     ).json()
-    assert body["rows"][0]["weeklyXp"] == 20
+    assert body["rows"][0]["weeklyStars"] == 3
     assert await db.events.count_documents({"eventId": event["id"]}) == 1
 
 
@@ -379,23 +379,36 @@ def test_week_bounds_use_monday_in_the_requested_offset():
     )
 
 
-def test_scoring_rules_are_bounded_and_match_javascript_rounding():
-    rules = sanitise_rules(
-        {
-            "xpPerLevel": 501,
-            "oneStarShare": 0.5,
-            "twoStarShare": 0.25,
-            "twoStarAt": 0.8,
-            "threeStarAt": 0.7,
-        }
-    )
-    assert rules.xp_per_level == 500
-    assert rules.two_star_share == 0.5
-    assert rules.three_star_at == 0.8
-    assert xp_for_event(
-        {"questionsAnswered": 10, "correctFirstTry": 8}, rules
-    ) == 500
-    half = sanitise_rules({"xpPerLevel": 5, "oneStarShare": 0.5})
-    assert xp_for_event(
-        {"questionsAnswered": 4, "correctFirstTry": 0}, half
-    ) == 3
+def test_stars_follow_the_deployment_rule_and_a_claim_can_only_lower_them():
+    rules = sanitise_rules({"twoStarAt": 0.8, "threeStarAt": 0.7})
+    assert (rules.two_star_at, rules.three_star_at) == (0.8, 0.8), "three stars is never easier than two"
+
+    rules = sanitise_rules(None)
+
+    def stars(correct, total, **extra):
+        return stars_for_event({"questionsAnswered": total, "correctFirstTry": correct, **extra}, rules)
+
+    assert [stars(5, 5), stars(3, 5), stars(0, 5), stars(0, 0)] == [3, 2, 1, 0]
+    assert stars(9, 5) == 3, "more right answers than questions is still three"
+    assert stars(0, 5, stars=3) == 1
+    assert stars(1, 1, stars=0) == 0, "a word not found earns nothing"
+    assert stars(True, 5) == 0
+
+
+async def test_a_lesson_counts_once_a_day_at_its_best(client, db, signup_body):
+    family = await family_with_child(client, signup_body, "one@example.com", "Mia")
+    await opt_in(client, family, "BlueComet")
+    start, _ = week_bounds(now(), 0)
+    first, second = start.isoformat(), (start + timedelta(days=1)).isoformat()
+    adding = {"skillId": "addition", "lessonId": "add-1"}
+    await completed(db, family, day=first, correct=0, total=5, **adding)
+    await completed(db, family, day=first, correct=5, total=5, **adding)
+    await completed(db, family, day=first, correct=5, total=5, **adding)
+    await completed(db, family, day=first, correct=3, total=5, skillId="addition", lessonId="add-2")
+    await completed(db, family, day=second, correct=5, total=5, **adding)
+    await completed(db, family, day=second, correct=5, total=5, skillId="x", lessonId="x", entry="preview")
+
+    row = (await client.get(f"/leaderboard/{family[1]['id']}", headers=auth(family[0]))).json()["rows"][0]
+    assert row["weeklyStars"] == 3 + 2 + 3
+    # An app version from before the star board reads the old name.
+    assert row["weeklyXp"] == row["weeklyStars"]

@@ -15,13 +15,13 @@ describe("UICountUp", () => {
     vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"] });
     render(
       <StrictMode>
-        <UICountUp value={40} startAt={0} durationMs={500} format={(n) => `+${n} XP`} />
+        <UICountUp value={40} startAt={0} durationMs={500} format={(n) => `+${n} coins`} />
       </StrictMode>,
     );
-    expect(screen.getByText("+0 XP")).toBeTruthy();
+    expect(screen.getByText("+0 coins")).toBeTruthy();
     act(() => {
       vi.advanceTimersByTime(700);
     });
-    expect(screen.getByText("+40 XP")).toBeTruthy();
+    expect(screen.getByText("+40 coins")).toBeTruthy();
   });
 });

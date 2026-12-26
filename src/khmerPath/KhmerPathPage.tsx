@@ -36,13 +36,10 @@ import { lookalikeGroups, type CourseView } from "./course";
 import { languageName } from "./languages";
 import { DiscoveryBack, DiscoveryPlaceHeader } from "../components/learn/DiscoveryPlaceHeader";
 import { HomeHeroArt } from "../components/learn/ChildHomeHero";
-import { loadProgress } from "../lib/learnerProgress";
-import { levelFromXp } from "../lib/level";
 import { PathCourseProvider, pathCourseOf, sayIn, sayLetter, sayText, usePathCourse } from "./pathCourse";
 
 interface Props {
   onExit(): void;
-  onAwardXp?(xp: number): void;
   /** Can edit content: sees words and hints not yet checked, marked as such. */
   isAuthor?: boolean;
   /** A letter is being written — the host can give the phone its whole screen. */
@@ -109,7 +106,7 @@ const PathScreen: React.FC<Props & { course: CourseView; gated?: boolean }> = (p
   );
 };
 
-const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ onExit, onAwardXp, isAuthor = false, onPlayingChange, onDeepChange, embedded = false, course, progress, practiceOnly = false, startAt, gated = false }) => {
+const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ onExit, isAuthor = false, onPlayingChange, onDeepChange, embedded = false, course, progress, practiceOnly = false, startAt, gated = false }) => {
   const { t, language } = useT();
   const registration = useCourseRegistrations();
   // Authors see the whole course; a learner registers, then it opens in order by their age.
@@ -162,7 +159,7 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
   }, [traces, traceVersion, letters, store]);
   const [open, setOpen] = useState<Open | null>(null);
   /** The last practice's reward, for its stop's Mastered screen (after its writing, if any). */
-  const [result, setResult] = useState<{ id: string; stars: 1 | 2 | 3; xp: number; mistakes: number } | null>(null);
+  const [result, setResult] = useState<{ id: string; stars: 1 | 2 | 3; mistakes: number } | null>(null);
   /** The letter's last quiz score (shown on its card), and which run this is (a new run starts fresh). */
   const [quizScore, setQuizScore] = useState<{ id: string; right: number; total: number } | null>(null);
   const [quizRun, setQuizRun] = useState(0);
@@ -221,11 +218,10 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
     }
     setOpen({ id: stop.id, step: "done" });
   };
-  /** Practice reached 100: the stop's find (and its reading) are done, XP as a skill gives it, then its writing if it has one left. */
-  const mastered = (stop: Stop, r: { stars: 1 | 2 | 3; xp: number; mistakes: number }) => {
+  /** Practice reached 100: the stop's find (and its reading) are done, then its writing if it has one left. */
+  const mastered = (stop: Stop, r: { stars: 1 | 2 | 3; mistakes: number }) => {
     store.mark(stop.id, "find");
     if (canShow(stop, "read")) store.mark(stop.id, "read");
-    if (pc.logs && r.xp > 0) onAwardXp?.(r.xp);
     setResult({ id: stop.id, ...r });
     const flow = flowOfStop(stop);
     if (flow.includes("trace") && !store.all()[stop.id]?.trace && canShow(stop, "trace")) return setOpen(asOpen(stop, "trace"));
@@ -333,7 +329,6 @@ const PathBody: React.FC<Props & { course: CourseView; gated?: boolean }> = ({ o
           item={trace.item}
           plan={trace.plan}
           source={trace.source}
-          onAwardXp={onAwardXp}
           onExit={() => {
             // Written when the trace ladder says so ("can write"), not on watching or a few tries.
             const writes = canWrite(TraceProgress.get(trace.item.id));
@@ -551,7 +546,6 @@ const MeetLetter: React.FC<{
   const pc = usePathCourse();
   const content = showsContent(letter, isAuthor);
   const helped = pc.help !== null;
-  const [heroLevel] = useState(() => levelFromXp(loadProgress().xp ?? 0));
   // A letter with several key words: the child picks one the first time (the recommended one after
   // a few seconds), and meets it with that word from then on. One key word: no choice to make.
   const learner = activeLearnerId();
@@ -593,11 +587,11 @@ const MeetLetter: React.FC<{
         {isAuthor && !letter.checked ? <UIBadge variant="danger">{t("khmerPath.needsCheck")}</UIBadge> : null}
       </div>
 
-      {/* Home's banner (the child's theme by level), so a letter looks like Home; the letter straight on it.
+      {/* Home's banner (the child's own picture), so a letter looks like Home; the letter straight on it.
           The art is light in either theme, so the letter keeps its dark ink in dark mode too. */}
       {/* Taller than Home's band (its stylesheet sets min-height, so a utility class loses): room for the letter and its name. */}
       <div className="child-home-hero grid place-items-center p-4" style={{ minHeight: "13rem" }}>
-        <HomeHeroArt level={heroLevel} className="child-home-hero-art pointer-events-none" />
+        <HomeHeroArt className="child-home-hero-art pointer-events-none" />
         <button
           type="button"
           onClick={() => void sayLetter(pc, letter.letter)}

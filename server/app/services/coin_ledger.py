@@ -1,4 +1,4 @@
-"""Coins as per-device grow-only records, like ``xp_ledger``.
+"""Coins as per-device grow-only records.
 
 Each device keeps one record per learner (``coinDevice``, key
 ``<learner>:<device>``, body ``{earned, spent, days, paid, history}``) and only
@@ -75,6 +75,11 @@ def _equipped(body: dict[str, Any]) -> dict[str, dict[str, str]]:
         for k, v in raw.items()
         if isinstance(v, dict) and isinstance(v.get("id"), str) and isinstance(v.get("at"), str)
     }
+
+
+def learner_of(key: str) -> str:
+    """The learner a record belongs to: ``<learner>:<device>`` → learner."""
+    return key.rsplit(":", 1)[0] if ":" in key else key
 
 
 async def daily_cap(db: AsyncIOMotorDatabase) -> int:

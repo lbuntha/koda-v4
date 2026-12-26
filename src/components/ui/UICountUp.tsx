@@ -13,7 +13,7 @@ export interface UICountUpProps {
   value: number;
   /** How long the climb takes. Short on purpose: it should feel like a tick, not a wait. */
   durationMs?: number;
-  /** Where to start on first show, to climb from (0 for "you earned 28 XP"). Missing: show the value at once. */
+  /** Where to start on first show, to climb from (0 for "you earned 12 coins"). Missing: show the value at once. */
   startAt?: number;
   className?: string;
   format?(n: number): string;
@@ -24,7 +24,7 @@ export interface UICountUpProps {
 /**
  * A number that climbs to its new value instead of jumping.
  *
- * Used where points or XP are added, so a child sees the total grow rather
+ * Used where points or coins are added, so a child sees the total grow rather
  * than find it changed. It only moves up or down to a new value (it does not
  * replay on every render), eases out so the last steps are slow, lands exactly
  * on the value, and stands still for a player who asked for less motion.

@@ -2,10 +2,8 @@
  * What a finished round is worth, in one place.
  *
  * The numbers live here rather than inside any skill because the rewards are
- * shared: XP feeds one level, stars fill one path, and a learner meets both
- * across every skill. When each skill carried its own scale, counting paid a
- * flat 100 XP for finishing while addition paid 30 for the same round, and the
- * totals stopped meaning anything.
+ * shared: stars fill one path and pay the same coins, whichever skill a learner
+ * earned them in.
  *
  * Editable from Settings, so tuning the economy is one change that every
  * installed skill picks up — no skill edit, no rebuild.
@@ -15,19 +13,11 @@ import { saveDeploymentRule } from "./deploymentRules";
 
 export interface ScoringConfig {
   /**
-   * Share of a level's own XP paid at two stars, 0–1. Three stars always pays
+   * Share of a round's coins paid at two stars, 0–1. Three stars always pays
    * the full amount; below two stars pays `oneStarShare`.
    */
   twoStarShare: number;
   oneStarShare: number;
-  /**
-   * What one finished level is worth at three stars.
-   *
-   * The only place XP is authored. Levels used to carry their own `xpReward`
-   * and questions used to carry one each, which meant three sources for one
-   * number and no way to tune the economy without editing curriculum.
-   */
-  xpPerLevel: number;
   /** First-try accuracy needed for three stars, 0–1. */
   threeStarAt: number;
   /** First-try accuracy needed for two stars, 0–1. */
@@ -37,7 +27,6 @@ export interface ScoringConfig {
 export const SCORING_DEFAULTS: ScoringConfig = {
   twoStarShare: 0.7,
   oneStarShare: 0.4,
-  xpPerLevel: 20,
   threeStarAt: 0.9,
   twoStarAt: 0.6,
 };
@@ -57,18 +46,6 @@ const sanitise = (raw: Partial<ScoringConfig>): ScoringConfig => {
     oneStarShare,
     // Two stars can never pay less than one star, whatever the store says.
     twoStarShare: clamp(Number(raw.twoStarShare ?? SCORING_DEFAULTS.twoStarShare), oneStarShare, 1),
-    xpPerLevel: clamp(
-      // `defaultLessonXp` is the old name; read it so a saved config survives.
-      Math.round(
-        Number(
-          raw.xpPerLevel ??
-            (raw as { defaultLessonXp?: number }).defaultLessonXp ??
-            SCORING_DEFAULTS.xpPerLevel,
-        ),
-      ),
-      0,
-      500,
-    ),
     // Three stars can never be easier than two, whatever the store says.
     threeStarAt: clamp(Number(raw.threeStarAt ?? SCORING_DEFAULTS.threeStarAt), twoStarAt, 1),
     twoStarAt,

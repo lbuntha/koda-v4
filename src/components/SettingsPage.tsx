@@ -40,8 +40,8 @@ interface SettingsPageProps {
 /**
  * A family's preferences for appearance, audio, notifications and devices.
  *
- * Everything here belongs to the person using Koda. What *runs* Koda — the XP
- * rates, the badges, the plans, the deployment switchboard — moved to its own
+ * Everything here belongs to the person using Koda. What *runs* Koda — the star
+ * rule, the coins, the plans, the deployment switchboard — moved to its own
  * Admin page: those are one operator's decisions for everybody, and putting
  * them behind the same door a parent opens to mute the sound effects made the
  * page look like a control panel for a product they had bought rather than

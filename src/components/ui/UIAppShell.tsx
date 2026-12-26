@@ -74,15 +74,15 @@ export interface UIAppBarChipProps {
   value: React.ReactNode;
   /** Read out instead of the bare number, which on its own means nothing. */
   label: string;
-  tone?: "streak" | "xp" | "coins";
+  tone: "streak" | "coins";
 }
 
-/** A live figure in the toolbar — the streak, the coins, the XP. */
+/** A live figure in the toolbar — the streak, the coins. */
 export const UIAppBarChip: React.FC<UIAppBarChipProps> = ({
   icon,
   value,
   label,
-  tone = "xp",
+  tone,
 }) => (
   <span
     className={s.chip(tone)}

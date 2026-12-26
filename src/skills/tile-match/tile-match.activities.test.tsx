@@ -198,9 +198,8 @@ describe("scoring like every skill, boards that adapt, today's board", () => {
     const said = h.koda.only("speech.say").map((c) => String(c.args[0]));
     expect(said).toContain("Board clear!");
     expect(said.some((line) => /stars/.test(line))).toBe(false);
-    const done = h.koda.only("learning.completeLesson").at(-1)?.args[0] as { stars: number; xpEarned: number };
+    const done = h.koda.only("learning.completeLesson").at(-1)?.args[0] as { stars: number };
     expect(done.stars).toBe(3);
-    expect(done.xpEarned).toBeGreaterThan(0);
     h.unmount();
   });
 

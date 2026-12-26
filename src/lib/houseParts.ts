@@ -36,6 +36,10 @@ export function builtRooms(owned: ReadonlySet<string>): HouseRoomId[] {
   return built;
 }
 
+/** The next room a child can build, or null when the house is finished. */
+export const nextRoom = (built: readonly HouseRoomId[]): HouseRoomId | null =>
+  HOUSE_ROOM_IDS.find((id) => !built.includes(id) && !missingFor(id, built)) ?? null;
+
 /** The first room still missing below this one, or null when it can be built now. */
 export const missingFor = (id: HouseRoomId, built: readonly HouseRoomId[]): HouseRoomId | null =>
   id === "bedroom" ? null : (HOUSE_PARTS[id].needs.find((n) => !built.includes(n)) ?? null);

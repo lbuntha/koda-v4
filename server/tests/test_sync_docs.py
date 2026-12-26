@@ -1,4 +1,4 @@
-"""Documents both ways: revisions, conflicts, tombstones, and the XP merge."""
+"""Documents both ways: revisions, conflicts, tombstones, and the progress merge."""
 
 from datetime import timedelta
 
@@ -104,12 +104,12 @@ async def test_an_edit_against_a_stale_revision_loses_and_is_told_so(client, par
 
 
 async def test_progress_merges_instead_of_clobbering(client, parent):
-    """Two devices for one child must never subtract XP from each other."""
+    """Two devices for one child must never take work off each other."""
     await client.post(
         "/sync/push",
         json={
             "mutations": [
-                mutation("op_1", kind="progress", key="l_mia", body={"xp": 300, "dailyGoal": 5})
+                mutation("op_1", kind="progress", key="l_mia", body={"problemsSolved": 300, "dailyGoal": 5})
             ]
         },
         headers=parent,
@@ -124,7 +124,7 @@ async def test_progress_merges_instead_of_clobbering(client, parent):
                     "op_2",
                     kind="progress",
                     key="l_mia",
-                    body={"xp": 120, "dailyGoal": 8},
+                    body={"problemsSolved": 120, "dailyGoal": 8},
                     baseRev=0,
                 )
             ]
@@ -135,7 +135,7 @@ async def test_progress_merges_instead_of_clobbering(client, parent):
 
     changes = (await client.get("/sync/changes?since=0", headers=parent)).json()
     body = changes["docs"][0]["body"]
-    assert body["xp"] == 300, "the larger XP survives"
+    assert body["problemsSolved"] == 300, "the larger count survives"
     assert body["dailyGoal"] == 8, "a setting that is not a counter takes the later write"
 
 
@@ -405,10 +405,9 @@ async def test_deleting_art_travels_as_a_tombstone(client, parent, second_device
 
 
 async def test_the_reward_rules_are_not_family_documents_any_more(client, parent):
-    """Scoring, the streak rule and the badges belong to the deployment.
+    """Scoring, the streak rule, coins and the shop belong to the deployment.
 
-    One operator sets what a star is worth and what a badge takes, and every
-    family inherits it — so a family device pushing one is not a permission
+    One operator sets what a star is worth, and every family inherits it — so a family device pushing one is not a permission
     failure, it is a kind the store no longer holds. Refused loudly rather than
     stored quietly, because a row nothing reads back is worse than an error.
     """
@@ -437,7 +436,7 @@ async def test_a_parent_reads_the_deployment_rules_but_cannot_set_them(
     assert "defaults" in readable.json()
 
     refused_put = await client.put(
-        "/defaults/scoring", json={"value": {"xpPerLevel": 999}}, headers=parent
+        "/defaults/scoring", json={"value": {"threeStarAt": 0.1}}, headers=parent
     )
     assert refused_put.status_code == 403
     assert "system write" in refused_put.json()["error"]["message"]
@@ -624,11 +623,27 @@ async def test_interests_are_learner_owned(client, parent):
     assert refused(await choose(learner, ["unknown"], "op_interest3"))["code"] == "invalid_topics"
 
 
+async def test_xp_from_an_older_app_is_dropped_without_holding_back_its_batch(client, parent):
+    """XP left Koda; a phone that has not updated yet still sends its counters."""
+    pushed = await client.post(
+        "/sync/push",
+        headers=parent,
+        json={"mutations": [
+            mutation("op_xp", kind="xpDevice", key="l_mia:tablet", body={"total": 20, "days": {"2026-12-26": 20}}),
+            mutation("op_progress", kind="progress", key="l_mia", body={"problemsSolved": 4}),
+        ]},
+    )
+    assert pushed.status_code == 200, pushed.text
+    assert pushed.json()["conflicts"] == []
+    docs = (await client.get("/sync/changes?since=0", headers=parent)).json()["docs"]
+    assert [doc["kind"] for doc in docs] == ["progress"]
+
+
 async def test_one_refused_record_does_not_hold_back_the_rest(client, parent):
     """A phone's queue with someone else's record in it still delivers its own coins.
 
     A refusal is about one record. Raising it for the whole push kept a child's
-    coins, XP and progress off the server for days behind one record from
+    coins and progress off the server for days behind one record from
     another child who had used the same phone.
     """
     mia = (await client.post("/learners", headers=parent, json={"displayName": "Mia"})).json()

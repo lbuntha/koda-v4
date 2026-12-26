@@ -126,8 +126,6 @@ class CollectionWrite(Model):
     cover: str | None = Field(default=None, max_length=MAX_ID)
     # A cover picture made for the collection: an art-library name or a `photo-<hash>` key. The cover item draws it when absent.
     picture: str | None = Field(default=None, max_length=100, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
-    # What passing one writing step pays at three stars; the deployment's XP per level when absent.
-    xp_per_step: int | None = Field(default=None, alias="xpPerStep", ge=0, le=500)
     # Who it is for, in years: [min, max]. Optional on a draft, required to publish.
     ages: list[int] | None = Field(default=None, min_length=2, max_length=2)
     # What it is about, from the shared list (app/topics.py). Optional.
@@ -143,7 +141,6 @@ class CollectionOut(Model):
     order: int
     cover: str | None
     picture: str | None = None
-    xpPerStep: int | None = None
     ages: list[int] | None = None
     topics: list[str] | None = None
     rev: int
@@ -184,7 +181,6 @@ def _collection_out(row: dict[str, Any]) -> CollectionOut:
         order=d.get("order", 100),
         cover=d.get("cover"),
         picture=d.get("picture"),
-        xpPerStep=d.get("xpPerStep"),
         ages=d.get("ages"),
         topics=d.get("topics"),
         rev=int(row.get("rev") or 0),
@@ -302,7 +298,6 @@ async def save_collection(collection_id: str, body: CollectionWrite, db: Db, p: 
         "order": body.order,
         "cover": cover,
         "picture": body.picture,
-        "xpPerStep": body.xp_per_step,
         "ages": clean_ages(body.ages),
         "topics": clean_topics(body.topics),
     }
@@ -370,7 +365,6 @@ async def publish(collection_id: str, db: Db, p: CanWrite) -> CollectionOut:
         "order": d.get("order", 100),
         "cover": d.get("cover"),
         "picture": d.get("picture"),
-        "xpPerStep": d.get("xpPerStep"),
         "ages": d.get("ages"),
         "topics": d.get("topics"),
         "items": items,

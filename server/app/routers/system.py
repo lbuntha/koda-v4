@@ -101,7 +101,7 @@ class MaintenanceVersions(Model):
     learning_version: int = Field(alias="learningVersion")
     registrations_version: int = Field(alias="registrationsVersion")
     #: The caller's own family's reset generation — bumped when an operator
-    #: clears XP for that family alone on the Data cleanup page.
+    #: clears progress for that family alone on the Data cleanup page.
     family_id: str | None = Field(default=None, alias="familyId")
     family_learning_version: int = Field(default=0, alias="familyLearningVersion")
 

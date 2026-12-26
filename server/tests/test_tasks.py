@@ -528,9 +528,8 @@ async def test_one_day_of_practice_is_one_day_not_one_days(db, family, seeded):
 
     await task_service.weekly_summary(db, at=SUNDAY_EVENING_UTC)
 
-    # These rounds carry no duration, so the time says so rather than "0 minutes".
     assert (await told(db, "learn.weekly_summary"))[0]["body"] == (
-        "Mia practised 1 day this week — 1 round, under a minute."
+        "Mia practised 1 day this week. Tap to see the report card."
     )
 
 
@@ -581,7 +580,7 @@ async def test_a_preview_says_what_sunday_would_send_without_sending_it(
     assert report["preview"] is True
     line = report["would_send"][0]
     assert line["learner"] == "Mia"
-    assert line["body"] == "Mia practised 2 days this week — 2 rounds, under a minute."
+    assert line["body"] == "Mia practised 2 days this week. Tap to see the report card."
     assert line["alreadySent"] is False
     assert line["theirSundayEvening"], "a preview names whose Sunday it means"
     # Nothing was sent, and — the part that matters — nothing was claimed, so

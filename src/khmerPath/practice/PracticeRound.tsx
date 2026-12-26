@@ -4,7 +4,7 @@
  * Right +15, wrong −8; from 80 the Challenge Zone (harder questions, +10 / −10).
  * A wrong answer opens the why card and the question comes back two later. The
  * meter is kept per stop on this device, so a child who leaves comes back to it.
- * The meter's points are mastery, not XP: on mastery the round is scored by the
+ * The meter's points are mastery: at 100 the round is scored by the
  * skills' own rule (`scoreRound` on first-try answers) and recorded like a skill.
  */
 
@@ -37,7 +37,7 @@ interface Props {
   /** The stop's hint (how its letter sounds), for a word's why card. */
   hint?: string;
   onBack(): void;
-  onMastered(result: { stars: 1 | 2 | 3; xp: number; mistakes: number }): void;
+  onMastered(result: { stars: 1 | 2 | 3; mistakes: number }): void;
   /** A short quiz instead: this many questions, nothing kept or logged, then its first-try score. */
   quiz?: { length: number; onDone(firstTry: number, total: number): void };
 }
@@ -92,8 +92,8 @@ export const PracticeRound: React.FC<Props> = ({ stopId, title, questions, log, 
     if (l.finished) return;
     l.finished = true;
     const sc = scoreRound({ correctFirstTry: l.firstTry, total: Math.max(1, l.answered) });
-    recorder.current?.complete(sc.stars, sc.xp);
-    onMastered({ stars: sc.stars, xp: sc.xp, mistakes: l.mistakes });
+    recorder.current?.complete(sc.stars);
+    onMastered({ stars: sc.stars, mistakes: l.mistakes });
   };
 
   const advance = (now: number) => {

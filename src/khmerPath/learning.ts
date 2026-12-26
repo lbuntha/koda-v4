@@ -88,9 +88,9 @@ export class KhmerPathRecorder {
     this.tracker.answered({ questionId: String(index), correct, given: letter });
   }
 
-  complete(stars: number, xpEarned: number) {
+  complete(stars: number) {
     if (!this.open) return;
-    this.tracker.completeLesson({ stars, xpEarned });
+    this.tracker.completeLesson({ stars });
     this.open = false;
   }
 

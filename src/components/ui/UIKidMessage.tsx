@@ -10,8 +10,6 @@ export interface UIKidMessageProps {
   title: string;
   /** One short sentence. Optional — a correct answer rarely needs explaining twice. */
   message?: string;
-  /** Shown as a reward chip, e.g. 20 for "+20 XP". */
-  xpEarned?: number;
   /** The single next action. One button only. */
   actionLabel?: string;
   onAction?: () => void;
@@ -35,7 +33,6 @@ export const UIKidMessage: React.FC<UIKidMessageProps> = ({
   tone,
   title,
   message,
-  xpEarned,
   actionLabel,
   onAction,
 }) => {
@@ -59,9 +56,6 @@ export const UIKidMessage: React.FC<UIKidMessageProps> = ({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <span className={s.title}>{title}</span>
-          {typeof xpEarned === "number" && xpEarned > 0 && (
-            <span className={s.xp}>+{xpEarned} XP</span>
-          )}
         </div>
         {message && <p className={s.message}>{message}</p>}
       </div>

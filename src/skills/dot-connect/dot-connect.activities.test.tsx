@@ -43,7 +43,7 @@ const solveWithKeys = (h: ActivityHarness, board: Board) => {
 };
 
 describe("the Dot Connect board", () => {
-  it("runs a standard round: answers reported, XP once, three stars for a clean round", async () => {
+  it("runs a standard round: answers reported, three stars for a clean round", async () => {
     const params = lessonParams("fill-every-square");
     const h = await expectStandardRound(connect, async (harness) => {
       const index = harness.koda.count("learning.present");

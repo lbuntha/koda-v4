@@ -42,7 +42,7 @@ async def _family(client, db, email="parent@example.com"):
         },
     )
     assert pushed.status_code == 200, pushed.text
-    await db.profile_stats.insert_one({"_id": learner_id, "totalXp": 120})
+    await db.profile_stats.insert_one({"_id": learner_id, "starsEarned": 12})
     await db.trace_paintings.insert_one(
         {"familyId": family_id, "learnerId": learner_id, "itemId": "ka", "imageId": "img_1"}
     )
@@ -91,12 +91,12 @@ async def test_cannot_delete_yourself(client, db):
     assert await users.by_id(db, me["_id"]) is not None
 
 
-async def test_clearing_xp_for_one_family_leaves_others_and_bumps_its_generation(client, db):
+async def test_clearing_progress_for_one_family_leaves_others_and_bumps_its_generation(client, db):
     admin = await _staff_auth(client, db)
     cleared = await _family(client, db, "one@example.com")
     kept = await _family(client, db, "two@example.com")
 
-    r = await client.post("/admin/cleanup/xp", headers=admin, json={"scope": "users", "userIds": [cleared["userId"]]})
+    r = await client.post("/admin/cleanup/progress", headers=admin, json={"scope": "users", "userIds": [cleared["userId"]]})
     assert r.status_code == 200, r.text
     assert r.json()["deleted"]["events"] == 1
 
@@ -117,7 +117,7 @@ async def test_clearing_xp_for_one_family_leaves_others_and_bumps_its_generation
 async def test_everything_routes_need_the_typed_word(client, db):
     admin = await _staff_auth(client, db)
     for path, body in (
-        ("/admin/cleanup/xp", {"scope": "all"}),
+        ("/admin/cleanup/progress", {"scope": "all"}),
         ("/admin/cleanup/trace/delete", {"all": True}),
         ("/admin/cleanup/library/delete", {"all": True}),
     ):

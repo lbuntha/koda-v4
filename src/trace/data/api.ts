@@ -41,8 +41,6 @@ export interface CollectionBundle {
   items: { item: TraceItem; plan: StepPlan }[];
   /** A cover picture made for it (art-library name or photo key); the cover item draws it when absent. */
   picture?: string | null;
-  /** What passing one step pays at three stars; the app's XP per level when absent. */
-  xpPerStep?: number | null;
   /** Who it is for, in years. Absent on collections published before ages were required: all ages. */
   ages?: AgeRange | null;
   /** What it is about, from the shared list in `src/lib/topics.ts`. */
@@ -60,8 +58,6 @@ export interface StudioCollection {
   cover: string | null;
   /** A cover picture made for it (art-library name or photo key); null draws the cover item. */
   picture?: string | null;
-  /** What passing one step pays at three stars; null uses the app's XP per level. */
-  xpPerStep?: number | null;
   /** Who it is for, in years. Required to publish; its items inherit it. */
   ages?: AgeRange | null;
   /** What it is about, from the shared list in `src/lib/topics.ts`. Optional. */
@@ -121,12 +117,12 @@ export async function fetchStudioCollections(): Promise<StudioCollection[]> {
 }
 
 export async function saveStudioCollection(
-  c: Pick<StudioCollection, "id" | "title" | "description" | "language" | "itemIds" | "order"> & { cover?: string | null; picture?: string | null; xpPerStep?: number | null; ages?: AgeRange | null; topics?: string[] | null },
+  c: Pick<StudioCollection, "id" | "title" | "description" | "language" | "itemIds" | "order"> & { cover?: string | null; picture?: string | null; ages?: AgeRange | null; topics?: string[] | null },
 ): Promise<StudioCollection> {
   return request<StudioCollection>(`/trace/studio/collections/${enc(c.id)}`, {
     method: "PUT",
     token: await token(),
-    body: { title: c.title, description: c.description, language: c.language, itemIds: c.itemIds, order: c.order, cover: c.cover ?? null, picture: c.picture ?? null, xpPerStep: c.xpPerStep ?? null, ages: c.ages ?? null, topics: c.topics ?? null },
+    body: { title: c.title, description: c.description, language: c.language, itemIds: c.itemIds, order: c.order, cover: c.cover ?? null, picture: c.picture ?? null, ages: c.ages ?? null, topics: c.topics ?? null },
   });
 }
 

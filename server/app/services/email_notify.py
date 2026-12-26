@@ -212,6 +212,8 @@ async def send(
     `user_ids` names the accounts when the caller has them (an inviter, staff);
     otherwise the adults of `family_id`. Zero on the console driver, like push:
     zero is what left the process. Never raises.
+
+    `path` names the screen the message is about; its `{app_link}` opens there.
     """
     try:
         if not await deployment_allows(db, kind):
@@ -237,6 +239,7 @@ async def send(
         family_language = await notify_i18n.language_of_family(db, family_id) if family_id else None
 
         cfg = settings()
+        values = {"app_link": f"{cfg.app_base_url}{path.rstrip('/')}", **(values or {})}
         told: list[str] = []
         sent = failed = unreachable = 0
         logged_subject = logged_message = ""

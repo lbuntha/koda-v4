@@ -95,8 +95,8 @@ DEFAULT_MENU: list[dict] = [
     {"itemId": "menu", "label": "Menu", "icon": "art:menu-menu", "badge": "Sidebar",
      "requires": "menu:manage", "order": 55},
     # Two rows, and the split is by *whose decision it is* rather than by
-    # seniority. Admin holds what one person decides for everybody — the XP
-    # rates, the badges, the plans, the deployment's switches. Settings holds
+    # seniority. Admin holds what one person decides for everybody — the
+    # rewards, the plans, the deployment's switches. Settings holds
     # what belongs to the person looking at it: their screen and their sound.
     #
     # Staff only. `system:write` is a platform right no family role holds and no
@@ -119,7 +119,7 @@ DEFAULT_MENU: list[dict] = [
      "requires": "system:write", "order": 57},
     {"itemId": "admin", "label": "Admin", "icon": "art:menu-admin", "badge": "Manage",
      "requires": "system:write", "order": 58},
-    # Permanent deletes of accounts, XP and studio content. The page and its
+    # Permanent deletes of accounts, progress and studio content. The page and its
     # routes also need `user:manage`; the row is gated on the rarer right.
     {"itemId": "cleanup", "label": "Data Cleanup", "icon": "trash", "badge": "Danger",
      "requires": "system:write", "order": 59},

@@ -2,7 +2,7 @@ import { suggestedLearningGrade } from "../../curriculum";
 import { saveLearningGrade, useLearningGrade } from "../../lib/learningGrade";
 import { LearningGradeField } from "../learn/LearningGradeField";
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Check, Copy, Flame, KeyRound, Pencil, Star, Zap } from "lucide-react";
+import { Check, Copy, Flame, KeyRound, Pencil } from "lucide-react";
 
 import { SvgAsset } from "../../assets/svg";
 import { DailyGoalAPI } from "../../lib/dailyGoal";
@@ -14,7 +14,6 @@ import {
   subscribeProfileStats,
   type ProfileStats,
 } from "../../lib/profileStats";
-import { currentLevelSize, levelFromXp, xpToNextLevel } from "../../lib/level";
 import {
   ApiError,
   accessToken,
@@ -26,9 +25,8 @@ import {
 } from "../../lib/sync";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
-import { UIAvatar, UIBadge, UIButton, UIRewardProgress, UISectionHeader, UIModal, UIArtIcon } from "../ui";
+import { UIAvatar, UIBadge, UIButton, UISectionHeader, UIModal, UIArtIcon } from "../ui";
 import { saveMyPicture, useMyPicture } from "../../lib/myPicture";
-import { BadgeShelf } from "./BadgeShelf";
 import { ProfileEditModal } from "./ProfileEditModal";
 import { ChangePasswordCard } from "./ChangePasswordCard";
 
@@ -37,7 +35,7 @@ import { ChangePasswordCard } from "./ChangePasswordCard";
  *
  * A child, a parent and a staff account all arrive at the same route, and the
  * only thing that differs is which four numbers are worth printing and what
- * sits under them — a child's badges, a parent's children, an operator's
+ * sits under them — a child's progress, a parent's children, an operator's
  * access. Three separate pages would have meant three banners, three edit
  * dialogues and three sets of empty states drifting apart; the shape is shared
  * because the *identity* is shared, and only the evidence changes.
@@ -117,7 +115,6 @@ const EmptyNote: React.FC<{ icon: React.ReactNode; title: string; detail: string
 );
 
 const ProfileProgress: React.FC<{ stats: ProfileStats }> = ({ stats }) => {
-  const level = levelFromXp(stats.totalXp);
   const { t } = useT();
 
   return (
@@ -142,34 +139,16 @@ const ProfileProgress: React.FC<{ stats: ProfileStats }> = ({ stats }) => {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center text-indigo-600 dark:text-indigo-400 [&>svg]:h-10 [&>svg]:w-10">
-            <SvgAsset id="points" size={50} title={t("home.totalPoints")} fallback={<Zap className="fill-current" />} />
+          <span className="grid h-12 w-12 shrink-0 place-items-center">
+            <UIArtIcon id="kit-star" className="h-10 w-10" />
           </span>
-          <span className="min-w-0 flex-1 text-sm font-bold text-muted">{t("home.totalPoints")}</span>
-          <span className="shrink-0 font-mono text-sm font-black text-ink">{t("progress.xp", { xp: stats.totalXp })}</span>
-        </div>
-
-        <div className="pl-[3.75rem]">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xs font-bold text-muted">{t("home.xpLevel", { level })}</span>
-            <span className="font-mono text-[0.6875rem] tabular-nums text-muted">
-              {t("home.xpToLevel", { xp: xpToNextLevel(stats.totalXp), level: level + 1 })}
-            </span>
-          </div>
-          <UIRewardProgress
-            className="mt-1.5"
-            value={currentLevelSize(stats.totalXp) - xpToNextLevel(stats.totalXp)}
-            max={currentLevelSize(stats.totalXp)}
-            label={t("home.xpLevel", { level })}
-          />
-          <p className="mt-1.5 text-[0.6875rem] text-muted">
-            {t("home.xpRule")}
-          </p>
+          <span className="min-w-0 flex-1 text-sm font-bold text-muted">{t("stats.starsEarned")}</span>
+          <span className="shrink-0 font-mono text-sm font-black text-ink">{stats.starsEarned}</span>
         </div>
 
         <div className="flex items-center gap-3">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center text-indigo-600 dark:text-indigo-400 [&>svg]:h-10 [&>svg]:w-10">
-            <SvgAsset id="star" size={50} title={t("home.lessonsMastered")} fallback={<Star className="fill-current" />} />
+            <UIArtIcon id="trophy" className="h-10 w-10" />
           </span>
           <span className="min-w-0 flex-1 truncate text-sm font-bold text-muted">{t("home.lessonsMastered")}</span>
           <span className="shrink-0 font-mono text-sm font-black text-ink">
@@ -330,8 +309,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       )}
 
       {isLearner && <ProfileProgress stats={figures} />}
-
-      {isLearner && <BadgeShelf />}
 
       {isParent && (
         <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>

@@ -9,7 +9,7 @@ vi.mock("../../lib/sync", async (importOriginal) => ({
 vi.mock("../learn/StudyFeedCard", () => ({ feedPicture: () => () => null, StudyFeedCard: ({ learnerId: id }: { learnerId: string }) => <div>feed for {id}</div> }));
 
 const { FriendsPage } = await import("./FriendsPage");
-const props = { lifetimeXp: 40, onPlayTogether: vi.fn(), onStartLesson: vi.fn(), onOpenSkill: vi.fn(), onOpenBook: vi.fn(), onOpenLeaderboard: vi.fn() };
+const props = { onPlayTogether: vi.fn(), onStartLesson: vi.fn(), onOpenSkill: vi.fn(), onOpenBook: vi.fn(), onOpenLeaderboard: vi.fn() };
 
 describe("Friends", () => {
   it("starts a room to play together", () => {

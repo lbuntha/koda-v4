@@ -1,10 +1,9 @@
 /**
- * The reward rules the whole deployment shares: scoring, the streak rule, badges.
+ * The reward rules the whole deployment shares: scoring, the streak rule, coins and the shop.
  *
  * These used to be family documents, synced through the same store as a child's
  * progress, and every family tuned their own. They are not that any more — one
- * operator decides what a star is worth and what a badge takes, and every family
- * inherits the answer, exactly as they inherit the switchboard.
+ * operator decides what a star is worth, and every family inherits the answer, exactly as they inherit the switchboard.
  *
  * What has *not* changed is where a store reads from on this device. Each rule
  * still lives under the `localStorage` key its store already used, so a tablet
@@ -19,7 +18,6 @@ import { ApiError, accessToken, request } from "./sync";
 export const RULE_KEYS = {
   scoring: "koda_scoring_v1",
   streak: "koda_streak_v1",
-  badges: "koda_badges_v1",
   coins: "koda_coins_v1",
   shop: "koda_shop_v1",
 } as const;

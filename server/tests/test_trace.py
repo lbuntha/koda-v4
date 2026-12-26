@@ -221,19 +221,6 @@ async def test_a_cover_picture_is_saved_and_published(client, db):
     assert bad.status_code == 422
 
 
-
-async def test_a_collections_xp_per_step_is_saved_and_published(client, db):
-    dev = await _login(client, db, "dev@example.com", platform_role="core")
-    await client.put("/trace/studio/items/line-1", json={"item": LINE, "plan": PLAN, "tests": PASSED}, headers=dev)
-    url = "/trace/studio/collections/lines"
-    saved = await client.put(url, json={"ages": [6, 8], "title": "Lines", "itemIds": ["line-1"], "xpPerStep": 35}, headers=dev)
-    assert saved.json()["xpPerStep"] == 35
-    await client.post("/trace/studio/collections/lines/publish", headers=dev)
-    assert (await client.get("/trace/collections/lines", headers=dev)).json()["xpPerStep"] == 35
-    # Absent means the deployment's XP per level; out of range is refused.
-    assert (await client.put(url, json={"ages": [6, 8], "title": "Lines", "itemIds": ["line-1"]}, headers=dev)).json()["xpPerStep"] is None
-    assert (await client.put(url, json={"ages": [6, 8], "title": "Lines", "xpPerStep": 9999}, headers=dev)).status_code == 422
-
 # ------------------------------------------------- creators, review, progress
 
 

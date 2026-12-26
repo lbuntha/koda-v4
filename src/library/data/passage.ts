@@ -296,6 +296,4 @@ export interface Passage {
   /** Attribution for an adapted work, displayed separately from the book credit. */
   sourceCredit?: { text: string; url: string; licenseUrl: string };
   learningTakeaway?: string;
-  /** What finishing the book pays at three stars; the app's XP per level when absent. */
-  xp?: number | null;
 }

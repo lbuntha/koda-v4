@@ -9,7 +9,7 @@ export { COIN_HISTORY_KEPT, FOREVER, mergeCoinCounters, type CoinCounter, type C
 export type BuyRefusal = "price_changed" | "short" | "owned" | "full" | "free" | "offline" | "failed" | "room_first";
 
 /**
- * A child's coin wallet: one grow-only record per device, like `xpLedger.ts`.
+ * A child's coin wallet: one grow-only record per device, never one running total.
  *
  * Every device keeps its own record for each child and only ever raises its
  * figures, so two phones playing offline add up instead of cancelling. A
@@ -101,6 +101,11 @@ export const CoinLedger = {
   /** Coins earned on `day` that count against the cap, on every device. */
   cappedOn(learner: string, day: string = localDayOf(new Date())): number {
     return counters(learner).reduce((s, c) => s + num(c.days[day]), 0);
+  },
+
+  /** The days learning paid coins, on every device this one has heard from (the last five weeks). */
+  activeDays(learner: string): string[] {
+    return [...new Set(counters(learner).flatMap((c) => Object.keys(c.days)))];
   },
 
   hasPaid(learner: string, once: string): boolean {

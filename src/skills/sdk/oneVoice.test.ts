@@ -7,9 +7,8 @@ const { speakWebSpeech } = vi.hoisted(() => ({ speakWebSpeech: vi.fn() }));
 vi.mock("../../utils/audio", async (original) => ({ ...(await original<typeof import("../../utils/audio")>()), speakWebSpeech }));
 
 const host = {
-  awardXp: () => {},
   completeSkill: () => {},
-  getSnapshot: () => ({ xp: 0, level: 1, streakDays: 0, problemsSolved: 0, dailyGoal: 5, dailySolved: 0 }),
+  getSnapshot: () => ({ streakDays: 0, problemsSolved: 0, dailyGoal: 5, dailySolved: 0 }),
   theme: "light",
   exit: () => {},
 } as KodaHost;

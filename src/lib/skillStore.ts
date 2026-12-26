@@ -68,7 +68,7 @@ export interface SkillActionLog {
     | "OPEN_TIP"
     | "PLAY_AUDIO"
     | "EXIT_GAME"
-    | "EARN_XP"
+    | "FINISH_ROUND"
     | "TOGGLE_FEATURE"
     | "PLUGIN_STATE";
   level: number;

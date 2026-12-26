@@ -35,7 +35,6 @@ import { SvgAsset, THUMBNAIL_ART_CATEGORY, useArtCategory, useHasArt } from "../
 import { setViewer, useViewer, type Viewer } from "../../skills/viewer";
 import type { Lesson, SettingField, SkillInfo } from "../../skills/types";
 import { themeSystem } from "../../lib/themeSystem";
-import { ScoringAPI } from "../../lib/scoring";
 import { LessonContentAPI, editsAsLessonJson } from "../../lib/lessonContent";
 import { isPracticeLesson, practiceTitle } from "../../curriculum";
 import {
@@ -1157,7 +1156,7 @@ const SkillDetail: React.FC<{
 
 /**
  * Runs one lesson exactly as a learner would see it, but sealed off from their
- * record: XP and completions are swallowed rather than written. That is the
+ * record: completions are swallowed rather than written. That is the
  * point of a preview — you can play a lesson to check it without inflating a
  * child's progress, and you can preview a skill that is switched off.
  */
@@ -1348,8 +1347,6 @@ const LessonContentEditor: React.FC<{ skillId: string; lesson: Lesson }> = ({
 };
 
 export const LessonPreview: React.FC<{ lesson: Lesson; onClose: () => void }> = ({ lesson, onClose }) => {
-  const [awarded, setAwarded] = useState(0);
-
   const q = (lesson.params?.question ?? {}) as Record<string, unknown>;
   const level = (lesson.params?.level as number) ?? 1;
   const range = q.countRange as [number, number] | undefined;
@@ -1360,8 +1357,6 @@ export const LessonPreview: React.FC<{ lesson: Lesson; onClose: () => void }> = 
     { term: "Concept", value: lesson.concept },
     { term: "Difficulty", value: lesson.difficulty ?? "—" },
     { term: "Questions", value: String(q.questionsPerRound ?? 5) },
-    // Every level pays the same, from Settings — a lesson no longer sets it.
-    { term: "XP", value: `up to +${ScoringAPI.current().xpPerLevel}` },
     ...(range ? [{ term: "Items", value: `${range[0]}–${range[1]}` }] : []),
     ...(lesson.ageBand
       ? [{ term: "Ages", value: `${lesson.ageBand[0]}–${lesson.ageBand[1]}` }]
@@ -1382,7 +1377,6 @@ export const LessonPreview: React.FC<{ lesson: Lesson; onClose: () => void }> = 
             </div>
             <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
               {translate("admin.skillManagerPage.progressIsNotSaved")}
-              {awarded > 0 && ` · ${awarded} XP discarded`}
             </div>
           </div>
           <button onClick={onClose} className={themeSystem.button("secondary", "sm")}>
@@ -1428,7 +1422,6 @@ export const LessonPreview: React.FC<{ lesson: Lesson; onClose: () => void }> = 
           }}
           onExit={onClose}
           // Swallowed on purpose — a preview must not touch the learner's record.
-          onAwardXp={(xp) => setAwarded((n) => n + xp)}
           onComplete={() => {}}
         />
       </div>

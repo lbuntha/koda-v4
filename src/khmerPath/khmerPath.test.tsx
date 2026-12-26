@@ -239,8 +239,7 @@ const READ_CHECK: PublishedStop = {
 describe("practice with a stop's reading", () => {
   it("a letter goes meet → practice to 100 → write → mastered, and marks find and read", () => {
     act(() => ReadContent.replace([READ_KA]));
-    const xp = vi.fn();
-    render(<KhmerPathPage onExit={() => {}} onAwardXp={xp} />);
+    render(<KhmerPathPage onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
     fireEvent.click(screen.getByRole("button", { name: /Practise to 100/ }));
     const kinds = practiseToMastery([READ_KA]);
@@ -252,7 +251,7 @@ describe("practice with a stop's reading", () => {
 
     expect(screen.getByRole("heading", { name: "You learned ក!" })).toBeTruthy();
     expect(KhmerPathProgress.all().ka).toMatchObject({ find: expect.any(Number), read: expect.any(Number), trace: expect.any(Number) });
-    expect(xp).toHaveBeenCalledTimes(1);
+    expect(LearningLog.all().filter((e) => e.type === "lesson_completed")).toHaveLength(1);
     const done = LearningLog.all({ skillId: KHMER_PATH_SKILL_ID }).find((e) => e.type === "lesson_completed") as unknown as { correctFirstTry: number; questionsAnswered: number };
     expect(done.correctFirstTry).toBe(done.questionsAnswered);
   });
@@ -434,8 +433,7 @@ describe("the Khmer Path page", () => {
   });
 
   it("a wrong letter costs 8 and opens the why card; practice goes on to 100", () => {
-    const xp = vi.fn();
-    render(<KhmerPathPage onExit={() => {}} onAwardXp={xp} />);
+    render(<KhmerPathPage onExit={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /Start with ក/ }));
     fireEvent.click(screen.getByRole("button", { name: /Practise to 100/ }));
     answerRight();
@@ -445,7 +443,7 @@ describe("the Khmer Path page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
     practiseToMastery();
     expect(screen.getByText("tracing ក — កង្កែប")).toBeTruthy();
-    expect(xp).toHaveBeenCalledTimes(1);
+    expect(LearningLog.all().filter((e) => e.type === "lesson_completed")).toHaveLength(1);
   });
 
   it("finishes a letter that has no tracing yet once it is met and found", () => {
@@ -460,8 +458,7 @@ describe("the Khmer Path page", () => {
   });
 
   it("opens the group's check after its last letter, and moves on to the next group", () => {
-    const xp = vi.fn();
-    render(<KhmerPathPage onExit={() => {}} onAwardXp={xp} />);
+    render(<KhmerPathPage onExit={() => {}} />);
     act(() => {
       for (const id of ["ka", "kha", "ko", "kho", "ngo"]) for (const step of ["meet", "find", "trace"] as const) KhmerPathProgress.mark(id, step);
     });
@@ -469,7 +466,7 @@ describe("the Khmer Path page", () => {
     expect(screen.getByText("Check: ក ខ គ ឃ ង")).toBeTruthy();
     practiseToMastery();
     expect(KhmerPathProgress.all()["check-1"]?.find).toEqual(expect.any(Number));
-    expect(xp).toHaveBeenCalledTimes(1);
+    expect(LearningLog.all().filter((e) => e.type === "lesson_completed")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: /Next letter: ច/ }));
     expect(screen.getByRole("button", { name: "Hear ច" })).toBeTruthy();
   });

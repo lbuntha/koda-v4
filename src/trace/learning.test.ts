@@ -42,11 +42,11 @@ describe("TraceRecorder — writing, in the learning log", () => {
     expect(of("answer_submitted").map((a) => [a.correct, a.given])).toEqual([[false, "direction"], [true, "88"]]);
   });
 
-  it("completes on a milestone, with stars and XP, and starts afresh if the child carries on", () => {
+  it("completes on a milestone, with stars, and starts afresh if the child carries on", () => {
     const r = fromCollection();
     r.attempt("copy", { passed: true, score: 95 });
-    r.complete("canDo", 3, 40);
-    expect(of("lesson_completed")[0]).toMatchObject({ milestone: "canDo", stars: 3, xpEarned: 40, questionsAnswered: 1, correctFirstTry: 1 });
+    r.complete("canDo", 3);
+    expect(of("lesson_completed")[0]).toMatchObject({ milestone: "canDo", stars: 3, questionsAnswered: 1, correctFirstTry: 1 });
     r.attempt("copy", { passed: true, score: 97 });
     expect(of("lesson_started")).toHaveLength(2);
   });
@@ -56,7 +56,7 @@ describe("TraceRecorder — writing, in the learning log", () => {
     r.attempt("faded", { passed: false, score: 30, fault: "start" });
     r.support("walkthrough");
     r.attempt("faded", { passed: true, score: 90 });
-    r.complete("canDo", 2, 20);
+    r.complete("canDo", 2);
     expect(of("support_used")).toHaveLength(1);
     expect(of("lesson_completed")[0].supportsUsed).toBe(1);
   });
@@ -69,7 +69,7 @@ describe("TraceRecorder — writing, in the learning log", () => {
     // One try, three answers: two wrong strokes, then the finished try.
     expect(of("question_presented")).toHaveLength(1);
     expect(of("answer_submitted").map((a) => [a.attempt, a.correct, a.given])).toEqual([[1, false, "direction"], [2, false, "start"], [3, true, "84"]]);
-    r.complete("canDo", 2, 20);
+    r.complete("canDo", 2);
     expect(of("lesson_completed")[0]).toMatchObject({ questionsAnswered: 1, correctFirstTry: 0 });
     // The next try is a new question.
     r.attempt("guided", { passed: true, score: 95 });
@@ -80,7 +80,7 @@ describe("TraceRecorder — writing, in the learning log", () => {
     const r = fromCollection();
     r.attempt("paint", { passed: false, score: 40 });
     r.attempt("paint", { passed: true, score: 91 });
-    r.complete("learned", 3, 10);
+    r.complete("learned", 3);
     expect(of("question_presented").map((q) => q.taskKind)).toEqual(["trace_paint", "trace_paint"]);
     expect(of("lesson_completed")[0]).toMatchObject({ skillId: TRACE_SKILL_ID, milestone: "learned", stars: 3 });
   });

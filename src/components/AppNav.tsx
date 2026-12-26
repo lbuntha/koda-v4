@@ -16,7 +16,6 @@ import { NotificationsBell } from "./account/NotificationsBell";
 import { navDefaults, splitTabs, useNavItems } from "./navRecord";
 import type { TabId } from "./navTabs";
 import { StatisticsModal } from "./account/StatisticsModal";
-import { AchievementsModal } from "./account/AchievementsModal";
 import { formatNumber, hasMessage, useT } from "../lib/i18n";
 
 const config = navDefaults;
@@ -66,7 +65,6 @@ export const AppNav: React.FC<AppNavProps> = ({
   onOpenProfile,
 }) => {
   const [statsOpen, setStatsOpen] = useState(false);
-  const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [coinsOpen, setCoinsOpen] = useState(false);
   const coinLearner = activeLearnerId();
   const coins = useCoinBalance(coinLearner);
@@ -176,21 +174,6 @@ export const AppNav: React.FC<AppNavProps> = ({
                 ) : null}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                playSound("pop");
-                setAchievementsOpen(true);
-              }}
-              className="cursor-pointer transition hover:opacity-85 active:scale-95"
-              aria-label={t("nav.viewAchievements")}
-            >
-              <UIAppBarChip
-                icon={<UIRewardIcon kind="xp" />}
-                value={childLayout ? formatNumber(userProgress.xp) : compact(userProgress.xp)}
-                label={t("progress.xp", { xp: userProgress.xp })}
-              />
-            </button>
             {/* Adults only. A child's bar has no bell because nothing is ever
                 addressed to a learner — the endpoint answers them with an empty
                 list rather than a refusal, and drawing one would be a control
@@ -228,15 +211,6 @@ export const AppNav: React.FC<AppNavProps> = ({
         onClose={() => setStatsOpen(false)}
         onOpenProfile={() => {
           setStatsOpen(false);
-          onSelectTab("profile");
-        }}
-      />
-
-      <AchievementsModal
-        isOpen={achievementsOpen}
-        onClose={() => setAchievementsOpen(false)}
-        onOpenProfile={() => {
-          setAchievementsOpen(false);
           onSelectTab("profile");
         }}
       />

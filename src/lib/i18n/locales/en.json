@@ -177,7 +177,12 @@
     "unlock": "Unlocks {game} on the play mat",
     "play": "Do the {game} on the play mat",
     "locked": "See in room shop",
-    "failed": "Couldn’t save your goal. Try again."
+    "failed": "Couldn’t save your goal. Try again.",
+    "nextRoom": "Next room: {room}",
+    "moreCoins": {
+      "one": "{n} more coin",
+      "other": "{n} more coins"
+    }
   },
   "missions": {
     "theme": {
@@ -348,9 +353,7 @@
     "settings": "Settings",
     "goTo": "Go to",
     "statistics": "Statistics",
-    "achievements": "Achievements",
     "viewStatistics": "View statistics",
-    "viewAchievements": "View achievements",
     "cleanup": "Data Cleanup",
     "puzzle-studio": "Puzzle Studio",
     "khmer-path-studio": "Language Studio",
@@ -475,9 +478,6 @@
     "koda": "Assistant",
     "admin": "Manage",
     "cleanup": "Danger"
-  },
-  "progress": {
-    "xp": "{xp} XP"
   },
   "streak": {
     "days": {
@@ -611,9 +611,9 @@
     "newHere": "New here? Create an account",
     "confirm": {
       "title": "Confirm your email",
-      "body": "Open the link we sent to {email}. Then we can send you progress emails.",
+      "body": "Then we can email you your child's progress. We'll send a link to {email}.",
       "sent": "We sent a new link to {email}. Check your spam folder too.",
-      "again": "Send it again"
+      "again": "Send the link"
     }
   },
   "install": {
@@ -667,10 +667,6 @@
     "greetingNote": "Keep learning, exploring and growing with Koda.",
     "banner": {
       "collection": "Banner collection",
-      "next": "Next up: {theme} at Level {level}",
-      "complete": "All banners unlocked",
-      "unlock": "Unlocks at Level {level}",
-      "unlocked": "Unlocked",
       "use": "Tap to use",
       "current": "On your Home",
       "themes": {
@@ -708,28 +704,12 @@
     "browseSkills": "Choose skills",
     "yourProgress": "Your progress",
     "learningStreak": "Learning streak",
-    "totalPoints": "Total XP",
-    "xpLevel": "XP Level {level}",
-    "xpToLevel": "{xp} XP to level {level}",
-    "xpRule": "Finish rounds to earn XP. Each level needs a little more XP than the one before.",
     "lessonsMastered": "Lessons mastered",
     "dailyGoal": "Daily goal",
     "goalMet": "Goal met today",
     "lessonsToday": "lessons today",
-    "nextBadge": "Next badge",
-    "toGo": {
-      "xp": "{count} XP to go",
-      "streak": {
-        "one": "{count} day to go",
-        "other": "{count} days to go"
-      },
-      "stars": {
-        "one": "{count} star to go",
-        "other": "{count} stars to go"
-      }
-    },
     "startTitle": "Let's get started!",
-    "startBody": "Finish your first lesson to start your streak and earn XP.",
+    "startBody": "Finish your first lesson to earn stars and coins.",
     "todayGoal": "Today's goal",
     "goalCount": "{done} of {goal} done",
     "studyFeed": {
@@ -959,23 +939,7 @@
     "todayNote": "Today's goal and course progress",
     "courseProgress": "Course progress",
     "dayStreak": "Day streak",
-    "totalXp": "Total XP",
-    "level": "Level {level}",
-    "currentLevel": "Current level",
-    "starsEarned": "Stars earned",
-    "badges": "Badges",
-    "badgesNote": "Badges won, and the next one to get",
-    "amount": {
-      "xp": "{count} XP",
-      "streak": {
-        "one": "{count} day",
-        "other": "{count} days"
-      },
-      "stars": {
-        "one": "{count} star",
-        "other": "{count} stars"
-      }
-    }
+    "starsEarned": "Stars earned"
   },
   "reader": {
     "back": "Back",
@@ -1789,8 +1753,6 @@
       "reviewNeeded": "Some publication requirements still need attention.",
       "shelf": "Shelf: {shelf}",
       "noShelf": "No shelf selected yet.",
-      "xp": "XP for finishing",
-      "xpNote": "Paid at three stars, with the same star shares as a skill lesson. Leave empty to use the app’s {xp} XP per level.",
       "matchLearning": {
         "one": "Matches questions to their answers in {count} set",
         "other": "Matches questions to their answers in {count} sets"
@@ -2069,7 +2031,6 @@
         "perfect": "Can you find another way to solve it?"
       }
     },
-    "xpWonLabel": "XP earned",
     "coinsEarned": "Coins earned",
     "greatWork": "Great work!",
     "wellDone": "Well done!",
@@ -2089,10 +2050,8 @@
       "other": "weeks in a row"
     },
     "todayLabel": "today",
-    "xpToLevel": "{xp} XP to Level {level}",
     "voiceOff": "Turn Koda’s voice off",
     "voiceOn": "Turn Koda’s voice on",
-    "xpPoints": "{count} experience points",
     "more": "More",
     "moreOptions": "More options",
     "activityLog": "Activity log",
@@ -2126,7 +2085,6 @@
     "lessonNOf": "Lesson {n} of {total}",
     "practiceN": "Practice {n}",
     "lessonN": "Lesson {n}",
-    "levelProgress": "Level {level} progress",
     "warmupLesson": "Warm up with Lesson {n}",
     "challengeLesson": "Try a challenge · Lesson {n}",
     "oneMore": "One more round",
@@ -2175,11 +2133,6 @@
       "headline": "You finished every lesson!",
       "note": "From the first lesson to the last. Amazing!"
     },
-    "levelUp": {
-      "tag": "New level",
-      "headline": "XP Level {level}!",
-      "note": "All your rounds added up to this!"
-    },
     "streak": {
       "tag": "Streak",
       "days": {
@@ -2217,7 +2170,12 @@
       "headline": "You finished it!",
       "note": "Some were hard. You kept going — well done!"
     },
-    "roundComplete": "Round complete"
+    "roundComplete": "Round complete",
+    "mastered": {
+      "tag": "New skill",
+      "headline": "I can do it!",
+      "note": "You got it right on different days, so it is yours now."
+    }
   },
   "guide": {
     "helping": "Koda is helping",
@@ -2870,9 +2828,6 @@
     "valueResetsMonday": "{value} · resets Monday",
     "top20You": "Top 20 + you",
     "yourWeeklyProgress": "Your weekly progress",
-    "valueXp": "{value} XP",
-    "lifetimeXpKept": "Your XP: {xp} · Level {level}. It is always kept — only this weekly race starts again on Monday.",
-    "valueXpThisWeek": "{value} XP this week",
     "joinPublicLeaderboard": "Join public leaderboard",
     "weeklyBoardscopeRankings": "Weekly {boardScope} rankings",
     "yourPosition": "Your position",
@@ -2916,7 +2871,7 @@
     "anySignedInKodaLearner": "Anyone signed in to Koda.",
     "anySignedInKodaLearnerCan": "Anyone signed in to Koda can see",
     "approvedBuddiesCanSee": "Approved buddies can see",
-    "valueOnlyThisNicknameAvatarWeekly": "{value} only the nickname, avatar, weekly XP and rank. Real name, email, age, family and lessons stay private.",
+    "valueOnlyThisNicknameAvatarWeekly": "{value} only the nickname, avatar, weekly stars and rank. Real name, email, age, family and lessons stay private.",
     "leaderboardNickname": "Leaderboard nickname",
     "exampleStarfox": "Example: StarFox",
     "iUnderstandThisProfileWillBe": "I understand anyone signed in to Koda can see this profile.",
@@ -2933,15 +2888,20 @@
     "blockBuddy": "Block buddy",
     "shared": {
       "nickname": "Nickname and avatar",
-      "xp": "Weekly XP and rank",
-      "private": "No email, age, real name, or lesson details"
+      "private": "No email, age, real name, or lesson details",
+      "stars": "Weekly stars and rank"
     },
     "note": "See how you did this week — with your buddies, or with everyone on Koda.",
-    "xpValue": "{value} XP",
     "ofTotal": "of {total}",
     "firstPlace": "You're in first place. Keep it up!",
-    "toPass": "{xp} XP to pass {name}",
-    "toTop": "{xp} XP to reach the top {n}",
+    "toPass": {
+      "one": "{count} more star to pass {name}",
+      "other": "{count} more stars to pass {name}"
+    },
+    "toTop": {
+      "one": "{count} more star to reach the top {n}",
+      "other": "{count} more stars to reach the top {n}"
+    },
     "joinToSeePlace": "Join the public board to see your place.",
     "raceNeedsBuddy": "Add a buddy to race each other this week.",
     "noBuddiesHint": "Add friends to learn together, see each other's progress and cheer each other on!",
@@ -2966,6 +2926,10 @@
       "buddies": "Only buddies you added can cheer.",
       "everyone": "Children of the same age on the public board can cheer too.",
       "nobody": "No one can send cheers."
+    },
+    "stars": {
+      "one": "{count} star",
+      "other": "{count} stars"
     }
   },
   "admin": {
@@ -3305,7 +3269,7 @@
       "dataMaintenance": "Data maintenance",
       "clearTestLearningDataWithoutRemoving": "Clear test learning data without removing users, learners, published skills, or publisher defaults.",
       "eraseLearningProgress": "Erase learning progress",
-      "removesAllLearningEventsMasteryTotals": "Removes all learning events, mastery totals, completed levels, XP profile stats, and queued learning progress from every device.",
+      "removesAllLearningEventsMasteryTotals": "Removes all learning events, mastery totals, completed levels, stars, profile stats, and queued learning progress from every device.",
       "eraseAllProgress": "Erase all progress",
       "clearSkillRegistrations": "Clear skill registrations",
       "unregistersEveryUserAndLearnerFrom": "Unregisters every user and learner from every skill. Published skills, lessons, thumbnails, and default settings remain unchanged.",
@@ -3315,14 +3279,13 @@
       "thisPermanentlyClearsProgressForEvery": "This permanently clears progress for every user and learner across the server and their offline devices. Accounts and skill content are kept.",
       "thisUnregistersEveryUserAndLearner": "This unregisters every user and learner from all skills across the server and their offline devices. Published skills and publisher defaults are kept.",
       "clearRegistrations": "Clear registrations",
-      "scoringXp": "XP, streak & coins",
-      "badges": "Badges",
       "billing": "Billing",
       "apiKeys": "API keys",
       "admin": "Admin",
-      "rewardsBadgesPlansAndDeploymentControls": "Rewards, badges, plans and deployment controls are set for everybody, not by one family.",
-      "whatEveryFamilyOnThisKoda": "What every family on this Koda gets: rewards, badges, plans and the deployment's own switches.",
-      "adminSections": "Admin sections"
+      "whatEveryFamilyOnThisKoda": "What every family on this Koda gets: rewards, plans and the deployment's own switches.",
+      "adminSections": "Admin sections",
+      "scoring": "Stars & coins",
+      "rewardsPlansAndDeploymentControls": "Rewards, plans and deployment controls are set for everybody, not by one family."
     },
     "apiKeysPanel": {
       "apiKeys": "API keys",
@@ -3346,33 +3309,6 @@
       "aSavedKeyReplacesTheDeployment": "A saved key replaces the deployment's variable; remove it and the variable is used again. Test asks the provider for its list of models, which costs nothing.",
       "defaultModels": "Default models",
       "whichCompanyDoesEachJobWhen": "Default providers for Studio tools."
-    },
-    "badgesPage": {
-      "badges": "Badges",
-      "whatABadgeIsAndWhat": "What a badge is, and what it takes to earn one, is set once for every family on this Koda.",
-      "whatALearnerHasToReach": "What a learner has to reach to earn one. Shared by every child in the family, and re-checked against what each of them has already done.",
-      "achievements": "Achievements",
-      "earnedOnLifetimeXpLongestStreak": "Earned on lifetime XP, longest streak or stars — whichever the badge names",
-      "reset": "Reset",
-      "noBadgesYet": "No badges yet",
-      "addOneAndEveryLearnerWho": "Add one and every learner who has already passed it earns it straight away.",
-      "noDescription": "No description",
-      "editLabel": "Edit {label}",
-      "removeLabel": "Remove {label}",
-      "addBadge": "Add badge",
-      "raisingABadgeSNumberTakes": "Raising a badge's number takes it back off a learner who no longer meets it.",
-      "editBadge": "Edit badge",
-      "cancel": "Cancel",
-      "saveBadge": "Save badge",
-      "name": "Name",
-      "weekWarrior": "Week Warrior",
-      "description": "Description",
-      "whatTheLearnerReads": "(what the learner reads)",
-      "practisedSevenDaysInARow": "Practised seven days in a row.",
-      "earnedOn": "Earned on",
-      "reaching": "Reaching",
-      "picture": "Picture",
-      "badgeArtwork": "Badge artwork"
     },
     "billingPage": {
       "billing": "Billing",
@@ -4063,7 +3999,6 @@
     "rolesPage": {
       "seeSkillSettings": "See skill settings",
       "changeSkillsArtAndTheMenu": "Change skills, art and the menu",
-      "rePriceXpAndStarsAnd": "Re-price XP and stars, and set the badges, for everyone",
       "runTheDeploymentSSwitchboardStaff": "Run the deployment's switchboard (staff only)",
       "manageUserAccountsAndCredentials": "Manage user accounts and credentials",
       "createAndManagePlatformRoles": "Create and manage platform roles",
@@ -4109,7 +4044,8 @@
         "other": "Other"
       },
       "makeAndPublishTraceCollections": "Make and publish Trace collections (everyone can practise them)",
-      "seeAndEditEveryonesContent": "See and edit everyone's Studio content (without it: only their own)"
+      "seeAndEditEveryonesContent": "See and edit everyone's Studio content (without it: only their own)",
+      "setStarsAndCoins": "Set what stars and coins are worth, for everyone"
     },
     "scoringPage": {
       "learningStreak": "Learning streak",
@@ -4122,22 +4058,19 @@
       "missedDaysARunSurvivesZero": "Missed days a run survives. Zero means practise every day or start again.",
       "dayStartsAt": "Day starts at",
       "whenANewDayBeginsOn": "When a new day begins on the device. Later than midnight keeps a late-night session on the day it belongs to.",
-      "scoringXp": "Scoring & XP",
       "whatAFinishedLevelPaysIs": "What a finished level pays is set once for every family on this Koda.",
       "twoStarShare": "Two-star share",
       "oneStarShare": "One-star share",
       "sameForARoundBelowThe": "Same, for a round below the two-star line.",
-      "xpPerLevel": "XP per level",
-      "whatOneFinishedLevelIsWorth": "What one finished level is worth at three stars. The only place XP is set.",
       "threeStarsAt": "Three stars at",
       "firstTryAccuracyNeededForA": "First-try accuracy needed for a perfect round.",
       "twoStarsAt": "Two stars at",
       "belowThisARoundEarnsOne": "Below this, a round earns one star.",
-      "pageTitle": "Scoring: XP, streak & coins",
-      "pageIntro": "One set of rules for every skill and every child on this Koda. XP is the learning score and is never spent; the streak is the habit; coins are earned beside XP from the same stars and are what a child spends.",
+      "pageTitle": "Stars, coins & streak",
+      "pageIntro": "One set of rules for every skill and every child on this Koda. Stars show how well a round went. Coins are earned from those stars, and are what a child spends. The streak is the habit.",
       "stars": "Stars",
-      "starsSub": "XP and coins both use these",
-      "twoStarShareHelp": "How much of a full round a two-star round pays, in XP and coins.",
+      "starsSub": "Coins and the weekly board both use these",
+      "twoStarShareHelp": "How many of a full round's coins a two-star round pays.",
       "roundPays": "A finished round pays",
       "roundPaysSub": "Three stars pays the full amount; fewer stars pay the shares above",
       "countCoins": "Count coins",
@@ -4170,8 +4103,6 @@
       "planDoneHelp": "When every step of Today's plan is done.",
       "firstRound": "First round of the day",
       "firstRoundHelp": "A small daily gift for showing up.",
-      "newBadge": "New badge",
-      "newBadgeHelp": "Once, the first time a badge is earned.",
       "groupCorrect": "Group play: correct answer",
       "groupCorrectHelp": "Each correct answer in a room or race (counts toward the daily cap).",
       "groupFinish": "Group play: finishing",
@@ -4179,7 +4110,7 @@
       "resetCoins": "Reset coins",
       "welcomeGift": "Welcome gift",
       "welcomeGiftHelp": "Coins every child starts with, given once with their first coins. 0 turns it off.",
-      "coinsLiveNow": "Coins are paid for rounds, books, group play, the welcome gift, the first round of the day, Today's plan, new badges and streaks. Spending them comes next."
+      "coinsLiveNow": "Coins are paid for rounds, books, group play, the welcome gift, the first round of the day, Today's plan and streaks."
     },
     "subjectsPage": {
       "subjects": "Subjects",
@@ -4432,10 +4363,9 @@
     },
     "dataCleanup": {
       "title": "Data cleanup",
-      "subtitle": "Permanently delete test accounts, XP and studio content. Nothing here can be undone.",
+      "subtitle": "Permanently delete test accounts, progress and studio content. Nothing here can be undone.",
       "noAccessWhat": "permanently deleting accounts, learning progress and shared content",
       "tabUsers": "Users",
-      "tabXp": "XP & progress",
       "tabTrace": "Trace Studio",
       "tabLibrary": "Library",
       "stat": {
@@ -4463,7 +4393,6 @@
       "next": "Next",
       "pageOf": "Page {page} of {pages}",
       "deleteSelectedUsers": "Delete {count} selected",
-      "clearXpSelected": "Clear XP for {count} selected",
       "deleteNUsers": "Delete {count} accounts?",
       "deleteUsersExplain": "These accounts will be removed, and they will be signed out everywhere.",
       "ownedFamilyGoes": "Owns {family} — the family and its {learners} children are deleted with all their progress.",
@@ -4476,13 +4405,6 @@
       "typeToConfirm": "Type {word} to confirm",
       "deletedSummary": "Done. Removed {what}.",
       "nothingToDelete": "nothing — there was nothing to delete",
-      "xpTitle": "Clear XP and progress",
-      "xpSubtitle": "Erases XP, levels, stars, mastery and the learning history behind them. Accounts, children and settings stay.",
-      "clearXp": "Clear XP",
-      "clearXpForN": "Clear XP for {count} accounts?",
-      "clearXpExplain": "Progress is erased for every child in these accounts' families, and for the accounts themselves. Their devices drop their offline copies the next time they connect.",
-      "clearAllXp": "Clear everyone's XP",
-      "clearAllXpExplain": "Erases XP, levels, stars and learning history for every family on this deployment. Every device drops its offline copy the next time it connects.",
       "traceTitle": "Trace Studio data",
       "traceSubtitle": "Items and collections, including ones already deleted in the studio (shown as In bin).",
       "collections": "Collections",
@@ -4506,7 +4428,16 @@
       "deleteBooksSelectedExplain": "Deletes {count} books with every published revision and report.",
       "deleteAllLibrary": "Delete all Library data",
       "deleteAllLibraryCard": "Every book, revision, report and photo. Children's Books shelf becomes empty.",
-      "deleteAllLibraryExplain": "Deletes {books} books with all their revisions and reports, and {images} photos."
+      "deleteAllLibraryExplain": "Deletes {books} books with all their revisions and reports, and {images} photos.",
+      "tabProgress": "Progress",
+      "clearProgressSelected": "Clear progress for {count} selected",
+      "progressTitle": "Clear progress",
+      "progressSubtitle": "Erases stars, mastery and the learning history behind them. Accounts, children and settings stay.",
+      "clearProgress": "Clear progress",
+      "clearProgressForN": "Clear progress for {count} accounts?",
+      "clearProgressExplain": "Progress is erased for every child in these accounts' families, and for the accounts themselves. Their devices drop their offline copies the next time they connect.",
+      "clearAllProgress": "Clear everyone's progress",
+      "clearAllProgressExplain": "Erases stars, mastery and learning history for every family on this deployment. Every device drops its offline copy the next time it connects."
     },
     "scoringSim": {
       "title": "Try it",
@@ -4533,15 +4464,12 @@
       "remove": "Remove",
       "planDone": "Today's plan done",
       "streakToday": "Streak after today (days)",
-      "newBadges": "New badges",
       "learning": "Rounds, books and group answers (cap {cap})",
       "capHit": "The daily cap stopped some of today's coins (struck through above).",
       "firstRound": "First round of the day",
       "streakPrize": "{days}-day streak prize",
-      "badges": "New badges",
       "groupFinish": "Group play finished",
-      "total": "Today",
-      "xpNote": "XP shown for rounds only; books keep their own XP."
+      "total": "Today"
     },
     "shop": {
       "tab": "Shop",
@@ -5068,11 +4996,6 @@
       "expandKodaCoach": "Expand voice coach",
       "closeKodaCoach": "Close Koda"
     },
-    "progressShortcuts": {
-      "today": "Today",
-      "badges": "Badges",
-      "yourProgress": "Your progress"
-    },
     "pwaStatus": {
       "noInternetYouCanStillPlay": "No internet — you can still play!",
       "waitingThingsStillToSave": "{waiting} things still to save",
@@ -5082,32 +5005,6 @@
       "notNow": "Not now",
       "readyToPlayWithoutInternet": "Ready to play without internet."
     },
-    "quickMathPanel": {
-      "rapidReinforcementMode": "Quick practice",
-      "quick": "Quick",
-      "drills": "Drills",
-      "math": "Math",
-      "streakHotStreak": "{streak} in a row",
-      "allMixed": "⚡ All Mixed",
-      "algebra": "⚖️ Algebra",
-      "fractions": "🥧 Fractions",
-      "exponents": "📈 Exponents",
-      "geometry": "📐 Geometry",
-      "coordinates": "🗺️ Coordinates",
-      "logic": "💻 Logic",
-      "question": "Question",
-      "of": "of",
-      "visualClueModel": "Picture clue:",
-      "typeYourMentalMathAnswer": "Type your answer…",
-      "submitAnswer": "Check",
-      "nextProblem": "Next question",
-      "requestKodaHint": "Ask Koda for a hint",
-      "kodaSSocraticMentalHint": "💡 Koda's hint:",
-      "correct30Xp": "Correct! +30 XP",
-      "keepReasoning": "Keep thinking!",
-      "socraticSpeedEngineActive": "Quick practice is on",
-      "solveRapidProblemsToDoubleDaily": "Answer quick questions to earn extra XP"
-    },
     "socraticChatPanel": {
       "socraticAiCoach": "Koda study helper",
       "toggleVoiceSpeech": "Turn voice on or off",
@@ -5115,7 +5012,6 @@
       "voiceOff": "Voice off",
       "kodaAi": "Koda AI",
       "you": "You",
-      "xpearnedXp": "+{xpEarned} XP",
       "kodaIsThinking": "Koda is thinking...",
       "hint": "Hint",
       "whyDoesThisWork": "💡 Why does this work?",
@@ -5132,13 +5028,13 @@
       "switchedOff": "Switched off",
       "okay": "Okay",
       "kodaRsquoSHelpIsSwitched": "Koda's help is off right now. Your grown-up turned it off and can turn it back on.",
-      "everythingElseStillWorksEveryLesson": "Everything else still works — lessons, stars, streak and badges.",
+      "everythingElseStillWorksEveryLesson": "Everything else still works — lessons, stars and coins.",
       "onAPaidPlan": "On a paid plan",
       "thisPartOfKodaComesWith": "This part of Koda comes with a paid plan.",
       "notNow": "Not now",
       "seePlans": "See plans",
       "gotIt": "Got it",
-      "keptLessons": "Your lessons, stars and badges all stay yours.",
+      "keptLessons": "Your lessons, stars and coins all stay yours.",
       "askGrownUpKoda": "Ask your grown-up about turning Koda on.",
       "askGrownUpLessons": "Ask your grown-up about the rest.",
       "askGrownUpAboutIt": "Ask your grown-up about it."
@@ -5671,8 +5567,6 @@
       "removeCover": "Remove",
       "coverNote": "A drawing or a picture, from a description. Without one, the cover item is drawn.",
       "dragHint": "Drag items to change their order.",
-      "xpPerStep": "XP per letter or picture",
-      "xpPerStepNote": "What one letter or picture pays at three stars, shared across its steps (colouring included), like one lesson. A colour-only picture is quick, so it pays half, in XP and coins. Two and one star pay less; a check-up pays a quarter. Empty uses the app’s {xp} XP.",
       "search": "Search collections",
       "total": {
         "one": "{count} collection",
@@ -6294,7 +6188,6 @@
     },
     "chooseAnswer": "Choose your answer",
     "answerPlaceholderMath": "Type the number",
-    "xpAmount": "+{xp} XP",
     "timeLeft": "{seconds} seconds left",
     "hintN": "Hint {n}",
     "hintsUsedOf": "{used} of {total} hints used",
@@ -6369,7 +6262,6 @@
     "continueLeft": "Continue ({count} left)",
     "replayAll": "Replay all",
     "playRetry": "Play the {count} to retry",
-    "replayNoXp": "Replay: you already played all of these, so there is no XP this time. Try new ones to earn XP.",
     "afterEach": "After each puzzle",
     "nextManual": "I tap Next",
     "nextAuto": "Move on by itself",
@@ -6389,8 +6281,6 @@
     "showTied": "Tied",
     "showGoodTry": "Good try, go again!",
     "versus": "vs",
-    "xpTitle": "Nice work!",
-    "xpText": "You earned XP for this round.",
     "group": {
       "playWithFriends": "Play with friends",
       "title": "Play with friends",
@@ -6438,8 +6328,6 @@
         "copy": "Copy the note",
         "note": "Hi! I played Rebus Rush on Koda and loved it. Can you sign up for me so I can keep playing? {link}"
       },
-      "earnedXp": "+{xp} XP for this game",
-      "noXp": "You played these before, so no new XP this time.",
       "requests": "Waiting to join",
       "accept": "Accept",
       "decline": "Decline",
@@ -6504,7 +6392,8 @@
         "back": "Back",
         "of": "Step {n} of {total}"
       },
-      "youAre": "You are"
+      "youAre": "You are",
+      "replayNoCoins": "You played these before, so no new coins this time."
     },
     "nick": {
       "brave-tiger": "Brave Tiger",
@@ -6911,18 +6800,13 @@
     },
     "admin": {
       "pointsTitle": "Points in a round",
-      "pointsText": "The points a child and the Machine race for inside one round. They decide who wins the round. They are not XP.",
+      "pointsText": "The points a child and the Machine race for inside one round. They decide who wins the round. They are not coins.",
       "pointsPerPuzzle": "Points for a win",
       "pointsPerPuzzleHint": "For a puzzle solved with no hints.",
       "hintCost": "Cost of a hint",
       "hintCostHint": "Taken off a win for each hint used. A win is never worth less than 1. Set 0 for free hints.",
       "machinePoints": "Points for the Machine",
       "machinePointsHint": "What the Machine scores for a puzzle it wins.",
-      "xpTitle": "XP",
-      "xpSame": "Same XP as lessons and books",
-      "xpSameHint": "On: a perfect round pays {xp} XP, the \"XP per level\" in Scoring & XP. Stars and shares always come from there.",
-      "xpPerRound": "XP for a perfect round",
-      "xpPerRoundHint": "Rebus Rush only. Two stars and one star pay a share of this, set in Scoring & XP.",
       "title": "Rebus Rush",
       "subtitle": "The rules every family's game follows. Changes apply to the next puzzle.",
       "offline": "Connect to load the current settings before changing them.",
@@ -6966,7 +6850,9 @@
       "save": "Save changes",
       "reset": "Back to the defaults",
       "tab": "Rebus Rush"
-    }
+    },
+    "niceWork": "Nice work!",
+    "replayNoCoins": "Replay: you already played all of these, so there are no coins this time. Try new ones to earn coins."
   },
   "starter": {
     "title": "Start here",
@@ -7123,7 +7009,6 @@
     "swap": "Swap {title} for something else",
     "wantMore": "Want more? Just for fun:",
     "play": "Play",
-    "xpToday": "+{xp} XP today",
     "title": "Today's plan",
     "hint": "About 10 minutes a day.",
     "progress": "{done}/{total} done",
@@ -7238,7 +7123,6 @@
     "inOneTry": "Solved on the first try",
     "picture": "Picture clue",
     "options": "Options",
-    "practiceXpDone": "You've had today's XP from {n} practice words. Keep playing for fun, or come back tomorrow for more XP!",
     "topicLabel": "Topic",
     "allTopics": "All topics",
     "newInBook": "New word in your word book!",
@@ -7252,7 +7136,8 @@
     "roundSolved": "You solved {n} of {total} words.",
     "anotherRound": "Play another round",
     "finishToday": "Finish for today",
-    "roundBye": "A new word is waiting tomorrow."
+    "roundBye": "A new word is waiting tomorrow.",
+    "practicePaidDone": "You've earned today's coins from {n} practice words. Keep playing for fun, or come back tomorrow for more coins!"
   },
   "puzzles": {
     "category": {
@@ -7446,7 +7331,6 @@
     "notOnDevice": "This lesson is not on your Koda yet. Ask the host to pick another one.",
     "rightOf": "{n} of {total} right",
     "howPlaced": "Places go by answers right first time. The same score goes to whoever finished first.",
-    "ownXp": "Your XP and stars come from your own answers, just like playing alone.",
     "again": "Race again",
     "err": {
       "group_unsupported": "This lesson cannot be played together yet.",
@@ -7455,10 +7339,8 @@
     },
     "resultsReady": "Everyone has finished!",
     "seeResults": "See the results",
-    "timeUp": "Time's up! The race is over."
-  },
-  "levelUpMoment": {
-    "continue": "Keep going"
+    "timeUp": "Time's up! The race is over.",
+    "ownStars": "Your stars and coins come from your own answers, just like playing alone."
   },
   "talent": {
     "title": "Talent & Insights",
@@ -8062,20 +7944,6 @@
     "saveFailed": "The recording could not be saved.",
     "removeFailed": "Could not remove it.",
     "micFailed": "The microphone could not be opened."
-  },
-  "collections": {
-    "title": "Badges",
-    "count": "{earned} of {total} collected",
-    "collected": "You earned it!",
-    "categoriesLabel": "Achievement categories",
-    "category": {
-      "all": "All",
-      "xp": "XP",
-      "streak": "Streaks",
-      "stars": "Stars"
-    },
-    "character": "Featuring {name}",
-    "emptyCategory": "There are no badges in this category yet."
   },
   "friends": {
     "onlineFriends": {

@@ -4,7 +4,7 @@ import { ArrowRight, BadgeCheck, Copy, Flame, PartyPopper, Star } from "lucide-r
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton } from "../../components/ui";
-import { PRACTICE_XP_GAMES, liveStreak, readPlay, type GameRecord } from "../playStore";
+import { PAID_PRACTICE_GAMES, liveStreak, readPlay, type GameRecord } from "../playStore";
 import type { DailyPuzzle } from "../types";
 import { MAX_GUESSES, tileLabel, tilesOf } from "../wordGuess";
 
@@ -27,14 +27,14 @@ export const WordGuessResult: React.FC<{
   game: GameRecord;
   daily: boolean;
   day: string;
-  xp: number;
-  xpCapped?: boolean;
+  /** Practice past today's paid words: no coins for this one. */
+  unpaid?: boolean;
   /** The child's word book on this line: was this word in it already, and how many words it holds now. */
   book?: { solvedBefore: boolean; spelled: number; total: number };
   onNext(): void;
   /** The round is over: the round card below makes the next choice. */
   hideNext?: boolean;
-}> = ({ puzzle, game, daily, day, xp, xpCapped = false, book, onNext, hideNext = false }) => {
+}> = ({ puzzle, game, daily, day, unpaid = false, book, onNext, hideNext = false }) => {
   const { t } = useT();
   const [copied, setCopied] = useState<"" | "yes" | "show">("");
   const tiles = tilesOf(puzzle.data.word, puzzle.lang);
@@ -97,11 +97,6 @@ export const WordGuessResult: React.FC<{
             <BadgeCheck className="h-4 w-4" aria-hidden /> {t(book.solvedBefore ? "wordGuess.spelledBefore" : "wordGuess.newInBook")}
           </span>
         )}
-        {xp > 0 && (
-          <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-            +{xp} XP
-          </span>
-        )}
         {daily && streak > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1.5 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
             <Flame className="h-4 w-4" aria-hidden /> {t("wordGuess.streak", { n: String(streak) })}
@@ -144,7 +139,7 @@ export const WordGuessResult: React.FC<{
         <p className="text-sm font-bold text-body">{t("wordGuess.bookCount", { n: String(book.spelled), total: String(book.total) })}</p>
       )}
       {daily && <p className="text-xs font-semibold text-muted">{t("wordGuess.comeBack")}</p>}
-      {xpCapped && <p className="text-xs font-semibold text-muted">{t("wordGuess.practiceXpDone", { n: String(PRACTICE_XP_GAMES) })}</p>}
+      {unpaid && <p className="text-xs font-semibold text-muted">{t("wordGuess.practicePaidDone", { n: String(PAID_PRACTICE_GAMES) })}</p>}
     </section>
   );
 };

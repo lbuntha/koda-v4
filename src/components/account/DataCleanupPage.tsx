@@ -11,7 +11,7 @@ import { NoAccess } from "./NoAccess";
 import { translate } from "../../lib/i18n";
 
 /**
- * The operator's bin: permanent deletes of accounts, XP and studio content.
+ * The operator's bin: permanent deletes of accounts, progress and studio content.
  *
  * Everything else in the app soft-deletes so a mistake can be undone; nothing
  * here can be. That is why every action previews what it will remove, and the
@@ -20,7 +20,7 @@ import { translate } from "../../lib/i18n";
  * developer who builds Trace and Library content cannot wipe it for everyone.
  */
 
-type CleanupTab = "users" | "xp" | "trace" | "library";
+type CleanupTab = "users" | "progress" | "trace" | "library";
 
 const CONFIRM_WORD = "DELETE";
 
@@ -257,7 +257,7 @@ export const DataCleanupPage: React.FC = () => {
   }, [allowed, loadSummary]);
 
   useEffect(() => {
-    if (!allowed || (tab !== "users" && tab !== "xp")) return;
+    if (!allowed || (tab !== "users" && tab !== "progress")) return;
     const timer = window.setTimeout(() => void loadUsers(), 250);
     return () => window.clearTimeout(timer);
   }, [allowed, tab, loadUsers]);
@@ -356,13 +356,13 @@ export const DataCleanupPage: React.FC = () => {
     }
   };
 
-  const clearXpFor = () =>
+  const clearProgressFor = () =>
     ask({
-      title: translate("admin.dataCleanup.clearXpForN", { count: pickedIds.length }),
-      confirmText: translate("admin.dataCleanup.clearXp"),
+      title: translate("admin.dataCleanup.clearProgressForN", { count: pickedIds.length }),
+      confirmText: translate("admin.dataCleanup.clearProgress"),
       body: (
         <div className="space-y-2 text-sm text-body">
-          <p>{translate("admin.dataCleanup.clearXpExplain")}</p>
+          <p>{translate("admin.dataCleanup.clearProgressExplain")}</p>
           <ul className="list-disc pl-5 text-xs text-muted">
             {[...pickedUsers.values()].map((user) => (
               <li key={user.id}>
@@ -374,21 +374,21 @@ export const DataCleanupPage: React.FC = () => {
         </div>
       ),
       run: async () => {
-        const result = await call<{ deleted: Record<string, number> }>("/admin/cleanup/xp", { scope: "users", userIds: pickedIds });
+        const result = await call<{ deleted: Record<string, number> }>("/admin/cleanup/progress", { scope: "users", userIds: pickedIds });
         setNotice(translate("admin.dataCleanup.deletedSummary", { what: describeDeleted(result.deleted) }));
         // If the operator cleared their own family, this device must drop its copy too.
         if (await refreshMaintenanceVersions().catch(() => false)) window.location.reload();
       },
     });
 
-  const clearAllXp = () =>
+  const clearAllProgress = () =>
     ask({
-      title: translate("admin.dataCleanup.clearAllXp"),
-      confirmText: translate("admin.dataCleanup.clearAllXp"),
+      title: translate("admin.dataCleanup.clearAllProgress"),
+      confirmText: translate("admin.dataCleanup.clearAllProgress"),
       typed: true,
-      body: <p className="text-sm text-body">{translate("admin.dataCleanup.clearAllXpExplain")}</p>,
+      body: <p className="text-sm text-body">{translate("admin.dataCleanup.clearAllProgressExplain")}</p>,
       run: async (word) => {
-        await call<{ deleted: Record<string, number> }>("/admin/cleanup/xp", { scope: "all", confirm: word });
+        await call<{ deleted: Record<string, number> }>("/admin/cleanup/progress", { scope: "all", confirm: word });
         // The global generation moved; adopt it here and start React state from zero.
         await refreshMaintenanceVersions().catch(() => false);
         window.location.reload();
@@ -480,7 +480,7 @@ export const DataCleanupPage: React.FC = () => {
   const tabs = useMemo(
     () => [
       { id: "users", label: translate("admin.dataCleanup.tabUsers") },
-      { id: "xp", label: translate("admin.dataCleanup.tabXp") },
+      { id: "progress", label: translate("admin.dataCleanup.tabProgress") },
       { id: "trace", label: translate("admin.dataCleanup.tabTrace") },
       { id: "library", label: translate("admin.dataCleanup.tabLibrary") },
     ],
@@ -622,29 +622,29 @@ export const DataCleanupPage: React.FC = () => {
             <UIButton variant="danger" size="sm" icon={<UserX />} disabled={busy || pickedUsers.size === 0} isLoading={busy} onClick={() => void deleteUsers()}>
               {translate("admin.dataCleanup.deleteSelectedUsers", { count: pickedUsers.size })}
             </UIButton>
-            <UIButton variant="warning" size="sm" icon={<Eraser />} disabled={busy || pickedUsers.size === 0} onClick={clearXpFor}>
-              {translate("admin.dataCleanup.clearXpSelected", { count: pickedUsers.size })}
+            <UIButton variant="warning" size="sm" icon={<Eraser />} disabled={busy || pickedUsers.size === 0} onClick={clearProgressFor}>
+              {translate("admin.dataCleanup.clearProgressSelected", { count: pickedUsers.size })}
             </UIButton>
           </div>
         </section>
       )}
 
-      {tab === "xp" && (
+      {tab === "progress" && (
         <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
           <UISectionHeader
-            title={translate("admin.dataCleanup.xpTitle")}
-            subtitle={translate("admin.dataCleanup.xpSubtitle")}
+            title={translate("admin.dataCleanup.progressTitle")}
+            subtitle={translate("admin.dataCleanup.progressSubtitle")}
             icon={<Eraser className="w-5 h-5 text-rose-600" />}
           />
           {userTable}
           <div className="flex flex-wrap gap-2">
-            <UIButton variant="warning" size="sm" icon={<Eraser />} disabled={busy || pickedUsers.size === 0} onClick={clearXpFor}>
-              {translate("admin.dataCleanup.clearXpSelected", { count: pickedUsers.size })}
+            <UIButton variant="warning" size="sm" icon={<Eraser />} disabled={busy || pickedUsers.size === 0} onClick={clearProgressFor}>
+              {translate("admin.dataCleanup.clearProgressSelected", { count: pickedUsers.size })}
             </UIButton>
           </div>
-          <DangerCard title={translate("admin.dataCleanup.clearAllXp")} body={translate("admin.dataCleanup.clearAllXpExplain")}>
-            <UIButton variant="danger" size="sm" icon={<Eraser />} disabled={busy} onClick={clearAllXp}>
-              {translate("admin.dataCleanup.clearAllXp")}
+          <DangerCard title={translate("admin.dataCleanup.clearAllProgress")} body={translate("admin.dataCleanup.clearAllProgressExplain")}>
+            <UIButton variant="danger" size="sm" icon={<Eraser />} disabled={busy} onClick={clearAllProgress}>
+              {translate("admin.dataCleanup.clearAllProgress")}
             </UIButton>
           </DangerCard>
         </section>

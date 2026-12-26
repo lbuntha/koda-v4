@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STARTER_PASSAGES } from "./data/starterPassages";
 import { SCORING_DEFAULTS } from "../lib/scoring";
-import { LIBRARY_CONCEPT_NAMES, conceptFor, isFirstTry, itemId, minutesToRead, parentSummary, quizOf, rereadSentence, reward, tally, taskKindOf, wordsToPractise, type Outcome } from "./session";
+import { LIBRARY_CONCEPT_NAMES, conceptFor, isFirstTry, itemId, minutesToRead, parentSummary, quizOf, rereadSentence, starsForBook, tally, taskKindOf, wordsToPractise, type Outcome } from "./session";
 
 const [MARKET, RAINY, MARKET_KM] = STARTER_PASSAGES;
 const clean = (part: Outcome["part"], id: string, word?: string): Outcome => ({ part, id, word, wrong: 0, hints: 0, reread: false });
@@ -126,29 +126,21 @@ describe("tally and words to practise", () => {
   });
 });
 
-describe("reward", () => {
+describe("the stars for a book", () => {
   const n = 7;
   const firstTries = (k: number): Outcome[] => Array.from({ length: n }, (_, i) => ({ ...clean("spell", `x${i}`), wrong: i < k ? 0 : 1 }));
 
-  it("pays the full level for three stars", () => {
-    expect(reward(firstTries(7), n, SCORING_DEFAULTS)).toMatchObject({ stars: 3, xp: SCORING_DEFAULTS.xpPerLevel });
+  it("gives three stars for a clean read", () => {
+    expect(starsForBook(firstTries(7), n, SCORING_DEFAULTS)).toBe(3);
   });
 
   it("uses the same star bands as lessons", () => {
-    expect(reward(firstTries(5), n, SCORING_DEFAULTS).stars).toBe(2); // 71%
-    expect(reward(firstTries(2), n, SCORING_DEFAULTS).stars).toBe(1); // 29%
-    expect(reward(firstTries(5), n, SCORING_DEFAULTS).xp).toBe(Math.round(SCORING_DEFAULTS.xpPerLevel * SCORING_DEFAULTS.twoStarShare));
-  });
-
-  it("pays a book's own XP in place of the level's, with the same star shares", () => {
-    expect(reward(firstTries(7), n, SCORING_DEFAULTS, 50).xp).toBe(50);
-    expect(reward(firstTries(5), n, SCORING_DEFAULTS, 50).xp).toBe(Math.round(50 * SCORING_DEFAULTS.twoStarShare));
-    expect(reward(firstTries(7), n, SCORING_DEFAULTS, null).xp).toBe(SCORING_DEFAULTS.xpPerLevel);
-    expect(reward(firstTries(7), n, SCORING_DEFAULTS, 0).xp).toBe(0);
+    expect(starsForBook(firstTries(5), n, SCORING_DEFAULTS)).toBe(2); // 71%
+    expect(starsForBook(firstTries(2), n, SCORING_DEFAULTS)).toBe(1); // 29%
   });
 
   it("never divides by zero", () => {
-    expect(reward([], 0, SCORING_DEFAULTS)).toMatchObject({ stars: 1, accuracy: 0 });
+    expect(starsForBook([], 0, SCORING_DEFAULTS)).toBe(1);
   });
 });
 

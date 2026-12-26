@@ -5,7 +5,7 @@ the request — decides which row is reached. A child's read and write land on
 their learner row, an adult's on their user row, and neither can name the other.
 
 The write is what fills the row from real play: a learner's device sends its
-own figures — streak, XP, level, stars, lessons — after every round it records,
+own figures — streak, stars, lessons — after every round it records,
 and the row stops being the seeded sample. See `publishLearnerFigures` on the
 client.
 
@@ -44,8 +44,6 @@ def _out(row: dict) -> ProfileStatsOut:
         dayStreak=row["dayStreak"],
         # `.get`: a row seeded before this figure existed has no key for it.
         longestStreak=row.get("longestStreak", 0),
-        totalXp=row["totalXp"],
-        level=row["level"],
         starsEarned=row["starsEarned"],
         lessonsMastered=row["lessonsMastered"],
         lessonsAvailable=row["lessonsAvailable"],
@@ -53,7 +51,6 @@ def _out(row: dict) -> ProfileStatsOut:
         dailySolved=row["dailySolved"],
         topThreeFinishes=row["topThreeFinishes"],
         league=row.get("league"),
-        badges=row.get("badges", []),
         childrenCount=row["childrenCount"],
         codesWaiting=row["codesWaiting"],
         permissionsCount=row["permissionsCount"],

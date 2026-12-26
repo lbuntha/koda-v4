@@ -2,7 +2,7 @@
  * One sitting with one book, as plain data.
  *
  * Everything a reader-and-quiz screen has to decide — which question comes next,
- * whether an answer counts as "first try", how many stars and how much XP a
+ * whether an answer counts as "first try", how many stars a
  * finished book is worth, what a parent is told — lives here as pure functions.
  * The screens only draw it. That is what makes it testable without a DOM, and it
  * keeps the rules in one place when the same book is played on a phone, a tablet
@@ -143,23 +143,14 @@ export const wordsToPractise = (outcomes: readonly Outcome[]): string[] =>
   [...new Set(outcomes.filter((o) => !isFirstTry(o) && o.word).map((o) => o.word as string))];
 
 export interface Scoring {
-  xpPerLevel: number;
   threeStarAt: number;
   twoStarAt: number;
-  twoStarShare: number;
-  oneStarShare: number;
 }
 
-/**
- * The same stars-and-XP rule as a lesson, so a book is worth what a lesson is —
- * unless the book sets its own `xp`, which replaces the XP per level and keeps
- * the same star shares below three stars.
- */
-export function reward(outcomes: readonly Outcome[], questions: number, s: Scoring, xp?: number | null): { stars: 1 | 2 | 3; xp: number; accuracy: number } {
+/** The same star rule as a lesson, so a book is worth what a lesson is. */
+export function starsForBook(outcomes: readonly Outcome[], questions: number, s: Scoring): 1 | 2 | 3 {
   const accuracy = questions > 0 ? outcomes.filter(isFirstTry).length / questions : 0;
-  const stars = accuracy >= s.threeStarAt ? 3 : accuracy >= s.twoStarAt ? 2 : 1;
-  const share = stars === 3 ? 1 : stars === 2 ? s.twoStarShare : s.oneStarShare;
-  return { stars, xp: Math.round((xp ?? s.xpPerLevel) * share), accuracy };
+  return accuracy >= s.threeStarAt ? 3 : accuracy >= s.twoStarAt ? 2 : 1;
 }
 
 /** The sentence a parent reads. Built from the same outcomes as the results screen. */

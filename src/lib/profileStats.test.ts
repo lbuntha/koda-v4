@@ -29,8 +29,6 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   updatedAt: "2026-08-21T00:00:00+00:00",
   dayStreak: 6,
   longestStreak: 9,
-  totalXp: 480,
-  level: 3,
   starsEarned: 42,
   lessonsMastered: 14,
   lessonsAvailable: 15,
@@ -38,7 +36,6 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   dailySolved: 2,
   topThreeFinishes: 1,
   league: "Bronze",
-  badges: [],
   childrenCount: 0,
   codesWaiting: 0,
   permissionsCount: 0,
@@ -62,7 +59,7 @@ describe("the profile's figures without a connection", () => {
       vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => row() }),
     );
     const online = await loadModule();
-    expect((await online.fetchProfileStats())?.totalXp).toBe(480);
+    expect((await online.fetchProfileStats())?.starsEarned).toBe(42);
 
     // Same device, same account, no network.
     vi.resetModules();
@@ -70,7 +67,7 @@ describe("the profile's figures without a connection", () => {
     const offline = await loadModule();
     const stats = await offline.fetchProfileStats();
 
-    expect(stats?.totalXp).toBe(480);
+    expect(stats?.starsEarned).toBe(42);
     expect(stats?.dayStreak).toBe(6);
   });
 
@@ -105,14 +102,11 @@ describe("the writer that fills the row", () => {
     await (await loadModule()).publishLearnerFigures({
       dayStreak: 3,
       longestStreak: 4,
-      totalXp: 188,
-      level: 2,
       starsEarned: 11,
       lessonsMastered: 5,
       lessonsAvailable: 15,
       dailyGoal: 5,
       dailySolved: 1,
-      badges: ["first-steps"],
     });
 
     const [url, init] = fetchMock.mock.calls[0];
@@ -120,8 +114,7 @@ describe("the writer that fills the row", () => {
     expect(init.method).toBe("PATCH");
     const sent = JSON.parse(init.body as string);
     expect(sent.dayStreak).toBe(3);
-    expect(sent.totalXp).toBe(188);
-    expect(sent.badges).toEqual(["first-steps"]);
+    expect(sent.starsEarned).toBe(11);
     // Two figures have no feature behind them yet; inventing one is worse than
     // leaving the row's own value alone.
     expect(sent).not.toHaveProperty("league");
@@ -131,27 +124,24 @@ describe("the writer that fills the row", () => {
   it("hands the new row to a profile that is already open", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => row({ totalXp: 188 }) }),
+      vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => row({ starsEarned: 88 }) }),
     );
     const mod = await loadModule();
     const seen: number[] = [];
-    const stop = mod.subscribeProfileStats((updated) => seen.push(updated.totalXp));
+    const stop = mod.subscribeProfileStats((updated) => seen.push(updated.starsEarned));
 
     await mod.publishLearnerFigures({
       dayStreak: 1,
       longestStreak: 1,
-      totalXp: 188,
-      level: 1,
       starsEarned: 0,
       lessonsMastered: 0,
       lessonsAvailable: 15,
       dailyGoal: 5,
       dailySolved: 1,
-      badges: ["first-steps"],
     });
     stop();
 
-    expect(seen).toEqual([188]);
+    expect(seen).toEqual([88]);
   });
 
   it("stays quiet when the device is offline", async () => {
@@ -161,14 +151,11 @@ describe("the writer that fills the row", () => {
       mod.publishLearnerFigures({
         dayStreak: 1,
         longestStreak: 1,
-        totalXp: 10,
-        level: 1,
         starsEarned: 0,
         lessonsMastered: 0,
         lessonsAvailable: 15,
         dailyGoal: 5,
         dailySolved: 1,
-      badges: ["first-steps"],
       }),
     ).resolves.toBeUndefined();
   });

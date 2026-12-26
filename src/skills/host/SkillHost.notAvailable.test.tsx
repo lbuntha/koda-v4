@@ -15,7 +15,6 @@ describe("SkillHost with no activity to run", () => {
       <SkillHost
         activityRef="no-such-skill/nothing"
         snapshot={{} as never}
-        onAwardXp={() => {}}
         onComplete={() => {}}
         onExit={onExit}
       />,

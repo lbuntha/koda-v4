@@ -12,12 +12,16 @@ from pydantic import Field
 
 from app.models.common import Model
 
+# Kinds the app no longer has. An older version still sends them, and must not
+# have its whole batch refused for it.
+RETIRED_KINDS = {"xpDevice", "xpBaseline"}
+
 # Kinds the server will accept. A closed list, because a typo in a client should
 # not silently create a new kind that nothing ever reads back.
 DOC_KINDS = {
     "skill",  # one per skill: enabled, features, settings, store listing
     "lessonContent",  # per skill/lesson wording overrides
-    "progress",  # XP, level, streak — merged, not overwritten
+    "progress",  # streak, practice counts — merged, not overwritten
     "levels",  # stars per completed level
     "interests",
     "companion",
@@ -54,13 +58,6 @@ DOC_KINDS = {
     # Study time today for one child, one entry per device (seconds), so the
     # daily cap counts every device together. See `merge_play_time`.
     "playTime",
-    # XP, as a grow-only counter per learner *per device*: key `<learner>:<device>`,
-    # body `{total, days: {YYYY-MM-DD: xp}}`. Only that device writes its key, so
-    # two devices can never cancel each other's XP; a learner's XP is the sum of
-    # their devices' counters plus `xpBaseline`. See `app/services/xp_ledger.py`.
-    "xpDevice",
-    # What a learner had before counters existed — written by the server only.
-    "xpBaseline",
     # Coins, one grow-only record per learner per device (key `<learner>:<device>`),
     # body `{earned, spent, days, paid, history}`. See `app/services/coin_ledger.py`.
     "coinDevice",
@@ -80,7 +77,7 @@ DOC_KINDS = {
 #: Kinds that take more than being signed in to write.
 #:
 #: Everything else here is a device recording what happened on it. Scoring is
-#: not: re-pricing XP changes what every star already earned was worth, which is
+#: not: changing the star rule changes what every star already earned was worth, which is
 #: why it is the owner's, and why the check is here as well as in the UI — a
 #: hidden page is a hint, not a rule.
 #: Kinds that take more than being signed in to write.
@@ -132,13 +129,11 @@ MAX_ART_BYTES = 64 * 1024
 
 # Counters that only ever go up. On these, a conflict is resolved by taking the
 # larger value rather than the later write: two devices playing the same child
-# should never subtract XP from each other.
+# should never take work off each other.
 #
 # `longestStreak` belongs here and not below, despite being about days: it is a
-# best-ever figure, and a lapse never takes it away. It is also what the badge
-# rules are measured against, so a rollback here does not just show a smaller
-# number — it takes an earned badge off a child.
-MONOTONIC_PROGRESS_FIELDS = ("xp", "level", "problemsSolved", "longestStreak")
+# best-ever figure, and a lapse never takes it away.
+MONOTONIC_PROGRESS_FIELDS = ("problemsSolved", "longestStreak")
 
 # Day-scoped figures, and the field holding the day each was counted for.
 #

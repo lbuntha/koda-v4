@@ -292,10 +292,10 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
   }, [correctFeedback, round.index, koda]);
 
   /*
-   * Where this round left the learner — XP, streak, today's count.
+   * Where this round left the learner — streak, today's count.
    *
    * Read once the round is scored rather than on mount, because the round is
-   * what changes it: the host records the practice and the XP as it hears the
+   * what changes it: the host records the practice as it hears the
    * result, so a snapshot taken at the start would show the streak the child had
    * *before* the round that extended it, and congratulate them on yesterday.
    *
@@ -304,7 +304,6 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
    */
   const [standing, setStanding] = React.useState<
     | {
-        xpAfter: number;
         streakDays: number;
         cadence?: "daily" | "weekly";
         dailySolved: number;
@@ -337,7 +336,6 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
       .then((snap) => {
         if (!live) return;
         setStanding({
-          xpAfter: snap.xp,
           streakDays: snap.streakDays,
           cadence: snap.streakCadence,
           dailySolved: snap.dailySolved,
@@ -543,7 +541,6 @@ export const SkillRound: React.FC<SkillRoundProps> = ({
           levelTitle={title}
           totalLessons={lesson?.totalLessons}
           stars={round.score.stars}
-          xpWon={round.score.xp}
           coinsEarned={round.score.coinsEarned}
           perfect={round.score.perfect}
           standing={standing}

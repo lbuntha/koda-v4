@@ -20,29 +20,24 @@ import { useGroupLearning } from "./useGroupLearning";
 import { useRoom } from "./useRoom";
 import { roomGoneKey } from "../../group/roomGone";
 import { useLeaveOnClose } from "../../group/useLeaveOnClose";
-import type { RebusSettings } from "../settings";
 
 export interface GroupRoomProps {
   code: string;
   token: string;
   /** The room as the join or open call returned it, so the lobby is on screen at once. */
   initial?: RoomView | null;
-  /** The owner's settings, for what a finished game pays. */
-  settings: RebusSettings;
-  /** A signed-in player earned this much XP for the game. */
-  onAwardXp?(xp: number): void;
   /** Back out of the room, to wherever the player came from. */
   onLeft(): void;
 }
 
-export const GroupRoom: React.FC<GroupRoomProps> = ({ code, token, initial = null, settings, onAwardXp, onLeft }) => {
+export const GroupRoom: React.FC<GroupRoomProps> = ({ code, token, initial = null, onLeft }) => {
   const { t } = useT();
   const feed = useRoom(code, token, initial);
   const { room, link, goneBecause, apply } = feed;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const left = useRef(false);
-  const reward = useGroupLearning(room, { settings, onAwardXp });
+  const reward = useGroupLearning(room);
 
   // A removed or closed room is over: forget the seat so a refresh does not come back to it.
   useEffect(() => {

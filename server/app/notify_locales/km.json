@@ -31,7 +31,10 @@
     "writingCount": "{count} លំហាត់សរសេរ",
     "canWrite": "អាចសរសេរ {items} បានហើយ",
     "canDraw": "អាចគូរ {items} បានហើយ",
-    "readBooks": "បានអាន {books}"
+    "readBooks": "បានអាន {books}",
+    "newsMastered": "ឥឡូវចេះ {items} ហើយ។ ",
+    "newsCanWrite": "ឥឡូវសរសេរ {items} បានហើយ។ ",
+    "newsReadBooks": "បានអាន {items}។ "
   },
   "kinds": {
     "device.new_signin": {
@@ -64,10 +67,10 @@
     "learn.weekly_summary": {
       "label": "សង្ខេបប្រចាំសប្តាហ៍",
       "title": "សប្តាហ៍របស់ {learner}",
-      "body": "{learner} បានហាត់ {practice} ក្នុងសប្តាហ៍នេះ — {rounds_done}, {time}។",
+      "body": "{learner} បានហាត់ {practice} ក្នុងសប្តាហ៍នេះ។ {news}ចុចដើម្បីមើលប័ណ្ណរបាយការណ៍សិក្សា។",
       "email": {
         "subject": "សប្តាហ៍របស់គ្រួសារអ្នកនៅលើ Koda",
-        "body": "សប្ដាហ៍នេះនៅលើ Koda៖\n\n{summary}\n\nមើលវឌ្ឍនភាព៖ {app_link}"
+        "body": "សប្ដាហ៍នេះនៅលើ Koda៖\n\n{summary}\n\nបើកប័ណ្ណរបាយការណ៍សិក្សា៖ {app_link}"
       }
     },
     "learn.goal_met": {
@@ -185,6 +188,7 @@
     "rounds_done": "12 ជុំ",
     "time": "38 នាទី",
     "minutes": "30 នាទី",
-    "summary": "• Mia៖ 4 ថ្ងៃ · 12 ជុំ · 38 នាទី\n• Leo៖ 2 ថ្ងៃ · 5 ជុំ · 14 នាទី"
+    "summary": "• Mia៖ 4 ថ្ងៃ · 12 ជុំ · 38 នាទី\n• Leo៖ 2 ថ្ងៃ · 5 ជុំ · 14 នាទី",
+    "news": "ឥឡូវចេះ Count On ហើយ។ "
   }
 }

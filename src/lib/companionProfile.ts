@@ -63,7 +63,7 @@ export async function needsIntroduction(id: string, signal: AbortSignal): Promis
   }
   if (result.hasMore) return false;
   const progress = docs.find(doc => doc.kind === "progress")?.body;
-  const previous = Number(progress?.xp) > 0 || Number(progress?.problemsSolved) > 0 || progress?.lastPracticeDay;
+  const previous = Number(progress?.problemsSolved) > 0 || progress?.lastPracticeDay;
   const avatar = companionAvatar(id);
   if (avatar) saveCompanion(id, avatar, "returning");
   if (avatar || previous) return false;

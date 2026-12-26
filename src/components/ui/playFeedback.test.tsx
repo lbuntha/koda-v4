@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { UIChoiceGrid, UICountdown, UICountUp, UIHintPanel, UIOutcome, UIPointsPop, UIXpReward, isLowTime } from "./index";
+import { UIChoiceGrid, UICountdown, UICountUp, UIHintPanel, UIOutcome, UIPointsPop, UIStarReward, isLowTime } from "./index";
 
 afterEach(() => vi.useRealTimers());
 
@@ -88,10 +88,10 @@ describe("UICountUp", () => {
   });
 });
 
-describe("UIXpReward and UIPointsPop", () => {
-  it("writes the final XP for a screen reader while the visible number climbs", () => {
-    render(<UIXpReward xp={28} title="Nice work!" format={(n) => `+${n} XP`} />);
-    expect(screen.getByRole("img", { name: "+28 XP" })).toBeTruthy();
+describe("UIStarReward and UIPointsPop", () => {
+  it("says the stars in words, and draws them", () => {
+    render(<UIStarReward stars={2} title="Nice work!" />);
+    expect(screen.getByRole("img", { name: "2 of 3 stars" })).toBeTruthy();
     expect(screen.getByText("Nice work!")).toBeTruthy();
   });
 

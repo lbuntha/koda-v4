@@ -13,8 +13,6 @@ export interface UIAnswerFlashProps {
   /** One short sentence. */
   message?: string;
   retryVisual?: React.ReactNode;
-  /** Shown as a reward chip, e.g. 20 for "+20 XP". */
-  xpEarned?: number;
   /** The primary action. */
   actionLabel: string;
   onAction: () => void;
@@ -52,7 +50,6 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
   title,
   message,
   retryVisual,
-  xpEarned,
   actionLabel,
   onAction,
   exampleAction,
@@ -88,9 +85,6 @@ export const UIAnswerFlash: React.FC<UIAnswerFlashProps> = ({
           <p className={showMascot ? "koda-ask-frost mt-3 rounded-2xl border px-4 py-3 text-base leading-relaxed text-ink" : s.message}>
             {message}
           </p>
-        )}
-        {tone === "correct" && typeof xpEarned === "number" && xpEarned > 0 && (
-          <span className={s.xp}>+{xpEarned} XP</span>
         )}
         <button ref={button} type="button" onClick={onAction} className={s.action(tone)}>
           {actionLabel}

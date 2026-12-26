@@ -16,7 +16,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { ArrowLeft, ArrowRight, Brush, Check, Download, Eraser, Images, Lightbulb, Maximize2, MoreHorizontal, PaintBucket, Palette, Plus, RotateCcw, ShieldCheck, Star, Undo2, Volume2 } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { UIBadge, UIButton, UIModal, UIProgressBar } from "../../components/ui";
-import { ScoringAPI } from "../../lib/scoring";
 import { say, stop as stopVoice } from "../../library/voice";
 import { isVoiceEnabled, playSound } from "../../utils/audio";
 import type { AgeRange } from "../../lib/ages";
@@ -29,8 +28,6 @@ import { isDone } from "../home";
 import type { TracePlace } from "../player/TracePlayer";
 import { TraceProgress } from "../progress/store";
 import { TraceRecorder } from "../learning";
-import { colourXp, paidSteps } from "../progress/reward";
-import { defaultPlan, type StepPlan } from "../progress/ladder";
 import type { PaintScore } from "./areas";
 import { fillLeftovers } from "./leftovers";
 import { CELL, COVER, GRID, NEARLY, SPECK, areaAt, fadingLines, lineColours, isComplete, maySayDone, seamSources, blankPaint, brush, labelAreas, scorePainting, stepAreas, stepState } from "./areas";
@@ -40,19 +37,15 @@ import { PALETTE, colourName, crayonHex, crayonIndex, customColours, hexOfIndex,
 interface Props {
   item: TraceItem;
   onExit(): void;
-  onAwardXp?(xp: number): void;
   /** Studio test: save nothing. */
   sandbox?: boolean;
   source?: { collectionId: string; rev: number };
   place?: TracePlace;
-  xpPerStep?: number | null;
-  /** The traced picture's step plan, when colouring is its last step (default by kind). */
-  plan?: StepPlan;
   onGoHome?(): void;
   ages?: AgeRange | null;
   /** The colour step of a traced item: finishing it completes the item; the tracing ladder is left as it is. */
   afterTrace?: boolean;
-  /** A child's own photo page (photoPages.ts): always their own colours, nothing counted towards lessons or XP. The painting is still kept. */
+  /** A child's own photo page (photoPages.ts): always their own colours, nothing counted towards lessons. The painting is still kept. */
   freePaint?: boolean;
 }
 
@@ -121,7 +114,7 @@ const INK_LINE = "#1f2544";
 
 type Message = { tone: "correct" | "hint" | "nudge"; title: string; text?: string; action?: { label: string; run(): void }; /** Stays this long (ms) instead of its tone's usual time. */ hold?: number };
 
-export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, place, xpPerStep, plan, onGoHome, afterTrace = false, freePaint = false, ages }: Props) {
+export function ColorPlayer({ item, onExit, sandbox = false, source, place, onGoHome, afterTrace = false, freePaint = false, ages }: Props) {
   const { t } = useT();
   /* A colouring page in the learning log, as tracing is (../learning.ts), so a
      finished picture ticks Today's Write step and counts as a day practised.
@@ -155,7 +148,7 @@ export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, 
   const ownRef = useRef(own);
   ownRef.current = own;
   const [message, setMessage] = useState<Message | null>(null);
-  const [result, setResult] = useState<(PaintScore & { xp: number }) | null>(null);
+  const [result, setResult] = useState<PaintScore | null>(null);
   /** The finished painting was kept in My pictures (null: not yet, or not kept — a Studio test). */
   const [kept, setKept] = useState<boolean | null>(null);
   /** More, on a phone or tablet: size, Start over, the switches, every step. */
@@ -776,23 +769,16 @@ export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, 
   /* ------------------------------------------------------------ finish */
   const finish = () => {
     const score = scorePainting(paintRef.current, areas, steps, own);
-    let xp = 0;
     if (!sandbox && !freePaint) {
       const prev = TraceProgress.get(item.id);
       const passed = score.stars >= 2;
-      // After tracing, the picture is already drawn: colouring it adds `coloredAt`, never a ladder status.
-      const first = afterTrace ? !prev.coloredAt : !isDone(prev);
-      if (passed && first) {
-        // After tracing: the picture's last step. Colour-only: a quick activity, half a lesson.
-        xp = colourXp(score.stars, xpPerStep, ScoringAPI.current(), afterTrace ? paidSteps(plan ?? defaultPlan(item), true) : null);
-        if (xp > 0) onAwardXp?.(xp);
-      }
       // A colour step after tracing was already counted when the tracing ended.
       if (!afterTrace) ActivityDone.announce();
       recorder?.attempt("paint", { passed, score: Math.round(score.accuracy) });
-      if (passed) recorder?.complete("learned", score.stars, xp);
+      if (passed) recorder?.complete("learned", score.stars);
       TraceProgress.set(item.id, {
         ...prev,
+        // After tracing, the picture is already drawn: colouring it adds `coloredAt`, never a ladder status.
         ...(afterTrace
           ? { coloredAt: passed ? (prev.coloredAt ?? Date.now()) : prev.coloredAt }
           : { status: passed ? "learned" : prev.status, earnedAt: passed && !isDone(prev) ? Date.now() : prev.earnedAt, attempts: (prev.attempts ?? 0) + 1 }),
@@ -806,7 +792,7 @@ export function ColorPlayer({ item, onExit, onAwardXp, sandbox = false, source, 
     fitView();
     updateFade();
     bgSince.current = performance.now();
-    setResult({ ...score, xp });
+    setResult(score);
     // Keep it in My pictures (on the device now, on the server when it can). Not a Studio test.
     keptRef.current = null;
     setKept(null);
@@ -1349,7 +1335,7 @@ function RoundTool({ label, disabled, onClick, children }: { label: string; disa
 }
 
 /** How the painting went: the accuracy, its three parts, and where to go next. */
-function ResultCard({ result, kept, onSave, onKeep, onNext, onAgain, onBack, onHome }: { result: PaintScore & { xp: number }; kept: boolean | null; onSave(): Promise<boolean>; onKeep(): void; onNext?(): void; onAgain(): void; onBack?(): void; onHome?(): void }) {
+function ResultCard({ result, kept, onSave, onKeep, onNext, onAgain, onBack, onHome }: { result: PaintScore; kept: boolean | null; onSave(): Promise<boolean>; onKeep(): void; onNext?(): void; onAgain(): void; onBack?(): void; onHome?(): void }) {
   const { t } = useT();
   const [saved, setSaved] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   // In their own colours, colour was the child's to choose: it is not a part of the score.
@@ -1377,7 +1363,6 @@ function ResultCard({ result, kept, onSave, onKeep, onNext, onAgain, onBack, onH
             {[1, 2, 3].map((n) => (
               <Star key={n} className={`h-5 w-5 ${n <= result.stars ? "fill-indigo-500 text-indigo-500" : "text-line"}`} />
             ))}
-            {result.xp > 0 && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">+{result.xp} XP</span>}
           </div>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { CoinLedger } from "../../lib/coinLedger";
-import { XpLedger } from "../../lib/xpLedger";
 import { gardenQuestions, seededRandom } from "../../skills/kit/world3d/objects/gardenPractice";
 import { GardenPractice } from "./GardenPractice";
 
@@ -10,7 +9,7 @@ afterEach(() => vi.useRealTimers());
 it("lets a child try again after a wrong answer, then finishes three questions with nothing paid", () => {
   vi.useFakeTimers();
   const learner = "garden-child";
-  const coins = CoinLedger.balance(learner), xp = XpLedger.total(learner);
+  const coins = CoinLedger.balance(learner);
   const onClose = vi.fn();
   const questions = gardenQuestions(seededRandom(7));
   render(<GardenPractice onClose={onClose} random={seededRandom(7)} />);
@@ -30,5 +29,4 @@ it("lets a child try again after a wrong answer, then finishes three questions w
   fireEvent.click(screen.getAllByRole("button", { name: "Done" }).at(-1)!);
   expect(onClose).toHaveBeenCalled();
   expect(CoinLedger.balance(learner)).toBe(coins);
-  expect(XpLedger.total(learner)).toBe(xp);
 });

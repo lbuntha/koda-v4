@@ -58,7 +58,6 @@ export interface ChatMessage {
   text: string;
   timestamp: Date;
   hintType?: "question" | "visual_clue" | "encouragement" | "celebration" | "concept_check";
-  xpEarned?: number;
   audioUrl?: string;
 }
 
@@ -76,8 +75,6 @@ export interface SkillNode {
 }
 
 export interface UserProgress {
-  xp: number;
-  level: number;
   /** Consecutive days of practice. Read through `observeStreak` — the stored
    *  number is what the run reached, not necessarily what today reads as. */
   streakDays: number;
@@ -93,6 +90,5 @@ export interface UserProgress {
   dailySolved: number;
   unlockedSkills: string[];
   masteryByTopic: Record<TopicCategory, number>;
-  recentBadges: string[];
 }
 

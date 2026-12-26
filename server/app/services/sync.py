@@ -8,7 +8,7 @@ Two halves with different rules, which is the whole design:
   edited against. If the server has moved on, the server wins and its copy goes
   back as a conflict — except for `progress`, where monotonic counters merge by
   taking the larger value, because two devices playing the same child must never
-  subtract XP from each other.
+  take work off each other.
 """
 
 import logging
@@ -29,6 +29,7 @@ from app.models.sync import (
     LEARNER_OWNED_KINDS,
     MAX_ART_BYTES,
     MONOTONIC_PROGRESS_FIELDS,
+    RETIRED_KINDS,
     ChangesOut,
     Conflict,
     Mutation,
@@ -38,7 +39,7 @@ from app.repos import counters, learners, rollups
 from app.repos import docs as docs_repo
 from app.repos import events as events_repo
 from app.security.permissions import principal_can
-from app.services import coin_ledger, dress_up, milestones, progress, rewards, xp_ledger
+from app.services import coin_ledger, dress_up, milestones, progress, rewards
 from app.services import shop as shop_service
 from app.services.rollup import baseline_increments, increments_for
 from app.topics import clean_topics
@@ -282,7 +283,7 @@ def merge_progress(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[s
     """Last write wins, except where the later write is not the better answer.
 
     Two exceptions, and they prevent the regressions people actually notice: a
-    tablet syncing yesterday's XP after today's session must not roll a child
+    tablet syncing yesterday's count after today's session must not roll a child
     back, and neither must it roll back the streak that session extended. See
     `MONOTONIC_PROGRESS_FIELDS` and `DAY_SCOPED_PROGRESS_FIELDS` for which is
     which and why the two need different rules.
@@ -485,6 +486,11 @@ async def _apply_mutation(
     family_id = principal.family_id
     assert family_id is not None
 
+    if mutation.kind in RETIRED_KINDS:
+        # XP left Koda on 2026-12-26. An app version from before still sends its
+        # counters: taken and dropped, so the rest of its batch goes through.
+        return None
+
     if mutation.kind not in DOC_KINDS:
         # A client bug, not a document. Refusing it here keeps a typo from
         # creating a row nothing will ever read back — and says which kind it
@@ -554,11 +560,6 @@ async def _apply_mutation(
         if len(mutation.body) > 100 or not all(_is_start(start) for start in mutation.body.values()):
             raise AppError(400, "invalid_placement", "Choose a starting lesson for each skill.")
 
-    if mutation.kind == "xpBaseline":
-        # The server's own record of what a learner had before counters. A device
-        # that could set it could give a child any XP it liked.
-        raise Forbidden("XP baselines are kept by the server.")
-
     if mutation.kind == "coinDevice" and mutation.key.endswith(f":{shop_service.SHOP_DEVICE}"):
         # Purchases are the server's (`services/shop.py`): a device that could
         # write this record could buy without coins.
@@ -566,8 +567,8 @@ async def _apply_mutation(
 
     if (
         principal.learner_id
-        and mutation.kind in ("xpDevice", "coinDevice")
-        and xp_ledger.learner_of(mutation.key) != principal.learner_id
+        and mutation.kind == "coinDevice"
+        and coin_ledger.learner_of(mutation.key) != principal.learner_id
     ):
         raise Forbidden("A learner may only change their own record.")
 
@@ -586,12 +587,10 @@ async def _apply_mutation(
     body = mutation.body
     if mutation.kind == "cityGrowth" and not mutation.deleted:
         body = merge_city_growth((existing or {}).get("body") or {}, mutation.body)
-    elif mutation.kind == "xpDevice" and not mutation.deleted:
-        # One device's grow-only counter: always the larger of each figure, so a
-        # resend, a stale revision or a crossed upload can never lose or double XP.
-        body = xp_ledger.merge_counter((existing or {}).get("body") or {}, mutation.body)
     elif mutation.kind == "coinDevice" and not mutation.deleted:
-        # Same idea for coins, with what one write may claim bounded.
+        # One device's grow-only record: always the larger of each figure, so a
+        # resend, a stale revision or a crossed upload can never lose or double
+        # coins, with what one write may claim bounded.
         cap = await coin_ledger.daily_cap(db)
         body = coin_ledger.merge_counter((existing or {}).get("body") or {}, mutation.body, cap)
     elif existing and current_rev != mutation.base_rev:
@@ -616,10 +615,6 @@ async def _apply_mutation(
 
     keyed_by_learner = ("learningGrade", "interests", "companion", "placement")
     owner = mutation.key if mutation.kind in keyed_by_learner else mutation.learner_id or principal.learner_id
-    if mutation.kind == "progress" and not mutation.deleted:
-        # Once a learner has counters, their XP is the server's sum, not a device's copy.
-        body = await xp_ledger.settle_progress_xp(db, family_id, mutation.key, body)
-
     server_seq = await counters.next_seq(db, family_id)
     saved = await docs_repo.put(
         db,
@@ -637,16 +632,6 @@ async def _apply_mutation(
     if mutation.kind == "companion":
         # The child's picture everywhere (friends, leaderboard, parent pages) is their character.
         await learners.wear_character(db, mutation.key, family_id, body["avatar"])
-
-    if mutation.kind == "xpDevice" and not mutation.deleted:
-        learner = xp_ledger.learner_of(mutation.key)
-        days = sorted((body.get("days") or {}).keys())
-        await xp_ledger.ensure_baseline(
-            db, family_id, learner, owner,
-            legacy_hint=xp_ledger.num(body.get("legacyXp")),
-            first_day=days[0] if days else None,
-        )
-        await xp_ledger.publish_total(db, family_id, learner)
 
     if mutation.kind == "conceptBaseline" and not mutation.deleted and owner:
         # Stored *and* folded in. The document is kept because it is the record

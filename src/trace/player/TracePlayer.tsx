@@ -18,7 +18,7 @@ import { PracticeRoundCompleteModal } from "../../skills/kit/chrome/RoundComplet
 import { isVoiceEnabled, playSound } from "../../utils/audio";
 import { say, stop as stopVoice } from "../../library/voice";
 import type { AgeBand, Sensitivity, StepId, TraceItem } from "../geometry/types";
-import { colorsAfter, isGuidedStep, lookOf, modeOf } from "../geometry/types";
+import { isGuidedStep, lookOf, modeOf } from "../geometry/types";
 import { strokePolyline } from "../geometry/bezier";
 import { ColorPlayer } from "../paint/ColorPlayer";
 import { needsColoring } from "../home";
@@ -37,8 +37,6 @@ import { RECHECK_DAYS, applyAttempt, defaultPlan, isRecheckDue, passes as passes
 import { TraceRecorder } from "../learning";
 import type { AgeRange } from "../../lib/ages";
 import { TraceProgress } from "../progress/store";
-import { paidSteps, stepXp } from "../progress/reward";
-import { ScoringAPI } from "../../lib/scoring";
 import type { ReportReason } from "../data/api";
 import { reportProblem } from "../data/shelf";
 import type { PlayMode, Switch, Switches } from "./help";
@@ -50,7 +48,6 @@ import { PRACTICE_COPIES, slateFrames, slatePoint } from "./practiceSlate";
 interface Props {
   item: TraceItem;
   onExit(): void;
-  onAwardXp?(xp: number): void;
   ageBand?: AgeBand;
   /** The item's own writing-step plan (from the Studio); default by kind. */
   plan?: StepPlan;
@@ -61,8 +58,6 @@ interface Props {
   source?: { collectionId: string; rev: number };
   /** Where this item sits in its collection, and what comes after it — for the screen that ends an item. */
   place?: TracePlace;
-  /** What passing one step pays at three stars — the collection's setting; the app's XP per level when absent. */
-  xpPerStep?: number | null;
   /** Leave Trace for the home screen. Omitted: the end screen offers no Home. */
   onGoHome?(): void;
   /** Who the collection is for, carried into the learning log. */
@@ -113,7 +108,7 @@ interface InkEntry extends SceneInk {
   hidden?: boolean;
 }
 
-export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: planProp, forceStep, onResult, source, place, xpPerStep, onGoHome, ages }: Props) {
+export function TracePlayer({ item, onExit, ageBand = "B", plan: planProp, forceStep, onResult, source, place, onGoHome, ages }: Props) {
   const { t } = useT();
   const plan = useMemo(() => planProp ?? defaultPlan(item), [item, planProp]);
   const sandbox = forceStep !== undefined;
@@ -138,7 +133,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   const [message, setMessage] = useState<{ text: string; tone: "good" | "fix" | "info" } | null>(null);
   const [sheet, setSheet] = useState(false);
   /** The item is finished — it can be written, or a check-up passed — so the end screen is up. */
-  const [finished, setFinished] = useState<{ stars: number; xp: number; coins: number } | null>(null);
+  const [finished, setFinished] = useState<{ stars: number; coins: number } | null>(null);
   /** The publisher's colour step: drawn now, so colour it in to finish. "ask" shows the hand-over card. */
   const [colorStep, setColorStep] = useState<"ask" | "on" | null>(null);
   const [outcome, setOutcome] = useState<{
@@ -148,7 +143,6 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     /** The step was passed this many times of the times it needs (when it needs more than one). */
     passes?: { done: number; of: number };
     /** What this try paid: something only when it passed a step. */
-    xp?: number;
   } | null>(null);
   /** The card that opens each step: what it is, where it sits in the journey, and Start. */
   const [intro, setIntro] = useState(forceStep === undefined);
@@ -386,7 +380,6 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     let event: LadderEvent | null = null;
     let counted = false;
     let passes: { done: number; of: number } | undefined;
-    let xp = 0;
     if (result) {
       const c = coachAttempt(coach, result.accepted);
       setCoach(c.state);
@@ -419,8 +412,6 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
         const times = ruleFor(plan, ladderStep).times;
         if (event === "stay" && r.progress.passes > 0 && times > 1) passes = { done: r.progress.passes, of: times };
       }
-      xp = stepXp(event, result.stars, xpPerStep, ScoringAPI.current(), paidSteps(plan, colorsAfter(item)));
-      if (xp > 0) onAwardXp?.(xp);
     }
     const milestone = event === "canDo" || event === "learned" || event === "rechecked" ? event : null;
     const ends = !sandbox && result !== null && milestone !== null;
@@ -429,7 +420,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
     // The learning log too — the colour step does not record it again.
     if (ends) {
       ActivityDone.announce();
-      coins = recorder?.complete(milestone, result.stars, xp) ?? 0;
+      coins = recorder?.complete(milestone, result.stars) ?? 0;
     }
     // The end screen brings its own fanfare.
     if (ends && needsColoring(item, TraceProgress.get(item.id))) {
@@ -437,10 +428,10 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
       playSound("levelup");
       setColorStep("ask");
     } else if (ends) {
-      setFinished({ stars: result.stars, xp, coins });
+      setFinished({ stars: result.stars, coins });
     }
     else soundFor(result, event);
-    setOutcome({ result, event, counted, passes, xp });
+    setOutcome({ result, event, counted, passes });
   };
 
   /** One sound per attempt, by how it went against this step's bar. */
@@ -662,7 +653,6 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   const outcomeText = !outcome
     ? undefined
     : [outcome.result?.feedback ? faultText(t, outcome.result.feedback, active, !guided) : t("trace.good"), outcomeNote].filter(Boolean).join(" ");
-  const outcomeXp = outcome?.xp ?? 0;
 
   const options = (
     <>
@@ -778,7 +768,7 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
   );
 
   if (colorStep === "on")
-    return <ColorPlayer key={`${item.id}#color`} item={item} afterTrace plan={plan} source={source} place={place} xpPerStep={xpPerStep} ages={ages} onExit={onExit} onAwardXp={onAwardXp} onGoHome={onGoHome} />;
+    return <ColorPlayer key={`${item.id}#color`} item={item} afterTrace source={source} place={place} ages={ages} onExit={onExit} onGoHome={onGoHome} />;
 
   return (
     <div className="@container mx-auto flex w-full max-w-6xl flex-col gap-4 pb-8">
@@ -922,7 +912,6 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
                   tone={outcomeTone}
                   title={outcomeTitle}
                   message={outcomeText}
-                  xpEarned={outcomeXp}
                   actionLabel={outcome.result?.accepted ? t("trace.action.next") : t("trace.action.tryAgain")}
                   onAction={resetAttempt}
                 />
@@ -1019,7 +1008,6 @@ export function TracePlayer({ item, onExit, onAwardXp, ageBand = "B", plan: plan
           totalLessons={place?.total}
           levelTitle={item.title}
           stars={Math.max(1, finished.stars)}
-          xpWon={finished.xp}
           coinsEarned={finished.coins}
           nextLevelNumber={place?.next?.n}
           pathComplete={!place?.next || place.next.newCollection}

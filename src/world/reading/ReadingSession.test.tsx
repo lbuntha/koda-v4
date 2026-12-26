@@ -15,7 +15,7 @@ const BOOK = STARTER_PASSAGES[0];
 const PLAIN = { ...BOOK, id: "plain", questions: [], spell: [], wordQuestions: [] } as unknown as typeof BOOK;
 const calm = { sound: "rain", volume: 0.5, allowed: true, pick: vi.fn(), setVolume: vi.fn(), turnOn: vi.fn() } as never;
 const setup = (minutes: 5 | null = 5, book = BOOK) => {
-  const on = { onExit: vi.fn(), onAwardXp: vi.fn(), onTurn: vi.fn() };
+  const on = { onExit: vi.fn(), onTurn: vi.fn() };
   return { ...on, ...render(<ReadingSession book={book} minutes={minutes} calm={calm} {...on} />) };
 };
 const tap = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
@@ -66,7 +66,6 @@ it("Finish goes back to the room, pays nothing, and the book opens at the same p
   tap("Next page");
   tap("Finish");
   expect(first.onExit).toHaveBeenCalledTimes(1);
-  expect(first.onAwardXp).not.toHaveBeenCalled();
   expect(LibraryProgress.get(BOOK.id, BOOK.rev)).toMatchObject({ stage: "read", page: 1 });
   first.unmount();
   setup();
@@ -81,12 +80,10 @@ it("shows no clock when the child chose no timer", () => {
   expect(screen.queryByText(/You read for/)).toBeNull();
 });
 
-it("a finished book is paid as in the Library, and forgets the page", () => {
-  const xp = vi.fn();
+it("a finished book counts as in the Library, and forgets the page", () => {
   LibraryProgress.set(BOOK.id, { stage: "read", rev: BOOK.rev });
   LibraryProgress.keepPage(BOOK.id, BOOK.rev, 2);
-  const earned = finishBook(BOOK, [], xp);
-  if (earned.xp > 0) expect(xp).toHaveBeenCalledWith(earned.xp);
+  expect(finishBook(BOOK, [])).toBeGreaterThanOrEqual(1);
   const kept = LibraryProgress.get(BOOK.id, BOOK.rev);
   expect(kept?.stage).toBe("done");
   expect(kept?.page).toBeUndefined();

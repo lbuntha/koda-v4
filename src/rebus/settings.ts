@@ -32,12 +32,6 @@ export interface RebusSettings {
   hintCost: number;
   /** What the Machine scores for a puzzle it wins. */
   machinePoints: number;
-  /**
-   * XP for a perfect round, or null to follow the deployment's "XP per level"
-   * in Scoring & XP like lessons and books. Stars and their shares always come
-   * from Scoring & XP.
-   */
-  xpPerRound: number | null;
 }
 
 export const SETTING_LIMITS = {
@@ -49,7 +43,6 @@ export const SETTING_LIMITS = {
   pointsPerPuzzle: { min: 1, max: 10 },
   hintCost: { min: 0, max: 5 },
   machinePoints: { min: 1, max: 10 },
-  xpPerRound: { min: 0, max: 200 },
 } as const;
 
 export const DEFAULT_SETTINGS: RebusSettings = {
@@ -64,7 +57,6 @@ export const DEFAULT_SETTINGS: RebusSettings = {
   pointsPerPuzzle: 3,
   hintCost: 1,
   machinePoints: 3,
-  xpPerRound: null,
 };
 
 const clampInt = (value: unknown, min: number, max: number, fallback: number): number => {
@@ -91,7 +83,5 @@ export const normalizeSettings = (raw: unknown): RebusSettings => {
     pointsPerPuzzle: clampInt(r.pointsPerPuzzle, SETTING_LIMITS.pointsPerPuzzle.min, SETTING_LIMITS.pointsPerPuzzle.max, DEFAULT_SETTINGS.pointsPerPuzzle),
     hintCost: clampInt(r.hintCost, SETTING_LIMITS.hintCost.min, SETTING_LIMITS.hintCost.max, DEFAULT_SETTINGS.hintCost),
     machinePoints: clampInt(r.machinePoints, SETTING_LIMITS.machinePoints.min, SETTING_LIMITS.machinePoints.max, DEFAULT_SETTINGS.machinePoints),
-    // Anything that is not a number means "follow the deployment's XP", not zero XP.
-    xpPerRound: typeof r.xpPerRound === "number" && Number.isFinite(r.xpPerRound) ? clampInt(r.xpPerRound, SETTING_LIMITS.xpPerRound.min, SETTING_LIMITS.xpPerRound.max, 0) : null,
   };
 };

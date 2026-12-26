@@ -35,11 +35,8 @@ class RebusSettings(Model):
     hintCost: int = Field(default=1, ge=0, le=5)
     #: What the Machine scores for a puzzle it wins.
     machinePoints: int = Field(default=3, ge=1, le=10)
-    #: XP for a perfect round, or null to follow the deployment's "XP per level"
-    #: in Scoring & XP like lessons and books. Stars and shares always come from there.
-    xpPerRound: int | None = Field(default=None, ge=0, le=200)
 
-    @field_validator("pointsPerPuzzle", "hintCost", "machinePoints", "xpPerRound", mode="before")
+    @field_validator("pointsPerPuzzle", "hintCost", "machinePoints", mode="before")
     @classmethod
     def not_a_boolean(cls, value):
         if isinstance(value, bool):

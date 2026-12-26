@@ -18,9 +18,9 @@ async def test_first_read_seeds_the_row_and_admits_the_figures_are_samples(clien
     # Every field the page prints exists from the first read, so no reading of
     # the profile has to cope with a missing figure.
     for field in (
-        "dayStreak", "totalXp", "level", "starsEarned", "lessonsMastered",
+        "dayStreak", "starsEarned", "lessonsMastered",
         "lessonsAvailable", "dailyGoal", "dailySolved", "topThreeFinishes",
-        "league", "badges", "childrenCount", "codesWaiting", "permissionsCount",
+        "league", "childrenCount", "codesWaiting", "permissionsCount",
     ):
         assert field in body, field
 
@@ -49,12 +49,12 @@ async def test_a_partial_write_leaves_the_other_figures_alone(client, signup_bod
     tokens = (await client.post("/auth/signup", json=signup_body())).json()
     auth = {"Authorization": f"Bearer {tokens['accessToken']}"}
 
-    await client.patch("/profile/stats", headers=auth, json={"totalXp": 400, "dayStreak": 6})
+    await client.patch("/profile/stats", headers=auth, json={"starsEarned": 40, "dayStreak": 6})
     after = (await client.patch("/profile/stats", headers=auth, json={"dayStreak": 7})).json()
 
     assert after["dayStreak"] == 7
-    # Whatever measures a streak has no opinion about XP and must not zero it.
-    assert after["totalXp"] == 400
+    # Whatever measures a streak has no opinion about stars and must not zero it.
+    assert after["starsEarned"] == 40
 
 
 async def test_a_child_and_their_parent_keep_separate_rows(client, signup_body):
@@ -66,15 +66,15 @@ async def test_a_child_and_their_parent_keep_separate_rows(client, signup_body):
     child = (await client.post(f"/auth/switch/{learner['id']}", headers=parent_auth)).json()
     child_auth = {"Authorization": f"Bearer {child['accessToken']}"}
 
-    await client.patch("/profile/stats", headers=child_auth, json={"totalXp": 120})
+    await client.patch("/profile/stats", headers=child_auth, json={"starsEarned": 12})
     await client.patch(
-        "/profile/stats", headers=parent_auth, json={"totalXp": 0, "childrenCount": 1}
+        "/profile/stats", headers=parent_auth, json={"starsEarned": 0, "childrenCount": 1}
     )
 
-    assert (await client.get("/profile/stats", headers=child_auth)).json()["totalXp"] == 120
-    # The token picks the row, so a child's XP is never the parent's.
+    assert (await client.get("/profile/stats", headers=child_auth)).json()["starsEarned"] == 12
+    # The token picks the row, so a child's stars are never the parent's.
     parent_row = (await client.get("/profile/stats", headers=parent_auth)).json()
-    assert parent_row["totalXp"] == 0
+    assert parent_row["starsEarned"] == 0
     assert parent_row["childrenCount"] == 1
 
 
@@ -96,7 +96,7 @@ async def test_the_figures_need_a_session(client):
     assert (await client.get("/profile/stats")).status_code == 401
 
 
-async def test_an_empty_device_cannot_lower_lifetime_xp(client, signup_body):
+async def test_an_empty_device_cannot_lower_lifetime_figures(client, signup_body):
     # A tablet that has not pulled the child's record yet publishes its empty
     # local copy. Lifetime figures must survive it; today's figures follow it.
     tokens = (await client.post("/auth/signup", json=signup_body())).json()
@@ -105,40 +105,30 @@ async def test_an_empty_device_cannot_lower_lifetime_xp(client, signup_body):
     await client.patch(
         "/profile/stats",
         headers=auth,
-        json={"totalXp": 2146, "level": 22, "starsEarned": 169, "dayStreak": 3, "dailySolved": 21},
+        json={"starsEarned": 169, "dayStreak": 3, "dailySolved": 21},
     )
     after = (
         await client.patch(
             "/profile/stats",
             headers=auth,
-            json={"totalXp": 0, "level": 1, "starsEarned": 0, "dayStreak": 0, "dailySolved": 0},
+            json={"starsEarned": 0, "dayStreak": 0, "dailySolved": 0},
         )
     ).json()
 
-    assert after["totalXp"] == 2146
-    # Read from the XP the row keeps, never from what a device sent: 2,146 XP is Level 7.
-    assert after["level"] == 7
     assert after["starsEarned"] == 169
     # Day-scoped figures are not lifetime records: a lapsed streak does drop.
     assert after["dayStreak"] == 0
     assert after["dailySolved"] == 0
 
-    raised = (await client.patch("/profile/stats", headers=auth, json={"totalXp": 2166})).json()
-    assert raised["totalXp"] == 2166
+    raised = (await client.patch("/profile/stats", headers=auth, json={"starsEarned": 172})).json()
+    assert raised["starsEarned"] == 172
 
 
-def test_level_reads_xp_on_a_rising_ladder():
-    from app.repos.profile_stats import level_from_xp
-
-    assert [level_from_xp(x) for x in (0, 99, 100, 299, 300, 600, 1000, 4227, 4500)] == [1, 1, 2, 2, 3, 4, 5, 9, 10]
-    assert level_from_xp(None) == 1
-    assert level_from_xp(float("nan")) == 1
-
-
-async def test_a_stored_level_from_the_old_rule_is_corrected_on_the_next_write(client, signup_body, db):
+async def test_an_older_app_still_sending_xp_and_badges_is_not_refused(client, db, signup_body):
     tokens = (await client.post("/auth/signup", json=signup_body())).json()
     auth = {"Authorization": f"Bearer {tokens['accessToken']}"}
-    first = (await client.patch("/profile/stats", headers=auth, json={"totalXp": 4227, "level": 43})).json()
-    assert first["level"] == 9
-    again = (await client.patch("/profile/stats", headers=auth, json={"dayStreak": 2})).json()
-    assert again["level"] == 9
+    sent = {"totalXp": 4227, "level": 43, "badges": ["first-steps"], "starsEarned": 5}
+    saved = await client.patch("/profile/stats", headers=auth, json=sent)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["starsEarned"] == 5
+    assert not {"totalXp", "level", "badges"} & set(await db.profile_stats.find_one({}))

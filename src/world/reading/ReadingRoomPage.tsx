@@ -66,13 +66,12 @@ function BooksPeek({ books, colour }: { books: readonly { id: string; picture: s
  * there and it opens (ReadingSession). Rest → RestSession. Nothing pops up by
  * itself; it is a place to be calm.
  */
-export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusyChange, online, onSpot }: {
+export function ReadingRoomPage({ learner, onBack, onAllBooks, onBusyChange, online, onSpot }: {
   learner: string;
   onBack(): void;
   /** The full Library. */
   onAllBooks?(): void;
   /** Paid once when a book is finished with its questions, as in the Library. Never for time here. */
-  onAwardXp?(amount: number): void;
   /** A book is open or a rest is on: like any lesson, it is finished before the daily limit closes the room. */
   onBusyChange?(busy: boolean): void;
   /** Approved buddies who share with this child: the ones in the library sit here too. */
@@ -477,7 +476,7 @@ export function ReadingRoomPage({ learner, onBack, onAllBooks, onAwardXp, onBusy
               <GlassButton primary big wide icon={<BookOpen />} onClick={openBook}>{t("world.reading.openNow")}</GlassButton>
             </div>
           )}
-          {reading && book && <ReadingSession key={book.id} book={book} minutes={left ? left.minutes : minutes} before={left?.read} calm={calm} onAwardXp={onAwardXp} onTurn={(back) => room.current?.turnPage(back)} onExit={closeBook} />}
+          {reading && book && <ReadingSession key={book.id} book={book} minutes={left ? left.minutes : minutes} before={left?.read} calm={calm} onTurn={(back) => room.current?.turnPage(back)} onExit={closeBook} />}
           {rest && <RestSession key={rest} kind={rest} calm={calm} covered={shown.mounted !== null} onBreath={onBreath}
             onSound={() => setOpen("sound")} onRead={() => { setRest(null); setOpen("books"); }} onExit={() => setRest(null)} />}
           {panel && !reading && <GlassPanel key={shown.mounted} title={panel.title} closeLabel={t("common.close")} leaving={shown.leaving} onClose={() => visit(null)}>{panel.body()}</GlassPanel>}

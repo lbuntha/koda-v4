@@ -147,7 +147,7 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
 
   /*
    * The last child to finish ends the race — and in the same instant would
-   * lose the round's own end card, with the stars and XP their answers earned.
+   * lose the round's own end card, with the stars and coins their answers earned.
    * Their round stays until they choose to see the results.
    */
   if (room.status === "finished" && played === seed && closed !== seed) {

@@ -13,7 +13,6 @@ import React, { useEffect, useState } from "react";
 import { Minus, Plus, RotateCcw, Save } from "lucide-react";
 import { translate, useT } from "../../lib/i18n";
 import { ApiError, accessToken, request } from "../../lib/sync";
-import { ScoringAPI } from "../../lib/scoring";
 import { cacheSystemSetting } from "../../lib/sync/system";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UITabs, UIToggleRow } from "../../components/ui";
@@ -148,19 +147,6 @@ export const RebusAdminPanel: React.FC = () => {
         <Row title={t("rebus.admin.machinePoints")} hint={t("rebus.admin.machinePointsHint")}>
           <NumberStepper label={t("rebus.admin.machinePoints")} value={draft.machinePoints} {...SETTING_LIMITS.machinePoints} onChange={(n) => change({ machinePoints: n })} />
         </Row>
-
-        <h4 className={`${themeSystem.typography("h4")} pt-2`}>{t("rebus.admin.xpTitle")}</h4>
-        <UIToggleRow
-          title={t("rebus.admin.xpSame")}
-          description={t("rebus.admin.xpSameHint", { xp: ScoringAPI.current().xpPerLevel })}
-          checked={draft.xpPerRound === null}
-          onChange={() => change({ xpPerRound: draft.xpPerRound === null ? ScoringAPI.current().xpPerLevel : null })}
-        />
-        {draft.xpPerRound !== null && (
-          <Row title={t("rebus.admin.xpPerRound")} hint={t("rebus.admin.xpPerRoundHint")}>
-            <NumberStepper label={t("rebus.admin.xpPerRound")} value={draft.xpPerRound} {...SETTING_LIMITS.xpPerRound} step={5} onChange={(n) => change({ xpPerRound: n })} />
-          </Row>
-        )}
 
         <div className="space-y-2 rounded-2xl border border-line bg-surface-muted p-4">
           <div className="font-black text-ink">{t("rebus.admin.machineLevel")}</div>

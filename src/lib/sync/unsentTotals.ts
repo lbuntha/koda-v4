@@ -3,7 +3,7 @@
  *
  * The outbox is a queue with a ceiling, and a ceiling means dropping. A tablet
  * used on a bus for three weeks produces more than the 2000 events it holds, and
- * the oldest went over the side — silently, and for good. The stars and the XP
+ * the oldest went over the side — silently, and for good. The stars and the coins
  * survived that, because those are documents and documents coalesce; what did
  * not survive was the evidence underneath them. The server's per-concept totals
  * are what a parent's screen reads on a second device, and they were quietly

@@ -20,14 +20,14 @@ export interface CompanionMemory {
   activeDays: number;
   daysAway: number | null;
   yesterdayRef?: string;
-  /** Never studied on any device: no earlier day here and no XP anywhere (a new phone has no log). */
+  /** Never studied on any device: no earlier day here, and nothing in their record (a new phone has no log). */
   firstDay?: boolean;
 }
 
 /** Use the previous seven local dates, independent of streaks or time zones.
- * XP confirms a day of activity. Only a completed round can name a lesson. */
+ * `earlier` is what their record knows (`studiedBefore`). Only a completed round can name a lesson. */
 export function companionMemory(learner: string, today: string, history: readonly LearningEvent[],
-  xpDays: readonly string[] = [], xpTotal?: number): CompanionMemory {
+  earlier?: { days: readonly string[]; ever: boolean }): CompanionMemory {
   const now = Date.parse(today);
   const days = new Set<string>();
   let daysAway: number | null = null;
@@ -40,14 +40,14 @@ export function companionMemory(learner: string, today: string, history: readonl
     daysAway = Math.min(daysAway ?? gap, gap);
     return gap;
   }
-  for (const day of xpDays) include(day);
+  for (const day of earlier?.days ?? []) include(day);
   for (const e of history) {
     if (e.learnerId !== learner || e.entry === "preview" || e.type !== "lesson_completed" || e.questionsAnswered <= 0) continue;
     if (include(e.localDay) === 1 && e.skillId && e.lessonId && (!yesterday || newer(e, yesterday))) yesterday = e;
   }
   const stage = daysAway === null ? "starting" : daysAway >= WELCOME_BACK_DAYS ? "returning"
     : days.size >= 3 ? "regular" : "building";
-  return { stage, activeDays: days.size, daysAway, ...(stage === "starting" && xpTotal === 0 && { firstDay: true }),
+  return { stage, activeDays: days.size, daysAway, ...(stage === "starting" && earlier?.ever === false && { firstDay: true }),
     ...(yesterday && { yesterdayRef: `${yesterday.skillId}/${yesterday.lessonId}` }) };
 }
 

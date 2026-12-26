@@ -1,4 +1,4 @@
-"""The operator's Data cleanup page: permanent deletes of accounts, XP and content.
+"""The operator's Data cleanup page: permanent deletes of accounts, progress and content.
 
 Gated on *both* `user:manage` and `system:write`, which only the built-in admin
 role holds together: a developer can author Trace and Library content but must
@@ -39,7 +39,7 @@ class UserIdsIn(Model):
     user_ids: Ids = Field(alias="userIds")
 
 
-class XpIn(Model):
+class ProgressIn(Model):
     scope: Literal["users", "all"]
     user_ids: Ids = Field(alias="userIds")
     confirm: str = ""
@@ -158,12 +158,12 @@ async def delete_users(body: UserIdsIn, db: Db, p: CanClean) -> UsersDeleteOut:
     return UsersDeleteOut(results=results, deleted=totals)
 
 
-# ------------------------------------------------------------------ XP
+# ------------------------------------------------------------------ progress
 
 
-@router.post("/xp")
-async def clear_xp(body: XpIn, db: Db, p: CanClean) -> CleanupOut:
-    """XP, levels, stars and mastery — for some accounts' families, or everyone."""
+@router.post("/progress")
+async def clear_progress(body: ProgressIn, db: Db, p: CanClean) -> CleanupOut:
+    """Stars, mastery and learning history — for some accounts' families, or everyone."""
     if body.scope == "all":
         _confirmed(body.confirm)
         _versions, deleted = await maintenance_repo.reset_learning(db, p.subject_id)

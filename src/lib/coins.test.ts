@@ -50,7 +50,7 @@ describe("what learning pays", () => {
   const shares = { twoStarShare: 0.7, oneStarShare: 0.4 };
   const c = { ...COINS_DEFAULTS };
 
-  it("pays a round by stars, like XP", () => {
+  it("pays a round by stars", () => {
     expect(roundCoins(3, "at", c, shares)).toBe(10);
     expect(roundCoins(2, "at", c, shares)).toBe(7);
     expect(roundCoins(1, "at", c, shares)).toBe(4);
@@ -69,17 +69,17 @@ describe("what learning pays", () => {
 
   it("stops rounds at the daily cap but pays bonuses on top", () => {
     const rounds = Array.from({ length: 14 }, () => ({ kind: "round" as const, stars: 3 as const, fit: "at" as const }));
-    const day = simulateDay(rounds, { planDone: true, streakDays: 7, newBadges: 1 }, c, shares);
+    const day = simulateDay(rounds, { planDone: true, streakDays: 7 }, c, shares);
     expect(day.capped).toBe(120);
     expect(day.hitCap).toBe(true);
     expect(day.lines[11].paid).toBe(10);
     expect(day.lines[12].paid).toBe(0);
-    expect(day.bonuses).toEqual({ firstRound: 5, planDone: 20, streak: 40, badges: 25, groupFinish: 0 });
-    expect(day.total).toBe(210);
+    expect(day.bonuses).toEqual({ firstRound: 5, planDone: 20, streak: 40, groupFinish: 0 });
+    expect(day.total).toBe(185);
   });
 
   it("pays nothing when coins are switched off", () => {
-    const day = simulateDay([{ kind: "round", stars: 3, fit: "at" }], { planDone: true, streakDays: 3, newBadges: 0 }, { ...c, enabled: false }, shares);
+    const day = simulateDay([{ kind: "round", stars: 3, fit: "at" }], { planDone: true, streakDays: 3 }, { ...c, enabled: false }, shares);
     expect(day.total).toBe(0);
   });
 });

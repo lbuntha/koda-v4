@@ -7,9 +7,8 @@ import { useHouseOn } from "./world/house/houseSwitch";
 import { useOnlinePresence } from "./lib/presence/useOnlinePresence";
 import { lessonStarsByRef, visualTwin } from "./curriculum/visualTwin";
 import { saveLearningGrade, useLearningGrade } from "./lib/learningGrade";
-import { useCallback, useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore, useTransition } from "react";
 import { LearningJournal, type JournalTarget } from "./components/journal/LearningJournal";
-import { XpLedger } from "./lib/xpLedger";
 import { Megaphone } from "lucide-react";
 
 import { UserProgress } from "./types";
@@ -29,23 +28,21 @@ import {
   subscribeLearnerRecord,
 } from "./lib/learnerProgress";
 import { ActivityDone, periodKey, recordPractice, useStreak } from "./lib/streak";
-import { earnBadgePrizes, earnStreakPrize } from "./lib/coinEarner";
+import { earnStreakPrize } from "./lib/coinEarner";
 import { ShopAPI, installFreezeBank, installStarter, useDressAccess } from "./lib/shop";
 import { nextOpeningHour, screenTimePolicy, studyGateNow, useSessionClock, useStudyGate } from "./lib/sessionTime";
-import { levelFromXp } from "./lib/level";
 import { publishLearnerFigures } from "./lib/profileStats";
 import { Billing } from "./lib/billing";
 import { ApiError, accessToken, request } from "./lib/sync";
 import { bestStars } from "./lib/sync/kinds";
 import { refreshDeploymentRules } from "./lib/deploymentRules";
-import { BadgeAPI, earnedBadges } from "./lib/badges";
 import { LearnPage } from "./components/LearnPage";
 import { LearnHub, LibraryPage, TracePage, useLearnCategory } from "./components/learn/LearnHub";
 import { SkillCatalogPage } from "./components/SkillCatalogPage";
 import { AppNav } from "./components/AppNav";
 import { SidebarNav } from "./components/SidebarNav";
 import { MainLayout } from "./components/layout/MainLayout";
-import { UILevelUp, UIModal } from "./components/ui";
+import { UIModal } from "./components/ui";
 import { RewardMoments } from "./components/rewards/RewardMoments";
 import { PictureRefundNotice } from "./components/shop/PictureRefundNotice";
 import { SkillHost } from "./skills/host/SkillHost";
@@ -76,7 +73,7 @@ const isBillingLink = () => /^\/billing\/?$/.test(window.location.pathname);
 
 /** Where a signed-out visitor starts: the landing page, unless they have been here before or came by a join link. */
 const firstEntry = (): "landing" | "signIn" => {
-  if (isBillingLink()) return "signIn";
+  if (isBillingLink() || landingFromAddress()) return "signIn";
   try {
     if (new URLSearchParams(window.location.search).has("join")) return "signIn";
     if (localStorage.getItem(SIGNED_IN_BEFORE)) return "signIn";
@@ -124,7 +121,7 @@ import {
   useSystem,
 } from "./lib/sync";
 import { refreshNotificationToken } from "./lib/push";
-import { onNotificationClick } from "./lib/push/landing";
+import { clearLandingAddress, landingFromAddress, onNotificationClick } from "./lib/push/landing";
 import { DayDoneScreen } from "./components/DayDoneScreen";
 import { TimeLowAlert } from "./components/TimeLowAlert";
 import { ParentSetup, setupSeenKey } from "./components/onboarding/ParentSetup";
@@ -369,7 +366,7 @@ export default function App() {
     // Who Koda can be. Beside the plan for the same reason: a screen naming the
     // child's teacher should never have to fetch before it can draw.
     void Personas.refresh();
-    // The XP rates, the streak rule and the badges: one operator's answer for
+    // The star rule, the streak rule and the coins: one operator's answer for
     // every family, pulled beside the switchboard that works the same way.
     void refreshDeploymentRules();
   }, [
@@ -379,7 +376,7 @@ export default function App() {
     session?.permissions?.join("|"),
   ]);
 
-  const [activeTab, setActiveTab] = useState<TabId>(() => isBillingLink() ? "family-billing" : "home");
+  const [activeTab, setActiveTab] = useState<TabId>(() => isBillingLink() ? "family-billing" : landingFromAddress()?.tab ?? "home");
   useEffect(() => {
     if (activeTab !== "game") setGradeView(undefined);
   }, [activeTab]);
@@ -397,7 +394,9 @@ export default function App() {
    * opens it too — a child's card there goes straight to that child's record
    * rather than dropping the reader on a list to find them again.
    */
-  const [childReport, setChildReport] = useState<string | null>(null);
+  const [childReport, setChildReport] = useState<string | null>(() => landingFromAddress()?.learnerId ?? null);
+  // Kept while signed out, so signing in still opens the report the link was about.
+  useEffect(() => { if (session) clearLandingAddress(); }, [session]);
   /** What a parent tapped on a child's Home card, for the Children page to open. */
   const [childTask, setChildTask] = useState<ChildTask | null>(null);
   const openChildTask = (kind: ChildTask["kind"]) => (learnerId: string) => {
@@ -772,28 +771,6 @@ export default function App() {
     useState<Record<number, number>>(loadCompletedLevels);
 
   const [userProgress, setUserProgress] = useState<UserProgress>(loadProgress);
-  /* Every XP award goes through here, so today's share is counted for the Today card.
-     Counted outside the state updater, which React may run twice. */
-  /* The level just reached, for the one level-up moment every activity shares.
-     Worked out from a ref beside the state, not inside the updater: an updater
-     can run twice, and a celebration must not. */
-  const [levelReached, setLevelReached] = useState<number | null>(null);
-  const xpNow = useRef(userProgress.xp);
-  useEffect(() => {
-    xpNow.current = userProgress.xp;
-  }, [userProgress.xp]);
-  const awardXp = useCallback((earnedXp: number) => {
-    // Into this device's counter (`xpLedger.ts`): it syncs as its own document, so
-    // XP earned offline or on two devices at once adds up instead of cancelling.
-    const learner = currentLearnerId();
-    XpLedger.add(learner, earnedXp);
-    const before = xpNow.current;
-    const after = XpLedger.total(learner);
-    xpNow.current = after;
-    if (levelFromXp(after) > levelFromXp(before)) setLevelReached(levelFromXp(after));
-    setUserProgress((prev) => ({ ...prev, xp: after }));
-  }, []);
-  const closeLevelUp = useCallback(() => setLevelReached(null), []);
   // The record says what the run reached; this says what it reads as today, so
   // a round opened the morning after a missed day does not show a live streak.
   const streak = useStreak(userProgress);
@@ -824,8 +801,8 @@ export default function App() {
    * Whose record `userProgress` holds. Set in the same update as the record, so
    * on the render where the session has already switched learner but the new
    * record has not been read yet, the two disagree — and nothing is published
-   * under the new learner with the old one's XP. The server keeps the highest
-   * XP it has ever been sent, so one such write would stay on that child's
+   * under the new learner with the old one's stars. The server keeps the best
+   * run it has ever been sent, so one such write would stay on that child's
    * profile for good.
    */
   const [progressOwner, setProgressOwner] = useState<string | null | undefined>(undefined);
@@ -849,8 +826,8 @@ export default function App() {
   /*
    * The learner's own profile reads a stored row, not this device's memory, so
    * every figure it prints has to be written there — otherwise a child with a
-   * live streak and real XP on Home opens their profile to the seeded sample
-   * and a badge saying so.
+   * live streak and real stars on Home opens their profile to the seeded sample
+   * and a label saying so.
    *
    * Only for a reading that is actually a learner's: an adult's row carries
    * children and permissions, and must not be overwritten with the progress of
@@ -902,27 +879,12 @@ export default function App() {
     availableLessons.find((lesson) => !completedGameLevels[lesson.levelNumber] && !premiumLocked(lesson))
     ?? availableLessons.find((lesson) => !premiumLocked(lesson))
   );
-  // Measured against best-ever figures — `longestStreak`, not today's — so a
-  // badge is never lost to a bad week. Re-read on every change, including a
-  // rule an owner edits, which is what makes a new badge land straight away.
-  useSyncExternalStore(BadgeAPI.subscribe, BadgeAPI.version);
-  const badges = earnedBadges(BadgeAPI.current(), {
-    xp: userProgress.xp,
-    longestStreak: userProgress.longestStreak,
-    starsEarned,
-  })
-    .map((rule) => rule.id)
-    .join(",");
   const progressIsTheirs = progressOwner === signedInLearner;
   // The child's streak freezes (bought in the shop) carry their flame over a missed day.
   useEffect(() => signedInLearner ? installStarter(signedInLearner) : undefined, [signedInLearner]);
   useEffect(() => (signedInLearner ? installFreezeBank(signedInLearner) : undefined), [signedInLearner]);
-  // Coin prizes for a new badge and for a streak reaching 3, 7 or 30. Only for
+  // Coin prizes for a streak reaching 3, 7 or 30. Only for
   // the signed-in child's own record, the same guard as publishing figures.
-  useEffect(() => {
-    if (!isLearnerReading || !progressIsTheirs || !signedInLearner) return;
-    earnBadgePrizes(signedInLearner, badges ? badges.split(",") : []);
-  }, [badges, isLearnerReading, progressIsTheirs, signedInLearner]);
   useEffect(() => {
     if (!isLearnerReading || !progressIsTheirs || !signedInLearner) return;
     earnStreakPrize(signedInLearner, streak.days, streak.countedToday, periodKey(new Date(), streak.config, streak.cadence));
@@ -934,26 +896,18 @@ export default function App() {
       // reached — a run that lapsed overnight must not be written back as live.
       dayStreak: streak.days,
       longestStreak: userProgress.longestStreak,
-      totalXp: userProgress.xp,
-      level: levelFromXp(userProgress.xp),
       starsEarned,
       lessonsMastered,
       lessonsAvailable,
       dailyGoal: userProgress.dailyGoal,
       dailySolved: streak.solvedToday,
-      // Joined and split so the effect compares the list by value: a new array
-      // of the same ids on every render would republish forever.
-      badges: badges ? badges.split(",") : [],
     });
   }, [
-    badges,
     isLearnerReading,
     progressIsTheirs,
     streak.days,
     userProgress.longestStreak,
     streak.solvedToday,
-    userProgress.xp,
-    userProgress.level,
     userProgress.dailyGoal,
     starsEarned,
     lessonsMastered,
@@ -1059,7 +1013,6 @@ export default function App() {
 
   const hostSnapshot = {
     ...userProgress,
-    level: levelFromXp(userProgress.xp),
     streakDays: streak.days,
     streakCadence: streak.cadence,
     dailySolved: streak.solvedToday,
@@ -1123,9 +1076,6 @@ export default function App() {
       pathComplete={!followingLesson}
       onStartLesson={(levelNumber) => void startLesson(levelNumber)}
       threeD={activeTwin ? { levelNumber: activeTwin.levelNumber } : undefined}
-      onAwardXp={(earnedXp) =>
-        awardXp(earnedXp)
-      }
       onComplete={recordRound}
     />
   );
@@ -1155,7 +1105,6 @@ export default function App() {
         // A race is one round: no "next lesson" off its end card, only back to the race.
         nextLesson={undefined}
         pathComplete={false}
-        onAwardXp={(earnedXp) => awardXp(earnedXp)}
         onComplete={recordRound}
       />
     );
@@ -1331,6 +1280,10 @@ export default function App() {
                 setInRound(false);
                 setHomeStart(goal ? { goal } : { spot: "play" });
                 setActiveTab("koda-home");
+              }} onHouse={() => {
+                setInRound(false);
+                setHomeStart(null);
+                setActiveTab("koda-home");
               }} />
             ) : null}>
               {lessonHost}
@@ -1393,7 +1346,6 @@ export default function App() {
                   embedded
                   openBookId={learnTarget?.bookId}
                   onOpened={() => setLearnTarget(null)}
-                  onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onReaderChange={setLibraryReaderOpen}
                   onBookChange={setLibraryBookOpen}
                 />
@@ -1405,7 +1357,6 @@ export default function App() {
                   canCreate={canTrace}
                   onDeepChange={setTraceDeep}
                   onPlayingChange={setTracePlaying}
-                  onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onGoHome={() => setActiveTab("home")}
                 />
               ) : outsideHours && studyHours !== null ? (
@@ -1435,7 +1386,6 @@ export default function App() {
                   key={khmerPathOpen}
                   courseId={khmerPathOpen}
                   isAuthor={canTrace}
-                  onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onPlayingChange={setKhmerWriting}
                   onDeepChange={setKhmerDeep}
                   embedded
@@ -1444,7 +1394,6 @@ export default function App() {
               ) : wordGuessOpen ? (
                 <WordGuessPage
                   embedded
-                  onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onExit={() => {
                     setWordGuessOpen(false);
                     backToWorld();
@@ -1465,7 +1414,6 @@ export default function App() {
                     setRebusOpen(false);
                     setRace({ code });
                   }}
-                  onAwardXp={(earnedXp) => awardXp(earnedXp)}
                   onExit={() => {
                     setRebusOpen(false);
                     setRebusStart(null);
@@ -1667,7 +1615,7 @@ export default function App() {
 
           {activeTab === "leaderboard" && (
             <Deferred label="Loading buddy leaderboard">
-              <LeaderboardPage lifetimeXp={userProgress.xp} />
+              <LeaderboardPage />
             </Deferred>
           )}
 
@@ -1703,7 +1651,7 @@ export default function App() {
                 onBack={homeView.room ? undefined : () => setActiveTab("home")}
                 onPlainView={homeView.room ? () => chooseHomeView(session.learnerId!, "plain") : undefined}
                 /* As the child's Home the room is the whole screen: the app's bar comes inside it. */
-                status={homeView.room ? (openPanel) => <WorldStatus xp={userProgress.xp} onOpenPanel={openPanel} /> : undefined}
+                status={homeView.room ? (openPanel) => <WorldStatus onOpenPanel={openPanel} /> : undefined}
                 panels={homeView.room ? worldPanels : undefined}
                 appPlaces={homeView.room ? worldPlaces : undefined}
                 onPlace={(id) => setActiveTab(id as TabId)}
@@ -1801,7 +1749,6 @@ export default function App() {
                   setLearnCategory("books");
                   setActiveTab("game");
                 }}
-                onAwardXp={(earnedXp) => awardXp(earnedXp)}
                 onBusyChange={setReadingBusy}
                 online={online}
                 onSpot={setLibrarySpot}
@@ -1841,7 +1788,6 @@ export default function App() {
             <Deferred label="Loading friends">
               <FriendsPage
                 online={online}
-                lifetimeXp={userProgress.xp}
                 onOpenLeaderboard={() => setActiveTab("leaderboard")}
                 onPlayTogether={() => {
                   setInRound(false);
@@ -1931,7 +1877,6 @@ export default function App() {
               family's own; Admin is what one operator decides for everybody. */}
           {(activeTab === "admin" ||
             activeTab === "scoring" ||
-            activeTab === "badges" ||
             activeTab === "billing" ||
             activeTab === "keys" ||
             activeTab === "system") && (
@@ -1941,7 +1886,7 @@ export default function App() {
                 initialTab={
                   activeTab === "admin"
                     ? undefined
-                    : (activeTab as "scoring" | "badges" | "billing" | "keys" | "system")
+                    : (activeTab as "scoring" | "billing" | "keys" | "system")
                 }
               />
             </Deferred>
@@ -2019,8 +1964,6 @@ export default function App() {
         }}
       />
 
-      {/* One level-up moment, whichever activity filled the level. */}
-      <UILevelUp level={levelReached} onClose={closeLevelUp} />
       {session.learnerId ? (
         <RewardMoments learnerId={session.learnerId} hold={inRound || readingBusy || appClosed || meetingOpen || ageOpen} />
       ) : canManageChildren ? (

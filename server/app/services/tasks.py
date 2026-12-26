@@ -289,6 +289,7 @@ async def weekly_summary(
         date_key = days[0]
         # A line per child who practised, for the one email each parent gets.
         lines: list[str] = []
+        reported: list[str] = []
         language = await notify_i18n.language_of_family(db, family_id)
 
         for learner in await learners_repo.for_family(db, family_id):
@@ -304,6 +305,7 @@ async def weekly_summary(
             rounds, spent_ms = await events_repo.rounds_and_time(db, family_id, learner_id, days)
             practice = notify_i18n.phrase(language, "days", practised)
             child = learner.get("displayName") or notify_i18n.phrase(language, "yourChild")
+            reported.append(learner_id)
             lines.append(
                 notify_i18n.phrase(
                     language,
@@ -322,6 +324,7 @@ async def weekly_summary(
                     "learner": child,
                     # The noun travels with the number: see `push_defaults`.
                     "practice": practice,
+                    "news": await _weekly_news(db, family_id, learner_id, days, language),
                     "rounds_done": _rounds_text(rounds, language),
                     "time": _time_text(spent_ms, language),
                     # The placeholder the shipped wording used before it learned
@@ -415,6 +418,8 @@ async def weekly_summary(
                     values={"summary": summary},
                     family_id=family_id,
                     user_ids=[user_id],
+                    # One child: their report card. More: the page with every child on it.
+                    path=f"/children/{reported[0]}" if len(reported) == 1 else "/children",
                 )
 
     return report
@@ -896,6 +901,35 @@ async def _progress_suffix(
             parts.append(notify_i18n.phrase(language, "nextUp", lesson=upcoming))
     separator = notify_i18n.phrase(language, "partSeparator")
     return "".join(f"{separator}{part}" for part in parts)
+
+
+#: Names in the weekly push's news: two fit on a lock screen, the report card has the rest.
+NEWS_NAMES = 2
+
+
+async def _weekly_news(
+    db: AsyncIOMotorDatabase, family_id: str, learner_id: str, days: list[str], language: str
+) -> str:
+    """The best thing that happened in the week, as one short sentence, or "".
+
+    A skill mastered, else something the child can now write, else a book read.
+    Never what went badly: that is for the report card, with its advice beside it.
+    """
+    marks = await progress_marks.for_days(db, family_id, learner_id, days)
+
+    def titles(kind: str) -> list[str]:
+        return [str(m["detail"]["title"]) for m in marks if m["kind"] == kind and (m.get("detail") or {}).get("title")]
+
+    mastered = [mastery.lesson_name(m["conceptKey"]) for m in marks if m["kind"] == "mastered" and m.get("conceptKey")]
+    for key, names in (
+        ("newsMastered", mastered),
+        ("newsCanWrite", titles("can_write")),
+        ("newsReadBooks", titles("book_finished")),
+    ):
+        if names:
+            newest = list(dict.fromkeys(reversed(names)))[:NEWS_NAMES]
+            return notify_i18n.phrase(language, key, items=notify_i18n.join_names(newest, language))
+    return ""
 
 
 async def _family_clock(

@@ -40,8 +40,6 @@ export interface RebusPageProps {
   settings?: RebusSettings;
   /** True while a round is being played, so Learn can step aside. */
   onDeepChange?(deep: boolean): void;
-  /** A finished round pays XP, once. */
-  onAwardXp?(xp: number): void;
   /** Back out of Rebus Rush to the Think shelf. */
   onExit?(): void;
   /** A room code from an invitation link: opens group play at the join screen. */
@@ -56,7 +54,7 @@ export interface RebusPageProps {
   embedded?: boolean;
 }
 
-export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings: settingsProp, onDeepChange, onAwardXp, onExit, joinCode = null, onJoinCodeUsed, onLessonRoom, start: opening = null, embedded = false }) => {
+export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings: settingsProp, onDeepChange, onExit, joinCode = null, onJoinCodeUsed, onLessonRoom, start: opening = null, embedded = false }) => {
   const { t, language } = useT();
   const ownerSettings = useRebusSettings();
   const settings = settingsProp ?? ownerSettings;
@@ -75,7 +73,7 @@ export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings
   // Results are read when setup opens and when a round ends, so the filter counts are current.
   const [results, setResults] = useState(loadResults);
   const recorded = useRef("");
-  // A round of puzzles the child has all played before is practice: no XP.
+  // A round of puzzles the child has all played before is practice: no coins.
   const [replay, setReplay] = useState(false);
   const phase = round.state?.phase;
   const session = useSession();
@@ -98,7 +96,7 @@ export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings
     if (!puzzles?.length) return null;
     return [Math.min(...puzzles.map((p) => p.ages[0])), Math.max(...puzzles.map((p) => p.ages[1]))];
   }, [round.state?.config.puzzles]);
-  const earned = useRebusLearning(round, { category: choice?.category ?? null, ages: roundAges, replay, onAwardXp });
+  const earned = useRebusLearning(round, { category: choice?.category ?? null, ages: roundAges, replay });
 
   // Remember how each puzzle went the moment it is revealed, once.
   const outcomes = round.state?.outcomes;
@@ -142,7 +140,6 @@ export const RebusPage: React.FC<RebusPageProps> = ({ age: ageOverride, settings
         counts={fullBank.counts}
         initialCode={joinCode}
         startHost={opening === "group-host"}
-        onAwardXp={onAwardXp}
         onLessonRoom={onLessonRoom}
         onExit={() => {
           setGroup(false);

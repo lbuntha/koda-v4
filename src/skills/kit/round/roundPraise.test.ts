@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { levelledUp, roundPraise, STREAK_MILESTONES, type PraiseFacts } from "./roundPraise";
-import { levelStartXp } from "../../../lib/level";
+import { roundPraise, STREAK_MILESTONES, type PraiseFacts } from "./roundPraise";
 
 /**
  * What a child is congratulated for.
@@ -17,8 +16,6 @@ import { levelStartXp } from "../../../lib/level";
 const round = (over: Partial<PraiseFacts> = {}): PraiseFacts => ({
   stars: 2,
   perfect: false,
-  xpWon: 40,
-  xpAfter: 340,
   streakDays: 2,
   dailySolved: 2,
   dailyGoal: 5,
@@ -26,29 +23,21 @@ const round = (over: Partial<PraiseFacts> = {}): PraiseFacts => ({
 });
 
 describe("the biggest news wins the headline", () => {
-  it("finishing the path beats a new level, which happens far more often", () => {
+  it("finishing the path beats everything, including a perfect round on a milestone", () => {
     const praise = roundPraise(
-      round({ finale: true, xpWon: 40, xpAfter: 420, perfect: true, streakDays: 7 }),
+      round({ finale: true, perfect: true, streakDays: 7 }),
     );
 
     expect(praise.kind).toBe("finale");
     expect(praise.headline).toBe("You finished every lesson!");
   });
 
-  it("a new level beats everything, including a perfect round", async () => {
-    const praise = roundPraise(
-      round({
-        // 580 -> 620 crosses 600, where Level 4 begins.
-        xpWon: 40,
-        xpAfter: 620,
-        perfect: true,
-        stars: 3,
-        streakDays: 7,
-      }),
-    );
+  it("a skill the child can now do comes next, before a streak or a perfect round", () => {
+    const praise = roundPraise(round({ newlyMastered: true, perfect: true, streakDays: 7 }));
 
-    expect(praise.kind).toBe("levelUp");
-    expect(praise.headline).toBe("XP Level 4!");
+    expect(praise.kind).toBe("mastered");
+    expect(praise.headline).toBe("I can do it!");
+    expect(roundPraise(round({ newlyMastered: true, finale: true })).kind).toBe("finale");
   });
 
   it("a streak milestone beats a perfect round", () => {
@@ -70,29 +59,6 @@ describe("the biggest news wins the headline", () => {
     expect(roundPraise(round({ stars: 3 })).headline).toBe("Brilliantly done!");
     expect(roundPraise(round({ stars: 2 })).headline).toBe("You made progress!");
     expect(roundPraise(round({ stars: 1 })).headline).toBe("You finished it!");
-  });
-});
-
-describe("a new level", () => {
-  it("is the level the round arrived at, not the one it left", () => {
-    // 90 XP, +40 -> 130. Level 1 becomes Level 2.
-    const praise = roundPraise(round({ xpWon: 40, xpAfter: 130 }));
-
-    expect(praise.headline).toBe("XP Level 2!");
-  });
-
-  it("is not claimed by a round that only moved within a level", () => {
-    expect(levelledUp(150, 40)).toBe(false);
-    expect(roundPraise(round({ xpWon: 40, xpAfter: 150 })).kind).not.toBe("levelUp");
-  });
-
-  it("is not claimed by a round that paid nothing", () => {
-    // A learner sitting exactly on a boundary has not just crossed it.
-    expect(levelledUp(levelStartXp(2), 0)).toBe(false);
-  });
-
-  it("is claimed exactly on the boundary the level begins at", () => {
-    expect(levelledUp(levelStartXp(2), 40)).toBe(true);
   });
 });
 
@@ -150,10 +116,9 @@ describe("whatever happened", () => {
   it("always produces a headline, a tag and a note", () => {
     const cases: PraiseFacts[] = [
       round(),
-      round({ stars: 1, xpWon: 0, xpAfter: 0, streakDays: 0, dailySolved: 0, dailyGoal: 0 }),
+      round({ stars: 1, streakDays: 0, dailySolved: 0, dailyGoal: 0 }),
       round({ perfect: true }),
       round({ streakDays: 100 }),
-      round({ xpAfter: 1000, xpWon: 40 }),
     ];
 
     for (const facts of cases) {
@@ -166,7 +131,7 @@ describe("whatever happened", () => {
 
   it("never puts a raw NaN or undefined into a sentence", () => {
     const praise = roundPraise(
-      round({ xpAfter: Number.NaN, xpWon: Number.NaN, streakDays: Number.NaN }),
+      round({ streakDays: Number.NaN }),
     );
 
     expect(`${praise.headline} ${praise.note}`).not.toMatch(/NaN|undefined/);

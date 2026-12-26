@@ -33,7 +33,7 @@ export interface Hint {
  * What a puzzle is worth inside a round, set by the owner (see `settings.ts`).
  *
  * These are the points a child and the Machine race for, and have nothing to
- * do with XP, which follows the deployment's scoring rules. A win is always
+ * do with stars, which follow the deployment's scoring rules. A win is always
  * worth at least `MIN_POINTS`, however many hints it took: a child who solved
  * it has not scored nothing.
  */

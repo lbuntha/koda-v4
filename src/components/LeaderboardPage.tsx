@@ -28,7 +28,6 @@ import {
 } from "./ui";
 
 import { currentLanguage, translate } from "../lib/i18n";
-import { levelFromXp } from "../lib/level";
 import { themeSystem } from "../lib/themeSystem";
 import { hasDigitRun, isPicked, nicknameChoices } from "../lib/nicknames";
 import type { LeaderboardRow } from "../lib/leaderboardApi";
@@ -55,15 +54,15 @@ const PODIUM = {
 /** The list shows the top ten, or twenty when opened; your own row is always shown. */
 const SHORT_LIST = 10;
 
-const xpText = (xp: number) => translate("leaderboard.xpValue", { value: xp.toLocaleString() });
+const starsText = (count: number) => translate("leaderboard.stars", { count });
 
 /** One line on what the next place takes — the reason to play one more round. */
 const nextStep = (rows: readonly LeaderboardRow[], me: LeaderboardRow): string => {
   if (me.rank === 1) return translate("leaderboard.firstPlace");
   const ahead = rows.find((row) => row.rank === me.rank - 1);
-  if (ahead) return translate("leaderboard.toPass", { xp: (ahead.weeklyXp - me.weeklyXp + 1).toLocaleString(), name: ahead.nickname });
+  if (ahead) return translate("leaderboard.toPass", { count: ahead.weeklyStars - me.weeklyStars + 1, name: ahead.nickname });
   const last = [...rows].filter((row) => !row.isYou).pop();
-  return last ? translate("leaderboard.toTop", { xp: (last.weeklyXp - me.weeklyXp + 1).toLocaleString(), n: last.rank }) : "";
+  return last ? translate("leaderboard.toTop", { count: last.weeklyStars - me.weeklyStars + 1, n: last.rank }) : "";
 };
 
 const Podium: React.FC<{ rows: readonly LeaderboardRow[] }> = ({ rows }) => (
@@ -83,7 +82,7 @@ const Podium: React.FC<{ rows: readonly LeaderboardRow[] }> = ({ rows }) => (
             </div>
           </div>
           <p className="mt-2 w-full truncate text-sm font-bold text-ink">{row.isYou ? translate("leaderboard.you") : row.nickname}</p>
-          <p className="text-xs font-semibold tabular-nums text-muted">{xpText(row.weeklyXp)}</p>
+          <p className="text-xs font-semibold tabular-nums text-muted">{starsText(row.weeklyStars)}</p>
           <div
             className={`mt-2 flex w-full items-start justify-center rounded-t-2xl pt-1.5 text-xl font-bold tabular-nums ${tone.step}`}
             aria-label={translate("leaderboard.rankRank", { rank })}
@@ -106,13 +105,11 @@ const RankRow: React.FC<{ row: LeaderboardRow }> = ({ row }) => (
       <p className="truncate font-bold text-ink">{row.isYou ? translate("leaderboard.you") : row.nickname}</p>
       {row.isYou && <p className="truncate text-xs font-semibold text-violet-700 dark:text-violet-300">{row.nickname}</p>}
     </div>
-    <span className="shrink-0 font-bold tabular-nums text-ink">{xpText(row.weeklyXp)}</span>
+    <span className="shrink-0 font-bold tabular-nums text-ink">{starsText(row.weeklyStars)}</span>
   </li>
 );
 
 export interface LeaderboardPageProps {
-  /** The signed-in learner's lifetime XP — shown so a fresh week never reads as lost progress. */
-  lifetimeXp?: number;
   /**
    * Inside Friends: the page's own title becomes a section heading and the
    * board takes the column it is in, rather than a centred page of its own.
@@ -120,7 +117,7 @@ export interface LeaderboardPageProps {
   embedded?: { title: string };
 }
 
-export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0, embedded }) => {
+export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ embedded }) => {
   const session = useSession();
   const { can } = usePermissions();
   const canConsent = can("leaderboard:consent");
@@ -560,7 +557,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
                 <h3 className="mt-3 text-lg font-bold text-ink">{translate("leaderboard.youRePrivateByDefault")}</h3>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted">{translate("leaderboard.chooseBuddiesOnlyOrPublicNothing")}</p>
                 <ul className="mx-auto mt-3 max-w-sm space-y-1 text-left">
-                  {[translate("leaderboard.shared.nickname"), translate("leaderboard.shared.xp"), translate("leaderboard.shared.private")].map((item) => (
+                  {[translate("leaderboard.shared.nickname"), translate("leaderboard.shared.stars"), translate("leaderboard.shared.private")].map((item) => (
                     <li key={item} className="flex items-center gap-2 text-xs font-semibold text-body">
                       <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       {item}
@@ -653,14 +650,6 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
                         )}
                       </div>
                     </div>
-                    {/* The board restarts every Monday; a child's own XP never does. Said
-                        here, beside the weekly numbers, because a board of zeroes on a
-                        Monday morning otherwise reads as lost progress. */}
-                    {lifetimeXp > 0 && (
-                      <p data-testid="lifetime-xp-note" className="mt-3 border-t border-violet-200/70 pt-3 text-xs font-semibold text-violet-900 dark:border-violet-800 dark:text-violet-200">
-                        {translate("leaderboard.lifetimeXpKept", { xp: lifetimeXp.toLocaleString(), level: levelFromXp(lifetimeXp) })}
-                      </p>
-                    )}
                   </div>
 
                   {boardScope === "public" && !participating && canConsent && (

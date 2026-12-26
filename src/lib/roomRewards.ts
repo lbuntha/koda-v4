@@ -59,7 +59,7 @@ export function useRoomRewards(learner: string) {
   }, [learner, goalId, reached]);
 
   return {
-    owned, available, goal, balance: CoinLedger.balance(learner),
+    owned, available, goal, enabled, balance: CoinLedger.balance(learner),
     choose: (id: string | null) => Boolean(learner && (!id || available(id)) && writeGoal(learner, id)),
   };
 }

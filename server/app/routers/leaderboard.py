@@ -129,7 +129,7 @@ async def _ranked_rows(
 ) -> list[LeaderboardRow]:
     """Rank everyone, then return the top 20 plus the viewer when below it."""
     subjects = [(row["familyId"], row["learnerId"]) for row in visible]
-    scores = await leaderboard_service.weekly_xp(db, subjects, week_start, week_end)
+    scores = await leaderboard_service.weekly_stars(db, subjects, week_start, week_end)
     visible.sort(
         key=lambda row: (
             -scores[(row["familyId"], row["learnerId"])],
@@ -143,7 +143,7 @@ async def _ranked_rows(
             isYou=row["learnerId"] == own_learner_id,
             nickname=row["nickname"],
             avatarSeed=row.get("avatarSeed"),
-            weeklyXp=scores[(row["familyId"], row["learnerId"])],
+            weeklyStars=scores[(row["familyId"], row["learnerId"])],
         )
         for index, row in enumerate(visible, start=1)
     ]

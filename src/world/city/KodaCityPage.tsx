@@ -173,7 +173,7 @@ export function KodaCityPage({ learner = "", from, to, back, onBackSeen, onBack,
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [presentedNudge, setPresentedNudge] = useState<string>();
   const [entering, setEntering] = useState(false);
-  /** SC4-01: Koda is sitting on a bench. Rest counts for nothing: no coins, XP or minutes. */
+  /** SC4-01: Koda is sitting on a bench. Rest counts for nothing: no coins and no minutes. */
   const [resting, setResting] = useState(false);
   /** SC4-02: the sign card Koda is reading. Reading leaves only a private mark on this device. */
   /** SC4-03: practising at a flower bed. Practice only: nothing is paid or counted. */

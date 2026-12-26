@@ -31,16 +31,16 @@ beforeEach(() => {
 });
 
 describe("rebusReward", () => {
-  it("pays the deployment's stars and XP for first-try solves, and nothing counts a hint as one", () => {
+  it("gives the deployment's stars for first-try solves, and nothing counts a hint as one", () => {
     const first = outcome({});
     expect(firstTry(first)).toBe(true);
     expect(firstTry(outcome({ hintsUsed: 1 }))).toBe(false);
     expect(firstTry(outcome({ wrong: 1 }))).toBe(false);
     expect(firstTry(outcome({ reason: "machine", winner: "machine" }))).toBe(false);
 
-    expect(rebusReward([first, first, first, first, first], SCORING_DEFAULTS)).toEqual({ stars: 3, xp: 20, accuracy: 1 });
-    expect(rebusReward([first, first, first, outcome({ hintsUsed: 2 }), outcome({ reason: "time", winner: "none" })], SCORING_DEFAULTS)).toMatchObject({ stars: 2, xp: 14 });
-    expect(rebusReward([outcome({ reason: "skipped", winner: "none" })], SCORING_DEFAULTS)).toMatchObject({ stars: 1, xp: 8 });
+    expect(rebusReward([first, first, first, first, first], SCORING_DEFAULTS)).toEqual({ stars: 3, accuracy: 1 });
+    expect(rebusReward([first, first, first, outcome({ hintsUsed: 2 }), outcome({ reason: "time", winner: "none" })], SCORING_DEFAULTS)).toMatchObject({ stars: 2 });
+    expect(rebusReward([outcome({ reason: "skipped", winner: "none" })], SCORING_DEFAULTS)).toMatchObject({ stars: 1 });
     expect(rebusReward([], SCORING_DEFAULTS)).toMatchObject({ stars: 1, accuracy: 0 });
   });
 });
@@ -84,12 +84,12 @@ describe("RebusRecorder", () => {
     expect(of("answer_submitted")[0]).toMatchObject({ correct: false, given: "machine" });
   });
 
-  it("completes with stars and XP, and starts a fresh lesson for a rematch", () => {
+  it("completes with stars, and starts a fresh lesson for a rematch", () => {
     const r = new RebusRecorder({ category: "food" });
     r.present(puzzle, 0);
     r.settle(outcome({}));
-    r.complete(3, 20);
-    expect(of("lesson_completed")[0]).toMatchObject({ stars: 3, xpEarned: 20, questionsAnswered: 1, correctFirstTry: 1 });
+    r.complete(3);
+    expect(of("lesson_completed")[0]).toMatchObject({ stars: 3, questionsAnswered: 1, correctFirstTry: 1 });
     r.present(puzzle, 0);
     expect(of("lesson_started")).toHaveLength(2);
   });
@@ -121,9 +121,8 @@ describe("a played round, in the log", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
   };
 
-  it("logs the puzzles, the wrong try, the completion, and pays the round's XP once", () => {
-    const award = vi.fn();
-    render(<RebusPage settings={DEFAULT_SETTINGS} onAwardXp={award} />);
+  it("logs the puzzles, the wrong try, and the completion once", () => {
+    render(<RebusPage settings={DEFAULT_SETTINGS} />);
     fireEvent.click(screen.getByRole("button", { name: /Food/ }));
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
 
@@ -131,36 +130,20 @@ describe("a played round, in the log", () => {
     type(answerNow());
     fireEvent.click(screen.getByRole("button", { name: "Next puzzle" }));
     type(answerNow());
-    expect(award).not.toHaveBeenCalled();
+    expect(of("lesson_completed")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "See results" }));
 
     expect(of("question_presented")).toHaveLength(2);
     expect(of("answer_submitted").map((a) => a.correct)).toEqual([false, true, true]);
     expect(of("lesson_completed")).toHaveLength(1);
     expect(of("lesson_completed")[0]).toMatchObject({ questionsAnswered: 2, correctFirstTry: 1 });
-    expect(award).toHaveBeenCalledTimes(1);
-    // One of two solved on the first try is 50%: one star, 40% of a level's 20 XP.
-    expect(award).toHaveBeenCalledWith(8);
-    expect(screen.getByText(/8 XP/)).toBeTruthy();
+    // One of two solved on the first try is 50%: one star.
+    expect(of("lesson_completed")[0]).toMatchObject({ stars: 1 });
+    expect(screen.getByRole("img", { name: "1 of 3 stars" })).toBeTruthy();
   });
 
-  it("pays the owner's XP for a perfect round when one is set, instead of the deployment's XP per level", () => {
-    const award = vi.fn();
-    render(<RebusPage settings={{ ...DEFAULT_SETTINGS, xpPerRound: 50 }} onAwardXp={award} />);
-    fireEvent.click(screen.getByRole("button", { name: /Food/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Start" }));
-    type(answerNow());
-    fireEvent.click(screen.getByRole("button", { name: "Next puzzle" }));
-    type(answerNow());
-    fireEvent.click(screen.getByRole("button", { name: "See results" }));
-    // Two first-try solves of two: three stars, the full 50.
-    expect(award).toHaveBeenCalledWith(50);
-    expect(of("lesson_completed")[0]).toMatchObject({ stars: 3, xpEarned: 50 });
-  });
-
-  it("pays no XP for a replay of puzzles already played, and logs it as practice", () => {
-    const award = vi.fn();
-    render(<RebusPage settings={DEFAULT_SETTINGS} onAwardXp={award} />);
+  it("pays no coins for a replay of puzzles already played, and logs it as practice", () => {
+    render(<RebusPage settings={DEFAULT_SETTINGS} />);
     const playRound = () => {
       type(answerNow());
       fireEvent.click(screen.getByRole("button", { name: "Next puzzle" }));
@@ -170,15 +153,13 @@ describe("a played round, in the log", () => {
     fireEvent.click(screen.getByRole("button", { name: /Food/ }));
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     playRound();
-    expect(award).toHaveBeenCalledTimes(1);
     expect(of("lesson_started")[0].practice).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "Play again" }));
     playRound();
-    expect(award).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/no XP this time/)).toBeTruthy();
+    expect(screen.getByText(/no coins this time/)).toBeTruthy();
     expect(of("lesson_started")[1].practice).toBe(true);
-    expect(of("lesson_completed")[1]).toMatchObject({ xpEarned: 0 });
+    expect(of("lesson_completed")[1]).toMatchObject({ unpaid: true });
   });
 
   it("closes the round as abandoned when the child leaves part-way", () => {

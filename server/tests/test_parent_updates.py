@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.models.common import now
-from app.repos import notify_jobs, notify_prefs
+from app.repos import notify_jobs, notify_prefs, progress_marks
 from app.services import mail
 from app.services import tasks as task_service
 from app.settings import settings
@@ -109,7 +109,25 @@ async def test_one_weekly_email_per_parent_covers_every_child(db, family, seeded
     assert "• Mia: 2 days · 2 rounds · 20 minutes" in letter["body"]
     assert "• Leo: 1 day · 1 round · 2 minutes" in letter["body"]
     bodies = {row["body"] for row in await told(db, "learn.weekly_summary")}
-    assert "Mia practised 2 days this week — 2 rounds, 20 minutes." in bodies
+    assert "Mia practised 2 days this week. Tap to see the report card." in bodies
+    # Two children: the page with both on it.
+    assert "/children\n" in letter["body"]
+
+
+async def test_the_weekly_message_leads_with_the_best_news_and_opens_the_report_card(db, family, seeded, outbox):
+    mia = family["mia"]
+    await practise(db, family, mia, ["2026-08-16"])
+    for kind, detail in (("book_finished", {"title": "The Rainy Day"}), ("stuck", {}), ("can_write", {"title": "A"})):
+        await progress_marks.record(
+            db, family_id=family["familyId"], learner_id=mia, kind=kind, local_day="2026-08-16",
+            concept_key="counting.count-on" if kind == "stuck" else None, detail=detail,
+        )
+
+    await task_service.weekly_summary(db, at=SUNDAY_EVENING_UTC)
+
+    [push_row] = await told(db, "learn.weekly_summary")
+    assert push_row["body"] == "Mia practised 1 day this week. Can now write A. Tap to see the report card."
+    assert f"/children/{mia}\n" in outbox[0]["body"]
 
 
 async def test_the_weekly_email_is_never_sent_twice(db, family, seeded, outbox):

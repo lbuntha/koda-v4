@@ -32,7 +32,8 @@ const setCompactViewport = (compact: boolean) => {
   });
 };
 
-vi.mock("../lib/sync", () => ({
+vi.mock("../lib/sync", async (original) => ({
+  ...(await original<typeof import("../lib/sync")>()),
   ApiError: class ApiError extends Error {},
   accessToken: async () => "token",
   request: (...args: unknown[]) => learnerRequest(...args),
@@ -144,8 +145,8 @@ describe("Buddy Leaderboard page", () => {
       weekEnd: "2026-09-20",
       generatedAt: "2026-09-20T10:00:00Z",
       rows: [
-        { rank: 1, isYou: false, nickname: "StarFox", avatarSeed: "koda:bunny", weeklyXp: 840 },
-        { rank: 2, isYou: true, nickname: "MathMango", avatarSeed: "a_mia", weeklyXp: 710 },
+        { rank: 1, isYou: false, nickname: "StarFox", avatarSeed: "koda:bunny", weeklyStars: 21 },
+        { rank: 2, isYou: true, nickname: "MathMango", avatarSeed: "a_mia", weeklyStars: 18 },
       ],
     });
     buddies.mockResolvedValue([
@@ -157,12 +158,10 @@ describe("Buddy Leaderboard page", () => {
         connectedAt: "2026-09-19T10:00:00Z",
       },
     ]);
-    const { container } = render(<LeaderboardPage lifetimeXp={2146} />);
+    const { container } = render(<LeaderboardPage />);
 
-    expect(await screen.findByText("840 XP")).toBeTruthy();
-    // The weekly board must not read as the child's whole XP.
-    expect(screen.getByTestId("lifetime-xp-note").textContent).toContain("2,146");
-    expect(screen.getByTestId("lifetime-xp-note").textContent).toContain("Level 7");
+    expect(await screen.findByText("21 stars")).toBeTruthy();
+    expect(screen.getByText("4 more stars to pass StarFox")).toBeTruthy();
     // The board shows StarFox once, as their own character; the buddy list is behind "Manage buddies".
     expect(container.querySelectorAll(`img[src="${KODA_PORTRAITS.bunny}"]`)).toHaveLength(1);
     expect(screen.getByText("You")).toBeTruthy();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landingFor, onNotificationClick, openNotification, type Landing } from "./landing";
+import { clearLandingAddress, landingFor, landingFromAddress, onNotificationClick, openNotification, type Landing } from "./landing";
 
 /**
  * The path in a notification arrives from the network, so this is a boundary
@@ -95,5 +95,23 @@ describe("a notification tapped inside the app", () => {
     stop();
 
     expect(seen).toEqual([{ tab: "home" }]);
+  });
+});
+
+describe("opened from an address", () => {
+  it("starts on the child's report, once", () => {
+    window.history.replaceState(null, "", "/children/l_1234567890abcdef0123");
+    expect(landingFromAddress()).toEqual({ tab: "children", learnerId: "l_1234567890abcdef0123" });
+    clearLandingAddress();
+    expect(window.location.pathname).toBe("/");
+    expect(landingFromAddress()).toBeNull();
+  });
+
+  it("leaves every other address alone", () => {
+    window.history.replaceState(null, "", "/billing");
+    expect(landingFromAddress()).toBeNull();
+    clearLandingAddress();
+    expect(window.location.pathname).toBe("/billing");
+    window.history.replaceState(null, "", "/");
   });
 });

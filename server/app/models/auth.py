@@ -192,7 +192,7 @@ class MeOut(Model):
     views: list[str] = Field(default_factory=list)
     # ISO 3166 two-letter code the person chose, e.g. "KH". None until asked.
     country: str | None = None
-    # False while a new account still has to open its confirmation link.
+    # False until the address is confirmed: no progress email goes there yet.
     email_verified: bool = Field(default=True, alias="emailVerified")
 
 

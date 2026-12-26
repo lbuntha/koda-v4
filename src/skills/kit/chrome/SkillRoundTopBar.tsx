@@ -9,7 +9,7 @@ import {
   Volume2,
   VolumeX,
   X,
-  Zap,
+  
 } from "lucide-react";
 import { UILessonIcon, UIMenu, UIMenuItem, UIProgressBar, UISpinner } from "../../../components/ui";
 import { useKodaAvatar } from "../../../lib/useKodaAvatar";
@@ -44,16 +44,8 @@ export interface SkillVoiceContext {
   topic: string;
   questionText: string;
   problemContext: string;
-  onAwardXp?(xp: number): void;
   onNextQuestion?(): void;
 }
-
-const formatXp = (value: number): string => {
-  if (value < 1000) return String(value);
-  const compact = value / 1000;
-  const digits = compact < 10 && compact % 1 !== 0 ? 1 : 0;
-  return `${compact.toFixed(digits).replace(/\.0$/, "")}k`;
-};
 
 export interface SkillRoundTopBarProps {
   /** Bound SDK. The bar reads the learner's standing and the skill's name from it. */
@@ -83,7 +75,7 @@ export interface SkillRoundTopBarProps {
    * The standing is read once because the figures only move when a round ends
    * — but that is exactly when they move, and this bar stays on screen behind
    * the summary. Without this it spent the end of every round showing the
-   * streak and the XP the child had *before* the round that earned them, which
+   * streak the child had *before* the round that earned it, which
    * reads as a flame that never lights.
    */
   scored?: boolean;
@@ -127,7 +119,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
   const percent = Math.min(100, Math.round((questionIndex / Math.max(1, totalQuestions)) * 100));
 
   const showStreak = useStreakOn();
-  const [standing, setStanding] = useState<{ streakDays: number; xp: number } | null>(null);
+  const [standing, setStanding] = useState<{ streakDays: number } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -148,7 +140,7 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
   // a round ends, not mid-question, and the host has recorded the practice by
   // the time this runs.
   useEffect(() => {
-    void koda.progress.snapshot().then((s) => setStanding({ streakDays: s.streakDays, xp: s.xp }));
+    void koda.progress.snapshot().then((s) => setStanding({ streakDays: s.streakDays }));
   }, [koda, scored]);
 
   useEffect(() => {
@@ -247,32 +239,15 @@ export const SkillRoundTopBar: React.FC<SkillRoundTopBarProps> = ({
             <div className="hidden sm:block flex-1 min-w-[140px] max-w-sm mx-auto">{progress}</div>
 
             <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-              {/*
-                * Standing: one quiet pill, two figures. Two separate tinted
-                * chips beside a labelled Koda pill made the right of the bar
-                * louder than the question.
-                */}
-              <div className="hidden lg:flex h-10 items-center gap-2.5 mr-1.5 rounded-full border border-line bg-surface px-3.5">
-                {showStreak && (
-                  <>
-                    <span
-                      className="flex items-center gap-1.5 text-ink"
-                      aria-label={t("streak.daysChip", { count: standing?.streakDays ?? 0 })}
-                    >
-                      <SvgAsset id="streak" size={20} fallback={<Flame className="w-4 h-4 fill-orange-400" />} />
-                      <span className="text-sm font-black tabular-nums">{standing?.streakDays ?? 0}</span>
-                    </span>
-                    <span className="h-4 w-px bg-line" aria-hidden="true" />
-                  </>
-                )}
+              {showStreak && (
                 <span
-                  className="flex items-center gap-1.5 text-ink"
-                  aria-label={t("round.xpPoints", { count: standing?.xp ?? 0 })}
+                  className="mr-1.5 hidden h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-ink lg:flex"
+                  aria-label={t("streak.daysChip", { count: standing?.streakDays ?? 0 })}
                 >
-                  <SvgAsset id="points" size={20} fallback={<Zap className="w-4 h-4" />} />
-                  <span className="text-sm font-black tabular-nums">{formatXp(standing?.xp ?? 0)}</span>
+                  <SvgAsset id="streak" size={20} fallback={<Flame className="w-4 h-4 fill-orange-400" />} />
+                  <span className="text-sm font-black tabular-nums">{standing?.streakDays ?? 0}</span>
                 </span>
-              </div>
+              )}
 
               {onHelp && (
                 <button

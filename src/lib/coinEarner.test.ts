@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CoinLedger, mergeCoinCounters } from "./coinLedger";
-import { alreadyMastered, payFor, earnBadgePrizes, earnFor, earnPlanDone, earnPlanIfDone, earnStreakPrize, gradeFit, installCoinEarner } from "./coinEarner";
+import { alreadyMastered, payFor, earnFor, earnPlanDone, earnPlanIfDone, earnStreakPrize, gradeFit, installCoinEarner } from "./coinEarner";
 import { CoinsAPI } from "./coins";
 import { ScoringAPI } from "./scoring";
 import type { LearningEvent } from "./learning/events";
@@ -110,7 +110,7 @@ describe("paying for learning", () => {
         conceptKey: "counting",
       });
       tracker.startLesson("path");
-      const event = tracker.completeLesson({ stars: 2, xpEarned: 40 });
+      const event = tracker.completeLesson({ stars: 2 });
       expect(coinsForCompletedLesson(event)).toBe(3);
       expect(coinsForCompletedLesson(event)).toBe(3);
       expect(coinsForCompletedLesson(tracker.completeLesson({ stars: 2 }))).toBe(0);
@@ -196,33 +196,26 @@ describe("paying for learning", () => {
     expect(payFor(traced, null, CoinsAPI.current(), shares)?.coins).toBe(10);
   });
 
-  it("pays a Word Guess word half a lesson, and nothing for practice past today's XP games", () => {
+  it("pays a Word Guess word half a lesson, and nothing for practice past today's paid words", () => {
     const shares = { oneStarShare: 0.4, twoStarShare: 0.7 } as never;
     const word = (extra: Partial<LearningEvent>) =>
       round(3, { skillId: "koda-word-guess", activityId: "word-guess", lessonId: "word-guess:en:3", ...extra } as Partial<LearningEvent>);
-    expect(payFor(word({ xpEarned: 20 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(5);
-    expect(payFor(word({ practice: true, xpEarned: 20 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(5);
-    expect(payFor(word({ practice: true, xpEarned: 0 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)).toBeNull();
-    expect(payFor(word({ xpEarned: 0 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(5);
+    expect(payFor(word({}), null, CoinsAPI.current(), shares)?.coins).toBe(5);
+    expect(payFor(word({ practice: true }), null, CoinsAPI.current(), shares)?.coins).toBe(5);
+    expect(payFor(word({ practice: true, unpaid: true }), null, CoinsAPI.current(), shares)).toBeNull();
   });
 
-  it("pays a Rebus round like a lesson, and a replay round (no XP) no coins", () => {
+  it("pays a Rebus round like a lesson, and a replay round no coins", () => {
     const shares = { oneStarShare: 0.4, twoStarShare: 0.7 } as never;
     const rebus = (extra: Partial<LearningEvent>) => round(3, { skillId: "koda-rebus", lessonId: "rebus:science", ...extra } as Partial<LearningEvent>);
-    expect(payFor(rebus({ xpEarned: 40 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)?.coins).toBe(10);
-    expect(payFor(rebus({ practice: true, xpEarned: 0 } as Partial<LearningEvent>), null, CoinsAPI.current(), shares)).toBeNull();
+    expect(payFor(rebus({}), null, CoinsAPI.current(), shares)?.coins).toBe(10);
+    expect(payFor(rebus({ practice: true, unpaid: true }), null, CoinsAPI.current(), shares)).toBeNull();
   });
 
   it("pays group play per correct answer plus the finishing bonus", () => {
     CoinsAPI.update({ welcomeGift: 0, firstRound: 0 });
     const group = round(1, { group: true, correctFirstTry: 6 } as Partial<LearningEvent>);
     expect(earnFor(group, at)).toMatchObject({ base: 6, finish: 5, coins: 11 });
-  });
-
-  it("pays a new badge once, but not badges held before coins began", () => {
-    expect(earnBadgePrizes("mia", ["first-steps"], at)).toBe(0); // first look: already held
-    expect(earnBadgePrizes("mia", ["first-steps", "week-warrior"], at)).toBe(25);
-    expect(earnBadgePrizes("mia", ["first-steps", "week-warrior"], at)).toBe(0);
   });
 
   it("pays the streak prize once on reaching 3, 7 and 30", () => {

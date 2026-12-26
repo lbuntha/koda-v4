@@ -16,8 +16,6 @@ class ProfileStatsOut(Model):
 
     day_streak: int = Field(alias="dayStreak")
     longest_streak: int = Field(alias="longestStreak")
-    total_xp: int = Field(alias="totalXp")
-    level: int
     stars_earned: int = Field(alias="starsEarned")
     lessons_mastered: int = Field(alias="lessonsMastered")
     lessons_available: int = Field(alias="lessonsAvailable")
@@ -25,7 +23,6 @@ class ProfileStatsOut(Model):
     daily_solved: int = Field(alias="dailySolved")
     top_three_finishes: int = Field(alias="topThreeFinishes")
     league: str | None = None
-    badges: list[str] = Field(default_factory=list)
 
     children_count: int = Field(alias="childrenCount")
     codes_waiting: int = Field(alias="codesWaiting")
@@ -38,8 +35,6 @@ class ProfileStatsIn(Model):
 
     day_streak: int | None = Field(default=None, ge=0, alias="dayStreak")
     longest_streak: int | None = Field(default=None, ge=0, alias="longestStreak")
-    total_xp: int | None = Field(default=None, ge=0, alias="totalXp")
-    level: int | None = Field(default=None, ge=1)
     stars_earned: int | None = Field(default=None, ge=0, alias="starsEarned")
     lessons_mastered: int | None = Field(default=None, ge=0, alias="lessonsMastered")
     lessons_available: int | None = Field(default=None, ge=0, alias="lessonsAvailable")
@@ -47,7 +42,6 @@ class ProfileStatsIn(Model):
     daily_solved: int | None = Field(default=None, ge=0, alias="dailySolved")
     top_three_finishes: int | None = Field(default=None, ge=0, alias="topThreeFinishes")
     league: str | None = Field(default=None, max_length=40)
-    badges: list[str] | None = Field(default=None, max_length=50)
 
     children_count: int | None = Field(default=None, ge=0, alias="childrenCount")
     codes_waiting: int | None = Field(default=None, ge=0, alias="codesWaiting")

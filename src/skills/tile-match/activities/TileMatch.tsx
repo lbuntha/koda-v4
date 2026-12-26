@@ -338,7 +338,7 @@ export const TileMatch: React.FC<ActivityProps<TileParams>> = ({ params, koda, o
     /*
      * Scored like every other skill: the board is one question, right first
      * time unless the tray filled, and the round's end card gives the stars and
-     * XP. How cleanly it went is only used, unseen, to size the next board.
+     * coins. How cleanly it went is only used, unseen, to size the next board.
      */
     const seconds = (Date.now() - play.started) / 1000;
     if (adapts) step.current = nextStep(q.step, starsFor(play.fulls, play.helped));

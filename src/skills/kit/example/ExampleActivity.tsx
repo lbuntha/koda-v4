@@ -102,7 +102,7 @@ export const ExampleActivity: React.FC<ActivityProps<ExampleParams>> = ({ params
       title: correct ? "Yes!" : "Not that one",
       message: correct ? "That is the number." : "Have another look.",
     });
-    // No XP, no learning calls, no completion handling — the hook owns all three.
+    // No stars, no learning calls, no completion handling — the hook owns all three.
   };
 
   return (

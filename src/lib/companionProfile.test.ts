@@ -42,7 +42,7 @@ it("keeps a returning child's existing local character", async () => {
 });
 
 it("does not treat previous learning as a first visit", async () => {
-  vi.mocked(request).mockResolvedValueOnce({ docs: [{ kind: "progress", key: "mia", body: { xp: 25 } }] });
+  vi.mocked(request).mockResolvedValueOnce({ docs: [{ kind: "progress", key: "mia", body: { problemsSolved: 25 } }] });
   expect(await check()).toBe(false);
 });
 

@@ -48,8 +48,8 @@ PERMISSIONS = {
     # learner decision. Viewing an accepted list stays under `learner:read`.
     "buddy:manage",
     # Split out of `settings:write` because it is not the same risk. Changing a
-    # skill's wording is content; re-pricing XP rewrites what every star a child
-    # already earned was worth. A parent may be given it, but is not handed it
+    # skill's wording is content; changing the star rule changes what every
+    # child's next round is worth. A parent may be given it, but is not handed it
     # with the role.
     #
     # The Gemini key used to sit beside this as `api_key:write`. It does not any

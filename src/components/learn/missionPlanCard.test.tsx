@@ -117,13 +117,13 @@ describe("Counting missions", () => {
 
 it("rechecks bedtime before opening play from lesson results", () => {
   const visit = vi.fn();
-  const view = render(<LessonRoomReward learner="mia" onVisit={visit} />);
+  const view = render(<LessonRoomReward learner="mia" onVisit={visit} onHouse={vi.fn()} />);
   const button = screen.getByRole("button", { name: "Take a dance break with Koda" });
   fireEvent.click(button);
   expect(visit).toHaveBeenCalledWith(undefined);
   gate.closed = true;
   fireEvent.click(button);
   expect(visit).toHaveBeenCalledOnce();
-  view.rerender(<LessonRoomReward learner="mia" onVisit={visit} />);
+  view.rerender(<LessonRoomReward learner="mia" onVisit={visit} onHouse={vi.fn()} />);
   expect(screen.queryByText("Take a dance break with Koda")).toBeNull();
 });

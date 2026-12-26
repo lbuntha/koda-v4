@@ -1,5 +1,5 @@
 import { companionMemory } from "./companion";
-import { XpLedger } from "./xpLedger";
+import { studiedBefore } from "./learnerProgress";
 import { teachingResults } from "./learning/teachingMemory";
 import { ageFromBirthYear } from "../skills/viewer";
 import { teachingBandFor } from "../skills/kit/teaching";
@@ -26,7 +26,7 @@ export function readPlanningProfile(now = new Date()) {
   const today = localDayOf(now);
   const settings = ChildSettingsAPI.for(learner);
   const history = LearningLog.all();
-  const memory = companionMemory(learner, today, history, XpLedger.activeDays(learner), XpLedger.total(learner));
+  const memory = companionMemory(learner, today, history, studiedBefore(learner));
   return {
     learner, today, settings, history, memory, daysAway: memory.daysAway,
     age: learnerAge(SessionAPI.current(), learner, now),

@@ -62,9 +62,9 @@ def test_a_student_runs_their_own_learning_but_owns_no_children():
     assert not role_can("student", "member:invite")
 
 
-def test_re_pricing_xp_is_the_owners():
+def test_the_star_rule_is_the_owners():
     """Split out of `settings:write`, so a parent keeps skills and art without
-    being able to re-price what a child already earned."""
+    being able to change what a round is worth."""
     assert role_can("owner", "scoring:write")
     for role in ("parent", "caregiver", "child", "student"):
         assert not role_can(role, "scoring:write"), role

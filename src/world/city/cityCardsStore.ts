@@ -5,7 +5,7 @@
  * Kept so the City works offline: asked for when the City opens, with a
  * deadline, failing quietly. Before a phone has ever reached the server it
  * shows the 20 street-sign facts the app ships with. Showing a card leaves only
- * a private "seen" mark on this device (signCards.ts), never coins, XP or a
+ * a private "seen" mark on this device (signCards.ts), never coins or a
  * learner record (the SC4 credit rule).
  */
 import { useSyncExternalStore } from "react";

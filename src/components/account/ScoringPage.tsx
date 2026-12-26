@@ -88,14 +88,12 @@ const Card: React.FC<{ title: string; subtitle: string; icon: React.ReactNode; c
 );
 
 /**
- * XP, the streak and coins, on one page.
+ * Stars, coins and the streak, on one page.
  *
- * Three stores, one economy: XP is the learning score and is never spent; the
- * streak is the habit; coins are earned beside XP from the same stars and are
+ * Stars say how well a round went; coins are earned from those stars and are
  * the one thing a child spends (docs/superpowers/specs/2026-12-07-gamification-
- * design.md). The stars card is shared on purpose — a round pays
- * `xpPerLevel × share` in XP and `perRound × share` in coins — so there is one
- * star rule rather than two that drift.
+ * design.md); the streak is the habit. A round pays `perRound × share` in coins,
+ * so there is one star rule for the whole app.
  *
  * Every value is the deployment's: one operator sets it, every family inherits
  * it (`deploymentRules.ts`), and the server checks `system:write` on the way in.
@@ -109,20 +107,20 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
   if (!can("system:write")) {
     return (
       <NoAccess
-        title={translate("admin.scoringPage.scoringXp")}
+        title={translate("admin.scoringPage.pageTitle")}
         permission="system:write"
         what={translate("admin.scoringPage.whatAFinishedLevelPaysIs")}
       />
     );
   }
 
-  const xp = ScoringAPI.current();
+  const scoring = ScoringAPI.current();
   const streak = StreakAPI.current();
   const coins = CoinsAPI.current();
-  const setXp = (patch: Partial<ScoringConfig>) => ScoringAPI.update(patch);
+  const setScoring = (patch: Partial<ScoringConfig>) => ScoringAPI.update(patch);
   const setStreak = (patch: Partial<StreakConfig>) => StreakAPI.update(patch);
   const setCoins = (patch: Partial<CoinsConfig>) => CoinsAPI.update(patch);
-  // Coins only: resetting must never re-price XP or the streak the owner has set.
+  // Coins only: resetting must never change the stars or the streak the owner has set.
   const edited = CoinsAPI.isEdited();
   const coinsOn = coins.enabled;
 
@@ -149,14 +147,13 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
       </div>
 
       <Card title={k("stars")} subtitle={k("starsSub")} icon={<Star className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />}>
-        <ScoringSlider label={k("threeStarsAt")} description={k("firstTryAccuracyNeededForA")} value={xp.threeStarAt} min={0.5} max={1} step={0.05} format={pct} onChange={(v) => setXp({ threeStarAt: v })} />
-        <ScoringSlider label={k("twoStarsAt")} description={k("belowThisARoundEarnsOne")} value={xp.twoStarAt} min={0} max={0.95} step={0.05} format={pct} onChange={(v) => setXp({ twoStarAt: v })} />
-        <ScoringSlider label={k("twoStarShare")} description={k("twoStarShareHelp")} value={xp.twoStarShare} min={0} max={1} step={0.05} format={pct} onChange={(v) => setXp({ twoStarShare: v })} />
-        <ScoringSlider label={k("oneStarShare")} description={k("sameForARoundBelowThe")} value={xp.oneStarShare} min={0} max={1} step={0.05} format={pct} onChange={(v) => setXp({ oneStarShare: v })} />
+        <ScoringSlider label={k("threeStarsAt")} description={k("firstTryAccuracyNeededForA")} value={scoring.threeStarAt} min={0.5} max={1} step={0.05} format={pct} onChange={(v) => setScoring({ threeStarAt: v })} />
+        <ScoringSlider label={k("twoStarsAt")} description={k("belowThisARoundEarnsOne")} value={scoring.twoStarAt} min={0} max={0.95} step={0.05} format={pct} onChange={(v) => setScoring({ twoStarAt: v })} />
+        <ScoringSlider label={k("twoStarShare")} description={k("twoStarShareHelp")} value={scoring.twoStarShare} min={0} max={1} step={0.05} format={pct} onChange={(v) => setScoring({ twoStarShare: v })} />
+        <ScoringSlider label={k("oneStarShare")} description={k("sameForARoundBelowThe")} value={scoring.oneStarShare} min={0} max={1} step={0.05} format={pct} onChange={(v) => setScoring({ oneStarShare: v })} />
       </Card>
 
       <Card title={k("roundPays")} subtitle={k("roundPaysSub")} icon={<UIRewardIcon kind="coins" size={20} />}>
-        <ScoringSlider label={k("xpPerLevel")} description={k("whatOneFinishedLevelIsWorth")} value={xp.xpPerLevel} min={0} max={200} step={5} format={(v) => `${v} XP`} onChange={(v) => setXp({ xpPerLevel: v })} />
         <ScoringSwitch label={k("countCoins")} description={k("countCoinsHelp")} checked={coinsOn} onChange={() => setCoins({ enabled: !coinsOn })} />
         {coinsOn && (
           <>
@@ -205,7 +202,6 @@ export const ScoringPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
           <ScoringSlider label={k("welcomeGift")} description={k("welcomeGiftHelp")} value={coins.welcomeGift} min={0} max={1000} step={10} format={num} onChange={(v) => setCoins({ welcomeGift: v })} />
           <ScoringSlider label={k("planDone")} description={k("planDoneHelp")} value={coins.planDone} min={0} max={100} step={5} format={num} onChange={(v) => setCoins({ planDone: v })} />
           <ScoringSlider label={k("firstRound")} description={k("firstRoundHelp")} value={coins.firstRound} min={0} max={50} step={1} format={num} onChange={(v) => setCoins({ firstRound: v })} />
-          <ScoringSlider label={k("newBadge")} description={k("newBadgeHelp")} value={coins.newBadge} min={0} max={200} step={5} format={num} onChange={(v) => setCoins({ newBadge: v })} />
           <ScoringSlider label={k("groupCorrect")} description={k("groupCorrectHelp")} value={coins.groupCorrect} min={0} max={10} step={1} format={num} onChange={(v) => setCoins({ groupCorrect: v })} />
           <ScoringSlider label={k("groupFinish")} description={k("groupFinishHelp")} value={coins.groupFinish} min={0} max={50} step={1} format={num} onChange={(v) => setCoins({ groupFinish: v })} />
         </Card>

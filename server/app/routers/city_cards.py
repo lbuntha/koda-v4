@@ -6,7 +6,7 @@ owner, and anyone given the Content creator role). A creator works on their own
 drafts; putting a card in front of children, or taking it away, is the owner's
 (`content:all`). The same split as the Puzzle Studio.
 
-Cards never pay coins, XP, minutes or a plan step (the SC4 credit rule), and
+Cards never pay coins, minutes or a plan step (the SC4 credit rule), and
 nothing here writes to a learner's record: a phone keeps its own "seen" marks.
 """
 

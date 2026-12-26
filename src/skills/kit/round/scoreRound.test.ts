@@ -5,7 +5,7 @@ import { scoreRound } from "./scoreRound";
 /**
  * The reward rule, tested on its own.
  *
- * Worth isolating from any skill: this is the one place stars and XP are
+ * Worth isolating from any skill: this is the one place stars are
  * decided, so a change here silently re-prices every skill at once. These are
  * the cases the rule exists to get right — a clean round, a scrappy one, and
  * the Settings values the owner is free to move.
@@ -26,13 +26,6 @@ describe("scoreRound", () => {
     expect(scoreRound({ correctFirstTry: 1, total: 5 }).stars).toBe(1);
   });
 
-  it("pays the full level XP only for three stars", () => {
-    ScoringAPI.update({ xpPerLevel: 40, twoStarShare: 0.7, oneStarShare: 0.4 });
-    expect(scoreRound({ correctFirstTry: 5, total: 5 }).xp).toBe(40);
-    expect(scoreRound({ correctFirstTry: 4, total: 5 }).xp).toBe(28);
-    expect(scoreRound({ correctFirstTry: 0, total: 5 }).xp).toBe(16);
-  });
-
   it("follows the bands the owner sets in Settings", () => {
     // A stricter three-star band makes the same round worth less.
     ScoringAPI.update({ threeStarAt: 1, twoStarAt: 0.8 });
@@ -41,8 +34,6 @@ describe("scoreRound", () => {
   });
 
   it("never scores below one star, even for a round with nothing right", () => {
-    const score = scoreRound({ correctFirstTry: 0, total: 5 });
-    expect(score.stars).toBe(1);
-    expect(score.xp).toBeGreaterThanOrEqual(0);
+    expect(scoreRound({ correctFirstTry: 0, total: 5 }).stars).toBe(1);
   });
 });

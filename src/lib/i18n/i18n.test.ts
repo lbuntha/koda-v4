@@ -85,7 +85,7 @@ describe("the source", () => {
 
 describe("translate", () => {
   it("fills blanks and picks plural forms", () => {
-    expect(translate("home.xpToLevel", { xp: 40, level: 3 }, "en")).toBe("40 XP to level 3");
+    expect(translate("leaderboard.toTop", { count: 4, n: 3 }, "en")).toBe("4 more stars to reach the top 3");
     expect(translate("streak.days", { count: 1 }, "en")).toBe("1 day");
     expect(translate("streak.days", { count: 4 }, "en")).toBe("4 days");
   });

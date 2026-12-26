@@ -117,14 +117,8 @@ describe("normalizeSettings", () => {
     expect(s).toMatchObject({ hintDelaySec: 3, puzzleLimitSec: 120, hintRungs: 3, maxPlayers: 2 });
   });
 
-  it("clamps the points and the Rebus XP, and treats anything that is not a number as 'follow the deployment'", () => {
+  it("clamps the points", () => {
     expect(normalizeSettings({ pointsPerPuzzle: 99, hintCost: -4, machinePoints: 0 })).toMatchObject({ pointsPerPuzzle: 10, hintCost: 0, machinePoints: 1 });
-    expect(normalizeSettings({}).xpPerRound).toBeNull();
-    expect(normalizeSettings({ xpPerRound: null }).xpPerRound).toBeNull();
-    expect(normalizeSettings({ xpPerRound: "lots" }).xpPerRound).toBeNull();
-    expect(normalizeSettings({ xpPerRound: 0 }).xpPerRound).toBe(0);
-    expect(normalizeSettings({ xpPerRound: 35.4 }).xpPerRound).toBe(35);
-    expect(normalizeSettings({ xpPerRound: 9999 }).xpPerRound).toBe(200);
   });
 
   it("keeps a valid lock, drops an invalid one, and tidies the question choices", () => {

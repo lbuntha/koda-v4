@@ -1,14 +1,14 @@
 import type React from "react";
 import { useState, useSyncExternalStore } from "react";
 import { KodaHomeButton } from "../../world/home/KodaHomeButton";
-import { Images, Lock } from "lucide-react";
+import { Images } from "lucide-react";
 import storybook from "../../assets/home/koda-home-hero.webp";
 import fishing from "../../assets/home/koda-home-fishing.webp";
 import exploring from "../../assets/home/koda-home-exploring.webp";
 import stargazing from "../../assets/home/koda-home-stargazing.webp";
 import placeholderSvg from "../../assets/svg/home/home-hero.svg?raw";
 import { SvgAsset, useHasArt } from "../../assets/svg";
-import { formatNumber, useT } from "../../lib/i18n";
+import { useT } from "../../lib/i18n";
 import { SharedArtStore } from "../../lib/sharedArtStore";
 import { ArtStore } from "../../lib/sync/artStore";
 import { useSession } from "../../lib/sync";
@@ -18,20 +18,17 @@ import { UIButton, UIModal } from "../ui";
 const HERO_ID = "home-hero";
 const PLACEHOLDER_MARKUP = placeholderSvg.trim();
 const THEMES = [
-  { id: "storybook", level: 1, image: storybook },
-  { id: "fishing", level: 3, image: fishing },
-  { id: "exploring", level: 5, image: exploring },
-  { id: "stargazing", level: 8, image: stargazing },
+  { id: "storybook", image: storybook },
+  { id: "fishing", image: fishing },
+  { id: "exploring", image: exploring },
+  { id: "stargazing", image: stargazing },
 ] as const;
-
-/** The theme a level has reached: the last one unlocked. */
-const themeFor = (level: number) => THEMES.filter((theme) => theme.level <= level).at(-1) ?? THEMES[0];
 
 /** A theme the child picked is kept in the "banner" slot as `theme:<id>`, so it follows them to every device. */
 const THEME_PICK = "theme:";
 
-/** The theme the signed-in child picked, if their level has reached it. */
-function usePickedTheme(level: number): (typeof THEMES)[number] | undefined {
+/** The picture the signed-in child picked, if they have picked one. */
+function usePickedTheme(): (typeof THEMES)[number] | undefined {
   const learner = useSession()?.learnerId;
   // One string per paint, so a coin earned mid-lesson does not repaint the banner.
   const picked = useSyncExternalStore(
@@ -39,45 +36,42 @@ function usePickedTheme(level: number): (typeof THEMES)[number] | undefined {
     () => (learner ? (CoinLedger.equipped(learner).banner?.id ?? "") : ""),
     () => "",
   );
-  return THEMES.find((t) => THEME_PICK + t.id === picked && t.level <= level);
+  return THEMES.find((t) => THEME_PICK + t.id === picked);
 }
 
 /**
- * The Home banner's picture for a level, on its own: the owner's art if edited, else the
- * level's theme. Other child screens (a Learn Khmer letter) wear it so they look like Home.
+ * The Home banner's picture on its own: the one the child picked, else the owner's art if
+ * edited, else the first theme. Other child screens (a Learn Khmer letter) wear it so they look like Home.
  * Null while there is no art to show.
  */
-export function HomeHeroArt({ level, className = "child-home-hero-art" }: { level: number; className?: string }) {
-  const picked = usePickedTheme(level);
+export function HomeHeroArt({ className = "child-home-hero-art" }: { className?: string }) {
+  const picked = usePickedTheme();
   const hasArt = useHasArt(HERO_ID);
   const sharedArt = SharedArtStore.get(HERO_ID);
   const customArt = ArtStore.get(HERO_ID) || (sharedArt && sharedArt.markup.trim() !== PLACEHOLDER_MARKUP);
-  // A banner the child chose wins over the level's theme and the owner's picture.
+  // A banner the child chose wins over the owner's picture.
   if (picked) return <img src={picked.image} className={className} alt="" width={2040} height={680} decoding="async" />;
   if (!hasArt) return null;
   return customArt ? (
     <SvgAsset id={HERO_ID} size="100%" cover untitled className={className} />
   ) : (
-    <img src={themeFor(level).image} className={className} alt="" width={2040} height={680} decoding="async" />
+    <img src={THEMES[0].image} className={className} alt="" width={2040} height={680} decoding="async" />
   );
 }
 
-export function ChildHomeHero({ level, mascot, mascotRef, greeting, onOpenKodaRoom }: {
+export function ChildHomeHero({ mascot, mascotRef, greeting, onOpenKodaRoom }: {
   /** Turns Home into Koda's room, when the room view is on; else the button opens the room page. */
   onOpenKodaRoom?(): void;
-  level: number;
   mascot?: React.ReactNode;
   mascotRef?: React.Ref<HTMLDivElement>;
   /** Said on the picture (a learner's Home): the page's heading and one line about the day. */
   greeting?: { title: React.ReactNode; line: string };
 }) {
-  const { t, language } = useT();
+  const { t } = useT();
   const [collectionOpen, setCollectionOpen] = useState(false);
   const learner = useSession()?.learnerId;
-  const picked = usePickedTheme(level);
-  const reached = themeFor(level);
-  const active = picked ?? reached;
-  const next = THEMES.find((theme) => theme.level > reached.level);
+  const picked = usePickedTheme();
+  const active = picked ?? THEMES[0];
   const themeName = (id: (typeof THEMES)[number]["id"]) => t(`childLearning.banner.themes.${id}`);
   const hasArt = useHasArt(HERO_ID);
   const sharedArt = SharedArtStore.get(HERO_ID);
@@ -90,7 +84,7 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting, onOpenKodaRo
       <div className="relative">
         <div className="child-home-hero" style={greeting ? { minHeight: "9.5rem" } : undefined}>
           <span aria-hidden="true">
-            <HomeHeroArt level={level} />
+            <HomeHeroArt />
           </span>
           {greeting ? (
             // A dark fade under the words: the art is light, and white on it alone does not read.
@@ -111,15 +105,7 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting, onOpenKodaRo
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="space-y-0.5">
-          {((hasArt && !customArt) || picked) && <p className="text-sm font-semibold text-ink">{themeName(active.id)}</p>}
-          <p className="text-xs text-muted">
-            {next ? t("childLearning.banner.next", {
-              theme: themeName(next.id),
-              level: formatNumber(next.level, language),
-            }) : t("childLearning.banner.complete")}
-          </p>
-        </div>
+        {((hasArt && !customArt) || picked) && <p className="text-sm font-semibold text-ink">{themeName(active.id)}</p>}
         <div className="ml-auto flex items-center gap-1">
           {mascot && <KodaHomeButton onOpen={onOpenKodaRoom} />}
           <UIButton
@@ -136,21 +122,18 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting, onOpenKodaRo
       <UIModal isOpen={collectionOpen} onClose={() => setCollectionOpen(false)} title={t("childLearning.banner.collection")}>
         <ul className="grid grid-cols-2 gap-2 sm:gap-3">
           {THEMES.map((theme) => {
-            const locked = theme.level > reached.level;
             const current = picked ? theme.id === picked.id : hasArt && !customArt && theme.id === active.id;
-            // An unlocked banner the child is not showing: tap it to put it on Home.
-            const canPick = Boolean(learner) && !locked && !current;
+            const canPick = Boolean(learner) && !current;
             const card = (
               <>
-                <img src={theme.image} alt="" width={2040} height={680} loading="lazy" decoding="async" className={`block aspect-[3/1] h-auto w-full object-cover ${locked ? "opacity-70" : ""}`} />
+                <img src={theme.image} alt="" width={2040} height={680} loading="lazy" decoding="async" className="block aspect-[3/1] h-auto w-full object-cover" />
                 <div className="space-y-0.5 px-2 py-2 sm:px-3">
                   <p className="text-sm font-semibold leading-tight text-ink">{themeName(theme.id)}</p>
-                  <p className={`flex items-center gap-1 text-xs ${canPick ? "font-semibold text-violet-700 dark:text-violet-300" : "text-muted"}`}>
-                    {locked && <Lock aria-hidden className="size-3 shrink-0" />}
-                    {current ? t("childLearning.banner.current") : locked
-                      ? t("childLearning.banner.unlock", { level: formatNumber(theme.level, language) })
-                      : t(canPick ? "childLearning.banner.use" : "childLearning.banner.unlocked")}
-                  </p>
+                  {(current || canPick) && (
+                    <p className={`text-xs ${canPick ? "font-semibold text-violet-700 dark:text-violet-300" : "text-muted"}`}>
+                      {t(current ? "childLearning.banner.current" : "childLearning.banner.use")}
+                    </p>
+                  )}
                 </div>
               </>
             );

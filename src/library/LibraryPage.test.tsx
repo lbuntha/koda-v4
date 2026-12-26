@@ -215,8 +215,7 @@ it("plays saved Match, Words, Opposites, and Spell recordings in the quiz", asyn
 
 describe("a whole book, as a child plays it", () => {
   it("reads, answers, spells and lands on results — and records it all", async () => {
-    const onAwardXp = vi.fn();
-    render(<LibraryPage onAwardXp={onAwardXp} />);
+    render(<LibraryPage />);
 
     // Catalog → book page
     fireEvent.click(screen.getByRole("button", { name: /^At the Market\./ }));
@@ -299,7 +298,6 @@ describe("a whole book, as a child plays it", () => {
     // Results
     expect(screen.getByRole("heading", { name: /You finished “At the Market”/ })).toBeTruthy();
     expect(screen.getByText(/Read “At the Market” \(English\)\. Right on the first try: 0\/2 understood, 2\/2 matched/)).toBeTruthy();
-    expect(onAwardXp).toHaveBeenCalledTimes(1);
     expect(LibraryProgress.get(MARKET.id, MARKET.rev)?.stage).toBe("done");
 
     // The next unread story in the same language is one tap away.

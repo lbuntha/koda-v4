@@ -28,8 +28,6 @@ const mod = async () => await import("./streak");
 /** A learner who has done nothing, with only the fields the rule touches. */
 const learner = (patch: Partial<import("../types").UserProgress> = {}) =>
   ({
-    xp: 0,
-    level: 1,
     streakDays: 0,
     longestStreak: 0,
     lastStreakDay: null,
@@ -39,7 +37,6 @@ const learner = (patch: Partial<import("../types").UserProgress> = {}) =>
     dailySolved: 0,
     unlockedSkills: [],
     masteryByTopic: {},
-    recentBadges: [],
     ...patch,
   }) as import("../types").UserProgress;
 

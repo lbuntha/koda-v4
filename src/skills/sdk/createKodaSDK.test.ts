@@ -18,11 +18,8 @@ import { holdVoiceFloor } from "../../lib/voiceClips";
  */
 
 const host: KodaHost = {
-  awardXp: () => {},
   completeSkill: () => {},
   getSnapshot: () => ({
-    xp: 0,
-    level: 1,
     streakDays: 0,
     problemsSolved: 0,
     dailyGoal: 5,

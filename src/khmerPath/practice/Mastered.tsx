@@ -1,12 +1,11 @@
 /**
- * A stop mastered: the skills' own reward (stars and XP, as `scoreRound` gave
- * them), and the unit's prize picture with one piece uncovered per stop of the
+ * A stop mastered: the skills' own reward (stars, as `scoreRound` gave them), and the unit's prize picture with one piece uncovered per stop of the
  * unit done. One big "Next" goes on.
  */
 
 import React from "react";
 import { Play, Star } from "lucide-react";
-import { UIButton, UIXpReward } from "../../components/ui";
+import { UIButton } from "../../components/ui";
 import { useT } from "../../lib/i18n";
 import { WordPicture } from "../../puzzles/ui/WordPicture";
 import { pictureId } from "../content";
@@ -26,7 +25,7 @@ interface Props {
   /** The letter, shown big (none for a check). */
   symbol?: string;
   /** The practice's reward; none when the stop was finished without practising now. */
-  result: { stars: 1 | 2 | 3; xp: number; mistakes: number } | null;
+  result: { stars: 1 | 2 | 3; mistakes: number } | null;
   prize: Prize | null;
   next: Stop | null;
   onNext(): void;
@@ -99,7 +98,7 @@ export const Mastered: React.FC<Props> = ({ title, symbol, result, prize, next, 
               <Star key={n} aria-hidden className={`h-9 w-9 ${n <= result.stars ? "fill-indigo-500 text-indigo-500" : "text-line"}`} />
             ))}
           </div>
-          <UIXpReward xp={result.xp} title={t("khmerPath.practice.mastered")} format={(n) => `+${n} XP`} />
+          <p className="text-lg font-black text-ink">{t("khmerPath.practice.mastered")}</p>
         </>
       ) : null}
       {prize && prize.pieces > 1 ? <PrizeBoard prize={prize} /> : null}

@@ -5,7 +5,6 @@ import { themeSystem } from "../lib/themeSystem";
 import { splitTabs, useNavItems } from "./navRecord";
 import type { TabId } from "./navTabs";
 import { StatisticsModal } from "./account/StatisticsModal";
-import { AchievementsModal } from "./account/AchievementsModal";
 import { useT } from "../lib/i18n";
 export interface NavShortcutsProps {
   activeTab: TabId;
@@ -37,7 +36,6 @@ export const NavShortcuts: React.FC<NavShortcutsProps> = ({
 }) => {
   const { t } = useT();
   const [statsOpen, setStatsOpen] = useState(false);
-  const [achievementsOpen, setAchievementsOpen] = useState(false);
   const items = useNavItems();
   const { overflow } = splitTabs(items);
 
@@ -68,14 +66,6 @@ export const NavShortcuts: React.FC<NavShortcutsProps> = ({
                       setStatsOpen(true);
                     }}
                   />
-                  <UINavTile
-                    icon={<SidebarIcon name="award" size={24} className="w-6 h-6" />}
-                    label={t("nav.achievements")}
-                    onClick={() => {
-                      playSound("pop");
-                      setAchievementsOpen(true);
-                    }}
-                  />
                 </React.Fragment>
               );
             }
@@ -100,15 +90,6 @@ export const NavShortcuts: React.FC<NavShortcutsProps> = ({
         onClose={() => setStatsOpen(false)}
         onOpenProfile={() => {
           setStatsOpen(false);
-          onSelectTab("profile");
-        }}
-      />
-
-      <AchievementsModal
-        isOpen={achievementsOpen}
-        onClose={() => setAchievementsOpen(false)}
-        onOpenProfile={() => {
-          setAchievementsOpen(false);
           onSelectTab("profile");
         }}
       />

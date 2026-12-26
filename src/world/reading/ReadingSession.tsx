@@ -53,13 +53,12 @@ function ReadingClock({ watch, minutes, onUp }: { watch: React.RefObject<Stopwat
  * When time is up nothing stops suddenly: the child finishes the page they are
  * on, then chooses Keep reading or Finish. Their page is kept either way.
  */
-export function ReadingSession({ book, minutes, before = 0, calm, onAwardXp, onTurn, onExit }: {
+export function ReadingSession({ book, minutes, before = 0, calm, onTurn, onExit }: {
   book: Passage;
   minutes: FocusMinutes | null;
   /** Time already read of those minutes (ms), when the book was closed for a while. */
   before?: number;
   calm: ReturnType<typeof useCalmSound>;
-  onAwardXp?(amount: number): void;
   /** The child turned a page, or went `back` one: Koda does the same. */
   onTurn?(back: boolean): void;
   /** Back to the room. `left`: the book was only closed part-way, and what is left of the clock. */
@@ -68,7 +67,7 @@ export function ReadingSession({ book, minutes, before = 0, calm, onAwardXp, onT
   const { t, language } = useT();
   const [step, setStep] = useState<"read" | "quiz" | "results">("read");
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
-  const [earned, setEarned] = useState<{ stars: number; xp: number } | null>(null);
+  const [earned, setEarned] = useState(0);
   const [startPage, setStartPage] = useState(() => LibraryProgress.get(book.id, book.rev)?.page ?? 0);
   const [readings, setReadings] = useState(0);
   const [sounds, setSounds] = useState(false);
@@ -145,11 +144,11 @@ export function ReadingSession({ book, minutes, before = 0, calm, onAwardXp, onT
             <Quiz book={book} onLeave={done}
               onFinish={(result) => {
                 setOutcomes(result);
-                setEarned(finishBook(book, result, onAwardXp));
+                setEarned(finishBook(book, result));
                 go("results");
               }} />
           )}
-          {step === "results" && <Results book={book} outcomes={outcomes} earned={earned} onShelf={done} onAgain={readAgain} shelfLabel={t("world.reading.toRoom")} />}
+          {step === "results" && <Results book={book} outcomes={outcomes} stars={earned} onShelf={done} onAgain={readAgain} shelfLabel={t("world.reading.toRoom")} />}
         </div>
       </div>
       {covered && (

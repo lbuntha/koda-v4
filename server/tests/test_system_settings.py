@@ -62,7 +62,7 @@ async def test_rebus_settings_ship_with_defaults_and_are_an_operators_to_change(
     assert json.loads(effective["rebus.settings"]) == {
         "hintDelaySec": 15, "puzzleLimitSec": 60, "hintRungs": 3, "maxPlayers": 4, "guestsAllowed": True,
         "machineLock": "free", "letterTiles": False, "questionChoices": [5, 7, 10],
-        "pointsPerPuzzle": 3, "hintCost": 1, "machinePoints": 3, "xpPerRound": None,
+        "pointsPerPuzzle": 3, "hintCost": 1, "machinePoints": 3,
     }
     change = {"value": json.dumps({"hintDelaySec": 20, "machineLock": 2, "letterTiles": True, "questionChoices": [10, 5, 5]})}
     assert (await client.patch("/system/settings/rebus.settings", json=change, headers=owner)).status_code == 403
@@ -97,9 +97,6 @@ async def test_rebus_can_be_switched_off_for_every_family(client, admin, owner):
     {"hintCost": -1},
     {"hintCost": 6},
     {"machinePoints": 0},
-    {"xpPerRound": -1},
-    {"xpPerRound": 201},
-    {"xpPerRound": True},
     {"hintCost": True},
 ])
 async def test_rebus_settings_outside_the_allowed_range_are_refused(client, admin, bad):
@@ -107,15 +104,13 @@ async def test_rebus_settings_outside_the_allowed_range_are_refused(client, admi
     assert result.status_code == 400
 
 
-async def test_the_points_and_the_rebus_xp_can_be_set_and_xp_can_follow_the_deployment_again(client, admin, owner):
+async def test_the_rebus_points_can_be_set_and_an_old_xp_setting_is_dropped(client, admin, owner):
     change = {"value": json.dumps({"pointsPerPuzzle": 8, "hintCost": 0, "machinePoints": 5, "xpPerRound": 40})}
     assert (await client.patch("/system/settings/rebus.settings", json=change, headers=owner)).status_code == 403
     assert (await client.patch("/system/settings/rebus.settings", json=change, headers=admin)).status_code == 200
     saved = json.loads((await client.get("/system", headers=owner)).json()["rebus.settings"])
-    assert (saved["pointsPerPuzzle"], saved["hintCost"], saved["machinePoints"], saved["xpPerRound"]) == (8, 0, 5, 40)
-    back = {"value": json.dumps({"xpPerRound": None})}
-    assert (await client.patch("/system/settings/rebus.settings", json=back, headers=admin)).status_code == 200
-    assert json.loads((await client.get("/system", headers=owner)).json()["rebus.settings"])["xpPerRound"] is None
+    assert (saved["pointsPerPuzzle"], saved["hintCost"], saved["machinePoints"]) == (8, 0, 5)
+    assert "xpPerRound" not in saved
 
 
 async def test_rebus_settings_must_be_json(client, admin):
@@ -217,7 +212,7 @@ async def test_reset_versions_are_visible_but_resets_are_admin_only(client, owne
     versions = await client.get("/system/maintenance/versions", headers=owner)
     assert versions.status_code == 200
     body = versions.json()
-    assert body["familyId"]  # the owner's own family, for its per-family XP reset
+    assert body["familyId"]  # the owner's own family, for its per-family progress reset
     assert body == {
         "learningVersion": 0,
         "registrationsVersion": 0,

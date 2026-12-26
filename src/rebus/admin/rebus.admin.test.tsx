@@ -67,28 +67,6 @@ describe("the owner's panel", () => {
     expect(parseRebusSettings(System.snapshot()[REBUS_SETTING])).toMatchObject({ pointsPerPuzzle: 4, hintCost: 0, machinePoints: 4 });
   });
 
-  it("follows the deployment's XP until the owner sets a Rebus amount, and goes back to following it", async () => {
-    vi.mocked(request).mockResolvedValueOnce({ [REBUS_SETTING]: JSON.stringify(DEFAULT_SETTINGS) });
-    vi.mocked(request).mockImplementation(async (_path, options) => ({ value: (options?.body as { value: string }).value }));
-    render(<RebusAdminPanel />);
-    const toggle = await screen.findByRole("switch", { name: "Same XP as lessons and books" });
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByText(/pays 20 XP/)).toBeTruthy();
-    expect(screen.queryByRole("group", { name: "XP for a perfect round" })).toBeNull();
-
-    fireEvent.click(toggle);
-    expect(shown("XP for a perfect round")).toBe("20");
-    fireEvent.click(screen.getByRole("button", { name: "XP for a perfect round +" }));
-    expect(shown("XP for a perfect round")).toBe("25");
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    await screen.findByText("Saved. Every device uses these on its next sync.");
-    expect(parseRebusSettings(System.snapshot()[REBUS_SETTING]).xpPerRound).toBe(25);
-
-    fireEvent.click(screen.getByRole("switch", { name: "Same XP as lessons and books" }));
-    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(parseRebusSettings(System.snapshot()[REBUS_SETTING]).xpPerRound).toBeNull());
-  });
-
   it("will not let a number past its limits, or empty the round lengths", async () => {
     vi.mocked(request).mockResolvedValueOnce({ [REBUS_SETTING]: JSON.stringify({ ...DEFAULT_SETTINGS, hintDelaySec: 3, questionChoices: [5] }) });
     render(<RebusAdminPanel />);

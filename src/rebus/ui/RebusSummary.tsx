@@ -7,16 +7,16 @@ import React from "react";
 import { CheckCircle2, Lightbulb, Timer, Trophy } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIButton, UIStatGrid, UIStatTile, UIXpReward } from "../../components/ui";
+import { UIButton, UIStatGrid, UIStatTile, UIStarReward } from "../../components/ui";
 import { Showdown } from "./Showdown";
 import type { RebusReward } from "../reward";
 import { averageSeconds, type RoundScore } from "../scoring";
 
 export interface RebusSummaryProps {
   score: RoundScore;
-  /** What the round earned in XP, once it is paid. */
+  /** The stars the round earned, once it is recorded. */
   earned?: RebusReward | null;
-  /** Every puzzle was played before, so no XP was paid. */
+  /** Every puzzle was played before, so no coins were paid. */
   replay?: boolean;
   /** Play all: how many matching puzzles there are, and how many are still to play. Missing in a random round. */
   pass?: { total: number; remaining: number; retry: number };
@@ -35,11 +35,9 @@ export const RebusSummary: React.FC<RebusSummaryProps> = ({ score, earned, repla
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 pb-20">
       <Showdown you={score.child} machine={score.machine} />
 
-      {earned && earned.xp > 0 && (
-        <UIXpReward xp={earned.xp} title={t("rebus.xpTitle")} message={t("rebus.xpText", { xp: earned.xp })} format={(n) => t("rebus.xpAmount", { xp: n })} />
-      )}
+      {earned && <UIStarReward stars={earned.stars} title={t("rebus.niceWork")} />}
 
-      {replay && <p className={themeSystem.typography("caption", "text-center")}>{t("rebus.replayNoXp")}</p>}
+      {replay && <p className={themeSystem.typography("caption", "text-center")}>{t("rebus.replayNoCoins")}</p>}
 
       {pass && <p className={themeSystem.typography("body-sm", "text-center")}>{finished ? t("rebus.finishedAll", { total: pass.total }) : t("rebus.passProgress", { done: pass.total - pass.remaining, total: pass.total })}</p>}
 

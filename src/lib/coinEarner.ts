@@ -31,9 +31,6 @@ export function gradeFit(ageBand: [number, number] | undefined, grade: LearningG
   return "at";
 }
 
-/** Games whose practice can earn no XP (a daily limit, a replay): then it earns no coins either. */
-const XP_GOES_WITH_COINS = new Set(["koda-word-guess", "koda-rebus"]);
-
 /** Writing and drawing: the same letter or picture each time, so a replay is a replay. */
 const FIXED_ITEMS = new Set(["koda-trace"]);
 
@@ -85,8 +82,7 @@ export function payFor(
     }
     const stars = Math.round(e.stars ?? 0);
     if (stars < 1) return null;
-    // Practice that earned no XP (Word Guess past today's XP games, a Rebus replay): no coins either.
-    if (XP_GOES_WITH_COINS.has(e.skillId) && e.practice && !((e.xpEarned ?? 0) > 0)) return null;
+    if (e.unpaid) return null;
     const st = Math.min(3, stars) as 1 | 2 | 3;
     // A lesson already mastered pays like an easy one.
     const fit = mastered ? "below" : gradeFit(e.ageBand, grade);
@@ -158,28 +154,6 @@ export function earnPlanIfDone(learner: string, events: readonly LearningEvent[]
   const day = localDayOf(now);
   if (CoinLedger.hasPaid(learner, `planDone:${day}`) || !wholePlanDone(learner, day, events)) return 0;
   const paid = earnPlanDone(learner, now);
-  if (paid > 0) awardListeners.forEach((fn) => fn({ learner, coins: paid, base: 0, capped: false, welcome: 0, firstRound: 0, finish: 0 }));
-  return paid;
-}
-
-/**
- * The prize for each badge the first time it is earned.
- *
- * The first time a child's badges are seen, the ones they already hold are
- * noted as given without paying: they were earned before coins existed, and a
- * pile of coins on the first day would be a windfall, not a prize.
- */
-export function earnBadgePrizes(learner: string, badgeIds: readonly string[], now: Date = new Date()): number {
-  const c = CoinsAPI.current();
-  if (!c.enabled || !learner) return 0;
-  if (!CoinLedger.hasPaid(learner, "badges:seen")) {
-    CoinLedger.markPaid(learner, ["badges:seen", ...badgeIds.map((id) => `badge:${id}`)]);
-    return 0;
-  }
-  let paid = 0;
-  for (const id of badgeIds) {
-    paid += CoinLedger.earn(learner, { coins: c.newBadge, why: "newBadge", ref: id, once: `badge:${id}`, forever: true, at: now });
-  }
   if (paid > 0) awardListeners.forEach((fn) => fn({ learner, coins: paid, base: 0, capped: false, welcome: 0, firstRound: 0, finish: 0 }));
   return paid;
 }

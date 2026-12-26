@@ -143,6 +143,13 @@ async def test_resend_hides_unknown_addresses_and_legacy_accounts_still_work(
     )
     assert logged_in.status_code == 200, logged_in.text
 
+    # It gets no progress email until its address is proved, so it is told so and can ask for the link.
+    auth = {"Authorization": f"Bearer {logged_in.json()['accessToken']}"}
+    assert (await client.get("/auth/me", headers=auth)).json()["emailVerified"] is False
+    await client.post("/auth/email/resend", json={"email": "legacy@example.com"})
+    await client.post("/auth/email/verify", json={"token": token_from(messages[-1]), "confirmOnly": True})
+    assert (await client.get("/auth/me", headers=auth)).json()["emailVerified"] is True
+
 
 async def test_verified_google_identity_also_finishes_a_pending_password_account(
     client, db, signup_body, monkeypatch

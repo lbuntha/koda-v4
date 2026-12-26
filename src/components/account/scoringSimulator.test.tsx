@@ -12,7 +12,6 @@ describe("the Admin simulator", () => {
     render(<ScoringSimulator />);
     // 10 + 7 + 5 + 6 (rounds) + 6 (12-page book) + 6 (group) = 40, then
     // first round 5 + plan 20 + 7-day prize 40 + group finish 5 = 110.
-    expect(screen.getByTestId("sim-day").textContent).toContain("62 XP");
     expect(screen.getByTestId("sim-day").textContent).toContain("+110 coins");
   });
 
@@ -20,12 +19,10 @@ describe("the Admin simulator", () => {
     CoinsAPI.reset();
     render(<ScoringSimulator />);
     const round = screen.getByTestId("sim-round");
-    expect(round.textContent).toContain("+20 XP");
     expect(round.textContent).toContain("+10 coins");
     const groups = screen.getAllByRole("radiogroup");
     fireEvent.click(within(groups[1]).getByRole("radio", { name: /above grade/i }));
     fireEvent.click(within(groups[0]).getByRole("radio", { name: "★" }));
-    expect(round.textContent).toContain("+8 XP");
     expect(round.textContent).toContain("+6 coins");
   });
 
