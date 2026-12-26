@@ -5,8 +5,9 @@ import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UISectionHeader } from "../ui";
 import { UIInput } from "../ui/UIForm";
 import { translate } from "../../lib/i18n";
+import { VOXCPM_URL } from "../../library/voxProvider";
 
-type Provider = "gemini" | "openai" | "anthropic";
+type Provider = "gemini" | "openai" | "anthropic" | "vox";
 interface SavedKey {
   provider: Provider;
   last4: string;
@@ -17,11 +18,13 @@ const PROVIDERS: { id: Provider; name: string; where: string }[] = [
   { id: "gemini", name: "Gemini", where: "aistudio.google.com/apikey" },
   { id: "openai", name: "OpenAI", where: "platform.openai.com/api-keys" },
   { id: "anthropic", name: "Claude", where: "console.anthropic.com/settings/keys" },
+  { id: "vox", name: "Koda Voice", where: new URL(VOXCPM_URL).host },
 ];
 
 /**
  * Settings → My AI keys. A Koda admin's own Gemini, OpenAI or Claude key:
  * the Studio's AI (books, quizzes, Trace, art) calls with it instead of Koda's.
+ * A content maker who is not an admin sees one row: their own Koda Voice key.
  *
  * The key goes to the server once and never comes back — this card only ever
  * holds its last four characters. The input is cleared the moment it is saved.
@@ -31,6 +34,7 @@ export const MyAiKeysCard: React.FC = () => {
   const [available, setAvailable] = useState(true);
   // Only the Koda owner falls back to Koda's keys; everyone else needs their own.
   const [shared, setShared] = useState(false);
+  const [studioAi, setStudioAi] = useState(false);
   const [drafts, setDrafts] = useState<Partial<Record<Provider, string>>>({});
   const [busy, setBusy] = useState<Provider | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,10 +42,11 @@ export const MyAiKeysCard: React.FC = () => {
 
   const load = useCallback(async () => {
     try {
-      const reply = await request<{ keys: SavedKey[]; available: boolean; shared: boolean }>("/me/ai-keys", { token: await accessToken() });
+      const reply = await request<{ keys: SavedKey[]; available: boolean; shared: boolean; studioAi: boolean }>("/me/ai-keys", { token: await accessToken() });
       setKeys(reply.keys);
       setAvailable(reply.available);
       setShared(reply.shared);
+      setStudioAi(reply.studioAi);
     } catch (e) {
       setError((e as ApiError).message);
     }
@@ -95,12 +100,12 @@ export const MyAiKeysCard: React.FC = () => {
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
         {translate("settings.aiKeys.privacy")}
       </p>
-      {keys && !shared && keys.length === 0 && <p className={themeSystem.flash("info")}>{translate("settings.aiKeys.required")}</p>}
+      {keys && studioAi && !shared && keys.length === 0 && <p className={themeSystem.flash("info")}>{translate("settings.aiKeys.required")}</p>}
       {!available && <p className={themeSystem.flash("warning")}>{translate("settings.aiKeys.unavailable")}</p>}
       {error && <p className={themeSystem.flash("error")}>{error}</p>}
       {notice && <p className={themeSystem.flash("success")}>{notice}</p>}
       <ul className="space-y-3">
-        {PROVIDERS.map(({ id, name, where }) => {
+        {(keys ? PROVIDERS.filter((p) => studioAi || p.id === "vox") : []).map(({ id, name, where }) => {
           const saved = keys?.find((k) => k.provider === id);
           return (
             <li key={id} className="space-y-2 rounded-2xl border border-line bg-surface-muted p-3">
@@ -111,7 +116,7 @@ export const MyAiKeysCard: React.FC = () => {
                     {translate("settings.aiKeys.inUse", { last4: saved.last4 })}
                   </span>
                 ) : (
-                  <span className="text-xs text-muted">{translate(shared ? "settings.aiKeys.usingKoda" : "settings.aiKeys.noKey")}</span>
+                  <span className="text-xs text-muted">{translate(shared && id !== "vox" ? "settings.aiKeys.usingKoda" : "settings.aiKeys.noKey")}</span>
                 )}
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">

@@ -23,6 +23,8 @@ import { SpellFields } from "./questions/SpellFields";
 import { WordNotesFields } from "./questions/WordNotesFields";
 import { SectionEmpty, SectionHeader } from "./questions/SectionHeader";
 import { OPENAI_VOICES, openaiVoice } from "../openaiVoice";
+import { VOXCPM_URL } from "../voxProvider";
+import { fetchVoxVoices, orderedFor, voxVoice, type VoxVoice } from "../voxApi";
 import { PICTURE_KEYS } from "../Picture";
 import { BookStore } from "../bookStore";
 import { clipsOf, clipSizes, clipUrl, pcmToWav, uploadClip } from "../clips";
@@ -1261,10 +1263,11 @@ const VOICE_CHARACTERS: ReadonlyArray<{ id: VoiceCharacterId; name: string; tone
 ];
 /* Names are names; the tone is a label, worded under `studio.voice.tone.<id>`. */
 
-type VoiceSource = "gemini" | "openai";
-const SOURCE_NAME: Record<VoiceSource, string> = { gemini: "Gemini", openai: "ChatGPT" };
+type VoiceSource = "gemini" | "vox" | "openai";
+const SOURCE_NAME: Record<VoiceSource, string> = { gemini: "Gemini", vox: "Koda Voice", openai: "ChatGPT" };
 const OPENAI_VOICE_KEY = "koda_library_openai_voice_v1";
 const VOICE_SOURCE_KEY = "koda_library_voice_source_v1";
+const VOX_VOICE_KEY = "koda_library_voxcpm_hosted_voice_v1";
 const remembered = (key: string): string | null => {
   try {
     return localStorage.getItem(key);
@@ -1331,12 +1334,16 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
   const [voiceCharacter, setVoiceCharacter] = useState<VoiceCharacterId>(rememberedVoiceCharacter);
   const [source, setSourceState] = useState<VoiceSource>(() => {
     const saved = remembered(VOICE_SOURCE_KEY);
-    return saved === "openai" ? saved : "gemini";
+    return saved === "vox" || saved === "openai" ? saved : "gemini";
   });
   const [openaiVoiceId, setOpenaiVoiceIdState] = useState(() => {
     const saved = remembered(OPENAI_VOICE_KEY);
     return OPENAI_VOICES.some((v) => v.id === saved) ? (saved as string) : OPENAI_VOICES[0].id;
   });
+  const [voxVoices, setVoxVoices] = useState<VoxVoice[] | null>(null);
+  const [voxRefresh, setVoxRefresh] = useState(0);
+  const [voxProblem, setVoxProblem] = useState("");
+  const [voxVoiceId, setVoxVoiceIdState] = useState(() => remembered(VOX_VOICE_KEY) ?? "");
   const canRecord = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const recorded = draft.sentences.filter((s) => s.audio).length;
   const voiceSections: { section: VoiceSection; questions: Question[] }[] = [
@@ -1360,17 +1367,46 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
     setOpenaiVoiceIdState(id);
     remember(OPENAI_VOICE_KEY, id);
   };
+  const chooseVoxVoice = (id: string) => {
+    setVoxVoiceIdState(id);
+    remember(VOX_VOICE_KEY, id);
+  };
+  // Koda Voice's voices are fetched when they are first wanted, not for every author who
+  // opens this step: it is another service, and it may be down or not set up.
+  useEffect(() => {
+    if (source !== "vox") return;
+    setVoxVoices(null);
+    setVoxProblem("");
+    let live = true;
+    fetchVoxVoices()
+      .then((voices) => { if (live) setVoxVoices(voices); })
+      .catch((e: unknown) => {
+        if (!live) return;
+        setVoxVoices([]);
+        setVoxProblem(e instanceof Error ? e.message : t("studio.voice.voxLoadFailed"));
+      });
+    return () => { live = false; };
+  }, [source, voxRefresh]);
+  const orderedVox = useMemo(() => orderedFor(voxVoices ?? [], draft.language), [voxVoices, draft.language]);
+  const savedVoices = orderedVox.filter((v) => v.group === "saved");
+  const readyVoices = orderedVox.filter((v) => !v.group || v.group === "ready");
+  const chosenVox = voxVoiceId ? orderedVox.find((v) => v.id === voxVoiceId) : readyVoices[0] ?? savedVoices[0];
+  const showSaved = !!chosenVox && savedVoices.includes(chosenVox);
+  const visibleVoices = showSaved ? savedVoices : readyVoices;
+  const usingVox = source === "vox";
   const usingOpenai = source === "openai";
   /** The name on the buttons: whoever is going to read. */
-  const readerName = usingOpenai ? openaiVoiceId : selectedVoiceCharacter.name;
+  const readerName = usingVox ? (chosenVox?.name ?? "Koda Voice") : usingOpenai ? openaiVoiceId : selectedVoiceCharacter.name;
   /**
    * One line read aloud, by whichever source is chosen. The rest of the step asks
-   * this and does not care who answers. ChatGPT gives no word cues, so a line it reads
+   * this and does not care who answers. Koda Voice and ChatGPT give no word cues, so a line they read
    * highlights by word length as a hand-made recording does; Gemini's carry timings.
    */
   const generateLine = async (text: string, words: string[]): Promise<{ blob: Blob; cues: WordCue[] }> => {
     if (usingOpenai) return { blob: await openaiVoice(text, openaiVoiceId, draft.language), cues: [] };
-    return geminiVoice(text, words, draft.language, voiceCharacter);
+    if (!usingVox) return geminiVoice(text, words, draft.language, voiceCharacter);
+    if (!chosenVox) throw new Error(voxProblem || t("studio.voice.chooseVoxFirst"));
+    return { blob: await voxVoice(text, chosenVox.id), cues: [] };
   };
 
   const chooseVoiceCharacter = (character: VoiceCharacterId) => {
@@ -1479,7 +1515,7 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
         {t("studio.voice.intro")}
       </p>
       <div role="group" aria-label={t("studio.voice.sourceGroup")} className="flex flex-wrap gap-2">
-        {(["gemini", "openai"] as const).map((k) => (
+        {(["gemini", "vox", "openai"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={source === k} disabled={busy !== null} onClick={() => setSource(k)}
             className={`${quiet} ${source === k ? "border-[#534AB7] bg-[#F1EFFF] text-[#0E0B55]" : ""}`}>
             {t("studio.voice.sourceVoices", { name: SOURCE_NAME[k] })}
@@ -1503,7 +1539,55 @@ function VoiceStep({ draft, onEdit, onQuestionAudio, target }: {
           )}
         </fieldset>
       )}
-      <fieldset className={`rounded-2xl border border-line bg-surface p-3 ${usingOpenai ? "hidden" : ""}`}>
+      {usingVox && (
+        <fieldset className="rounded-2xl border border-line bg-surface p-3">
+          <legend className="koda-admin-card-title px-1">{t("studio.voice.chooseNamed", { name: "Koda Voice" })}</legend>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-muted">Koda Voice · {new URL(VOXCPM_URL).host}</span>
+            <UIButton type="button" variant="ghost" size="sm" icon={<RefreshCw className="h-4 w-4" />}
+              disabled={busy !== null || (!voxProblem && voxVoices === null)} onClick={() => setVoxRefresh((n) => n + 1)}>
+              {t("studio.voice.refreshVox")}
+            </UIButton>
+          </div>
+          {voxProblem ? (
+            <p role="alert" className="rounded-2xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 dark:bg-rose-950 dark:text-rose-200">{voxProblem}</p>
+          ) : null}
+          {voxVoices === null ? (
+            <p className="text-sm text-muted">{t("studio.voice.loading")}</p>
+          ) : orderedVox.length === 0 ? (
+            <p className="text-sm text-muted">{t("studio.voice.voxEmpty")}</p>
+          ) : (
+            <>
+              <div className="mb-3 flex flex-wrap gap-2">
+                {[false, true].map((saved) => {
+                  const group = saved ? savedVoices : readyVoices;
+                  return (
+                    <button key={String(saved)} type="button" aria-pressed={showSaved === saved}
+                      className={`${quiet} ${showSaved === saved ? "border-[#534AB7] bg-[#F1EFFF] text-[#0E0B55]" : ""}`}
+                      disabled={busy !== null || group.length === 0}
+                      onClick={() => { if (showSaved !== saved || !chosenVox) chooseVoxVoice(group[0].id); }}>
+                      {t(saved ? "studio.voice.savedVox" : "studio.voice.readyVox")} ({group.length})
+                    </button>
+                  );
+                })}
+              </div>
+              <label className="grid gap-1.5">
+                <span className="koda-admin-label px-1">{t("studio.voice.voxOrder")}</span>
+                <select value={chosenVox?.id ?? ""} disabled={busy !== null} onChange={(e) => chooseVoxVoice(e.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-ink">
+                  {!chosenVox && <option value="" disabled>{t("studio.voice.chooseVoxFirst")}</option>}
+                  {visibleVoices.map((v) => (
+                    <option key={v.id} value={v.id}>{v.name} — {showSaved ? new URL(VOXCPM_URL).host : v.category}</option>
+                  ))}
+                </select>
+              </label>
+              {chosenVox?.description && <p className="mt-2 px-1 text-xs text-muted">{chosenVox.description}</p>}
+              <p className="mt-2 px-1 text-xs text-muted">{t("studio.voice.listenFirst")}</p>
+            </>
+          )}
+        </fieldset>
+      )}
+      <fieldset className={`rounded-2xl border border-line bg-surface p-3 ${usingVox || usingOpenai ? "hidden" : ""}`}>
         <legend className="koda-admin-card-title px-1">{t("studio.voice.chooseGemini")}</legend>
         <p className="koda-admin-label mb-3 px-1">{t("studio.voice.geminiNote")}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

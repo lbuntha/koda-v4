@@ -8,6 +8,9 @@ import dotenv from "dotenv";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { generate as generateRebus } from "./src/rebus/generate/pipeline";
 import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
+import { savedProfiles, voiceCatalog, VOICE_ID } from "./src/library/voxCatalog";
+import { VOXCPM_URL } from "./src/library/voxProvider";
+import { voxReadinessError } from "./src/library/voxReadiness";
 import { soundVoicePrompt } from "./src/soundNames/voicePrompt";
 
 dotenv.config();
@@ -181,7 +184,7 @@ async function providerKey(which: AiCredential, authorization?: string): Promise
  * one, they may fall back to Koda's key — only the Koda owner may (`ai:shared`).
  * Never throws; anything unexpected means no key and no fallback.
  */
-async function personalKey(which: AiCredential, authorization?: string): Promise<{ key?: string; shared: boolean }> {
+async function personalKey(which: AiCredential | "vox", authorization?: string): Promise<{ key?: string; shared: boolean }> {
   if (!authorization || !TUTOR_SERVICE_TOKEN) return { shared: false };
   try {
     const res = await fetch(`${API_URL}/v1/me/ai-keys/${which}/resolve`, {
@@ -264,7 +267,11 @@ app.use(async (req, res, next) => {
     }
     // The data service is down or the sign-in is old: the route's own checks answer.
     if (!r.ok) return next();
-    const mine = (await r.json()) as { keys?: { provider: string }[]; shared?: boolean };
+    const mine = (await r.json()) as { keys?: { provider: string }[]; shared?: boolean; studioAi?: boolean };
+    // A content maker keeps a Koda Voice key and nothing else: every route here is still for admins.
+    if (mine.studioAi === false) {
+      return res.status(403).json({ error: { code: "ai_admin_only", message: "Only a Koda admin can use AI." } });
+    }
     // The Koda owner may use Koda's keys; everyone else only their own — no fallback.
     if (mine.shared) return next();
     const own = new Set((mine.keys ?? []).map((k) => k.provider));
@@ -1055,6 +1062,84 @@ async function libraryOperatorOnly(req: express.Request, res: express.Response):
   }
   return true;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Koda Voice (VoxCPM) — the makers' own voices for library books              */
+/* -------------------------------------------------------------------------- */
+
+/** Speech can take a while to make; a request that hangs for ever must not hold an author's screen. */
+const VOX_TIMEOUT_MS = 90_000;
+
+/**
+ * The maker's own Koda Voice key, and the one host it is ever sent to. Koda has
+ * no shared key for it, and it is open to content makers as well as admins:
+ * it is their own service, so it spends nobody else's AI. Answers the refusal itself.
+ */
+async function voxConfig(req: express.Request, res: express.Response): Promise<{ url: string; key: string } | null> {
+  const { key } = await personalKey("vox", req.headers.authorization);
+  if (!key) {
+    res.status(403).json({ error: { code: "own_key_required", message: "Add your Koda Voice key in Settings → My AI keys." } });
+    return null;
+  }
+  const message = await voxReadinessError(VOXCPM_URL);
+  if (!message) return { url: VOXCPM_URL, key };
+  res.status(503).json({ error: { code: "vox_not_ready", message } });
+  return null;
+}
+
+/** The voices Koda Voice has, trimmed to what the studio shows. */
+app.get("/api/library/voices", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  if (!(await libraryOperatorOnly(req, res))) return;
+  const vox = await voxConfig(req, res);
+  if (!vox) return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const reply = await fetch(`${vox.url}/v1/voices`, { redirect: "error", headers: { "X-API-Key": vox.key }, signal: controller.signal });
+    if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Koda Voice answered ${reply.status}.` } });
+    const body = (await reply.json()) as { voices?: Array<Record<string, unknown>> };
+    // /v1 includes profiles on newer servers. Merge Studio's list for older deployments.
+    const saved = await savedProfiles(vox.url, vox.key).catch(() => []);
+    const voices = voiceCatalog(body.voices ?? [], saved);
+    res.json({ voices });
+  } catch (error: any) {
+    console.error("Error in /api/library/voices:", error);
+    res.status(502).json({ error: { code: "vox_unreachable", message: error?.name === "AbortError" ? "Koda Voice took too long to answer." : "Koda Voice could not be reached." } });
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
+/** One line read in a Koda Voice voice. Answers the WAV itself. */
+app.post("/api/library/voice/vox", async (req, res) => {
+  const text = String(req.body?.text ?? "").trim().slice(0, 400);
+  const voiceId = String(req.body?.voiceId ?? "");
+  if (!text) return res.status(400).json({ error: { code: "no_text", message: "Nothing to read." } });
+  if (!VOICE_ID.test(voiceId)) return res.status(400).json({ error: { code: "bad_voice", message: "Choose a voice." } });
+  if (!(await libraryOperatorOnly(req, res))) return;
+  const vox = await voxConfig(req, res);
+  if (!vox) return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), VOX_TIMEOUT_MS);
+  try {
+    const reply = await fetch(`${vox.url}/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+      method: "POST",
+      redirect: "error", headers: { "X-API-Key": vox.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+      signal: controller.signal,
+    });
+    if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Koda Voice answered ${reply.status}. Try again.` } });
+    const audio = Buffer.from(await reply.arrayBuffer());
+    if (!audio.length) return res.status(502).json({ error: { code: "no_audio", message: "The voice returned no audio. Try again." } });
+    res.type(reply.headers.get("content-type") ?? "audio/wav").send(audio);
+  } catch (error: any) {
+    console.error("Error in /api/library/voice/vox:", error);
+    res.status(502).json({ error: { code: "vox_unreachable", message: error?.name === "AbortError" ? "Koda Voice took too long. Try a shorter line." : "Koda Voice could not be reached." } });
+  } finally {
+    clearTimeout(timer);
+  }
+});
 
 /* -------------------------------------------------------------------------- */
 /* AI photos for a book                                                        */
