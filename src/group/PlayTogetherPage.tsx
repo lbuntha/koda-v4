@@ -32,9 +32,9 @@ export interface PlayTogetherPageProps {
   presence?: OnlinePresenceView;
   /** Playing with someone new: allowed, waiting for a grown-up's yes, or not offered at all. */
   myAge: "on" | "ask" | "hidden";
-  /** Rebus Rush is switched on (rooms and one-phone turns). */
+  /** Rebus Rush is switched on, for turns on one phone. */
   rebus: boolean;
-  /** Skills whose lessons can be played together, in the order to show them. */
+  /** Games that can be played together, in the order to show them: skills, and Rebus Rush. */
   skillIds: readonly string[];
   gameOf(skillId: string): Game | null;
   /** Opened from a friend's face, or from a skill's own page: that much is already chosen. */
@@ -72,7 +72,8 @@ export function PlayTogetherPage(props: PlayTogetherPageProps) {
 
   const go = async (game: string) => {
     if (!partner) return;
-    if (game === REBUS) return onHostRebus();
+    // Beside each other, someone with no Koda account can join too: Rebus Rush has a room for that.
+    if (game === REBUS && partner.kind === "near") return onHostRebus();
     const lesson = gameOf(game);
     if (!lesson) return;
     setBusy(true);
@@ -87,8 +88,7 @@ export function PlayTogetherPage(props: PlayTogetherPageProps) {
 
   if (partner) {
     const friend = partner.kind === "friend" ? partner.friend : null;
-    const withRebus = partner.kind === "near" && rebus;
-    const game = picked && (skillIds.includes(picked) || (withRebus && picked === REBUS)) ? picked : null;
+    const game = picked && skillIds.includes(picked) ? picked : null;
     return (
       <div className="mx-auto w-full max-w-xl space-y-5 pb-24 animate-fadeIn">
         <DiscoveryPlaceHeader
@@ -97,7 +97,7 @@ export function PlayTogetherPage(props: PlayTogetherPageProps) {
           onBack={() => choose(null)}
         />
         {friend && <PlayerFace name={nameOf(friend)} avatar={friend.avatarSeed ?? ""} ring={here.has(friend.relationshipId) ? "here" : "none"} />}
-        <GameGrid skillIds={skillIds} rebus={withRebus} picked={game} onPick={setPicked} />
+        <GameGrid skillIds={skillIds} picked={game} onPick={setPicked} />
         {error && <p role="alert" className={themeSystem.flash("error")}>{error}</p>}
         {/* Stays in reach of a thumb however many games there are. */}
         <div className="sticky bottom-3 z-10">

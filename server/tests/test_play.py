@@ -6,10 +6,13 @@ import pytest
 
 from app import rebus_room as rules
 from app.repos import buddies
+from app.repos import rebus as puzzles_repo
 from app.repos import skills as skills_repo
 from app.routers import rebus_rooms
 from app.skill_defaults import load_defaults
 from tests.test_group_rooms import seat
+from tests.test_rebus_rooms import SEED as REBUS_SEED
+from tests.test_rebus_rooms import admin  # noqa: F401 - a fixture
 
 GAME = {"skill": "number-merge", "lesson": "friends-of-ten"}
 YEAR = time.gmtime().tm_year
@@ -233,3 +236,67 @@ async def test_how_often_to_look(client, db, kids):
     assert (await asks(client, sokha))["checkSeconds"] == 300
     await befriend(db, sokha, rith)
     assert (await asks(client, sokha))["checkSeconds"] == 10
+
+
+REBUS = {"skill": "rebus", "lesson": "mixed"}
+
+
+@pytest.fixture
+async def puzzles(client, db, admin):  # noqa: F811
+    await puzzles_repo.ensure_seed(db, REBUS_SEED)
+    for step, body in (("approve-all", {}), ("publish", {"note": "first"})):
+        assert (await client.post(f"/rebus/studio/{step}", json=body, headers=admin)).status_code == 200
+
+
+async def solve_all(client, code, token, clock):
+    """Win every puzzle of the game from one seat, letting each answer be read."""
+    clock["ms"] += rules.COUNTDOWN_MS
+    room = (await client.get(f"/group/rooms/{code}", headers=seat(token))).json()
+    while room["status"] == "playing":
+        won = await client.post(f"/rebus/rooms/{code}/solve", headers=seat(token), json={"index": room["index"], "hints": 0})
+        assert won.status_code == 200 and won.json()["won"], won.text
+        clock["ms"] += rules.REVEAL_MS + rules.COUNTDOWN_MS
+        room = (await client.get(f"/group/rooms/{code}", headers=seat(token))).json()
+    return room
+
+
+async def test_a_friend_is_asked_to_rebus_rush_and_can_play_it_again(client, db, kids, clock, puzzles):
+    sokha, rith = kids
+    friend = await befriend(db, sokha, rith)
+    asked = await ask(client, sokha, friend, **REBUS)
+    assert asked.status_code == 201, asked.text
+    note = (await asks(client, rith))["asks"][0]
+    assert note["skill"] == "rebus"
+    yes = await client.post(f"/play/asks/{note['id']}/play", headers=rith["headers"])
+    assert yes.status_code == 200, yes.text
+    code, tokens = asked.json()["room"]["code"], (asked.json()["playerToken"], yes.json()["playerToken"])
+    started = yes.json()["room"]
+    assert started["status"] == "playing" and started["puzzle"]["answer"] and started["total"] == 5
+
+    async def again(kid, token, game=None):
+        res = await client.post(f"/play/rooms/{code}/again", headers={**kid["headers"], **seat(token)}, json={"game": game})
+        assert res.status_code == 200, res.text
+        return res.json()
+
+    over = await solve_all(client, code, tokens[0], clock)
+    assert over["status"] == "finished" and [p["solved"] for p in over["players"]] == [5, 0]
+    assert (await again(sokha, tokens[0]))["next"] == {"mine": True, "skill": "rebus"}
+    second = await again(rith, tokens[1])
+    assert second["status"] == "playing" and second["puzzle"] and second["results"] == []
+
+    # From Rebus Rush to a lesson and back, in the same room.
+    await solve_all(client, code, tokens[1], clock)
+    await again(sokha, tokens[0], GAME)
+    assert (await again(rith, tokens[1]))["seed"]
+    await finish(client, code, tokens, clock)
+    await again(rith, tokens[1], REBUS)
+    assert (await again(sokha, tokens[0]))["puzzle"]
+
+
+async def test_rebus_rush_needs_its_switch_and_its_puzzles(client, db, kids):
+    sokha, rith = kids
+    friend = await befriend(db, sokha, rith)
+    assert code_of(await ask(client, sokha, friend, **REBUS)) == "not_enough_puzzles"
+    assert (await asks(client, rith))["asks"] == []
+    await db.system_settings.update_one({"settingId": "rebus.group"}, {"$set": {"value": False}}, upsert=True)
+    assert code_of(await ask(client, sokha, friend, **REBUS)) == "group_off"

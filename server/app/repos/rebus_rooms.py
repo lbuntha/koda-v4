@@ -235,14 +235,15 @@ async def start(db: AsyncIOMotorDatabase, code: str, *, puzzles: list[dict[str, 
 
 
 async def sit_and_start(
-    db: AsyncIOMotorDatabase, code: str, *, user_id: str, learner_id: str, name: str, avatar: str, now_ms: int
+    db: AsyncIOMotorDatabase, code: str, *, user_id: str, learner_id: str, name: str, avatar: str,
+    puzzles: list[dict[str, Any]], now_ms: int,
 ) -> tuple[dict[str, Any] | None, str]:
     """The second player of a room for two says yes: they sit down and the game begins, in one step."""
     token = rules.new_token()
     player = _player(name=name, avatar=avatar, user_id=user_id, token=token, now_ms=now_ms)
     room = await _col(db).find_one_and_update(
         {"_id": code, "status": "lobby", "players": {"$size": 1}},
-        {"$push": {"players": player, "learners": learner_id}, "$set": _playing(now_ms, [])},
+        {"$push": {"players": player, "learners": learner_id}, "$set": _playing(now_ms, puzzles)},
         return_document=True,
     )
     return room, token
@@ -261,20 +262,18 @@ async def propose(db: AsyncIOMotorDatabase, code: str, *, pid: str, settings: di
     )
 
 
-async def play_next(db: AsyncIOMotorDatabase, code: str, *, pid: str, now_ms: int) -> dict[str, Any] | None:
-    """The other player agrees: the proposed game begins with a clean score."""
-    room = await get(db, code)
-    proposed = (room or {}).get("next")
-    if not proposed or proposed["pid"] == pid:
-        return None
+async def play_next(
+    db: AsyncIOMotorDatabase, code: str, *, proposed: dict[str, Any], seed: str, puzzles: list[dict[str, Any]], now_ms: int
+) -> dict[str, Any] | None:
+    """The other player agrees: the proposed game begins with a clean score. None if it changed meanwhile."""
     return await _col(db).find_one_and_update(
-        {"_id": code, "status": "finished", "next.pid": proposed["pid"], "players": {"$size": 2}},
+        {"_id": code, "status": "finished", "next": proposed, "players": {"$size": 2}},
         {
             "$set": {
-                **_playing(now_ms, []),
+                **_playing(now_ms, puzzles),
                 "settings": proposed["settings"],
                 "next": None,
-                "seed": uuid4().hex,
+                "seed": seed,
                 "expiresAt": _expires(now_ms),
                 "players.$[].score": 0,
                 "players.$[].solved": 0,

@@ -6,13 +6,14 @@
  * would play alone, and this screen only adds who else is racing.
  */
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Clock, Trophy } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton } from "../../components/ui";
 import { Lobby } from "../../rebus/group/Lobby";
 import type { RoundObserver } from "../../skills/sdk/createKodaSDK";
+import { REBUS } from "../play/GameGrid";
 import { PairResults } from "../play/PairResults";
 import { PairWaiting } from "../play/PairWaiting";
 import { PlayAPI, type Game } from "../play/playApi";
@@ -29,6 +30,9 @@ import { RaceResults } from "./RaceResults";
 import { RaceStrip } from "./RaceStrip";
 import { useRaceReporter } from "./useRaceReporter";
 
+const RebusForTwo = lazy(() => import("../../rebus/group/RebusForTwo").then((m) => ({ default: m.RebusForTwo })));
+const RebusWarmUp = lazy(() => import("../../rebus/group/RebusForTwo").then((m) => ({ default: m.RebusWarmUp })));
+
 export interface RaceRound {
   seed: string;
   observer: RoundObserver;
@@ -42,7 +46,7 @@ export interface RaceRoomProps {
   initial?: SkillRoomView | null;
   /** The skill's round for this room's lesson, or null when this device does not have that lesson. */
   renderRound(room: SkillRoomView, race: RaceRound): React.ReactNode | null;
-  /** Skills that can be played together, for another game with the same friend. */
+  /** Games that can be played together, for another one with the same friend. */
   games: readonly string[];
   /** This child's own next lesson of a skill, as a game to offer. */
   gameOf(skillId: string): Game | null;
@@ -123,6 +127,7 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
 
   if (!room) return <Status>{t("rebus.group.connecting")}</Status>;
 
+  const rebus = room.settings.skill === REBUS;
   const offline = link === "reconnecting" ? <Status tone="info">{t("rebus.group.reconnecting")}</Status> : null;
 
   if (room.status === "pending") {
@@ -139,7 +144,9 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
   }
 
   if (room.status === "lobby" && room.pair) {
-    const round = warmUp && renderRound(room, { seed: warmUp, observer: ALONE, onClose: () => setWarmUp(null) });
+    const round = warmUp && (rebus
+      ? <Suspense fallback={null}><RebusWarmUp seed={warmUp} onClose={() => setWarmUp(null)} /></Suspense>
+      : renderRound(room, { seed: warmUp, observer: ALONE, onClose: () => setWarmUp(null) }));
     return round ? (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-20">
         {offline}
@@ -173,6 +180,32 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
     );
   }
 
+  const results = (reward?: React.ReactNode) => (
+    <PairResults
+      room={room}
+      games={games}
+      busy={busy}
+      error={error}
+      reward={reward}
+      onAgain={(picked) => {
+        const game = picked ? gameOf(picked) : undefined;
+        if (game !== null) void act(() => PlayAPI.again(room.code, token, game));
+      }}
+      onLeave={() => void leave()}
+    />
+  );
+
+  if (rebus) {
+    return (
+      <>
+        {offline}
+        <Suspense fallback={<Status>{t("rebus.group.connecting")}</Status>}>
+          <RebusForTwo room={room} token={token} skewMs={skewMs} apply={apply} results={results} />
+        </Suspense>
+      </>
+    );
+  }
+
   /*
    * The last child to finish ends the race — and in the same instant would
    * lose the round's own end card, with the stars and coins their answers earned.
@@ -203,19 +236,7 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
     return (
       <>
         {offline}
-        {room.pair ? (
-          <PairResults
-            room={room}
-            games={games}
-            busy={busy}
-            error={error}
-            onAgain={(skillId) => {
-              const game = skillId ? gameOf(skillId) : undefined;
-              if (game !== null) void act(() => PlayAPI.again(room.code, token, game));
-            }}
-            onLeave={() => void leave()}
-          />
-        ) : <RaceResults room={room} busy={busy} error={error} onAgain={() => void act(() => SkillRoomsAPI.rematch(room.code, token))} onLeave={() => void leave()} />}
+        {room.pair ? results() : <RaceResults room={room} busy={busy} error={error} onAgain={() => void act(() => SkillRoomsAPI.rematch(room.code, token))} onLeave={() => void leave()} />}
       </>
     );
   }

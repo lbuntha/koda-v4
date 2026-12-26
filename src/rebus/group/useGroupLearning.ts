@@ -55,12 +55,14 @@ export const useGroupLearning = (room: RoomView | null): GroupReward | null => {
 
   useEffect(() => {
     if (!room) return;
-    if (room.status === "lobby" || room.status === "pending") {
+    // Two friends play again without a lobby in between. (A late answer about the last game already has results.)
+    const again = paid.current && room.status === "playing" && room.index === 0 && !room.results?.length;
+    if (room.status === "lobby" || room.status === "pending" || again) {
       // A new game: forget the last one.
       puzzles.current.clear();
       paid.current = false;
       setEarned(null);
-      return;
+      if (!again) return;
     }
     if (room.status === "playing" && room.puzzle && room.index !== undefined) puzzles.current.set(room.index, room.puzzle);
     if (room.status !== "finished" || paid.current || !room.me.isKodaUser) return;

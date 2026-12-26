@@ -78,8 +78,7 @@ async def lesson_settings(
     db: Db, p: rooms.Principal, *, skill_id: str, lesson_id: str, language: str, youngest: int | None = None
 ) -> dict[str, Any]:
     """What a room needs to play one lesson, once this lesson may be played together at all."""
-    if not await rooms._switch(db, rooms.SKILL_SWITCH):
-        raise Forbidden("Playing in a group is switched off.", "group_off")
+    await rooms.check_switch(db, lesson=True)
     await rooms.check_parent(db, p)
     skill = await skills_repo.get(db, skill_id)
     if not skill or not skill.get("isEnabled", True):
@@ -107,7 +106,7 @@ async def lesson_settings(
     }
 
 
-async def open_lesson_room(
+async def open_game_room(
     db: Db, p: rooms.Principal, settings: dict[str, Any], *, name: str, avatar: str, extra: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     """Open the room and give the caller the first seat."""
@@ -115,7 +114,7 @@ async def open_lesson_room(
     room, token = await repo.create(
         db, host_user_id=p.subject_id, settings=settings, name=name, avatar=avatar, now_ms=now_ms, extra=extra
     )
-    await repo.count(db, now_ms, roomsOpened=1, skillRoomsOpened=1, seatsKoda=1)
+    await repo.count(db, now_ms, roomsOpened=1, skillRoomsOpened=int(rooms.rules.is_skill(room)), seatsKoda=1)
     return {"playerToken": token, "room": rooms._view(room, room["players"][0], now_ms)}
 
 
@@ -123,7 +122,7 @@ async def open_lesson_room(
 async def create_skill_room(body: SkillRoomCreateIn, db: Db, p: rooms.CanRead) -> dict[str, Any]:
     rooms._check_choice(body.name, body.avatar)
     settings = await lesson_settings(db, p, skill_id=body.skill, lesson_id=body.lesson, language=body.language)
-    return await open_lesson_room(db, p, settings, name=body.name, avatar=body.avatar)
+    return await open_game_room(db, p, settings, name=body.name, avatar=body.avatar)
 
 
 @router.post("/{code}/progress")

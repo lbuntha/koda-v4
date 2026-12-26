@@ -26,7 +26,7 @@ const { RaceRoom } = await import("./race/RaceRoom");
 const buddy = (nickname: string) => ({ relationshipId: `bud_${nickname}`, nickname, avatarSeed: null, sharingEnabled: false, connectedAt: "", status: "accepted" });
 const gameOf = (skill: string) => ({ skill, lesson: `${skill}-1`, language: "en" as const });
 const props = () => ({
-  online: true, learnerId: "l_me", myAge: "ask" as const, rebus: true, skillIds: ["tile-match", "sudoku", "missing"], gameOf,
+  online: true, learnerId: "l_me", myAge: "ask" as const, rebus: true, skillIds: ["tile-match", "sudoku", "missing", "rebus"], gameOf,
   presence: { enabled: true, connection: "ready" as const, friends: [{ id: "bud_Rith", away: false, state: "online" }] as never },
   onSeat: vi.fn(), onCode: vi.fn(), onHostRebus: vi.fn(), onOnePhone: vi.fn(),
 });
@@ -50,8 +50,11 @@ describe("Play together", () => {
 
     fireEvent.click(button(/Rith/));
     expect(button("Ask Rith").hasAttribute("disabled")).toBe(true);
-    // A skill this device does not know is left out, and Rebus Rush has no lesson to ask a friend to.
-    expect(screen.getAllByRole("listitem").map((one) => one.textContent)).toEqual(["Tile Match", "Sudoku"]);
+    // A skill this device does not know is left out.
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.queryByText("missing")).toBeNull();
+    fireEvent.click(button("Rebus Rush"));
+    expect(on.onHostRebus).not.toHaveBeenCalled();
     fireEvent.click(button("Sudoku"));
     fireEvent.click(button("Ask Rith"));
     await waitFor(() => expect(on.onSeat).toHaveBeenCalledWith("a seat"));
@@ -179,6 +182,14 @@ describe("a game for two", () => {
     fireEvent.click(button("Ask Rith"));
     expect(api.again).toHaveBeenCalledWith("ABC234", "t", gameOf("sudoku"));
     expect(await screen.findByText("Waiting for Rith")).toBeTruthy();
+  });
+
+  it("counts puzzles, not points, after Rebus Rush, and offers it for another game", async () => {
+    const settings = { ...room({}).settings, game: "rebus" as const, skill: "rebus" };
+    show(finished({ settings, players: [{ ...player("a", "Sokha", 9), solved: 3 }, { ...player("b", "Rith", 6), solved: 2 }], next: { mine: false, skill: "rebus" } }));
+    expect(await screen.findByText("3 of 5 right")).toBeTruthy();
+    expect(screen.getByText("2 of 5 right")).toBeTruthy();
+    expect(screen.getByText("Rebus Rush")).toBeTruthy();
   });
 
   it("shows what the friend would like to play next", () => {

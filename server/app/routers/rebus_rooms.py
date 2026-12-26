@@ -44,6 +44,8 @@ CanRead = Annotated[Principal, Depends(require("settings:read"))]
 
 #: The owner's switch for playing skill lessons together. Rebus rooms have their own.
 SKILL_SWITCH = "group.skills"
+#: What Rebus Rush goes by where a game is named like a skill (`routers/play.py`).
+REBUS = "rebus"
 CanOperate = Annotated[Principal, Depends(require("system:write"))]
 
 #: What a puzzle looks like to a player in a room: everything to show and check it, nothing about its authoring.
@@ -84,6 +86,14 @@ async def _switch(db, setting_id: str) -> bool:
     return bool(await system_repo.value_of(db, setting_id, True))
 
 
+async def check_switch(db, *, lesson: bool) -> None:
+    """The owner's switches for this kind of game: a lesson played together, or Rebus Rush."""
+    needed = (SKILL_SWITCH,) if lesson else ("rebus.enabled", "rebus.group")
+    for setting_id in needed:
+        if not await _switch(db, setting_id):
+            raise Forbidden("Playing in a group is switched off.", "group_off")
+
+
 async def child_rule(db, family_id: str, learner_id: str, name: str) -> Any:
     """One thing a grown-up decided for this child, or None if they never said.
 
@@ -120,6 +130,44 @@ async def _owner_settings(db) -> RebusSettings:
         return RebusSettings.model_validate_json(raw) if isinstance(raw, str) else RebusSettings()
     except ValueError:
         return RebusSettings()
+
+
+async def rebus_settings(
+    db, *, language: str, age: int | None, category: str = "mixed", count: int = 5, difficulty: int | None = None
+) -> dict[str, Any]:
+    """What a Rebus game is played by: what was asked for, under the owner's rules."""
+    owner = await _owner_settings(db)
+    return {
+        "category": category,
+        "count": count,
+        "difficulty": difficulty,
+        "language": language,
+        "age": age,
+        "maxPlayers": owner.maxPlayers,
+        "hintDelaySec": owner.hintDelaySec,
+        "puzzleLimitSec": owner.puzzleLimitSec,
+        "hintRungs": owner.hintRungs,
+        "pointsPerPuzzle": owner.pointsPerPuzzle,
+        "hintCost": owner.hintCost,
+    }
+
+
+async def deal(db, settings: dict[str, Any], seed: str) -> list[dict[str, Any]]:
+    """The puzzles a game starts with. A lesson has none: its questions come from the seed."""
+    if settings.get("game") == "skill":
+        return []
+    language = settings.get("language") or "en"
+    bank = [x for x in await puzzles_repo.published(db) if rebus_verify.playable_in(x, language)]
+    chosen = rules.pick_puzzles(
+        rules.suited_to_age(bank, settings.get("age")),
+        category=settings["category"],
+        count=settings["count"],
+        difficulty=settings.get("difficulty"),
+        seed=seed,
+    )
+    if len(chosen) < 3:
+        raise Conflict("There are not enough puzzles for that topic yet.", "not_enough_puzzles")
+    return [_public_puzzle(c) for c in chosen]
 
 
 def _public_puzzle(puzzle: dict[str, Any]) -> dict[str, Any]:
@@ -254,26 +302,14 @@ async def choices() -> dict[str, Any]:
 
 @router.post("", status_code=201)
 async def create_room(body: RoomCreateIn, db: Db, p: CanRead) -> dict[str, Any]:
-    if not await _switch(db, "rebus.enabled") or not await _switch(db, "rebus.group"):
-        raise Forbidden("Playing in a group is switched off.", "group_off")
+    await check_switch(db, lesson=False)
     if body.category != "mixed" and body.category not in await categories_repo.ids(db, only_enabled=True):
         raise AppError(400, "bad_category", "Pick a topic.")
     _check_choice(body.name, body.avatar)
     await check_parent(db, p)
-    owner = await _owner_settings(db)
-    settings = {
-        "category": body.category,
-        "count": body.count,
-        "difficulty": body.difficulty,
-        "language": body.language,
-        "age": body.age,
-        "maxPlayers": owner.maxPlayers,
-        "hintDelaySec": owner.hintDelaySec,
-        "puzzleLimitSec": owner.puzzleLimitSec,
-        "hintRungs": owner.hintRungs,
-        "pointsPerPuzzle": owner.pointsPerPuzzle,
-        "hintCost": owner.hintCost,
-    }
+    settings = await rebus_settings(
+        db, language=body.language, age=body.age, category=body.category, count=body.count, difficulty=body.difficulty
+    )
     now_ms = _now_ms()
     room, token = await repo.create(db, host_user_id=p.subject_id, settings=settings, name=body.name, avatar=body.avatar, now_ms=now_ms)
     await repo.count(db, now_ms, roomsOpened=1, seatsKoda=1)
@@ -292,11 +328,7 @@ async def knock(code: str, name: str, avatar: str, db: Db, request: Request, use
     room_code = rules.normalize_code(code)
     await repo.settle_lobby(db, room_code, _now_ms())
     door = await repo.get(db, room_code)
-    if door and rules.is_skill(door):
-        if not await _switch(db, SKILL_SWITCH):
-            raise Forbidden("Playing in a group is switched off.", "group_off")
-    elif not await _switch(db, "rebus.enabled") or not await _switch(db, "rebus.group"):
-        raise Forbidden("Playing in a group is switched off.", "group_off")
+    await check_switch(db, lesson=bool(door and rules.is_skill(door)))
     await check_parent(db, user)
     if door and door["status"] == "closed":
         _gone(door)
@@ -354,26 +386,13 @@ async def start_room(code: str, db: Db, x_player_token: Annotated[str | None, He
         raise Conflict("The game has already started.", "room_started")
     if len(room["players"]) < 2:
         raise Conflict("Wait for at least one friend to join.", "need_players")
-    if rules.is_skill(room):
-        started = await repo.start(db, room["_id"], puzzles=[], now_ms=now_ms)
-        if not started:
-            raise Conflict("The game has already started.", "room_started")
-        await repo.count(db, now_ms, gamesStarted=1, skillGamesStarted=1, playersStarted=len(started["players"]))
-        return _view(started, repo.seat_of(started, x_player_token) or me, now_ms)
-    s = room["settings"]
-    bank = await puzzles_repo.published(db)
-    language = s.get("language") or "en"
-    bank = [x for x in bank if rebus_verify.playable_in(x, language)]
-    bank = rules.suited_to_age(bank, s.get("age"))
-    chosen = rules.pick_puzzles(
-        bank, category=s["category"], count=s["count"], difficulty=s.get("difficulty"), seed=room["seed"]
-    )
-    if len(chosen) < 3:
-        raise Conflict("There are not enough puzzles for that topic yet.", "not_enough_puzzles")
-    started = await repo.start(db, room["_id"], puzzles=[_public_puzzle(c) for c in chosen], now_ms=now_ms)
+    puzzles = await deal(db, room["settings"], room["seed"])
+    started = await repo.start(db, room["_id"], puzzles=puzzles, now_ms=now_ms)
     if not started:
         raise Conflict("The game has already started.", "room_started")
-    await repo.count(db, now_ms, gamesStarted=1, playersStarted=len(started["players"]))
+    await repo.count(
+        db, now_ms, gamesStarted=1, skillGamesStarted=int(rules.is_skill(room)), playersStarted=len(started["players"])
+    )
     return _view(started, repo.seat_of(started, x_player_token) or me, now_ms)
 
 

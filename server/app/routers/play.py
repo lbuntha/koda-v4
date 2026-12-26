@@ -1,8 +1,8 @@
 """Play together, the easy way: tap a friend, pick a game, play.
 
-A game here is an ordinary lesson room (`routers/group_rooms.py`) for two that
-nobody has to describe: the names come from who the children already are, the
-lesson suits the younger one, and the friend is asked inside Koda instead of
+A game here is an ordinary room for two, playing a lesson (`routers/group_rooms.py`)
+or Rebus Rush (`routers/rebus_rooms.py`), that nobody has to describe: the names
+come from who the children already are, the questions suit the younger one, and the friend is asked inside Koda instead of
 being sent a code.
 
 Who may play with whom:
@@ -18,6 +18,7 @@ There is no chat and no free text: a child can send a game, never a word.
 from __future__ import annotations
 
 from typing import Annotated, Any
+from uuid import uuid4
 
 from fastapi import APIRouter, Header, Request
 
@@ -71,6 +72,21 @@ async def _friend(db: Db, learner_id: str, relationship_id: str) -> dict[str, st
     return next(x for x in pair["participants"] if x["learnerId"] != learner_id)
 
 
+async def _game(db: Db, p: Principal, game: GameIn, youngest: int | None) -> dict[str, Any]:
+    """What a room for two needs to play this game, once it may be played at all."""
+    if game.skill == rooms.REBUS:
+        await rooms.check_switch(db, lesson=False)
+        await rooms.check_parent(db, p)
+        settings = {"game": rooms.REBUS, "skill": rooms.REBUS, **await rooms.rebus_settings(db, language=game.language, age=youngest)}
+        # Said now, to the child who picks it, and not to the friend who says yes.
+        await rooms.deal(db, settings, "")
+    else:
+        settings = await group_rooms.lesson_settings(
+            db, p, skill_id=game.skill, lesson_id=game.lesson, language=game.language, youngest=youngest
+        )
+    return {**settings, "maxPlayers": 2}
+
+
 async def _waiting_room(db: Db, code: str, now_ms: int) -> dict[str, Any] | None:
     """The room behind a note, while the child who asked is still looking at it."""
     room = await repo.get(db, code)
@@ -80,13 +96,19 @@ async def _waiting_room(db: Db, code: str, now_ms: int) -> dict[str, Any] | None
 
 
 async def _sit(db: Db, code: str, p: Principal, me: friend_identity.Identity) -> dict[str, Any] | None:
+    waiting = await repo.get(db, code)
+    if not waiting:
+        return None
+    lesson = rooms.rules.is_skill(waiting)
+    await rooms.check_switch(db, lesson=lesson)
     now_ms = rooms._now_ms()
     room, token = await repo.sit_and_start(
-        db, code, user_id=p.subject_id, learner_id=p.learner_id, name=me.name, avatar=me.avatar, now_ms=now_ms
+        db, code, user_id=p.subject_id, learner_id=p.learner_id, name=me.name, avatar=me.avatar,
+        puzzles=await rooms.deal(db, waiting["settings"], waiting["seed"]), now_ms=now_ms,
     )
     if not room:
         return None
-    await repo.count(db, now_ms, seatsKoda=1, gamesStarted=1, skillGamesStarted=1, playersStarted=2)
+    await repo.count(db, now_ms, seatsKoda=1, gamesStarted=1, skillGamesStarted=int(lesson), playersStarted=2)
     return {"playerToken": token, "room": rooms._view(room, room["players"][1], now_ms)}
 
 
@@ -108,14 +130,12 @@ async def ask_friend(body: AskFriendIn, db: Db, p: rooms.CanRead) -> dict[str, A
                 return seat
 
     theirs = await learners.by_id(db, other["learnerId"], other["familyId"])
-    settings = await group_rooms.lesson_settings(
-        db, p, skill_id=body.skill, lesson_id=body.lesson, language=body.language, youngest=_youngest(mine, theirs)
-    )
+    settings = await _game(db, p, body, _youngest(mine, theirs))
     if await rooms.child_rule(db, other["familyId"], other["learnerId"], "groupPlayEnabled") is False:
         raise Conflict("Your friend cannot play with others right now.", "friend_off")
     friend = await friend_identity.for_friends(db, other["familyId"], other["learnerId"])
-    seat = await group_rooms.open_lesson_room(
-        db, p, {**settings, "maxPlayers": 2}, name=me.name, avatar=me.avatar,
+    seat = await group_rooms.open_game_room(
+        db, p, settings, name=me.name, avatar=me.avatar,
         extra={
             "pair": "friend",
             "friendId": body.friend,
@@ -154,8 +174,6 @@ async def waiting_for_me(db: Db, p: rooms.CanRead) -> dict[str, Any]:
 @router.post("/asks/{ask_id}/play")
 async def say_yes(ask_id: str, db: Db, p: rooms.CanRead) -> dict[str, Any]:
     await _child(db, p)
-    if not await rooms._switch(db, rooms.SKILL_SWITCH):
-        raise Forbidden("Playing in a group is switched off.", "group_off")
     await rooms.check_parent(db, p)
     ask = await play_asks.take(db, ask_id, to=p.learner_id)
     me = await friend_identity.for_friends(db, p.family_id, p.learner_id)
@@ -199,15 +217,13 @@ async def play_my_age(body: GameIn, db: Db, p: rooms.CanRead) -> dict[str, Any]:
     if not ages:
         raise AppError(400, "age_unknown", "Ask a grown-up to add your birth year first.")
     await limiter.hit(db, "play:ask", p.learner_id, PLAY_ASK_PER_CHILD)
-    settings = await group_rooms.lesson_settings(
-        db, p, skill_id=body.skill, lesson_id=body.lesson, language=body.language, youngest=_age(mine)
-    )
+    settings = await _game(db, p, body, _age(mine))
     band = f"{ages[0]}-{ages[1]}"
     if seat := await _match(db, p, mine, band, body.skill):
         return seat
     me = friend_identity.for_anyone(p.learner_id, mine.get("avatarSeed"))
-    seat = await group_rooms.open_lesson_room(
-        db, p, {**settings, "maxPlayers": 2}, name=me.name, avatar=me.avatar,
+    seat = await group_rooms.open_game_room(
+        db, p, settings, name=me.name, avatar=me.avatar,
         extra={"pair": "anyone", "locked": True, "learners": [p.learner_id]},
     )
     await play_asks.add(
@@ -224,7 +240,7 @@ async def open_nearby(body: GameIn, db: Db, p: rooms.CanRead) -> dict[str, Any]:
     settings = await group_rooms.lesson_settings(
         db, p, skill_id=body.skill, lesson_id=body.lesson, language=body.language, youngest=_age(row)
     )
-    return await group_rooms.open_lesson_room(db, p, settings, name=me.name, avatar=me.avatar)
+    return await group_rooms.open_game_room(db, p, settings, name=me.name, avatar=me.avatar)
 
 
 async def _stranger(db: Db, p: Principal) -> tuple[friend_identity.Identity, dict[str, Any] | None]:
@@ -259,11 +275,7 @@ async def play_again(
         raise Conflict("Your friend has left.", "friend_left")
     settings = room["settings"]
     if body.game:
-        chosen = await group_rooms.lesson_settings(
-            db, p, skill_id=body.game.skill, lesson_id=body.game.lesson, language=body.game.language,
-            youngest=await _youngest_in(db, room),
-        )
-        settings = {**chosen, "maxPlayers": 2}
+        settings = await _game(db, p, body.game, await _youngest_in(db, room))
     else:
         await rooms.check_parent(db, p)
 
@@ -276,10 +288,16 @@ async def play_again(
         if waiting := await repo.propose(db, room["_id"], pid=me["pid"], settings=settings):
             return seen(waiting)
         # The other one proposed first: theirs is played.
-    if started := await repo.play_next(db, room["_id"], pid=me["pid"], now_ms=now_ms):
-        await repo.count(db, now_ms, rematches=1)
-        return seen(started)
-    return seen(await repo.get(db, room["_id"]) or room)
+    latest = await repo.get(db, room["_id"]) or room
+    proposed = latest.get("next")
+    if proposed and proposed["pid"] != me["pid"]:
+        seed = uuid4().hex
+        puzzles = await rooms.deal(db, proposed["settings"], seed)
+        if started := await repo.play_next(db, room["_id"], proposed=proposed, seed=seed, puzzles=puzzles, now_ms=now_ms):
+            await repo.count(db, now_ms, rematches=1)
+            return seen(started)
+        latest = await repo.get(db, room["_id"]) or latest
+    return seen(latest)
 
 
 async def _youngest_in(db: Db, room: dict[str, Any]) -> int | None:

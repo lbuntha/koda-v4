@@ -4,8 +4,9 @@ import { useT } from "../../lib/i18n";
 import { playSound } from "../../utils/audio";
 import { UIArtIcon, UISkillThumbnail } from "../../components/ui";
 
-/** Rebus Rush is not a skill, so it goes by a name of its own among them. */
+/** Rebus Rush is not a skill, so it goes by a name of its own among them (as on the server, `routers/play.py`). */
 export const REBUS = "rebus";
+const rebusPicture = <UIArtIcon id="discovery-rebus-rush" className="size-full" />;
 const NO_LEVELS: Record<number, number> = {};
 
 /** The games as this device knows them, in the order given; one it does not know is left out. */
@@ -17,22 +18,23 @@ export function useGames(skillIds: readonly string[]) {
 
 /** A game's picture and name in one line. */
 export function GameName({ skillId }: { skillId: string }) {
+  const { t } = useT();
   const [game] = useGames([skillId]);
-  if (!game) return null;
+  const rebus = skillId === REBUS;
+  if (!game && !rebus) return null;
   return (
     <span className="inline-flex items-center gap-2.5 text-lg font-bold text-ink">
       <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-xl bg-surface-muted">
-        <UISkillThumbnail thumbnail={game.thumbnail} fallbackIconName={game.iconName} category={game.category} fill cover />
+        {rebus ? rebusPicture : <UISkillThumbnail thumbnail={game.thumbnail} fallbackIconName={game.iconName} category={game.category} fill cover />}
       </span>
-      {game.name}
+      {rebus ? t("rebus.entryTitle") : game.name}
     </span>
   );
 }
 
-/** Pick a game by its picture. */
-export function GameGrid({ skillIds, rebus = false, picked, onPick }: {
+/** Pick a game by its picture. Rebus Rush, when it is among them, comes last. */
+export function GameGrid({ skillIds, picked, onPick }: {
   skillIds: readonly string[];
-  rebus?: boolean;
   picked: string | null;
   onPick(id: string): void;
 }) {
@@ -57,7 +59,7 @@ export function GameGrid({ skillIds, rebus = false, picked, onPick }: {
   return (
     <ul className="grid w-full grid-cols-3 gap-2.5 sm:grid-cols-4">
       {games.map((game) => tile(game.id, game.name, <UISkillThumbnail thumbnail={game.thumbnail} fallbackIconName={game.iconName} category={game.category} fill cover />))}
-      {rebus && tile(REBUS, t("rebus.entryTitle"), <UIArtIcon id="discovery-rebus-rush" className="size-full" />)}
+      {skillIds.includes(REBUS) && tile(REBUS, t("rebus.entryTitle"), rebusPicture)}
     </ul>
   );
 }

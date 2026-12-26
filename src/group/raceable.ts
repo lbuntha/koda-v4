@@ -15,9 +15,12 @@ import { getSkill } from "../skills/registry";
 /** The child's grown-up has left "Play with others" on (the default). */
 export const childMayPlayWithOthers = (): boolean => ChildSettingsAPI.current().groupPlayEnabled;
 
+/** Rebus Rush may be played with others: the owner's two switches for it. */
+export const rebusTogether = (): boolean => systemAllows("rebus.enabled") && systemAllows("rebus.group");
+
 /** Playing with someone new: on, waiting for a grown-up's yes, or switched off for everyone. */
 export const myAgePlay = (): "on" | "ask" | "hidden" => {
-  if (!systemAllows("group.skills") || !systemAllows("group.myAge")) return "hidden";
+  if (!(systemAllows("group.skills") || rebusTogether()) || !systemAllows("group.myAge")) return "hidden";
   return ChildSettingsAPI.current().playMyAge ? "on" : "ask";
 };
 

@@ -97,8 +97,9 @@ import { LastCourse } from "./khmerPath/lastCourse";
 import { isPathSkill, KHMER_PATH_SKILL_ID, LANGUAGE_PATH_PREFIX } from "./khmerPath/learning";
 import { clearRaceFromUrl, raceCodeFromUrl } from "./group/race/raceLink";
 import { RacePage } from "./group/race/RacePage";
-import { childMayPlayWithOthers, myAgePlay, skillCanRace } from "./group/raceable";
+import { childMayPlayWithOthers, myAgePlay, rebusTogether, skillCanRace } from "./group/raceable";
 import { AskedToPlay } from "./group/play/AskedToPlay";
+import { REBUS } from "./group/play/GameGrid";
 import type { Game } from "./group/play/playApi";
 import type { Seat, SkillRoomView } from "./group/types";
 import { PlayTogetherPage } from "./group/PlayTogetherPage";
@@ -966,13 +967,18 @@ export default function App() {
   useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
   /** Whether a skill's lessons can be raced here; see `group/raceable.ts`. */
   const canRace = (skillId: string): boolean => skillCanRace(skillId, { signedIn: Boolean(session), allowed: systemAllows("group.skills") });
-  /** Skills with something for this child to play together. */
-  const playableTogether = () => SKILLS.map((skill) => skill.manifest.id).filter((id) => canRace(id) && getSkillLessons(id, viewer).length > 0);
+  /** Games with something for this child to play together. */
+  const playableTogether = () => [
+    ...SKILLS.map((skill) => skill.manifest.id).filter((id) => canRace(id) && getSkillLessons(id, viewer).length > 0),
+    ...(rebusTogether() ? [REBUS] : []),
+  ];
   /** This child's own next lesson of a skill, as a game to play together. The server makes it easier for a younger friend. */
   const gameOf = (skillId: string): Game | null => {
+    const language = currentLanguage() === "km" ? "km" : "en";
+    if (skillId === REBUS) return { skill: REBUS, lesson: "mixed", language };
     const lessons = getSkillLessons(skillId, viewer);
     const next = resumeLesson(lessonsInGrade(lessons, session?.learnerBirthYear == null ? null : viewer.age, preferredGrade), completedGameLevels, viewer) ?? lessons[0];
-    return next ? { skill: skillId, lesson: next.id, language: currentLanguage() === "km" ? "km" : "en" } : null;
+    return next ? { skill: skillId, lesson: next.id, language } : null;
   };
   /** Play together's own screen, clear of whatever else Discovery had open. */
   const openPlayTogether = (start: { friend?: string; skill?: string } = {}) => {
@@ -1981,7 +1987,7 @@ export default function App() {
         <RewardMoments parent hold={setupOpen || ageOpen} />
       ) : null}
       {/* A friend asks: anywhere in Koda, but never over a lesson, a book or a closed day. */}
-      {session.learnerId && childMayPlayWithOthers() && systemAllows("group.skills") && (
+      {session.learnerId && childMayPlayWithOthers() && (systemAllows("group.skills") || rebusTogether()) && (
         <AskedToPlay
           key={`asked:${session.learnerId}`}
           hold={studying || readingBusy || appClosed || capSpent || outsideHours || setupOpen || meetingOpen || ageOpen || profileSheetOpen}

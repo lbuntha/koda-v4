@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton } from "../../components/ui";
 import { cue } from "../../rebus/sound";
 import { useNickname } from "../../rebus/group/NicknamePicker";
 import type { SkillRoomView } from "../types";
-import { GameGrid, GameName } from "./GameGrid";
+import { GameGrid, GameName, REBUS } from "./GameGrid";
 import { PlayerFace } from "./PlayerFace";
 
 /**
@@ -15,13 +15,15 @@ import { PlayerFace } from "./PlayerFace";
  * than who was first. The next game begins when both have tapped, so neither is
  * pulled out of what they are looking at.
  */
-export function PairResults({ room, games, busy, error, onAgain, onLeave }: {
+export function PairResults({ room, games, busy, error, reward, onAgain, onLeave }: {
   room: SkillRoomView;
-  /** Skills that can be played together, for "Another game". */
+  /** Games that can be played together, for "Another game". */
   games: readonly string[];
   busy: boolean;
   error: string;
-  /** The same game, or the skill picked. */
+  /** What this game earned, when its own end card did not already say so. */
+  reward?: ReactNode;
+  /** The same game, or the one picked. */
   onAgain(skillId?: string): void;
   onLeave(): void;
 }) {
@@ -29,6 +31,8 @@ export function PairResults({ room, games, busy, error, onAgain, onLeave }: {
   const show = useNickname();
   const [choosing, setChoosing] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  // In Rebus Rush the score is points; what both children understand is puzzles got.
+  const right = (p: SkillRoomView["players"][number]) => (room.settings.skill === REBUS ? p.solved : p.score);
   const total = room.total ?? room.settings.count;
   const friend = room.players.find((p) => p.pid !== room.me.pid);
   const name = friend ? show(friend.name) : "";
@@ -53,7 +57,7 @@ export function PairResults({ room, games, busy, error, onAgain, onLeave }: {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-5 pb-20 pt-2 text-center">
+    <div className="mx-auto flex w-full max-w-md overflow-x-clip flex-col items-center gap-5 pb-20 pt-2 text-center">
       <h2 role="status" className={themeSystem.typography("h2")}>{t("together.goodGame")}</h2>
       <div className="grid w-full grid-cols-2 items-start gap-4">
         {[...room.players].sort((a) => (a.pid === room.me.pid ? -1 : 1)).map((p) => (
@@ -61,12 +65,12 @@ export function PairResults({ room, games, busy, error, onAgain, onLeave }: {
             key={p.pid}
             name={p.pid === room.me.pid ? t("together.you") : p.name}
             avatar={p.avatar}
-            ring={p.score >= total ? "here" : "none"}
-            note={t("race.rightOf", { n: p.score, total })}
+            ring={right(p) >= total ? "here" : "none"}
+            note={t("race.rightOf", { n: right(p), total })}
           />
         ))}
       </div>
-      <p className="text-base text-muted">{t("race.ownStars")}</p>
+      {reward ?? <p className="text-base text-muted">{t("race.ownStars")}</p>}
       {problem}
 
       {!here ? (

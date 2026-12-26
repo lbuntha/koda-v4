@@ -47,9 +47,9 @@ export interface Standing {
   score: number;
 }
 
-/** What a skill-lesson room was opened for. */
+/** What a skill-lesson room was opened for. A room for two may play Rebus Rush instead, and move between them. */
 export interface SkillRoomSettings {
-  game: "skill";
+  game: "skill" | "rebus";
   skill: string;
   lesson: string;
   title: string;
