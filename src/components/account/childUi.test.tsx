@@ -519,7 +519,7 @@ describe("a dialog opened from inside the sidebar", () => {
     );
 
     // Nothing inside the transformed wrapper…
-    expect(container.querySelector("input")).toBeNull();
+    expect(container.querySelector("button")).toBeNull();
     // …and the dialog is on the page all the same.
     expect(screen.getByRole("heading", { name: /Ask a grown/ })).toBeTruthy();
   });
@@ -542,7 +542,21 @@ describe("a dialog opened from inside the sidebar", () => {
     // No "forgot it" escape from a child's session — that would be the whole
     // control undone.
     expect(screen.queryByText(/forgot/i)).toBeNull();
-    expect(screen.getByRole("button", { name: "Unlock" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("opens on the fourth digit, from Koda's own keys, and starts again after a wrong PIN", async () => {
+    cleanup();
+    const onSubmit = vi.fn().mockRejectedValue(new Error("That PIN is not right."));
+    render(<PinPrompt isOpen onClose={vi.fn()} onSubmit={onSubmit} />);
+
+    // No text box: a phone never opens its keyboard over the dialog.
+    expect(document.querySelector("input")).toBeNull();
+    for (const digit of ["4", "8", "2"]) fireEvent.click(screen.getByRole("button", { name: digit }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "9" }));
+    expect(onSubmit).toHaveBeenCalledWith("4829");
+    expect(await screen.findByText("That PIN is not right.")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "0 of 4 numbers" })).toBeTruthy();
   });
 });
 
