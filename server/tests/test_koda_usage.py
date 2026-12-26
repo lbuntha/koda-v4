@@ -105,8 +105,14 @@ async def test_limit_lowered_below_use_reports_zero_left(db, client, signup_body
     assert today["writingLeft"] == 0
 
 
-async def test_talk_start_and_ticks_count_down(db, client, signup_body):
+async def _seed_with_talk(db):
+    """No plan ships with talk any more; one that is given it still counts down."""
     await _seed(db)
+    await db.plans.update_one({"_id": "family"}, {"$set": {"kodaTalkMinutesPerDay": 5}})
+
+
+async def test_talk_start_and_ticks_count_down(db, client, signup_body):
+    await _seed_with_talk(db)
     _, child, _ = await _child(client, db, signup_body, plan="family")
 
     start = (
@@ -134,7 +140,7 @@ async def test_talk_not_in_free_plan(db, client, signup_body):
 
 async def test_talk_tick_uses_session_day_across_midnight(db, client, signup_body):
     """A call begun before midnight is charged to the day it began."""
-    await _seed(db)
+    await _seed_with_talk(db)
     _, child, learner_id = await _child(client, db, signup_body, plan="family")
     yesterday = (datetime.now(UTC) - timedelta(days=1)).date().isoformat()
 

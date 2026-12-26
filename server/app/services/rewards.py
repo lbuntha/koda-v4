@@ -265,9 +265,9 @@ async def _pay(db: AsyncIOMotorDatabase, family_id: str, learner: str, coins: in
         body = dict((mine or {}).get("body") or {})
         body["earned"] = num(body.get("earned")) + coins
         body["spent"] = num(body.get("spent"))
-        entry = {"at": shop._stamp(), "coins": coins, "why": "goal", "ref": goal}
+        entry = {"at": shop.stamp(), "coins": coins, "why": "goal", "ref": goal}
         body["history"] = [*(body.get("history") or []), entry][-HISTORY_KEPT:]
-        if await shop._save(db, family_id, learner, mine, body) is not None:
+        if await shop.save(db, family_id, learner, mine, body) is not None:
             return
     raise AppError(503, "busy", "The coins are busy. Try again.")
 
