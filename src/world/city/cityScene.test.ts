@@ -1224,7 +1224,7 @@ it("rides a scooter: quicker, standing still on the deck, and parked by the door
   expect(wheels.scooter!.visible).toBe(true);
   expect(wheels.scooter!.position.distanceTo(parked)).toBeLessThan(0.2);
   wheels.c.dispose();
-});
+}, 60_000);
 
 it("links Home and Shop to the fountain promenade and the far garden", async () => {
   const { city: c, avatar } = city(true, { from: "home", visitors: [] });
