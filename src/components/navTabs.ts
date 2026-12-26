@@ -22,8 +22,6 @@ export type TabId =
   // Where a skill's voice in another language is made, re-recorded and approved. content:write.
   | "voice-studio"
   | "profile"
-  // A learner's badges and collectibles, drawn from the Art library.
-  | "collections"
   // The coin shop: buy with coins, wear what you own. Opened from the coins sheet.
   | "shop"
   // Koda's Home: the 3D room (wardrobe, characters, play, focus, shelf). Learners only.

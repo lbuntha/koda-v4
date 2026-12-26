@@ -294,20 +294,6 @@
     "appTime": "Count all child app time",
     "appHint": "Include browsing and play. Profile and settings stay available."
   },
-  "gift": {
-    "tag": "Collection complete",
-    "open": "Open the gift",
-    "hint0": "A surprise is waiting for you!",
-    "hint1": "Ooh, something is inside…",
-    "hint2": "Almost! One more tap!",
-    "hint3": "You did it!",
-    "coinsNote": "coins for finishing the set",
-    "collected": "{done} of {total} collected",
-    "great": "Great!",
-    "howTo": "Tap the box three times to open it.",
-    "tagPart": "Collection gift",
-    "coinsNotePart": "coins for collecting so many"
-  },
   "$meta": {
     "name": "English",
     "englishName": "English",
@@ -342,7 +328,6 @@
     "trace": "Trace",
     "profile": "Profile",
     "leaderboard": "Leaderboard",
-    "collections": "Collections",
     "friends": "Friends",
     "activities": "Activities",
     "notifications": "Notifications",
@@ -968,22 +953,7 @@
   "avatar": {
     "title": "Choose your avatar",
     "use": "Use this avatar",
-    "note": "Your choice shows on every device.",
-    "choose": "Choose {name}",
-    "current": "Current avatar",
-    "classicN": "Classic {number}",
-    "kodaArtGroup": "Koda Art avatars",
-    "family": {
-      "title": "Koda Family",
-      "koda": "Koda",
-      "reader": "Reader",
-      "artist": "Artist",
-      "scientist": "Scientist",
-      "explorer": "Explorer",
-      "chef": "Chef"
-    },
-    "classicGroup": "Classic avatars",
-    "newChoices": "New choices"
+    "note": "Your picture is a Koda character. It shows on every device."
   },
   "stats": {
     "viewInProfile": "View in profile",
@@ -4659,11 +4629,6 @@
       "tab": "Shop",
       "enabled": "Shop is open",
       "enabledHelp": "Children can spend coins here. Closed: nothing to buy; what they own stays theirs.",
-      "sharing": "Buddy sharing",
-      "sharingHelp": "Children can share pictures they bought with a buddy at 25%, 50% off, or as a gift. The sharer gets no coins.",
-      "gift": "Surprise gift",
-      "giftHelp": "Coins given once to a child who collects enough pictures in this set.",
-      "giftCoins": "Coins for finishing the set",
       "freezeFromStreak": "Price {price}: set in Scoring → Streak.",
       "yours": "added by you",
       "forSale": "{name} for sale",
@@ -4679,17 +4644,13 @@
       "addTitle": "Add an item",
       "kind": "Kind",
       "colour": "Colour",
-      "picture": "Picture",
       "add": "Add to the shop",
-      "addFailed": "That item exists already, or it is missing a picture.",
-      "noAvatarArt": "No avatar pictures yet. Add some in Image Studio under 'avatars'.",
-      "noBannerArt": "No banner pictures yet. Add some in Image Studio under 'banners'.",
+      "addFailed": "That item exists already.",
       "dangerZone": "Danger Zone",
       "reset": "Reset shop to defaults",
       "resetAction": "Reset shop",
-      "resetConfirm": "This removes all collections and custom items from the shop, restores default items, prices and parent rewards, and turns on the shop and buddy sharing. You can’t undo this reset.",
+      "resetConfirm": "This removes your own items from the shop, restores the default items, prices and parent rewards, and opens the shop. You can’t undo this reset.",
       "freezeHold": "Children can hold up to {hold}.",
-      "collectionsTitle": "Picture Collections",
       "store": {
         "title": "3D mall",
         "help": "Set out the mall children walk around in. What is for sale and the prices stay in the other tabs.",
@@ -4738,28 +4699,8 @@
         "houseHelp": "What each room of My house costs. A new house starts with the bedroom, free."
       },
       "itemsTitle": "Single Items",
-      "fromArt": "Image Studio: {category} · {count} pictures",
-      "pricePerPicture": "Price for each picture",
-      "emptyCollection": "No pictures yet. File pictures under '{category}' in Image Studio and they appear here and in the shop.",
-      "pictureOwnPrice": "Own price for {name}",
-      "show": "Show",
-      "hide": "Hide",
-      "removeCollection": "Stop selling this collection",
-      "removeCollectionConfirm": "Stop selling {name}? Children who bought pictures will not see them any more, and their coins are not given back. To pause it, turn it off instead.",
-      "addCollectionTitle": "New collection",
-      "addCollectionHelp": "Every picture filed under this Image Studio category is for sale, and new ones appear by themselves. The free 'avatars' stay free.",
-      "artCategory": "Image Studio category",
-      "sellAs": "Sell as",
-      "collectionNameEn": "Collection name (English)",
-      "collectionNameKm": "Collection name (Khmer)",
-      "addCollection": "Sell this collection",
-      "editPictures": "Edit pictures ({count})",
       "backToShop": "Back to Shop",
-      "collectionGone": "This collection is no longer on sale.",
-      "hiddenCount": "{count} hidden",
       "settings": "Settings",
-      "picturesTitle": "Pictures ({count})",
-      "searchPictures": "Search pictures",
       "noMatch": "Nothing matches. Try another word or filter.",
       "sortBy": "Sort by",
       "sort": {
@@ -4767,56 +4708,10 @@
         "name": "Name A–Z",
         "priceLow": "Price: low to high",
         "priceHigh": "Price: high to low",
-        "most": "Most pictures",
         "kind": "Type"
       },
-      "filter": {
-        "all": "All pictures",
-        "forSale": "For sale",
-        "hidden": "Hidden",
-        "ownPrice": "Own price"
-      },
-      "step1": "1. Choose a picture category",
-      "step2": "2. Children use these pictures as",
-      "step3": "3. Price and name",
-      "searchCategories": "Search picture categories",
-      "noArtCategories": "No pictures yet. File pictures under a category in Image Studio first.",
-      "alreadyOnSale": "Already on sale",
-      "pictureCount": "{count} pictures",
-      "previewTitle": "How children will see it",
-      "createWith": "Sell {count} pictures",
-      "pickCategoryFirst": "Choose a category first",
-      "cancel": "Cancel",
-      "editCollection": "Edit {name}",
-      "moveUp": "Move {name} up",
-      "moveDown": "Move {name} down",
-      "newCollection": "New collection",
       "newItem": "New item",
-      "searchCollections": "Search collections",
       "searchItems": "Search items",
-      "noCollections": "No collections on sale yet. Sell a set of pictures from Image Studio.",
-      "orderHelp": "Children see collections in this order. Use the arrows to move one.",
-      "priceEach": "{price} coins each",
-      "addPictures": "Add pictures",
-      "doneAdding": "Done adding",
-      "bulk": {
-        "selectAll": "Select all shown ({count})",
-        "selected": "{count} selected",
-        "clear": "Clear selection",
-        "select": "Select {name}",
-        "price": "Price for the selected pictures",
-        "setPrice": "Set price",
-        "usePrice": "Use collection price",
-        "moveTo": "move to category…",
-        "move": "Move",
-        "delete": "Delete",
-        "deleteConfirm": "Delete {count} WebP pictures? Children who bought them will no longer see them. This cannot be undone.",
-        "svgNote": "SVG pictures are deleted one by one in Image Studio; Move works for both.",
-        "moving": "Moving…",
-        "deleting": "Deleting…"
-      },
-      "waitingFor": "Waiting for {count} pictures",
-      "waitingHelp": "Upload WebP files with these names (Add pictures). Each one appears in the shop as soon as it is saved.",
       "rewards": {
         "title": "Parent rewards",
         "help": "When a child reaches one of these goals, Koda tells the parent, who can give a reward. On for every family on the plans below; parents can switch a goal off or add their own rewards. Needs internet.",
@@ -4841,9 +4736,7 @@
         "newName": "New reward",
         "coins": "Coins",
         "coinsFor": "Coins for {name}"
-      },
-      "giftPercent": "Give it at (% collected)",
-      "giftAt": "The gift opens at picture {need} of {total}."
+      }
     },
     "cityEvents": {
       "title": "Events",
@@ -8253,9 +8146,9 @@
     "micFailed": "The microphone could not be opened."
   },
   "collections": {
-    "title": "Collections",
+    "title": "Badges",
     "count": "{earned} of {total} collected",
-    "collected": "In your collection!",
+    "collected": "You earned it!",
     "categoriesLabel": "Achievement categories",
     "category": {
       "all": "All",
@@ -8340,7 +8233,8 @@
       "shop": "Shop",
       "rewardAsk": "Asked for a reward",
       "rewardBack": "Reward coins came back",
-      "goal": "Reward goal reached"
+      "goal": "Reward goal reached",
+      "pictureRefund": "Picture coins came back"
     },
     "bought": "Bought: {name}",
     "seeMore": "See more ({count})",
@@ -8553,8 +8447,6 @@
       "shoes": "Shoes",
       "freeze": "Streak freeze",
       "frame": "Avatar frames",
-      "banner": "Home banners",
-      "avatar": "Avatars",
       "companion": "Characters",
       "hat": "Hats",
       "glasses": "Glasses",
@@ -8568,8 +8460,6 @@
       "shoes": "Choose shoes for your 3D character.",
       "freeze": "Keeps your streak safe if you miss a day.",
       "frame": "A coloured ring round your picture.",
-      "banner": "A new picture at the top of Home.",
-      "avatar": "A new picture for you.",
       "companion": "Choose a companion for your adventures.",
       "hat": "Pick a cap for your next adventure.",
       "glasses": "Try a pair of round frames.",
@@ -8612,42 +8502,11 @@
       "free": "This is not for sale now.",
       "offline": "You're offline. Buying needs the internet, so your coins stay safe.",
       "failed": "Something went wrong. Try again.",
-      "not_buddies": "You and this buddy are not connected any more.",
-      "offer_gone": "This offer has gone. It may be used or cancelled.",
       "room_first": "Build the room below it first."
     },
-    "collected": "{count}/{total} collected",
     "seeMore": "See more ({count})",
     "seeLess": "See less",
     "paying": "Buying…",
-    "share": {
-      "button": "Share",
-      "title": "Share {name} with…",
-      "loading": "Finding your buddies…",
-      "noBuddies": "No buddies yet",
-      "aBuddy": "a buddy",
-      "howMuch": "How much off",
-      "gift": "Gift",
-      "send": "Send",
-      "note": "You keep yours. Your buddy buys their own at this price.",
-      "offerFrom": "From {name} · {percent}% off",
-      "giftFrom": "Gift from {name}",
-      "giftNote": "{name} gives you this as a gift.",
-      "take": "Take it",
-      "offers": "Offers from buddies",
-      "sharedWith": "Shared",
-      "cancel": "Stop sharing",
-      "refused": {
-        "offline": "You're offline. Sharing needs the internet.",
-        "failed": "Something went wrong. Try again.",
-        "not_buddies": "You can only share with a buddy.",
-        "not_yours": "You can share only pictures you bought.",
-        "not_shareable": "This cannot be shared.",
-        "too_many": "You are sharing 10 already. Wait for one to be used.",
-        "sharing_off": "Sharing is turned off.",
-        "they_have_it": "Your buddy has this already."
-      }
-    },
     "sharing": {
       "loading": "Loading…",
       "offline": "Sharing needs the internet. Try again when you're online.",
@@ -8669,7 +8528,11 @@
       "hasIt": "{name} has it"
     },
     "tabRewards": "Rewards",
-    "tabSharing": "Sharing"
+    "refund": {
+      "title": "Your coins are back!",
+      "body": "Pictures have left the Shop, so we gave back the coins you spent on them. Now you can save for clothes, a scooter, or a room for your house.",
+      "open": "Open the Shop"
+    }
   },
   "imageStudio": {
     "upload": {
@@ -8706,12 +8569,12 @@
     "shop": "Shop",
     "open": "Open",
     "closed": "Closed",
-    "collectionsOnSale": "Collections on sale",
-    "picturesOnSale": "Pictures on sale",
     "itemsOnSale": "Single items on sale",
     "movedTitle": "The shop has its own studio now",
-    "movedText": "Collections, pictures and single items are managed in Shop Studio, with search, sorting and many-at-once changes.",
-    "openStudio": "Open Shop Studio"
+    "movedText": "Clothes, furniture and single items are managed in Shop Studio.",
+    "openStudio": "Open Shop Studio",
+    "clothesOnSale": "Clothes, characters and rides on sale",
+    "furnitureOnSale": "Furniture on sale"
   },
   "rewards": {
     "loading": "Loading rewards…",

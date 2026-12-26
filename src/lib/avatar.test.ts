@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { artAvatarId, artAvatarSeed, diceBearAvatar } from "./avatar";
+import { artAvatarId, diceBearAvatar } from "./avatar";
 
 describe("avatar references", () => {
-  it("round-trips an Art asset through the existing avatar seed field", () => {
-    const seed = artAvatarSeed("avatar-fox");
-    expect(seed).toBe("art:avatar-fox");
-    expect(artAvatarId(seed)).toBe("avatar-fox");
+  it("still reads an Image Studio picture saved earlier", () => {
+    expect(artAvatarId("art:avatar-fox")).toBe("avatar-fox");
   });
 
   it("keeps legacy DiceBear seeds unchanged", () => {

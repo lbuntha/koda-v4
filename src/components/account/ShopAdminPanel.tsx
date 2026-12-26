@@ -4,18 +4,15 @@ import { WardrobeStudio } from "./shopAdmin/WardrobeStudio";
 import { StoreStudio } from "./shopAdmin/StoreStudio";
 import { RoomStudio } from "./shopAdmin/RoomStudio";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ChevronRight, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from "lucide-react";
 
 import { formatNumber, useT } from "../../lib/i18n";
 import { CoinsAPI, useCoins } from "../../lib/coins";
-import { BANNER_THEMES, FRAME_COLOURS, ShopAPI, collectionItems, isSingleItem, priceOf, useShop, type ShopCollection, type ShopItem, type ShopKind } from "../../lib/shop";
-import { SvgAsset, useArtCategory, useArtLibrary } from "../../assets/svg";
-import { ShopItemPicture, useCollectionName } from "../shop/ShopPage";
+import { FRAME_COLOURS, ShopAPI, isSingleItem, priceOf, useShop, type ShopItem, type ShopKind } from "../../lib/shop";
+import { ShopItemPicture } from "../shop/ShopPage";
 import { useItemName } from "../shop/itemName";
 import { UIButton, UIDialog, UIInput, UISelect, UITabs, UIToggle, UIToggleRow } from "../ui";
-import { COLLECTION_SORTS, ITEM_SORTS, findCollections, findItems, type CollectionSort, type ItemSort } from "../../lib/shopAdmin";
-import { CollectionPage } from "./shopAdmin/CollectionPage";
-import { NewCollectionPage } from "./shopAdmin/NewCollectionPage";
+import { ITEM_SORTS, findItems, type ItemSort } from "../../lib/shopAdmin";
 import { RewardsCard } from "./shopAdmin/RewardsCard";
 import { NumberField, ShopEmpty, ShopPageTop, ShopToolbar, TextField } from "./shopAdmin/fields";
 
@@ -23,12 +20,12 @@ import { NumberField, ShopEmpty, ShopPageTop, ShopToolbar, TextField } from "./s
  * Admin → Shop: the whole catalogue, owner-edited.
  *
  * Every item: show or hide, price, names (en + km), ages, order. The owner adds
- * items of any kind (art from the library) and deletes their own; a shipped
+ * frames and freezes and deletes their own; a shipped
  * item can only be hidden. A freeze's price and hold live with the streak rule
  * (Scoring → Streak), so they are shown here, not edited twice.
  */
 
-const KIND_ORDER: ShopKind[] = ["frame", "banner", "avatar", "freeze"];
+const KIND_ORDER: ShopKind[] = ["frame", "freeze"];
 const slug = (s: string): string =>
   s
     .toLowerCase()
@@ -50,7 +47,7 @@ function ItemRow({ item, first, last, movable }: { item: ShopItem; first: boolea
   return (
     <li className={`space-y-3 rounded-2xl border bg-surface p-3 ${item.hidden ? "border-dashed border-line opacity-70" : "border-line"}`} data-testid={`admin-shop-${item.id}`}>
       <div className="flex items-center gap-3">
-        <span className={item.kind === "banner" ? "w-28 shrink-0" : "w-14 shrink-0"}>
+        <span className="w-14 shrink-0">
           <ShopItemPicture item={item} name={name(item)} />
         </span>
         <div className="min-w-0 flex-1">
@@ -99,8 +96,6 @@ function ItemRow({ item, first, last, movable }: { item: ShopItem; first: boolea
 function NewItemPage({ onBack }: { onBack: () => void }) {
   const { t } = useT();
   const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.${key}`, vars);
-  const avatars = useArtCategory("avatars");
-  const banners = [...useArtCategory("banners"), ...useArtCategory("home")];
   const [kind, setKind] = useState<ShopKind>("frame");
   const [value, setValue] = useState("");
   const [nameEn, setNameEn] = useState("");
@@ -108,8 +103,7 @@ function NewItemPage({ onBack }: { onBack: () => void }) {
   const [price, setPrice] = useState(250);
   const [error, setError] = useState("");
 
-  const options: string[] = kind === "frame" ? [...FRAME_COLOURS] : kind === "banner" ? [...BANNER_THEMES, ...banners] : kind === "avatar" ? avatars : [];
-  const chosen = value && options.includes(value) ? value : (options[0] ?? "");
+  const chosen = kind === "frame" ? value || FRAME_COLOURS[0] : "";
 
   const add = () => {
     const id = slug(`${kind}-${nameEn || chosen || "item"}`);
@@ -138,9 +132,9 @@ function NewItemPage({ onBack }: { onBack: () => void }) {
         </label>
         {kind !== "freeze" ? (
           <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
-            {kind === "frame" ? k("colour") : k("picture")}
-            <UISelect value={chosen} onChange={(e) => setValue(e.currentTarget.value)} disabled={!options.length}>
-              {options.map((id) => (
+            {k("colour")}
+            <UISelect value={chosen} onChange={(e) => setValue(e.currentTarget.value)}>
+              {FRAME_COLOURS.map((id) => (
                 <option key={id} value={id}>
                   {id}
                 </option>
@@ -161,59 +155,20 @@ function NewItemPage({ onBack }: { onBack: () => void }) {
           <UIInput lang="km" maxLength={40} value={nameKm} onChange={(e) => setNameKm(e.currentTarget.value)} />
         </label>
       </div>
-      {kind !== "freeze" && !options.length ? <p className="text-xs text-muted">{k(kind === "avatar" ? "noAvatarArt" : "noBannerArt")}</p> : null}
       {kind !== "freeze" && chosen ? (
-        <div className={kind === "banner" ? "w-48" : "w-16"}>
+        <div className="w-16">
           <ShopItemPicture item={{ id: "preview", kind, price, value: chosen }} name={nameEn || "Koda"} />
         </div>
       ) : null}
       {error ? <p className="text-xs font-bold text-rose-600">{error}</p> : null}
-      <UIButton size="sm" icon={<Plus aria-hidden />} onClick={add} disabled={kind !== "freeze" && !chosen} data-testid="admin-shop-add-button">
+      <UIButton size="sm" icon={<Plus aria-hidden />} onClick={add} data-testid="admin-shop-add-button">
         {k("add")}
       </UIButton>
     </div>
   );
 }
 
-type View = { page: "list" } | { page: "newCollection" } | { page: "collection"; id: string } | { page: "newItem" };
-type ShopTab = "collections" | "wardrobe" | "store" | "room" | "items" | "settings";
-
-/** One collection as a short row: three pictures, name, count and price, on/off, and the way into its page. */
-function CollectionRow({ col, first, last, movable, onOpen }: { col: ShopCollection; first: boolean; last: boolean; movable: boolean; onOpen: () => void }) {
-  const { t } = useT();
-  const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.${key}`, vars);
-  const library = useArtLibrary();
-  const name = useCollectionName();
-  const items = collectionItems(col, library);
-  return (
-    <li className={`flex items-center gap-3 rounded-2xl border bg-surface p-2.5 ${col.hidden ? "border-dashed border-line opacity-70" : "border-line"}`} data-testid={`admin-collection-${col.id}`}>
-      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={k("editCollection", { name: name(col) })}>
-        <span className="flex w-[4.5rem] shrink-0 flex-wrap gap-0.5 sm:w-28 sm:flex-nowrap">
-          {items.slice(0, 3).map((it) => (
-            <span key={it.id} className="aspect-square w-[calc(50%-1px)] overflow-hidden rounded-md bg-surface-muted sm:w-1/3 [&:nth-child(3)]:hidden sm:[&:nth-child(3)]:block">
-              <SvgAsset id={it.value} size="100%" untitled />
-            </span>
-          ))}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold text-ink">{name(col)}</span>
-          <span className="block truncate text-xs text-muted">
-            {k("pictureCount", { count: formatNumber(items.length) })} · {t(`shop.kinds.${col.kind}`)}
-          </span>
-          <span className="block truncate text-xs font-semibold tabular-nums text-violet-700 dark:text-violet-300">{k("priceEach", { price: formatNumber(col.price) })}</span>
-        </span>
-        <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted sm:block" aria-hidden />
-      </button>
-      {movable ? (
-        <span className="-mx-1 flex shrink-0 flex-col">
-          <UIButton size="sm" variant="ghost" icon={<ArrowUp aria-hidden />} disabled={first} onClick={() => ShopAPI.moveCollection(col.id, -1)} aria-label={k("moveUp", { name: name(col) })} />
-          <UIButton size="sm" variant="ghost" icon={<ArrowDown aria-hidden />} disabled={last} onClick={() => ShopAPI.moveCollection(col.id, 1)} aria-label={k("moveDown", { name: name(col) })} />
-        </span>
-      ) : null}
-      <UIToggle checked={!col.hidden} onChange={() => ShopAPI.updateCollection(col.id, { hidden: !col.hidden })} label={k("forSale", { name: name(col) })} tone="emerald" />
-    </li>
-  );
-}
+type ShopTab = "wardrobe" | "store" | "room" | "items" | "settings";
 
 function ShopSettings() {
   const { t } = useT();
@@ -224,12 +179,6 @@ function ShopSettings() {
   return (
     <section className="space-y-4" aria-label={k("settings")}>
       <UIToggleRow title={k("enabled")} description={k("enabledHelp")} checked={shop.enabled} onChange={() => ShopAPI.update({ enabled: !shop.enabled })} />
-      <UIToggleRow
-        title={k("sharing")}
-        description={k("sharingHelp")}
-        checked={shop.share.enabled}
-        onChange={() => ShopAPI.update({ share: { enabled: !shop.share.enabled } })}
-      />
       <DressUpSettings />
       <WardrobeCoinSettings />
       <RewardsCard />
@@ -256,15 +205,11 @@ export function ShopAdminPanel() {
   const { t } = useT();
   const k = (key: string, vars?: Record<string, string | number>) => t(`admin.shop.${key}`, vars);
   const shop = useShop();
-  const library = useArtLibrary();
-  const collectionName = useCollectionName();
   const itemName = useItemName();
   // Repaint when the freeze price changes on the Scoring tab.
   useCoins();
-  const [view, setView] = useState<View>({ page: "list" });
-  const [tab, setTab] = useState<ShopTab>("collections");
-  const [colQuery, setColQuery] = useState("");
-  const [colSort, setColSort] = useState<CollectionSort>("order");
+  const [view, setView] = useState<"list" | "newItem">("list");
+  const [tab, setTab] = useState<ShopTab>("wardrobe");
   const [itemQuery, setItemQuery] = useState("");
   const [itemSort, setItemSort] = useState<ItemSort>("order");
 
@@ -279,28 +224,16 @@ export function ShopAdminPanel() {
     }
   }, [view]);
 
-  const toList = () => setView({ page: "list" });
-  if (view.page === "newCollection") return <NewCollectionPage onBack={toList} onCreated={(id) => setView({ page: "collection", id })} />;
-  if (view.page === "collection") return <CollectionPage id={view.id} onBack={toList} />;
-  if (view.page === "newItem") return <NewItemPage onBack={toList} />;
+  if (view === "newItem") return <NewItemPage onBack={() => setView("list")} />;
 
-  const pictures = (c: ShopCollection) => collectionItems(c, library).length;
-  const cols = findCollections(shop.collections, colQuery, colSort, collectionName, pictures);
-  const colsMovable = colSort === "order" && !colQuery.trim();
   const singleItems = shop.items.filter(isSingleItem);
   const items = findItems(singleItems, itemQuery, itemSort, itemName, priceOf, (it) => t(`shop.kinds.${it.kind}`));
   const itemsMovable = itemSort === "order" && !itemQuery.trim();
-  const newCollection = (
-    <UIButton size="sm" icon={<Plus aria-hidden />} onClick={() => setView({ page: "newCollection" })} data-testid="admin-collection-new-button">
-      {k("newCollection")}
-    </UIButton>
-  );
 
   return (
     <div className="space-y-4" data-testid="admin-shop">
       <UITabs
         items={[
-          { id: "collections", label: k("collectionsTitle"), count: shop.collections.length || undefined },
           { id: "wardrobe", label: k("wardrobeTitle") },
           { id: "store", label: k("store.title") },
           { id: "room", label: k("room.title") },
@@ -316,32 +249,6 @@ export function ShopAdminPanel() {
       {tab === "wardrobe" && <WardrobeStudio />}
       {tab === "store" && <StoreStudio />}
       {tab === "room" && <RoomStudio />}
-      {tab === "collections" && (
-        <section className="space-y-3">
-          <ShopToolbar
-            search={colQuery}
-            onSearch={setColQuery}
-            searchLabel={k("searchCollections")}
-            sort={colSort}
-            sorts={COLLECTION_SORTS}
-            onSort={setColSort}
-            sortLabel={(v) => k(`sort.${v}`)}
-            action={newCollection}
-          />
-          {shop.collections.length === 0 ? (
-            <ShopEmpty text={k("noCollections")} action={newCollection} />
-          ) : cols.length === 0 ? (
-            <ShopEmpty text={k("noMatch")} />
-          ) : (
-            <ul className="space-y-2">
-              {cols.map((col, i) => (
-                <CollectionRow key={col.id} col={col} first={i === 0} last={i === cols.length - 1} movable={colsMovable} onOpen={() => setView({ page: "collection", id: col.id })} />
-              ))}
-            </ul>
-          )}
-          {colsMovable && cols.length > 1 ? <p className="text-xs text-muted">{k("orderHelp")}</p> : null}
-        </section>
-      )}
       {tab === "items" && (
         <section className="space-y-3">
           <ShopToolbar
@@ -353,7 +260,7 @@ export function ShopAdminPanel() {
             onSort={setItemSort}
             sortLabel={(v) => k(`sort.${v}`)}
             action={
-              <UIButton size="sm" icon={<Plus aria-hidden />} onClick={() => setView({ page: "newItem" })} data-testid="admin-shop-new-item">
+              <UIButton size="sm" icon={<Plus aria-hidden />} onClick={() => setView("newItem")} data-testid="admin-shop-new-item">
                 {k("newItem")}
               </UIButton>
             }

@@ -634,6 +634,10 @@ async def _apply_mutation(
         deleted=mutation.deleted,
     )
 
+    if mutation.kind == "companion":
+        # The child's picture everywhere (friends, leaderboard, parent pages) is their character.
+        await learners.wear_character(db, mutation.key, family_id, body["avatar"])
+
     if mutation.kind == "xpDevice" and not mutation.deleted:
         learner = xp_ledger.learner_of(mutation.key)
         days = sorted((body.get("days") or {}).keys())

@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useT } from "../../lib/i18n";
 
-import { ApiError } from "../../lib/sync";
+import { ApiError, useSession } from "../../lib/sync";
 import { UIButton, UIModal } from "../ui";
 import { themeSystem } from "../../lib/themeSystem";
-import { AvatarArtChoices } from "./AvatarArtChoices";
+import { kodaPicture, kodaPictureId } from "../../lib/avatar";
+import { myPictureChoices } from "../../lib/myPicture";
+import { KodaAvatarChoices } from "../KodaAvatarChoices";
 
 export interface ProfileEditModalProps {
   isOpen: boolean;
@@ -36,6 +38,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
   onSave,
 }) => {
   const { t } = useT();
+  const choices = myPictureChoices(useSession());
   const [name, setName] = useState(currentName);
   const [selected, setSelected] = useState(currentSeed ?? "");
   const [saving, setSaving] = useState(false);
@@ -100,7 +103,12 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
 
         <div className="space-y-3">
           <span className="koda-admin-label block text-ink">{t("profile.editModal.avatar")}</span>
-          <AvatarArtChoices currentSeed={currentSeed} selectedSeed={selected} onSelect={setSelected} />
+          <KodaAvatarChoices
+        label={t("avatar.title")}
+        value={kodaPictureId(selected)}
+        choices={choices}
+        onChange={(avatar) => setSelected(kodaPicture(avatar))}
+      />
         </div>
 
         {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}

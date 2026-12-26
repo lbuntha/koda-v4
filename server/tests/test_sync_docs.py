@@ -672,6 +672,10 @@ async def test_companion_is_private_to_each_learner(db, client, parent):
         ]})
 
     assert (await save(first, mia, choice, "op_meet_mia")).status_code == 200
+    # The chosen character is the child's picture for everyone.
+    assert (await client.get("/auth/me", headers=first)).json()["avatarSeed"] == "koda:fox"
+    seen = {row["id"]: row["avatarSeed"] for row in (await client.get("/learners", headers=parent)).json()["learners"]}
+    assert seen == {mia: "koda:fox", sam: "koda:bear"}
     assert refused(await save(second, mia, choice, "op_meet_wrong"))["code"] == "forbidden"
     assert refused(await save(parent, sam, choice, "op_meet_parent"))["code"] == "forbidden"
     for field in ("intro", "avatar", "unexpected"):

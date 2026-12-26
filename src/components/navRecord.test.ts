@@ -112,26 +112,26 @@ describe("splitting a menu into tabs and everywhere else", () => {
 });
 
 /**
- * A learner's own shell: Home, Learn, Collections and Friends, as the owner's
+ * A learner's own shell: Home, Learn and Friends, as the owner's
  * mockup draws them, on the phone bar and the laptop rail alike.
  */
-describe("a learner's four places", () => {
+describe("a learner's three places", () => {
   const item = (id: string) => ({ id, label: id, icon: id });
   const menu = ["settings", "profile", "friends", "game", "leaderboard", "collections", "home"].map(item);
 
-  it("names the four in the mockup's order", () => {
-    expect([...LEARNER_TABS]).toEqual(["home", "game", "collections", "friends"]);
+  it("names the three in the mockup's order", () => {
+    expect([...LEARNER_TABS]).toEqual(["home", "game", "friends"]);
   });
 
-  it("puts those four on a learner's bar, then the Leaderboard (a phone hides it in CSS)", () => {
-    expect(splitTabs(menu, { learner: true }).primary.map((i) => i.id)).toEqual(["home", "game", "collections", "friends", "leaderboard"]);
+  it("puts those three on a learner's bar, then the Leaderboard (a phone hides it in CSS)", () => {
+    expect(splitTabs(menu, { learner: true }).primary.map((i) => i.id)).toEqual(["home", "game", "friends", "leaderboard"]);
   });
 
-  it("lists only those four in a learner's rail, in order", () => {
-    expect(learnerItems(menu).map((i) => i.id)).toEqual(["home", "game", "collections", "friends"]);
+  it("lists only those three in a learner's rail, in order", () => {
+    expect(learnerItems(menu).map((i) => i.id)).toEqual(["home", "game", "friends"]);
   });
 
-  it("names the four in the app's own words, whatever a stored row says", () => {
+  it("names the three in the app's own words, whatever a stored row says", () => {
     const shouted = [{ id: "home", label: "HOME", icon: "home" }, { id: "game", label: "LEARN", icon: "game" }];
     const words: Record<string, string> = { "nav.home": "Home", "nav.game": "Discovery" };
     expect(learnerItems(shouted, (key) => words[key]).map((i) => i.label)).toEqual(["Home", "Discovery"]);
@@ -146,9 +146,9 @@ describe("a learner's four places", () => {
     expect(withoutLeaderboardBesideFriends([item("home"), item("leaderboard")]).map((i) => i.id)).toEqual(["home", "leaderboard"]);
   });
 
-  it("adds Activities to a learner's rail and tablet bar, after the four", () => {
+  it("adds Activities to a learner's rail and tablet bar, after the three", () => {
     const rows = [item("home"), item("game"), item("collections"), item("friends"), item("activities")];
-    expect(learnerItems(rows, undefined, { rail: true }).map((i) => i.id)).toEqual(["home", "game", "collections", "friends", "activities"]);
-    expect(learnerItems(rows).map((i) => i.id)).toEqual(["home", "game", "collections", "friends"]);
+    expect(learnerItems(rows, undefined, { rail: true }).map((i) => i.id)).toEqual(["home", "game", "friends", "activities"]);
+    expect(learnerItems(rows).map((i) => i.id)).toEqual(["home", "game", "friends"]);
   });
 });

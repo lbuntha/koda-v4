@@ -454,15 +454,6 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 88,
     },
     {
-        "settingId": "push.shopShare",
-        "group": "Notifications",
-        "label": "A buddy shared a picture",
-        "description": "Tells a child, under their own bell, when a buddy shares a Shop picture with them.",
-        "type": "bool",
-        "value": True,
-        "order": 88,
-    },
-    {
         "settingId": "push.mastered",
         "group": "Notifications",
         "label": "Mastered something",
@@ -884,4 +875,4 @@ def with_master_applied(values: dict) -> dict:
 
 #: Settings Koda no longer has. A database from before still holds the rows, and
 #: a stored key among them must not come back onto a screen.
-RETIRED_SETTINGS = ("ai.voxApiKey", "ai.voxApiUrl", "paint.photoCreditsPerMonth", "paint.photoModel")
+RETIRED_SETTINGS = ("ai.voxApiKey", "ai.voxApiUrl", "paint.photoCreditsPerMonth", "paint.photoModel", "push.shopShare")

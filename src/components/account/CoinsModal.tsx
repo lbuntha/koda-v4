@@ -11,7 +11,6 @@ import { localDayOf } from "../../lib/learning/learningLog";
 import { ShopAPI } from "../../lib/shop";
 import { lessonNameOf } from "../journal/LearningJournal";
 import { useItemName } from "../shop/itemName";
-import { useShareOffers } from "../../lib/shopShares";
 import { useShopNews } from "../../lib/shopNews";
 import { useSession } from "../../lib/sync";
 
@@ -23,7 +22,7 @@ export interface CoinsModalProps {
   onOpenShop?: () => void;
 }
 
-const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30", "shop", "gift", "collectionGift", "rewardAsk", "rewardBack", "goal"] as const;
+const WHY = ["round", "book", "group", "groupFinish", "welcome", "firstRound", "planDone", "newBadge", "streak3", "streak7", "streak30", "shop", "gift", "collectionGift", "rewardAsk", "rewardBack", "goal", "pictureRefund"] as const;
 
 /** Rows shown at first, and how many more each "See more" adds. */
 const FIRST_ROWS = 8;
@@ -249,25 +248,16 @@ export const CoinsView: React.FC<{ learner: string; onOpenShop?: () => void; loo
   );
 };
 
-/** "Open the Shop", with a pink dot when a buddy has offered to share something. */
-export const OpenShopButton: React.FC<{ learner: string; onOpenShop: () => void; look?: "plain" | "glass" }> = ({ learner, onOpenShop, look = "plain" }) => {
+export const OpenShopButton: React.FC<{ onOpenShop: () => void; look?: "plain" | "glass" }> = ({ onOpenShop, look = "plain" }) => {
   const { t } = useT();
-  const offers = useShareOffers(learner);
-  return (
-    <span className={`relative ${look === "glass" ? "flex" : "inline-flex"}`}>
-      {look === "glass" ? (
-        <GlassButton primary wide big icon={<ShoppingBag aria-hidden="true" />} onClick={onOpenShop} data-testid="open-shop">
-          {t("shop.open")}
-        </GlassButton>
-      ) : (
-        <UIButton size="sm" icon={<ShoppingBag aria-hidden="true" />} onClick={onOpenShop} data-testid="open-shop">
-          {t("shop.open")}
-        </UIButton>
-      )}
-      {offers.size ? (
-        <span className="pointer-events-none absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full border-2 border-surface bg-pink-500" role="img" aria-label={t("shop.share.offers")} data-testid="open-shop-dot" />
-      ) : null}
-    </span>
+  return look === "glass" ? (
+    <GlassButton primary wide big icon={<ShoppingBag aria-hidden="true" />} onClick={onOpenShop} data-testid="open-shop">
+      {t("shop.open")}
+    </GlassButton>
+  ) : (
+    <UIButton size="sm" icon={<ShoppingBag aria-hidden="true" />} onClick={onOpenShop} data-testid="open-shop">
+      {t("shop.open")}
+    </UIButton>
   );
 };
 
@@ -287,7 +277,7 @@ export const CoinsModal: React.FC<CoinsModalProps> = ({ isOpen, onClose, learner
           <UIButton variant="secondary" size="sm" onClick={onClose}>
             {t("common.close")}
           </UIButton>
-          {onOpenShop ? <OpenShopButton learner={learner} onOpenShop={onOpenShop} /> : null}
+          {onOpenShop ? <OpenShopButton onOpenShop={onOpenShop} /> : null}
         </div>
       }
     >

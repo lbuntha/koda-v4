@@ -26,8 +26,7 @@ const readSeen = (learner: string): Set<string> => {
 };
 
 /**
- * Pictures, frames and banners this child could buy now: for sale to them, not owned, within their coins.
- * `items` must include collections' pictures (`useShopItems`); the catalogue's own list does not.
+ * What this child could buy now: for sale to them, not owned, within their coins.
  */
 export function affordable(learner: string, age: number | undefined, items: readonly ShopItem[]): ShopItem[] {
   const shop = ShopAPI.current();

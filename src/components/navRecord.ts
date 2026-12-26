@@ -57,21 +57,21 @@ export const withCounts = <T extends string | null | undefined>(
 export const MOBILE_TABS = ["home", "game", "family-billing", "settings"] as const;
 
 /**
- * A learner's four places — Home, Learn, Collections, Friends — on the phone
- * bar and the laptop rail alike. Profile and Settings are behind the profile
- * card, which is where a child expects "me" to be.
+ * A learner's three places — Home, Learn, Friends — on the phone bar and the
+ * laptop rail alike. Profile (their badges too) and Settings are behind the
+ * profile card, which is where a child expects "me" to be.
  */
-export const LEARNER_TABS = ["home", "game", "collections", "friends"] as const;
+export const LEARNER_TABS = ["home", "game", "friends"] as const;
 
 /**
- * A learner's rail: the four, in their order, whatever order the menu record
+ * A learner's rail: the three, in their order, whatever order the menu record
  * keeps — and named in the app's own words (`nav.<id>`, in the language on
  * screen), since these are the product's fixed places rather than an
  * operator's menu. An operator's renamed row still names it for adults.
  */
 /**
  * Laptop and tablet have room for more: the weekly Leaderboard and the
- * learner's own Activities. A phone's bar keeps the four — CSS drops these tabs
+ * learner's own Activities. A phone's bar keeps the three — CSS drops these tabs
  * below `sm` (see index.css); the phone reaches Activities from its card on
  * Home and the Leaderboard from Friends.
  */
@@ -93,12 +93,12 @@ export const withoutLeaderboardBesideFriends = (items: NavItemConfig[]): NavItem
   items.some((item) => item.id === "friends") ? items.filter((item) => item.id !== "leaderboard") : items;
 
 /**
- * Entries that are now categories inside Learn rather than pages of their own.
+ * Entries that are now part of another page: books and tracing inside Learn, badges on Profile.
  *
  * The server prunes them on boot; this drops them from a menu cached before
  * that boot, so an offline device never shows a row that leads nowhere.
  */
-const FOLDED_INTO_LEARN = new Set(["library", "trace"]);
+const FOLDED = new Set(["library", "trace", "collections"]);
 
 export interface TabSplit {
   /** Drawn as tabs, in `MOBILE_TABS` order. */
@@ -202,7 +202,7 @@ export const useNavItems = (): NavItemConfig[] => {
     }))
     // Not presentation: an entry with nothing behind it leads to an empty page,
     // so it is dropped however the record words it.
-    .filter((item) => !FOLDED_INTO_LEARN.has(item.id))
+    .filter((item) => !FOLDED.has(item.id))
     .filter((item) => item.id !== "family-billing" || (session?.familyId && known && can("family:update")))
     // Activities is the learner's own record: only a learner session has one to show.
     .filter((item) => item.id !== "activities" || Boolean(session?.learnerId))

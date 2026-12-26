@@ -16,10 +16,10 @@ vi.mock("../../lib/badgeFigures", () => ({
   useBadgeFigures: () => ({ xp: 120, longestStreak: 4, starsEarned: 20 }),
 }));
 
-const { CollectionsPage } = await import("./CollectionsPage");
+const { BadgeShelf } = await import("./BadgeShelf");
 
-describe("Collections", () => {
-  beforeEach(() => render(<CollectionsPage />));
+describe("Badges on Profile", () => {
+  beforeEach(() => render(<BadgeShelf />));
 
   it("says how many are collected", () => {
     expect(screen.getByText("1 of 3 collected")).toBeTruthy();

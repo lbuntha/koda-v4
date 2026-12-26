@@ -5,7 +5,6 @@ import { activeLearnerId } from "../lib/learning/learningLog";
 import { CoinsModal } from "./account/CoinsModal";
 import { ShopAPI, useShop } from "../lib/shop";
 import { useShopNews } from "../lib/shopNews";
-import { useShareOffers } from "../lib/shopShares";
 import { UIRewardIcon } from "./ui/UIRewardIcon";
 import { UserProgress } from "../types";
 import { playSound } from "../utils/audio";
@@ -77,9 +76,8 @@ export const AppNav: React.FC<AppNavProps> = ({
   const shopOpen = useShop().enabled;
   const shopLearner = session?.learnerId && coinsOn && shopOpen ? session.learnerId : null;
   const shopNews = useShopNews(shopLearner, session?.learnerBirthYear ? new Date().getFullYear() - session.learnerBirthYear : undefined);
-  const shareOffers = useShareOffers(shopLearner);
-  /** Something new in reach, or a buddy's share waiting: the chip gets a dot until the Shop is opened. */
-  const shopDot = Boolean(shopLearner) && (shopNews.fresh || shareOffers.size > 0);
+  /** Something new in reach: the chip gets a dot until the Shop is opened. */
+  const shopDot = Boolean(shopLearner) && shopNews.fresh;
   const streak = useStreak(userProgress);
   const items = useNavItems();
   const { t } = useT();

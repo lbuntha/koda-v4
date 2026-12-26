@@ -74,7 +74,7 @@ export function useWorldPanels(onOpenTab: (tab: TabId) => void): RoomPanel[] {
         return (
           <div className="space-y-3">
             <CoinsView learner={learner} onOpenShop={toShop} look="glass" />
-            {toShop && <OpenShopButton learner={learner} onOpenShop={toShop} look="glass" />}
+            {toShop && <OpenShopButton onOpenShop={toShop} look="glass" />}
           </div>
         );
       },

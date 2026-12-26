@@ -5,18 +5,14 @@ import { useBadgeFigures } from "../../lib/badgeFigures";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { UIButton, UIModal, UIRewardProgress } from "../ui";
-import { BadgeCategoryTabs, BadgeCharacterLabel, BadgeIcon, type BadgeCategory } from "../account/BadgeVisuals";
-import { ChildPageTitle } from "../learn/ChildLearning";
+import { BadgeCategoryTabs, BadgeCharacterLabel, BadgeIcon, type BadgeCategory } from "./BadgeVisuals";
 
 /**
- * Collections — every badge the family set up, as things to collect.
- *
- * The pictures are the Art library's (a badge rule names `art:<id>`), so the
- * owner adds a collectible by drawing it and making a rule in Admin → Badges.
- * Collected ones come first in full colour; the rest wait as soft shapes with
- * how far along the learner is, because a goal nobody can see is not a goal.
+ * A learner's badges, on their Profile: collected ones first in full colour, the
+ * rest as soft shapes with how far along they are, because a goal nobody can see
+ * is not a goal. The owner makes the rules in Admin → Badges.
  */
-export const CollectionsPage: React.FC = () => {
+export const BadgeShelf: React.FC = () => {
   const { t } = useT();
   const rules = useBadges();
   const figures = useBadgeFigures();
@@ -27,9 +23,9 @@ export const CollectionsPage: React.FC = () => {
   const definition = (rule: BadgeRule) => rule.description || t(`stats.amount.${rule.metric}`, { count: rule.threshold });
 
   return (
-    <div className="w-full animate-fadeIn pb-6">
+    <section className={`${themeSystem.card("default")} ${themeSystem.spacing.card}`} data-testid="badge-shelf">
       <header className="space-y-2">
-        <ChildPageTitle inBar>{t("collections.title")}</ChildPageTitle>
+        <h2 className="text-lg font-bold text-ink">{t("collections.title")}</h2>
         <BadgeCategoryTabs value={category} onChange={setCategory} />
         <p className="text-sm text-muted sm:text-base">
           {t("collections.count", { earned: formatNumber(earned), total: formatNumber(shelf.length) })}
@@ -37,7 +33,7 @@ export const CollectionsPage: React.FC = () => {
       </header>
 
       {shelf.length === 0 && <p className="mt-4 text-sm text-muted">{t("collections.emptyCategory")}</p>}
-      <ul className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+      <ul className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4">
         {shelf.map(({ rule, earned: have, standing }) => {
           const art = (
             <span className={`grid size-20 place-items-center sm:size-24 ${have ? "" : "opacity-40 grayscale"}`}>
@@ -100,6 +96,6 @@ export const CollectionsPage: React.FC = () => {
           </div>
         )}
       </UIModal>
-    </div>
+    </section>
   );
 };

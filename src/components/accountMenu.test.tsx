@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { accountAvatarSeed, accountName, accountType } from "./AccountMenu";
+import { accountName, accountType } from "./AccountMenu";
+import { accountAvatarSeed } from "../lib/myPicture";
 import type { Session } from "../lib/sync/session";
 
 /**

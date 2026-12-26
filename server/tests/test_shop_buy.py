@@ -65,30 +65,16 @@ async def test_no_device_writes_the_shop_record_and_no_child_buys_for_another(cl
     assert (await buy(client, auth(parent), stranger, "frame-violet")).status_code == 404
 
 
-async def test_a_collection_picture_uses_its_price(client, signup_body, db):
+async def test_pictures_are_no_longer_sold_even_from_an_older_catalogue(client, signup_body, db):
     _, mia, child = await family_with_child(client, signup_body)
     await rich(client, child, mia)
-    await db.art_images.insert_one({"id": "lab-robot", "category": "shop-wonder-lab-friends"})
-    await db.defaults.insert_one(
-        {
-            "_id": "shop",
-            "value": {
-                "collections": [
-                    {
-                        "id": "c",
-                        "category": "shop-wonder-lab-friends",
-                        "kind": "avatar",
-                        "price": 150,
-                        "pictures": {"lab-robot": {"price": 120}},
-                    },
-                ]
-            },
-        }
-    )
-    r = await buy(client, auth(child), mia, "art:lab-robot")
-    assert r.status_code == 200 and r.json()["price"] == 120
-    # A saved rule without items still sells the shipped ones.
-    assert (await buy(client, auth(child), mia, "frame-emerald")).status_code == 200
+    await db.art_images.insert_one({"id": "lab-robot", "category": "lab"})
+    await db.defaults.insert_one({"_id": "shop", "value": {
+        "collections": [{"id": "c", "category": "lab", "kind": "avatar", "price": 150}],
+        "items": [{"id": "banner-fishing", "kind": "banner", "price": 300, "value": "fishing"}],
+    }})
+    for item in ("art:lab-robot", "banner-fishing"):
+        assert (await buy(client, auth(child), mia, item)).json()["error"]["code"] == "not_for_sale"
 
 
 async def test_no_freeze_for_sale_while_streaks_are_off(client, signup_body, db):

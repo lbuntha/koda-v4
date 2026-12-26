@@ -13,7 +13,6 @@ import { SharedArtStore } from "../../lib/sharedArtStore";
 import { ArtStore } from "../../lib/sync/artStore";
 import { useSession } from "../../lib/sync";
 import { CoinLedger } from "../../lib/coinLedger";
-import { ShopAPI, subscribeShopAndCoins, wornItem } from "../../lib/shop";
 import { UIButton, UIModal } from "../ui";
 
 const HERO_ID = "home-hero";
@@ -25,53 +24,22 @@ const THEMES = [
   { id: "stargazing", level: 8, image: stargazing },
 ] as const;
 
-/** A shipped banner theme's picture, for the shop to show what it sells. */
-export const bannerThemeImage = (id: string): string | undefined => THEMES.find((t) => t.id === id)?.image;
-
 /** The theme a level has reached: the last one unlocked. */
 const themeFor = (level: number) => THEMES.filter((theme) => theme.level <= level).at(-1) ?? THEMES[0];
 
-/** Whether the child bought a banner item that shows this theme. */
-const ownsTheme = (learner: string | undefined, id: string): boolean =>
-  Boolean(learner) &&
-  ShopAPI.current().items.some((it) => it.kind === "banner" && it.value === id && CoinLedger.bought(learner!, it.id) > 0);
-
-/**
- * A theme the child picked in the Banner collection is kept in the same "banner"
- * slot as a bought one, as `theme:<id>`, so it follows them to every device and
- * the newest choice of either kind wins.
- */
+/** A theme the child picked is kept in the "banner" slot as `theme:<id>`, so it follows them to every device. */
 const THEME_PICK = "theme:";
 
-/** Whether a theme is the child's to show: reached by level, or bought. */
-const themeOpen = (learner: string | undefined, theme: (typeof THEMES)[number], level: number): boolean =>
-  theme.level <= level || ownsTheme(learner, theme.id);
-
-/**
- * The banner the signed-in child chose: a theme they unlocked and picked, a theme
- * they bought, or an art asset the owner sells. Empty when they never chose one.
- */
-function useWornBanner(level: number): { theme?: (typeof THEMES)[number]; art?: string } {
+/** The theme the signed-in child picked, if their level has reached it. */
+function usePickedTheme(level: number): (typeof THEMES)[number] | undefined {
   const learner = useSession()?.learnerId;
-  // One string per paint: the picked theme, or the worn shop item's id. A coin earned
-  // mid-lesson leaves it the same, so the banner does not repaint for it.
-  const worn = useSyncExternalStore(
-    subscribeShopAndCoins,
-    () => {
-      if (!learner) return "";
-      const picked = CoinLedger.equipped(learner).banner?.id ?? "";
-      return picked.startsWith(THEME_PICK) ? picked : (wornItem(learner, "banner")?.id ?? "");
-    },
+  // One string per paint, so a coin earned mid-lesson does not repaint the banner.
+  const picked = useSyncExternalStore(
+    CoinLedger.subscribe,
+    () => (learner ? (CoinLedger.equipped(learner).banner?.id ?? "") : ""),
     () => "",
   );
-  if (worn.startsWith(THEME_PICK)) {
-    const theme = THEMES.find((t) => THEME_PICK + t.id === worn);
-    return theme && themeOpen(learner, theme, level) ? { theme } : {};
-  }
-  const item = worn ? ShopAPI.item(worn) : undefined;
-  if (!item) return {};
-  const theme = THEMES.find((t) => t.id === item.value);
-  return theme ? { theme } : { art: item.value };
+  return THEMES.find((t) => THEME_PICK + t.id === picked && t.level <= level);
 }
 
 /**
@@ -80,13 +48,12 @@ function useWornBanner(level: number): { theme?: (typeof THEMES)[number]; art?: 
  * Null while there is no art to show.
  */
 export function HomeHeroArt({ level, className = "child-home-hero-art" }: { level: number; className?: string }) {
-  const worn = useWornBanner(level);
+  const picked = usePickedTheme(level);
   const hasArt = useHasArt(HERO_ID);
   const sharedArt = SharedArtStore.get(HERO_ID);
   const customArt = ArtStore.get(HERO_ID) || (sharedArt && sharedArt.markup.trim() !== PLACEHOLDER_MARKUP);
   // A banner the child chose wins over the level's theme and the owner's picture.
-  if (worn.art) return <SvgAsset id={worn.art} size="100%" cover untitled className={className} />;
-  if (worn.theme) return <img src={worn.theme.image} className={className} alt="" width={2040} height={680} decoding="async" />;
+  if (picked) return <img src={picked.image} className={className} alt="" width={2040} height={680} decoding="async" />;
   if (!hasArt) return null;
   return customArt ? (
     <SvgAsset id={HERO_ID} size="100%" cover untitled className={className} />
@@ -107,9 +74,9 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting, onOpenKodaRo
   const { t, language } = useT();
   const [collectionOpen, setCollectionOpen] = useState(false);
   const learner = useSession()?.learnerId;
-  const worn = useWornBanner(level);
+  const picked = usePickedTheme(level);
   const reached = themeFor(level);
-  const active = worn.theme ?? reached;
+  const active = picked ?? reached;
   const next = THEMES.find((theme) => theme.level > reached.level);
   const themeName = (id: (typeof THEMES)[number]["id"]) => t(`childLearning.banner.themes.${id}`);
   const hasArt = useHasArt(HERO_ID);
@@ -145,7 +112,7 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting, onOpenKodaRo
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="space-y-0.5">
-          {((hasArt && !customArt) || worn.theme) && <p className="text-sm font-semibold text-ink">{themeName(active.id)}</p>}
+          {((hasArt && !customArt) || picked) && <p className="text-sm font-semibold text-ink">{themeName(active.id)}</p>}
           <p className="text-xs text-muted">
             {next ? t("childLearning.banner.next", {
               theme: themeName(next.id),
@@ -169,8 +136,8 @@ export function ChildHomeHero({ level, mascot, mascotRef, greeting, onOpenKodaRo
       <UIModal isOpen={collectionOpen} onClose={() => setCollectionOpen(false)} title={t("childLearning.banner.collection")}>
         <ul className="grid grid-cols-2 gap-2 sm:gap-3">
           {THEMES.map((theme) => {
-            const locked = !themeOpen(learner, theme, reached.level);
-            const current = worn.art ? false : worn.theme ? theme.id === worn.theme.id : hasArt && !customArt && theme.id === active.id;
+            const locked = theme.level > reached.level;
+            const current = picked ? theme.id === picked.id : hasArt && !customArt && theme.id === active.id;
             // An unlocked banner the child is not showing: tap it to put it on Home.
             const canPick = Boolean(learner) && !locked && !current;
             const card = (

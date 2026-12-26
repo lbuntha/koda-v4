@@ -27,6 +27,8 @@ import {
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { UIAvatar, UIBadge, UIButton, UIRewardProgress, UISectionHeader, UIModal, UIArtIcon } from "../ui";
+import { saveMyPicture, useMyPicture } from "../../lib/myPicture";
+import { BadgeShelf } from "./BadgeShelf";
 import { ProfileEditModal } from "./ProfileEditModal";
 import { ChangePasswordCard } from "./ChangePasswordCard";
 
@@ -181,6 +183,7 @@ const ProfileProgress: React.FC<{ stats: ProfileStats }> = ({ stats }) => {
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const session = useSession();
+  const picture = useMyPicture();
   const preferredGrade = useLearningGrade(session?.learnerId);
   const { can } = usePermissions();
   const { t, tNodes } = useT();
@@ -232,7 +235,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   if (!session) return null;
 
   const name = displayNameOf(session);
-  const seed = session.avatarSeed ?? session.learnerId ?? session.userId ?? session.deviceId;
   const joined = monthYear(session.joinedAt);
   // Read, never computed. `EMPTY_STATS` covers the moment before the row
   // arrives and a device with no connection to fetch it.
@@ -245,7 +247,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const saveProfile = async (patch: { displayName: string; avatarSeed: string }) => {
     setError(null);
     try {
-      await SessionAPI.updateProfile(patch);
+      if (session.learnerId) await saveMyPicture(patch.avatarSeed);
+      await SessionAPI.updateProfile(session.learnerId ? { displayName: patch.displayName } : patch);
       playSound("pop");
     } catch (err) {
       const problem = err as ApiError;
@@ -291,7 +294,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       {/* ---------------------------------------------------------------- */}
       <section className="relative flex h-48 items-center justify-center overflow-hidden rounded-2xl border-2 border-line bg-surface-muted sm:h-64">
         <div className="h-28 w-28 overflow-hidden rounded-3xl border-2 border-line bg-surface shadow-sm sm:h-36 sm:w-36">
-          <UIAvatar name={name} seed={seed} size="fill" decorative />
+          <UIAvatar name={name} seed={picture} size="fill" decorative />
         </div>
         <button
           type="button"
@@ -327,6 +330,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       )}
 
       {isLearner && <ProfileProgress stats={figures} />}
+
+      {isLearner && <BadgeShelf />}
 
       {isParent && (
         <section className={themeSystem.card("default", `${themeSystem.spacing.card} space-y-4`)}>
@@ -531,7 +536,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       <ProfileEditModal
         isOpen={editOpen}
         currentName={name}
-        currentSeed={session.avatarSeed}
+        currentSeed={picture}
         nameLabel={audience === "child" ? t("profile.editModal.yourName") : t("profile.editModal.displayName")}
         onClose={() => setEditOpen(false)}
         onSave={saveProfile}

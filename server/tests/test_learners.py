@@ -37,14 +37,17 @@ async def test_parent_creates_child_and_one_time_join_code(client, db, signup_bo
     assert me.json()["learnerId"] == learner["id"]
     assert me.json()["avatarSeed"] == learner["avatarSeed"]
 
+    # A child's picture is their 3D character, so nothing else can be set as one.
+    assert learner["avatarSeed"] == "koda:bear"
     changed_avatar = await client.patch(
         "/auth/me/avatar",
         headers={"Authorization": f"Bearer {child['accessToken']}"},
         json={"avatarSeed": "a_mias_choice_123"},
     )
     assert changed_avatar.status_code == 200, changed_avatar.text
+    assert changed_avatar.json()["avatarSeed"] == "koda:bear"
     saved_learner = await db.learners.find_one({"_id": learner["id"]})
-    assert saved_learner["avatarSeed"] == "a_mias_choice_123"
+    assert saved_learner["avatarSeed"] == "koda:bear"
 
     refreshed_child = await client.post(
         f"/auth/switch/{learner['id']}",
@@ -150,3 +153,19 @@ async def test_a_parent_is_not_made_into_a_learner(client, signup_body):
 
     assert (await client.get("/auth/me", headers=auth)).json()["learnerId"] is None
     assert (await client.get("/learners", headers=auth)).json()["learners"] == []
+
+
+async def test_older_profiles_get_their_character_as_picture_once(db):
+    from app.repos import learners
+
+    await db.learners.insert_many([
+        {"_id": "l_fox", "familyId": "f", "avatarSeed": "art:lab-robot"},
+        {"_id": "l_new", "familyId": "f", "avatarSeed": "a_random"},
+        {"_id": "l_owl", "familyId": "f", "avatarSeed": "koda:owl"},
+    ])
+    await db.docs.insert_one({"kind": "companion", "key": "l_fox", "familyId": "f", "deletedAt": None, "body": {"avatar": "fox"}})
+    assert await learners.adopt_character_pictures(db) == 2
+    assert await learners.adopt_character_pictures(db) == 0
+    rows = {row["_id"]: row async for row in db.learners.find()}
+    assert [rows[key]["avatarSeed"] for key in ("l_fox", "l_new", "l_owl")] == ["koda:fox", "koda:bear", "koda:owl"]
+    assert rows["l_fox"]["oldAvatarSeed"] == "art:lab-robot"

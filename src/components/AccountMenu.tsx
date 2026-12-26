@@ -17,6 +17,7 @@ import {
 import { themeSystem } from "../lib/themeSystem";
 import { ApiError, SessionAPI, type Session, useSession } from "../lib/sync";
 import { useWornItem } from "../lib/shop";
+import { accountAvatarSeed, saveMyPicture, useMyPicture } from "../lib/myPicture";
 import { AvatarPickerModal } from "./account/AvatarPickerModal";
 import { PinPrompt } from "./account/PinPrompt";
 import { startInstall, useInstallKind } from "../lib/install";
@@ -56,9 +57,6 @@ export const accountType = (account: Session): string => {
 export const accountName = (account: Session): string =>
   account.learnerName ?? account.displayName ?? accountType(account);
 
-/** Pass the stored choice through so `art:*` avatars are rendered by Art. */
-export const accountAvatarSeed = (account: Session): string =>
-  account.avatarSeed ?? account.learnerId ?? account.userId ?? account.deviceId;
 
 export const accountContext = (account: Session): string =>
   account.familyName ?? (account.platformRole && account.platformRole !== "none" ? translate("account.platformAccount") : "");
@@ -156,6 +154,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   const session = useSession();
   // A frame bought in the coin shop rings the child's own avatar.
   const wornFrame = useWornItem(session?.learnerId, "frame");
+  const picture = useMyPicture();
   const accounts = SessionAPI.accounts();
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const [avatarOpen, setAvatarOpen] = React.useState(false);
@@ -176,7 +175,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
         ...accountLines(session),
         ...(roleLine ? { role: roleLine } : {}),
         initials: initialsFor(session.learnerName ?? session.email),
-        avatarSeed: accountAvatarSeed(session),
+        avatarSeed: picture,
       }
     : profile;
 
@@ -257,7 +256,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                     icon={
                       <UIAvatar
                         name={accountName(session)}
-                        seed={accountAvatarSeed(session)}
+                        seed={picture}
                         size="xs"
                         decorative
                       />
@@ -448,7 +447,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                       <span className={l.accountAvatar}>
                         <UIAvatar
                           name={accountName(session)}
-                          seed={accountAvatarSeed(session)}
+                          seed={picture}
                           size="fill"
                           decorative
                         />
@@ -594,11 +593,9 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
       />
       <AvatarPickerModal
         isOpen={avatarOpen}
-        currentSeed={session?.avatarSeed}
+        currentSeed={picture}
         onClose={() => setAvatarOpen(false)}
-        onSave={async (seed) => {
-          await SessionAPI.updateAvatar(seed);
-        }}
+        onSave={saveMyPicture}
       />
     </>
   );

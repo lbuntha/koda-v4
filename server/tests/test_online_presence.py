@@ -94,7 +94,7 @@ async def test_only_mutually_opted_in_buddies_see_approved_identity_and_activity
     await update(a, ag, 2, "entered", place="school")
     entered = (await guests(client, b, bg))[0]
     assert (entered["id"], entered["state"], entered["nickname"]) == (relationship["relationshipId"], "entered", "Mango")
-    assert entered["avatarSeed"].startswith("a_")
+    assert entered["avatarSeed"] == "koda:bear"
 
     await update(a, ag, 3, "online")
     generic = (await guests(client, b, bg))[0]

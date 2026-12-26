@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { HOUSE_PARTS, HOUSE_ROOM_IDS, builtRooms, missingFor } from "./houseParts";
-import { allItems, SHOP_DEFAULTS } from "./shop";
+import { SHOP_DEFAULTS, useShopItems } from "./shop";
 
 describe("the rooms of a house", () => {
   it("starts with the bedroom and stands in building order", () => {
@@ -24,6 +25,6 @@ describe("the rooms of a house", () => {
   });
   it("is built at the house, never on a shop shelf", () => {
     expect(SHOP_DEFAULTS.items.some((it) => it.kind === "house")).toBe(true);
-    expect(allItems(SHOP_DEFAULTS, []).some((it) => it.kind === "house")).toBe(false);
+    expect(renderHook(() => useShopItems()).result.current.some((it) => it.kind === "house")).toBe(false);
   });
 });

@@ -2,10 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 
 const session = { learnerId: "mia", learnerBirthYear: new Date().getFullYear() - 8, avatarSeed: "s" };
-const updateAvatar = vi.fn(async (_seed: string) => {});
 vi.mock("../../lib/sync", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../lib/sync")>();
-  return { ...actual, useSession: () => session, SessionAPI: { ...actual.SessionAPI, updateAvatar: (s: string) => updateAvatar(s) } };
+  return { ...actual, useSession: () => session };
 });
 
 vi.mock("../../lib/sync/session", async (orig) => ({ ...(await orig<object>()), accessToken: async () => "t" }));
@@ -22,13 +21,11 @@ import { applyDoc } from "../../lib/sync/apply";
 import { shopServer } from "../../lib/shopTestServer";
 import { CoinsAPI } from "../../lib/coins";
 import { ShopAPI, freezesHeld, wornItem } from "../../lib/shop";
-import { artAvatarSeed } from "../../lib/avatar";
 
 beforeEach(() => {
   localStorage.clear();
   CoinsAPI.reset();
   ShopAPI.reset();
-  updateAvatar.mockClear();
   shopServer.offline = false;
   shopServer.lastBuy = null;
 });
@@ -73,7 +70,7 @@ describe("the shop page", () => {
     CoinLedger.earn("mia", { coins: 300, why: "test" });
     render(<ShopPage />);
     expect(screen.getByTestId("shop-balance").textContent).toContain("300");
-    for (const h of ["Streak freeze", "Avatar frames", "Home banners"]) expect(screen.getByRole("heading", { name: h })).toBeTruthy();
+    for (const h of ["Streak freeze", "Avatar frames", "Scooters"]) expect(screen.getByRole("heading", { name: h })).toBeTruthy();
     // Frames show two rows first; the fifth (rainbow) is behind "See more".
     expect(screen.queryByTestId("shop-item-frame-rainbow")).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: "See more (1)" })[0]);
@@ -119,53 +116,6 @@ it("only reports the public shop while browsing the shop tab", () => {
   expect(onPublicViewChange).toHaveBeenLastCalledWith(true);
   fireEvent.click(screen.getByRole("tab", { name: /My things/ }));
   expect(onPublicViewChange).toHaveBeenLastCalledWith(false);
-});
-
-describe("a collection in the shop", () => {
-  it("shows the collection with how many are collected", async () => {
-    CoinLedger.earn("mia", { coins: 300, why: "test" });
-    ShopAPI.addCollection({ category: "achievement-critters", kind: "avatar", price: 200, names: { en: "Little critters" } });
-    render(<ShopPage />);
-    const col = ShopAPI.current().collections[0];
-    const section = screen.getByTestId(`shop-collection-${col.id}`);
-    expect(within(section).getByRole("heading", { name: "Little critters" })).toBeTruthy();
-    expect(within(section).getByText(/^0\/\d+ collected$/)).toBeTruthy();
-    const first = within(section).getAllByRole("listitem")[0];
-    fireEvent.click(within(first).getByRole("button"));
-    fireEvent.click(screen.getByTestId("shop-confirm"));
-    await settle();
-    expect(CoinLedger.balance("mia")).toBe(100);
-    expect(within(screen.getByTestId(`shop-collection-${col.id}`)).getByText(/^1\/\d+ collected$/)).toBeTruthy();
-  });
-});
-
-describe("an avatar in My things", () => {
-  it("says Using only while it is the profile picture", async () => {
-    CoinLedger.earn("mia", { coins: 300, why: "test" });
-    ShopAPI.addCollection({ category: "achievement-critters", kind: "avatar", price: 200, names: { en: "Little critters" } });
-    const view = render(<ShopPage />);
-    const col = ShopAPI.current().collections[0];
-    const first = within(screen.getByTestId(`shop-collection-${col.id}`)).getAllByRole("listitem")[0];
-    fireEvent.click(within(first).getByRole("button"));
-    fireEvent.click(screen.getByTestId("shop-confirm"));
-    await settle();
-    fireEvent.click(screen.getByRole("tab", { name: /My things/ }));
-    const card = () => document.querySelector<HTMLElement>('[data-testid^="mine-item-art:"]')!;
-    const artId = card().dataset.testid!.replace("mine-item-art:", "");
-
-    // Wearing it in the shop makes it the profile picture.
-    fireEvent.click(within(card()).getByRole("button", { name: "Use" }));
-    expect(updateAvatar).toHaveBeenCalledWith(artAvatarSeed(artId));
-    session.avatarSeed = artAvatarSeed(artId);
-    view.rerender(<ShopPage />);
-    expect(within(card()).getByRole("button", { name: "Using" })).toBeTruthy();
-
-    // The child picks another picture outside the shop: this one is free to use again.
-    session.avatarSeed = "fox-7";
-    view.rerender(<ShopPage />);
-    expect(within(card()).getByRole("button", { name: "Use" })).toBeTruthy();
-    session.avatarSeed = "s";
-  });
 });
 
 it("lets a child with zero coins mix and undo previews without saving or spending", () => {

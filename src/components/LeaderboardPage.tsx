@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronLeft, Copy, Crown, Globe2, Link2, LockKeyhole, Pencil, Plus, RefreshCw, Search, ShieldCheck, Shuffle, UserRoundPlus, Users } from "lucide-react";
 
 import { SvgAsset } from "../assets/svg";
-import { artAvatarId, artAvatarSeed } from "../lib/avatar";
 import {
   Buddy,
   BuddyInvite,
@@ -38,24 +37,6 @@ interface LearnerChoice {
   displayName: string;
   avatarSeed: string;
 }
-
-type LeaderboardAvatarArt = "avatar-fox" | "avatar-mango" | "avatar-penguin" | "avatar-comet" | "avatar-otter";
-
-const avatarArtFor = (name: string): LeaderboardAvatarArt | undefined => {
-  const normalized = name.toLocaleLowerCase();
-  if (normalized.includes("fox")) return "avatar-fox";
-  if (normalized.includes("mango")) return "avatar-mango";
-  if (normalized.includes("penguin") || normalized.includes("ngi")) return "avatar-penguin";
-  if (normalized.includes("comet") || normalized.includes("blue")) return "avatar-comet";
-  if (normalized.includes("otter")) return "avatar-otter";
-  return undefined;
-};
-
-const leaderboardAvatarSeed = (name: string, stored?: string | null): string | undefined => {
-  if (artAvatarId(stored ?? undefined)) return stored ?? undefined;
-  const fallback = avatarArtFor(name);
-  return fallback ? artAvatarSeed(fallback) : stored ?? undefined;
-};
 
 const codePattern = /^KODA-[A-HJ-NP-Z2-9]{6}$/i;
 
@@ -98,7 +79,7 @@ const Podium: React.FC<{ rows: readonly LeaderboardRow[] }> = ({ rows }) => (
               <Crown className="size-3.5" aria-hidden="true" />
             </span>
             <div className={`rounded-full ${row.isYou ? "ring-4 ring-violet-300 dark:ring-violet-700" : ""}`}>
-              <UIAvatar name={row.nickname} seed={leaderboardAvatarSeed(row.nickname, row.avatarSeed)} size={rank === 1 ? "lg" : "md"} decorative />
+              <UIAvatar name={row.nickname} seed={row.avatarSeed ?? undefined} size={rank === 1 ? "lg" : "md"} decorative />
             </div>
           </div>
           <p className="mt-2 w-full truncate text-sm font-bold text-ink">{row.isYou ? translate("leaderboard.you") : row.nickname}</p>
@@ -120,7 +101,7 @@ const RankRow: React.FC<{ row: LeaderboardRow }> = ({ row }) => (
     <span className="w-7 shrink-0 text-center text-sm font-bold tabular-nums text-muted" aria-label={translate("leaderboard.rankRank", { rank: row.rank })}>
       {row.rank}
     </span>
-    <UIAvatar name={row.nickname} seed={leaderboardAvatarSeed(row.nickname, row.avatarSeed)} size="sm" decorative />
+    <UIAvatar name={row.nickname} seed={row.avatarSeed ?? undefined} size="sm" decorative />
     <div className="min-w-0 flex-1">
       <p className="truncate font-bold text-ink">{row.isYou ? translate("leaderboard.you") : row.nickname}</p>
       {row.isYou && <p className="truncate text-xs font-semibold text-violet-700 dark:text-violet-300">{row.nickname}</p>}
@@ -510,7 +491,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ lifetimeXp = 0
               )}
               {filteredBuddies.length ? filteredBuddies.map((buddy) => (
                 <div key={buddy.relationshipId} className="flex items-center gap-3 rounded-2xl border border-line p-3">
-                  <UIAvatar name={buddy.nickname ?? translate("leaderboard.privateBuddy")} seed={leaderboardAvatarSeed(buddy.nickname ?? "", buddy.avatarSeed)} size="sm" decorative />
+                  <UIAvatar name={buddy.nickname ?? translate("leaderboard.privateBuddy")} seed={buddy.avatarSeed ?? undefined} size="sm" decorative />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-black text-ink">{buddy.nickname ?? translate("leaderboard.privateBuddy")}</p>
                     <p className="text-xs text-muted">{buddy.sharingEnabled ? translate("leaderboard.sharingLeaderboard") : translate("leaderboard.leaderboardHidden")}</p>

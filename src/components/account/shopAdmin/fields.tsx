@@ -56,8 +56,8 @@ export function ShopPageTop({ title, subtitle, onBack, action }: { title: ReactN
   );
 }
 
-/** Search box, then sort (and an optional filter) beside it; wraps under on a phone. */
-export function ShopToolbar<S extends string, F extends string = never>({
+/** Search box, then sort beside it; wraps under on a phone. */
+export function ShopToolbar<S extends string>({
   search,
   onSearch,
   searchLabel,
@@ -65,10 +65,6 @@ export function ShopToolbar<S extends string, F extends string = never>({
   sorts,
   onSort,
   sortLabel,
-  filter,
-  filters,
-  onFilter,
-  filterLabel,
   action,
 }: {
   search: string;
@@ -78,25 +74,12 @@ export function ShopToolbar<S extends string, F extends string = never>({
   sorts: readonly S[];
   onSort: (v: S) => void;
   sortLabel: (v: S) => string;
-  filter?: F;
-  filters?: readonly F[];
-  onFilter?: (v: F) => void;
-  filterLabel?: (v: F) => string;
   action?: ReactNode;
 }) {
   const { t } = useT();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <UISearchInput size="sm" className="min-w-40 flex-1" label={searchLabel} value={search} onChange={(e) => onSearch(e.currentTarget.value)} />
-      {filters && filter !== undefined && onFilter && filterLabel ? (
-        <UISelect aria-label={t("admin.shop.show")} value={filter} onChange={(e) => onFilter(e.currentTarget.value as F)} className="!w-auto !py-1.5 text-xs">
-          {filters.map((f) => (
-            <option key={f} value={f}>
-              {filterLabel(f)}
-            </option>
-          ))}
-        </UISelect>
-      ) : null}
       <UISelect aria-label={t("admin.shop.sortBy")} value={sort} onChange={(e) => onSort(e.currentTarget.value as S)} className="!w-auto !py-1.5 text-xs">
         {sorts.map((s) => (
           <option key={s} value={s}>

@@ -27,6 +27,7 @@ from app.repos import city_cards as city_cards_repo
 from app.repos import daily_puzzles as daily_puzzles_repo
 from app.repos import defaults as defaults_repo
 from app.repos import khmer_path as khmer_path_repo
+from app.repos import learners as learners_repo
 from app.repos import library as library_repo
 from app.repos import menu as menu_repo
 from app.repos import music as music_repo
@@ -95,6 +96,7 @@ from app.routers import (
     voice_notes,
     whats_new,
 )
+from app.services import picture_refund
 from app.services.city_presence import CityPresence
 from app.services.house_visits import HouseVisits
 from app.settings import Settings, settings
@@ -234,6 +236,16 @@ async def _prepare(db) -> None:
     planned = sum(await _each(DEFAULT_PLANS, lambda plan: plans_repo.seed_default(db, plan)))
     if planned:
         log.info("seeded %s subscription plans", planned)
+
+    # A child's picture is their 3D character since 2026-12-26; older profiles get theirs once.
+    pictured = await learners_repo.adopt_character_pictures(db)
+    if pictured:
+        log.info("gave %s children their character as profile picture", pictured)
+
+    # Picture sets left the Shop: the coins paid for them go back, once per child.
+    children, coins = await picture_refund.refund_all(db)
+    if children:
+        log.info("gave %s children back %s coins for their Shop pictures", children, coins)
 
     # Scoring, the streak rule and the badges were family documents until they
     # became the deployment's. A family that had already tuned them keeps what

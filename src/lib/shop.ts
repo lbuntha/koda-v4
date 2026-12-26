@@ -4,8 +4,8 @@
  * Two halves, like the coin rule:
  *
  *   - **Kinds** (here, in code): what an item *does*. A streak freeze is used
- *     up; a banner, a frame or an avatar is kept and worn. Adding a kind later
- *     (album cards) is one entry in `KINDS` and one way to draw it.
+ *     up; a frame, clothes or a scooter is kept and worn. Adding a kind later
+ *     is one entry in `KINDS` and one way to draw it.
  *   - **The catalogue** (`ShopAPI`, a deployment rule): which items are for
  *     sale, at what price, under what name, for which ages. The owner edits it
  *     in Admin → Shop; these defaults ship with the app and work offline.
@@ -22,7 +22,7 @@ import { sanitiseStore, type StoreDesign } from "./storeDesign";
 import { KODA_AVATAR_IDS, type KodaAvatarId } from "./kodaAvatarIds";
 import { WEARABLES, isWearable, wearableStyle, type WearableStyle, wardrobeDefaults, type WardrobeCoins, type Wearable } from "./wardrobe";
 import { REWARDS_DEFAULTS, sanitiseRewards, type RewardsRule } from "./rewards";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CoinLedger, type BuyRefusal } from "./coinLedger";
 import { SyncEngine } from "./sync";
 import { ApiError, request } from "./sync/api";
@@ -31,9 +31,8 @@ import { SessionAPI, withFreshToken } from "./sync/session";
 import { CoinsAPI } from "./coins";
 import { saveDeploymentRule } from "./deploymentRules";
 import { setFreezeBank, streakOn } from "./streak";
-import { artLibrarySnapshot, useArtLibrary } from "../assets/svg/useArt";
 
-export type ShopKind = "companion" | "freeze" | "banner" | "frame" | "avatar" | "furniture" | "house" | "ride" | Wearable;
+export type ShopKind = "companion" | "freeze" | "frame" | "furniture" | "house" | "ride" | Wearable;
 
 type WearSlot = Exclude<ShopKind, "freeze" | "furniture" | "house">;
 
@@ -56,9 +55,7 @@ export const KINDS: Record<ShopKind, KindRule> = {
   /* Ridden in Koda City; the chosen one is the one Koda takes. */
   ride: { keep: true, slot: "ride" },
   freeze: { keep: false },
-  banner: { keep: true, slot: "banner" },
   frame: { keep: true, slot: "frame" },
-  avatar: { keep: true, slot: "avatar" },
   /* Kept and placed in the child's room (the toy box first), not worn. */
   furniture: { keep: true },
   /* A room of the child's house: built, not worn, and sold only at the house (never on a shop shelf). */
@@ -80,9 +77,6 @@ export const FURNITURE_ITEMS: ShopItem[] = ["khmer", "space"].flatMap((style) =>
 export const FRAME_COLOURS = ["violet", "sky", "rose", "emerald", "indigo", "rainbow"] as const;
 export type FrameColour = (typeof FRAME_COLOURS)[number];
 
-/** The Home banner pictures that ship with the app (see `ChildHomeHero`). */
-export const BANNER_THEMES = ["storybook", "fishing", "exploring", "stargazing"] as const;
-
 export interface ShopItem {
   access?: "free" | "paid";
   archived?: boolean;
@@ -93,8 +87,8 @@ export interface ShopItem {
   /** Coins. A freeze takes its price from the coin rule instead (Admin → Scoring → Streak). */
   price: number;
   /**
-   * What it shows: a banner theme id or an art asset id (banner), a frame
-   * colour (frame), an art asset id (avatar). Unused for a freeze.
+   * What it shows: a colour (frame, clothes, ride), a character id (companion),
+   * a room piece `shape:style` (furniture). Unused for a freeze.
    */
   value: string;
   /** Owner's own names; a shipped item is named by the app's translations. */
@@ -105,35 +99,6 @@ export interface ShopItem {
   hidden?: boolean;
   /** Added by the owner (can be deleted); shipped items can only be hidden. */
   custom?: boolean;
-  /** The Art collection this picture is sold from (`ShopCollection.id`). */
-  collection?: string;
-}
-
-/** One picture's own settings inside a collection. */
-export interface PictureSettings {
-  price?: number;
-  hidden?: boolean;
-  names?: { en?: string; km?: string };
-}
-
-/**
- * An Art category sold as a set: every picture filed under `category` on the
- * Art page is for sale, as an avatar or a Home banner, at `price` each. A
- * picture added to that category later is in the shop at once.
- */
-export interface ShopCollection {
-  id: string;
-  category: string;
-  kind: "avatar" | "banner";
-  price: number;
-  names?: { en?: string; km?: string };
-  ages?: [number, number];
-  hidden?: boolean;
-  /** Art id → that picture's own price, names, or hidden. */
-  pictures?: Record<string, PictureSettings>;
-  /** Coins the owner gives once for buying every picture in the set (1–1000). */
-  /** Coins paid once when a child owns `percent` of the set (50–100; unset = all of it). */
-  gift?: { coins: number; percent?: number };
 }
 
 export type WardrobeCollection = { id: string; names: { en: string; km: string }; hidden?: boolean };
@@ -171,9 +136,6 @@ export interface ShopConfig {
   /** The shop at all. Off: no Shop button, nothing to buy; owned things stay worn. */
   enabled: boolean;
   items: ShopItem[];
-  collections: ShopCollection[];
-  /** Children may share pictures they bought with buddies at a discount. */
-  share: { enabled: boolean };
   /** Parent rewards: Koda's list, on for Free and/or paid plans. */
   rewards: RewardsRule;
 }
@@ -187,9 +149,7 @@ export const isSingleItem = (item: ShopItem) => !isWearable(item.kind) && item.k
 export const SHOP_DEFAULTS: ShopConfig = {
   wardrobeCoins: wardrobeDefaults(),
   enabled: true,
-  share: { enabled: true },
   rewards: REWARDS_DEFAULTS,
-  collections: [],
   items: [
     { id: "streak-freeze", kind: "freeze", price: 50, value: "" },
     { id: "frame-violet", kind: "frame", price: 250, value: "violet" },
@@ -197,9 +157,6 @@ export const SHOP_DEFAULTS: ShopConfig = {
     { id: "frame-rose", kind: "frame", price: 250, value: "rose" },
     { id: "frame-emerald", kind: "frame", price: 250, value: "emerald" },
     { id: "frame-rainbow", kind: "frame", price: 400, value: "rainbow" },
-    { id: "banner-fishing", kind: "banner", price: 300, value: "fishing" },
-    { id: "banner-exploring", kind: "banner", price: 300, value: "exploring" },
-    { id: "banner-stargazing", kind: "banner", price: 300, value: "stargazing" },
     { id: "cozy-hat", kind: "hat", value: "#2575cf", style: "cap", price: 150, names: { en: "Sky cap", km: "មួកពណ៌ផ្ទៃមេឃ" } },
     ...FURNITURE_ITEMS,
     ...HOUSE_ITEMS,
@@ -232,7 +189,6 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
   const value = typeof r.value === "string" ? r.value.trim().slice(0, 80) : "";
   if ((isWearable(r.kind) || r.kind === "ride") && !/^#[0-9a-f]{6}$/i.test(value)) return null;
   if (r.kind === "frame" && !(FRAME_COLOURS as readonly string[]).includes(value)) return null;
-  if ((r.kind === "banner" || r.kind === "avatar") && !value) return null;
   if (r.kind === "house" && !HOUSE_ITEMS.some((it) => it.id === r.id && it.value === value)) return null;
   if (r.kind === "furniture" && !/^[a-z]+(:[a-z]+)?$/.test(value)) return null;
   const style = wearableStyle(r.kind, r.style);
@@ -254,65 +210,6 @@ export const sanitiseItem = (raw: unknown): ShopItem | null => {
     ...(ages ? { ages } : {}),
     ...(r.hidden ? { hidden: true } : {}),
     ...(r.custom ? { custom: true } : {}),
-  };
-};
-
-const names = (raw: unknown): { en?: string; km?: string } | undefined => {
-  const r = (raw ?? {}) as { en?: unknown; km?: unknown };
-  const en = text(r.en);
-  const km = text(r.km);
-  return en || km ? { ...(en ? { en } : {}), ...(km ? { km } : {}) } : undefined;
-};
-
-const agesOf = (raw: unknown): [number, number] | undefined => {
-  if (!Array.isArray(raw)) return undefined;
-  const lo = Math.round(Number(raw[0]));
-  const hi = Math.round(Number(raw[1]));
-  return Number.isFinite(lo) && Number.isFinite(hi) && lo >= 3 && hi <= 99 && lo <= hi ? [lo, hi] : undefined;
-};
-
-const priceOk = (v: unknown): number | undefined => {
-  const n = Math.round(Number(v));
-  return Number.isFinite(n) && n >= 1 && n <= 5000 ? n : undefined;
-};
-
-/** One collection, or null when it cannot be sold. */
-export const sanitiseCollection = (raw: unknown): ShopCollection | null => {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Partial<ShopCollection>;
-  if (typeof r.id !== "string" || !ID.test(r.id)) return null;
-  const category = typeof r.category === "string" ? r.category.trim().toLowerCase().slice(0, 60) : "";
-  if (!category || category === "avatars") return null;
-  if (r.kind !== "avatar" && r.kind !== "banner") return null;
-  const price = priceOk(r.price);
-  if (!price) return null;
-  const pictures: Record<string, PictureSettings> = {};
-  for (const [art, p] of Object.entries(r.pictures ?? {}).slice(0, 500)) {
-    if (!p || typeof p !== "object") continue;
-    const own: PictureSettings = {};
-    const pp = priceOk(p.price);
-    if (pp) own.price = pp;
-    if (p.hidden) own.hidden = true;
-    const n = names(p.names);
-    if (n) own.names = n;
-    if (Object.keys(own).length) pictures[art.slice(0, 80)] = own;
-  }
-  const n = names(r.names);
-  const ages = agesOf(r.ages);
-  const giftCoins = Math.min(1000, Math.round(Number(r.gift?.coins) || 0));
-  const giftPercent = Math.round(Number(r.gift?.percent) || 0);
-  return {
-    id: r.id,
-    category,
-    kind: r.kind,
-    price,
-    ...(n ? { names: n } : {}),
-    ...(ages ? { ages } : {}),
-    ...(r.hidden ? { hidden: true } : {}),
-    ...(Object.keys(pictures).length ? { pictures } : {}),
-    ...(giftCoins > 0
-      ? { gift: { coins: giftCoins, ...(giftPercent > 0 && giftPercent < 100 ? { percent: Math.max(50, giftPercent) } : {}) } }
-      : {}),
   };
 };
 
@@ -345,17 +242,6 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     seen.add(it.id);
     items.push(it);
   }
-  const collections: ShopCollection[] = [];
-  const ids = new Set<string>();
-  const categories = new Set<string>();
-  for (const c of Array.isArray(raw?.collections) ? raw.collections : []) {
-    const col = sanitiseCollection(c);
-    if (!col || ids.has(col.id) || categories.has(col.category)) continue;
-    ids.add(col.id);
-    categories.add(col.category);
-    collections.push(col);
-    if (collections.length >= 50) break;
-  }
   const wardrobeCollections = Array.isArray(raw?.wardrobeCollections)
     ? raw.wardrobeCollections.filter(c => c && typeof c.id === "string" && typeof c.names?.en === "string" && typeof c.names?.km === "string")
     : [];
@@ -366,45 +252,8 @@ export const sanitiseShop = (raw: Partial<ShopConfig> | null | undefined): ShopC
     slots.companion && slots.top && slots.pants && slots.shoes &&
     Object.entries(slots).every(([kind, id]) => [...builtin, ...items].some(it =>
       it.id === id && it.kind === kind && it.access === "free" && listed(it, wardrobeCollections) && !it.ages));
-  return { ...(raw?.dressUp ? { dressUp: { ...dressDefaults, ...raw.dressUp } } : {}), wardrobeCollections, roomTheme, ...(raw?.store ? { store: sanitiseStore(raw.store) } : {}), ...(valid ? { starter } : {}), wardrobeCoins: wardrobeDefaults(raw?.wardrobeCoins), enabled: raw?.enabled !== false, items, collections, share: { enabled: raw?.share?.enabled !== false }, rewards: sanitiseRewards(raw?.rewards) };
+  return { ...(raw?.dressUp ? { dressUp: { ...dressDefaults, ...raw.dressUp } } : {}), wardrobeCollections, roomTheme, ...(raw?.store ? { store: sanitiseStore(raw.store) } : {}), ...(valid ? { starter } : {}), wardrobeCoins: wardrobeDefaults(raw?.wardrobeCoins), enabled: raw?.enabled !== false, items, rewards: sanitiseRewards(raw?.rewards) };
 };
-
-/** The shop's id for a picture from an Art collection: by picture, so moving it keeps it bought. */
-export const pictureItemId = (artId: string): string => `art:${artId}`;
-
-/** A readable name from an art id when the owner gave none: "avatar-river-dolphin" → "River Dolphin". */
-export const artName = (artId: string, category = ""): string =>
-  artId
-    .replace(new RegExp(`^${category.replace(/[^a-z0-9-]/g, "")}-`), "")
-    .replace(/^(avatar|banner)-/, "")
-    .split("-")
-    .filter(Boolean)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ") || artId;
-
-/** Every picture in a collection as a shop item, in the Art library's order. */
-export const collectionItems = (col: ShopCollection, library: readonly { id: string; category: string }[]): ShopItem[] =>
-  library
-    .filter((a) => a.category === col.category)
-    .map((a) => {
-      const own = col.pictures?.[a.id] ?? {};
-      return {
-        id: pictureItemId(a.id),
-        kind: col.kind,
-        price: own.price ?? col.price,
-        value: a.id,
-        ...(own.names ? { names: own.names } : {}),
-        ...(col.ages ? { ages: col.ages } : {}),
-        ...(col.hidden || own.hidden ? { hidden: true } : {}),
-        collection: col.id,
-      };
-    });
-
-/** Everything the shop sells or has sold (house rooms are built at the house, not here): its own items, then every collection's pictures. */
-export const allItems = (config: ShopConfig, library: readonly { id: string; category: string }[]): ShopItem[] => [
-  ...config.items.filter((it) => it.kind !== "house"),
-  ...config.collections.flatMap((c) => collectionItems(c, library)),
-];
 
 const listeners = new Set<() => void>();
 let version = 0;
@@ -490,53 +339,9 @@ export const ShopAPI = {
     config = sanitiseShop(SHOP_DEFAULTS);
     persist();
   },
-  /** Any item in the catalogue by id, a collection's pictures included. */
+  /** Any item in the catalogue by id. */
   item(id: string): ShopItem | undefined {
-    if (!id.startsWith("art:")) return config.items.find((it) => it.id === id);
-    const artId = id.slice(4);
-    const art = artLibrarySnapshot().find((a) => a.id === artId);
-    const col = art && config.collections.find((c) => c.category === art.category);
-    return col ? collectionItems(col, [art]).at(0) : undefined;
-  },
-  /** Sell an Art category as a collection. False when that category is sold already or not valid. */
-  addCollection(col: Omit<ShopCollection, "id"> & { id?: string }): boolean {
-    const id = col.id ?? `col-${col.category}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 40);
-    const clean = sanitiseCollection({ ...col, id });
-    if (!clean || config.collections.some((c) => c.id === clean.id || c.category === clean.category)) return false;
-    this.update({ collections: [...config.collections, clean] });
-    return true;
-  },
-  updateCollection(id: string, patch: Partial<ShopCollection>): void {
-    this.update({ collections: config.collections.map((c) => (c.id === id ? { ...c, ...patch, id, category: c.category } : c)) });
-  },
-  /** Moves a collection one place up or down: the order children see. */
-  moveCollection(id: string, by: -1 | 1): void {
-    const collections = [...config.collections];
-    const i = collections.findIndex((c) => c.id === id);
-    const j = i + by;
-    if (i < 0 || j < 0 || j >= collections.length) return;
-    [collections[i], collections[j]] = [collections[j], collections[i]];
-    this.update({ collections });
-  },
-  removeCollection(id: string): void {
-    this.update({ collections: config.collections.filter((c) => c.id !== id) });
-  },
-  /** Many pictures' own price or hidden in one save: for acting on a selection of hundreds. */
-  setPictures(collection: string, artIds: readonly string[], patch: PictureSettings): void {
-    const col = config.collections.find((c) => c.id === collection);
-    if (!col || !artIds.length) return;
-    const pictures = { ...(col.pictures ?? {}) };
-    for (const id of artIds) pictures[id] = { ...(pictures[id] ?? {}), ...patch };
-    this.updateCollection(collection, { pictures });
-  },
-  /** One picture's own price, names or hidden; `{}` clears them. */
-  setPicture(collection: string, artId: string, patch: PictureSettings): void {
-    const col = config.collections.find((c) => c.id === collection);
-    if (!col) return;
-    const current = col.pictures?.[artId] ?? {};
-    const next = { ...current, ...patch };
-    const pictures = { ...(col.pictures ?? {}), [artId]: next };
-    this.updateCollection(collection, { pictures });
+    return config.items.find((it) => it.id === id);
   },
 };
 
@@ -555,30 +360,23 @@ export function useShop(): ShopConfig {
   return ShopAPI.current();
 }
 
-/** Every item, collections' pictures included, live as the catalogue or the Art library changes. */
+/** Everything the Shop sells or has sold, live. House rooms are built at the house, not here. */
 export function useShopItems(): ShopItem[] {
-  const config = useShop();
-  return allItems(config, useArtLibrary());
+  const { items } = useShop();
+  return useMemo(() => items.filter((it) => it.kind !== "house"), [items]);
 }
 
 /* ------------------------------------------------------------------ *
  * A child and the shop.
  * ------------------------------------------------------------------ */
 
-/** Pictures a child must own for a set's gift: its percent of the set, rounded up (70 % of 8 is 6). Same rule as the server. */
-export const giftNeeds = (col: ShopCollection, size: number): number => {
-  const raw = col.gift?.percent ?? 100;
-  const percent = raw > 0 ? Math.max(50, Math.min(100, Math.round(raw))) : 100;
-  return Math.max(1, Math.ceil((size * percent) / 100));
-};
-
-/** What an item costs now: a freeze follows the coin rule's freeze price. */
 /** The room pieces (`shape:style`) a child owns, bought or given, on any device. */
 export function ownedFurniture(learner: string): string[] {
   const owned = CoinLedger.ownedIds(learner);
   return ShopAPI.current().items.filter((it) => it.kind === "furniture" && owned.has(it.id)).map((it) => it.value);
 }
 
+/** What an item costs now: a freeze follows the coin rule's freeze price. */
 export const priceOf = (item: ShopItem): number => (item.kind === "freeze" ? CoinsAPI.current().freezePrice : item.price);
 
 /** For sale to a child of this age (unknown age: everything not age-limited, and the rest too). */
@@ -600,9 +398,6 @@ export const freezesHeld = (learner: string, items: readonly ShopItem[] = ShopAP
   const bought = items.filter((it) => it.kind === "freeze").reduce((s, it) => s + CoinLedger.bought(learner, it.id), 0);
   return Math.max(0, bought - CoinLedger.usedKeys(learner, "freeze:").length);
 };
-
-/** Whether the child paid coins for it: only those can be shared, and only those finish a set. */
-export const paidFor = (learner: string, itemId: string): boolean => CoinLedger.paidFor(learner, itemId);
 
 /** What every child's Koda begins with, before anyone has signed in. */
 export const startingItems = (): readonly ShopItem[] => builtin;
@@ -666,12 +461,11 @@ export const ownsItem = (learner: string, item: ShopItem): boolean =>
   KINDS[item.kind].keep ? inventory(learner)(item) : freezesHeld(learner) > 0;
 
 /** Why a buy would be refused on what this device knows, before asking the server. */
-export function buyRefusal(learner: string, item: ShopItem, shareId?: string): BuyRefusal | null {
+export function buyRefusal(learner: string, item: ShopItem): BuyRefusal | null {
   if (!ShopAPI.current().enabled || item.hidden) return "free";
   if (KINDS[item.kind].keep && ownsItem(learner, item)) return "owned";
   if (item.kind === "freeze" && freezesHeld(learner) >= CoinsAPI.current().freezeHold) return "full";
-  // Through a share the server knows the discount; the price check is its.
-  if (!shareId && CoinLedger.balance(learner) < priceOf(item)) return "short";
+  if (CoinLedger.balance(learner) < priceOf(item)) return "short";
   return null;
 }
 
@@ -683,20 +477,8 @@ const SERVER_REFUSALS: Record<string, BuyRefusal> = {
   free: "free",
   not_for_sale: "free",
   shop_closed: "free",
-  not_buddies: "not_buddies",
-  offer_gone: "offer_gone",
   room_first: "room_first",
 };
-
-/** Where a buy's finished-collection gifts go; set by `shopShares.ts` (kept apart to avoid an import cycle). */
-let onGifts: (learner: string, gifts: readonly ShopGift[]) => void = () => {};
-export const setGiftSink = (fn: typeof onGifts): void => {
-  onGifts = fn;
-};
-export interface ShopGift {
-  collection: string;
-  coins: number;
-}
 
 /**
  * Buy one, online only: coins are managed by the server, so it decides (it
@@ -704,18 +486,18 @@ export interface ShopGift {
  * first so they count; "short" here is only this phone's view, so the server
  * is still asked. `null` when bought; otherwise why not.
  */
-export async function buyItem(learner: string, item: ShopItem, shareId?: string): Promise<BuyRefusal | null> {
-  const local = buyRefusal(learner, item, shareId);
+export async function buyItem(learner: string, item: ShopItem): Promise<BuyRefusal | null> {
+  const local = buyRefusal(learner, item);
   if (local && local !== "short") return local;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
   try {
     await SyncEngine.flush();
     const done = await withFreshToken((token) =>
-      request<{ key: string; rev: number; body: Record<string, unknown>; gifts?: ShopGift[] }>("/shop/buy", {
+      request<{ key: string; rev: number; body: Record<string, unknown> }>("/shop/buy", {
         method: "POST",
         token,
         body: {
-          learnerId: learner, itemId: item.id, ...(shareId ? { shareId } : {}),
+          learnerId: learner, itemId: item.id,
           ...(onAStand(item.kind) || item.kind === "house" ? { expectedPrice: item.price } : {}),
         },
         timeoutMs: 12_000,
@@ -723,7 +505,6 @@ export async function buyItem(learner: string, item: ShopItem, shareId?: string)
     );
     // Kept at once, as a pull would: merged, its revision remembered, listeners told.
     applyDoc({ kind: "coinDevice", key: done.key, rev: done.rev, serverSeq: 0, body: done.body });
-    if (done.gifts?.length) onGifts(learner, done.gifts);
     return null;
   } catch (e) {
     if (e instanceof ApiError) return e.isOffline ? "offline" : (SERVER_REFUSALS[e.code] ?? "failed");

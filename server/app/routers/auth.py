@@ -808,11 +808,12 @@ async def me(p: CurrentPrincipal, db: Db) -> MeOut:
         if p.learner_id and p.family_id
         else None
     )
+    # A learner's picture is their 3D character, a student's too: the account behind them has no say.
     avatar_seed = (
-        await users.ensure_avatar_seed(db, user["_id"])
-        if user
-        else await learners.ensure_avatar_seed(db, learner["_id"], p.family_id)
+        await learners.ensure_avatar_seed(db, learner["_id"], p.family_id)
         if learner and p.family_id
+        else await users.ensure_avatar_seed(db, user["_id"])
+        if user
         else f"a_{p.subject_id}"
     )
     # A child joined when their profile was made; everybody else when their
@@ -845,15 +846,11 @@ async def me(p: CurrentPrincipal, db: Db) -> MeOut:
 
 @router.patch("/me/avatar", dependencies=[AUTHENTICATED])
 async def update_my_avatar(body: AvatarIn, p: CurrentPrincipal, db: Db) -> AvatarOut:
-    """Change only the avatar owned by the currently authenticated account."""
-    seed = body.avatar_seed.strip()
-    row = None
+    """Change an adult's picture. A learner's follows their character (the ``companion`` record), so it stays."""
     if p.learner_id and p.family_id:
-        row = await learners.update(db, p.learner_id, p.family_id, {"avatarSeed": seed})
-    # Both, for a student — see `update_my_profile` below.
-    if p.kind == "user":
-        row = await users.update_account(db, p.subject_id, {"avatarSeed": seed}) or row
-    if not row:
+        return AvatarOut(avatarSeed=await learners.ensure_avatar_seed(db, p.learner_id, p.family_id))
+    seed = body.avatar_seed.strip()
+    if p.kind != "user" or not await users.update_account(db, p.subject_id, {"avatarSeed": seed}):
         raise NotFound("No account is available for this avatar.")
     return AvatarOut(avatarSeed=seed)
 
@@ -917,7 +914,7 @@ async def update_my_profile(body: ProfileIn, p: CurrentPrincipal, db: Db) -> MeO
     patch: dict[str, str] = {}
     if body.display_name is not None:
         patch["displayName"] = body.display_name.strip()
-    if body.avatar_seed is not None:
+    if body.avatar_seed is not None and not p.learner_id:
         patch["avatarSeed"] = body.avatar_seed.strip()
 
     # Country belongs to the person who signs in, not to a learner row.

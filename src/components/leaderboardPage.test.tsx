@@ -1,5 +1,6 @@
 import { act, within, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { KODA_PORTRAITS } from "../assets/models/kodaAvatars";
 
 let session: Record<string, unknown> | null = null;
 let rights: string[] = [];
@@ -143,7 +144,7 @@ describe("Buddy Leaderboard page", () => {
       weekEnd: "2026-09-20",
       generatedAt: "2026-09-20T10:00:00Z",
       rows: [
-        { rank: 1, isYou: false, nickname: "StarFox", avatarSeed: null, weeklyXp: 840 },
+        { rank: 1, isYou: false, nickname: "StarFox", avatarSeed: "koda:bunny", weeklyXp: 840 },
         { rank: 2, isYou: true, nickname: "MathMango", avatarSeed: "a_mia", weeklyXp: 710 },
       ],
     });
@@ -156,14 +157,14 @@ describe("Buddy Leaderboard page", () => {
         connectedAt: "2026-09-19T10:00:00Z",
       },
     ]);
-    render(<LeaderboardPage lifetimeXp={2146} />);
+    const { container } = render(<LeaderboardPage lifetimeXp={2146} />);
 
     expect(await screen.findByText("840 XP")).toBeTruthy();
     // The weekly board must not read as the child's whole XP.
     expect(screen.getByTestId("lifetime-xp-note").textContent).toContain("2,146");
     expect(screen.getByTestId("lifetime-xp-note").textContent).toContain("Level 7");
-    // The board shows StarFox once; the buddy list is behind "Manage buddies".
-    expect(screen.getAllByTitle("Fox avatar")).toHaveLength(1);
+    // The board shows StarFox once, as their own character; the buddy list is behind "Manage buddies".
+    expect(container.querySelectorAll(`img[src="${KODA_PORTRAITS.bunny}"]`)).toHaveLength(1);
     expect(screen.getByText("You")).toBeTruthy();
     expect(screen.getByText("Sharing with 1 buddy")).toBeTruthy();
     expect(document.body.textContent).not.toContain("f_one");

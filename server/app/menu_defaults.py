@@ -21,11 +21,9 @@ DEFAULT_MENU: list[dict] = [
     # No Library or Trace rows. Books and Write & Draw are categories inside
     # Learn now, beside the lessons — one place for a child to go rather than
     # three. `prune_orphans` removes the old rows on the next boot.
-    # A learner's four places are Home, Learn, Collections and Friends. Friends
+    # A learner's places are Home, Learn and Friends; their badges are on Profile. Friends
     # holds the weekly board, so the client hides Leaderboard beside it; the
     # Leaderboard row stays for the deep link and the family's own menu edits.
-    {"itemId": "collections", "label": "Collections", "icon": "art:menu-collections",
-     "requires": "learner:read", "order": 21},
     {"itemId": "friends", "label": "Friends", "icon": "art:menu-friends",
      "requires": "learner:read", "order": 22},
     # A learner's own record, day by day. The app shows it to a learner session only.

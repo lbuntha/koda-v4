@@ -91,9 +91,6 @@ export const ShopStudioPage = lazy(() =>
 export const ShopPage = lazy(() =>
   import("./components/shop/ShopPage").then((m) => ({ default: m.ShopPage })),
 );
-export const CollectionsPage = lazy(() =>
-  import("./components/collections/CollectionsPage").then((m) => ({ default: m.CollectionsPage })),
-);
 export const FriendsPage = lazy(() =>
   import("./components/friends/FriendsPage").then((m) => ({ default: m.FriendsPage })),
 );

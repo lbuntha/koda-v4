@@ -18,7 +18,8 @@ export const KODA_AVATAR_TINTS = perAvatar((avatar) => avatar.tint);
  */
 export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS, label }: {
   choices?: readonly KodaAvatarId[];
-  value: KodaAvatarId;
+  /** The one picked; none while an older picture is still in use. */
+  value?: KodaAvatarId;
   onChange: (avatar: KodaAvatarId) => void;
   /** What this choice is called for a screen reader. */
   label?: string;
@@ -60,7 +61,7 @@ export function KodaAvatarChoices({ value, onChange, choices = KODA_AVATAR_IDS, 
               </label>
             ))}
           </div>
-          {group.avatars.includes(value) && (
+          {value && group.avatars.includes(value) && (
             <p className="mt-2 rounded-xl bg-violet-50 px-3 py-2 text-sm text-ink dark:bg-violet-500/15" aria-live="polite">{avatarStory(value, language)}</p>
           )}
         </div>

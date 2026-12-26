@@ -4,7 +4,7 @@ import { ShopAPI, type ShopItem } from "./shop";
 import { ShopNews, affordable } from "./shopNews";
 
 const item = (id: string, price: number, over: Partial<ShopItem> = {}): ShopItem =>
-  ({ id, kind: "avatar", value: id, price, ...over }) as ShopItem;
+  ({ id, kind: "frame", value: id, price, ...over }) as ShopItem;
 
 describe("what the coin chip says about the Shop", () => {
   beforeEach(() => {
@@ -15,7 +15,7 @@ describe("what the coin chip says about the Shop", () => {
     vi.spyOn(CoinLedger, "ownedIds").mockReturnValue(new Set(["owned"]));
   });
 
-  it("counts pictures in reach that the child does not own", () => {
+  it("counts things in reach that the child does not own", () => {
     const items = [item("cheap", 50), item("dear", 500), item("owned", 10), item("hidden", 10, { hidden: true })];
     expect(affordable("l1", undefined, items).map((it) => it.id)).toEqual(["cheap"]);
   });

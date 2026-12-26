@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useT } from "../../lib/i18n";
 
-import { ApiError } from "../../lib/sync";
+import { ApiError, useSession } from "../../lib/sync";
 import { UIButton, UIModal } from "../ui";
-import { AvatarArtChoices } from "./AvatarArtChoices";
+import { kodaPicture, kodaPictureId } from "../../lib/avatar";
+import { myPictureChoices } from "../../lib/myPicture";
+import { KodaAvatarChoices } from "../KodaAvatarChoices";
 
 interface AvatarPickerModalProps {
   isOpen: boolean;
@@ -12,7 +14,7 @@ interface AvatarPickerModalProps {
   onSave: (seed: string) => Promise<void>;
 }
 
-/** Self-service Art and DiceBear picker shared by adult, student and child accounts. */
+/** Pick your profile picture: a 3D character. Shared by adult, student and child accounts. */
 export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
   isOpen,
   currentSeed,
@@ -21,6 +23,7 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
 }) => {
   const [selected, setSelected] = useState(currentSeed ?? "");
   const { t } = useT();
+  const choices = myPictureChoices(useSession());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,7 +64,12 @@ export const AvatarPickerModal: React.FC<AvatarPickerModalProps> = ({
       <p className="mb-4 text-sm text-body">
         {t("avatar.note")}
       </p>
-      <AvatarArtChoices currentSeed={currentSeed} selectedSeed={selected} onSelect={setSelected} />
+      <KodaAvatarChoices
+        label={t("avatar.title")}
+        value={kodaPictureId(selected)}
+        choices={choices}
+        onChange={(avatar) => setSelected(kodaPicture(avatar))}
+      />
       {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
     </UIModal>
   );

@@ -24,7 +24,7 @@ describe("where a tapped notification lands", () => {
   });
 
   it("opens Shop → Sharing for a buddy's share", () => {
-    expect(landingFor("/shop/sharing", "shop.share")).toEqual({ tab: "shop", shopTab: "sharing" });
+    expect(landingFor("/shop/sharing", "shop.share")).toEqual({ tab: "shop" });
     expect(landingFor("/shop")).toEqual({ tab: "shop" });
     expect(landingFor("/shop/anything")).toEqual({ tab: "shop" });
   });

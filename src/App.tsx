@@ -47,7 +47,7 @@ import { SidebarNav } from "./components/SidebarNav";
 import { MainLayout } from "./components/layout/MainLayout";
 import { UILevelUp, UIModal } from "./components/ui";
 import { RewardMoments } from "./components/rewards/RewardMoments";
-import { GiftHost } from "./components/shop/GiftHost";
+import { PictureRefundNotice } from "./components/shop/PictureRefundNotice";
 import { SkillHost } from "./skills/host/SkillHost";
 import {
   getCourseLessons,
@@ -150,7 +150,6 @@ import {
   KodaPage,
   LegalPage,
   LeaderboardPage,
-  CollectionsPage,
   ShopPage,
   KodaHome,
   KodaCityPage,
@@ -406,7 +405,6 @@ export default function App() {
     setChildTask({ kind, learnerId });
   };
   /** A notice asked for one part of the Shop (a buddy's share opens Sharing); a new object each tap. */
-  const [shopStart, setShopStart] = useState<{ tab: "sharing" } | null>(null);
   /** Where Koda's Home opens (a paw button can ask for the play mat); a new object on each tap. */
   const [homeStart, setHomeStart] = useState<{ spot?: SpotId; fromOutside?: boolean; goal?: string } | null>(null);
   /** The building Koda last came out of in Koda City. */
@@ -499,11 +497,10 @@ export default function App() {
    */
   useEffect(
     () =>
-      onNotificationClick(({ tab, learnerId, shopTab }) => {
+      onNotificationClick(({ tab, learnerId }) => {
         setActiveTab(tab);
         // Set after the tab, because leaving the Children page clears it.
         if (learnerId) setChildReport(learnerId);
-        if (shopTab) setShopStart({ tab: shopTab });
       }),
     [],
   );
@@ -1682,7 +1679,7 @@ export default function App() {
 
           {activeTab === "shop" && session?.learnerId && (
             <Deferred label="Loading the shop">
-              <ShopPage onLearn={() => setActiveTab("home")} onBack={() => setActiveTab(shopFromMall ? "shop-room" : "home")} onWalkIn={dressAccess && !shopFromMall ? () => enterShop("home") : undefined} startTab={shopStart?.tab} startKey={shopStart} onPublicViewChange={setShopPublic} />
+              <ShopPage onLearn={() => setActiveTab("home")} onBack={() => setActiveTab(shopFromMall ? "shop-room" : "home")} onWalkIn={dressAccess && !shopFromMall ? () => enterShop("home") : undefined} onPublicViewChange={setShopPublic} />
             </Deferred>
           )}
 
@@ -1749,7 +1746,6 @@ export default function App() {
                     return;
                   }
                   if (opens.kind === "shop") {
-                    setShopStart(null);
                     setShopPublic(true);
                     return enterShop("koda-city");
                   }
@@ -1786,7 +1782,6 @@ export default function App() {
                 onSpot={setMallSpot}
                 onLearn={() => setActiveTab("home")}
                 onMore={() => {
-                  setShopStart(null);
                   setShopFromMall(true);
                   setActiveTab("shop");
                 }}
@@ -1839,12 +1834,6 @@ export default function App() {
           {activeTab === "city-events" && canOperate && (
             <Deferred label="Loading Events">
               <CityEventsPage />
-            </Deferred>
-          )}
-
-          {activeTab === "collections" && (
-            <Deferred label="Loading collections">
-              <CollectionsPage />
             </Deferred>
           )}
 
@@ -2037,7 +2026,7 @@ export default function App() {
       ) : canManageChildren ? (
         <RewardMoments parent hold={setupOpen || ageOpen} />
       ) : null}
-      <GiftHost />
+      {activeTab === "home" && !inRound && !setupOpen && !ageOpen && !meetingOpen && <PictureRefundNotice onOpenShop={() => setActiveTab("shop")} />}
 
     </MainLayout>
     {/* Time running low: once a day, at 80% of the minutes a grown-up set, a 4-second flash over any screen. */}

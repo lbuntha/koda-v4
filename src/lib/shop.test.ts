@@ -46,9 +46,9 @@ describe("room furniture", () => {
 });
 
 describe("the shop catalogue", () => {
-  it("ships a freeze, frames, banners, furniture, clothes and scooters", () => {
+  it("ships a freeze, frames, furniture, clothes and scooters", () => {
     const kinds = new Set(ShopAPI.current().items.map((it) => it.kind));
-    expect([...kinds].sort()).toEqual(["bag", "banner", "frame", "freeze", "furniture", "glasses", "hair", "hat", "house", "pants", "ride", "shoes", "top"]);
+    expect([...kinds].sort()).toEqual(["bag", "frame", "freeze", "furniture", "glasses", "hair", "hat", "house", "pants", "ride", "shoes", "top"]);
   });
 
   it("drops items it could not sell or draw, and repeats", () => {
@@ -67,16 +67,16 @@ describe("the shop catalogue", () => {
   });
 
   it("lets the owner add, rename, hide, move and delete their own items, but only hide shipped ones", () => {
-    expect(ShopAPI.addItem({ id: "avatar-tiger", kind: "avatar", price: 200, value: "avatar-tiger", names: { en: "Tiger", km: "ខ្លា" } })).toBe(true);
-    expect(ShopAPI.addItem({ id: "avatar-tiger", kind: "avatar", price: 200, value: "x" })).toBe(false);
-    ShopAPI.updateItem("avatar-tiger", { price: 350, ages: [5, 9] });
-    expect(item("avatar-tiger")).toMatchObject({ price: 350, ages: [5, 9], custom: true });
-    ShopAPI.move("avatar-tiger", -1);
-    expect(ShopAPI.current().items.filter(isSingleItem).at(-2)?.id).toBe("avatar-tiger");
+    expect(ShopAPI.addItem({ id: "frame-tiger", kind: "frame", price: 200, value: "rose", names: { en: "Tiger", km: "ខ្លា" } })).toBe(true);
+    expect(ShopAPI.addItem({ id: "frame-tiger", kind: "frame", price: 200, value: "sky" })).toBe(false);
+    ShopAPI.updateItem("frame-tiger", { price: 350, ages: [5, 9] });
+    expect(item("frame-tiger")).toMatchObject({ price: 350, ages: [5, 9], custom: true });
+    ShopAPI.move("frame-tiger", -1);
+    expect(ShopAPI.current().items.filter(isSingleItem).at(-2)?.id).toBe("frame-tiger");
     ShopAPI.removeItem("streak-freeze");
     expect(item("streak-freeze")).toBeTruthy();
-    ShopAPI.removeItem("avatar-tiger");
-    expect(ShopAPI.item("avatar-tiger")).toBeUndefined();
+    ShopAPI.removeItem("frame-tiger");
+    expect(ShopAPI.item("frame-tiger")).toBeUndefined();
     expect(ShopAPI.current().items.length).toBe(SHOP_DEFAULTS.items.length);
   });
 
@@ -146,7 +146,7 @@ describe("wearing", () => {
   it("wears only what the child owns, in its own slot, and keeps it when the item is hidden", async () => {
     expect(wearItem("mia", "frame", item("frame-sky"))).toBe(false);
     await buyItem("mia", item("frame-sky"));
-    expect(wearItem("mia", "banner", item("frame-sky"))).toBe(false);
+    expect(wearItem("mia", "hat", item("frame-sky"))).toBe(false);
     expect(wearItem("mia", "frame", item("frame-sky"))).toBe(true);
     ShopAPI.updateItem("frame-sky", { hidden: true });
     expect(wornItem("mia", "frame")?.id).toBe("frame-sky");
@@ -155,64 +155,17 @@ describe("wearing", () => {
   });
 });
 
-describe("a collection from Art", () => {
-  const library = [
-    { id: "animal-river-dolphin", category: "animals-kh" },
-    { id: "animal-tiger", category: "animals-kh" },
-    { id: "avatar-fox", category: "avatars" },
-  ];
-
-  it("sells every picture filed under the category, named from the art", async () => {
-    const { allItems, collectionItems, artName } = await import("./shop");
-    expect(ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200, names: { en: "Animals", km: "សត្វ" } })).toBe(true);
-    const col = ShopAPI.current().collections[0];
-    const items = collectionItems(col, library);
-    expect(items.map((it) => it.id)).toEqual(["art:animal-river-dolphin", "art:animal-tiger"]);
-    expect(items[0]).toMatchObject({ kind: "avatar", price: 200, value: "animal-river-dolphin", collection: col.id });
-    expect(artName("animal-river-dolphin", "animals-kh")).toBe("Animal River Dolphin");
-    expect(artName("avatar-river-dolphin")).toBe("River Dolphin");
-    expect(allItems(ShopAPI.current(), library).length).toBe(ShopAPI.current().items.filter((it) => it.kind !== "house").length + 2);
-  });
-
-  it("picks up a picture added to the category later", async () => {
-    const { collectionItems } = await import("./shop");
-    ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 });
-    const col = ShopAPI.current().collections[0];
-    expect(collectionItems(col, [...library, { id: "animal-elephant", category: "animals-kh" }]).length).toBe(3);
-  });
-
-  it("never sells the free avatars, and sells a category once", () => {
-    expect(ShopAPI.addCollection({ category: "avatars", kind: "avatar", price: 200 })).toBe(false);
-    expect(ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 })).toBe(true);
-    expect(ShopAPI.addCollection({ category: "animals-kh", kind: "banner", price: 300 })).toBe(false);
-  });
-
-  it("gives one picture its own price, or hides it, and the whole set can be taken off sale", async () => {
-    const { collectionItems } = await import("./shop");
-    ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 });
-    const id = ShopAPI.current().collections[0].id;
-    ShopAPI.setPicture(id, "animal-tiger", { price: 500 });
-    ShopAPI.setPicture(id, "animal-river-dolphin", { hidden: true });
-    let items = collectionItems(ShopAPI.current().collections[0], library);
-    expect(items.find((it) => it.value === "animal-tiger")?.price).toBe(500);
-    expect(items.find((it) => it.value === "animal-river-dolphin")?.hidden).toBe(true);
-    ShopAPI.updateCollection(id, { hidden: true });
-    items = collectionItems(ShopAPI.current().collections[0], library);
-    expect(items.every((it) => it.hidden)).toBe(true);
-  });
-
-  it("buys and wears a picture from a collection, found again by its id", async () => {
-    const svg = await import("../assets/svg/useArt");
-    const spy = vi.spyOn(svg, "artLibrarySnapshot").mockReturnValue(library.map((a) => ({ ...a, markup: "" })));
-    ShopAPI.addCollection({ category: "animals-kh", kind: "avatar", price: 200 });
-    const tiger = ShopAPI.item("art:animal-tiger")!;
-    expect(tiger).toMatchObject({ kind: "avatar", price: 200 });
-    expect(await buyItem("mia", tiger)).toBeNull();
-    expect(wearItem("mia", "avatar", tiger)).toBe(true);
-    expect(wornItem("mia", "avatar")?.value).toBe("animal-tiger");
-    expect(ShopAPI.item("art:avatar-fox")).toBeUndefined();
-    spy.mockRestore();
-  });
+it("drops picture sets and banners from a catalogue saved before they left the Shop", () => {
+  const shop = sanitiseShop({
+    collections: [{ id: "lab", category: "lab", kind: "avatar", price: 150 }],
+    items: [
+      { id: "banner-fishing", kind: "banner", price: 300, value: "fishing" },
+      { id: "frame-rose", kind: "frame", price: 250, value: "rose" },
+    ],
+  } as never);
+  expect(shop).not.toHaveProperty("collections");
+  expect(shop.items.filter(isSingleItem).map((it) => it.id)).toContain("frame-rose");
+  expect(shop.items.some((it) => it.id === "banner-fishing")).toBe(false);
 });
 
 it("releases a wardrobe item, charges once and preserves it after withdrawal", async () => {

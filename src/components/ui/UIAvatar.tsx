@@ -2,7 +2,8 @@ import React, { useState } from "react";
 
 import { kodaFamilyAvatars } from "../../assets/avatars/kodaFamily";
 import { SvgAsset } from "../../assets/svg";
-import { artAvatarId, diceBearAvatar } from "../../lib/avatar";
+import { KODA_PORTRAITS } from "../../assets/models/kodaAvatars";
+import { artAvatarId, diceBearAvatar, kodaPictureId } from "../../lib/avatar";
 
 type AvatarSize = "xs" | "sm" | "md" | "lg" | "fill";
 
@@ -40,10 +41,11 @@ export const UIAvatar: React.FC<UIAvatarProps> = ({
   className = "",
   decorative = false,
 }) => {
+  const character = src ? undefined : kodaPictureId(seed);
   const artId = src ? undefined : artAvatarId(seed);
   const familyAvatar = artId ? kodaFamilyAvatars.find((avatar) => avatar.id === artId) : undefined;
   const svgId = familyAvatar ? undefined : artId;
-  const imageUrl = src ?? familyAvatar?.src ?? (!artId && seed ? diceBearAvatar(seed) : undefined);
+  const imageUrl = src ?? (character && KODA_PORTRAITS[character]) ?? familyAvatar?.src ?? (!artId && seed ? diceBearAvatar(seed) : undefined);
   const [loadedUrl, setLoadedUrl] = useState<string | undefined>();
   const [failedUrl, setFailedUrl] = useState<string | undefined>();
   const loaded = Boolean(imageUrl && loadedUrl === imageUrl);
