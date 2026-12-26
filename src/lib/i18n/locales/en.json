@@ -275,7 +275,6 @@
     "goals": "Learning preferences",
     "subjects": "Prioritize up to 3 subjects",
     "practice": "Make time for",
-    "schoolGrade": "School grade",
     "schoolShift": "School shift",
     "curriculum": "School curriculum",
     "morning": "Morning",
@@ -2233,7 +2232,7 @@
     "raise": "Raise {label}"
   },
   "children": {
-    "subtitle": "Add each child and see how they're doing.",
+    "subtitle": "Hand Koda to your child, or change how it works for them.",
     "noAccess": "Your account can't view children's profiles.",
     "add": "Add child",
     "atLimit": {
@@ -2243,13 +2242,11 @@
     "noneNote": "Add a child to create their learning space.",
     "born": "Born {year}",
     "goalRounds": {
-      "one": "Goal · {count} round",
-      "other": "Goal · {count} rounds"
+      "one": "Daily goal: {count} round",
+      "other": "Daily goal: {count} rounds"
     },
     "codeActive": "Code active",
     "remove": "Remove child",
-    "report": "Report",
-    "switch": "Switch",
     "name": "Child's name",
     "birthYear": "Birth year",
     "edit": "Edit child",
@@ -2257,8 +2254,6 @@
     "goalHint": "Rounds {name} should finish each day",
     "thisChild": "this child",
     "thisChildCap": "This child",
-    "kodaSettings": "Koda settings",
-    "everyDevice": "Applies on every device.",
     "removeTitle": "Remove child?",
     "removeBody": "{name} will be removed and signed out on their devices. Their learning history will be deleted too.",
     "notice": {
@@ -2266,7 +2261,13 @@
       "removed": "{name} was removed."
     },
     "morePlans": "Choose a bigger plan to add more.",
-    "limitTitle": "Add another child"
+    "limitTitle": "Add another child",
+    "tabs": {
+      "profile": "Profile",
+      "learning": "Learning",
+      "time": "Play time",
+      "more": "More"
+    }
   },
   "childSettings": {
     "you": "You",
@@ -2325,10 +2326,6 @@
         }
       }
     },
-    "assistantAvatar": {
-      "title": "Koda avatar",
-      "hint": "Choose how the assistant looks. This choice is saved for this learner."
-    },
     "teacher": {
       "title": "Teacher",
       "hint": {
@@ -2381,16 +2378,13 @@
   },
   "pin": {
     "title": "Family PIN",
-    "subtitle": "Stops kids switching to your account.",
-    "on": "On",
-    "notSet": "Not set",
+    "subtitle": "Kids need this PIN to open your account.",
     "new": "New PIN",
     "again": "Again",
     "save": "Save PIN",
     "change": "Change PIN",
     "set": "Set a PIN",
     "remove": "Remove",
-    "note": "4 digits. Stops kids switching to your account by accident.",
     "mismatch": "Those two do not match.",
     "saved": "Family PIN saved.",
     "removed": "PIN removed. Switching accounts won't ask for it anymore.",

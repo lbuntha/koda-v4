@@ -2,17 +2,14 @@ import { CURRICULA, GOALS, SHIFTS, type ChildSettings } from "../../lib/childSet
 import { useSubjects } from "../../lib/subjects";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
-import { GRADE_CHIPS } from "../../lib/ages";
 import { MultiChoice } from "./SettingControls";
 
 export function LearningPreferences({
   value,
   onChange,
-  showGrade = false,
 }: {
   value: ChildSettings;
   onChange(patch: Partial<ChildSettings>): void;
-  showGrade?: boolean;
 }) {
   const { t } = useT();
   const { subjects } = useSubjects();
@@ -37,23 +34,6 @@ export function LearningPreferences({
         render={(goal) => t(`todayPlan.kind.${goal}`)}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        {showGrade && (
-          <label className="koda-admin-label text-ink">
-            {t("routine.schoolGrade")}
-            <select
-              className={themeSystem.field("sm", "mt-1 w-full")}
-              value={value.schoolGrade ?? ""}
-              onChange={(e) => onChange({ schoolGrade: e.target.value ? Number(e.target.value) : undefined })}
-            >
-              <option value="">{t("common.optional")}</option>
-              {GRADE_CHIPS.map(({ grade }) => (
-                <option key={grade} value={grade}>
-                  {grade || t("ages.preK")}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         {(["schoolShift", "curriculum"] as const).map((field) => (
           <label className="koda-admin-label text-ink" key={field}>
             {t(`routine.${field}`)}

@@ -2,24 +2,24 @@ import { suggestedLearningGrade, type LearningGrade } from "../../curriculum";
 import { readLearningGrade, saveLearningGrade } from "../../lib/learningGrade";
 import { LearningGradeField } from "../learn/LearningGradeField";
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Check, Copy, KeyRound, LineChart, Plus, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
+import { Check, Copy, Plus, Trash2 } from "lucide-react";
 
-import { ApiError, accessToken, request, SessionAPI, usePermissions, useSession } from "../../lib/sync";
+import { ApiError, accessToken, request, usePermissions, useSession } from "../../lib/sync";
 import { DAILY_GOAL_DEFAULT, DailyGoalAPI } from "../../lib/dailyGoal";
 import { CHILD_SETTINGS_DEFAULTS, ChildSettingsAPI, type ChildSettings } from "../../lib/childSettings";
 import { familyChanged, subscribeFamilyChanged } from "../../lib/childrenOverview";
 import { Billing } from "../../lib/billing";
 import { childLimitText, useBilling } from "../../lib/useBilling";
 import { DailyGoalField } from "./DailyGoalField";
-import { ChildSettingsFields } from "./ChildSettingsFields";
+import { ChildCard, scheduleLines } from "./ChildCard";
+import { ChildSettingsFields, type ChildSettingsPart } from "./ChildSettingsFields";
 import { FamilyPinCard } from "./FamilyPinCard";
 import { ageFromBirthYear } from "../../skills/viewer";
 import { themeSystem } from "../../lib/themeSystem";
-import { playSound } from "../../utils/audio";
-import { UIAvatar, UIBadge, UIButton, UIDialog, UIModal, UIQrCode, UIArtIcon } from "../ui";
+import { UIBadge, UIButton, UIDialog, UIModal, UIPageHeader, UIQrCode, UIArtIcon, UITabs } from "../ui";
 import { ChildReportPage } from "./ChildReportPage";
 import { NoAccess } from "./NoAccess";
-import { useIsCompact } from "../../lib/useBreakpoint";
+import { useFreePlanMinutes } from "../../lib/sessionTime";
 import { formatDate as formatInLanguage, useT } from "../../lib/i18n";
 
 interface Learner {
@@ -60,8 +60,9 @@ const settingsDiffer = (draft: ChildSettings, saved: ChildSettings): boolean =>
       : mine !== theirs;
   });
 
-const formatDate = (value: string) =>
-  formatInLanguage(value, { day: "numeric", month: "short", year: "numeric" });
+/** The settings form, one short page at a time: who the child is, then how Koda treats them. */
+type SettingsTab = "profile" | ChildSettingsPart;
+const SETTINGS_TABS: readonly SettingsTab[] = ["profile", "learning", "time", "more"];
 
 /** Something to open for one child as the page arrives. */
 export interface ChildTask {
@@ -90,7 +91,8 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
   useSyncExternalStore(DailyGoalAPI.subscribe, DailyGoalAPI.version);
   const plan = useBilling();
   const { t, tNodes } = useT();
-  const isCompact = useIsCompact();
+  useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
+  const planMinutes = useFreePlanMinutes();
   const { can } = usePermissions();
   const session = useSession();
   const canRead = can("learner:read");
@@ -105,6 +107,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<Learner | null>(null);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>("profile");
   const [gradeDraft, setGradeDraft] = useState<LearningGrade | null>(null);
   const [gradeEdited, setGradeEdited] = useState(false);
   // Held as a draft rather than saved on each tap: this control sits in a form
@@ -155,19 +158,6 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
       setLearners((current) => current.map((item) => item.id === learner.id ? code.learner : item));
       setCodeResult(code);
       setCopied(false);
-    } catch (err) {
-      setError((err as ApiError).message);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const switchToChild = async (learner: Learner) => {
-    setBusy(`switch:${learner.id}`);
-    setError(null);
-    try {
-      await SessionAPI.switchToChild(learner.id, learner.displayName);
-      playSound("pop");
     } catch (err) {
       setError((err as ApiError).message);
     } finally {
@@ -226,6 +216,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
     setSettingsDraft(ChildSettingsAPI.for(learner.id));
     setGradeDraft(readLearningGrade(learner.id));
     setGradeEdited(false);
+    setSettingsTab("profile");
     setEditing({ ...learner });
   };
 
@@ -243,6 +234,19 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
     await navigator.clipboard?.writeText(codeResult.code);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  };
+
+  /** "Grade 2 · Born 2019", from whatever the parent has told us. */
+  const about = (learner: Learner): string => {
+    const grade = readLearningGrade(learner.id) ?? ChildSettingsAPI.for(learner.id).schoolGrade;
+    return [
+      grade === undefined ? "" : grade === 0 ? t("ages.preK") : t("ages.grade", { grade }),
+      learner.birthYear ? t("children.born", { year: String(learner.birthYear) }) : "",
+    ].filter(Boolean).join(" · ");
+  };
+  const withLearner = (action: (learner: Learner) => void) => (id: string) => {
+    const learner = learners.find((item) => item.id === id);
+    if (learner) action(learner);
   };
 
   if (!canRead) {
@@ -266,110 +270,107 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
   return (
     <div className="min-h-full bg-white dark:bg-canvas">
       <div className="mx-auto max-w-5xl space-y-4">
-        {/*
-          * On a phone the toolbar already says "Children" a couple of
-          * centimetres higher up, so printing the heading and its line again
-          * spends the top of a 390px screen repeating what the reader just
-          * read. Above `rail:` the rail carries the nav and nothing names the
-          * page, so the heading is the only label and it stays.
-          *
-          * Left out of the tree rather than hidden, because `space-y-5` still
-          * spaces a child it cannot see: a hidden header would leave 20px of
-          * nothing under the toolbar. When there is no "Add child" button
-          * either, the whole header goes.
-          */}
-        {(!isCompact || canCreate) && (
-        <header className={isCompact ? "flex justify-end" : "flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"}>
-          {!isCompact && (
-          <div><h1 className="koda-admin-page-title">{t("profile.children.title")}</h1><p className="mt-1 text-sm text-[#6D6997] dark:text-muted">{t("children.subtitle")}</p></div>
-          )}
-          {canCreate && (
-            <div className="flex flex-wrap items-center gap-3">
-              <UIButton
-                variant="primary"
-                icon={<Plus />}
-                onClick={onAddChild}
-              >
-                {t("children.add")}
-              </UIButton>
-              {/* Why "Add child" will show the plans instead. */}
-              {atLimit && (
-                <span className="text-xs text-muted">
-                  {childLimitText(plan)}
-                </span>
-              )}
-            </div>
-          )}
-        </header>
-        )}
+        <UIPageHeader title={t("profile.children.title")} subtitle={t("children.subtitle")} />
 
         {error && <p className={themeSystem.flash("error")}>{error}</p>}
         {notice && <p className={themeSystem.flash("success")}>{notice}</p>}
 
-        {loading ? <div className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted dark:bg-surface">{t("profile.children.loading")}</div> : learners.length === 0 ? <section className={themeSystem.card("default", "p-6 text-center")}><UIArtIcon id="menu-children" className="mx-auto block h-14 w-14" /><h2 className="mt-3 text-lg font-semibold text-ink">{t("profile.children.none")}</h2><p className="mx-auto mt-1 max-w-md text-sm text-muted">{t("children.noneNote")}</p>{canCreate && <UIButton className="mt-4" icon={<Plus />} onClick={onAddChild}>{t("children.add")}</UIButton>}</section> : <div className="grid gap-3 sm:grid-cols-2">{learners.map((learner) => (
-          <article key={learner.id} className={themeSystem.card("default", "p-4")}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <UIAvatar name={learner.displayName} seed={learner.avatarSeed} size="md" />
-                <div className="min-w-0">
-                  <h2 className="truncate text-lg font-semibold text-ink">{learner.displayName}</h2>
-                  <p className="text-xs text-muted">{learner.birthYear ? t("children.born", { year: String(learner.birthYear) }) : t("profile.children.added", { date: formatDate(learner.createdAt) })}</p>
-                  <p className="text-xs text-muted">{t("children.goalRounds", { count: DailyGoalAPI.for(learner.id) })}</p>
-                </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {learner.hasActiveCode && <UIBadge variant="info">{t("children.codeActive")}</UIBadge>}
-              </div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {canReadRecord && <UIButton variant="primary" size="sm" icon={<LineChart />} onClick={() => { playSound("pop"); onOpenReport?.(learner.id); }}>{t("children.report")}</UIButton>}
-              {canSwitch && <UIButton variant="secondary" size="sm" icon={<UserRound />} isLoading={busy === `switch:${learner.id}`} onClick={() => void switchToChild(learner)}>{t("children.switch")}</UIButton>}
-              <UIButton variant={canReadRecord || canSwitch ? "secondary" : "primary"} size="sm" icon={<KeyRound />} isLoading={busy === `code:${learner.id}`} onClick={() => void issueCode(learner)}>{t("profile.device.button")}</UIButton>
-              {canUpdate && <UIButton variant="secondary" size="sm" icon={<SlidersHorizontal />} onClick={() => { playSound("pop"); edit(learner); }}>{t("overview.settings")}</UIButton>}
-            </div>
-          </article>
-        ))}</div>}
+        {loading ? <div className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted dark:bg-surface">{t("profile.children.loading")}</div> : learners.length === 0 ? <section className={themeSystem.card("default", "p-6 text-center")}><UIArtIcon id="menu-children" className="mx-auto block h-14 w-14" /><h2 className="mt-3 text-lg font-semibold text-ink">{t("profile.children.none")}</h2><p className="mx-auto mt-1 max-w-md text-sm text-muted">{t("children.noneNote")}</p>{canCreate && <UIButton className="mt-4" icon={<Plus />} onClick={onAddChild}>{t("children.add")}</UIButton>}</section> : (
+          <ul className="grid gap-4 md:grid-cols-2">
+            {learners.map((learner) => (
+              <ChildCard
+                key={learner.id}
+                child={learner}
+                note={about(learner)}
+                tag={learner.hasActiveCode && <UIBadge variant="info">{t("children.codeActive")}</UIBadge>}
+                canPlay={canSwitch}
+                busy={busy === `code:${learner.id}`}
+                onReport={canReadRecord ? (id) => onOpenReport?.(id) : undefined}
+                onSettings={canUpdate ? withLearner(edit) : undefined}
+                onDevice={withLearner((item) => void issueCode(item))}
+              >
+                <p>{t("children.goalRounds", { count: DailyGoalAPI.for(learner.id) })}</p>
+                {scheduleLines(ChildSettingsAPI.for(learner.id), planMinutes).map((line) => <p key={line} className="text-balance text-xs text-muted">{line}</p>)}
+              </ChildCard>
+            ))}
+            {canCreate && (
+              <li className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line p-5 text-center">
+                <UIButton variant="secondary" icon={<Plus />} onClick={onAddChild}>{t("children.add")}</UIButton>
+                {/* Why "Add child" will show the plans instead. */}
+                {atLimit && <p className="max-w-xs text-balance text-xs text-muted">{childLimitText(plan)}</p>}
+              </li>
+            )}
+          </ul>
+        )}
 
         <FamilyPinCard />
       </div>
 
-      <UIModal isOpen={Boolean(editing)} onClose={() => setEditing(null)} title={t("children.edit")} footer={<><UIButton variant="secondary" onClick={() => setEditing(null)}>{t("common.cancel")}</UIButton><UIButton variant="primary" isLoading={Boolean(editing && busy === `edit:${editing.id}`)} onClick={() => void saveLearner()}>{t("children.save")}</UIButton></>}>
-        {editing && <div className="space-y-4"><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.name")}</span><input className={field} value={editing.displayName} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} /></label><label className="block space-y-1.5"><span className="koda-admin-label text-ink">{t("children.birthYear")} <span className="font-normal text-muted">({t("common.optional").toLocaleLowerCase()})</span></span><input className={field} type="number" value={editing.birthYear ?? ""} onChange={(event) => setEditing({ ...editing, birthYear: event.target.value ? Number(event.target.value) : null })} /></label><DailyGoalField label={t("home.dailyGoal")} hint={t("children.goalHint", { name: editing.displayName || t("children.thisChild") })} value={goalDraft} onChange={setGoalDraft} />
-          <LearningGradeField
-            grade={gradeDraft}
-            labelClassName="koda-admin-label text-ink"
-            suggestedGrade={suggestedLearningGrade(editing.birthYear)}
-            onChange={(grade) => {
-              setGradeDraft(grade);
-              setGradeEdited(true);
-            }}
-          />
-          {/*
-            * The rules, under a heading of their own. Above this line is who the
-            * child is; below it is how Koda treats them — two different kinds of
-            * decision, and running them together made the form read as a list of
-            * unrelated fields.
-            */}
-          <div className="space-y-3 border-t border-line pt-4">
-            <div>
-              <h3 className="koda-admin-label text-ink">
-                {t("children.kodaSettings")}
-              </h3>
-              <p className="text-xs text-muted">{t("children.everyDevice")}</p>
-            </div>
-            <ChildSettingsFields
-              value={settingsDraft}
-              onChange={(patch) => setSettingsDraft((current) => ({ ...current, ...patch }))}
-              childName={editing.displayName}
-              /* Read from the draft, not the saved record, so a parent filling in
-                 the birth year sees the age-band placement move in the same
-                 gesture rather than after a save and a reopen. */
-              childAge={editing.birthYear ? ageFromBirthYear(editing.birthYear) : null}
+      <UIModal isOpen={Boolean(editing)} onClose={() => setEditing(null)} title={editing?.displayName || t("children.edit")} footer={<><UIButton variant="secondary" onClick={() => setEditing(null)}>{t("common.cancel")}</UIButton><UIButton variant="primary" isLoading={Boolean(editing && busy === `edit:${editing.id}`)} onClick={() => void saveLearner()}>{t("children.save")}</UIButton></>}>
+        {editing && (
+          <div className="space-y-4">
+            <UITabs
+              label={t("children.edit")}
+              items={SETTINGS_TABS.map((id) => ({ id, label: t(`children.tabs.${id}`) }))}
+              value={settingsTab}
+              onChange={setSettingsTab}
             />
+            {settingsTab === "profile" ? (
+              <>
+                <label className="block space-y-1.5">
+                  <span className="koda-admin-label text-ink">{t("children.name")}</span>
+                  <input className={field} value={editing.displayName} onChange={(event) => setEditing({ ...editing, displayName: event.target.value })} />
+                </label>
+                <LearningGradeField
+                  grade={gradeDraft}
+                  labelClassName="koda-admin-label text-ink"
+                  suggestedGrade={suggestedLearningGrade(editing.birthYear)}
+                  onChange={(grade) => {
+                    setGradeDraft(grade);
+                    setGradeEdited(true);
+                  }}
+                />
+                <label className="block space-y-1.5">
+                  <span className="koda-admin-label text-ink">{t("children.birthYear")} <span className="font-normal text-muted">({t("common.optional").toLocaleLowerCase()})</span></span>
+                  <input className={field} type="number" value={editing.birthYear ?? ""} onChange={(event) => setEditing({ ...editing, birthYear: event.target.value ? Number(event.target.value) : null })} />
+                </label>
+                {/* Last, away from everyday choices: it is rare, and it is asked about again. */}
+                {canDelete && (
+                  <div className="border-t border-line pt-4">
+                    <UIButton
+                      variant="ghost"
+                      size="sm"
+                      icon={<Trash2 />}
+                      className="text-rose-700 dark:text-rose-300"
+                      onClick={() => { setDeleting(editing); setEditing(null); }}
+                    >
+                      {t("children.remove")}
+                    </UIButton>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {settingsTab === "learning" && (
+                  <DailyGoalField
+                    label={t("home.dailyGoal")}
+                    hint={t("children.goalHint", { name: editing.displayName || t("children.thisChild") })}
+                    value={goalDraft}
+                    onChange={setGoalDraft}
+                  />
+                )}
+                <ChildSettingsFields
+                  part={settingsTab}
+                  value={settingsDraft}
+                  onChange={(patch) => setSettingsDraft((current) => ({ ...current, ...patch }))}
+                  childName={editing.displayName}
+                  /* From the draft, so a birth year just typed already moves the starting lesson. */
+                  childAge={editing.birthYear ? ageFromBirthYear(editing.birthYear) : null}
+                />
+              </>
+            )}
           </div>
-          {/* Last, away from everyday choices: it is rare, and it is asked about again. */}
-          {canDelete && <div className="border-t border-line pt-4"><UIButton variant="ghost" size="sm" icon={<Trash2 />} className="text-rose-700 dark:text-rose-300" onClick={() => { const learner = editing; setEditing(null); setDeleting(learner); }}>{t("children.remove")}</UIButton></div>}
-        </div>}
+        )}
       </UIModal>
 
       <UIModal isOpen={Boolean(codeResult)} onClose={() => setCodeResult(null)} title={t("profile.device.modalTitle", { name: codeResult?.learner.displayName ?? t("account.role.child") })} tone="plain" footer={<UIButton variant="primary" onClick={() => setCodeResult(null)}>{t("skillCard.done")}</UIButton>}>

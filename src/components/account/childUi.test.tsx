@@ -10,7 +10,6 @@ import type { ConceptTotals } from "../../lib/learning/learningLog";
 import type { ReadingSummary } from "../../lib/childReport";
 import { STARTER_PASSAGES } from "../../library/data/starterPassages";
 import { PreferencesAPI } from "../../lib/preferences";
-import { KODA_AVATAR_IDS } from "../../lib/kodaAvatarIds";
 
 /**
  * The screens Phase A and B added, actually mounted.
@@ -447,25 +446,9 @@ describe("the parent's controls, mounted", () => {
       "Play hours",
       "Starting lesson",
       "Koda's help",
-      "Koda avatar",
       "Streak",
     ]) {
       expect(screen.getByRole("heading", { name: title }), `${title} is missing`).toBeTruthy();
-    }
-  });
-
-  it("offers every avatar and patches only the selected appearance", () => {
-    const onChange = draw({ personaId: "vega" });
-    const picker = screen.getByRole("group", { name: "Koda avatar" });
-    expect(within(picker).getAllByRole("radio")).toHaveLength(KODA_AVATAR_IDS.length);
-    expect((within(picker).getByRole("radio", { name: "Bear" }) as HTMLInputElement).checked).toBe(true);
-    fireEvent.click(within(picker).getByRole("radio", { name: "Penguin" }));
-    expect(onChange).toHaveBeenCalledWith({ kodaAvatar: "penguin" });
-    fireEvent.click(within(picker).getByRole("radio", { name: "PIKO" }));
-    expect(onChange).toHaveBeenLastCalledWith({ kodaAvatar: "piko" });
-    for (const name of ["Lime", "Violet"]) {
-      fireEvent.click(within(picker).getByRole("radio", { name }));
-      expect(onChange).toHaveBeenLastCalledWith({ kodaAvatar: name.toLowerCase() });
     }
   });
 

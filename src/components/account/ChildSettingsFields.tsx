@@ -13,7 +13,6 @@ import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { usePersonaRoster } from "../../lib/usePersona";
 import { PersonaPicker } from "./PersonaPicker";
-import { KodaAvatarChoices } from "../KodaAvatarChoices";
 import { UIToggle, UIArtIcon } from "../ui";
 import { translate, useT } from "../../lib/i18n";
 import { useStreakOn } from "../../lib/streak";
@@ -41,7 +40,12 @@ const MUSIC_RULES = [
 
 const CADENCE_CHOICES: { id: GoalCadence }[] = [{ id: "daily" }, { id: "weekly" }];
 
+/** The three groups a parent opens one at a time. */
+export type ChildSettingsPart = "learning" | "time" | "more";
+
 export interface ChildSettingsFieldsProps {
+  /** Draw one group only; every group when absent. */
+  part?: ChildSettingsPart;
   value: ChildSettings;
   onChange(patch: Partial<ChildSettings>): void;
   /** Used in the hints, so a parent reads the rule about a person. */
@@ -132,6 +136,7 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
   childName,
   childAge = null,
   voice = "parent",
+  part,
 }) => {
   const { t, language } = useT();
   const self = voice === "self";
@@ -144,180 +149,178 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
   // `language`: the option labels are words.
   const starts = React.useMemo(() => startChoices(childAge), [childAge, language]);
   const start = chosen(starts, value.startingPoint);
+  const shows = (group: ChildSettingsPart) => !part || part === group;
   return (
     <div className="space-y-3">
-      <LearningPreferences showGrade value={value} onChange={onChange} />
-      <StudyRoutine value={value} onChange={onChange} who={who} />
-      <Row
-        stacked
-        icon={<UIArtIcon id="kit-flag" className="h-6 w-6" />}
-        tint="text-emerald-500"
-        title={t("childSettings.start.title")}
-        hint={t(`childSettings.start.hint.${v}`)}
-      >
-        {/*
-          * A dropdown, not the row of buttons the other settings use: the course
-          * is a hundred and seven units long, and `Choices` drew every one of
-          * them. Four caps wrap into a tidy row; a hundred and six units are a
-          * wall. The same reason the label is now the unit's title — a parent
-          * picking a starting point needs to recognise the work, not count.
-          */}
-        <select
-          aria-label={t(`childSettings.start.aria.${v}`)}
-          className={themeSystem.field("sm", "w-full")}
-          value={start.id}
-          onChange={(event) => {
-            const choice = starts.find((option) => option.id === event.target.value);
-            if (choice) onChange({ startingPoint: choice.value });
-          }}
-        >
-          {starts.map((choice) => (
-            <option key={choice.id} value={choice.id}>
-              {choice.label}
-            </option>
-          ))}
-        </select>
-        <p className="text-xs text-muted">
-          {t(
-            `childSettings.start.note.${
-              value.startingPoint === "age"
-                ? childAge === null
-                  ? "addYear"
-                  : "byAge"
-                : value.startingPoint === null
-                  ? "lessonOne"
-                  : "thisLesson"
-            }.${v}`,
-            { who },
-          )}
-        </p>
-      </Row>
+      {shows("learning") && (
+        <>
+          <LearningPreferences value={value} onChange={onChange} />
+          <Row
+            stacked
+            icon={<UIArtIcon id="kit-flag" className="h-6 w-6" />}
+            tint="text-emerald-500"
+            title={t("childSettings.start.title")}
+            hint={t(`childSettings.start.hint.${v}`)}
+          >
+            {/*
+              * A dropdown, not the row of buttons the other settings use: the course
+              * is a hundred and seven units long, and `Choices` drew every one of
+              * them. Four caps wrap into a tidy row; a hundred and six units are a
+              * wall. The same reason the label is now the unit's title — a parent
+              * picking a starting point needs to recognise the work, not count.
+              */}
+            <select
+              aria-label={t(`childSettings.start.aria.${v}`)}
+              className={themeSystem.field("sm", "w-full")}
+              value={start.id}
+              onChange={(event) => {
+                const choice = starts.find((option) => option.id === event.target.value);
+                if (choice) onChange({ startingPoint: choice.value });
+              }}
+            >
+              {starts.map((choice) => (
+                <option key={choice.id} value={choice.id}>
+                  {choice.label}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted">
+              {t(
+                `childSettings.start.note.${
+                  value.startingPoint === "age"
+                    ? childAge === null
+                      ? "addYear"
+                      : "byAge"
+                    : value.startingPoint === null
+                      ? "lessonOne"
+                      : "thisLesson"
+                }.${v}`,
+                { who },
+              )}
+            </p>
+          </Row>
 
-      {/* Which teacher. The picker draws nothing when a deployment runs a
-          single character, so the Row goes with it. Below Koda's help rather
-          than above, because switching Koda off makes the question moot. */}
-      {roster.length > 1 && (
-        <Row
-          stacked
-          icon={<UIArtIcon id="kit-teacher" className="h-6 w-6" />}
-          tint="text-indigo-500"
-          title={t("childSettings.teacher.title")}
-          hint={t(`childSettings.teacher.hint.${v}`)}
-        >
-          <PersonaPicker
-            value={value.personaId}
-            onChange={(personaId) => onChange({ personaId })}
-            ariaLabel={t(`childSettings.teacher.aria.${v}`, { who })}
-          />
-        </Row>
+          <Row
+            icon={<UIArtIcon id="kit-repeat" className="h-6 w-6" />}
+            tint="text-emerald-500"
+            title={t("childSettings.review.title")}
+            hint={t("childSettings.review.hint")}
+          >
+            <UIToggle
+              checked={value.reviewEnabled}
+              onChange={() => {
+                playSound("pop");
+                onChange({ reviewEnabled: !value.reviewEnabled });
+              }}
+              label={t("childSettings.review.title")}
+            />
+          </Row>
+        </>
       )}
+      {shows("time") && (
+        <>
+          <StudyRoutine value={value} onChange={onChange} who={who} />
+        </>
+      )}
+      {shows("more") && (
+        <>
+          {/* Which teacher. The picker draws nothing when a deployment runs a
+              single character, so the Row goes with it. Below Koda's help rather
+              than above, because switching Koda off makes the question moot. */}
+          {roster.length > 1 && (
+            <Row
+              stacked
+              icon={<UIArtIcon id="kit-teacher" className="h-6 w-6" />}
+              tint="text-indigo-500"
+              title={t("childSettings.teacher.title")}
+              hint={t(`childSettings.teacher.hint.${v}`)}
+            >
+              <PersonaPicker
+                value={value.personaId}
+                onChange={(personaId) => onChange({ personaId })}
+                ariaLabel={t(`childSettings.teacher.aria.${v}`, { who })}
+              />
+            </Row>
+          )}
 
-      <Row
-        stacked
-        icon={<UIArtIcon id="menu-koda" className="h-6 w-6" />}
-        tint="text-violet-500"
-        title={t("childSettings.assistantAvatar.title")}
-        hint={t("childSettings.assistantAvatar.hint")}
-      >
-        <KodaAvatarChoices
-          label={t("childSettings.assistantAvatar.title")}
-          value={value.kodaAvatar}
-          onChange={(kodaAvatar) => onChange({ kodaAvatar })}
-        />
-      </Row>
+          <Row
+            icon={<UIArtIcon id="menu-koda" className="h-6 w-6" />}
+            tint="text-violet-500"
+            title={t("childSettings.help.title")}
+            hint={t("childSettings.help.hint")}
+          >
+            <UIToggle
+              checked={value.aiHelpEnabled}
+              onChange={() => {
+                // The pop moved here with the switch: it was the local copy's, and
+                // a shared control must not make a sound on pages that never did.
+                playSound("pop");
+                onChange({ aiHelpEnabled: !value.aiHelpEnabled });
+              }}
+              label={t("childSettings.help.title")}
+            />
+          </Row>
 
-      <Row
-        icon={<UIArtIcon id="menu-koda" className="h-6 w-6" />}
-        tint="text-violet-500"
-        title={t("childSettings.help.title")}
-        hint={t("childSettings.help.hint")}
-      >
-        <UIToggle
-          checked={value.aiHelpEnabled}
-          onChange={() => {
-            // The pop moved here with the switch: it was the local copy's, and
-            // a shared control must not make a sound on pages that never did.
-            playSound("pop");
-            onChange({ aiHelpEnabled: !value.aiHelpEnabled });
-          }}
-          label={t("childSettings.help.title")}
-        />
-      </Row>
+          <Row
+            icon={<UIArtIcon id="kit-trophy" className="h-6 w-6" />}
+            tint="text-indigo-500"
+            title={t("childSettings.groupPlay.title")}
+            hint={t("childSettings.groupPlay.hint")}
+          >
+            <UIToggle
+              checked={value.groupPlayEnabled}
+              onChange={() => {
+                playSound("pop");
+                onChange({ groupPlayEnabled: !value.groupPlayEnabled });
+              }}
+              label={t("childSettings.groupPlay.title")}
+            />
+          </Row>
 
-      <Row
-        icon={<UIArtIcon id="kit-repeat" className="h-6 w-6" />}
-        tint="text-emerald-500"
-        title={t("childSettings.review.title")}
-        hint={t("childSettings.review.hint")}
-      >
-        <UIToggle
-          checked={value.reviewEnabled}
-          onChange={() => {
-            playSound("pop");
-            onChange({ reviewEnabled: !value.reviewEnabled });
-          }}
-          label={t("childSettings.review.title")}
-        />
-      </Row>
+          {MUSIC_RULES.map(({ key, icon, name }) => (key === "musicEnabled" || value.musicEnabled) && (
+            <Row key={key} icon={<UIArtIcon id={icon} className="h-6 w-6" />} tint="text-violet-500"
+              title={t(`childSettings.${name}.title`)} hint={t(`childSettings.${name}.hint`)}>
+              <UIToggle
+                checked={value[key]}
+                onChange={() => {
+                  playSound("pop");
+                  onChange({ [key]: !value[key] });
+                }}
+                label={t(`childSettings.${name}.title`)}
+              />
+            </Row>
+          ))}
 
-      <Row
-        icon={<UIArtIcon id="kit-trophy" className="h-6 w-6" />}
-        tint="text-indigo-500"
-        title={t("childSettings.groupPlay.title")}
-        hint={t("childSettings.groupPlay.hint")}
-      >
-        <UIToggle
-          checked={value.groupPlayEnabled}
-          onChange={() => {
-            playSound("pop");
-            onChange({ groupPlayEnabled: !value.groupPlayEnabled });
-          }}
-          label={t("childSettings.groupPlay.title")}
-        />
-      </Row>
-
-      {MUSIC_RULES.map(({ key, icon, name }) => (key === "musicEnabled" || value.musicEnabled) && (
-        <Row key={key} icon={<UIArtIcon id={icon} className="h-6 w-6" />} tint="text-violet-500"
-          title={t(`childSettings.${name}.title`)} hint={t(`childSettings.${name}.hint`)}>
-          <UIToggle
-            checked={value[key]}
-            onChange={() => {
-              playSound("pop");
-              onChange({ [key]: !value[key] });
-            }}
-            label={t(`childSettings.${name}.title`)}
-          />
-        </Row>
-      ))}
-
-      {showStreak && (
-        <Row
-          stacked
-          icon={<UIArtIcon id="streak" className="h-6 w-6" />}
-          tint="text-orange-500"
-          title={t("praise.streak.tag")}
-          hint={t("childSettings.cadence.hint")}
-        >
-          <Choices
-            ariaLabel={t("childSettings.cadence.aria")}
-            options={CADENCE_CHOICES}
-            value={CADENCE_CHOICES.find((c) => c.id === value.goalCadence) ?? CADENCE_CHOICES[0]}
-            keyOf={(choice) => choice.id}
-            labelOf={(choice) => t(`childSettings.cadence.${choice.id}.label`)}
-            onSelect={(choice) => onChange({ goalCadence: choice.id })}
-          />
-          <p className="text-xs text-muted">
-            {t(`childSettings.cadence.${(CADENCE_CHOICES.find((c) => c.id === value.goalCadence) ?? CADENCE_CHOICES[0]).id}.detail`)}
-          </p>
-          {/*
-            * Said here because the two controls sit together and both involve a
-            * day: changing the flame's unit does not touch the goal, and a parent
-            * who assumes otherwise would set one meaning to get the other.
-            */}
-          <p className="text-xs text-muted">
-            {t("childSettings.cadence.goalNote")}
-          </p>
-        </Row>
+          {showStreak && (
+            <Row
+              stacked
+              icon={<UIArtIcon id="streak" className="h-6 w-6" />}
+              tint="text-orange-500"
+              title={t("praise.streak.tag")}
+              hint={t("childSettings.cadence.hint")}
+            >
+              <Choices
+                ariaLabel={t("childSettings.cadence.aria")}
+                options={CADENCE_CHOICES}
+                value={CADENCE_CHOICES.find((c) => c.id === value.goalCadence) ?? CADENCE_CHOICES[0]}
+                keyOf={(choice) => choice.id}
+                labelOf={(choice) => t(`childSettings.cadence.${choice.id}.label`)}
+                onSelect={(choice) => onChange({ goalCadence: choice.id })}
+              />
+              <p className="text-xs text-muted">
+                {t(`childSettings.cadence.${(CADENCE_CHOICES.find((c) => c.id === value.goalCadence) ?? CADENCE_CHOICES[0]).id}.detail`)}
+              </p>
+              {/*
+                * Said here because the two controls sit together and both involve a
+                * day: changing the flame's unit does not touch the goal, and a parent
+                * who assumes otherwise would set one meaning to get the other.
+                */}
+              <p className="text-xs text-muted">
+                {t("childSettings.cadence.goalNote")}
+              </p>
+            </Row>
+          )}
+        </>
       )}
     </div>
   );

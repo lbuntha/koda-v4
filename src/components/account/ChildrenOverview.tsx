@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, LineChart, Plus, SlidersHorizontal, Smartphone } from "lucide-react";
+import { CheckCircle2, Plus } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIAvatar, UIBanner, UIButton, UIArtIcon } from "../ui";
+import { UIBanner, UIButton, UIArtIcon } from "../ui";
+import { ChildCard, scheduleLines } from "./ChildCard";
 import { getCourseLessons } from "../../curriculum";
 import { latestPlacement, usePlacements } from "../../lib/learning/placement";
-import { SessionAPI, usePermissions, useSession } from "../../lib/sync";
+import { usePermissions, useSession } from "../../lib/sync";
 import {
   cachedChildrenOverview,
   refreshChildrenOverview,
@@ -14,8 +15,8 @@ import {
   type StoredOverview,
 } from "../../lib/childrenOverview";
 import { translate, useT } from "../../lib/i18n";
-import { ChildSettingsAPI, type StudyDay } from "../../lib/childSettings";
-import { effectiveCap, hourLabel, useFreePlanMinutes } from "../../lib/sessionTime";
+import { ChildSettingsAPI } from "../../lib/childSettings";
+import { useFreePlanMinutes } from "../../lib/sessionTime";
 import { useStreakOn } from "../../lib/streak";
 
 /**
@@ -75,21 +76,6 @@ export const newsOf = (child: ChildOverview): string | null => {
   return parts.length ? parts.join(" · ") : null;
 };
 
-function scheduleLine(day: StudyDay, planMinutes: number | null, label: string) {
-  const { cap } = effectiveCap(day.sessionMinutes, planMinutes);
-  const parts = [label, cap === null
-    ? translate("childSettings.playTime.noLimit")
-    : translate("childSettings.playTime.minutes", { count: cap })];
-  if (day.allowedHours) {
-    parts.push(`${hourLabel(day.allowedHours.from)}–${hourLabel(day.allowedHours.to)}`);
-  }
-  if (day.reminderHour != null) {
-    parts.push(translate("routine.reminderAt", { time: hourLabel(day.reminderHour) }));
-  }
-  // Keep a clock reading together, even when the schedule wraps on a phone.
-  return parts.join(" · ").replace(/(\d) (AM|PM)\b/g, "$1\u00a0$2");
-}
-
 const ago = (savedAt: number, now: number): string => {
   const minutes = Math.round((now - savedAt) / 60_000);
   if (minutes < 1) return translate("overview.justNow");
@@ -131,19 +117,6 @@ export const ChildrenOverview: React.FC<{
   const isParent = Boolean(session && !session.learnerId && can("learner:create"));
   const [data, setData] = useState<StoredOverview | null>(() => (userId ? cachedChildrenOverview(userId) : null));
   const [stale, setStale] = useState(false);
-  const [handing, setHanding] = useState<string | null>(null);
-  const [handError, setHandError] = useState<string | null>(null);
-  const handOver = async (child: ChildOverview) => {
-    setHanding(child.id);
-    setHandError(null);
-    try {
-      await SessionAPI.switchToChild(child.id, child.displayName);
-    } catch (error) {
-      setHandError(error instanceof Error && error.message ? error.message : t("account.error.offlineShort"));
-    }
-    setHanding(null);
-  };
-
   useEffect(() => {
     if (!isParent || !userId) return;
     let cancelled = false;
@@ -223,66 +196,29 @@ export const ChildrenOverview: React.FC<{
 
       <ul className={`grid gap-4 ${overview.children.length > 1 ? "md:grid-cols-2" : ""}`}>
         {overview.children.map((child) => {
-          const rules = ChildSettingsAPI.for(child.id);
-          const lines = [];
-          if (rules.weekend || rules.allowedHours || rules.sessionMinutes || rules.reminderHour != null || planMinutes) {
-            lines.push(scheduleLine(rules, planMinutes, t(rules.weekend ? "routine.weekdays" : "routine.everyDay")));
-          }
-          if (rules.weekend) lines.push(scheduleLine(rules.weekend, planMinutes, t("routine.weekend")));
           const start = startOf(child.id);
-          const manage = [
-            { key: "report", icon: <LineChart />, label: t("overview.report"), open: onOpenChild },
-            { key: "settings", icon: <SlidersHorizontal />, label: t("overview.settings"), open: onChildSettings },
-            { key: "device", icon: <Smartphone />, label: t("overview.device"), open: onChildDevice },
-          ].filter((action) => action.open);
           return (
-            <li key={child.id} aria-label={child.displayName} className={themeSystem.card("default", "flex flex-col gap-4 p-4 sm:p-5")}>
-              <div className="flex items-center gap-3">
-                <UIAvatar name={child.displayName} seed={child.avatarSeed} size="md" decorative />
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-xl font-black leading-tight text-ink">{child.displayName}</h3>
-                  <p className="text-sm text-muted">{dayOf(child)}</p>
-                </div>
-                {child.today.goalMet && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    {t("praise.goal.tag")}
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-1 text-sm leading-relaxed text-body">
-                {start && <p className="font-semibold text-violet-700 dark:text-violet-300">{start}</p>}
-                {child.daysThisWeek > 0 && <p>{t("overview.week", { count: child.daysThisWeek })}</p>}
-                {mixOf(child) && <p>{mixOf(child)}</p>}
-                {newsOf(child) && <p className="font-semibold text-emerald-700 dark:text-emerald-400">{newsOf(child)}</p>}
-                {showStreak && child.streak >= 2 && <p>{t("overview.streak", { count: child.streak })}</p>}
-                {lines.map((line) => <p key={line} className="text-balance text-xs text-muted">{line}</p>)}
-              </div>
-
-              <div className="mt-auto space-y-2">
-                {/* The device is in the parent's hand: one tap and it is the child's. */}
-                <UIButton variant="primary" size="lg" className="w-full" isLoading={handing === child.id} onClick={() => void handOver(child)}>
-                  {t("overview.play", { name: child.displayName })}
-                </UIButton>
-                {manage.length > 0 && (
-                  <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${manage.length}, minmax(0, 1fr))` }}>
-                    {manage.map(({ key, icon, label, open }) => (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => open?.(child.id)}
-                        aria-label={`${child.displayName}: ${label}`}
-                        className="flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl bg-surface-muted px-1 py-2 text-center text-xs font-bold leading-tight text-ink transition hover:bg-violet-100 dark:hover:bg-violet-950/60 [&_svg]:size-5 [&_svg]:text-violet-700 dark:[&_svg]:text-violet-300"
-                      >
-                        {icon}
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </li>
+            <ChildCard
+              key={child.id}
+              child={child}
+              note={dayOf(child)}
+              tag={child.today.goalMet && (
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  {t("praise.goal.tag")}
+                </span>
+              )}
+              onReport={onOpenChild}
+              onSettings={onChildSettings}
+              onDevice={onChildDevice}
+            >
+              {start && <p className="font-semibold text-violet-700 dark:text-violet-300">{start}</p>}
+              {child.daysThisWeek > 0 && <p>{t("overview.week", { count: child.daysThisWeek })}</p>}
+              {mixOf(child) && <p>{mixOf(child)}</p>}
+              {newsOf(child) && <p className="font-semibold text-emerald-700 dark:text-emerald-400">{newsOf(child)}</p>}
+              {showStreak && child.streak >= 2 && <p>{t("overview.streak", { count: child.streak })}</p>}
+              {scheduleLines(ChildSettingsAPI.for(child.id), planMinutes).map((line) => <p key={line} className="text-balance text-xs text-muted">{line}</p>)}
+            </ChildCard>
           );
         })}
       </ul>
@@ -291,7 +227,6 @@ export const ChildrenOverview: React.FC<{
           {t("children.add")}
         </UIButton>
       )}
-      {handError && <p role="alert" className="text-sm font-semibold text-rose-700 dark:text-rose-300">{handError}</p>}
     </section>
   );
 };
