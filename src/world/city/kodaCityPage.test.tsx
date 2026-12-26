@@ -204,7 +204,7 @@ describe("Koda City", () => {
     }} />);
     expect(screen.queryByText(/0 online/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Sharing off/ }));
-    expect(screen.getByText(/Both buddies need to share activity/)).toBeTruthy();
+    expect(screen.getByText(/A parent can turn it on in Friends/)).toBeTruthy();
   });
 
   it("opens the Friends panel and shows a status-only friend without a destination", () => {
