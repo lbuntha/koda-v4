@@ -341,6 +341,10 @@ INDEXES: dict[str, list[IndexModel]] = {
         # Global: there is no family in the key, which is the whole point.
         IndexModel([("settingId", ASCENDING)], unique=True, name="system_setting_unique"),
     ],
+    "setting_history": [
+        IndexModel([("at", DESCENDING)], name="by_recent"),
+        IndexModel([("at", ASCENDING)], expireAfterSeconds=365 * 24 * 3600, name="ttl_365d"),
+    ],
     "concept_totals": [
         IndexModel(
             [("familyId", ASCENDING), ("learnerId", ASCENDING), ("conceptKey", ASCENDING)],

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { MENU_NAME } from "../lib/themeSystem";
 import { useCoinBalance } from "../lib/coinLedger";
 import { useCoins } from "../lib/coins";
 import { activeLearnerId } from "../lib/learning/learningLog";
@@ -119,7 +120,7 @@ export const AppNav: React.FC<AppNavProps> = ({
         /* The page's name in capitals (HOME, FRIENDS …): by CSS, so the translations stay as written and Khmer is untouched. */
         title={(() => {
           const page = (childLayout ? primary.find((item) => item.id === activeTab)?.label : undefined) ?? active?.label;
-          const cls = [childLayout ? "child-toolbar-brand" : "", page ? "uppercase tracking-wide" : ""].filter(Boolean).join(" ");
+          const cls = [childLayout ? "child-toolbar-brand" : "", page ? MENU_NAME : ""].filter(Boolean).join(" ");
           return <span className={cls || undefined}>{page ?? config.brand.title}</span>;
         })()}
         subtitle={brandHeader ? undefined : session ? accountSubtitle(session) : config.brand.subtitle}

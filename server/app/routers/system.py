@@ -12,12 +12,14 @@ check it again — because a hidden button is a hint, not a rule.
 """
 
 import json
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header
 from pydantic import Field, ValidationError
 
 from app import notify_i18n, system_defaults
+from app.admin_layout import place_of
 from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import AppError, NotFound
 from app.models import content_languages, music
@@ -87,6 +89,13 @@ class SettingOut(Model):
     options: list[str] | None = None
     #: The environment variable a blank credential falls back to.
     env: str | None = None
+    #: Where Admin draws it (`admin_layout.py`): its tab, whether it is folded
+    #: under "More", and the screen that changes it when it is not a plain row.
+    tab: str = "system"
+    more: bool = False
+    screen: str | None = None
+    #: The value it shipped with, so a change can be seen and undone. Never for a secret.
+    default: Any = None
 
 
 class SettingsOut(Model):
@@ -124,6 +133,8 @@ def _out(row: dict) -> SettingOut:
     updated = row.get("updatedAt")
     is_secret = row.get("type") == "secret"
     stored = row.get("value")
+    shipped = BY_ID[row["settingId"]]
+    place = place_of(shipped)
     return SettingOut(
         id=row["settingId"],
         group=row.get("group", "Other"),
@@ -136,8 +147,12 @@ def _out(row: dict) -> SettingOut:
         isSet=bool(stored) if is_secret else False,
         hint=_hint(str(stored)) if is_secret and stored else None,
         updatedAt=updated.isoformat() if updated else None,
-        options=BY_ID.get(row["settingId"], {}).get("options"),
-        env=BY_ID.get(row["settingId"], {}).get("env"),
+        options=shipped.get("options"),
+        env=shipped.get("env"),
+        tab=place.tab,
+        more=place.more,
+        screen=place.screen,
+        default=None if is_secret else shipped["value"],
     )
 
 
@@ -498,6 +513,8 @@ class SendOut(Model):
 
     id: str
     kind: str
+    #: The message's own name, for a screen; the kind when it has been retired.
+    label: str
     title: str
     body: str
     #: Accounts told. Ids rather than names: this page is read beside the user
@@ -517,6 +534,7 @@ class SendOut(Model):
 
 class SendSummaryOut(Model):
     kind: str
+    label: str
     channel: str = "push"
     sends: int
     devices: int
@@ -529,6 +547,10 @@ class PushLogOut(Model):
     sends: list[SendOut]
 
 
+def _message_name(kind: str) -> str:
+    return BY_KIND.get(kind, {}).get("label", kind)
+
+
 @router.get("/push/log")
 async def push_log_read(
     db: Db,
@@ -536,6 +558,7 @@ async def push_log_read(
     limit: int = 50,
     kind: str | None = None,
     channel: str | None = None,
+    before: datetime | None = None,
 ) -> PushLogOut:
     """What this deployment has sent, and what became of it.
 
@@ -548,12 +571,13 @@ async def push_log_read(
     sent forty notifications and delivered none is exactly this feature's
     failure mode, and it is invisible in forty rows that each look fine.
     """
-    rows = await push_log.recent(db, limit=limit, kind=kind, channel=channel)
+    rows = await push_log.recent(db, limit=limit, kind=kind, channel=channel, before=before)
     totals = await push_log.summary(db)
     return PushLogOut(
         summary=[
             SendSummaryOut(
                 kind=row["_id"]["kind"],
+                label=_message_name(row["_id"]["kind"]),
                 channel=row["_id"]["channel"],
                 sends=row["sends"],
                 devices=row["devices"],
@@ -566,6 +590,7 @@ async def push_log_read(
             SendOut(
                 id=row["_id"],
                 kind=row["kind"],
+                label=_message_name(row["kind"]),
                 title=row.get("title", ""),
                 body=row.get("body", ""),
                 people=row.get("people", []),

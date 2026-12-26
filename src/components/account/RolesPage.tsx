@@ -285,7 +285,7 @@ export const RolesPage: React.FC = () => {
   return (
     <div className={"max-w-6xl mx-auto space-y-6"}>
       <div>
-        <h2 className={themeSystem.typography("h2")}>{translate("admin.rolesPage.rolesAmpAccess")}</h2>
+        <h2 className={themeSystem.typography("h2")}>{translate("nav.roles")}</h2>
         <p className={themeSystem.typography("body-sm", "mt-1")}>
           {translate("admin.rolesPage.aRoleCoversAlmostEveryoneAdjust")}
         </p>

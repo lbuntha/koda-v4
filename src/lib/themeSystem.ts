@@ -38,6 +38,12 @@ export type FieldSize = "sm" | "md" | "lg";
 /** The colours a learner subject may wear. */
 export type SubjectTint = "cyan" | "indigo" | "purple" | "pink" | "emerald";
 
+/**
+ * How a menu name looks, on the computer's rail, the phone's bar and the phone's
+ * tiles alike. The capitals are only here, so a stored name is written normally.
+ */
+export const MENU_NAME = "uppercase tracking-[0.02em]";
+
 export const themeSystem = {
   /* One spacing scale, 4px-based. Every surface picks its padding and every
      stack picks its gap from here, so rhythm stays consistent as pages grow.
@@ -790,7 +796,7 @@ export const themeSystem = {
     /* Khmer one size up: at 14px the subscripts and vowel signs stacked on
        each consonant blur together, and they are what make the word readable. */
     navLabel: (isActive: boolean = false) =>
-      `text-sm [&:lang(km)]:text-base font-sans uppercase tracking-[0.04em] ${
+      `text-sm [&:lang(km)]:text-base font-sans ${MENU_NAME} ${
         isActive
           ? "font-extrabold text-indigo-700 dark:text-indigo-300"
           : "font-bold text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white"
@@ -924,7 +930,7 @@ export const themeSystem = {
           : "text-muted group-hover:text-ink"
       }`,
     tabLabel: (isActive: boolean = false) =>
-      `text-[10.5px] leading-none uppercase tracking-tight truncate max-w-full transition-colors ${
+      `text-[10.5px] leading-none ${MENU_NAME} truncate max-w-full transition-colors ${
         isActive ? "font-black text-indigo-600 dark:text-indigo-300" : "font-bold text-muted"
       }`,
     /* A count that has to be seen without being read. */
@@ -946,7 +952,7 @@ export const themeSystem = {
         isActive ? "text-indigo-600 dark:text-indigo-300" : "text-muted"
       }`,
     navTileLabel: (isActive: boolean = false) =>
-      `text-[11.5px] font-extrabold leading-tight ${
+      `text-[11.5px] font-extrabold leading-tight ${MENU_NAME} ${
         isActive ? "text-indigo-700 dark:text-indigo-300" : "text-ink"
       }`,
 

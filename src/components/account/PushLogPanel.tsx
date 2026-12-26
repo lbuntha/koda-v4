@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { History, RefreshCw } from "lucide-react";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIDataTable, UISectionHeader } from "../ui";
+import { UIButton, UIDataTable, UISectionHeader } from "../ui";
 import { notificationLog, type PushLog, type SendRecord } from "../../lib/push";
 
 import { translate } from "../../lib/i18n";
@@ -20,6 +20,14 @@ import { translate } from "../../lib/i18n";
  * as a support message — "did this parent get it?" — which is asked of one
  * notification, not of a total.
  */
+
+const PAGE = 50;
+
+/** Why one did not arrive, in words; anything rarer keeps the sender's own. */
+const reasonOf = (outcome: string): string =>
+  outcome === "unverified" ? translate("admin.pushLogPanel.reasonUnverified")
+    : outcome === "dead" ? translate("admin.pushLogPanel.reasonDead")
+      : outcome;
 
 /** Delivered out of attempted, with the reason when the two differ. */
 const Result: React.FC<{ send: SendRecord }> = ({ send }) => {
@@ -44,7 +52,7 @@ const Result: React.FC<{ send: SendRecord }> = ({ send }) => {
       }`}
     >
       {send.delivered}/{send.devices} {email ? translate("admin.pushLogPanel.emailed") : translate("admin.pushLogPanel.delivered")}
-      {failed.length > 0 && ` · ${failed.map(([name, n]) => `${n} ${name}`).join(", ")}`}
+      {failed.length > 0 && ` · ${failed.map(([name, n]) => `${n} ${reasonOf(name)}`).join(", ")}`}
     </span>
   );
 };
@@ -53,17 +61,35 @@ export const PushLogPanel: React.FC = () => {
   const [log, setLog] = useState<PushLog | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
 
   const load = useCallback(async () => {
     setBusy(true);
     setError(null);
     try {
-      setLog(await notificationLog());
+      const first = await notificationLog(PAGE);
+      setLog(first);
+      setMore(first.sends.length === PAGE);
     } catch {
       setError(translate("admin.pushLogPanel.couldNotReadTheSendLog"));
     }
     setBusy(false);
   }, []);
+
+  const older = async () => {
+    const last = log?.sends.at(-1);
+    if (!log || !last) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const next = await notificationLog(PAGE, last.at);
+      setLog({ ...log, sends: [...log.sends, ...next.sends] });
+      setMore(next.sends.length === PAGE);
+    } catch {
+      setError(translate("admin.pushLogPanel.couldNotReadTheSendLog"));
+    }
+    setBusy(false);
+  };
 
   // An operator opening this page is already asking the question, and reading
   // the log delivers nothing to anybody.
@@ -90,8 +116,8 @@ export const PushLogPanel: React.FC = () => {
             {
               key: "kind",
               header: "Kind",
-              render: (row) => <span className="font-mono font-semibold text-ink">{row.kind}</span>,
-              sortValue: (row) => row.kind,
+              render: (row) => <span className="font-semibold text-ink">{row.label ?? row.kind}</span>,
+              sortValue: (row) => row.label ?? row.kind,
             },
             {
               key: "channel",
@@ -147,8 +173,8 @@ export const PushLogPanel: React.FC = () => {
               {
                 key: "kind",
                 header: "Kind",
-                render: (send) => send.kind,
-                sortValue: (send) => send.kind,
+                render: (send) => send.label ?? send.kind,
+                sortValue: (send) => send.label ?? send.kind,
                 muted: true,
                 nowrap: true,
               },
@@ -188,14 +214,16 @@ export const PushLogPanel: React.FC = () => {
 
       {error && <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
 
-      <button
-        disabled={busy}
-        onClick={() => void load()}
-        className={themeSystem.button("secondary", "sm")}
-      >
-        <RefreshCw className="w-4 h-4 mr-2" />
-        {busy ? translate("admin.pushLogPanel.reading") : translate("admin.pushLogPanel.refresh")}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <UIButton variant="secondary" size="sm" icon={<RefreshCw />} disabled={busy} onClick={() => void load()}>
+          {translate("admin.pushLogPanel.refresh")}
+        </UIButton>
+        {more && (
+          <UIButton variant="secondary" size="sm" disabled={busy} onClick={() => void older()}>
+            {translate("admin.pushLogPanel.showOlder")}
+          </UIButton>
+        )}
+      </div>
     </section>
   );
 };

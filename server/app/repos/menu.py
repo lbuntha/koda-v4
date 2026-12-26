@@ -113,6 +113,19 @@ async def replace_legacy_label(
     return result.modified_count > 0
 
 
+async def settle_capitals(db: AsyncIOMotorDatabase, item: dict[str, Any]) -> bool:
+    """Give a row typed all in capitals the shipped name back.
+
+    The app draws menu names in capitals itself, so SKILLS STUDIO or LIBRARY STU
+    was never a choice of words, only of looks — and it made one page carry two
+    names. A name written normally is somebody's own and stays.
+    """
+    row = await db.menu_items.find_one({"familyId": None, "itemId": item["itemId"]}, {"label": 1})
+    if not row or not row["label"].isupper():
+        return False
+    return await replace_legacy_label(db, item["itemId"], row["label"], item["label"])
+
+
 async def replace_legacy_icon(
     db: AsyncIOMotorDatabase, item_id: str, legacy_icon: str, new_icon: str
 ) -> bool:

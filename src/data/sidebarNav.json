@@ -73,7 +73,7 @@
     },
     {
      "id": "assets",
-     "label": "Art",
+     "label": "Image Studio",
      "icon": "shapes",
      "badge": "{art} SVG",
      "requires": "content:write"
@@ -133,9 +133,8 @@
     },
     {
      "id": "koda",
-     "label": "Koda",
+     "label": "Teaching Library",
      "icon": "sparkles",
-     "badge": "Teaching",
      "requires": "system:write"
     },
     {

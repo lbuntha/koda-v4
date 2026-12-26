@@ -1864,11 +1864,7 @@ export default function App() {
             <Deferred label="Loading Admin">
               <AdminPage
                 onOpenTab={setActiveTab}
-                initialTab={
-                  activeTab === "admin"
-                    ? undefined
-                    : (activeTab as "scoring" | "billing" | "keys" | "system")
-                }
+                initialTab={activeTab}
               />
             </Deferred>
           )}

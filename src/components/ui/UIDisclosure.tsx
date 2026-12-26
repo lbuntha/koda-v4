@@ -10,11 +10,15 @@ export const UIDisclosure: React.FC<{
   heading: React.ReactNode;
   children: React.ReactNode;
   lazy?: boolean;
+  defaultOpen?: boolean;
   className?: string;
-}> = ({ heading, children, lazy = false, className = "" }) => {
-  const [opened, setOpened] = React.useState(!lazy);
+}> = ({ heading, children, lazy = false, defaultOpen = false, className = "" }) => {
+  const [opened, setOpened] = React.useState(!lazy || defaultOpen);
+  // Opened once by hand: a controlled `open` would fight the reader's own taps.
+  const started = React.useRef(false);
   return (
     <details
+      ref={(el) => { if (el && defaultOpen && !started.current) { started.current = true; el.open = true; } }}
       className={`group/fold rounded-2xl border border-line bg-surface ${className}`}
       onToggle={(event) => event.currentTarget.open && setOpened(true)}
     >

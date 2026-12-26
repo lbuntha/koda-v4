@@ -24,7 +24,7 @@ a child's first name is the most that ever appears, and no token, no device id
 and nothing about a learning record goes in here.
 """
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -111,8 +111,9 @@ async def recent(
     limit: int = 50,
     kind: str | None = None,
     channel: str | None = None,
+    before: datetime | None = None,
 ) -> list[dict[str, Any]]:
-    """The newest sends, most recent first."""
+    """The newest sends, most recent first; `before` continues past a page."""
     mongo_filter: dict[str, Any] = {}
     if kind:
         mongo_filter["kind"] = kind
@@ -120,6 +121,8 @@ async def recent(
         mongo_filter["channel"] = {"$ne": "email"}
     elif channel:
         mongo_filter["channel"] = channel
+    if before:
+        mongo_filter["at"] = {"$lt": before}
     return await (
         db.push_log.find(mongo_filter).sort("at", -1).limit(max(1, min(limit, 200))).to_list(length=200)
     )

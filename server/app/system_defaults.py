@@ -147,9 +147,8 @@ DEFAULT_SETTINGS: list[dict] = [
         "group": "Ask Koda",
         "label": "Koda mascot",
         "description": (
-            "The floating Koda character. On, it shows even when Ask Koda is "
-            "off (a tap just says hello). Off, it is hidden everywhere, whatever "
-            "the Ask Koda switches say."
+            "The floating Koda character, who says hello on a tap. "
+            "Off, it is hidden everywhere."
         ),
         "type": "bool",
         "value": True,
@@ -225,7 +224,7 @@ DEFAULT_SETTINGS: list[dict] = [
         "settingId": "ai.geminiApiKey",
         "group": "AI providers",
         "label": "Gemini",
-        "description": "Ask Koda (chat, speech, live voice, whiteboard), question drafts, pictures, artwork and read-aloud voices.",
+        "description": "Question drafts, pictures, artwork and read-aloud voices, for admins making content.",
         "type": "secret",
         "value": "",
         "env": "GEMINI_API_KEY",

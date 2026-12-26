@@ -11,6 +11,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
 from app.models.common import now
+from app.repos import setting_history
 from app.system_defaults import RETIRED_SETTINGS
 
 #: Fields that describe a setting rather than record a decision about it.
@@ -54,11 +55,17 @@ async def all_settings(db: AsyncIOMotorDatabase) -> list[dict[str, Any]]:
 async def set_value(
     db: AsyncIOMotorDatabase, setting_id: str, value: Any, updated_by: str | None
 ) -> dict[str, Any] | None:
-    return await db.system_settings.find_one_and_update(
-        {"settingId": setting_id},
-        {"$set": {"value": value, "updatedAt": now(), "updatedBy": updated_by}},
-        return_document=ReturnDocument.AFTER,
+    """Change one setting and write down what it was. None if it was never seeded."""
+    change = {"value": value, "updatedAt": now(), "updatedBy": updated_by}
+    old = await db.system_settings.find_one_and_update(
+        {"settingId": setting_id}, {"$set": change}, return_document=ReturnDocument.BEFORE
     )
+    if not old:
+        return None
+    await setting_history.record(
+        db, setting_id, before=old.get("value"), after=value, by=updated_by, secret=old.get("type") == "secret"
+    )
+    return {**old, **change}
 
 
 async def value_of(db: AsyncIOMotorDatabase, setting_id: str, default: Any) -> Any:

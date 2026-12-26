@@ -563,7 +563,7 @@ export const UsersPage: React.FC = () => {
     },
   ], [busy, platformRoles]);
 
-  if (!allowed) return <NoAccess title={translate("admin.usersPage.userManagement")} permission="user:manage" what={translate("admin.usersPage.onlyPlatformAdministratorsCanManageSign")} />;
+  if (!allowed) return <NoAccess title={translate("nav.users")} permission="user:manage" what={translate("admin.usersPage.onlyPlatformAdministratorsCanManageSign")} />;
 
   const stats = result?.stats ?? { total: 0, active: 0, suspended: 0, staff: 0, pendingOnboarding: 0, completedOnboarding: 0, blockedOnboarding: 0 };
   const statCards = view === "onboarding" ? [
@@ -582,7 +582,7 @@ export const UsersPage: React.FC = () => {
     <div className="min-h-full bg-white p-4 dark:bg-canvas md:p-8">
       <div className="mx-auto max-w-[100rem] space-y-5">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div><h1 className="koda-admin-page-title">{translate("admin.usersPage.userManagement")}</h1><p className="mt-1 text-sm text-[#6D6997] dark:text-muted">{translate("admin.usersPage.manageAccountsFromInitialAccessThrough")}</p></div>
+          <div><h1 className="koda-admin-page-title">{translate("nav.users")}</h1><p className="mt-1 text-sm text-[#6D6997] dark:text-muted">{translate("admin.usersPage.manageAccountsFromInitialAccessThrough")}</p></div>
           <UIButton variant="primary" icon={<UserPlus />} onClick={() => setCreateOpen(true)}>{translate("admin.usersPage.onboardUser")}</UIButton>
         </header>
 

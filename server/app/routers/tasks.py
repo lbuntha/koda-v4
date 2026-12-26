@@ -37,26 +37,16 @@ router = APIRouter(
     include_in_schema=False,
 )
 
-#: How many families one call may look at. Bounded by the route rather than the
-#: caller, so a scheduler misconfigured with `?limit=100000` cannot turn a
-#: five-minute deadline into a failed run that retries forever.
-MAX_PAGE = 500
-
-
 @router.post("/weekly-summary")
 async def weekly_summary(
     db: Db,
-    cursor: Annotated[str | None, Query(max_length=64)] = None,
-    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = task_service.FAMILY_PAGE,
     at: Annotated[datetime | None, Query()] = None,
 ) -> dict:
     """Send Sunday's summary to whoever it is Sunday evening for.
 
-    Called hourly. `cursor` continues a run that was cut short: the response
-    carries the family it reached, and a caller with budget left calls again
-    with it. Cloud Scheduler will not do that on its own — it is here so an
-    operator working through a backlog by hand has a way to, and so a future
-    fan-out has somewhere to stand.
+    Called hourly, and works through every family, a page at a time: the VPS's
+    timer calls once and reads no cursor, so stopping at the first page would
+    leave every family after it unheard from.
 
     `at` pretends it is some other instant, and is **development only**. A job
     that can only be exercised on a Sunday evening is a job nobody checks before
@@ -70,7 +60,7 @@ async def weekly_summary(
         raise Forbidden(
             "The clock can only be moved in development.", "task_time_travel_forbidden"
         )
-    report = await task_service.weekly_summary(db, at=at, cursor=cursor, limit=limit)
+    report = await task_service.run_to_end(task_service.weekly_summary, db, at=at)
     await notify_jobs.note_run(db, "weekly-summary", report)
     return report
 
@@ -78,8 +68,6 @@ async def weekly_summary(
 @router.post("/daily-reminders")
 async def daily_reminders(
     db: Db,
-    cursor: Annotated[str | None, Query(max_length=64)] = None,
-    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = task_service.FAMILY_PAGE,
     at: Annotated[datetime | None, Query()] = None,
 ) -> dict:
     """Remind whoever asked to be reminded, at the hour they chose.
@@ -93,22 +81,20 @@ async def daily_reminders(
         raise Forbidden(
             "The clock can only be moved in development.", "task_time_travel_forbidden"
         )
-    report = await task_service.daily_reminders(db, at=at, cursor=cursor, limit=limit)
+    report = await task_service.run_to_end(task_service.daily_reminders, db, at=at)
     await notify_jobs.note_run(db, "daily-reminders", report)
 
     # The absence check and the daily digest ride this hourly call, so a
-    # deployment needs no new Cloud Scheduler job for them. Only on the first
-    # page: a caller working through reminder pages must not repeat them.
-    if cursor is None:
-        for job, run in (
-            ("absence-check", task_service.absence_check),
-            ("daily-digest", task_service.daily_digest),
-        ):
-            sub = await task_service.run_to_end(run, db, at=at)
-            await notify_jobs.note_run(db, job, sub)
-            report[job] = sub
-        # Parent rewards: a careful day is only known once it is over.
-        report["reward-goals"] = await rewards.sweep(db, at=at)
+    # deployment needs no new Cloud Scheduler job for them.
+    for job, run in (
+        ("absence-check", task_service.absence_check),
+        ("daily-digest", task_service.daily_digest),
+    ):
+        sub = await task_service.run_to_end(run, db, at=at)
+        await notify_jobs.note_run(db, job, sub)
+        report[job] = sub
+    # Parent rewards: a careful day is only known once it is over.
+    report["reward-goals"] = await rewards.sweep(db, at=at)
     return report
 
 
@@ -139,8 +125,6 @@ async def daily_digest(db: Db, at: Annotated[datetime | None, Query()] = None) -
 @router.post("/skill-announcements")
 async def skill_announcements(
     db: Db,
-    cursor: Annotated[str | None, Query(max_length=64)] = None,
-    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = task_service.FAMILY_PAGE,
     at: Annotated[datetime | None, Query()] = None,
 ) -> dict:
     """Tell every family about a skill published in the last two days.
@@ -156,7 +140,7 @@ async def skill_announcements(
         raise Forbidden(
             "The clock can only be moved in development.", "task_time_travel_forbidden"
         )
-    report = await task_service.skill_announcements(db, at=at, cursor=cursor, limit=limit)
+    report = await task_service.run_to_end(task_service.skill_announcements, db, at=at)
     await notify_jobs.note_run(db, "skill-announcements", report)
     return report
 

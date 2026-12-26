@@ -395,6 +395,19 @@ export const DataCleanupPage: React.FC = () => {
       },
     });
 
+  const clearRegistrations = () =>
+    ask({
+      title: translate("admin.dataCleanup.clearRegistrations"),
+      confirmText: translate("admin.dataCleanup.clearRegistrations"),
+      typed: true,
+      body: <p className="text-sm text-body">{translate("admin.dataCleanup.clearRegistrationsExplain")}</p>,
+      run: async () => {
+        await call("/system/maintenance/registrations/reset", {});
+        await refreshMaintenanceVersions().catch(() => false);
+        window.location.reload();
+      },
+    });
+
   // ------------------------------------------------------------ trace
 
   const deleteTrace = (mode: "selected" | "bin" | "all") => {
@@ -645,6 +658,11 @@ export const DataCleanupPage: React.FC = () => {
           <DangerCard title={translate("admin.dataCleanup.clearAllProgress")} body={translate("admin.dataCleanup.clearAllProgressExplain")}>
             <UIButton variant="danger" size="sm" icon={<Eraser />} disabled={busy} onClick={clearAllProgress}>
               {translate("admin.dataCleanup.clearAllProgress")}
+            </UIButton>
+          </DangerCard>
+          <DangerCard title={translate("admin.dataCleanup.clearRegistrations")} body={translate("admin.dataCleanup.clearRegistrationsExplain")}>
+            <UIButton variant="danger" size="sm" icon={<Eraser />} disabled={busy} onClick={clearRegistrations}>
+              {translate("admin.dataCleanup.clearRegistrations")}
             </UIButton>
           </DangerCard>
         </section>

@@ -1489,7 +1489,7 @@ export const SkillManagerPage: React.FC = () => {
     <div className={themeSystem.spacing.section}>
       <UISectionHeader
         icon={<Puzzle />}
-        title={translate("admin.skillManagerPage.skillManager")}
+        title={translate("nav.skills")}
         subtitle={translate("admin.skillManagerPage.everySkillInThisBuildTurn")}
       />
 

@@ -1,61 +1,69 @@
 import React, { useState } from "react";
 
-import { UISectionHeader, UITabs, UIArtIcon } from "../ui";
-import { NotificationsSettings } from "./NotificationsSettings";
-import { NotificationsAdmin } from "./NotificationsAdmin";
-import { NotifyEventsPanel } from "./NotifyEventsPanel";
-import { PushTokensPanel } from "./PushTokensPanel";
+import { useT } from "../../lib/i18n";
 import { usePermissions } from "../../lib/sync";
+import { UIArtIcon, UISectionHeader, UITabs } from "../ui";
+import { EmailPanel } from "./EmailPanel";
+import { NotifyEventsPanel } from "./NotifyEventsPanel";
+import { PushAnnounce } from "./PushAnnounce";
+import { PushAudiencePanel } from "./PushAudiencePanel";
+import { PushDiagnostics } from "./PushDiagnostics";
+import { PushJobs } from "./PushJobs";
+import { PushLogPanel } from "./PushLogPanel";
+import { PushTemplates } from "./PushTemplates";
+import { PushTokensPanel } from "./PushTokensPanel";
+import { FoldedSection } from "./admin/FoldedSection";
 
-import { translate } from "../../lib/i18n";
-type NotificationTab = "settings" | "events" | "push" | "announce" | "scheduled" | "wording" | "sent" | "tokens" | "email";
+const TABS = ["messages", "send", "history"] as const;
+type NotificationTab = (typeof TABS)[number];
 
-export const NotificationSettingsPage: React.FC = () => (
-  <NotificationSettingsTabs />
-);
-
-const NotificationSettingsTabs: React.FC = () => {
-  const [tab, setTab] = useState<NotificationTab>("settings");
-  // Tokens are the means to ring a browser; only platform admins hold `user:manage`.
+/**
+ * What Koda sends to parents, in three questions: what is sent and when, send
+ * one now, and what became of it. An operator's own switches are in Settings.
+ */
+export const NotificationSettingsPage: React.FC = () => {
+  const { t } = useT();
   const { can } = usePermissions();
-  const seesTokens = can("user:manage");
+  const [tab, setTab] = useState<NotificationTab>("messages");
+  const words = (id: string) => ({ title: t(`admin.notifications.${id}.title`), note: t(`admin.notifications.${id}.note`) });
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-5">
       <UISectionHeader
-        title={translate("admin.notificationSettingsPage.notificationSettings")}
-        subtitle={translate("admin.notificationSettingsPage.chooseWhatKodaCanSendTo")}
+        title={t("nav.notification-settings")}
+        subtitle={t("admin.notifications.subtitle")}
         icon={<UIArtIcon id="menu-notifications" className="h-6 w-6" />}
       />
       <UITabs
-        items={[
-          { id: "settings", label: translate("admin.notificationSettingsPage.overview") },
-          { id: "events", label: translate("admin.notificationSettingsPage.events") },
-          { id: "push", label: translate("admin.notificationSettingsPage.push") },
-          { id: "announce", label: translate("admin.notificationSettingsPage.announce") },
-          { id: "scheduled", label: translate("admin.notificationSettingsPage.scheduled") },
-          { id: "wording", label: translate("admin.notificationSettingsPage.wording") },
-          { id: "sent", label: translate("admin.notificationSettingsPage.whatWasSent") },
-          ...(seesTokens ? [{ id: "tokens", label: translate("admin.notificationSettingsPage.tokens") }] : []),
-          { id: "email", label: translate("admin.notificationSettingsPage.email") },
-        ]}
+        items={TABS.map((id) => ({ id, label: t(`admin.notifications.tabs.${id}`) }))}
         value={tab}
-        onChange={(value) => setTab(value as NotificationTab)}
-        label={translate("admin.notificationSettingsPage.notificationSections")}
+        onChange={setTab}
+        label={t("admin.notificationSettingsPage.notificationSections")}
       />
-      {tab === "settings" && (
-        <section className="p-4 sm:p-5">
-          <NotificationsSettings />
-        </section>
-      )}
-      {tab === "events" && <NotifyEventsPanel />}
-      {tab === "push" && <NotificationsAdmin channel="push" section="overview" />}
-      {tab === "announce" && <NotificationsAdmin channel="push" section="announce" />}
-      {tab === "scheduled" &&<NotificationsAdmin channel="push" section="jobs" />}
-      {tab === "wording" && <NotificationsAdmin channel="push" section="wording" />}
-      {tab === "sent" && <NotificationsAdmin channel="push" section="log" />}
-      {tab === "tokens" && seesTokens && <PushTokensPanel />}
-      {tab === "email" && <NotificationsAdmin channel="email" />}
+      <div key={tab} className="space-y-3">
+        {tab === "messages" && (
+          <>
+            <NotifyEventsPanel />
+            <FoldedSection {...words("wording")}><PushTemplates /></FoldedSection>
+          </>
+        )}
+        {tab === "send" && (
+          <>
+            <PushAnnounce />
+            <FoldedSection {...words("jobs")}><PushJobs /></FoldedSection>
+            <FoldedSection {...words("testPhone")}><PushDiagnostics /></FoldedSection>
+            <FoldedSection {...words("testEmail")}><EmailPanel /></FoldedSection>
+          </>
+        )}
+        {tab === "history" && (
+          <>
+            <PushLogPanel />
+            <FoldedSection {...words("audience")}><PushAudiencePanel /></FoldedSection>
+            {/* A token is the means to ring a browser: only whoever manages users. */}
+            {can("user:manage") && <FoldedSection {...words("tokens")}><PushTokensPanel /></FoldedSection>}
+          </>
+        )}
+      </div>
     </div>
   );
 };

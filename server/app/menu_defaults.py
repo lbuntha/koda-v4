@@ -102,11 +102,8 @@ DEFAULT_MENU: list[dict] = [
     # Staff only. `system:write` is a platform right no family role holds and no
     # grant can hand out, so an owner running their own family never sees this
     # row — which is the point: Admin is for whoever runs the service.
-    # Its own row rather than a sixth Admin tab, because it is the one feature
-    # this product sells and the one an operator comes back to: whether Koda
-    # answers at all, what kinds of help it gives, and the key it calls with.
-    # Same right as Admin — it is a ceiling over every family, not a setting.
-    {"itemId": "koda", "label": "Ask Koda", "icon": "art:menu-koda", "badge": "Assistant",
+    # Guidance shared across lessons. Same right as Admin: it reaches every family.
+    {"itemId": "koda", "label": "Teaching Library", "icon": "art:menu-koda",
      "requires": "system:write", "order": 57},
     # The coin shop's own studio: collections of the owner's pictures, single
     # items, and later parent rewards. Same right as Admin: it sets what every

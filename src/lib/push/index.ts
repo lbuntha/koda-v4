@@ -685,6 +685,8 @@ export async function sendAnnouncement(
 export interface SendRecord {
   id: string;
   kind: string;
+  /** The message's own name; absent from a server older than this. */
+  label?: string;
   title: string;
   body: string;
   people: string[];
@@ -700,6 +702,7 @@ export interface SendRecord {
 
 export interface SendSummary {
   kind: string;
+  label?: string;
   channel?: NotificationChannel;
   sends: number;
   devices: number;
@@ -720,8 +723,9 @@ export interface PushLog {
  * value and a log line, so a question asked on Monday about Sunday's summary
  * had no answer at all.
  */
-export async function notificationLog(limit = 50): Promise<PushLog> {
-  return await request<PushLog>(`/system/push/log?limit=${limit}`, { token: await accessToken() });
+export async function notificationLog(limit = 50, before?: string): Promise<PushLog> {
+  const older = before ? `&before=${encodeURIComponent(before)}` : "";
+  return await request<PushLog>(`/system/push/log?limit=${limit}${older}`, { token: await accessToken() });
 }
 
 export interface AudienceDevice {

@@ -348,7 +348,7 @@
     "devices": "Devices",
     "family-billing": "Billing",
     "menu": "Menu",
-    "koda": "Koda",
+    "koda": "Teaching Library",
     "admin": "Admin",
     "settings": "Settings",
     "goTo": "Go to",
@@ -360,7 +360,9 @@
     "shop-studio": "Shop Studio",
     "city-events": "Events",
     "city-studio": "City Studio",
-    "music-studio": "Music Studio"
+    "music-studio": "Music Studio",
+    "subjects": "Subjects",
+    "rebus-studio": "Rebus Studio"
   },
   "learnHub": {
     "categories": "What to do",
@@ -475,7 +477,6 @@
     "children": "Family",
     "devices": "Family",
     "menu": "Sidebar",
-    "koda": "Assistant",
     "admin": "Manage",
     "cleanup": "Danger"
   },
@@ -3104,7 +3105,6 @@
       "preview": "Preview",
       "progressIsNotSaved": "progress is not saved",
       "close": "Close",
-      "skillManager": "Skill Manager",
       "everySkillInThisBuildTurn": "Every skill in this build. Turn one on or off, tune how it behaves, or edit what it says.",
       "skills": "Skills",
       "learningLog": "Learning log",
@@ -3253,37 +3253,10 @@
     },
     "adminPage": {
       "loadingSystemSettings": "Loading system settings",
-      "system": "System",
-      "theseSwitchesGovernEveryFamilyOn": "These switches govern every family on this deployment, not just yours.",
-      "whatThisDeploymentOffersForEvery": "What this deployment offers, for every family on it. A family can switch these off for themselves — nothing they do switches on what is off here.",
       "maintenanceModeIsOnEveryDevice": "Maintenance mode is on. Every device is refusing writes — rounds still play and queue.",
-      "credentialsThisDeploymentCallsOutWith": "Credentials this deployment calls out with. Stored server-side; a browser never receives one",
-      "drawingAnSvgFromAPrompt": "Drawing an SVG from a prompt in Image Studio. Ask Koda has its own page",
-      "theLeversForABadDay": "The levers for a bad day",
-      "off": "Off",
-      "setHint": "Set ····{hint}",
-      "notSet": "Not set",
-      "storedOnTheServerAndNever": "Stored on the server and never sent back, so this can replace it but not show it. Save an empty field to remove it.",
-      "enterANewKeyToReplace": "Enter a new key to replace it",
       "save": "Save",
-      "nothingIsShownWhileThisIs": "Nothing is shown while this is blank",
-      "dataMaintenance": "Data maintenance",
-      "clearTestLearningDataWithoutRemoving": "Clear test learning data without removing users, learners, published skills, or publisher defaults.",
-      "eraseLearningProgress": "Erase learning progress",
-      "removesAllLearningEventsMasteryTotals": "Removes all learning events, mastery totals, completed levels, stars, profile stats, and queued learning progress from every device.",
-      "eraseAllProgress": "Erase all progress",
-      "clearSkillRegistrations": "Clear skill registrations",
-      "unregistersEveryUserAndLearnerFrom": "Unregisters every user and learner from every skill. Published skills, lessons, thumbnails, and default settings remain unchanged.",
-      "clearAllRegistrations": "Clear all registrations",
-      "eraseAllLearningProgress": "Erase all learning progress?",
-      "clearAllSkillRegistrations": "Clear all skill registrations?",
-      "thisPermanentlyClearsProgressForEvery": "This permanently clears progress for every user and learner across the server and their offline devices. Accounts and skill content are kept.",
-      "thisUnregistersEveryUserAndLearner": "This unregisters every user and learner from all skills across the server and their offline devices. Published skills and publisher defaults are kept.",
-      "clearRegistrations": "Clear registrations",
       "billing": "Billing",
-      "apiKeys": "API keys",
       "admin": "Admin",
-      "whatEveryFamilyOnThisKoda": "What every family on this Koda gets: rewards, plans and the deployment's own switches.",
       "adminSections": "Admin sections",
       "scoring": "Stars & coins",
       "rewardsPlansAndDeploymentControls": "Rewards, plans and deployment controls are set for everybody, not by one family."
@@ -3549,10 +3522,6 @@
       "notSavedUsesGeminiApiKey": "Not saved — uses GEMINI_API_KEY if the deployment has one",
       "manageApiKeys": "Manage API keys"
     },
-    "notificationsAdmin": {
-      "aNotificationOnAPhoneThrough": "A notification on a phone, through Firebase Cloud Messaging",
-      "notificationEmailsPlusSignInLinks": "Notification emails, plus sign-in links and resets, through SMTP"
-    },
     "notificationsBell": {
       "notificationsUnreadUnread": "Notifications, {unread} unread",
       "notifications": "Notifications",
@@ -3561,17 +3530,6 @@
       "new": "New"
     },
     "notificationSettingsPage": {
-      "notificationSettings": "Notification Settings",
-      "chooseWhatKodaCanSendTo": "Choose what Koda can send to this device.",
-      "overview": "Overview",
-      "events": "Events",
-      "push": "Push",
-      "announce": "Announce",
-      "scheduled": "Scheduled",
-      "wording": "Wording",
-      "whatWasSent": "What was sent",
-      "tokens": "Tokens",
-      "email": "Email",
       "notificationSections": "Notification sections"
     },
     "notificationSetupPrompt": {
@@ -3921,7 +3879,10 @@
       "notificationSends": "Notification sends",
       "nothingHasBeenSentYetA": "Nothing has been sent yet. A sign-in, a met goal or a Sunday summary will appear here.",
       "reading": "Reading…",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "showOlder": "Show older messages",
+      "reasonUnverified": "email not confirmed",
+      "reasonDead": "phone no longer registered"
     },
     "pushTemplates": {
       "isnT": "isn't",
@@ -4020,7 +3981,6 @@
       "seeSignedInDevices": "See signed-in devices",
       "signADeviceOut": "Sign a device out",
       "offlineThisPageReadsTheRules": "Offline — this page reads the rules from the server, so it needs a connection.",
-      "rolesAmpAccess": "Roles & access",
       "aRoleCoversAlmostEveryoneAdjust": "A role covers almost everyone. Adjust a single person only when their role does not fit.",
       "people": "People",
       "lengthInFamilyname": "{length} in {familyName}",
@@ -4187,7 +4147,6 @@
       "credentials": "Credentials",
       "block": "Block",
       "reopen": "Reopen",
-      "userManagement": "User Management",
       "onlyPlatformAdministratorsCanManageSign": "Only platform administrators can manage sign-in accounts.",
       "awaitingSignIn": "Awaiting sign-in",
       "onboarded": "Onboarded",
@@ -4438,7 +4397,9 @@
       "clearProgressForN": "Clear progress for {count} accounts?",
       "clearProgressExplain": "Progress is erased for every child in these accounts' families, and for the accounts themselves. Their devices drop their offline copies the next time they connect.",
       "clearAllProgress": "Clear everyone's progress",
-      "clearAllProgressExplain": "Erases stars, mastery and learning history for every family on this deployment. Every device drops its offline copy the next time it connects."
+      "clearAllProgressExplain": "Erases stars, mastery and learning history for every family on this deployment. Every device drops its offline copy the next time it connects.",
+      "clearRegistrations": "Clear all registrations",
+      "clearRegistrationsExplain": "Unregisters every user and learner from every skill. Published skills, lessons, thumbnails, and default settings remain unchanged."
     },
     "scoringSim": {
       "title": "Try it",
@@ -4918,6 +4879,80 @@
         "other": "{count} minutes a day for each child"
       },
       "noLimit": "No daily time limit from Koda"
+    },
+    "settings": {
+      "tabs": {
+        "learning": "Learning",
+        "rewards": "Rewards",
+        "plans": "Plans",
+        "world": "Koda World",
+        "system": "System"
+      },
+      "subtitle": "Settings for every family on Koda.",
+      "search": "Search settings",
+      "nothingFound": "Nothing found. Try another word.",
+      "more": "More",
+      "moreNote": "Settings you rarely need to change",
+      "changed": "Changed",
+      "backToDefault": "Back to default",
+      "notes": {
+        "discovery": "Order, hide and rename the Discovery tiles",
+        "teaching": "Guidance shared across lessons",
+        "rebus": "Times, hints and points in the puzzle game",
+        "shop": "Clothes, furniture and prices, in Shop Studio",
+        "events": "Holidays and special days in Koda City",
+        "notifications": "Phone and email messages to parents",
+        "keys": "Claude, OpenAI and Gemini, for making content",
+        "owners": "Who made which books, puzzles and art"
+      },
+      "rebusRules": "Rebus Rush rules"
+    },
+    "notifications": {
+      "tabs": {
+        "messages": "Messages",
+        "send": "Send now",
+        "history": "History"
+      },
+      "wording": {
+        "title": "Change the words",
+        "note": "What each phone and email message says"
+      },
+      "jobs": {
+        "title": "Run a scheduled message now",
+        "note": "See who would get it first, then send"
+      },
+      "testPhone": {
+        "title": "Test phone messages",
+        "note": "Check the setup and send one to yourself"
+      },
+      "testEmail": {
+        "title": "Test email",
+        "note": "Check the setup and send one to yourself"
+      },
+      "audience": {
+        "title": "Who can be notified",
+        "note": "People with phone messages on"
+      },
+      "tokens": {
+        "title": "Phone tokens",
+        "note": "For support, one row per browser"
+      },
+      "subtitle": "What Koda tells parents, by phone and email."
+    },
+    "history": {
+      "title": "Change history",
+      "note": "Who changed a setting, and undo",
+      "someone": "Someone",
+      "changed": "Changed",
+      "on": "On",
+      "off": "Off",
+      "empty": "Empty",
+      "undo": "Undo",
+      "undoOne": "Undo the change to {name}",
+      "older": "Show older changes",
+      "none": "No changes yet.",
+      "loadFailed": "Could not load the history. Try again.",
+      "loading": "Loading the history"
     }
   },
   "app": {
@@ -8358,9 +8393,6 @@
     "open": "Open",
     "closed": "Closed",
     "itemsOnSale": "Single items on sale",
-    "movedTitle": "The shop has its own studio now",
-    "movedText": "Clothes, furniture and single items are managed in Shop Studio.",
-    "openStudio": "Open Shop Studio",
     "clothesOnSale": "Clothes, characters and rides on sale",
     "furnitureOnSale": "Furniture on sale"
   },

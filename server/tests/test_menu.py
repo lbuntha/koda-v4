@@ -300,3 +300,18 @@ async def test_an_untouched_glyph_moves_to_its_drawn_icon_and_a_chosen_one_stays
     library = await db.menu_items.find_one({"familyId": None, "itemId": "library"})
     assert home["icon"] == "art:menu-home"
     assert library["icon"] == "star"
+
+
+async def test_a_name_typed_in_capitals_gets_its_own_name_back(db):
+    from app.repos import menu as menu_repo
+
+    skills = {"itemId": "skills", "label": "Skills"}
+    await db.menu_items.insert_many([
+        {"familyId": None, "itemId": "skills", "label": "SKILLS STUDIO"},
+        {"familyId": None, "itemId": "users", "label": "Our people"},
+    ])
+
+    assert await menu_repo.settle_capitals(db, skills) is True
+    assert (await db.menu_items.find_one({"itemId": "skills"}))["label"] == "Skills"
+    assert await menu_repo.settle_capitals(db, skills) is False
+    assert await menu_repo.settle_capitals(db, {"itemId": "users", "label": "Users"}) is False

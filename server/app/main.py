@@ -80,6 +80,7 @@ from app.routers import (
     rebus_images,
     rebus_rooms,
     rewards,
+    setting_history,
     shop,
     skill_registrations,
     skill_voice,
@@ -181,10 +182,15 @@ async def _prepare(db) -> None:
     # The Khmer Path Studio builds a course for any language now.
     if await menu_repo.replace_legacy_label(db, "khmer-path-studio", "Khmer Path Studio", "Language Studio"):
         log.info("renamed the Khmer Path Studio menu item to Language Studio")
-    # Learn is Discovery for everyone (2026-12-06); the capitals are styling now.
-    for legacy in ("Learn", "LEARN"):
-        if await menu_repo.replace_legacy_label(db, "game", legacy, "Discovery"):
-            log.info("renamed the %s menu item to Discovery", legacy)
+    if await menu_repo.replace_legacy_label(db, "game", "Learn", "Discovery"):
+        log.info("renamed the Learn menu item to Discovery")
+    if await menu_repo.replace_legacy_label(db, "koda", "Ask Koda", "Teaching Library"):
+        log.info("renamed the Ask Koda menu item to Teaching Library")
+    if await menu_repo.remove_legacy_badge(db, "koda", "Assistant"):
+        log.info("removed the legacy Assistant badge from Teaching Library")
+    settled = sum(await _each(DEFAULT_MENU, lambda item: menu_repo.settle_capitals(db, item)))
+    if settled:
+        log.info("gave %s menu items typed in capitals their own name back", settled)
 
     # Profile and Settings no longer carry a badge. Both said what the row
     # already says — a badge earns its place by adding something the label does
@@ -466,6 +472,7 @@ def create_app() -> FastAPI:
         skill_voice_jobs.router,
         shop.router,
         sync.router,
+        setting_history.router,
         system.router,
         skills.router,
         tasks.router,

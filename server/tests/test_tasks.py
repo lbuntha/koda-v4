@@ -675,3 +675,21 @@ async def test_a_run_that_did_something_does_not_promise_another(db, family, see
 
     assert report["summaries"] == 1
     assert report["nextDue"] is None, "nothing was passed over"
+
+
+async def test_the_hourly_call_reaches_the_families_after_the_first_page(client, db, monkeypatch):
+    """The timer calls once an hour and reads no cursor: page two is this route's job."""
+    seen: list[str | None] = []
+
+    async def paged(_db, *, at=None, cursor=None, **_):
+        seen.append(cursor)
+        return {"families": 200, "sent": 1, "cursor": "f_200" if cursor is None else None}
+
+    monkeypatch.setattr(task_service, "weekly_summary", paged)
+    monkeypatch.setattr(settings(), "task_token", "t" * 40, raising=False)
+    monkeypatch.setattr(settings(), "environment", "development")
+    response = await client.post("/tasks/weekly-summary", headers={"Authorization": "Bearer " + "t" * 40})
+
+    assert response.status_code == 200, response.text
+    assert seen == [None, "f_200"]
+    assert (response.json()["families"], response.json()["sent"]) == (400, 2)
