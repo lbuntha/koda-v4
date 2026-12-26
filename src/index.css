@@ -7,6 +7,13 @@
    default. ThemeContext owns the theme and toggles `.dark` on <html>, so OS-driven
    dark styling would desync from the app's own toggle. */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.koda-world-light, .koda-world-light *)));
+/* The shape of the screen, for pages that fill it (the landing page, onboarding).
+   beside: wide enough to put a panel next to a picture, sideways phones included.
+   squat:  a small phone held upright, where every row of pixels counts.
+   short:  a phone held sideways. */
+@custom-variant beside (@media (orientation: landscape) and (min-width: 40rem));
+@custom-variant squat (@media (orientation: portrait) and (max-height: 700px));
+@custom-variant short (@media (orientation: landscape) and (max-height: 500px));
 
 /* ==========================================================================
    KODA BRAND THEME — ported from koda-v4 (frontend/src/index.css)

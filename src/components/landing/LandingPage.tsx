@@ -61,7 +61,7 @@ export const LandingPage: React.FC<{
   return (
     <div className="flex min-h-dvh w-full flex-col bg-canvas">
       {/* THE CITY — the whole first screen. Koda stands above the panel on a phone and tablet, beside it on a computer. */}
-      <section className="relative flex h-dvh min-h-[600px] flex-col overflow-hidden">
+      <section className="relative flex h-dvh min-h-[540px] short:min-h-[340px] flex-col overflow-hidden">
         <CityStage live panel />
 
         <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 pt-3 sm:px-6 sm:pt-5">
@@ -80,13 +80,13 @@ export const LandingPage: React.FC<{
           </div>
         </header>
 
-        <div className="relative mx-auto mt-auto w-full max-w-6xl p-3 sm:p-6 lg:my-auto">
-          <div className="koda-glass-strong mx-auto max-w-md rounded-[2rem] p-5 text-center sm:p-7 lg:mx-0 lg:max-w-[440px] lg:p-9 lg:text-left">
-            <h1 className="text-[27px] font-black leading-tight tracking-tight !text-slate-900 text-balance sm:text-4xl lg:text-5xl">
+        <div className="relative mx-auto mt-auto w-full max-w-6xl p-3 sm:p-6 beside:my-auto short:py-2">
+          <div className="koda-glass-strong mx-auto max-w-md rounded-[2rem] p-5 text-center sm:p-7 beside:mx-0 beside:max-w-[42%] beside:text-left lg:beside:max-w-[440px] lg:beside:p-9 short:!p-4">
+            <h1 className="text-[27px] font-black leading-tight tracking-tight !text-slate-900 text-balance sm:text-4xl lg:beside:text-5xl short:!text-2xl">
               {t("landing.hero.title")}
             </h1>
-            <p className="mt-2 text-base font-semibold text-slate-700 lg:text-lg">{t("landing.hero.free")}</p>
-            <UIButton variant="primary" size="lg" className="mt-4 w-full" onClick={go(onStart)}>
+            <p className="mt-2 text-base font-semibold text-slate-700 lg:text-lg short:mt-1">{t("landing.hero.free")}</p>
+            <UIButton variant="primary" size="lg" className="mt-4 w-full short:mt-2" onClick={go(onStart)}>
               {t("landing.start")}
               <ArrowRight aria-hidden />
             </UIButton>

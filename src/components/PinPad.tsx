@@ -32,14 +32,14 @@ export function PinPad({ value, onChange, disabled = false }: {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const key = "grid h-14 cursor-pointer place-items-center rounded-2xl bg-surface-muted text-2xl font-black text-ink transition hover:bg-violet-100 active:scale-95 disabled:opacity-50 dark:hover:bg-violet-950/60";
+  const key = "grid h-14 squat:h-12 short:h-11 cursor-pointer place-items-center rounded-2xl bg-surface-muted text-2xl font-black text-ink transition hover:bg-violet-100 active:scale-95 disabled:opacity-50 dark:hover:bg-violet-950/60";
   return (
-    <div className="mx-auto w-full max-w-xs">
+    <div className="mx-auto w-full max-w-xs short:flex short:max-w-xl short:items-center short:gap-6">
       <div className="flex justify-center gap-3" role="status" aria-label={t("pin.typed", { count: value.length })}>
         {Array.from({ length: PIN_LENGTH }, (_, i) => (
           <span
             key={i}
-            className={`grid h-16 w-14 place-items-center rounded-2xl border-2 text-3xl font-black text-ink ${
+            className={`grid h-16 w-14 squat:h-14 squat:w-12 short:h-14 short:w-12 place-items-center rounded-2xl border-2 text-3xl font-black text-ink ${
               i === value.length ? "border-violet-600" : "border-line"
             }`}
           >
@@ -47,7 +47,7 @@ export function PinPad({ value, onChange, disabled = false }: {
           </span>
         ))}
       </div>
-      <div className="mt-6 grid grid-cols-3 gap-2.5">
+      <div className="mt-6 grid grid-cols-3 gap-2.5 squat:mt-4 squat:gap-2 short:mt-0 short:flex-1 short:gap-2">
         {DIGITS.map((digit) => (
           <button key={digit} type="button" disabled={disabled} onClick={() => add(digit)} className={key}>
             {digit}

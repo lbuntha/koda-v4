@@ -57,29 +57,29 @@ export function FirstMeeting({ learner, name, canStudy, onStartLesson }: Props) 
   return (
     <div role="dialog" aria-modal="true" aria-label={heading} className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-[#bde4fb]">
       <CityStage empty className="!fixed" />
-      <div className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+      <div className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center short:grid short:max-w-5xl short:grid-cols-2 short:grid-rows-[auto_1fr] short:content-center short:gap-x-6 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
         <button
           type="button"
           onClick={() => saveCompanion(learner, current, "skipped")}
-          className="koda-glass koda-press min-h-11 cursor-pointer self-end rounded-2xl px-4 text-sm font-bold text-slate-800"
+          className="koda-glass koda-press min-h-11 cursor-pointer self-end rounded-2xl short:absolute short:right-3 short:top-3 short:z-10 px-4 text-sm font-bold text-slate-800"
         >
           {t("meeting.skip")}
         </button>
 
-        <div className="koda-glass-strong mt-3 rounded-3xl px-6 py-4 text-center" aria-live="polite">
+        <div className="koda-glass-strong mt-3 rounded-3xl px-6 py-4 text-center squat:mt-1 squat:py-2.5 short:col-start-1 short:mt-0 short:py-2" aria-live="polite">
           <h1 className="text-2xl font-black leading-tight !text-slate-900 sm:text-3xl">{heading}</h1>
           <p className="mt-1 text-lg font-bold text-slate-700">
             {page === "hello" ? t("meeting.welcome") : avatarName(choice, language)}
           </p>
         </div>
 
-        <div className="grid min-h-40 flex-1 place-items-end pb-2">
-          <KodaVoiceAvatar avatar={choice} state={page === "hello" ? "waving" : "celebrating"} size="clamp(10rem, 34dvh, 22rem)" />
+        <div className="grid min-h-40 flex-1 place-items-end pb-2 squat:min-h-32 short:col-start-1 short:min-h-0 short:place-items-center">
+          <KodaVoiceAvatar avatar={choice} state={page === "hello" ? "waving" : "celebrating"} size="clamp(8.5rem, 34dvh, 22rem)" />
         </div>
 
-        <div className={`w-full max-w-lg ${page === "choose" ? "koda-glass-strong rounded-[2rem] p-3 sm:p-4" : ""}`}>
+        <div className={`w-full max-w-lg short:col-start-2 short:row-span-2 short:row-start-1 short:mt-10 short:self-center ${page === "choose" ? "koda-glass-strong rounded-[2rem] p-3 sm:p-4" : ""}`}>
           {page === "choose" && (
-            <fieldset className="mb-3 grid max-h-[11.5rem] grid-cols-4 gap-2 overflow-y-auto p-1 sm:grid-cols-6">
+            <fieldset className="mb-3 grid max-h-[11.5rem] grid-cols-4 gap-2 overflow-y-auto p-1 squat:max-h-[9.5rem] sm:max-h-[16.5rem] sm:grid-cols-6 short:max-h-[9rem]">
               <legend className="sr-only">{heading}</legend>
               {choices.map((avatar) => (
                 <label key={avatar} className="cursor-pointer">

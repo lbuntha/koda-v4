@@ -183,11 +183,11 @@ export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
   if (step === "ready" && child) return (
     <div {...dialog}>
       <CityStage panel className="!fixed" />
-      <div className="relative mx-auto mt-auto w-full max-w-6xl p-3 sm:p-6 lg:my-auto">
-        <div className="koda-glass-strong mx-auto max-w-md rounded-[2rem] p-5 text-center lg:mx-0 lg:p-8">
-          <h1 className="text-3xl font-black leading-tight !text-slate-900">{t("setup.ready.title", { name: child.name })}</h1>
+      <div className="relative mx-auto mt-auto w-full max-w-6xl p-3 sm:p-6 beside:my-auto short:py-2">
+        <div className="koda-glass-strong mx-auto max-w-md rounded-[2rem] p-5 text-center beside:mx-0 beside:max-w-[42%] lg:beside:max-w-md lg:beside:p-8 short:!p-4">
+          <h1 className="text-3xl font-black leading-tight !text-slate-900 short:text-2xl">{t("setup.ready.title", { name: child.name })}</h1>
           <p className="mt-1 text-base font-semibold text-slate-700">{t("setup.ready.body", { name: child.name })}</p>
-          <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-4 flex flex-col gap-2 short:mt-2 short:gap-1">
             <UIButton variant="primary" size="lg" className="w-full" isLoading={busy} onClick={() => void startHere(child)}>
               {t("setup.ready.start")}
             </UIButton>
@@ -204,7 +204,7 @@ export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
 
   return (
     <div {...dialog}>
-      <div className="mx-auto flex w-full max-w-xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
+      <div className="mx-auto flex w-full max-w-xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4 squat:py-1 short:py-0">
         {step === "code" ? (
           <button
             type="button"
@@ -346,12 +346,12 @@ const Screen: React.FC<{
   children?: React.ReactNode;
 }> = ({ title, body, action, children }) => (
   <div className="flex flex-1 flex-col">
-    <div className="pt-2 sm:pt-6">
+    <div className="pt-2 sm:pt-6 squat:pt-0 short:pt-0">
       <h1 className="text-2xl font-black leading-tight text-ink sm:text-3xl">{title}</h1>
       {body && <p className="mt-2 text-base text-muted">{body}</p>}
     </div>
-    {children && <div className="mt-6">{children}</div>}
-    {action && <div className="mt-auto flex flex-col gap-2 pt-8 sm:mt-8">{action}</div>}
+    {children && <div className="mt-6 squat:mt-4 short:mt-3">{children}</div>}
+    {action && <div className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-canvas pb-1 pt-4 sm:mt-8 short:mt-2 short:flex-row-reverse short:pt-2">{action}</div>}
   </div>
 );
 

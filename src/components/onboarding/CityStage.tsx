@@ -34,7 +34,7 @@ export function CityStage({ live = false, empty = false, panel = false, classNam
   live?: boolean;
   /** Without Koda in the picture: the screen shows its own. */
   empty?: boolean;
-  /** A panel lies over the bottom of a phone and tablet, or the left of a computer: Koda stands clear of it. */
+  /** A panel lies over the bottom of a phone and tablet, or the left of a screen that is wider than tall: Koda stands clear of it. */
   panel?: boolean;
   className?: string;
 }) {
@@ -48,7 +48,7 @@ export function CityStage({ live = false, empty = false, panel = false, classNam
   }, [live]);
 
   return (
-    <div aria-hidden inert className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#bde4fb] ${panel ? "!-top-1/4 lg:!top-0 lg:!-right-[36%]" : ""} ${className}`}>
+    <div aria-hidden inert className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#bde4fb] ${panel ? "!-top-1/4 squat:!-top-[45%] beside:!top-0 beside:!-right-[36%]" : ""} ${className}`}>
       <picture>
         <source media="(orientation: landscape)" srcSet={empty ? emptyLandscape : kodaLandscape} />
         <img src={empty ? emptyPortrait : kodaPortrait} alt="" className="absolute inset-0 size-full object-cover" />

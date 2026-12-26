@@ -240,7 +240,7 @@ const GoogleSignInButton: React.FC<{
    */
   return (
     <div
-      className={`grid w-full justify-items-center ${failed ? "" : "min-h-10"} ${busy ? "pointer-events-none opacity-60" : ""}`}
+      className={`grid w-full justify-items-center overflow-x-clip ${failed ? "" : "min-h-10"} ${busy ? "pointer-events-none opacity-60" : ""}`}
       aria-busy={busy}
     >
       {!ready && !failed && (
