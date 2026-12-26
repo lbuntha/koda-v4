@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { MAX_PROBES, nextProbe, placedAt, placementFor, recordProbe, savePlacement, startPlacement } from "./placement";
 
 afterEach(() => localStorage.clear());
@@ -31,4 +31,12 @@ it("keeps a start per learner and per skill, and can clear it", () => {
   expect(placementFor("counting", "leo")).toBeNull();
   savePlacement("counting", null, "mia");
   expect(placementFor("counting", "mia")).toBeNull();
+});
+
+it("brings along a start saved before placements synced", async () => {
+  localStorage.setItem("koda:placement:mia", JSON.stringify({ counting: { level: 7, at: 1 } }));
+  vi.resetModules();
+  const reopened = await import("./placement");
+  expect(reopened.placementFor("counting", "mia")).toBe(7);
+  expect(localStorage.getItem("koda:placement:mia")).toBeNull();
 });

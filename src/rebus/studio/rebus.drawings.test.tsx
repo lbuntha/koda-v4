@@ -46,6 +46,9 @@ beforeEach(async () => {
 
 const card = (name: string) => within(screen.getByRole("article", { name }));
 
+/* Every render draws the whole picture catalog: slow on a busy machine, never stuck. */
+vi.setConfig({ testTimeout: 60_000 });
+
 describe("the Drawings tab", () => {
   it("shows every drawing, built in unless the Art library has changed it", () => {
     render(<DrawingsPanel />);

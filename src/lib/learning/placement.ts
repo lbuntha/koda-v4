@@ -26,12 +26,26 @@ export interface Placement {
 type Store = Record<string, { level: number; at: number }>;
 
 const keyOf = (learner: string) => storageKeyFor("placement", learner)!;
-/** Where it was kept before it synced. */
-const oldKeyOf = (learner: string) => `koda:placement:${learner}`;
+
+/* Kept under another name before it synced: moved over once, as the app opens,
+   because `read` runs for every lesson on a path and must stay one lookup. */
+const OLD_KEY = "koda:placement:";
+function moveOldPlacements(): void {
+  try {
+    for (const old of Object.keys(localStorage).filter((name) => name.startsWith(OLD_KEY))) {
+      const key = keyOf(old.slice(OLD_KEY.length));
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, localStorage.getItem(old)!);
+      localStorage.removeItem(old);
+    }
+  } catch {
+    /* No storage, nothing to move. */
+  }
+}
+moveOldPlacements();
 
 function read(learner = currentLearnerId()): Store {
   try {
-    return JSON.parse(localStorage.getItem(keyOf(learner)) ?? localStorage.getItem(oldKeyOf(learner)) ?? "{}") as Store;
+    return JSON.parse(localStorage.getItem(keyOf(learner)) ?? "{}") as Store;
   } catch {
     return {};
   }
@@ -54,7 +68,6 @@ export function savePlacement(skillId: string, level: number | null, learner = c
   else store[skillId] = { level, at: Date.now() };
   try {
     localStorage.setItem(keyOf(learner), JSON.stringify(store));
-    localStorage.removeItem(oldKeyOf(learner));
   } catch {
     /* Private mode: the check still placed them for this visit. */
   }
