@@ -26,6 +26,7 @@ import { DEFAULT_HOME_LAYOUT, DESK_TOPS, HOME_PIECE_BY_ID, HOME_SLOT_BY_ID, HOME
 import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { PlaceBuilder, PlaceHandle } from "../../skills/kit/world3d/World3D";
 import type { DanceMove } from "../../skills/kit/world3d/activities/dance";
+import { danceMove, showMood } from "../../skills/kit/world3d/activities/moods";
 import type { MascotState } from "../../lib/kodaFace";
 import { buildRoomShell, type RoomDecor } from "./roomShell";
 import { spotById, type SpotId } from "./spots";
@@ -528,25 +529,11 @@ export const buildHomeRoom = (decor?: RoomDecor): PlaceBuilder<HomeHandle> => ({
       return go(standOf(id));
     },
     pose(state) {
-      koda.talk(state === "speaking");
-      if (!motion) return;
-      if (state === "celebrating") void koda.cheer(1.2);
-      else if (state === "thinking") koda.think(1.6);
-      else if (state === "listening") void koda.nod();
+      showMood(koda, state, motion);
     },
     dance(move) {
       /* Reduced motion: the panel's picture and words show the move instead. */
-      if (!motion) return;
-      if (move === "jump") koda.jump();
-      else if (move === "wave") void koda.waveHello(1.2);
-      else if (move === "spin") void koda.spin();
-      else if (move === "stretch") void koda.wakeStretch();
-      else if (move === "cheer") void koda.cheer(1.2);
-      else if (move === "nod") void koda.nod();
-      else {
-        koda.point(true);
-        window.setTimeout(() => koda.point(false), 1200);
-      }
+      if (motion) danceMove(koda, move);
     },
     zoom: (factor) => view.zoomBy(factor),
     tapGround(spot) {

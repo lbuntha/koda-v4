@@ -20,7 +20,7 @@ from app.services.house_visits import HouseVisits, Someone
 
 router = APIRouter(prefix="/house-visits", tags=["presence"])
 
-Room = Literal["bedroom", "living", "bath", "study", "guest", "studio"]
+Room = Literal["bedroom", "living", "bath", "study", "guest", "balcony", "studio", "terrace"]
 Word = Annotated[str, Field(pattern=r"^[a-z]{1,16}$")]
 #: Seconds before a home's bought rooms are looked up again.
 RECOUNT_SECONDS = 20
@@ -44,7 +44,11 @@ class Style(BaseModel):
     look: Word
     out: Word | None = None
     paint: dict[Room, Word] = Field(default_factory=dict)
-    off: list[Room] = Field(default_factory=list, max_length=6)
+    off: list[Room] = Field(default_factory=list, max_length=8)
+    #: Furniture chosen for a spot: "bedroom.0" → "bed:khmer".
+    put: dict[Annotated[str, Field(max_length=40)], Annotated[str, Field(max_length=60)]] = Field(
+        default_factory=dict, max_length=32
+    )
 
 
 class AtHome(Here):

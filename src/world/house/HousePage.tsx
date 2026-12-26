@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import type { CityPlaceId } from "../city/places";
-import { BedDouble, BookOpen, DoorClosed, DoorOpen, Hammer, House, Lamp, LampDesk, LayoutList, NotebookPen, Paintbrush, Sparkles } from "lucide-react";
+import { Armchair, BedDouble, BookOpen, DoorClosed, DoorOpen, Hammer, House, Lamp, LampDesk, LayoutList, Music2, NotebookPen, Paintbrush, Shirt, ShoppingBag, Smile, Sparkles } from "lucide-react";
 import { KodaFullBody } from "../../components/KodaFullBody";
 import { useKodaAvatar } from "../../lib/useKodaAvatar";
 import { GlassTopButton } from "../../skills/kit/world3d/ui/GlassTopButton";
 import { formatNumber, useT } from "../../lib/i18n";
 import { useCoinBalance } from "../../lib/coinLedger";
-import { ShopAPI, buyItem, ownedFurniture, useShop } from "../../lib/shop";
+import { ShopAPI, buyItem, ownedFurniture, useDressAccess, useShop } from "../../lib/shop";
 import { HOUSE_ROOM_IDS, houseItemId, missingFor, nextRoom, type HouseRoomId } from "../../lib/houseParts";
 import type { HouseAct, HouseGuest } from "../../lib/presence/houseVisits";
 import { onlineCount } from "../../lib/presence/useOnlinePresence";
@@ -33,11 +33,21 @@ import { useDayPhase } from "../../skills/kit/world3d/time/useDayPhase";
 import { CityMap } from "../city/CityMap";
 import { useCityTime } from "../city/useCityTime";
 import type { KodaHomePage } from "../home/KodaHomePage";
-import { PlanPanel } from "../panels";
+import { BedPanel, CharactersPanel, FocusPanel, FurnitureShopPanel, PlanPanel, PlayPanel, WardrobePanel } from "../panels";
 import { WorldPlanProvider, useWorldPlanSummary } from "../panels/PlanPanel";
 import { useOutfit } from "../useOutfit";
 import { useDoorSound } from "../useDoorSound";
 import { useSlowAsk } from "../useSlowAsk";
+import { FIRST_IDEA_MS, homeOffers, useSuggestions } from "../useSuggestions";
+import { PieceThumb } from "../home/PieceThumb";
+import { useFurnitureShop } from "../home/useFurnitureShop";
+import { FURNITURE_SETS } from "../home/homeStyles";
+import { spotById, type SpotId } from "../home/spots";
+import { markBreak } from "../kodaSuggest";
+import { SessionTimeAPI, studyGateNow } from "../../lib/sessionTime";
+import { bonusFor, type BonusGame } from "../../lib/roomRewards";
+import type { Suggestion } from "../../skills/kit/world3d/brain/suggest";
+import { housePiece, soldShape } from "./housePieces";
 import { MapButton } from "../MapButton";
 import { WorldScreen } from "../WorldScreen";
 import { WorldLoading } from "../WorldLoading";
@@ -47,14 +57,18 @@ import { HouseIcon, RoomIcon } from "./HouseIcon";
 import { LessonBoard } from "./LessonBoard";
 import type { HouseSign } from "./houseSign";
 import { buildHouse, type HouseHandle, type HouseView } from "./houseScene";
-import { roomPaint, useBuilt, useHouseStyle } from "./houseState";
+import { roomPaint, spotKey, useBuilt, useHouseStyle } from "./houseState";
 import { HOUSE_LOOK_IDS, PAINTS, PAINT_IDS, type PaintId } from "./looks";
 import { houseRank, roomById } from "./rooms";
 
-type Mode = "home" | "build" | "look" | "paint" | "room";
+type Mode = "home" | "build" | "look" | "paint" | "room" | "furniture";
+/** The bedroom's own panels, opened from its furniture. */
+type BedroomSpot = Exclude<SpotId, "shelf" | "box">;
+const BEDROOM_SPOTS: Readonly<Record<string, BedroomSpot>> = { wardrobe: "wardrobe", mirror: "characters", bed: "bed", desk: "focus" };
+const QUIET_MS = 20_000;
 
 /** The panels that are not the day's plan. */
-const PANEL_TITLE: Readonly<Record<string, string>> = { online: "friends.onlineFriends.title", lessons: "world.house.sign.title" };
+const PANEL_TITLE: Readonly<Record<string, string>> = { online: "friends.onlineFriends.title", lessons: "world.house.sign.title", shop: "world.home.shop.title" };
 
 /** The one big button: today's lessons, and how far they have got. */
 function PlanButton({ onClick }: { onClick(): void }) {
@@ -70,19 +84,16 @@ function PlanButton({ onClick }: { onClick(): void }) {
 /**
  * My house: the child's own house from the street. It starts as one bedroom and
  * grows a room at a time, paid with coins from lessons. Tap a room and the front
- * swings open; the bedroom opens as the whole room (KodaHome). Colours and
- * styles are free: only rooms cost coins, and the server sells those.
+ * swings open: every room is here, and Koda walks from one to the next, up and
+ * down the stairs. Colours and styles are free; rooms and furniture cost coins,
+ * and the server sells those.
  */
-export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack, onPlainView, onOutside, onPlanStep, onOpenPlan, onRead, completedLevels, pauseSuggestions, online, notice, onVisit, onBedroom, onRoom, errand, guests = [], onAct, onBye }: ComponentProps<typeof KodaHomePage> & {
-  /** Koda has just come out of the bedroom to go somewhere: walk there. */
-  errand?: { to?: CityPlaceId };
+export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack, onPlainView, onOutside, onPlanStep, onOpenPlan, onRead, completedLevels, pauseSuggestions, online, notice, onVisit, onRoom, onShop, lessonTitle, startSpot, startGoal, fromOutside, guests = [], onAct, onBye }: ComponentProps<typeof KodaHomePage> & {
   /** The room Koda is in now, for friends who visit. */
   onRoom?(room: HouseRoomId | null): void;
   guests?: readonly HouseGuest[];
   onAct?(kind: HouseAct["kind"]): void;
   onBye?(friend: string): void;
-  /** `walkedIn`: Koda went in by the front door, so it comes into the bedroom through the door too. */
-  onBedroom(walkedIn: boolean): void;
 }) {
   const { t, language } = useT();
   const num = (n: number) => formatNumber(n, language);
@@ -165,28 +176,74 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
     setRoom(null);
     house.current?.visit(null);
   };
-  /** Koda goes in by the front door, then the bedroom opens. A second tap does not wait for the walk. */
-  const goingIn = useRef(false);
-  const toBedroom = () => {
-    if (!house.current || opened || goingIn.current) return onBedroom(false);
-    goingIn.current = true;
-    void house.current.goIn().then((inside) => {
-      goingIn.current = false;
-      if (inside && here.current) onBedroom(true);
-    });
-  };
   const here = useRef(true);
   useEffect(() => {
     here.current = true;
     return () => void (here.current = false);
   }, []);
   const openRoom = (id: HouseRoomId) => {
-    if (id === "bedroom") return toBedroom();
     toMode("room");
     setOpened(true);
     setRoom(id);
-    house.current?.visit(id);
+    walk.current = house.current?.visit(id) ?? Promise.resolve(true);
   };
+  /** Koda on the way to the room last asked for. */
+  const walk = useRef<Promise<boolean>>(Promise.resolve(true));
+
+  /* The bedroom's things: each opens its panel while Koda goes there and does it. */
+  const dressAccess = useDressAccess(learner);
+  const [dance, setDance] = useState<BonusGame>();
+  const openSpot = (spot: BedroomSpot, style?: BonusGame) => {
+    setDance(style);
+    if (room !== "bedroom" || mode !== "room") openRoom("bedroom");
+    setPanel(`spot:${spot}`);
+  };
+  const thenKoda = (does: (h: HouseHandle) => void) => void walk.current.then(() => here.current && house.current && does(house.current));
+
+  /* Furniture: a spot in this room, and what stands there: the simple piece, or one from the Shop. */
+  const shop = useFurnitureShop(learner);
+  const [spot, setSpot] = useState(0);
+  const [unlocked, setUnlocked] = useState<BonusGame>();
+  const [shopItem, setShopItem] = useState<string>();
+  const places = (id: HouseRoomId | null) => (id ? roomById(id).things.flatMap((x, i) => (soldShape(x.shape) ? [{ i, shape: x.shape }] : [])) : []);
+  const startFurniture = (id: HouseRoomId, i = places(id)[0].i) => {
+    if (room !== id) openRoom(id);
+    setSpot(i);
+    toMode("furniture");
+  };
+  const put = (id: HouseRoomId, i: number, piece: string) => change({ put: { ...style.put, [spotKey(id, i)]: piece } });
+  /** From the Shop: into this room if it has a place for it, else the first room that does. */
+  const bringIn = (piece: string) => {
+    const shape = piece.split(":")[0];
+    const at = [...(room ? [room] : []), ...built].flatMap((id) => places(id).filter((p) => p.shape === shape).map((p) => ({ id, i: p.i })))[0];
+    if (!at) return;
+    put(at.id, at.i, piece);
+    setPanel(null);
+    if (at.id !== room || mode !== "room") openRoom(at.id);
+    thenKoda((h) => h.pose("celebrating"));
+  };
+  const buyPiece = async (id: string) => {
+    const why = await shop.buy(id);
+    if (why || !here.current) return why;
+    const [item, piece] = id.split("|");
+    bringIn(piece);
+    const bonus = bonusFor(item);
+    if (bonus && !studyGateNow().closed) setUnlocked(bonus);
+    return null;
+  };
+  /** A thing in the room was tapped: Koda uses it, and the bedroom's open their panels. */
+  const tapThing = (i: number) => {
+    if (!room) return;
+    const { shape } = roomById(room).things[i];
+    if (mode === "furniture") return soldShape(shape) ? setSpot(i) : undefined;
+    if (shape === "chest" && shop.on) return startFurniture(room, i);
+    const at = room === "bedroom" ? BEDROOM_SPOTS[shape] : undefined;
+    if (at && (at !== "wardrobe" || dressAccess)) openSpot(at);
+    /* Bed and desk wait for their panel, which says when. */
+    if (at !== "bed" && at !== "focus") house.current?.use(i);
+  };
+  const toggleLight = (id: HouseRoomId) => change({ off: style.off.includes(id) ? style.off.filter((x) => x !== id) : [...style.off, id] });
+
   const toggleFront = () => {
     house.current?.openFront(!opened);
     setOpened(!opened);
@@ -264,22 +321,42 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   street.current = () => {
     if (mode === "home" && !busy && !panel && !asking && !going) void goTo();
   };
-  const sent = useRef(errand);
-  const runErrand = () => {
-    const now = sent.current;
-    sent.current = undefined;
-    if (now) void goTo(now.to);
-  };
-  const later = useRef(runErrand);
-  later.current = runErrand;
+  /* Sent to something in the house (the desk, a piece from the Shop), or just in by the front door from the City. */
+  const inside0 = Boolean(startSpot || startGoal || fromOutside);
   useEffect(() => {
-    /* The 3D never came: do not leave the child waiting. */
-    const wait = setTimeout(() => later.current(), 8000);
-    return () => clearTimeout(wait);
+    if (!inside0) return;
+    openRoom("bedroom");
+    if (startGoal && shop.goal?.id === startGoal && shop.balance >= shop.goal.price && !studyGateNow().closed) {
+      setShopItem(startGoal);
+      setPanel("shop");
+    } else if (startSpot === "box" && shop.on) setPanel("shop");
+    else if (startSpot && startSpot !== "shelf" && startSpot !== "box") openSpot(startSpot);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* Koda speaks up: soon after the child arrives, and when it has been quiet a while. */
+  const { idea, setIdea, ask, take, notNow, text: ideaText } = useSuggestions({
+    learner, lessonTitle,
+    offers: () => homeOffers({ plan: Boolean(onPlanStep), outside: Boolean(onOutside) }).filter((o) => dressAccess || o.id !== "wardrobe"),
+    busy: () => Boolean(pauseSuggestions || panel || asking || going || busy || unlocked || notice || slow.shown.mounted || (mode !== "home" && mode !== "room")),
+  });
+  const ideaShown = usePresence(idea);
+  useEffect(() => {
+    const first = setTimeout(ask, FIRST_IDEA_MS);
+    const later = setInterval(ask, QUIET_MS);
+    return () => { clearTimeout(first); clearInterval(later); };
+  }, [ask]);
+  useEffect(() => { if (panel || asking || going || mode !== "home") setIdea(null); }, [panel, asking, going, mode, setIdea]);
+  const takeIdea = (s: Suggestion) => {
+    take(s);
+    if (s.offer === "outside") setAsking(true);
+    else if (s.offer === "library") void goTo("library");
+    else if (s.offer === "plan") setPanel("plan");
+    else openSpot(s.offer as BedroomSpot);
+  };
   useEffect(() => { onRoom?.(opened ? room ?? "bedroom" : null); }, [opened, room, onRoom]);
 
-  const back = panel ? () => setPanel(null) : asking ? () => setAsking(false) : mode !== "home" ? goHome : opened ? toggleFront : onBack;
+  const back = panel ? () => setPanel(null) : asking ? () => setAsking(false) : mode === "furniture" ? () => toMode("room") : mode !== "home" ? goHome : opened ? toggleFront : onBack;
   const still = (
     <div className="grid h-full place-items-center gap-2 bg-gradient-to-b from-sky-100 to-emerald-100 pb-72 pt-16">
       <div className="flex items-end gap-2"><HouseIcon look={style.look} paint={style.out} size={170} /><div className="h-28 w-16"><KodaFullBody avatar={avatar} outfit={outfit} /></div></div>
@@ -340,12 +417,41 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
         </div>
       );
     }
+    if (mode === "furniture" && room) {
+      const list = places(room);
+      const { shape } = roomById(room).things[spot];
+      const stands = housePiece(shape, FURNITURE_SETS.find((s) => s === style.look) ?? null, furniture, style.put[spotKey(room, spot)]).id;
+      const sold = shop.pieces();
+      return (
+        <div className="space-y-3">
+          {list.length > 1 && <GlassTiles fit label={t("world.house.furniture")} chosen={String(spot)} onPick={(i) => setSpot(Number(i))}
+            tiles={list.map((p) => ({ id: String(p.i), label: shop.pieceName(p.shape), picture: <PieceThumb id={p.shape} size={32} /> }))} />}
+          <GlassTiles label={shop.pieceName(shape)} chosen={stands} onPick={(piece) => {
+            if (piece === shape || furniture.has(piece)) return put(room, spot, piece);
+            setShopItem(sold.find((x) => x.id.endsWith(`|${piece}`))?.itemId);
+            setPanel("shop");
+          }} tiles={[shape, ...sold.map((x) => x.id.split("|")[1]).filter((id) => id.split(":")[0] === shape)].map((id) => {
+            const piece = sold.find((x) => x.id.endsWith(`|${id}`));
+            return { id, label: shop.pieceName(id), picture: <PieceThumb id={id} size={40} />, note: piece && !piece.owned ? <GlassCoins n={piece.price} /> : undefined };
+          })} />
+          {shop.on && <GlassButton wide icon={<ShoppingBag />} onClick={() => { setShopItem(undefined); setPanel("shop"); }}>{t("world.house.shop")}</GlassButton>}
+        </div>
+      );
+    }
     if (mode === "room" && room) {
       const on = !style.off.includes(room);
       const doing = roomById(room).play;
       return (
         <div className="space-y-3">
-          {room === "study" ? (
+          {room === "bedroom" ? (
+            <GlassTiles fit label={roomName(room)} onPick={(id) => openSpot(id)} tiles={[
+              ...(dressAccess ? [{ id: "wardrobe" as const, label: t("world.home.panel.wardrobe"), picture: <Shirt className="text-violet-700" /> }] : []),
+              { id: "characters", label: t("world.home.spot.characters"), picture: <Smile className="text-pink-600" /> },
+              { id: "play", label: t("world.house.do.dance"), picture: <Music2 className="text-emerald-700" /> },
+              { id: "focus", label: t("world.home.spot.focus"), picture: <LampDesk className="text-sky-700" /> },
+              { id: "bed", label: t("world.home.panel.bed"), picture: <BedDouble className="text-indigo-600" /> },
+            ]} />
+          ) : room === "study" ? (
             <div className="grid gap-2">
               <PlanButton onClick={() => { house.current?.play(); setPanel("plan"); }} />
               {(onOutside ?? onRead) && <GlassButton big wide icon={<NotebookPen />} onClick={() => (onOutside ? void goTo("library") : onRead?.())}>{t("world.home.focus.read")}</GlassButton>}
@@ -353,12 +459,11 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           ) : doing && (
             <GlassButton primary big wide onClick={() => house.current?.play()}>{t(`world.house.do.${doing}`)}</GlassButton>
           )}
-          <div className="grid grid-cols-2 gap-2">
-            <GlassButton wide icon={on ? <LampDesk /> : <Lamp />} aria-pressed={on} onClick={() => change({ off: on ? [...style.off, room] : style.off.filter((x) => x !== room) })}>
-              {t(on ? "world.house.lightOff" : "world.house.lightOn")}
-            </GlassButton>
-            <GlassButton wide icon={<Paintbrush />} onClick={() => startPaint(room)}>{t("world.house.paint")}</GlassButton>
-          </div>
+          <GlassTiles fit label={t("world.house.inRoom")} onPick={(id) => (id === "light" ? toggleLight(room) : id === "paint" ? startPaint(room) : startFurniture(room))} tiles={[
+            ...(places(room).length ? [{ id: "furniture" as const, label: t("world.house.furniture"), picture: <Armchair className="text-violet-700" /> }] : []),
+            { id: "light", label: t(on ? "world.house.lightOff" : "world.house.lightOn"), picture: on ? <LampDesk className="text-pink-600" /> : <Lamp className="text-slate-600" /> },
+            { id: "paint", label: t("world.house.paint"), picture: <Paintbrush className="text-emerald-700" /> },
+          ]} />
         </div>
       );
     }
@@ -377,7 +482,7 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
         <PlanButton onClick={() => setPanel("plan")} />
         <GlassTiles fit label={t("world.house.title")} onPick={(id) => {
           if (id === "build") startBuild();
-          else if (id === "bedroom") toBedroom();
+          else if (id === "bedroom") openRoom("bedroom");
           else if (id === "front") toggleFront();
           else if (id === "look") {
             if (opened) toggleFront();
@@ -401,7 +506,21 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
   };
   /** A panel or the map is up: the header keeps only Back, so its buttons never crowd on a phone. */
   const covering = Boolean(panel) || asking;
-  const dockTitle = mode === "build" ? t("world.house.build") : mode === "look" ? t("world.house.look") : mode === "paint" ? t("world.house.paint") : mode === "room" && room ? roomName(room) : undefined;
+  const dockTitle = mode === "build" ? t("world.house.build") : mode === "look" ? t("world.house.look") : mode === "paint" ? t("world.house.paint") : (mode === "room" || mode === "furniture") && room ? roomName(room) : undefined;
+  const at = shownPanel.mounted?.startsWith("spot:") ? (shownPanel.mounted.slice(5) as BedroomSpot) : null;
+  const spotPanel = (id: BedroomSpot) => {
+    switch (id) {
+      case "wardrobe": return null; // The dressing room uses the whole screen.
+      case "characters": return <CharactersPanel />;
+      case "bed": return <BedPanel onSleep={(on) => (on ? thenKoda((h) => h.sleep(true)) : house.current?.sleep(false))} />;
+      case "focus": return <FocusPanel learner={learner} onStudy={(on) => (on ? thenKoda((h) => h.study(true)) : house.current?.study(false))} onRead={onOutside ? () => void goTo("library") : onRead} />;
+      case "play": return <PlayPanel learner={learner} initialDance={dance} onDressUp={dressAccess ? () => setPanel("spot:wardrobe") : undefined} onShopItem={(id) => { setShopItem(id); setPanel("shop"); }}
+        onPose={(p) => house.current?.pose(p)} onDance={(m) => house.current?.dance(m)} onPlan={onPlanStep ? () => setPanel("plan") : undefined}
+        /* A whole dance is a real break: study minutes count again from here. */
+        onBreak={() => markBreak(learner, SessionTimeAPI.spentToday(learner))} />;
+    }
+  };
+  const talking = !panel && !asking && !going;
   const appPanel = panels?.find((p) => `app:${p.id}` === shownPanel.mounted);
 
   return (
@@ -421,6 +540,8 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             <OutdoorView place="house" build={build} label={t("world.house.title")} outfit={outfit} fallback={still} loading={<WorldLoading />} onSlow={onPlainView ? slow.ask : undefined}
               onPick={(id) => {
                 if (busy || panel || asking) return;
+                if (id === "lamp") return void (room && mode !== "paint" && toggleLight(room));
+                if (id.startsWith("thing:")) return void (mode !== "paint" && tapThing(Number(id.slice(6))));
                 if (id.startsWith("room:")) {
                   const at = id.slice(5) as HouseRoomId;
                   /* While choosing colours, a tap on a room is the room to paint. */
@@ -439,10 +560,10 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
                 handle.show(now.current.view);
                 handle.setPhase(now.current.phase);
                 handle.setCover(cover.current);
-                if (room) handle.visit(room);
-                else if (opened) handle.openFront(true);
-                if (!sent.current) handle.settle();
-                later.current();
+                /* From the garden, or back from the City: the way in starts where Koda stands. */
+                if (!room && !opened) handle.settle();
+                else if (room) walk.current = handle.visit(room);
+                else handle.openFront(true);
               }} />
           </div>
           {onlineNow > 0 && !panel && !asking && (
@@ -459,15 +580,18 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
           {!shownPanel.mounted && !shownAsk.mounted && (
             <GlassDock key={mode} label={dockTitle ?? t("world.house.title")} title={dockTitle} closeLabel={t("common.close")}
               fold={mode === "home" ? { id: "house", icon: <House className="size-7" />, openLabel: t("world.house.showMenu"), foldLabel: t("world.house.hideMenu"), dot: Boolean(next && priceOf(next) <= balance) } : undefined}
-              onClose={mode === "home" || busy ? undefined : mode === "paint" && room ? () => toMode("room") : goHome}
+              onClose={mode === "home" || busy ? undefined : (mode === "paint" || mode === "furniture") && room ? () => toMode("room") : goHome}
               onCover={(part) => { cover.current = part; setCovered(part); house.current?.setCover(part); }}>
               {dock()}
             </GlassDock>
           )}
-          {shownPanel.mounted && (
-            <GlassPanel leaving={shownPanel.leaving} closeLabel={t("world.home.close")} onClose={() => setPanel(null)} title={appPanel?.title ?? t(PANEL_TITLE[shownPanel.mounted] ?? "world.home.plan")}
-              badge={appPanel || shownPanel.mounted in PANEL_TITLE ? undefined : { icon: <BookOpen className="size-6" />, tint: "violet" }}>
+          {panel === "spot:wardrobe" && dressAccess && <WardrobePanel learner={learner} onShop={onOutside ? () => void goTo("shop") : onShop} onClose={() => setPanel(null)} />}
+          {shownPanel.mounted && at !== "wardrobe" && (
+            <GlassPanel leaving={shownPanel.leaving} closeLabel={t("world.home.close")} onClose={() => setPanel(null)} title={appPanel?.title ?? t(at ? spotById(at).title! : PANEL_TITLE[shownPanel.mounted] ?? "world.home.plan")}
+              badge={appPanel || at || shownPanel.mounted in PANEL_TITLE ? undefined : { icon: <BookOpen className="size-6" />, tint: "violet" }}>
               {appPanel ? appPanel.render(() => setPanel(null))
+                : at ? spotPanel(at)
+                : shownPanel.mounted === "shop" ? <FurnitureShopPanel {...shop.panel} pieces={shop.pieces()} startItem={shopItem} onBuy={buyPiece} onPlace={(id) => bringIn(id.split("|")[1])} />
                 : shownPanel.mounted === "online" ? online && <OnlineFriends view={{ ...online, friends: online.friends.filter((f) => !f.away) }} onVisit={onVisit} />
                 : shownPanel.mounted === "lessons" ? (
                   <LessonBoard {...lessons} onBuild={() => { setPanel(null); startBuild(); }} onHide={() => { setPanel(null); foldBoard(true); }} />
@@ -478,6 +602,20 @@ export function HousePage({ learner, status, panels, appPlaces, onPlace, onBack,
             <GlassBubble leaving={slow.shown.leaving} title={t("world.house.slow")} actions={[
               { label: t("world.home.plainView"), primary: true, onClick: () => { slow.close(); onPlainView?.(); } },
               { label: t("world.home.stay"), onClick: slow.close },
+            ]} />
+          )}
+          {unlocked && talking && !pauseSuggestions && (
+            <GlassBubble title={t("roomGoal.unlocked", { game: t(`world.dance.style.${unlocked}`) })} actions={[
+              { label: t("roomGoal.danceNow"), primary: true, onClick: () => { setUnlocked(undefined); if (!studyGateNow().closed) openSpot("play", unlocked); } },
+              { label: t("world.home.idea.notNow"), onClick: () => setUnlocked(undefined) },
+            ]} />
+          )}
+          {!unlocked && talking && ideaShown.mounted && !pauseSuggestions && !slow.shown.mounted && (
+            <GlassBubble leaving={ideaShown.leaving} title={ideaText(ideaShown.mounted)} actions={ideaShown.mounted.need === "encouragement" ? [
+              { label: t("companion.thanks"), primary: true, onClick: () => setIdea(null) },
+            ] : [
+              { label: t("world.home.idea.yes"), primary: true, onClick: () => takeIdea(ideaShown.mounted!) },
+              { label: t("world.home.idea.notNow"), onClick: () => notNow(ideaShown.mounted!) },
             ]} />
           )}
           {shownAsk.mounted && (

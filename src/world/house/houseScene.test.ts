@@ -9,7 +9,7 @@ import type { PlaceContext } from "../../skills/kit/world3d/World3D";
 import { HOUSE_STYLE_START } from "./houseState";
 import { buildHouse, type HouseView } from "./houseScene";
 import { HOUSE_LOOK_IDS } from "./looks";
-import { HOUSE_ROOMS, roomAt } from "./rooms";
+import { HOUSE_ROOMS, houseShape, houseWays, roomAt, wayTo } from "./rooms";
 
 /** Every set of rooms a child can really have. */
 const HOUSES = (() => {
@@ -65,7 +65,7 @@ describe("the house", () => {
     const { scene, run } = stand(viewOf(ALL, { look: "castle" }));
     const drawn = () => {
       let meshes = 0;
-      scene.traverseVisible((o) => { if ((o as three.Mesh).isMesh) meshes += 1; });
+      scene.traverseVisible((o) => { if ((o as three.Mesh).isMesh && ((o as three.Mesh).material as three.Material).visible) meshes += 1; });
       return meshes;
     };
     await run(1);
@@ -74,8 +74,11 @@ describe("the house", () => {
 
   it.each(HOUSE_ROOMS.filter((r) => r.id !== "bedroom").map((r) => r.id))("Koda comes into the %s and does what the room is for", async (id) => {
     const { place, run, at, pose } = stand(viewOf(ALL));
-    place.visit(id);
-    await run(20);
+    await run(0.5);
+    const there = vi.fn();
+    void place.visit(id).then(there);
+    await run(24);
+    expect(there).toHaveBeenCalledWith(true);
     const room = HOUSE_ROOMS.find((r) => r.id === id)!;
     const inRoom = () => {
       const p = at();
@@ -88,7 +91,7 @@ describe("the house", () => {
     await run(12);
     inRoom();
     if (room.play === "nap") expect(pose().lie).toBeGreaterThan(0.9);
-    if (room.play === "sit" || room.play === "study" || room.play === "bath") expect(pose().sit).toBeGreaterThan(0.9);
+    if (room.play === "sit" || room.play === "study" || room.play === "bath" || room.play === "swing") expect(pose().sit).toBeGreaterThan(0.9);
   });
 
   it.each(["starter", "khmer"] as const)("goes in by the front door, step by step, and comes out the same way (%s)", async (look) => {
@@ -155,10 +158,10 @@ describe("the house", () => {
   it("leaves from a room by the front door and out to the pavement, not at once", async () => {
     const { place, run, at } = stand(viewOf(ALL));
     place.visit("study");
-    await run(12);
+    await run(22);
     const there = vi.fn();
     void place.leave().then(there);
-    await run(3);
+    await run(2);
     expect(there).not.toHaveBeenCalled();
     await run(16);
     expect(there).toHaveBeenCalledWith(true);
@@ -184,6 +187,56 @@ describe("the house", () => {
     expect(friend().z).toBeLessThan(1.6);
     place.setVisitors([]);
     expect(scene.children[0].children.length).toBe(before);
+  });
+
+  it("walks from room to room through the hall, one step at a time: never through a floor or a wall", async () => {
+    const { place, run, at } = stand(viewOf(ALL));
+    void place.visit("bedroom");
+    await run(12);
+    const there = vi.fn();
+    void place.visit("terrace").then(there);
+    let last = place.focus!()!;
+    for (let i = 0; i < 200 && !there.mock.calls.length; i++) {
+      await run(0.1);
+      const p = place.focus!()!;
+      expect(Math.hypot(p.x - last.x, p.y - last.y, p.z - last.z)).toBeLessThan(0.6);
+      last = p;
+    }
+    expect(there).toHaveBeenCalledWith(true);
+    expect(at().y).toBeGreaterThan(5.4);
+    /* The child cannot wait: tapped again half-way down, Koda is there. */
+    void place.visit("bath");
+    await run(3);
+    void place.visit("bath");
+    await run(0.2);
+    expect(at().y).toBeLessThan(0.5);
+    expect(at().x).toBeGreaterThan(7);
+  });
+
+  it("lets the child tap the things in the room Koda is in, and sleep in the bedroom", async () => {
+    const { place, run, pose } = stand(viewOf(ALL));
+    void place.visit("bedroom");
+    await run(12);
+    const things = [...place.pickables().keys()].filter((k) => k.startsWith("thing:"));
+    expect(things).toHaveLength(HOUSE_ROOMS[0].things.length);
+    expect(place.pickables().has("lamp")).toBe(true);
+    place.sleep(true);
+    await run(10);
+    expect(pose().lie).toBeGreaterThan(0.9);
+    place.sleep(false);
+    place.study(true);
+    await run(12);
+    expect(pose().sit).toBeGreaterThan(0.9);
+    place.study(false);
+    await run(6);
+    expect(pose().sit).toBeLessThan(0.1);
+  });
+
+  it("has a way between any two rooms, however far the child has built", () => {
+    for (const built of HOUSES) {
+      const ways = houseWays(built);
+      for (const a of built) for (const b of built) if (a !== b) expect(wayTo(a, b, ways).at(-1), `${a} to ${b} in ${built}`).toBe(b);
+    }
   });
 
   it("looks at Koda, not the wall, when the child zooms in, and lets the child out to the whole street", () => {
@@ -257,7 +310,7 @@ describe("the house", () => {
     camera.lookAt(orbit.target.x, orbit.target.y, orbit.target.z);
     camera.updateMatrixWorld(true);
     expect(last.y).toBeGreaterThan(0.6);
-    const right = built.includes("bath") ? 8.2 : built.includes("living") ? 4.4 : 0;
+    const { right } = houseShape(built);
     for (const x of [-4.4, right]) {
       const p = new three.Vector3(x, 0.2, 0).project(camera);
       expect(Math.abs(p.x)).toBeLessThan(1);
@@ -272,7 +325,7 @@ describe("the house", () => {
     const { place, run, at } = stand(viewOf(ALL), false);
     place.visit("guest");
     await run(0.2);
-    expect(Math.abs(at().x - 2.2)).toBeLessThan(2.2);
+    expect(Math.abs(at().x - roomAt(HOUSE_ROOMS.find((r) => r.id === "guest")!).x)).toBeLessThan(2.2);
     place.play();
     await run(0.2);
   });

@@ -5,7 +5,7 @@ from app.services.house_visits import HouseVisits
 from app.settings import settings
 
 PATH = "/house-visits"
-STYLE = {"look": "khmer", "paint": {"living": "pink"}, "off": ["bath"]}
+STYLE = {"look": "khmer", "paint": {"living": "pink"}, "off": ["bath"], "put": {}}
 
 
 async def ready(client, db, signup_body, monkeypatch, *, house=True):

@@ -14,6 +14,8 @@ export interface HouseLook {
   skin: WallSkin;
   top: RoofShape;
   window: WindowShape;
+  /** A modern house: floors that reach out over each other, tall glass, wood and stone, glass railings, and a patio. */
+  modern?: { wood: string; stone: string };
   /** On stilts, with steps up to the door. */
   stilts?: boolean;
   /** Shows once the house has three rooms: there is garden round it by then. */
@@ -21,9 +23,9 @@ export interface HouseLook {
 }
 
 export const HOUSE_LOOKS = {
+  villa: { skin: "plaster", wall: "#ffffff", back: "#f3f1ee", floor: "#c8a27f", trim: "#39414f", roof: "#ffffff", base: "#d6d3d1", rug: "#b4533c", top: "flat", window: "glass", beside: "pool", modern: { wood: "#a9683f", stone: "#4b5568" } },
   starter: { skin: "siding", wall: "#e9ddff", back: "#f6f0ff", floor: "#d9b48c", trim: "#8b6cf0", roof: "#8b5cf6", base: "#c4b5fd", rug: "#7c3aed", top: "gable", window: "square" },
   khmer: { skin: "planks", wall: "#b67a45", back: "#f3e2cf", floor: "#8b5a2b", trim: "#5c3a1e", roof: "#b5432e", base: "#5c3a1e", rug: "#b91c1c", top: "khmer", window: "shutters", stilts: true },
-  villa: { skin: "plaster", wall: "#ffffff", back: "#f3f1ee", floor: "#c8a27f", trim: "#4a5160", roof: "#ffffff", base: "#d6d3d1", rug: "#4f8f82", top: "flat", window: "glass", beside: "pool" },
   cottage: { skin: "plaster", wall: "#fbf3ea", back: "#fdf3f1", floor: "#b98a63", trim: "#6b4a35", roof: "#a98467", base: "#a8a29e", rug: "#e2607a", top: "cottage", window: "lattice", beside: "roses" },
   farm: { skin: "planks", wall: "#c0392f", back: "#f5f1ec", floor: "#c9a27e", trim: "#ffffff", roof: "#4b5563", base: "#a8a29e", rug: "#2563eb", top: "barn", window: "square", beside: "silo" },
   town: { skin: "brick", wall: "#b0573f", back: "#e3ecec", floor: "#a9744f", trim: "#ffffff", roof: "#3f4a5f", base: "#8d8a87", rug: "#0f766e", top: "mansard", window: "arch", beside: "lamps" },
@@ -34,6 +36,8 @@ export const HOUSE_LOOKS = {
 
 export type HouseLookId = keyof typeof HOUSE_LOOKS;
 export const HOUSE_LOOK_IDS = Object.keys(HOUSE_LOOKS) as HouseLookId[];
+/** The style of a house whose child has not chosen one. */
+export const FIRST_LOOK: HouseLookId = "villa";
 
 /** A colour a child can put on a room (inside) or on the whole house (outside): the Shop's stand colours. */
 export interface Paint { room: string; rug: string; out: string; roof: string }

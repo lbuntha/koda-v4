@@ -14,7 +14,7 @@ import type { CityAppearance } from "./types";
 export interface HouseAct { n: number; kind: "wave" | "dance" }
 interface Person { nickname?: string | null; avatarSeed?: string | null; appearance?: CityAppearance; room: HouseRoomId | null; act: HouseAct | null }
 export interface HouseGuest extends Person { id: string; state: "knocking" | "in" }
-export interface SentStyle { look: string; out?: string; paint: Partial<Record<HouseRoomId, string>>; off: readonly HouseRoomId[] }
+export interface SentStyle { look: string; out?: string; paint: Partial<Record<HouseRoomId, string>>; off: readonly HouseRoomId[]; put?: Readonly<Record<string, string>> }
 export interface VisitedHouse { style: SentStyle; built: HouseRoomId[]; have: string[] }
 /** knocking / in / no (not now) / full / out (nobody home) / gone (no longer possible: sharing or friendship ended). */
 export type VisitState = "knocking" | "in" | "no" | "full" | "out" | "gone";

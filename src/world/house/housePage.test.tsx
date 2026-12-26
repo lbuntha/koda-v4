@@ -56,13 +56,33 @@ describe("My house", () => {
     expect(screen.queryByTestId("my-house")).toBeNull();
   });
 
-  it("opens the bedroom as the whole room, and Back comes out to the house", async () => {
+  it("keeps the bedroom in the same house, with its things to do, and Back goes to the whole house", async () => {
     open();
     await house();
     fireEvent.click(screen.getByRole("button", { name: "Bedroom" }));
-    expect(screen.getByTestId("koda-home")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "My house" }));
+    expect(screen.getByTestId("my-house")).toBeTruthy();
+    expect(screen.queryByTestId("koda-home")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Mirror" }));
+    expect(screen.getByRole("heading", { name: "Choose your character" })).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(await screen.findByRole("button", { name: "Build" })).toBeTruthy();
+  });
+
+  it("puts furniture the child bought where they choose, and sells the rest", async () => {
+    wallet.owned = new Set(["room-bed-khmer"]);
+    open();
     await house();
+    fireEvent.click(screen.getByRole("button", { name: "Bedroom" }));
+    fireEvent.click(screen.getByRole("button", { name: "Furniture" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bed" }));
+    /* Bought: it stands there already, until they want the simple one back. */
+    expect(screen.getByRole("button", { name: "Khmer bed" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getAllByRole("button", { name: "Bed" }).at(-1)!);
+    expect(loadHouseStyle("mia").put).toEqual({ "bedroom.1": "bed" });
+    fireEvent.click(screen.getByRole("button", { name: /^Space bed/ }));
+    expect(screen.getByRole("button", { name: /^Buy for/ })).toBeTruthy();
+    expect(loadHouseStyle("mia").put).toEqual({ "bedroom.1": "bed" });
   });
 
   it("folds the card to a round button, keeps it folded next time, and opens it again", async () => {
@@ -90,30 +110,22 @@ describe("My house", () => {
     expect(onPlace).toHaveBeenCalledWith("awards");
   });
 
-  it("sends Koda from the bedroom out to the house first, never straight into the library", async () => {
+  it("sends Koda from the bedroom out into the City, to the library or just for a walk", async () => {
     const onRead = vi.fn();
     const onOutside = vi.fn();
-    open({ onRead, onOutside, startSpot: "bed" });
+    open({ onRead, onOutside, startSpot: "characters" });
+    await house();
+    fireEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
     fireEvent.click(screen.getByRole("button", { name: "Go outside" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: /^Library/ }));
-    await house();
+    await waitFor(() => expect(onOutside).toHaveBeenCalledWith("library"));
     expect(onRead).not.toHaveBeenCalled();
-    expect(onOutside).not.toHaveBeenCalled();
-    /* Without 3D there is no street to walk: on to the City after a moment. */
-    await waitFor(() => expect(onOutside).toHaveBeenCalledWith("library"), { timeout: 30_000 });
-  }, 40_000);
+  });
 
-  it("goes on into the City for a walk from the bedroom, not only as far as the garden", async () => {
-    const onOutside = vi.fn();
-    open({ onOutside, startSpot: "bed" });
-    fireEvent.click(screen.getByRole("button", { name: "Go outside" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Just walk around" }));
-    await waitFor(() => expect(onOutside).toHaveBeenCalledWith(undefined), { timeout: 30_000 });
-  }, 40_000);
-
-  it("goes straight to the bedroom when sent to something in it", () => {
+  it("goes straight to the bedroom when sent to something in it", async () => {
     open({ startSpot: "bed" });
-    expect(screen.getByTestId("koda-home")).toBeTruthy();
+    await house();
+    expect(screen.getByRole("heading", { name: "Bedtime" })).toBeTruthy();
   });
 
   it("builds the next room with coins, shows it, and never asks twice", async () => {
@@ -171,7 +183,7 @@ describe("My house", () => {
     fireEvent.click(screen.getByRole("button", { name: "Green" }));
     fireEvent.click(screen.getByRole("button", { name: "Bedroom" }));
     fireEvent.click(screen.getByRole("button", { name: "Violet" }));
-    expect(loadHouseStyle("mia")).toEqual({ look: "castle", out: "green", paint: { bedroom: "violet" }, off: [] });
+    expect(loadHouseStyle("mia")).toEqual({ look: "castle", out: "green", paint: { bedroom: "violet" }, off: [], put: {} });
   });
 });
 
@@ -185,7 +197,7 @@ describe("a friend at the house", () => {
     await house();
     fireEvent.click(await screen.findByRole("button", { name: "Come in" }));
     await waitFor(() => expect(said("answer")).toEqual([{ friend: "link", allow: true }]));
-    expect(said("home")[0]).toMatchObject({ style: { look: "starter" }, room: null });
+    expect(said("home")[0]).toMatchObject({ style: { look: "villa" }, room: null });
   });
 
   it("can be sent home kindly, and greeted", async () => {
@@ -221,10 +233,10 @@ describe("a friend at the house", () => {
 
 describe("the saved house", () => {
   it("comes back as it was, within what the server keeps, and drops what it does not know", () => {
-    const full = { look: "villa", out: "red", paint: { bedroom: "sky", living: "red", bath: "blue", study: "green", guest: "pink", studio: "violet" }, off: ["bedroom", "living", "bath", "study", "guest", "studio"] } as const;
+    const full = { look: "villa", out: "red", paint: { bedroom: "sky", living: "red", bath: "blue", study: "green", guest: "pink", studio: "violet" }, off: ["bedroom", "living", "bath", "study", "guest", "studio"], put: { "bedroom.1": "bed:khmer" } } as const;
     expect(styleFrom(styleTo(full))).toEqual(full);
     expect(Object.keys(styleTo(full)).length).toBeLessThanOrEqual(32);
-    expect(styleFrom({ look: "toString", out: "yellow", "paint.bath": 4 })).toEqual({ look: "starter", paint: {}, off: [] });
-    expect(styleFrom(null).look).toBe("starter");
+    expect(styleFrom({ look: "toString", out: "yellow", "paint.bath": 4, "put.bedroom.1": "sofa", "put.bedroom.9": "bed:khmer" })).toEqual({ look: "villa", paint: {}, off: [], put: {} });
+    expect(styleFrom(null).look).toBe("villa");
   });
 });

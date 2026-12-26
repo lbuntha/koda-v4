@@ -223,3 +223,15 @@ Friends' visits, knocking and the front door stay as they are. Study is never be
 - The bedroom wears the house's look: floor, walls, window shape, front door, and starter furniture in the house's colours. Pieces bought in a style keep their own. Its colour is the child's own choice, else the house's paint.
 - Every room built adds something fancy to it: 2 a lamp, 3 wall lamps, 4 a big rug and pillars, 5 a chandelier, 6 long drapes and small stars.
 - Code: `src/world/home/roomShell.ts` (`buildRoomShell`, `matching`), `useRoomDecor` in `houseState.ts`. A new look needs no code here.
+
+## One scene, real rooms (owner, 2026-12-27)
+
+The owner's pictures: modern villas with wood, stone, tall glass, a patio, balconies. "It should be one scene for house."
+
+- **One house, one scene.** The bedroom is a room in the house like the others; no second screen. `KodaHomePage` is only for when the house switch is off.
+- **Koda walks.** `rooms.ts` knows which places are next to each other (`houseWays`, `wayTo`); Koda goes through each door and up or down the stairs (`stairs.ts`), and the eye goes along. The same room tapped again: Koda is there at once.
+- **Hall and stairs** come free with the living room and go as high as the first column. Neighbours' small houses have none (`hall: 0`).
+- **New rooms:** balcony (450 coins, after the bathroom and guest room) and roof terrace (600, after the dance room): `open: true`, no walls. A new room is one row in `rooms.ts`, one in `houseParts.ts`, one in the server's `HOUSE_PARTS`, its icon and its name.
+- **The modern villa** (`modern.ts`, any look with `modern`) is the look of a child who has not chosen one. Each part belongs to a room, so it grows as the child builds.
+- **Furniture** stands in fixed spots. The child chooses which of their pieces stands in each (`put` in the house style), or buys one there. Where things stood in the old room is kept, not used in the house.
+- **Things can be tapped:** Koda sits, sleeps, washes, looks; a lamp goes on or off.

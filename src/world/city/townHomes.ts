@@ -17,7 +17,7 @@ export function townHomes(kit: CityKit, { solids, obstacles }: ReturnType<typeof
     g.name = "city-neighbour";
     g.rotation.y = facing;
     g.scale.setScalar(HOME_SCALE);
-    createHouseKit(createRoomKit(kit.three, g, false, kit.motions)).drawHouse(g, HOUSE_LOOKS[look], i % 2 ? ["bedroom", "living"] : ["bedroom", "living", "study"], { night: false, far: true });
+    createHouseKit(createRoomKit(kit.three, g, false, kit.motions)).drawHouse(g, HOUSE_LOOKS[look], i % 2 ? ["bedroom", "living"] : ["bedroom", "living", "study"], { night: false, far: true, hall: 0 });
     solids.push({ x, z, ...HOME_SIZE });
     obstacles.push({ x, z, r: HOME_SIZE.w / 2 });
   }

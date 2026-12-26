@@ -6,7 +6,7 @@
  * the server checks the price and the order. `needs`: rooms that must stand first
  * (a room upstairs needs the one below it).
  */
-export const HOUSE_ROOM_IDS = ["bedroom", "living", "bath", "study", "guest", "studio"] as const;
+export const HOUSE_ROOM_IDS = ["bedroom", "living", "bath", "study", "guest", "balcony", "studio", "terrace"] as const;
 export type HouseRoomId = (typeof HOUSE_ROOM_IDS)[number];
 
 export interface HousePart {
@@ -20,7 +20,9 @@ export const HOUSE_PARTS: Record<Exclude<HouseRoomId, "bedroom">, HousePart> = {
   bath: { price: 350, needs: ["living"] },
   study: { price: 400, needs: ["living"] },
   guest: { price: 500, needs: ["study"] },
+  balcony: { price: 450, needs: ["bath", "guest"] },
   studio: { price: 700, needs: ["guest"] },
+  terrace: { price: 600, needs: ["studio"] },
 };
 
 export const HOUSE_ITEMS = Object.entries(HOUSE_PARTS).map(([room, part]) => ({ id: `house-${room}`, kind: "house" as const, price: part.price, value: room }));

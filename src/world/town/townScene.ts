@@ -108,9 +108,9 @@ export const buildTown = (o: TownOptions): PlaceBuilder<TownHandle> => (ctx) => 
     avatar: { ...real, root: inHouse.root, setPose: inHouse.setPose },
     view: {
       zoomBy: ctx.view.zoomBy,
-      flyTo: (target, zoom) => {
+      flyTo: (target, zoom, _yaw, asked) => {
         if (watching !== "house") return;
-        const how: FlyHow = { pitch: HOUSE_EYE.pitch, now: fresh > 0, seconds: low ? 0.7 : 1.4 };
+        const how: FlyHow = { pitch: HOUSE_EYE.pitch, now: fresh > 0, seconds: low ? 0.7 : 1.4, ...asked };
         low = true;
         ctx.view.flyTo({ x: target.x + spot.x, y: target.y, z: target.z + spot.z }, zoom, HOUSE_EYE.yaw, how);
       },

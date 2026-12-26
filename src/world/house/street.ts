@@ -140,7 +140,7 @@ export function buildStreet({ draw, root, motions, motion, avoid, small = lowMem
       const h = new M.Group();
       h.position.set(n.x, 0, n.z);
       g.add(h);
-      draw.drawHouse(h, HOUSE_LOOKS[n.look] as HouseLook, n.rooms, { night, far: Boolean(n.far) });
+      draw.drawHouse(h, HOUSE_LOOKS[n.look] as HouseLook, n.rooms, { night, far: Boolean(n.far), hall: 0 });
     }
   };
 

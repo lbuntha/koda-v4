@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { CoinLedger } from "../../lib/coinLedger";
 import type { HouseRoomId } from "../../lib/houseParts";
 import { builtRooms, HOUSE_ROOM_IDS } from "../../lib/houseParts";
-import type { RoomDecor } from "../home/roomShell";
+import { HOME_PIECE_BY_ID } from "../home/homeFurniture";
 import { roomById } from "./rooms";
 import { SyncEngine } from "../../lib/sync/engine";
 import { nudgeKey, storageKeyFor } from "../../lib/sync/kinds";
-import { HOUSE_LOOKS, PAINTS, type HouseLookId, type PaintId } from "./looks";
+import { FIRST_LOOK, HOUSE_LOOKS, PAINTS, type HouseLookId, type PaintId } from "./looks";
 
 /**
  * How a child decorated the house: its look, its outside colour, each room's
@@ -19,9 +19,11 @@ export interface HouseStyle {
   out?: PaintId;
   paint: Partial<Record<HouseRoomId, PaintId>>;
   off: readonly HouseRoomId[];
+  /** Furniture the child chose for a spot ("bedroom.0" → "bed:khmer"); a spot without one shows what they bought. */
+  put: Readonly<Record<string, string>>;
 }
 
-export const HOUSE_STYLE_START: HouseStyle = { look: "starter", paint: {}, off: [] };
+export const HOUSE_STYLE_START: HouseStyle = { look: FIRST_LOOK, paint: {}, off: [], put: {} };
 
 const keyOf = (learner: string) => storageKeyFor("roomLayout", learner)!;
 type Body = { rooms?: Record<string, Record<string, string>> };
@@ -35,6 +37,9 @@ const read = (learner: string): Body | null => {
 
 const isPaint = (v: unknown): v is PaintId => typeof v === "string" && Object.hasOwn(PAINTS, v);
 
+/** A place for furniture in a room: the room and its thing's number. */
+export const spotKey = (room: HouseRoomId, thing: number) => `${room}.${thing}`;
+
 /** The saved words made safe: a look or colour this app does not know is left out. */
 export function styleFrom(saved: unknown): HouseStyle {
   if (!saved || typeof saved !== "object") return HOUSE_STYLE_START;
@@ -42,10 +47,14 @@ export function styleFrom(saved: unknown): HouseStyle {
   const paint: Partial<Record<HouseRoomId, PaintId>> = {};
   for (const id of HOUSE_ROOM_IDS) if (isPaint(s[`paint.${id}`])) paint[id] = s[`paint.${id}`] as PaintId;
   return {
-    look: typeof s.look === "string" && Object.hasOwn(HOUSE_LOOKS, s.look) ? (s.look as HouseLookId) : "starter",
+    look: typeof s.look === "string" && Object.hasOwn(HOUSE_LOOKS, s.look) ? (s.look as HouseLookId) : FIRST_LOOK,
     ...(isPaint(s.out) ? { out: s.out } : {}),
     paint,
     off: HOUSE_ROOM_IDS.filter((id) => s[`light.${id}`] === "off"),
+    put: Object.fromEntries(HOUSE_ROOM_IDS.flatMap((id) => roomById(id).things.flatMap((thing, i) => {
+      const piece = s[`put.${spotKey(id, i)}`];
+      return typeof piece === "string" && piece.split(":")[0] === thing.shape && HOME_PIECE_BY_ID.has(piece) ? [[spotKey(id, i), piece]] : [];
+    }))),
   };
 }
 
@@ -58,6 +67,7 @@ export const styleTo = (style: HouseStyle): Record<string, string> => ({
   ...(style.out ? { out: style.out } : {}),
   ...Object.fromEntries(Object.entries(style.paint).map(([id, p]) => [`paint.${id}`, p as string])),
   ...Object.fromEntries(style.off.map((id) => [`light.${id}`, "off"])),
+  ...Object.fromEntries(Object.entries(style.put ?? {}).map(([spot, piece]) => [`put.${spot}`, piece])),
 });
 
 export const loadHouseStyle = (learner: string): HouseStyle => styleFrom(read(learner)?.rooms?.house);
@@ -98,13 +108,4 @@ export function useHouseStyle(learner: string): [HouseStyle, (change: Partial<Ho
 export function useBuilt(learner: string): { owned: string; built: HouseRoomId[] } {
   const owned = useSyncExternalStore(CoinLedger.subscribe, () => [...CoinLedger.ownedIds(learner)].sort().join("|"), () => "");
   return useMemo(() => ({ owned, built: builtRooms(new Set(owned.split("|"))) }), [owned]);
-}
-
-/** How the bedroom matches the house round it. */
-export function useRoomDecor(learner: string): RoomDecor {
-  const [style] = useHouseStyle(learner);
-  const { look, out } = style;
-  const rooms = useBuilt(learner).built.length;
-  const room = roomPaint(style, "bedroom");
-  return useMemo(() => ({ look, out, room, rooms }), [look, out, room, rooms]);
 }

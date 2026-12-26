@@ -4,6 +4,7 @@ import type { Solid } from "../../skills/kit/world3d/avatar/solids";
 import type { BuiltPiece, PieceDef } from "../../skills/kit/world3d/house/furniture";
 import type { RoomKit } from "../../skills/kit/world3d/house/roomKit";
 import { HOME_PIECE_BY_ID } from "../home/homeFurniture";
+import { HOME_STYLES } from "../home/homeStyles";
 
 /**
  * Furniture the bedroom does not have: a sofa, a study desk, and the rest room.
@@ -127,20 +128,97 @@ const NEW_PIECES: readonly HousePiece[] = [
       return { root: g };
     },
   },
+  {
+    id: "swing", size: "big", label: label("swing"), solids: [{ x: 0, z: 0, r: 0.6 }], stand: { x: 0, z: 0.95 }, seat: { x: 0, y: 0.52, z: 0.08 }, facing: 0,
+    build(kit) {
+      const { g, rod, ball } = drawer(kit);
+      const T = kit.three;
+      rod("#39414f", 0.5, 0.54, 0.05, 0, 0.03, -0.1);
+      rod("#39414f", 0.035, 0.035, 2, 0, 1, -0.55);
+      rod("#39414f", 0.035, 0.035, 0.6, 0, 1.98, -0.28).rotation.x = Math.PI / 2;
+      rod("#39414f", 0.012, 0.012, 0.3, 0, 1.84, 0);
+      /* An egg of woven cane, open to the front, with a soft seat. */
+      const egg = kit.add(g, new T.SphereGeometry(0.62, 20, 14, Math.PI * 0.9, Math.PI * 1.2), "#c79a6b", 0, 1.05, 0);
+      egg.scale.set(0.95, 1.12, 0.85);
+      (egg.material as { side: number }).side = T.DoubleSide;
+      ball("#34d399", 0.42, 0, 0.44, 0.02).scale.set(1, 0.3, 0.85);
+      ball("#a7f3d0", 0.3, 0, 0.85, -0.3).scale.set(1, 1, 0.4);
+      return { root: g };
+    },
+  },
+  {
+    id: "lounger", size: "big", label: label("lounger"), solids: [{ x: 0, z: 0, w: 0.75, d: 1.5 }], stand: { x: 0, z: 1.1 }, seat: { x: 0, y: 0.4, z: 0.3 }, facing: 0,
+    build(kit) {
+      const { g, box } = drawer(kit);
+      box("#c79a6b", 0.72, 0.07, 1.5, 0, 0.26, 0);
+      for (const x of [-0.3, 0.3]) for (const z of [-0.6, 0.6]) box("#c79a6b", 0.06, 0.26, 0.06, x, 0.13, z);
+      box("#ffffff", 0.64, 0.1, 1, 0, 0.34, 0.2);
+      box("#ffffff", 0.64, 0.1, 0.7, 0, 0.56, -0.48).rotation.x = 0.85;
+      box("#38bdf8", 0.5, 0.12, 0.2, 0, 0.8, -0.6).rotation.x = 0.85;
+      return { root: g };
+    },
+  },
+  {
+    id: "table", size: "small", label: label("table"), solids: [{ x: 0, z: 0, r: 0.36 }], stand: { x: 0, z: 0.85 },
+    build(kit) {
+      const { g, rod, ball } = drawer(kit);
+      rod("#ffffff", 0.36, 0.36, 0.05, 0, 0.56, 0);
+      rod("#39414f", 0.03, 0.03, 0.52, 0, 0.28, 0);
+      rod("#39414f", 0.2, 0.22, 0.03, 0, 0.02, 0);
+      /* A bowl of fruit and a glass of juice. */
+      rod("#c79a6b", 0.17, 0.1, 0.1, -0.08, 0.63, 0);
+      for (const [c, x, z] of [["#ef4444", -0.15, 0.03], ["#22c55e", -0.02, -0.04], ["#f97316", -0.07, 0.08]] as const) ball(c, 0.075, x, 0.71, z);
+      rod("#fb7185", 0.05, 0.04, 0.16, 0.18, 0.66, 0.1);
+      return { root: g };
+    },
+  },
+  {
+    id: "planter", size: "small", label: label("planter"), solids: [{ x: 0, z: 0, w: 0.9, d: 0.4 }], stand: { x: 0, z: 0.75 },
+    build(kit) {
+      const { g, box, ball } = drawer(kit);
+      box("#a9683f", 0.9, 0.42, 0.38, 0, 0.21, 0);
+      for (let i = 0; i < 7; i++) ball(i % 2 ? "#3f9b58" : "#5cb87a", 0.19, -0.36 + i * 0.12, 0.55 + (i % 3) * 0.1, (i % 2) * 0.08 - 0.04);
+      for (let i = 0; i < 4; i++) ball(i % 2 ? "#ffffff" : "#fb7185", 0.065, -0.3 + i * 0.2, 0.76 + (i % 2) * 0.08, 0.13);
+      return { root: g };
+    },
+  },
+  {
+    id: "telescope", size: "small", label: label("telescope"), solids: [{ x: 0, z: 0, r: 0.4 }], stand: { x: -0.1, z: 0.8 },
+    build(kit) {
+      const { g, rod } = drawer(kit);
+      for (const a of [0, 2.1, 4.2]) rod("#39414f", 0.025, 0.03, 0.95, Math.sin(a) * 0.2, 0.46, Math.cos(a) * 0.2).rotation.set(-Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42);
+      rod("#6366f1", 0.15, 0.1, 0.95, 0.12, 1.12, 0).rotation.z = -0.9;
+      rod("#ffffff", 0.16, 0.16, 0.08, 0.44, 1.37, 0).rotation.z = -0.9;
+      return { root: g };
+    },
+  },
 ];
 
 const NEW_BY_ID = new Map(NEW_PIECES.map((p) => [p.id, p]));
 
 /**
- * The piece standing in for a shape: the one the child has in that style when
- * they own it, else the starter one. `have` lists owned piece ids ("bed:khmer").
+ * The piece standing in for a shape: one the child bought in the Shop (of the
+ * house's own style first), else the starter one; `chosen`: the one they put there. `have` lists owned piece ids ("bed:khmer").
  */
-export function housePiece(shape: string, style: string | null, have: ReadonlySet<string>): HousePiece {
-  const own = style && have.has(`${shape}:${style}`) ? HOME_PIECE_BY_ID.get(`${shape}:${style}`) : undefined;
+export function housePiece(shape: string, style: string | null, have: ReadonlySet<string>, chosen?: string): HousePiece {
+  const bought = chosen && (chosen === shape || have.has(chosen)) ? chosen : [...(style ? [`${shape}:${style}`] : []), ...have].find((id) => have.has(id) && id.startsWith(`${shape}:`));
+  const own = bought ? HOME_PIECE_BY_ID.get(bought) : undefined;
   const piece = own ?? NEW_BY_ID.get(shape) ?? HOME_PIECE_BY_ID.get(shape);
   if (!piece) throw new Error(`No house piece ${shape}`);
   return piece as HousePiece;
 }
+
+/** Shapes the Shop sells in other looks. */
+export const soldShape = (shape: string) => HOME_STYLES.some((s) => s.shape === shape);
+
+/**
+ * What Koda does with a thing the child taps: sits or lies on it, or walks up,
+ * turns to it and does this. A shape without a line here is only to look at.
+ */
+export const THING_ACTS: Readonly<Record<string, "use" | "think" | "nod" | "yay" | "dance">> = {
+  wardrobe: "yay", sofa: "use", bed: "use", tub: "use", study: "use", swing: "use", lounger: "use",
+  desk: "use", shelf: "think", telescope: "think", sink: "nod", plant: "nod", planter: "nod", table: "yay", chest: "yay", mirror: "dance",
+};
 
 /** A point of a piece, in its room. */
 export function pointIn(p: Vec3, at: { x: number; z: number }, yaw: number): Vec3 {

@@ -1,4 +1,4 @@
-import { Bath, BedDouble, DoorOpen, Music2, NotebookPen, Sofa } from "lucide-react";
+import { Bath, BedDouble, DoorOpen, Flower2, Music2, NotebookPen, Sofa, Telescope } from "lucide-react";
 import type { HouseRoomId } from "../../lib/houseParts";
 import { HOUSE_LOOKS, PAINTS, outside, type HouseLookId, type PaintId, type RoofShape } from "./looks";
 import { roomById } from "./rooms";
@@ -27,7 +27,7 @@ export function HouseIcon({ look, paint, size = 36 }: { look: HouseLookId; paint
   );
 }
 
-const ROOM_ICON: Record<HouseRoomId, typeof Bath> = { bedroom: BedDouble, living: Sofa, bath: Bath, study: NotebookPen, guest: DoorOpen, studio: Music2 };
+const ROOM_ICON: Record<HouseRoomId, typeof Bath> = { bedroom: BedDouble, living: Sofa, bath: Bath, study: NotebookPen, guest: DoorOpen, balcony: Flower2, studio: Music2, terrace: Telescope };
 
 /** A room's picture, in the room's own colour. */
 export function RoomIcon({ id }: { id: HouseRoomId }) {

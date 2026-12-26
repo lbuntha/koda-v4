@@ -1,9 +1,11 @@
 import { OUTDOORS } from "../worldLook";
-import type { Group, Mesh, MeshStandardMaterial, Object3D, Texture } from "three";
+import type { Group, Material, Mesh, MeshStandardMaterial, Object3D, Texture } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bake } from "../../skills/kit/world3d/bake";
 import type { RoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { HouseLook, RoofShape, WallSkin, WindowShape } from "./looks";
-import { ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape, roomAt, type HouseRoom } from "./rooms";
+import { modernParts } from "./modern";
+import { HALL_IDS, ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape, roomAt, type HallId, type HouseRoom } from "./rooms";
 
 /** Shapes a look is drawn with: walls, windows, roofs, and what stands beside the house. */
 type Extra = { rough?: number; metal?: number; glow?: string; shadow?: boolean };
@@ -23,6 +25,12 @@ export const signSpot = (rooms: number) => {
   const size = alone ? 0.78 : 1;
   return { x: FRONT_DOOR_X + (alone ? 1.6 : 2.35), z: alone ? 3.2 : 4, size, w: 1.9 * size, d: 0.35 };
 };
+
+/** A piece of the street side: a room's, or a hall's between the columns. */
+export type Face = Pick<HouseRoom, "col" | "floor" | "w"> & { id: HouseRoom["id"] | HallId };
+/** The street side of the hall, floor by floor. Its middle is at `hall / 2`. */
+export const hallFaces = (shape: ReturnType<typeof houseShape>): Face[] => shape.halls.map((id) => ({ id, col: 0, floor: HALL_IDS.indexOf(id) as 0 | 1 | 2, w: shape.hall }));
+export const faceAt = (f: Face, hall: number) => (f.id.startsWith("hall") ? { x: hall / 2, y: f.floor * H } : roomAt(f, hall));
 
 export type HouseKit = ReturnType<typeof createHouseKit>;
 
@@ -69,11 +77,13 @@ export function createHouseKit(kit: RoomKit) {
 
   /**
    * Many still shapes made one, so the whole house is a few dozen draws on a
-   * phone. Shapes that glow, move (`userData.keep`), are put away (not visible) or have
-   * a skin stay apart.
+   * phone. Walls of one skin, and panes of glass, become one piece each. Shapes
+   * that glow, move (`userData.keep`) or are put away (not visible) stay apart.
    */
   const settle = (g: Group): Mesh | null => {
     const still: Mesh[] = [];
+    const skinned = new Map<Material, Mesh[]>();
+    const shared = new Set<Material>(painted.values());
     g.updateMatrixWorld(true);
     const visit = (o: Object3D) => {
       if (o.userData.keep || !o.visible) return;
@@ -81,11 +91,25 @@ export function createHouseKit(kit: RoomKit) {
       if (mesh.isMesh) {
         const m = mesh.material as MeshStandardMaterial;
         /* Settled once already: its colours are in its corners. */
-        if (!m.map && !m.transparent && !m.vertexColors && m.emissive && m.emissive.getHex() === 0) still.push(mesh);
+        if (shared.has(m) && !mesh.children.length) skinned.set(m, [...(skinned.get(m) ?? []), mesh]);
+        else if (!m.map && !m.transparent && !m.vertexColors && m.emissive && m.emissive.getHex() === 0) still.push(mesh);
       }
       o.children.forEach(visit);
     };
     g.children.forEach(visit);
+    const back = g.matrixWorld.clone().invert();
+    for (const [material, list] of skinned) if (list.length > 1) {
+      const whole = mergeGeometries(list.map((mesh) => mesh.geometry.clone().applyMatrix4(back.clone().multiply(mesh.matrixWorld))));
+      if (!whole) continue;
+      const one = new M.Mesh(whole, material);
+      one.castShadow = list[0].castShadow;
+      one.receiveShadow = true;
+      for (const mesh of list) {
+        mesh.removeFromParent();
+        mesh.geometry.dispose();
+      }
+      g.add(one);
+    }
     if (!still.length) return null;
     const pile = new M.Group();
     g.add(pile);
@@ -96,6 +120,20 @@ export function createHouseKit(kit: RoomKit) {
     one.receiveShadow = true;
     g.add(one);
     return one;
+  };
+
+  /** Clear glass, so what is in the room shows from the street; warm at night with a light on. */
+  const pane = (on: boolean) => {
+    const key = `glass|${on}`;
+    if (!painted.has(key)) painted.set(key, new M.MeshStandardMaterial(on
+      ? { color: LIT, emissive: LIT_GLOW, emissiveIntensity: 0.55, transparent: true, opacity: 0.5, depthWrite: false }
+      : { color: "#8fcbe6", roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.42, depthWrite: false }));
+    return painted.get(key)!;
+  };
+  const glass = (g: Object3D, w: number, h: number, x: number, y: number, z: number, on = false) => {
+    const mesh = box(g, GLASS, w, h, 0.03, x, y, z, { shadow: false });
+    if (!plain) mesh.material = pane(on);
+    return mesh;
   };
 
   const lit = (on: boolean): [string, Extra] => (on ? [LIT, { glow: LIT_GLOW, shadow: false }] : [GLASS, { shadow: false }]);
@@ -220,6 +258,7 @@ export function createHouseKit(kit: RoomKit) {
       box(g, L.wall, 0.5, 0.9, 0.5, 1.5, 1.75, -0.6);
     },
     flat(g, L) {
+      if (L.modern) return modern.roof(g, L, W);
       box(g, L.wall, W + 0.9, 0.3, D + 0.8, 0, 0.16, 0.1);
       box(g, L.trim, W + 0.5, 0.05, D + 0.5, 0, -0.01, 0.1);
       box(g, "#c8a27f", 1.5, 0.75, 1.3, -1.1, 0.68, -0.5);
@@ -290,6 +329,8 @@ export function createHouseKit(kit: RoomKit) {
     }
   };
 
+  const modern = modernParts({ kit, box, ball, rod, glass, dress, settle, lit });
+
   /** A roof you can stand on: planks and a railing. */
   const deck = (g: Group, L: HouseLook, x: number, y: number, w: number) => {
     const t = new M.Group();
@@ -297,6 +338,11 @@ export function createHouseKit(kit: RoomKit) {
     g.add(t);
     box(t, L.trim, w + 0.2, 0.14, D + 0.2, 0, 0.02, 0);
     for (let i = 0; i < 6; i++) box(t, i % 2 ? L.floor : L.base, w / 6, 0.04, D, -w / 2 + w / 12 + (i * w) / 6, 0.11, 0);
+    if (L.modern && !plain) {
+      modern.rail(t, L, 0, D / 2 - 0.05, w, 0);
+      modern.rail(t, L, w / 2 - 0.05, 0, D, Math.PI / 2);
+      return t;
+    }
     for (let i = 0; i <= 7; i++) rod(t, L.trim, 0.035, 0.035, 0.7, -w / 2 + 0.1 + (i * (w - 0.2)) / 7, 0.45, D / 2 - 0.05);
     box(t, L.trim, w, 0.08, 0.1, 0, 0.82, D / 2 - 0.05);
     box(t, L.trim, 0.1, 0.08, D, w / 2 - 0.05, 0.82, 0);
@@ -309,41 +355,60 @@ export function createHouseKit(kit: RoomKit) {
 
   /** The house without its rooms: foot, posts, roof, terrace, balcony, garden. Its left edge is x = -W, its floor y = 0. */
   const drawShell = (g: Group, L: HouseLook, shape: ReturnType<typeof houseShape>, lift: number) => {
-    const { floors: n, right: R } = shape;
+    const { floors: n, right: R, hall, columns } = shape;
     const mid = (R - W) / 2;
     const wide = R + W;
+    /** Where the living room's column ends and the bathroom's starts. */
+    const X = hall + W;
     if (L.stilts) {
-      for (const x of [-W, -W / 2, 0, W / 2, W, R]) if (x <= R) for (const z of [-1.2, 1.2]) rod(g, L.trim, 0.13, 0.15, lift, x < 0 ? x + 0.15 : x - 0.15, -lift / 2 - T, z);
+      for (const x of [-W, -W / 2, 0, ...(hall ? [hall, hall + W / 2, X] : []), R]) for (const z of [-1.2, 1.2]) rod(g, L.trim, 0.13, 0.15, lift, x < 0 ? x + 0.15 : x - 0.15, -lift / 2 - T, z);
       for (let i = 0; i < 5; i++) box(g, L.floor, 1.5, 0.1, 0.34, FRONT_DOOR_X, -lift + 0.1 + i * 0.19, D / 2 + 1.75 - i * 0.33);
     } else {
       box(g, L.base, wide + 0.5, 0.18, D + 0.5, mid, -T - 0.09, 0);
       box(g, L.base, 1.4, 0.1, 0.5, FRONT_DOOR_X, -0.13, D / 2 + 0.45);
     }
-    for (const [x, k] of [[-W, n[0]], [0, Math.max(n[0], n[1])], [W, Math.max(n[1], n[2])], [R, n[2]]]) if (k) box(g, L.trim, 0.16, H * k + 0.1, 0.16, x, (H * k) / 2, D / 2);
+    const corners = [-W, ...columns.map((c) => c.right)];
+    if (!L.modern) for (const [i, x] of corners.entries()) for (const k of [Math.max(columns[i - 1]?.n ?? 0, columns[i]?.n ?? 0)]) box(g, L.trim, 0.16, H * k + 0.1, 0.16, x, (H * k) / 2, D / 2);
     box(g, L.trim, wide + 0.3, 0.14, D + 0.16, mid, -0.1, 0);
     const top = new M.Group();
     top.position.set(-W / 2, H * n[0] + 0.06, 0);
     g.add(top);
-    roofs[L.top](top, L);
+    if (L.modern) {
+      top.position.x = (hall - W) / 2;
+      modern.roof(top, L, W + hall);
+      if (!plain) modern.garden(g, L, shape, lift);
+    } else {
+      roofs[L.top](top, L);
+      /* The hall has a little roof of its own, like a tower between the rooms. */
+      if (hall) {
+        const y = H * n[0];
+        box(g, L.trim, hall + 0.2, 0.16, D + 0.24, hall / 2, y + 0.04, 0.02);
+        const cap = new M.CylinderGeometry(0.1, Math.SQRT1_2 * 2, 1.05, 4);
+        cap.rotateY(Math.PI / 4);
+        kit.add(g, cap, L.roof, hall / 2, y + 0.64, 0).scale.set(hall / 2 + 0.16, 1, D / 2 + 0.18);
+      }
+    }
     if (n[1]) {
-      const t = deck(g, L, W / 2, H * n[1], W);
-      bush(t, L, 1.5, -0.8);
-      bush(t, L, -1.6, -0.9);
-      if (n[1] > 1) {
+      const t = deck(g, L, hall + W / 2, H * n[1], W);
+      const built = shape.open.some((r) => r.id === "terrace");
+      if (!built) bush(t, L, 1.5, -0.8);
+      if (!built) bush(t, L, -1.6, -0.9);
+      if (n[1] > 1 && !built) {
         /* A telescope for the stars. */
         for (const a of [0, 2.1, 4.2]) rod(t, L.trim, 0.03, 0.03, 0.9, Math.sin(a) * 0.2, 0.55, -0.2 + Math.cos(a) * 0.2).rotation.set(-Math.cos(a) * 0.4, 0, Math.sin(a) * 0.4);
         rod(t, L.rug, 0.15, 0.1, 0.9, 0.1, 1.18, -0.2).rotation.z = -0.9;
       }
     }
     if (n[2]) {
-      const b = deck(g, L, W + (R - W) / 2, H, R - W);
-      for (const x of [-0.8, 0.8]) {
+      const b = deck(g, L, X + (R - X) / 2, H, R - X);
+      const built = shape.open.some((r) => r.id === "balcony");
+      if (!built) for (const x of [-0.8, 0.8]) {
         box(b, L.rug, 0.62, 0.12, 0.9, x, 0.4, 0.1);
         box(b, L.rug, 0.62, 0.75, 0.12, x, 0.72, -0.42).rotation.x = -0.3;
         for (const z of [-0.3, 0.5]) box(b, L.trim, 0.56, 0.28, 0.06, x, 0.22, z);
       }
-      rod(b, L.trim, 0.28, 0.28, 0.05, 0, 0.55, 0.1);
-      rod(b, L.trim, 0.04, 0.04, 0.45, 0, 0.33, 0.1);
+      if (!built) rod(b, L.trim, 0.28, 0.28, 0.05, 0, 0.55, 0.1);
+      if (!built) rod(b, L.trim, 0.04, 0.04, 0.45, 0, 0.33, 0.1);
     }
     if (shape.rooms.length > 2) beside(g, L, shape);
   };
@@ -353,7 +418,8 @@ export function createHouseKit(kit: RoomKit) {
    * has the front door; with `door` it is a real gap that size (the caller hangs
    * the door), otherwise a door is painted on.
    */
-  const drawFace = (face: Group, L: HouseLook, r: HouseRoom, { lit: on, night, door }: { lit: boolean; night: boolean; door?: { width: number; height: number } }) => {
+  const drawFace = (face: Group, L: HouseLook, r: Face, { lit: on, night, door }: { lit: boolean; night: boolean; door?: { width: number; height: number } }) => {
+    if (L.modern && !plain) return modern.face(face, L, r, { lit: on, night, door });
     const isDoor = r.id === "bedroom";
     const at = FRONT_DOOR_X + W / 2;
     /** One piece of the wall, from its left edge and foot. */
@@ -371,7 +437,7 @@ export function createHouseKit(kit: RoomKit) {
     face.add(extras);
     box(extras, L.trim, r.w + 0.1, 0.12, 0.16, 0, H - 0.04, 0.02);
     for (const [a, b] of gap ? [[left, gap.left], [gap.right, right]] : [[left, right]]) if (!r.floor) box(extras, L.base, b - a, 0.24, 0.16, (a + b) / 2, 0.12, 0.02);
-    for (const x of r.col === 2 ? [0] : isDoor ? [-1.05] : [-1.08, 1.08]) {
+    for (const x of r.col === 2 || r.id.startsWith("hall") ? [0] : isDoor ? [-1.05] : [-1.08, 1.08]) {
       const window = new M.Group();
       window.position.set(x, r.floor ? -0.12 : -0.02, 0.06);
       extras.add(window);
@@ -403,7 +469,7 @@ export function createHouseKit(kit: RoomKit) {
 
   /** The other three sides of a shut house, with their windows: seen as soon as someone walks round the corner. */
   const drawSides = (g: Group, L: HouseLook, shape: ReturnType<typeof houseShape>, on: boolean) => {
-    const { floors: n, right: R } = shape;
+    const { columns } = shape;
     const deep = D + 0.1;
     /** A wall from the ground up, `k` floors of it from floor `from`, facing `yaw`. */
     const side = (x: number, z: number, yaw: number, w: number, from: number, k: number) => {
@@ -422,18 +488,18 @@ export function createHouseKit(kit: RoomKit) {
         windows[L.window](window, L, on);
       }
     };
-    side(-W, 0, -Math.PI / 2, deep, 0, n[0]);
-    /* Each column's right side, as far as it stands above the next one. */
-    for (const [x, own, next] of [[0, n[0], n[1]], [W, n[1], n[2]], [R, n[2], 0]] as const) side(x, 0, Math.PI / 2, deep, Math.min(own, next), own - next);
-    /* A column taller than the one on its left shows that side too. */
-    side(0, 0, -Math.PI / 2, deep, n[0], n[1] - n[0]);
-    side(W, 0, -Math.PI / 2, deep, n[1], n[2] - n[1]);
-    for (const [col, x, w] of [[0, -W / 2, W], [1, W / 2, W], [2, W + (R - W) / 2, R - W]] as const) side(x, -D / 2, Math.PI, w, 0, n[col]);
+    for (const [i, c] of columns.entries()) {
+      const [before, after] = [columns[i - 1]?.n ?? 0, columns[i + 1]?.n ?? 0];
+      /* Each column's sides, as far as it stands above the next one; and its back. */
+      side(c.left, 0, -Math.PI / 2, deep, before, c.n - before);
+      side(c.right, 0, Math.PI / 2, deep, after, c.n - after);
+      side((c.left + c.right) / 2, -D / 2, Math.PI, c.right - c.left, 0, c.n);
+    }
   };
 
   /** A whole house to look at (a neighbour's): shut, with these rooms. `far`: colours only, no brick or tile patterns. */
-  const drawHouse = (g: Group, L: HouseLook, rooms: Parameters<typeof houseShape>[0], { night, far, door }: { night: boolean; far: boolean; door?: { width: number; height: number } }) => {
-    const shape = houseShape(rooms);
+  const drawHouse = (g: Group, L: HouseLook, rooms: Parameters<typeof houseShape>[0], { night, far, door, hall }: { night: boolean; far: boolean; door?: { width: number; height: number }; /** 0: a small neighbour's house without a stair hall. */ hall?: number }) => {
+    const shape = houseShape(rooms, hall);
     const lift = L.stilts ? 0.95 : 0.18;
     plain = far;
     const h = new M.Group();
@@ -442,9 +508,9 @@ export function createHouseKit(kit: RoomKit) {
     drawShell(h, { ...L, beside: undefined }, shape, lift);
     /* Unlit, so they are drawn together with the walls: a street of houses stays cheap. */
     drawSides(h, L, shape, false);
-    for (const [i, r] of shape.rooms.entries()) {
+    for (const [i, r] of [...shape.rooms, ...hallFaces(shape)].entries()) {
       const face = new M.Group();
-      const at = roomAt(r);
+      const at = faceAt(r, shape.hall);
       face.position.set(at.x, at.y, D / 2 + 0.1 + r.col * 0.008);
       h.add(face);
       /* Not every window: somebody is out, somebody is asleep. */
@@ -456,7 +522,7 @@ export function createHouseKit(kit: RoomKit) {
   };
 
   return {
-    kit, box, ball, rod, dress, settle, windows, drawShell, drawFace, drawHouse, bush,
+    kit, box, ball, rod, glass, dress, settle, windows, pergola: modern.pergola, drawShell, drawFace, drawHouse, bush,
     dispose() {
       skins.forEach((t) => t?.dispose());
       painted.forEach((m) => m.dispose());

@@ -35,7 +35,8 @@ export function FurnitureShopPanel({ pieces, sets, startItem, goalId, onGoal, st
   startSet?: string;
   onSet?(set: string): void;
   balance: number;
-  onTry(id: string): void;
+  /** See it in the room before buying, where the place can show it. */
+  onTry?(id: string): void;
   /** Buy it: null when bought, else what to tell the child. */
   onBuy(id: string): Promise<string | null>;
   onPlace(id: string): void;
@@ -87,7 +88,7 @@ export function FurnitureShopPanel({ pieces, sets, startItem, goalId, onGoal, st
                   {t(saving ? "roomGoal.clear" : goalId ? "roomGoal.replace" : "roomGoal.save")}
                 </GlassButton>
               )}
-              <GlassButton big wide onClick={() => onTry(piece.id)}>{t("world.home.shop.try")}</GlassButton>
+              {onTry && <GlassButton big wide onClick={() => onTry(piece.id)}>{t("world.home.shop.try")}</GlassButton>}
               <GlassButton primary big wide disabled={short || busy} onClick={async () => {
                 setBusy(true);
                 setNote(null);
