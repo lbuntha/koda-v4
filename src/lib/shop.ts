@@ -604,6 +604,9 @@ export const freezesHeld = (learner: string, items: readonly ShopItem[] = ShopAP
 /** Whether the child paid coins for it: only those can be shared, and only those finish a set. */
 export const paidFor = (learner: string, itemId: string): boolean => CoinLedger.paidFor(learner, itemId);
 
+/** What every child's Koda begins with, before anyone has signed in. */
+export const startingItems = (): readonly ShopItem[] => builtin;
+
 export function starterItems(learner: string): ShopItem[] {
   const grant = CoinLedger.starter(learner);
   if (grant) return grant.items;

@@ -56,7 +56,13 @@ export function CityStage({ live = false, empty = false, panel = false, classNam
       {running && (
         <div className={`absolute inset-0 transition-opacity duration-700 ${shown ? "opacity-100" : "opacity-0"}`}>
           <Suspense fallback={null}>
-            <LiveCity onShown={() => setShown(true)} />
+            <LiveCity
+              onShown={() => setShown(true)}
+              onSlow={() => {
+                setShown(false);
+                setRunning(false);
+              }}
+            />
           </Suspense>
         </div>
       )}

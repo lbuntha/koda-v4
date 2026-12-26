@@ -19,7 +19,7 @@ const open = () => {
 describe("LandingPage", () => {
   it("says what Koda is and answers the parent worries", () => {
     open();
-    expect(screen.getByRole("heading", { level: 1, name: "Help your child read, write and count" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Watch your child grow with Koda" })).toBeTruthy();
     expect(screen.getByText("My child speaks English, not Khmer.")).toBeTruthy();
     expect(screen.getByText("I don't know what my child studied.")).toBeTruthy();
     expect(screen.getByText(/No AI gives answers here/)).toBeTruthy();

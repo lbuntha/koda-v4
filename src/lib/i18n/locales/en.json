@@ -1,4 +1,7 @@
 {
+  "brand": {
+    "name": "Koda"
+  },
   "meeting": {
     "named": "Hi, {name}!",
     "hello": "Hello!",
@@ -7239,8 +7242,10 @@
     "childCode": "I have a child code",
     "city": "Koda City",
     "hero": {
-      "title": "Help your child read, write and count",
-      "free": "Free for 3 months"
+      "title": "Watch your child grow with Koda",
+      "free": "Free for 3 months",
+      "grades": "Guided by international curriculums",
+      "subjects": "A friend to read, think, create and explore with, from the first day of Pre-K, grade after grade."
     },
     "see": {
       "title": "See inside Koda City",
@@ -7256,7 +7261,8 @@
       "example": "Example report"
     },
     "worries": {
-      "title": "Made for Khmer families everywhere",
+      "title": "You are your child's first teacher",
+      "body": "Koda is here to help, a little every day.",
       "khmer": {
         "q": "My child speaks English, not Khmer.",
         "a": "Step-by-step Khmer reading and writing, made for kids who grew up with English."
@@ -7282,9 +7288,13 @@
         "a": "No ads, and we never sell it. Sharing with friends is off until you turn it on."
       }
     },
-    "footer": {
-      "made": "Made in Cambodia, for Khmer families everywhere"
-    }
+    "tour": {
+      "home": "I'm building my dream house!",
+      "library": "Let's read together!",
+      "shop": "I learned, so I earned coins!",
+      "school": "What will we learn today?"
+    },
+    "music": "Music"
   },
   "legal": {
     "back": "Back to Koda",

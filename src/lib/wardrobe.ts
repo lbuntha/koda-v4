@@ -28,7 +28,7 @@ export function wearableStyle(kind: string, style: unknown): WearableStyle | und
   if (isWearable(kind)) return STYLE_OPTIONS[kind].find(s => s === style);
 }
 
-export function outfitFromItems(items: (undefined | { kind: string; value: string; style?: WearableStyle })[]): Outfit {
+export function outfitFromItems(items: readonly (undefined | { kind: string; value: string; style?: WearableStyle })[]): Outfit {
   const outfit: Outfit = {};
   for (const item of items) {
     if (!item || !isWearable(item.kind)) continue;

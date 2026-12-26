@@ -570,6 +570,7 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
     }
     function nextTrip() {
       trip++;
+      cityTurned = null;
       /* Let go of half way: the scooter puts itself in its place. */
       if (rider.seat !== "on") rider.seat = "off";
       atDoor = false;
@@ -1322,7 +1323,6 @@ export function buildCity(options: CityOptions = {}): PlaceBuilder<CityHandle> {
         if (spot.x < minX || spot.x > maxX || spot.z < minZ || spot.z > maxZ) return false;
         const mine = nextTrip();
         koda.restFacing(null);
-        cityTurned = null;
         /* Not into a building, a tree or the fountain: beside it, then look at it. */
         waiting.release("koda");
         void (async () => {

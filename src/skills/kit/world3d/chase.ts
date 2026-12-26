@@ -1,7 +1,7 @@
 import type { Vec3 } from "./physics";
 
 /** How long the eye takes to settle into Koda's pace. Longer is calmer, but Koda gets further ahead. */
-const SETTLE = 0.42;
+export const SETTLE = 0.42;
 
 /**
  * An eye that glides after something moving: it starts and stops gently and
