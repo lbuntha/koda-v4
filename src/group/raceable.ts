@@ -8,11 +8,18 @@
  */
 
 import { ChildSettingsAPI } from "../lib/childSettings";
+import { systemAllows } from "../lib/sync";
 import { SkillStoreAPI } from "../lib/skillStore";
 import { getSkill } from "../skills/registry";
 
 /** The child's grown-up has left "Play with others" on (the default). */
 export const childMayPlayWithOthers = (): boolean => ChildSettingsAPI.current().groupPlayEnabled;
+
+/** Playing with someone new: on, waiting for a grown-up's yes, or switched off for everyone. */
+export const myAgePlay = (): "on" | "ask" | "hidden" => {
+  if (!systemAllows("group.skills") || !systemAllows("group.myAge")) return "hidden";
+  return ChildSettingsAPI.current().playMyAge ? "on" : "ask";
+};
 
 export const skillCanRace = (skillId: string, { signedIn, allowed }: { signedIn: boolean; allowed: boolean }): boolean => {
   if (!signedIn || !allowed || !childMayPlayWithOthers()) return false;

@@ -33,8 +33,8 @@ from app.models.leaderboard import (
 from app.repos import buddies, leaderboard_privacy, learners
 from app.security.policy import canonical_role
 from app.security.rate_limit import FRIEND_LINK_PER_IP, JOIN_CODE_PER_VALUE, limiter
+from app.services import friend_identity, push, sharing
 from app.services import leaderboard as leaderboard_service
-from app.services import push, sharing
 from app.services.codes import hash_buddy_code, new_buddy_code
 
 router = APIRouter(prefix="/leaderboard", tags=["leaderboard"], dependencies=[AUTHENTICATED])
@@ -106,16 +106,6 @@ def _caller_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-async def _friend_identity(db: Db, family_id: str, learner_id: str) -> tuple[str, str | None, bool]:
-    """The name, character and star sharing a child's friends may see; never the real name."""
-    privacy = await leaderboard_privacy.get(db, family_id, learner_id)
-    shares_stars = bool(privacy and privacy.get("sharingEnabled") is True)
-    if not leaderboard_privacy.shows_name(privacy):
-        return sharing.made_up_name(learner_id), None, shares_stars
-    peer = await learners.by_id(db, learner_id, family_id)
-    return privacy["nickname"], (peer or {}).get("avatarSeed"), shares_stars
-
-
 def _status_for(relationship: dict, learner_id: str) -> str:
     if learner_id in (relationship.get("blockedBy") or []):
         return "blocked"
@@ -130,13 +120,13 @@ async def _buddy_out(db: Db, relationship: dict, learner_id: str) -> BuddyOut:
         for participant in relationship["participants"]
         if participant["learnerId"] != learner_id
     )
-    nickname, avatar_seed, shared = await _friend_identity(db, other["familyId"], other["learnerId"])
+    seen = await friend_identity.for_friends(db, other["familyId"], other["learnerId"])
     since = relationship.get("acceptedAt") or relationship["updatedAt"]
     return BuddyOut(
         relationshipId=relationship["_id"],
-        nickname=nickname,
-        avatarSeed=avatar_seed,
-        sharingEnabled=shared,
+        nickname=seen.name,
+        avatarSeed=seen.avatar_seed,
+        sharingEnabled=seen.shares_stars,
         connectedAt=since.isoformat(),
         status=_status_for(relationship, learner_id),
     )
@@ -323,10 +313,10 @@ async def look_at_buddy_invite(
 ) -> BuddyInviterOut:
     """Who a link is from, so a parent knows what they are saying yes to."""
     _, invite = await _live_invite_or_401(db, request, body.code)
-    nickname, avatar_seed, _ = await _friend_identity(db, invite["familyId"], invite["learnerId"])
+    seen = await friend_identity.for_friends(db, invite["familyId"], invite["learnerId"])
     return BuddyInviterOut(
-        nickname=nickname,
-        avatarSeed=avatar_seed,
+        nickname=seen.name,
+        avatarSeed=seen.avatar_seed,
         ownLearnerId=invite["learnerId"] if invite["familyId"] == p.family_id else None,
     )
 

@@ -27,8 +27,8 @@ export interface FriendsPageProps {
   online?: OnlinePresenceView;
   /** The child whose friend request was tapped in a notification. */
   forLearner?: string | null;
-  /** Open group play: make a room or join one with a code. */
-  onPlayTogether(): void;
+  /** Open Play together, with a friend already chosen when their face was tapped. */
+  onPlayTogether(friend?: string): void;
   onStartLesson(levelNumber: number): void;
   onOpenSkill(skillId: string): void;
   onOpenBook(bookId: string): void;
@@ -106,7 +106,7 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpen
       );
     }
     if (view.kind === "see") return <FriendsCanSee learner={learner} onBack={() => (view.from === "add" ? void openAdd() : home())} />;
-    if (view.kind === "friend") return <FriendDetails friend={view.friend} onPlayTogether={onPlayTogether} onAct={(action) => void act(view.friend)(action)} onBack={home} />;
+    if (view.kind === "friend") return <FriendDetails friend={view.friend} onPlay={own ? () => onPlayTogether(view.friend.relationshipId) : undefined} onAct={(action) => void act(view.friend)(action)} onBack={home} />;
   }
 
   const { lists } = friends;
@@ -151,6 +151,7 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpen
             <FriendsList
               title={own ? t("friends.mine") : t("friends.friendsOf", { name: learner?.displayName ?? "" })}
               lists={lists}
+              onPlay={(friend) => onPlayTogether(friend.relationshipId)}
               manage={manages ? {
                 onAdd: () => void openAdd(),
                 onOpen: (friend) => setView({ kind: "friend", friend }),
@@ -170,7 +171,7 @@ export const FriendsPage: React.FC<FriendsPageProps> = ({ onPlayTogether, onOpen
         </div>
 
         <div className="space-y-4">
-          <FriendsDoor art="menu-friends" title={t("friends.playTogether")} note={t("friends.playTogetherNote")} onOpen={onPlayTogether} />
+          <FriendsDoor art="menu-friends" title={t("friends.playTogether")} note={t("friends.playTogetherNote")} onOpen={() => onPlayTogether()} />
           <FriendsDoor art="kit-trophy" title={t("friends.leaderboard")} note={t("friends.leaderboardNote")} onOpen={onOpenLeaderboard} />
           {manages && learner && (
             <FriendsDoor art="kit-shield" title={t("friends.see.title")} note={t("friends.see.doorNote")} onOpen={() => setView({ kind: "see", from: "home" })} />

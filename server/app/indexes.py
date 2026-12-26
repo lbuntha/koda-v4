@@ -253,6 +253,13 @@ INDEXES: dict[str, list[IndexModel]] = {
     "rebus_rooms": [
         IndexModel([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="rebus_room_expiry"),
     ],
+    # Children waiting to play: read by the friend asked, or by age group. Gone by themselves.
+    "play_asks": [
+        IndexModel([("to", ASCENDING), ("atMs", ASCENDING)], name="play_ask_for", sparse=True),
+        IndexModel([("band", ASCENDING), ("atMs", ASCENDING)], name="play_ask_band", sparse=True),
+        IndexModel([("from", ASCENDING)], name="play_ask_from"),
+        IndexModel([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="ttl"),
+    ],
     "rebus_releases": [
         IndexModel([("number", ASCENDING)], unique=True, name="rebus_release_number_unique"),
     ],

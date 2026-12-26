@@ -75,6 +75,8 @@ INVITE_PER_IP = RateLimit(attempts=10, window_seconds=300)
 FRIEND_LINK_PER_IP = RateLimit(attempts=40, window_seconds=300)
 # Trying a Rebus Rush room code. Six characters from 31 is about 887 million codes, and a budget keeps it that big.
 ROOM_JOIN_PER_IP = RateLimit(attempts=20, window_seconds=60)
+# Asking a friend to play. Plenty for a child choosing between friends, too few to pester one.
+PLAY_ASK_PER_CHILD = RateLimit(attempts=15, window_seconds=300)
 
 
 class Limiter:

@@ -22,6 +22,8 @@ export interface JoinFormProps {
   /** The signed-in Koda user's token, linking the seat to them. Missing for a guest. */
   userToken: string | null;
   onJoined(seat: Seat): void;
+  /** Signed in: the server already knows a name and a look to show, so the code is the only question. */
+  joinAsMe?: (code: string) => Promise<Seat>;
   /** Join through another game's rooms (a lesson race): the same door, a different address. */
   join?: (code: string, body: { name: string; avatar: string }, userToken: string | null) => Promise<Seat>;
   /**
@@ -33,11 +35,11 @@ export interface JoinFormProps {
 
 const WRONG_GAME = { skill_room: "skill", rebus_room: "rebus" } as const;
 
-export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJoined, join: joinRoom = GroupAPI.join, onWrongGame }) => {
+export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJoined, joinAsMe, join: joinRoom = GroupAPI.join, onWrongGame }) => {
   const { t } = useT();
   const [code, setCode] = useState(cleanCode(initialCode ?? ""));
   // A code from an invitation link is already filled: start at the look.
-  const [step, setStep] = useState(CODE_PATTERN.test(cleanCode(initialCode ?? "")) ? 1 : 0);
+  const [step, setStep] = useState(!joinAsMe && CODE_PATTERN.test(cleanCode(initialCode ?? "")) ? 1 : 0);
   /** Tapping a look is the whole answer: show it lit, then move on to the name. */
   const pickLook = (look: string, at: number) => {
     setAvatar(look);
@@ -53,7 +55,7 @@ export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJo
     setBusy(true);
     setError("");
     try {
-      onJoined(await joinRoom(code, { name, avatar }, userToken));
+      onJoined(await (joinAsMe ? joinAsMe(code) : joinRoom(code, { name, avatar }, userToken)));
     } catch (e) {
       const other = e instanceof ApiError ? WRONG_GAME[e.code as keyof typeof WRONG_GAME] : undefined;
       if (other && onWrongGame) {
@@ -95,7 +97,9 @@ export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJo
               value={code}
               onChange={(e) => setCode(cleanCode(e.target.value))}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && CODE_PATTERN.test(code)) setStep(1);
+                if (e.key !== "Enter" || !CODE_PATTERN.test(code)) return;
+                if (joinAsMe) void join();
+                else setStep(1);
               }}
               inputMode="text"
               {...NO_SUGGESTIONS}
@@ -107,7 +111,7 @@ export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJo
             />
           ),
         },
-        {
+        ...(joinAsMe ? [] : [{
           id: "look",
           label: t("rebus.group.step.look"),
           title: t("rebus.group.pickLook"),
@@ -125,7 +129,7 @@ export const JoinForm: React.FC<JoinFormProps> = ({ initialCode, userToken, onJo
               <NamePicker name={name} onName={setName} taken={taken} />
             </div>
           ),
-        },
+        }]),
       ]}
     />
   );

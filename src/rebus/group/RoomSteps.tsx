@@ -41,7 +41,7 @@ export const RoomSteps: React.FC<RoomStepsProps> = ({ steps, step, onStep, finis
 
   return (
     <div className="flex flex-col gap-5">
-      <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={t("rebus.group.step.of", { n: step + 1, total: steps.length })}>
+      {steps.length > 1 && <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={t("rebus.group.step.of", { n: step + 1, total: steps.length })}>
         {steps.map((s, i) => {
           const done = i < step;
           const here = i === step;
@@ -62,7 +62,7 @@ export const RoomSteps: React.FC<RoomStepsProps> = ({ steps, step, onStep, finis
             </li>
           );
         })}
-      </ol>
+      </ol>}
 
       <section key={current.id} className="animate-fadeIn space-y-3" aria-labelledby={`room-step-${current.id}`}>
         <h3 id={`room-step-${current.id}`} className="text-lg font-bold leading-tight text-ink">

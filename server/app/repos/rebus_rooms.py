@@ -50,7 +50,9 @@ async def create(
     name: str,
     avatar: str,
     now_ms: int,
+    extra: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], str]:
+    """`extra` is what a room for two already knows about its other player (see `routers/play.py`)."""
     token = rules.new_token()
     host = _player(name=name, avatar=avatar, user_id=host_user_id, token=token, now_ms=now_ms)
     for _ in range(10):
@@ -70,6 +72,7 @@ async def create(
             "endedMs": None,
             "results": [],
             "seed": uuid4().hex,
+            **(extra or {}),
         }
         try:
             await _col(db).insert_one(room)
@@ -209,19 +212,73 @@ async def settle(db: AsyncIOMotorDatabase, code: str, now_ms: int) -> dict[str, 
     return await get(db, code)
 
 
+def _playing(now_ms: int, puzzles: list[dict[str, Any]]) -> dict[str, Any]:
+    """What starting a game sets, however it was started."""
+    return {
+        "status": "playing",
+        "locked": True,
+        "requests": [],
+        "puzzles": puzzles,
+        "index": 0,
+        "puzzleStartMs": now_ms + rules.COUNTDOWN_MS,
+        "endedMs": None,
+        "results": [],
+    }
+
+
 async def start(db: AsyncIOMotorDatabase, code: str, *, puzzles: list[dict[str, Any]], now_ms: int) -> dict[str, Any] | None:
     return await _col(db).find_one_and_update(
         {"_id": code, "status": "lobby"},
+        {"$set": _playing(now_ms, puzzles)},
+        return_document=True,
+    )
+
+
+async def sit_and_start(
+    db: AsyncIOMotorDatabase, code: str, *, user_id: str, learner_id: str, name: str, avatar: str, now_ms: int
+) -> tuple[dict[str, Any] | None, str]:
+    """The second player of a room for two says yes: they sit down and the game begins, in one step."""
+    token = rules.new_token()
+    player = _player(name=name, avatar=avatar, user_id=user_id, token=token, now_ms=now_ms)
+    room = await _col(db).find_one_and_update(
+        {"_id": code, "status": "lobby", "players": {"$size": 1}},
+        {"$push": {"players": player, "learners": learner_id}, "$set": _playing(now_ms, [])},
+        return_document=True,
+    )
+    return room, token
+
+
+async def answer_later(db: AsyncIOMotorDatabase, code: str) -> None:
+    await _col(db).update_one({"_id": code, "status": "lobby"}, {"$set": {"asked.answer": "later"}})
+
+
+async def propose(db: AsyncIOMotorDatabase, code: str, *, pid: str, settings: dict[str, Any]) -> dict[str, Any] | None:
+    """One player would like another game. None when the other player asked first."""
+    return await _col(db).find_one_and_update(
+        {"_id": code, "status": "finished", "$or": [{"next": None}, {"next.pid": pid}]},
+        {"$set": {"next": {"pid": pid, "settings": settings}}},
+        return_document=True,
+    )
+
+
+async def play_next(db: AsyncIOMotorDatabase, code: str, *, pid: str, now_ms: int) -> dict[str, Any] | None:
+    """The other player agrees: the proposed game begins with a clean score."""
+    room = await get(db, code)
+    proposed = (room or {}).get("next")
+    if not proposed or proposed["pid"] == pid:
+        return None
+    return await _col(db).find_one_and_update(
+        {"_id": code, "status": "finished", "next.pid": proposed["pid"], "players": {"$size": 2}},
         {
             "$set": {
-                "status": "playing",
-                "locked": True,
-                "requests": [],
-                "puzzles": puzzles,
-                "index": 0,
-                "puzzleStartMs": now_ms + rules.COUNTDOWN_MS,
-                "endedMs": None,
-                "results": [],
+                **_playing(now_ms, []),
+                "settings": proposed["settings"],
+                "next": None,
+                "seed": uuid4().hex,
+                "expiresAt": _expires(now_ms),
+                "players.$[].score": 0,
+                "players.$[].solved": 0,
+                "players.$[].doneMs": None,
             }
         },
         return_document=True,

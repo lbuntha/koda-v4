@@ -61,8 +61,8 @@ import {
   skillLessonNumber,
   type ResolvedLesson,
 } from "./curriculum";
-import { SKILLS, getSkill } from "./skills/registry";
-import { SkillStoreAPI, skillTitle } from "./lib/skillStore";
+import { SKILLS } from "./skills/registry";
+import { currentLanguage } from "./lib/i18n";
 import { useAudienceViewer } from "./skills/viewer";
 import { WelcomeScreen } from "./components/landing/WelcomeScreen";
 
@@ -97,10 +97,13 @@ import { LastCourse } from "./khmerPath/lastCourse";
 import { isPathSkill, KHMER_PATH_SKILL_ID, LANGUAGE_PATH_PREFIX } from "./khmerPath/learning";
 import { clearRaceFromUrl, raceCodeFromUrl } from "./group/race/raceLink";
 import { RacePage } from "./group/race/RacePage";
-import { childMayPlayWithOthers, skillCanRace } from "./group/raceable";
+import { childMayPlayWithOthers, myAgePlay, skillCanRace } from "./group/raceable";
+import { AskedToPlay } from "./group/play/AskedToPlay";
+import type { Game } from "./group/play/playApi";
+import type { Seat, SkillRoomView } from "./group/types";
 import { PlayTogetherPage } from "./group/PlayTogetherPage";
 import { ChildSettingsAPI } from "./lib/childSettings";
-import { loadRaceSeat } from "./group/race/raceSeat";
+import { loadRaceSeat, saveRaceSeat } from "./group/race/raceSeat";
 import type { RaceRoomProps } from "./group/race/RaceRoom";
 import { LearnersPage, type ChildTask } from "./components/account/LearnersPage";
 import { DevicesPage } from "./components/account/DevicesPage";
@@ -206,8 +209,10 @@ export default function App() {
   const [learnSubject, setLearnSubject] = useState<string | null>(null);
   const [selectedLearnSkillId, setSelectedLearnSkillId] = useState<string | null>(null);
   const [gradeView, setGradeView] = useState<{ learnerId: string; grade: LearningGrade | null }>();
-  /** Play together: every game friends can play together, as a place in Discovery. */
-  const [playTogether, setPlayTogether] = useState(false);
+  /** Play together, as a place in Discovery. A game this tab was in (a refresh) ends back there too. */
+  const [playTogether, setPlayTogether] = useState(() => loadRaceSeat() !== null);
+  /** What Play together was opened with: a friend's face, or a skill's own page. */
+  const [playStart, setPlayStart] = useState<{ friend?: string; skill?: string }>({});
   /** Rebus opened from Play together, straight at a room or one-phone turns; leaving it returns there. */
   const [rebusStart, setRebusStart] = useState<"group-host" | "turns" | null>(null);
   /* A letter on the Khmer Path is being written: the phone gets its whole screen, as in Trace. */
@@ -218,10 +223,10 @@ export default function App() {
   // An invitation link to a Rebus Rush room: a guest sees the join screen before sign-in, a signed-in player is taken to it.
   const [roomCode, setRoomCode] = useState<string | null>(roomCodeFromUrl);
   /*
-   * Playing a lesson together: opened from a skill's page (`skillId`, can open
-   * a race) or from an invitation link (`code`, joins only). Null is not racing.
+   * Playing a lesson together: a seat already taken (`resume`), or a door to
+   * type a code at (`code` when a link brought one). Null is not racing.
    */
-  const [race, setRace] = useState<{ skillId?: string; code?: string; resume?: boolean; startHost?: boolean } | null>(() => {
+  const [race, setRace] = useState<{ code?: string; resume?: boolean } | null>(() => {
     const code = raceCodeFromUrl();
     // A seat this tab already holds: a refresh mid-race goes straight back to it.
     return code ? { code } : loadRaceSeat() ? { resume: true } : null;
@@ -684,7 +689,7 @@ export default function App() {
    * opens, so the limit still stops a new one.
    */
   const raceOpenedInTime = useRef<boolean>(false);
-  const raceKey = race ? `${race.code ?? ""}|${race.skillId ?? ""}|${race.resume ? 1 : 0}` : null;
+  const raceKey = race ? `${race.code ?? ""}|${race.resume ? 1 : 0}` : null;
   useEffect(() => {
     raceOpenedInTime.current = raceKey !== null && !studyGateNow().closed;
   }, [raceKey]);
@@ -961,16 +966,35 @@ export default function App() {
   useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
   /** Whether a skill's lessons can be raced here; see `group/raceable.ts`. */
   const canRace = (skillId: string): boolean => skillCanRace(skillId, { signedIn: Boolean(session), allowed: systemAllows("group.skills") });
-  /** What the host form offers for one skill: its lessons as this child sees them, starting at their next one. */
-  const raceHostFor = (skillId: string) => {
+  /** Skills with something for this child to play together. */
+  const playableTogether = () => SKILLS.map((skill) => skill.manifest.id).filter((id) => canRace(id) && getSkillLessons(id, viewer).length > 0);
+  /** This child's own next lesson of a skill, as a game to play together. The server makes it easier for a younger friend. */
+  const gameOf = (skillId: string): Game | null => {
     const lessons = getSkillLessons(skillId, viewer);
-    const info = getSkill(skillId);
-    return {
-      skillId,
-      skillName: skillTitle(info?.manifest.name ?? skillId, SkillStoreAPI.getSkill(skillId)),
-      lessons: lessons.map((l) => ({ id: l.id, title: l.title })),
-      suggested: resumeLesson(lessonsInGrade(lessons, session?.learnerBirthYear == null ? null : viewer.age, preferredGrade), completedGameLevels, viewer)?.id,
-    };
+    const next = resumeLesson(lessonsInGrade(lessons, session?.learnerBirthYear == null ? null : viewer.age, preferredGrade), completedGameLevels, viewer) ?? lessons[0];
+    return next ? { skill: skillId, lesson: next.id, language: currentLanguage() === "km" ? "km" : "en" } : null;
+  };
+  /** Play together's own screen, clear of whatever else Discovery had open. */
+  const openPlayTogether = (start: { friend?: string; skill?: string } = {}) => {
+    setInRound(false);
+    setLearnCategory("lessons");
+    setKhmerPathOpen(null);
+    setSelectedLearnSkillId(null);
+    setLearnSubject(null);
+    setRebusOpen(false);
+    setRebusStart(null);
+    setWordGuessOpen(false);
+    // A room screen left open is closed: not a half-typed code.
+    if (!loadRaceSeat()) setRace(null);
+    setPlayStart(start);
+    setPlayTogether(true);
+    setActiveTab("game");
+  };
+  /** A seat in a game, however it was got: to the game, and afterwards back to Play together. */
+  const sitAtGame = (seat: Seat<SkillRoomView>) => {
+    saveRaceSeat({ code: seat.room.code, token: seat.playerToken });
+    openPlayTogether();
+    setRace({ resume: true });
   };
 
   /** What the learning log files a round's events under, for any lesson in the course. */
@@ -1189,7 +1213,7 @@ export default function App() {
   const kodaOnHome = childLayout && activeTab === "home";
   const meetingOpen = firstMeeting && kodaOnHome && !appClosed && !ageOpen && !setupOpen &&
     !profileSheetOpen && !roomCode && !raceArrival && systemAllows("ui.kodaMascot");
-  const showKoda = !appClosed && systemAllows("ui.kodaMascot") && !inLesson && !tracePlayingHere
+  const showKoda = !appClosed && systemAllows("ui.kodaMascot") && !inLesson && race === null && !tracePlayingHere
     && !khmerWritingHere && Boolean(session.learnerId);
   const kodaLauncher = showKoda ? (
     <KodaFab
@@ -1294,6 +1318,7 @@ export default function App() {
                 setRebusOpen(false);
                 setRebusStart(null);
                 setWordGuessOpen(false);
+                setPlayStart({});
                 setPlayTogether(next === "game:together");
                 setLearnSubject(next.startsWith("subject:") ? next.slice("subject:".length) : null);
                 if (next === "game:word") setWordGuessOpen(true);
@@ -1358,10 +1383,11 @@ export default function App() {
               ) : race && session ? (
                 <RacePage
                   userToken={session.accessToken}
-                  host={race.skillId ? raceHostFor(race.skillId) : undefined}
+                  key={race.code ?? "seat"}
                   initialCode={race.code ?? null}
-                  startHost={race.startHost}
                   renderRound={renderRaceRound}
+                  games={playableTogether()}
+                  gameOf={gameOf}
                   onExit={() => {
                     clearRaceFromUrl();
                     setRace(null);
@@ -1415,14 +1441,20 @@ export default function App() {
               ) : playTogether ? (
                 <PlayTogetherPage
                   online={Boolean(session) && childMayPlayWithOthers()}
+                  learnerId={session.learnerId ?? null}
+                  presence={online}
+                  myAge={myAgePlay()}
                   rebus={systemAllows("rebus.enabled")}
-                  skillIds={SKILLS.map((skill) => skill.manifest.id).filter((id) => canRace(id) && getSkillLessons(id, viewer).length > 0)}
-                  onJoin={() => setRace({})}
+                  skillIds={playableTogether()}
+                  gameOf={gameOf}
+                  startFriend={playStart.friend}
+                  startSkill={playStart.skill}
+                  onSeat={sitAtGame}
+                  onCode={() => setRace({})}
                   onHostRebus={() => {
                     setRebusStart("group-host");
                     setRebusOpen(true);
                   }}
-                  onHostSkill={(skillId) => setRace({ skillId, startHost: true })}
                   onOnePhone={() => {
                     setRebusStart("turns");
                     setRebusOpen(true);
@@ -1438,7 +1470,7 @@ export default function App() {
                   completedLevels={completedGameLevels}
                   onBack={() => setSelectedLearnSkillId(null)}
                   onStartLesson={startLesson}
-                  onPlayTogether={canRace(selectedLearnSkillId) ? () => setRace({ skillId: selectedLearnSkillId }) : undefined}
+                  onPlayTogether={canRace(selectedLearnSkillId) ? () => openPlayTogether({ skill: selectedLearnSkillId }) : undefined}
                 />
               ) : (
                 <SkillCatalogPage
@@ -1784,19 +1816,7 @@ export default function App() {
                 online={online}
                 forLearner={friendsOf}
                 onOpenLeaderboard={() => setActiveTab("leaderboard")}
-                onPlayTogether={() => {
-                  setInRound(false);
-                  setLearnCategory("lessons");
-                  setKhmerPathOpen(null);
-                  setSelectedLearnSkillId(null);
-                  setRebusOpen(false);
-                  setRebusStart(null);
-                  setWordGuessOpen(false);
-                  // A room screen left open is closed: Friends opens the list of games, not a half-typed code.
-                  if (!loadRaceSeat()) setRace(null);
-                  setPlayTogether(true);
-                  setActiveTab("game");
-                }}
+                onPlayTogether={(friend) => openPlayTogether({ friend })}
                 onStartLesson={(levelNumber) => void startLesson(levelNumber)}
                 onOpenSkill={(skillId) => {
                   setSelectedLearnSkillGrade(null);
@@ -1960,6 +1980,14 @@ export default function App() {
       ) : canManageChildren ? (
         <RewardMoments parent hold={setupOpen || ageOpen} />
       ) : null}
+      {/* A friend asks: anywhere in Koda, but never over a lesson, a book or a closed day. */}
+      {session.learnerId && childMayPlayWithOthers() && systemAllows("group.skills") && (
+        <AskedToPlay
+          key={`asked:${session.learnerId}`}
+          hold={studying || readingBusy || appClosed || capSpent || outsideHours || setupOpen || meetingOpen || ageOpen || profileSheetOpen}
+          onSeat={sitAtGame}
+        />
+      )}
       {activeTab === "home" && !inRound && !setupOpen && !ageOpen && !meetingOpen && <PictureRefundNotice onOpenShop={() => setActiveTab("shop")} />}
 
     </MainLayout>

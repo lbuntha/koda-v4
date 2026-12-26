@@ -25,9 +25,11 @@ export function FriendRequest({ friend, busy, onYes, onNotNow }: { friend: Buddy
 }
 
 /** A child's friends as faces. A parent also gets Add, the waiting ones and the blocked ones. */
-export function FriendsList({ title, lists, manage }: {
+export function FriendsList({ title, lists, onPlay, manage }: {
   title: string;
   lists: FriendLists;
+  /** A child taps a friend to play with them. */
+  onPlay(friend: Buddy): void;
   manage?: { onAdd(): void; onOpen(friend: Buddy): void; onUnblock(friend: Buddy): void };
 }) {
   const { t } = useT();
@@ -42,7 +44,7 @@ export function FriendsList({ title, lists, manage }: {
             <FriendFace
               friend={friend}
               note={friend.status === "waiting" ? t("friends.waiting") : undefined}
-              onOpen={manage && (() => manage.onOpen(friend))}
+              onOpen={() => (manage ? manage.onOpen(friend) : onPlay(friend))}
             />
           </li>
         ))}

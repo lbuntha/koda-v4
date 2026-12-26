@@ -65,13 +65,23 @@ def _question_count(lesson: dict[str, Any]) -> int:
         return DEFAULT_COUNT
 
 
-@router.post("", status_code=201)
-async def create_skill_room(body: SkillRoomCreateIn, db: Db, p: rooms.CanRead) -> dict[str, Any]:
+def _suits(lessons: list[dict[str, Any]], wanted: dict[str, Any], youngest: int | None) -> dict[str, Any]:
+    """The lesson to play: the one asked for, or an easier one when the younger player is too young for it."""
+    low = (wanted.get("ageBand") or [0])[0]
+    if youngest is None or low <= youngest:
+        return wanted
+    easier = [x for x in lessons if x.get("ageBand") and x["ageBand"][0] <= youngest]
+    return easier[-1] if easier else min(lessons, key=lambda x: (x.get("ageBand") or [99])[0])
+
+
+async def lesson_settings(
+    db: Db, p: rooms.Principal, *, skill_id: str, lesson_id: str, language: str, youngest: int | None = None
+) -> dict[str, Any]:
+    """What a room needs to play one lesson, once this lesson may be played together at all."""
     if not await rooms._switch(db, rooms.SKILL_SWITCH):
         raise Forbidden("Playing in a group is switched off.", "group_off")
-    rooms._check_choice(body.name, body.avatar)
     await rooms.check_parent(db, p)
-    skill = await skills_repo.get(db, body.skill)
+    skill = await skills_repo.get(db, skill_id)
     if not skill or not skill.get("isEnabled", True):
         raise NotFound("That skill is not available.", "skill_not_found")
     # A draft is for the people building it; children race only what is published.
@@ -79,24 +89,41 @@ async def create_skill_room(body: SkillRoomCreateIn, db: Db, p: rooms.CanRead) -
         raise NotFound("That skill is not available.", "skill_not_found")
     if not _feature_on(skill):
         raise Forbidden("This skill cannot be played in a group yet.", "group_unsupported")
-    lesson = next((x for x in skill.get("lessons") or [] if x.get("id") == body.lesson), None)
-    if not lesson:
+    lessons = skill.get("lessons") or []
+    wanted = next((x for x in lessons if x.get("id") == lesson_id), None)
+    if not wanted:
         raise AppError(400, "lesson_not_found", "Pick a lesson from this skill.")
+    lesson = _suits(lessons, wanted, youngest)
     owner = await rooms._owner_settings(db)
-    settings = {
+    return {
         "game": "skill",
-        "skill": body.skill,
-        "lesson": body.lesson,
-        "title": lesson.get("title") or body.lesson,
+        "skill": skill_id,
+        "lesson": lesson["id"],
+        "title": lesson.get("title") or lesson["id"],
         "count": _question_count(lesson),
-        "language": body.language,
+        "language": language,
         "maxPlayers": owner.maxPlayers,
         "limitSec": rooms.rules.SKILL_LIMIT_MS // 1000,
     }
+
+
+async def open_lesson_room(
+    db: Db, p: rooms.Principal, settings: dict[str, Any], *, name: str, avatar: str, extra: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Open the room and give the caller the first seat."""
     now_ms = rooms._now_ms()
-    room, token = await repo.create(db, host_user_id=p.subject_id, settings=settings, name=body.name, avatar=body.avatar, now_ms=now_ms)
+    room, token = await repo.create(
+        db, host_user_id=p.subject_id, settings=settings, name=name, avatar=avatar, now_ms=now_ms, extra=extra
+    )
     await repo.count(db, now_ms, roomsOpened=1, skillRoomsOpened=1, seatsKoda=1)
     return {"playerToken": token, "room": rooms._view(room, room["players"][0], now_ms)}
+
+
+@router.post("", status_code=201)
+async def create_skill_room(body: SkillRoomCreateIn, db: Db, p: rooms.CanRead) -> dict[str, Any]:
+    rooms._check_choice(body.name, body.avatar)
+    settings = await lesson_settings(db, p, skill_id=body.skill, lesson_id=body.lesson, language=body.language)
+    return await open_lesson_room(db, p, settings, name=body.name, avatar=body.avatar)
 
 
 @router.post("/{code}/progress")

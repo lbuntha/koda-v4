@@ -177,6 +177,12 @@ export type ChildSettings = StudyDay & {
    * open or join a room (`routers/rebus_rooms.py`, `_parent_allows`).
    */
   groupPlayEnabled: boolean;
+  /**
+   * Playing one game with a child nobody introduced: the same age group, a
+   * made-up name, no chat. Off until a grown-up turns it on; the server checks
+   * it too (`routers/play.py`).
+   */
+  playMyAge: boolean;
   /** Learning music (`lib/music`) for this child at all. Off here is off everywhere, whatever the child chooses. */
   musicEnabled: boolean;
   /** Music in practice lessons too. Off by default: practice stays quiet. */
@@ -195,6 +201,7 @@ export const CHILD_SETTINGS_DEFAULTS: ChildSettings = {
   kodaAvatar: "bear",
   reviewEnabled: true,
   groupPlayEnabled: true,
+  playMyAge: false,
   musicEnabled: true,
   musicInPractice: false,
   musicOnMobileData: false,
@@ -310,6 +317,8 @@ const sanitise = (raw: Partial<ChildSettings> | null): ChildSettings => ({
   // On unless a grown-up said no, like `aiHelpEnabled`.
   reviewEnabled: raw?.reviewEnabled !== false,
   groupPlayEnabled: raw?.groupPlayEnabled !== false,
+  // The other way round: meeting someone new takes an explicit yes.
+  playMyAge: raw?.playMyAge === true,
   musicEnabled: raw?.musicEnabled !== false,
   musicInPractice: raw?.musicInPractice === true,
   musicOnMobileData: raw?.musicOnMobileData === true,

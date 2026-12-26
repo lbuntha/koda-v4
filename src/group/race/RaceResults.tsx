@@ -59,7 +59,7 @@ export const RaceResults: React.FC<RaceResultsProps> = ({ room, busy = false, er
             return (
               <li key={s.pid} className={themeSystem.card("default", "flex items-center gap-3 px-3 py-2")}>
                 <span className="w-8 text-center text-2xl font-black text-ink">{s.place}</span>
-                <RoomAvatar avatar={p.avatar} />
+                <RoomAvatar avatar={p.avatar} name={show(p.name)} />
                 <span className="min-w-0 flex-1 truncate font-black text-ink">
                   {show(p.name)}
                   {p.pid === room.me.pid && <span className="ml-2 text-xs font-bold text-muted">{t("rebus.group.you")}</span>}

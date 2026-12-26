@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import { Check, Copy, Crown, X, Lock, LogOut, Play, Share2, Unlock, UserMinus } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
-import { UIBadge, UIButton } from "../../components/ui";
+import { UIBadge, UIButton, UIQrCode } from "../../components/ui";
 import { categoryLabel } from "../categoryNames";
 import { formatCode } from "./choices";
 import { useNickname } from "./NicknamePicker";
@@ -78,6 +78,8 @@ export const Lobby: React.FC<LobbyProps> = ({ room, summary, invite, busy = fals
         <span aria-label={room.code.split("").join(" ")} className="text-5xl font-black tracking-[0.25em] text-ink">
           {formatCode(room.code)}
         </span>
+        {/* The next seat points a camera at it: no code to read out. */}
+        <UIQrCode value={invite?.link ?? linkFor(room.code)} size={168} label={t("rebus.group.scan")} />
         <div className="flex flex-wrap justify-center gap-2">
           <UIButton size="sm" variant="secondary" icon={copied === "code" ? <Check /> : <Copy />} onClick={() => void copy("code")}>
             {copied === "code" ? t("rebus.group.copied") : t("rebus.group.copyCode")}
@@ -100,7 +102,7 @@ export const Lobby: React.FC<LobbyProps> = ({ room, summary, invite, busy = fals
           <ul className="flex flex-col gap-2">
             {room.requests?.map((r) => (
               <li key={r.pid} className={themeSystem.card("default", "flex items-center gap-3 px-3 py-2")}>
-                <RoomAvatar avatar={r.avatar} />
+                <RoomAvatar avatar={r.avatar} name={show(r.name)} />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-base font-black text-ink">{show(r.name)}</span>
                   {r.isKodaUser && <UIBadge variant="info">{t("rebus.group.kodaUser")}</UIBadge>}
@@ -123,7 +125,7 @@ export const Lobby: React.FC<LobbyProps> = ({ room, summary, invite, busy = fals
         <ul className="flex flex-col gap-2">
           {room.players.map((p) => (
             <li key={p.pid} className={themeSystem.card("default", "flex items-center gap-3 px-3 py-2")}>
-              <RoomAvatar avatar={p.avatar} />
+              <RoomAvatar avatar={p.avatar} name={show(p.name)} />
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-base font-black text-ink">
                   {show(p.name)}

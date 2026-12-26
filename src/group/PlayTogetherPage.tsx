@@ -1,129 +1,189 @@
 /**
- * Play together: every game friends can play together, in one place.
+ * Play together: who, which game, play.
  *
- * One door in (a code joins any room — Rebus Rush or a lesson race; the room
- * itself says which), then a tile per game that can open a room, then playing
- * side by side on one phone. Which games appear is not decided here: App passes
- * the skills whose "Play together" switch is on (`group/raceable.ts`), so a
- * skill joins this page the day it is switched on.
+ * Friends come first, as faces. A child who has none here right now still has
+ * four ways to play: turns on one phone, whoever is beside them, another child
+ * of their age (once a grown-up allows it), or a code for a class. Nothing else
+ * is asked: Koda knows the child's name and face, and picks a lesson that suits
+ * both players. Which games appear is App's to say (`group/raceable.ts`).
  */
 
-import React from "react";
-import { ChevronRight, LogIn, Smartphone } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import type { SvgAssetId } from "../assets/svg";
+import { DiscoveryPlaceHeader } from "../components/learn/DiscoveryPlaceHeader";
+import { useFriends } from "../components/friends/useFriends";
+import { UIArtIcon, UIButton, UISpinner } from "../components/ui";
 import { useT } from "../lib/i18n";
+import type { Buddy } from "../lib/leaderboardApi";
+import type { OnlinePresenceView } from "../lib/presence/useOnlinePresence";
 import { themeSystem } from "../lib/themeSystem";
 import { playSound } from "../utils/audio";
-import { UIArtIcon, UISkillThumbnail } from "../components/ui";
-import { DiscoveryPlaceHeader } from "../components/learn/DiscoveryPlaceHeader";
-import { useSkillCatalog } from "../lib/useSkillCatalog";
+import { GameGrid, REBUS } from "./play/GameGrid";
+import { PlayerFace } from "./play/PlayerFace";
+import { PlayAPI, type Game } from "./play/playApi";
+import { playErrorKey } from "./play/playErrors";
+import type { Seat, SkillRoomView } from "./types";
 
 export interface PlayTogetherPageProps {
-  /** Rooms over the internet are allowed: signed in, and the grown-up left "Play with others" on. */
+  /** Games over the internet are allowed: signed in, and the grown-up left "Play with others" on. */
   online: boolean;
+  /** The child playing. A grown-up's own page has no friends to ask. */
+  learnerId: string | null;
+  presence?: OnlinePresenceView;
+  /** Playing with someone new: allowed, waiting for a grown-up's yes, or not offered at all. */
+  myAge: "on" | "ask" | "hidden";
   /** Rebus Rush is switched on (rooms and one-phone turns). */
   rebus: boolean;
-  /** Skills whose lessons can be raced, in the order to show them. */
+  /** Skills whose lessons can be played together, in the order to show them. */
   skillIds: readonly string[];
-  onJoin(): void;
+  gameOf(skillId: string): Game | null;
+  /** Opened from a friend's face, or from a skill's own page: that much is already chosen. */
+  startFriend?: string | null;
+  startSkill?: string | null;
+  onSeat(seat: Seat<SkillRoomView>): void;
+  onCode(): void;
   onHostRebus(): void;
-  onHostSkill(skillId: string): void;
   onOnePhone(): void;
 }
 
-const NO_LEVELS: Record<number, number> = {};
+type Partner = { kind: "friend"; friend: Buddy } | { kind: "near" } | { kind: "myAge" };
 
-export const PlayTogetherPage: React.FC<PlayTogetherPageProps> = ({ online, rebus, skillIds, onJoin, onHostRebus, onHostSkill, onOnePhone }) => {
+export function PlayTogetherPage(props: PlayTogetherPageProps) {
+  const { online, learnerId, presence, myAge, rebus, skillIds, gameOf, startFriend, startSkill, onSeat, onCode, onHostRebus, onOnePhone } = props;
   const { t } = useT();
-  const { skills } = useSkillCatalog(NO_LEVELS);
-  const byId = new Map(skills.map((skill) => [skill.id, skill]));
-  const games = skillIds.flatMap((id) => {
-    const skill = byId.get(id);
-    return skill ? [skill] : [];
-  });
-  const tap = (go: () => void) => () => {
+  const { lists, error: friendsError, load } = useFriends(online ? learnerId ?? "" : "");
+  const [chosen, setChosen] = useState<Partner | null>(null);
+  const [passed, setPassed] = useState(false);
+  const [picked, setPicked] = useState<string | null>(startSkill ?? null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const here = new Set(presence?.friends.filter((one) => !one.away).map((one) => one.id));
+  const friends = [...(lists?.buddies ?? [])].sort((a, b) => Number(here.has(b.relationshipId)) - Number(here.has(a.relationshipId)));
+  const started = !passed && startFriend ? friends.find((one) => one.relationshipId === startFriend) : undefined;
+  const partner: Partner | null = chosen ?? (started ? { kind: "friend", friend: started } : null);
+  const nameOf = (friend: Buddy) => friend.nickname ?? t("friends.aFriend");
+
+  const choose = (next: Partner | null) => {
     playSound("pop");
-    go();
+    setPassed(true);
+    setError("");
+    setChosen(next);
   };
-  const tile = themeSystem.card("interactive", "flex min-h-11 w-full items-center gap-3 p-3 text-left");
+
+  const go = async (game: string) => {
+    if (!partner) return;
+    if (game === REBUS) return onHostRebus();
+    const lesson = gameOf(game);
+    if (!lesson) return;
+    setBusy(true);
+    setError("");
+    try {
+      onSeat(await (partner.kind === "friend" ? PlayAPI.ask(partner.friend.relationshipId, lesson) : partner.kind === "near" ? PlayAPI.open(lesson) : PlayAPI.myAge(lesson)));
+    } catch (e) {
+      setError(t(playErrorKey(e)));
+      setBusy(false);
+    }
+  };
+
+  if (partner) {
+    const friend = partner.kind === "friend" ? partner.friend : null;
+    const withRebus = partner.kind === "near" && rebus;
+    const game = picked && (skillIds.includes(picked) || (withRebus && picked === REBUS)) ? picked : null;
+    return (
+      <div className="mx-auto w-full max-w-xl space-y-5 pb-24 animate-fadeIn">
+        <DiscoveryPlaceHeader
+          title={t("together.pickGame")}
+          subtitle={friend ? undefined : t(partner.kind === "near" ? "together.nearNote" : "together.myAgeSafe")}
+          onBack={() => choose(null)}
+        />
+        {friend && <PlayerFace name={nameOf(friend)} avatar={friend.avatarSeed ?? ""} ring={here.has(friend.relationshipId) ? "here" : "none"} />}
+        <GameGrid skillIds={skillIds} rebus={withRebus} picked={game} onPick={setPicked} />
+        {error && <p role="alert" className={themeSystem.flash("error")}>{error}</p>}
+        {/* Stays in reach of a thumb however many games there are. */}
+        <div className="sticky bottom-3 z-10">
+          <UIButton size="lg" fullWidth className="shadow-lg" isLoading={busy} disabled={!game || busy} onClick={() => game && void go(game)}>
+            {friend ? t("together.askName", { name: nameOf(friend) }) : t(partner.kind === "near" ? "together.showCode" : "together.findSomeone")}
+          </UIButton>
+        </div>
+      </div>
+    );
+  }
+
+  const asks = online && Boolean(learnerId);
+  const way = (art: SvgAssetId, title: string, note: string, onOpen?: () => void) => (
+    <li>
+      <button
+        type="button"
+        disabled={!onOpen}
+        onClick={onOpen}
+        className={themeSystem.card(onOpen ? "interactive" : "default", "flex h-full w-full flex-col items-start gap-2 p-4 text-left disabled:cursor-default")}
+      >
+        <UIArtIcon id={art} className={`size-12 ${onOpen ? "" : "opacity-50"}`} />
+        <span>
+          <span className="block text-base font-bold leading-tight text-ink">{title}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-muted">{note}</span>
+        </span>
+      </button>
+    </li>
+  );
+  const section = (id: string, title: string, children: ReactNode) => (
+    <section aria-labelledby={id} className="space-y-3">
+      <h3 id={id} className="text-lg font-bold leading-tight text-ink">{title}</h3>
+      {children}
+    </section>
+  );
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 pb-24 animate-fadeIn">
-      <DiscoveryPlaceHeader title={t("together.title")} subtitle={t("together.subtitle")} />
+    <div className="mx-auto w-full max-w-3xl space-y-7 pb-24 animate-fadeIn">
+      {/* One heading on top, never two: with no friends to show, the ways to play are the page. */}
+      {asks && <DiscoveryPlaceHeader title={t("together.who")} />}
+      {!online && <p className={themeSystem.flash("info")}>{t("together.offFor")}</p>}
 
-      {online ? (
-        <>
-          {/* The one door: any code, any game. */}
-          <button
-            type="button"
-            onClick={tap(onJoin)}
-            className="flex w-full items-center gap-4 rounded-3xl bg-violet-600 p-4 text-left text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-violet-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 motion-reduce:transition-none dark:bg-violet-500"
-          >
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/20">
-              <LogIn className="size-7" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-lg font-bold">{t("together.join")}</span>
-              <span className="block text-sm text-white/85">{t("together.joinNote")}</span>
-            </span>
-            <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
-          </button>
-
-          {(rebus || games.length > 0) && (
-            <section className="space-y-2.5" aria-labelledby="together-start">
-              <div>
-                <h2 id="together-start" className="text-lg font-bold leading-tight text-ink">{t("together.start")}</h2>
-                <p className="text-sm text-muted">{t("together.startNote")}</p>
-              </div>
-              <ul className="grid gap-2 sm:grid-cols-2">
-                {rebus && (
-                  <li>
-                    <button type="button" onClick={tap(onHostRebus)} className={tile}>
-                      <UIArtIcon id="discovery-rebus-rush" className="size-14 shrink-0" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-ink">{t("rebus.entryTitle")}</span>
-                        <span className="block truncate text-sm text-muted">{t("together.rebusNote")}</span>
-                      </span>
-                      <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                    </button>
-                  </li>
-                )}
-                {games.map((skill) => (
-                  <li key={skill.id}>
-                    <button type="button" onClick={tap(() => onHostSkill(skill.id))} className={tile}>
-                      <span className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-surface-muted">
-                        <UISkillThumbnail thumbnail={skill.thumbnail} fallbackIconName={skill.iconName} category={skill.category} fill cover />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold text-ink">{skill.name}</span>
-                        <span className="block truncate text-sm text-muted">{t("together.raceNote")}</span>
-                      </span>
-                      <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
+      {asks && (
+        <section aria-label={t("friends.mine")}>
+          {lists ? (
+            friends.length ? (
+              <ul className="grid grid-cols-3 gap-x-2 gap-y-4 pt-1 sm:grid-cols-5">
+                {friends.map((friend) => {
+                  const isHere = here.has(friend.relationshipId);
+                  return (
+                    <li key={friend.relationshipId}>
+                      <button
+                        type="button"
+                        onClick={() => choose({ kind: "friend", friend })}
+                        className="w-full rounded-2xl p-1.5 transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 active:scale-95 motion-reduce:transition-none"
+                      >
+                        <PlayerFace
+                          name={nameOf(friend)}
+                          avatar={friend.avatarSeed ?? ""}
+                          ring={isHere ? "here" : "none"}
+                          note={isHere ? t("friends.onlineFriends.online") : undefined}
+                        />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
-            </section>
+            ) : <p className="text-base text-muted">{t("friends.askParent")}</p>
+          ) : friendsError ? (
+            <div className="space-y-2">
+              <p role="alert" className={themeSystem.flash("error")}>{friendsError}</p>
+              <UIButton variant="secondary" onClick={() => void load()}>{t("friends.tryAgain")}</UIButton>
+            </div>
+          ) : (
+            <div className="flex justify-center py-6"><UISpinner size="md" label={t("friends.loading")} /></div>
           )}
-        </>
-      ) : (
-        <p className={themeSystem.flash("info")}>{t("together.offFor")}</p>
-      )}
-
-      {rebus && (
-        <section className="space-y-2.5" aria-labelledby="together-phone">
-          <h2 id="together-phone" className="text-lg font-bold leading-tight text-ink">{t("together.onePhone")}</h2>
-          <button type="button" onClick={tap(onOnePhone)} className={tile}>
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-              <Smartphone className="size-7" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold text-ink">{t("rebus.entryTitle")}</span>
-              <span className="block text-sm text-muted">{t("together.onePhoneNote")}</span>
-            </span>
-            <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden="true" />
-          </button>
         </section>
       )}
+
+      {(online || rebus) && section("together-ways", t(asks ? "together.otherWays" : "together.ways"), (
+        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {rebus && way("discovery-rebus-rush", t("together.onePhone"), t("together.onePhoneNote"), () => { playSound("pop"); onOnePhone(); })}
+          {online && way("kit-camera", t("together.near"), t("together.nearNote"), () => choose({ kind: "near" }))}
+          {asks && myAge !== "hidden" && way("kit-globe", t("together.myAge"), t(myAge === "on" ? "together.myAgeNote" : "together.myAgeAsk"), myAge === "on" ? () => choose({ kind: "myAge" }) : undefined)}
+          {online && way("kit-letters", t("together.code"), t("together.codeNote"), () => { playSound("pop"); onCode(); })}
+        </ul>
+      ))}
     </div>
   );
-};
+}

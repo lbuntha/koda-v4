@@ -9,9 +9,10 @@ import { FriendsSubPage } from "./parts";
 export type FriendAction = "remove" | "block";
 
 /** One friend: play together, or, one step away from a stray tap, remove or block. */
-export function FriendDetails({ friend, onPlayTogether, onAct, onBack }: {
+export function FriendDetails({ friend, onPlay, onAct, onBack }: {
   friend: Buddy;
-  onPlayTogether(): void;
+  /** The child playing taps this; a parent looking after the list has nobody to play as. */
+  onPlay?(): void;
   onAct(action: FriendAction): void;
   onBack(): void;
 }) {
@@ -41,7 +42,7 @@ export function FriendDetails({ friend, onPlayTogether, onAct, onBack }: {
             : t("friends.one.since", { date: formatDate(friend.connectedAt, { day: "numeric", month: "long", year: "numeric" }) })}
         </p>
       </div>
-      {!waiting && <UIButton fullWidth size="lg" onClick={onPlayTogether}>{t("friends.playTogether")}</UIButton>}
+      {!waiting && onPlay && <UIButton fullWidth size="lg" onClick={onPlay}>{t("friends.playTogether")}</UIButton>}
       <div className={themeSystem.list.group}>
         {row("remove", remove)}
         {!waiting && row("block", "block", true)}

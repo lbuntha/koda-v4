@@ -695,6 +695,18 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 117,
     },
     {
+        "settingId": "group.myAge",
+        "group": "Play together",
+        "label": "Play with someone new",
+        "description": (
+            "Lets a child play one game with another child of the same age group, under a made-up name and with no "
+            "chat. Each parent must also turn it on for their own child. Off hides it for everyone."
+        ),
+        "type": "bool",
+        "value": True,
+        "order": 118,
+    },
+    {
         "settingId": "ai.rebusDrafts",
         "group": "Rebus Rush",
         "label": "Draft puzzles with AI",

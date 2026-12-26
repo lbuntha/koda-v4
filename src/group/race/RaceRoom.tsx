@@ -13,13 +13,16 @@ import { themeSystem } from "../../lib/themeSystem";
 import { UIButton } from "../../components/ui";
 import { Lobby } from "../../rebus/group/Lobby";
 import type { RoundObserver } from "../../skills/sdk/createKodaSDK";
+import { PairResults } from "../play/PairResults";
+import { PairWaiting } from "../play/PairWaiting";
+import { PlayAPI, type Game } from "../play/playApi";
+import { playErrorKey } from "../play/playErrors";
 import { SkillRoomsAPI } from "../skillRoomsApi";
 import type { SkillRoomView } from "../types";
 import { useRoom } from "../useRoom";
 import { roomGoneKey } from "../roomGone";
 import { useLeaveOnClose } from "../useLeaveOnClose";
 import { useServerClock } from "../useServerClock";
-import { raceErrorKey } from "./raceErrors";
 import { raceLinkFor } from "./raceLink";
 import { clearRaceSeat } from "./raceSeat";
 import { RaceResults } from "./RaceResults";
@@ -39,8 +42,15 @@ export interface RaceRoomProps {
   initial?: SkillRoomView | null;
   /** The skill's round for this room's lesson, or null when this device does not have that lesson. */
   renderRound(room: SkillRoomView, race: RaceRound): React.ReactNode | null;
+  /** Skills that can be played together, for another game with the same friend. */
+  games: readonly string[];
+  /** This child's own next lesson of a skill, as a game to offer. */
+  gameOf(skillId: string): Game | null;
   onLeft(): void;
 }
+
+/** A warm-up is nobody's race: there is no one to report to. */
+const ALONE: RoundObserver = { answered: () => undefined, completed: () => undefined };
 
 const Status: React.FC<{ children: React.ReactNode; tone?: "info" | "plain" }> = ({ children, tone = "plain" }) => (
   <p role="status" className={tone === "info" ? themeSystem.flash("info") : themeSystem.typography("body-sm", "text-center")}>
@@ -48,7 +58,7 @@ const Status: React.FC<{ children: React.ReactNode; tone?: "info" | "plain" }> =
   </p>
 );
 
-export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null, renderRound, onLeft }) => {
+export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null, renderRound, games, gameOf, onLeft }) => {
   const { t } = useT();
   const { room, link, goneBecause, apply, skewMs } = useRoom<SkillRoomView>(SkillRoomsAPI.poll, code, token, initial);
   const now = useServerClock(skewMs);
@@ -57,6 +67,8 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
   const [closed, setClosed] = useState<string | null>(null);
   /** The seed of a round this device has played, so its end card outlives the race. */
   const [played, setPlayed] = useState<string | null>(null);
+  /** Warming up while a friend decides: a round of the same lesson, with questions of its own. */
+  const [warmUp, setWarmUp] = useState<string | null>(null);
   const left = useRef(false);
   const seed = room?.seed ?? "";
   const tracker = useRaceReporter(code, token, seed, apply);
@@ -76,7 +88,7 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
     try {
       apply(await run());
     } catch (e) {
-      setError(t(raceErrorKey(e)));
+      setError(t(playErrorKey(e)));
     } finally {
       setBusy(false);
     }
@@ -123,6 +135,22 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
           {t("rebus.group.leave")}
         </UIButton>
       </div>
+    );
+  }
+
+  if (room.status === "lobby" && room.pair) {
+    const round = warmUp && renderRound(room, { seed: warmUp, observer: ALONE, onClose: () => setWarmUp(null) });
+    return round ? (
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 pb-20">
+        {offline}
+        <Status tone="info">{room.asked ? t(room.asked.answer === "later" ? "together.laterTitle" : "together.waitingFor", { name: room.asked.name }) : t("together.lookingMyAge")}</Status>
+        {round}
+      </div>
+    ) : (
+      <>
+        {offline}
+        <PairWaiting room={room} onWarmUp={() => setWarmUp(`warm-${room.code}-${Date.now()}`)} onLeave={() => void leave()} />
+      </>
     );
   }
 
@@ -175,7 +203,19 @@ export const RaceRoom: React.FC<RaceRoomProps> = ({ code, token, initial = null,
     return (
       <>
         {offline}
-        <RaceResults room={room} busy={busy} error={error} onAgain={() => void act(() => SkillRoomsAPI.rematch(room.code, token))} onLeave={() => void leave()} />
+        {room.pair ? (
+          <PairResults
+            room={room}
+            games={games}
+            busy={busy}
+            error={error}
+            onAgain={(skillId) => {
+              const game = skillId ? gameOf(skillId) : undefined;
+              if (game !== null) void act(() => PlayAPI.again(room.code, token, game));
+            }}
+            onLeave={() => void leave()}
+          />
+        ) : <RaceResults room={room} busy={busy} error={error} onAgain={() => void act(() => SkillRoomsAPI.rematch(room.code, token))} onLeave={() => void leave()} />}
       </>
     );
   }

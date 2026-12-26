@@ -25,7 +25,7 @@ export const RaceStrip: React.FC<{ room: SkillRoomView }> = ({ room }) => {
         const solved = Math.min(total, p.solved ?? 0);
         return (
           <li key={p.pid} className="flex items-center gap-2">
-            <RoomAvatar avatar={p.avatar} />
+            <RoomAvatar avatar={p.avatar} name={show(p.name)} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-xs font-black text-ink">
                 {show(p.name)}

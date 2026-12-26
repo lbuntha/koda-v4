@@ -55,7 +55,7 @@ export const Podium: React.FC<PodiumProps> = ({ standings, players, mePid, score
               player ? (
                 <div key={standing.pid} className="flex min-w-0 flex-col items-center">
                   {place === 1 && <Crown aria-hidden="true" className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />}
-                  <RoomAvatar avatar={player.avatar} />
+                  <RoomAvatar avatar={player.avatar} name={show(player.name)} />
                   <span className="max-w-full truncate text-sm font-black text-ink">
                     {show(player.name)}
                     {player.pid === mePid && <span className="ml-1 text-xs font-bold text-muted">{t("rebus.group.you")}</span>}

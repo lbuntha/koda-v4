@@ -71,6 +71,13 @@ export interface RoomView<Settings = object, Puzzle = unknown> {
   nowMs: number;
   /** Only the host gets this: who is waiting to be let in. */
   requests?: RoomRequest[];
+  /** A game for two: friends, or two children of one age who met. Absent for a room with a code. */
+  pair?: "friend" | "anyone";
+  friendId?: string | null;
+  /** The friend asked, while they have not sat down. */
+  asked?: { name: string; avatar: string; answer: "later" | null } | null;
+  /** Someone would like another game: this skill, and whether it was me who asked. */
+  next?: { mine: boolean; skill: string } | null;
   // While playing or finished:
   total?: number;
   results?: PuzzleResult[];

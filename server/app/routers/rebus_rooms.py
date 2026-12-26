@@ -84,21 +84,29 @@ async def _switch(db, setting_id: str) -> bool:
     return bool(await system_repo.value_of(db, setting_id, True))
 
 
+async def child_rule(db, family_id: str, learner_id: str, name: str) -> Any:
+    """One thing a grown-up decided for this child, or None if they never said.
+
+    The settings live in the child's synced `childSettings`, keyed by learner,
+    which a child's own session may read and never write.
+    """
+    doc = await db.docs.find_one(
+        {"familyId": family_id, "kind": "childSettings", "key": learner_id, "deleted": {"$ne": True}},
+        {f"body.{name}": 1},
+    )
+    return ((doc or {}).get("body") or {}).get(name)
+
+
 async def _parent_allows(db, p: Principal | None) -> bool:
     """Whether this child's grown-up lets them play with others ("Play with others", on unless switched off).
 
-    The setting lives in the child's synced `childSettings`, keyed by learner.
     An adult, a guest or staff has no learner to be held to: allowed. Checked
     here as well as on the device, so a child cannot reach a room by a link or
     a stale screen the switch already hid.
     """
     if p is None or not p.family_id or not p.learner_id:
         return True
-    doc = await db.docs.find_one(
-        {"familyId": p.family_id, "kind": "childSettings", "key": p.learner_id, "deleted": {"$ne": True}},
-        {"body.groupPlayEnabled": 1},
-    )
-    return ((doc or {}).get("body") or {}).get("groupPlayEnabled") is not False
+    return await child_rule(db, p.family_id, p.learner_id, "groupPlayEnabled") is not False
 
 
 async def check_parent(db, p: Principal | None) -> None:
@@ -116,6 +124,17 @@ async def _owner_settings(db) -> RebusSettings:
 
 def _public_puzzle(puzzle: dict[str, Any]) -> dict[str, Any]:
     return {key: puzzle[key] for key in PUZZLE_FIELDS if key in puzzle}
+
+
+def _pair_view(room: dict[str, Any], me: dict[str, Any]) -> dict[str, Any]:
+    """What a room for two adds: who was asked, and whether either would like another game."""
+    proposed = room.get("next")
+    return {
+        "pair": room["pair"],
+        "friendId": room.get("friendId"),
+        "asked": room.get("asked"),
+        "next": {"mine": proposed["pid"] == me["pid"], "skill": proposed["settings"]["skill"]} if proposed else None,
+    }
 
 
 def _view(room: dict[str, Any], me: dict[str, Any], now_ms: int, **extra: Any) -> dict[str, Any]:
@@ -150,6 +169,8 @@ def _view(room: dict[str, Any], me: dict[str, Any], now_ms: int, **extra: Any) -
     }
     if me["pid"] == room["hostPid"]:
         out["requests"] = waiting
+    if room.get("pair"):
+        out.update(_pair_view(room, me))
     if rules.is_skill(room):
         if room["status"] in ("playing", "finished"):
             out.update(total=int(room["settings"]["count"]), standings=rules.standings(room), seed=room["seed"])
@@ -261,6 +282,12 @@ async def create_room(body: RoomCreateIn, db: Db, p: CanRead) -> dict[str, Any]:
 
 @router.post("/{code}/join")
 async def join_room(code: str, body: RoomJoinIn, db: Db, request: Request, user: MaybeUser) -> dict[str, Any]:
+    _check_choice(body.name, body.avatar)
+    return await knock(code, body.name, body.avatar, db, request, user)
+
+
+async def knock(code: str, name: str, avatar: str, db: Db, request: Request, user: Principal | None) -> dict[str, Any]:
+    """Ask at a room's door. The caller has checked that the name is one a room may show."""
     await limiter.hit(db, "room:ip", _caller(request), ROOM_JOIN_PER_IP)
     room_code = rules.normalize_code(code)
     await repo.settle_lobby(db, room_code, _now_ms())
@@ -270,16 +297,15 @@ async def join_room(code: str, body: RoomJoinIn, db: Db, request: Request, user:
             raise Forbidden("Playing in a group is switched off.", "group_off")
     elif not await _switch(db, "rebus.enabled") or not await _switch(db, "rebus.group"):
         raise Forbidden("Playing in a group is switched off.", "group_off")
-    _check_choice(body.name, body.avatar)
     await check_parent(db, user)
     if door and door["status"] == "closed":
         _gone(door)
-    _check_game(door, lesson_door="/group/rooms/" in request.url.path)
+    _check_game(door, lesson_door="/rebus/" not in request.url.path)
     if user is None and not (await _owner_settings(db)).guestsAllowed:
         raise Forbidden("Only players with a Koda account can join right now.", "guests_off")
     now_ms = _now_ms()
     outcome, room, token = await repo.join(
-        db, rules.normalize_code(code), name=body.name, avatar=body.avatar, user_id=user.subject_id if user else None, now_ms=now_ms
+        db, room_code, name=name, avatar=avatar, user_id=user.subject_id if user else None, now_ms=now_ms
     )
     if outcome == "not_found":
         raise NotFound("That code does not match an open room.", "room_not_found")

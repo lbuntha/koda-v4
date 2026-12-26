@@ -1,13 +1,18 @@
 import React from "react";
-import { PawPrint } from "lucide-react";
+import { UIAvatar } from "../../components/ui";
 import { AVATAR_LOOK } from "./choices";
 
-/** A player's picture: their avatar's animal on its own colour. */
-export const RoomAvatar: React.FC<{ avatar: string; size?: "md" | "lg" }> = ({ avatar, size = "md" }) => {
-  const look = AVATAR_LOOK[avatar] ?? { icon: PawPrint, tone: "bg-indigo-500" };
+const SIZE = { md: "size-10 [&>svg]:size-5", lg: "size-14 [&>svg]:size-7", xl: "size-24 [&>svg]:size-12" } as const;
+
+/** A player's picture: the animal they picked on its own colour, or their own Koda character. */
+export const RoomAvatar: React.FC<{ avatar: string; name?: string; size?: keyof typeof SIZE }> = ({ avatar, name = "", size = "md" }) => {
+  const look = AVATAR_LOOK[avatar];
+  if (!look) {
+    return <span className={`block shrink-0 ${SIZE[size]}`}><UIAvatar name={name} seed={avatar || undefined} size="fill" decorative /></span>;
+  }
   const Icon = look.icon;
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full text-white ${look.tone} ${size === "lg" ? "h-14 w-14 [&>svg]:h-7 [&>svg]:w-7" : "h-10 w-10 [&>svg]:h-5 [&>svg]:w-5"}`}>
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full text-white ${look.tone} ${SIZE[size]}`}>
       <Icon />
     </span>
   );

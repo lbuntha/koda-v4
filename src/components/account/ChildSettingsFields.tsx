@@ -15,6 +15,7 @@ import { usePersonaRoster } from "../../lib/usePersona";
 import { PersonaPicker } from "./PersonaPicker";
 import { UIToggle, UIArtIcon } from "../ui";
 import { translate, useT } from "../../lib/i18n";
+import { systemAllows } from "../../lib/sync";
 import { useStreakOn } from "../../lib/streak";
 
 /**
@@ -276,6 +277,23 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
               label={t("childSettings.groupPlay.title")}
             />
           </Row>
+          {value.groupPlayEnabled && systemAllows("group.myAge") && (
+            <Row
+              icon={<UIArtIcon id="kit-shield" className="h-6 w-6" />}
+              tint="text-indigo-500"
+              title={t("childSettings.playMyAge.title")}
+              hint={t("childSettings.playMyAge.hint")}
+            >
+              <UIToggle
+                checked={value.playMyAge}
+                onChange={() => {
+                  playSound("pop");
+                  onChange({ playMyAge: !value.playMyAge });
+                }}
+                label={t("childSettings.playMyAge.title")}
+              />
+            </Row>
+          )}
 
           {MUSIC_RULES.map(({ key, icon, name }) => (key === "musicEnabled" || value.musicEnabled) && (
             <Row key={key} icon={<UIArtIcon id={icon} className="h-6 w-6" />} tint="text-violet-500"
