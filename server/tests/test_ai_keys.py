@@ -52,13 +52,39 @@ async def test_only_the_app_server_reads_a_key_and_only_the_owners(client, db):
     assert (await _resolve(client, ana, provider="gemini")).status_code == 403
 
 
-async def test_a_content_creator_has_no_ai(client, db):
-    """AI is for Koda admins only."""
+async def test_a_content_creator_has_koda_voice_and_no_other_ai(client, db):
+    """AI is for Koda admins only; Koda Voice is the makers' own service."""
     creator = await _login(client, db, "eve@example.com", platform_role="creator")
-    assert (await client.get("/me/ai-keys", headers=creator)).status_code == 403
-    assert (await client.put("/me/ai-keys/openai", json={"key": KEY}, headers=creator)).status_code == 403
-    refused = await _resolve(client, creator)
-    assert refused.status_code == 403 and refused.json()["error"]["code"] == "ai_admin_only"
+    for provider in ("gemini", "openai", "anthropic"):
+        assert (await client.put(f"/me/ai-keys/{provider}", json={"key": KEY}, headers=creator)).status_code == 403
+        assert (await client.delete(f"/me/ai-keys/{provider}", headers=creator)).status_code == 403
+        refused = await _resolve(client, creator, provider)
+        assert refused.status_code == 403 and refused.json()["error"]["code"] == "ai_admin_only"
+
+    assert (await _resolve(client, creator, "vox")).json()["error"]["code"] == "own_key_required"
+    assert (await client.put("/me/ai-keys/vox", json={"key": KEY}, headers=creator)).status_code == 200
+    listed = (await client.get("/me/ai-keys", headers=creator)).json()
+    assert [k["provider"] for k in listed["keys"]] == ["vox"] and KEY not in str(listed)
+    assert listed["studioAi"] is False and listed["shared"] is False
+    assert (await _resolve(client, creator, "vox")).json() == {"value": KEY}
+    assert (await _resolve(client, creator, "vox", "wrong")).status_code == 403
+
+
+async def test_a_creators_old_ai_key_stays_hidden_and_unused(client, db):
+    creator = await _login(client, db, "eve@example.com", platform_role="creator")
+    await client.put("/me/ai-keys/vox", json={"key": KEY}, headers=creator)
+    row = await db.user_ai_keys.find_one({"provider": "vox"})
+    await db.user_ai_keys.insert_one({**row, "_id": f"{row['userId']}:openai", "provider": "openai"})
+    listed = (await client.get("/me/ai-keys", headers=creator)).json()
+    assert [k["provider"] for k in listed["keys"]] == ["vox"]
+    assert (await _resolve(client, creator, "openai")).status_code == 403
+
+
+async def test_koda_voice_has_no_shared_key_even_for_the_owner(client, db):
+    owner = await _login(client, db, "owner@example.com", platform_role="core")
+    assert (await _resolve(client, owner, "openai")).status_code == 404
+    refused = await _resolve(client, owner, "vox")
+    assert refused.status_code == 403 and refused.json()["error"]["code"] == "own_key_required"
 
 
 async def test_a_removed_key_is_gone(client, db):
