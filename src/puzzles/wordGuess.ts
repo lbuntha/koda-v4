@@ -83,4 +83,9 @@ export function keyStates(rows: ReadonlyArray<{ tiles: readonly string[]; result
   return out;
 }
 
+/** The tiles already found in their right place, by place. */
+export function placedTiles(rows: ReadonlyArray<{ tiles: readonly string[]; result: readonly TileState[] }>, n: number): Array<string | undefined> {
+  return Array.from({ length: n }, (_, i) => rows.find((row) => row.result[i] === "correct")?.tiles[i]);
+}
+
 export const solved = (result: readonly TileState[]): boolean => result.length > 0 && result.every((s) => s === "correct");

@@ -99,10 +99,10 @@ export function paidPracticeLeft(day: string, learnerId = activeLearnerId()): nu
   return Math.max(0, PAID_PRACTICE_GAMES - (p.day === day ? p.n : 0));
 }
 
-/** A practice game ended: remember the word so practice moves on, book it if solved, and count it towards today's paid games. */
+/** A practice game ended: remember the word so practice moves on. A solved one is booked and counts towards today's paid games; a lost one paid nothing, so it costs no paid turn. */
 export function savePractice(game: GameRecord, day: string, learnerId = activeLearnerId()): PlayStore {
   const store = readPlay(learnerId);
-  store.paidPractice = { day, n: (store.paidPractice.day === day ? store.paidPractice.n : 0) + 1 };
+  if (game.won) store.paidPractice = { day, n: (store.paidPractice.day === day ? store.paidPractice.n : 0) + 1 };
   store.recent = [game.puzzleId, ...store.recent.filter((id) => id !== game.puzzleId)].slice(0, 20);
   if (game.won && !store.words.some((w) => w.id === game.puzzleId)) store.words = [{ id: game.puzzleId, day }, ...store.words].slice(0, KEEP_WORDS);
   write(store, learnerId);

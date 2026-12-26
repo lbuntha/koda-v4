@@ -1219,7 +1219,7 @@ export default function App() {
   const kodaOnHome = childLayout && activeTab === "home";
   const meetingOpen = firstMeeting && kodaOnHome && !appClosed && !ageOpen && !setupOpen &&
     !profileSheetOpen && !roomCode && !raceArrival && systemAllows("ui.kodaMascot");
-  const showKoda = !appClosed && systemAllows("ui.kodaMascot") && !inLesson && race === null && !tracePlayingHere
+  const showKoda = !appClosed && systemAllows("ui.kodaMascot") && !inLesson && race === null && !(activeTab === "game" && wordGuessOpen) && !tracePlayingHere
     && !khmerWritingHere && Boolean(session.learnerId);
   const kodaLauncher = showKoda ? (
     <KodaFab
@@ -1344,8 +1344,8 @@ export default function App() {
                     ? true
                     : (rebusOpen || wordGuessOpen || khmerPathOpen || playTogether) && !outsideHours && !dayDone
                     ? /* Like Math: Discovery's title and chips stay over a place's first screen,
-                         and step aside only inside a round or a letter. */
-                      rebusOpen ? rebusDeep : khmerPathOpen ? khmerDeep : false
+                         and step aside only inside a round or a letter. Word Guess opens on its word: it is all round. */
+                      rebusOpen ? rebusDeep : khmerPathOpen ? khmerDeep : wordGuessOpen
                     : Boolean(selectedLearnSkillId) && !outsideHours && !dayDone
                   : learnCategory === "books"
                     ? libraryBookOpen && !learnClosed
@@ -1417,7 +1417,6 @@ export default function App() {
                 />
               ) : wordGuessOpen ? (
                 <WordGuessPage
-                  embedded
                   onExit={() => {
                     setWordGuessOpen(false);
                     backToWorld();

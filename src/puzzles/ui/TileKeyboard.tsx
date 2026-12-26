@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { CornerDownLeft, Delete } from "lucide-react";
+import { Check, Delete } from "lucide-react";
+import { UIButton, UITabs } from "../../components/ui";
 import { useT } from "../../lib/i18n";
 import { makeRng } from "../../rebus/rng";
 import type { PuzzleLang } from "../types";
@@ -45,14 +46,16 @@ export interface TileKeyboardProps {
   easy: string[];
   states: ReadonlyMap<string, TileState>;
   mode: "easy" | "all";
-  onMode(mode: "easy" | "all"): void;
   onTile(tile: string): void;
   onDelete(): void;
   onCheck(): void;
+  canDelete: boolean;
   canCheck: boolean;
+  /** The hint button, beside Delete and Check. */
+  hint?: React.ReactNode;
 }
 
-export const TileKeyboard: React.FC<TileKeyboardProps> = ({ lang, easy, states, mode, onMode, onTile, onDelete, onCheck, canCheck }) => {
+export const TileKeyboard: React.FC<TileKeyboardProps> = ({ lang, easy, states, mode, onTile, onDelete, onCheck, canDelete, canCheck, hint }) => {
   const { t } = useT();
   const [tray, setTray] = useState(0);
   const trays = [
@@ -61,97 +64,47 @@ export const TileKeyboard: React.FC<TileKeyboardProps> = ({ lang, easy, states, 
     { label: t("wordGuess.trayVowels"), keys: KM_VOWELS },
   ];
 
+  /* Easy tiles that are not in the word step out of the game, so each guess leaves less to choose from. */
   const key = (tile: string) => {
     const s = states.get(tile);
     return (
       <button
         key={tile}
         type="button"
+        data-tile
+        disabled={mode === "easy" && s === "absent"}
         onClick={() => onTile(tile)}
         aria-label={s ? `${tile}, ${t(`wordGuess.state.${s}`)}` : tile}
-        className={`grid h-11 min-w-[2.5rem] place-items-center sm:h-12 rounded-xl border-2 px-1.5 text-xl font-black transition active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-          s ? `${TILE_TONE[s]} ${s === "absent" ? "opacity-60" : ""}` : "border-line bg-surface text-ink hover:border-indigo-300"
-        } ${lang === "en" ? "uppercase" : ""}`}
+        className={`grid min-w-0 flex-1 place-items-center rounded-xl border-2 font-black transition active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+          mode === "easy" ? "h-14 max-w-20 text-2xl squat:h-12 short:h-11" : "h-12 text-xl"
+        } ${s ? `${TILE_TONE[s]} ${s === "absent" ? "opacity-40" : ""}` : "border-line bg-surface text-ink hover:border-indigo-300"} ${lang === "en" ? "uppercase" : ""}`}
       >
         {tileLabel(tile, lang)}
       </button>
     );
   };
-
-  const chip = (active: boolean) =>
-    `shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-      active ? "bg-indigo-600 text-white" : "bg-surface text-body border-2 border-line"
-    }`;
+  const row = (tiles: readonly string[]) => <div key={tiles.join("")} className="flex justify-center gap-1.5">{tiles.map(key)}</div>;
+  /* Two even rows, never one letter left alone on a line. */
+  const half = Math.ceil(easy.length / 2);
 
   return (
-    <div className="space-y-2 sm:space-y-3">
-      {/* On a phone the Easy / All switch lives in the game's options, to leave the screen to the board;
-          only the Khmer trays stay here, and only while all the letters are showing. */}
-      <div
-        className={`-mx-1 items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex sm:flex-wrap sm:justify-center ${lang === "km" && mode === "all" ? "flex" : "hidden"}`}
-        role="group"
-        aria-label={t("wordGuess.keysLabel")}
-      >
-        <button type="button" className={`${chip(mode === "easy")} hidden sm:inline-flex`} aria-pressed={mode === "easy"} onClick={() => onMode("easy")}>
-          {t("wordGuess.easyKeys")}
-        </button>
-        {lang === "km" ? (
-          trays.map((tr, i) => (
-            <button
-              key={tr.label}
-              type="button"
-              className={chip(mode === "all" && tray === i)}
-              aria-pressed={mode === "all" && tray === i}
-              onClick={() => {
-                setTray(i);
-                onMode("all");
-              }}
-            >
-              {tr.label}
-            </button>
-          ))
-        ) : (
-          <button type="button" className={`${chip(mode === "all")} hidden sm:inline-flex`} aria-pressed={mode === "all"} onClick={() => onMode("all")}>
-            {t("wordGuess.allKeys")}
-          </button>
-        )}
-      </div>
-
+    <div className="space-y-3" role="group" aria-label={t("wordGuess.keysLabel")}>
+      {lang === "km" && mode === "all" && <UITabs label={t("wordGuess.keysLabel")} className="justify-center" items={trays.map((x, i) => ({ id: String(i), label: x.label }))} value={String(tray)} onChange={(id) => setTray(Number(id))} />}
       {mode === "easy" ? (
-        <div className="flex flex-wrap justify-center gap-2">{easy.map(key)}</div>
+        <div className="space-y-1.5">{[easy.slice(0, half), easy.slice(half)].map(row)}</div>
       ) : lang === "km" ? (
-        /* A tight 9-column grid on a phone (35 consonants in 4 rows, not 6), so the board stays in view. */
-        <div className="grid grid-cols-9 gap-1 sm:flex sm:flex-wrap sm:justify-center sm:gap-1.5 max-sm:[&>button]:h-10 max-sm:[&>button]:min-w-0 max-sm:[&>button]:px-0 max-sm:[&>button]:text-lg">
-          {trays[tray].keys.map(key)}
-        </div>
+        <div className="grid grid-cols-9 gap-1 [&>button]:h-10 [&>button]:text-lg sm:[&>button]:h-11">{trays[tray].keys.map(key)}</div>
       ) : (
-        <div className="space-y-1.5">
-          {EN_ROWS.map((row) => (
-            <div key={row} className="flex justify-center gap-1">
-              {[...row].map(key)}
-            </div>
-          ))}
-        </div>
+        <div className="space-y-1.5 [&>div]:gap-1">{EN_ROWS.map((keys) => row([...keys]))}</div>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onDelete}
-          className="flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-line sm:h-14 bg-surface text-base font-black text-ink active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-        >
-          <Delete className="h-5 w-5" aria-hidden /> {t("wordGuess.delete")}
-        </button>
-        <button
-          type="button"
-          onClick={onCheck}
-          aria-disabled={!canCheck}
-          className={`flex h-12 items-center justify-center gap-2 rounded-2xl text-base sm:h-14 font-black text-white active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-            canCheck ? "bg-indigo-600 hover:bg-indigo-700" : "bg-indigo-300 dark:bg-indigo-900"
-          }`}
-        >
-          <CornerDownLeft className="h-5 w-5" aria-hidden /> {t("wordGuess.check")}
-        </button>
+      <div className="flex gap-2">
+        {hint}
+        <UIButton variant="outline" size="lg" icon={<Delete />} aria-label={t("wordGuess.delete")} disabled={!canDelete} onClick={onDelete} />
+        {/* Pressed too early it says what is missing, so it is quiet rather than dead. */}
+        <UIButton size="lg" icon={<Check />} aria-disabled={!canCheck} className={`min-w-0 flex-1 ${canCheck ? "" : "opacity-50"}`} onClick={onCheck}>
+          {t("wordGuess.check")}
+        </UIButton>
       </div>
     </div>
   );

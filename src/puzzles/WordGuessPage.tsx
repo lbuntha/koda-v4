@@ -3,32 +3,33 @@
  *
  * One daily word per line (language + number of tiles), the same for every
  * child that day, and practice words for anyone who wants more. Built for a
- * six-year-old and a sixteen-year-old at once: one clear job on screen at a
- * time, a picture with every clue, easy tiles by default for the youngest, and
- * colour that is never the only signal.
+ * six-year-old and a sixteen-year-old at once: one path down the page (the
+ * picture, what to do now, the boxes, the letters, Check), only the row being
+ * played, and everything there is to choose behind one button. Colour is never
+ * the only signal.
  */
 
 import { ActivityDone } from "../lib/streak";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, Check, Flame, HelpCircle, House, Lightbulb, RotateCcw, SlidersHorizontal, Sparkles, Trophy, X } from "lucide-react";
+import { Check, HelpCircle, House, Lightbulb, RotateCcw, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { useT } from "../lib/i18n";
 import { themeSystem } from "../lib/themeSystem";
 import { playSound } from "../utils/audio";
 import { activeLearnerId } from "../lib/learning/learningLog";
 import { useAudienceViewer } from "../skills/viewer";
-import { UIButton, UISelect } from "../components/ui";
+import { UIButton, UIModal, UISelect, UITabs } from "../components/ui";
 import { puzzleDay } from "./day";
 import { WordGuessRecorder } from "./learning";
-import { dailyKey, liveStreak, paidPracticeLeft, readPlay, saveDaily, savePractice, solvedIds, type GameRecord } from "./playStore";
+import { dailyKey, paidPracticeLeft, readPlay, saveDaily, savePractice, solvedIds, type GameRecord } from "./playStore";
 import { dailySnapshot, levelsFor, lineWords, practicePuzzle, refreshDaily, subscribeDaily, todaysPuzzle } from "./store";
 import { slotKey, type DailyPuzzle, type PuzzleCategory, type PuzzleLang } from "./types";
 import { CategoryIcon } from "./ui/categoryIcon";
 import { TileKeyboard, easyTiles } from "./ui/TileKeyboard";
 import { WordPicture } from "./ui/WordPicture";
-import { WordTiles, WordTileStyles } from "./ui/WordTiles";
+import { TileMark, WordTiles, WordTileStyles } from "./ui/WordTiles";
 import { WordGuessResult } from "./ui/WordGuessResult";
 import { DiscoveryPlaceHeader } from "../components/learn/DiscoveryPlaceHeader";
-import { MAX_GUESSES, keyStates, scoreGuess, solved, tileLabel, tilesOf } from "./wordGuess";
+import { MAX_GUESSES, keyStates, placedTiles, scoreGuess, solved, tileLabel, tilesOf } from "./wordGuess";
 
 const PREFS = "koda_word_guess_prefs_v1";
 
@@ -36,6 +37,7 @@ interface Prefs {
   lang: PuzzleLang;
   level: Record<PuzzleLang, number>;
   keys: "easy" | "all";
+  /** Has finished a game: the colours need no explaining under the boxes any more. */
   seenHelp: boolean;
   /** Practice only: one topic, or "" for every topic. */
   topic: string;
@@ -73,20 +75,16 @@ function writePrefs(p: Prefs) {
 
 export interface WordGuessPageProps {
   onExit(): void;
-  onDeepChange?(deep: boolean): void;
-  /** Inside Discovery, under its chips: the shared place header, no Back of its own, the page's own left edge. */
-  embedded?: boolean;
 }
 
-export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onDeepChange, embedded = false }) => {
+export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit }) => {
   const { t, language } = useT();
   const viewer = useAudienceViewer();
   const snap = useSyncExternalStore(subscribeDaily, dailySnapshot, dailySnapshot);
   const [prefs, setPrefsState] = useState<Prefs>(() => readPrefs(defaultPrefs(language, viewer.age ?? null)));
   const [mode, setMode] = useState<"daily" | "practice">("daily");
   const [practiceId, setPracticeId] = useState<string | null>(null);
-  const [helpOpen, setHelpOpen] = useState(!prefs.seenHelp);
-  /* On a phone the choices fold into one line, so the board and keys fit the screen. Always open on a wide screen. */
+  const [helpOpen, setHelpOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const today = puzzleDay();
   /* Play comes in rounds, so it has an end: 5 words, 3 for the youngest. Then the child chooses — another round, or done for today. */
@@ -102,10 +100,6 @@ export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onDeepChan
   useEffect(() => {
     void refreshDaily();
   }, []);
-  useEffect(() => {
-    onDeepChange?.(true);
-    return () => onDeepChange?.(false);
-  }, [onDeepChange]);
 
   const setPrefs = (p: Partial<Prefs>) =>
     setPrefsState((old) => {
@@ -122,8 +116,8 @@ export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onDeepChan
   const daily = todaysPuzzle(snap, slot, today);
   const puzzle: DailyPuzzle | null = mode === "daily" ? daily : (snap.puzzles.find((p) => p.id === practiceId) ?? null);
 
-  // A practice word is chosen once per "next word", never on every render.
-  useEffect(() => {
+  // A practice word is chosen once per "next word", never on every render, and before the screen is drawn.
+  useLayoutEffect(() => {
     if (
       mode !== "practice" ||
       (practiceId && snap.puzzles.some((p) => p.id === practiceId && p.lang === slot.lang && p.level === slot.level))
@@ -135,155 +129,85 @@ export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onDeepChan
   const topics = useMemo(() => [...new Set(lineWords(snap, slot).map((p) => p.data.category))].sort(), [snap, slot]);
   const lineIds = useMemo(() => lineWords(snap, slot).map((p) => p.id), [snap, slot]);
 
-  if (!puzzle) {
-    return (
-      <div className={`max-w-lg space-y-4 ${embedded ? "" : "mx-auto"}`}>
-        {embedded ? (
-          <DiscoveryPlaceHeader title={t("wordGuess.title")} subtitle={t("wordGuess.tagline")} />
-        ) : (
-          <UIButton variant="ghost" size="sm" icon={<ArrowLeft />} onClick={onExit}>
-            {t("wordGuess.back")}
+  const lengthName = (n: number) => t(prefs.lang === "km" ? "wordGuess.tilesN" : "wordGuess.lettersN", { n: String(n) });
+  /** Another word asked for: a finished round is over, so its card does not sit under the new word. */
+  const change = () => {
+    setPracticeId(null);
+    if (roundDone) setRound([]);
+  };
+  const options = (
+    <WordOptions
+      isOpen={optionsOpen}
+      onClose={() => setOptionsOpen(false)}
+      lang={prefs.lang}
+      onLang={(lang) => {
+        setPrefs({ lang });
+        change();
+      }}
+      lengths={levels.map((n) => ({ id: String(n), label: lengthName(n) }))}
+      length={String(level)}
+      onLength={(n) => {
+        setPrefs({ level: { ...prefs.level, [prefs.lang]: Number(n) } });
+        change();
+      }}
+      keys={prefs.keys}
+      onKeys={(keys) => setPrefs({ keys })}
+      topics={topics}
+      word={mode === "daily" ? TODAY : topics.includes(prefs.topic as PuzzleCategory) ? prefs.topic : ""}
+      onWord={(word) => {
+        setMode(word === TODAY ? "daily" : "practice");
+        if (word !== TODAY) setPrefs({ topic: word });
+        change();
+      }}
+    />
+  );
+  const header = (
+    <DiscoveryPlaceHeader
+      title={t("wordGuess.title")}
+      subtitle={<RoundDots results={round} size={roundSize} />}
+      onBack={onExit}
+      actions={
+        <>
+          <UIButton variant="ghost" size="sm" className="[&_svg]:!size-6" icon={<HelpCircle />} aria-label={t("wordGuess.howTitle")} onClick={() => setHelpOpen(true)}>
+            <span className="hidden sm:inline">{t("wordGuess.howTitle")}</span>
           </UIButton>
-        )}
-        <p className={themeSystem.card("default", "p-6 text-center text-body")}>{t("wordGuess.noWords")}</p>
-      </div>
-    );
-  }
-
-  /* The streak, the phone's options button and How to play: on the right of either header. */
-  const headerActions = (
-    <>
-      <StreakChip />
-      {/* Phone only: language, length, today or practice and the keys fold away behind one button. */}
-      <button
-        type="button"
-        onClick={() => setOptionsOpen((o) => !o)}
-        aria-expanded={optionsOpen}
-        aria-label={t("wordGuess.options")}
-        className={`inline-flex shrink-0 items-center rounded-full p-2 text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-300 sm:hidden ${optionsOpen ? "bg-indigo-100 dark:bg-indigo-950" : "hover:bg-indigo-50"}`}
-      >
-        <SlidersHorizontal className="h-5 w-5" aria-hidden />
-      </button>
-      <button
-        type="button"
-        onClick={() => setHelpOpen((o) => !o)}
-        aria-expanded={helpOpen}
-        aria-label={t("wordGuess.howTitle")}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-bold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-      >
-        <HelpCircle className="h-5 w-5" aria-hidden /> <span className="hidden sm:inline">{t("wordGuess.howTitle")}</span>
-      </button>
-    </>
+          <UIButton variant="outline" size="sm" icon={<SlidersHorizontal />} aria-label={`${t("wordGuess.options")}: ${lengthName(level)}`} onClick={() => setOptionsOpen(true)}>
+            {lengthName(level)}
+          </UIButton>
+        </>
+      }
+    />
   );
 
   return (
-    <div className={`flex w-full max-w-lg flex-col gap-4 pb-6 lg:max-w-4xl ${embedded ? "" : "mx-auto"}`}>
+    <div className="flex w-full max-w-4xl flex-col gap-3 pb-6">
       <WordTileStyles />
-      {embedded && <DiscoveryPlaceHeader title={t("wordGuess.title")} subtitle={t("wordGuess.tagline")} actions={headerActions} />}
-      {!embedded && (
-      <div className="flex items-center gap-2">
-        <UIButton variant="ghost" size="sm" icon={<ArrowLeft />} onClick={onExit} aria-label={t("wordGuess.back")}>
-          <span className="hidden sm:inline">{t("wordGuess.back")}</span>
-        </UIButton>
-        <h2 className="min-w-0 flex-1 truncate text-xl font-black text-ink sm:text-2xl">{t("wordGuess.title")}</h2>
-        {headerActions}
-      </div>
-      )}
-      {!embedded && <p className={`${themeSystem.typography("subtitle")} -mt-3 hidden sm:block`}>{t("wordGuess.tagline")}</p>}
+      {header}
 
-      <div className={`${optionsOpen ? "flex" : "hidden"} flex-wrap items-center gap-2 sm:flex`}>
-        <Segmented
-          label={t("wordGuess.languageLabel")}
-          value={prefs.lang}
-          options={[
-            { id: "km", label: "ខ្មែរ" },
-            { id: "en", label: "English" },
-          ]}
-          onChange={(lang) => {
-            setPrefs({ lang: lang as PuzzleLang });
-            setPracticeId(null);
-          }}
-        />
-        <Segmented
-          label={t("wordGuess.lengthLabel")}
-          value={String(level)}
-          options={levels.map((n) => ({
-            id: String(n),
-            label: t(prefs.lang === "km" ? "wordGuess.tilesN" : "wordGuess.lettersN", { n: String(n) }),
-          }))}
-          onChange={(n) => {
-            setPrefs({ level: { ...prefs.level, [prefs.lang]: Number(n) } });
-            setPracticeId(null);
-          }}
-        />
-        <Segmented
-          label={t("wordGuess.modeLabel")}
-          value={mode}
-          options={[
-            { id: "daily", label: t("wordGuess.today") },
-            { id: "practice", label: t("wordGuess.practice") },
-          ]}
-          onChange={(m) => setMode(m as "daily" | "practice")}
-        />
-        {mode === "practice" && topics.length > 1 && (
-          <UISelect
-            aria-label={t("wordGuess.topicLabel")}
-            className="w-auto"
-            value={topics.includes(prefs.topic as PuzzleCategory) ? prefs.topic : ""}
-            onChange={(e) => {
-              setPrefs({ topic: e.target.value });
-              setPracticeId(null);
-            }}
-          >
-            <option value="">{t("wordGuess.allTopics")}</option>
-            {topics.map((c) => (
-              <option key={c} value={c}>
-                {t(`puzzles.category.${c}`)}
-              </option>
-            ))}
-          </UISelect>
-        )}
-        <div className="sm:hidden">
-          <Segmented
-            label={t("wordGuess.keysLabel")}
-            value={prefs.keys}
-            options={[
-              { id: "easy", label: t("wordGuess.easyKeys") },
-              { id: "all", label: t("wordGuess.allKeys") },
-            ]}
-            onChange={(k) => setPrefs({ keys: k as "easy" | "all" })}
-          />
-        </div>
-      </div>
-
-      {helpOpen && (
-        <HowToPlay
-          lang={prefs.lang}
-          onClose={() => {
-            setHelpOpen(false);
+      {!puzzle ? (
+        lineIds.length === 0 && <p className={themeSystem.card("default", "p-6 text-center text-body")}>{t("wordGuess.noWords")}</p>
+      ) : (
+        <Game
+          key={`${mode}:${key}:${puzzle.id}`}
+          puzzle={puzzle}
+          daily={mode === "daily"}
+          slot={key}
+          day={today}
+          keys={prefs.keys}
+          explain={!prefs.seenHelp}
+          lineIds={lineIds}
+          lastInRound={roundDone}
+          paused={optionsOpen || helpOpen}
+          onFinished={(won) => {
             setPrefs({ seenHelp: true });
+            setRound((r) => (r.length >= roundSize ? [won] : [...r, won]));
+          }}
+          onNext={() => {
+            setMode("practice");
+            setPracticeId(null);
           }}
         />
       )}
-
-      <RoundDots results={round} size={roundSize} />
-
-      <Game
-        key={`${mode}:${key}:${puzzle.id}`}
-        puzzle={puzzle}
-        daily={mode === "daily"}
-        slot={key}
-        day={today}
-        keys={prefs.keys}
-        onKeys={(k) => setPrefs({ keys: k })}
-        lineIds={lineIds}
-        lastInRound={roundDone}
-        onFinished={(won) => setRound((r) => (r.length >= roundSize ? [won] : [...r, won]))}
-        onNext={() => {
-          setMode("practice");
-          setPracticeId(null);
-        }}
-      />
 
       {roundDone && (
         <RoundDone
@@ -297,6 +221,8 @@ export const WordGuessPage: React.FC<WordGuessPageProps> = ({ onExit, onDeepChan
           onFinish={onExit}
         />
       )}
+      {options}
+      <HowToPlay isOpen={helpOpen} lang={prefs.lang} onClose={() => setHelpOpen(false)} />
     </div>
   );
 };
@@ -310,12 +236,12 @@ const RoundDots: React.FC<{ results: boolean[]; size: number }> = ({ results, si
   const done = results.length >= size;
   const at = Math.min(results.length + 1, size);
   return (
-    <div
-      className="-mt-1 flex items-center justify-center gap-2"
+    <span
+      className="flex items-center gap-2"
       role="status"
       aria-label={done ? t("wordGuess.roundComplete") : t("wordGuess.roundOf", { n: String(at), total: String(size) })}
     >
-      <span className="text-xs font-black uppercase tracking-wide text-muted" aria-hidden>
+      <span className="whitespace-nowrap text-sm font-semibold text-muted" aria-hidden>
         {done ? t("wordGuess.roundComplete") : t("wordGuess.roundOf", { n: String(at), total: String(size) })}
       </span>
       <span className="flex gap-1.5" aria-hidden>
@@ -334,7 +260,7 @@ const RoundDots: React.FC<{ results: boolean[]; size: number }> = ({ results, si
           />
         ))}
       </span>
-    </div>
+    </span>
   );
 };
 
@@ -347,7 +273,7 @@ const RoundDone: React.FC<{ results: boolean[]; onAgain(): void; onFinish(): voi
   return (
     <section
       ref={(el) => el?.scrollIntoView?.({ behavior: "smooth", block: "center" })}
-      className={themeSystem.card("default", "koda-celebrate space-y-4 border-2 border-indigo-200 p-6 text-center dark:border-indigo-800")}
+      className={themeSystem.card("default", "mx-auto w-full max-w-lg koda-celebrate space-y-4 border-2 border-indigo-200 p-6 text-center dark:border-indigo-800")}
       aria-live="polite"
     >
       <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -378,88 +304,95 @@ const RoundDone: React.FC<{ results: boolean[]; onAgain(): void; onFinish(): voi
   );
 };
 
-const StreakChip: React.FC = () => {
+/** Today's word, among the topics a child can pick from. */
+const TODAY = "today";
+
+/** Everything a child or a grown-up may change about the word, in one place, out of the way of playing. */
+const WordOptions: React.FC<{
+  isOpen: boolean;
+  onClose(): void;
+  lang: PuzzleLang;
+  onLang(lang: PuzzleLang): void;
+  lengths: Array<{ id: string; label: string }>;
+  length: string;
+  onLength(id: string): void;
+  keys: "easy" | "all";
+  onKeys(keys: "easy" | "all"): void;
+  topics: readonly PuzzleCategory[];
+  /** `TODAY`, a topic, or "" for any practice word. */
+  word: string;
+  onWord(word: string): void;
+}> = ({ isOpen, onClose, lang, onLang, lengths, length, onLength, keys, onKeys, topics, word, onWord }) => {
   const { t } = useT();
-  const n = liveStreak(readPlay().streak, puzzleDay());
-  if (n === 0) return null;
+  const choice = <T extends string>(label: string, items: Array<{ id: T; label: string }>, value: T, onChange: (id: T) => void) =>
+    items.length > 1 && (
+      <div className="space-y-2">
+        <h4 className="text-sm font-bold text-ink">{label}</h4>
+        <UITabs label={label} items={items} value={value} onChange={onChange} />
+      </div>
+    );
   return (
-    <span
-      title={t("wordGuess.streak", { n: String(n) })}
-      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1.5 text-sm font-black text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+    <UIModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t("wordGuess.options")}
+      maxWidth="max-w-md"
+      footer={<UIButton size="lg" fullWidth onClick={onClose}>{t("wordGuess.gotIt")}</UIButton>}
     >
-      <Flame className="h-4 w-4" aria-hidden />
-      <span className="sm:hidden" aria-label={t("wordGuess.streak", { n: String(n) })}>
-        {n}
-      </span>
-      <span className="hidden sm:inline">{t("wordGuess.streak", { n: String(n) })}</span>
-    </span>
+      <div className="space-y-5 pb-2">
+        {choice(t("wordGuess.languageLabel"), [{ id: "km", label: "ខ្មែរ" }, { id: "en", label: "English" }], lang, onLang)}
+        {choice(t("wordGuess.lengthLabel"), lengths, length, onLength)}
+        {choice(t("wordGuess.keysLabel"), [{ id: "easy", label: t("wordGuess.easyKeys") }, { id: "all", label: t("wordGuess.allKeys") }], keys, onKeys)}
+        <label className="block space-y-2">
+          <span className="block text-sm font-bold text-ink">{t("wordGuess.modeLabel")}</span>
+          <UISelect value={word} onChange={(e) => onWord(e.target.value)}>
+            <option value={TODAY}>{t("wordGuess.today")}</option>
+            <option value="">{t("wordGuess.allTopics")}</option>
+            {topics.map((c) => (
+              <option key={c} value={c}>{t(`puzzles.category.${c}`)}</option>
+            ))}
+          </UISelect>
+        </label>
+      </div>
+    </UIModal>
   );
 };
 
-function Segmented({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: Array<{ id: string; label: string }>;
-  onChange(id: string): void;
-}) {
-  if (options.length < 2) return null;
+/** What the three colours mean, each with the tile it is about. */
+const Colours: React.FC<{ className?: string }> = ({ className = "" }) => {
+  const { t } = useT();
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-2xl border-2 border-line bg-surface p-1">
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          aria-pressed={o.id === value}
-          onClick={() => onChange(o.id)}
-          className={`rounded-xl px-3 py-1.5 text-sm font-black transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-            o.id === value ? "bg-indigo-600 text-white" : "text-body hover:text-ink"
-          }`}
-        >
-          {o.label}
-        </button>
+    <ul className={`flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-body ${className}`}>
+      {(["correct", "present", "absent"] as const).map((state) => (
+        <li key={state} className="flex items-center gap-1.5">
+          <TileMark state={state} /> {t(`wordGuess.legend.${state}`)}
+        </li>
       ))}
-    </div>
+    </ul>
   );
-}
+};
 
-const HowToPlay: React.FC<{ lang: PuzzleLang; onClose(): void }> = ({ lang, onClose }) => {
+const HowToPlay: React.FC<{ isOpen: boolean; lang: PuzzleLang; onClose(): void }> = ({ isOpen, lang, onClose }) => {
   const { t } = useT();
   const example = lang === "km" ? tilesOf("ឆ្កែ", "km") : ["d", "o", "g"];
   return (
-    <section className={themeSystem.card("default", "space-y-3 p-4")} aria-label={t("wordGuess.howTitle")}>
-      <h3 className="text-base font-black text-ink">{t("wordGuess.howTitle")}</h3>
-      <ol className="list-decimal space-y-1 pl-5 text-sm text-body">
-        <li>
-          {t(lang === "km" ? "wordGuess.how1km" : "wordGuess.how1en", {
-            n: String(MAX_GUESSES),
-          })}
-        </li>
-        <li>{t("wordGuess.how2")}</li>
-        <li>{t("wordGuess.how3")}</li>
-      </ol>
-      <div className="space-y-2 rounded-2xl bg-slate-50 p-3 dark:bg-slate-900/40">
-        <WordTiles tiles={example} lang={lang} result={["correct", "present", "absent"]} size={44} />
-        <ul className="space-y-1 text-sm">
-          <li>
-            <b className="text-emerald-700 dark:text-emerald-400">{t("wordGuess.state.correct")}</b> · {t("wordGuess.legendCorrect")}
-          </li>
-          <li>
-            <b className="text-violet-700 dark:text-violet-400">{t("wordGuess.state.present")}</b> · {t("wordGuess.legendPresent")}
-          </li>
-          <li>
-            <b className="text-slate-600 dark:text-slate-300">{t("wordGuess.state.absent")}</b> · {t("wordGuess.legendAbsent")}
-          </li>
-        </ul>
+    <UIModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t("wordGuess.howTitle")}
+      maxWidth="max-w-md"
+      footer={<UIButton size="lg" fullWidth onClick={onClose}>{t("wordGuess.gotIt")}</UIButton>}
+    >
+      <div className="space-y-4 pb-2">
+        <ol className="list-decimal space-y-1.5 pl-5 text-base text-body">
+          <li>{t(lang === "km" ? "wordGuess.how1km" : "wordGuess.how1en", { n: String(MAX_GUESSES) })}</li>
+          <li>{t("wordGuess.how2")}</li>
+          <li>{t("wordGuess.how3")}</li>
+        </ol>
+        <WordTiles tiles={example} lang={lang} result={["correct", "present", "absent"]} size={52} />
+        <Colours className="flex-col" />
       </div>
-      <UIButton size="md" fullWidth onClick={onClose}>
-        {t("wordGuess.gotIt")}
-      </UIButton>
-    </section>
+    </UIModal>
   );
 };
 
@@ -469,7 +402,10 @@ interface GameProps {
   slot: string;
   day: string;
   keys: "easy" | "all";
-  onKeys(k: "easy" | "all"): void;
+  /** A child's first game: say what the colours mean under the boxes. */
+  explain: boolean;
+  /** A window is open over the game: the keyboard belongs to it. */
+  paused: boolean;
   onNext(): void;
   /** The game ended this visit (not one reopened already finished). */
   onFinished?(won: boolean): void;
@@ -479,41 +415,45 @@ interface GameProps {
   lineIds: readonly string[];
 }
 
+const GAP = 6;
+
+/** How much of the screen the keys take below the board: nothing when they sit beside it. */
+function keysUnder(board: HTMLElement | null, keys: HTMLElement | null): number {
+  if (!board || !keys) return 0;
+  return keys.getBoundingClientRect().left < board.getBoundingClientRect().right ? keys.offsetHeight : 0;
+}
+
 /**
- * The tile size that lets the whole board show at once, with the keys under it
- * on a phone or beside it on a wide screen: measured from where the board starts
- * and how tall the keys are, so it still fits when the clue grows a hint line,
- * the keys switch tray, or the phone turns. Never below 30px (still easy to
- * read), never above 60px.
+ * The tile size that lets the rows on screen show at once above the keys:
+ * measured from where the board starts and how tall the keys are, so it still
+ * fits when a hint adds a line, another guess adds a row, or the phone turns.
+ * Never below 32px (still easy to read), never above 64px.
  */
 function useTileSize(
   board: React.RefObject<HTMLDivElement | null>,
   keys: React.RefObject<HTMLDivElement | null>,
   n: number,
-  below: number,
+  rows: number,
 ): number {
-  const [size, setSize] = useState(48);
+  const [size, setSize] = useState(52);
   useLayoutEffect(() => {
     const fit = () => {
-      const vw = window.innerWidth;
-      const wide = vw >= 1024;
-      const byWidth = Math.floor(((wide ? 440 : Math.min(vw, 512)) - 48 - (n - 1) * 6) / n);
-      const top = (board.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
-      const keysHeight = wide ? 0 : (keys.current?.offsetHeight ?? 0);
-      const room = window.innerHeight - top - keysHeight - below - 16;
-      const byHeight = Math.floor((room - (MAX_GUESSES - 1) * 6) / MAX_GUESSES);
-      setSize(Math.max(30, Math.min(60, byWidth, byHeight)));
+      const box = board.current;
+      if (!box) return;
+      const byWidth = Math.floor((box.clientWidth - (n - 1) * GAP) / n);
+      const room = window.innerHeight - box.getBoundingClientRect().top - window.scrollY - keysUnder(box, keys.current) - 24;
+      const byHeight = Math.floor((room - (rows - 1) * GAP) / rows);
+      setSize(Math.max(32, Math.min(64, byWidth, byHeight)));
     };
     fit();
     const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
-    if (keys.current) watch?.observe(keys.current);
-    if (board.current?.parentElement) watch?.observe(board.current.parentElement.firstElementChild ?? board.current.parentElement);
+    for (const el of [keys.current, board.current?.previousElementSibling]) if (el) watch?.observe(el);
     window.addEventListener("resize", fit);
     return () => {
       watch?.disconnect();
       window.removeEventListener("resize", fit);
     };
-  }, [board, keys, n, below]);
+  }, [board, keys, n, rows]);
   return size;
 }
 
@@ -534,7 +474,8 @@ const Game: React.FC<GameProps> = ({
   slot,
   day,
   keys,
-  onKeys,
+  explain,
+  paused,
   onNext,
   onFinished,
   lastInRound = false,
@@ -548,7 +489,7 @@ const Game: React.FC<GameProps> = ({
     return saved && saved.puzzleId === puzzle.id ? saved : { puzzleId: puzzle.id, rows: [], over: false, won: false, hints: 0 };
   });
   const [current, setCurrent] = useState<string[]>([]);
-  const [note, setNote] = useState("");
+  const [missing, setMissing] = useState(false);
   const [shake, setShake] = useState(false);
   /* The row being typed. On a phone the pinned keys cover the bottom of the board, so each new row is scrolled to the middle. */
   const board = useRef<HTMLDivElement | null>(null);
@@ -558,10 +499,9 @@ const Game: React.FC<GameProps> = ({
   useEffect(() => {
     const row = typingRow.current;
     if (rowsPlayed === 0 || !row) return;
-    /* Land the row just above the pinned keys, not under them. */
-    const keysHeight = window.innerWidth < 1024 ? (keysBox.current?.offsetHeight ?? 0) : 0;
-    row.style.scrollMarginBottom = `${keysHeight + 12}px`;
-    row.scrollIntoView?.({ behavior: "smooth", block: "end" });
+    /* Land the row just above the pinned keys, not under them; a row already in view stays where it is. */
+    row.style.scrollMarginBottom = `${keysUnder(board.current, keysBox.current) + 12}px`;
+    row.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
   }, [rowsPlayed]);
   const [revealRow, setRevealRow] = useState(-1);
   /** Practice past today's paid words: it still counts as learning, but pays no coins. */
@@ -571,17 +511,32 @@ const Game: React.FC<GameProps> = ({
   const recorder = useRef<WordGuessRecorder | null>(null);
   if (!recorder.current) recorder.current = new WordGuessRecorder(puzzle, !daily);
 
-  useEffect(() => () => recorder.current?.abandon(), []);
+  /* A shake, a flip, a cheer a moment later: none of them outlives the game. */
+  const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const later = useCallback((run: () => void, ms: number) => {
+    timers.current.push(setTimeout(run, ms));
+  }, []);
+
+  useEffect(
+    () => () => {
+      recorder.current?.abandon();
+      timers.current.forEach(clearTimeout);
+    },
+    [],
+  );
 
   const easy = useMemo(() => easyTiles(answer, puzzle.lang, puzzle.id), [answer, puzzle]);
   const states = useMemo(() => keyStates(game.rows), [game.rows]);
-  const size = useTileSize(board, keysBox, n, puzzle.lang === "km" ? 40 : 8);
-  const phone = typeof window !== "undefined" && window.innerWidth < 640;
+  /* Only the guesses made and the row being played: six empty rows are five things to wonder about. */
+  const rowsShown = game.rows.length + (game.over ? 0 : 1);
+  const size = useTileSize(board, keysBox, n, rowsShown);
+  /* What the child already knows, shown faintly in the row they are filling: letters in their place, and the hinted first one. */
+  const known = useMemo(() => placedTiles(game.rows, n).map((tile, i) => tile ?? (i === 0 && game.hints >= 2 ? answer[0] : undefined)), [game.rows, game.hints, n, answer]);
 
   const type = useCallback(
     (tile: string) => {
       if (game.over) return;
-      setNote("");
+      setMissing(false);
       setCurrent((c) => (c.length >= n ? c : [...c, tile]));
     },
     [game.over, n],
@@ -591,9 +546,9 @@ const Game: React.FC<GameProps> = ({
   const check = useCallback(() => {
     if (game.over) return;
     if (current.length < n) {
-      setNote(t(puzzle.lang === "km" ? "wordGuess.needTiles" : "wordGuess.needLetters", { n: String(n) }));
+      setMissing(true);
       setShake(true);
-      setTimeout(() => setShake(false), 320);
+      later(() => setShake(false), 320);
       playSound("error");
       return;
     }
@@ -613,7 +568,7 @@ const Game: React.FC<GameProps> = ({
     setGame(next);
     setCurrent([]);
     setRevealRow(rows.length - 1);
-    setTimeout(() => setRevealRow(-1), 120 * n + 500);
+    later(() => setRevealRow(-1), 120 * n + 500);
     if (daily) saveDaily(slot, day, next);
     if (over) {
       const past = !daily && paidPracticeLeft(day) === 0;
@@ -623,18 +578,21 @@ const Game: React.FC<GameProps> = ({
       // A finished game counts towards today's goal, like a lesson or a book.
       ActivityDone.announce();
       if (!daily) savePractice(next, day);
-      setTimeout(() => playSound(won ? "success" : "page"), 120 * n + 200);
+      later(() => playSound(won ? "success" : "page"), 120 * n + 200);
     } else {
       playSound("pop");
-      setNote(t(rows.length === MAX_GUESSES - 1 ? "wordGuess.lastTry" : "wordGuess.keepGoing"));
     }
-  }, [game, current, n, answer, daily, slot, day, onFinished, puzzle.lang, t]);
+  }, [game, current, n, answer, daily, slot, day, onFinished, later]);
 
   // A real keyboard works too, for English.
   useEffect(() => {
+    if (paused || game.over) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.("input,textarea")) return;
       if (e.key === "Enter") {
+        // Enter on Hint, Back or any other button presses that button; on a letter it means Check.
+        const button = (e.target as HTMLElement)?.closest?.("button");
+        if (button && !button.hasAttribute("data-tile")) return;
         e.preventDefault();
         check();
       } else if (e.key === "Backspace") del();
@@ -642,7 +600,7 @@ const Game: React.FC<GameProps> = ({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [check, del, type, puzzle.lang]);
+  }, [check, del, type, puzzle.lang, paused, game.over]);
 
   const hint = () => {
     if (game.over || game.hints >= 2) return;
@@ -656,107 +614,121 @@ const Game: React.FC<GameProps> = ({
   const clueText = clueLine(puzzle, language, (word) => t("wordGuess.means", { word }));
   /* Easy tiles (the youngest, by default) show the picture from the start: a child who cannot read
      the clue yet sees a cat and spells it. With all the letters, the picture is the first hint. */
-  const picture = puzzle.data.picture && (keys === "easy" || game.hints >= 1 || game.over) ? puzzle.data.picture : null;
+  const picture = puzzle.data.picture && (keys === "easy" || game.hints >= 1) ? puzzle.data.picture : null;
+  const started = rowsPlayed > 0;
+  /** The clue in one line: once the boxes need the room, and on a small screen from the start. */
+  const compact = started || window.innerHeight <= 700;
+  const triesLeft = MAX_GUESSES - rowsPlayed;
 
-  return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
-      <div className="flex min-w-0 flex-col gap-4">
-        <section className={themeSystem.card("default", "flex items-center gap-3 p-2 sm:p-3")} aria-label={t("wordGuess.clue")}>
-          {picture ? (
-            <WordPicture id={picture} label={t("wordGuess.picture")} size={phone ? 56 : 72} />
-          ) : (
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-              <CategoryIcon category={puzzle.data.category} />
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-bold uppercase tracking-wide text-muted">{t("wordGuess.clue")}</div>
-            <div className="font-black text-ink">{t(`puzzles.category.${puzzle.data.category}`)}</div>
-            {game.hints >= 1 && clueText ? <div className="text-sm font-bold text-indigo-700 dark:text-indigo-300">{clueText}</div> : null}
-            {game.hints >= 2 ? (
-              <div className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
-                {t("wordGuess.startsWith", {
-                  tile: tileLabel(answer[0], puzzle.lang),
-                })}
-              </div>
-            ) : null}
-          </div>
-          {!game.over && (
-            <UIButton variant="outline" size="sm" icon={<Lightbulb />} onClick={hint} disabled={game.hints >= 2}>
-              {game.hints ? t("wordGuess.hintLeft", { n: String(2 - game.hints) }) : t("wordGuess.hint")}
-            </UIButton>
-          )}
-        </section>
+  /** A first game says what the colours mean, for the first two guesses. */
+  const explaining = explain && started && rowsPlayed <= 2;
 
-        {/* Above the board, where a child is looking: under it, the pinned keys would hide it on a phone. */}
-        <p className="-my-1 min-h-5 text-center text-sm font-bold text-indigo-700 dark:text-indigo-300" aria-live="polite">
-          {note}
-        </p>
-        <div ref={board} className="flex flex-col items-center gap-1.5" aria-label={t("wordGuess.board")}>
-          {/* Once the game is over, only the rows played: the result sits right under them. */}
-          {Array.from({ length: game.over ? game.rows.length : MAX_GUESSES }, (_, r) => {
-            const row = game.rows[r];
-            const typing = !row && r === game.rows.length && !game.over;
-            const tiles = Array.from({ length: n }, (_, i) => (row ? row.tiles[i] : typing ? current[i] : undefined));
-            return (
-              <div key={r} ref={typing ? typingRow : undefined}>
-                <WordTiles
-                  tiles={tiles}
-                  lang={puzzle.lang}
-                  result={row?.result}
-                  size={size}
-                  reveal={r === revealRow}
-                  active={typing}
-                  shake={typing && shake}
-                />
-              </div>
-            );
-          })}
-          {puzzle.lang === "km" && !game.over && current.length > 0 && (
-            <div className="mt-1 text-2xl font-black text-ink" aria-live="polite">
-              {current.join("")}
-            </div>
-          )}
-        </div>
-      </div>
+  /** The one thing to do now. */
+  const say = (): string => {
+    if (missing) return t(puzzle.lang === "km" ? "wordGuess.needTiles" : "wordGuess.needLetters", { n: String(n) });
+    if (current.length === n) return t("wordGuess.say.check");
+    if (triesLeft === 1) return t("wordGuess.lastTry");
+    if (!started) return t(picture ? "wordGuess.say.picture" : "wordGuess.say.clue");
+    const green = placedTiles(game.rows, n).some(Boolean);
+    const purple = game.rows[rowsPlayed - 1].result.includes("present");
+    return t(`wordGuess.say.${green && purple ? "both" : green ? "keep" : purple ? "move" : "others"}`);
+  };
 
-      {/* While playing, the keys stay pinned to the bottom of a phone screen as the board scrolls; on a wide screen they sit beside the board. */}
-      <div
-        ref={keysBox}
-        className={`flex min-w-0 flex-col gap-3 lg:sticky lg:top-4 lg:bottom-auto ${game.over ? "" : "sticky bottom-0 z-10"}`}
-      >
-        {game.over ? (
-          <WordGuessResult
-            puzzle={puzzle}
-            game={game}
-            daily={daily}
-            day={day}
-            unpaid={unpaid}
-            book={{ solvedBefore, spelled: lineIds.filter((id) => solvedIds().has(id)).length, total: lineIds.length }}
-            onNext={onNext}
-            hideNext={lastInRound}
-          />
-        ) : (
-          <div className={themeSystem.card("default", "p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg sm:p-4 lg:shadow-none")}>
-            <TileKeyboard
+  const rows = (
+    <div ref={board} className="flex w-full flex-col items-center" style={{ gap: GAP }} aria-label={t("wordGuess.board")}>
+      {Array.from({ length: rowsShown }, (_, r) => {
+        const row = game.rows[r];
+        const tiles = Array.from({ length: n }, (_, i) => (row ? row.tiles[i] : current[i]));
+        return (
+          <div key={r} ref={row ? undefined : typingRow}>
+            <WordTiles
+              tiles={tiles}
+              ghost={row ? undefined : known}
               lang={puzzle.lang}
-              easy={easy}
-              states={states}
-              mode={keys}
-              onMode={onKeys}
-              onTile={type}
-              onDelete={del}
-              onCheck={check}
-              canCheck={current.length === n}
+              result={row?.result}
+              size={size}
+              reveal={r === revealRow}
+              active={!row}
+              shake={!row && shake}
             />
           </div>
-        )}
+        );
+      })}
+    </div>
+  );
 
-        {!game.over && game.rows.length === 0 && (
-          <p className="hidden items-center justify-center gap-1.5 text-xs font-semibold text-muted sm:flex">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden /> {daily ? t("wordGuess.dailyNote") : t("wordGuess.practiceNote")}
-          </p>
-        )}
+  if (game.over) {
+    return (
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
+        {rows}
+        <WordGuessResult
+          puzzle={puzzle}
+          game={game}
+          daily={daily}
+          day={day}
+          unpaid={unpaid}
+          book={{ solvedBefore, spelled: lineIds.filter((id) => solvedIds().has(id)).length, total: lineIds.length }}
+          onNext={onNext}
+          hideNext={lastInRound}
+        />
+      </div>
+    );
+  }
+
+  return (
+    // Wherever the screen is wider than it is tall, the letters sit beside the boxes: both stay big.
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 beside:grid beside:max-w-4xl beside:grid-cols-2 beside:items-center beside:gap-8">
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex flex-col gap-3">
+          {/* The clue is the star until the first guess, then steps aside for the boxes. */}
+          <section className={`flex items-center justify-center gap-3 ${compact ? "" : "flex-col text-center"}`} aria-label={t("wordGuess.clue")}>
+            {picture ? (
+              <WordPicture id={picture} label={t("wordGuess.picture")} size={compact ? 72 : 136} />
+            ) : (
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <CategoryIcon category={puzzle.data.category} />
+              </span>
+            )}
+            <div className="min-w-0">
+              <div className="text-lg font-bold leading-tight text-ink">{t(`puzzles.category.${puzzle.data.category}`)}</div>
+              {game.hints >= 1 && clueText ? <div className="text-base text-body">{clueText}</div> : null}
+              {game.hints >= 2 ? <div className="text-base text-body">{t("wordGuess.startsWith", { tile: tileLabel(answer[0], puzzle.lang) })}</div> : null}
+            </div>
+          </section>
+          <p className="text-center text-lg font-bold leading-snug text-indigo-700 dark:text-indigo-300" aria-live="polite">{say()}</p>
+        </div>
+
+        {rows}
+      </div>
+
+      {/* The keys stay in reach at the bottom of a small screen while the boxes scroll. */}
+      <div ref={keysBox} className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-3 bg-canvas px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1">
+        {/* One line whose height never changes, so no letter moves under a finger: the Khmer word as it grows, the colours, or the tries left. */}
+        <div className={`flex items-center justify-center ${explaining ? "min-h-12" : puzzle.lang === "km" ? "min-h-10 short:min-h-6" : "min-h-5"}`}>
+          {puzzle.lang === "km" && current.length > 0 ? (
+            <span className="text-2xl font-black leading-normal text-ink short:text-base" aria-live="polite">{current.join("")}</span>
+          ) : explaining ? (
+            <Colours className="justify-center" />
+          ) : (
+            started && <span className="text-sm font-semibold text-muted">{t("wordGuess.triesLeft", { n: String(triesLeft) })}</span>
+          )}
+        </div>
+        <TileKeyboard
+          lang={puzzle.lang}
+          easy={easy}
+          states={states}
+          mode={keys}
+          onTile={type}
+          onDelete={del}
+          onCheck={check}
+          canDelete={current.length > 0}
+          canCheck={current.length === n}
+          hint={
+            <UIButton variant="outline" size="lg" icon={<Lightbulb />} onClick={hint} disabled={game.hints >= 2}>
+              {t("wordGuess.hint")}
+            </UIButton>
+          }
+        />
       </div>
     </div>
   );

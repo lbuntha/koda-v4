@@ -1,10 +1,10 @@
 import React, { useSyncExternalStore } from "react";
-import { Check, Flame, Play } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIBadge } from "../../components/ui";
 import { puzzleDay } from "../day";
-import { liveStreak, readPlay } from "../playStore";
+import { readPlay } from "../playStore";
 import { dailySnapshot, subscribeDaily } from "../store";
 import { WordTiles } from "./WordTiles";
 
@@ -15,7 +15,6 @@ export const WordGuessEntry: React.FC<{ onOpen(): void }> = ({ onOpen }) => {
   const today = puzzleDay();
   const play = readPlay();
   const doneToday = Object.entries(play.daily).some(([k, g]) => k.endsWith(`|${today}`) && g.over);
-  const streak = liveStreak(play.streak, today);
   const label = (
     <>
       <Play className="fill-current" aria-hidden="true" />
@@ -46,11 +45,6 @@ export const WordGuessEntry: React.FC<{ onOpen(): void }> = ({ onOpen }) => {
             )}
           </span>
           <span className="mt-0.5 block text-sm text-body">{t("wordGuess.entryText")}</span>
-          {streak > 0 && (
-            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-muted">
-              <Flame className="h-3.5 w-3.5" aria-hidden /> {t("wordGuess.streak", { n: String(streak) })}
-            </span>
-          )}
         </span>
         <span className="hidden shrink-0 sm:block">
           <span className={`${themeSystem.button("primary", "md")} pointer-events-none`}>{label}</span>

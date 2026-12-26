@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { WordPicture } from "./WordPicture";
-import { ArrowRight, BadgeCheck, Copy, Flame, PartyPopper, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, Copy, PartyPopper, Star } from "lucide-react";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton } from "../../components/ui";
-import { PAID_PRACTICE_GAMES, liveStreak, readPlay, type GameRecord } from "../playStore";
+import { PAID_PRACTICE_GAMES, type GameRecord } from "../playStore";
 import type { DailyPuzzle } from "../types";
 import { MAX_GUESSES, tileLabel, tilesOf } from "../wordGuess";
 
@@ -38,7 +38,6 @@ export const WordGuessResult: React.FC<{
   const { t } = useT();
   const [copied, setCopied] = useState<"" | "yes" | "show">("");
   const tiles = tilesOf(puzzle.data.word, puzzle.lang);
-  const streak = liveStreak(readPlay().streak, day);
   const cheers = ["wordGuess.win1", "wordGuess.win2", "wordGuess.win3", "wordGuess.win4", "wordGuess.win5", "wordGuess.win6"];
   const title = game.won ? t(cheers[Math.min(game.rows.length, MAX_GUESSES) - 1]) : t("wordGuess.lose");
   /* Both languages after the game: the English meaning or clue, then the Khmer one. */
@@ -61,10 +60,10 @@ export const WordGuessResult: React.FC<{
       className={themeSystem.card("default", "space-y-4 p-5 text-center")}
       aria-live="polite"
     >
-      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-        {game.won ? <PartyPopper className="h-7 w-7" aria-hidden /> : <Star className="h-7 w-7" aria-hidden />}
-      </div>
-      <h3 className="text-2xl font-black text-ink">{title}</h3>
+      <h3 className="flex items-center justify-center gap-2 text-2xl font-black text-ink">
+        {game.won ? <PartyPopper className="size-7 text-indigo-600 dark:text-indigo-300" aria-hidden /> : <Star className="size-7 text-indigo-600 dark:text-indigo-300" aria-hidden />}
+        {title}
+      </h3>
       {puzzle.data.picture && (
         <div className="flex justify-center">
           <WordPicture id={puzzle.data.picture} label={puzzle.data.word} size={96} />
@@ -97,35 +96,17 @@ export const WordGuessResult: React.FC<{
             <BadgeCheck className="h-4 w-4" aria-hidden /> {t(book.solvedBefore ? "wordGuess.spelledBefore" : "wordGuess.newInBook")}
           </span>
         )}
-        {daily && streak > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1.5 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-            <Flame className="h-4 w-4" aria-hidden /> {t("wordGuess.streak", { n: String(streak) })}
-          </span>
-        )}
       </div>
 
-      <div className="mx-auto inline-grid gap-1" aria-label={t("wordGuess.yourGrid")}>
-        {game.rows.map((r, i) => (
-          <div key={i} className="flex justify-center gap-1">
-            {r.result.map((s, j) => (
-              <span
-                key={j}
-                className={`h-4 w-4 rounded ${s === "correct" ? "bg-emerald-500" : s === "present" ? "bg-violet-500" : "bg-slate-300 dark:bg-slate-600"}`}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-2">
-        {daily && (
-          <UIButton variant="outline" size="lg" icon={<Copy />} onClick={() => void copy()}>
-            {t("wordGuess.share")}
+      <div className="flex flex-col gap-2">
+        {!hideNext && (
+          <UIButton size="lg" fullWidth iconRight={<ArrowRight />} onClick={onNext}>
+            {t("wordGuess.nextWord")}
           </UIButton>
         )}
-        {!hideNext && (
-          <UIButton size="lg" iconRight={<ArrowRight />} onClick={onNext} className={daily ? "" : "sm:col-span-2"}>
-            {daily ? t("wordGuess.playMore") : t("wordGuess.nextWord")}
+        {daily && (
+          <UIButton variant="ghost" fullWidth icon={<Copy />} onClick={() => void copy()}>
+            {t("wordGuess.share")}
           </UIButton>
         )}
       </div>
