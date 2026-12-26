@@ -21,8 +21,8 @@ vi.mock("../../lib/sync", () => ({
   useSession: () => ({ userId: "u1", email: "parent@example.com" }),
 }));
 vi.mock("../../lib/billing", () => ({ Billing: { refresh: vi.fn(async () => ({})) } }));
-let plan = { planName: "Family", learnerLimit: 3, learnersUsed: 0 };
-vi.mock("../../lib/useBilling", () => ({ useBilling: () => plan }));
+let plan = { planId: "family", planName: "Family", learnerLimit: 3, learnersUsed: 0 };
+vi.mock("../../lib/useBilling", async (original) => ({ ...(await original<typeof import("../../lib/useBilling")>()), useBilling: () => plan }));
 vi.mock("../../lib/familyPin", () => ({
   PIN_LENGTH: 4,
   isWellFormed: (pin: string) => /^\d{4}$/.test(pin),
@@ -41,7 +41,7 @@ beforeEach(() => {
   pinSet.mockReset().mockResolvedValue(undefined);
   pinIsSet.mockReset().mockResolvedValue(false);
   localStorage.clear();
-  plan = { planName: "Family", learnerLimit: 3, learnersUsed: 0 };
+  plan = { planId: "family", planName: "Family", learnerLimit: 3, learnersUsed: 0 };
 });
 
 const addDaraInGrade1 = async () => {
@@ -118,9 +118,19 @@ describe("ParentSetup", () => {
   });
 
   it("says the plan is full instead of offering a child it cannot add", () => {
-    plan = { planName: "Free", learnerLimit: 1, learnersUsed: 1 };
-    render(<ParentSetup onClose={vi.fn()} />);
+    plan = { planId: "free", planName: "Free", learnerLimit: 1, learnersUsed: 1 };
+    const onOpenPlan = vi.fn();
+    render(<ParentSetup onClose={vi.fn()} onOpenPlan={onOpenPlan} />);
     expect(screen.queryByLabelText("Child's name")).toBeNull();
-    expect(screen.getByText("The Free plan covers 1 child. Upgrade to add another.")).toBeTruthy();
+    expect(screen.getByText("The Free plan is for 1 child. Choose a bigger plan to add more.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "See plans" }));
+    expect(onOpenPlan).toHaveBeenCalled();
+  });
+
+  it("does not point a full Family plan to a bigger one", () => {
+    plan = { planId: "family", planName: "Family", learnerLimit: 3, learnersUsed: 3 };
+    render(<ParentSetup onClose={vi.fn()} onOpenPlan={vi.fn()} />);
+    expect(screen.getByText("The Family plan is for up to 3 children.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "See plans" })).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 
 import { lastWeek, type ChildReport } from "../../lib/childReport";
+import { offerLine, openOffer, type OpenOffer } from "../../lib/freeOffer";
 import { formatNumber, translate, useT } from "../../lib/i18n";
 import { renderShareCard, type ShareCardInput } from "../../lib/shareCard";
 import { UIButton, UIModal, UISpinner } from "../ui";
@@ -16,7 +17,7 @@ import { UIButton, UIModal, UISpinner } from "../ui";
 
 const FILE_NAME = "koda-week.png";
 
-export function shareCardInput(report: ChildReport, language: string, link: string): ShareCardInput {
+export function shareCardInput(report: ChildReport, language: string, link: string, offer: OpenOffer | null = null): ShareCardInput {
   const days = lastWeek();
   const practised = new Set(report.rhythm.weekDays ?? []);
   const count = report.rhythm.daysThisWeek;
@@ -35,7 +36,7 @@ export function shareCardInput(report: ChildReport, language: string, link: stri
       masteredLabel: t("report.share.mastered"),
       questions: formatNumber(report.rhythm.questionsEver, language),
       questionsLabel: t("report.share.questions"),
-      offer: t("report.share.offer"),
+      offer: offer ? offerLine(offer, language) : t("report.share.offer"),
       offerDetail: t("report.share.offerDetail"),
       footer: t("report.share.footer"),
     },
@@ -64,7 +65,8 @@ const ShareWeekModal: React.FC<{ report: ChildReport; onClose: () => void }> = (
   useEffect(() => {
     let url = "";
     let live = true;
-    renderShareCard(shareCardInput(report, language, `${window.location.origin}/`))
+    openOffer()
+      .then((offer) => renderShareCard(shareCardInput(report, language, `${window.location.origin}/`, offer)))
       .then((blob) => {
         if (!live) return;
         url = URL.createObjectURL(blob);

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { translate } from "./i18n";
 import { AI_FEATURE, Billing, type Entitlements } from "./billing";
 
 /**
@@ -20,4 +21,10 @@ export const useBilling = (): Entitlements & { has: (feature: string) => boolean
     /** The one that matters today: may this family ask Koda anything at all. */
     ai: plan.features.includes(AI_FEATURE),
   };
+};
+
+/** Why no more children can be added; only the Free plan has a bigger one to point to. */
+export const childLimitText = (plan: Pick<Entitlements, "planId" | "planName" | "learnerLimit">): string => {
+  const limit = translate("children.atLimit", { plan: plan.planName, count: plan.learnerLimit });
+  return plan.planId === "free" ? `${limit} ${translate("children.morePlans")}` : limit;
 };

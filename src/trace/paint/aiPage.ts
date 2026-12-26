@@ -1,8 +1,7 @@
 /**
- * A photo redrawn as a colouring page by the AI: for a Studio author
- * (/api/trace/colouring-page, `trace.ai`) or for a child painting their own
- * photo (/api/paint/photo-page, the family's `ai.koda`). What comes back is an
- * ordinary colouring page, read like any upload.
+ * A photo redrawn as a colouring page by the AI, for a Studio author
+ * (/api/trace/colouring-page, for Koda admins only). What comes back is an ordinary
+ * colouring page, read like any upload.
  */
 
 import { tutorHeaders } from "../../lib/tutorApi";
@@ -14,14 +13,14 @@ export class AiPageError extends Error {
 }
 
 /** The error codes the Studio has words for; anything else reads as ai_failed. */
-export const AI_PAGE_ERRORS = ["not_a_trace_creator", "no_ai_key", "offline", "plan_required", "no_image"] as const;
+export const AI_PAGE_ERRORS = ["not_a_trace_creator", "no_ai_key", "offline", "ai_admin_only", "no_image"] as const;
 
 /** Ask the AI for the page, as a data URL. Throws an AiPageError with the server's code. */
-export async function askForColouringPage(photo: string, detail: "simple" | "patterns", route: "studio" | "child" = "studio"): Promise<string> {
+export async function askForColouringPage(photo: string, detail: "simple" | "patterns"): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120_000);
   try {
-    const res = await fetch(route === "child" ? "/api/paint/photo-page" : "/api/trace/colouring-page", {
+    const res = await fetch("/api/trace/colouring-page", {
       method: "POST",
       headers: await tutorHeaders(),
       signal: controller.signal,

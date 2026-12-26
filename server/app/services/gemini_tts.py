@@ -71,7 +71,10 @@ class KeyChoice:
 
 async def key_for(db: AsyncIOMotorDatabase, p: Principal) -> KeyChoice:
     """The key this person's Studio work is paid with: their own, else Koda's for
-    the owner (`ai:shared`) — the rule `/me/ai-keys/{provider}/resolve` keeps."""
+    the owner (`ai:shared`) — the rule `/me/ai-keys/{provider}/resolve` keeps.
+    AI is for Koda admins only."""
+    if not principal_can(p, "system:write"):
+        return KeyChoice(None, "Only a Koda admin can use AI.")
     row = await db.user_ai_keys.find_one({"_id": f"{p.subject_id}:gemini"})
     own = key_box.unseal(row["sealed"]) if row else None
     if own:

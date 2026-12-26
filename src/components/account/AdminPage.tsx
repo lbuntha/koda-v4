@@ -12,6 +12,7 @@ import { UIBadge, UIButton, UIDialog, UISectionHeader, UISelect, UITabs, UIToggl
 import { CitySoundsAdmin } from "../citySounds/CitySoundsAdmin";
 import { CITY_SOUNDS_SETTING } from "../../lib/citySounds";
 import { SCENES_SETTING } from "../../lib/music";
+import { FREE_OFFER_SETTING } from "../../lib/freeOffer";
 import { ApiKeysPanel } from "./ApiKeysPanel";
 import { BadgesPage } from "./BadgesPage";
 import { BillingPage } from "./BillingPage";
@@ -209,6 +210,8 @@ export const SystemPanel: React.FC<{
       .filter((setting) => setting.id !== "learning.discovery")
       // SC10-05: edited on its own Events page, not as raw text here.
       .filter((setting) => setting.id !== "world.events" && setting.id !== "world.library" && setting.id !== "content.languages" && setting.id !== SCENES_SETTING)
+      // The free offer is set on the Billing page.
+      .filter((setting) => setting.id !== FREE_OFFER_SETTING)
       // Keys and the default models live on the API keys tab, all together.
       .filter((setting) => setting.group !== "AI defaults")
       .filter((setting) => setting.group !== "Ask Koda" || setting.type === "secret") ?? null;

@@ -13,6 +13,7 @@ from app.deps import AUTHENTICATED, Db, require
 from app.errors import AppError, BadRequest, Conflict, Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import Model, now
+from app.plan_defaults import period_prices
 from app.repos import plans, upgrade_requests
 from app.services import payway
 from app.services.entitlements import effective_plan
@@ -32,11 +33,13 @@ CheckoutFamily = Annotated[str, Depends(_family)]
 
 class CheckoutIn(Model):
     plan_id: str = Field(alias="planId", max_length=32)
+    months: Literal[3, 6, 12]
 
 
 class CheckoutOut(Model):
     reference: str = Field(validation_alias="_id")
     plan_name: str = Field(alias="planName")
+    months: int = 1
     amount_cents: int = Field(alias="amountCents")
     currency: str
     expires_at: datetime = Field(alias="expiresAt")
@@ -91,16 +94,17 @@ async def create(body: CheckoutIn, db: Db, family: CheckoutFamily) -> CheckoutOu
         raise Conflict("Your checkout is being created. Try again in a moment.")
 
     plan = await plans.by_id(db, body.plan_id)
-    if not plan or plan.get("currency") != "USD" or not plan.get("priceCents", 0) > 0:
+    if not plan or plan.get("currency") != "USD" or not (price := period_prices(plan)[str(body.months)]):
         raise BadRequest("Choose a paid USD plan.")
-    current, _ = await effective_plan(db, family)
-    if current["_id"] == body.plan_id:
+    current, held = await effective_plan(db, family)
+    # A plan that ends can be paid for early: the months are added to its end.
+    if current["_id"] == body.plan_id and not (held or {}).get("currentPeriodEnd"):
         raise Conflict("This family already has this plan.")
 
     started = now()
     row = {
         "_id": uuid4().hex[:20], "familyId": family, "merchantId": key[0], "source": "payway:sandbox",
-        "planId": body.plan_id, "planName": plan["name"], "amountCents": plan["priceCents"], "currency": "USD",
+        "planId": body.plan_id, "planName": plan["name"], "months": body.months, "amountCents": price, "currency": "USD",
         "status": "creating", "open": True, "createdAt": started,
         "expiresAt": started + timedelta(minutes=payway.QR_MINUTES),
     }
@@ -135,7 +139,9 @@ async def _fulfill(db: Db, row: dict) -> None:
         {"$eq": ["$planId", plan]}, {"$in": ["$status", ["active", "trialing"]]},
         {"$gt": ["$currentPeriodEnd", paid_at]},
     ]}
-    period_end = {"$add": [{"$cond": [extend, "$currentPeriodEnd", paid_at]}, 30 * 86_400_000]}
+    period_end = {"$dateAdd": {
+        "startDate": {"$cond": [extend, "$currentPeriodEnd", paid_at]}, "unit": "month", "amount": row.get("months", 1),
+    }}
     changes = {
         "planId": plan, "status": "active", "source": "payway:sandbox", "updatedAt": paid_at,
         "currentPeriodEnd": period_end,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ReceiptText } from "lucide-react";
 
-import { Billing, formatPrice, type BillingPayment, type PaymentHistory } from "../../lib/billing";
+import { Billing, formatPrice, periodLabel, type BillingPayment, type PaymentHistory } from "../../lib/billing";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIBadge, UIButton, UIDataTable, UISectionHeader } from "../ui";
@@ -43,7 +43,7 @@ export function FamilyBillingPage() {
       header: t("admin.familyBilling.payment"),
       render: (row) => (
         <>
-          <span className="koda-admin-card-title block">{row.planName}</span>
+          <span className="koda-admin-card-title block">{row.planName} · {periodLabel(row.months)}</span>
           <span className="block break-all text-xs text-muted">{row.reference}</span>
         </>
       ),
@@ -63,10 +63,7 @@ export function FamilyBillingPage() {
       align: "right",
       numeric: true,
       nowrap: true,
-      render: (row) => {
-        const price = formatPrice(row.amountCents, row.currency);
-        return row.currency === "USD" ? `US${price}` : price;
-      },
+      render: (row) => formatPrice(row.amountCents, row.currency),
     },
   ];
 

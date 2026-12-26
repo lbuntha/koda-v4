@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 
-import { Billing, formatPrice, type Plan, type SandboxCheckout, type UpgradeRequest } from "../../lib/billing";
+import { BILLING_MONTHS, Billing, formatPrice, periodLabel, type BillingMonths, type Plan, type SandboxCheckout, type UpgradeRequest } from "../../lib/billing";
 import { useBilling } from "../../lib/useBilling";
 import { ApiError, usePermissions } from "../../lib/sync";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { UIBadge, UIButton, UIModal, UISectionHeader, UIArtIcon } from "../ui";
+import { PeriodPicker } from "./BillingPeriods";
+import { PlanPoints } from "./PlanPoints";
 import { PlanPaymentReview, SandboxPaymentCode } from "./PlanPaymentReview";
 
 import { translate } from "../../lib/i18n";
@@ -29,6 +31,7 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
   const [plans, setPlans] = useState<Plan[]>([]);
   const [asked, setAsked] = useState<UpgradeRequest | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const [wanted, setWanted] = useState<BillingMonths>(3);
   const [busy, setBusy] = useState(false);
   const [loadingPlans, setLoadingPlans] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,8 +40,12 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
   const [confirmed, setConfirmed] = useState(false);
   const [checking, setChecking] = useState(false);
   const checkInFlight = useRef(false);
-  const selectedPlan = plans.find((row) => row.planId === picked && row.planId !== plan.planId);
-  const useSandbox = sandboxAvailable && selectedPlan?.currency === "USD" && selectedPlan.priceCents > 0;
+  /* A plan that ends can be paid for again: the time is added to its end. */
+  const canExtend = plan.planId !== "free" && plan.renewsAt !== null;
+  const heldForGood = canExtend ? null : plan.planId;
+  const selectedPlan = plans.find((row) => row.planId === picked && row.planId !== heldForGood);
+  const months = selectedPlan?.periodPrices[wanted] ? wanted : (BILLING_MONTHS.find((n) => selectedPlan?.periodPrices[n]) ?? wanted);
+  const useSandbox = sandboxAvailable && selectedPlan?.currency === "USD" && !!selectedPlan.periodPrices[months];
   const pending = checkout?.status === "pending" ? checkout : null;
 
   useEffect(() => {
@@ -108,8 +115,9 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
       // Pre-select what they already asked for, or the cheapest plan that is
       // actually a step up — a chooser that opens on nothing makes a parent
       // pick twice to do the obvious thing.
-      const available = catalogue.filter((row) => row.planId !== "free" && row.planId !== plan.planId);
+      const available = catalogue.filter((row) => row.planId !== heldForGood && BILLING_MONTHS.some((n) => row.periodPrices[n]));
       const preferred = available.find((row) => row.planId === asked?.planId)
+        ?? available.find((row) => row.planId === plan.planId)
         ?? available.find((row) => row.priceCents > plan.priceCents)
         ?? available[0];
       setPicked(preferred?.planId ?? null);
@@ -118,7 +126,7 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
     } finally {
       setLoadingPlans(false);
     }
-  }, [asked, plan.planId, plan.priceCents]);
+  }, [asked, heldForGood, plan.planId, plan.priceCents]);
 
   const send = async () => {
     if (!selectedPlan) return;
@@ -127,9 +135,9 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
     try {
       if (useSandbox) {
         setConfirmed(false);
-        setCheckout(await Billing.startSandboxCheckout(selectedPlan.planId));
+        setCheckout(await Billing.startSandboxCheckout(selectedPlan.planId, months));
       } else {
-        setAsked(await Billing.requestUpgrade(selectedPlan.planId));
+        setAsked(await Billing.requestUpgrade(selectedPlan.planId, months));
         setChoosing(false);
       }
       playSound("pop");
@@ -161,7 +169,7 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
         action={
           mayBuy && (!asked || sandboxAvailable || pending) ? (
             <UIButton variant="primary" size="sm" icon={<ArrowUpRight />} isLoading={loadingPlans} onClick={() => void open()}>
-              {translate(pending ? "admin.planPayment.resumeCheckout" : "admin.planCard.upgrade")}
+              {translate(pending ? "admin.planPayment.resumeCheckout" : canExtend ? "admin.planCard.moreTime" : "admin.planCard.upgrade")}
             </UIButton>
           ) : undefined
         }
@@ -174,15 +182,12 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h4 className="font-mono text-sm font-bold text-ink">{plan.planName}</h4>
-            {plan.priceCents > 0 && (
-              <UIBadge variant="primary">
-                {formatPrice(plan.priceCents, plan.currency)}/month
-              </UIBadge>
-            )}
+            {plan.source === "offer" && accessEnds && <UIBadge variant="success">{translate("admin.planCard.freeNow")}</UIBadge>}
           </div>
           <p className="mt-0.5 text-xs text-muted">
             {translate("admin.planCard.learnersusedOfLearnerlimitValueValue2", { learnersUsed: plan.learnersUsed, learnerLimit: plan.learnerLimit, value: plan.learnerLimit === 1 ? translate("admin.planCard.child") : translate("admin.planCard.children"), value2: accessEnds ? translate("admin.planPayment.accessEnds", { date: accessEnds }) : "" })}
           </p>
+          <PlanPoints plan={plan} />
         </div>
       </div>
 
@@ -196,7 +201,7 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
       {asked ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950/40">
           <p role="status" className="text-sm text-indigo-900 dark:text-indigo-200">
-            {translate("admin.planPayment.requestReceived", { plan: asked.planName })}
+            {translate("admin.planPayment.requestReceived", { plan: asked.months ? `${asked.planName} · ${periodLabel(asked.months)}` : asked.planName })}
           </p>
           {mayBuy && (
             <UIButton variant="ghost" size="sm" isLoading={busy} onClick={() => void withdraw()}>
@@ -239,11 +244,13 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
         {!pending && plans.length > 0 && (
           <div className="grid items-start gap-4 md:grid-cols-2">
             <fieldset className="min-w-0">
-              <legend className="koda-admin-section-title mb-2">{translate("admin.planCard.chooseAPlan")}</legend>
+              <legend className="sr-only">{translate("admin.planPayment.title")}</legend>
               <div className="space-y-2">
-                {plans.filter((row) => row.planId !== "free" || row.planId === plan.planId).map((row) => {
+                {plans.filter((row) => row.planId === plan.planId || BILLING_MONTHS.some((n) => row.periodPrices[n])).map((row) => {
                   const isCurrent = row.planId === plan.planId;
                   const isPicked = row.planId === picked;
+                  const locked = row.planId === heldForGood;
+                  const sold = row.periodPrices[months] ? months : BILLING_MONTHS.find((n) => row.periodPrices[n]);
                   return (
                     <label
                       key={row.planId}
@@ -251,38 +258,43 @@ export const PlanCard: React.FC<{ onPaymentConfirmed?: () => void }> = ({ onPaym
                         isPicked
                           ? "border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950/40"
                           : "border-line bg-surface hover:border-indigo-300"
-                      } ${isCurrent ? "" : "cursor-pointer"}`}
+                      } ${locked ? "" : "cursor-pointer"}`}
                     >
                       <input
                         className="sr-only"
                         type="radio"
                         name="upgrade-plan"
                         checked={isPicked}
-                        disabled={isCurrent || busy}
+                        disabled={locked || busy}
                         onChange={() => setPicked(row.planId)}
                       />
                       <span className="flex flex-wrap items-center justify-between gap-2">
                         <span className="flex min-w-0 flex-wrap items-center gap-2">
                           <span className="koda-admin-card-title break-words">{row.name}</span>
                           {isCurrent && <UIBadge variant="neutral">{translate("admin.planCard.yourPlan")}</UIBadge>}
-                          {isPicked && !isCurrent && <Check aria-hidden="true" className="size-4 text-indigo-600 dark:text-indigo-300" />}
+                          {isPicked && !locked && <Check aria-hidden="true" className="size-4 text-indigo-600 dark:text-indigo-300" />}
                         </span>
                         <span className="shrink-0 text-sm font-semibold text-ink">
-                          {row.priceCents === 0
-                            ? translate("admin.planCard.free")
-                            : `${formatPrice(row.priceCents, row.currency)}/month`}
+                          {sold
+                            ? `${formatPrice(row.periodPrices[sold]!, row.currency)} · ${periodLabel(sold)}`
+                            : translate("admin.planCard.free")}
                         </span>
                       </span>
-                      <span className="mt-1 block text-sm text-ink/75">{row.description}</span>
-                      <span className="mt-1 block text-sm text-ink/75">
-                        {translate("admin.planCard.upToLearnerlimitValueValue2", { learnerLimit: row.learnerLimit, value: row.learnerLimit === 1 ? translate("admin.planCard.child") : translate("admin.planCard.children"), value2: "" })}
-                      </span>
+                      <PlanPoints plan={row} />
                     </label>
                   );
                 })}
               </div>
             </fieldset>
-            {selectedPlan && <PlanPaymentReview plan={selectedPlan} sandbox={useSandbox} />}
+            {selectedPlan && (
+              <div className="space-y-4">
+                <PeriodPicker plan={selectedPlan} value={months} disabled={busy} onChange={setWanted} />
+                <PlanPaymentReview plan={selectedPlan} months={months} sandbox={useSandbox} />
+                {canExtend && selectedPlan.planId === plan.planId && (
+                  <p className="text-sm text-ink/75">{translate("admin.planCard.addedAfter", { date: accessEnds ?? "" })}</p>
+                )}
+              </div>
+            )}
           </div>
         )}
       </UIModal>

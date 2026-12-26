@@ -464,16 +464,20 @@ async def test_every_ai_key_is_one_card_per_company_with_its_fallback(client, ad
         ("ai.geminiApiKey", "GEMINI_API_KEY"),
         ("ai.openaiApiKey", "OPENAI_API_KEY"),
         ("ai.anthropicApiKey", "ANTHROPIC_API_KEY"),
-        ("ai.voxApiKey", "VOX_API_KEY"),
-        ("ai.voxApiUrl", "VOX_API_URL"),
     ]:
         assert rows[setting_id]["group"] == "AI providers"
         assert rows[setting_id]["type"] == "secret"
         assert rows[setting_id]["env"] == env
-    # The Vox address is a secret so it never reaches every signed-in device.
     effective = (await client.get("/system", headers=owner)).json()
-    assert "ai.voxApiUrl" not in effective
+    assert "ai.geminiApiKey" not in effective
     assert effective["ai.pictureProvider"] == "gemini"
+
+
+async def test_a_retired_setting_left_in_the_database_is_not_shown(client, admin, owner, db):
+    await db.system_settings.insert_one({"settingId": "ai.voxApiKey", "value": "old", "type": "secret", "order": 1})
+    listed = (await client.get("/system/settings", headers=admin)).json()["settings"]
+    assert "ai.voxApiKey" not in {row["id"] for row in listed}
+    assert "ai.voxApiKey" not in (await client.get("/system", headers=owner)).json()
 
 
 async def test_a_default_model_is_one_of_its_options(client, admin):

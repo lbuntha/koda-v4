@@ -127,7 +127,7 @@ export function AutoStrokesButton({ item, onStrokes }: { item: TraceItem; onStro
   );
 }
 
-const REASONS: Record<string, true> = { plan_required: true, no_ai_key: true, offline: true, ai_failed: true, failed: true, not_a_trace_creator: true };
+const REASONS: Record<string, true> = { ai_admin_only: true, no_ai_key: true, offline: true, ai_failed: true, failed: true, not_a_trace_creator: true };
 
 /** A collection: draft strokes for every item that has none yet, from its typed letter. */
 export function AutoStrokesForSet({ itemIds, onDone }: { itemIds: string[]; onDone(): void }) {

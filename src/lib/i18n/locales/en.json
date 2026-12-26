@@ -513,7 +513,7 @@
       "required": "Add at least one key to use AI in the Studio. Koda's shared key is only for the Koda owner.",
       "privacy": "Your key is encrypted and never shown again, not even to admins. Only the last 4 characters are kept visible.",
       "title": "My AI keys",
-      "subtitle": "Use your own Gemini, OpenAI, Claude or VoxCPM key for Studio content and narration.",
+      "subtitle": "Use your own Gemini, OpenAI or Claude key for Studio content and narration.",
       "unavailable": "This Koda cannot keep personal keys yet. Ask an admin.",
       "saved": "Key saved. Studio AI now uses it.",
       "removed": "Key removed.",
@@ -1688,7 +1688,7 @@
       "notAPhoto": "That file could not be read as a photo. Try a JPEG or PNG."
     },
     "voice": {
-      "intro": "Choose a recorded or Gemini voice for each sentence, or make one with Vox or ChatGPT. Saved audio works online or offline. Read appears only when every sentence has audio.",
+      "intro": "Choose a recorded or Gemini voice for each sentence, or make one with ChatGPT. Saved audio works online or offline. Read appears only when every sentence has audio.",
       "sourceGroup": "Where a generated voice comes from",
       "understandTitle": "Understand recordings",
       "understandIntro": "Record each question and its three choices in order. A saved recording adds a speaker before the question.",
@@ -1723,14 +1723,6 @@
       "chooseNamed": "Choose a {name} voice",
       "voice": "Voice",
       "chatgptKhmer": "ChatGPT's Khmer is not as steady as its English. Generate one sentence and listen before you do the whole book.",
-      "loading": "Loading voices…",
-      "voxEmpty": "Vox has no voices yet.",
-      "readyVox": "Ready-made",
-      "savedVox": "Saved",
-      "localVox": "This Mac · 8020",
-      "refreshVox": "Refresh voices",
-      "voxOrder": "Voice — those named for this book's language come first",
-      "listenFirst": "Listen to a line before you keep the whole book: generate one sentence, press play, then do the rest.",
       "chooseGemini": "Choose a Gemini reader",
       "geminiNote": "This character is used for each Gemini clip you generate.",
       "tone": {
@@ -1777,14 +1769,11 @@
       "uploadFor": "Upload a recording of {name}",
       "cannotRecord": "This browser cannot record from a microphone.",
       "geminiUnreachable": "Gemini voice could not be reached. Record your own voice instead.",
-      "voxLoadFailed": "The Vox voices could not be loaded.",
-      "chooseVoxFirst": "Choose a Vox voice first.",
       "noDownload": "This recording is not available to download.",
       "micFailed": "The microphone could not be opened.",
       "saveFailed": "The recording could not be saved.",
       "removeFailed": "Could not remove it.",
       "unreachable": "That voice could not be reached.",
-      "voxUnreachable": "Vox could not be reached. Record your own voice instead.",
       "noAudio": "The voice returned no audio. Try again."
     },
     "words": {
@@ -2278,8 +2267,8 @@
     "noAccess": "Your account can't view children's profiles.",
     "add": "Add child",
     "atLimit": {
-      "one": "The {plan} plan covers {count} child. Upgrade to add another.",
-      "other": "The {plan} plan covers {count} children. Upgrade to add another."
+      "one": "The {plan} plan is for {count} child.",
+      "other": "The {plan} plan is for up to {count} children."
     },
     "noneNote": "Add a child to create their learning space.",
     "born": "Born {year}",
@@ -2288,7 +2277,6 @@
       "other": "Goal · {count} rounds"
     },
     "codeActive": "Code active",
-    "moreActions": "More actions for {name}",
     "remove": "Remove child",
     "report": "Report",
     "switch": "Switch",
@@ -2306,7 +2294,9 @@
     "notice": {
       "updated": "Child profile updated.",
       "removed": "{name} was removed."
-    }
+    },
+    "morePlans": "Choose a bigger plan to add more.",
+    "limitTitle": "Add another child"
   },
   "childSettings": {
     "you": "You",
@@ -2384,11 +2374,6 @@
       "title": "Koda's help",
       "hint": "Allow prepared lesson help from Koda on any plan.",
       "notInPlan": "Not included in your plan."
-    },
-    "photoPages": {
-      "title": "Pictures from photos",
-      "hint": "Turn their own photos into colouring pictures. The photo is sent to Google's AI to redraw and isn't kept — only the drawing is saved.",
-      "notInPlan": "Part of the AI plan."
     },
     "review": {
       "title": "Review mistakes",
@@ -2948,7 +2933,7 @@
       },
       "mastered": "Lessons learned well",
       "questions": "Questions answered",
-      "offer": "Free for 3 months",
+      "offer": "Start free on Koda",
       "offerDetail": "Khmer, English, math, reading and writing. Works offline.",
       "footer": "Shared by a parent on Koda",
       "share": "Share",
@@ -3544,8 +3529,6 @@
       "permanentSubscriptionsPointAtItLowercase": "Permanent — subscriptions point at it. Lowercase, no spaces.",
       "name": "Name",
       "description": "Description",
-      "pricePerMonthUsCents": "Price per month (US cents)",
-      "valueAMonth": "{value} a month",
       "childrenIncluded": "Children included",
       "includedFeatures": "Included features",
       "theFreePlanIsTheFloor": "The free plan is the floor every lapsed subscription falls back to, so it cannot include paid features. Its price and child limit are still yours to set.",
@@ -3558,16 +3541,10 @@
       "months": "Months",
       "noEndDateRunsUntilSomebody": "No end date — runs until somebody changes it.",
       "runsForGrantmonthsMonthValueThen": "Runs for {grantMonths} month{value}, then falls back to Free on its own.",
-      "puttingAFamilyOnFreeTakes": "Putting a family on Free takes Ask Koda away immediately. No child is ever deleted — a family over the new limit simply cannot add another.",
-      "kodaTalkMinutes": "Koda talk — minutes a day",
-      "kodaWritingPerDay": "Koda writing — questions a day",
-      "kodaLimitHint": "Empty = no limit · 0 = not in this plan",
-      "noTalking": "No talking",
-      "minTalk": "{n} min talk",
-      "unlimitedTalk": "Unlimited talk",
-      "noQuestions": "No questions",
-      "questionsADay": "{n} questions a day",
-      "unlimitedQuestions": "Unlimited questions"
+      "puttingAFamilyOnFreeTakes": "Putting a family on Free takes the paid lessons away at once. No child is ever deleted, but a family over the limit cannot add another.",
+      "periodHint": "Leave a discount empty to not sell that length. 0 is no discount.",
+      "price3": "Price for 3 months (US dollars)",
+      "discountFor": "{period} discount (%)"
     },
     "characterPreview": {
       "waiting": "Waiting",
@@ -3874,7 +3851,6 @@
     },
     "familyBilling": {
       "subtitle": "Manage your family’s plan and see past payments.",
-      "askKodaHelp": "Upgrade for written and voice help from Ask Koda.",
       "history": "Payment history",
       "testPayment": "Test payment",
       "empty": "No payments yet",
@@ -3892,9 +3868,9 @@
       "next": "Next"
     },
     "planPayment": {
-      "title": "Review your upgrade",
-      "planPrice": "Plan price",
-      "accessTerms": "One month. No automatic renewal.",
+      "title": "Choose your plan",
+      "planPrice": "Total",
+      "accessTerms": "You can use it for {period}. It does not renew by itself.",
       "accessEnds": " · Access until {date}",
       "comingSoon": "Coming soon",
       "sandbox": "Test checkout",
@@ -3908,9 +3884,9 @@
       "checkoutChecking": "Checking the final status of this checkout.",
       "checkoutClosed": "This checkout has closed. You can start a new one.",
       "sandboxConfirmed": "Test payment confirmed. Your plan has been updated.",
-      "noPaymentDue": "No charge today",
-      "requestDetails": "Send a request for Koda to review. Your current plan stays active.",
-      "requestReceived": "Request received for {plan}. No payment was taken. Your current plan is active while Koda reviews your request.",
+      "noPaymentDue": "You do not pay now",
+      "requestDetails": "Send your choice to the Koda team. Your plan stays the same until they turn on the new one.",
+      "requestReceived": "We have your request for {plan}. You have not been charged. Your plan stays the same until the Koda team turns on the new one.",
       "paymentHelp": "Get help",
       "privacy": "Privacy policy",
       "terms": "Terms of use",
@@ -3919,27 +3895,18 @@
     },
     "planCard": {
       "yourPlan": "Your plan",
-      "whatThisFamilySAccountIncludes": "What this family's account includes",
-      "upgrade": "Upgrade",
+      "whatThisFamilySAccountIncludes": "What your family can use",
+      "upgrade": "See plans",
       "child": "child",
       "children": "children",
-      "renewsRenews": " · renews {renews}",
       "learnersusedOfLearnerlimitValueValue2": "{learnersUsed} of {learnerLimit} {value}{value2}",
-      "askKodaIncluded": "Ask Koda included",
-      "askKodaNotIncluded": "Ask Koda not included",
-      "youAskedFor": "You asked for",
-      "cardPaymentIsNotSwitchedOn": ". Card payment is not switched on yet, so whoever runs your Koda turns it on by hand — your plan is unchanged until they do.",
       "cancelRequest": "Cancel request",
-      "everyLessonEveryBadgeAndThe": "Every lesson, every badge and the whole course are yours on this plan. What a paid plan adds is",
-      "writtenHelpSpokenGuidanceTheVoice": "— written help, spoken guidance, the voice coach, and Koda reading what your child has drawn.",
-      "askKoda": "Ask Koda",
-      "chooseAPlan": "Choose a plan",
       "cancel": "Cancel",
-      "requestThisPlan": "Send upgrade request",
+      "requestThisPlan": "Send my choice",
       "free": "Free",
-      "askKodaIncluded2": " · Ask Koda included",
-      "upToLearnerlimitValueValue2": "Up to {learnerLimit} {value}{value2}",
-      "noCardIsTakenYetThis": "No card is taken yet. This tells whoever runs your Koda which plan you want; your current plan keeps running until they switch it over."
+      "moreTime": "Pay for more time",
+      "freeNow": "Free now",
+      "addedAfter": "This time starts after {date}, so nothing is lost."
     },
     "platformRolesPanel": {
       "platformRoleUpdated": "Platform role updated.",
@@ -4878,18 +4845,6 @@
       "giftPercent": "Give it at (% collected)",
       "giftAt": "The gift opens at picture {need} of {total}."
     },
-    "kodaUsage": {
-      "title": "Koda talk and writing — last 30 days",
-      "subtitle": "What each plan's children used, to help you set the daily limits.",
-      "plan": "Plan",
-      "children": "Children",
-      "talkMinutes": "Talk (min)",
-      "questions": "Questions",
-      "tokens": "Tokens",
-      "cost": "Cost (est.)",
-      "none": "No Koda talk or writing yet.",
-      "noPrices": "Add Gemini token prices in Settings → Ask Koda to see a cost estimate."
-    },
     "cityEvents": {
       "title": "Events",
       "who": "Admins set Koda City's holidays and events.",
@@ -5173,6 +5128,56 @@
       "shopTune": "The shop's own tune",
       "savePlaces": "Save places",
       "placesSaved": "Places saved."
+    },
+    "freeOffer": {
+      "title": "Free offer",
+      "subtitle": "Give families a paid plan for free, for a time you choose",
+      "on": "Offer is on",
+      "onHint": "The landing page shows it, and families get it by themselves.",
+      "who": "Who gets it",
+      "whoNew": "New families",
+      "whoEveryone": "Every family",
+      "howLong": "How long each new family gets",
+      "plan": "Plan",
+      "joinFrom": "Joins from",
+      "joinUntil": "Joins until (can be empty)",
+      "firstDay": "First day",
+      "lastDay": "Last day",
+      "needsDates": "Choose the days. The last day cannot be before the first.",
+      "newGets": {
+        "one": "Families that join from {start} get {plan} free for {count} month, then the Free plan.",
+        "other": "Families that join from {start} get {plan} free for {count} months, then the Free plan."
+      },
+      "newGetsUntil": {
+        "one": "Families that join from {start} to {until} get {plan} free for {count} month, then the Free plan.",
+        "other": "Families that join from {start} to {until} get {plan} free for {count} months, then the Free plan."
+      },
+      "everyoneGets": "Every family without a paid plan gets {plan} free from {start} to {until}.",
+      "save": "Save offer",
+      "savedOn": "Saved. The offer is on.",
+      "savedOff": "Saved. The offer is off. Families who already have it keep it until it ends."
+    },
+    "billingPeriods": {
+      "choose": "How long?",
+      "months": {
+        "one": "{count} month",
+        "other": "{count} months"
+      },
+      "year": "1 year",
+      "save": "Save {percent}%"
+    },
+    "planPoints": {
+      "children": {
+        "one": "{count} child",
+        "other": "Up to {count} children"
+      },
+      "allLessons": "All lessons in every skill",
+      "firstLessons": "The first lessons in every skill",
+      "minutes": {
+        "one": "{count} minute a day for each child",
+        "other": "{count} minutes a day for each child"
+      },
+      "noLimit": "No daily time limit from Koda"
     }
   },
   "app": {
@@ -5976,7 +5981,7 @@
       },
       "aiFellBack": "Made {count} strokes, numbered top to bottom: {reason}",
       "reason": {
-        "plan_required": "AI strokes are part of a paid plan.",
+        "ai_admin_only": "Only a Koda admin can use AI.",
         "no_ai_key": "no AI key is set up for this Koda.",
         "offline": "the AI could not be reached.",
         "ai_failed": "the AI could not order them this time.",
@@ -6048,7 +6053,6 @@
       "textNote": "Leave empty to say the title. Add more, e.g. a word that starts with it.",
       "aiModel": "Or let AI say it",
       "aiVoice": "Voice",
-      "loadingVoices": "Loading voices…",
       "making": "Making the voice…"
     },
     "activity": {
@@ -6113,7 +6117,7 @@
         "no_ai_key": "No AI key is set up for this Koda. Ask an admin.",
         "offline": "Couldn't reach the AI. Check the internet and try again.",
         "empty": "The AI didn't suggest any steps for this picture. Try again, or add them yourself.",
-        "plan_required": "AI suggestions are part of a paid plan.",
+        "ai_admin_only": "Only a Koda admin can use AI.",
         "ai_failed": "The AI couldn't suggest colours this time. Try again in a moment."
       }
     },
@@ -6150,7 +6154,7 @@
         "not_a_trace_creator": "AI colouring pages are for Trace Studio creators.",
         "no_ai_key": "No AI key is set up for this Koda. Ask an admin.",
         "offline": "Couldn't reach the AI. Check the internet and try again.",
-        "plan_required": "AI colouring pages are part of a paid plan.",
+        "ai_admin_only": "Only a Koda admin can use AI.",
         "no_image": "The AI didn't send a page back. Try again, or try another photo.",
         "ai_failed": "The AI couldn't draw the page this time. Try again in a moment."
       },
@@ -6412,44 +6416,6 @@
     "saved": "Saved",
     "myPictures": "My pictures",
     "myPicturesNote": "Every picture you finish is kept here.",
-    "photo": {
-      "usedUp": "None left this month. More on {date}.",
-      "left": "{left} of {limit} left this month",
-      "reading": "Getting it ready…",
-      "ownTitle": "My colouring page",
-      "ownChoose": "Choose my colouring page",
-      "ownPageNote": "Take a photo of a colouring page or tracing. Black lines on white work best.",
-      "ownPage": "My own colouring page",
-      "fromPhoto": "From a photo",
-      "cta": "Make my own picture",
-      "ctaNote": "From a photo or your own colouring page.",
-      "locked": "Ask a grown-up",
-      "needPlan": "Needs Koda's AI plan. Ask a grown-up.",
-      "needGrownUp": "Ask a grown-up to turn on \"Pictures from photos\" for you.",
-      "ok": "OK",
-      "how": "Pick a photo of you, your pet or a toy. Koda turns it into a picture to colour.",
-      "detail": "What kind of picture",
-      "simple": "Easy",
-      "simpleNote": "Big shapes",
-      "patterns": "Detailed",
-      "patternsNote": "More patterns",
-      "choose": "Choose a photo",
-      "drawing": "Drawing… (up to a minute)",
-      "title": "My photo",
-      "instruction": "Colour it your way!",
-      "privacy": "Your photo isn't kept. Only the drawing is saved.",
-      "error": {
-        "own_failed": "Couldn't read that picture. Try one with clear black lines.",
-        "unavailable": "Couldn't check what's left. Try again soon.",
-        "no_credits": "None left this month.",
-        "not_a_trace_creator": "This isn't available on this account.",
-        "no_ai_key": "AI isn't set up yet. Ask a grown-up.",
-        "offline": "No internet. Try again.",
-        "plan_required": "Needs Koda's AI plan. Ask a grown-up.",
-        "no_image": "Couldn't draw that photo. Try another.",
-        "ai_failed": "Something went wrong. Try again."
-      }
-    },
     "keptInGallery": "Kept in My pictures.",
     "accuracyIs": "{n}% accuracy",
     "colourAgain": "Colour again",
@@ -6476,7 +6442,15 @@
     "keepColouring": "Keep colouring",
     "pickColour": "Pick any colour",
     "myColour": "My colour",
-    "nowColour": "Now colour it"
+    "nowColour": "Now colour it",
+    "own": {
+      "cta": "My own colouring page",
+      "note": "Take a photo of a colouring page or tracing. Black lines on white work best.",
+      "reading": "Getting it ready…",
+      "title": "My colouring page",
+      "instruction": "Colour it your way!",
+      "failed": "Couldn't read that picture. Try one with clear black lines."
+    }
   },
   "rebus": {
     "needsDownloadTitle": "Getting the puzzles ready",
@@ -7243,9 +7217,9 @@
     "city": "Koda City",
     "hero": {
       "title": "Watch your child grow with Koda",
-      "free": "Free for 3 months",
-      "grades": "Guided by international curriculums",
-      "subjects": "A friend to read, think, create and explore with, from the first day of Pre-K, grade after grade."
+      "free": "No card needed",
+      "grades": "After-school learning, one clear path",
+      "subjects": "Step by step from Pre-K, grade after grade, your child reads, thinks, creates and explores with Koda. Guided by international curriculums."
     },
     "see": {
       "title": "See inside Koda City",
@@ -7269,7 +7243,7 @@
       },
       "fees": {
         "q": "Tutors and extra classes cost too much.",
-        "a": "Daily practice at home, free for the first 3 months."
+        "a": "Daily practice at home, at any time that suits you."
       },
       "records": {
         "q": "I don't know what my child studied.",
@@ -9474,5 +9448,12 @@
     "note": "Soft songs while you read, learn and walk about",
     "needsSound": "Turn on Sound effects first",
     "loudness": "Loudness"
+  },
+  "offer": {
+    "months": {
+      "one": "Free for {count} month",
+      "other": "Free for {count} months"
+    },
+    "until": "Free until {date}"
   }
 }

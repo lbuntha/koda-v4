@@ -11,6 +11,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
 from app.models.common import now
+from app.system_defaults import RETIRED_SETTINGS
 
 #: Fields that describe a setting rather than record a decision about it.
 #:
@@ -46,7 +47,7 @@ async def seed_default(db: AsyncIOMotorDatabase, item: dict[str, Any]) -> bool:
 
 
 async def all_settings(db: AsyncIOMotorDatabase) -> list[dict[str, Any]]:
-    rows = db.system_settings.find({}).sort("order", 1)
+    rows = db.system_settings.find({"settingId": {"$nin": RETIRED_SETTINGS}}).sort("order", 1)
     return await rows.to_list(length=200)
 
 

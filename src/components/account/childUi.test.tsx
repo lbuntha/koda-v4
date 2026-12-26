@@ -580,7 +580,6 @@ describe("the parent's controls, mounted", () => {
         value={CHILD_SETTINGS_DEFAULTS}
         onChange={vi.fn()}
         childName="Mia"
-        planHasAi={false}
       />,
     );
 

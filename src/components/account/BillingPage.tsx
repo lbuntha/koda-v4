@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Check, CreditCard, Pencil, Plus, Users } from "lucide-react";
 
 import { ApiError, accessToken, request, usePermissions } from "../../lib/sync";
-import { formatPrice } from "../../lib/billing";
+import { formatPrice, periodLabel, periodPrices, type Plan } from "../../lib/billing";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
 import { UIBadge, UIButton, UIModal, UISectionHeader, UISearchInput, UITabs } from "../ui";
+import { NumberInput, PeriodPrices } from "./BillingPeriods";
+import { FreeOfferPanel } from "./FreeOfferPanel";
 import { NoAccess } from "./NoAccess";
-import { KodaUsagePanel } from "./KodaUsagePanel";
 import { PayWayCredentialsPanel } from "./PayWayCredentialsPanel";
 
 import { translate, useT } from "../../lib/i18n";
@@ -15,20 +16,6 @@ interface Feature {
   featureId: string;
   label: string;
   description: string;
-}
-
-interface Plan {
-  planId: string;
-  name: string;
-  description: string;
-  priceCents: number;
-  currency: string;
-  learnerLimit: number;
-  features: string[];
-  order: number;
-  /** `null` = no limit, `0` = not in this plan. */
-  kodaTalkMinutesPerDay?: number | null;
-  kodaWritingPerDay?: number | null;
 }
 
 interface Subscription {
@@ -47,6 +34,9 @@ interface Subscription {
   /** A plan this family asked for and has not been given. */
   wantsPlanId: string | null;
   wantsPlanName: string | null;
+  wantsMonths: number | null;
+  /** "offer" was given free, not paid for. */
+  source: string | null;
   requestedAt: string | null;
   requestedByName: string | null;
   requestedByEmail: string | null;
@@ -186,11 +176,9 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
           : {
               name: plan.name,
               description: plan.description,
-              priceCents: plan.priceCents,
+              ...(plan.planId === "free" ? {} : { price3Cents: plan.price3Cents, discount6: plan.discount6, discount12: plan.discount12 }),
               learnerLimit: plan.learnerLimit,
               features: plan.features,
-              kodaTalkMinutesPerDay: plan.kodaTalkMinutesPerDay ?? null,
-              kodaWritingPerDay: plan.kodaWritingPerDay ?? null,
             },
       });
       await loadCatalogue();
@@ -250,6 +238,8 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
         </div>
       )}
 
+      <FreeOfferPanel plans={plans} />
+
       <PayWayCredentialsPanel />
 
       {/* ---- PLANS ---- */}
@@ -269,13 +259,15 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
                   planId: "",
                   name: "",
                   description: "",
-                  priceCents: 1000,
+                  priceCents: 0,
+                  price3Cents: 999,
+                  discount6: 10,
+                  discount12: 20,
+                  periodPrices: { 3: null, 6: null, 12: null },
                   currency: "USD",
                   learnerLimit: 5,
                   features: [],
                   order: 100,
-                  kodaTalkMinutesPerDay: 0,
-                  kodaWritingPerDay: 0,
                 });
               }}
             >
@@ -292,27 +284,14 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
                   <h4 className="font-mono text-sm font-bold text-ink">{plan.name}</h4>
                   <p className="text-xs text-muted">{plan.description || translate("admin.billingPage.noDescription")}</p>
                 </div>
-                <span className="shrink-0 font-mono text-base font-black text-ink">
-                  {plan.priceCents === 0 ? translate("admin.billingPage.free") : `${formatPrice(plan.priceCents, plan.currency)}/mo`}
-                </span>
+                {!plan.price3Cents && (
+                  <span className="shrink-0 font-mono text-base font-black text-ink">{translate("admin.billingPage.free")}</span>
+                )}
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
+                <PeriodPrices prices={plan.periodPrices} currency={plan.currency} />
                 <UIBadge variant="info">
                   {plan.learnerLimit} {plan.learnerLimit === 1 ? translate("admin.billingPage.child") : translate("admin.billingPage.children")}
-                </UIBadge>
-                <UIBadge variant={plan.kodaTalkMinutesPerDay === 0 ? "neutral" : "primary"}>
-                  {plan.kodaTalkMinutesPerDay === 0
-                    ? translate("admin.billingPage.noTalking")
-                    : plan.kodaTalkMinutesPerDay == null
-                      ? translate("admin.billingPage.unlimitedTalk")
-                      : translate("admin.billingPage.minTalk", { n: plan.kodaTalkMinutesPerDay })}
-                </UIBadge>
-                <UIBadge variant={plan.kodaWritingPerDay === 0 ? "neutral" : "primary"}>
-                  {plan.kodaWritingPerDay === 0
-                    ? translate("admin.billingPage.noQuestions")
-                    : plan.kodaWritingPerDay == null
-                      ? translate("admin.billingPage.unlimitedQuestions")
-                      : translate("admin.billingPage.questionsADay", { n: plan.kodaWritingPerDay })}
                 </UIBadge>
                 {plan.features.length === 0 ? (
                   <UIBadge variant="neutral">{translate("admin.billingPage.noPaidFeatures")}</UIBadge>
@@ -339,10 +318,6 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
             </div>
           ))}
         </div>
-      </section>
-
-      <section className={themeSystem.card("default", `${themeSystem.spacing.card}`)}>
-        <KodaUsagePanel planNames={Object.fromEntries(plans.map((plan) => [plan.planId, plan.name]))} />
       </section>
 
       {/* ---- WHO IS ON WHAT ---- */}
@@ -428,6 +403,7 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
                   <UIBadge variant={sub.live ? "success" : "neutral"}>
                     {sub.live ? sub.planName : translate("admin.billingPage.free")}
                   </UIBadge>
+                  {sub.live && sub.source === "offer" && <UIBadge variant="info">{translate("admin.freeOffer.title")}</UIBadge>}
                   {!sub.live && sub.planId !== "free" && (
                     <UIBadge variant="warning">{translate("admin.billingPage.lapsed")}</UIBadge>
                   )}
@@ -438,7 +414,7 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
                     * parent pressing a button into nothing.
                     */}
                   {sub.wantsPlanName && (
-                    <UIBadge variant="primary">{translate("admin.billingPage.wantsWantsplanname", { wantsPlanName: sub.wantsPlanName })}</UIBadge>
+                    <UIBadge variant="primary">{translate("admin.billingPage.wantsWantsplanname", { wantsPlanName: sub.wantsMonths ? `${sub.wantsPlanName} · ${periodLabel(sub.wantsMonths)}` : sub.wantsPlanName })}</UIBadge>
                   )}
                   <UIButton
                     variant="secondary"
@@ -451,9 +427,9 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
                       // request, and re-picking it by hand is how the wrong
                       // plan gets granted.
                       setGrantPlan(
-                        sub.wantsPlanId ?? plans.find((p) => p.priceCents > 0)?.planId ?? "family",
+                        sub.wantsPlanId ?? plans.find((p) => p.price3Cents > 0)?.planId ?? "family",
                       );
-                      setGrantMonths(1);
+                      setGrantMonths(sub.wantsMonths ?? 3);
                     }}
                   >
                     {translate("admin.billingPage.change")}
@@ -545,22 +521,6 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
               />
             </label>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block space-y-1.5">
-                <span className="koda-admin-label text-ink">{translate("admin.billingPage.pricePerMonthUsCents")}</span>
-                <input
-                  className={field}
-                  type="number"
-                  min={0}
-                  step={100}
-                  value={editing.priceCents}
-                  onChange={(e) => setEditing({ ...editing, priceCents: Number(e.target.value) || 0 })}
-                />
-                <span className="text-xs text-muted">
-                  {editing.priceCents === 0 ? translate("admin.billingPage.free") : translate("admin.billingPage.valueAMonth", { value: formatPrice(editing.priceCents) })}
-                </span>
-              </label>
-
               <label className="block space-y-1.5">
                 <span className="koda-admin-label text-ink">{translate("admin.billingPage.childrenIncluded")}</span>
                 <input
@@ -574,40 +534,40 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
                   }
                 />
               </label>
-            </div>
 
-            <div className="space-y-1.5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                {(
-                  [
-                    ["kodaTalkMinutesPerDay", "admin.billingPage.kodaTalkMinutes", 1440],
-                    ["kodaWritingPerDay", "admin.billingPage.kodaWritingPerDay", 10000],
-                  ] as const
-                ).map(([key, label, max]) => (
-                  <label key={key} className="block space-y-1.5">
-                    <span className="koda-admin-label text-ink">{translate(label)}</span>
-                    <input
+            {editing.planId !== "free" && (
+              <div className="space-y-2">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="block space-y-1.5">
+                    <span className="koda-admin-label text-ink">{translate("admin.billingPage.price3")}</span>
+                    <NumberInput
                       className={field}
-                      type="number"
-                      min={0}
-                      max={max}
-                      value={editing[key] ?? ""}
-                      onChange={(e) =>
-                        setEditing({
-                          ...editing,
-                          // Empty is "no limit"; a number is clamped to what the server takes.
-                          [key]:
-                            e.target.value === ""
-                              ? null
-                              : Math.min(max, Math.max(0, Math.floor(Number(e.target.value) || 0))),
-                        })
-                      }
+                      step={0.01}
+                      max={10_000}
+                      value={editing.price3Cents / 100}
+                      onChange={(dollars) => setEditing({ ...editing, price3Cents: Math.round((dollars ?? 0) * 100) })}
                     />
                   </label>
-                ))}
+                  {(["discount6", "discount12"] as const).map((key) => (
+                    <label key={key} className="block space-y-1.5">
+                      <span className="koda-admin-label text-ink">
+                        {translate("admin.billingPage.discountFor", { period: periodLabel(key === "discount6" ? 6 : 12) })}
+                      </span>
+                      <NumberInput
+                        className={field}
+                        max={90}
+                        value={editing[key]}
+                        onChange={(percent) => setEditing({ ...editing, [key]: percent === null ? null : Math.round(percent) })}
+                      />
+                    </label>
+                  ))}
+                </div>
+                <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                  <PeriodPrices prices={periodPrices(editing)} currency={editing.currency} />
+                  {translate("admin.billingPage.periodHint")}
+                </p>
               </div>
-              <span className="text-xs text-muted">{translate("admin.billingPage.kodaLimitHint")}</span>
-            </div>
+            )}
 
             <div className="space-y-2">
               <span className="koda-admin-label text-ink">{translate("admin.billingPage.includedFeatures")}</span>
@@ -682,7 +642,10 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
               on purpose rather than because the row did not say. */}
           {granting?.wantsPlanName && (
             <div className="space-y-2 rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
-              <p>{translate("admin.billingPage.thisFamilyAskedFor")}{" "}<strong>{granting.wantsPlanName}</strong>{translate("admin.billingPage.grantingItClearsTheRequest")}</p>
+              <p>{translate("admin.billingPage.thisFamilyAskedFor")}{" "}<strong>{granting.wantsPlanName}{granting.wantsMonths ? ` · ${periodLabel(granting.wantsMonths)}` : ""}</strong>{translate("admin.billingPage.grantingItClearsTheRequest")}</p>
+              {granting.live && granting.renewsAt && grantPlan === granting.planId && grantPlan === granting.wantsPlanId && (
+                <p>{translate("admin.planCard.addedAfter", { date: when(granting.renewsAt) })}</p>
+              )}
               <RequestDetails subscription={granting} />
             </div>
           )}
@@ -692,7 +655,7 @@ export const BillingPage: React.FC<{ embedded?: boolean }> = ({ embedded = false
             <select className={field} value={grantPlan} onChange={(e) => setGrantPlan(e.target.value)}>
               {plans.map((plan) => (
                 <option key={plan.planId} value={plan.planId}>
-                  {plan.name} — {plan.priceCents === 0 ? translate("admin.billingPage.free2") : `${formatPrice(plan.priceCents)}/mo`},{" "}
+                  {plan.name} — {plan.price3Cents ? `${formatPrice(plan.price3Cents, plan.currency)} · ${periodLabel(3)}` : translate("admin.billingPage.free2")},{" "}
                   {plan.learnerLimit} {plan.learnerLimit === 1 ? translate("admin.billingPage.child") : translate("admin.billingPage.children")}
                 </option>
               ))}

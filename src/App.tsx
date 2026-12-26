@@ -2008,7 +2008,7 @@ export default function App() {
       <UpgradePrompt onOpenPlan={canManageBilling ? () => setActiveTab("family-billing") : undefined} />
 
       {/* Asks an adult without notifications to set them up; Set up opens the switch. */}
-      {setupOpen && !ageOpen && <ParentSetup onClose={() => setSetupOpen(false)} />}
+      {setupOpen && !ageOpen && <ParentSetup onClose={() => setSetupOpen(false)} onOpenPlan={canManageBilling ? () => setActiveTab("family-billing") : undefined} />}
 
       {ageOpen && <AboutYou onClose={() => setAgeOpen(false)} />}
 

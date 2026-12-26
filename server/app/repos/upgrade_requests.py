@@ -31,6 +31,7 @@ async def want(
     family_id: str,
     *,
     plan_id: str,
+    months: int,
     actor_id: str,
 ) -> dict[str, Any]:
     """Record that this family would like that plan, replacing any earlier ask."""
@@ -39,6 +40,7 @@ async def want(
         {
             "$set": {
                 "planId": plan_id,
+                "months": months,
                 # Which adult asked. An operator ringing back about a plan
                 # should know who to ring, and a family has more than one.
                 "requestedBy": actor_id,
@@ -88,7 +90,7 @@ async def pending_page(
     pipeline.extend([
         {"$skip": offset},
         {"$limit": limit},
-        {"$project": {"family": 1, "planId": 1, "requestedAt": 1, "requestedBy": 1}},
+        {"$project": {"family": 1, "planId": 1, "months": 1, "requestedAt": 1, "requestedBy": 1}},
     ])
     return await db.upgrade_requests.aggregate(pipeline).to_list(length=limit)
 

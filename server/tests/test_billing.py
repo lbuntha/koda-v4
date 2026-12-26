@@ -12,13 +12,14 @@ import pytest
 from pydantic import SecretStr
 
 from app.models.common import now
-from app.plan_defaults import DEFAULT_PLANS, PLAN_FEATURES
+from app.plan_defaults import DEFAULT_PLANS, SOLD_FEATURES
 from app.repos import plans as plans_repo
 from app.repos import platform_roles as platform_roles_repo
 from app.repos import subscriptions as subs_repo
 from app.role_defaults import DEFAULT_PLATFORM_ROLES
 from app.services import payway
 from app.services.entitlements import entitlements, has_feature
+from app.services.free_offer import add_months
 from app.services.key_box import unseal
 from app.settings import settings
 
@@ -80,6 +81,10 @@ async def test_payway_sandbox_checkout_verifies_before_granting_once(db, client,
     parent, family_id = await _family(client, signup_body)
     other, _ = await _family(client, signup_body, email="elsewhere@example.com")
     monkeypatch.setattr(settings(), "payway_credentials_secret", SecretStr("separate-payway-test-secret-for-credentials"))
+    priced = await client.patch("/billing/plans/family", headers=admin, json={
+        "price3Cents": 1500, "discount6": 10, "discount12": None,
+    })
+    assert priced.json()["periodPrices"] == {"3": 1500, "6": 2700, "12": None}
     config = await client.put("/billing/payway/sandbox", headers=admin, json={
         "merchantId": "demo",
         "apiKey": "synthetic-test-key",
@@ -93,9 +98,9 @@ async def test_payway_sandbox_checkout_verifies_before_granting_once(db, client,
         calls.append((endpoint, body))
         if endpoint == "generate-qr":
             assert body["payment_option"] == "abapay_khqr"
-            assert body["amount"] == "5.00"
+            assert body["amount"] == "27.00"
             return {
-                "status": {"code": "0"}, "amount": 5, "currency": "USD",
+                "status": {"code": "0"}, "amount": 27, "currency": "USD",
                 "qrImage": "data:image/png;base64,abcd",
             }
         return {
@@ -109,13 +114,16 @@ async def test_payway_sandbox_checkout_verifies_before_granting_once(db, client,
     monkeypatch.setattr(payway, "_post", post)
     path = "/billing/checkout"
     assert (await client.get(path, headers=parent)).json() == {"available": True, "checkout": None}
-    created = await client.post(path, headers=parent, json={"planId": "family"})
+    # A length that is not on sale, and one that does not exist.
+    assert (await client.post(path, headers=parent, json={"planId": "family", "months": 12})).status_code == 400
+    assert (await client.post(path, headers=parent, json={"planId": "family", "months": 4})).status_code in (400, 422)
+    created = await client.post(path, headers=parent, json={"planId": "family", "months": 6})
     assert created.status_code == 200, created.text
     checkout = created.json()
     assert checkout["status"] == "pending"
     assert checkout["qrImage"] is not None
     assert "synthetic-test-key" not in created.text
-    assert (await client.post(path, headers=parent, json={"planId": "family"})).json() == checkout
+    assert (await client.post(path, headers=parent, json={"planId": "family", "months": 6})).json() == checkout
     assert len(calls) == 1
     assert (await client.get("/billing/me", headers=parent)).json()["planId"] == "free"
 
@@ -126,13 +134,14 @@ async def test_payway_sandbox_checkout_verifies_before_granting_once(db, client,
     assert await db.subscriptions.find_one({"_id": family_id}) is None
     assert (await client.get("/billing/payments", headers=parent)).json()["payments"] == []
 
-    amount = "5.00"
+    amount = "27.00"
     await db.billing_payments.update_one({"_id": ref}, {"$unset": {"lastCheckedAt": ""}})
     checked = await client.post(check_path, headers=parent)
     assert checked.status_code == 200, checked.text
     assert checked.json()["status"] == "paid"
     assert (await client.get("/billing/me", headers=parent)).json()["planId"] == "family"
     period = (await db.subscriptions.find_one({"_id": family_id}))["currentPeriodEnd"]
+    assert abs(period - add_months(now(), 6)) < timedelta(minutes=5)
     assert (await client.post(check_path, headers=parent)).json()["status"] == "paid"
     assert (await db.subscriptions.find_one({"_id": family_id}))["currentPeriodEnd"] == period
     await db.billing_payments.update_one({"_id": ref}, {"$set": {"status": "pending", "open": True}})
@@ -141,6 +150,13 @@ async def test_payway_sandbox_checkout_verifies_before_granting_once(db, client,
     receipts = (await client.get("/billing/payments", headers=parent)).json()["payments"]
     assert [payment["reference"] for payment in receipts] == [ref]
     assert receipts[0]["sandbox"] is True
+    assert receipts[0]["months"] == 6
+
+    # Paying again before it ends adds to the end.
+    again = await client.post(path, headers=parent, json={"planId": "family", "months": 6})
+    assert again.status_code == 200, again.text
+    assert (await client.post(f"{path}/{again.json()['reference']}/check", headers=parent)).json()["status"] == "paid"
+    assert (await db.subscriptions.find_one({"_id": family_id}))["currentPeriodEnd"] == add_months(period, 6)
 
 
 @pytest.mark.asyncio
@@ -272,7 +288,7 @@ async def test_a_family_with_no_subscription_is_on_the_free_plan(db, client, sig
     assert state["planId"] == "free"
     assert state["learnerLimit"] == 1
     assert state["features"] == []
-    assert await has_feature(db, family_id, "ai.koda") is False
+    assert await has_feature(db, family_id, "course.premium") is False
 
 
 @pytest.mark.asyncio
@@ -305,7 +321,7 @@ async def test_a_paid_plan_lifts_the_limit_and_turns_koda_on(db, client, signup_
     state = await entitlements(db, family_id)
     assert state["planId"] == "family"
     assert state["learnerLimit"] == 3
-    assert await has_feature(db, family_id, "ai.koda") is True
+    assert await has_feature(db, family_id, "course.premium") is True
 
     for name in ("Thana", "Jutta", "Mia"):
         created = await client.post("/learners", headers=auth, json={"displayName": name})
@@ -332,7 +348,7 @@ async def test_a_grant_stops_counting_when_its_period_passes(db, client, signup_
 
     state = await entitlements(db, family_id)
     assert state["planId"] == "free"
-    assert await has_feature(db, family_id, "ai.koda") is False
+    assert await has_feature(db, family_id, "course.premium") is False
     # The row still says what it was sold as, which is what an operator needs
     # to see to know the difference between "never paid" and "lapsed".
     assert state["status"] == "active"
@@ -444,14 +460,14 @@ async def test_staff_access_does_not_leak_to_a_family_owner(db, client, signup_b
 async def test_the_free_plan_cannot_be_given_paid_features(db, client, signup_body):
     """The floor every lapsed subscription falls back to.
 
-    If free could include `ai.koda`, an expired grant would keep working and
+    If free could include `course.premium`, an expired grant would keep working and
     nobody would ever need to pay — the failure would be silent and total.
     """
     await _seed_plans(db)
     admin = await _operator(db, client)
 
     refused = await client.patch(
-        "/billing/plans/free", headers=admin, json={"features": ["ai.koda"]}
+        "/billing/plans/free", headers=admin, json={"features": ["course.premium"]}
     )
     assert refused.status_code == 409, refused.text
     assert refused.json()["error"]["code"] == "free_plan_features"
@@ -462,6 +478,8 @@ async def test_the_free_plan_cannot_be_given_paid_features(db, client, signup_bo
     )
     assert unknown.status_code == 409
     assert unknown.json()["error"]["code"] == "unknown_feature"
+    ai = await client.patch("/billing/plans/family", headers=admin, json={"features": ["ai.koda"]})
+    assert ai.json()["error"]["code"] == "unknown_feature"
 
 
 @pytest.mark.asyncio
@@ -490,7 +508,8 @@ async def test_an_operator_grants_a_plan_and_the_family_feels_it(db, client, sig
     # carries, and a literal list turns every new feature into a failure in a
     # test that is not about features at all.
     assert after["features"] == _shipped("family")["features"]
-    assert "ai.koda" in after["features"]
+    # No subscription sells AI help.
+    assert "ai.koda" not in after["features"]
     assert after["renewsAt"] is not None
 
 
@@ -548,7 +567,7 @@ async def test_an_operator_can_add_a_plan_and_reprice_one(db, client, signup_bod
             "name": "School",
             "priceCents": 5000,
             "learnerLimit": 30,
-            "features": ["ai.koda"],
+            "features": ["course.premium"],
         },
     )
     assert added.status_code == 201, added.text
@@ -560,7 +579,7 @@ async def test_an_operator_can_add_a_plan_and_reprice_one(db, client, signup_bod
     # ever offer things something enforces — which is the property worth
     # asserting, rather than today's list of them.
     assert [f["featureId"] for f in catalogue["features"]] == [
-        feature["featureId"] for feature in PLAN_FEATURES
+        feature["featureId"] for feature in SOLD_FEATURES
     ]
 
 
@@ -684,7 +703,7 @@ async def test_asking_twice_replaces_the_ask_rather_than_stacking_one(db, client
             "priceCents": 2000,
             "currency": "USD",
             "learnerLimit": 30,
-            "features": ["ai.koda"],
+            "features": ["course.premium"],
             "order": 30,
         },
     )
@@ -714,7 +733,7 @@ async def test_asking_for_free_or_for_the_plan_already_held_is_refused(db, clien
     await client.put(
         f"/billing/subscriptions/{family_id}",
         headers=admin,
-        json={"planId": "family", "months": 1, "status": "active"},
+        json={"planId": "family", "months": 0, "status": "active"},
     )
     same = await client.post("/billing/upgrade", headers=auth, json={"planId": "family"})
     assert same.status_code == 409
@@ -794,7 +813,7 @@ async def test_granting_a_different_plan_leaves_the_ask_standing(db, client, sig
             "priceCents": 2000,
             "currency": "USD",
             "learnerLimit": 30,
-            "features": ["ai.koda"],
+            "features": ["course.premium"],
             "order": 30,
         },
     )
@@ -844,3 +863,32 @@ async def test_me_reports_koda_limits(db, client, signup_body):
 
     staff = (await client.get("/billing/me", headers=await _operator(db, client))).json()
     assert (staff["kodaTalkMinutesPerDay"], staff["kodaWritingPerDay"]) == (None, None)
+
+
+@pytest.mark.asyncio
+async def test_a_plan_is_priced_by_three_months_and_two_discounts(db, client, signup_body):
+    await _seed_plans(db)
+    admin = await _operator(db, client)
+
+    async def shown(plan_id: str) -> dict:
+        plans = (await client.get("/billing/plans", headers=admin)).json()["plans"]
+        return next(plan for plan in plans if plan["planId"] == plan_id)["periodPrices"]
+
+    assert await shown("family") == {"3": 499, "6": 898, "12": 1597}
+    assert await shown("free") == {"3": None, "6": None, "12": None}
+
+    path = "/billing/plans/family"
+    assert (await client.patch(path, headers=admin, json={"price3Cents": 600, "discount6": 0})).status_code == 200
+    # What the operator set survives the next start of the server.
+    await _seed_plans(db)
+    assert await shown("family") == {"3": 600, "6": 1200, "12": 1920}
+    assert (await client.patch(path, headers=admin, json={"discount12": 95})).status_code in (400, 422)
+
+
+@pytest.mark.asyncio
+async def test_a_plan_from_before_the_new_prices_is_given_them_once(db):
+    old = {key: value for key, value in _shipped("family").items() if key != "planId"}
+    await db.plans.insert_one({**old, "_id": "family", "priceCents": 500})
+    await _seed_plans(db)
+    row = await plans_repo.by_id(db, "family")
+    assert (row["price3Cents"], row["discount6"], row["discount12"]) == (499, 10, 20)

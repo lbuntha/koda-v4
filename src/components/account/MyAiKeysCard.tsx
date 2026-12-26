@@ -4,10 +4,9 @@ import { ApiError, accessToken, request } from "../../lib/sync";
 import { themeSystem } from "../../lib/themeSystem";
 import { UIButton, UISectionHeader } from "../ui";
 import { UIInput } from "../ui/UIForm";
-import { VOXCPM_URL } from "../../library/voxProvider";
 import { translate } from "../../lib/i18n";
 
-type Provider = "gemini" | "openai" | "anthropic" | "vox";
+type Provider = "gemini" | "openai" | "anthropic";
 interface SavedKey {
   provider: Provider;
   last4: string;
@@ -18,11 +17,10 @@ const PROVIDERS: { id: Provider; name: string; where: string }[] = [
   { id: "gemini", name: "Gemini", where: "aistudio.google.com/apikey" },
   { id: "openai", name: "OpenAI", where: "platform.openai.com/api-keys" },
   { id: "anthropic", name: "Claude", where: "console.anthropic.com/settings/keys" },
-  { id: "vox", name: "VoxCPM", where: VOXCPM_URL + "/studio/api" },
 ];
 
 /**
- * Settings → My AI keys. A content maker's own Gemini, OpenAI, Claude or VoxCPM key:
+ * Settings → My AI keys. A Koda admin's own Gemini, OpenAI or Claude key:
  * the Studio's AI (books, quizzes, Trace, art) calls with it instead of Koda's.
  *
  * The key goes to the server once and never comes back — this card only ever
@@ -146,11 +144,7 @@ export const MyAiKeysCard: React.FC = () => {
                 </div>
               </div>
               <p className="text-xs text-muted">
-                {id === "vox" ? (
-                  <a href={where} target="_blank" rel="noopener noreferrer" className="underline">
-                    {translate("settings.aiKeys.getOne", { where: "tts.learnwithkoda.tech" })}
-                  </a>
-                ) : translate("settings.aiKeys.getOne", { where })}
+                {translate("settings.aiKeys.getOne", { where })}
               </p>
             </li>
           );

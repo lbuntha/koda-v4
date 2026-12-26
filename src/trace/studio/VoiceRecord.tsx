@@ -5,16 +5,15 @@ import { asStandardAudio, uploadClip } from "../../library/clips";
 import { say } from "../../library/voice";
 import { useRecorder } from "../../library/studio/recorder";
 import { tutorHeaders } from "../../lib/tutorApi";
-import { OPENAI_VOICES, orderedFor, type VoxVoice } from "../../library/voxApi";
+import { OPENAI_VOICES } from "../../library/openaiVoice";
 import type { TraceItem } from "../geometry/types";
 import { canUseAi } from "./autoStrokes";
 import { IconButton, inputCls } from "./ui";
 
-type Provider = "openai" | "gemini" | "vox";
+type Provider = "openai" | "gemini";
 const PROVIDERS: { id: Provider; name: string }[] = [
   { id: "openai", name: "ChatGPT" },
   { id: "gemini", name: "Gemini" },
-  { id: "vox", name: "Vox" },
 ];
 /** Gemini's voices are the library's four storytellers; the server maps each to its Gemini voice. */
 const GEMINI_VOICES = [
@@ -50,18 +49,11 @@ async function aiVoice(body: { text: string; title: string; kind: string; langua
   return res.blob();
 }
 
-async function voxVoices(): Promise<VoxVoice[]> {
-  const res = await fetch("/api/trace/voices", { headers: await tutorHeaders() });
-  const body = (await res.json().catch(() => null)) as { voices?: VoxVoice[]; error?: { message?: string } } | null;
-  if (!res.ok) throw new Error(body?.error?.message ?? "");
-  return body?.voices ?? [];
-}
-
 /**
  * What the item sounds like — a letter's name, a word — for the learner's
  * speaker button. The creator writes what is said (the title, or more:
- * "ក — ក្អែក"), then records it or has an AI voice read it (paid `trace.ai`,
- * like AI strokes), choosing ChatGPT, Gemini or Vox. Either way it is kept in
+ * "ក — ក្អែក"), then records it or has an AI voice read it (Koda admins only,
+ * like AI strokes), choosing ChatGPT or Gemini. Either way it is kept in
  * the library's clip store, so it is cached on the device and plays offline.
  *
  * One toolbar button opens it, so the toolbar stays short on a phone; there
@@ -77,15 +69,12 @@ export function VoiceRecord({ item, onVoice }: { item: TraceItem; onVoice(clipId
   const [ai, setAi] = useState(false);
   const [provider, setProviderState] = useState<Provider>(() => {
     const saved = remembered(PROVIDER_KEY);
-    return saved === "gemini" || saved === "vox" ? saved : "openai";
+    return saved === "gemini" ? saved : "openai";
   });
   const [voices, setVoices] = useState<Record<Provider, string>>(() => ({
     openai: remembered(voiceKey("openai")) ?? "marin",
     gemini: remembered(voiceKey("gemini")) ?? "lila",
-    vox: remembered(voiceKey("vox")) ?? "",
   }));
-  const [vox, setVox] = useState<VoxVoice[] | null>(null);
-  const [voxErr, setVoxErr] = useState("");
   const ref = useRef<HTMLDivElement>(null);
   const live = recorder.recording !== null;
   const language = item.script === "khmer" ? "km" : "en";
@@ -110,17 +99,7 @@ export function VoiceRecord({ item, onVoice }: { item: TraceItem; onVoice(clipId
       window.removeEventListener("keydown", close);
     };
   }, [open]);
-  // Vox's voices are fetched only when someone picks Vox: it is another service, and may be down.
-  useEffect(() => {
-    if (!open || provider !== "vox" || vox !== null) return;
-    let alive = true;
-    voxVoices()
-      .then((got) => alive && setVox(got))
-      .catch((e: unknown) => alive && setVoxErr((e instanceof Error && e.message) || t("traceStudio.voice.aiFailed")));
-    return () => { alive = false; };
-  }, [open, provider, vox, t]);
-  const voxList = orderedFor(vox ?? [], language);
-  const voice = provider === "vox" ? (voxList.some((v) => v.id === voices.vox) ? voices.vox : (voxList[0]?.id ?? "")) : voices[provider];
+  const voice = voices[provider];
 
   const setProvider = (p: Provider) => {
     setProviderState(p);
@@ -205,7 +184,7 @@ export function VoiceRecord({ item, onVoice }: { item: TraceItem; onVoice(clipId
           {ai && (
             <div className="flex flex-col gap-2 border-t border-line pt-3">
               <span className="text-xs font-semibold text-muted">{t("traceStudio.voice.aiModel")}</span>
-              <div role="radiogroup" aria-label={t("traceStudio.voice.aiModel")} className="grid grid-cols-3 gap-1 rounded-xl bg-surface-muted p-1">
+              <div role="radiogroup" aria-label={t("traceStudio.voice.aiModel")} className="grid grid-cols-2 gap-1 rounded-xl bg-surface-muted p-1">
                 {PROVIDERS.map((p) => (
                   <button
                     key={p.id}
@@ -219,13 +198,10 @@ export function VoiceRecord({ item, onVoice }: { item: TraceItem; onVoice(clipId
                   </button>
                 ))}
               </div>
-              <select aria-label={t("traceStudio.voice.aiVoice")} className={inputCls} value={voice} disabled={provider === "vox" && !voxList.length} onChange={(e) => setVoice(e.target.value)}>
+              <select aria-label={t("traceStudio.voice.aiVoice")} className={inputCls} value={voice} onChange={(e) => setVoice(e.target.value)}>
                 {provider === "openai" && OPENAI_VOICES.map((v) => <option key={v.id} value={v.id}>{v.id} · {v.tone}</option>)}
                 {provider === "gemini" && GEMINI_VOICES.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-                {provider === "vox" &&
-                  (vox === null && !voxErr ? <option value="">{t("traceStudio.voice.loadingVoices")}</option> : voxList.map((v) => <option key={v.id} value={v.id}>{v.name}</option>))}
               </select>
-              {provider === "vox" && voxErr && <p className="text-xs text-rose-600 dark:text-rose-300">{voxErr}</p>}
               <button type="button" className={quiet} disabled={busy !== "" || live || !spoken || !voice} onClick={askAi}>
                 {busy === "ai" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 {busy === "ai" ? t("traceStudio.voice.making") : t("traceStudio.voice.ai")}

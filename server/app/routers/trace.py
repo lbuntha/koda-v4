@@ -37,7 +37,6 @@ from app.repos import paintings as paintings_repo
 from app.repos import trace as trace_repo
 from app.routers.library import AudioSaved, AudioWrite, ImageWrite, store_audio, store_image
 from app.security import ownership, principal_can
-from app.services.entitlements import entitlements
 from app.topics import clean_topics
 from app.trace_verify import for_children, item_problems
 
@@ -555,18 +554,15 @@ async def item_stats(db: Db, p: CanWrite) -> dict[str, dict[str, Any]]:
 
 
 @router.get("/studio/ai")
-async def ai_allowed(db: Db, p: CanWrite) -> dict[str, Any]:
-    """May this creator ask the AI to order strokes? A paid feature (`trace.ai`); Koda admins always may.
+async def ai_allowed(p: CanWrite) -> dict[str, Any]:
+    """May this creator use the AI? Koda admins only.
 
     The Studio asks to decide what to offer, and the AI route asks before it
     spends anything — one rule, answered here.
     """
-    if _is_admin(p) or principal_can(p, "system:write"):
+    if principal_can(p, "system:write"):
         return {"allowed": True}
-    state = await entitlements(db, p.family_id, staff=False)
-    if "trace.ai" in (state.get("features") or []):
-        return {"allowed": True}
-    return {"allowed": False, "reason": "plan_required"}
+    return {"allowed": False, "reason": "admin_only"}
 
 
 # ------------------------------------------------------------------ paintings

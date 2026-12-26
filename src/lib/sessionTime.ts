@@ -185,6 +185,11 @@ export const DEFAULT_FREE_MINUTES = 15;
 export function freePlanMinutes(): number | null {
   if (Billing.current().planId !== "free") return null;
   if (Permissions.can("system:write")) return null;
+  return freeMinutesSetting();
+}
+
+/** What the owner gives the Free plan, whatever this family is on. */
+export function freeMinutesSetting(): number | null {
   const raw = System.snapshot()[FREE_MINUTES_SETTING];
   if (raw === undefined || raw === true) return DEFAULT_FREE_MINUTES;
   if (raw === false || raw === "off") return null;

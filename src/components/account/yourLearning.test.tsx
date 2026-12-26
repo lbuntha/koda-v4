@@ -43,8 +43,6 @@ vi.mock("../../lib/dailyGoal", () => ({
   },
 }));
 
-vi.mock("../../lib/useBilling", () => ({ useBilling: () => ({ ai: true }) }));
-
 vi.mock("../../lib/sync", () => ({
   useSession: () => session,
   accessToken: () => Promise.resolve("t"),

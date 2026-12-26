@@ -12,6 +12,9 @@ The rule it applies, in order:
 3. A row whose `currentPeriodEnd` has passed → the free plan.
 4. Otherwise the plan on the row.
 
+Before a family falls to the free plan it is given the free offer, when there is
+one for it (`services/free_offer.py`).
+
 With one account outside all of it: a member of staff, who has no family and
 therefore no row, and holds every feature on the strength of `system:write`.
 
@@ -29,6 +32,7 @@ from app.plan_defaults import FEATURE_IDS, FREE_PLAN, LIVE_STATUSES
 from app.repos import learners as learners_repo
 from app.repos import plans as plans_repo
 from app.repos import subscriptions as subs_repo
+from app.services import free_offer
 
 
 async def _free_plan(db: AsyncIOMotorDatabase) -> dict[str, Any]:
@@ -115,6 +119,8 @@ async def effective_plan(
         return await _free_plan(db), None
 
     row = await subs_repo.for_family(db, family_id)
+    if not is_live(row):
+        row = await free_offer.claim(db, family_id, row) or row
     if row is None:
         return await _free_plan(db), None
     if not is_live(row):

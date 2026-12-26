@@ -68,8 +68,6 @@ services:
       NODE_ENV: production
       PORT: '3001'
       API_URL: http://api:8000
-      VOX_API_URL: ${VOX_API_URL:-}
-      VOX_API_KEY: ${VOX_API_KEY:-}
       TUTOR_SERVICE_TOKEN: ${TUTOR_SERVICE_TOKEN:?set TUTOR_SERVICE_TOKEN in .env}
       # Empty: Caddy passes the voice socket through, so it opens on the page's
       # own origin. Cloud Run needed a second origin only because Firebase

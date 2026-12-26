@@ -19,16 +19,12 @@ const SETTINGS = [
   secret("ai.geminiApiKey", "Gemini", "GEMINI_API_KEY", "y2ms"),
   secret("ai.openaiApiKey", "OpenAI (ChatGPT)", "OPENAI_API_KEY", "CGoA"),
   secret("ai.anthropicApiKey", "Claude (Anthropic)", "ANTHROPIC_API_KEY", null),
-  secret("ai.voxApiKey", "Vox voices — key", "VOX_API_KEY", null),
-  secret("ai.voxApiUrl", "Vox voices — address", "VOX_API_URL", null),
   { id: "ai.pictureProvider", group: "AI defaults", label: "Book pictures", description: "", type: "text", value: "gemini", isSet: false, hint: null, options: ["gemini", "openai"] },
 ];
 const SOURCES = [
   { id: "gemini", setting: "ai.geminiApiKey", env: "GEMINI_API_KEY", source: "saved", envSet: false },
   { id: "openai", setting: "ai.openaiApiKey", env: "OPENAI_API_KEY", source: "saved", envSet: true },
   { id: "anthropic", setting: "ai.anthropicApiKey", env: "ANTHROPIC_API_KEY", source: null, envSet: false },
-  { id: "vox", setting: "ai.voxApiKey", env: "VOX_API_KEY", source: "env", envSet: true },
-  { id: "voxUrl", setting: "ai.voxApiUrl", env: "VOX_API_URL", source: "env", envSet: true },
 ];
 
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -52,7 +48,6 @@ it("says where each key comes from, including a saved key hiding the deployment'
   await waitFor(() => expect(within(openai).getByText("Overrides the deployment's OPENAI_API_KEY.")).toBeTruthy());
   expect(within(openai).getByText("Saved ····CGoA")).toBeTruthy();
   expect(within(await card("Claude (Anthropic)")).getByText("Not set")).toBeTruthy();
-  expect(within(await card("Vox voices")).getAllByText(/From the deployment/)).toHaveLength(2);
   expect(within(await card("Gemini")).queryByText("Ask Koda")).toBeNull();
 });
 

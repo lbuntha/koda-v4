@@ -81,8 +81,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
    */
   const ownLearnerId = session?.learnerId && can("learner:update") ? session.learnerId : null;
   const isDark = theme === "dark";
-  // Content makers may pay for their own Studio AI with their own key.
-  const showsAiKeys = can("content:write");
+  // AI is for Koda admins only, to make content.
+  const showsAiKeys = can("system:write");
   /*
    * The device list, which used to be a sidebar row of its own.
    *

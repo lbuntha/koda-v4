@@ -167,35 +167,6 @@ DEFAULT_SETTINGS: list[dict] = [
         "value": True,
         "order": 46,
     },
-    # ---- Pictures from a child's own photo (Trace → My pictures). Each one is
-    # ---- a paid image-model call, so a family gets a monthly allowance and
-    # ---- the operator picks the model, which is most of the cost.
-    {
-        "settingId": "paint.photoCreditsPerMonth",
-        "group": "Artwork",
-        "label": "Pictures from photos — per family per month",
-        "description": (
-            "How many photos a family on a plan with AI may turn into colouring pictures each "
-            "calendar month (UTC), shared by all their children. 0 switches it off. Uploading "
-            "a colouring page of their own is free and does not count."
-        ),
-        "type": "text",
-        "value": "30",
-        "order": 47,
-    },
-    {
-        "settingId": "paint.photoModel",
-        "group": "Artwork",
-        "label": "Pictures from photos — model",
-        "description": (
-            "Which Gemini image model draws them. Flash Lite costs about $0.034 a picture, "
-            "Flash about $0.068, Pro about $0.136 (1K pictures, list prices)."
-        ),
-        "type": "text",
-        "value": "gemini-3.1-flash-lite-image",
-        "options": ["gemini-3.1-flash-lite-image", "gemini-3.1-flash-image", "gemini-3-pro-image"],
-        "order": 48,
-    },
     # ---- Token prices, only for the Billing page's cost estimate. 0 = not set.
     {
         "settingId": "ai.cost.talkInPerM",
@@ -279,29 +250,6 @@ DEFAULT_SETTINGS: list[dict] = [
         "value": "",
         "env": "ANTHROPIC_API_KEY",
         "order": 147,
-    },
-    {
-        "settingId": "ai.voxApiKey",
-        "group": "AI providers",
-        "label": "Vox voices — key",
-        "description": "Read-aloud voices from the Vox service. Needs the address below as well.",
-        "type": "secret",
-        "value": "",
-        "env": "VOX_API_KEY",
-        "order": 148,
-    },
-    {
-        # A secret, although an address is not one: text settings go to every
-        # signed-in device, and where this deployment's voice service lives is
-        # nobody's business but the tutor server's.
-        "settingId": "ai.voxApiUrl",
-        "group": "AI providers",
-        "label": "Vox voices — address",
-        "description": "Where the Vox service answers, e.g. https://vox.example.com.",
-        "type": "secret",
-        "value": "",
-        "env": "VOX_API_URL",
-        "order": 149,
     },
     # ---- Which model does each job when nobody picks. An author's own pick
     # ---- still wins where a screen offers one.
@@ -633,6 +581,15 @@ DEFAULT_SETTINGS: list[dict] = [
         "order": 90,
     },
     {
+        "settingId": "plan.freeOffer",
+        "group": "Plans",
+        "label": "Free offer",
+        "description": "A paid plan given free for a time. Edited on the Billing page; empty means no offer.",
+        "type": "text",
+        "value": "",
+        "order": 89,
+    },
+    {
         "settingId": "world.home3d",
         "group": "Koda World",
         "label": "Koda's room is the child's Home",
@@ -924,3 +881,7 @@ def with_master_applied(values: dict) -> dict:
     return {
         key: (False if key in KODA_CAPABILITIES else value) for key, value in values.items()
     }
+
+#: Settings Koda no longer has. A database from before still holds the rows, and
+#: a stored key among them must not come back onto a screen.
+RETIRED_SETTINGS = ("ai.voxApiKey", "ai.voxApiUrl", "paint.photoCreditsPerMonth", "paint.photoModel")

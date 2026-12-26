@@ -8,9 +8,6 @@ import dotenv from "dotenv";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import { generate as generateRebus } from "./src/rebus/generate/pipeline";
 import { readBrief as readRebusBrief } from "./src/rebus/generate/prompt";
-import { LOCAL_VOX, localVoiceAccess, savedProfiles, voiceCatalog, VOICE_ID } from "./src/library/voxCatalog";
-import { voxCredentials } from "./src/library/voxProvider";
-import { voxReadinessError } from "./src/library/voxReadiness";
 import { soundVoicePrompt } from "./src/soundNames/voicePrompt";
 
 dotenv.config();
@@ -167,8 +164,6 @@ const AI_CREDENTIALS = {
   gemini: { setting: "ai.geminiApiKey", env: "GEMINI_API_KEY", name: "Gemini" },
   openai: { setting: "ai.openaiApiKey", env: "OPENAI_API_KEY", name: "OpenAI" },
   anthropic: { setting: "ai.anthropicApiKey", env: "ANTHROPIC_API_KEY", name: "Claude" },
-  vox: { setting: "ai.voxApiKey", env: "VOX_API_KEY", name: "Vox" },
-  voxUrl: { setting: "ai.voxApiUrl", env: "VOX_API_URL", name: "Vox address" },
 } as const;
 type AiCredential = keyof typeof AI_CREDENTIALS;
 
@@ -181,16 +176,13 @@ async function providerKey(which: AiCredential, authorization?: string): Promise
   return fallback ? { key: fallback, source: "env" } : {};
 }
 
-/** Providers a person can keep their own key for (Settings → My AI keys). */
-const PERSONAL_PROVIDERS = new Set<AiCredential>(["gemini", "openai", "anthropic", "vox"]);
-
 /**
  * The signed-in person's own key for a provider. `shared` says whether, without
  * one, they may fall back to Koda's key — only the Koda owner may (`ai:shared`).
  * Never throws; anything unexpected means no key and no fallback.
  */
 async function personalKey(which: AiCredential, authorization?: string): Promise<{ key?: string; shared: boolean }> {
-  if (!PERSONAL_PROVIDERS.has(which) || !authorization || !TUTOR_SERVICE_TOKEN) return { shared: false };
+  if (!authorization || !TUTOR_SERVICE_TOKEN) return { shared: false };
   try {
     const res = await fetch(`${API_URL}/v1/me/ai-keys/${which}/resolve`, {
       method: "POST",
@@ -209,8 +201,7 @@ async function personalKey(which: AiCredential, authorization?: string): Promise
 /**
  * The key for Studio AI — books, quizzes, Trace and art: the maker's own key
  * when they saved one, so their work is paid from their account, else Koda's.
- * Learner-facing AI (Ask Koda, the tutor, a family's photo pages) never comes
- * here: it is always Koda's.
+ * Only a Koda admin has a key here; families and children have no AI.
  */
 async function studioKey(which: AiCredential, authorization?: string): Promise<{ key?: string; source?: "personal" | "saved" | "env" }> {
   const own = await personalKey(which, authorization);
@@ -226,8 +217,7 @@ async function studioGeminiKey(authorization?: string): Promise<KeyLookup> {
 }
 
 /** Which personal key a Studio request will spend: fixed by the route, else the provider it asks for. */
-function studioProvider(path: string, asked: unknown): "gemini" | "openai" | "anthropic" | "vox" | undefined {
-  if (path === "/api/library/voice/vox" || (path === "/api/trace/voice" && asked === "vox")) return "vox";
+function studioProvider(path: string, asked: unknown): AiCredential | undefined {
   if (path.endsWith("/openai")) return "openai";
   if (path.endsWith("/gemini") || path === "/api/library/voice" || path.startsWith("/api/trace/stroke-order")
     || path === "/api/trace/colour-steps" || path === "/api/trace/colouring-page") return "gemini";
@@ -242,7 +232,7 @@ function studioProvider(path: string, asked: unknown): "gemini" | "openai" | "an
 const STUDIO_AI_ROUTES = new Set([
   "/api/trace/stroke-order", "/api/trace/colour-steps", "/api/trace/colouring-page", "/api/trace/voice",
   "/api/art/generate", "/api/rebus/generate",
-  "/api/library/story", "/api/library/draft", "/api/library/voice", "/api/library/voice/openai", "/api/library/voice/vox",
+  "/api/library/story", "/api/library/draft", "/api/library/voice", "/api/library/voice/openai",
   "/api/library/image/gemini", "/api/library/image/prompt", "/api/library/image/openai",
   "/api/library/match-question", "/api/library/word-notes", "/api/library/correct-question",
   "/api/path/suggest",
@@ -269,7 +259,10 @@ app.use(async (req, res, next) => {
   if (req.method !== "POST" || !STUDIO_AI_ROUTES.has(req.path) || !req.headers.authorization) return next();
   try {
     const r = await fetch(`${API_URL}/v1/me/ai-keys`, { headers: { Authorization: req.headers.authorization } });
-    // Not a content maker, or the data service is down: the route's own checks answer.
+    if (r.status === 403) {
+      return res.status(403).json({ error: { code: "ai_admin_only", message: "Only a Koda admin can use AI." } });
+    }
+    // The data service is down or the sign-in is old: the route's own checks answer.
     if (!r.ok) return next();
     const mine = (await r.json()) as { keys?: { provider: string }[]; shared?: boolean };
     // The Koda owner may use Koda's keys; everyone else only their own — no fallback.
@@ -307,7 +300,7 @@ app.use("/api/tutor", (_req, res) => {
  * The browser has already turned the guide into centre-line pieces (free, on
  * the device). This only answers the question a model is good at: which pieces
  * make one stroke, in which order, and which way each is drawn — as taught in
- * school. A paid feature (`trace.ai`); the data service decides who may ask,
+ * school. For Koda admins only; the data service decides who may ask,
  * so the Studio's button and this route cannot disagree. The browser checks the
  * answer against the pieces and repairs anything careless.
  */
@@ -320,7 +313,7 @@ const TRACE_ORDER_RULES: Record<string, string> = {
     "Drawing a picture: the big outline first, then the inner details; top to bottom, left to right; one continuous stroke wherever a child would not lift the pen.",
 };
 
-/** Whether this creator may use Trace's paid AI (`trace.ai`). Answers the refusal itself when not. */
+/** Whether this creator may use Trace's AI (Koda admins only). Answers the refusal itself when not. */
 async function traceAiAllowed(authorization: string, res: express.Response, what: string): Promise<boolean> {
   try {
     const gate = await fetch(`${API_URL}/v1/trace/studio/ai`, { headers: { Authorization: authorization } });
@@ -330,7 +323,7 @@ async function traceAiAllowed(authorization: string, res: express.Response, what
     }
     const verdict = (await gate.json()) as { allowed?: boolean };
     if (!verdict.allowed) {
-      res.status(402).json({ error: "plan_required", code: "plan_required", feature: "trace.ai", message: `${what} are part of a paid plan.` });
+      res.status(403).json({ error: { code: "ai_admin_only", message: `${what} are for Koda admins.` } });
       return false;
     }
     return true;
@@ -547,27 +540,7 @@ async function sendColouringPage(res: express.Response, ai: GoogleGenAI, photo: 
   }
 }
 
-/** The image models an operator may pick for pictures from photos (`paint.photoModel`). */
-const PHOTO_MODELS = ["gemini-3.1-flash-lite-image", "gemini-3.1-flash-image", "gemini-3-pro-image"];
-
-/**
- * One of the family's monthly pictures, taken (or given back) at the data
- * service, which counts them and checks the plan. Unlike the plan check this
- * fails closed: an allowance nobody can count is not an allowance.
- */
-async function photoCredit(authorization: string, action: "spend" | "refund"): Promise<{ ok: true } | { ok: false; status: number; body: unknown }> {
-  try {
-    const r = await fetch(`${API_URL}/v1/paint/photo-credits/${action}`, { method: "POST", headers: { Authorization: authorization } });
-    if (r.ok) return { ok: true };
-    const data = (await r.json().catch(() => ({}))) as { error?: { code?: string; message?: string } };
-    const code = data.error?.code ?? `http_${r.status}`;
-    return { ok: false, status: r.status, body: { error: { code, message: data.error?.message ?? "Pictures from photos are not available." }, code } };
-  } catch {
-    return { ok: false, status: 503, body: { error: { code: "unavailable", message: "Could not check this month's pictures. Try again in a moment." }, code: "unavailable" } };
-  }
-}
-
-/** The Studio: an author's photo redrawn as a colouring page to publish. Paid (`trace.ai`), like the other Trace AI. */
+/** The Studio: an author's photo redrawn as a colouring page to publish. For Koda admins, like the other Trace AI. */
 app.post("/api/trace/colouring-page", async (req, res) => {
   const authorization = req.headers.authorization;
   if (!authorization) {
@@ -583,35 +556,6 @@ app.post("/api/trace/colouring-page", async (req, res) => {
     return res.status(503).json({ error: { code: "no_ai_key", message: "No AI key is set up for this Koda. Ask an admin." } });
   }
   await sendColouringPage(res, ai, photo, req.body?.detail, "/api/trace/colouring-page");
-});
-
-/**
- * A child's own photo redrawn as a colouring page for them to paint. Part of
- * the family's AI plan (`ai.koda`), and counted against the family's monthly
- * allowance (`paint.photoCreditsPerMonth`): one is taken before the model is
- * called and given back if it fails. The grown-up's yes (`photoPagesEnabled`)
- * is the device's to enforce, as `aiHelpEnabled` is. Nothing is stored: the
- * photo goes to the model and only the page comes back.
- */
-app.post("/api/paint/photo-page", async (req, res) => {
-  const authorization = req.headers.authorization;
-  if (!authorization) {
-    return res.status(401).json({ error: { code: "sign_in", message: "Sign in to make a picture from a photo." } });
-  }
-  const photo = readPhoto(req.body?.image);
-  if (!photo) {
-    return res.status(400).json({ error: { code: "bad_request", message: "Send the photo as a JPG, PNG or WebP under 2 MB." } });
-  }
-  const ai = getGeminiClient(await systemApiKey(authorization));
-  if (!ai) {
-    return res.status(503).json({ error: { code: "no_ai_key", message: "No AI key is set up for this Koda. Ask an admin." } });
-  }
-  // The plan and this month's allowance, both at the data service; a picture is taken before the model is paid.
-  const credit = await photoCredit(authorization, "spend");
-  if (!credit.ok) return res.status(credit.status).json(credit.body);
-  const picked = (await systemSettings(authorization))["paint.photoModel"];
-  const model = typeof picked === "string" && PHOTO_MODELS.includes(picked) ? picked : PHOTO_MODELS[0];
-  if (!(await sendColouringPage(res, ai, photo, req.body?.detail, "/api/paint/photo-page", model))) await photoCredit(authorization, "refund");
 });
 
 /**
@@ -1081,23 +1025,6 @@ app.post("/api/library/voice", async (req, res) => {
   }
 });
 
-/* -------------------------------------------------------------------------- */
-/* Vox — a second voice for library books                                      */
-/* -------------------------------------------------------------------------- */
-
-/**
- * A self-hosted text-to-speech service (an ElevenLabs-compatible API), for the
- * voices Gemini does not have: a Khmer voice, a cloned teacher's voice.
- *
- * Both values come from the environment and nowhere else. The key is a bearer
- * credential for a service somebody is paying for, and the address is often a
- * temporary tunnel that changes — neither belongs in the code, and the browser
- * is never told either: it asks this server, which asks Vox.
- */
-/** Speech can take a while to make; a request that hangs for ever must not hold an author's screen. */
-const VOX_TIMEOUT_MS = 90_000;
-const VOX_VOICE_ID = /^[A-Za-z0-9-]{1,64}$/;
-
 /** Only an operator may make library audio, same as the Gemini voice. Answers whether to go on. */
 /** Signed in, and an operator: the one check every library-authoring route shares. */
 async function canAuthorLibrary(req: express.Request, res: express.Response): Promise<boolean> {
@@ -1119,7 +1046,7 @@ async function canAuthorLibrary(req: express.Request, res: express.Response): Pr
   }
 }
 
-/** `canAuthorLibrary`, and the switch for a *voice*: Vox and both TTS voices share it. */
+/** `canAuthorLibrary`, and the switch for a *voice*, which every voice route shares. */
 async function libraryOperatorOnly(req: express.Request, res: express.Response): Promise<boolean> {
   if (!(await canAuthorLibrary(req, res))) return false;
   if (!(await systemAllows("ai.libraryVoice", req.headers.authorization))) {
@@ -1128,101 +1055,6 @@ async function libraryOperatorOnly(req: express.Request, res: express.Response):
   }
   return true;
 }
-
-/** Vox needs an address and a key; without both there is nothing to ask. Answers them, or refuses. */
-async function voxConfig(studio: "library" | "trace", req: express.Request, res: express.Response): Promise<{ url: string; key: string } | null> {
-  const auth = req.headers.authorization;
-  if (!TUTOR_SERVICE_TOKEN) {
-    res.status(503).json({ error: { code: "no_service_token", message: "Configure the Studio service token to use saved VoxCPM keys." } });
-    return null;
-  }
-  const credentials = await voxCredentials(await personalKey("vox", auth), studio, async () => {
-    const [url, key] = await Promise.all([providerKey("voxUrl", auth), providerKey("vox", auth)]);
-    return { url: url.key, key: key.key };
-  });
-  if (!credentials) {
-    res.status(403).json({ error: { code: "own_key_required", message: "Add your VoxCPM key in Settings → My AI keys." } });
-    return null;
-  }
-  const message = await voxReadinessError(credentials.url);
-  if (!message) return credentials;
-  res.status(503).json({ error: { code: "vox_not_ready", message } });
-  return null;
-}
-
-/** The voices Vox has, trimmed to what the studio shows. */
-app.get("/api/library/voices", async (req, res) => {
-  res.set("Cache-Control", "private, no-store");
-  if (!(await libraryOperatorOnly(req, res))) return;
-  if (req.query.source === "local") {
-    if (!(await localVoiceAccess(API_URL, req.headers.authorization))) return res.json({ voices: [] });
-    try {
-      return res.json({ voices: voiceCatalog([], await savedProfiles(LOCAL_VOX), true) });
-    } catch {
-      return res.status(503).json({ error: { message: "Local saved voices are unavailable. Check VoxCPM on port 8020." } });
-    }
-  }
-  const vox = await voxConfig("library", req, res);
-  if (!vox) return;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20_000);
-  try {
-    const reply = await fetch(`${vox.url}/v1/voices`, { redirect: "error", headers: { "X-API-Key": vox.key }, signal: controller.signal });
-    if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Vox answered ${reply.status}.` } });
-    const body = (await reply.json()) as { voices?: Array<Record<string, unknown>> };
-    // /v1 includes profiles on newer servers. Merge Studio's list for older deployments.
-    const saved = await savedProfiles(vox.url, vox.key).catch(() => []);
-    const voices = voiceCatalog(body.voices ?? [], saved);
-    res.json({ voices });
-  } catch (error: any) {
-    console.error("Error in /api/library/voices:", error);
-    res.status(502).json({ error: { code: "vox_unreachable", message: error?.name === "AbortError" ? "Vox took too long to answer." : "Vox could not be reached." } });
-  } finally {
-    clearTimeout(timer);
-  }
-});
-
-/** One line read in a Vox voice. Answers the WAV itself. */
-app.post("/api/library/voice/vox", async (req, res) => {
-  const text = String(req.body?.text ?? "").trim().slice(0, 400);
-  const selected = String(req.body?.voiceId ?? "");
-  const local = selected.startsWith("local:");
-  const voiceId = local ? selected.slice(6) : selected;
-  if (!text) return res.status(400).json({ error: { code: "no_text", message: "Nothing to read." } });
-  if (!VOICE_ID.test(voiceId)) return res.status(400).json({ error: { code: "bad_voice", message: "Choose a voice." } });
-  if (!(await libraryOperatorOnly(req, res))) return;
-  let vox: { url: string; key?: string } | null;
-  if (local) {
-    if (!(await localVoiceAccess(API_URL, req.headers.authorization))) return res.sendStatus(403);
-    const message = await voxReadinessError(LOCAL_VOX);
-    if (message) return res.status(503).json({ error: { message } });
-    const profiles = await savedProfiles(LOCAL_VOX).catch(() => []);
-    if (!profiles.some((p) => p.id === voiceId)) return res.status(404).json({ error: { message: "Refresh saved voices and choose an available voice." } });
-    vox = { url: LOCAL_VOX };
-  } else {
-    vox = await voxConfig("library", req, res);
-    if (!vox) return;
-  }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), VOX_TIMEOUT_MS);
-  try {
-    const reply = await fetch(`${vox.url}/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
-      method: "POST",
-      redirect: "error", headers: { ...(vox.key ? { "X-API-Key": vox.key } : {}), "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-      signal: controller.signal,
-    });
-    if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Vox answered ${reply.status}. Try again.` } });
-    const audio = Buffer.from(await reply.arrayBuffer());
-    if (!audio.length) return res.status(502).json({ error: { code: "no_audio", message: "The voice returned no audio. Try again." } });
-    res.type(reply.headers.get("content-type") ?? "audio/wav").send(audio);
-  } catch (error: any) {
-    console.error("Error in /api/library/voice/vox:", error);
-    res.status(502).json({ error: { code: "vox_unreachable", message: error?.name === "AbortError" ? "Vox took too long. Try a shorter line." : "Vox could not be reached." } });
-  } finally {
-    clearTimeout(timer);
-  }
-});
 
 /* -------------------------------------------------------------------------- */
 /* AI photos for a book                                                        */
@@ -1467,9 +1299,9 @@ app.post("/api/library/voice/openai", async (req, res) => {
 
 /**
  * Koda Trace: an item said aloud by an AI voice, for creators who would rather
- * not record their own. The creator picks the model — ChatGPT, Gemini or Vox,
- * the same three the library uses — and may say more than the title ("ក —
- * ក្អែក"). Same paid gate as AI strokes. The Studio stores the result as an
+ * not record their own. The creator picks the model — ChatGPT or Gemini,
+ * the same two the library uses — and may say more than the title ("ក —
+ * ក្អែក"). Same admin-only gate as AI strokes. The Studio stores the result as an
  * ordinary clip, so the learner's device never calls this.
  */
 app.post("/api/trace/voice", async (req, res) => {
@@ -1479,7 +1311,7 @@ app.post("/api/trace/voice", async (req, res) => {
   const title = String(req.body?.title ?? "").trim();
   const language = req.body?.language === "km" ? "km" : "en";
   const kind = String(req.body?.kind ?? "letter").slice(0, 20);
-  const provider = ["openai", "gemini", "vox"].includes(req.body?.provider) ? (req.body.provider as "openai" | "gemini" | "vox") : "openai";
+  const provider = req.body?.provider === "gemini" ? "gemini" : "openai";
   const voice = String(req.body?.voice ?? "");
   if (!text) return res.status(400).json({ error: { code: "no_text", message: "Write what to say first." } });
   if (!(await traceAiAllowed(authorization, res, "AI voices"))) return;
@@ -1495,11 +1327,11 @@ app.post("/api/trace/voice", async (req, res) => {
   const instructions = `${how} Warmly, slowly and clearly, once. Do not translate, spell out or add anything.`;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), provider === "vox" ? VOX_TIMEOUT_MS : OPENAI_LIBRARY_TIMEOUT_MS);
-  const name = { openai: "ChatGPT", gemini: "Gemini", vox: "Vox" }[provider];
+  const timer = setTimeout(() => controller.abort(), OPENAI_LIBRARY_TIMEOUT_MS);
+  const name = { openai: "ChatGPT", gemini: "Gemini" }[provider];
   try {
     let audio: Buffer;
-    let type = "audio/wav";
+    const type = "audio/wav";
     if (provider === "gemini") {
       const ai = getGeminiClient(await studioGeminiKey(authorization));
       if (!ai) return res.status(503).json(noKey("Gemini"));
@@ -1511,19 +1343,6 @@ app.post("/api/trace/voice", async (req, res) => {
       });
       const pcm = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
       audio = pcm ? pcmWav(pcm) : Buffer.alloc(0);
-    } else if (provider === "vox") {
-      if (!VOX_VOICE_ID.test(voice)) return res.status(400).json({ error: { code: "bad_voice", message: "Choose a Vox voice." } });
-      const vox = await voxConfig("trace", req, res);
-      if (!vox) return;
-      const reply = await fetch(`${vox.url}/v1/text-to-speech/${encodeURIComponent(voice)}`, {
-        method: "POST",
-        redirect: "error", headers: { "X-API-Key": vox.key, "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-        signal: controller.signal,
-      });
-      if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Vox answered ${reply.status}. Try again.` } });
-      audio = Buffer.from(await reply.arrayBuffer());
-      type = reply.headers.get("content-type") ?? type;
     } else {
       const key = (await studioKey("openai", authorization)).key;
       if (!key) return res.status(503).json(noKey("ChatGPT"));
@@ -1552,27 +1371,6 @@ app.post("/api/trace/voice", async (req, res) => {
     res.status(502).json({ error: { code: "voice_unreachable", message: error?.name === "AbortError" ? `${name} took too long. Try again.` : `${name} could not be reached.` } });
   } finally {
     clearTimeout(timer);
-  }
-});
-
-/** Vox's voices, for a Trace creator choosing one. Same paid gate as the voice itself. */
-app.get("/api/trace/voices", async (req, res) => {
-  const authorization = req.headers.authorization;
-  if (!authorization) return res.status(401).json({ error: { code: "sign_in", message: "Sign in to use the AI voice." } });
-  if (!(await traceAiAllowed(authorization, res, "AI voices"))) return;
-  const vox = await voxConfig("trace", req, res);
-  if (!vox) return;
-  try {
-    const reply = await fetch(`${vox.url}/v1/voices`, { redirect: "error", headers: { "X-API-Key": vox.key }, signal: AbortSignal.timeout(20_000) });
-    if (!reply.ok) return res.status(502).json({ error: { code: "vox_failed", message: `Vox answered ${reply.status}.` } });
-    const body = (await reply.json()) as { voices?: Array<Record<string, unknown>> };
-    res.json({
-      voices: (body.voices ?? []).flatMap((v) =>
-        typeof v.voice_id === "string" && VOX_VOICE_ID.test(v.voice_id) ? [{ id: v.voice_id, name: String(v.name ?? v.voice_id).slice(0, 80) }] : [],
-      ),
-    });
-  } catch {
-    res.status(502).json({ error: { code: "vox_unreachable", message: "Vox could not be reached." } });
   }
 });
 
@@ -2067,8 +1865,8 @@ async function settingsAdminOnly(req: express.Request, res: express.Response): P
   }
 }
 
-/** The providers the screen shows. The Vox address rides with the Vox key. */
-const TESTED_PROVIDERS = ["gemini", "openai", "anthropic", "vox"] as const;
+/** The providers the screen shows. */
+const TESTED_PROVIDERS = ["gemini", "openai", "anthropic"] as const;
 type TestedProvider = (typeof TESTED_PROVIDERS)[number];
 
 /** Where each key the server would call with comes from — never the key itself. */
@@ -2105,14 +1903,9 @@ async function probeProvider(id: TestedProvider, authorization?: string): Promis
   } else if (id === "openai") {
     url = "https://api.openai.com/v1/models";
     headers = { Authorization: `Bearer ${found.key}` };
-  } else if (id === "anthropic") {
+  } else {
     url = "https://api.anthropic.com/v1/models?limit=1";
     headers = { "x-api-key": found.key, "anthropic-version": "2023-06-01" };
-  } else {
-    const address = (await providerKey("voxUrl", authorization)).key;
-    if (!address) return { ok: false, message: "The Vox key is set but its address is not.", source };
-    url = `${address.replace(/\/+$/, "")}/v1/voices`;
-    headers = { "X-API-Key": found.key };
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15_000);

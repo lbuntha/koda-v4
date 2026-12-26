@@ -19,7 +19,7 @@ import { ArrowLeft, Check, Copy, Share2, X } from "lucide-react";
 import { ApiError, accessToken, request, SessionAPI, useSession } from "../../lib/sync";
 import { familyChanged } from "../../lib/childrenOverview";
 import { Billing } from "../../lib/billing";
-import { useBilling } from "../../lib/useBilling";
+import { childLimitText, useBilling } from "../../lib/useBilling";
 import { FamilyPin, isWellFormed } from "../../lib/familyPin";
 import { isLearningGrade } from "../../curriculum";
 import { saveLearningGrade } from "../../lib/learningGrade";
@@ -62,7 +62,7 @@ export const markSetupSeen = (userId: string | null | undefined) => {
   }
 };
 
-export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
+export const ParentSetup: React.FC<{ onClose(): void; onOpenPlan?: () => void }> = ({ onClose, onOpenPlan }) => {
   const { t } = useT();
   const session = useSession();
   const [step, setStep] = useState<Step>("child");
@@ -81,6 +81,8 @@ export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
   const plan = useBilling();
   const atLimit = plan.learnersUsed >= plan.learnerLimit;
 
+  /* A plan bought, given or freed up since this device last asked. */
+  useEffect(() => void Billing.refresh(), []);
   useEffect(() => markSetupSeen(session?.userId), [session?.userId]);
 
   // Escape closes, as every other sheet in the app does.
@@ -226,12 +228,23 @@ export const ParentSetup: React.FC<{ onClose(): void }> = ({ onClose }) => {
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-6 sm:px-6 sm:pb-10">
         {step === "child" && atLimit && (
           <Screen
-            title={t("setup.child.title")}
-            body={t("children.atLimit", { plan: plan.planName, count: plan.learnerLimit })}
+            title={t("children.limitTitle")}
+            body={childLimitText(plan)}
             action={
-              <UIButton variant="primary" className="w-full" onClick={onClose}>
-                {t("setup.done.dashboard")}
-              </UIButton>
+              plan.planId === "free" && onOpenPlan ? (
+                <>
+                  <UIButton variant="primary" size="lg" className="w-full" onClick={() => { onClose(); onOpenPlan(); }}>
+                    {t("app.upgradePrompt.seePlans")}
+                  </UIButton>
+                  <UIButton variant="ghost" className="w-full" onClick={onClose}>
+                    {t("app.upgradePrompt.notNow")}
+                  </UIButton>
+                </>
+              ) : (
+                <UIButton variant="primary" size="lg" className="w-full" onClick={onClose}>
+                  {t("setup.done.dashboard")}
+                </UIButton>
+              )
             }
           />
         )}

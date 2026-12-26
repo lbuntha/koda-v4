@@ -1,10 +1,11 @@
 """A person's own AI keys: Settings → My AI keys.
 
-Content makers (`content:write`) can save a Gemini, OpenAI, Claude or VoxCPM key of
+AI is for Koda admins only (`system:write`), to make content they then publish:
+no family, child or content creator has it. An admin can save a Gemini, OpenAI, or Claude key of
 their own; the Studio's AI then calls with it instead of Koda's, so their
 books, quizzes, Trace and art are paid from their account. Without one, only
 the Koda owner (`ai:shared`) falls back to the key in Admin → API keys;
-everyone else must add their own before Studio AI works.
+another admin must add their own before Studio AI works.
 
 What leaves this router:
 - to the person: which providers they have a key for and its last four
@@ -29,8 +30,9 @@ from app.services import key_box
 
 router = APIRouter(prefix="/me/ai-keys", tags=["my ai keys"], dependencies=[AUTHENTICATED])
 
-Provider = Literal["gemini", "openai", "anthropic", "vox"]
-CanMake = Annotated[Principal, Depends(require("content:write"))]
+Provider = Literal["gemini", "openai", "anthropic"]
+AI_RIGHT = "system:write"
+CanMake = Annotated[Principal, Depends(require(AI_RIGHT))]
 
 
 def _id(user_id: str, provider: str) -> str:
@@ -98,13 +100,13 @@ async def resolve_key(
 ) -> dict[str, str]:
     """The caller's own key, for the app's server and nothing else (see the module notes)."""
     require_service_token(x_service_token)
-    # Only a content maker's Studio work spends their key; anyone else has none to use.
-    row = await db.user_ai_keys.find_one({"_id": _id(p.subject_id, provider)}) if principal_can(p, "content:write") else None
+    # A key saved before AI became admin-only stays unused.
+    if not principal_can(p, AI_RIGHT):
+        raise Forbidden("Only a Koda admin can use AI.", "ai_admin_only")
+    row = await db.user_ai_keys.find_one({"_id": _id(p.subject_id, provider)})
     value = key_box.unseal(row["sealed"]) if row else None
     if value:
         return {"value": value}
-    if provider == "vox" and row is not None:
-        raise Forbidden("Save your VoxCPM key again in Settings → My AI keys.", "unreadable_vox_key")
     if principal_can(p, "ai:shared"):
         # The Koda owner: the app server uses Koda's own key instead.
         raise NotFound("No personal key for this provider.", "no_personal_key")

@@ -22,7 +22,7 @@ import { activityOf, hasArt, modeOf } from "./geometry/types";
 import { ColorPlayer } from "./paint/ColorPlayer";
 import { crayonHex } from "./paint/palette";
 import { PaintingTile, PaintingViewer, usePaintings } from "./paint/MyPictures";
-import { PhotoPageMaker } from "./paint/PhotoPageMaker";
+import { OwnPageMaker } from "./paint/OwnPageMaker";
 import { PhotoPages, isPhotoPage } from "./paint/photoPages";
 import type { StepPlan } from "./progress/ladder";
 import { defaultPlan, isRecheckDue } from "./progress/ladder";
@@ -228,7 +228,7 @@ export function TracePage({ onAwardXp, canCreate = false, onGoHome, onDeepChange
           {due.map((e) => <Tile key={e.item.id} entry={e} onOpen={() => setOpen(e)} />)}
         </UICarousel>
       )}
-      <PhotoPageMaker onMade={setPhotoItem} />
+      <OwnPageMaker onMade={setPhotoItem} />
       {paintings.length > 0 && (
         <UICarousel title={t("paint.myPictures")} subtitle={t("paint.myPicturesNote")} icon={<Images className="h-5 w-5 text-indigo-600" />} count={paintings.length} {...PICTURES}>
           {paintings.map((p) => (

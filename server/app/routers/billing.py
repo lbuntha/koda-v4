@@ -19,7 +19,7 @@ request in the same place.
 """
 
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
@@ -30,7 +30,7 @@ from app.deps import AUTHENTICATED, CurrentPrincipal, Db, require
 from app.errors import Conflict, Forbidden, NotFound
 from app.models.auth import Principal
 from app.models.common import Model, now
-from app.plan_defaults import FEATURE_IDS, FREE_PLAN, PLAN_FEATURES
+from app.plan_defaults import DISCOUNT_DEFAULTS, FREE_PLAN, SOLD_FEATURE_IDS, SOLD_FEATURES, period_prices, price3_cents
 from app.repos import families as families_repo
 from app.repos import plans as plans_repo
 from app.repos import subscriptions as subs_repo
@@ -38,6 +38,7 @@ from app.repos import upgrade_requests as wants_repo
 from app.security import principal_can
 from app.services import push as push_service
 from app.services.entitlements import entitlements, is_live
+from app.services.free_offer import add_months
 
 router = APIRouter(prefix="/billing", tags=["billing"], dependencies=[AUTHENTICATED])
 
@@ -60,6 +61,12 @@ class PlanOut(Model):
     name: str
     description: str
     price_cents: int = Field(alias="priceCents")
+    price3_cents: int = Field(alias="price3Cents")
+    #: Percent less than paying three months at a time; `null` is not on sale.
+    discount6: int | None = None
+    discount12: int | None = None
+    #: Months → cents, worked out from the three above.
+    period_prices: dict[str, int | None] = Field(alias="periodPrices")
     currency: str
     learner_limit: int = Field(alias="learnerLimit")
     features: list[str]
@@ -74,6 +81,10 @@ class PlanIn(Model):
     name: str | None = Field(default=None, min_length=1, max_length=40)
     description: str | None = Field(default=None, max_length=200)
     price_cents: int | None = Field(default=None, ge=0, le=1_000_00, alias="priceCents")
+    price3_cents: int | None = Field(default=None, ge=0, le=10_000_00, alias="price3Cents")
+    # Explicit `null` is "not on sale"; an absent field is left as it is.
+    discount6: int | None = Field(default=None, ge=0, le=90)
+    discount12: int | None = Field(default=None, ge=0, le=90)
     learner_limit: int | None = Field(default=None, ge=1, le=100, alias="learnerLimit")
     features: list[str] | None = Field(default=None, max_length=50)
     order: int | None = Field(default=None, ge=0, le=1000)
@@ -108,16 +119,19 @@ class EntitlementsOut(Model):
 class UpgradeRequestOut(Model):
     plan_id: str = Field(alias="planId")
     plan_name: str = Field(alias="planName")
+    months: int | None = None
     requested_at: str = Field(alias="requestedAt")
 
 
 class UpgradeIn(Model):
     plan_id: str = Field(alias="planId")
+    months: Literal[3, 6, 12] = 3
 
 
 class PaymentOut(Model):
     reference: str = Field(validation_alias="_id")
     plan_name: str = Field(alias="planName")
+    months: int = 1
     amount_cents: int = Field(alias="amountCents", gt=0)
     currency: str
     paid_at: datetime = Field(alias="paidAt")
@@ -153,6 +167,9 @@ class SubscriptionRow(Model):
     #: behind a second call.
     wants_plan_id: str | None = Field(default=None, alias="wantsPlanId")
     wants_plan_name: str | None = Field(default=None, alias="wantsPlanName")
+    wants_months: int | None = Field(default=None, alias="wantsMonths")
+    #: Where the plan came from: "offer" was given free, not paid for.
+    source: str | None = None
     requested_at: datetime | None = Field(default=None, alias="requestedAt")
     requested_by_name: str | None = Field(default=None, alias="requestedByName")
     requested_by_email: str | None = Field(default=None, alias="requestedByEmail")
@@ -178,6 +195,10 @@ def _plan_out(row: dict[str, Any]) -> PlanOut:
         name=row.get("name", row["_id"]),
         description=row.get("description", ""),
         priceCents=int(row.get("priceCents", 0)),
+        price3Cents=price3_cents(row),
+        discount6=row.get("discount6", DISCOUNT_DEFAULTS["discount6"]),
+        discount12=row.get("discount12", DISCOUNT_DEFAULTS["discount12"]),
+        periodPrices=period_prices(row),
         currency=row.get("currency", "USD"),
         learnerLimit=int(row.get("learnerLimit", 1)),
         features=list(row.get("features", [])),
@@ -216,7 +237,7 @@ async def payment_history(
     rows = await (
         db.billing_payments.find(
             {"familyId": p.family_id, "status": {"$in": ["paid", "refunded"]}},
-            {"planName": 1, "amountCents": 1, "currency": 1, "paidAt": 1, "status": 1, "source": 1},
+            {"planName": 1, "months": 1, "amountCents": 1, "currency": 1, "paidAt": 1, "status": 1, "source": 1},
         )
         .sort([("paidAt", -1), ("_id", -1)])
         .skip((page - 1) * page_size)
@@ -247,7 +268,7 @@ async def plan_catalogue(db: Db, p: CurrentPrincipal) -> dict[str, Any]:
                 label=feature["label"],
                 description=feature["description"],
             )
-            for feature in sorted(PLAN_FEATURES, key=lambda f: f["order"])
+            for feature in sorted(SOLD_FEATURES, key=lambda f: f["order"])
         ],
     }
 
@@ -266,6 +287,7 @@ async def _want_out(db: Any, family_id: str) -> UpgradeRequestOut | None:
         # A plan deleted out from under a request still has to render, so the
         # id stands in for a name rather than blanking the card.
         planName=(plan or {}).get("name", row["planId"]),
+        months=row.get("months"),
         requestedAt=row["requestedAt"].isoformat(),
     )
 
@@ -305,10 +327,11 @@ async def request_upgrade(body: UpgradeIn, db: Db, p: CanBuy) -> dict[str, Any]:
         raise Conflict("Free is what a plan falls back to; there is nothing to ask for.", "free_plan")
 
     state = await entitlements(db, p.family_id)
-    if state["planId"] == body.plan_id:
+    # A plan that ends can be asked for again: the months are added to its end.
+    if state["planId"] == body.plan_id and not state["renewsAt"]:
         raise Conflict(f"This family is already on {plan.get('name', body.plan_id)}.", "already_on_plan")
 
-    await wants_repo.want(db, p.family_id, plan_id=body.plan_id, actor_id=p.subject_id)
+    await wants_repo.want(db, p.family_id, plan_id=body.plan_id, months=body.months, actor_id=p.subject_id)
     return {"request": await _want_out(db, p.family_id)}
 
 
@@ -325,9 +348,15 @@ async def withdraw_upgrade(db: Db, p: CanBuy) -> None:
 @router.patch("/plans/{plan_id}")
 async def edit_plan(plan_id: str, body: PlanIn, db: Db, p: CanOperate) -> PlanOut:
     patch = body.model_dump(by_alias=True, exclude_unset=True)
+    if patch.get("price3Cents", 0) is None:
+        del patch["price3Cents"]
+    if "price3Cents" in patch:
+        patch["priceCents"] = round(patch["price3Cents"] / 3)
+    elif patch.get("priceCents") is not None:
+        patch["price3Cents"] = patch["priceCents"] * 3
     if "features" in patch:
         # A plan may only promise what something enforces.
-        unknown = set(patch["features"]) - FEATURE_IDS
+        unknown = set(patch["features"]) - SOLD_FEATURE_IDS
         if unknown:
             raise Conflict(f"No such feature: {', '.join(sorted(unknown))}.", "unknown_feature")
         patch["features"] = sorted(set(patch["features"]))
@@ -352,17 +381,23 @@ async def add_plan(body: PlanCreate, db: Db, p: CanOperate) -> PlanOut:
     if await plans_repo.by_id(db, body.plan_id):
         raise Conflict("A plan with that id already exists.", "plan_exists")
     features = sorted(set(body.features or []))
-    unknown = set(features) - FEATURE_IDS
+    unknown = set(features) - SOLD_FEATURE_IDS
     if unknown:
         raise Conflict(f"No such feature: {', '.join(sorted(unknown))}.", "unknown_feature")
 
+    price = body.price3_cents if body.price3_cents is not None else (body.price_cents or 0) * 3
     await plans_repo.seed_default(
         db,
         {
             "planId": body.plan_id,
             "name": body.name or body.plan_id.title(),
             "description": body.description or "",
-            "priceCents": body.price_cents or 0,
+            "priceCents": round(price / 3),
+            "price3Cents": price,
+            **{
+                field: getattr(body, field) if field in body.model_fields_set else usual
+                for field, usual in DISCOUNT_DEFAULTS.items()
+            },
             "currency": "USD",
             "learnerLimit": body.learner_limit or 1,
             "features": features,
@@ -475,6 +510,8 @@ async def subscription_listing(
                 live=effective.get("_id", FREE_PLAN) != FREE_PLAN,
                 wantsPlanId=wants_plan_id,
                 wantsPlanName=plans.get(wants_plan_id, {}).get("name", wants_plan_id),
+                wantsMonths=want.get("months"),
+                source=row.get("source"),
                 requestedAt=want.get("requestedAt"),
                 requestedByName=requester.get("displayName"),
                 requestedByEmail=requester.get("email"),
@@ -499,7 +536,16 @@ async def grant(
     # otherwise, which is what a deployment's own account wants.
     ends: datetime | None = None
     if body.months:
-        ends = now() + timedelta(days=30 * body.months)
+        since = now()
+        want = await wants_repo.for_family(db, family_id)
+        held = await subs_repo.for_family(db, family_id)
+        if (
+            want and held and is_live(held) and held.get("currentPeriodEnd")
+            and want["planId"] == held["planId"] == body.plan_id
+        ):
+            # They asked for more of the plan they are on: it is added to what is left.
+            since = held["currentPeriodEnd"]
+        ends = add_months(since, body.months)
 
     await subs_repo.set_plan(
         db,

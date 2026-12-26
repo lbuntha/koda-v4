@@ -5,6 +5,7 @@ import { SvgMarkup, getSvgAsset, type SvgAssetId } from "../../assets/svg";
 import housePicture from "../../assets/welcome/house.webp";
 import libraryPicture from "../../assets/welcome/library.webp";
 import { calmPlayer } from "../../lib/calmSounds";
+import { offerLine, useOpenOffer } from "../../lib/freeOffer";
 import { useT } from "../../lib/i18n";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
@@ -83,7 +84,9 @@ export const LandingPage: React.FC<{
   /** A child holding the code their parent gave them. */
   onChildCode: () => void;
 }> = ({ onStart, onSignIn, onChildCode }) => {
-  const { t } = useT();
+  const { t, language } = useT();
+  const offer = useOpenOffer();
+  const promise = offer ? offerLine(offer, language) : t("landing.hero.free");
   const go = (where: () => void) => () => {
     playSound("pop");
     where();
@@ -126,7 +129,7 @@ export const LandingPage: React.FC<{
               {t("landing.start")}
               <ArrowRight aria-hidden />
             </UIButton>
-            <p className="mt-2 text-center text-sm font-semibold text-slate-600 short:hidden">{t("landing.hero.free")}</p>
+            <p className="mt-2 text-center text-sm font-semibold text-slate-600 short:hidden">{promise}</p>
             <button
               type="button"
               onClick={go(onChildCode)}
@@ -189,7 +192,7 @@ export const LandingPage: React.FC<{
               {t("landing.start")}
               <ArrowRight aria-hidden />
             </UIButton>
-            <p className="mt-2 text-sm font-semibold text-muted">{t("landing.hero.free")}</p>
+            <p className="mt-2 text-sm font-semibold text-muted">{promise}</p>
           </div>
         </section>
       </main>

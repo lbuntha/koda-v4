@@ -4,7 +4,7 @@
  *
  * Free, on the device: draw the guide as black and white, thin it to a centre
  * line, cut that into pieces, and number them in reading order. Paid
- * (`trace.ai`): show a model the pieces and let it put them in the order and
+ * (Koda admins only): show a model the pieces and let it put them in the order and
  * direction a child is taught. Either way the result is a draft the creator
  * shapes and tests — a model drafts, a person decides.
  */

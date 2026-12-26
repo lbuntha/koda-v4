@@ -56,8 +56,6 @@ export interface ChildSettingsFieldsProps {
    * gained a field.
    */
   voice?: "parent" | "self";
-  /** Whether the family's plan covers Koda's help at all. */
-  planHasAi?: boolean;
   /**
    * The child's age, for the age-band placement that is now the default.
    *
@@ -132,7 +130,6 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
   value,
   onChange,
   childName,
-  planHasAi = true,
   childAge = null,
   voice = "parent",
 }) => {
@@ -244,22 +241,6 @@ export const ChildSettingsFields: React.FC<ChildSettingsFieldsProps> = ({
             onChange({ aiHelpEnabled: !value.aiHelpEnabled });
           }}
           label={t("childSettings.help.title")}
-        />
-      </Row>
-
-      <Row
-        icon={<UIArtIcon id="kit-camera" className="h-6 w-6" />}
-        tint="text-indigo-500"
-        title={t("childSettings.photoPages.title")}
-        hint={planHasAi ? t("childSettings.photoPages.hint") : t("childSettings.photoPages.notInPlan")}
-      >
-        <UIToggle
-          checked={value.photoPagesEnabled}
-          onChange={() => {
-            playSound("pop");
-            onChange({ photoPagesEnabled: !value.photoPagesEnabled });
-          }}
-          label={t("childSettings.photoPages.title")}
         />
       </Row>
 

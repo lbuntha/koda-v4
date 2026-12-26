@@ -2,20 +2,21 @@ import { suggestedLearningGrade, type LearningGrade } from "../../curriculum";
 import { readLearningGrade, saveLearningGrade } from "../../lib/learningGrade";
 import { LearningGradeField } from "../learn/LearningGradeField";
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Check, Copy, KeyRound, LineChart, MoreVertical, Pencil, Plus, Trash2, UserRound } from "lucide-react";
+import { Check, Copy, KeyRound, LineChart, Plus, SlidersHorizontal, Trash2, UserRound } from "lucide-react";
 
 import { ApiError, accessToken, request, SessionAPI, usePermissions, useSession } from "../../lib/sync";
 import { DAILY_GOAL_DEFAULT, DailyGoalAPI } from "../../lib/dailyGoal";
 import { CHILD_SETTINGS_DEFAULTS, ChildSettingsAPI, type ChildSettings } from "../../lib/childSettings";
-import { subscribeFamilyChanged } from "../../lib/childrenOverview";
-import { useBilling } from "../../lib/useBilling";
+import { familyChanged, subscribeFamilyChanged } from "../../lib/childrenOverview";
+import { Billing } from "../../lib/billing";
+import { childLimitText, useBilling } from "../../lib/useBilling";
 import { DailyGoalField } from "./DailyGoalField";
 import { ChildSettingsFields } from "./ChildSettingsFields";
 import { FamilyPinCard } from "./FamilyPinCard";
 import { ageFromBirthYear } from "../../skills/viewer";
 import { themeSystem } from "../../lib/themeSystem";
 import { playSound } from "../../utils/audio";
-import { UIAvatar, UIBadge, UIButton, UIDialog, UIMenu, UIMenuItem, UIMenuSeparator, UIModal, UIQrCode, UIArtIcon } from "../ui";
+import { UIAvatar, UIBadge, UIButton, UIDialog, UIModal, UIQrCode, UIArtIcon } from "../ui";
 import { ChildReportPage } from "./ChildReportPage";
 import { NoAccess } from "./NoAccess";
 import { useIsCompact } from "../../lib/useBreakpoint";
@@ -203,11 +204,16 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
 
   const deleteLearner = async (learner: Learner) => {
     setBusy(`delete:${learner.id}`);
+    setError(null);
+    setNotice(null);
     try {
       const token = await accessToken();
       await request(`/learners/${learner.id}`, { method: "DELETE", token });
       setLearners((current) => current.filter((item) => item.id !== learner.id));
       setNotice(t("children.notice.removed", { name: learner.displayName }));
+      /* Home's cards, and the room on the plan, which adding a child asks about. */
+      familyChanged();
+      await Billing.refresh();
     } catch (err) {
       setError((err as ApiError).message);
     } finally {
@@ -282,19 +288,14 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
               <UIButton
                 variant="primary"
                 icon={<Plus />}
-                disabled={atLimit}
                 onClick={onAddChild}
               >
                 {t("children.add")}
               </UIButton>
-              {/*
-                * Only shown once the limit is reached, to say why the button is
-                * disabled. A parent under the limit does not need a running
-                * count of how much plan they have left.
-                */}
+              {/* Why "Add child" will show the plans instead. */}
               {atLimit && (
                 <span className="text-xs text-muted">
-                  {t("children.atLimit", { plan: plan.planName, count: plan.learnerLimit })}
+                  {childLimitText(plan)}
                 </span>
               )}
             </div>
@@ -305,7 +306,7 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
         {error && <p className={themeSystem.flash("error")}>{error}</p>}
         {notice && <p className={themeSystem.flash("success")}>{notice}</p>}
 
-        {loading ? <div className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted dark:bg-surface">{t("profile.children.loading")}</div> : learners.length === 0 ? <section className={themeSystem.card("default", "p-6 text-center")}><UIArtIcon id="menu-children" className="mx-auto block h-14 w-14" /><h2 className="mt-3 text-lg font-semibold text-ink">{t("profile.children.none")}</h2><p className="mx-auto mt-1 max-w-md text-sm text-muted">{t("children.noneNote")}</p>{canCreate && <UIButton className="mt-4" icon={<Plus />} disabled={atLimit} onClick={onAddChild}>{t("children.add")}</UIButton>}</section> : <div className="grid gap-3 sm:grid-cols-2">{learners.map((learner) => (
+        {loading ? <div className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted dark:bg-surface">{t("profile.children.loading")}</div> : learners.length === 0 ? <section className={themeSystem.card("default", "p-6 text-center")}><UIArtIcon id="menu-children" className="mx-auto block h-14 w-14" /><h2 className="mt-3 text-lg font-semibold text-ink">{t("profile.children.none")}</h2><p className="mx-auto mt-1 max-w-md text-sm text-muted">{t("children.noneNote")}</p>{canCreate && <UIButton className="mt-4" icon={<Plus />} onClick={onAddChild}>{t("children.add")}</UIButton>}</section> : <div className="grid gap-3 sm:grid-cols-2">{learners.map((learner) => (
           <article key={learner.id} className={themeSystem.card("default", "p-4")}>
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
@@ -318,58 +319,13 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {learner.hasActiveCode && <UIBadge variant="info">{t("children.codeActive")}</UIBadge>}
-                {/*
-                  * Edit and Remove live here rather than in the row below. They
-                  * are occasional, and Remove is destructive — a red button on
-                  * every card reads as a suggestion. The row keeps only what a
-                  * parent actually does day to day.
-                  */}
-                {(canUpdate || canDelete) && (
-                  <UIMenu
-                    align="end"
-                    trigger={({ toggle, isOpen }) => (
-                      <button
-                        type="button"
-                        onClick={() => { playSound("pop"); toggle(); }}
-                        aria-haspopup="menu"
-                        aria-expanded={isOpen}
-                        aria-label={t("children.moreActions", { name: learner.displayName })}
-                        className={`rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 ${isOpen ? "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100" : ""}`}
-                      >
-                        <MoreVertical className="h-5 w-5" />
-                      </button>
-                    )}
-                  >
-                    {({ close }) => (
-                      <>
-                        {canUpdate && (
-                          <UIMenuItem
-                            icon={<Pencil />}
-                            onSelect={() => { close(); edit(learner); }}
-                          >
-                            {t("profile.edit")}
-                          </UIMenuItem>
-                        )}
-                        {canUpdate && canDelete && <UIMenuSeparator />}
-                        {canDelete && (
-                          <UIMenuItem
-                            tone="danger"
-                            icon={<Trash2 />}
-                            onSelect={() => { close(); setDeleting(learner); }}
-                          >
-                            {t("children.remove")}
-                          </UIMenuItem>
-                        )}
-                      </>
-                    )}
-                  </UIMenu>
-                )}
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {canReadRecord && <UIButton variant="primary" size="sm" icon={<LineChart />} onClick={() => { playSound("pop"); onOpenReport?.(learner.id); }}>{t("children.report")}</UIButton>}
               {canSwitch && <UIButton variant="secondary" size="sm" icon={<UserRound />} isLoading={busy === `switch:${learner.id}`} onClick={() => void switchToChild(learner)}>{t("children.switch")}</UIButton>}
               <UIButton variant={canReadRecord || canSwitch ? "secondary" : "primary"} size="sm" icon={<KeyRound />} isLoading={busy === `code:${learner.id}`} onClick={() => void issueCode(learner)}>{t("profile.device.button")}</UIButton>
+              {canUpdate && <UIButton variant="secondary" size="sm" icon={<SlidersHorizontal />} onClick={() => { playSound("pop"); edit(learner); }}>{t("overview.settings")}</UIButton>}
             </div>
           </article>
         ))}</div>}
@@ -405,13 +361,14 @@ export const LearnersPage: React.FC<LearnersPageProps> = ({ reportFor = null, on
               value={settingsDraft}
               onChange={(patch) => setSettingsDraft((current) => ({ ...current, ...patch }))}
               childName={editing.displayName}
-              planHasAi={plan.ai}
               /* Read from the draft, not the saved record, so a parent filling in
                  the birth year sees the age-band placement move in the same
                  gesture rather than after a save and a reopen. */
               childAge={editing.birthYear ? ageFromBirthYear(editing.birthYear) : null}
             />
           </div>
+          {/* Last, away from everyday choices: it is rare, and it is asked about again. */}
+          {canDelete && <div className="border-t border-line pt-4"><UIButton variant="ghost" size="sm" icon={<Trash2 />} className="text-rose-700 dark:text-rose-300" onClick={() => { const learner = editing; setEditing(null); setDeleting(learner); }}>{t("children.remove")}</UIButton></div>}
         </div>}
       </UIModal>
 

@@ -38,13 +38,12 @@ interface TestResult {
 
 /**
  * One card per company, whatever feature spends the key. `fields` are the
- * settings the card edits — Vox needs an address as well as a key.
+ * settings the card edits.
  */
-const PROVIDERS: Array<{ id: "gemini" | "openai" | "anthropic" | "vox"; name: string; fields: string[]; usedBy: string[]; example: string }> = [
+const PROVIDERS: Array<{ id: "gemini" | "openai" | "anthropic"; name: string; fields: string[]; usedBy: string[]; example: string }> = [
   { id: "gemini", name: "Gemini", fields: ["ai.geminiApiKey"], usedBy: ["Question drafts", "Book pictures", "Art", "Voices"], example: "AIzaSy..." },
   { id: "openai", name: "OpenAI (ChatGPT)", fields: ["ai.openaiApiKey"], usedBy: ["Question drafts", "Book pictures", "Art", "Voices"], example: "sk-..." },
   { id: "anthropic", name: "Claude (Anthropic)", fields: ["ai.anthropicApiKey"], usedBy: ["Question drafts", "Art"], example: "sk-ant-..." },
-  { id: "vox", name: "Vox voices", fields: ["ai.voxApiUrl", "ai.voxApiKey"], usedBy: ["Voices"], example: "Paste the key" },
 ];
 
 const COMPANY: Record<string, string> = { gemini: "Gemini", openai: "OpenAI (ChatGPT)", claude: "Claude" };
@@ -204,7 +203,7 @@ export const ApiKeysPanel: React.FC = () => {
                             className="font-mono text-sm"
                             value={drafts[id] ?? ""}
                             onChange={(e) => setDrafts((d) => ({ ...d, [id]: e.target.value }))}
-                            placeholder={setting.isSet ? translate("admin.apiKeysPanel.enterANewValueToReplace") : id === "ai.voxApiUrl" ? "https://vox.example.com" : provider.example}
+                            placeholder={setting.isSet ? translate("admin.apiKeysPanel.enterANewValueToReplace") : provider.example}
                           />
                           <UIButton type="button" size="sm" isLoading={busy === id} disabled={busy !== null || !(drafts[id] ?? "").trim()} onClick={() => void write(id, drafts[id] ?? "")}>
                             {translate("admin.apiKeysPanel.save")}

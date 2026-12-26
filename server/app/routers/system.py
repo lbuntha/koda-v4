@@ -49,11 +49,12 @@ from app.push_defaults import (
 from app.repos import cleanup as cleanup_repo
 from app.repos import maintenance as maintenance_repo
 from app.repos import notify_jobs, notify_prefs, notify_schedule, push_log, push_templates, push_tokens
+from app.repos import plans as plans_repo
 from app.repos import system as system_repo
 from app.repos import users as users_repo
 from app.security.rate_limit import PUSH_TEST_PER_ACCOUNT, limiter
 from app.security.service_token import require_service_token
-from app.services import email_html, email_notify
+from app.services import email_html, email_notify, free_offer
 from app.services import push as push_service
 from app.services import tasks as task_service
 from app.settings import settings
@@ -274,6 +275,16 @@ async def update(setting_id: str, body: ValueIn, db: Db, p: CanOperate) -> Setti
             value = music.clean_scenes(value)
         except ValueError as exc:
             raise AppError(400, "bad_value", "Choose a mood, or no music, for each place.") from exc
+    elif setting_id == free_offer.SETTING:
+        try:
+            offer = free_offer.FreeOffer.model_validate_json(value)
+        except ValidationError as exc:
+            raise AppError(
+                400, "bad_value", "Choose a paid plan, 1 to 12 months, and a last day that is not before the first."
+            ) from exc
+        if not await plans_repo.by_id(db, offer.plan_id):
+            raise AppError(400, "bad_value", "That plan does not exist.")
+        value = offer.model_dump_json(by_alias=True)
     elif setting_id == "rebus.settings":
         if not isinstance(value, str) or len(value) > 2_000:
             raise AppError(400, "bad_value", "Invalid Rebus Rush settings.")

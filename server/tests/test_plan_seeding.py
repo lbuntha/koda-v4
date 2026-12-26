@@ -31,17 +31,18 @@ async def test_a_feature_added_later_reaches_a_plan_already_sold(db):
 
     row = await db.plans.find_one({"_id": "family"})
     assert created is False
-    assert set(row["features"]) == set(FAMILY["features"])
+    # The new one arrives, and AI help, no longer part of any subscription, goes.
+    assert row["features"] == ["course.premium"]
 
 
 async def test_a_feature_an_operator_removed_stays_removed(db):
     await plans_repo.seed_default(db, FAMILY)
-    await db.plans.update_one({"_id": "family"}, {"$set": {"features": ["course.premium"]}})
+    await db.plans.update_one({"_id": "family"}, {"$set": {"features": []}})
 
     await plans_repo.seed_default(db, FAMILY)
 
     row = await db.plans.find_one({"_id": "family"})
-    assert row["features"] == ["course.premium"], "an operator's removal is a decision, not drift"
+    assert row["features"] == [], "an operator's removal is a decision, not drift"
 
 
 async def test_seeding_twice_changes_nothing(db):
@@ -72,7 +73,7 @@ async def test_seed_fills_missing_koda_limits_without_overwriting(db):
 
     await plans_repo.seed_default(db, FAMILY)
     row = await db.plans.find_one({"_id": "family"})
-    assert (row["kodaTalkMinutesPerDay"], row["kodaWritingPerDay"]) == (5, 50)
+    assert (row["kodaTalkMinutesPerDay"], row["kodaWritingPerDay"]) == (0, 0)
 
     await db.plans.update_one({"_id": "family"}, {"$set": {"kodaTalkMinutesPerDay": 20}})
     await plans_repo.seed_default(db, FAMILY)

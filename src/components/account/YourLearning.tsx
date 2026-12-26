@@ -2,7 +2,6 @@ import React, { useState, useSyncExternalStore } from "react";
 
 import { ChildSettingsAPI } from "../../lib/childSettings";
 import { DailyGoalAPI } from "../../lib/dailyGoal";
-import { useBilling } from "../../lib/useBilling";
 import { ageFromBirthYear } from "../../skills/viewer";
 import { SessionAPI, accessToken, request, useSession } from "../../lib/sync";
 import { themeSystem } from "../../lib/themeSystem";
@@ -37,7 +36,6 @@ export const YourLearning: React.FC<{ learnerId: string }> = ({ learnerId }) => 
   useSyncExternalStore(ChildSettingsAPI.subscribe, ChildSettingsAPI.version);
   useSyncExternalStore(DailyGoalAPI.subscribe, DailyGoalAPI.version);
   const session = useSession();
-  const plan = useBilling();
   const l = themeSystem.list;
 
   const settings = ChildSettingsAPI.for(learnerId);
@@ -124,7 +122,6 @@ export const YourLearning: React.FC<{ learnerId: string }> = ({ learnerId }) => 
         value={settings}
         onChange={(patch) => ChildSettingsAPI.set(learnerId, patch)}
         childName={name}
-        planHasAi={plan.ai}
         childAge={age}
       />
     </section>

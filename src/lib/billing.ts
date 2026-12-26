@@ -13,6 +13,7 @@
  * have paid for.
  */
 
+import { translate } from "./i18n";
 import { ApiError, SessionAPI, accessToken, request } from "./sync";
 
 export interface Entitlements {
@@ -39,12 +40,26 @@ export interface Entitlements {
 /** Koda's AI help. The one feature that is sold today. */
 export const AI_FEATURE = "ai.koda";
 
+/** How many months a family pays for at a time. */
+export const BILLING_MONTHS = [3, 6, 12] as const;
+export type BillingMonths = (typeof BILLING_MONTHS)[number];
+
+/** "3 months", "1 year". */
+export const periodLabel = (months: number): string =>
+  months === 12 ? translate("admin.billingPeriods.year") : translate("admin.billingPeriods.months", { count: months });
+
 /** A plan as the catalogue describes it — what a family is choosing between. */
 export interface Plan {
   planId: string;
   name: string;
   description: string;
   priceCents: number;
+  /** The price of three months, in cents, and the percent off longer ones (`null` is not on sale). */
+  price3Cents: number;
+  discount6: number | null;
+  discount12: number | null;
+  /** What each length then costs, in cents; `null` is not on sale. */
+  periodPrices: Record<BillingMonths, number | null>;
   currency: string;
   learnerLimit: number;
   features: string[];
@@ -63,12 +78,14 @@ export interface Plan {
 export interface UpgradeRequest {
   planId: string;
   planName: string;
+  months: number | null;
   requestedAt: string;
 }
 
 export interface BillingPayment {
   reference: string;
   planName: string;
+  months: number;
   amountCents: number;
   currency: string;
   paidAt: string;
@@ -84,6 +101,7 @@ export interface PaymentHistory {
 export interface SandboxCheckout {
   reference: string;
   planName: string;
+  months: number;
   amountCents: number;
   currency: string;
   expiresAt: string;
@@ -288,9 +306,9 @@ export const Billing = {
     return request<SandboxCheckoutState>("/billing/checkout", { token });
   },
 
-  async startSandboxCheckout(planId: string): Promise<SandboxCheckout> {
+  async startSandboxCheckout(planId: string, months: BillingMonths): Promise<SandboxCheckout> {
     const token = await accessToken();
-    return request<SandboxCheckout>("/billing/checkout", { method: "POST", token, body: { planId } });
+    return request<SandboxCheckout>("/billing/checkout", { method: "POST", token, body: { planId, months } });
   },
 
   async checkSandboxCheckout(reference: string): Promise<SandboxCheckout> {
@@ -323,12 +341,12 @@ export const Billing = {
    * untouched until somebody grants it. Throws, unlike the read above: a
    * parent who pressed a button has to be told if it did not land.
    */
-  async requestUpgrade(planId: string): Promise<UpgradeRequest | null> {
+  async requestUpgrade(planId: string, months: BillingMonths): Promise<UpgradeRequest | null> {
     const token = await accessToken();
     const body = await request<{ request: UpgradeRequest | null }>("/billing/upgrade", {
       method: "POST",
       token,
-      body: { planId },
+      body: { planId, months },
     });
     return body.request;
   },
@@ -338,6 +356,18 @@ export const Billing = {
     const token = await accessToken();
     await request("/billing/upgrade", { method: "DELETE", token });
   },
+};
+
+/** How much less than paying three months at a time, in percent. */
+export const savingPercent = (plan: Pick<Plan, "discount6" | "discount12">, months: BillingMonths): number =>
+  (months === 6 ? plan.discount6 : months === 12 ? plan.discount12 : 0) ?? 0;
+
+/** The same sum the server does (`period_prices`), for a price still being typed. */
+export const periodPrices = (plan: Pick<Plan, "price3Cents" | "discount6" | "discount12">): Plan["periodPrices"] => {
+  const base = plan.price3Cents;
+  const less = (times: number, percent: number | null) =>
+    percent === null || !base ? null : Math.floor((base * times * (100 - percent) + 50) / 100);
+  return { 3: base || null, 6: less(2, plan.discount6), 12: less(4, plan.discount12) };
 };
 
 /** Money as a person writes it: 500 -> "$5". */

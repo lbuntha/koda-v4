@@ -10,7 +10,13 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
 from app.models.common import now
-from app.plan_defaults import EDITABLE_PLAN_FIELDS, KODA_LIMIT_DEFAULTS
+from app.plan_defaults import (
+    EDITABLE_PLAN_FIELDS,
+    KODA_LIMIT_DEFAULTS,
+    OLD_DESCRIPTIONS,
+    PRICE_DEFAULTS,
+    SOLD_FEATURE_IDS,
+)
 
 
 async def seed_default(db: AsyncIOMotorDatabase, plan: dict[str, Any]) -> bool:
@@ -35,9 +41,21 @@ async def seed_default(db: AsyncIOMotorDatabase, plan: dict[str, Any]) -> bool:
         {"$setOnInsert": {**seeded, "createdAt": now(), "updatedAt": now()}},
         upsert=True,
     )
-    await _fill_koda_limits(db, plan["planId"])
+    await _fill_once(db, plan["planId"], KODA_LIMIT_DEFAULTS.get(plan["planId"], {}))
+    await _fill_once(db, plan["planId"], PRICE_DEFAULTS.get(plan["planId"], {}))
     if result.upserted_id is not None:
         return True
+
+    # Sold before it was taken out of every subscription.
+    await db.plans.update_one(
+        {"_id": plan["planId"], "features": {"$elemMatch": {"$nin": list(SOLD_FEATURE_IDS)}}},
+        {"$pull": {"features": {"$nin": list(SOLD_FEATURE_IDS)}}},
+    )
+    if old := OLD_DESCRIPTIONS.get(plan["planId"]):
+        await db.plans.update_one(
+            {"_id": plan["planId"], "description": {"$in": old}},
+            {"$set": {"description": plan["description"]}}
+        )
 
     row = await db.plans.find_one({"_id": plan["planId"]}) or {}
     known = set(row.get("knownFeatures") or [])
@@ -53,14 +71,14 @@ async def seed_default(db: AsyncIOMotorDatabase, plan: dict[str, Any]) -> bool:
     return False
 
 
-async def _fill_koda_limits(db: AsyncIOMotorDatabase, plan_id: str) -> None:
-    """Write each daily Koda limit a row has never had; leave every other alone.
+async def _fill_once(db: AsyncIOMotorDatabase, plan_id: str, defaults: dict[str, Any]) -> None:
+    """Write each value a row has never had (Koda limits, prices); leave every other alone.
 
     Keyed on the field existing, not on its value: `None` is an operator saying
     "no limit", and putting a number back over it would quietly start charging
     a family's children for time they were promised.
     """
-    for field, value in KODA_LIMIT_DEFAULTS.get(plan_id, {}).items():
+    for field, value in defaults.items():
         await db.plans.update_one(
             {"_id": plan_id, field: {"$exists": False}}, {"$set": {field: value}}
         )

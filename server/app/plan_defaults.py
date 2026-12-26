@@ -46,6 +46,9 @@ PLAN_FEATURES: list[dict] = [
             "Koda's AI help — written answers, spoken guidance, the voice coach "
             "and reading a child's drawing."
         ),
+        # A subscription is lessons and resources, never AI (owner, 2026-12-26).
+        # Still refused where it is used, and staff keep it.
+        "sold": False,
         "order": 10,
     },
     {
@@ -58,19 +61,12 @@ PLAN_FEATURES: list[dict] = [
         ),
         "order": 20,
     },
-    {
-        "featureId": "trace.ai",
-        "label": "AI starter strokes",
-        "description": (
-            "In Trace Studio, an AI puts a letter's or picture's strokes in "
-            "writing order and direction, so a creator fixes a draft instead of "
-            "drawing every stroke. Shaping strokes by hand stays free."
-        ),
-        "order": 30,
-    },
 ]
 
 FEATURE_IDS = frozenset(feature["featureId"] for feature in PLAN_FEATURES)
+#: What a plan may include. The rest only staff hold.
+SOLD_FEATURES = [feature for feature in PLAN_FEATURES if feature.get("sold", True)]
+SOLD_FEATURE_IDS = frozenset(feature["featureId"] for feature in SOLD_FEATURES)
 
 #: What a fresh install starts with. Every number here is an operator's to change.
 DEFAULT_PLANS: list[dict] = [
@@ -90,14 +86,23 @@ DEFAULT_PLANS: list[dict] = [
     {
         "planId": "family",
         "name": "Family",
-        "description": "Up to three children, every lesson, and Koda answers.",
-        "priceCents": 500,
+        "description": "Up to three children and every lesson.",
+        "priceCents": 166,
         "currency": "USD",
         "learnerLimit": 3,
-        "features": ["ai.koda", "course.premium"],
+        "features": ["course.premium"],
         "order": 20,
     },
 ]
+
+#: Words a shipped plan no longer promises; a row still saying them gets the new ones.
+OLD_DESCRIPTIONS = {
+    "free": ["One child, and the whole course. Koda's AI help is not included."],
+    "family": [
+        "Up to three children, and Koda answers.",
+        "Up to three children, every lesson, and Koda answers.",
+    ],
+}
 
 #: What an operator may change on a plan.
 #:
@@ -109,6 +114,9 @@ EDITABLE_PLAN_FIELDS = frozenset(
         "name",
         "description",
         "priceCents",
+        "price3Cents",
+        "discount6",
+        "discount12",
         "learnerLimit",
         "features",
         "order",
@@ -123,8 +131,33 @@ EDITABLE_PLAN_FIELDS = frozenset(
 KODA_LIMIT_FIELDS = ("kodaTalkMinutesPerDay", "kodaWritingPerDay")
 KODA_LIMIT_DEFAULTS: dict[str, dict[str, int | None]] = {
     FREE_PLAN: {"kodaTalkMinutesPerDay": 0, "kodaWritingPerDay": 10},
-    "family": {"kodaTalkMinutesPerDay": 5, "kodaWritingPerDay": 50},
+    "family": {"kodaTalkMinutesPerDay": 0, "kodaWritingPerDay": 0},
 }
+
+#: What a plan costs: one price for three months, and how many percent less six
+#: months and a year are. A discount of `None` is a length not on sale. Starting
+#: values only, written once where a row has never had them.
+PRICE_DEFAULTS: dict[str, dict[str, int | None]] = {
+    "family": {"price3Cents": 499, "discount6": 10, "discount12": 20},
+}
+DISCOUNT_DEFAULTS = {"discount6": 10, "discount12": 20}
+
+
+def price3_cents(plan: dict) -> int:
+    """Three months of a plan. One from before this had only a monthly price."""
+    return int(plan.get("price3Cents", int(plan.get("priceCents", 0)) * 3))
+
+
+def period_prices(plan: dict) -> dict[str, int | None]:
+    """What each length of time costs, in cents. `None` is a length not on sale."""
+    base = price3_cents(plan)
+
+    def less(times: int, field: str) -> int | None:
+        percent = plan.get(field, DISCOUNT_DEFAULTS[field])
+        return None if percent is None or not base else (base * times * (100 - percent) + 50) // 100
+
+    return {"3": base or None, "6": less(2, "discount6"), "12": less(4, "discount12")}
+
 
 #: A subscription with one of these is being honoured, if its period still runs.
 LIVE_STATUSES = frozenset({"active", "trialing"})

@@ -350,7 +350,7 @@ export function PaintSteps({ item, onChange, history }: { item: TraceItem; onCha
             </UIButton>
             <p className={`text-xs ${suggestError ? "text-rose-700 dark:text-rose-300" : "text-muted"}`}>
               {suggestError
-                ? t(`traceStudio.paint.suggestError.${["not_a_trace_creator", "no_ai_key", "offline", "empty", "plan_required"].includes(suggestError) ? suggestError : "ai_failed"}`)
+                ? t(`traceStudio.paint.suggestError.${["not_a_trace_creator", "no_ai_key", "offline", "empty", "ai_admin_only"].includes(suggestError) ? suggestError : "ai_failed"}`)
                 : aiAllowed === false
                   ? t("traceStudio.paint.suggestNotAllowed")
                   : t("traceStudio.paint.suggestHint")}

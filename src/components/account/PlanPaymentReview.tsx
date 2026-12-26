@@ -1,14 +1,14 @@
 import { CircleHelp, QrCode, ShieldCheck } from "lucide-react";
 
-import { formatPrice, type Plan, type SandboxCheckout } from "../../lib/billing";
+import { formatPrice, periodLabel, type BillingMonths, type Plan, type SandboxCheckout } from "../../lib/billing";
 import { translate } from "../../lib/i18n";
 import { CONTACT_EMAIL } from "../legal/legalText";
 import { UIBadge } from "../ui";
 
-export function PlanPaymentReview({ plan, sandbox = false }: { plan: Plan; sandbox?: boolean }) {
-  const paid = plan.priceCents > 0;
-  const price = formatPrice(plan.priceCents, plan.currency);
-  const displayPrice = plan.currency === "USD" ? `US${price}` : price;
+export function PlanPaymentReview({ plan, months, sandbox = false }: { plan: Plan; months: BillingMonths; sandbox?: boolean }) {
+  const cents = plan.periodPrices[months] ?? 0;
+  const paid = cents > 0;
+  const price = formatPrice(cents, plan.currency);
 
   return (
     <section className="space-y-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/70 p-4 dark:border-indigo-800 dark:bg-indigo-950/30">
@@ -27,10 +27,10 @@ export function PlanPaymentReview({ plan, sandbox = false }: { plan: Plan; sandb
       <div className="flex items-start justify-between gap-3 px-1">
         <div className="min-w-0">
           <p className="koda-admin-card-title break-words">{plan.name}</p>
-          {paid && <p className="text-sm text-ink/75">{translate("admin.planPayment.accessTerms")}</p>}
+          {paid && <p className="text-sm text-ink/75">{translate("admin.planPayment.accessTerms", { period: periodLabel(months) })}</p>}
         </div>
         <div className="shrink-0 text-end">
-          <p className="koda-admin-card-title">{paid ? displayPrice : translate("admin.planCard.free")}</p>
+          <p className="koda-admin-card-title">{paid ? price : translate("admin.planCard.free")}</p>
           {paid && <p className="text-xs text-ink/75">{translate("admin.planPayment.planPrice")}</p>}
         </div>
       </div>
@@ -64,11 +64,11 @@ export function PlanPaymentReview({ plan, sandbox = false }: { plan: Plan; sandb
 }
 
 export function SandboxPaymentCode({ checkout }: { checkout: SandboxCheckout }) {
-  const price = `US${formatPrice(checkout.amountCents, checkout.currency)}`;
+  const price = formatPrice(checkout.amountCents, checkout.currency);
   return (
     <section className="mx-auto max-w-md space-y-3 text-center">
       <UIBadge variant="neutral">{translate("admin.planPayment.sandbox")}</UIBadge>
-      <h4 className="koda-admin-section-title">{checkout.planName} · {price}</h4>
+      <h4 className="koda-admin-section-title">{checkout.planName} · {periodLabel(checkout.months)} · {price}</h4>
       {checkout.qrImage ? (
         <>
           <p className="text-sm text-ink/75">{translate("admin.planPayment.scanSandboxQr")}</p>
