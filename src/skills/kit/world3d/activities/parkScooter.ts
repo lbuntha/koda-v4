@@ -79,7 +79,8 @@ export async function parkScooter(env: ActivityEnv, rider: Rider, place: Parking
 
 /**
  * Take the scooter that waits at `place`: walk up beside it, helmet on, kickstand
- * up, back it out of the stand, and hop on. False when the trip was given up.
+ * up, back it out of the stand, and hop on. False when the trip was given up, or
+ * there is no way to it.
  */
 export async function takeScooter(env: ActivityEnv, rider: Rider, place: ParkingPlace, inStand: boolean): Promise<boolean> {
   const { actor } = env;
@@ -87,8 +88,10 @@ export async function takeScooter(env: ActivityEnv, rider: Rider, place: Parking
   const side = riding.beside(place);
   /* Into the stand from its open end. */
   const way = inStand ? riding.beside(gateOf(place)) : side;
-  if (from(env, side) > 0.3) await walkAround(env, ground(way));
-  if (!live(env)) return false;
+  if (from(env, side) > 0.3) {
+    await walkAround(env, ground(way));
+    if (!live(env) || Math.min(from(env, way), from(env, side)) > NEAR) return false;
+  }
   if (from(env, side) > 0.1 && !(await step(env, () => actor.walkTo(ground(side, actor.pose().y), SLOW)))) return false;
   await actor.face(place.yaw);
   if (!live(env)) return false;

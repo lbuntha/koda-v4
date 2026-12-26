@@ -63,8 +63,10 @@ export interface Riding {
   at(): ParkingPlace;
   /** Where a grip of the handlebar is (side -1 or 1), in the place's own measures. */
   grip(side: number, out: Vector3): Vector3;
-  /** Before getting on: where the scooter waits. Where it stands already if that is close, else in the stand, else beside Koda. */
-  wait(koda: ParkingPlace, stand: ParkingPlace | null): ParkingPlace;
+  /** Before getting on: where the scooter waits. Where it stands already if that is within `reach`, else in the stand, else beside Koda. */
+  wait(koda: ParkingPlace, stand: ParkingPlace | null, reach?: number): ParkingPlace;
+  /** Put it in this place by itself, on its kickstand. */
+  stand(place: ParkingPlace): void;
   /** Where Koda stands to hold a scooter that is at `place`, facing the same way. */
   beside(place: ParkingPlace): { x: number; z: number };
   /** Where Koda's feet go on the deck of a scooter at `place`. */
@@ -157,9 +159,10 @@ export function createRiding(three: typeof import("three"), parent: Object3D, av
     standing: scooter.standing,
     at: scooter.at,
     grip: scooter.grip,
-    wait(koda, stand) {
+    stand: scooter.stand,
+    wait(koda, stand, reach = CLOSE) {
       const now = scooter.standing();
-      if (now && Math.hypot(now.x - koda.x, now.z - koda.z) < CLOSE) return now;
+      if (now && Math.hypot(now.x - koda.x, now.z - koda.z) < reach) return now;
       measure();
       const place = stand ?? { x: koda.x + Math.cos(koda.yaw) * 1.1, z: koda.z - Math.sin(koda.yaw) * 1.1, yaw: koda.yaw };
       scooter.stand(place);

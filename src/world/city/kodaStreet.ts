@@ -59,7 +59,7 @@ const places: readonly (Omit<CityLayout["buildings"][number], "at" | "entrance">
   { id: "school", activity: "school", style: "school", size: { w: 14, h: 5.4, d: 6 }, wall: "#fde7c8", roof: "#8b5cf6" },
   { id: "library", activity: "library", style: "library", size: { w: 13.4, h: 8.4, d: 6 }, wall: "#fde2c4", roof: "#7c3aed" },
   { id: "art", activity: "art", style: "studio", size: { w: 9.5, h: 4.6, d: 6.5 }, wall: "#ffe4d6", roof: "#f97316" },
-  { id: "shop", activity: "shop", style: "market", size: { w: 15, h: 7, d: 6 }, wall: "#ffecd4", roof: "#137c79" },
+  { id: "shop", activity: "shop", style: "market", size: { w: 18, h: 10.2, d: 7 }, wall: "#fdf3ea", roof: "#137c79" },
   { id: "home", activity: "home", style: "house", size: { w: 4.8, h: 3.45, d: 4.2 }, wall: "#fde9cf", roof: "#7c3aed", waitingOffset: 1.65 },
   { id: "adventure", activity: "adventure", style: "forest", size: { w: 14, h: 8.5, d: 9 }, wall: "#7a5236", roof: "#3f9560" },
   { id: "science", activity: "science", style: "lab", size: { w: 11.5, h: 5.6, d: 7 }, wall: "#e0f2fe", roof: "#0ea5e9" },

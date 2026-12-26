@@ -33,6 +33,7 @@ import { FriendsHereList } from "../company/FriendsHereList";
 import { useFriendsHere } from "../company/friendsHere";
 import { useGreeting } from "../company/useGreeting";
 import { DEPARTMENT_TINT, standsOf } from "./departments";
+import { useShopPosters } from "./useShopPosters";
 import { useShopMusic } from "./useShopMusic";
 import { buildShopRoom, type ShopRoomHandle, type Stock } from "./shopRoom";
 
@@ -107,6 +108,10 @@ export function ShopRoomPage({ learner, onBack, onRide, onMore, onLearn, online,
     [stockKey],
   );
   useEffect(() => room.current?.setStock(stock), [stock]);
+  /* The street shows the first ones; in here hang the others. */
+  const [sign, ...goods] = useShopPosters();
+  const posters = useMemo(() => [sign, ...goods.slice(-2)], [JSON.stringify([sign, goods])]);
+  useEffect(() => room.current?.setPosters(posters), [posters]);
   useEffect(() => room.current?.visit(at), [at]);
   const lifted = at && selected?.kind === at ? selected.id : null;
   useEffect(() => room.current?.show(lifted), [lifted]);
@@ -262,6 +267,7 @@ export function ShopRoomPage({ learner, onBack, onRide, onMore, onLearn, online,
                 handle.onWhole = setWhole;
                 handle.setFriends(friends, greeting);
                 handle.setStock(stock);
+                handle.setPosters(posters);
                 handle.visit(at);
                 handle.show(lifted);
               }} />

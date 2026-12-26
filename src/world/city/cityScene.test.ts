@@ -14,6 +14,7 @@ import { closest } from "../../skills/kit/world3d/activities/route";
 import { roadRoute } from "../../skills/kit/world3d/activities/roads";
 import { createMotions } from "../../skills/kit/world3d/motion/motions";
 import { createReactions } from "../../skills/kit/world3d/motion/reactions";
+import { objectPickId } from "../../skills/kit/world3d/objects/publicObjects";
 import type { PlaceContext } from "../../skills/kit/world3d/World3D";
 import { buildCity, type CityOptions } from "./cityScene";
 import { HOUSE_LOOKS } from "../house/looks";
@@ -92,17 +93,20 @@ describe("Koda City scene", () => {
     }
   });
 
-  it.each([true, false])("plays the shop door opening and closing as Koda goes in, motion=%s", async motion => {
+  it.each([true, false])("opens the shop door as Koda comes up and shuts it once Koda is in, motion=%s", async motion => {
     const sounds = citySounds();
     const { city: c } = city(motion, { layout: classic, visitors: [], sounds });
     try {
       await play(c, c.arrived);
-      await play(c, c.walkTo("shop"));
       sounds.play.mockClear();
+      const swung = () => sounds.play.mock.calls.filter(([id]) => id === "door" || id === "doorClose");
+      await play(c, c.walkTo("shop"));
+      /* An automatic door: it is open before Koda asks to go in. */
+      expect(swung()).toHaveLength(motion ? 1 : 0);
       const entering = c.goIn("shop");
       expect(await play(c, entering)).toBe(true);
       expect(await entering).toBe("in");
-      const swings = sounds.play.mock.calls.filter(([id]) => id === "door" || id === "doorClose");
+      const swings = swung();
       expect(swings.map(([id]) => id)).toEqual(["door", "doorClose"]);
       expect(swings[0][1]).toEqual(swings[1][1]);
     } finally {
@@ -125,12 +129,11 @@ describe("Koda City scene", () => {
     }
   });
 
-  it("turns the street lights red for Koda and reopens the road after the walk", async () => {
+  it("gives cars and people their turns, with a sound where Koda crosses", async () => {
     const sounds = citySounds();
     const { city: c, ctx } = city(true, { layout: classic, visitors: [], sounds });
     try {
       const lights = ctx.scene.getObjectByName("city-traffic-lights") as three.InstancedMesh;
-      const initial = lights.instanceColor!.array.slice();
       const version = lights.instanceColor!.version;
       /* Into the plaza over its road, then across it. */
       c.tapGround({ x: 0, y: 0, z: 5 });
@@ -149,8 +152,6 @@ describe("Koda City scene", () => {
         expect(sounds.play.mock.calls.filter(([id]) => id === "crossing").length).toBeLessThanOrEqual(1);
       }
       expect(lights.instanceColor!.version).toBeGreaterThan(version);
-      for (let i = 0; i < 180; i++) c.update(1 / 60, i / 60);
-      expect(lights.instanceColor!.array).toEqual(initial);
     } finally {
       c.dispose();
     }
@@ -1095,6 +1096,85 @@ it("walks to the waiting scooter before riding, and leaves it standing when gett
   c.dispose();
 });
 
+it.each([true, false])("keeps the child's one scooter in the stand at home until it is ridden (motion %s)", (motion) => {
+  const { city: c, ctx } = city(motion, { from: "shop", visitors: [] });
+  const scooters = () => {
+    const found: three.Object3D[] = [];
+    ctx.scene.traverse((o) => { if (o.name === "scooter") found.push(o); });
+    return found;
+  };
+  const run = () => { for (let i = 0; i < 60; i++) c.update(1 / 60, i / 60); };
+  run();
+  expect(scooters()).toHaveLength(0);
+  const home = doorFront(CITY_PLACES.find((p) => p.id === "home")!, 0);
+  for (const tone of ["#0284c7", "#e11d48"]) {
+    c.setScooter(tone);
+    run();
+    expect(scooters()).toHaveLength(1);
+    const [own] = scooters();
+    expect(own.visible).toBe(true);
+    expect(Math.hypot(own.position.x - home.x, own.position.z - home.z)).toBeLessThan(9);
+  }
+  c.setScooter(null);
+  expect(scooters()).toHaveLength(0);
+  c.dispose();
+});
+
+it.each(["a place", "a sign"])("walks back to the scooter when the child asks for it on the way to %s, then rides on to where Koda was going", async (goal) => {
+  const { city: c, avatar, ctx } = city(true, { from: "home", visitors: [] });
+  const run = async (frames: number, until: () => boolean = () => false) => {
+    for (let i = 0; i < frames && !until(); i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+  };
+  c.setScooter("#0284c7");
+  await play(c, c.arrived);
+  const own = ctx.scene.getObjectByName("scooter")!, home = own.position.clone();
+  const away = () => avatar.root.position.distanceTo(home);
+  let there: unknown;
+  const signs = c.objects!.filter((o) => o.stand && Math.hypot(o.at.x - home.x, o.at.z - home.z) > 25);
+  if (goal === "a sign") void c.lookAt!(objectPickId(signs[0])).then((ok) => (there = ok && "there"));
+  else void c.walkTo("shop").then((status) => (there = status));
+  await run(3000, () => away() > 14);
+  expect(there).toBeUndefined();
+  c.setRiding("#0284c7", true);
+  /* It waits where it is; Koda comes to it. */
+  await run(3000, () => away() < 1.5);
+  expect(own.position.distanceTo(home)).toBeLessThan(0.3);
+  await run(9000, () => there !== undefined);
+  expect(there).toBe("there");
+  expect(own.position.distanceTo(avatar.root.position)).toBeLessThan(9);
+  expect(own.position.distanceTo(home)).toBeGreaterThan(9);
+  c.dispose();
+});
+
+it("remembers where the scooter was left when the City is drawn again", async () => {
+  const left = vi.fn();
+  const { city: c, ctx, avatar } = city(true, { from: "library", visitors: [], scooterAt: "library", onScooterAt: left });
+  const run = async (frames: number, until: () => boolean) => {
+    for (let i = 0; i < frames && !until(); i++) {
+      c.update(1 / 60, i / 60);
+      await Promise.resolve();
+    }
+  };
+  c.setScooter("#0284c7");
+  for (let i = 0; i < 60; i++) c.update(1 / 60, i / 60);
+  const own = ctx.scene.getObjectByName("scooter")!, door = doorFront(CITY_PLACES.find((p) => p.id === "library")!, 0);
+  expect(own.visible).toBe(true);
+  expect(Math.hypot(own.position.x - door.x, own.position.z - door.z)).toBeLessThan(9);
+  expect(left).not.toHaveBeenCalled();
+  /* Koda comes out, stays there, and gets on the one that waits. */
+  const waits = own.position.clone();
+  c.setRiding("#0284c7");
+  expect(await play(c, c.arrived)).toBe(true);
+  expect(Math.hypot(avatar.root.position.x - door.x, avatar.root.position.z - door.z)).toBeLessThan(6);
+  expect(own.position.distanceTo(waits)).toBeLessThan(0.3);
+  await run(1200, () => (avatar.setPose.mock.calls.at(-1)![0].jump ?? 0) > 0.16);
+  expect(own.position.distanceTo(waits)).toBeLessThan(3);
+  c.dispose();
+});
+
 it("rides a scooter: quicker, standing still on the deck, and parked by the door before going in", async () => {
   const time = async (ride: boolean) => {
     const { city: c, avatar, ctx } = city(true, { from: "home", visitors: [] });
@@ -1140,7 +1220,9 @@ it("rides a scooter: quicker, standing still on the deck, and parked by the door
   expect(Math.hypot(wheels.scooter!.position.x - door.x, wheels.scooter!.position.z - door.z)).toBeLessThan(9);
   wheels.c.setRiding(null);
   for (let i = 0; i < 60; i++) wheels.c.update(1 / 60, i / 60);
-  expect(wheels.scooter!.visible).toBe(false);
+  /* On foot again: it stays where Koda left it. */
+  expect(wheels.scooter!.visible).toBe(true);
+  expect(wheels.scooter!.position.distanceTo(parked)).toBeLessThan(0.2);
   wheels.c.dispose();
 });
 

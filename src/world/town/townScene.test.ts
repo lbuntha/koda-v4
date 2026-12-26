@@ -174,6 +174,31 @@ describe("one world", () => {
     town.dispose();
   }, 40000);
 
+  it("has the scooter parked at home when the child jumps back to the house from far away", async () => {
+    const { town, scene, at, run } = stand();
+    town.look("city");
+    await run(0.3);
+    town.city.setRiding("#0284c7");
+    let there: unknown;
+    void town.city.walkTo("library").then((v) => (there = v));
+    await run(60, () => there !== undefined);
+    expect(there).toBe("there");
+    const home = houseSpot(CITY_PLACES.find((p) => p.id === "home")!);
+    const scooter = scene.getObjectByName("scooter")!;
+    const fromHome = () => Math.hypot(scooter.position.x - home.x, scooter.position.z - home.z);
+    expect(fromHome()).toBeGreaterThan(20);
+    town.look("house");
+    town.house.settle();
+    await run(0.2);
+    const waits = scooter.position.clone();
+    expect(fromHome()).toBeLessThan(12);
+    /* Koda walks the last steps; nobody rides from the stand to the door. */
+    await run(10);
+    expect(scooter.position.distanceTo(waits)).toBeLessThan(0.1);
+    expect(Math.hypot(at().x - home.x, at().z - home.z)).toBeLessThan(9);
+    town.dispose();
+  }, 40000);
+
   it("goes in by the front door, looks at a room, and comes out again to walk on", async () => {
     const { town, at, run } = stand(["bedroom", "living"]);
     town.look("house");

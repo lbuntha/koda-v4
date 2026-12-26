@@ -2,6 +2,7 @@ import type { Group } from "three";
 import type { CityBuilding } from "./cityLayout";
 import type { CityKit } from "./cityKit";
 import { buildParts, type Parts } from "./buildParts";
+import { MALL_GLASS, mallEntrance, mallLobby, shopLook } from "../shop/mallFront";
 import { banner, bookStack, bookWindow, flowerHedge, gardenBench, openBook, portico } from "./facade";
 
 /**
@@ -92,46 +93,78 @@ const library: Look = (p, { size: { w, h, d }, wall, roof }, { block }) => {
   }
 };
 
-/** A mall: two floors of glass, a round corner tower, canopies, bags on the roof. */
-const market: Look = (p, { size: { w, h, d }, wall, roof }, { door }) => {
-  const floor = h / 2;
-  p.box(wall, 0, h / 2, -0.15, w, h, d - 0.3);
-  p.box(STONE, 0, 0.12, 0, w + 0.3, 0.24, d + 0.3);
-  p.box(roof, 0, floor, 0, w + 0.5, 0.36, d + 0.5);
-  p.box(roof, 0, h + 0.1, 0, w + 0.4, 0.5, d + 0.4);
-  /* Shop windows with goods; the upper floor is all glass. */
+/**
+ * A mega mall: three floors, a glass hall in the middle under a round glass
+ * roof, a shop window for every bay of the ground floor, and bare walls above
+ * for the posters of what is sold (`mallPosterSpots`). Bags on the roof.
+ */
+const market: Look = (p, { size: { w, h, d } }, { door, block }) => {
+  const floor = h / 3, front = d / 2, hall = 6.4, wing = (w - hall) / 2;
   const goods = ["#f472b6", "#38bdf8", "#a78bfa", "#34d399", "#fb7185", "#818cf8"];
-  const bay = 2.2, n = Math.floor((w - 1) / (bay + 0.16));
-  for (let i = 0; i < n; i++) {
-    const x = (i - (n - 1) / 2) * (bay + 0.16);
-    p.light("#d7f0f7", x, floor * 1.52, d / 2 + 0.02, bay, floor * 0.62, 0.06);
-    p.ball(goods[(i + 3) % 6], x - 0.5, floor * 1.4, d / 2 + 0.06, 0.55, 0.7, 0.1);
-    p.box(goods[(i + 1) % 6], x + 0.45, floor * 1.36, d / 2 + 0.06, 0.6, 0.75, 0.08);
-    if (Math.abs(x) < door.w / 2 + bay / 2) continue;
-    p.light("#d7f0f7", x, floor * 0.5, d / 2 + 0.02, bay, floor * 0.68, 0.06);
-    for (const [k, dx] of [[0, -0.65], [1, 0], [2, 0.65]] as const) {
-      const high = 0.5 + ((i + k) % 3) * 0.28;
-      p.box(goods[(i * 2 + k) % 6], x + dx, 0.55 + high / 2, d / 2 + 0.07, 0.48, high, 0.08);
-      p.ball(goods[(i * 2 + k + 2) % 6], x + dx, 0.72 + high, d / 2 + 0.07, 0.32, 0.32, 0.08);
+  const { wall, sides, trim: roof } = shopLook(), GLASS = MALL_GLASS;
+  p.box(sides, 0, h / 2, 0, w, h, d);
+  p.box(roof, 0, floor, 0, w + 0.4, 0.3, d + 0.4);
+  p.box(roof, 0, h + 0.08, 0, w + 0.5, 0.46, d + 0.5);
+  for (const s of [-1, 1]) {
+    const mid = s * (hall / 2 + wing / 2);
+    p.box(wall, mid, h / 2, 0, wing, h, d + 0.04);
+    p.box(STONE, mid, 0.12, 0, wing + 0.1, 0.24, d + 0.3);
+    /* Ground floor: shop windows with goods, each under its own striped awning. */
+    for (const [k, dx] of [[0, -wing / 4], [1, wing / 4]] as const) {
+      const x = mid + dx, bay = wing / 2 - 0.5, seed = k + (s > 0 ? 2 : 0);
+      p.box(TRIM, x, floor * 0.46, front + 0.02, bay + 0.2, floor * 0.7 + 0.2, 0.08);
+      p.light(GLASS, x, floor * 0.46, front + 0.05, bay, floor * 0.7, 0.06);
+      for (const [n, at] of [-0.32, 0, 0.32].entries()) {
+        const high = 0.5 + ((seed + n) % 3) * 0.26;
+        p.box(goods[(seed * 2 + n) % 6], x + at * bay, 0.5 + high / 2, front + 0.1, 0.5, high, 0.08);
+        p.ball(goods[(seed * 2 + n + 2) % 6], x + at * bay, 0.66 + high, front + 0.1, 0.34, 0.34, 0.08);
+      }
+      const stripes = 6, tone = goods[(seed + 1) % 6];
+      for (let i = 0; i < stripes; i++) p.box(i % 2 ? TRIM : tone, x + ((i + 0.5) / stripes - 0.5) * (bay + 0.3), floor - 0.36, front + 0.5, (bay + 0.3) / stripes, 0.07, 1.05, { rx: 0.32 });
     }
-    for (let s = 0; s < 6; s++) p.box(s % 2 ? TRIM : "#ef8558", x - bay / 2 + (s + 0.5) * (bay / 6), floor - 0.42, d / 2 + 0.55, bay / 6, 0.07, 1.15, { rx: 0.32 });
+    /* High windows under the roof, and a flower bed at the outer end: scooters park by the door. */
+    p.light(GLASS, mid, h - 1.1, front + 0.03, wing - 0.7, 1.3, 0.08);
+    for (let i = -2; i <= 2; i++) p.box(TRIM, mid + i * (wing / 5), h - 1.1, front + 0.08, 0.1, 1.3, 0.06);
+    flowerHedge(p, mid + (s > 0 ? 0 : 0.3 - wing / 2), mid + (s > 0 ? wing / 2 - 0.3 : 0), front + 0.42, LEAF, ["#fb7185", "#ffffff", "#c084fc"]);
+    /* Glass along the ground floor of the sides. */
+    for (const z of [-d / 4, d / 4]) p.light(GLASS, s * (w / 2 + 0.03), floor * 0.46, z, 0.08, floor * 0.6, d / 2 - 0.6);
   }
-  /* The entrance: a tall glass bay. */
-  p.box(roof, 0, floor + 0.35, d / 2 + 0.55, door.w + 2.2, 0.34, 1.4);
-  for (const s of [-1, 1]) p.tube(TRIM, s * (door.w / 2 + 0.85), floor / 2, d / 2 + 1.05, 0.2, floor, 0.2);
-  /* The round tower on the corner. */
-  const tx = -w / 2 + 0.4, tz = d / 2 - 0.5, th = h + 1.7;
-  p.tube(wall, tx, th / 2, tz, 3.2, th, 3.2);
-  for (const y of [floor * 0.5, floor * 1.5]) p.tube("#9fdceb", tx, y, tz, 3.28, floor * 0.6, 3.28);
-  p.tube(roof, tx, floor, tz, 3.5, 0.3, 3.5);
-  p.tube(roof, tx, th, tz, 3.6, 0.34, 3.6);
-  p.light("#fbcfe8", tx, th + 0.75, tz, 1.1, 1.1, 1.1, "ball");
+  /* The hall stands out over the door, on four columns: tall glass in a white grid, a round arch on top. */
+  const out = front + 1.2, sill = floor + 0.15, top = h + 0.6, glass = top - sill;
+  /* The name hangs under this window, right over the door (`mallPosterSpots`). */
+  const pane = { y: h * 0.79, h: h * 0.36 };
+  p.box(wall, 0, sill + glass / 2, front + 0.55, hall, glass, 1.2);
+  p.arch(wall, 0, top, front + 0.2, hall, hall * 0.42, 1.9);
+  p.light(GLASS, 0, top + 0.05, out, hall - 0.8, hall * 0.34, 0.1, "arch");
+  p.light(GLASS, 0, pane.y, out, hall - 0.8, pane.h, 0.1);
+  for (let i = -2; i <= 2; i++) p.box(TRIM, i * ((hall - 0.8) / 4), pane.y, out + 0.05, 0.1, pane.h, 0.08);
+  p.box(TRIM, 0, pane.y, out + 0.05, hall - 0.8, 0.1, 0.08);
+  /* The mall's mark in the arch: a shopping bag with Koda's smile. */
+  const mark = top + 1.02, face = out + 0.2;
+  p.box("#7c3aed", 0, mark, out + 0.1, 1.5, 1.35, 0.16);
+  for (const s of [-1, 1]) {
+    p.box("#5b21b6", s * 0.34, mark + 0.86, out + 0.1, 0.1, 0.4, 0.1);
+    p.ball(TRIM, s * 0.3, mark + 0.16, face, 0.22, 0.28, 0.08);
+    p.box(TRIM, s * 0.21, mark - 0.24, face, 0.3, 0.1, 0.06, { rz: s * 0.6 });
+  }
+  p.box("#5b21b6", 0, mark + 1.05, out + 0.1, 0.78, 0.1, 0.1);
+  p.box(TRIM, 0, mark - 0.31, face, 0.24, 0.1, 0.06);
+  for (const c of mallEntrance(p, { z: front, hall, sill, door, roof })) block?.(c.x, c.z, 0.2);
+  mallLobby(p, front, door);
+  /* A round glass roof over the hall behind it. */
+  p.tube(TRIM, 0, h + 0.5, -0.9, 4.6, 0.6, 4.6);
+  p.light("#c4ecf6", 0, h + 0.75, -0.9, 4.3, 3.9, 4.3, "ball");
+  for (const [x, color] of [[-8.7, "#f472b6"], [-3.6, "#8b5cf6"], [3.6, "#38bdf8"], [8.7, "#34d399"]] as const) {
+    p.tube(TRIM, x, h + 1.4, front - 0.3, 0.09, 2.4, 0.09);
+    p.box(color, x + 0.45, h + 2.3, front - 0.3, 0.85, 0.52, 0.05);
+  }
   /* Shopping bags, as tall as Koda. */
-  for (const [x, color, s] of [[2.2, "#f472b6", 1], [4, "#8b5cf6", 1.25]] as const) {
-    p.box(color, x, h + 0.35 + 0.85 * s, 0.6, 1.4 * s, 1.7 * s, 0.8 * s);
-    p.box(TRIM, x, h + 0.35 + 0.8 * s, 0.61 + 0.4 * s, 0.6 * s, 0.6 * s, 0.04);
-    for (const side of [-1, 1]) p.box(DARK, x + side * 0.32 * s, h + 0.35 + 1.95 * s, 0.6, 0.08, 0.6 * s, 0.08);
-    p.box(DARK, x, h + 0.35 + 2.25 * s, 0.6, 0.72 * s, 0.08, 0.08);
+  for (const [x, color, s] of [[-6.9, "#8b5cf6", 1.15], [-4.9, "#38bdf8", 0.85], [5, "#f472b6", 1.25], [7.1, "#34d399", 0.9]] as const) {
+    const y = h + 0.3;
+    p.box(color, x, y + 0.85 * s, 0.9, 1.4 * s, 1.7 * s, 0.8 * s);
+    p.box(TRIM, x, y + 0.8 * s, 0.91 + 0.4 * s, 0.6 * s, 0.6 * s, 0.04);
+    for (const side of [-1, 1]) p.box(DARK, x + side * 0.32 * s, y + 1.95 * s, 0.9, 0.08, 0.6 * s, 0.08);
+    p.box(DARK, x, y + 2.25 * s, 0.9, 0.72 * s, 0.08, 0.08);
   }
 };
 

@@ -16,6 +16,7 @@ import type { HouseRoomId } from "../../lib/houseParts";
 import { createRoomKit } from "../../skills/kit/world3d/house/roomKit";
 import type { HouseLook } from "../house/looks";
 import { houseShape, ROOM_D, ROOM_H, ROOM_W } from "../house/rooms";
+import { MALL_DOOR, shopLook } from "../shop/mallFront";
 import { createHouseKit, FRONT_DOOR_X, signSpot } from "../house/shell";
 
 /** The child's own house, to stand where the City keeps "My Home". */
@@ -95,10 +96,11 @@ export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { 
     obstacles.push({ x: place.at.x, z: place.at.z, r: Math.hypot(w, d) / 2 * 0.92 });
     const withDoor = place.style !== "park" && place.style !== "forest";
     const look = PLACE_LOOKS[place.style];
+    const mall = place.style === "market", way = mall ? { w: MALL_DOOR, h: DOOR.h } : DOOR;
     if (look) {
       const parts = buildParts(kit, g);
       const yaw = g.rotation.y, cos = Math.cos(yaw), sin = Math.sin(yaw);
-      look(parts, place, { kit, g, door: DOOR, block: (x, z, r) => void solids.push({ x: place.at.x + x * cos + z * sin, z: place.at.z - x * sin + z * cos, r }) });
+      look(parts, place, { kit, g, door: way, block: (x, z, r) => void solids.push({ x: place.at.x + x * cos + z * sin, z: place.at.z - x * sin + z * cos, r }) });
       parts.done();
       if (place.style === "forest") {
         /* Adventure Zone: the way into the forest is a ring of light between two old trees. */
@@ -154,18 +156,18 @@ export function cityBuildings(kit: CityKit, onDoorSwing?: (open: boolean, at: { 
     }
     if (withDoor) {
       const door = buildDoor(three, {
-        width: DOOR.w, height: DOOR.h, ...(own && place.id === "home" ? { color: own.look.rug, frame: own.look.trim, knob: "#d9dde8" } : { color: "#c08a55", frame: "#ffffff" }), hinge: "left",
+        width: way.w, height: way.h, slides: mall, ...(mall ? { color: shopLook().trim } : own && place.id === "home" ? { color: own.look.rug, frame: own.look.trim, knob: "#d9dde8" } : { color: "#c08a55", frame: "#ffffff" }), hinge: "left",
         onSwing: onDoorSwing && ((open) => onDoorSwing(open, door.approach(0, root))),
       }, motion);
-      door.root.position.set(0, 0, d / 2 + 0.02);
+      door.root.position.set(0, 0, d / 2 + (mall ? 0.08 : 0.02));
       g.add(door.root);
       if (place.id === "home" && own?.stands) door.root.visible = false;
-      else add(g, new BoxGeometry(DOOR.w, DOOR.h, 0.02), "#4c1d95", 0, DOOR.h / 2, d / 2 + 0.005, { shadow: false });
+      else if (!mall) add(g, new BoxGeometry(DOOR.w, DOOR.h, 0.02), "#4c1d95", 0, DOOR.h / 2, d / 2 + 0.005, { shadow: false });
       doors.set(place.id, door);
     }
     /* The name hangs on the front, over the door, as a shop sign does (forest and park: over the gate). */
     const label = translate(place.label) + (place.opens.kind === "soon" ? ` · ${translate("world.city.soon")}` : "");
-    const board = labels.add(label, place.roof, place.style === "forest" ? 5.2 : place.style === "park" ? 4.4 : DOOR.h + 0.75, place.id, place.opens.kind === "soon");
+    const board = labels.add(label, mall ? shopLook().trim : place.roof, place.style === "forest" ? 5.2 : place.style === "park" ? 4.4 : DOOR.h + 0.75, place.id, place.opens.kind === "soon");
     board.position.z = d / 2 + (place.id === "home" ? 0.5 : 1.7);
     g.add(board);
     signs.set(place.id, board);

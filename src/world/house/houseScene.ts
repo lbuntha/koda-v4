@@ -19,7 +19,7 @@ import { inside, outside } from "./looks";
 import { ROOM_D as D, ROOM_H as H, ROOM_W as W, WALL_T as T, houseShape, roomAt, roomById, type HouseRoom } from "./rooms";
 import { createHouseSign, type HouseSign } from "./houseSign";
 import { createHouseKit, FRONT_DOOR_X, signSpot, LEAF } from "./shell";
-import { OUTDOOR_SKY } from "../worldLook";
+import { OUTDOOR_SKY, OUTDOORS } from "../worldLook";
 import { buildStreet, GARDEN, PAVEMENT_Z } from "./street";
 import { createVisitors, type HouseAct, type HouseVisitor } from "./visitors";
 
@@ -102,6 +102,8 @@ export interface HouseTown {
     walkTo(to: { x: number; z: number }): Promise<boolean>;
     put(at: { x: number; z: number; yaw: number }, away: boolean): void;
     act(kind: "wave" | "dance" | "cheer"): void;
+    /** Bare grass here: no path, and nothing standing on it. */
+    grass(at: { x: number; z: number }): boolean;
   };
 }
 /** Outside: in front of the house. */
@@ -158,7 +160,13 @@ export const buildHouse = (first: HouseView, start: { cover: number; phase: DayP
     root.add(garden);
     if (!town) box(garden, "#efe6da", 1.7, 0.04, 4, FRONT_DOOR_X, 0.02, 4.1, { shadow: false });
     if (!town) for (let i = 0; i < 4; i++) box(garden, "#d9cabb", 1.5, 0.02, 0.06, FRONT_DOOR_X, 0.045, 3 + i, { shadow: false });
-    for (let i = 0; i < 16; i++) ball(garden, ["#f472b6", "#ffffff", "#a78bfa"][i % 3], 0.1, (i % 2 ? 1 : -1.6) * (2.9 + ((i * 1.7) % 5)), 0.1, 3.2 + ((i * 0.9) % 2.4), { shadow: false });
+    for (let i = 0; i < 16; i++) {
+      const at = { x: (i % 2 ? 1 : -1.6) * (2.9 + ((i * 1.7) % 5)), z: 3.2 + ((i * 0.9) % 2.4) };
+      if (town && !town.outdoors.grass(at)) continue;
+      ball(garden, OUTDOORS.leaf, 0.12, at.x, 0.03, at.z, { shadow: false });
+      box(garden, OUTDOORS.leaf, 0.03, 0.2, 0.03, at.x, 0.14, at.z, { shadow: false });
+      ball(garden, OUTDOORS.flowers[i % 3], 0.075, at.x, 0.26, at.z, { shadow: false }).scale.y = 1.25;
+    }
     settle(garden);
   }
   const street: ReturnType<typeof buildStreet> = town

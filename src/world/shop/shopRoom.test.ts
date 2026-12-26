@@ -44,6 +44,31 @@ function mall(design: StoreDesign = STORE_DEFAULTS, motion = true) {
 const hats = (n: number): Stock[] => Array.from({ length: n }, (_, i) => ({ id: `h${i}`, kind: "hat", value: "#2563eb", tag: "10", owned: false }));
 
 describe("the mall", () => {
+  it("has the glass front of the street: the doors slide open, Koda walks in, and the front clears away", async () => {
+    const { place, scene, run, at } = mall();
+    const door = scene.getObjectByName("door")!, front = door.parent!;
+    const panes = door.children.filter((c) => c.children.length > 3);
+    const gap = () => panes[1].position.x - panes[0].position.x;
+    const shut = gap();
+    await run(0.1);
+    expect(at().z).toBeGreaterThan(5.4);
+    /* Asked for something at once: Koda still comes in by the door first. */
+    place.visit("hat");
+    let through = 0;
+    await run(3, () => {
+      if (!through && at().z < 5.4) through = gap();
+    });
+    expect(through).toBeGreaterThan(shut + 1.2);
+    await run(4);
+    expect(front.visible).toBe(false);
+    expect(at().z).toBeLessThan(-3);
+  });
+
+  it("stands Koda inside at once when things should not move", () => {
+    const { scene } = mall(STORE_DEFAULTS, false);
+    expect(scene.getObjectByName("door")!.parent!.visible).toBe(false);
+  });
+
   it("lets Koda walk in, and walk where the floor is tapped", async () => {
     const { place, run, at } = mall();
     await run(4);

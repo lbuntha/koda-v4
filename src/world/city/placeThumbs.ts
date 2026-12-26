@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { createThumbnailer } from "../../skills/kit/world3d/house/thumbs";
+import { MALL_DOOR } from "../shop/mallFront";
 import { buildParts } from "./buildParts";
 import type { CityKit } from "./cityKit";
 import { kodaStreet } from "./kodaStreet";
@@ -48,8 +49,8 @@ async function drawAll() {
     await new Promise((next) => setTimeout(next, 16));
     const shot = thumbs.shot((g) => {
       const parts = buildParts(kit, g);
-      look(parts, place, { kit, g, door: { w: 1.2, h: 2.2 } });
-      if (place.style !== "park" && place.style !== "forest") parts.box("#c08a55", 0, 1.1, place.size.d / 2 + 0.1, 1.2, 2.2, 0.1);
+      look(parts, place, { kit, g, door: { w: place.style === "market" ? MALL_DOOR : 1.2, h: 2.2 } });
+      if (place.style !== "market" && place.style !== "park" && place.style !== "forest") parts.box("#c08a55", 0, 1.1, place.size.d / 2 + 0.1, 1.2, 2.2, 0.1);
       parts.done();
     });
     if (!shot) continue;

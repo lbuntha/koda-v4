@@ -11,14 +11,6 @@ export const CROSSING_HALF = 1.8;
 /** Metres ahead of a vehicle's nose where someone on the road makes it wait. */
 export const vehicleLookAhead = 3.4;
 
-/** "clear" lets vehicles already inside finish. "hold" admits no new traffic. */
-export function crossingPriority(walkers: number, vehicles: number, walkRequested: boolean) {
-  if (walkers > 0 && vehicles > 0) return "hold";
-  if (walkers > 0) return "walk";
-  if (vehicles > 0) return "clear";
-  return walkRequested ? "walk" : "drive";
-}
-
 /**
  * What drives in the City and where: one round trip along its streets
  * (`paths.drive` in the layout), the paths that cross it, and the bus line with

@@ -139,9 +139,9 @@ describe("City objects on the page (SC4-05)", () => {
     }));
     open();
     fireEvent.click(await screen.findByRole("button", { name: "Scooter" }));
-    expect(scene.handle.setRiding).toHaveBeenLastCalledWith("#e11d48");
+    expect(scene.handle.setRiding).toHaveBeenLastCalledWith("#e11d48", true);
     expect(screen.getByRole("button", { name: "Ring the bell" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Scooter" }));
-    expect(scene.handle.setRiding).toHaveBeenLastCalledWith(null);
+    expect(scene.handle.setRiding).toHaveBeenLastCalledWith(null, true);
   });
 });

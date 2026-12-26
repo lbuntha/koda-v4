@@ -2,9 +2,10 @@ import type { Group, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { KODA_AVATAR_IDS, kodaAvatarId } from "../../lib/kodaAvatarIds";
 import { KODA_PORTRAITS } from "../../assets/models/kodaAvatars";
-import type { Wearable, WearableStyle } from "../../lib/wardrobe";
+import type { WearableStyle } from "../../lib/wardrobe";
 import { createActor } from "../../skills/kit/world3d/avatar/actor";
 import { driveAvatar } from "../../skills/kit/world3d/avatar/drive";
+import { goodsPiece } from "./goodsPiece";
 import { buildGarment } from "../../skills/kit/world3d/avatar/garments";
 import { bake } from "../../skills/kit/world3d/bake";
 import { buildScooterPiece } from "../../skills/kit/world3d/props/scooter";
@@ -21,6 +22,10 @@ import { companyOutfit } from "../company/companyOutfit";
 import { createFriendActors } from "../company/friendActors";
 import type { Greeting } from "../company/friendHello";
 import type { FriendHere } from "../company/friendsHere";
+import { buildDoor } from "../../skills/kit/world3d/props/door";
+import { buildParts } from "../city/buildParts";
+import { createWallPosters, type Poster, type PosterSpot } from "../city/wallPosters";
+import { MALL_DOOR, MALL_GLASS, mallEntrance } from "./mallFront";
 import { companySpots, HALL_SPOTS, kodaSpot, LOOKS, standsOf, type Stand } from "./departments";
 
 /** One thing on a stand: a shop item, plus what its tag says. */
@@ -57,6 +62,8 @@ export interface ShopRoomHandle extends PlaceHandle {
   setFriends(friends: readonly FriendHere<StoreDepartment>[], greeting?: Greeting): void;
   /** The child tapped this buddy: Koda says hello. */
   greet(id: string): void;
+  /** The mall's name (first) on the edge of the first floor, and posters in the hall. */
+  setPosters(posters: readonly Poster[]): void;
   /** Just bought: a happy jump. */
   cheer(): void;
 }
@@ -71,7 +78,14 @@ const LEVEL = [0, DECK.y] as const;
 const KODA = 0.8;
 /** Koda's middle (and the panel under it): where the view looks when Koda walks about. */
 const LOOK_UP = 1.2;
-const DOOR = { x: 0.4, y: 0, z: 4.9 };
+const DOOR = { x: 0.4, y: 0, z: 4.4 };
+/** On the pavement, in front of the automatic doors. */
+const OUTSIDE = { x: DOOR.x, y: 0, z: ROOM.front + 1.7 };
+/** The name over the hall, then the wall beside the escalator. */
+const POSTERS: readonly PosterSpot[] = [
+  { x: -0.95, y: DECK.y + 0.02, z: DECK.edge + 0.1, w: 2.9, yaw: 0, tall: 0.2 },
+  ...[4.1, 2].map((z) => ({ x: ROOM.right - 0.07, y: 3, z, w: 1.7, yaw: -Math.PI / 2 })),
+];
 const MIDDLE = { x: 0.4, y: 0, z: 1.7 };
 const VIEW = { at: { x: DOOR.x, y: LOOK_UP, z: DOOR.z - 1.2 }, from: { x: DOOR.x, y: 3.15, z: DOOR.z + 7.7 }, fov: 38 };
 const STAND = { w: 1.85, h: 2.15, d: 0.5 };
@@ -189,7 +203,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
   for (const z of [1.5, 3.7]) {
     const frame = block(hall, "#ffffff", 0.06, 3.5, 1.5, ROOM.left + 0.03, 3.1, z, 0.02);
     frame.position.x = ROOM.left + 0.03;
-    add(hall, new BoxGeometry(0.02, 3.3, 1.3), "#bfe3fb", ROOM.left + 0.065, 3.1, z);
+    add(root, new BoxGeometry(0.02, 3.3, 1.3), MALL_GLASS, ROOM.left + 0.065, 3.1, z, { ...flat, glow: MALL_GLASS });
     add(hall, new BoxGeometry(0.03, 3.3, 0.05), "#ffffff", ROOM.left + 0.075, 3.1, z);
     for (const y of [2.1, 4.1]) add(hall, new BoxGeometry(0.03, 0.05, 1.3), "#ffffff", ROOM.left + 0.075, y, z);
   }
@@ -213,6 +227,40 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
   for (const [y, z] of [[ROOM.height, 3.6], [ROOM.height, 0.6], [ROOM.height, -3.4], [DECK.y - DECK.thick, -3.9]]) {
     add(root, new BoxGeometry(2.6, 0.03, 0.26), "#ffffff", -0.3, y - 0.02, z, { ...flat, glow: "#ffffff" });
   }
+
+  /* The same glass front as on the street. It is there while Koda walks in, then clears away so the child sees the hall. */
+  const front = new three.Group();
+  root.add(front);
+  const frontParts = buildParts({ three, mat: (color, glow) => new three.MeshStandardMaterial({ color, roughness: 0.78, transparent: true, opacity: glow ? 0.3 : 1 }) }, front);
+  const DOORWAY = { w: MALL_DOOR, h: 2.2 }, SILL = 2.95;
+  mallEntrance(frontParts, { z: ROOM.front, hall: 6.4, sill: SILL, door: DOORWAY, roof: look.trim, at: DOOR.x });
+  frontParts.box(look.wall, 0, (SILL + ROOM.height) / 2, ROOM.front, width, ROOM.height - SILL, 0.1);
+  for (const [from, to] of [[ROOM.left, DOOR.x - 3.2], [DOOR.x + 3.2, ROOM.right]]) if (to > from) frontParts.box(look.wall, (from + to) / 2, SILL / 2, ROOM.front, to - from, SILL, 0.1);
+  frontParts.box("#e9e2ef", 0, -0.04, ROOM.front + 3, width + 8, 0.08, 6);
+  frontParts.done();
+  const entrance = buildDoor(three, { width: DOORWAY.w, height: DOORWAY.h, color: look.trim, slides: true }, motion);
+  entrance.root.position.set(DOOR.x, 0, ROOM.front + 0.08);
+  front.add(entrance.root);
+  const frontPaint = new Map<MeshStandardMaterial, number>();
+  front.traverse((o) => {
+    o.castShadow = false;
+    const paint = (o as Mesh).material as MeshStandardMaterial | undefined;
+    if (paint) frontPaint.set(paint, paint.opacity);
+  });
+  /** 1 while the front stands there, down to 0 once Koda is in. */
+  let frontThere = motion ? 1 : 0;
+  front.visible = motion;
+  const clearFront = (dt: number) => {
+    if (!front.visible) return;
+    entrance.update(dt);
+    if (koda.pose().z > DOOR.z + 0.4) return;
+    frontThere = Math.max(0, frontThere - dt * 1.8);
+    for (const [paint, full] of frontPaint) {
+      paint.transparent = true;
+      paint.opacity = full * frontThere;
+    }
+    front.visible = frontThere > 0;
+  };
 
   /* The escalator: steps that really move, glass sides and a handrail. */
   const slope = Math.atan2(DECK.y, RIDE.from - RIDE.to);
@@ -358,8 +406,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
   };
 
   const buildPiece = (item: Stock): Group => {
-    if (item.kind === "ride") return buildScooterPiece(three, item.value, 0.5);
-    if (item.kind !== "companion") return buildGarment(item.kind as Wearable, item.value, item.style, item.kind === "glasses" ? 0.42 : 0.44);
+    if (item.kind !== "companion") return goodsPiece(three, { ...item, kind: item.kind }, item.kind === "ride" ? 0.5 : item.kind === "glasses" ? 0.42 : 0.44);
     /* A character: its picture in a round frame. */
     const g = new three.Group();
     const map = pictures.load(KODA_PORTRAITS[kodaAvatarId(item.value)]);
@@ -451,7 +498,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
   small.scale.setScalar(KODA);
   root.add(small);
   small.add(avatar.root);
-  const koda = createActor(motion ? DOOR : MIDDLE, motion ? Math.PI : 0, "planted", { expressive: motion });
+  const koda = createActor(motion ? OUTSIDE : MIDDLE, motion ? Math.PI : 0, "planted", { expressive: motion });
   const RADIUS = 0.3;
   /** What Koda cannot walk through on each floor, and the floor's edge. */
   const FLOORS = LEVEL.map((_, floor) => ({
@@ -593,6 +640,15 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
     koda.restFacing(yaw);
     await koda.face(yaw);
   };
+  /** In from the street by the automatic doors. Whatever the child asks meanwhile comes after it. */
+  const comeIn = async () => {
+    koda.ghost(true);
+    await entrance.open();
+    await koda.walkPath([DOOR]);
+    koda.ghost(false);
+    riding = null;
+  };
+  if (motion) riding = comeIn();
   void goTo(MIDDLE, 0, 0).then(() => trip === 1 && motion && void koda.waveHello(1.2));
 
   let here: Slot | null = null;
@@ -626,6 +682,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
       s.object.visible = Math.hypot(from.x + dx * k - s.x, from.z + dz * k - s.z) > 0.85;
     }
   };
+  const walls = createWallPosters(three, root, POSTERS);
   const handle: ShopRoomHandle = {
     pickables: () => targets,
     backdrops: () => backdrops,
@@ -679,6 +736,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
       view.flyTo(eye(), 1, 0);
       void goTo(floor ? { x: -0.3, z: -2.9 } : MIDDLE, floor, 0);
     },
+    setPosters: (posters) => walls.show(posters),
     show(id) {
       chosen = id;
       const item = stock.find((s) => s.id === id);
@@ -711,6 +769,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
     },
     update(dt) {
       clearTheView();
+      clearFront(dt);
       for (const one of company) one.update(dt);
       const next = waiting.shift();
       if (next) put(next);
@@ -736,6 +795,7 @@ export const buildShopRoom = (design: StoreDesign): PlaceBuilder<ShopRoomHandle>
     dispose() {
       gone.abort();
       friends.dispose();
+      walls.dispose();
       for (const one of company) one.dispose();
       for (const thing of [...shelf.values()]) drop(thing);
       small.remove(avatar.root);

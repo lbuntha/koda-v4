@@ -15,7 +15,7 @@ export const takeScooter = () => void (keptScooter = true);
 interface RunScene {
   setRunning(on: boolean): void;
   /** Only where Koda may ride: out in the City. */
-  setRiding?(tone: string | null): void;
+  setRiding?(tone: string | null, asked?: boolean): void;
   tapKoda?(): boolean | void;
 }
 
@@ -48,7 +48,7 @@ export function useRunMode(scooter?: string) {
     active.current = run;
     keptScooter = ride;
     scene.current?.setRunning(run);
-    scene.current?.setRiding?.(ride ? tone.current ?? null : null);
+    scene.current?.setRiding?.(ride ? tone.current ?? null : null, true);
     setRunning(run);
     setRiding(ride);
     setSaid((turns.current += 1));

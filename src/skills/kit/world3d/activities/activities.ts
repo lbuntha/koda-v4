@@ -206,9 +206,13 @@ export interface Seat {
   facing: number;
 }
 
+/** Where one stands to sit down on it. */
+export const seatFront = (seat: Seat): Vec3 =>
+  seat.approach ?? { x: seat.at.x + Math.sin(seat.facing) * 0.42, y: 0, z: seat.at.z + Math.cos(seat.facing) * 0.42 };
+
 /** Sit on a seat: walk to its front, turn round, and sit back onto it. Any later walk gets up first. */
 export async function sitOn(env: ActivityEnv, seat: Seat): Promise<void> {
-  const front = seat.approach ?? { x: seat.at.x + Math.sin(seat.facing) * 0.42, y: 0, z: seat.at.z + Math.cos(seat.facing) * 0.42 };
+  const front = seatFront(seat);
   if (env.motion) {
     await walkAround(env, front);
     if (gone(env)) return;

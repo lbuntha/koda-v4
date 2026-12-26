@@ -1,3 +1,4 @@
+import { fitFont, PAINT_FONT, paintedTexture } from "../../skills/kit/world3d/paint";
 import type { Group, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { KODA_AVATAR_IDS } from "../../lib/kodaAvatarIds";
@@ -362,28 +363,7 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
     return { stand, filler, sign, shelf: null };
   });
 
-  /** Words on a coloured board, or null where nothing can be drawn (tests). */
-  const picture = (w: number, h: number, paint: (pen: CanvasRenderingContext2D) => void) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const pen = canvas.getContext?.("2d");
-    if (!pen) return null;
-    paint(pen);
-    const map = new three.CanvasTexture(canvas);
-    map.colorSpace = three.SRGBColorSpace;
-    map.anisotropy = 4;
-    return map;
-  };
-  const FONT = "system-ui, 'Noto Sans Khmer', 'Khmer MN', sans-serif";
-  /** The biggest size (down to `least`) at which the words fit on one line. */
-  const fit = (pen: CanvasRenderingContext2D, text: string, size: number, least: number, room: number) => {
-    for (; size > least; size -= 2) {
-      pen.font = `800 ${size}px ${FONT}`;
-      if (pen.measureText(text).width <= room) break;
-    }
-    pen.font = `800 ${size}px ${FONT}`;
-  };
+  const picture = (w: number, h: number, paint: (pen: CanvasRenderingContext2D) => void) => paintedTexture(three, w, h, paint);
 
   const clearSign = (sign: Group) => {
     for (const part of [...sign.children]) {
@@ -401,7 +381,7 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
       pen.fillStyle = "#ffffff";
       pen.textAlign = "center";
       pen.textBaseline = "middle";
-      fit(pen, shelf.name, 62, 26, 484);
+      fitFont(pen, shelf.name, 62, 26, 484);
       pen.fillText(shelf.name, 256, 53, 492);
     });
     if (!map) return;
@@ -445,12 +425,12 @@ export const buildLibraryHall = (design: Pick<LibraryDesign, "look" | "readers" 
     pen.textBaseline = "middle";
     /* Two lines at most, broken at a space when there is one. */
     const words = book.title.split(" ");
-    pen.font = `800 27px ${FONT}`;
+    pen.font = `800 27px ${PAINT_FONT}`;
     let first = "";
     while (words.length && pen.measureText(`${first} ${words[0]}`).width <= 200) first = `${first} ${words.shift()}`.trim();
     const lines = [first, words.join(" ")].filter(Boolean);
     lines.forEach((line, i) => {
-      fit(pen, line, 27, 17, 200);
+      fitFont(pen, line, 27, 17, 200);
       pen.fillText(line, 108, lines.length === 1 ? 254 : 236 + i * 34, 204);
     });
   });

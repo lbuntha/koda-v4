@@ -99,6 +99,7 @@ export const buildTown = (o: TownOptions): PlaceBuilder<TownHandle> => (ctx) => 
         },
         put: (at, away) => city.put({ ...world(at), yaw: at.yaw }, away),
         act: (kind) => city.act(kind),
+        grass: (at) => city.grass(world(at)),
       },
     },
   })({

@@ -11,6 +11,8 @@ export interface DoorSpec {
   knob?: string;
   /** Which side the hinge is on, seen from the front (the side Koda comes from). */
   hinge?: "left" | "right";
+  /** An automatic shop door instead: two leaves of glass that slide apart. Open and close it as any other. */
+  slides?: boolean;
   /** A new opening or closing swing has begun. */
   onSwing?(open: boolean): void;
 }
@@ -63,7 +65,7 @@ export function doorSizeFor(three: typeof import("three"), body: Object3D, least
 }
 
 export function buildDoor(three: typeof import("three"), spec: DoorSpec = {}, motion = true): Door {
-  const { width = 0.9, height = 1.8, color = "#c08a55", frame = "#ffffff", knob = "#f9a8c9", hinge = "left", onSwing } = spec;
+  const { width = 0.9, height = 1.8, color = "#c08a55", frame = "#ffffff", knob = "#f9a8c9", hinge = "left", slides = false, onSwing } = spec;
   const material = (c: string) => new three.MeshStandardMaterial({ color: c, roughness: 0.7 });
   const box = (parent: Object3D, w: number, h: number, d: number, c: string, x: number, y: number, z: number) => {
     const mesh = new three.Mesh(new three.BoxGeometry(w, h, d), material(c));
@@ -80,21 +82,45 @@ export function buildDoor(three: typeof import("three"), spec: DoorSpec = {}, mo
   box(root, post, height + post, 0.12, frame, width / 2 + post / 2, (height + post) / 2, 0);
   box(root, width + post * 2, post, 0.12, frame, 0, height + post / 2, 0);
 
-  const side = hinge === "left" ? -1 : 1;
-  const pivot = new three.Group();
-  pivot.position.set((side * width) / 2, 0, 0);
-  root.add(pivot);
-  const leaf = box(pivot, width - 0.02, height - 0.02, 0.05, color, (-side * width) / 2, height / 2, 0);
-  for (const y of [-0.42, 0.38]) box(leaf, width * 0.62, height * 0.3, 0.02, new three.Color(color).multiplyScalar(0.86).getStyle(), 0, y * height * 0.5, 0.03);
-  const handle = new three.Mesh(new three.SphereGeometry(0.045, 12, 8), material(knob));
-  handle.position.set(-side * (width / 2 - 0.12), 0, 0.05);
-  leaf.add(handle);
+  /** Puts the door at 0 shut … 1 open. */
+  let pose: (open: number) => void;
+  if (slides) {
+    const half = width / 2;
+    const pane = new three.MeshStandardMaterial({ color: "#d9f3fb", roughness: 0.2, transparent: true, opacity: 0.4, depthWrite: false });
+    const leaves = [-1, 1].map((s) => {
+      const leaf = new three.Group();
+      root.add(leaf);
+      for (const e of [-1, 1]) box(leaf, 0.07, height, 0.05, frame, e * (half / 2 - 0.035), height / 2, 0);
+      for (const y of [0.05, height - 0.05]) box(leaf, half, 0.1, 0.05, frame, 0, y, 0);
+      box(leaf, 0.04, height * 0.24, 0.05, color, -s * (half / 2 - 0.13), height * 0.48, 0.04);
+      const glass = new three.Mesh(new three.PlaneGeometry(half - 0.12, height - 0.2), pane);
+      glass.position.y = height / 2;
+      leaf.add(glass);
+      return { leaf, s };
+    });
+    pose = (open) => {
+      const by = Math.min(1, Math.max(0, open)) * (half - 0.1);
+      for (const { leaf, s } of leaves) leaf.position.x = s * (half / 2 + by);
+    };
+  } else {
+    const side = hinge === "left" ? -1 : 1;
+    const pivot = new three.Group();
+    pivot.position.set((side * width) / 2, 0, 0);
+    root.add(pivot);
+    const leaf = box(pivot, width - 0.02, height - 0.02, 0.05, color, (-side * width) / 2, height / 2, 0);
+    for (const y of [-0.42, 0.38]) box(leaf, width * 0.62, height * 0.3, 0.02, new three.Color(color).multiplyScalar(0.86).getStyle(), 0, y * height * 0.5, 0.03);
+    const handle = new three.Mesh(new three.SphereGeometry(0.045, 12, 8), material(knob));
+    handle.position.set(-side * (width / 2 - 0.12), 0, 0.05);
+    leaf.add(handle);
+    pose = (open) => void (pivot.rotation.y = -side * open * OPEN_ANGLE);
+  }
+  pose(0);
 
   let swing = { x: 0, v: 0 };
   let target = 0;
   let waiting: { until: (x: number) => boolean; done(): void }[] = [];
   const settle = () => {
-    pivot.rotation.y = -side * swing.x * OPEN_ANGLE;
+    pose(swing.x);
     const due = waiting.filter((w) => w.until(swing.x));
     waiting = waiting.filter((w) => !w.until(swing.x));
     for (const w of due) w.done();

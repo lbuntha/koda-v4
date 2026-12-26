@@ -3,7 +3,7 @@ import * as three from "three";
 import { createCrowd } from "../../skills/kit/world3d/activities/crowd";
 import { roadRoute, validPath } from "../../skills/kit/world3d/activities/roads";
 import { cityStreets } from "./cityStreets";
-import { cityTraffic, crossingPriority } from "./cityTraffic";
+import { cityTraffic } from "./cityTraffic";
 import { cityVehicles } from "./cityVehicles";
 import { crossingSignals } from "./crossingSignals";
 import { kodaStreet as classic } from "./kodaStreet";
@@ -91,12 +91,4 @@ describe.each([classic])("street traffic on revision $revision", city => {
     expect(left.all.some((v) => v.mesh.children.some((c) => c.name === "rider"))).toBe(false);
     vehicles.dispose();
   });
-});
-
-it("gives pedestrians priority after moving traffic clears and holds conflicting entries", () => {
-  expect(crossingPriority(0, 0, false)).toBe("drive");
-  expect(crossingPriority(0, 1, true)).toBe("clear");
-  expect(crossingPriority(0, 0, true)).toBe("walk");
-  expect(crossingPriority(1, 0, false)).toBe("walk");
-  expect(crossingPriority(1, 1, false)).toBe("hold");
 });
