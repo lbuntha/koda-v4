@@ -17,8 +17,7 @@ import {
 import { themeSystem } from "../lib/themeSystem";
 import { ApiError, SessionAPI, type Session, useSession } from "../lib/sync";
 import { useWornItem } from "../lib/shop";
-import { accountAvatarSeed, saveMyPicture, useMyPicture } from "../lib/myPicture";
-import { AvatarPickerModal } from "./account/AvatarPickerModal";
+import { accountAvatarSeed, useMyPicture } from "../lib/myPicture";
 import { PinPrompt } from "./account/PinPrompt";
 import { startInstall, useInstallKind } from "../lib/install";
 import { translate, useT } from "../lib/i18n";
@@ -157,7 +156,6 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   const picture = useMyPicture();
   const accounts = SessionAPI.accounts();
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  const [avatarOpen, setAvatarOpen] = React.useState(false);
   // The account a child asked for and has not answered for yet.
   const [pinFor, setPinFor] = React.useState<{ deviceId: string; name: string } | null>(null);
   // A switch that cannot be completed has to say so. Silently doing nothing
@@ -309,7 +307,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                       choose(onOpenProfile)();
                     }}
                   >
-                    {t("menu.viewProfile")}
+                    {t("nav.profile")}
                   </UIMenuItem>
                   {onOpenSettings && (
                     <UIMenuItem
@@ -322,15 +320,6 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                       {t("nav.settings")}
                     </UIMenuItem>
                   )}
-                  <UIMenuItem
-                    icon={<UIArtIcon id="kit-account-avatar" className="size-6" />}
-                    onSelect={() => {
-                      closeMenu();
-                      choose(() => setAvatarOpen(true))();
-                    }}
-                  >
-                    {t("menu.changeAvatar")}
-                  </UIMenuItem>
                   {showInstall && (
                     <UIMenuItem
                       icon={<UIArtIcon id="kit-account-install" className="size-6" />}
@@ -525,7 +514,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                   <button className={l.rowTap} onClick={choose(onOpenProfile)}>
                     <span className="flex items-center gap-3 min-w-0">
                       <UIArtIcon id="kit-account-profile" className="size-9" />
-                      <span className={l.rowTitle}>{t("menu.viewProfile")}</span>
+                      <span className={l.rowTitle}>{t("nav.profile")}</span>
                     </span>
                   </button>
                   {onOpenSettings && (
@@ -536,12 +525,6 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
                       </span>
                     </button>
                   )}
-                  <button className={l.rowTap} onClick={choose(() => setAvatarOpen(true))}>
-                    <span className="flex items-center gap-3 min-w-0">
-                      <UIArtIcon id="kit-account-avatar" className="size-9" />
-                      <span className={l.rowTitle}>{t("menu.changeAvatar")}</span>
-                    </span>
-                  </button>
                   {showInstall && (
                     <button className={l.rowTap} onClick={choose(install)}>
                       <span className="flex items-center gap-3 min-w-0">
@@ -590,12 +573,6 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
           await SessionAPI.switchAccount(pinFor!.deviceId, pin);
           setPinFor(null);
         }}
-      />
-      <AvatarPickerModal
-        isOpen={avatarOpen}
-        currentSeed={picture}
-        onClose={() => setAvatarOpen(false)}
-        onSave={saveMyPicture}
       />
     </>
   );

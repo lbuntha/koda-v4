@@ -22,13 +22,7 @@ export interface ProfileEditModalProps {
 const field =
   themeSystem.field("lg", "w-full");
 
-/**
- * The pencil on the profile banner.
- *
- * Name and face in one dialogue with one Save, because they are one thought —
- * `AvatarPickerModal` stays as it is for the sidebar menu, where changing the
- * face is the whole errand and a name field would be in the way.
- */
+/** Edit the name and avatar together from the profile banner. */
 export const ProfileEditModal: React.FC<ProfileEditModalProps> = ({
   isOpen,
   currentName,

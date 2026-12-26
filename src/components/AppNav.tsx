@@ -184,7 +184,11 @@ export const AppNav: React.FC<AppNavProps> = ({
             {/* A learner's laptop has the profile card on the rail; this copy is for a phone, which has no rail. */}
             {config.profile && (
               <span className={childLayout ? "child-toolbar-profile" : "contents"}>
-                <AccountMenu profile={config.profile} onOpenProfile={onOpenProfile ?? (() => onSelectTab("profile"))} onOpenSettings={childLayout ? () => onSelectTab("settings") : undefined} />
+                <AccountMenu
+                  profile={config.profile}
+                  onOpenProfile={onOpenProfile ?? (() => onSelectTab("profile"))}
+                  onOpenSettings={() => onSelectTab("settings")}
+                />
               </span>
             )}
           </>

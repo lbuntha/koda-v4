@@ -292,7 +292,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       {/* IDENTITY                                                          */}
       {/* ---------------------------------------------------------------- */}
       <header className="space-y-1">
-        <h1 className={themeSystem.typography("h1")}>{name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className={themeSystem.typography("h1")}>{name}</h1>
+          {onNavigate && (
+            <UIButton variant="secondary" size="sm" onClick={() => onNavigate("settings")}>
+              <UIArtIcon id="menu-settings" className="size-5" />
+              {t("nav.settings")}
+            </UIButton>
+          )}
+        </div>
         <p className="text-base font-bold text-muted">@{handleOf(session)}</p>
         {joined && <p className="text-sm text-muted">{t("profile.joinedOn", { date: joined })}</p>}
 

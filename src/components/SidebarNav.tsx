@@ -43,8 +43,10 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   const { t } = useT();
   const grade = useLearnerGrade();
   const all = useNavItems();
-  // A learner's rail is their four places; Profile and Settings are behind the profile card.
-  const items = childLayout ? learnerItems(all, (key) => (hasMessage(key) ? t(key) : undefined), { rail: true }) : all;
+  // Settings lives under Profile. Keep the shared list intact for mobile navigation.
+  const items = childLayout
+    ? learnerItems(all, (key) => (hasMessage(key) ? t(key) : undefined), { rail: true })
+    : all.filter((item) => item.id !== "settings");
 
   const BrandIcon = resolveSidebarIcon(config.brand.icon);
   const logo = config.brand.logoUrl;
@@ -70,7 +72,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             variant="rail"
             profile={config.profile}
             onOpenProfile={() => onSelectTab("profile")}
-            onOpenSettings={childLayout ? () => onSelectTab("settings") : undefined}
+            onOpenSettings={() => onSelectTab("settings")}
             roleLine={childLayout && grade !== undefined ? t("ages.grade", { grade }) : undefined}
           />
         ) : null
@@ -78,7 +80,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     >
       <UISidebarNav
         sections={[{ id: "main", items }]}
-        activeId={activeTab}
+        activeId={activeTab === "settings" ? "profile" : activeTab}
         onSelect={(id) => {
           playSound("pop");
           onSelectTab(id as TabId);
