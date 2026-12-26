@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DoorOpen, LogOut } from "lucide-react";
 import type { HouseRoomId } from "../../lib/houseParts";
 import { useT } from "../../lib/i18n";
@@ -62,13 +62,15 @@ export function VisitPage({ learner, friend, onLeave }: { learner: string; frien
     setRoom(id);
     scene.current?.visit(id);
   };
-  const enter = useRef(goTo);
-  enter.current = goTo;
   const firstRoom = view?.built.includes("living") ? "living" : "bedroom";
+  /* Before the rooms can be tapped, so a quick tap on another one is never undone. */
+  useLayoutEffect(() => {
+    setRoom(inside ? firstRoom : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inside]);
   useEffect(() => {
-    if (inside) return enter.current(firstRoom);
-    setRoom(null);
-    scene.current?.openFront(false);
+    if (inside) scene.current?.visit(firstRoom);
+    else scene.current?.openFront(false);
     // Only when the answer changes, not when a room is added.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inside]);
